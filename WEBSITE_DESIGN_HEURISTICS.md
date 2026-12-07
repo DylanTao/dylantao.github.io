@@ -76,13 +76,13 @@ Tell each design story through the best combination of text, image, interaction,
 
 ## Agent Quick Index
 
-| Task                                 | Start with these headings                                                                                                                                     | Agent overlay                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Sitewide or homepage critique        | Decision Order; First-Glance Story; Visual Hierarchy; Accessibility And Quality Checks; Screenshot Critique Ritual; Proportional Visual QA; Responsive Layout | `$website-design-critique`                                      |
-| Blog, project, or case-study writing | Decision Order; Content; Page Archetypes; Blog Voice; Conservative Inspiration Boundaries; Process Artifacts                                                  | `$portfolio-writing-voice`                                      |
-| Homepage 2D/3D desk scene            | Decision Order; Motion; Objects And Materiality; Responsive Layout                                                                                            | `$homepage-desk-scene` plus `docs/homepage-desk-scene-brief.md` |
-| Recording a durable lesson           | Decision Order; the affected topic heading; Reflective Practice; Maintenance And CI                                                                           | `$tacit-knowledge-to-skill`                                     |
-| Evaluating a design experiment       | Less, But More Sirui; Motion; Acceptance Evidence; `docs/design-experiment-backlog.md`                                                                        | `$website-design-critique`                                      |
+| Task                                 | Start with these headings                                                                                                                                                                           | Agent overlay                                                   |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Sitewide or homepage critique        | Decision Order; First-Glance Story; Visual Hierarchy; Accessibility And Quality Checks; Screenshot Critique Ritual; Proportional Visual QA; Responsive Layout; Lessons From Ten Agent Design Skills | `$website-design-critique`                                      |
+| Blog, project, or case-study writing | Decision Order; Content; Page Archetypes; Blog Voice; Conservative Inspiration Boundaries; Process Artifacts                                                                                        | `$portfolio-writing-voice`                                      |
+| Homepage 2D/3D desk scene            | Decision Order; Motion; Objects And Materiality; Responsive Layout                                                                                                                                  | `$homepage-desk-scene` plus `docs/homepage-desk-scene-brief.md` |
+| Recording a durable lesson           | Decision Order; the affected topic heading; Reflective Practice; Maintenance And CI                                                                                                                 | `$tacit-knowledge-to-skill`                                     |
+| Evaluating a design experiment       | Less, But More Sirui; Motion; Acceptance Evidence; `docs/design-experiment-backlog.md`                                                                                                              | `$website-design-critique`                                      |
 
 Begin with the rendered route and the visitor problem, not with a preferred effect. Keep one-off implementation notes in the owning file; add to this document only when a lesson generalizes beyond the current patch.
 
@@ -134,6 +134,7 @@ Begin with the rendered route and the visitor problem, not with a preferred effe
 - Rejected in review (Sirui, 2026-09-05): side threads that track scroll progress, gradient blobs behind page titles, and titles that drift against the page. They moved without meaning anything.
 - Bad motion: constant fast movement, unrelated loops, cursor trails, scroll or wheel hijacking, clipping as the default way to make drama, and anything that competes with reading. Anchor smoothing and reveal timing keep native scroll control.
 - Always respect `prefers-reduced-motion`: a still composition with all content, never a hidden idea.
+- Review new motion at a tenth of its speed (`document.getAnimations()`, then `playbackRate = 0.1`) and look for content that pops before its container, clipping, and one-pixel jumps (after Jakub Krehel).
 - One motion language (October 2026): the site's damped springs live once as CSS tokens (`_sass/_springs.scss`) and once for scripts (`assets/js/site-motion.mjs`), held in step by a test. Things that change place or size use `layout`, content arriving uses `gentle`, controls use `confident`, desk toys `playful`; the 3D home's loading sketch is the quality bar. An interrupted motion hands its speed to the next one instead of restarting, and an element gets its own transitions back once its entrance settles.
 - Surfaces and decks (2026-10-19, `_sass/_glass.scss`, replacing the October 18 glass cards): content is flat and tonal, and only chrome that floats above it (navbar, theme menu, back-to-top, search palette, the deck trail) is translucent, never one glass over another. A hovered card lifts on the confident spring while a soft light pools under the pointer; it never tilts, and its picture never drifts. A pressed button squares its corners on the morph spring and springs back; touch gets the press only. Parent projects are decks that open in place: the opened card becomes the level's banner, its children fan out in a ripple, and the level above folds into a trail that walks back up. A level change measures layout once before and once after and writes nothing in between; focus waits for the next frame. A card's or level's one scroll is planned in the new layout and rides the change's own spring, so the page arrives as the motion settles, never after it.
 - Autoplay is acceptable only when it is slow, pauses offscreen or in a hidden tab, and stays visually secondary to the words. Ambient motion echoes the main interaction, quieter than the text and strongest near the relevant section.
@@ -257,6 +258,9 @@ For each meaningful direction, not every CSS adjustment:
 3. Mark anything visually loud but not meaningful, and anything important that is hard to notice.
 4. Revise the same frame until the direction is clearer, not merely prettier.
 5. Expand to boundary viewports and accessibility states only after the direction earns a checkpoint.
+6. Before showing it, name one thing in your own render that is still wrong. A picture you cannot fault is one you have not looked at closely enough (after Cathryn Lavery's Diagram Design).
+7. For a visible change that will ship, get a cold read: a person or a fresh agent who has only the picture and the visitor's question, and who answers with one word first (ship, fix, or start again) before giving reasons (after Hallmark and Taste Skill).
+8. One observation is one sample of a rule. Before concluding, vary the width, including wider than the design (1920 and 2560 px), and the mode, the look and the state (after the observing method in the AI Website Cloner Template, used only on our own pages).
 
 For sitewide passes, keep a temporary critique scratchpad and delete it before handoff, audit each public route at desktop, laptop, tablet, and narrow mobile widths, and move durable lessons back into this file so future sessions start smarter.
 
@@ -374,6 +378,38 @@ Source: Susan Kare, [Designing Icons & Graphics for the Original Mac](https://ww
 - **Few fonts, used well** (Paul Rand, via Kare). Keep the type system small.
 - **Nest the complexity** (Alan Kay, via Kare). Not everything sits at one level; detail appears when it is wanted.
 - **Make it visual.** Show, don't tell, in the build diary and on project pages.
+
+## Lessons From Ten Agent Design Skills
+
+Source: ten public design skills written for coding agents, studied at Sirui's request on 2026-12-07: [Hallmark](https://github.com/Nutlope/hallmark) (Together AI), [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (Next Level Builder), [Taste Skill](https://github.com/Leonxlnx/taste-skill) (Leonxlnx), [Scroll World](https://github.com/oso95/scroll-world) (cyw), [Jakub Krehel's skills](https://github.com/jakubkrehel/skills), [Frontend Slides](https://github.com/zarazhangrui/frontend-slides) (zarazhangrui), [Diagram Design](https://github.com/cathrynlavery/diagram-design) (Cathryn Lavery), [Archify](https://github.com/tt-a1i/archify) (tt-a1i), the [AI Website Cloner Template](https://github.com/JCodesMore/ai-website-cloner-template) (JCodesMore) and [Stitch Skills](https://github.com/google-labs-code/stitch-skills) (google-labs-code). The commits read, what was not read, where the ten disagree and the full reasoning are in [the study](docs/design-reviews/2026-12-07/DESIGN_SKILLS_STUDY.md). They change weekly, so read them again before the next sitewide pass, and credit the maker near any change that follows one of these.
+
+- **Sort before borrowing.** A rule that protects someone's reading (meaning, legibility, access, honesty) is not taste: take it as written and measure it. A default from another kind of site (a company landing page, a product app, a slide deck) keeps its reason and changes its number. A rule that would make this site look like every site that follows it is refused, with a note on what we do instead.
+- **The swap test.** Put another researcher's name on the page. If nothing looks wrong, the page is not Sirui's yet. (After Hallmark's mirror test and Taste Skill's rival-name test.)
+- **What makes a page his**, as a checklist for that test: a place and not a pitch (the coast, the house, the hour); evidence and credit, including the rejections; things a visitor can pick up; plain words in his own voice; one orange.
+
+Taken as written, because they are measurements:
+
+- **A floor for type.** Nothing a visitor must read is under 12 px. Each heading level is visibly larger than the one under it, and a title is never smaller than its own metadata (Taste Skill, Hallmark, Jakub Krehel).
+- **Contrast for each job.** Check every colour in every job it does, on rendered pixels after translucency is blended, in each of the four modes and six looks: text 4.5:1; large text, meaningful marks, control edges and focus rings 3:1; text read at length aims for 7:1 (Diagram Design, Taste Skill). A brand colour used as text is darkened on its own hue until it passes.
+- **Ration the orange.** One or two orange things on a screen, far under 5% of its pixels (Hallmark, Diagram Design).
+- **How often it is seen decides how much it moves.** A control used all day is instant, or at most 150 ms on opacity or colour. Leaving takes 60 to 75% of arriving. A popup grows from what opened it, from 0.96 or more (Jakub Krehel).
+- **Name what moves.** Never `transition: all`. Transitions for anything a visitor can reverse, keyframes for one-shot entrances, and the hidden starting state lives inside the keyframe so the content shows if the animation never runs (Jakub Krehel). Hover styles sit inside `@media (hover: hover)`.
+- **A change of look or hour does not smear.** The hour already changes as one view transition, the water edge. Anything that changes the palette outside that path switches transitions off for two frames (Jakub Krehel).
+- **Targets and focus.** At least 24 by 24 CSS px, 44 on touch; a 2 px focus ring, offset 2 px, 3:1, shown at once; `dvh` rather than `vh` for anything as tall as the screen (WCAG 2.2, as restated by UI/UX Pro Max and Hallmark).
+- **The still frame carries every fact.** Hover, motion and click add nothing a screenshot would lose. A number says whether it was observed or is illustrative, and a snapshot says its date (Diagram Design, Archify).
+- **A label is data.** Never delete one to make room: move it, reroute the line, then shorten it. A hand-drawn wobble distorts shapes and never words (Archify, Diagram Design).
+- **Say only what was checked.** "Automated checks passed; not visually reviewed" unless someone looked; a check that was not run is "not verified", never a pass (Archify, Jakub Krehel).
+
+Taken in translation:
+
+- **The eyebrow test** (Hallmark). Delete the small label above a heading; if no fact is lost, it was decoration. Section labels stay, since they help scanning, but each one carries a fact its heading lacks.
+- **Bounce belongs to toys.** Three of the ten ban overshoot outright. Here menus, panels, cards and navigation settle without it, and the mug, the record, duh and P keep the `playful` spring. `playful` never appears on chrome.
+- **A screen to itself** applies to the home page's first screen only (Taste Skill). Reading pages run as long as the reading needs; when a speaking screen overflows, cut or split, and never shrink the type (Frontend Slides).
+- **Camera grammar for guided moves in the house** (Scroll World): a leg ends in a slow forward drift and the next begins with it; never reverse across a join; slow down where a caption can be read.
+- **Texture by where people read.** A look's texture is as strong as it wants where nobody reads; under running text it keeps the contrast contract and does not move.
+- **Machine habits in copy** (Taste Skill). Agents write most first drafts here, so watch for them: more than one "X. Y." heading on a page, more than two "X, not Y" contrasts, virtue words standing in for facts. Banning one device breeds its neighbour. The signature copy locklist is exempt.
+
+Refused: bans on Inter and lists of worn-out typefaces, a ban on violet, bans on drawn pictures, 3D, texture and captions, dealt palettes and layouts, a required animation on every page, scroll-scrubbed film, labels under 12 px, a look chosen from a product-type table, and copying another site's text, fonts or images. The reasons are in the study. Anything in a skill that changes the agent or the machine (hooks, installers, uploads, paid services) is never run.
 
 ## Process Artifacts
 
