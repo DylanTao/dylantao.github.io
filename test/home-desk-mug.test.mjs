@@ -1,6 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CUP, coffeeLevel, createCoffee, follow, retained, sloshFrequency, stepCoffee, surfaceCentre } from "../assets/js/home-desk/mug-physics.mjs";
+import {
+  CUP,
+  FORM,
+  coffeeLevel,
+  createCoffee,
+  follow,
+  retained,
+  sloshFrequency,
+  stepCoffee,
+  surfaceCentre,
+  volumeBelow,
+  wallRadius,
+} from "../assets/js/home-desk/mug-physics.mjs";
+import { FILM, createSpill } from "../assets/js/home-desk/spill.mjs";
 
 test("the mug is poured in the morning, topped up after lunch and empty at night", () => {
   assert.equal(coffeeLevel(3 * 60), 0);
@@ -13,11 +26,42 @@ test("the mug is poured in the morning, topped up after lunch and empty at night
   for (let m = 0; m < 1440; m += 7) assert.ok(coffeeLevel(m) >= 0 && coffeeLevel(m) <= 0.9);
 });
 
-test("a tilted mug holds less: everything upright, half when the surface reaches the far floor, nothing on its side", () => {
+test("the mug is Sirui's barrel: widest at mid-height, closing in to the lip and the foot", () => {
+  // The silhouette measured from his photo: radius (of the widest) by height from the rim (0) to the base (1).
+  const measured = [
+    [0.1, 0.796],
+    [0.2, 0.895],
+    [0.3, 0.956],
+    [0.4, 0.989],
+    [0.5, 1],
+    [0.6, 0.987],
+    [0.7, 0.954],
+    [0.8, 0.895],
+    [0.9, 0.777],
+    [0.95, 0.677],
+  ];
+  const top = FORM.lip.y + FORM.lip.thick;
+  assert.ok(Math.abs(top / 2 - 0.9) < 0.01, `height ${top / 2} of the widest diameter`);
+  const outer = new Map(FORM.outer.map(([y, r]) => [Math.round((y / top) * 1000), r]));
+  for (const [h, r] of measured) assert.equal(outer.get(Math.round((1 - h) * 1000)), r, `outline at ${h} from the rim`);
+  // A thick rolled lip, about four percent of the diameter, around an opening narrower than the belly.
+  assert.ok(FORM.lip.thick * 2 >= 0.07 && FORM.lip.thick * 2 <= 0.1);
+  assert.ok(CUP.radius < CUP.belly * 0.8, "the lip closes in over the belly");
+  // The inside follows the outside a wall's thickness in, never through it.
+  for (const [y, r] of FORM.inner.filter(([y]) => y >= 0.36 && y <= 1.62)) {
+    const below = FORM.outer.filter(([yo]) => yo <= y).pop(),
+      above = FORM.outer.find(([yo]) => yo >= y),
+      outside = below[1] + ((above[1] - below[1]) * (y - below[0])) / (above[0] - below[0] || 1);
+    assert.ok(outside - r > 0.04 && outside - r < 0.12, `wall at ${y}: ${outside - r}`);
+  }
+  // About a pint: a big mug.
+  let litres = 0;
+  for (let i = 0; i < 200; i++) litres += Math.PI * wallRadius(((i + 0.5) * CUP.depth) / 200) ** 2 * (CUP.depth / 200) * 1000;
+  assert.ok(litres > 0.38 && litres < 0.52, `${litres} l`);
+});
+
+test("a tilted mug holds less: everything upright, and nothing on its side", () => {
   assert.ok(Math.abs(retained(0) - 1) < 1e-3);
-  // The surface through the lip and the opposite corner of the floor cuts the cylinder in half.
-  const diagonal = Math.atan(CUP.depth / (2 * CUP.radius));
-  assert.ok(Math.abs(retained(diagonal) - 0.5) < 0.01, `${retained(diagonal)}`);
   assert.equal(retained(Math.PI / 2), 0);
   assert.equal(retained(2), 0);
   let previous = 1.01;
@@ -27,16 +71,23 @@ test("a tilted mug holds less: everything upright, half when the surface reaches
     previous = v;
   }
   assert.ok(Math.abs(retained(0.4) - retained(-0.4)) < 1e-12);
+  // The barrel holds most of its coffee low and wide, so a full mug loses little at first and a
+  // half-full one can be tipped a long way: half is still in at about 50 degrees.
+  assert.ok(retained(0.2) > 0.9, `${retained(0.2)}`);
+  assert.ok(retained(0.85) > 0.45 && retained(0.85) < 0.6, `${retained(0.85)}`);
 });
 
 test("the surface keeps the volume it is given, level or tilted", () => {
   for (const volume of [0.1, 0.45, 0.8]) {
-    const level = surfaceCentre(volume, 0);
-    assert.ok(Math.abs(level - volume * CUP.depth) < 2e-4, `level surface at ${level}`);
-    const tilted = surfaceCentre(volume, 0.5);
-    // Tilting a part-full mug moves the surface's centre only when the plane meets the floor or rim.
-    assert.ok(tilted > 0 && tilted < CUP.depth + CUP.radius);
+    for (const tilt of [0, 0.5, 1.1]) {
+      const centre = surfaceCentre(volume, tilt);
+      assert.ok(Math.abs(volumeBelow(centre, Math.tan(tilt)) - volume) < 2e-3, `${volume} at ${tilt}`);
+    }
+    // In a barrel the level rises fastest where it is narrow (low and high) and slowest at the belly.
+    assert.ok(surfaceCentre(volume, 0) > 0 && surfaceCentre(volume, 0) < CUP.depth);
   }
+  const rise = (v) => surfaceCentre(v + 0.05, 0) - surfaceCentre(v, 0);
+  assert.ok(rise(0.45) < rise(0.9) && rise(0.45) < rise(0.0), "the belly fills slowest");
 });
 
 test("coffee sloshes near three hertz when full and slower when shallow", () => {
@@ -90,4 +141,112 @@ test("a spring follows its target without overshooting when critically damped", 
   }
   assert.ok(Math.abs(s.value - 1) < 1e-3, `arrives: ${s.value}`);
   assert.ok(peak < 1.01, `no overshoot: ${peak}`);
+});
+
+// A pour as the page makes it: the mug tipped toward the visitor, the stream landing about 65 px in front of it and a little to its right,
+// thrown harder the faster it pours (as pour() throws it), the desk's
+// front edge 150 px away.
+function pourAt(minute, { slips = [], seconds = 12 } = {}) {
+  const spill = createSpill({ left: -280, right: 170, back: -200, front: 150, cell: 2.8, edges: { front: true } });
+  spill.setDesk({ slips });
+  const volume = coffeeLevel(minute) * FILM.mug,
+    duration = 0.25 + coffeeLevel(minute) * 0.8,
+    push = 46 + 34 * Math.min(1, coffeeLevel(minute) / duration),
+    dt = 1 / 60;
+  let drops = 0;
+  for (let t = 0; t < seconds; t += dt) {
+    if (t < duration)
+      for (let d = 0; d < 2; d++) spill.land(23 + (t / duration) * 4, 62 + (t / duration) * 6, (volume * dt) / duration / 2, 0.27 * push, push);
+    drops += spill.step(dt).length;
+  }
+  return { spill, drops };
+}
+
+const balance = (m) => m.poured - m.liquid - m.damp - m.fallen - m.evaporated;
+
+test("spilled coffee is all accounted for: on the desk, in the paper, fallen off or dried away", () => {
+  const slip = { x: -200, z: 40, w: 300, d: 70, angle: 0.01 };
+  for (const minute of [460, 930, 1140]) {
+    const { spill } = pourAt(minute, { slips: [slip], seconds: 4 });
+    let m = spill.measure();
+    // Within one frame of pouring.
+    assert.ok(
+      Math.abs(m.poured - coffeeLevel(minute) * FILM.mug) < (coffeeLevel(minute) * FILM.mug) / 60 / (0.25 + coffeeLevel(minute) * 0.8) + 1,
+      "everything poured landed"
+    );
+    assert.ok(Math.abs(balance(m)) < m.poured * 1e-3, `wet: ${balance(m)} of ${m.poured}`);
+    spill.dryOut(900);
+    m = spill.measure();
+    assert.ok(Math.abs(balance(m)) < m.poured * 1e-3, `dried: ${balance(m)} of ${m.poured}`);
+    assert.ok(m.liquid < 1 && m.damp < 1, "nothing left wet once dried");
+  }
+});
+
+test("a morning pour always runs over the lip within three seconds and drips in a few heavy beads; evening dregs never reach it", () => {
+  // The same pour twice gives the same spill: the randomness comes from the pour's seed, not luck.
+  const runs = [0, 1].map(() => {
+    const spill = createSpill({ left: -280, right: 170, back: -200, front: 150, cell: 2.8, edges: { front: true }, seed: 460 });
+    const volume = coffeeLevel(460) * FILM.mug,
+      duration = 0.25 + coffeeLevel(460) * 0.8,
+      push = 46 + 34 * Math.min(1, coffeeLevel(460) / duration),
+      dt = 1 / 60,
+      drops = [];
+    for (let t = 0; t < 34; t += dt) {
+      if (t < duration)
+        for (let d = 0; d < 2; d++) spill.land(23 + (t / duration) * 4, 62 + (t / duration) * 6, (volume * dt) / duration / 2, 0.27 * push, push);
+      for (const drop of spill.step(dt)) drops.push({ ...drop, t });
+    }
+    return drops;
+  });
+  assert.deepEqual(runs[0], runs[1]);
+  const beads = runs[0].filter((d) => !d.satellite);
+  assert.equal(beads.length, 14, "no more than 14 drops from one pour, and a full morning cup reaches that");
+  assert.ok(beads[0].t < 3, `first bead at ${beads[0].t}`);
+  // About half a second apart at first, seconds apart by the end.
+  assert.ok(beads[1].t - beads[0].t < 1 && beads[13].t - beads[12].t > 2, beads.map((d) => d.t.toFixed(1)).join(" "));
+  assert.ok(new Set(beads.map((d) => d.x)).size <= 3, "from at most three points on the lip");
+  for (const d of beads) {
+    const across = 2 * Math.cbrt((3 * d.volume) / (4 * Math.PI));
+    assert.ok(across > 4 && across < 7.5, `bead ${across.toFixed(1)} px across`);
+  }
+  assert.ok(runs[0].filter((d) => d.satellite).length <= beads.length, "at most one satellite each");
+  const evening = pourAt(1140);
+  assert.equal(evening.drops, 0);
+  assert.equal(evening.spill.measure().fallen, 0);
+});
+
+test("paper soaks coffee in and keeps the stain; the varnished desk does not", () => {
+  const slip = { x: -160, z: 30, w: 260, d: 80, angle: 0 };
+  const onPaper = pourAt(930, { slips: [slip], seconds: 3 }).spill;
+  const onDesk = pourAt(930, { seconds: 3 }).spill;
+  assert.ok(onPaper.measure().soaked > 0.05 * onPaper.measure().poured, "paper drinks it (about its own thickness)");
+  assert.equal(onDesk.measure().soaked, 0, "the desk drinks nothing");
+  onPaper.dryOut(900);
+  onDesk.dryOut(900);
+  assert.ok(onPaper.measure().stainedArea > 2000, `stain ${onPaper.measure().stainedArea}`);
+  assert.ok(
+    onDesk.stain.every((v) => v === 0),
+    "no stain on the bare desk"
+  );
+  assert.ok(
+    onDesk.ring.every((v) => v === 0),
+    "the desk's ring fades once dry"
+  );
+  assert.ok(
+    onPaper.ring.some((v) => v > 0),
+    "the ring on paper stays"
+  );
+});
+
+test("the spill goes to sleep once dry and costs nothing after", () => {
+  const { spill } = pourAt(1140, { seconds: 2 });
+  assert.notEqual(spill.mode, "asleep");
+  spill.dryOut(900);
+  assert.equal(spill.mode, "asleep");
+  const before = Float32Array.from(spill.stain);
+  assert.deepEqual(spill.step(1 / 60), []);
+  assert.deepEqual(Float32Array.from(spill.stain), before);
+  // Fresh coffee wakes it.
+  spill.land(0, 60, 500, 0, 0);
+  assert.equal(spill.mode, "flowing");
 });

@@ -17,13 +17,20 @@ const button = stage?.querySelector("[data-home-desk-mug]");
 const canvas = stage?.querySelector("[data-home-desk-mug-canvas]");
 const tilting = stage ? [...stage.querySelectorAll("[data-home-desk-tilt]")] : [];
 const plinth = stage?.querySelector(".home-turntable");
+const mat = stage?.querySelector(".home-desk-mat");
+const slips = stage ? [...stage.querySelectorAll(".home-artifact-card")] : [];
 
 // The desk's tilt when open comes from --desk-angle in _home-desk.scss (30 degrees, less on a phone).
-// Wider to the left of the mug, where it pours.
-const CANVAS = { width: 420, height: 400, origin: [0.62, 0.72] };
+// The mug's canvas reaches wider to its left, where it pours, and down past the desk's front edge,
+// where spilled coffee drips off. A phone gets a smaller one.
+const WIDE = { width: 460, height: 480, origin: [0.65, 0.45] };
+const NARROW = { width: 340, height: 420, origin: [0.62, 0.42] };
+let CANVAS = WIDE;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const isStill = () => reduced.matches || Boolean(window.siteMotion?.paused) || navigator.webdriver === true;
+// A visitor who asked for reduced motion sees a spill fade in where it comes to rest.
+const crossFade = () => reduced.matches && navigator.webdriver !== true;
 
 if (stage && spot && button && canvas && tilting.length) start();
 
@@ -34,6 +41,7 @@ function start() {
     tracking = 0,
     trackUntil = 0,
     press = null,
+    measuredOpen = false,
     lastEvidence = null;
 
   stage.classList.add("has-desk");
@@ -45,6 +53,18 @@ function start() {
   const radius = () => parseFloat(getComputedStyle(stage).getPropertyValue("--desk-mug-radius")) || 60;
 
   // Every tilting block turns about the same line across the stage, near its front edge.
+  // The canvas: wide on a wide column, smaller on a phone. Resized only when that changes.
+  function sizeCanvas() {
+    const next = stage.clientWidth < 560 ? NARROW : WIDE;
+    if (next === CANVAS && canvas.style.width) return;
+    CANVAS = next;
+    canvas.width = CANVAS.width;
+    canvas.height = CANVAS.height;
+    canvas.style.width = CANVAS.width + "px";
+    canvas.style.height = CANVAS.height + "px";
+    mug?.resize(CANVAS.width, CANVAS.height, CANVAS.origin);
+  }
+
   function setPivots() {
     const pivot = stage.clientHeight * 0.94;
     for (const element of tilting) element.style.setProperty("--desk-pivot", pivot - element.offsetTop + "px");
@@ -66,16 +86,90 @@ function start() {
       x = at.left + at.width / 2 - frame.left,
       y = at.top + at.height / 2 - frame.top;
     canvas.style.transform = `translate(${(x - CANVAS.origin[0] * CANVAS.width).toFixed(2)}px, ${(y - CANVAS.origin[1] * CANVAS.height).toFixed(2)}px)`;
-    // The button covers the mug as drawn: a circle from above, taller once it is seen from the front,
-    // and reaching up to the mug while it is off the desk, so its focus ring stays around it.
-    const up = r * (1 + 0.85 * view) + Math.max(0, lastEvidence?.lift || 0);
+    // The button covers the mug as drawn (seen from the front and above, a little lower once the desk
+    // is open), reaching up to it while it is off the desk, so its focus ring stays around it.
+    const up = r * (1.66 + 0.12 * view) + Math.max(0, lastEvidence?.lift || 0);
     button.style.transform = `translate(${(x - r * 1.12).toFixed(2)}px, ${(y - up).toFixed(2)}px)`;
     button.style.width = (r * 2.75).toFixed(1) + "px";
     button.style.height = (up + r * 0.92).toFixed(1) + "px";
     mug?.setView(view, true);
-    // Coffee spreads over the desk as far as the turntable's front edge, not onto it.
-    if (view > 0.98 && plinth) mug?.setClear(at.top + at.height / 2 - plinth.getBoundingClientRect().bottom);
+    // Once the desk is fully open, what it looks like on screen is measured for the spill.
+    if (view > 0.98 && !measuredOpen) {
+      measuredOpen = true;
+      measureDesk();
+    }
     return view;
+  }
+
+  // Where an element lies on the desk before the desk tips (its layout box, transforms aside).
+  function layoutBox(element) {
+    let x = 0,
+      y = 0;
+    for (let e = element; e; e = e.offsetParent) {
+      x += e.offsetLeft;
+      y += e.offsetTop;
+    }
+    return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+  }
+
+  // A computed background colour as sRGB 0..1, or the fallback for a transparent one.
+  function colourOf(element, fallback) {
+    const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const css = element ? getComputedStyle(element).backgroundColor : "";
+    if (!probe || !css) return fallback;
+    probe.fillStyle = css;
+    probe.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+    return a < 128 ? fallback : [r / 255, g / 255, b / 255];
+  }
+
+  // The desk around the mug for its spill: the paper slips, the desk's edges and the turntable, in
+  // desk pixels from the point the mug stands on, and the colours under the canvas.
+  function measureDesk() {
+    if (!mug) return;
+    const at = layoutBox(spot),
+      moved = getComputedStyle(spot).transform,
+      shift = new DOMMatrixReadOnly(moved === "none" ? undefined : moved);
+    const sx = at.x + at.w / 2 + shift.e,
+      sz = at.y + at.h / 2 + shift.f;
+    const desk = {
+      slips: slips.map((slip) => {
+        const box = layoutBox(slip),
+          turn = parseFloat(getComputedStyle(slip).rotate) || 0;
+        return { x: box.x - sx, z: box.y - sz, w: box.w, d: box.h, angle: (turn * Math.PI) / 180 };
+      }),
+      ground: colourOf(mat, null) || colourOf(document.body, [0.95, 0.93, 0.9]),
+      paper: colourOf(slips[0], [0.96, 0.96, 0.95]),
+    };
+    if (mat) {
+      const box = layoutBox(mat);
+      desk.front = box.y + box.h - sz;
+      desk.left = box.x - sx;
+      desk.right = box.x + box.w - sx;
+    }
+    if (tilt() > 0.98) {
+      // On screen, the open desk shows this much depth per pixel of desk (measured over the slips).
+      const lastSlip = slips[slips.length - 1];
+      if (lastSlip && lastSlip !== slips[0]) {
+        const first = slips[0].getBoundingClientRect(),
+          last = lastSlip.getBoundingClientRect(),
+          span = layoutBox(lastSlip).y + lastSlip.offsetHeight - layoutBox(slips[0]).y;
+        if (span > 40) desk.foreshorten = (last.bottom - first.top) / span;
+      }
+      // Coffee runs up to the turntable and the record's sleeve and no further (it would run under
+      // them, out of sight).
+      const s = spot.getBoundingClientRect(),
+        f = desk.foreshorten || 0.85,
+        mx = s.left + s.width / 2,
+        my = s.top + s.height / 2;
+      desk.walls = [plinth, recordConsole]
+        .filter((element) => element && !element.hidden && element.offsetWidth)
+        .map((element, i) => {
+          const r = element.getBoundingClientRect();
+          return { left: r.left - mx, right: r.right - mx, front: (r.bottom - my) / f - 3, back: i ? (r.top - my) / f : undefined };
+        });
+    }
+    mug.setDesk(desk);
   }
 
   function track(time) {
@@ -92,6 +186,9 @@ function start() {
   function sync() {
     setPivots();
     const open = playerOpen();
+    if (!open && !mugUp) measuredOpen = false;
+    sizeCanvas();
+    measureDesk();
     stage.classList.toggle("is-desk-open", open);
     stage.classList.toggle("is-mug-held", mugUp && stage.dataset.deskMode !== "3d");
     follow();
@@ -115,20 +212,21 @@ function start() {
     if (!loading) {
       loading = Promise.all([import(new URL("../three.module.min.js", import.meta.url).href), import(new URL("./mug.mjs", import.meta.url).href)])
         .then(([THREE, { createDeskMug }]) => {
-          canvas.width = CANVAS.width;
-          canvas.height = CANVAS.height;
+          sizeCanvas();
           mug = createDeskMug({
             THREE,
             canvas,
             radius: radius(),
             minute: window.siteTime?.preview ?? window.siteTime?.minute ?? clockMinute(),
             still: isStill(),
+            fade: crossFade(),
             onChange: onMug,
             // The mug leaving and meeting the desk, and coffee landing on it: a stream while it
             // pours, single drops at its ends.
             onSound: sound,
           });
           mug.resize(CANVAS.width, CANVAS.height, CANVAS.origin);
+          measureDesk();
           place();
           stage.classList.add("has-desk-mug");
           return mug;
@@ -216,7 +314,7 @@ function start() {
   new MutationObserver(sync).observe(stage, { attributes: true, attributeFilter: ["data-desk-mode", "data-record-card-count"] });
   addEventListener("resize", sync);
   addEventListener("siteTimeChange", (event) => mug?.setMinute(event.detail?.preview ?? event.detail?.minute ?? clockMinute()));
-  const restill = () => mug?.setStill(isStill());
+  const restill = () => mug?.setStill(isStill(), crossFade());
   addEventListener("siteMotionChange", restill);
   reduced.addEventListener?.("change", restill);
 

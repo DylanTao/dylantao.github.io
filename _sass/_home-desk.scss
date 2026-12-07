@@ -153,7 +153,7 @@
 
 .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::before,
 .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::after {
-  top: -5.5rem;
+  top: -4.7rem;
   right: -0.9rem;
 }
 
@@ -163,7 +163,7 @@
   position: absolute;
   // The ring's own box (_home.scss, .home-artifact-stack.has-coffee-stain::before) and its drift,
   // moved down onto the top slip's empty end so the mug stands clear of the portrait.
-  top: -5.5rem;
+  top: -4.7rem;
   right: -0.9rem;
   width: min(13.4rem, 42%);
   aspect-ratio: 1;
@@ -176,8 +176,8 @@
   z-index: 13;
   top: 0;
   left: 0;
-  width: 420px;
-  height: 400px;
+  width: 460px;
+  height: 480px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 260ms ease;
@@ -216,74 +216,67 @@
   }
 }
 
-// Until its model has loaded (or where it cannot), the mug is this drawing of it from above.
+// Until its model has loaded (or where it cannot: reduced motion, less data, no WebGL), the mug is this
+// drawing of it, seen from the front and above as the model is: the blue body with its two eyes, the
+// coffee in its cream-glazed mouth, the handle behind, a soft shadow under it.
 .home-desk-mug-rest {
   position: absolute;
-  top: calc(var(--desk-mug-radius) * 0.04);
+  bottom: calc(var(--desk-mug-radius) * 0.3);
   left: calc(var(--desk-mug-radius) * 0.12);
   width: calc(var(--desk-mug-radius) * 2);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #3a2313 0 58%, #8a5a34 59% 62%, #3b8fd0 63% 72%, #2f82c6 73% 100%);
-  box-shadow: 0.1rem 0.25rem 0.6rem rgba(var(--global-shadow-rgb), 0.35);
+  height: calc(var(--desk-mug-radius) * 1.02);
+  border-radius: 0 0 50% 50% / 0 0 78% 78%;
+  background:
+    radial-gradient(circle at 60% 36%, #fff 0 13%, transparent 15%) 33% 72% / 15% 36% no-repeat,
+    radial-gradient(circle at 60% 36%, #fff 0 13%, transparent 15%) 67% 72% / 15% 36% no-repeat,
+    radial-gradient(ellipse at 60% 44%, #121a26 0 36%, transparent 39%) 33% 72% / 15% 36% no-repeat,
+    radial-gradient(ellipse at 60% 44%, #121a26 0 36%, transparent 39%) 67% 72% / 15% 36% no-repeat,
+    radial-gradient(ellipse, #fbf6ea 0 66%, transparent 69%) 33% 72% / 15% 36% no-repeat,
+    radial-gradient(ellipse, #fbf6ea 0 66%, transparent 69%) 67% 72% / 15% 36% no-repeat,
+    linear-gradient(98deg, #3c7fa6, #22618c 52%, #143e60);
+  box-shadow:
+    0.15rem 0.35rem 0.7rem -0.1rem rgba(var(--global-shadow-rgb), 0.38),
+    0 0.12rem 0.18rem rgba(var(--global-shadow-rgb), 0.3);
   transition: opacity 260ms ease;
 
+  // The mouth: coffee, darkest in the middle, in a cream glaze, inside a pale lip.
+  &::before {
+    position: absolute;
+    top: calc(var(--desk-mug-radius) * -0.98);
+    left: 3%;
+    width: 94%;
+    height: calc(var(--desk-mug-radius) * 1.4);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side at 50% 54%,
+      #1c0e06 0 56%,
+      #3a1e0d 68%,
+      #8a5428 74%,
+      #e9d3b0 77%,
+      #f1e6d0 80% 87%,
+      #a9cfda 91%,
+      #3c7fa6 96%,
+      #22618c 100%
+    );
+    content: "";
+  }
+
+  // The handle, a loop to the right, behind the body.
   &::after {
     position: absolute;
-    top: 50%;
-    left: 97%;
-    width: 24%;
-    height: 17%;
-    border-radius: 0 40% 40% 0;
-    background: #2f82c6;
+    z-index: -1;
+    top: -16%;
+    left: 84%;
+    width: 36%;
+    height: 82%;
+    border: calc(var(--desk-mug-radius) * 0.17) solid #2a6a94;
+    border-radius: 48% 56% 56% 44%;
     content: "";
-    transform: translateY(-50%);
   }
 }
 
 .home-hero-media.has-desk-mug .home-desk-mug-rest {
   opacity: 0;
-}
-
-// The same drawing from the front, for an open desk whose mug has no model (reduced motion, less data,
-// no WebGL): a body with the two eyes, the rim and the coffee as an ellipse on top, the handle behind.
-.home-hero-media.has-desk:is(.is-desk-open, .is-mug-held) .home-desk-mug-rest {
-  top: auto;
-  bottom: calc(var(--desk-mug-radius) * 0.36);
-  height: calc(var(--desk-mug-radius) * 1.62);
-  aspect-ratio: auto;
-  border-radius: 46% 46% 48% 48% / 16% 16% 62% 62%;
-  background:
-    radial-gradient(circle at 46% 42%, #fff 0 9%, transparent 10%) 31% 50% / 24% 34% no-repeat,
-    radial-gradient(circle at 46% 42%, #fff 0 9%, transparent 10%) 69% 50% / 24% 34% no-repeat,
-    radial-gradient(ellipse at 44% 44%, #16263a 0 38%, transparent 40%) 31% 50% / 24% 34% no-repeat,
-    radial-gradient(ellipse at 44% 44%, #16263a 0 38%, transparent 40%) 69% 50% / 24% 34% no-repeat,
-    radial-gradient(ellipse, #f7fbff 0 68%, transparent 70%) 31% 50% / 24% 34% no-repeat,
-    radial-gradient(ellipse, #f7fbff 0 68%, transparent 70%) 69% 50% / 24% 34% no-repeat,
-    linear-gradient(100deg, #3a93d8, #2f82c6 55%, #22689f);
-  box-shadow: 0.1rem 0.5rem 0.7rem -0.2rem rgba(var(--global-shadow-rgb), 0.4);
-
-  &::before {
-    position: absolute;
-    top: -15%;
-    left: 5%;
-    width: 90%;
-    height: 34%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, #3a2313 0 54%, #8a5a34 56% 61%, #3b8fd0 63% 100%);
-    content: "";
-  }
-
-  &::after {
-    z-index: -1;
-    top: 46%;
-    left: 80%;
-    width: 42%;
-    height: 44%;
-    border: calc(var(--desk-mug-radius) * 0.2) solid #2f82c6;
-    border-radius: 50%;
-    background: none;
-  }
 }
 
 // In the walk-through house (3D), the desk and its mug are put away with the rest of the flat column.
