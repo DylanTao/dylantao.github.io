@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
   <defs>
     <filter id="feather" x="0" y="0" width="1000" height="1000" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="25" />
+      <feGaussianBlur stdDeviation="22 26" />
     </filter>
   </defs>
   <path
     fill="white"
     filter="url(#feather)"
-    d="M110 177C198 70 327 75 466 73C625 59 791 66 891 184C958 269 908 374 937 492C962 632 909 810 789 882C686 948 598 907 474 926C322 949 185 890 113 779C55 678 77 596 68 490C50 363 39 269 110 177Z"
+    d="M56 260C54 150 130 66 250 64C420 60 560 76 740 66C860 60 942 130 944 250C946 420 932 560 942 740C946 860 870 934 750 936C580 940 430 924 260 938C140 946 58 870 58 750C58 580 70 430 56 260Z"
   />
 </svg>

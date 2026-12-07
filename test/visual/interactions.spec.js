@@ -603,10 +603,11 @@ test("mobile navbar can expand/collapse", async ({ page }, testInfo) => {
   await themeToggle.click();
   await expect(page.locator("#theme-menu")).toBeVisible();
   await expect(nav).not.toHaveClass(/show/);
-  // WebKit dispatches pointercancel when its native range takes over a touch tap.
-  const art = page.locator("#theme-menu [data-art-slider]");
+  // The Style chooser is a radio group of six named pictures; a tap chooses one.
+  const art = page.locator("#theme-menu [data-look-picker]").getByRole("radio", { name: "Graphite noir" });
   await art.tap();
-  await expect(art).toHaveAttribute("aria-valuetext", "Graphite noir");
+  await expect(art).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
   await expect(page.locator("#theme-menu [data-art-piece]")).toHaveText("All the Windows Open");
   const volume = page.locator("#theme-menu [data-volume-slider]");
   await volume.tap();

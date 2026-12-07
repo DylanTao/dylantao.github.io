@@ -79,25 +79,35 @@
       </button>
     </div>
     <div class="coastal-media" data-site-media>
-      <label class="coastal-media-row">
-        <span class="coastal-media-line">Style <strong data-art-name>Photoreal</strong></span>
-        <span class="coastal-slider" data-art-rail>
-          <span class="coastal-slider-scene" aria-hidden="true"></span>
-          <span class="coastal-slider-stops" aria-hidden="true">
-            {% for stop in (1..6) %}
-              <i></i>
-            {% endfor %}
-          </span>
-          <span class="coastal-slider-lens" aria-hidden="true"></span>
-          <input type="range" min="0" max="5" step="1" value="0" aria-label="Art style" aria-valuetext="Photoreal" data-art-slider>
-        </span>
-      </label>
+      {% comment %}
+        Style: the six looks as small pictures of the same view, named, in a radio group (one tab stop,
+        arrows move and choose). assets/js/site-media.mjs fills the options from window.siteArt.worlds,
+        so a rename there renames them here. Volume: the look's own music drawn as a waveform whose
+        filled part is the level, with a slim handle; the native range underneath keeps touch, keyboard
+        and speech input.
+      {% endcomment %}
+      <div class="coastal-media-row coastal-looks" data-look-row>
+        <span class="coastal-media-line"><span id="{{ theme_control_id }}-look-label">Style</span> <strong data-art-name>Photoreal</strong></span>
+        <div class="coastal-looks-grid" role="radiogroup" aria-labelledby="{{ theme_control_id }}-look-label" data-look-picker></div>
+      </div>
       <label class="coastal-media-row" data-volume-row>
-        <span class="coastal-media-line">Volume <strong data-volume-name>100%</strong></span>
-        <span class="coastal-slider" data-volume-rail>
-          <span class="coastal-slider-scene" aria-hidden="true"></span>
-          <span class="coastal-slider-lens" aria-hidden="true"></span>
-          <input type="range" min="0" max="100" step="1" value="100" aria-label="Music and sound volume" data-volume-slider>
+        <span class="coastal-media-line"
+          >Volume
+          <strong class="coastal-volume-value" data-volume-name>
+            <svg class="coastal-volume-off" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M2 6h3l4-3.5v11L5 10H2z" fill="currentColor" />
+              <path d="m11 6 4 4m0-4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span data-volume-number>100%</span></strong
+          ></span
+        >
+        <span class="coastal-volume" data-volume-rail style="--u: 1">
+          <span class="coastal-volume-bars" aria-hidden="true">
+            <svg class="coastal-volume-wave is-faint" viewBox="0 0 612 66" preserveAspectRatio="none" focusable="false"></svg>
+            <svg class="coastal-volume-wave is-filled" viewBox="0 0 612 66" preserveAspectRatio="none" focusable="false"></svg>
+          </span>
+          <span class="coastal-volume-handle" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" step="1" value="100" aria-label="Music and sound volume" aria-valuetext="100%" data-volume-slider>
         </span>
       </label>
       <div class="coastal-media-footer sun-arc-actions" data-media-footer>

@@ -76,51 +76,59 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   const player = await openPanel(page);
   const panel = page.locator("[data-theme-menu]:visible").first();
   const effects = panel.locator("[data-effects-toggle]");
-  const style = panel.getByRole("slider", { name: "Art style" });
+  const styles = panel.getByRole("radiogroup", { name: "Style" });
+  const style = (name) => styles.getByRole("radio", { name });
   const volume = panel.getByRole("slider", { name: "Music and sound volume" });
   await expect(player).toHaveAccessibleName("Play music");
   await expect(player).toHaveAttribute("aria-pressed", "false");
   await expect(effects).toHaveAttribute("aria-checked", "true");
-  await expect(style).toHaveAttribute("max", "5");
-  await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
+  await expect(styles.getByRole("radio")).toHaveCount(6);
+  await expect(style("Photoreal")).toHaveAttribute("aria-checked", "true");
+  await expect(style("Photoreal")).toHaveAttribute("tabindex", "0");
+  await expect(style("Cosmic cel")).toHaveAttribute("tabindex", "-1");
+  await expect(style("Thermal print")).toHaveAttribute("aria-posinset", "6");
+  await expect(style("Thermal print")).toHaveAttribute("aria-setsize", "6");
   await expect.poll(async () => (await evidence(page)).context).toBe("running");
   await expect.poll(async () => (await evidence(page)).gestures?.cues.latch).toBeGreaterThan(0);
   expect(await contexts(page)).toBe(1);
   expect(recordings).toEqual([]);
 
-  if (testInfo.project.name === "mobile-390") {
-    const portrait = page.viewportSize();
-    await page.setViewportSize({ width: 844, height: 390 });
-    // An interrupted vertical touch can change the native range without committing a style.
-    await style.evaluate((slider) => {
-      const point = (clientY) => new Touch({ identifier: 71, target: slider, clientX: 25, clientY });
-      slider.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, changedTouches: [point(25)] }));
-      slider.value = slider.max;
-      slider.dispatchEvent(new Event("input", { bubbles: true }));
-      slider.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [point(105)] }));
-    });
-    await expect(style).toHaveValue("0");
-    await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
-    await page.setViewportSize(portrait);
-  }
-
+  // Volume: Left and Right move by 5, Page Up and Page Down by 20, Home and End to the ends; zero says Off.
   await volume.press("ArrowLeft");
-  await expect.poll(async () => (await evidence(page)).volume).toBe(0.99);
-  await style.press("ArrowRight");
+  await expect.poll(async () => (await evidence(page)).volume).toBe(0.95);
+  await expect(volume).toHaveAttribute("aria-valuetext", "95%");
+  await volume.press("PageDown");
+  await expect.poll(async () => (await evidence(page)).volume).toBe(0.75);
+  await volume.press("Home");
+  await expect.poll(async () => (await evidence(page)).volume).toBe(0);
+  await expect(volume).toHaveAttribute("aria-valuetext", "Off");
+  await expect(panel.locator("[data-volume-number]")).toHaveText("Off");
+  await volume.press("End");
+  await expect.poll(async () => (await evidence(page)).volume).toBe(1);
+  // A level set elsewhere (the hidden listening page has its own slider) reaches the control.
+  await page.evaluate(() => window.siteSound.setVolume(0.35));
+  await expect(volume).toHaveAttribute("aria-valuetext", "35%");
+  await page.evaluate(() => window.siteSound.setVolume(1));
+
+  // Style: one tab stop; arrows move and choose.
+  await style("Photoreal").focus();
+  await page.keyboard.press("ArrowRight");
   await expect.poll(async () => (await evidence(page)).gestures?.cues.detent).toBeGreaterThan(0);
-  await expect(style).toHaveAttribute("aria-valuetext", "Cosmic cel");
+  await expect(style("Cosmic cel")).toHaveAttribute("aria-checked", "true");
+  await expect(style("Cosmic cel")).toBeFocused();
   expect(await evidence(page)).toMatchObject({ musicOn: false, effectsOn: true, coastal: { theme: null, cached: [] } });
   expect(recordings).toEqual([]);
 
-  await style.press("Home");
+  await page.keyboard.press("Home");
+  await expect(style("Photoreal")).toHaveAttribute("aria-checked", "true");
   await player.click();
   await expect(player).toHaveAccessibleName("Pause music");
   await expect(player).toHaveAttribute("aria-pressed", "true");
   await expect.poll(async () => (await evidence(page)).coastal?.theme).toBe("realistic");
   expect(recordings).toContain("/assets/audio/coastal-score/realistic.mp3");
 
-  for (let i = 0; i < 3; i++) await style.press("ArrowRight");
-  await expect(style).toHaveAttribute("aria-valuetext", "Graphite noir");
+  await style("Graphite noir").click();
+  await expect(style("Graphite noir")).toHaveAttribute("aria-checked", "true");
   await expect(panel.locator("[data-art-piece]")).toHaveText("All the Windows Open");
   await expect.poll(async () => (await evidence(page)).coastal?.theme).toBe("all-the-windows-open");
   expect(recordings).toContain("/assets/audio/desk-records/all-the-windows-open.mp3");
