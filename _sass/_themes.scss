@@ -29,6 +29,8 @@
   --type-subheading: clamp(1.25rem, 1.5vw, 1.375rem);
   --type-reading: clamp(1rem, 0.18vw + 0.96rem, 1.06rem);
   --type-compact: 0.875rem;
+  // The floor for anything a visitor reads: the only size below --type-compact.
+  --type-fine: 0.75rem;
   --type-label: var(--type-compact);
   --type-meta: var(--type-compact);
   --type-body: var(--type-reading);

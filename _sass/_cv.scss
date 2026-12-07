@@ -26,7 +26,7 @@ a.btncv {
   text-decoration: none;
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: var(--type-fine);
   text-align: center;
   vertical-align: middle;
   text-transform: uppercase;
@@ -270,7 +270,7 @@ a.btncv:focus-visible {
 
 p.location {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--type-fine);
   white-space: nowrap;
 }
 
@@ -310,6 +310,7 @@ p.location {
 
 .cv .date-column .location {
   margin-bottom: 0;
+  font-size: var(--type-fine);
   text-align: left;
   white-space: normal;
 }
@@ -583,13 +584,13 @@ td.list-group-level {
 }
 
 td.list-group-school {
-  font-size: 0.7rem;
+  font-size: var(--type-fine);
   padding-left: 0.5rem;
   text-align: center;
 }
 
 p.list-group-time {
-  font-size: 0.7rem;
+  font-size: var(--type-fine);
   padding-left: 0.5rem;
 }
 
@@ -598,7 +599,7 @@ p.list-group-time {
   display: flex;
   flex-wrap: wrap;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   gap: 0.3rem 0.45rem;
   letter-spacing: 0;

@@ -324,6 +324,7 @@ html.cinematic-live .case-scroll-hero:not(.is-static) .case-step {
     position: sticky;
     top: 6rem;
     max-height: calc(100vh - 8rem);
+    max-height: calc(100dvh - 8rem);
     overflow: auto;
   }
   .project-detail article > .row,

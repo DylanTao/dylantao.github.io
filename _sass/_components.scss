@@ -657,7 +657,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
     border-radius: var(--md-lite-radius-pill);
     background: var(--md-lite-state-muted);
     color: var(--global-text-color-light);
-    font-size: 0.72rem;
+    font-size: var(--type-fine);
     line-height: 1;
     opacity: 0.78;
     pointer-events: none;
@@ -1419,7 +1419,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
   background: color-mix(in srgb, var(--global-card-bg-color) 86%, transparent);
   color: var(--global-theme-color);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -1631,7 +1631,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
   text {
     fill: var(--global-text-color);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-anchor: middle;
@@ -1751,7 +1751,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
     border-radius: var(--md-lite-radius-pill);
     color: var(--global-theme-color);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
     font-weight: 600;
   }
 
@@ -1764,7 +1764,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
   small {
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
     line-height: 1.35;
   }
 }
@@ -1794,7 +1794,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
     margin-top: 0.45rem;
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: var(--type-fine);
   }
 }
 
@@ -1818,7 +1818,7 @@ html.site-motion-ready .hoverable.site-visible:hover {
 
   > strong,
   > small {
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
     line-height: 1;
   }
 
@@ -2550,7 +2550,7 @@ body:has(.hci-spooder-hero) #back-to-top {
     background: rgba(8, 12, 16, 0.66);
     color: #ffffff;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1.25;
   }
@@ -3181,6 +3181,7 @@ html[data-theme="dark"] {
 
 .news {
   min-height: max(22rem, calc(100vh - 24rem));
+  min-height: max(22rem, calc(100dvh - 24rem));
 }
 
 .news-timeline-item {
@@ -3233,7 +3234,7 @@ html[data-theme="dark"] {
   background: rgba(var(--global-accent-rgb), 0.07);
   color: var(--global-theme-color);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   margin-right: 0.45rem;
   text-transform: uppercase;
@@ -3597,7 +3598,7 @@ html[data-theme="dark"] {
 
       i::before {
         color: var(--global-text-color);
-        transition-property: all 0.2s ease-in-out;
+        transition: color 0.2s ease-in-out;
       }
 
       &:hover {

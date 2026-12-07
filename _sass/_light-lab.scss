@@ -274,7 +274,7 @@
     text {
       fill: var(--global-text-color-light);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--type-fine);
       font-variant-numeric: tabular-nums;
     }
   }
@@ -329,7 +329,7 @@
   .light-lab-end-label {
     fill: var(--global-text-color);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--type-fine);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -408,7 +408,7 @@
     left: 0.3rem;
     bottom: 0.25rem;
     padding: 0 0.3rem;
-    font-size: 0.72rem;
+    font-size: var(--type-fine);
   }
 
   // The reference sits under the race, its caption beside it.

@@ -508,6 +508,7 @@ nav[data-toggle="toc"] {
   top: 5rem;
   z-index: 1;
   max-height: calc(100vh - 6.5rem);
+  max-height: calc(100dvh - 6.5rem);
   overflow-y: auto;
   padding: 0.78rem 0.62rem 0.85rem;
   border: 1px solid var(--global-divider-color);
@@ -524,7 +525,7 @@ nav[data-toggle="toc"] {
   color: var(--global-text-color-light);
   content: "Sections";
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -694,7 +695,7 @@ ninja-keys::part(ninja-selected) {
 .search-modal-shortcut {
   flex: 0 0 auto;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--type-fine);
   text-transform: uppercase;
 }
 

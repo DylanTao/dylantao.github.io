@@ -259,14 +259,31 @@ html.cinematic-live .case-scroll-hero:not(.is-static) .case-step.is-active {
       margin-top: 0;
     }
 
+    // A lens out of view steps back by tone, not by fading: it loses its card surface, shadow and
+    // ink heading, while its sentences keep the readable soft ink. The lens in view keeps all three.
+    .home-motion-detail:not(.is-active) {
+      border-color: color-mix(in srgb, var(--home-line) 70%, transparent);
+      background: transparent;
+      box-shadow: none;
+
+      // Large type needs 3:1; the heading recedes furthest while staying above it.
+      h3 {
+        color: color-mix(in srgb, var(--home-muted) 80%, var(--global-bg-color));
+      }
+
+      .home-motion-detail-label,
+      .home-motion-detail-link,
+      .home-motion-detail-note-label {
+        color: var(--home-muted);
+      }
+    }
+
     .home-motion-detail {
       grid-template-columns: 1fr;
-      opacity: 0.42;
       transform: translateY(6px);
     }
 
     .home-motion-detail.is-active {
-      opacity: 1;
       transform: none;
     }
 

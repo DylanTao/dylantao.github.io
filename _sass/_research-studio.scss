@@ -196,7 +196,7 @@
   }
   .home-work-meta {
     flex-wrap: wrap;
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
   }
 }
 
@@ -492,6 +492,7 @@
     position: sticky;
     top: 5.5rem;
     max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

@@ -132,7 +132,7 @@
     background: var(--global-card-bg-color);
     color: var(--global-theme-color);
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     letter-spacing: 0.04em;
     line-height: 1;
@@ -462,7 +462,7 @@
       color: var(--global-theme-color);
       content: "→";
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: var(--type-fine);
       line-height: 1;
     }
   }

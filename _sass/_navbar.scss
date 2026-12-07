@@ -113,7 +113,7 @@
     background: rgba(var(--global-accent-rgb), 0.045);
     color: color-mix(in srgb, var(--global-theme-color) 76%, var(--global-text-color));
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1;
   }
@@ -235,7 +235,7 @@
 
       i::before {
         color: var(--global-text-color);
-        transition-property: all 0.2s ease-in-out;
+        transition: color 0.2s ease-in-out;
       }
 
       &:hover {
@@ -276,7 +276,9 @@
     height: 2px;
     background-color: var(--global-text-color);
     border-radius: 1px;
-    transition: all 0.2s;
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
   }
 
   .top-bar {

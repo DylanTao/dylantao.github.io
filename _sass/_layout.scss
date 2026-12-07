@@ -469,6 +469,7 @@ body.sticky-bottom-footer {
 @media (min-width: 768px) and (max-width: 1599.98px), (min-width: 768px) and (max-aspect-ratio: 1 / 1) {
   .section-reading-aid-mobile-dock {
     top: clamp(7rem, 54vh, calc(100vh - 8rem));
+    top: clamp(7rem, 54vh, calc(100dvh - 8rem));
     right: 0;
     bottom: auto;
     transform: none;
@@ -558,6 +559,7 @@ body.sticky-bottom-footer {
     display: block;
     width: var(--section-reading-aid-width);
     max-height: min(calc(100vh - 10.5rem), var(--section-reading-aid-visible-height, calc(100vh - 10.5rem)));
+    max-height: min(calc(100dvh - 10.5rem), var(--section-reading-aid-visible-height, calc(100dvh - 10.5rem)));
     overflow: hidden;
     opacity: 0;
     pointer-events: none;

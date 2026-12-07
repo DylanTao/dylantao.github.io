@@ -419,7 +419,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
 
 .rejection-badge-title {
   color: var(--global-text-color);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.12;
   overflow-wrap: anywhere;
@@ -435,7 +435,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
   background: color-mix(in srgb, var(--global-card-bg-color) 70%, transparent);
   font-family: var(--font-mono);
   color: var(--global-theme-color);
-  font-size: 0.58rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1;
   padding: 0.08rem 0.28rem;
@@ -443,7 +443,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
 
 .rejection-badge-short {
   color: var(--global-text-color-light);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.22;
 }
@@ -468,14 +468,14 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
   span {
     color: var(--global-theme-color);
     font-family: var(--font-mono);
-    font-size: 0.82em;
+    font-size: var(--type-fine);
   }
 }
 
 .rejection-badge-paper {
   color: var(--global-text-color) !important;
   font-family: var(--font-mono);
-  font-size: 0.7rem !important;
+  font-size: var(--type-fine) !important;
 }
 
 .rejection-badge-meta {
@@ -492,7 +492,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
     border-radius: 999px;
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1.15;
     padding: 0.25rem 0.42rem;
@@ -556,7 +556,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
   em {
     min-width: 0;
     color: var(--global-text-color);
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
     font-style: normal;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -566,7 +566,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
     display: inline;
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -577,7 +577,7 @@ html[data-theme="dark"] .rejection-badge.rejection-badge-pinned {
     justify-self: end;
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1.1;
   }
@@ -661,7 +661,7 @@ html[data-theme="dark"] .rejection-xp-ledger-item {
   p:not(.rejection-wall-kicker) {
     margin: 0.16rem 0 0;
     color: var(--global-text-color-light);
-    font-size: 0.7rem;
+    font-size: var(--type-compact);
     line-height: 1.3;
   }
 }
@@ -786,13 +786,13 @@ html[data-theme="dark"] .rejection-xp-ledger-item {
 .failure-xp-count-separator,
 .failure-xp-count-next {
   color: var(--global-text-color-light);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
 }
 
 .failure-xp-count-unit {
   color: var(--global-text-color-light);
-  font-size: 0.64rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -887,6 +887,7 @@ html[data-theme="dark"] .rejection-xp-ledger-item {
     small {
       grid-column: 1 / -1;
       color: var(--global-text-color-light);
+      font-size: var(--type-fine);
       line-height: 1.35;
     }
   }
@@ -1219,7 +1220,7 @@ body.rejection-meme-viewer-open {
 .publication-spooder-cta-kicker {
   color: var(--global-theme-color) !important;
   font-family: var(--font-mono);
-  font-size: 0.68rem !important;
+  font-size: var(--type-fine) !important;
   font-weight: 600;
   line-height: 1.2;
   text-transform: uppercase;
@@ -1281,6 +1282,7 @@ body.rejection-meme-viewer-open {
   min-width: 0;
   width: calc(100% + var(--scholar-lens-right-bleed, 0px));
   max-height: calc(100vh - 5.8rem);
+  max-height: calc(100dvh - 5.8rem);
   margin-right: calc(var(--scholar-lens-right-bleed, 0px) * -1);
   overflow: auto;
   border: 1px solid color-mix(in srgb, var(--global-divider-color) 76%, rgba(255, 255, 255, 0.36));
@@ -1380,7 +1382,7 @@ html[data-theme="dark"] .scholar-lens-card {
   padding-top: 0.58rem;
   border-top: 1px solid color-mix(in srgb, var(--global-divider-color) 72%, transparent);
   color: color-mix(in srgb, var(--global-text-color-light) 86%, transparent);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   line-height: 1.42;
 
   a {
@@ -1504,7 +1506,7 @@ html[data-theme="dark"] .scholar-lens-card {
     small {
       color: var(--global-text-color-light);
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: var(--type-fine);
       font-weight: 600;
     }
   }
@@ -1522,7 +1524,7 @@ html[data-theme="dark"] .scholar-lens-card {
   gap: 0.7rem;
   color: var(--global-text-color-light);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.2;
   text-transform: uppercase;
@@ -1600,7 +1602,7 @@ html[data-theme="dark"] .scholar-lens-card {
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -1676,7 +1678,7 @@ html[data-theme="dark"] .scholar-lens-card {
 .scholar-lens-year-count,
 .scholar-lens-year-label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
@@ -1756,7 +1758,7 @@ html[data-theme="dark"] .scholar-lens-card {
   border: 1px solid color-mix(in srgb, var(--global-theme-color) 32%, var(--global-divider-color));
   background: color-mix(in srgb, var(--global-card-bg-color) 88%, var(--global-accent-soft));
   color: var(--global-theme-color);
-  font-size: 0.66rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   box-shadow: 0 0.18rem 0.46rem rgba(var(--global-shadow-rgb), 0.08);
 }
@@ -1845,13 +1847,18 @@ html[data-theme="dark"] .scholar-lens-card {
         object-fit: contain;
       }
 
+      // The title is the largest line in an entry; who wrote it, where it appeared and any note
+      // step down beneath it (the homepage section sets its own, calmer sizes over these).
       .title {
+        font-size: 1.0625rem;
         font-weight: 600;
         line-height: 1.32;
         overflow-wrap: anywhere;
       }
 
       .author {
+        font-size: 0.9375rem;
+        line-height: 1.5;
         overflow-wrap: anywhere;
 
         a {
@@ -1881,6 +1888,9 @@ html[data-theme="dark"] .scholar-lens-card {
       }
 
       .periodical {
+        color: var(--global-text-color-light);
+        font-size: var(--type-compact);
+        line-height: 1.45;
         overflow-wrap: anywhere;
       }
 
@@ -1895,6 +1905,7 @@ html[data-theme="dark"] .scholar-lens-card {
           padding-top: 0.25rem;
           padding-bottom: 0.25rem;
           margin-left: 0;
+          font-size: var(--type-fine);
           font-weight: 600;
           transition:
             background-color var(--motion-standard),
@@ -1942,11 +1953,7 @@ html[data-theme="dark"] .scholar-lens-card {
         max-height: 0px;
         overflow: hidden;
         text-align: justify;
-        transition-property: 0.15s ease;
-        -moz-transition: 0.15s ease;
-        -ms-transition: 0.15s ease;
-        -o-transition: 0.15s ease;
-        transition: all 0.15s ease;
+        transition: max-height 0.15s ease;
 
         p {
           line-height: 1.4em;
@@ -1962,11 +1969,7 @@ html[data-theme="dark"] .scholar-lens-card {
 
       .hidden.open {
         max-height: 100em;
-        transition-property: 0.15s ease;
-        -moz-transition: 0.15s ease;
-        -ms-transition: 0.15s ease;
-        -o-transition: 0.15s ease;
-        transition: all 0.15s ease;
+        transition: max-height 0.15s ease;
       }
 
       div.abstract.hidden {
@@ -2062,7 +2065,7 @@ html[data-theme="dark"] .scholar-lens-card {
   background: var(--md-lite-surface-container, color-mix(in srgb, var(--global-card-bg-color) 86%, var(--md-lite-state-muted)));
   color: var(--md-lite-on-surface-variant, var(--global-text-color-light));
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.1;
   padding: 0.22rem 0.5rem;
@@ -2099,6 +2102,17 @@ a.publication-lens-chip-venue:focus-visible {
 
 .publication-lens-chip-format {
   opacity: 0.82;
+}
+
+// At the type floor a full row of five labels still fits one phone line when the pills sit closer.
+@media (max-width: 575px) {
+  .publication-lens-chips {
+    gap: 0.25rem;
+  }
+
+  .publication-lens-chip {
+    padding-inline: 0.36rem;
+  }
 }
 
 // An animated preview plays by itself while it is on screen (assets/js/preview-motion.mjs). The
@@ -2234,7 +2248,7 @@ a.publication-lens-chip-venue:focus-visible {
 
 .publication-why-cite summary i {
   color: var(--global-text-color-light);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   transition: transform var(--motion-standard);
 }
 
@@ -2249,7 +2263,7 @@ a.publication-lens-chip-venue:focus-visible {
 .publication-why-cite-meta {
   color: var(--global-text-color-light);
   font-family: var(--font-mono);
-  font-size: 0.67rem;
+  font-size: var(--type-fine);
   text-align: right;
 }
 
@@ -2277,7 +2291,7 @@ a.publication-lens-chip-venue:focus-visible {
 .publication-why-cite-grid span {
   color: var(--global-text-color-light);
   font-family: var(--font-mono);
-  font-size: 0.67rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -2626,7 +2640,7 @@ a.publication-lens-chip-venue:focus-visible {
     margin: 0.06rem 0 0.28rem;
 
     h3 {
-      font-size: 0.74rem;
+      font-size: var(--type-fine);
     }
 
     p {
@@ -2688,7 +2702,7 @@ a.publication-lens-chip-venue:focus-visible {
 
   .rejection-wall-credit {
     display: none;
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
     padding-right: 0;
   }
 
@@ -2709,7 +2723,7 @@ a.publication-lens-chip-venue:focus-visible {
     margin-bottom: 0.1rem;
     color: var(--global-theme-color);
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1.2;
     text-transform: uppercase;
@@ -2720,7 +2734,7 @@ a.publication-lens-chip-venue:focus-visible {
   }
 
   .failure-xp-count {
-    font-size: 0.68rem;
+    font-size: var(--type-fine);
   }
 
   .failure-xp-track {
@@ -2737,15 +2751,15 @@ a.publication-lens-chip-venue:focus-visible {
     padding: 0.3rem 0.38rem;
 
     strong {
-      font-size: 0.66rem;
+      font-size: var(--type-fine);
     }
 
     em {
-      font-size: 0.62rem;
+      font-size: var(--type-fine);
     }
 
     small {
-      font-size: 0.56rem;
+      font-size: var(--type-fine);
     }
   }
 
@@ -3045,7 +3059,7 @@ a.publication-lens-chip-venue:focus-visible {
   margin: 0 0 0.26rem;
   color: var(--global-theme-color);
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3059,7 +3073,7 @@ a.publication-lens-chip-venue:focus-visible {
   margin: 0.72rem 0 0;
   color: var(--global-text-color-light);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--type-fine);
   font-weight: 600;
 
   > span {
@@ -3093,7 +3107,7 @@ a.publication-lens-chip-venue:focus-visible {
 .paper-constellation-future-note {
   margin: 0.45rem 0 0.68rem;
   color: var(--global-text-color-light);
-  font-size: 0.72rem;
+  font-size: var(--type-compact);
   line-height: 1.45;
 }
 
@@ -3244,7 +3258,7 @@ a.publication-lens-chip-venue:focus-visible {
     border-radius: 999px;
     background: var(--global-card-bg-color);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--type-fine);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -3395,14 +3409,14 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   text-wrap: balance;
 
   strong {
-    font-size: 0.69rem;
+    font-size: var(--type-fine);
     line-height: 1.14;
   }
 
   small {
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.56rem;
+    font-size: var(--type-fine);
     line-height: 1.15;
   }
 }
@@ -3454,7 +3468,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     background: color-mix(in srgb, var(--global-card-bg-color) 94%, transparent);
     color: var(--global-text-color-light);
     font-family: var(--font-mono);
-    font-size: 0.48rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     line-height: 1.1;
     white-space: nowrap;
@@ -3528,7 +3542,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   article p:not(.paper-constellation-detail-kicker) {
     margin: 0.32rem 0 0;
     color: var(--global-text-color-light);
-    font-size: 0.74rem;
+    font-size: var(--type-compact);
     line-height: 1.5;
   }
 }
@@ -3548,7 +3562,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   p {
     margin: 0.2rem 0 0;
     color: var(--global-text-color-light);
-    font-size: 0.72rem;
+    font-size: var(--type-compact);
   }
 }
 
@@ -3568,7 +3582,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     border: 1px solid var(--global-divider-color);
     border-radius: 999px;
     color: var(--global-theme-color);
-    font-size: 0.65rem;
+    font-size: var(--type-fine);
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -3585,7 +3599,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   color: var(--global-text-color-light);
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--type-fine);
 
   &:hover {
     color: var(--global-theme-color);
@@ -3600,7 +3614,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
 .paper-constellation-credit {
   margin: 1.8rem 0 0;
   color: var(--global-text-color-light);
-  font-size: 0.65rem;
+  font-size: var(--type-fine);
   line-height: 1.55;
 
   a {
@@ -3739,7 +3753,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     gap: 0.3rem;
     align-items: center;
     font-family: var(--font-mono);
-    font-size: clamp(0.58rem, 2.6vw, 0.68rem);
+    font-size: var(--type-fine);
     font-weight: 600;
     letter-spacing: 0.03em;
     white-space: nowrap;
@@ -3764,7 +3778,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
         max-width: 19rem;
         margin: 0.14rem 0 0;
         color: var(--global-text-color-light);
-        font-size: 0.68rem;
+        font-size: var(--type-fine);
         line-height: 1.45;
       }
     }
@@ -3820,7 +3834,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     p {
       margin: 0;
       color: var(--global-text-color-light);
-      font-size: 0.64rem;
+      font-size: var(--type-fine);
       line-height: 1.4;
     }
 
@@ -3837,7 +3851,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
       background: color-mix(in srgb, var(--global-card-bg-color) 96%, transparent);
       color: var(--global-text-color-light);
       font-family: var(--font-mono);
-      font-size: 0.48rem;
+      font-size: var(--type-fine);
       font-weight: 600;
       line-height: 1.1;
       white-space: nowrap;
@@ -3856,7 +3870,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
       transform: translateY(-50%);
       color: var(--global-text-color-light);
       font-family: var(--font-mono);
-      font-size: 0.62rem;
+      font-size: var(--type-fine);
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -3920,7 +3934,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     small {
       color: var(--global-text-color-light);
       font-family: var(--font-mono);
-      font-size: 0.61rem;
+      font-size: var(--type-fine);
       line-height: 1.35;
     }
 
@@ -4033,7 +4047,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   .publication-view-button {
     padding-right: 0.45rem;
     padding-left: 0.45rem;
-    font-size: 0.7rem;
+    font-size: var(--type-fine);
   }
 
   .paper-constellation-heading p:last-child {

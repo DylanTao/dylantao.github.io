@@ -205,7 +205,7 @@ html[data-theme-mode="evening"] {
   gap: 0.15rem;
   min-height: 2.75rem;
   padding: 0.3rem 0.15rem;
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   text-align: center;
 }
 

@@ -228,7 +228,7 @@ html[data-theme="dark"] .home-story-rail ol {
   width: 100%;
   margin: 0;
   padding: 0.42rem 0.54rem 0.42rem 0.72rem;
-  font-size: 0.62rem;
+  font-size: var(--type-fine);
 }
 
 .home-story-rail[data-rail-compact]:hover,
@@ -252,13 +252,15 @@ html[data-theme="dark"] .home-story-rail ol {
   left: 0.34rem;
   width: 0.13rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--home-accent) 54%, transparent);
+  // Every tick reads at 3:1 or more against the rail in each mode and look (the soft ink is
+  // text-grade); the current section's tick is taller, wider and in the accent ink.
+  background: var(--home-muted);
   content: "";
-  opacity: 0.16;
   transform: scaleY(0.58);
   transition:
-    opacity var(--motion-standard),
-    transform var(--motion-standard);
+    background-color var(--motion-standard),
+    transform var(--motion-standard),
+    width var(--motion-standard);
 }
 
 .home-story-rail-link::after {
@@ -289,8 +291,12 @@ html[data-theme="dark"] .home-story-rail ol {
 
 .home-story-rail-link:hover::before,
 .home-story-rail-link.is-active::before {
-  opacity: 0.82;
+  background: currentColor;
   transform: scaleY(1);
+}
+
+.home-story-rail-link.is-active::before {
+  width: 0.22rem;
 }
 
 .home-story-rail-link:hover::after,
@@ -305,6 +311,31 @@ html[data-theme="dark"] .home-story-rail ol {
 @media (min-width: 1760px) and (min-aspect-ratio: 1 / 1) {
   .home-story-rail {
     display: block;
+  }
+
+  // Where the gutter holds them, the section names stay beside their ticks at rest instead of
+  // waiting for a hover. home.js marks a gutter too narrow for names with data-rail-compact, and
+  // the rail then keeps its collapsed form. At 1760 px the names leave 48 px before the content.
+  .home-story-rail:not([data-rail-compact]) {
+    width: 8.25rem;
+
+    .home-story-rail-link {
+      justify-content: flex-start;
+      width: 100%;
+      margin: 0;
+      padding: 0.3rem 0.5rem 0.3rem 0.95rem;
+      font-family: var(--font-ui);
+      font-size: var(--type-compact);
+      font-weight: 500;
+      line-height: 1.2;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    .home-story-rail-link.is-active {
+      color: var(--home-ink) !important;
+      font-weight: 600;
+    }
   }
 }
 
@@ -641,7 +672,7 @@ html[data-theme="dark"] .home-story-rail ol {
   margin-bottom: 0.35rem;
   color: var(--home-muted);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -2228,7 +2259,7 @@ html[data-theme="dark"] .home-artifact-mark {
   margin-top: 0.75rem;
   color: var(--home-muted) !important;
   font-family: var(--font-mono);
-  font-size: 0.73rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.35;
   text-decoration: none;
@@ -2441,7 +2472,7 @@ html[data-theme="dark"] .home-artifact-mark {
 .home-motion-mode span {
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.2;
   text-transform: uppercase;
@@ -2628,7 +2659,7 @@ html[data-theme="dark"] .home-artifact-mark {
 .home-motion-readout span {
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -2661,13 +2692,14 @@ html[data-theme="dark"] .home-artifact-mark {
   border-top: 1px solid var(--home-line);
 }
 
-.home-motion-exploring-copy span {
+.home-motion-exploring-copy .home-motion-exploring-kicker {
   display: block;
-  margin-bottom: 0.25rem;
+  margin: 0 0 0.25rem;
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
@@ -2690,10 +2722,14 @@ html[data-theme="dark"] .home-artifact-mark {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem 1.05rem;
   align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.home-motion-exploring-list > span {
+.home-motion-exploring-list > li {
   display: grid;
+  margin: 0;
   gap: 0.18rem;
   max-width: none;
   padding: 0.52rem 0 0.58rem;
@@ -2703,14 +2739,14 @@ html[data-theme="dark"] .home-artifact-mark {
 .home-motion-exploring-list small {
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.25;
   text-transform: uppercase;
 }
 
 .home-motion-exploring-list strong,
-.home-motion-exploring-list em {
+.home-motion-exploring-list p {
   font-size: 0.82rem;
   line-height: 1.42;
 }
@@ -2720,9 +2756,9 @@ html[data-theme="dark"] .home-artifact-mark {
   font-weight: 600;
 }
 
-.home-motion-exploring-list em {
+.home-motion-exploring-list p {
+  margin: 0;
   color: var(--home-muted);
-  font-style: normal;
 }
 
 .home-motion-detail {
@@ -2750,7 +2786,7 @@ html[data-theme="dark"] .home-artifact-mark {
   margin-bottom: 0.35rem;
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -2790,7 +2826,7 @@ html[data-theme="dark"] .home-artifact-mark {
 .home-recruiting-grid .home-recruiting-growth-label {
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-fine);
   font-weight: 600;
   line-height: 1.2;
   text-transform: uppercase;
@@ -2816,7 +2852,7 @@ html[data-theme="dark"] .home-artifact-mark {
 .home-motion-detail-notes span {
   color: var(--home-muted);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-fine);
   line-height: 1.55;
 }
 
@@ -3056,7 +3092,7 @@ html[data-theme="dark"] .home-artifact-mark {
     padding: 0;
     background: none;
     color: var(--global-text-color-light);
-    font-size: calc(var(--type-compact) * 0.846);
+    font-size: var(--type-fine);
     font-weight: 500;
 
     &::before {
@@ -3467,7 +3503,7 @@ html.home-motion-ready .home-reveal.home-visible {
   }
 
   .home-motion-mode span {
-    font-size: 0.64rem;
+    font-size: var(--type-fine);
   }
 
   .home-motion-mode strong {
@@ -3812,7 +3848,7 @@ html.home-motion-ready .home-reveal.home-visible {
   }
 
   .home-artifact-copy > span {
-    font-size: 0.72rem;
+    font-size: var(--type-fine);
   }
 
   .home-artifact-copy strong {

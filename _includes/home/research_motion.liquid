@@ -103,22 +103,22 @@
     {% if page.research_motion.exploring %}
       <div class="home-motion-exploring" aria-labelledby="{{ motion_section_id }}-exploring-title">
         <div class="home-motion-exploring-copy">
-          <span>Exploring</span>
+          <p class="home-motion-exploring-kicker">Exploring</p>
           <h3 id="{{ motion_section_id }}-exploring-title">{{ page.research_motion.exploring.title }}</h3>
           <p>{{ page.research_motion.exploring.intro }}</p>
         </div>
         {% if page.research_motion.exploring.items %}
-          <div class="home-motion-exploring-list">
+          <ul class="home-motion-exploring-list">
             {% for item in page.research_motion.exploring.items %}
-              <span>
+              <li>
                 {% if item.lens %}
                   <small>{{ item.lens }}</small>
                 {% endif %}
                 <strong>{{ item.title }}</strong>
-                <em>{{ item.text }}</em>
-              </span>
+                <p>{{ item.text }}</p>
+              </li>
             {% endfor %}
-          </div>
+          </ul>
         {% endif %}
       </div>
     {% endif %}

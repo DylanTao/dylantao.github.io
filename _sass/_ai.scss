@@ -202,7 +202,7 @@
 .ai-format-actions a span {
   color: var(--global-text-color-light);
   font-family: var(--font-mono);
-  font-size: 0.72em;
+  font-size: var(--type-fine);
 }
 
 .ai-format-actions a:hover,

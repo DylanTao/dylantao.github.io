@@ -170,7 +170,7 @@
   align-content: center;
   gap: 0.16rem;
   color: var(--global-text-color);
-  font-size: calc(var(--type-compact) * 0.85);
+  font-size: var(--type-fine);
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.15;
@@ -367,7 +367,7 @@ html[data-theme-mode="evening"] .navbar.navbar-light .site-brand {
   }
   .brand-name-story {
     gap: 0;
-    font-size: calc(var(--type-compact) * 0.85);
+    font-size: var(--type-fine);
     line-height: 1.06;
   }
 }
@@ -389,7 +389,7 @@ html[data-theme-mode="evening"] .navbar.navbar-light .site-brand {
     font-size: 0.875rem;
   }
   .brand-name-story {
-    font-size: calc(var(--type-compact) * 0.82);
+    font-size: var(--type-fine);
   }
 }
 @media (max-width: 374.98px) {

@@ -204,7 +204,7 @@
   text {
     fill: var(--rhythm-muted);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--type-fine);
   }
   rect[data-rhythm-slot] {
     transition:
