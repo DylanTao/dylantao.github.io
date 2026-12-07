@@ -80,7 +80,35 @@
     };
     const wrap01 = (value) => value - Math.floor(value);
     const cssVar = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
-    const colorParser = document.createElement("canvas").getContext("2d");
+    const colorParser = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    // The drawing styles (html[data-art-style]) derive these colors with var() and color-mix(),
+    // which a canvas cannot parse: resolve them through the page once per palette and read the
+    // pixel back as rgba(). Plain hex and rgb() values pass through unchanged.
+    const resolvedColors = new Map();
+    const colorVar = (name, fallback) => {
+      const value = cssVar(name, fallback);
+      if (/^(#[0-9a-f]{3,8}|rgba?\([^()]*\))$/i.test(value)) return value;
+      if (!colorParser || !document.body) return fallback;
+      const key = `${value}|${root.getAttribute("data-art-style")}|${root.getAttribute("data-theme")}|${root.getAttribute("data-theme-mode")}`;
+      if (resolvedColors.has(key)) return resolvedColors.get(key);
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none";
+      probe.style.color = fallback;
+      probe.style.color = value;
+      document.body.appendChild(probe);
+      const computed = getComputedStyle(probe).color;
+      probe.remove();
+      colorParser.clearRect(0, 0, 1, 1);
+      colorParser.fillStyle = fallback;
+      colorParser.fillStyle = computed;
+      colorParser.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = colorParser.getImageData(0, 0, 1, 1).data;
+      colorParser.clearRect(0, 0, 1, 1);
+      const resolved = `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 1000) / 1000})`;
+      if (resolvedColors.size > 64) resolvedColors.clear();
+      resolvedColors.set(key, resolved);
+      return resolved;
+    };
     const transparentColor = (color) => {
       if (!colorParser) return "transparent";
 
@@ -123,16 +151,16 @@
     });
 
     const palette = () => ({
-      bgA: cssVar("--research-motion-bg-a", "#fffefa"),
-      bgB: cssVar("--research-motion-bg-b", "rgba(160, 214, 241, 0.38)"),
-      bgC: cssVar("--research-motion-bg-c", "#f7fbf8"),
-      lineA: cssVar("--research-motion-line-a", "#338bc0"),
-      lineB: cssVar("--research-motion-line-b", "#f07a38"),
-      lineC: cssVar("--research-motion-line-c", "#3b9b7d"),
-      dot: cssVar("--research-motion-dot", "#1f72aa"),
-      glow: cssVar("--research-motion-glow", "rgba(51, 139, 192, 0.11)"),
-      ink: cssVar("--global-text-color", "#23282a"),
-      muted: cssVar("--global-text-color-light", "#5d6565"),
+      bgA: colorVar("--research-motion-bg-a", "#fffefa"),
+      bgB: colorVar("--research-motion-bg-b", "rgba(160, 214, 241, 0.38)"),
+      bgC: colorVar("--research-motion-bg-c", "#f7fbf8"),
+      lineA: colorVar("--research-motion-line-a", "#338bc0"),
+      lineB: colorVar("--research-motion-line-b", "#f07a38"),
+      lineC: colorVar("--research-motion-line-c", "#3b9b7d"),
+      dot: colorVar("--research-motion-dot", "#1f72aa"),
+      glow: colorVar("--research-motion-glow", "rgba(51, 139, 192, 0.11)"),
+      ink: colorVar("--global-text-color", "#23282a"),
+      muted: colorVar("--global-text-color-light", "#5d6565"),
     });
 
     const plotBounds = () => {

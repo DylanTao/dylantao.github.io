@@ -554,6 +554,15 @@ html[data-art-style]:not([data-art-style="realistic"]) {
   --global-surface-container-color: color-mix(in srgb, var(--hour-sheet) 40%, var(--world-sheet));
   --global-nav-bg-color: color-mix(in srgb, var(--global-bg-color) 89%, transparent);
   --global-primary-color: var(--world-ink);
+  // Cards and raised panels lift off the look's paper instead of keeping the hour's
+  // white (light) or blue-gray (dark), which read as cold boxes with hard edges.
+  --global-card-bg-color: color-mix(in srgb, var(--hour-sheet) 82%, var(--world-sheet));
+  --global-surface-container-high-color: color-mix(in srgb, var(--hour-sheet) 28%, var(--world-sheet));
+  // The research sketch paints its own ground from these (assets/js/research-motion.js).
+  --research-motion-bg-a: var(--global-card-bg-color);
+  --research-motion-bg-b: color-mix(in srgb, var(--global-primary-color) 10%, transparent);
+  --research-motion-bg-c: var(--global-surface-container-low-color);
+  --research-motion-glow: color-mix(in srgb, var(--global-primary-color) 7%, transparent);
   &[data-theme-mode="morning"] {
     --hour-sheet: #fff6eb;
   }
@@ -565,7 +574,18 @@ html[data-art-style]:not([data-art-style="realistic"]) {
     --hour-sheet: #111c22;
     --world-sheet: var(--world-night);
     --global-primary-color: var(--world-lamp);
+    // By night the night sheet is the lighter end, so a card sits nearer to it than the page.
+    --global-card-bg-color: color-mix(in srgb, var(--hour-sheet) 56%, var(--world-sheet));
   }
+}
+// Home surfaces that mix in a literal white, and the sketch stage's sky and mint washes.
+html[data-art-style]:not([data-art-style="realistic"]):not([data-theme="dark"]) .home-page {
+  --home-paper: color-mix(in srgb, var(--global-card-bg-color) 92%, var(--global-bg-color));
+  --home-paper-warm: color-mix(in srgb, var(--global-card-bg-color) 84%, var(--global-primary-container-color));
+}
+html[data-art-style]:not([data-art-style="realistic"]) .home-motion-stage {
+  --home-sky: color-mix(in srgb, var(--global-primary-color) 26%, var(--global-card-bg-color));
+  --home-mint: color-mix(in srgb, var(--global-primary-color) 16%, var(--global-card-bg-color));
 }
 html[data-art-style="print"] :is(main, [role="main"], article) h2 {
   font-variant-caps: small-caps;

@@ -299,6 +299,12 @@ body:has(.coastal-page-footer) #back-to-top:not(.hidden) {
   text-align: left;
   margin-inline: 0;
 }
+// The stills carry the noon sky's own white along their top edge, and the live sky keeps a pale
+// band of haze there. On a drawn look's tinted paper either one meets the page in a line, so the
+// shore's top third dissolves into the paper instead (Sirui, 2026-12-06).
+html[data-art-style]:not([data-art-style="realistic"]) footer.coastal-page-footer .footer-coast__scene {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+}
 .coastal-miniature {
   // Rise beside Connect's heading: the model's top meets the kicker (Sirui, 2026-10-24).
   margin: -3.5rem 0 0;

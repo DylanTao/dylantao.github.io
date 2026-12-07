@@ -22,6 +22,29 @@ const automated = Boolean(navigator.webdriver) && !/[?&]cinematic=live(?:&|$)/.t
 // Page backgrounds (_sass/_themes.scss), for the haze when the page's CSS is absent (poster renders).
 const PAGE = { morning: 0xfffaf7, noon: 0xfffefa, afternoon: 0xfbfaf7, evening: 0x111c22 };
 const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
+// The page color as an sRGB "rgb()" string. The drawing styles (html[data-art-style]) set
+// --global-bg-color with color-mix(), which neither the hex test nor THREE.Color can read, so the
+// sky used to dissolve into the hour's white or ink instead of the look's paper.
+let pageProbe;
+const resolvePageColor = (value) => {
+  if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+  if (!value || !document.body) return null;
+  pageProbe ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!pageProbe) return null;
+  const probe = document.createElement("span");
+  probe.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none";
+  probe.style.color = value;
+  if (!probe.style.color) return null;
+  document.body.appendChild(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  pageProbe.clearRect(0, 0, 1, 1);
+  pageProbe.fillStyle = "#000";
+  pageProbe.fillStyle = computed;
+  pageProbe.fillRect(0, 0, 1, 1);
+  const [r, g, b] = pageProbe.getImageData(0, 0, 1, 1).data;
+  return `rgb(${r}, ${g}, ${b})`;
+};
 const minuteNow = (date = new Date()) => date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
 
 // The coast's look for a minute of today on La Jolla's sun (la-jolla-sun.mjs, sky-look.mjs): the
@@ -478,7 +501,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     }
     // The page color behind the transparent canvas.
     const page = getComputedStyle(root).getPropertyValue("--global-bg-color").trim();
-    pageColor.set(/^#[0-9a-f]{6}$/i.test(page) ? page : (PAGE[selected] ?? PAGE.noon));
+    pageColor.set(resolvePageColor(page) ?? PAGE[selected] ?? PAGE.noon);
     sky?.set(theme, sunNow, { page: pageColor, keyDir, anchor: selected });
     if (scene.fog) {
       // The coast's back fades into the air the hills stand in: the page, lifted so the output
@@ -821,7 +844,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   const themeObserver = new MutationObserver(syncTheme);
   observer.observe(surface);
   resizer.observe(surface);
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme-mode", "data-theme"] });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme-mode", "data-theme", "data-art-style"] });
   window.addEventListener("siteTimeChange", syncTheme);
   // While the site follows the clock the sun keeps moving: relight the coast each minute it shows.
   const clockTimer = window.setInterval(() => {
