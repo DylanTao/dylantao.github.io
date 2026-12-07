@@ -3,6 +3,8 @@
 // of each hour's bed, to a WAV file, a spectrogram and a row of measurements.
 //
 //   node bin/render_site_sound.cjs [outDir] [--bed=90] [--only=open,switch-on] [--modes=noon,evening,day]
+//   node bin/render_site_sound.cjs [outDir] --interface [--tuning=before] [--only=latch]   (see "--interface" below)
+//   node bin/render_site_sound.cjs [outDir] --sheets=<beforeDir>,<afterDir>
 //
 // Besides each sound it writes "day": the four hours in turn, about 22 seconds each, each hour's bed with
 // a visitor's gestures over it (the key announced, a row of links pointed at, a card opened, a switch,
@@ -30,7 +32,12 @@ const option = Object.fromEntries(
     })
 );
 const bedSeconds = Number(option.bed ?? 90);
-const types = { ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8" };
+const types = {
+  ".mp3": "audio/mpeg",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+};
 
 function wav(channels, sampleRate) {
   const frames = channels[0].length,
@@ -88,8 +95,8 @@ function magnitudes(frame) {
 // A spectrogram on a logarithmic pitch axis from 55 Hz to 7 kHz: one octave is the same height
 // everywhere, so a note and its overtones read as they would on a stave. Brightness is level over
 // 72 dB; faint grid lines mark the octaves of A.
-function spectrogram(samples, sampleRate, { width = 900, height = 360, size = 4096 } = {}) {
-  const hop = Math.max(64, Math.floor((samples.length - size) / width)),
+function spectrogram(samples, sampleRate, { width = 900, height = 360, size = 4096, minHop = 64 } = {}) {
+  const hop = Math.max(minHop, Math.floor((samples.length - size) / width)),
     window = Float64Array.from({ length: size }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (size - 1))),
     low = 55,
     high = 7040,
@@ -174,13 +181,495 @@ function measure(channels, sampleRate, expectedHz) {
   };
 }
 
+// ---------------------------------------------------------------------------------------------------
+// --interface: the sounds an ordinary visit makes (the press latch and the object foley in
+// gesture-foley.mjs), the instrument lab's interface events, and a homepage recording for reference.
+//
+//   node bin/render_site_sound.cjs <outDir> --interface [--tuning=before] [--only=latch,land-ceramic]
+//
+// Every sound goes through the same graph (engine.mjs buildGraph: dry -> limiter -> master) at the
+// default volume (1, so the master gain is MASTER.gain), and is measured at its output. Six numbers:
+//   peak     dBFS, the largest sample of either channel;
+//   rms      dBFS, over the sound's active span (from when its 5 ms envelope first comes within 40 dB of
+//            its loudest to when it last does), so a short knock and a long pour compare fairly;
+//   centroid Hz, the power-weighted mean frequency over the active span (Welch, 2048-point frames);
+//   above2k  percent of the span's power above 2 kHz (and under1k, percent below 1 kHz);
+//   fall40   ms from the loudest 5 ms to when that envelope falls 40 dB below it for good;
+//   attack   ms for the analytic (Hilbert) envelope to rise from 10 percent of its loudest to 90 percent
+//            of the first onset's crest (the highest point within 60 ms), so a figure reports its first note.
+// --tuning=before renders the same calls with the parameters kept in assets/js/sound/sound-lab.mjs, so the
+// pass can be compared with what shipped before it.
+
+// The visitor's calls, as gesture-foley play() arguments at times in seconds.
+function interfacePlan() {
+  const once = (args) => [{ at: 0.02, args }];
+  const held = (strength, seconds, kind = "pour") => {
+    const calls = [];
+    for (let t = 0.02; t < 0.02 + seconds; t += 1 / 60) calls.push({ at: +t.toFixed(4), args: [kind, strength, 0] });
+    return calls;
+  };
+  const items = [
+    { name: "latch", note: "any button press", calls: once(["latch"]), seconds: 0.6 },
+    { name: "detent", note: "art-style slider step (strength 0.5)", calls: once(["detent", 0.5]), seconds: 0.6 },
+    { name: "pet", note: "touching the companion", calls: once(["pet", 0.5]), seconds: 0.6 },
+  ];
+  for (const material of ["soft", "hard", "ceramic"])
+    for (const strength of [0.08, 0.3, 0.6])
+      items.push({
+        name: `land-${material}-${strength}`,
+        note: `land on ${material} at ${strength}`,
+        calls: once(["land", strength, 0, material]),
+        seconds: 0.6,
+      });
+  items.push({ name: "pour-0.2", note: "a thin pour held 2 s (fall: after the last call)", calls: held(0.2, 2), seconds: 2.6, releaseFrom: 2.02 });
+  items.push({ name: "pour-0.8", note: "a full pour held 2 s (fall: after the last call)", calls: held(0.8, 2), seconds: 2.6, releaseFrom: 2.02 });
+  items.push({
+    name: "rail",
+    note: "dragging a panel slider for 0.6 s (fall: after the last call)",
+    calls: held(0.5, 0.6, "rail"),
+    seconds: 1,
+    releaseFrom: 0.62,
+  });
+  items.push({
+    name: "drag",
+    note: "dragging the companion for 0.6 s (fall: after the last call)",
+    calls: held(0.5, 0.6, "drag"),
+    seconds: 1,
+    releaseFrom: 0.62,
+  });
+  items.push({ name: "throw", note: "throwing the companion (strength 0.6)", calls: once(["throw", 0.6, 0]), seconds: 0.6 });
+  items.push({ name: "drip", note: "one drip (strength 0.6)", calls: once(["drip", 0.6, 0]), seconds: 0.6 });
+  for (const [event, detail, name] of [
+    ["tap", {}, "tap"],
+    ["open", {}, "open"],
+    ["close", {}, "close"],
+    ["switch", { on: true }, "switch-on"],
+    ["point", { index: 2 }, "point-2"],
+  ])
+    items.push({ name: `engine-${name}`, note: `instrument lab ${event} (noon)`, event, detail, seconds: 3 });
+  return items;
+}
+
+// In-place complex radix-2 FFT (inverse when `inverse`), for the analytic envelope below.
+function fftInPlace(re, im, inverse = false) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let size = 2; size <= n; size <<= 1) {
+    const angle = ((inverse ? 2 : -2) * Math.PI) / size;
+    for (let start = 0; start < n; start += size)
+      for (let k = 0; k < size / 2; k++) {
+        const c = Math.cos(angle * k),
+          s = Math.sin(angle * k),
+          a = start + k,
+          b = a + size / 2,
+          tr = re[b] * c - im[b] * s,
+          ti = re[b] * s + im[b] * c;
+        re[b] = re[a] - tr;
+        im[b] = im[a] - ti;
+        re[a] += tr;
+        im[a] += ti;
+      }
+  }
+  if (inverse) for (let i = 0; i < n; i++) ((re[i] /= n), (im[i] /= n));
+}
+
+// The magnitude of the analytic signal (Hilbert transform): a true amplitude envelope, even for a
+// 170 Hz body whose short-window RMS would ripple with each cycle.
+function analyticEnvelope(mono) {
+  let n = 1;
+  while (n < mono.length) n <<= 1;
+  const re = new Float64Array(n),
+    im = new Float64Array(n);
+  re.set(mono);
+  fftInPlace(re, im);
+  for (let k = 1; k < n / 2; k++) ((re[k] *= 2), (im[k] *= 2));
+  for (let k = n / 2 + 1; k < n; k++) re[k] = im[k] = 0;
+  fftInPlace(re, im, true);
+  return Float64Array.from({ length: mono.length }, (_, i) => Math.hypot(re[i], im[i]));
+}
+
+function measureEffect(channels, sampleRate, releaseFrom = 0) {
+  const n = channels[0].length,
+    mono = Float32Array.from(channels[0], (v, i) => (v + channels[1][i]) / 2),
+    db = (value) => +(20 * Math.log10(Math.max(value, 1e-9))).toFixed(1);
+  let peak = 0;
+  for (const channel of channels) for (const v of channel) peak = Math.max(peak, Math.abs(v));
+  const squares = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) squares[i + 1] = squares[i] + mono[i] * mono[i];
+  const hop = Math.round(sampleRate * 0.0005);
+  const envelope = (seconds) => {
+    const width = Math.round(sampleRate * seconds),
+      values = [];
+    for (let start = 0; start + width <= n; start += hop) values.push(Math.sqrt((squares[start + width] - squares[start]) / width));
+    let top = 0;
+    for (let i = 1; i < values.length; i++) if (values[i] > values[top]) top = i;
+    return { width, values, top, max: values[top] || 0 };
+  };
+  // The first onset's own rise on the analytic envelope (1 ms smoothing): from 10 percent of the
+  // loudest to 90 percent of the highest point in the next 60 ms, so a three-note figure reports its
+  // first note and not its last.
+  const analytic = analyticEnvelope(mono),
+    smooth = Math.round(sampleRate * 0.001),
+    quick = [];
+  let running = 0;
+  for (let i = 0; i < n; i++) {
+    running += analytic[i] - (i >= smooth ? analytic[i - smooth] : 0);
+    quick.push(running / smooth);
+  }
+  const loudest = quick.reduce((a, b) => Math.max(a, b), 0),
+    rise = quick.findIndex((v) => v >= loudest * 0.1),
+    reach = Math.min(n, rise + Math.round(0.06 * sampleRate));
+  let crest = rise;
+  for (let i = rise; i < reach; i++) if (quick[i] > quick[crest]) crest = i;
+  let ninety = rise;
+  while (ninety < crest && quick[ninety] < quick[crest] * 0.9) ninety++;
+  const attack = (ninety - rise) / sampleRate;
+  const slow = envelope(0.005);
+  // A held sound (the pour) falls from when the hand stops, not from its loudest moment.
+  if (releaseFrom) {
+    const from = Math.floor((releaseFrom * sampleRate) / hop);
+    slow.top = Math.max(slow.top, Math.min(slow.values.length - 1, from));
+  }
+  let last = slow.top;
+  for (let i = slow.values.length - 1; i >= slow.top; i--)
+    if (slow.values[i] >= slow.max * 0.01) {
+      last = i;
+      break;
+    }
+  const onset = slow.values.findIndex((v) => v >= slow.max * 0.01),
+    start = onset * hop,
+    end = Math.min(n, last * hop + slow.width);
+  let square = 0;
+  for (const channel of channels) for (let i = start; i < end; i++) square += channel[i] * channel[i];
+  const size = 2048,
+    window = Float64Array.from({ length: size }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (size - 1))),
+    power = new Float64Array(size / 2),
+    frame = new Float64Array(size);
+  for (let from = start - size / 2; from < end; from += size / 4) {
+    for (let i = 0; i < size; i++) {
+      const at = from + i;
+      frame[i] = at >= start && at < end ? mono[at] * window[i] : 0;
+    }
+    const bins = magnitudes(frame);
+    for (let k = 0; k < bins.length; k++) power[k] += bins[k] * bins[k];
+  }
+  let total = 0,
+    weighted = 0,
+    high = 0,
+    low = 0;
+  for (let k = 1; k < power.length; k++) {
+    const hz = (k * sampleRate) / size;
+    if (hz < 20) continue;
+    total += power[k];
+    weighted += hz * power[k];
+    if (hz > 2000) high += power[k];
+    if (hz < 1000) low += power[k];
+  }
+  return {
+    peakDb: db(peak),
+    rmsDb: db(Math.sqrt(square / Math.max(1, channels.length * (end - start)))),
+    centroidHz: Math.round(weighted / Math.max(total, 1e-30)),
+    above2kPct: +((100 * high) / Math.max(total, 1e-30)).toFixed(1),
+    under1kPct: +((100 * low) / Math.max(total, 1e-30)).toFixed(1),
+    fall40Ms: Math.round(((last - slow.top) * hop * 1000) / sampleRate),
+    attackMs: +(attack * 1000).toFixed(1),
+  };
+}
+
+// A dB envelope strip (0 to -60 dB, lines at -20 and -40) on the spectrogram's time axis.
+function envelopeStrip(samples, sampleRate, { width, height = 110, size }) {
+  const hop = Math.max(8, Math.floor((samples.length - size) / width)),
+    png = new PNG({ width, height }),
+    half = Math.round(sampleRate * 0.0025);
+  let peak = 1e-9;
+  for (const v of samples) peak = Math.max(peak, Math.abs(v));
+  png.data.fill(18);
+  for (let i = 3; i < png.data.length; i += 4) png.data[i] = 255;
+  const paint = (x, y, [r, g, b]) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const o = (y * width + x) * 4;
+    png.data[o] = r;
+    png.data[o + 1] = g;
+    png.data[o + 2] = b;
+  };
+  for (const level of [-20, -40]) for (let x = 0; x < width; x += 3) paint(x, Math.round((-level / 60) * (height - 1)), [80, 80, 80]);
+  // A tick every 50 ms.
+  for (let ms = 0; ; ms += 50) {
+    const x = Math.round(((ms / 1000) * sampleRate - size / 2) / hop);
+    if (x >= width) break;
+    for (let y = 0; y < (ms % 250 ? 6 : 14); y++) paint(x, height - 1 - y, [120, 120, 120]);
+  }
+  for (let x = 0; x < width; x++) {
+    const centre = x * hop + size / 2;
+    let square = 0,
+      count = 0;
+    for (let i = Math.max(0, centre - half); i < Math.min(samples.length, centre + half); i++, count++) square += samples[i] * samples[i];
+    const level = 20 * Math.log10(Math.sqrt(square / Math.max(1, count)) / peak + 1e-9),
+      y = Math.round((Math.min(60, -level) / 60) * (height - 1));
+    for (let yy = y; yy < height; yy++) paint(x, yy, yy === y ? [255, 214, 120] : [70, 52, 30]);
+  }
+  return png;
+}
+
+// One sound's picture: spectrogram (55 Hz to 7 kHz, log; dotted lines at 1 and 2 kHz) over its envelope.
+function soundPanel(samples, sampleRate, { width = 640, size = 1024 } = {}) {
+  const spectrum = PNG.sync.read(spectrogram(samples, sampleRate, { width, height: 300, size, minHop: 8 })),
+    strip = envelopeStrip(samples, sampleRate, { width, size }),
+    png = new PNG({ width, height: spectrum.height + strip.height + 4 });
+  png.data.fill(0);
+  PNG.bitblt(spectrum, png, 0, 0, width, spectrum.height, 0, 0);
+  PNG.bitblt(strip, png, 0, 0, width, strip.height, 0, spectrum.height + 4);
+  for (const hz of [1000, 2000]) {
+    const y = Math.round((1 - Math.log(hz / 55) / Math.log(7040 / 55)) * (spectrum.height - 1));
+    for (let x = 0; x < width; x += 6) {
+      const o = (y * width + x) * 4;
+      png.data[o] = 90;
+      png.data[o + 1] = 200;
+      png.data[o + 2] = 255;
+    }
+  }
+  return png;
+}
+
+// Before on the left (grey bar), after on the right (orange bar), on the same time and pitch axes.
+function beforeAfterSheet(before, after, sampleRate, options) {
+  const left = soundPanel(before, sampleRate, options),
+    right = soundPanel(after, sampleRate, options),
+    gap = 20,
+    bar = 8,
+    png = new PNG({ width: left.width * 2 + gap, height: left.height + bar + 4 });
+  png.data.fill(255);
+  for (let x = 0; x < png.width; x++)
+    for (let y = 0; y < bar; y++) {
+      const o = (y * png.width + x) * 4,
+        colour = x < left.width ? [150, 150, 150] : x >= left.width + gap ? [235, 120, 40] : [255, 255, 255];
+      [png.data[o], png.data[o + 1], png.data[o + 2]] = colour;
+    }
+  PNG.bitblt(left, png, 0, 0, left.width, left.height, 0, bar + 4);
+  PNG.bitblt(right, png, 0, 0, right.width, right.height, left.width + gap, bar + 4);
+  return PNG.sync.write(png);
+}
+
+const unpack = (rendered) =>
+  rendered.channels.map((text) => {
+    const bytes = Buffer.from(text, "base64");
+    return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+  });
+
+async function renderInterfaceItem(page, item, tuning) {
+  return unpack(
+    await page.evaluate(
+      async ({ item, tuning }) => {
+        const pack = (data) => {
+          const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+          let text = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          return btoa(text);
+        };
+        // The same pseudo-random drip pitches and pour offsets on every render.
+        let seed = 0x2468ace;
+        Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+        const lab = tuning ? await import("/assets/js/sound/sound-lab.mjs") : null;
+        if (item.event) {
+          const [{ render }, score] = await Promise.all([import("/assets/js/sound/engine.mjs"), import("/assets/js/sound/score.mjs")]);
+          let notes = score.play(item.event, "noon", item.detail);
+          if (lab?.engineNotes) notes = lab.engineNotes(item.event, notes, tuning);
+          const { sampleRate, channels } = await render(notes, { seconds: item.seconds });
+          return { sampleRate, channels: channels.map(pack) };
+        }
+        const [{ buildGraph }, { createGestureFoley }] = await Promise.all([
+          import("/assets/js/sound/engine.mjs"),
+          import("/assets/js/sound/gesture-foley.mjs"),
+        ]);
+        const sampleRate = 44100,
+          context = new OfflineAudioContext(2, Math.ceil(item.seconds * sampleRate), sampleRate),
+          graph = buildGraph(context);
+        // gesture-foley only speaks on a running context; between suspensions an offline one says
+        // "suspended", so it is shown a view that says "running".
+        const running = new Proxy(context, {
+          get(target, key) {
+            if (key === "state") return "running";
+            const value = target[key];
+            return typeof value === "function" ? value.bind(target) : value;
+          },
+        });
+        const foley = createGestureFoley({ context: running, dry: graph.dry }, lab ? { tuning: lab.TUNINGS[tuning] } : {});
+        for (const { at, args } of item.calls)
+          context.suspend(at).then(() => {
+            try {
+              foley.play(...args);
+            } catch (error) {
+              console.error(`${item.name}: ${error.message}`);
+            } finally {
+              context.resume();
+            }
+          });
+        const buffer = await context.startRendering();
+        return { sampleRate, channels: [buffer.getChannelData(0), buffer.getChannelData(1)].map(pack) };
+      },
+      { item, tuning }
+    )
+  );
+}
+
+// A homepage recording's loudest ten seconds through the same dry bus at the default volume.
+async function renderMusicReference(page, file) {
+  const result = await page.evaluate(async (file) => {
+    const { buildGraph } = await import("/assets/js/sound/engine.mjs");
+    const bytes = await (await fetch(file)).arrayBuffer();
+    const decoded = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes);
+    const rate = decoded.sampleRate,
+      data = [...Array(decoded.numberOfChannels).keys()].map((c) => decoded.getChannelData(c));
+    const perSecond = [];
+    for (let s = 0; (s + 1) * rate <= decoded.length; s++) {
+      let square = 0;
+      for (const channel of data) for (let i = s * rate; i < (s + 1) * rate; i++) square += channel[i] * channel[i];
+      perSecond.push(square);
+    }
+    let best = 0,
+      bestSum = -1;
+    for (let s = 0; s + 10 <= perSecond.length; s++) {
+      const sum = perSecond.slice(s, s + 10).reduce((a, b) => a + b, 0);
+      if (sum > bestSum) [best, bestSum] = [s, sum];
+    }
+    const context = new OfflineAudioContext(2, 10 * 44100, 44100),
+      graph = buildGraph(context),
+      source = context.createBufferSource();
+    source.buffer = decoded;
+    source.connect(graph.dry);
+    source.start(0, best, 10);
+    const buffer = await context.startRendering();
+    const pack = (d) => {
+      const b = new Uint8Array(d.buffer, d.byteOffset, d.byteLength);
+      let text = "";
+      for (let i = 0; i < b.length; i += 0x8000) text += String.fromCharCode(...b.subarray(i, i + 0x8000));
+      return btoa(text);
+    };
+    return {
+      from: best,
+      seconds: +(decoded.length / rate).toFixed(1),
+      sampleRate: 44100,
+      channels: [buffer.getChannelData(0), buffer.getChannelData(1)].map(pack),
+    };
+  }, file);
+  const channels = unpack(result);
+  let peak = 0,
+    square = 0;
+  for (const channel of channels)
+    for (const v of channel) {
+      peak = Math.max(peak, Math.abs(v));
+      square += v * v;
+    }
+  const spectrum = measureEffect(channels, result.sampleRate);
+  return {
+    file,
+    from: result.from,
+    length: result.seconds,
+    peakDb: +(20 * Math.log10(peak)).toFixed(1),
+    rmsDb: +(10 * Math.log10(square / (channels.length * channels[0].length))).toFixed(1),
+    centroidHz: spectrum.centroidHz,
+    above2kPct: spectrum.above2kPct,
+    under1kPct: spectrum.under1kPct,
+  };
+}
+
+const MUSIC_FILES = [
+  "/assets/audio/desk-records/a-tugboat-for-two.mp3",
+  "/assets/audio/desk-records/all-the-windows-open.mp3",
+  "/assets/audio/coastal-score/watercolour.mp3",
+  "/assets/audio/coastal-score/print.mp3",
+];
+
+async function renderInterface(page, errors) {
+  const tuning = option.tuning || null,
+    only = option.only ? String(option.only).split(",") : null,
+    rows = [];
+  for (const item of interfacePlan()) {
+    if (only && !only.some((name) => item.name.includes(name))) continue;
+    const channels = await renderInterfaceItem(page, item, tuning);
+    fs.writeFileSync(path.join(outDir, `${item.name}.wav`), wav(channels, 44100));
+    const mono = Float32Array.from(channels[0], (v, i) => (v + channels[1][i]) / 2);
+    fs.writeFileSync(path.join(outDir, `${item.name}.png`), PNG.sync.write(soundPanel(mono, 44100, { size: item.seconds > 1 ? 2048 : 1024 })));
+    fs.writeFileSync(path.join(outDir, `${item.name}.f32`), Buffer.from(mono.buffer, mono.byteOffset, mono.byteLength));
+    rows.push({ name: item.name, note: item.note, ...measureEffect(channels, 44100, item.releaseFrom) });
+  }
+  const music = [];
+  if (option.music !== "0") for (const file of MUSIC_FILES) music.push(await renderMusicReference(page, file));
+  fs.writeFileSync(
+    path.join(outDir, "report.json"),
+    `${JSON.stringify({ rendered: new Date().toISOString(), tuning: tuning || "shipped", errors, sounds: rows, music }, null, 2)}\n`
+  );
+  const lines = [
+    `# Interface and object sounds (${tuning ? `tuning "${tuning}" from sound-lab.mjs` : "the shipped working tree"})`,
+    "",
+    `Rendered ${new Date().toISOString()} by \`node bin/render_site_sound.cjs <dir> --interface${tuning ? ` --tuning=${tuning}` : ""}\`.`,
+    "All through engine.mjs buildGraph (dry, limiter, master) at the default volume; measured at the output.",
+    "RMS is over the active span (within 40 dB of the loudest 5 ms); fall is from the loudest 5 ms to 40 dB below it; attack is 10 to 90 percent of the analytic envelope's first crest.",
+    "",
+    "| sound | when | peak dBFS | RMS dBFS | centroid Hz | > 2 kHz % | < 1 kHz % | fall 40 dB ms | attack ms |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...rows.map(
+      (r) =>
+        `| ${r.name} | ${r.note} | ${r.peakDb} | ${r.rmsDb} | ${r.centroidHz} | ${r.above2kPct} | ${r.under1kPct} | ${r.fall40Ms} | ${r.attackMs} |`
+    ),
+    "",
+    "## Music reference: the loudest ten seconds of each homepage record, same bus, same volume",
+    "",
+    "| recording | from s | peak dBFS | RMS dBFS | centroid Hz | > 2 kHz % |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ...music.map((m) => `| ${m.file.split("/").pop()} | ${m.from} | ${m.peakDb} | ${m.rmsDb} | ${m.centroidHz} | ${m.above2kPct} |`),
+    "",
+  ];
+  fs.writeFileSync(path.join(outDir, "report.md"), lines.join("\n"));
+  for (const r of rows)
+    console.log(
+      `${r.name.padEnd(20)} peak ${String(r.peakDb).padStart(6)}  rms ${String(r.rmsDb).padStart(6)}  centroid ${String(r.centroidHz).padStart(5)}  >2k ${String(r.above2kPct).padStart(5)}%  fall ${String(r.fall40Ms).padStart(4)} ms  attack ${r.attackMs} ms`
+    );
+  for (const m of music) console.log(`${m.file.split("/").pop().padEnd(28)} peak ${m.peakDb}  rms ${m.rmsDb} (loudest 10 s from ${m.from} s)`);
+}
+
+// --sheets=<beforeDir>,<afterDir>: before beside after for the sounds this pass changed.
+function writeSheets(beforeDir, afterDir) {
+  for (const [name, file, seconds] of [
+    ["latch", "latch", 0.6],
+    ["land_ceramic_0.3", "land-ceramic-0.3", 0.6],
+    ["pour", "pour-0.8", 2.6],
+    ["drip", "drip", 0.6],
+  ]) {
+    const read = (dir) => {
+      const bytes = fs.readFileSync(path.join(dir, `${file}.f32`));
+      return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+    };
+    fs.writeFileSync(
+      path.join(outDir, `sheet_${name}.png`),
+      beforeAfterSheet(read(beforeDir), read(afterDir), 44100, { size: seconds > 1 ? 2048 : 1024 })
+    );
+    console.log(`sheet_${name}.png`);
+  }
+}
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
+  if (option.sheets)
+    return writeSheets(
+      ...String(option.sheets)
+        .split(",")
+        .map((dir) => path.resolve(dir))
+    );
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()) && console.error(message.text()));
     await page.route("http://sound.test/**", async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === "/") return route.fulfill({ status: 200, contentType: types[".html"], body: "<!doctype html><title>sound</title>" });
@@ -189,6 +678,7 @@ function measure(channels, sampleRate, expectedHz) {
       return route.fulfill({ status: 200, contentType: types[path.extname(file)] || "application/octet-stream", body: fs.readFileSync(file) });
     });
     await page.goto("http://sound.test/");
+    if (option.interface) return await renderInterface(page, errors);
     const plan = await page.evaluate(async (bedSeconds) => {
       const score = await import("/assets/js/sound/score.mjs");
       const items = [];

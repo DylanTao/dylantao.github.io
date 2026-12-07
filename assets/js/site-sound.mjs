@@ -44,6 +44,11 @@ if (params.get("sound") === "0") {
   let gestureEpoch = 0;
   let record = null;
   const mediaSources = new WeakMap();
+  // Rule 5: a homepage record fades in over FADE_IN seconds and out over FADE_OUT (installFades).
+  const FADE_IN = 0.35;
+  const FADE_OUT = 0.22;
+  let fadeEnds = 0;
+  const recordShare = () => (record ? (mediaSources.get(record)?.fader.level() ?? 1) : 1);
   const storedVolume = store.get(VOLUME_KEY);
   let volume = storedVolume !== null && Number.isFinite(+storedVolume) ? Math.min(1, Math.max(0, +storedVolume)) : 1;
   const wantsAudio = () => effectsOn || musicOn;
@@ -138,7 +143,10 @@ if (params.get("sound") === "0") {
 
   function updateSession() {
     if (wantsAudio() && !document.hidden) site?.refresh();
-    else if (!wantsAudio()) {
+    else if (!wantsAudio() && performance.now() < fadeEnds) {
+      // Let a record finish fading before the graph is suspended under it.
+      window.setTimeout(updateSession, fadeEnds - performance.now() + 10);
+    } else if (!wantsAudio()) {
       if (site?.sound.on) void site.stop().catch(() => {});
       else if (audioContext?.state === "running") void audioContext.suspend().catch(() => {});
     }
@@ -160,7 +168,7 @@ if (params.get("sound") === "0") {
       return false;
     }
     if (!audioContext && !(globalThis.AudioContext || globalThis.webkitAudioContext) && record?.canPlayType("audio/mpeg")) {
-      record.volume = volume;
+      record.volume = volume * recordShare();
       updateSession();
       return true;
     }
@@ -196,11 +204,109 @@ if (params.get("sound") === "0") {
     const graph = site?.sound.graph;
     if (!mediaSources.has(element)) {
       const source = graph?.context.createMediaElementSource(element);
-      if (source) source.connect(graph.dry);
-      mediaSources.set(element, source ?? null);
+      let fader;
+      if (source) {
+        const gain = graph.context.createGain();
+        gain.gain.value = 0;
+        source.connect(gain).connect(graph.dry);
+        fader = graphFader(gain, graph.context);
+      } else fader = volumeFader(element);
+      mediaSources.set(element, { source: source ?? null, fader });
+      installFades(element, fader);
       for (const type of ["play", "pause", "ended", "emptied"]) element.addEventListener(type, reflect);
     }
     return true;
+  }
+
+  // Rule 5 (sound/gesture-foley.mjs): nothing starts or stops abruptly. A homepage record comes in
+  // over FADE_IN seconds once it is actually playing, and goes out over FADE_OUT before the element
+  // pauses. home.js calls play() and pause() on the element; the element's own play and pause are
+  // wrapped so the fade happens without home.js knowing. A pause that arrives with a load() (a new
+  // record) is cut by the load, as before.
+
+  // Routed through the graph: a gain node between the element and the dry bus.
+  function graphFader(gain, context) {
+    return {
+      route: "graph",
+      level: () => gain.gain.value,
+      ready: () => context.state === "running",
+      to(level, seconds) {
+        const now = context.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(level, now + seconds);
+      },
+    };
+  }
+
+  // Not routed (no Web Audio): the element's own volume, stepped each frame toward the target.
+  function volumeFader(element) {
+    let share = 0,
+      timer = 0;
+    element.volume = 0;
+    return {
+      route: "volume",
+      level: () => share,
+      ready: () => true,
+      to(level, seconds) {
+        window.clearInterval(timer);
+        const from = share,
+          start = performance.now();
+        const step = () => {
+          const u = Math.min(1, (performance.now() - start) / (seconds * 1000));
+          share = from + (level - from) * u;
+          element.volume = Math.min(1, Math.max(0, share * volume));
+          if (u >= 1) window.clearInterval(timer);
+        };
+        timer = window.setInterval(step, 16);
+        step();
+      },
+    };
+  }
+
+  function installFades(element, fader) {
+    const nativePlay = element.play,
+      nativePause = element.pause;
+    let pending = 0;
+    const cancel = () => {
+      window.clearTimeout(pending);
+      pending = 0;
+    };
+    element.pause = function pause() {
+      if (pending) return;
+      if (element.paused || !fader.ready() || fader.level() < 0.01) {
+        fader.to(0, 0.01);
+        return nativePause.call(element);
+      }
+      fader.to(0, FADE_OUT);
+      fadeEnds = performance.now() + FADE_OUT * 1000 + 30;
+      pending = window.setTimeout(
+        () => {
+          pending = 0;
+          nativePause.call(element);
+        },
+        FADE_OUT * 1000 + 20
+      );
+    };
+    element.play = function play() {
+      if (pending) {
+        // Asked to play again while fading out: come back up instead of pausing.
+        cancel();
+        fader.to(1, FADE_IN);
+        return Promise.resolve();
+      }
+      return nativePlay.call(element);
+    };
+    element.addEventListener("playing", () => {
+      if (!pending) fader.to(1, FADE_IN);
+    });
+    // A new source (load(), a removed src) stops the element itself; nothing is left to pause.
+    for (const type of ["emptied", "abort", "ended"])
+      element.addEventListener(type, () => {
+        cancel();
+        fader.to(0, 0.01);
+      });
+    if (!element.paused) fader.to(1, FADE_IN);
   }
 
   const stopSelectedRecord = () => {
@@ -265,6 +371,9 @@ if (params.get("sound") === "0") {
     gesture(kind, strength, pan, material) {
       if (kind === "rest") gestureEpoch++;
       if (!effectsOn) return;
+      // Rule 1 (sound/gesture-foley.mjs): only the panel's Art style and Volume sliders rub a rail or
+      // click a detent, and while music plays both change it, so they are silent then.
+      if (musicOn && (kind === "rail" || kind === "detent")) return;
       if (site?.sound.on) site.gesture(kind, strength, pan, material);
       else if (activation && kind !== "rest") {
         const epoch = gestureEpoch;
@@ -276,7 +385,7 @@ if (params.get("sound") === "0") {
       volume = Math.min(1, Math.max(0, value));
       store.set(VOLUME_KEY, String(volume));
       site?.sound.setVolume(volume);
-      if (record && !audioContext) record.volume = volume;
+      if (record && !audioContext) record.volume = volume * recordShare();
       reflect();
     },
     evidence: () => ({
@@ -287,6 +396,8 @@ if (params.get("sound") === "0") {
       effectsOn,
       volume,
       recordTitle: record && !record.paused ? record.dataset.title : null,
+      recordLevel: record ? (mediaSources.get(record)?.fader.level() ?? null) : null,
+      recordRoute: record ? (mediaSources.get(record)?.fader.route ?? null) : null,
     }),
   };
   reflect();

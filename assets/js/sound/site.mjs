@@ -5,6 +5,28 @@ import { createGestureFoley } from "./gesture-foley.mjs";
 import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs";
 
 const PRESSABLE = "a[href], button, summary, [role='button'], [role='option'], [role='tab']";
+// Rule 1 (gesture-foley.mjs): the thing that starts music is silent. An element with
+// data-sound="none", or inside one, makes no press latch, no tap and no open or close cue. The
+// controls below start, stop, pause, seek or change a recording, so they are silent whether or not
+// their markup carries the attribute yet: the music is the answer to the click.
+export const SILENT_CONTROLS = [
+  "[data-sound='none']",
+  // Sound and FX in the time, style and sound panel.
+  "[data-sound-toggle]",
+  "[data-effects-toggle]",
+  // The homepage record player: the vinyl opener and the album card's transport.
+  "[data-home-record-open]",
+  "[data-home-record-play]",
+  "[data-home-record-prev]",
+  "[data-home-record-next]",
+  // The 3D home: its record, the house film and the boat (both scored), and the film's transport.
+  "[data-world-listening-spin]",
+  "[data-world-visit-start]",
+  "[data-world-visit-play]",
+  "[data-world-visit-prior]",
+  "[data-world-visit-next]",
+].join(", ");
+export const isSilentControl = (element) => Boolean(element?.closest?.(SILENT_CONTROLS));
 const SWITCH = "[role='switch'], input[type='checkbox']";
 const ROWS = [
   // The navigation's links, left to right, are a rising scale.
@@ -35,6 +57,8 @@ export function createSiteSound({
   };
   let coastal = null;
   let gestures = null;
+  // When the recorded score last answered a click with a motif (rule 4: one gesture, one sound).
+  let cuedAt = -Infinity;
   let syncCoast = null;
   let pointed = null,
     lastPoint = 0,
@@ -70,7 +94,7 @@ export function createSiteSound({
       "pointerdown",
       (event) => {
         const control = event.target.closest?.(PRESSABLE);
-        if (!control || control.matches(SWITCH) || control.matches("summary, [aria-expanded]")) return;
+        if (!control || control.matches(SWITCH) || control.matches("summary, [aria-expanded]") || isSilentControl(control)) return;
         effect("tap");
       },
       { passive: true, capture: true }
@@ -86,7 +110,7 @@ export function createSiteSound({
       "click",
       (event) => {
         const control = event.target.closest?.("[aria-expanded]");
-        expanding = control ? { control, was: control.getAttribute("aria-expanded") } : null;
+        expanding = control && !isSilentControl(control) ? { control, was: control.getAttribute("aria-expanded") } : null;
       },
       { capture: true }
     );
@@ -101,9 +125,12 @@ export function createSiteSound({
       }, 0);
     });
     // A <details> element's toggle does not bubble, so it is caught on the way down.
-    listen(root, "toggle", (event) => event.target instanceof view.HTMLDetailsElement && effect(event.target.open ? "open" : "close"), {
-      capture: true,
-    });
+    listen(
+      root,
+      "toggle",
+      (event) => event.target instanceof view.HTMLDetailsElement && !isSilentControl(event.target) && effect(event.target.open ? "open" : "close"),
+      { capture: true }
+    );
     // The hour changing key.
     listen(view, "siteThemeChange", () => {
       const next = mode();
@@ -194,7 +221,10 @@ export function createSiteSound({
     if (scene) listen(scene, "coastal:record", syncCoast);
     if (reduced?.addEventListener) listen(reduced, "change", syncCoast);
     const cue = (type, selected = look()) => {
-      if (cuesAllowed() && !onRail()) coastal.motif(recordingFor(selected), type);
+      if (cuesAllowed() && !onRail()) {
+        cuedAt = performance.now();
+        coastal.motif(recordingFor(selected), type);
+      }
     };
     const route = "button[data-world-room], button[data-world-destination], button[data-world-view], button[data-world-visit-start]";
     if (stage)
@@ -207,7 +237,10 @@ export function createSiteSound({
           if (!available() || onRail()) return;
           // Use the guest's choice to prepare the first pick while the coast opens.
           if (target.dataset.worldVisitStart === "film") coastal.prepareFilmOpening();
-          else coastal.motif(look(), "select");
+          else {
+            cuedAt = performance.now();
+            coastal.motif(look(), "select");
+          }
         },
         true
       );
@@ -277,14 +310,17 @@ export function createSiteSound({
     sound,
     press(target) {
       const button = target.closest?.("button, summary, [role='tab']");
-      if (
-        effectsAudible() &&
-        button &&
-        !button.closest(".duh-companion, [data-sound-toggle], [data-effects-toggle]") &&
-        !button.matches(":disabled")
-      ) {
-        gestures?.play("latch");
-      }
+      if (!effectsAudible() || !button || button.closest(".duh-companion") || isSilentControl(button) || button.matches(":disabled")) return;
+      // Rule 4: the click's other listeners run first. If the score answered it with a motif, the
+      // latch stays quiet.
+      const asked = performance.now();
+      setTimeout(() => {
+        if (cuedAt < asked && effectsAudible()) gestures?.play("latch");
+      }, 0);
+    },
+    // Another sound has answered the click in hand (a motif, a control's own cue): no latch for it.
+    answered() {
+      cuedAt = performance.now();
     },
     gesture(kind, strength, pan, material) {
       if (effectsAudible()) gestures?.play(kind, strength, pan, material);

@@ -1,0 +1,74 @@
+// Rule 3 of the December 7 restraint pass, read from the numbers (assets/js/sound/gesture-foley.mjs):
+// contact sounds are felt more than heard. The rendered measurements live in
+// bin/render_site_sound.cjs --interface; this keeps the parameters from drifting back.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { TUNING } from "../assets/js/sound/gesture-foley.mjs";
+import { TUNINGS, engineNotes } from "../assets/js/sound/sound-lab.mjs";
+import { MODES, play } from "../assets/js/sound/score.mjs";
+
+const before = TUNINGS.before;
+const dB = (ratio) => 20 * Math.log10(ratio);
+const level = ({ base, perForce }, force) => base + perForce * force;
+
+test("the mug is a felt-footed set-down: a low body, one short partial under it, nothing above 2 kHz", () => {
+  const { modes, attack, tone } = TUNING.materials.ceramic;
+  const body = modes.filter(([hz]) => hz >= 160 && hz <= 260);
+  const partials = modes.filter(([hz]) => hz > 260);
+  assert.ok(body.length >= 1, "the desk answers between 160 and 260 Hz");
+  assert.equal(partials.length, 1, "one ceramic partial");
+  const [[hz, weight, decay]] = partials;
+  assert.ok(hz >= 1100 && hz <= 1400, `the partial sits near 1.1 to 1.4 kHz, not ${hz}`);
+  const loudestBody = Math.max(...body.map(([, w]) => w));
+  assert.ok(dB(weight / loudestBody) <= -12, "the partial is at least 12 dB under the body");
+  assert.ok(decay * Math.log(100) <= 0.04, "the partial is 40 dB down in about 35 ms");
+  assert.ok(
+    modes.every(([f]) => f < 2000),
+    "nothing above 2 kHz"
+  );
+  assert.ok(tone && tone <= 0.1, "its grain of noise is darkened");
+  assert.ok(attack >= 0.002 && attack <= 0.008, "a soft front, not a click");
+});
+
+test("the mug, pour and drip are quieter than before by the agreed margins", () => {
+  for (const force of [0.08, 0.3, 0.6, 1])
+    assert.ok(dB(level(TUNING.levels.landCeramic, force) / level(before.levels.landCeramic, force)) <= -10, `land ${force}`);
+  for (const force of [0.06, 0.2, 0.8, 1]) {
+    assert.ok(dB(level(TUNING.levels.pour, force) / level(before.levels.pour, force)) <= -8, `pour ${force}`);
+    assert.ok(dB(level(TUNING.levels.drip, force) / level(before.levels.drip, force)) <= -6, `drip ${force}`);
+  }
+  // The pour keeps its character: the same balance of thin and full streams.
+  const ratio = (l) => l.perForce / l.base;
+  assert.ok(Math.abs(ratio(TUNING.levels.pour) - ratio(before.levels.pour)) < 0.3);
+});
+
+test("the press latch is quieter and darker", () => {
+  assert.ok(dB(TUNING.levels.latch / before.levels.latch) <= -6);
+  assert.ok(
+    TUNING.materials.latch.modes.every(([hz]) => hz <= 1300),
+    "every latch mode under about 1.3 kHz"
+  );
+});
+
+test("the instrument lab's events are over within a quarter second, at the same pitches as before", () => {
+  for (const mode of MODES)
+    for (const [event, detail] of [
+      ["tap", {}],
+      ["open", {}],
+      ["close", {}],
+      ["switch", { on: true }],
+      ["point", { index: 2 }],
+    ]) {
+      const notes = play(event, mode, detail);
+      const old = engineNotes(event, notes, "before");
+      assert.deepEqual(
+        notes.map((n) => n.midi),
+        old.map((n) => n.midi),
+        `${mode} ${event}: pitches follow the hour's key, unchanged`
+      );
+      for (const n of notes) {
+        assert.ok(n.length <= 0.35, `${mode} ${event} rings ${n.length} s`);
+        assert.ok(n.room <= 0.1, `${mode} ${event} sends ${n.room} to the room`);
+      }
+    }
+});

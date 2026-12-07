@@ -84,11 +84,12 @@ function strike(param, at, level, attack, end) {
 }
 
 // A voice's way out: placed between the speakers (`pan`, -1 left to 1 right), dry and to the room.
-function output(graph, voice, pan = 0) {
+// `room` scales the voice's send (score notes may carry one; 1 when they do not).
+function output(graph, voice, pan = 0, room = 1) {
   const { context } = graph,
     out = context.createGain(),
     send = context.createGain();
-  send.gain.value = ROOM.send[voice] ?? 0.2;
+  send.gain.value = (ROOM.send[voice] ?? 0.2) * room;
   let placed = out;
   if (pan && context.createStereoPanner) {
     placed = context.createStereoPanner();
@@ -102,10 +103,10 @@ function output(graph, voice, pan = 0) {
 
 const VOICE = {
   // A short string: a triangle with its octave, through a filter that closes as it rings.
-  pluck(graph, { hz, at, length, level, pan }) {
+  pluck(graph, { hz, at, length, level, pan, room }) {
     const { context } = graph,
       end = at + length,
-      { out } = output(graph, "pluck", pan),
+      { out } = output(graph, "pluck", pan, room),
       envelope = context.createGain(),
       filter = context.createBiquadFilter();
     filter.type = "lowpass";
@@ -130,10 +131,10 @@ const VOICE = {
   },
   // A struck bar: a sine whose pitch is shaken by a faster sine for the first instant (the strike's
   // brightness), with one inharmonic overtone that dies sooner than the note.
-  glass(graph, { hz, at, length, level, pan }) {
+  glass(graph, { hz, at, length, level, pan, room }) {
     const { context } = graph,
       end = at + length,
-      { out } = output(graph, "glass", pan),
+      { out } = output(graph, "glass", pan, room),
       envelope = context.createGain(),
       carrier = context.createOscillator(),
       shaker = context.createOscillator(),
@@ -159,10 +160,10 @@ const VOICE = {
     }
   },
   // A knock: a sine that drops onto its note in a few hundredths of a second, with a grain of noise.
-  wood(graph, { hz, at, length, level, pan }) {
+  wood(graph, { hz, at, length, level, pan, room }) {
     const { context } = graph,
       end = at + Math.max(length, 0.05),
-      { out } = output(graph, "wood", pan),
+      { out } = output(graph, "wood", pan, room),
       envelope = context.createGain(),
       body = context.createOscillator();
     body.type = "sine";
@@ -187,10 +188,10 @@ const VOICE = {
   // a sine an octave down under the higher notes only (below about 150 Hz it would be rumble). The
   // note swells for a third of its length and leaves over the last half, and its filter opens and
   // closes with it.
-  pad(graph, { hz, at, length, level, pan }) {
+  pad(graph, { hz, at, length, level, pan, room }) {
     const { context } = graph,
       end = at + length,
-      { out } = output(graph, "pad", pan),
+      { out } = output(graph, "pad", pan, room),
       envelope = context.createGain(),
       filter = context.createBiquadFilter(),
       closed = Math.min(Math.max(hz * 1.6, 320), 1100),
@@ -228,7 +229,8 @@ const VOICE = {
 
 // Schedule score notes on a graph, `start` seconds into its context's time.
 export function schedule(graph, notes, start = graph.context.currentTime) {
-  for (const { at, midi, length, level, voice, pan } of notes) VOICE[voice]?.(graph, { hz: midiToHz(midi), at: start + at, length, level, pan });
+  for (const { at, midi, length, level, voice, pan, room = 1 } of notes)
+    VOICE[voice]?.(graph, { hz: midiToHz(midi), at: start + at, length, level, pan, room });
   return notes.length;
 }
 

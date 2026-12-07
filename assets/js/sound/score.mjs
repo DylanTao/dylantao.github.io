@@ -51,6 +51,13 @@ export const VOICES = Object.freeze(["pluck", "glass", "wood", "pad"]);
 
 // `pan` places a note between the speakers: -1 is the left, 1 the right.
 const note = (at, midi, length, level, voice, pan = 0) => ({ at, midi, length, level, voice, pan });
+// Rule 3 (gesture-foley.mjs): an interface event is over, room and all, within a quarter second of
+// its loudest instant: 40 dB down by 250 ms. These events ring shorter than the bed's notes and send
+// only `room` of their voice's usual share to the room (engine.mjs ROOM).
+const brief = (made, room) => ({ ...made, room });
+const TAP_ROOM = 0.1,
+  PLUCK_ROOM = 0.06,
+  SWITCH_ROOM = 0.08;
 const clamp = (value) => Math.min(1, Math.max(0, value));
 function wrap(index, span) {
   const i = Math.round(index) % span;
@@ -61,29 +68,29 @@ function wrap(index, span) {
 // seconds from the event. Levels are before the engine's master gain; the bed sits near 0.05.
 export const EVENTS = Object.freeze({
   // A press on a link or a button: a knock an octave above the interface's register. Barely a pitch.
-  tap: (mode) => [note(0, step(mode, hourOf(mode).lift + 5), 0.06, 0.22, "wood")],
+  tap: (mode) => [brief(note(0, step(mode, hourOf(mode).lift + 5), 0.06, 0.22, "wood"), TAP_ROOM)],
   // Pointing at the nth item of a row (the navigation's links, left to right): the nth step, placed
   // between the speakers where the item is in its row of `of`.
   point: (mode, { index = 0, of = 5 } = {}) => {
     const place = of > 1 ? (wrap(index, of) / (of - 1) - 0.5) * 0.9 : 0;
-    return [note(0, step(mode, hourOf(mode).lift + wrap(index, 8)), 0.45, 0.2, "pluck", place)];
+    return [brief(note(0, step(mode, hourOf(mode).lift + wrap(index, 8)), 0.3, 0.2, "pluck", place), PLUCK_ROOM)];
   },
   // A switch: up two steps when it goes on, the same pair downward when it goes off.
   switch: (mode, { on = true } = {}) => {
     const low = step(mode, hourOf(mode).lift + 2),
       high = step(mode, hourOf(mode).lift + 4);
-    return [note(0, on ? low : high, 0.5, 0.26, "glass"), note(0.085, on ? high : low, 0.7, 0.3, "glass")];
+    return [brief(note(0, on ? low : high, 0.3, 0.26, "glass"), SWITCH_ROOM), brief(note(0.085, on ? high : low, 0.35, 0.3, "glass"), SWITCH_ROOM)];
   },
   // Something opening (a card, a panel): three rising plucks that finish inside the layout spring
   // (site-motion.mjs SPRINGS.layout, 0.46 s).
   open: (mode) => {
     const gap = Math.min(0.11, hourOf(mode).beat / 8);
-    return [0, 2, 4].map((offset, i) => note(i * gap, step(mode, hourOf(mode).lift + offset), 0.5, 0.2 + 0.03 * i, "pluck"));
+    return [0, 2, 4].map((offset, i) => brief(note(i * gap, step(mode, hourOf(mode).lift + offset), 0.3, 0.2 + 0.03 * i, "pluck"), PLUCK_ROOM));
   },
   // Closing: the top two of those, falling.
   close: (mode) => {
     const gap = Math.min(0.1, hourOf(mode).beat / 8);
-    return [4, 2].map((offset, i) => note(i * gap, step(mode, hourOf(mode).lift + offset), 0.4, 0.2 - 0.03 * i, "pluck"));
+    return [4, 2].map((offset, i) => brief(note(i * gap, step(mode, hourOf(mode).lift + offset), 0.3, 0.2 - 0.03 * i, "pluck"), PLUCK_ROOM));
   },
   // A section arriving while the page scrolls: one soft bar, a step higher for each section down.
   arrive: (mode, { index = 0 } = {}) => [note(0, step(mode, wrap(index, 6)), 1.4, 0.16, "glass")],
