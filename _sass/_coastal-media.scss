@@ -547,18 +547,6 @@ html[data-art-style="field-guide"] {
   --world-lamp-rgb: 215, 211, 170;
   --global-page-wash: radial-gradient(ellipse at 94% 6%, rgb(132 123 77 / 0.1), transparent 34rem);
 }
-html[data-art-style="pencil"] {
-  --world-sheet: #e6e2d9;
-  --world-night: #262629;
-  --world-ink: #43434a;
-  --world-lamp: #e0dfdf;
-  --world-tint-rgb: 188, 187, 186;
-  --world-lamp-rgb: 224, 223, 223;
-  --font-display: Georgia, "Times New Roman", serif;
-  --md-lite-radius-md: 0.15rem;
-  --md-lite-radius-lg: 0.3rem;
-  --global-page-wash: repeating-linear-gradient(154deg, transparent 0 8px, rgb(75 72 72 / 0.035) 8px 8.6px, transparent 9px 14px);
-}
 html[data-art-style="thermal"] {
   --world-sheet: #e8daea;
   --world-night: #241e34;
@@ -621,17 +609,6 @@ html[data-art-style]:not([data-art-style="realistic"]) {
     --global-accent-rgb: var(--world-lamp-rgb);
     // By night the night sheet is the lighter end, so a card sits nearer to it than the page.
     --global-card-bg-color: color-mix(in srgb, var(--hour-sheet) 56%, var(--world-sheet));
-  }
-  // Graphite has no hue to say "this one is the action", and a grey tonal button reads as switched off.
-  // So its filled controls are inked: graphite fill, paper text (chalk on the night sheet).
-  &[data-art-style="pencil"] {
-    --global-primary-fill-color: color-mix(in srgb, var(--global-primary-color) 88%, var(--global-card-bg-color));
-    --global-primary-fill-hover-color: var(--global-primary-color);
-    --global-on-primary-fill-color: var(--global-bg-color);
-    &:is([data-theme="dark"], [data-theme-mode="evening"]) {
-      --global-primary-fill-color: color-mix(in srgb, var(--global-primary-color) 66%, var(--global-card-bg-color));
-      --global-primary-fill-hover-color: color-mix(in srgb, var(--global-primary-color) 78%, var(--global-card-bg-color));
-    }
   }
 }
 // Home surfaces that mix in a literal white, and the sketch stage's sky and mint washes.

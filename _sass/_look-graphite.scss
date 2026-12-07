@@ -1,0 +1,607 @@
+@use "look-tokens" as look;
+
+/*******************************************************************************
+ * Graphite noir (id `pencil`): pencil by day, chalk by night
+ *
+ * The contract is docs/look-worlds.md, section 4. Its law: no pixel has colour.
+ * 1. The guarantee is one greyscale filter on the root element (below). The root
+ *    is exempt from "a filter makes a containing block", so the top bar, the panel
+ *    and Duh stay fixed; checked in Chromium and WebKit on December 7, 2026.
+ * 2. The design is everything after it: true neutral paper and ink, ruled lines
+ *    that cross their corners, hatching for what is pressed or chosen, graphite
+ *    smudges for the soft ramps, pictures that sit on the paper, a doubled focus
+ *    line, and chalk on black paper by night.
+ ******************************************************************************/
+
+// `:not(#look-graphite)` adds one id to the specificity, so this look's rules win over the
+// component rules they restyle (and over the shared drawn-look rule in _coastal-media.scss)
+// without !important. No element has that id.
+$g: 'html[data-art-style="pencil"]:not(#look-graphite)';
+$night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
+
+// Drawing kit. Each 9-slice keeps its lines at the box edge and lets them run past the corner.
+$graphite: "%23262626";
+$chalk: "%23d4d4d4";
+@function grain-filter() {
+  @return "<filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='1' seed='4' result='t'/><feColorMatrix in='t' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 0 0 0 -0.05' result='a'/><feComposite in='SourceGraphic' in2='a' operator='in'/></filter>";
+}
+// Cards and panels: drawn twice a little apart, crossing at every corner, no two corners alike.
+@function edge-card($ink) {
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'>#{grain-filter()}<g fill='none' stroke='#{$ink}' stroke-linecap='round' filter='url(%23g)'><path stroke-width='1.1' d='M5 13.5H41M7.5 34.5H43.5M13.5 6V41.5M34.5 4.5V40'/><path stroke-width='.75' stroke-opacity='.5' d='M9 11.4H38.5M10.5 36.6H39.5M11.4 9.5V38M36.6 8.5V39.5'/></g></svg>")
+    14 / 14px / 13px stretch;
+}
+// Outlined controls: one ruled line that overshoots a little.
+@function edge-control($ink) {
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'>#{grain-filter()}<g fill='none' stroke='#{$ink}' stroke-linecap='round' filter='url(%23g)'><path stroke-width='1.05' d='M4.5 7.5H19M5 16.5H19.5M7.5 5V19M16.5 5.5V19.5'/></g></svg>")
+    8 / 8px / 7px stretch;
+}
+// The inked button: its fill hides the first line, so the second line, a little outside, shows the doubling.
+@function edge-filled($ink) {
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'>#{grain-filter()}<g fill='none' stroke='#{$ink}' stroke-linecap='round' filter='url(%23g)'><path stroke-width='1.05' d='M3.5 7.5H19.5M4.5 16.5H21M7.5 3V19.5M16.5 4V20.5'/><path stroke-width='.8' stroke-opacity='.55' d='M6 5.4H17.5M7 18.6H19M5.4 6V17.5M18.6 6.5V18.5'/></g></svg>")
+    8 / 8px / 7px stretch;
+}
+// Rules: one line that runs past both ends, a drafter's tick where it starts, a faint second line.
+// `top` sits on a box's top border (hr, year headings), `bottom` on its bottom border (sections).
+@function edge-rule($ink, $side) {
+  @if $side == top {
+    @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='8'>#{grain-filter()}<g fill='none' stroke='#{$ink}' stroke-linecap='round' filter='url(%23g)'><path stroke-width='1' d='M1 7.5H46'/><path stroke-width='.9' d='M10.5 1V8'/><path stroke-width='.7' stroke-opacity='.35' d='M15 5.6H40'/></g></svg>")
+      8 14 0 / 8px 14px 0 / 7px 7px 0 stretch;
+  }
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='8'>#{grain-filter()}<g fill='none' stroke='#{$ink}' stroke-linecap='round' filter='url(%23g)'><path stroke-width='1' d='M1 .5H46'/><path stroke-width='.9' d='M10.5 0V7'/><path stroke-width='.7' stroke-opacity='.35' d='M15 2.4H40'/></g></svg>")
+    0 14 8 / 0 14px 8px / 0 7px 7px stretch;
+}
+// Hatching: hand-spaced strokes, period 16 px. One direction for hover, both for chosen.
+@function hatch($ink, $a, $cross: false) {
+  $one: "<path stroke-opacity='#{$a}' d='M-16 16L0 0M-10.5 16L5.5 0M-5.5 16L10.5 0M0 16L16 0M5.5 16L21.5 0M10.5 16L26.5 0'/>";
+  $two: "";
+  @if $cross {
+    $two: "<path stroke-opacity='#{$a * 0.8}' d='M-16 0L0 16M-11 0L5 16M-5 0L11 16M0 0L16 16M5 0L21 16M11 0L27 16'/>";
+  }
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><g fill='none' stroke='#{$ink}' stroke-width='.8'>#{$one}#{$two}</g></svg>");
+}
+// Paper: drawing paper's tooth by day, chalk dust by night. 220 px tiles that stitch.
+@function paper($rgb-row, $alpha-row, $freq: ".8") {
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='#{$freq}' numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='#{$rgb-row} #{$rgb-row} #{$rgb-row} #{$alpha-row}'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+}
+
+#{$g} {
+  // ---- The law ------------------------------------------------------------------------
+  filter: grayscale(1);
+
+  // ---- Paper and ink: true neutrals at every hour (moved here from _coastal-media.scss) --
+  --world-sheet: #e9e9e9;
+  --world-night: #1c1c1c;
+  --world-ink: #262626;
+  --world-lamp: #e4e4e4;
+  --world-tint-rgb: 128, 128, 128;
+  --world-lamp-rgb: 228, 228, 228;
+  --hour-sheet: #fdfdfd;
+  --font-display: Georgia, "Times New Roman", serif;
+  --md-lite-radius-sm: 0.12rem;
+  --md-lite-radius-md: 0.15rem;
+  --md-lite-radius-lg: 0.2rem;
+  --md-lite-radius-xl: 0.2rem;
+  --md-lite-radius-pill: 0.12rem;
+  --md-lite-shape-xs: 1px;
+  --md-lite-shape-sm: 2px;
+  --md-lite-shape-md: 2px;
+  --md-lite-shape-lg: 3px;
+  --md-lite-shape-xl: 3px;
+  --md-lite-shape-full: 2px;
+  --global-text-color: #161616;
+  --global-text-color-light: #4d4d4d;
+  --global-shadow-rgb: 0, 0, 0;
+  --global-brand-orange-color: #3a3a3a;
+  --global-brand-orange-rgb: 58, 58, 58;
+  --global-code-bg-color: rgb(0 0 0 / 0.045);
+  --global-highlight-color: #161616;
+  --global-paper-edge-color: rgb(0 0 0 / 0.16);
+  --global-mint-soft: #e6e6e6;
+  --global-mint-strong: #3a3a3a;
+  --global-sky-soft: #e8e8e8;
+  --global-sky-strong: #3a3a3a;
+  --global-footer-bg-color: #1e1e1e;
+  --global-footer-text-color: #e2e2e2;
+  --global-footer-link-color: #f4f4f4;
+  --global-tip-block: #3a3a3a;
+  --global-tip-block-bg: #ececec;
+  --global-tip-block-text: #1e1e1e;
+  --global-tip-block-title: #2a2a2a;
+  --global-warning-block: #3a3a3a;
+  --global-warning-block-bg: #ececec;
+  --global-warning-block-text: #1e1e1e;
+  --global-warning-block-title: #2a2a2a;
+  --global-danger-block: #1e1e1e;
+  --global-danger-block-bg: #e6e6e6;
+  --global-danger-block-text: #161616;
+  --global-danger-block-title: #161616;
+  --research-motion-line-a: #3a3a3a;
+  --research-motion-line-b: #161616;
+  --research-motion-line-c: #6a6a6a;
+  --research-motion-dot: #262626;
+  --brand-orb-light: #9a9a9a;
+  --brand-orb-color: #4a4a4a;
+  --brand-orb-deep: #1e1e1e;
+  --brand-water-color: #6e6e6e;
+  --brand-glint-color: #d0d0d0;
+  --brand-glint-rose: #b0b0b0;
+  --site-sky-graphite: 0 0 0;
+  // Soft ramps are graphite smudges: a neutral ramp under the paper's tooth, never a tint.
+  --global-page-wash: radial-gradient(ellipse 46rem 26rem at 88% -4rem, rgb(0 0 0 / 0.055), transparent 70%);
+  // Graphite has no hue to say "this one is the action", and a grey tonal button reads as switched off,
+  // so the filled button is inked: graphite fill, paper letters (chalk on the night sheet). Moved here
+  // from the shared drawn-look rule in _coastal-media.scss, where it was built on December 7.
+  --global-primary-fill-color: #1c1c1c;
+  --global-primary-fill-hover-color: #000;
+  --global-on-primary-fill-color: var(--global-bg-color);
+
+  // Elevation is line: no soft shadows or glows anywhere in this look.
+  --md-lite-elevation-1: none;
+  --md-lite-elevation-2: none;
+  --md-lite-elevation-3: none;
+  --md-lite-orange-shadow-1: none;
+  --md-lite-orange-shadow-2: none;
+  --md-lite-glass-shadow: none;
+  --md-lite-focus-shadow: none;
+  --surface-lift-shadow: none;
+  --md-lite-state-hover: rgb(0 0 0 / 0.04);
+  --md-lite-state-pressed: rgb(0 0 0 / 0.08);
+  --md-lite-focus-ring: 4px double var(--look-ink);
+
+  // ---- The kit's values -----------------------------------------------------------------
+  --look-ink: #161616;
+  --look-line: rgb(22 22 22 / 0.78);
+  --look-line-soft: rgb(22 22 22 / 0.3);
+  --look-link-rest: rgb(22 22 22 / 0.42);
+  --look-edge-card: #{edge-card($graphite)};
+  --look-edge-control: #{edge-control($graphite)};
+  --look-edge-filled: #{edge-filled($graphite)};
+  --look-edge-rule-top: #{edge-rule($graphite, top)};
+  --look-edge-rule-bottom: #{edge-rule($graphite, bottom)};
+  --look-card-radius: 0.12rem;
+  --look-control-radius: 0.12rem;
+  --look-hover-fill: #{hatch($graphite, 0.32)};
+  --look-chosen-fill: #{hatch($graphite, 0.3, true)};
+  --look-paper-tooth: #{paper("0 0 0 0 0", "0.2 0 0 0 -0.06", ".45")};
+  --look-picture-blend: multiply;
+  --look-picture-edge:
+    linear-gradient(to right, rgb(0 0 0 / 0.3), #000 6px, #000 calc(100% - 6px), rgb(0 0 0 / 0.3)),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.3), #000 6px, #000 calc(100% - 6px), rgb(0 0 0 / 0.3));
+  --look-picture-filter: contrast(1.04);
+  --look-display-face: var(--font-display);
+  --look-label-face: var(--font-ui);
+  --look-focus-outline: 4px double var(--look-ink);
+  --look-focus-offset: 2px;
+
+  &[data-theme-mode="morning"] {
+    --hour-sheet: #fdfdfd;
+  }
+  &[data-theme-mode="afternoon"] {
+    --hour-sheet: #f2f2f2;
+  }
+
+  // ---- Night: black paper, chalk ----------------------------------------------------------
+  #{$night} {
+    --hour-sheet: #0c0c0c;
+    --world-sheet: var(--world-night);
+    --global-primary-color: var(--world-lamp);
+    --global-accent-rgb: var(--world-lamp-rgb);
+    --global-text-color: #e9e9e9;
+    --global-text-color-light: #b2b2b2;
+    --global-code-bg-color: rgb(255 255 255 / 0.05);
+    --global-highlight-color: #f0f0f0;
+    --global-paper-edge-color: rgb(255 255 255 / 0.16);
+    --global-mint-soft: #262626;
+    --global-mint-strong: #d0d0d0;
+    --global-sky-soft: #262626;
+    --global-sky-strong: #d0d0d0;
+    --global-footer-bg-color: #0a0a0a;
+    --global-tip-block-bg: #202020;
+    --global-tip-block-text: #e6e6e6;
+    --global-tip-block-title: #f0f0f0;
+    --global-warning-block-bg: #202020;
+    --global-warning-block-text: #e6e6e6;
+    --global-warning-block-title: #f0f0f0;
+    --global-danger-block-bg: #262626;
+    --global-danger-block-text: #f0f0f0;
+    --global-danger-block-title: #f0f0f0;
+    --research-motion-line-a: #cfcfcf;
+    --research-motion-line-b: #efefef;
+    --research-motion-line-c: #8a8a8a;
+    --research-motion-dot: #e6e6e6;
+    --brand-orb-light: #f0f0f0;
+    --brand-orb-color: #bdbdbd;
+    --brand-orb-deep: #6a6a6a;
+    --brand-water-color: #9a9a9a;
+    --global-brand-orange-color: #d6d6d6;
+    --global-brand-orange-rgb: 214, 214, 214;
+    --global-page-wash: radial-gradient(ellipse 46rem 26rem at 70% -4rem, rgb(255 255 255 / 0.045), transparent 70%);
+    // Chalk on the night sheet: the filled button is a chalk field, its letters the black paper.
+    --global-primary-fill-color: color-mix(in srgb, var(--global-primary-color) 82%, var(--global-card-bg-color));
+    --global-primary-fill-hover-color: var(--global-primary-color);
+    --global-on-primary-fill-color: #111;
+    --md-lite-state-hover: rgb(255 255 255 / 0.05);
+    --md-lite-state-pressed: rgb(255 255 255 / 0.1);
+    --look-ink: #ececec;
+    --look-line: rgb(236 236 236 / 0.74);
+    --look-line-soft: rgb(236 236 236 / 0.28);
+    --look-link-rest: rgb(236 236 236 / 0.4);
+    --look-edge-card: #{edge-card($chalk)};
+    --look-edge-control: #{edge-control($chalk)};
+    --look-edge-filled: #{edge-filled($chalk)};
+    --look-edge-rule-top: #{edge-rule($chalk, top)};
+    --look-edge-rule-bottom: #{edge-rule($chalk, bottom)};
+    --look-hover-fill: #{hatch($chalk, 0.3)};
+    --look-chosen-fill: #{hatch($chalk, 0.3, true)};
+    --look-paper-tooth: #{paper("0 0 0 0 1", "1.1 0 0 0 -0.7", ".7")};
+    --look-picture-blend: normal;
+    --look-picture-edge:
+      linear-gradient(to right, rgb(0 0 0 / 0.25), #000 6px, #000 calc(100% - 6px), rgb(0 0 0 / 0.25)),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.25), #000 6px, #000 calc(100% - 6px), rgb(0 0 0 / 0.25));
+    --look-picture-filter: brightness(0.74) contrast(0.96);
+    .theme-menu .coastal-look-picture {
+      filter: brightness(0.74);
+    }
+    .theme-menu[popover] {
+      --panel-fill: rgb(255 255 255 / 0.04);
+      background-image: var(--look-paper-tooth), linear-gradient(170deg, rgb(255 255 255 / 0.035), transparent 40%);
+    }
+  }
+
+  @include look.look-kit;
+
+  // ---- Paper --------------------------------------------------------------------------------
+  // The sun arc's coloured sky glow is replaced by the graphite smudge and the paper's tooth.
+  body {
+    background-color: var(--global-bg-color);
+    background-image: var(--look-paper-tooth), var(--global-page-wash);
+    background-repeat: repeat, no-repeat;
+    background-size:
+      220px 220px,
+      100% 100%;
+  }
+
+  // ---- Elevation becomes line -----------------------------------------------------------------
+  // No soft shadow or glow anywhere on the pages. The homepage desk, the record and Duh are drawn
+  // by their own streams and keep their shading.
+  :is(main, [role="main"], .navbar, footer, .theme-menu)
+    :not(:is([class*="home-desk"], .home-turntable, .home-turntable *, [class*="home-record"], .duh-companion, .duh-companion *, .case-stage-lens)) {
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  // Corners are almost square: a drafter does not round a box. Things that are round by nature
+  // (the portrait, icon discs, the desk, Duh) keep their shape.
+  :is(main, [role="main"], footer, .navbar)
+    :not(
+      :is(
+        svg,
+        svg *,
+        canvas,
+        video,
+        [class*="portrait"],
+        [class*="profile-image"],
+        [class*="icon"],
+        [class*="avatar"],
+        .home-artifact-route,
+        .blog-nav-arrow,
+        .scholar-lens-profile-link,
+        [class*="home-desk"],
+        .home-turntable,
+        .home-turntable *,
+        [class*="home-record"],
+        .duh-companion,
+        .duh-companion *
+      )
+    ) {
+    border-radius: 0.12rem;
+  }
+  .publication-lens-chip:not(.publication-lens-chip-venue) {
+    background: transparent;
+  }
+
+  // ---- The top bar --------------------------------------------------------------------------
+  .navbar {
+    background-color: color-mix(in srgb, var(--global-bg-color) 94%, transparent);
+    border-image: var(--look-edge-rule-bottom);
+    border-bottom: 1px solid var(--look-line);
+  }
+  // The chosen tab is underlined by a doubled line; hover lays a hatch.
+  .nav-indicator {
+    inset: auto 0.55rem 0.35rem;
+    height: 5px;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--look-ink), var(--look-ink)) 0 0 / 100% 1.5px no-repeat,
+      linear-gradient(var(--look-ink), var(--look-ink)) 18% 100% / 82% 1px no-repeat;
+  }
+  .navbar.navbar-light .navbar-nav .nav-item .nav-link::before,
+  .site-format-link::before {
+    border-radius: 0.1rem;
+  }
+  .navbar.navbar-light .navbar-nav .nav-item .nav-link:hover::before,
+  .site-format-link:hover::before {
+    background-color: transparent;
+    background-image: var(--look-hover-fill);
+  }
+  .site-format-switch {
+    border-image: var(--look-edge-control);
+    border-style: solid;
+    border-width: 0;
+    border-radius: 0.1rem;
+    background: transparent;
+  }
+  .site-format-link[aria-current="page"],
+  .site-format-switch [aria-current="page"] {
+    background: linear-gradient(var(--look-ink), var(--look-ink)) 50% calc(100% - 0.3rem) / calc(100% - 1.2rem) 1.5px no-repeat;
+  }
+  .site-format-switch::before,
+  .site-format-switch .site-format-indicator {
+    background: transparent;
+  }
+
+  // ---- The identity mark: the orange becomes a pencil-shaded ball --------------------------------
+  .site-brand-mark .brand-orange-body {
+    fill: url(#brand-orange-light);
+    stroke: var(--look-ink);
+    stroke-width: 0.6;
+  }
+
+  // ---- Labels: small capitals carry a drafter's tick on a ruled line ----------------------------
+  .home-kicker::before {
+    width: 0.8rem;
+    height: 0.6rem;
+    margin: 0 0.25rem 0.02rem 0;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--look-ink), var(--look-ink)) 0 55% / 100% 1px no-repeat,
+      linear-gradient(var(--look-ink), var(--look-ink)) 0.3rem 0 / 1px 100% no-repeat;
+    vertical-align: 0.02rem;
+  }
+  :is(.home-kicker, .project-case-kicker, .scholar-lens-kicker, .rejection-wall-kicker, .publication-spooder-cta-kicker, .blog-nav-kicker) {
+    color: var(--global-text-color);
+    letter-spacing: 0;
+  }
+
+  // ---- Controls ----------------------------------------------------------------------------------
+  // Outlined buttons and chips are hand-ruled boxes on bare paper.
+  :is(
+    .home-btn-secondary,
+    .home-btn-contact,
+    .btn:not(.btn-primary),
+    .home-btn-quiet,
+    .project-case-actions a:not(:first-child),
+    .project-case-facts span,
+    .rejection-xp-ledger-item,
+    .publication-view-button,
+    .rejection-wall-view-button,
+    .scholar-lens-control-group span,
+    .publication-lens-chip-venue,
+    .dw-scaffold__tag,
+    .research-lens__open,
+    .home-motion-mode
+  ) {
+    background-color: transparent;
+    color: var(--global-text-color) !important;
+  }
+  :is(.home-btn-secondary, .home-btn-contact, .btn:not(.btn-primary)):hover {
+    transform: none;
+  }
+  // The inked button: graphite fill, paper letters; pressing presses it a hair into the page.
+  .home-btn-primary {
+    background: var(--global-primary-fill-color);
+    border-color: var(--global-primary-fill-color);
+    &:hover {
+      background: var(--global-primary-fill-hover-color);
+      transform: none;
+    }
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+  // The rejection badges stay round: a pencil circle, hatched when hovered, cross-hatched when open.
+  .rejection-badge {
+    border: 1px solid var(--look-line);
+    background-color: transparent;
+    &:hover,
+    &:focus-visible {
+      background-image: var(--look-hover-fill);
+    }
+    &[aria-expanded="true"] {
+      background-image: var(--look-chosen-fill);
+    }
+  }
+  // The CV's date pills were red: a hand-ruled box with ink figures. mdb.min.css sets the fill with
+  // !important, and .badge sets white text the same way, so only !important lays the paper back.
+  .badge.danger-color-dark {
+    background-color: transparent !important;
+    color: var(--global-text-color) !important;
+  }
+  // Inside a chip, the radio's own dot is not drawn twice.
+  .scholar-lens-control-group input:checked + span {
+    color: var(--global-text-color);
+    font-weight: 600;
+  }
+
+  // ---- The panel: a drawn sheet over a graphite smudge, not glass ------------------------------------
+  .theme-menu[popover] {
+    --panel-tint: color-mix(in srgb, var(--global-card-bg-color) 92%, transparent);
+    --panel-fill: rgb(0 0 0 / 0.035);
+    --panel-line: var(--look-line-soft);
+    border-style: solid;
+    border-radius: 0.12rem;
+    border-image: var(--look-edge-card);
+    background-image: var(--look-paper-tooth), linear-gradient(170deg, rgb(0 0 0 / 0.03), transparent 40%);
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .theme-menu .theme-option.is-active,
+  .theme-stops .theme-option[data-theme-mode-option].is-active {
+    background-color: transparent;
+    background-image: var(--look-chosen-fill);
+  }
+  .theme-menu :is(.sun-arc-now, .coastal-play) {
+    border-style: solid;
+    border-radius: 0.12rem;
+    border-image: var(--look-edge-control);
+    background-color: transparent;
+  }
+
+  // The style chooser: six pictures, each a study on the paper. In grey the pictures differ by
+  // texture (dots, flat steps, hatch, strokes, glow), so the names carry the choice: full ink, and
+  // the chosen one is bold, underlined by a doubled line, its picture framed by a doubled pencil line.
+  .coastal-look {
+    border-radius: 0.12rem;
+    color: var(--global-text-color);
+    &:hover {
+      background: var(--look-hover-fill);
+    }
+    &[aria-checked="true"] {
+      background: transparent;
+      .coastal-look-name {
+        text-decoration: underline double var(--look-ink);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+      }
+    }
+  }
+  .coastal-look-picture {
+    border-radius: 0;
+    outline: 1px solid var(--look-line-soft);
+    outline-offset: 0;
+    [aria-checked="true"] > & {
+      outline: 3px double var(--look-ink);
+      outline-offset: 2px;
+    }
+  }
+  // Volume: bars drawn in graphite up to the level, faint pencil after it, a ruled handle.
+  .coastal-volume-handle {
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 0;
+    background: var(--look-ink);
+    outline: 2px solid var(--global-card-bg-color);
+  }
+  .coastal-volume:has(:focus-visible) .coastal-volume-handle {
+    outline: 4px double var(--look-ink);
+    outline-offset: 2px;
+  }
+  .coastal-volume-wave.is-faint {
+    opacity: 0.28;
+  }
+
+  // The 3D card's edge: the picture thins into hatching, then bare paper (the contract's picture edge).
+  .home-hero-media.is-desk-3d .home-desk-corner-scene {
+    --scene-edge: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250' preserveAspectRatio='none'><defs><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='9'/></filter><mask id='m'><rect x='5' y='5' width='390' height='240' fill='white'/><rect x='30' y='28' width='340' height='194' fill='black' filter='url(%23b)'/></mask></defs><rect x='30' y='28' width='340' height='194' fill='white' filter='url(%23b)'/><path d='M-250 250L0 0M-244 250L6 0M-238 250L12 0M-232 250L18 0M-226 250L24 0M-220 250L30 0M-214 250L36 0M-208 250L42 0M-202 250L48 0M-196 250L54 0M-190 250L60 0M-184 250L66 0M-178 250L72 0M-172 250L78 0M-166 250L84 0M-160 250L90 0M-154 250L96 0M-148 250L102 0M-142 250L108 0M-136 250L114 0M-130 250L120 0M-124 250L126 0M-118 250L132 0M-112 250L138 0M-106 250L144 0M-100 250L150 0M-94 250L156 0M-88 250L162 0M-82 250L168 0M-76 250L174 0M-70 250L180 0M-64 250L186 0M-58 250L192 0M-52 250L198 0M-46 250L204 0M-40 250L210 0M-34 250L216 0M-28 250L222 0M-22 250L228 0M-16 250L234 0M-10 250L240 0M-4 250L246 0M2 250L252 0M8 250L258 0M14 250L264 0M20 250L270 0M26 250L276 0M32 250L282 0M38 250L288 0M44 250L294 0M50 250L300 0M56 250L306 0M62 250L312 0M68 250L318 0M74 250L324 0M80 250L330 0M86 250L336 0M92 250L342 0M98 250L348 0M104 250L354 0M110 250L360 0M116 250L366 0M122 250L372 0M128 250L378 0M134 250L384 0M140 250L390 0M146 250L396 0M152 250L402 0M158 250L408 0M164 250L414 0M170 250L420 0M176 250L426 0M182 250L432 0M188 250L438 0M194 250L444 0M200 250L450 0M206 250L456 0M212 250L462 0M218 250L468 0M224 250L474 0M230 250L480 0M236 250L486 0M242 250L492 0M248 250L498 0M254 250L504 0M260 250L510 0M266 250L516 0M272 250L522 0M278 250L528 0M284 250L534 0M290 250L540 0M296 250L546 0M302 250L552 0M308 250L558 0M314 250L564 0M320 250L570 0M326 250L576 0M332 250L582 0M338 250L588 0M344 250L594 0M350 250L600 0M356 250L606 0M362 250L612 0M368 250L618 0M374 250L624 0M380 250L630 0M386 250L636 0M392 250L642 0M398 250L648 0' stroke='white' stroke-width='1.5' fill='none' mask='url(%23m)'/></svg>");
+  }
+
+  // ---- What colour used to say (meaning.md) ----------------------------------------------------------
+  // The case-study lens keeps its veil and is drawn as a doubled line.
+  .case-stage-lens {
+    border: 3px double var(--look-ink);
+    border-radius: 0.12rem;
+  }
+  // Citations by year: a paper's share of a year was a second colour; it is cross-hatched now.
+  .scholar-lens-year-fill {
+    background: var(--look-ink);
+  }
+  .scholar-lens-year-share {
+    background: var(--global-card-bg-color) var(--look-chosen-fill);
+    box-shadow: inset 0 0 0 1px var(--look-ink);
+  }
+  // Rejection rarity was a wash of colour: uncommon is a dashed ring, rare a doubled ring.
+  .rejection-badge-icon {
+    border: 1px solid var(--look-line);
+    background: var(--global-card-bg-color);
+    color: var(--global-text-color);
+  }
+  .rejection-badge-uncommon .rejection-badge-icon {
+    border-style: dashed;
+  }
+  .rejection-badge-rare .rejection-badge-icon {
+    border: 3px double var(--look-ink);
+  }
+  // Tip, warning and danger notes were green, yellow and red: their rules are solid, dashed and doubled.
+  blockquote {
+    border-left: 1px solid var(--look-line);
+    background: transparent;
+    &.block-tip {
+      border-left: 2px solid var(--look-ink);
+    }
+    &.block-warning {
+      border-left: 2px dashed var(--look-ink);
+    }
+    &.block-danger {
+      border-left: 5px double var(--look-ink);
+    }
+  }
+
+  // ---- Tables are ruled: a hairline under each row, a full line under the head ----------------------
+  :is(main, [role="main"]) table:not(.cv-date-table) {
+    border-collapse: collapse;
+    :is(td, th) {
+      border-bottom: 1px solid var(--look-line-soft);
+    }
+    th,
+    thead :is(td, th) {
+      border-bottom: 1px solid var(--look-ink);
+    }
+  }
+
+  // ---- Code sits on the paper inside a drawn sheet, not in a dark slab ---------------------------
+  figure.highlight,
+  .highlight pre,
+  pre.highlight {
+    background-color: var(--global-code-bg-color);
+  }
+  figure.highlight {
+    border-style: solid;
+    border-width: 0;
+    border-radius: 0.12rem;
+    border-image: var(--look-edge-card);
+  }
+
+  // ---- Drawn figures (inline SVG) meet the paper like photographs do -----------------------------
+  .case-stage-figure > svg,
+  figure > svg.dw-teaser {
+    mix-blend-mode: var(--look-picture-blend);
+    filter: var(--look-picture-filter);
+    mask-image: var(--look-picture-edge);
+    mask-composite: intersect;
+  }
+
+  // ---- Footer: the paper runs on to the bottom -----------------------------------------------------
+  footer,
+  footer.coastal-page-footer {
+    background: transparent;
+    color: var(--global-text-color);
+  }
+
+  // ---- Code: what colour said, weight and slant say ------------------------------------------------
+  .highlight {
+    :is(.k, .kd, .kn, .kp, .kr, .kt, .kc, .nt, .ow) {
+      font-weight: 700;
+    }
+    :is(.c, .c1, .cm, .cp, .cs, .ch, .cpf) {
+      font-style: italic;
+      color: var(--global-text-color-light);
+    }
+    :is(.s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sx, .sr, .ss) {
+      color: var(--global-text-color);
+      text-decoration: underline dotted color-mix(in srgb, var(--global-text-color) 45%, transparent);
+      text-underline-offset: 0.2em;
+    }
+    :is(.nf, .nc, .nn, .na, .nb, .bp, .m, .mi, .mf, .mh, .il, .no, .nv) {
+      color: var(--global-text-color);
+    }
+  }
+}
+
+// Top layer content (full screen, modal dialogs, popovers) is painted outside the root's filter.
+html[data-art-style="pencil"] :fullscreen,
+html[data-art-style="pencil"] :modal,
+html[data-art-style="pencil"] :popover-open,
+html[data-art-style="pencil"] ::backdrop {
+  filter: grayscale(1);
+}

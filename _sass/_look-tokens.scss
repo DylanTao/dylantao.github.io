@@ -1,0 +1,183 @@
+/*******************************************************************************
+ * Look kit: the parts every look restyles, and the properties that restyle them
+ *
+ * A look (html[data-art-style]) is a whole world, not a tint (docs/look-worlds.md).
+ * Each look lives in one partial (_look-graphite.scss is the first). It sets the
+ * --look-* properties below on its own html selector and includes `look-kit` under
+ * that selector, so every component it reaches is drawn by the same few values.
+ *
+ * Nothing here applies until a look includes the mixin: the defaults on :root are
+ * inert, and Photoreal (the default look) never includes it, so it does not change.
+ ******************************************************************************/
+
+:where(:root) {
+  // One line colour for rules, borders and outlined controls; a softer one for second lines.
+  --look-line: var(--md-lite-card-border);
+  --look-line-soft: var(--global-divider-color);
+  // The ink that a link underline, a focus ring and a chosen tab are drawn in.
+  --look-ink: var(--global-text-color);
+  // Border images (9-slice) for the edges that matter: `card` for cards and panels,
+  // `control` for outlined buttons and chips, `filled` for the inked button.
+  // Each is `<image> <slice> / <width> / <outset> stretch` (the `border-image` shorthand).
+  --look-edge-card: none;
+  --look-edge-control: none;
+  --look-edge-filled: none;
+  --look-edge-rule-top: none;
+  --look-edge-rule-bottom: none;
+  // Corner radius of cards and of controls in this look.
+  --look-card-radius: var(--md-lite-radius-md);
+  --look-control-radius: var(--md-lite-radius-pill);
+  // Backgrounds laid over a pressable thing on hover, and on a pressed or chosen one.
+  --look-hover-fill: none;
+  --look-chosen-fill: none;
+  // Paper: an extra background layer for the page (tooth, dust, grain).
+  --look-paper-tooth: none;
+  --look-paper-tooth-size: auto;
+  // How a picture meets the page: a mask for its edge, a blend with the paper, a filter.
+  --look-picture-edge: none;
+  --look-picture-blend: normal;
+  --look-picture-filter: none;
+  // Faces. Body text keeps the site's reading faces.
+  --look-display-face: var(--font-display);
+  --look-label-face: var(--font-ui);
+  // A link at rest, and the line that draws in on hover.
+  --look-link-rest: currentColor;
+  --look-link-draw-time: 240ms;
+  // The focus ring (outline shorthand) and its offset.
+  --look-focus-outline: var(--md-lite-focus-ring);
+  --look-focus-offset: 2px;
+}
+
+// Pressable things that read as outlined controls: buttons, chips, filters, small tabs.
+$look-controls: ".btn, .home-world-quiet-actions > button:not(.home-world-fullscreen), .home-world-places > summary, .home-btn-secondary, .home-btn-contact, .home-btn-quiet, .rejection-xp-ledger-item, .project-case-actions a:not(:first-child), .publication-lens-chip-venue, .publication-view-button, .rejection-wall-view-button, .scholar-lens-filter button, .dw-scaffold__tag, .research-lens__open, .blog-nav-direction, .blog-nav-read-next, .home-motion-mode, .post-tags a, .tag, .chip, .badge, .cv-pdf-link, button.copy, .scholar-lens-control-group span, .home-desk-mode-button, .preview-motion-toggle";
+// Cards and panels: anything that is a raised sheet in the default look.
+$look-cards: ".card, .home-artifact-card, .home-motion-detail, .home-motion-readout, .home-recruiting-steps, .scholar-lens-card, .rejection-badge-wall, .rejection-xp-panel, .failure-xp-rules-panel, .publication-spooder-cta, .research-lens, .home-thesis-card, .resource-folder, .project-story-disclosure, .section-reading-aid, .home-motion-stage, .home-proof-card, .home-signal-card";
+// Small boxes that are not pressable: stat cells, fields, code blocks. They take the control's line.
+$look-boxes: ".scholar-lens-stats div, input[type='text'], input[type='search'], input.search, textarea, select, :is(main, [role='main']) pre, :is(main, [role='main']) table:not(.table-cv), .failure-xp-history-block, .scholar-lens-year-bars, .website-heuristics-preview, .project-case-facts span";
+// Filled (primary) actions.
+$look-filled: ".home-btn-primary, .home-world-quiet-actions > .home-world-fullscreen, .btn-primary, .md-lite-filled, .project-case-actions a:first-child";
+// Section rules: boxes whose top or bottom border is a divider across the page.
+$look-rules-top: "h2.bibliography, .home-publication-list > li + li, .post-footer, .footer-rule";
+$look-rules-bottom: ".home-hero, .home-section, .post-header, .page-header, header.post-header";
+// Pictures that sit on the paper: photographs, figures and screenshots, not icons.
+$look-pictures: ":is(figure, picture, .preview, .project-case-media, .case-stage-figure, .post, .post-content, article p, .home-portrait-frame, .publication .preview) img";
+// Content links: words that are links inside reading text.
+$look-text-links: ":is(main, [role=" main
+  "], footer) :is(p, li, td, dd, figcaption, blockquote, .card-text, .home-lede, .home-text-link-row):not(.website-revamp-cta) a:not([class]):not(.blog-inline-toc a, #toc-sidebar a, .toc a), a.home-text-link, a.publication-why-cite-more, a.cv-advisor-link, a.cv-reference-link, .rejection-badge-wall a:not([class])";
+
+// Include under a look's html selector (with enough specificity to win, see _look-graphite.scss).
+@mixin look-kit {
+  // Display headings and the small capital labels take the look's faces.
+  :is(main, [role="main"]) :is(h1, h2, h3, .home-title, .post-title) {
+    font-family: var(--look-display-face);
+  }
+  :is(
+    .home-kicker,
+    .project-case-kicker,
+    .scholar-lens-kicker,
+    .rejection-wall-kicker,
+    .publication-spooder-cta-kicker,
+    .blog-nav-kicker,
+    .home-motion-detail-label,
+    .home-motion-credit-label,
+    .section-reading-aid-mobile-label
+  ) {
+    font-family: var(--look-label-face);
+  }
+
+  // Elevation is drawn, not shaded.
+  #{$look-cards},
+  #{$look-filled},
+  #{$look-controls} {
+    box-shadow: none;
+  }
+
+  #{$look-cards} {
+    border-style: solid;
+    border-radius: var(--look-card-radius);
+    border-image: var(--look-edge-card);
+  }
+  #{$look-controls},
+  #{$look-boxes} {
+    border-style: solid;
+    border-radius: var(--look-control-radius);
+    border-image: var(--look-edge-control);
+  }
+  #{$look-filled} {
+    border-style: solid;
+    border-radius: var(--look-control-radius);
+    border-image: var(--look-edge-filled);
+  }
+  :is(#{$look-controls}):hover,
+  :is(#{$look-controls}):focus-visible {
+    background-image: var(--look-hover-fill);
+  }
+  :is(#{$look-controls}):is(
+    :active,
+    [aria-pressed="true"],
+    [aria-current="page"],
+    [aria-selected="true"],
+    .active,
+    .is-active,
+    [class*="-active"],
+    .is-on
+  ),
+  :checked + :is(#{$look-controls}) {
+    background-image: var(--look-chosen-fill);
+  }
+
+  // Rules: a line over the top of a box (hr, a year heading) or under it (a section, a page header).
+  hr,
+  #{$look-rules-top} {
+    border-image: var(--look-edge-rule-top);
+  }
+  #{$look-rules-bottom} {
+    border-image: var(--look-edge-rule-bottom);
+  }
+
+  // A link is underlined in pencil; on hover the line is drawn again, left to right.
+  #{$look-text-links} {
+    text-decoration-line: none;
+    background-image: linear-gradient(var(--look-ink), var(--look-ink)), linear-gradient(var(--look-link-rest), var(--look-link-rest));
+    background-repeat: no-repeat;
+    background-position:
+      0 calc(100% - 0.04em),
+      0 calc(100% - 0.04em);
+    background-size:
+      0% 1.5px,
+      100% 1px;
+    transition: background-size var(--look-link-draw-time) cubic-bezier(0.3, 0, 0.2, 1);
+    &:hover,
+    &:focus-visible {
+      background-size:
+        100% 1.5px,
+        100% 1px;
+    }
+  }
+
+  // Pictures meet the paper.
+  :is(main, [role="main"]) #{$look-pictures} {
+    mix-blend-mode: var(--look-picture-blend);
+    filter: var(--look-picture-filter);
+    mask-image: var(--look-picture-edge);
+    mask-composite: intersect;
+  }
+
+  // Focus is drawn in the look's own line, on every control.
+  :focus-visible {
+    outline: var(--look-focus-outline);
+    outline-offset: var(--look-focus-offset);
+  }
+
+  // Lines that draw stay still when motion is reduced or paused.
+  @media (prefers-reduced-motion: reduce) {
+    #{$look-text-links} {
+      transition: none;
+    }
+  }
+  &[data-motion="paused"] {
+    #{$look-text-links} {
+      transition: none;
+    }
+  }
+}
