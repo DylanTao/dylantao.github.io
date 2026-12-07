@@ -1,6 +1,6 @@
 {
-  "resume_lf_sha256": "8e1ac07fd8bc487fa50b24ac9e6c5ed7d7a5705bab3e631555870ff779546a2b",
-  "pdf_sha256": "e4e848d90b194a7ce4d36c6e176fc3bca020660a4530a3afc18c02b592fa9641",
+  "resume_lf_sha256": "f48d960afbd225d408f4167990d630d557b1968b46d6bfadd37adec776b05187",
+  "pdf_sha256": "0490e5fde7f838c4602459898e2a10d80fa1bc318190d74c72184bc395b65bd5",
   "pages": [
     {
       "height": 960.703125,
@@ -11,8 +11,8 @@
       "bottom": 967.796875
     },
     {
-      "height": 956.015625,
-      "bottom": 956.015625
+      "height": 974.15625,
+      "bottom": 974.15625
     },
     {
       "height": 943.796875,
@@ -30,7 +30,7 @@
     "certificates": 0,
     "publications": 6,
     "mentorship": 7,
-    "academicService": 12,
+    "academicService": 13,
     "skills": 5,
     "languages": 3,
     "interests": 2,
