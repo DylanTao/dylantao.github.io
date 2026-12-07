@@ -1141,6 +1141,8 @@ test("duh: pets and harmless reflow preserve position; shadows follow height and
   });
   await page.mouse.click(destination.x, destination.y);
   await page.clock.runFor(1400);
+  // A short invited trip is walked on its legs now, which takes longer than the old hop: let it finish.
+  for (let i = 0; i < 12 && (await evidence(page)).outing; i++) await page.clock.runFor(250);
   const afterInvite = await evidence(page);
   expect(navigations).toBe(0);
   expect(Math.abs(afterInvite.x - destination.x), JSON.stringify({ beforeInvite, afterInvite, destination })).toBeLessThan(1);
@@ -1381,5 +1383,115 @@ test("duh mobile: capture survives viewport resize, release throws, and extra to
   }
   expect(await page.locator(".duh-hit").evaluate((e) => getComputedStyle(e).touchAction)).toBe("none");
   expect(await page.locator("body").evaluate((e) => getComputedStyle(e).touchAction)).not.toBe("none");
+  expect(errors).toEqual([]);
+});
+
+// Text rectangles of prose under a box, in viewport coordinates.
+const proseUnder = (page, box) =>
+  page.evaluate((box) => {
+    const hits = [];
+    for (const node of document.querySelectorAll(
+      "#markdown-content p, #markdown-content li, #markdown-content h2, #markdown-content h3, article p"
+    )) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects())
+        if (r.width > 1 && r.left < box.x2 && r.right > box.x1 && r.top < box.y2 && r.bottom > box.y1) hits.push([r.left, r.top, r.width, r.height]);
+    }
+    return hits;
+  }, box);
+
+test("duh: dropped under the top bar, it hangs by its hands and the swing comes to rest", async ({ page, isMobile }) => {
+  // The blog index leaves clear room under the top bar at every width (a project page puts its
+  // title right below it, so there is no edge to hang from there).
+  const errors = await open(page, "/blog/");
+  const barEdge = () => evidence(page).then((e) => e.edges.filter((d) => d.bar && d.kind === "hang").sort((p, q) => q.x2 - q.x1 - (p.x2 - p.x1))[0]);
+  await expect.poll(barEdge, { timeout: 8000 }).toBeTruthy();
+  const bar = await barEdge();
+  const x = Math.round((bar.x1 + bar.x2) / 2);
+  await dropDuhOn(page, isMobile, { x, y: Math.round(bar.y + 46) });
+  await expect.poll(() => evidence(page).then((e) => e.hold?.kind === "hang" && e.hold.bar), { timeout: 4000 }).toBe(true);
+  // The swing dies away, and the hands stay on the bar's lower edge.
+  await expect.poll(() => evidence(page).then((e) => e.hold && Math.abs(e.hold.angle) < 0.02 && e.hold.energy < 1), { timeout: 20000 }).toBe(true);
+  const rested = await evidence(page);
+  expect(rested.state).toBe("HANG");
+  expect(Math.abs(rested.hold.y - bar.y)).toBeLessThan(3);
+  expect(Math.abs(rested.hold.x - x)).toBeLessThan(80);
+  expect(rested.y).toBeGreaterThan(rested.hold.y);
+  expect(rested.limbs).toBeGreaterThan(0.9);
+  expect(errors).toEqual([]);
+});
+
+test("duh: a short trip is walked, and a planted foot never slides", async ({ page }) => {
+  const errors = await open(page);
+  await expect.poll(() => evidence(page).then((e) => e.state), { timeout: 10000 }).toBe("REST");
+  const start = await evidence(page);
+  // The walk goes only where the path is clear of reading; on a phone the floor is narrow, so take
+  // the longest clear trip of a few on either side, as a short wander would.
+  const away = start.x > page.viewportSize().width / 2 ? -1 : 1;
+  const candidates = [130, 100, 75].flatMap((d) => [away * d, -away * d]);
+  await page.evaluate(() => {
+    const host = document.querySelector(".duh-companion");
+    window.__duhDrift = { max: 0, samples: 0, steps: 0, began: false, end: null };
+    let last = null;
+    const tick = () => {
+      const e = host.getDuhEvidence();
+      // Where this trip ends: the first frame after it with no outing (a later wander is not this trip).
+      if (e.outing === "walk") window.__duhDrift.began = true;
+      else if (window.__duhDrift.began && !window.__duhDrift.end) window.__duhDrift.end = { x: e.x, y: e.y };
+      if (e.gait.walking && last) {
+        e.gait.feet.forEach((f, i) => {
+          if (f.planted && last[i].planted) {
+            window.__duhDrift.max = Math.max(window.__duhDrift.max, Math.abs(f.x - last[i].x));
+            window.__duhDrift.samples++;
+          }
+        });
+        window.__duhDrift.steps = e.gait.steps;
+      }
+      last = e.gait.walking ? e.gait.feet : null;
+      if (!window.__duhDrift.end || e.gait.walking) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const dx = await page.locator(".duh-companion").evaluate((host, list) => list.find((d) => host.duhWalk(d)) ?? null, candidates);
+  expect(dx, "a short clear trip from the resting place").not.toBeNull();
+  await expect.poll(() => evidence(page).then((e) => e.gait.walking), { timeout: 2000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(window.__duhDrift.end)), { timeout: 8000 }).toBe(true);
+  const drift = await page.evaluate(() => window.__duhDrift);
+  const end = drift.end;
+  const goal = Math.min(start.bounds.right - 18, Math.max(start.bounds.left + 18, start.x + dx));
+  expect(drift.samples).toBeGreaterThan(30);
+  expect(drift.max).toBe(0);
+  expect(drift.steps).toBeGreaterThanOrEqual(4);
+  expect(Math.abs(end.x - goal)).toBeLessThan(12);
+  expect(Math.abs(end.y - start.y)).toBeLessThan(4);
+  expect(errors).toEqual([]);
+});
+
+test("duh: dropped over prose, it will not hold where it would cover text", async ({ page, isMobile }) => {
+  const errors = await open(page, "/blog/2026/research-skills-starter-pack/");
+  await page.evaluate(() => document.fonts.ready);
+  const target = await page.evaluate(() => {
+    const p = [...document.querySelectorAll("#markdown-content p")].find((n) => {
+      const r = n.getBoundingClientRect();
+      return r.height > 60 && r.top > 120 && r.bottom < innerHeight - 60;
+    });
+    if (!p) return null;
+    const r = p.getBoundingClientRect();
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+  });
+  expect(target, "a paragraph of at least three lines inside the first screen").not.toBeNull();
+  await dropDuhOn(page, isMobile, target);
+  await expect.poll(() => evidence(page).then((e) => !e.held && ["REST", "HANG", "SIT"].includes(e.state)), { timeout: 15000 }).toBe(true);
+  const e = await evidence(page);
+  // Never hung or seated on prose: any hold it took keeps the body clear of text.
+  if (e.hold) {
+    const ink = await proseUnder(page, { x1: e.x - 26, x2: e.x + 26, y1: e.y - 22, y2: e.y + 26 });
+    expect(ink, JSON.stringify(e.hold)).toEqual([]);
+  }
+  expect(e.hold?.kind === "hang" || e.hold?.kind === "sit" ? Math.hypot(e.hold.x - target.x, e.hold.y - target.y) > 20 : true).toBe(true);
+  // Wherever it came to rest, its body does not cover the paragraph it was dropped on.
+  const ink = await proseUnder(page, { x1: e.x - 26, x2: e.x + 26, y1: e.y - 22, y2: e.y + 26 });
+  expect(ink).toEqual([]);
   expect(errors).toEqual([]);
 });

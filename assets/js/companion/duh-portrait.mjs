@@ -1,5 +1,7 @@
 import { createDuhBody, deformDuhContour } from "./duh-body.mjs";
 import { clamp } from "./duh-motion.mjs";
+import { drawDuhLimbs } from "./duh-limbs.mjs";
+import { duhLook } from "./duh-looks.mjs";
 
 export const DUH_FORMS = ["dot", "apple", "peach", "watermelon", "square", "triangle"];
 const colors = {
@@ -11,6 +13,10 @@ const colors = {
   triangle: [25, 27, 30],
 };
 const count = 20;
+const PAD = 16,
+  SIZE = 96 + PAD * 2,
+  CX = 48 + PAD,
+  CY = 47 + PAD;
 function radius(form, a) {
   if (form === "square") return 0.91 / Math.pow(Math.pow(Math.cos(a), 4) + Math.pow(Math.sin(a), 4), 0.25);
   if (form === "triangle") return 0.96 + 0.17 * Math.cos(3 * (a + Math.PI / 2));
@@ -38,7 +44,10 @@ export function createDuhPortrait(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = canvas.height = 96 * dpr;
+  // The canvas reaches 16 px past the 96 px element on every side so arms and legs fit; the body's
+  // centre stays where it always was.
+  canvas.width = canvas.height = SIZE * dpr;
+  Object.assign(canvas.style, { width: SIZE + "px", height: SIZE + "px", left: -PAD + "px", top: -PAD + "px" });
   let form = "dot",
     radii = Array(count).fill(1),
     dents = Array(count).fill(0),
@@ -46,7 +55,7 @@ export function createDuhPortrait(canvas) {
     color = [...colors.dot];
   let morphing = false;
   const body = createDuhBody();
-  const look = [0, 0];
+  const glance = [0, 0];
   const expression = { open: 1, smile: 0, arch: 0 };
   let expressionActive = false;
   let emotion = [0, 0, 0],
@@ -89,11 +98,16 @@ export function createDuhPortrait(canvas) {
     effort = 0,
     tuck = 0,
     contactAngle = Math.PI / 2,
+    look = duhLook("realistic", theme),
+    limbs = null,
+    at = [0, 0],
+    offset = [0, 0],
+    slowBlink = false,
   } = {}) {
     const blend = still ? 1 : 1 - Math.exp(-5 * clamp(dt, 0, 0.05));
     const shell = body.step(dt, { vx: velocity[0], vy: velocity[1], ax: acceleration[0], ay: acceleration[1], held, grounded, still });
     for (const key of DUH_FORMS) texture[key] += ((form === key ? 1 : 0) - texture[key]) * blend;
-    look.forEach((v, i) => (look[i] = v + (gaze[i] - v) * (still ? 1 : 1 - Math.exp(-10 * dt))));
+    glance.forEach((v, i) => (glance[i] = v + (gaze[i] - v) * (still ? 1 : 1 - Math.exp(-10 * dt))));
     let motion = 0;
     for (let i = 0; i < count; i++) {
       const target = radius(form, -Math.PI + (i * Math.PI * 2) / count);
@@ -122,9 +136,24 @@ export function createDuhPortrait(canvas) {
     color = color.map((v, i) => v + (colors[form][i] - v) * blend);
     morphing = motion > 0.002 || color.some((v, i) => Math.abs(v - colors[form][i]) > 0.2);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, 96, 96);
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    // Limbs first, behind the body. By day they are the body's colour; on the dark page a dark
+    // stroke vanishes, so by night they are solid strokes in the pale rim colour (as chalk is).
+    if (limbs && limbs.shown > 0.02) {
+      const origin = [at[0] - CX, at[1] - CY];
+      if (!look.colour) drawDuhLimbs(ctx, limbs, origin, { ink: (a) => look.rgba(look.line, a), doubled: true });
+      else if (theme === "evening") drawDuhLimbs(ctx, limbs, origin, { ink: (a) => look.rgba([198, 194, 228], a), width: 2.7 });
+      else
+        drawDuhLimbs(ctx, limbs, origin, {
+          ink: (a) =>
+            look.rgba(
+              color.map((v) => v - 4),
+              a
+            ),
+        });
+    }
     ctx.save();
-    ctx.translate(48, 47 + tuck * 12);
+    ctx.translate(CX + offset[0], CY + offset[1] + tuck * 12);
     ctx.scale(1 - tuck * 0.38, 1 - tuck * 0.48);
     ctx.rotate(tilt);
     const points = deformDuhContour(radii, dents, shell, squash, contactAngle);
@@ -145,13 +174,53 @@ export function createDuhPortrait(canvas) {
     };
     const path = outline();
     const gradient = ctx.createRadialGradient(-11, -17, 2, 10, 16, 49);
-    gradient.addColorStop(0, `rgb(${color.map((v, i) => clamp(v + 14 + emotion[i], 0, 255)).join(",")})`);
-    gradient.addColorStop(1, `rgb(${color.map((v, i) => clamp(v - 8 + emotion[i] * 0.35, 0, 255)).join(",")})`);
+    // A pencil-drawn ball is lighter where the light falls; chalk keeps the body close to the dark page.
+    const lift = look.colour ? [14, -8] : look.chalk ? [30, 2] : [112, 6];
+    gradient.addColorStop(0, look.rgba(color.map((v, i) => clamp(v + lift[0] + emotion[i], 0, 255))));
+    gradient.addColorStop(1, look.rgba(color.map((v, i) => clamp(v + lift[1] + emotion[i] * 0.35, 0, 255))));
     ctx.fillStyle = gradient;
     ctx.fill(path);
-    ctx.strokeStyle = theme === "evening" ? "#a4a2b5" : "rgba(0,0,0,.16)";
-    ctx.lineWidth = theme === "evening" ? 1.4 : 0.7;
-    ctx.stroke(path);
+    if (look.colour) {
+      ctx.strokeStyle = theme === "evening" ? look.rgba([164, 162, 181]) : look.rgba([0, 0, 0], 0.16);
+      ctx.lineWidth = theme === "evening" ? 1.4 : 0.7;
+      ctx.stroke(path);
+    }
+    if (look.hatch) {
+      // Hatching that follows the form: arcs around the shadow side by day; by night the chalk
+      // marks the lit side instead.
+      ctx.save();
+      ctx.clip(path);
+      const day = !look.chalk;
+      const [ox, oy] = day ? [-13, -15] : [14, 16];
+      const fade = ctx.createLinearGradient(-ox * 2.4, -oy * 2.4, ox * 1.2, oy * 1.2);
+      fade.addColorStop(0, look.rgba(look.line, day ? 0.95 : 0.5));
+      fade.addColorStop(0.5, look.rgba(look.line, day ? 0.55 : 0.12));
+      fade.addColorStop(1, look.rgba(look.line, 0));
+      ctx.strokeStyle = fade;
+      ctx.lineWidth = day ? 0.9 : 0.75;
+      // A hand never draws them evenly: spacing and length wander a little, the same way every frame.
+      for (let r = 22, i = 0; r < 64; r += (day ? 2.5 : 3.1) + (i % 3) * 0.55, i++) {
+        const start = ((i * 0.37) % 0.42) - 0.2,
+          end = Math.PI * (0.62 + ((i * 0.23) % 0.14));
+        ctx.beginPath();
+        ctx.arc(ox, oy, r, day ? start : Math.PI + start, day ? end : Math.PI + end);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (look.doubled) {
+      // A slightly doubled pencil outline: a firm line and a lighter second pass beside it.
+      ctx.strokeStyle = look.rgba(look.line, 0.9);
+      ctx.lineWidth = 1.15;
+      ctx.stroke(path);
+      ctx.save();
+      ctx.translate(0.9, -0.7);
+      ctx.rotate(0.012);
+      ctx.strokeStyle = look.rgba(look.line, 0.42);
+      ctx.lineWidth = 0.7;
+      ctx.stroke(path);
+      ctx.restore();
+    }
     {
       // An inflated look without per-pixel normals: a rim band on the side away from the key light,
       // a soft key highlight that rides with the deformed outline, and a core shadow toward the
@@ -171,23 +240,25 @@ export function createDuhPortrait(canvas) {
         h = maxY - minY;
       ctx.save();
       ctx.clip(path);
-      const rim = ctx.createLinearGradient(minX, minY, maxX, maxY);
-      rim.addColorStop(0, "rgba(0,0,0,0)");
-      rim.addColorStop(0.55, "rgba(0,0,0,0)");
-      rim.addColorStop(1, `rgba(${light.rim.join(",")},${light.rimAlpha})`);
-      ctx.strokeStyle = rim;
-      ctx.lineWidth = 7;
-      ctx.stroke(path);
+      if (look.colour) {
+        const rim = ctx.createLinearGradient(minX, minY, maxX, maxY);
+        rim.addColorStop(0, "rgba(0,0,0,0)");
+        rim.addColorStop(0.55, "rgba(0,0,0,0)");
+        rim.addColorStop(1, look.rgba(light.rim, light.rimAlpha));
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 7;
+        ctx.stroke(path);
+      }
       const keyX = minX + w * 0.32,
         keyY = minY + h * 0.26;
       const key = ctx.createRadialGradient(keyX, keyY, 0.5, keyX, keyY, w * 0.32);
-      key.addColorStop(0, `rgba(${light.key.join(",")},${light.keyAlpha})`);
-      key.addColorStop(1, `rgba(${light.key.join(",")},0)`);
+      key.addColorStop(0, look.rgba(light.key, look.colour ? light.keyAlpha : look.chalk ? 0.1 : 0.26));
+      key.addColorStop(1, look.rgba(light.key, 0));
       ctx.fillStyle = key;
       ctx.fillRect(minX, minY, w, h);
       const core = ctx.createRadialGradient(minX + w * 0.55, maxY + h * 0.18, h * 0.2, minX + w * 0.55, maxY, h * 0.75);
-      core.addColorStop(0, "rgba(0,0,0,.22)");
-      core.addColorStop(1, "rgba(0,0,0,0)");
+      core.addColorStop(0, look.rgba([0, 0, 0], 0.22));
+      core.addColorStop(1, look.rgba([0, 0, 0], 0));
       ctx.fillStyle = core;
       ctx.fillRect(minX, minY, w, h);
       ctx.restore();
@@ -196,7 +267,7 @@ export function createDuhPortrait(canvas) {
     ctx.clip(path);
     if (texture.watermelon > 0.01) {
       ctx.globalAlpha = texture.watermelon;
-      ctx.strokeStyle = "rgba(187,207,120,.55)";
+      ctx.strokeStyle = look.rgba([187, 207, 120], 0.55);
       ctx.lineWidth = 3.2;
       for (let x = -30; x <= 30; x += 11) {
         ctx.beginPath();
@@ -208,13 +279,13 @@ export function createDuhPortrait(canvas) {
     if (texture.peach > 0.01) {
       ctx.globalAlpha = texture.peach;
       const blush = ctx.createRadialGradient(17, 0, 2, 11, 0, 35);
-      blush.addColorStop(0, "rgba(221,78,97,.7)");
-      blush.addColorStop(1, "rgba(255,204,130,0)");
+      blush.addColorStop(0, look.rgba([221, 78, 97], 0.7));
+      blush.addColorStop(1, look.rgba([255, 204, 130], 0));
       ctx.fillStyle = blush;
       ctx.fillRect(-40, -40, 80, 80);
       const velvet = ctx.createRadialGradient(-15, -12, 1, -8, -8, 27);
-      velvet.addColorStop(0, "rgba(255,229,160,.32)");
-      velvet.addColorStop(1, "rgba(255,229,160,0)");
+      velvet.addColorStop(0, look.rgba([255, 229, 160], 0.32));
+      velvet.addColorStop(1, look.rgba([255, 229, 160], 0));
       ctx.fillStyle = velvet;
       ctx.fillRect(-40, -40, 80, 80);
     }
@@ -224,13 +295,13 @@ export function createDuhPortrait(canvas) {
       for (let i = 0; i < 110; i++) {
         const x = ((i * 37) % 61) - 30,
           y = ((i * 53) % 59) - 29;
-        ctx.fillStyle = `rgba(255,239,214,${form === "peach" ? 0.2 : 0.14})`;
+        ctx.fillStyle = look.rgba([255, 239, 214], form === "peach" ? 0.2 : 0.14);
         ctx.fillRect(x, y, 0.8, 0.8);
       }
     }
     if (texture.peach > 0.01) {
       ctx.globalAlpha = texture.peach;
-      ctx.strokeStyle = "rgba(173,75,76,.52)";
+      ctx.strokeStyle = look.rgba([173, 75, 76], 0.52);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, -21);
@@ -240,7 +311,7 @@ export function createDuhPortrait(canvas) {
     ctx.restore();
     if (texture.apple + texture.peach > 0.01) {
       ctx.globalAlpha = Math.min(1, texture.apple + texture.peach);
-      ctx.strokeStyle = "#6f5032";
+      ctx.strokeStyle = look.rgba([111, 80, 50]);
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -250,7 +321,7 @@ export function createDuhPortrait(canvas) {
       ctx.moveTo(0, -24);
       ctx.quadraticCurveTo(-2, -29, 1, -33);
       ctx.stroke();
-      ctx.fillStyle = "#668451";
+      ctx.fillStyle = look.rgba([102, 132, 81]);
       ctx.beginPath();
       ctx.moveTo(0, -28);
       ctx.quadraticCurveTo(4, -39, 13, -33);
@@ -261,9 +332,10 @@ export function createDuhPortrait(canvas) {
     ctx.globalAlpha = 1;
     ctx.rotate(-tilt * 0.7);
     ctx.translate(shell.x * 0.65, shell.y * 0.65);
-    const gx = clamp(look[0], -1, 1) * 4,
-      gy = clamp(look[1], -1, 1) * 3;
-    const face = color[0] * 0.21 + color[1] * 0.72 + color[2] * 0.07 > 150 ? "#3b2930" : "#fffaf1";
+    const gx = clamp(glance[0], -1, 1) * 4,
+      gy = clamp(glance[1], -1, 1) * 3;
+    const face =
+      color[0] * 0.21 + color[1] * 0.72 + color[2] * 0.07 > 150 ? look.rgba([59, 41, 48]) : look.colour ? "#fffaf1" : look.rgba(look.paper);
     ctx.strokeStyle = ctx.fillStyle = face;
     ctx.lineWidth = 2.6;
     ctx.lineCap = "round";
@@ -273,12 +345,13 @@ export function createDuhPortrait(canvas) {
       smile: cheerful ? 1 : mood === "sleepy" ? 0.2 : 0,
       arch: mood === "giggle" || hug || effort > 0.6 ? 1 : 0,
     };
-    const faceBlend = still ? 1 : 1 - Math.exp(-20 * dt);
+    // A holding duh blinks slowly; elsewhere the eyes stay quick.
+    const faceBlend = still ? 1 : 1 - Math.exp(-(slowBlink ? 13 : 20) * dt);
     for (const key of Object.keys(expression)) expression[key] += (targets[key] - expression[key]) * faceBlend;
     expressionActive = Object.keys(expression).some((key) => Math.abs(targets[key] - expression[key]) > 0.005);
     for (const x of [-7, 7]) {
       const side = x < 0 ? -1 : 1;
-      const attention = clamp(look[0] * side, -1, 1) * 0.12;
+      const attention = clamp(glance[0] * side, -1, 1) * 0.12;
       ctx.save();
       ctx.translate(x + gx, -3 + gy + attention);
       ctx.rotate(side * (0.04 + expression.smile * 0.05));
@@ -305,23 +378,24 @@ export function createDuhPortrait(canvas) {
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.restore();
-    if (hug || effort > 0) {
-      ctx.strokeStyle = theme === "evening" ? "#b7b2e3" : "#596974";
+    // The old drawn hug strokes stand in only while the real arms are tucked away.
+    if ((hug || effort > 0) && !(limbs && limbs.shown > 0.3)) {
+      ctx.strokeStyle = look.rgba(theme === "evening" ? [183, 178, 227] : [89, 105, 116]);
       ctx.lineWidth = 1.5;
       ctx.lineCap = "round";
-      const distance = Math.hypot(...look) || 1,
-        dx = look[0] / distance,
-        dy = look[1] / distance;
+      const distance = Math.hypot(...glance) || 1,
+        dx = glance[0] / distance,
+        dy = glance[1] / distance;
       for (const side of [-1, 1]) {
         const px = -dy * side,
           py = dx * side;
         ctx.beginPath();
-        ctx.moveTo(48 + px * 20 + dx * 12, 47 + py * 20 + dy * 12);
+        ctx.moveTo(CX + px * 20 + dx * 12, CY + py * 20 + dy * 12);
         ctx.quadraticCurveTo(
-          48 + px * 27 + dx * 32,
-          47 + py * 27 + dy * 32,
-          48 + px * 10 + dx * (38 - effort * 4),
-          47 + py * 10 + dy * (38 - effort * 4)
+          CX + px * 27 + dx * 32,
+          CY + py * 27 + dy * 32,
+          CX + px * 10 + dx * (38 - effort * 4),
+          CY + py * 10 + dy * (38 - effort * 4)
         );
         ctx.stroke();
       }

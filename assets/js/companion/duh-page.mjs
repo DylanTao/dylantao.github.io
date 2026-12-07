@@ -3,8 +3,15 @@ import { createDuhPortrait } from "./duh-portrait.mjs";
 import { clearAt } from "./behaviour.mjs";
 import { chooseDuhPerch } from "./duh-viewport.mjs";
 import { companion } from "./bridge.mjs";
+import { createDuhRig, createDuhPendulum, createDuhGait, walkProfile, DUH_LIMB } from "./duh-limbs.mjs";
+import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone } from "./duh-edges.mjs";
+import { duhLook } from "./duh-looks.mjs";
 
 const root = document.documentElement;
+const smoothstep = (u) => {
+  u = Math.max(0, Math.min(1, u));
+  return u * u * (3 - 2 * u);
+};
 if (!document.querySelector(".duh-companion") && !document.querySelector("[data-ai-profile]") && !location.pathname.startsWith("/ai/")) start();
 
 function start() {
@@ -22,6 +29,30 @@ function start() {
     status = el.querySelector(".duh-status");
   const portrait = createDuhPortrait(canvas);
   el.dataset.fallback = String(!portrait);
+  // Arms and legs, hanging and sitting on edges, toddling, and the page's look (December 2026).
+  const rig = createDuhRig(),
+    pendulum = createDuhPendulum(),
+    gait = createDuhGait();
+  let look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
+  let hold = null,
+    pressedHold = null,
+    reachCue = null,
+    carryVx = 0,
+    edges = [],
+    edgeScroll = { x: scrollX, y: scrollY },
+    edgeStats = { scans: 0, measured: 0, boxes: 0, edges: 0, ms: 0, barBottom: 0 },
+    refusals = [],
+    edgesDirty = true,
+    breathing = false,
+    breathIn = false,
+    nextHoldBlink = 0,
+    gaitPose = gait.evidence(),
+    walkSettling = false,
+    wobbleAt = -10,
+    seatedUntil = 0,
+    getUpAt = -10,
+    lastSmudge = null,
+    smudges = 0;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(pointer:fine)");
   const viewport = window.visualViewport;
@@ -183,6 +214,322 @@ function start() {
     hugUntil = 0;
     cursor = null;
     restorePieces();
+    // A gesture that ends without a move leaves a holding duh holding on.
+    if (!hold && pressedHold) hold = pressedHold;
+    pressedHold = null;
+    reachCue = null;
+    if (hold) s.state = hold.kind === "hang" ? "HANG" : "SIT";
+  }
+  function applyLook() {
+    look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
+    shadow.style.background = look.colour ? "" : `radial-gradient(ellipse, rgb(${look.chalk ? "6,6,6" : "24,24,24"}) 0%, transparent 70%)`;
+  }
+  const holdOffset = (h) => (h.edge.fixed ? { x: 0, y: 0 } : { x: scrollX - h.scrollX, y: scrollY - h.scrollY });
+  function gripPoint(h = hold) {
+    const o = holdOffset(h);
+    return { x: h.x - o.x, y: h.y - o.y };
+  }
+  function findHold(x = s.x, y = s.y) {
+    return edges.length ? nearestHold(edges, x, y, { offsetY: scrollY - edgeScroll.y }) : null;
+  }
+  // Hold on to an edge: hang below it by the hands, or sit on it. The body must not cover text,
+  // a control or a picture; a last look with hit tests catches what the cached edges cannot.
+  function attach(found, how = "drop") {
+    const zone = found.kind === "hang" ? hangZone(found.x, found.y) : sitZone(found.x, found.y);
+    const reason = inkUnder(document, zone, el);
+    if (reason) {
+      refusals = [...refusals, { kind: found.kind, x: Math.round(found.x), y: Math.round(found.y), reason, how }].slice(-6);
+      return false;
+    }
+    const vx = s.vx,
+      vy = s.vy;
+    model.cancel();
+    outing = greetTarget = null;
+    hugUntil = tilt = 0;
+    walkSettling = false;
+    seatedUntil = 0;
+    hold = {
+      kind: found.kind,
+      edge: found.edge,
+      x: found.x,
+      y: found.y,
+      scrollX,
+      scrollY,
+      since: s.time,
+      nextAct: s.time + (found.kind === "sit" ? 1.6 : 4) + Math.random() * 2,
+      act: null,
+      actAt: 0,
+      acts: 0,
+      side: 1,
+      pivot: 0,
+      moodUntil: 0,
+      shimmy: null,
+    };
+    s.state = found.kind === "hang" ? "HANG" : "SIT";
+    s.mood = "content";
+    visible = true;
+    parked = placed = false;
+    placementOwned = true;
+    if (found.kind === "hang") {
+      const L = DUH_LIMB.hang;
+      pendulum.setLength(L);
+      // It grabs with whatever swing it arrives with: a drop from beside the edge starts a swing.
+      if (still()) pendulum.set(0, 0);
+      else {
+        // The carry's last sideways motion carries into the swing, and the catch itself jolts.
+        const carried = clamp((vx || carryVx) / L, -4, 4);
+        const swing = Math.abs(carried) < 1.1 ? (Math.sign(carried) || (Math.random() < 0.5 ? -1 : 1)) * 1.1 : carried;
+        pendulum.set(Math.atan2(s.x - found.x, Math.max(10, s.y - found.y)), swing, 5, clamp(vy * 0.25 + 90, -200, 200));
+      }
+      const b = pendulum.body(found.x, found.y + 1);
+      s.x = b.x;
+      s.y = b.y;
+    } else {
+      s.x = found.x;
+      s.y = found.y - 21;
+      s.squashV = still() ? 0 : clamp(Math.abs(vy) / 260, 1.2, 3.5);
+    }
+    if (!still()) gestureSound("land", Math.hypot(vx, vy) + 200, "soft");
+    notify(found.kind === "hang" ? "Holding on." : "Sitting on the edge.");
+    request();
+    return true;
+  }
+  function letGo({ hop = 0, fall = true } = {}) {
+    if (!hold) return;
+    hold = null;
+    model.cancel();
+    s.state = "REST";
+    if (fall && !still()) {
+      model.toss(clamp(s.vx * 0.5, -300, 300), -hop);
+      audibleFlightUntil = s.time + 2.5;
+      launchStrength = 0.2;
+    } else layoutDirty = true;
+    notify("Let go.");
+    request();
+  }
+  // A tap on a holding duh: it swings (or bounces on its seat) and looks at the hand.
+  function kickHold(x, y) {
+    if (hold.kind === "hang" && !still()) pendulum.kick(x < s.x ? 2.4 : -2.4, 40);
+    if (hold.kind === "sit" && !still()) s.squashV = 1.6;
+    gaze = [(x - s.x) / 60, (y - s.y) / 60];
+    s.mood = "happy";
+    hold.moodUntil = s.time + 1.4;
+    portrait?.pet(Math.atan2(y - s.y, x - s.x), still());
+    gestureSound("pet");
+    lastActivity = s.time;
+    notify("Pet received.");
+    request();
+  }
+  // After the page reflows, the edge must still be there. Along the top bar duh shuffles hand over
+  // hand to the nearest clear spot when text has slid under it; anywhere else it lets go.
+  function revalidateHold() {
+    const p = gripPoint();
+    const same = edges.filter((e) => e.kind === hold.kind && Math.abs(e.y - p.y) < 4 && (e.bar || !hold.edge.bar));
+    const here = same.find((e) => p.x >= e.x1 - 14 && p.x <= e.x2 + 14);
+    if (here) {
+      Object.assign(hold, { edge: here, x: p.x, y: p.y, scrollX, scrollY });
+      return;
+    }
+    const near = same
+      .map((e) => ({ e, x: clamp(p.x, e.x1, e.x2) }))
+      .filter(({ x }) => hold.edge.bar || Math.abs(x - p.x) < 220)
+      .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    if (near && hold.kind === "hang" && !still()) Object.assign(hold, { edge: near.e, x: p.x, y: p.y, scrollX, scrollY, shimmy: near.x });
+    else if (near && still()) Object.assign(hold, { edge: near.e, x: near.x, y: p.y, scrollX, scrollY });
+    else letGo();
+  }
+  function updateHold(dt) {
+    const p = gripPoint();
+    const top = hold.edge.bar ? -1 : edgeStats.barBottom + 2;
+    if (p.y < top || p.y > innerHeight - (hold.kind === "hang" ? 40 : -20) || p.x < -20 || p.x > innerWidth + 20) {
+      letGo();
+      return;
+    }
+    const t = s.time,
+      quiet = still();
+    if (hold.moodUntil && t > hold.moodUntil) {
+      s.mood = "content";
+      hold.moodUntil = 0;
+    }
+    if (hold.shimmy !== null) {
+      // Hand over hand along the edge.
+      const step = clamp(hold.shimmy - hold.x, -110 * dt, 110 * dt);
+      hold.x += step;
+      if (Math.abs(hold.shimmy - hold.x) < 0.5) hold.shimmy = null;
+    }
+    // Now and then something to do: wave, a chin-up, a look about, or let go.
+    if (!quiet && !hold.act && hold.shimmy === null && t > hold.nextAct && pointerId === null) {
+      const options = hold.kind === "hang" ? ["wave", "chin", "look", ...(hold.acts >= 2 ? ["drop"] : [])] : ["kick", "look", "kick"];
+      hold.act = options[Math.floor(Math.random() * options.length)];
+      hold.actAt = t;
+      hold.acts++;
+      hold.side = Math.random() < 0.5 ? -1 : 1;
+      if (hold.act === "wave") pendulum.kick(-hold.side * 0.7);
+    }
+    const length = { wave: 2.4, chin: 1.8, look: 2.2, drop: 0.4, kick: 1.8 }[hold.act] || 1;
+    const u = hold.act ? clamp((t - hold.actAt) / length, 0, 1) : 0;
+    if (hold.act && u >= 1) {
+      const act = hold.act;
+      hold.act = null;
+      hold.nextAct = t + 5 + Math.random() * 6;
+      if (act === "drop") {
+        letGo({ hop: 110 });
+        return;
+      }
+    }
+    if (hold.act === "look") gaze = [Math.sin(u * Math.PI * 2) * 0.9, -0.15];
+    if (hold.act === "chin") gaze = [0, -0.9 * Math.sin(u * Math.PI)];
+    if (hold.kind === "hang") {
+      // A chin-up shortens the arms; letting go starts with a little pull up (anticipation).
+      const L = DUH_LIMB.hang - (hold.act === "chin" ? 15 * Math.sin(Math.PI * u) : hold.act === "drop" ? 7 * Math.sin((Math.PI / 2) * u) : 0);
+      pendulum.setLength(L);
+      hold.pivot += ((hold.act === "wave" ? -hold.side * 20 : 0) - hold.pivot) * (quiet ? 1 : 1 - Math.exp(-6 * dt));
+      pendulum.step(dt, quiet);
+      const b = pendulum.body(p.x + hold.pivot, p.y + 1);
+      const d = Math.max(dt, 1 / 240);
+      s.vx = clamp((b.x - s.x) / d, -600, 600);
+      s.vy = clamp((b.y - s.y) / d, -600, 600);
+      s.ax = s.ay = 0;
+      s.x = b.x;
+      s.y = b.y;
+      tilt = quiet ? 0 : -pendulum.state.angle * 0.85;
+    } else {
+      s.vx = s.vy = 0;
+      s.x = p.x;
+      s.y = p.y - 21;
+      tilt = 0;
+    }
+  }
+  function catchEdge(px, py) {
+    if (Math.hypot(s.vx, s.vy) > 650 || s.vy <= 0 || !edges.length) return;
+    const oy = scrollY - edgeScroll.y,
+      L = DUH_LIMB.hang;
+    for (const edge of edges) {
+      const ey = edge.y - (edge.fixed ? 0 : oy);
+      if (s.x < edge.x1 - 12 || s.x > edge.x2 + 12) continue;
+      const crossed = edge.kind === "hang" ? py - L < ey && s.y - L >= ey : py + 30 <= ey && s.y + 30 > ey;
+      if (crossed && attach({ edge, kind: edge.kind, x: clamp(s.x, edge.x1, edge.x2), y: ey }, "catch")) return;
+    }
+  }
+  // Where the hands and feet want to be this frame, in viewport pixels, and how the body is carried.
+  function limbTargets() {
+    const t = s.time;
+    let show = 0,
+      offset = [0, 0],
+      rock = 0;
+    const targets = [];
+    const walking = outing?.kind === "walk" || walkSettling;
+    const getUp = t - getUpAt;
+    if (walking) offset = [0, -DUH_LIMB.stand * rig.shown() + gaitPose.bob];
+    else if (hold?.kind === "sit") offset = [0, 1.5];
+    else if (s.time < seatedUntil) offset = [0, 2];
+    else if (getUp < 0.62) offset = [0, getUp < 0.3 ? 3 : 3 - 9 * smoothstep((getUp - 0.3) / 0.3)];
+    const B = { x: s.x + offset[0], y: s.y + offset[1] };
+    const at = (dx, dy, pin = false) => ({ x: B.x + dx, y: B.y + dy, pin });
+    const arms = (l, r) => ((targets[0] = l), (targets[1] = r));
+    const legs = (l, r) => ((targets[2] = l), (targets[3] = r));
+    if (hold?.kind === "hang") {
+      show = 1;
+      const p = gripPoint();
+      let free = hold.act === "wave" ? hold.side : 0;
+      if (hold.shimmy !== null) free = Math.floor(t * 4) % 2 ? 1 : -1;
+      const wave = Math.sin((t - hold.actAt) * 11) * 7;
+      const reach = hold.shimmy !== null ? Math.sign(hold.shimmy - hold.x) * 12 : 0;
+      arms(
+        free === -1 ? (reach ? { x: p.x - 21 + reach, y: p.y - 2 } : at(-25, -24 + wave)) : { x: p.x - 21, y: p.y + 1.5, pin: true },
+        free === 1 ? (reach ? { x: p.x + 21 + reach, y: p.y - 2 } : at(25, -24 + wave)) : { x: p.x + 21, y: p.y + 1.5, pin: true }
+      );
+      // The legs trail the swing (the rig adds the lag); nothing moves once the swing has died.
+      const sway = still() ? 0 : -pendulum.state.angle * 10;
+      legs(at(-10 + sway, 36), at(10 - sway, 37));
+    } else if (hold?.kind === "sit") {
+      show = 1;
+      // Seated on the ledge: thighs forward along it to the knee at the front edge, shins hanging
+      // over it. The legs swing out of phase three or four times as it settles, then hang still;
+      // a kick now and then. Hands braced close beside the body.
+      const ledge = gripPoint().y;
+      const since = t - hold.since,
+        settle = still() ? 0 : Math.exp(-since * 1.05) * (since < 4 ? 1 : 0);
+      const kick = hold.act === "kick" ? Math.sin((t - hold.actAt) * 7.5) * Math.sin(Math.PI * clamp((t - hold.actAt) / 1.8, 0, 1)) : 0;
+      const leg = (side) => {
+        const swing = settle * Math.sin(since * 8.4 + (side < 0 ? 0 : Math.PI)) + kick * side;
+        // The body sits a little over the ledge, so the thigh is hidden and the knee shows at the
+        // front edge; the shin hangs from it, feet turned out.
+        const knee = { x: s.x + side * 10, y: ledge + 4 };
+        return { x: knee.x + side * 2.5 + swing * 2.5, y: ledge + 16 - Math.max(0, swing) * 5 - Math.abs(swing) * 1.5, knee };
+      };
+      legs(leg(-1), leg(1));
+      // The mittens grip the front edge, half over it.
+      arms({ x: s.x - 28, y: ledge + 0.5, pin: true }, { x: s.x + 28, y: ledge + 0.5, pin: true });
+    } else if (s.state === "HELD") {
+      show = 1;
+      legs(at(-8, 37), at(8, 37));
+      if (reachCue) {
+        // Reaching for the edge it could hold: the only cue, no outline on the page.
+        const side = reachCue.x < s.x ? -1 : 1;
+        targets[side < 0 ? 0 : 1] = { x: reachCue.x - side * 5, y: reachCue.y + (reachCue.kind === "hang" ? 1 : -1) };
+        targets[side < 0 ? 1 : 0] = at(-side * 22, -14);
+      } else arms(at(-22, -18), at(22, -18));
+    } else if (s.state === "AIRBORNE") {
+      show = 1;
+      const f = Math.sin(t * 15) * 5;
+      // Arms flung out and up, legs loose: it is falling and it knows it.
+      arms(at(-34, -14 + f), at(34, -14 - f));
+      legs(at(-11, 36), at(11, 35));
+    } else if (walking) {
+      show = 1;
+      const ground = s.y + 30;
+      const g = gaitPose;
+      const wob = t - wobbleAt < 0.7 ? Math.sin((t - wobbleAt) * 14) * 0.2 * Math.exp(-(t - wobbleAt) * 4) : 0;
+      // The head leads: eyes ahead (wandering a little) while it goes, back to the front just before
+      // it stops; the body leans a touch into the direction of travel.
+      if (outing?.kind === "walk") {
+        const dir = Math.sign(outing.to.x - outing.from.x),
+          left = Math.abs(outing.to.x - s.x);
+        gaze = left < 22 ? [0, 0.05] : [dir * 0.75 + Math.sin(t * 1.3) * 0.15, 0.12 + Math.sin(t * 2.1) * 0.08];
+      }
+      const lean = outing?.kind === "walk" ? Math.sign(outing.to.x - outing.from.x) * 0.035 * clamp(Math.abs(s.vx) / 58, 0, 1) : 0;
+      rock = g.rock + wob + lean;
+      legs({ x: g.feet[0].x, y: ground - g.feet[0].lift, pin: true }, { x: g.feet[1].x, y: ground - g.feet[1].lift, pin: true });
+      // Arms out a little for balance, flung wider in a wobble. The arm over the stepping leg dips
+      // and swings back as that foot lifts, so the arms keep time with the steps.
+      const flail = Math.abs(wob) * 60,
+        lift = g.swing >= 0 ? Math.sin(Math.PI * g.phase) : 0,
+        side = g.swing >= 0 ? g.feet[g.swing].side : 0,
+        dir = Math.sign(outing ? outing.to.x - outing.from.x : 0);
+      const arm = (k) => at(k * (35 + flail * 0.3) - (k === side ? dir * lift * 5 : 0), 7 - flail + (k === side ? lift * 4 : -lift * 2));
+      arms(arm(-1), arm(1));
+    } else if (s.time < seatedUntil || getUp < 0.3) {
+      show = 1;
+      legs(at(-15, 28), at(15, 28));
+      arms(at(-26, 17), at(26, 17));
+    } else if (getUp < 0.62) {
+      show = 1;
+      const k = smoothstep((getUp - 0.3) / 0.3);
+      legs({ x: s.x - 15 + 7 * k, y: s.y + 30 + 1, pin: true }, { x: s.x + 15 - 7 * k, y: s.y + 30 + 1, pin: true });
+      arms(at(-25, 8 - 14 * k), at(25, 8 - 14 * k));
+    } else if (outing && ["hop", "recover", "tidy"].includes(outing.kind)) {
+      show = 1;
+      legs(at(-8, 35), at(8, 35));
+      arms(at(-23, outing.kind === "tidy" ? 4 : -12), at(23, outing.kind === "tidy" ? 4 : -12));
+    } else if (hugUntil && s.time < hugUntil) {
+      show = 1;
+      arms(at(-21, -16), at(21, -16));
+    }
+    return { show, targets, offset, rock };
+  }
+  function smudge(x, y) {
+    const mark = document.createElement("span");
+    mark.setAttribute("aria-hidden", "true");
+    const c = look.smudgeColour.join(",");
+    mark.style.cssText = `position:fixed;left:${x - 16}px;top:${y - 5}px;width:32px;height:10px;border-radius:50%;pointer-events:none;z-index:1039;background:radial-gradient(ellipse at center,rgba(${c},.36) 0%,rgba(${c},0) 70%)`;
+    document.body.append(mark);
+    smudges++;
+    const fade = mark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, easing: "ease-in" });
+    fade.finished.then(
+      () => mark.remove(),
+      () => mark.remove()
+    );
   }
   function scan({ duringScroll = false } = {}) {
     layoutDirty = false;
@@ -233,6 +580,31 @@ function start() {
     }
     heavy = [...document.querySelectorAll("[data-duh-heavy]")].slice(0, 4).map((node) => ({ node, rect: node.getBoundingClientRect() }));
     model.setSurfaces([...heavy, ...surfaces]);
+    // Edges are measured when the page settles, never during a scroll or on every frame.
+    if (duringScroll) edgesDirty = true;
+    else {
+      edgesDirty = false;
+      const found = collectDuhBoxes(document, view);
+      const started = performance.now();
+      const bar = found.boxes.find((b) => b.bar);
+      edges = findDuhEdges(found.boxes, obstacles, {
+        left: view.left,
+        top: view.top,
+        width: view.width,
+        height: view.height - view.bottom,
+        barBottom: bar?.rect.bottom || 0,
+      });
+      edgeScroll = { x: scrollX, y: scrollY };
+      edgeStats = {
+        scans: edgeStats.scans + 1,
+        measured: found.measured,
+        boxes: found.boxes.length,
+        edges: edges.length,
+        ms: +(found.ms + performance.now() - started).toFixed(2),
+        barBottom: bar?.rect.bottom || 0,
+      };
+      if (hold) revalidateHold();
+    }
     parts = [...document.querySelectorAll("[data-duh-piece][aria-hidden='true']")]
       .slice(0, 4)
       .map((node) => ({ node, rect: node.getBoundingClientRect() }));
@@ -243,10 +615,10 @@ function start() {
       hugUntil = tilt = effort = 0;
       cursor = null;
     }
-    if (!["HELD", "AIRBORNE"].includes(s.state) && !outing) perch({ duringScroll });
+    if (!["HELD", "AIRBORNE"].includes(s.state) && !outing && !hold) perch({ duringScroll });
   }
   function perch({ duringScroll = false } = {}) {
-    if ((navigating() && !duringScroll) || pointerId !== null) return;
+    if ((navigating() && !duringScroll) || pointerId !== null || hold) return;
     const byHand = placed || parked || placementOwned;
     placed = false;
     const b = model.bounds();
@@ -293,6 +665,10 @@ function start() {
   }
 
   function pet(x = s.x, y = s.y - 20, throughPointer = false) {
+    if (hold) {
+      kickHold(x, y);
+      return;
+    }
     if (outing) clearGesture();
     if (s.state === "RETREAT") model.reset(s.x, s.y);
     if (!throughPointer) model.pet(still());
@@ -309,6 +685,9 @@ function start() {
   }
   function reset() {
     navigationUntil = 0;
+    hold = pressedHold = null;
+    walkSettling = false;
+    seatedUntil = 0;
     placementOwned = navigationPlacement = false;
     // Explicit recall may choose a safe nearby perch; viewport updates preserve position.
     initialized = false;
@@ -345,23 +724,36 @@ function start() {
   }
   function startOuting(target, kind = "hop") {
     const distance = Math.hypot(target.x - s.x, target.y - s.y);
+    // Short, level trips are walked on tiny legs; long ones still roll.
+    if ((kind === "roll" || kind === "hop") && !still() && Math.abs(target.y - s.y) < 26 && Math.abs(target.x - s.x) > 6 && distance < 300)
+      kind = "walk";
     // A recovery starts where duh is not clear (that is why it moves), so a path check from there
     // always failed and duh used to slide through the text at half opacity. It now jumps: a quick
     // wind-up, an arc sized to the distance, over whatever is in the way, to the perch that
     // chooseDuhPerch already found clear.
     const recover = kind === "recover";
-    const arc = kind === "roll" ? 0 : recover ? clamp(distance * 0.35, 28, 90) : 22;
+    const arc = kind === "roll" || kind === "walk" ? 0 : recover ? clamp(distance * 0.35, 28, 90) : 22;
     if (!recover && !pathClear(target, arc)) return false;
     if (!recover && kind !== "tidy") placementOwned = false;
     if (kind !== "greet") gaze = [(target.x - s.x) / 90, (target.y - s.y) / 90];
+    const profile = kind === "walk" ? walkProfile(target.x - s.x) : null;
+    if (profile) {
+      gait.reset(s.x);
+      gaitPose = gait.evidence();
+      walkSettling = false;
+    }
+    seatedUntil = 0;
     outing = {
       from: { x: s.x, y: s.y },
       to: target,
       at: s.time,
       kind,
       arc,
-      windup: recover ? 0.1 : 0.18,
-      duration: recover ? clamp(distance / 300, 0.3, 0.9) : clamp(distance / 115, 0.6, 2.4),
+      // The eyes go first: a look toward where it is going, then the wind-up.
+      lead: recover ? 0 : kind === "walk" ? 0.32 : kind === "tidy" ? 0.12 : 0.2,
+      windup: recover ? 0.1 : kind === "walk" ? 0.12 : 0.18,
+      duration: profile ? Math.max(0.2, profile.duration) : recover ? clamp(distance / 300, 0.3, 0.9) : clamp(distance / 115, 0.6, 2.4),
+      profile,
     };
     groundY = s.y;
     outings++;
@@ -398,6 +790,8 @@ function start() {
       outing ||
       inviteArmed ||
       readingLink ||
+      walkSettling ||
+      s.time < seatedUntil ||
       getSelection()?.toString() ||
       document.activeElement?.matches("input,textarea,[contenteditable='true']") ||
       s.time - lastActivity < 3
@@ -421,9 +815,12 @@ function start() {
       nextWander = s.time + 11;
       const direction = outings % 2 ? 1 : -1,
         b = model.bounds();
+      // Mostly a toddle of a step or two; every third trip a longer roll.
+      const far = outings % 3 === 2;
       for (const [dx, dy] of [
+        [direction * (far ? 360 : 90 + (outings % 4) * 35), 0],
+        [-direction * (far ? 340 : 76), 0],
         [direction * 76, 0],
-        [-direction * 64, 0],
         [0, -62],
         [0, 62],
       ]) {
@@ -552,15 +949,22 @@ function start() {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
     const previousState = s.state;
-    if (layoutDirty && !navigating()) scan();
+    if ((layoutDirty || edgesDirty) && !navigating()) scan();
+    const fromX = s.x,
+      fromY = s.y;
     if (!paused) for (const contact of model.step(dt, reduced.matches)) impact(contact);
+    if (s.state === "AIRBORNE" && !hold && !still()) catchEdge(fromX, fromY);
+    // A fall in the open ends with a squash and getting up on its legs.
+    if (previousState === "AIRBORNE" && !["AIRBORNE", "HELD"].includes(s.state) && !hold && !still()) getUpAt = s.time;
     if (outing && !still()) {
-      const t = s.time - outing.at;
+      const t = s.time - outing.at - (outing.lead || 0);
       s.state = outing.kind === "tidy" ? "TIDY" : "PLAY";
-      if (t < outing.windup) s.squash = Math.sin(((t / outing.windup) * Math.PI) / 2) * 0.15;
+      if (t < 0) {
+        // Only the eyes have moved so far.
+      } else if (t < outing.windup) s.squash = Math.sin(((t / outing.windup) * Math.PI) / 2) * (outing.kind === "walk" ? 0.05 : 0.15);
       else {
         const u = clamp((t - outing.windup) / outing.duration, 0, 1),
-          eased = u * u * u * (10 + u * (-15 + 6 * u));
+          eased = outing.profile ? outing.profile.at(t - outing.windup) : u * u * u * (10 + u * (-15 + 6 * u));
         const nx = outing.from.x + (outing.to.x - outing.from.x) * eased;
         const ny = outing.from.y + (outing.to.y - outing.from.y) * eased - Math.sin(u * Math.PI) * outing.arc;
         elevation = Math.sin(u * Math.PI) * outing.arc;
@@ -571,15 +975,33 @@ function start() {
         s.vy = (ny - s.y) / dt;
         s.x = nx;
         s.y = ny;
-        tilt = outing.kind === "roll" ? Math.sin(u * Math.PI) * Math.sign(outing.to.x - outing.from.x) * 0.85 : Math.sin(u * Math.PI * 2) * 0.12;
+        tilt =
+          outing.kind === "roll"
+            ? Math.sin(u * Math.PI) * Math.sign(outing.to.x - outing.from.x) * 0.85
+            : outing.kind === "walk"
+              ? 0
+              : Math.sin(u * Math.PI * 2) * 0.12;
+        if (outing.kind === "roll" && look.smudge && (!lastSmudge || Math.hypot(s.x - lastSmudge.x, s.y - lastSmudge.y) > 9)) {
+          lastSmudge = { x: s.x, y: s.y };
+          smudge(s.x, s.y + 25);
+        }
         if (u === 1) {
           const kind = outing.kind;
           outing = null;
           tilt = 0;
           elevation = 0;
           s.vx = s.vy = 0;
-          s.squashV = 2;
-          if (kind === "greet") {
+          s.squashV = kind === "walk" ? 0.6 : 2;
+          lastSmudge = null;
+          if (kind === "walk") {
+            s.state = "REST";
+            walkSettling = true;
+            // Sometimes it plops down to sit when it arrives.
+            if (Math.random() < 0.45) {
+              seatedUntil = s.time + 2.2 + Math.random();
+              s.squashV = 2.6;
+            }
+          } else if (kind === "greet") {
             greetTarget = null;
             hugUntil = s.time + 1.1;
           } else if (kind === "tidy") finishTidy();
@@ -587,6 +1009,13 @@ function start() {
         }
       }
     }
+    if (hold) updateHold(dt);
+    if ((outing?.kind === "walk" || walkSettling) && !still()) {
+      gaitPose = gait.update(dt, s.x, outing?.kind === "walk" ? clamp(s.vx, -120, 120) : 0);
+      // Now and then a step wobbles too far and it catches itself.
+      if (gaitPose.landed && s.time - wobbleAt > 1.2 && Math.random() < 0.14) wobbleAt = s.time;
+      if (!outing && gaitPose.idle) walkSettling = false;
+    } else if (walkSettling) walkSettling = false;
     if ((greetTarget || hugUntil) && !still()) s.state = "PLAY";
     if (hugUntil && s.time >= hugUntil) {
       hugUntil = 0;
@@ -628,7 +1057,7 @@ function start() {
     if (!navigating()) autonomous();
     el.dataset.state = s.state;
     el.dataset.mood = s.mood;
-    el.style.opacity = visible ? (navigating() ? "0.22" : "1") : "0";
+    el.style.opacity = visible ? (navigating() && !hold ? "0.22" : "1") : "0";
     tuck += ((s.state === "RETREAT" ? 1 : 0) - tuck) * (still() ? 1 : 1 - Math.exp(-8 * dt));
     el.dataset.visible = String(visible);
     el.style.transform = `translate3d(${s.x - 48}px,${s.y - 47}px,0)`;
@@ -642,10 +1071,21 @@ function start() {
       elevation = clamp(groundY - s.y, 0, innerHeight);
     }
     updatePointerPolicy();
+    const pose = limbTargets();
+    const drawTilt = still() ? 0 : tilt + pose.rock;
+    const limbs = rig.update(dt, {
+      body: { x: s.x + pose.offset[0], y: s.y + pose.offset[1] },
+      tilt: drawTilt,
+      show: pose.show,
+      targets: pose.targets,
+      still: still(),
+    });
     portrait?.draw({
       dt,
       gaze: still() ? [0, 0] : gaze,
-      squash: still() ? 0 : s.squash,
+      // A sitter's weight settles it a little onto the ledge.
+      squash: still() ? 0 : s.squash + (hold?.kind === "sit" ? 0.06 : 0),
+      slowBlink: Boolean(hold),
       mood: paused ? "sleepy" : s.state === "RETREAT" ? "shy" : s.state === "AIRBORNE" ? "alert" : s.mood,
       theme: root.dataset.themeMode || "noon",
       blink: s.time < blinkUntil,
@@ -656,9 +1096,13 @@ function start() {
       held: s.state === "HELD",
       tuck,
       grounded: !["AIRBORNE", "HELD"].includes(s.state) && !outing,
-      tilt: still() ? 0 : tilt,
+      tilt: drawTilt,
       effort: still() ? 0 : effort,
       contactAngle: s.contactAngle,
+      look,
+      limbs,
+      at: [s.x, s.y],
+      offset: pose.offset,
     });
     const footprint = portrait?.contact() || { bottom: 28, halfWidth: 28 };
     shadow.style.top = 47 + (elevation > 0.5 ? 28 : footprint.bottom) - 4 + "px";
@@ -672,11 +1116,12 @@ function start() {
       "," +
       (1 + Math.min(elevation, 160) / 110) +
       ")";
-    shadow.style.opacity = String((root.dataset.themeMode === "evening" ? 0.32 : 0.19) * Math.exp(-elevation / 65) * (1 - tuck * 0.45));
+    shadow.style.opacity = hold ? "0" : String((root.dataset.themeMode === "evening" ? 0.32 : 0.19) * Math.exp(-elevation / 65) * (1 - tuck * 0.45));
     frames++;
     const active =
       navigating() ||
       layoutDirty ||
+      edgesDirty ||
       (!still() &&
         (["HELD", "AIRBORNE", "PLAY", "TIDY"].includes(s.state) ||
           outing ||
@@ -687,7 +1132,18 @@ function start() {
           hugUntil ||
           Math.abs(s.squash) > 0.001 ||
           s.time < blinkUntil ||
-          portrait?.active()));
+          portrait?.active() ||
+          rig.active() ||
+          walkSettling ||
+          s.time - getUpAt < 1 ||
+          (hold && (!pendulum.resting() || hold.act || hold.moodUntil || hold.shimmy !== null)) ||
+          (hold?.kind === "sit" && s.time - hold.since < 4)));
+    // A held still pose breathes through a compositor transition (below); anything that moves
+    // takes the canvas back to its plain size.
+    if (breathing && !(hold && !still() && !active)) {
+      breathing = false;
+      canvas.style.transform = "";
+    }
     if (active) request();
     else {
       last = 0;
@@ -697,7 +1153,19 @@ function start() {
           if (document.hidden || paused) return;
           // Advance semantic idle timers without replaying missed physics frames.
           s.time += s.state === "RETREAT" ? 0.25 : 1;
-          if (!still() && Math.floor(s.time) % 5 === 0) blinkUntil = s.time + 0.12;
+          if (hold && !still()) {
+            // Holding still, it breathes: one small eased change per idle tick, run by a CSS
+            // transition on the canvas, so the frame loop stays asleep. Now and then a slow blink.
+            breathIn = !breathIn;
+            breathing = true;
+            canvas.style.transformOrigin = hold.kind === "hang" ? "64px 17px" : "64px 93px";
+            canvas.style.transition = "transform 0.95s ease-in-out";
+            canvas.style.transform = breathIn ? "scale(1.022, 1.04)" : "scale(1, 1)";
+            if (s.time > nextHoldBlink) {
+              blinkUntil = s.time + 0.3;
+              nextHoldBlink = s.time + 4 + Math.random() * 5;
+            }
+          } else if (!still() && Math.floor(s.time) % 5 === 0) blinkUntil = s.time + 0.12;
           request();
         },
         s.state === "RETREAT" ? 250 : 1000
@@ -732,6 +1200,12 @@ function start() {
     greetTarget = null;
     hugUntil = 0;
     pointerId = event.pointerId;
+    // Picking up a holding duh takes it off its edge; a tap without a move puts it back.
+    pressedHold = hold;
+    hold = null;
+    carryVx = 0;
+    walkSettling = false;
+    seatedUntil = 0;
     model.grab(event.clientX, event.clientY, event.timeStamp);
     dragSoundSpeed = 0;
     hit.setPointerCapture(pointerId);
@@ -751,6 +1225,8 @@ function start() {
       const samples = event.getCoalescedEvents?.() || [];
       for (const sample of samples) model.drag(sample.clientX, sample.clientY, sample.timeStamp);
       model.drag(event.clientX, event.clientY, event.timeStamp);
+      reachCue = s.state === "HELD" ? findHold() : null;
+      carryVx += 0.3 * (s.vx - carryVx);
       if (!holdPoint) {
         dragSoundSpeed += 0.23 * (Math.min(1200, Math.hypot(s.vx, s.vy)) - dragSoundSpeed);
         gestureSound("drag", dragSoundSpeed);
@@ -764,7 +1240,16 @@ function start() {
       holdPoint = null;
       model.drag(event.clientX, event.clientY, event.timeStamp);
       placed = model.release(event.timeStamp, still());
-      if (placed) releaseSound();
+      reachCue = null;
+      const found = placed && Math.hypot(s.vx, s.vy) < 700 ? findHold() : null;
+      if (!placed && pressedHold) {
+        model.cancel();
+        hold = pressedHold;
+        s.state = hold.kind === "hang" ? "HANG" : "SIT";
+        kickHold(event.clientX, event.clientY);
+      } else if (found && attach(found)) placed = false;
+      else if (placed) releaseSound();
+      pressedHold = null;
       if (placed) placementOwned = true;
       if (s.state === "REST") layoutDirty = true;
       pointerId = null;
@@ -801,6 +1286,7 @@ function start() {
   });
   function nudge(dx, dy) {
     if (paused) return;
+    if (hold) letGo({ fall: false });
     clearGesture();
     const b = model.bounds();
     const x = clamp(s.x + dx, b.left, b.right),
@@ -827,6 +1313,7 @@ function start() {
     if (event.key.toLowerCase() === "h") greet(true);
     if (event.key.toLowerCase() === "p") pause();
     if (event.key.toLowerCase() === "t" && !paused) {
+      if (hold) letGo({ fall: false });
       model.toss(s.x > innerWidth / 2 ? -450 : 450, -470, still());
       if (!still()) releaseSound();
       placementOwned = true;
@@ -962,6 +1449,21 @@ function start() {
     }
   });
   function viewportChanged() {
+    if (hold && pointerId === null) {
+      // Holding on while the page moves: a scroll swings it, and edges are measured again once the
+      // scroll ends.
+      const dy = scrollY - lastScrollY;
+      lastScrollX = scrollX;
+      lastScrollY = scrollY;
+      readViewport();
+      layoutDirty = true;
+      navigationUntil = performance.now() + 180;
+      if (dy && !still() && hold.kind === "hang")
+        pendulum.kick((Math.sign(pendulum.state.omega) || 1) * Math.min(2.2, Math.abs(dy) / 160), hold.edge.fixed ? 0 : clamp(dy * 1.2, -140, 140));
+      if (dy && !still() && hold.kind === "sit") s.squashV = clamp(Math.abs(dy) / 120, 0, 1.5);
+      request();
+      return;
+    }
     const scrolled = scrollX !== lastScrollX || scrollY !== lastScrollY;
     lastScrollX = scrollX;
     lastScrollY = scrollY;
@@ -1014,11 +1516,13 @@ function start() {
     notify(reduced.matches ? "Reduced motion: quiet poses, with all controls available." : "Here, quietly.");
     request();
   });
+  applyLook();
   const themeObserver = new MutationObserver(() => {
+    applyLook();
     syncP();
     request();
   });
-  themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme-mode", "data-theme"] });
+  themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme-mode", "data-theme", "data-art-style"] });
   const reflow = () => {
     layoutDirty = true;
     request();
@@ -1119,6 +1623,47 @@ function start() {
     theme: root.dataset.themeMode || "noon",
     gaze: [...gaze],
     lastActivity,
+    look: look.id,
+    chalk: look.chalk,
+    hold: hold
+      ? {
+          kind: hold.kind,
+          x: gripPoint().x,
+          y: gripPoint().y,
+          act: hold.act,
+          bar: Boolean(hold.edge.bar),
+          angle: pendulum.state.angle,
+          energy: pendulum.energy(),
+        }
+      : null,
+    reach: reachCue ? { kind: reachCue.kind, x: reachCue.x, y: reachCue.y } : null,
+    edges: edges.map((e) => ({ kind: e.kind, y: e.y - (e.fixed ? 0 : scrollY - edgeScroll.y), x1: e.x1, x2: e.x2, bar: e.bar })),
+    edgeStats: { ...edgeStats },
+    refusals: [...refusals],
+    limbs: rig.shown(),
+    gait: {
+      feet: gaitPose.feet.map((f) => ({ x: f.x, lift: f.lift, planted: f.planted })),
+      steps: gaitPose.steps,
+      walking: outing?.kind === "walk" || walkSettling,
+    },
+    seated: s.time < seatedUntil,
+    smudges,
   });
+  // For the lab and tests: change form, as the autonomous morph does.
+  el.duhForm = (form) => {
+    portrait?.change(form, still());
+    request();
+    return portrait?.form();
+  };
+  // For the lab and tests: start a toddle of dx pixels, as a short wander would.
+  el.duhWalk = (dx, kind = "walk") => {
+    if (s.state !== "REST" || still()) return false;
+    clearGesture();
+    // Kept inside the bounds a wander keeps to, so a trip near the screen edge stops short of it.
+    const b = model.bounds();
+    const started = startOuting({ x: clamp(s.x + dx, b.left + 18, b.right - 18), y: s.y }, kind);
+    request();
+    return started;
+  };
   request();
 }

@@ -205,7 +205,7 @@ export function createDuhMotion(width = 1000, height = 800) {
       if (s.y < b.top || s.y > b.bottom) {
         impact = Math.max(impact, Math.abs(s.vy));
         s.contactAngle = Math.PI / 2;
-        s.vy *= -0.45;
+        s.vy *= -0.32;
         s.vx *= 0.8;
       }
       constrain();
