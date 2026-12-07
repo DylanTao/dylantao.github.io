@@ -1,12 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
-<rect width="112" height="112" fill="#233f3a"/>
-<path fill="#90a79a" d="M16 13h80v69H16z"/>
-<path fill="#b8c2a5" d="M20 17h72v60H20z"/>
-<path fill="#7c9a8e" d="M20 52c13-7 24-4 33 5 14-4 28-11 39-4v24H20z"/>
-<path fill="#405a4b" d="M53 15h5v64h-5zM18 42h75v5H18z"/>
-<path fill="#8a7055" d="M12 78h88v9H12z"/>
-<path fill="#b2d1c4" d="m68 57 17 1-2 19H70z"/>
-<path fill="#6b9e98" d="m70 67 13 1-1 8H71z"/>
-<path fill="none" stroke="#d9e0bd" stroke-width="1.2" d="M70 59l2 14m2-12 .6 7m6 1 1-9"/>
-<text x="56" y="103" text-anchor="middle" fill="#e6dabe" font-family="Georgia, serif" font-weight="bold" font-size="11"> <tspan x="56" y="97">The Water</tspan><tspan x="56" y="108">on the Sill</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-label="The Water on the Sill, record sleeve">
+<defs><linearGradient id="a" x2="0" y2="1"><stop offset="0" stop-color="#d9ecec"/><stop offset="1" stop-color="#a8cfd8"/></linearGradient></defs>
+<rect width="112" height="112" fill="url(#a)"/>
+<rect y="52" width="112" height="26" fill="#5f97a6"/>
+<path d="M0 60h30M44 66h40M70 57h42" stroke="#9cc6d0" stroke-width="1.6" stroke-linecap="round"/>
+<rect y="78" width="112" height="34" fill="#c8a376"/>
+<rect y="78" width="112" height="4" fill="#e2c59c"/>
+<ellipse cx="74" cy="97" rx="24" ry="6" fill="#fff3c9" fill-opacity="0.75"/>
+<path d="M40 44h28l-4 44H44z" fill="#fff" fill-opacity="0.34"/>
+<path d="M41.8 62h24.4L64 88H44z" fill="#7fc0dc" fill-opacity="0.85"/>
+<ellipse cx="54" cy="62" rx="12.2" ry="2.6" fill="#d8f1fb"/>
+<path d="M40 44h28l-4 44H44z" fill="none" stroke="#1f4a55" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M46 49l1.6 30" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.9"/>
+<rect x="0.75" y="0.75" width="110.5" height="110.5" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.5"/>
 </svg>
