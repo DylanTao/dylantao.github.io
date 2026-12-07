@@ -4342,7 +4342,7 @@ function trainingPanelPixelFit(buffer, fit, viewport) {
   return { y, left, right, matching, expected: fit.background };
 }
 
-test("coastal gym: the digital screen separates recorded progress from the house session", async ({ page }, testInfo) => {
+test("coastal gym: the digital screen shows the dated training record, not a live session", async ({ page }, testInfo) => {
   test.setTimeout(600000);
   const errors = collectRuntimeErrors(page),
     { scene, canvas, ui, stage, activate, touch, fixture } = await openTrainingScreenHome(page, testInfo);
@@ -4362,21 +4362,14 @@ test("coastal gym: the digital screen separates recorded progress from the house
   const dialog = page.locator("[data-training-dialog]");
   await expect(dialog).toBeVisible();
   const embeddedFit = await trainingPanelFits(dialog, page);
-  await expect(dialog.getByRole("tab", { name: "Today", exact: true })).toBeFocused();
-  await expect(dialog.locator(".home-training-eyebrow").last()).toContainText("House session");
-  await expect(dialog.locator(".home-training-sets [data-done=true]")).toHaveCount(2);
-  await expect(dialog.locator(".home-training-sets [aria-current=step]")).toHaveCount(1);
-  expect(await dialog.locator("h2").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(237, 245, 244)");
-  await capture(testInfo, "training-today", await dialog.screenshot());
-  await activate(dialog.getByRole("tab", { name: "Progress", exact: true }));
-  await activate(dialog.locator('[data-training-lift="bench"]'));
-  await expect(dialog.locator('[data-training-lift="bench"]')).toContainText("235 lb");
-  await activate(dialog.locator('[data-training-unit="kg"]'));
-  await expect(dialog.locator('[data-training-lift="bench"]')).toContainText("106.6 kg");
-  await expect(dialog.locator(".home-training-cycles")).toContainText("85 / 99");
-  await activate(dialog.locator(".home-training-history summary"));
-  await expect(dialog.locator(".home-training-history tbody tr")).toHaveCount(10);
-  await capture(testInfo, "training-progress", await dialog.screenshot());
+  await expect(dialog.locator("[data-training-close]")).toBeFocused();
+  await expect(dialog.locator(".home-training-caption")).toHaveText("Training maxes, lb");
+  await expect(dialog.locator(".home-training-maxes li")).toHaveCount(4);
+  await expect(dialog.locator(".home-training-maxes li").nth(2)).toContainText("235");
+  await expect(dialog.locator(".home-training-maxes svg[role=img]")).toHaveCount(4);
+  await expect(dialog.locator(".home-training-note")).toContainText("Last logged Oct 15, 2026");
+  await expect(dialog).not.toContainText(/house session|working set/i);
+  await capture(testInfo, "training-record", await dialog.screenshot());
   // A large texture remains unchanged while real subsequent animation frames run.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const active = await evidence(scene);
@@ -4387,19 +4380,7 @@ test("coastal gym: the digital screen separates recorded progress from the house
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const contactBefore = await evidence(scene),
     contactBeforeClock = await page.evaluate(() => ({ dateNow: Date.now(), performanceNow: performance.now() }));
-  await dialog.getByRole("tab", { name: "Progress", exact: true }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(dialog.getByRole("tab", { name: "Program", exact: true })).toBeFocused();
-  await activate(dialog.locator('[data-training-template="deadlift"]'));
-  await activate(dialog.locator('[data-training-day="3"]'));
-  await expect(dialog.locator('[data-training-day="3"]')).toHaveAttribute("aria-pressed", "true");
-  // Safari touch selection does not automatically focus a button. Independently
-  // activate the focused control with a real key: rerendering must preserve its
-  // keyboard focus as well as the selection already established by the tap.
-  await dialog.locator('[data-training-day="3"]').focus();
-  await dialog.locator('[data-training-day="3"]').press("Space");
-  await expect(dialog.locator('[data-training-day="3"]')).toBeFocused();
-  await capture(testInfo, "training-program", await dialog.screenshot());
+  await dialog.locator("[data-training-close]").focus();
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(canvas).toBeFocused();

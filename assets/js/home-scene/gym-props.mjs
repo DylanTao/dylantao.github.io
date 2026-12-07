@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { plateLoad, CLAMPED_STATIONS } from "./training.mjs";
-import { drawTrainingScreen, trainingSessionKey, trainingDashboardModel } from "./gym-dashboard.mjs?v=gym-close-20261101";
+import { SCREEN_LOOKS, drawTrainingScreen, screenLook, trainingDashboardModel } from "./gym-dashboard.mjs?v=gym-board-20261206";
 
 // The gym's moving equipment (Sirui, 2026-10-15): three barbells (in the rack, on the bench's
 // uprights, on the platform) loaded with the plates each set calls for, the plate in the hands
@@ -38,6 +38,7 @@ export function createTrainingScreen({ room, training }) {
     material: object.material,
     action: object.userData.action,
     fixed: object.userData.fixedMaterial,
+    beforeRender: object.onBeforeRender,
   }));
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
@@ -61,50 +62,64 @@ export function createTrainingScreen({ room, training }) {
     toneMapped: false,
   });
   boardMaterial.name = "Coastal training display";
+  // The drawn looks take the lettering as the face's own colour (print-look.mjs createStructure).
+  boardMaterial.userData.structurePicture = board;
   for (const o of objects) {
     o.material = boardMaterial;
     o.userData.fixedMaterial = true;
     o.userData.action = { type: "training-screen" };
   }
-  let boardKey = "",
-    boardInfo = null,
-    display = {},
+  // The board shows the recorded state only, so it is drawn once per look: when the scene's
+  // drawn look changes (its container's data-drawing), the next render of the face redraws it.
+  const model = training ? trainingDashboardModel(training) : null;
+  let look = "realistic",
+    drawnLook = "",
+    host = null,
     uploads = 0,
     disposed = false;
   function drawBoard(info, force = false) {
-    if (!training) return false;
-    boardInfo = info;
-    const key = trainingSessionKey(info, display);
-    if (!force && key === boardKey) return false;
-    boardKey = key;
-    const model = trainingDashboardModel(training, info, display);
-    drawTrainingScreen(canvas.getContext("2d"), model);
+    if (!model || (!force && look === drawnLook)) return false;
+    drawnLook = look;
+    drawTrainingScreen(canvas.getContext("2d"), model, look);
+    // In a drawn look the face is its own light only: a black metal reflects nothing, so the sun
+    // falling across it cannot wash a patch of the lettering out when the look redraws the frame.
+    const drawn = look !== "realistic";
+    boardMaterial.metalness = drawn ? 1 : 0;
+    boardMaterial.roughness = drawn ? 1 : 0.45;
+    boardMaterial.emissiveIntensity = SCREEN_LOOKS[look].glow ?? 1;
     board.needsUpdate = true;
     uploads++;
     return true;
   }
+  function setLook(next) {
+    look = screenLook(next);
+    return drawBoard(null);
+  }
+  // Runs before the face's program binds its textures, so a redraw uploads in the same frame.
+  const followLook = (renderer) => {
+    host = host?.isConnected ? host : renderer.domElement?.closest?.("[data-drawing]") || null;
+    if (host) setLook(host.dataset.drawing);
+  };
+  for (const o of objects) o.onBeforeRender = followLook;
   // Canvas font choice is captured in pixels, so finish loading Inter once before
   // its final upload. This does not schedule a per-frame redraw.
   document.fonts?.ready.then(() => {
-    if (!disposed && boardKey) drawBoard(boardInfo, true);
+    if (!disposed && drawnLook) drawBoard(null, true);
   });
 
   return {
     drawBoard,
-    setDisplay(next) {
-      display = { ...next };
-      return drawBoard(boardInfo);
-    },
+    setLook,
     objects: () => objects,
     evidence: () => ({
-      board: boardKey,
+      board: drawnLook,
       screen: {
         width: canvas.width,
         height: canvas.height,
         uploads,
         textureVersion: board.version,
         selfLit: true,
-        display: { ...display },
+        look: drawnLook,
         diffuse: boardMaterial.color.toArray(),
         emissiveOnlyAppearance: true,
       },
@@ -118,6 +133,7 @@ export function createTrainingScreen({ room, training }) {
         else old.object.userData.action = old.action;
         if (old.fixed === undefined) delete old.object.userData.fixedMaterial;
         else old.object.userData.fixedMaterial = old.fixed;
+        old.object.onBeforeRender = old.beforeRender;
       }
       board.dispose();
       boardMaterial.dispose();
@@ -309,7 +325,7 @@ export function createGymProps({ room, world, gym, training, material: makeMater
       };
     },
     drawBoard: screen.drawBoard,
-    setDisplay: screen.setDisplay,
+    setLook: screen.setLook,
     screenObjects: screen.objects,
     evidence: () => ({ ...evidence, ...screen.evidence() }),
     dispose() {
@@ -322,6 +338,6 @@ export function createGymProps({ room, world, gym, training, material: makeMater
 }
 
 // Retained export for callers that render a board outside the 3D prop factory.
-export function drawTrainingBoard(g, info, training, display = {}) {
-  drawTrainingScreen(g, trainingDashboardModel(training, info, display));
+export function drawTrainingBoard(g, info, training, look = "realistic") {
+  drawTrainingScreen(g, trainingDashboardModel(training), look);
 }

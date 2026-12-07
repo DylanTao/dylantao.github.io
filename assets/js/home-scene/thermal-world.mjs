@@ -18,6 +18,8 @@ export function thermalSurface(object, material) {
   }
   if (/flame|bulb|filament|light.*(diode|emitter)|lantern lit/.test(name)) return { temperature: [22, 0, 0.95] };
   if (/washi|lantern|lampshade/.test(name)) return { temperature: [10, 0, 0.96] };
+  // The gym's wall screen: a panel kept warm by its own electronics. A heat picture cannot show its lettering.
+  if (/training display/.test(name)) return { temperature: [6, 0, 0.95] };
   if (/thermal swing hemp/.test(name)) return { temperature: [3.8, 2, 0.98] };
   if (/thermal swing walnut/.test(name)) return { temperature: [5, 4, 0.96] };
   if (/sandstone|cliff|mainland|boulder|bedrock|travertine|limestone/.test(name)) return { temperature: [1.8, 8, 0.94] };

@@ -44,9 +44,9 @@ import { createCameraField } from "./camera-field.mjs";
 import { activityPose, createHandContacts } from "./activities.mjs";
 import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs";
-import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-close-20261101";
+import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
 import { createCardioStations } from "./gym-cardio.mjs";
-import { createGymDashboard } from "./gym-dashboard.mjs?v=gym-close-20261101";
+import { createGymDashboard } from "./gym-dashboard.mjs?v=gym-board-20261206";
 import { sessionPose } from "./gym-session.mjs";
 import { sessionState, trainingAt } from "./training.mjs";
 import { resolveWristTargets } from "./grip-targets.mjs";
@@ -5425,10 +5425,6 @@ export function createCoastalHome(container, records, artifacts) {
           training: config.training,
           getInfo: boardInfo,
           onOpenChange: trainingPanelChanged,
-          onDisplayChange: (display) => {
-            gymProps?.setDisplay(display);
-            requestFrame();
-          },
         });
         cleanup.push(() => gymDashboard?.dispose());
         gymDashboard.setAvailable(currentRoom === "gym");

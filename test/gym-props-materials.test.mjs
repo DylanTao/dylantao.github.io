@@ -63,8 +63,19 @@ test("moving gym equipment retains its emitters while the actual digital face is
     const version = face.material.map.version;
     for (let i = 0; i < 1000; i++) assert.equal(props.drawBoard(null), false);
     assert.equal(face.material.map.version, version, "unchanged frames never upload the large texture");
-    props.setDisplay({ view: "progress", unit: "kg", lift: "bench" });
-    assert.equal(face.material.map.version, version + 1, "a real display interaction uploads exactly once");
+    assert.equal(face.material.userData.structurePicture, face.material.map, "drawn looks letter the face from its own picture");
+    props.setLook("pencil");
+    assert.equal(face.material.map.version, version + 1, "a change of drawn look uploads exactly once");
+    for (let i = 0; i < 100; i++) assert.equal(props.setLook("pencil"), false);
+    assert.equal(face.material.metalness, 1, "a drawn look's face reflects nothing, so the sun cannot wash its lettering out");
+    props.setLook("thermal");
+    assert.equal(face.material.map.version, version + 2, "thermal returns to the realistic lettering");
+    assert.equal(props.setLook("realistic"), false, "and the realistic face needs no second upload");
+    // The face follows the scene's drawn look from its container when it renders.
+    const host = { isConnected: true, dataset: { drawing: "cosmic" } };
+    face.onBeforeRender({ domElement: { closest: () => host } });
+    assert.equal(face.material.map.version, version + 3);
+    assert.equal(face.material.emissiveIntensity, 0.25);
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;

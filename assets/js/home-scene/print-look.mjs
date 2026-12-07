@@ -608,7 +608,7 @@ export function createStructure() {
   const vertexShader = base.vertexShader
     .replace(
       "void main() {",
-      "#include <color_pars_vertex>\nuniform mat4 structureShadowMatrix;\nuniform vec3 structureShadowBias;\nvarying float vStructureDepth;\nvarying vec4 vStructureShadow;\nvarying vec3 vStructureWorld;\nvoid main() {"
+      "#include <color_pars_vertex>\nuniform mat4 structureShadowMatrix;\nuniform vec3 structureShadowBias;\nuniform mat3 structurePictureUv;\nvarying float vStructureDepth;\nvarying vec4 vStructureShadow;\nvarying vec3 vStructureWorld;\nvarying vec2 vStructurePicture;\nvoid main() {\n	vStructurePicture = (structurePictureUv * vec3(uv, 1.0)).xy;"
     )
     .replace("#include <begin_vertex>", "#include <begin_vertex>\n\t#include <color_vertex>")
     .replace(
@@ -631,6 +631,9 @@ export function createStructure() {
 #define NORMAL
 uniform vec4 structureObject; // id, 1 to leave this object out, kind (0 a surface, 1 a lamp, 2 a figure, 3 nothing known), 1 when its vertices are painted
 uniform vec3 structureTint;   // the material's own colour, linear
+uniform sampler2D structurePicture; // a surface whose colour is a picture it shows (material.userData.structurePicture)
+uniform bool structureUsesPicture;
+varying vec2 vStructurePicture;
 uniform vec4 structureKey;    // the key light's direction in view space; w 1 when its shadow map can be read
 uniform sampler2D structureShadowMap;
 uniform vec3 structureShadowBias; // depth bias, normal bias (vertex stage), one texel
@@ -727,7 +730,7 @@ void main() {
     structureColour = vec4(floor(encoded) / 255., fract(encoded), 0., 1.);
     return;
   }
-  vec3 own = structureTint;
+  vec3 own = structureUsesPicture ? texture2D(structurePicture, vStructurePicture).rgb : structureTint;
   #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
     own *= mix(vec3(1.0), vColor.rgb, structureObject.w);
   #endif
@@ -735,12 +738,16 @@ void main() {
   // bits, the open sky in the next, and the key light's reach in the other five.
   structureColour = vec4(
     sqrt(clamp(own, 0.0, 1.0)),
-    (structureObject.z * 64.0 + seesSky(normal) * 32.0 + floor(keyReaches(normal) * 31.0 + 0.5)) / 255.0
+    // A screen's picture is its own light: the sun falling across it does not change the drawing.
+    (structureObject.z * 64.0 + seesSky(normal) * 32.0 + floor((structureUsesPicture ? 0.0 : keyReaches(normal)) * 31.0 + 0.5)) / 255.0
   );
 }`;
   const uniforms = {
     structureObject: { value: new THREE.Vector4() },
     structureTint: { value: new THREE.Color() },
+    structurePicture: { value: null },
+    structurePictureUv: { value: new THREE.Matrix3() },
+    structureUsesPicture: { value: false },
     structureKey: { value: new THREE.Vector4(0, 0, 1, 0) },
     structureShadowMap: { value: null },
     structureShadowMatrix: { value: new THREE.Matrix4() },
@@ -783,7 +790,10 @@ void main() {
   material.onBeforeRender = (_renderer, _scene, _camera, _geometry, object, group) => {
     const index = group?.materialIndex ?? 0,
       source = Array.isArray(object.material) ? object.material[index] : object.material,
-      kind = structureKind(source);
+      // A face that shows lettering (the gym's training screen) gives its picture as its own
+      // colour, so each drawn look letters it as ink on its surface instead of averaging it away.
+      picture = source?.userData?.structurePicture || null,
+      kind = picture ? 0 : structureKind(source);
     let profile = source && floraProfiles.get(source);
     if (source && !profile) {
       profile = floraSwayVector(floraSwayProfile(source.name));
@@ -814,6 +824,12 @@ void main() {
       source?.vertexColors ? 1 : 0
     );
     if (kind < 1) uniforms.structureTint.value.copy(source.color);
+    uniforms.structureUsesPicture.value = Boolean(picture);
+    if (picture) {
+      uniforms.structurePicture.value = picture;
+      picture.updateMatrix();
+      uniforms.structurePictureUv.value.copy(picture.matrix);
+    }
     material.side = source?.side ?? THREE.FrontSide;
     material.uniformsNeedUpdate = true;
   };
