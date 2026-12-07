@@ -123,6 +123,45 @@ What the model is (web axes: x north, y up, z inland; Blender is z up with web z
 - The dark: the room's light cage (x −4.3 to 1.3, y 2.55 to 4.7, z 10 to 12.8) stops short of the back of the room (z 12.8 to 15.6) and of everything east of x 1.3; the static field carries sky light only, with no bounce of direct sun; the reading lamp (`bin/coastal_private_reading.py`, schedule `privateReading`) gives 0.16 times darkness unless Sirui is there; honey ash is nearly black as a material (albedo 0.13, 0.085, 0.055).
 - The white block in the second screenshot has not been identified. It may be the onsen's ledge seen across the void.
 
+### W3 to W5. The stair hall and the bar: designed and measured, not yet built (December 6, late)
+
+Claude on the PC ran out of tokens before building this. Nothing in the house file changed (`coastal-home.blend` is still sha256 `55860de2…0483`) and the build script is not in the repository yet. Everything a builder needs is below. Coordinates are the web scene's: x north, y up, z inland.
+
+**What is wrong.** The straight stair of October 25 runs its whole length in a stone tube: a lid 2.2 m above the pitch line between two walls 2.95 m apart. The tube passes straight through the hall of October 24, which is still there and sealed off: x −3.40 to 3.30, z 16.40 to 23.00, floor 0, rock ceiling 6.04, three round skylights over the stair, and a light well along the west wall (x −3.40 to −2.20, z 17.68 to 21.8) that climbs to the garden pavilion roof at 9 to 10 m. The light cage `arrival-hall` puts its eight probes in the sealed void beside the tube, so the stair is lit from a dark room. In Private living the "ugly geometry" is a guarded hole in the upper floor (x −2.04 to 2.04, z 14.50 to 15.60) with the tube's lid rising through it and open gaps down to the ground floor on both sides.
+
+**The design.**
+
+- Porch, z 27.62 to 31.86: unchanged.
+- Open court, z 24.46 to 27.62: cut the earth over the upper flight and landing away to the sky. Raise both walls to a level kerb at 8.621 (where the old wall top meets it at z 27.62), fill the 7 cm slots behind the walls, and stand a slender dark bronze guard on the kerbs and on the beam under the garden path. Remove the rain spout `core_entry_leaf_outlet__dark bronze` and every grass island that reaches inside x −1.80 to 1.55 for z 24.4 to 31.9; the grass blades reach x −1.40 today, which is the "grass sticking out".
+- Gate under the garden path, z 21.45 to 24.62: a stone lid 2.6 m above the pitch line (the tube had 2.2). A beam at z 24.46 to 24.62 carries the path edge; the path stones end at z 24.437, so the cut must not start seaward of 24.46.
+- Stair hall, z 16.36 to 23.04: remove the lid and the west wall. Extend the east wall to the ceiling so the upper link and the east void stay hidden. The ceiling over that wall is not flat (6.04, rising to 7.8 between z 17 and 19.9), so sample it with ray casts every 2 cm and build the wall top from the samples. Fill the west strip (x −3.40 to −1.567) with six stone beds that climb with the stair: z 16.40–17.50 top 1.98, 17.50–18.62 top 2.67, 18.62–20.02 top 2.95 (beside the landing, with a slender maple under the light well), 20.02–21.14 top 3.36, 21.14–22.26 top 4.05, 22.26–23.00 top 4.51. Each top is 5 cm above the rill kerb at its inland end. Pea gravel, moss mounds, ferns, a few stones.
+- Passage and first flight, z 11.55 to 16.36: keep the low lid exactly as it is (cut `core_arrival_B_continuous_soffit` at z 16.358 rather than replacing it). It is the short compression before the pivot door and the sea, and it keeps the route's minimum headroom at 2.0555 m.
+- Handrail: one oak rail on the east wall at x 1.264, the porch rail's section (0.031 by 0.025), 1.132 m above the pitch line, in two runs either side of the upper link's doorway (z 18.80 to 19.96). It starts 2 mm down the slope from the porch rail's end at (z 27.74, y 7.628). A thin warm strip under it carries `installationGlow: "arrival-handrail"`, with matching `installationLines`.
+- Private living: remove the guard (all of `core_arrival_living__brushed brass`; the honey ash islands inside the hole, keeping the valance and skirtings). Close the two side gaps with slab (y 2.362 to 2.578) and lay boards on the existing module (first board x −1.971, pitch 0.2629, y 2.581 to 2.602). Boards over the lid must stop at z 14.964, because the lid's top reaches board level at z 14.97. Build a honey ash bar with a honed travertine top: x −2.038 to 1.92, front z 14.90, top 3.524; eight plain doors over the lid; an open bottle rack in the west bay; a 40 cm fridge behind dark glass in the east bay; a slatted ash wall behind; a shelf at 4.22 with a light under its front edge. The existing `back-wall-graze` line above it should be on by day too.
+
+**Measured on the house file, and easy to get wrong.**
+
+- The hall's seaward wall is bare rock at z 16.36 with the cut of an older stair in it: a recess back to z 15.72 under a line that climbs from y 3.45 at x −3.35 to 5.3 at x −0.3. Cover it with a sandstone liner at z 16.362 to 16.40 up to y 6.036, with the passage mouth cut out (jamb at x −1.595, head at y 3.391).
+- The inland wall is a liner at z 23.00 for x up to −2.20 and bare rock at 23.04 east of it. Add a liner return (x −2.198 to −1.595, z 23.002 to 23.038) and cut the west wall back to 23.04.
+- At x −1.775 to −1.705 a 7 cm slot beside the tube runs through the house's back wall; a ray from the hall reaches the kitchen door. The liner and the first bed cover it.
+- `onsen_shadow_vault` is a shadow-only curtain at x 1.8 to 1.9 through the east end of the bar. Audits skip it and it does not render.
+- Two brass ceiling lights (`core_finish_hall_daylight_0/1`) hang at (0.15, 5.96, 18.65) and (0.15, 5.96, 20.75) and become visible; keep them.
+- The cliff is cut with `splice_cut` and `excavation_scope` as in `bin/coastal_arrival_straight_b.py`. Make the cutter 5 mm wider than the old bore (x −1.78 to 1.53) with its floor on the old lid line, so no new face lies on an old one.
+- New solids keep a 2 mm gap from their neighbours. Leaves, stones, bar ware and rails carry `noOcclusion` so they stay out of the static light field, which has about 3,700 triangles to spare.
+
+**After the geometry.** Write a new receipt and run `bin/verify_coastal_arrival_straight_b.py`. Its rule that a closed door shows under 2% sky and sea at every station will fail in the open court; change it to count sea and horizon only, and say why (Sirui asked for the stair to be opened; the sea is still held back until the door). Then the chain in "Before changing the house's geometry". In the manifest: move the `arrival-hall` cage so its probes stand in air (y about 3.2 to 6.8, or let a region name its own probe box), cover z 11.1 to 15.6 and 23.2 to 24.24 with arrival receivers, remove the stale `arrival-rail-b`, `arrival-rail-c` and the bodiless point at (0, 2.9, 17), and re-aim `arrival-well-wash` at the beds. Still to decide once it stands: travertine treads instead of oak under an open sky, and a coursed-stone shader for "warm cut stone" so the walls stop reading flat.
+
+**Read-only probes kept on the PC** (not in the repository): `C:/dev/site-takeover-worktrees/tools/probe_volumes.py`, `probe_alcove.py`, `probe_materials.py`, `inspect_hall.py`, with their output in `tools/out/stairhall/` and `tools/out/hall/`, and the pipeline scout's report in `tools/notes/scout.md`.
+
+**The four workers, stopped at the token limit.** Each has its own worktree under `C:/dev/site-takeover-worktrees/` and nothing is merged.
+
+- `work/gym-screen-20261206` (W14): finished, one commit, not yet reviewed. Before and after sheets are in `tools/out/gym-screen/`. It needs the static light re-bake after merging.
+- `work/scene-loading-20261206` (W1, W9): one commit and four uncommitted paths.
+- `work/scene-speed-20261206` (W2): two commits and one uncommitted path. Measure its frame rates again on a quiet GPU before believing them.
+- `work/mug-spill-20261206` (W17, W18): one commit and five uncommitted paths. Expect art-direction notes on the mug.
+
+**A shell lesson.** On this PC a Bash heredoc fails if its text holds an apostrophe, and a command over about 32,000 characters fails outright. Write long files with the Write tool.
+
 ### W6. Interior light, and the pattern on the sea through windows
 
 ![The pattern on the sea through the arched window](images/walkthrough-2026-12-06/07-arch-window-sea-pattern.webp)
