@@ -157,6 +157,21 @@ Two decisions inside that table. "Field notes" becomes Silkscreen, because he sa
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
 - **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
 
+## Typeface candidates (December 7; none downloaded)
+
+He asked for a "distinct fitting font" for each look. These are the candidates, all published under open licences on Google Fonts (to be confirmed from each family's own licence file when it is fetched). Nothing is downloaded until he says yes. Only headings and labels change face; body text stays Inter and Newsreader in every look, so pages keep their length and their legibility.
+
+| Look          | What changes                                                                           | Candidates                                                                                               | Why                                                                              |
+| ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Photoreal     | Inter and Newsreader, as now                                                           | Nothing to choose                                                                                        | It is the site as built                                                          |
+| Halftone      | A heavy condensed italic for headings; a comic letterer's hand for labels and captions | Barlow Condensed ExtraBold Italic, Anton or Bangers for headings; Shantell Sans or Comic Neue for labels | Comic title lettering is tall, heavy and leaning; captions are lettered by hand  |
+| Silkscreen    | Tall thin capitals, widely spaced, for headings and labels                             | Antonio Light, Six Caps or Big Shoulders Display                                                         | The posters he sent set a few tall light capitals against flat shapes            |
+| Graphite noir | A drawn or chalked display face; an architect's lettering hand for labels              | Fredericka the Great or Cabin Sketch for headings; Architects Daughter for labels                        | Drawings are titled and dimensioned by hand; at night the same letters are chalk |
+| Brushwork     | A brushed or soft old-style face for headings                                          | Yuji Boku, Fraunces or Caveat Brush                                                                      | The letter should show the tool, as the picture does                             |
+| Afterglow     | A fixed-width instrument face for labels and numbers; headings stay plain              | B612 Mono or JetBrains Mono                                                                              | B612 was drawn for aircraft displays: it is what an instrument reads like        |
+
+How one is chosen: fetch the candidates into a folder on the PC, set the real home headline and a row of real labels in each, at the real sizes, on that look's paper by day and by night, and choose from the sheet. The chosen face is then cut down to the Latin characters the site uses, kept under about 60 KB a look, self-hosted beside Inter with its licence and a provenance file (`assets/fonts/`), fitted to the default's size and line height so nothing jumps when the look changes, and loaded only when its look is chosen.
+
 ## Changing from one look to another
 
 He asked for "smoptth when tranisiton". The rules:
