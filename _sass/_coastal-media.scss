@@ -473,6 +473,8 @@ html[data-art-style="paint"] {
   --world-night: #312522;
   --world-ink: #834225;
   --world-lamp: #f5b995;
+  --world-tint-rgb: 210, 184, 168;
+  --world-lamp-rgb: 245, 185, 149;
   --font-display: Georgia, "Times New Roman", serif;
   --global-page-wash:
     linear-gradient(135deg, color-mix(in srgb, var(--world-ink) 6%, transparent) 0%, transparent 36%),
@@ -484,6 +486,8 @@ html[data-art-style="field-guide"] {
   --world-night: #292736;
   --world-ink: #674681;
   --world-lamp: #dac0ed;
+  --world-tint-rgb: 201, 188, 204;
+  --world-lamp-rgb: 218, 192, 237;
   --font-display: "Iowan Old Style", Georgia, serif;
   --global-page-wash:
     radial-gradient(ellipse at 98% 10%, rgb(130 103 154 / 0.1), transparent 33rem),
@@ -494,6 +498,8 @@ html[data-art-style="print"] {
   --world-night: #1a2932;
   --world-ink: #2e465a;
   --world-lamp: #e9c175;
+  --world-tint-rgb: 182, 187, 187;
+  --world-lamp-rgb: 233, 193, 117;
   --font-display: Georgia, "Times New Roman", serif;
   --md-lite-radius-sm: 0.15rem;
   --md-lite-radius-md: 0.3rem;
@@ -506,6 +512,8 @@ html[data-art-style="cosmic"] {
   --world-night: #202a39;
   --world-ink: #17566b;
   --world-lamp: #8adae1;
+  --world-tint-rgb: 171, 194, 200;
+  --world-lamp-rgb: 138, 218, 225;
   --font-display: "Trebuchet MS", var(--font-ui);
   --md-lite-radius-md: 0.95rem;
   --md-lite-radius-lg: 1.3rem;
@@ -516,6 +524,8 @@ html[data-art-style="field-guide"] {
   --world-night: #262c2a;
   --world-ink: #535c36;
   --world-lamp: #d7d3aa;
+  --world-tint-rgb: 194, 196, 178;
+  --world-lamp-rgb: 215, 211, 170;
   --global-page-wash: radial-gradient(ellipse at 94% 6%, rgb(132 123 77 / 0.1), transparent 34rem);
 }
 html[data-art-style="pencil"] {
@@ -523,6 +533,8 @@ html[data-art-style="pencil"] {
   --world-night: #262629;
   --world-ink: #43434a;
   --world-lamp: #e0dfdf;
+  --world-tint-rgb: 188, 187, 186;
+  --world-lamp-rgb: 224, 223, 223;
   --font-display: Georgia, "Times New Roman", serif;
   --md-lite-radius-md: 0.15rem;
   --md-lite-radius-lg: 0.3rem;
@@ -533,6 +545,8 @@ html[data-art-style="thermal"] {
   --world-night: #241e34;
   --world-ink: #783855;
   --world-lamp: #efb6bd;
+  --world-tint-rgb: 206, 182, 192;
+  --world-lamp-rgb: 239, 182, 189;
   --font-display: var(--font-ui);
   --md-lite-radius-md: 0.35rem;
   --global-page-wash: radial-gradient(ellipse at 96% 1%, rgb(202 73 102 / 0.1), transparent 29rem);
@@ -554,6 +568,17 @@ html[data-art-style]:not([data-art-style="realistic"]) {
   --global-surface-container-color: color-mix(in srgb, var(--hour-sheet) 40%, var(--world-sheet));
   --global-nav-bg-color: color-mix(in srgb, var(--global-bg-color) 89%, transparent);
   --global-primary-color: var(--world-ink);
+  // Filled buttons, chips, the selected tab and soft edges take the look's ink as well. Until December 7,
+  // 2026 only links did, so every look kept the hour's blue (violet by night) on its controls and read
+  // as a tint of the same page. Each pair below was measured at 5.7:1 or more in all five looks.
+  --global-primary-hover-color: color-mix(in srgb, var(--global-primary-color) 78%, var(--global-text-color));
+  --global-primary-fill-color: color-mix(in srgb, var(--global-primary-color) 34%, var(--global-card-bg-color));
+  --global-primary-fill-hover-color: color-mix(in srgb, var(--global-primary-color) 44%, var(--global-card-bg-color));
+  --global-on-primary-fill-color: var(--global-text-color);
+  --global-primary-container-color: color-mix(in srgb, var(--global-primary-color) 13%, var(--global-card-bg-color));
+  --global-on-primary-container-color: color-mix(in srgb, var(--global-primary-color) 82%, var(--global-text-color));
+  --global-outline-color: color-mix(in srgb, var(--global-primary-color) 22%, transparent);
+  --global-accent-rgb: var(--world-tint-rgb);
   // Cards and raised panels lift off the look's paper instead of keeping the hour's
   // white (light) or blue-gray (dark), which read as cold boxes with hard edges.
   --global-card-bg-color: color-mix(in srgb, var(--hour-sheet) 82%, var(--world-sheet));
@@ -574,8 +599,20 @@ html[data-art-style]:not([data-art-style="realistic"]) {
     --hour-sheet: #111c22;
     --world-sheet: var(--world-night);
     --global-primary-color: var(--world-lamp);
+    --global-accent-rgb: var(--world-lamp-rgb);
     // By night the night sheet is the lighter end, so a card sits nearer to it than the page.
     --global-card-bg-color: color-mix(in srgb, var(--hour-sheet) 56%, var(--world-sheet));
+  }
+  // Graphite has no hue to say "this one is the action", and a grey tonal button reads as switched off.
+  // So its filled controls are inked: graphite fill, paper text (chalk on the night sheet).
+  &[data-art-style="pencil"] {
+    --global-primary-fill-color: color-mix(in srgb, var(--global-primary-color) 88%, var(--global-card-bg-color));
+    --global-primary-fill-hover-color: var(--global-primary-color);
+    --global-on-primary-fill-color: var(--global-bg-color);
+    &:is([data-theme="dark"], [data-theme-mode="evening"]) {
+      --global-primary-fill-color: color-mix(in srgb, var(--global-primary-color) 66%, var(--global-card-bg-color));
+      --global-primary-fill-hover-color: color-mix(in srgb, var(--global-primary-color) 78%, var(--global-card-bg-color));
+    }
   }
 }
 // Home surfaces that mix in a literal white, and the sketch stage's sky and mint washes.
