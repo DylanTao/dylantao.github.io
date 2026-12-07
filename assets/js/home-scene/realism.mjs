@@ -729,13 +729,20 @@ export function createFinish(
   // This pass produces only a visibility texture. Beauty materials consume it
   // before tone mapping; it never multiplies sunlight, emission or reflection.
   contact.needsSwap = false;
+  // The contact prepass leaves out points, lines and the meshes that opt out of occlusion. One walk
+  // hides only those that are showing and restores exactly them, where SSAOPass's own
+  // override/restore walked the whole scene twice and remembered every object's visibility in a Map
+  // (with this pass's own walk, three traversals of about 3,000 objects a frame).
+  const contactHidden = [];
   contact.render = (activeRenderer) => {
     const updateShadows = activeRenderer.shadowMap.autoUpdate,
       overrideMaterial = scene.overrideMaterial;
     activeRenderer.shadowMap.autoUpdate = false;
-    contact.overrideVisibility();
     scene.traverse((object) => {
-      if (object.userData.noOcclusion || object.userData.noContactOcclusion) object.visible = false;
+      if (object.visible && (object.isPoints || object.isLine || object.userData.noOcclusion || object.userData.noContactOcclusion)) {
+        object.visible = false;
+        contactHidden.push(object);
+      }
     });
     try {
       contact.renderOverride(activeRenderer, contact.normalMaterial, contact.normalRenderTarget, 0x7777ff, 1);
@@ -743,7 +750,8 @@ export function createFinish(
       contact.renderPass(activeRenderer, contact.blurMaterial, contact.blurRenderTarget);
     } finally {
       scene.overrideMaterial = overrideMaterial;
-      contact.restoreVisibility();
+      for (const object of contactHidden) object.visible = true;
+      contactHidden.length = 0;
       activeRenderer.shadowMap.autoUpdate = updateShadows;
     }
   };

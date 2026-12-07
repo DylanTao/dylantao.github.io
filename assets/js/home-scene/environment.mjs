@@ -5,6 +5,7 @@ import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.
 import { surfaceNoise } from "./realism.mjs";
 import { createSeaReflection } from "./reflection.mjs?v=sea-mirror-20261120";
 import { createWildlife } from "./wildlife.mjs?v=contact-regions-20261101";
+import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
 import { coastalSurfAppearanceGLSL, coastalSurfGLSL, createSurfMaterials, shoreGridZ } from "./coastal-surf-material.mjs";
@@ -97,7 +98,12 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   scene.add(root);
   const beach = config.beach;
   let sharedWater;
-  const wildlife = createWildlife(root, config, { surfaceAt: (x, z, seconds, footprint) => sharedWater?.(x, z, seconds, footprint) });
+  // The views drawn lately, so wildlife acts for a shadow only where it can be seen (view-log.mjs).
+  const viewLog = renderer ? createViewLog(renderer) : null;
+  const wildlife = createWildlife(root, config, {
+    surfaceAt: (x, z, seconds, footprint) => sharedWater?.(x, z, seconds, footprint),
+    views: viewLog ? () => viewLog.frusta() : null,
+  });
   const pools = config.terrain.tidePools ?? [];
   const surfaceEnabled = new URLSearchParams(globalThis.location?.search ?? "").get("surf") !== "0" && !oceanFFTEvidence().enabled;
   const compact =
@@ -985,6 +991,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     diveSurface.dispose();
     bathymetry.dispose();
     wildlife.dispose();
+    viewLog?.dispose();
     reflection.dispose();
     root.traverse((o) => {
       if (o.geometry) o.geometry.dispose();

@@ -16,6 +16,7 @@ import { createResolutionGovernor, detailFor } from "./resolution.mjs";
 import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY_TIERS, requestedTier, targetMemory } from "./quality.mjs";
 import { setMirrorSize } from "./reflection.mjs?v=sea-mirror-20261120";
 import { createShadowCache } from "./shadow-cache.mjs";
+import { installUniformCache } from "./uniform-cache.mjs";
 import { shadowDrift, steppedShadowExtent } from "./shadow-fit.mjs";
 import { sortOpaqueByProgram } from "./draw-order.mjs";
 import {
@@ -5090,6 +5091,8 @@ export function createCoastalHome(container, records, artifacts) {
         isReduced: () => reduced || paused || Boolean(window.siteMotion?.paused),
       });
       cleanup.push(() => sceneDissolve?.dispose());
+      // Identical uniform-array uploads are dropped (uniform-cache.mjs); pixels are unchanged.
+      installUniformCache(renderer.getContext());
       walkPresence = createWalkPresence({ renderer });
       world.add(walkPresence.object);
       cleanup.push(() => walkPresence?.dispose());

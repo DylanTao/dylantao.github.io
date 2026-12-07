@@ -102,7 +102,7 @@ export function createWildlife(parent, config, services = {}) {
     group.name = name;
     group.scale.setScalar(scale);
     root.add(group);
-    const animal = { kind, id, name, group, bones: null, contacts: [], order: animals.length, seen: -Infinity, ...extra };
+    const animal = { kind, id, name, group, bones: null, contacts: [], order: animals.length, seen: -Infinity, shaded: -Infinity, ...extra };
     animals.push(animal);
     return animal;
   };
@@ -220,6 +220,60 @@ export function createWildlife(parent, config, services = {}) {
       front: front.toArray(),
     };
   }
+  // Whether an animal's shadow can fall inside any view drawn lately (December 6, 2026). The room
+  // views' shadow square spans the whole house, so the beach's sea lions and seals, the raccoon and
+  // the rabbits were drawn into it and acted every frame (20-35 ms of script) for shadows that fall
+  // far outside the camera. The shadow is bounded by a capsule: the animal's sphere swept along the
+  // light for (its height plus 3 m of terrain fall) over the sine of the light's elevation; under a
+  // light lower than 4 degrees, without a view log, or without a known size, every shadow counts.
+  // A view log (view-log.mjs) supplies the frusta of every colour pass in the last second, as each
+  // camera drew and as it stands now, so the sea mirror and the bathroom mirrors count too.
+  const shadowStart = new THREE.Vector3(),
+    shadowEnd = new THREE.Vector3(),
+    shadowDirection = new THREE.Vector3();
+  let viewFrusta = null,
+    viewFrame = -1;
+  function shadowReach(group, model) {
+    group.updateWorldMatrix(true, false);
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model),
+      origin = new THREE.Vector3().setFromMatrixPosition(group.matrixWorld);
+    if (box.isEmpty()) return null;
+    let radius = 0;
+    for (let i = 0; i < 8; i++)
+      radius = Math.max(
+        radius,
+        origin.distanceTo(new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z))
+      );
+    // Poses reach beyond the rest pose (a gull's wings, a raised flipper).
+    return { radius: radius * 1.5 + 0.25 };
+  }
+  function shadowReachesView(animal, shadowCamera) {
+    if (!services.views || !animal.reach || !shadowCamera?.isCamera) return true;
+    if (animal.shadowFrame === frame) return animal.shadowVisible;
+    animal.shadowFrame = frame;
+    shadowCamera.getWorldDirection(shadowDirection);
+    const sine = -shadowDirection.y;
+    if (!(sine > Math.sin((4 * Math.PI) / 180))) return (animal.shadowVisible = true);
+    if (viewFrame !== frame) {
+      viewFrusta = services.views();
+      viewFrame = frame;
+    }
+    if (!viewFrusta?.length) return (animal.shadowVisible = true);
+    const radius = animal.reach.radius;
+    animal.group.getWorldPosition(shadowStart);
+    shadowEnd.copy(shadowStart).addScaledVector(shadowDirection, (2 * radius + 3) / sine);
+    for (const frustum of viewFrusta) {
+      let inside = true;
+      for (const plane of frustum.planes)
+        if (plane.distanceToPoint(shadowStart) < -radius && plane.distanceToPoint(shadowEnd) < -radius) {
+          inside = false;
+          break;
+        }
+      if (inside) return (animal.shadowVisible = true);
+    }
+    return (animal.shadowVisible = false);
+  }
   function install(animal, master) {
     const model = cloneSkinned(master.scene);
     model.rotation.y = 0;
@@ -227,8 +281,12 @@ export function createWildlife(parent, config, services = {}) {
     animal.model = model;
     animal.bones = rigOf(model);
     const own = new Set();
-    // Drawn in the view, the sea mirror or the sun's shadow map: keep acting every frame.
-    const shadowed = () => (animal.seen = frame);
+    // Drawn in the view or the sea mirror: keep acting every frame. Drawn only into the sun's shadow
+    // map: act on every third frame, and only while that shadow can reach a view drawn lately
+    // (shadowReachesView, above); see `due` below.
+    const shadowed = (renderer, object, camera, shadowCamera) => {
+      if (shadowReachesView(animal, shadowCamera)) animal.shaded = frame;
+    };
     // An animal that skipped this frame's update but is drawn after all (the camera turned to it)
     // acts now, before the draw. The renderer has already culled it and updated its skeleton, so
     // its matrices and bone texture are refreshed for the frame's time too.
@@ -255,6 +313,7 @@ export function createWildlife(parent, config, services = {}) {
       }
     });
     animalTarget(animal);
+    animal.reach = shadowReach(animal.group, model);
     if (animal.kind === "Raccoon")
       animal.soles = Object.fromEntries(
         ["FrontPawL", "FrontPawR", "HindPawL", "HindPawR"].map((name) => [name, footSole(model, animal.bones[name].object)])
@@ -959,11 +1018,23 @@ export function createWildlife(parent, config, services = {}) {
   // Animals nobody drew last frame (off screen, or the camera is indoors) act on every twelfth
   // frame only, staggered, so their roots still travel back into view; drawn ones act every frame,
   // and a skipped one that is drawn anyway catches up just before its draw (install, above).
+  // An animal seen only through its shadow acts on every third frame (December 6, 2026): from the
+  // room views the beach's sea lions and seals and the clifftop raccoon are never in the picture,
+  // but their late-afternoon shadows are long enough that no cheap bound can rule them out, and
+  // their contact solves cost 15-20 ms of script a frame. A resting animal's shadow, off camera,
+  // updating at a third of the frame rate is not something a visitor can see; drawn animals and
+  // stills (paused, reduced motion: `posed` is reset by a forced update) are unchanged.
   let frame = 0,
     skipped = 0,
     caughtUp = 0;
   const due = (animal) => {
-    if (!animal.bones || !animal.posed || animal.seen >= frame - 1 || (frame + animal.order) % 12 === 0) {
+    if (
+      !animal.bones ||
+      !animal.posed ||
+      animal.seen >= frame - 1 ||
+      (frame + animal.order) % 12 === 0 ||
+      (animal.shaded >= frame - 3 && (frame + animal.order) % 3 === 0)
+    ) {
       animal.posed = Boolean(animal.bones);
       return true;
     }
@@ -1037,10 +1108,13 @@ export function createWildlife(parent, config, services = {}) {
     sea = oceanWindState(coastWind.state.meanSpeed, coastWind.state.yaw, seaState);
     frame++;
     skipped = 0;
+    // A jump of the scene's clock (a chosen hour, a still composed after a pause) poses every animal
+    // at once, so no reduced-rate animal shows an older pose in that frame.
+    const jumped = Math.abs(t - lastTime) > 2;
     lastTime = t;
     if (paletteName) lastPalette = paletteName;
     trackPalette(t, paletteName);
-    if (force) for (const animal of animals) animal.posed = false;
+    if (force || jumped) for (const animal of animals) animal.posed = false;
     timed("rabbits", () => each(rabbits, (rabbit) => poseRabbit(rabbit, t)));
     timed("pinnipeds", () => {
       each(seaLions, (lion) => posePinniped(lion, t, true));

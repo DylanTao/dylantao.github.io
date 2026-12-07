@@ -305,3 +305,90 @@ The [native wide-view investigation](../artwork/coastal-home/reviews/wide-view-r
 Material reuse with exact receiver packs produced no useful gain. Conservative box refinement proved no additional eligible outside draws. Two contiguous-buffer batching variants retained exact native pixels and removed about 254 draws, but regressed measured ABBA frame rates from roughly 17 to 15.8 fps and required about 25–32 MB of buffers. All broad prototypes are withdrawn; their patches, controls and costs remain in the packet. A broader renderer change now needs an actual GPU/driver trace and program-variant attribution. The startup, steady wide-view and physical-phone targets remain open; WebGPU has not been ported or benchmarked.
 
 The subsequent [bounded native trace attempt](../artwork/coastal-home/reviews/steady-trace-attempt-2026-10-29/README.md) completes three native 2K control/query phases around 17 fps, then reaches its 80-second watchdog before a complete trace or program census is retained. Startup/setup consumed about 60 seconds, so the cutoff does not establish tracing overhead. Coarse global NVIDIA samples report 99–100% GPU activity; process counters also show substantial renderer/GPU-process CPU use. These observations do not identify a dominant shader or prove a dispatch-only bottleneck. Missing raw query/trace outputs and all producer limits are explicit in the packet; no product optimization follows from that incomplete diagnostic.
+
+## December 6, 2026: script time per draw and per animal
+
+Sirui saw the home run slowly on his RTX 3080 Ti. The scene is limited by the CPU at every station measured: script time per frame is about the same as frame time, and the quality governor was already at its 0.8 resolution floor. All numbers below come from 1600 x 900 headless Chromium (ANGLE D3D11) on this PC, with a fixed 15:40 clock, a visitor profile and auto quality. Other workers shared the CPU and GPU during every run, so single runs vary by up to 2x. Treat best-of-runs as the signal and the spread as noise.
+
+### Where the frame goes
+
+Draws are attributed to passes by framebuffer and viewport size.
+
+| Station                     | Draws | Triangles | Beauty | Transmission | Sea mirror | Contact prepass | Shadow  |
+| --------------------------- | ----- | --------- | ------ | ------------ | ---------- | --------------- | ------- |
+| Lounge embed                | 772   | 2.25 M    | 240    | 223          | 0          | 217             | 73      |
+| Full-screen orbit           | 946   | 2.40 M    | 301    | 282          | 0          | 276             | 60      |
+| Clifftop entrance (walking) | 3,540 | 4.81 M    | 1,409  | 1,296        | 737        | 0               | 66 + 16 |
+| Entry stairs (walking)      | 561   | 2.33 M    | 165    | 160          | 0          | 129             | 89      |
+
+The transmission pass redraws every opaque object, because the infinity pool, the garden water, the rill, the bar bottles and the hopper glass are transmissive and in view. A CPU profile at the entrance, taken after the first change below, gives about 53 ms in three's render, 23 ms in wildlife (15 ms of it the sea lions and seals, 5 ms the raccoon), 17 ms in the sea mirror and 3.5 ms in the coastal surf, per frame. No GPU timer was taken. GPU milliseconds per pass are not measured.
+
+### Changes
+
+1. **Skip identical uniform-array uploads** (`assets/js/home-scene/uniform-cache.mjs`, `installUniformCache`, installed in `controller.mjs` after `renderer.info.autoReset`). Three r164 caches single uniforms but uploads arrays every time. Every mesh has its own material, so the light-installation packs and the static light field were re-sent on every draw. At the entrance, `uniform3fv` calls fell from 37,691 to 5,785 per frame, and `uniformMatrix4fv` calls from 5,497 to 2,295. The comparison is exact, so pixels cannot change. Test: `test/uniform-cache.test.mjs`.
+2. **Act wildlife for a shadow only where the shadow can reach a view** (`wildlife.mjs`: `shadowReachesView`, `due`; `view-log.mjs`: `createViewLog`; wired in `environment.mjs` `createPacific`). In the room views, the beach's sea lions and seals, the raccoon and the rabbits were drawn only into the house-sized sun shadow, and so acted every frame. Now:
+   - An animal drawn in any colour pass still acts every frame.
+   - An animal whose shadow capsule can reach a frustum drawn in the last second acts on every third frame.
+   - Other animals act on every twelfth frame, as unseen animals did before.
+   - A jump of the scene clock poses every animal at once.
+
+   Average wildlife script per frame over 3 s (three runs of each build):
+
+   | Station | Before    | After      |
+   | ------- | --------- | ---------- |
+   | Embed   | 22 ms     | 7.5 ms     |
+   | Stairs  | 21–27 ms  | 3.3–4.0 ms |
+   | Orbit   | 21–104 ms | 7–18 ms    |
+
+3. **One scene walk for the contact prepass's exclusions** (`realism.mjs`, `createFinish`, `contact.render`). This replaces SSAOPass's override and restore walks, which also built a Map of every object's visibility. In the page, that pair cost 0.22–0.9 ms a frame, against 0.06–0.22 ms for a plain walk.
+
+### Before and after, per station
+
+Before is the original build, after is the committed code. Each cell gives the best of the runs, with the number of runs in brackets. Script is the median per frame in the best run.
+
+| Station           | Draws before / after      | Triangles before / after  | Script before / after | fps before / after  |
+| ----------------- | ------------------------- | ------------------------- | --------------------- | ------------------- |
+| Lounge embed      | 763–772 / 762–772         | 2.0–2.25 M / 2.2–2.3 M    | 45 / 33 ms            | 17.5 (3) / 26.3 (4) |
+| Full-screen orbit | 938–946 / 938–946         | 2.15–2.4 M / 2.35–2.46 M  | 56 / 32 ms            | 19.6 (3) / 26.3 (4) |
+| Clifftop entrance | 3,156–3,564 / 3,200–3,559 | 4.8 M / 4.8–4.9 M         | 122 / 107 ms          | 10.1 (3) / 8.5 (4)  |
+| Entry stairs      | 561–568 / 562–564         | 2.24–2.33 M / 2.25–2.36 M | 39 / 24 ms            | 21.7 (2) / 32.3 (4) |
+
+At the entrance, script fell but fps did not rise beyond the noise. There the animals are drawn, so change 2 does not apply, and the remaining cost is draw submission across three full-scene passes.
+
+Low tier (`--quality=low`, 1280 x 720), one run of each build:
+
+| Station  | Script before / after | fps before / after |
+| -------- | --------------------- | ------------------ |
+| Embed    | 46 / 32 ms            | 16.7 / 12.7        |
+| Orbit    | 73 / 48 ms            | 6.9 / 25           |
+| Entrance | 328 / 87 ms           | 5.2 / 12.5         |
+| Stairs   | 81 / 15 ms            | 16.4 / 52.6        |
+
+These are single runs under shared load. The embed fps went down while its script went down, which is within the noise.
+
+### Visual check
+
+Free-running stills cannot be compared, because the avatar, the fire and the cloth differ from run to run. The comparison therefore used:
+
+- seeded `Math.random`
+- a pinned arrival avatar
+- fixed walk poses
+- reduced motion
+
+Each build ran twice. At the four stations and the night (21:30) full-screen orbit, the old and new builds match within 1/255 of each other, which is also how closely two runs of the old build match. The pencil and paint embeds differ only where two runs of the old build also differ (the fire, and the paint strokes, which are not seeded). Linked program counts are identical (172 in the room views, 186 after walking to the entrance, in both builds).
+
+### What did not help
+
+- **A faster compare loop in the uniform cache.** A microbenchmark of about 12,000 uploads per frame showed no difference, so it was withdrawn.
+- **Cropping the transmission pass.** The union of the transmissive rectangles covers the whole screen at the stations.
+- **Culling small objects.** Few draws are under 2 px: about 9% of the beauty draws at the entrance are under 8 px.
+- Batching and shared materials had already been withdrawn on October 29 (see above).
+
+### What remains
+
+- **Draw submission at the entrance.** About 3,500 draws over three full-scene passes. An offline merge or material sharing at re-export is the lever, and should be weighed against the October 29 ABBA regression.
+- **Matrix updates.** `scene.updateMatrixWorld` runs on every `render()` call, about 1.8 ms a frame. Updating once per frame would save most of that.
+- **The `syncCutaway` traverse** could be cached.
+- **The quality governor** (`quality.mjs`) refuses to demote script-bound frames. A CPU lever is needed there, such as the sea mirror interval on lower tiers.
+- **A terrain-aware shadow bound** would let more animals drop to the twelfth-frame rate.
+- **Unexplained: entrance wildlife timing.** At the entrance, the new build's wildlife update read 28–39 ms against 16 ms in one paired run, with one stall of about 1.5 s. With no animal skipped there, the code path should be identical, and the paired suite samples (27.9/26.6 against 26.3/21.7 ms) did not show the gap. This needs a quiet-machine A/B.
