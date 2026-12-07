@@ -117,6 +117,10 @@
       },
       {
         "file": "desk-scene.spec.js",
+        "title": "a new homepage visit restores the portrait and photoreal palette with the record paused"
+      },
+      {
+        "file": "desk-scene.spec.js",
         "title": "record audio: native playback, cue replacement and keyboard seek use the original recordings"
       },
       {
@@ -445,7 +449,7 @@
       },
       {
         "file": "desk-scene.spec.js",
-        "title": "coastal gym: the digital screen separates recorded progress from the house session"
+        "title": "coastal gym: the digital screen shows the dated training record, not a live session"
       },
       {
         "file": "desk-scene.spec.js",
