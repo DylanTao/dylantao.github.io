@@ -21,7 +21,7 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 
 ## Current And Deferred Experiments
 
-### December 7: graphite and one orange
+### December 7: graphite and one orange (the orange was turned down)
 
 - **Hypothesis:** On the reading pages the six looks change only the paper tint and the heading face, so a visitor who picks "Graphite noir" gets the ordinary blue interface on grey paper. If the pencil look commits to one idea, a page drawn in graphite whose only colour is the orange, it becomes the clearest statement of the site's identity instead of a tinted copy.
 - **Route:** Home first, under `html[data-art-style="pencil"]` only. The look is opt-in, so no visitor meets it without choosing it.
@@ -30,8 +30,8 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 - **Budget:** CSS tokens for one look, no new requests. Links and controls move from the hour's accent to ink, so state must be carried by weight, underline and tone, and every pair must pass the contrast contract in all four hours. The portrait needs a real graphite drawing made on the PC; a CSS grayscale is only a stand-in and must not ship as the answer.
 - **Status:** `prototype`. The token part is built, for all five drawn looks and not only graphite: filled buttons, chips, the selected tab and soft edges now take each look's ink (`_sass/_coastal-media.scss`, the shared look rule). Graphite's filled controls are inked (graphite fill, paper text; chalk by night), because a grey tonal button read as switched off. Photoreal is untouched, checked pixel for pixel on the nav, the buttons and the label. Still an idea: the graphite portrait, and whether links in graphite should be carried by weight and underline alone.
 - **Evidence:** December 7 captures of home, a project page and publications in all six looks at noon showed the same blue buttons, chips and links in every look (`sheet_looks_home.png`, `sheet_looks_project.png` in the December 7 critique folder on the PC). After the change, measured from captures of home at noon and evening in the five looks: the filled button's text is 6.0:1 to 8.4:1 against its fill (before, 5.3:1 to 6.4:1) and the selected tab 6.4:1 to 11.5:1. Before beside after: [`look-ink-controls.png`](design-reviews/2026-12-07/look-ink-controls.png). Known tension: in the Brushwork look the ink is a rust close to the orange, so the identity dot is less distinct there.
-- **Sirui decision:** Not yet shown to him.
-- **Revisit trigger:** His read of the before-and-after sheet; then the graphite portrait.
+- **Sirui decision:** Decided against the orange, December 7. Before seeing this he dictated his own rule for the look: "all of them are only black and white with like shade of gray", a "black and white pencil pen drawing" with a "gradient of gray". So Graphite noir has no colour at all, the identity dot included, and the one-orange idea is closed for this look. The inked controls stay. The contract is in [look-worlds.md](look-worlds.md), section 4, and the page world is being built on `work/look-graphite-20261207`.
+- **Revisit trigger:** The graphite portrait, drawn on the PC, once the page world is merged. A greyscale filter is the floor that guarantees his rule, not the drawing.
 
 ### December 7: plain-word labels
 
