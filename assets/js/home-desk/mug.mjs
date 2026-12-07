@@ -6,8 +6,9 @@
 // when you pick it up, it will spill to different level".
 //
 // The mug is Sirui's own as an object (its barrel, its ear of a handle, its glaze, the mouth on its
-// base) wearing an original face, not a likeness of any character (FACES). Everything is drawn here
-// (lathe geometry, canvas textures); nothing is downloaded but Three.js, which the caller supplies.
+// base) wearing an original face, a little shark, not a likeness of any character (FACES). Everything
+// is drawn here (lathe geometry, canvas textures); nothing is downloaded but Three.js, which the
+// caller supplies.
 //
 // One unit is one CSS pixel. The desk is the plane y = 0, +z toward the visitor, the camera
 // orthographic: straight down while the homepage is flat (view 0), from the front at an angle when the
@@ -128,10 +129,10 @@ const OPEN_ELEVATION = (56 * Math.PI) / 180;
 export const HELD = Object.freeze({ lift: 104, tip: (120 * Math.PI) / 180, shift: 12 });
 // Picking the mug up is two beats. While there is coffee in it, it tips over to its left, side on
 // to the visitor, so the pour and the puddle are in full view beside it (POUR). Once it is empty the
-// hand turns it, and the mouth on its base faces the visitor (SHOW). The angle is how far round from
-// "straight back" the mug tips.
+// hand turns it, and the face under it looks at the visitor (SHOW). The angle is how far round from
+// "straight back" the mug tips: SHOW is straight back, so the face is upright.
 // It pours to its left and a little toward the visitor, so a full cup runs toward the desk's edge.
-const TURN = Object.freeze({ pour: (190 * Math.PI) / 180, show: (20 * Math.PI) / 180 });
+const TURN = Object.freeze({ pour: (190 * Math.PI) / 180, show: 0 });
 // Every colour of the mug, so a later pass can restyle it for each drawn look of the site. A saturated
 // mid-blue glaze, a slightly lighter blue inside, a bare cream foot, coffee, and the flat decal inks.
 export const INK = Object.freeze({
@@ -156,18 +157,14 @@ export const INK = Object.freeze({
   // The decal: printed under the glaze, flat.
   ink: "#121a26",
   white: "#f8f5ec",
+  belly: "#f2f4f0",
   decalDeep: "#235a95",
   decalPale: "#7cbbe6",
-  sealFlank: "#3479b7",
-  duh: "#191b1e",
-  duhEye: "#fffaf1",
   mouth: "#b33246",
   mouthDeep: "#5e1424",
   tongue: "#f08c99",
   tongueLine: "#c85a6c",
   tooth: "#f7f2e4",
-  seal: "#e0607a",
-  sealDeep: "#8e2440",
 });
 
 function canvasTexture(THREE, c, srgb = true) {
@@ -215,287 +212,100 @@ function oval(g, x, y, rx, ry, turn = 0) {
   g.fill();
 }
 
-// The three faces the mug can wear: each paints the side that faces the visitor and the mouth on the
-// base. All original, all a few large flat shapes, all sitting on the upper belly (between about a
-// fifth and a half of the way down from the lip), where the open desk's camera sees them.
-// `place(x, height)` puts the pen at x across the front (0 is the middle, + toward the handle) and a
-// height from the desk; `at(x, height)` gives that point on the canvas.
+// The glaze starts at FOOT, just above the bare ring. The eyes: how far round from the front each
+// sits (radians), its height from the desk and its radius, in units of the widest radius.
+const FOOT = 0.033;
+const EYES = Object.freeze({ angle: 0.62, height: 0.25, radius: 0.135 });
+// The face the mug wears: it paints the side that faces the visitor and the mouth on the base. It is
+// original, a few large flat shapes, and sits on the upper belly (between about a fifth and a half of
+// the way down from the lip), where the open desk's camera sees it. `place(x, height)` puts the pen at
+// x across the front (0 is the middle, + toward the handle) and a height from the desk; `at(x, height)`
+// gives that point on the canvas. A harbour seal pup and Duh were drawn first and are in the history
+// (commit d91d0fbfd); Sirui read the seal as a dog and asked for a little shark.
 const FACES = {
-  // A harbour seal pup, as at La Jolla's Children's Pool. It owns the mug: big round eyes set low and
-  // wide, a heart of a nose on a broad pale muzzle with whisker dots, a few speckles on the brow, and
-  // darker spotted flanks with a flipper on each side wrapping round toward the handle and the far
-  // side, so the mug is the pup. Underneath, a pink yawn.
-  seal: {
-    side(g, place) {
-      g.fillStyle = INK.sealFlank;
-      for (const side of [-1, 1])
-        for (const [x, y, r] of [
-          [1.42, 1.08, 0.46],
-          [1.42, 0.62, 0.36],
-          [1.85, 1.0, 0.56],
-          [2.35, 0.98, 0.5],
-        ]) {
-          place(side * x, y);
-          disc(g, 0, 0, r);
-        }
-      const random = seeded(0x5ea1);
-      g.fillStyle = INK.decalDeep;
-      for (let i = 0; i < 46; i++) {
-        const side = i % 2 ? 1 : -1,
-          x = 1.12 + random() * 1.6,
-          y = 0.45 + random() * 1.15;
-        place(side * x, y);
-        disc(g, 0, 0, 0.025 + random() * random() * 0.06);
-      }
-      for (const [x, y, r] of [
-        [-0.36, 1.6, 0.04],
-        [-0.12, 1.62, 0.03],
-        [0.06, 1.55, 0.05],
-        [0.27, 1.61, 0.032],
-        [0.42, 1.55, 0.036],
-        [-0.2, 1.52, 0.03],
-      ]) {
-        place(x, y);
-        disc(g, 0, 0, r);
-      }
-      // A front flipper low on each side.
-      for (const side of [-1, 1]) {
-        place(side * 0.98, 0.52);
-        oval(g, 0, 0, 0.11, 0.24, side * 0.55);
-      }
-      g.fillStyle = INK.decalPale;
-      for (const x of [-0.2, 0.2]) {
-        place(x, 0.97);
-        disc(g, 0, 0, 0.21);
-      }
-      for (const x of [-0.58, 0.58]) {
-        place(x, 1.25);
-        g.fillStyle = INK.ink;
-        disc(g, 0, 0, 0.25);
-        g.fillStyle = INK.white;
-        disc(g, -0.085, -0.095, 0.07);
-      }
-      // The nose: a heart upside down, its two lobes on top.
-      place(0, 1.13);
-      g.scale(1.7, 1.7);
-      g.fillStyle = INK.ink;
-      g.beginPath();
-      g.moveTo(0, 0.075);
-      g.bezierCurveTo(-0.05, 0.05, -0.105, 0.0, -0.1, -0.035);
-      g.bezierCurveTo(-0.095, -0.075, -0.04, -0.085, 0, -0.05);
-      g.bezierCurveTo(0.04, -0.085, 0.095, -0.075, 0.1, -0.035);
-      g.bezierCurveTo(0.105, 0.0, 0.05, 0.05, 0, 0.075);
-      g.fill();
-      g.fillStyle = INK.decalDeep;
-      for (const side of [-1, 1])
-        for (const [x, y] of [
-          [0.15, 1.0],
-          [0.27, 1.02],
-          [0.22, 0.9],
-        ]) {
-          place(side * x, y);
-          disc(g, 0, 0, 0.03);
-        }
-    },
-    base(g, m) {
-      g.fillStyle = INK.seal;
-      disc(g, m, m, m);
-      g.fillStyle = INK.sealDeep;
-      oval(g, m, m * 0.82, m * 0.42, m * 0.3);
-      g.fillStyle = INK.tongue;
-      g.beginPath();
-      g.moveTo(m * 0.4, m * 1.72);
-      g.bezierCurveTo(m * 0.42, m * 1.1, m * 1.58, m * 1.1, m * 1.6, m * 1.72);
-      g.closePath();
-      g.fill();
-      g.strokeStyle = INK.tongueLine;
-      g.lineWidth = m * 0.035;
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(m, m * 1.28);
-      g.lineTo(m, m * 1.55);
-      g.stroke();
-      // Small rounded teeth, a few of them, the front ones bigger.
-      g.fillStyle = INK.tooth;
-      for (const [a, l, w] of [
-        [-150, 0.16, 0.1],
-        [-118, 0.21, 0.12],
-        [-62, 0.21, 0.12],
-        [-30, 0.16, 0.1],
-        [140, 0.13, 0.09],
-        [40, 0.13, 0.09],
-      ])
-        tooth(g, m, a, m * 0.95, m * l, m * w, false);
-      lips(g, m, INK.sealDeep);
-    },
-  },
-  // Duh, the site's own companion, printed on the blue: its dark soft body pooled at the bottom, its
-  // two white eyes. Underneath, Duh with its mouth wide open.
-  duh: {
-    side(g, place, at) {
-      // Duh's contour (duh-body.mjs): a circle of 28, a little wider than tall as it settles, its base
-      // pooled flat; here 0.43 of the mug's radius in radius.
-      const k = 0.43 / 28,
-        cy = 1.27;
-      g.fillStyle = INK.duh;
-      g.beginPath();
-      for (let i = 0; i <= 48; i++) {
-        const a = (i / 48) * TAU;
-        const x = Math.cos(a) * 28 * Math.exp(0.09),
-          y = Math.min(Math.sin(a) * 28 * Math.exp(-0.09), 22) + 3;
-        const [px, py] = at(x * k, cy - y * k);
-        if (i) g.lineTo(px, py);
-        else g.moveTo(px, py);
-      }
-      g.fill();
-      g.fillStyle = INK.duhEye;
-      for (const x of [-7, 7]) {
-        place(x * k, cy + 3 * k);
-        oval(g, 0, 0, 2.7 * k, 3.5 * k, x < 0 ? -0.04 : 0.04);
-      }
-    },
-    base(g, m) {
-      g.fillStyle = INK.duh;
-      disc(g, m, m, m);
-      g.fillStyle = INK.mouthDeep;
-      disc(g, m, m, m * 0.84);
-      g.fillStyle = "#2c0a12";
-      oval(g, m, m * 0.86, m * 0.36, m * 0.24);
-      g.fillStyle = INK.tongue;
-      g.beginPath();
-      g.moveTo(m * 0.36, m * 1.62);
-      g.bezierCurveTo(m * 0.4, m * 1.02, m * 1.6, m * 1.02, m * 1.64, m * 1.62);
-      g.closePath();
-      g.fill();
-      g.strokeStyle = INK.tongueLine;
-      g.lineWidth = m * 0.035;
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(m * 1.02, m * 1.2);
-      g.quadraticCurveTo(m * 1.08, m * 1.4, m * 0.98, m * 1.56);
-      g.stroke();
-      // Rounded teeth of different sizes, a gap in front.
-      g.fillStyle = INK.tooth;
-      for (const [a, l, w] of [
-        [-160, 0.17, 0.1],
-        [-138, 0.22, 0.12],
-        [-114, 0.27, 0.13],
-        [-66, 0.25, 0.13],
-        [-42, 0.2, 0.11],
-        [-20, 0.15, 0.1],
-        [28, 0.16, 0.1],
-        [62, 0.2, 0.11],
-        [118, 0.18, 0.11],
-        [150, 0.15, 0.1],
-      ])
-        tooth(g, m, a, m * 0.84, m * l, m * w, false);
-      lips(g, m * 0.84 + 3, INK.duh, m);
-    },
-  },
-  // A leopard shark pup, as at La Jolla Shores: small wide-set eyes, a soft line round the snout, a
-  // row of dark saddles over the brow. Underneath, a grin of small pointed teeth in two rows.
+  // A little shark, and all of it is underneath (Sirui, December 7, 2026: "shark face should not be
+  // both in front and bottom, only bottom"). Standing on the desk the mug is his plain blue mug. Picked
+  // up, its foot is the shark looking straight at the visitor: the base inside the foot ring is the
+  // open mouth, two small eyes sit on the blue just above the ring, and the white of its jaw wraps
+  // the foot from the cheeks round the back. Nothing here is higher than the desk camera can see
+  // while the mug stands (about a third of a radius at the front), and there is no nose and no
+  // muzzle: he read the seal pup this mug wore first as a dog.
   shark: {
     side(g, place, at) {
-      g.fillStyle = INK.decalDeep;
-      for (const [x, y, rx, ry] of [
-        [-0.62, 1.36, 0.07, 0.075],
-        [-0.36, 1.42, 0.095, 0.07],
-        [-0.1, 1.46, 0.1, 0.07],
-        [0.17, 1.45, 0.1, 0.07],
-        [0.43, 1.4, 0.095, 0.07],
-        [0.67, 1.33, 0.07, 0.075],
-      ]) {
-        place(x, y);
-        g.beginPath();
-        g.roundRect(-rx, -ry, rx * 2, ry * 2, ry * 0.9);
-        g.fill();
-      }
-      for (const [x, y, r] of [
-        [-0.5, 1.56, 0.03],
-        [-0.23, 1.6, 0.025],
-        [0.03, 1.6, 0.03],
-        [0.3, 1.57, 0.025],
-        [0.56, 1.52, 0.03],
-        [-0.5, 1.26, 0.022],
-        [0.53, 1.24, 0.022],
-        [-0.24, 1.3, 0.02],
-        [0.29, 1.3, 0.02],
-      ]) {
-        place(x, y);
-        disc(g, 0, 0, r);
-      }
-      for (const x of [-0.46, 0.46]) {
-        place(x, 1.15);
-        g.fillStyle = INK.ink;
-        disc(g, 0, 0, 0.07);
-        g.fillStyle = INK.white;
-        disc(g, -0.022, -0.024, 0.02);
-      }
-      // Two nostrils, and the soft line where the snout turns under.
-      g.fillStyle = INK.ink;
-      for (const x of [-0.1, 0.1]) {
-        place(x, 1.08);
-        oval(g, 0, 0, 0.034, 0.016, x < 0 ? 0.3 : -0.3);
-      }
+      // Round the mug by angle (0 faces the visitor), so the white can run round the back.
+      const round = (angle, y) => at(angle * outerAt(y), y);
+      // Where the white of the jaw stops: nothing in front, up the cheeks, lower again round the back.
+      const jaw = (angle) => {
+        const a = Math.abs(angle);
+        return FOOT + 0.33 * smooth(0.75, 1.75, a) - 0.1 * smooth(2, 3, a);
+      };
       g.setTransform(1, 0, 0, 1, 0, 0);
-      g.strokeStyle = INK.decalDeep;
-      g.lineCap = "round";
-      g.lineWidth = 6;
+      g.fillStyle = INK.belly;
       g.beginPath();
-      for (let i = 0; i <= 24; i++) {
-        const t = i / 24 - 0.5,
-          [px, py] = at(t * 0.66, 0.95 + 0.42 * t * t);
+      for (let i = 0; i <= 240; i++) {
+        const angle = (i / 240 - 0.5) * TAU,
+          [px, py] = round(angle, jaw(angle));
         if (i) g.lineTo(px, py);
         else g.moveTo(px, py);
       }
-      g.stroke();
+      g.lineTo(...round(Math.PI, FOOT));
+      g.lineTo(...round(-Math.PI, FOOT));
+      g.closePath();
+      g.fill();
+      // Small eyes set wide, low on the front, each with one glint.
+      for (const side of [-1, 1]) {
+        place(side * EYES.angle * outerAt(EYES.height), EYES.height);
+        g.fillStyle = INK.ink;
+        disc(g, 0, 0, EYES.radius);
+        g.fillStyle = INK.white;
+        disc(g, -EYES.radius * 0.34, -EYES.radius * 0.36, EYES.radius * 0.33);
+      }
     },
     base(g, m) {
       g.fillStyle = INK.mouth;
       disc(g, m, m, m);
       g.fillStyle = INK.mouthDeep;
-      oval(g, m, m * 0.9, m * 0.5, m * 0.3);
+      oval(g, m, m * 0.84, m * 0.5, m * 0.3);
       g.fillStyle = INK.tongue;
       g.beginPath();
-      g.moveTo(m * 0.42, m * 1.6);
-      g.bezierCurveTo(m * 0.5, m * 1.1, m * 1.5, m * 1.1, m * 1.58, m * 1.6);
+      g.moveTo(m * 0.4, m * 1.66);
+      g.bezierCurveTo(m * 0.46, m * 1.08, m * 1.54, m * 1.08, m * 1.6, m * 1.66);
       g.closePath();
       g.fill();
-      // Two rows of small pointed teeth all round: the outer row bigger, the inner row between them.
+      g.strokeStyle = INK.tongueLine;
+      g.lineWidth = m * 0.035;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(m, m * 1.3);
+      g.lineTo(m, m * 1.56);
+      g.stroke();
+      // Pointed teeth along the top and the bottom, biggest in the middle, none at the corners.
       g.fillStyle = INK.tooth;
-      for (let i = 0; i < 26; i++) {
-        const a = (i / 26) * 360 + 7;
-        tooth(g, m, a, m * 0.95, m * 0.15, m * 0.07, true);
+      for (let i = 0; i < 7; i++) {
+        const middle = 1 - Math.abs(i - 3) / 3;
+        tooth(g, m, -90 + (i - 3) * 21, m * 0.95, m * lerp(0.17, 0.27, middle), m * lerp(0.085, 0.11, middle));
       }
-      g.globalAlpha = 0.92;
-      for (let i = 0; i < 22; i++) {
-        const a = (i / 22) * 360 + 15;
-        if (a > 55 && a < 125) continue;
-        tooth(g, m, a, m * 0.8, m * 0.1, m * 0.05, true);
+      for (let i = 0; i < 6; i++) {
+        const middle = 1 - Math.abs(i - 2.5) / 2.5;
+        tooth(g, m, 90 + (i - 2.5) * 21, m * 0.95, m * lerp(0.11, 0.16, middle), m * lerp(0.07, 0.085, middle));
       }
-      g.globalAlpha = 1;
       lips(g, m, INK.mouthDeep);
     },
   },
 };
 // The face the mug wears.
-const FACE = "seal";
+const FACE = "shark";
 
-// A tooth rooted at radius `ring` of the base, pointing in: rounded, or a little cone.
-function tooth(g, m, degrees, ring, length, width, pointed) {
+// A tooth rooted at radius `ring` of the base, pointing in: a little cone.
+function tooth(g, m, degrees, ring, length, width) {
   const a = (degrees * Math.PI) / 180;
   g.save();
   g.translate(m + Math.cos(a) * ring, m + Math.sin(a) * ring);
   g.rotate(a + Math.PI / 2);
   g.beginPath();
   g.moveTo(-width, -4);
-  if (pointed) {
-    g.quadraticCurveTo(-width * 0.5, length * 0.6, 0, length);
-    g.quadraticCurveTo(width * 0.5, length * 0.6, width, -4);
-  } else {
-    g.bezierCurveTo(-width, length * 0.75, -width * 0.45, length, 0, length);
-    g.bezierCurveTo(width * 0.45, length, width, length * 0.75, width, -4);
-  }
+  g.quadraticCurveTo(-width * 0.5, length * 0.6, 0, length);
+  g.quadraticCurveTo(width * 0.5, length * 0.6, width, -4);
   g.closePath();
   g.fill();
   g.restore();

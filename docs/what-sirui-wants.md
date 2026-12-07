@@ -108,6 +108,8 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 | December 7  | Thermal as a few separate hot objects                            | "single heat source, which is not great"          |
 | December 7  | A volume control that does not show its level                    | "doesn't really like show different level"        |
 | December 7  | A pale pencil picture ending in a dark rim on a dark page        | "sharply cleared off"                             |
+| December 7  | A seal pup on the mug: round eyes, a heart nose, a pale muzzle   | "i don't like it being dog"                       |
+| December 7  | A face on the front of the mug as well as underneath             | "should not be both in front and bottom"          |
 
 ## What he has liked
 

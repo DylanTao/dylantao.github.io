@@ -242,6 +242,16 @@ So he does not have to say it twice. Dated; newest last. The list above says whe
 
 - **December 7, about 6:30 AM, one more line on the looks:** “also, maybe you shoulkd also pick distinct fitting font, and ui ux elemtns design fro each theme so everythign feel up to the same high standard and also smoptth when tranisiton”. Read as: each look gets its own typeface and its own drawing of the controls (buttons, tabs, chips, the panel), held to one standard of finish across the looks, and changing from one look to another is itself smooth.
 
+- **December 7, about 1:40 PM, after the morning's stop:** “continue fixing and doing everythig i asked properly”.
+
+- **December 7, about 1:50 PM, with a picture of the mug's seal face in its two rounds:** “also i don't like it being dog, if stichewr doesn't work, make it a little shark”. Read as: the seal pup reads to him as a dog and he does not like it. Stitch cannot be drawn on a public site (it is a film company's character), so the mug is a little shark.
+
+- **December 7, about 2:10 PM, on seeing the first shark, which had a face on the front of the mug and a mouth underneath:** “shark face should not be both in front and bottom, only bottom”. Read as: standing on the desk the mug shows no face. The shark is seen only when the mug is picked up and its bottom turns to the visitor.
+
+- **December 7, about 2:10 PM, checking the hero:** “also, i said only coffee stain and no coffee mug in 2d right? and other fix etc. for hover behaviro etc. to show vingyl, and thne enter 3d and then have coffe mug”. That is what has been live since the morning's push; the picture he had seen was taken after a click. He was sent three frames from the live site (at rest, on hover, after a click).
+
+- **December 7, about 2:15 PM, with his reviewing history pasted from the conference system:** “also, seem we can update the cv section of page to have 6 chi27 reviews and 2 special recognition there”. Only the counts are public. The submission numbers and review links he pasted are private and are written nowhere in this repository.
+
 ## Sixth round (November 15 to 16)
 
 Sirui judged the cartoon's colour ("lame, not vivid and boring") and the sound ("okish", minor places, backlog), asked for Tzu-Mao Li's novelty slides in a blog post, and set a new bar with outside references and a direction for music. His words are in the section above; the references are in the notebook card "The bar, November 15".
