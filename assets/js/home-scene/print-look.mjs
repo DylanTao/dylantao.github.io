@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { drawHearths } from "./furniture-fire.mjs";
+import { drawHearths, warmHearths } from "./furniture-fire.mjs";
 import { Pass, FullScreenQuad } from "../vendor/three-r164/postprocessing/Pass.js";
 import { createPaint, paintableFlora } from "./paint-strokes.mjs";
 import { floraSwayProfile, floraSwayVector, patchFloraSway } from "./plant-motion.mjs";
@@ -914,6 +914,10 @@ void main() {
   return {
     target,
     material,
+    // After a preparation pass that compiled instead of drawing, the map from above is redrawn.
+    forget() {
+      skyExtent = -1;
+    },
     resize(width, height) {
       if (target.width !== width || target.height !== height) target.setSize(width, height);
     },
@@ -1866,7 +1870,10 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     roomStops = -1.6,
     poolStops = -0.6,
     metered = 0,
-    structure = null;
+    structure = null,
+    // The composer's buffer at the last frame, and whether a preparation pass is running (warm).
+    lastRead = null,
+    dry = false;
 
   // Sits straight after the beauty pass, whose target owns the scene's depth for the whole frame.
   // A look that draws from structure has the scene drawn once more here, with the camera exactly
@@ -1874,6 +1881,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   const tap = new Pass();
   tap.needsSwap = false;
   tap.render = (renderer, _writeBuffer, readBuffer) => {
+    lastRead = readBuffer;
     sceneDepth = readBuffer.depthTexture;
     const wanted = pass.enabled && dials.structure > 0 && world && eye;
     if (wanted) {
@@ -2099,6 +2107,12 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   }
 
   function meter(renderer) {
+    // A preparation pass only needs the meter's program, not a reading.
+    if (dry) {
+      renderer.setRenderTarget(meterTarget);
+      quad.render(renderer);
+      return;
+    }
     // A moving picture can use the previous light reading while the GPU draws
     // this one. A synchronous read here was stopping the film at the bath.
     if (pendingMeter) {
@@ -2165,6 +2179,57 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     },
     setDrawingLamp(light) {
       drawingLamp = light;
+    },
+    // A drawn look's first frame creates its programs (the structure, its paper, the paint and the
+    // print itself), and drawing them blocked the page until the driver finished: 8 s for the first
+    // drawn look, 1-5 s for the others (2026-12-06). This runs that first frame with every draw
+    // replaced by `compile(scene, camera)`, which creates the same programs on the driver's worker
+    // threads without drawing or waiting, and returns their materials to wait on
+    // (program-warmup.mjs waitForPrograms). Nothing is drawn and the shown look is restored.
+    warm(renderer, next, compile) {
+      if (!DRAWN_LOOKS.includes(next) || !lastRead || !world || !eye) return null;
+      const shown = look,
+        render = renderer.render,
+        read = renderer.readRenderTargetPixels,
+        target = renderer.getRenderTarget(),
+        toScreen = pass.renderToScreen,
+        counted = draws,
+        still = stillFrame,
+        materials = new Set();
+      dry = true;
+      // A moving view scatters paint a few milliseconds a frame; preparation does the same.
+      stillFrame = false;
+      renderer.render = (scene, camera) => {
+        for (const material of compile(scene, camera)) materials.add(material);
+      };
+      renderer.readRenderTargetPixels = () => {};
+      try {
+        this.setLook(next);
+        // The print pass is the composer's last while a drawn look shows.
+        pass.renderToScreen = true;
+        tap.render(renderer, null, lastRead);
+        pass.render(renderer, null, lastRead);
+        warmHearths(world, eye, (scene, camera) => renderer.render(scene, camera));
+      } finally {
+        renderer.render = render;
+        renderer.readRenderTargetPixels = read;
+        renderer.setRenderTarget(target);
+        pass.renderToScreen = toScreen;
+        dry = false;
+        stillFrame = still;
+        draws = counted;
+        structure?.forget();
+        this.setLook(shown);
+      }
+      return [...materials];
+    },
+    // Scatters the painted look's strokes for about `milliseconds` ahead of its first frame, so a
+    // still view (reduced or paused motion) is painted in slices instead of one long task. True
+    // while strokes remain.
+    primePaint(milliseconds) {
+      if (!world || !eye) return false;
+      paint ||= createPaint({ glsl: COLOUR_GLSL + FIELD_GLSL, uniforms, tools: { structureId, structureKind, structureSkips } });
+      return paint.prime(world, keyLight?.target?.position || eye.position, dials, milliseconds);
     },
     setLook(next) {
       look = DRAWN_LOOKS.includes(next) ? next : "realistic";

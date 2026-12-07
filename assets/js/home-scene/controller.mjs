@@ -84,6 +84,9 @@ import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=retained-material-20261120";
 import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
 import { prepareFramePrograms } from "./program-warmup.mjs";
+import { submitPrograms, waitForPrograms } from "./program-warmup.mjs";
+import { createSceneDissolve } from "./scene-dissolve.mjs";
+import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
@@ -471,7 +474,9 @@ export function createCoastalHome(container, records, artifacts) {
     programPending = 0;
   // `wait: false` submits without waiting for the driver (program-warmup.mjs): the next call starts
   // at once, and the one that waits covers what is still compiling.
-  function compilePrograms(onProgress, { wait = true } = {}) {
+  // `roots` limits the work to late arrivals (a streamed detail, the coast's planting) compiled
+  // against the scene's lights while they are still hidden.
+  function compilePrograms(onProgress, { wait = true, roots = null } = {}) {
     programPending++;
     programQueue = programQueue
       .then(async () => {
@@ -479,7 +484,7 @@ export function createCoastalHome(container, records, artifacts) {
         // The beauty pass draws into a linear, untoned half-float target; programs are keyed by
         // that output state, so they are prepared while an equivalent target is bound.
         programProbe ||= own(new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
-        await prepareFramePrograms(renderer, scene, camera, { target: programProbe, ...finish?.programWarmup, onProgress, wait });
+        await prepareFramePrograms(renderer, scene, camera, { target: programProbe, ...finish?.programWarmup, onProgress, wait, roots });
       })
       .catch(() => {})
       .finally(() => programPending--);
@@ -1185,18 +1190,129 @@ export function createCoastalHome(container, records, artifacts) {
   ];
   cleanup.push(() => release(detailCarriers));
 
-  function loadSceneDetail(entry) {
+  // A streamed finish copied onto a material already on screen, and the way back to what it was.
+  function applyDonor(material, donor) {
+    for (const slot of textureSlots) if (donor[slot]) material[slot] = donor[slot];
+    if (material.userData.streamedFinishColor && donor.map) material.color.copy(donor.color);
+    if (donor.normalMap) material.normalScale.copy(donor.normalScale);
+    if (donor.aoMap) material.aoMapIntensity = donor.aoMapIntensity;
+    if (donor.clearcoatNormalMap) material.clearcoatNormalScale.copy(donor.clearcoatNormalScale);
+    material.needsUpdate = true;
+  }
+  function holdFinish(material) {
+    const slots = Object.fromEntries(textureSlots.map((slot) => [slot, material[slot]])),
+      color = material.color?.clone(),
+      normalScale = material.normalScale?.clone(),
+      aoMapIntensity = material.aoMapIntensity,
+      clearcoatNormalScale = material.clearcoatNormalScale?.clone();
+    return () => {
+      Object.assign(material, slots);
+      if (color) material.color.copy(color);
+      if (normalScale) material.normalScale.copy(normalScale);
+      material.aoMapIntensity = aoMapIntensity;
+      if (clearcoatNormalScale) material.clearcoatNormalScale.copy(clearcoatNormalScale);
+      material.needsUpdate = true;
+    };
+  }
+  const detailReports = new Map();
+  // Late arrivals come in under one soft dissolve once the view is nearly still (scene-dissolve.mjs);
+  // with reduced or paused motion they appear at once, as before.
+  let sceneDissolve = null;
+  function revealSoftly(change) {
+    if (!sceneDissolve || reduced || paused || window.siteMotion?.paused || document.hidden) {
+      change();
+      requestFrame();
+      return Promise.resolve();
+    }
+    return sceneDissolve.reveal(change);
+  }
+  const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+  // Details that arrive together compile together: the driver works on all of their programs at
+  // once instead of one model after another (a walk's eleven models took 6 s in turn).
+  let arrivalBatch = null;
+  function compileArrival(root) {
+    if (!arrivalBatch) {
+      const batch = { roots: [] };
+      // A short gather: models requested together finish parsing within a few hundred ms.
+      batch.promise = programQueue
+        .then(() => new Promise((resolve) => setTimeout(resolve, 180)))
+        .then(() => {
+          if (arrivalBatch === batch) arrivalBatch = null;
+          return compilePrograms(null, { roots: batch.roots });
+        });
+      arrivalBatch = batch;
+    }
+    arrivalBatch.roots.push(root);
+    return arrivalBatch.promise;
+  }
+  // Textures upload on their first draw, one main-thread copy each. Uploading them a task apiece
+  // before a model appears keeps its first frame from paying for all of them at once.
+  async function uploadTextures(materials) {
+    const textures = new Set();
+    for (const material of materials)
+      for (const value of Object.values(material)) if (value?.isTexture && !value.isRenderTargetTexture) textures.add(value);
+    for (const texture of textures) {
+      if (disposed) return;
+      if (renderer.properties.get(texture).__webglTexture) continue;
+      renderer.initTexture(texture);
+      await nextTask();
+    }
+  }
+  // Materials already on screen that take a streamed finish: each one's new programs are created
+  // with the finish applied, the material returns to what is drawn now while the driver compiles,
+  // and the finish is applied for good once those programs are ready.
+  async function restyleWhenReady(host, changes) {
+    const meshesOf = (material) => {
+      const meshes = [];
+      host.traverse((o) => o.isMesh && [o.material].flat().includes(material) && meshes.push(o));
+      return meshes;
+    };
+    const ready = new Set();
+    for (const [material, donor] of changes) {
+      const restore = holdFinish(material);
+      applyDonor(material, donor);
+      let submitted = null;
+      try {
+        submitted = submitPrograms(renderer, scene, camera, {
+          target: programProbe,
+          overrides: finish?.programWarmup?.overrides,
+          roots: meshesOf(material),
+        });
+      } finally {
+        if (submitted) restore();
+      }
+      // Without parallel compilation the finish simply stays applied, as it always did.
+      if (!submitted) continue;
+      for (const entry of submitted) ready.add(entry);
+      await nextTask();
+      if (disposed) return;
+    }
+    await uploadTextures(changes.map(([, donor]) => donor));
+    await waitForPrograms(renderer, ready);
+    if (!disposed) for (const [material, donor] of changes) applyDonor(material, donor);
+  }
+
+  // Once the scene is drawing, a detail joins hidden. Its programs compile on the driver's threads
+  // and its textures upload a task at a time, so it never stops the page; then it arrives under
+  // a soft dissolve (revealSoftly) instead of popping in. `report` hears "loaded" and "prepared".
+  function loadSceneDetail(entry, report) {
     if (!entry || disposed) return Promise.resolve(null);
     if (detailRoots.has(entry.file)) return Promise.resolve(detailRoots.get(entry.file));
+    if (typeof report === "function") {
+      if (!detailReports.has(entry.file)) detailReports.set(entry.file, new Set());
+      detailReports.get(entry.file).add(report);
+    }
     if (detailPending.has(entry.file)) return detailPending.get(entry.file);
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
-      .then(({ scene: root }) => {
+      .then(async ({ scene: root }) => {
+        detailReports.get(entry.file)?.forEach((hear) => hear("loaded"));
         const host = entry.room ? rooms.get(entry.room) : shellRoot;
         if (disposed || !host) {
           release(root);
           if (!disposed) throw new Error("Detail has no room: " + entry.file);
           return null;
         }
+        const live = firstFrameMilliseconds !== null && Boolean(programProbe);
         const finishes = new Set(entry.finishMaterials || []);
         const donors = new Map();
         const carriers = [];
@@ -1217,19 +1333,17 @@ export function createCoastalHome(container, records, artifacts) {
         // Carrier meshes keep their texture ownership until disposal. They are
         // never attached to the rendered world or any collision/light collector.
         for (const mesh of carriers) detailCarriers.add(mesh);
+        const restyled = new Map();
         host.traverse((o) => {
           if (!o.isMesh) return;
           for (const material of [o.material].flat()) {
             const donor = donors.get(material.name);
             if (!donor) continue;
-            for (const slot of textureSlots) if (donor[slot]) material[slot] = donor[slot];
-            if (material.userData.streamedFinishColor && donor.map) material.color.copy(donor.color);
-            if (donor.normalMap) material.normalScale.copy(donor.normalScale);
-            if (donor.aoMap) material.aoMapIntensity = donor.aoMapIntensity;
-            if (donor.clearcoatNormalMap) material.clearcoatNormalScale.copy(donor.clearcoatNormalScale);
-            material.needsUpdate = true;
+            if (live) restyled.set(material, donor);
+            else applyDonor(material, donor);
           }
         });
+        if (live) root.visible = false;
         host.add(root);
         try {
           prepareModel(root, { group: entry.room ? receiverForRoom(entry.room) : null, plantSupport: host });
@@ -1238,6 +1352,18 @@ export function createCoastalHome(container, records, artifacts) {
           throw error;
         }
         root.name = "streamed:" + entry.file;
+        if (live) {
+          await compileArrival(root);
+          if (disposed) return null;
+          const materials = new Set();
+          root.traverse((o) => o.isMesh && [o.material].flat().forEach((material) => material && materials.add(material)));
+          await uploadTextures(materials);
+          if (restyled.size) await restyleWhenReady(host, [...restyled]);
+          if (disposed) return null;
+          detailReports.get(entry.file)?.forEach((hear) => hear("prepared"));
+          await revealSoftly(() => (root.visible = true));
+          if (disposed) return null;
+        }
         warmPracticals.bindModel(root);
         if (entry.room === "onsen") bindOnsenStone(root);
         if (entry.room !== "sleep") {
@@ -1253,7 +1379,10 @@ export function createCoastalHome(container, records, artifacts) {
         if (!disposed) requestFrame();
         return root;
       })
-      .finally(() => detailPending.delete(entry.file));
+      .finally(() => {
+        detailPending.delete(entry.file);
+        detailReports.delete(entry.file);
+      });
     detailPending.set(entry.file, pending);
     return pending;
   }
@@ -1274,8 +1403,28 @@ export function createCoastalHome(container, records, artifacts) {
     );
   }
 
-  function loadWalkDetail() {
-    return Promise.all([...(config?.streamedDetails || []).map(loadSceneDetail), loadBedding("empty")]);
+  // Everything a walk needs, with `onProgress(fraction)` filled by the work itself: each detail
+  // counts once fetched and parsed, again once its programs and textures are ready, and fully once
+  // it is in the scene.
+  function loadWalkDetail(onProgress) {
+    const bedding = config?.streamedBedding?.empty;
+    const entries = [...(config?.streamedDetails || []), ...(bedding ? [{ file: bedding, room: "sleep" }] : [])];
+    const done = new Map(entries.map((entry) => [entry.file, detailRoots.has(entry.file) ? 1 : 0]));
+    const tell = () => onProgress?.([...done.values()].reduce((sum, value) => sum + value, 0) / Math.max(1, done.size));
+    const hear = (file) => (stage) => {
+      done.set(file, Math.max(done.get(file), stage === "loaded" ? 0.45 : 0.85));
+      tell();
+    };
+    tell();
+    return Promise.all(
+      entries.map((entry) =>
+        loadSceneDetail(entry, typeof onProgress === "function" ? hear(entry.file) : undefined).then((root) => {
+          done.set(entry.file, 1);
+          tell();
+          return root;
+        })
+      )
+    );
   }
 
   function loadDestinationDetail(destination) {
@@ -1340,12 +1489,17 @@ export function createCoastalHome(container, records, artifacts) {
     if (disposed || !prepared.length) return;
     coastWarmups++;
     try {
-      await compilePrograms();
+      // Only the new land and planting: the rest of the scene's programs are already prepared.
+      const roots = prepared.map((reveal) => reveal.root).filter(Boolean);
+      await compilePrograms(null, { roots: roots.length ? roots : null });
     } finally {
       coastWarmups--;
     }
     if (disposed) return;
-    for (const reveal of prepared) reveal();
+    const show = () => prepared.forEach((reveal) => reveal());
+    // A guided visit holds its frame until the coast is ready, so it takes the coast at once.
+    if (visit || pendingVisit) show();
+    else await revealSoftly(show);
     requestFrame();
   }
   async function attachFlora() {
@@ -1358,9 +1512,12 @@ export function createCoastalHome(container, records, artifacts) {
       root.traverse((o) => (o.userData.dynamic = true));
       root.visible = false;
       world.add(root);
-      return () => {
-        root.visible = true;
-      };
+      return Object.assign(
+        () => {
+          root.visible = true;
+        },
+        { root }
+      );
     } catch {
       // The coast still reads without its planting.
     }
@@ -1400,10 +1557,13 @@ export function createCoastalHome(container, records, artifacts) {
       // A guided visit waits for the headland. Read its coves while the driver
       // prepares the materials, so the water also has its depth at the first note.
       if (surveyBeforeReveal) surveyCoves(root);
-      return () => {
-        root.visible = true;
-        if (!surveyBeforeReveal) surveyCoves(root);
-      };
+      return Object.assign(
+        () => {
+          root.visible = true;
+          if (!surveyBeforeReveal) surveyCoves(root);
+        },
+        { root }
+      );
     } catch {
       // The house and its coast still read without the land around them.
     }
@@ -3688,8 +3848,9 @@ export function createCoastalHome(container, records, artifacts) {
     const profile = mode && !embedDetailOnly ? "fullscreen" : "embed";
     resolution?.setProfile(profile);
     resize();
-    // The walk's collision field is built as full screen opens; leaving full screen ends a walk.
-    if (mode) walkMode?.prepare();
+    // Walking's detail and collision field are prepared in idle time once full screen opens;
+    // leaving full screen ends a walk.
+    if (mode) walkMode?.prewarm();
     else {
       stopVisit({ focus: false });
       walkMode?.exit();
@@ -4754,6 +4915,7 @@ export function createCoastalHome(container, records, artifacts) {
       else if (qualitySwitch.nextIntervalMs === null) qualitySwitch.nextIntervalMs = Math.round(delta * 1000);
     }
     frames++;
+    sceneDissolve?.frameDrawn();
     approachDetail();
     if (firstFrameMilliseconds === null) {
       firstFrameMilliseconds = performance.now() - startupStart;
@@ -4919,6 +5081,15 @@ export function createCoastalHome(container, records, artifacts) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.info.autoReset = false;
+      sceneDissolve = createSceneDissolve({
+        canvas: renderer.domElement,
+        getCamera: () => camera,
+        requestFrame,
+        // The scene's own drawn frames: other renders (probes, maps) never reach the canvas.
+        frameCount: () => frames,
+        isReduced: () => reduced || paused || Boolean(window.siteMotion?.paused),
+      });
+      cleanup.push(() => sceneDissolve?.dispose());
       walkPresence = createWalkPresence({ renderer });
       world.add(walkPresence.object);
       cleanup.push(() => walkPresence?.dispose());
@@ -5195,6 +5366,8 @@ export function createCoastalHome(container, records, artifacts) {
         b.textContent = a.title;
         items.append(b);
       });
+      // The status line a walk's preparation announced over, restored when it ends.
+      let announced = null;
       walkMode = createWalkMode({
         camera: perspective,
         canvas: renderer.domElement,
@@ -5222,6 +5395,18 @@ export function createCoastalHome(container, records, artifacts) {
         onWaterImpact: (event) => event.water.id === "infinity" && infinityPool?.impact(event),
         foley: sceneFoley,
         hint: showHint,
+        // Once through the live region as preparation starts; null hands the line back.
+        announce: (text) => {
+          if (text) {
+            if (status.textContent !== text) announced = { text, over: status.textContent };
+            status.textContent = text;
+            return;
+          }
+          // The line the announcement replaced comes back unless something newer took it.
+          if (announced && status.textContent === announced.text) status.textContent = announced.over;
+          announced = null;
+          syncVisitorNavigation();
+        },
         requestFrame,
         onEnter: enterWalk,
         onRoom: walkRoomChanged,
@@ -5370,21 +5555,142 @@ export function createCoastalHome(container, records, artifacts) {
     syncThermalControls();
   };
   showLook();
-  const chooseDrawing = (next) => {
+  // One draw of a look's preparation pass (print-look.mjs warm), compiled instead of drawn. A scene
+  // drawn under an override material compiles that material once per kind of mesh it meets, which
+  // is what selects its program variants, instead of once per mesh (0.5 s for the whole house).
+  function compileDraw(target, view) {
+    const override = target.overrideMaterial;
+    if (!override) return renderer.compile(target, view);
+    const kinds = new Map();
+    target.traverse((object) => {
+      if (!object.isMesh) return;
+      const geometry = object.geometry;
+      const kind = [
+        object.isSkinnedMesh,
+        object.isInstancedMesh,
+        object.isBatchedMesh,
+        object.receiveShadow,
+        Object.keys(geometry?.morphAttributes || {}).join(),
+        object.morphTargetInfluences?.length || 0,
+        Boolean(geometry?.attributes?.color),
+        geometry?.attributes?.color?.itemSize,
+        Boolean(object.instanceColor),
+        // The structure pass draws each mesh with its own material's side.
+        [object.material].flat()[0]?.side,
+      ].join("|");
+      if (!kinds.has(kind)) kinds.set(kind, object);
+    });
+    const side = override.side;
+    for (const object of kinds.values()) {
+      const material = object.material;
+      override.side = [material].flat()[0]?.side ?? side;
+      object.material = override;
+      try {
+        renderer.compile(object, view, target);
+      } finally {
+        object.material = material;
+        override.side = side;
+      }
+    }
+    return [override];
+  }
+  // A drawn look's first frame is prepared off the critical path: the painted look's strokes are
+  // scattered in slices, and every program its passes draw compiles on the driver's threads.
+  const preparedLooks = new Set(["realistic"]);
+  async function prepareLook(next) {
+    if (preparedLooks.has(next) || !renderer || !compositionReady) return;
+    if (next === "paint") {
+      // A still view is painted in one go at its first frame, so all of it is scattered here; a
+      // moving one gets a head start and fills in over its first frames as before.
+      const still = reduced || paused || Boolean(window.siteMotion?.paused),
+        until = performance.now() + (still ? Infinity : 900);
+      while (!disposed && printLook.primePaint(12) && performance.now() < until)
+        await new Promise((resolve) => (globalThis.scheduler?.postTask ? scheduler.postTask(resolve) : setTimeout(resolve, 0)));
+    }
+    if (disposed) return;
+    const materials = printLook.warm(renderer, next, compileDraw);
+    if (!materials) return;
+    if (materials.length) await waitForPrograms(renderer, materials);
+    preparedLooks.add(next);
+  }
+  let lookTicket = 0;
+  // `page` changes the page's own look (theme.js siteArt) in the same frame as the scene's, so the
+  // page and the picture turn together; the chosen button's busy cue covers the wait.
+  let pageFollows = false;
+  const chooseDrawing = (next, page = null) => {
     if (visit) visit.lookOverride = true;
-    const chosen = printLook.setLook(next);
-    if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
-    writeDrawnLook(chosen, lookStorage);
-    showLook();
-    requestFrame();
+    const ticket = ++lookTicket;
+    const turnPage = () => {
+      if (!page || ticket !== lookTicket) return;
+      pageFollows = true;
+      try {
+        page();
+      } finally {
+        pageFollows = false;
+      }
+    };
+    const show = () => {
+      const chosen = printLook.setLook(next);
+      if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
+      writeDrawnLook(chosen, lookStorage);
+      showLook();
+      requestFrame();
+    };
+    const chosenButton = lookButtons.find((entry) => entry.dataset.worldDrawing === next);
+    // The places panel closes on a choice during a visit, so its Rooms toggle carries the cue too.
+    const placesToggle = ui.querySelector("[data-world-places] > summary");
+    const busy = (on) => {
+      setBusy(chosenButton, on);
+      setBusy(placesToggle, on);
+    };
+    // Softly while the scene draws: the old picture is held until the new look has settled for a
+    // few frames, and the button stays busy and the page turns as it begins to fade.
+    const showSoftly = () =>
+      sceneDissolve.after(show, {
+        milliseconds: 450,
+        settle: 3,
+        onFade() {
+          if (ticket === lookTicket) busy(false);
+          turnPage();
+        },
+      });
+    lookButtons.forEach((entry) => setBusy(entry, false));
+    setBusy(placesToggle, false);
+    // Before the scene draws, or for a look already prepared, the change is made at once (softly
+    // while the scene is drawing); otherwise the chosen button is busy while the look prepares.
+    if (!compositionReady || preparedLooks.has(next) || !DRAWN_LOOKS.includes(next)) {
+      if (compositionReady && sceneDissolve && next !== printLook.look) showSoftly();
+      else {
+        show();
+        turnPage();
+      }
+      return;
+    }
+    busy(true);
+    afterPaint(() =>
+      prepareLook(next)
+        .catch(() => {})
+        .then(() => {
+          if (ticket !== lookTicket || disposed) return busy(false);
+          if (sceneDissolve) showSoftly();
+          else {
+            busy(false);
+            show();
+            turnPage();
+          }
+        })
+    );
   };
-  listen(window, "siteArtChange", (event) => chooseDrawing(event.detail.look));
+  listen(window, "siteArtChange", (event) => {
+    if (!pageFollows) chooseDrawing(event.detail.look);
+  });
   if (heatSeatButton) listen(heatSeatButton, "click", useThermalSeat);
   if (heatSwingTools) listen(heatSwingTools.querySelector("[data-world-heat-swing]"), "click", pushThermalSwing);
   for (const button of lookButtons)
     listen(button, "click", () => {
       const next = button.dataset.worldDrawing;
-      if (window.siteArt?.worlds.some((entry) => entry.id === next) && window.siteArt.look !== next) window.siteArt.set(next);
+      if (window.siteArt?.worlds.some((entry) => entry.id === next) && window.siteArt.look !== next)
+        chooseDrawing(next, () => window.siteArt.set(next));
       else chooseDrawing(next);
       if (visit) {
         ui.querySelector("[data-world-places]").open = false;

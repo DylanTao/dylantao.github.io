@@ -21,16 +21,24 @@ function withTarget(renderer, target, compile) {
   }
 }
 
+// Compile every root against the scene's lights and fog. With no roots, the scene compiles itself.
+function compileRoots(renderer, scene, camera, roots) {
+  const compiled = new Set();
+  for (const root of roots || [scene]) for (const material of renderer.compile(root, camera, scene)) compiled.add(material);
+  return compiled;
+}
+
 // Compile `material` against the real meshes it will draw, then restore their own materials.
-function compileAsOverride(renderer, scene, camera, material, accept) {
+function compileAsOverride(renderer, scene, camera, material, accept, roots = null) {
   const swapped = [];
-  scene.traverse((object) => {
-    if (!object.isMesh || !accept(object)) return;
-    swapped.push([object, object.material]);
-    object.material = material;
-  });
+  for (const root of roots || [scene])
+    root.traverse((object) => {
+      if (!object.isMesh || !accept(object)) return;
+      swapped.push([object, object.material]);
+      object.material = material;
+    });
   try {
-    renderer.compile(scene, camera);
+    compileRoots(renderer, scene, camera, roots);
   } finally {
     for (const [object, original] of swapped) object.material = original;
   }
@@ -76,17 +84,17 @@ function casterVariant(object, material, light) {
     material.clipShadows && material.clippingPlanes?.length,
   ].join("|");
 }
-function compileShadowCasters(renderer, scene, camera) {
+function compileShadowCasters(renderer, scene, camera, roots = null) {
   // The shadow pass draws without a scene, so its programs are keyed without fog.
   const fog = scene.fog;
   scene.fog = null;
   try {
-    return compileShadowCastersWithoutFog(renderer, scene, camera);
+    return compileShadowCastersWithoutFog(renderer, scene, camera, roots);
   } finally {
     scene.fog = fog;
   }
 }
-function compileShadowCastersWithoutFog(renderer, scene, camera) {
+function compileShadowCastersWithoutFog(renderer, scene, camera, roots) {
   const lights = [];
   scene.traverseVisible((object) => {
     if (object.isLight && object.castShadow) lights.push(object);
@@ -98,26 +106,27 @@ function compileShadowCastersWithoutFog(renderer, scene, camera) {
     pending = [];
   for (const light of lights) {
     const custom = light.isPointLight ? "customDistanceMaterial" : "customDepthMaterial";
-    scene.traverse((object) => {
-      if (!object.isMesh || !object.castShadow) return;
-      for (const material of [object.material].flat()) {
-        if (!material) continue;
-        if (object[custom]) {
-          pending.push([object, object[custom], material]);
-          continue;
+    for (const root of roots || [scene])
+      root.traverse((object) => {
+        if (!object.isMesh || !object.castShadow) return;
+        for (const material of [object.material].flat()) {
+          if (!material) continue;
+          if (object[custom]) {
+            pending.push([object, object[custom], material]);
+            continue;
+          }
+          const variant = casterVariant(object, material, light);
+          if (used.has(variant)) continue;
+          used.add(variant);
+          let proxy = proxies.get(variant);
+          if (!proxy) {
+            proxy = light.isPointLight ? new THREE.MeshDistanceMaterial() : new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+            copyShadowState(proxy, material);
+            proxies.set(variant, proxy);
+          }
+          pending.push([object, proxy]);
         }
-        const variant = casterVariant(object, material, light);
-        if (used.has(variant)) continue;
-        used.add(variant);
-        let proxy = proxies.get(variant);
-        if (!proxy) {
-          proxy = light.isPointLight ? new THREE.MeshDistanceMaterial() : new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-          copyShadowState(proxy, material);
-          proxies.set(variant, proxy);
-        }
-        pending.push([object, proxy]);
-      }
-    });
+      });
   }
   // Each proxy compiles against the caster that selects its variant, with the scene's lights.
   for (const [object, material, caster] of pending) {
@@ -135,23 +144,24 @@ function compileShadowCastersWithoutFog(renderer, scene, camera) {
 
 // A transmissive, double-sided, opaque material also draws its back faces into the transmission
 // target, a variant WebGLRenderer.compile does not create (it splits only transparent materials).
-function compileTransmissionBackfaces(renderer, scene, camera) {
+function compileTransmissionBackfaces(renderer, scene, camera, roots = null) {
   const materials = [];
-  scene.traverse((object) => {
-    if (!object.isMesh) return;
-    for (const material of [object.material].flat()) {
-      if (!(material?.transmission > 0) || material.side !== THREE.DoubleSide || material.transparent) continue;
-      material.side = THREE.BackSide;
-      material.needsUpdate = true;
-      try {
-        renderer.compile(object, camera, scene);
-      } finally {
-        material.side = THREE.DoubleSide;
+  for (const root of roots || [scene])
+    root.traverse((object) => {
+      if (!object.isMesh) return;
+      for (const material of [object.material].flat()) {
+        if (!(material?.transmission > 0) || material.side !== THREE.DoubleSide || material.transparent) continue;
+        material.side = THREE.BackSide;
         material.needsUpdate = true;
+        try {
+          renderer.compile(object, camera, scene);
+        } finally {
+          material.side = THREE.DoubleSide;
+          material.needsUpdate = true;
+        }
+        materials.push(material);
       }
-      materials.push(material);
-    }
-  });
+    });
   return materials;
 }
 
@@ -164,14 +174,15 @@ function compileTransmissionBackfaces(renderer, scene, camera) {
 // 35 s of D3D11 compiler time. Submitting every batch at once kept the test machine's 22 logical
 // cores busy, and the page's own thread then waited up to 1.5 s for a turn while doing 3-7 ms of
 // work. Each batch waits until no more than `slots` programs are compiling.
-async function compileSceneInBatches(renderer, scene, camera, target, queue, slots, onBatch, size = 6) {
+async function compileSceneInBatches(renderer, scene, camera, target, queue, slots, onBatch, size = 6, roots = null) {
   const holders = [],
     pending = new Set();
-  scene.traverse((object) => {
-    if (!object.material) return;
-    holders.push(object);
-    for (const material of [object.material].flat()) if (material) pending.add(material);
-  });
+  for (const root of roots || [scene])
+    root.traverse((object) => {
+      if (!object.material) return;
+      holders.push(object);
+      for (const material of [object.material].flat()) if (material) pending.add(material);
+    });
   const all = [...pending];
   let lastYield = performance.now();
   for (let start = 0; start < all.length; start += size) {
@@ -186,7 +197,7 @@ async function compileSceneInBatches(renderer, scene, camera, target, queue, slo
           const material = current[i];
           object.material = Array.isArray(material) ? material.filter((entry) => batch.has(entry)) : batch.has(material) ? material : null;
         });
-        for (const material of renderer.compile(scene, camera)) compiled.push(material);
+        for (const material of compileRoots(renderer, scene, camera, roots)) compiled.push(material);
       } finally {
         holders.forEach((object, i) => (object.material = current[i]));
       }
@@ -274,6 +285,35 @@ function createCompileQueue(renderer, timeout) {
 // Half the logical cores, so the page, the compositor and the GPU process's own thread keep theirs.
 const compileSlots = () => Math.max(2, Math.floor((globalThis.navigator?.hardwareConcurrency || 4) / 2));
 
+// Create, in this task, the programs `roots` will draw with under the frame's state (target, lights,
+// overrides, shadow casters), and return their materials; null when the driver cannot compile in
+// parallel. For a change to materials already on screen: submit with the change applied, revert
+// it before anything draws, then apply it again once waitForPrograms resolves.
+export function submitPrograms(renderer, scene, camera, { target, overrides = [], roots }) {
+  if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return null;
+  const materials = new Set();
+  withTarget(renderer, target, () => {
+    for (const material of compileRoots(renderer, scene, camera, roots)) materials.add(material);
+    for (const { material, accept } of overrides) {
+      compileAsOverride(renderer, scene, camera, material, accept, roots);
+      materials.add(material);
+    }
+    for (const material of compileShadowCasters(renderer, scene, camera, roots)) materials.add(material);
+    for (const material of compileTransmissionBackfaces(renderer, scene, camera, roots)) materials.add(material);
+  });
+  return materials;
+}
+
+// Wait, without blocking, until the programs already created for `materials` are ready: each
+// program's link resolves in its own task once the driver reports it complete. For programs
+// created outside a frame warmup (a drawn look's passes, prepared by a dry run of its draw).
+export async function waitForPrograms(renderer, materials, { timeout = 12000 } = {}) {
+  if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return false;
+  const queue = createCompileQueue(renderer, timeout);
+  queue.add(materials);
+  return queue.drain(0);
+}
+
 /**
  * Create every program one composed frame needs and resolve once the driver has finished them.
  * `target` matches the beauty pass's render target; `overrides` are scene-wide override materials
@@ -301,22 +341,23 @@ export async function prepareFramePrograms(
   renderer,
   scene,
   camera,
-  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true } = {}
+  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null } = {}
 ) {
   if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return false;
   const queue = createCompileQueue(renderer, timeout),
     slots = compileSlots();
-  await compileSceneInBatches(renderer, scene, camera, target, queue, slots, (done, total) => onProgress?.((0.4 * done) / total));
+  await compileSceneInBatches(renderer, scene, camera, target, queue, slots, (done, total) => onProgress?.((0.4 * done) / total), 6, roots);
   const extra = new Set();
   withTarget(renderer, target, () => {
     for (const { material, accept } of overrides) {
-      compileAsOverride(renderer, scene, camera, material, accept);
+      compileAsOverride(renderer, scene, camera, material, accept, roots);
       extra.add(material);
     }
-    for (const material of compileShadowCasters(renderer, scene, camera)) extra.add(material);
-    for (const material of compileTransmissionBackfaces(renderer, scene, camera)) extra.add(material);
+    for (const material of compileShadowCasters(renderer, scene, camera, roots)) extra.add(material);
+    for (const material of compileTransmissionBackfaces(renderer, scene, camera, roots)) extra.add(material);
   });
-  for (const { material, toScreen = false, prepare } of passes) {
+  // Roots join a scene whose full-screen passes are already prepared.
+  for (const { material, toScreen = false, prepare } of roots ? [] : passes) {
     prepare?.(renderer);
     withTarget(renderer, toScreen ? null : target, () => renderer.compile(new THREE.Mesh(fullscreenGeometry, material), fullscreenCamera));
     extra.add(material);

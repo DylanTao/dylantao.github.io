@@ -825,6 +825,165 @@ html.is-world-immersive {
   cursor: crosshair;
 }
 
+// Preparing (scene-busy.mjs): the pressed control is aria-busy and a thin line of light sweeps
+// under its label; a pill over the scene follows the work with one plain label and a 2 px line
+// filled by that work. Every moving part is a compositor animation (transform, opacity), so it
+// keeps moving while the page's thread compiles and uploads. The pill shares the immersive bar's
+// surface, so it takes each drawn look's paper and ink and both themes from the same tokens.
+:is(.home-world-walk, .home-world-places-looks button, .home-world-places > summary).is-preparing {
+  position: relative;
+  overflow: hidden;
+  cursor: progress;
+
+  &::after {
+    position: absolute;
+    bottom: 0.3rem;
+    left: 0;
+    width: 45%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--home-accent-strong), transparent);
+    content: "";
+    pointer-events: none;
+    animation: home-world-busy-sweep 1.25s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    will-change: transform;
+  }
+}
+
+@keyframes home-world-busy-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(225%);
+  }
+}
+
+.home-world-loading {
+  position: absolute;
+  bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  gap: 0.42rem;
+  min-width: 15rem;
+  padding: 0.5rem 1rem 0.62rem;
+  border: 1px solid color-mix(in srgb, var(--home-line) 70%, transparent);
+  border-radius: var(--md-lite-radius-lg);
+  background: color-mix(in srgb, var(--home-paper) 84%, transparent);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.16);
+  backdrop-filter: blur(12px) saturate(1.15);
+  color: var(--home-ink);
+  font-family: var(--font-ui);
+  font-size: var(--type-compact);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  // Out quickly; in after a short wait, so work that ends within about 150 ms never shows it.
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+
+  &[data-visible="true"] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 220ms ease 130ms,
+      transform 220ms ease 130ms;
+  }
+}
+
+.home-world-loading-track {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--home-muted) 24%, transparent);
+}
+
+.home-world-loading-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--home-accent-strong);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition: transform 360ms ease-out;
+}
+
+// The light travels along the filled part only, while a step is still pending.
+.home-world-loading-glint {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress, 0) * 100%);
+  overflow: hidden;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    width: 3.5rem;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--home-paper) 85%, transparent), transparent);
+    content: "";
+    opacity: 0;
+    transform: translateX(-3.5rem);
+  }
+}
+
+.home-world-loading[data-pending="true"] .home-world-loading-glint::after {
+  opacity: 1;
+  animation: home-world-loading-glint 1.9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes home-world-loading-glint {
+  from {
+    transform: translateX(-3.5rem);
+  }
+  to {
+    transform: translateX(30rem);
+  }
+}
+
+// Reduced or paused motion: the label and the determinate line; a still mark stands in for the sweep.
+@media (prefers-reduced-motion: reduce) {
+  :is(.home-world-walk, .home-world-places-looks button, .home-world-places > summary).is-preparing::after {
+    left: 0.85rem;
+    width: calc(100% - 1.7rem);
+    opacity: 0.55;
+    animation: none;
+  }
+  .home-world-loading,
+  .home-world-loading[data-visible="true"],
+  .home-world-loading-fill {
+    transition: none;
+  }
+  .home-world-loading[data-pending="true"] .home-world-loading-glint::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+html[data-motion="paused"] {
+  :is(.home-world-walk, .home-world-places-looks button, .home-world-places > summary).is-preparing::after {
+    left: 0.85rem;
+    width: calc(100% - 1.7rem);
+    opacity: 0.55;
+    animation: none;
+  }
+  .home-world-loading,
+  .home-world-loading[data-visible="true"],
+  .home-world-loading-fill {
+    transition: none;
+  }
+  .home-world-loading[data-pending="true"] .home-world-loading-glint::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 // A small sight while the mouse is captured, so the view's centre stays findable without a cursor.
 .home-world-crosshair {
   position: absolute;

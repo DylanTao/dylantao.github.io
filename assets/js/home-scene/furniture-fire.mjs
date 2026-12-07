@@ -12,6 +12,15 @@ export function drawHearths(renderer, scene, camera, depth, width, height) {
     if (owner === scene) hearth.userData.drawHearth(renderer, camera, depth, width, height);
   }
 }
+// A drawn look's preparation (print-look.mjs warm): every side the flame's ink may be drawn with,
+// through `draw(scene, camera)`, which compiles instead of drawing.
+export function warmHearths(scene, camera, draw) {
+  for (const hearth of activeHearths) {
+    let owner = hearth;
+    while (owner && owner !== scene && owner.visible) owner = owner.parent;
+    if (owner === scene) hearth.userData.warmHearth?.(camera, draw);
+  }
+}
 const vertexShader = /* glsl */ `
   out vec3 boxPosition;
   void main(){
@@ -189,6 +198,17 @@ export function createFurnitureFire(parent, { name = "Living hearth", breeze = 0
       material.depthTest = true;
       uniforms.overprint.value = false;
       uniforms.sceneDepth.value = null;
+    }
+  };
+  mesh.userData.warmHearth = (camera, draw) => {
+    const side = material.side;
+    try {
+      for (const next of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) {
+        material.side = next;
+        draw(inkScene, camera);
+      }
+    } finally {
+      material.side = side;
     }
   };
   parent.add(mesh);

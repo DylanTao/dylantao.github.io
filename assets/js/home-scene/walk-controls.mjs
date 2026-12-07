@@ -1,5 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, walkKind } from "./colliders.mjs";
+import { afterPaint, createBusyPill, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
 import { createGamepads } from "./gamepad.mjs";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
@@ -357,6 +358,7 @@ export function createWalkMode({
   onWaterImpact = () => {},
   foley = null,
   hint = () => {},
+  announce = () => {},
   requestFrame = () => {},
   onEnter = () => {},
   onRoom = () => {},
@@ -441,7 +443,15 @@ export function createWalkMode({
     }
     if (fresh.length) builder.addRoots(fresh, world);
   }
-  let geometryPending = null;
+  // Where the next walk will start, so the field around it is built first.
+  function nextStart() {
+    const config = getConfig();
+    const next =
+      resume?.config === config && resume.room === view().room
+        ? resume.plan
+        : spawnPlan(config, view(), { entrance: !destination || destination === "entrance", destination });
+    return next?.candidates?.[0] || null;
+  }
   function prepare() {
     const config = getConfig();
     if (!geometryReady()) return false;
@@ -450,9 +460,15 @@ export function createWalkMode({
     if (!bounds) return false;
     builder = createWalkFieldBuilder({
       bounds,
+      focus: nextStart(),
+      onProgress: (fraction) => {
+        fieldShare = fraction;
+        showPreparing();
+      },
       onReady: () => {
         if (active && (!placed || provisional) && plan) place(plan);
-        if (pendingEntry) {
+        if (preparing) finishPreparing();
+        else if (pendingEntry) {
           pendingEntry = false;
           enter();
         }
@@ -461,6 +477,114 @@ export function createWalkMode({
     });
     feedRoots();
     return true;
+  }
+
+  // -- Getting ready to walk --------------------------------------------------------------------
+  // Walking needs the streamed detail of every room (fetched, its programs compiled, its textures
+  // uploaded: controller.mjs loadWalkDetail) and then the collision field around the start
+  // (colliders.mjs). When that is not ready at the press, the Walk switch shows it is preparing and
+  // a pill over the scene follows the work; the house keeps drawing behind it. Pressing V, the
+  // switch or Esc again cancels. While the visitor is in full screen the same work starts in idle
+  // time (prewarm), so a later press is usually instant and shows nothing.
+  const loading = createBusyPill(container);
+  const PREPARING = "Loading the house to walk through";
+  let preparing = false,
+    prepareTicket = 0,
+    geometryShare = 0,
+    fieldShare = 0,
+    fieldTimer = 0,
+    warming = false;
+  function showPreparing() {
+    if (!preparing) return;
+    loading.progress(0.78 * geometryShare + 0.22 * (builder?.ready ? 1 : fieldShare));
+  }
+  function beginPreparing() {
+    const ticket = ++prepareTicket;
+    preparing = true;
+    pendingEntry = true;
+    geometryShare = geometryReady() ? 1 : 0;
+    fieldShare = 0;
+    setBusy(button, true);
+    loading.start(PREPARING);
+    showPreparing();
+    announce(PREPARING);
+    // The busy state reaches the compositor before any heavy work begins.
+    afterPaint(() => {
+      if (ticket !== prepareTicket) return;
+      if (geometryReady()) return geometryLoaded(ticket);
+      Promise.resolve(
+        loadGeometry((fraction) => {
+          if (ticket !== prepareTicket) return;
+          geometryShare = fraction;
+          showPreparing();
+        })
+      ).then(
+        () => geometryLoaded(ticket),
+        () => {
+          if (ticket !== prepareTicket) return;
+          stopPreparing();
+          hint("Walking details could not load. Try Walk again.", 5000);
+        }
+      );
+    });
+  }
+  function geometryLoaded(ticket) {
+    if (ticket !== prepareTicket || !preparing) return;
+    if (!isFullscreen()) return stopPreparing();
+    geometryShare = 1;
+    showPreparing();
+    prepare();
+    feedRoots();
+    if (builder?.ready) return finishPreparing();
+    // A field that never lands (a failed worker replays on this thread) still lets the walk begin.
+    win.clearTimeout(fieldTimer);
+    fieldTimer = win.setTimeout(() => preparing && finishPreparing(), 20000);
+  }
+  function finishPreparing() {
+    win.clearTimeout(fieldTimer);
+    prepareTicket++;
+    preparing = false;
+    pendingEntry = false;
+    setBusy(button, false);
+    loading.finish();
+    if (!enter()) announce(null);
+  }
+  function stopPreparing() {
+    if (!preparing) return false;
+    win.clearTimeout(fieldTimer);
+    prepareTicket++;
+    preparing = false;
+    pendingEntry = false;
+    setBusy(button, false);
+    loading.finish({ complete: false });
+    announce(null);
+    return true;
+  }
+  // Idle-time preparation while the visitor is in full screen, or at once when they reach for Walk.
+  function prewarm({ now = false } = {}) {
+    if (!isFullscreen() || !isReady() || !getConfig()) return;
+    if (geometryReady()) {
+      prepare();
+      return;
+    }
+    if (warming) return;
+    warming = true;
+    const go = () => {
+      if (!isFullscreen() || active) {
+        warming = false;
+        return;
+      }
+      Promise.resolve(loadGeometry()).then(
+        () => {
+          warming = false;
+          if (isFullscreen()) prepare();
+        },
+        () => (warming = false)
+      );
+    };
+    if (now) go();
+    else if (win.requestIdleCallback) win.requestIdleCallback(go, { timeout: 4000 });
+    else win.setTimeout(go, 1500);
   }
 
   function place(next) {
@@ -591,23 +715,9 @@ export function createWalkMode({
 
   function enter() {
     if (active || !viewReady() || !isFullscreen() || !isReady() || !getConfig()) return false;
+    if (preparing) return true;
     if (!geometryReady()) {
-      pendingEntry = true;
-      if (!geometryPending) {
-        geometryPending = Promise.resolve(loadGeometry())
-          .then(() => {
-            geometryPending = null;
-            if (pendingEntry && isFullscreen()) {
-              pendingEntry = false;
-              enter();
-            }
-          })
-          .catch(() => {
-            geometryPending = null;
-            pendingEntry = false;
-            hint("Walking details could not load. Try Walk again.");
-          });
-      }
+      beginPreparing();
       return true;
     }
     prepare();
@@ -624,9 +734,8 @@ export function createWalkMode({
     if (plan.strict || (destination && destination !== "entrance")) {
       plan.strict = true;
       if (!builder?.ready) {
-        pendingEntry = true;
-        hint("Preparing the walking paths…", 0);
-        return false;
+        beginPreparing();
+        return true;
       }
       if (!place(plan)) {
         hint("There isn’t room to stand here. Choose another room or the entrance.", 5000);
@@ -660,6 +769,7 @@ export function createWalkMode({
 
   function exit({ restore = true } = {}) {
     foley?.resetWalk();
+    stopPreparing();
     pendingEntry = false;
     clearTapWalk();
     if (!active) return false;
@@ -690,7 +800,7 @@ export function createWalkMode({
     return true;
   }
 
-  const toggle = () => (active ? exit() : enter());
+  const toggle = () => (active ? exit() : preparing ? stopPreparing() : enter());
 
   // The capsule's moving neighbours: Sirui, and a sliding door wherever its panel is (closed, it
   // fills the doorway; open, it is parked in the rock).
@@ -961,7 +1071,7 @@ export function createWalkMode({
         if (code === "KeyV") {
           event.preventDefault();
           event.stopImmediatePropagation();
-          enter();
+          toggle();
         } else if (/^Key[WAS]$/.test(code) && orbitHints < 2) {
           // A keyboard visitor reaching for WASD in the orbit view learns the switch.
           orbitHints++;
@@ -1193,6 +1303,11 @@ export function createWalkMode({
     } else hint("Click to look with the mouse", 2000);
   });
 
+  if (button) {
+    // Reaching for Walk starts its preparation at once.
+    on(button, "pointerenter", () => prewarm({ now: true }));
+    on(button, "focus", () => prewarm({ now: true }));
+  }
   if (button)
     on(button, "click", () => {
       toggle();
@@ -1219,7 +1334,7 @@ export function createWalkMode({
     // While walking, the frame loop reads the controller (and its Y) itself.
     if (!isFullscreen() || active || inputSuspended) return;
     const read = gamepads.poll();
-    if (read.toggled) enter();
+    if (read.toggled) toggle();
     else if (read.active) requestFrame();
   }
   on(win, "gamepadconnected", () => {
@@ -1234,6 +1349,7 @@ export function createWalkMode({
 
   return {
     prepare,
+    prewarm,
     enter,
     exit,
     toggle,
@@ -1256,6 +1372,7 @@ export function createWalkMode({
       if (id && !config.walk?.places?.[id] && !["entrance", "outside", ...config.rooms.map((r) => r.id)].includes(id)) return false;
       destination = id;
       resume = null;
+      stopPreparing();
       pendingEntry = false;
       if (button) {
         button.querySelector("span").textContent = id && id !== "entrance" ? "Walk here" : "Walk";
@@ -1374,6 +1491,7 @@ export function createWalkMode({
       win.clearTimeout(hintTimer);
       sticks.dispose();
       crosshair.remove();
+      loading.dispose();
       builder?.dispose();
     },
   };

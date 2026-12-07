@@ -1,0 +1,224 @@
+// A soft change of picture: the frame on the canvas is held in a plain 2D copy laid over it, the
+// change is made beneath, and the copy fades out while the new picture draws. One GPU copy per
+// change and no shader work, so it serves every drawn look and every late model alike. A drawn
+// look dissolves over a drifting camera (the held frame only lags it for 0.4 s); late detail waits
+// for the view to be nearly still, since a held frame over a moving view would ghost.
+//
+// The fade is a Web Animation on opacity, so the compositor keeps it moving while the page's own
+// thread is busy drawing the new look's first frames.
+
+// How far the picture may move, in pixels a frame, and still count as nearly still.
+const STILL_PIXELS = 0.75;
+
+export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCount, isReduced }) {
+  let overlay = null,
+    context = null,
+    animation = null,
+    fadingUntil = 0;
+  const queue = [],
+    // Changes waiting for the next drawn frame (after).
+    waiting = [];
+  let flushing = false;
+
+  function ensureOverlay() {
+    if (overlay?.isConnected) return overlay;
+    overlay = document.createElement("canvas");
+    overlay.className = "home-world-dissolve";
+    overlay.setAttribute("aria-hidden", "true");
+    // Shown and hidden through its own display: the page's `canvas { display: block }` outranks the
+    // hidden attribute, and a hidden copy left on top would freeze the picture.
+    overlay.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;";
+    canvas.after(overlay);
+    context = overlay.getContext("2d", { alpha: true });
+    return overlay;
+  }
+
+  // Copies the canvas as it was drawn this frame. Must run in the same frame as the draw.
+  function hold() {
+    const target = ensureOverlay();
+    if (!context || !canvas.width || !canvas.height) return false;
+    if (target.width !== canvas.width) target.width = canvas.width;
+    if (target.height !== canvas.height) target.height = canvas.height;
+    context.clearRect(0, 0, target.width, target.height);
+    try {
+      context.drawImage(canvas, 0, 0);
+    } catch {
+      return false;
+    }
+    target.style.display = "block";
+    return true;
+  }
+
+  function fade(milliseconds) {
+    animation?.cancel();
+    fadingUntil = performance.now() + milliseconds;
+    animation = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: milliseconds, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    const mine = animation;
+    mine.finished
+      .then(() => {
+        if (animation !== mine) return;
+        overlay.style.display = "none";
+        animation.cancel();
+        animation = null;
+      })
+      .catch(() => {});
+  }
+
+  // The held frame stays fully on until the scene has drawn `settle` frames after the change, so
+  // a new look's first frames (an exposure not yet metered, a driver still finishing its programs)
+  // happen under it and the fade only ever shows settled pictures.
+  function fadeAfterFrames(milliseconds, settle, onFade) {
+    const begin = () => {
+      fade(milliseconds);
+      onFade?.();
+    };
+    if (settle <= 0) return begin();
+    fadingUntil = performance.now() + 1500 + milliseconds;
+    const started = performance.now();
+    let seen = 0,
+      last = frameCount();
+    const tick = () => {
+      const now = frameCount();
+      if (now !== last) seen++;
+      last = now;
+      if (seen >= settle || performance.now() - started > 1500) return begin();
+      requestFrame();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // The next frame the scene draws: `change` runs right after it, with that frame held over the
+  // canvas, and the hold fades over `milliseconds`. Without a drawn frame within about a quarter
+  // second (the scene is off screen or holding still), the change is made at once. `onFade` runs
+  // as the fade begins (at once when there is none).
+  function after(change, { milliseconds = 420, settle = 0, onFade = null } = {}) {
+    if (isReduced()) {
+      change();
+      onFade?.();
+      requestFrame();
+      return Promise.resolve(false);
+    }
+    return new Promise((resolve) => {
+      const entry = { change, milliseconds, settle, onFade, resolve };
+      waiting.push(entry);
+      requestFrame();
+      // Without a drawn frame for about a quarter second, the change is made at once.
+      let tries = 0;
+      const giveUp = () => {
+        if (!waiting.includes(entry)) return;
+        if (++tries <= 15) {
+          requestFrame();
+          requestAnimationFrame(giveUp);
+          return;
+        }
+        waiting.splice(waiting.indexOf(entry), 1);
+        change();
+        onFade?.();
+        requestFrame();
+        resolve(false);
+      };
+      requestAnimationFrame(giveUp);
+    });
+  }
+
+  // Called by the scene in the same task as each frame it draws to the canvas, while that frame
+  // is still in the drawing buffer (a later callback may find it already shown and cleared).
+  function frameDrawn() {
+    if (!waiting.length) return;
+    const list = waiting.splice(0);
+    const held = hold();
+    for (const { change, milliseconds, settle, onFade, resolve } of list) {
+      change();
+      if (held) fadeAfterFrames(milliseconds, settle, onFade);
+      else onFade?.();
+      resolve(held);
+    }
+    requestFrame();
+  }
+
+  // Pixels the picture moved between two camera poses, roughly: turning by the view's angle, and
+  // moving by the distance over the depth of what is looked at.
+  const pose = (camera) => ({
+    position: camera.position.clone(),
+    quaternion: camera.quaternion.clone(),
+    fov: camera.isPerspectiveCamera ? camera.fov : 50,
+    zoom: camera.zoom || 1,
+  });
+  function moved(from, camera) {
+    const height = canvas.clientHeight || canvas.height || 1;
+    const perRadian = height / ((from.fov * Math.PI) / 180);
+    const turn = from.quaternion.angleTo(camera.quaternion);
+    const travel = from.position.distanceTo(camera.position) / Math.max(4, camera.position.length() * 0.25);
+    return (turn + travel) * perRadian + Math.abs((camera.zoom || 1) - from.zoom) * height;
+  }
+
+  // Late detail: queued reveals run together, under one dissolve, once the view is nearly still.
+  // A view that keeps moving past `patience` gets them without a dissolve.
+  function reveal(change, { milliseconds = 750, patience = 1500 } = {}) {
+    return new Promise((resolve) => {
+      queue.push(() => {
+        change();
+        resolve();
+      });
+      if (!flushing) flush(milliseconds, patience);
+    });
+  }
+  function runQueued() {
+    const list = queue.splice(0);
+    for (const run of list) run();
+  }
+  function flush(milliseconds, patience) {
+    flushing = true;
+    if (isReduced()) {
+      runQueued();
+      requestFrame();
+      flushing = false;
+      return;
+    }
+    const started = performance.now();
+    let last = pose(getCamera()),
+      lastAt = started,
+      frames = 0;
+    const check = (now) => {
+      const camera = getCamera();
+      const elapsed = Math.max(1, now - lastAt);
+      const speed = (moved(last, camera) * 16.7) / elapsed;
+      last = pose(camera);
+      lastAt = now;
+      frames++;
+      const busy = now < fadingUntil;
+      if (frames >= 2 && !busy && speed <= STILL_PIXELS) {
+        after(runQueued, { milliseconds }).then(() => {
+          flushing = false;
+          if (queue.length) flush(milliseconds, patience);
+        });
+        return;
+      }
+      if (now - started > patience && !busy) {
+        runQueued();
+        requestFrame();
+        flushing = false;
+        return;
+      }
+      requestFrame();
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  }
+
+  return {
+    after,
+    frameDrawn,
+    reveal,
+    get fading() {
+      return performance.now() < fadingUntil;
+    },
+    dispose() {
+      animation?.cancel();
+      overlay?.remove();
+      queue.length = 0;
+      waiting.length = 0;
+    },
+  };
+}

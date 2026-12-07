@@ -1384,6 +1384,15 @@ export function createPaint({ glsl, uniforms: look, tools }) {
     // of the sun's elevation, which sets the paint's manner unless the dials fix it.
     // A view that holds still (reduced motion, or paused) is painted in one go, since no later
     // frame is promised; a moving one fills in over its first frames.
+    // Scatter ahead of the first frame for about `milliseconds`; true while strokes remain.
+    prime(root, centre, dials, milliseconds) {
+      if (world !== root) begin(root, centre, dials);
+      adoptFlora(root);
+      const until = performance.now() + milliseconds;
+      if (floraQueue.length) scatterFlora(milliseconds);
+      if (queue.length && performance.now() < until) scatter(until - performance.now());
+      return Boolean(floraQueue.length || queue.length);
+    },
     render(renderer, root, camera, { width, height, extent, centre, dials, still = false, sunHeight = 1, outdoors = false }) {
       if (world !== root) begin(root, centre || camera.position, dials);
       adoptFlora(root);

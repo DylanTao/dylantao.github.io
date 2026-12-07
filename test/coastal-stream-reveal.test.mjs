@@ -29,6 +29,9 @@ function fixture(config = { flora: "flora.glb", hinterland: { file: "hinterland.
     attachFlora: () => model("flora"),
     attachHinterland: (options) => model("hinterland", options),
     compilePrograms: () => hold(warmups),
+    revealSoftly: async (change) => change(),
+    visit: null,
+    pendingVisit: null,
     requestFrame: () => frames.push([...visible]),
   });
   const finish = (index) => requests[index].finish(() => visible.push(requests[index].name));

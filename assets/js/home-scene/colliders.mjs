@@ -690,7 +690,11 @@ function packedPositions(attribute) {
 // or, where module workers are unavailable, in background slices here, and `onReady` runs each time
 // a new state of the field lands. addRoots adds every walkable mesh of the given roots not added
 // before, so streamed rooms join a field that already exists.
-export function createWalkFieldBuilder({ bounds, onReady = () => {} }) {
+// `focus` ([x, z], optional) is where the walker will stand: meshes near it are rasterized first and
+// the field is published once they are in, so walking can start there while the rest of the house
+// fills in (a cold build took 2-21 s on a busy machine, 2026-12-06). `onProgress(fraction)` follows
+// the meshes rasterized toward that first state.
+export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress = null, focus = null }) {
   let field = createWalkField(bounds);
   const added = new WeakSet(),
     queue = [],
@@ -701,7 +705,9 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {} }) {
     ready = false,
     scheduled = false,
     disposed = false,
-    meshCount = 0;
+    meshCount = 0,
+    firstBase = 0,
+    firstWanted = 0;
   const started = globalThis.performance?.now() ?? 0;
   let builtMilliseconds = null;
   const landedNow = () => {
@@ -720,7 +726,12 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {} }) {
       });
       if (!module) throw new Error("module workers unavailable");
       next.onmessage = ({ data }) => {
-        if (disposed || data.type !== "field" || data.version < landed) return;
+        if (disposed) return;
+        if (data.type === "progress") {
+          if (!ready && firstWanted) onProgress?.(Math.min(1, (data.meshes - firstBase) / firstWanted));
+          return;
+        }
+        if (data.type !== "field" || data.version < landed) return;
         landed = data.version;
         if (field.load(data)) landedNow();
       };
@@ -776,9 +787,23 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {} }) {
     else landedNow();
   }
 
+  const centre = new Float64Array(3);
+  // Squared horizontal distance from the focus to a mesh's bounding-sphere centre.
+  function distanceToFocus(geometry, matrix) {
+    if (!focus) return 0;
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere?.();
+    const c = geometry.boundingSphere?.center;
+    if (!c) return Infinity;
+    const m = matrix;
+    centre[0] = m[0] * c.x + m[4] * c.y + m[8] * c.z + m[12];
+    centre[2] = m[2] * c.x + m[6] * c.y + m[10] * c.z + m[14];
+    return (centre[0] - focus[0]) ** 2 + (centre[2] - focus[1]) ** 2;
+  }
+  const NEAR = 18 * 18;
   function addRoots(roots, root) {
     if (disposed) return 0;
     let sent = 0;
+    const fresh = [];
     for (const start of roots) {
       if (!start) continue;
       start.updateMatrixWorld(true);
@@ -799,14 +824,25 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {} }) {
             : [],
         };
         sources.push(source);
+        fresh.push([distanceToFocus(source.geometry, source.matrix), source]);
         sent++;
         meshCount++;
-        if (worker) {
-          const job = packedJob(source);
-          worker.postMessage(job, job.index ? [job.positions.buffer, job.index.buffer] : [job.positions.buffer]);
-        } else queue.push(source);
       });
     }
+    // Nearest first. The first build publishes once everything near the focus is in.
+    fresh.sort((a, b) => a[0] - b[0]);
+    const nearCount = !ready && focus && version === 0 ? fresh.filter(([d]) => d <= NEAR).length : 0;
+    if (!ready && version === 0) {
+      firstBase = 0;
+      firstWanted = nearCount && nearCount < fresh.length ? nearCount : fresh.length;
+    }
+    fresh.forEach(([, source], i) => {
+      if (worker) {
+        const job = packedJob(source);
+        worker.postMessage(job, job.index ? [job.positions.buffer, job.index.buffer] : [job.positions.buffer]);
+        if (i + 1 === nearCount && nearCount < fresh.length) worker.postMessage({ type: "snapshot", version: ++version });
+      } else queue.push(source);
+    });
     if (!sent) {
       // Worker jobs are not in the main-thread queue. A later empty/effect root must not mark its
       // still-pending first snapshot ready, or Walk briefly starts against an empty collision map.
