@@ -217,6 +217,12 @@
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
+
+    // The display above outranks the hidden attribute, so a hidden button (Skip arrival, and
+    // Sit by the window outside the thermal look) must say it again.
+    &[hidden] {
+      display: none;
+    }
   }
 
   .home-world-quiet-actions > .home-world-fullscreen {
