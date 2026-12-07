@@ -14,6 +14,8 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 
 **Direction, December 6.** On the PC, Sirui has Claude Fable 5.2 directing and reviewing while Opus workers do the routine work in their own worktrees. The list from his walk through the house that evening is the next section.
 
+**Direction, December 7.** Sirui asked for a record of what he wants, so that later models can critique for him ([what-sirui-wants.md](what-sirui-wants.md)), and for every look to become a whole world ([look-worlds.md](look-worlds.md)). The three December 7 sections below are the working lists: the homepage desk (H), the mug, the spill and the architecture (M), and the looks, the panel and Duh (L, P, D).
+
 **Images.** Original concepts, material studies, prompts and same-view playable frames are in the [coastal concept archive](../artwork/concepts/coastal-home/2026-11-19/prompts.md). Earlier review images remain in `docs/images/`. Other designers’ work is linked at its source.
 
 ## December 6 walk-through: what Sirui found in the 3D home, and where each fix lives
@@ -44,26 +46,26 @@ The resolution governor was already at its floor (0.8) while walking, so the wal
 
 State words: **open**, **in progress** (with who), **done** (with the commit), **done, weak** (shipped but worth a better pass, with the reason).
 
-| #   | What he saw                                                                                                        | State                                              |
-| --- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| W1  | Pressing V to walk lags with nothing on screen                                                                     | in progress, Opus (`work/scene-loading`)           |
-| W2  | Slow even on the 3080 Ti; should be fast on every class of hardware                                                | in progress, Opus (`work/scene-speed`)             |
-| W3  | Clifftop stair: water, headroom, light, tread texture, flat walls, no light under the rail, grass through the wall | open, design under way (coordinator)               |
-| W4  | The stair tunnel: closed in, dark, blotchy light                                                                   | open, design under way (coordinator)               |
-| W5  | Private living: the sloped box in the floor, and the dark back of the room                                         | open, design under way (coordinator)               |
-| W6  | Interior lighting in general, and the pattern on the sea through windows                                           | open                                               |
-| W7  | Full screen arrives at the entrance instead of at what Sirui is doing                                              | open                                               |
-| W8  | The "Find your way" menu and the Back, Walk and Jump buttons                                                       | open                                               |
-| W9  | No cue while the drawn look changes                                                                                | in progress, with W1                               |
-| W10 | Tea garden: more zen, more carefully decorated                                                                     | open                                               |
-| W11 | Swimming                                                                                                           | open                                               |
-| W12 | The speakeasy                                                                                                      | open                                               |
-| W13 | The onsen is not a room you could heat                                                                             | open                                               |
-| W14 | The gym screen: too busy for data that changes rarely, and wrong in the drawn looks                                | in progress, Opus (`work/gym-screen`)              |
-| W15 | The far view, and detail that pops in                                                                              | in progress, with W1 (soft arrival); far land open |
-| W16 | Hard colour edges on the pages in the drawn looks                                                                  | done, `1d34b5715`                                  |
-| W17 | The mug drawing looks off                                                                                          | open                                               |
-| W18 | The spill: coffee on the desk and on paper, running over the edge and dripping                                     | open                                               |
+| #   | What he saw                                                                                                        | State                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| W1  | Pressing V to walk lags with nothing on screen                                                                     | done, on `main` (the pill and the worker; a cold walk still takes 6 to 12 s)                                                               |
+| W2  | Slow even on the 3080 Ti; should be fast on every class of hardware                                                | partly done on `main` (three changes); open: the entrance walk is about 11 frames a second and Whole home blocks 15 to 17 s the first time |
+| W3  | Clifftop stair: water, headroom, light, tread texture, flat walls, no light under the rail, grass through the wall | designed and scripted, not installed (`work/stair-hall-20261207`); see M3                                                                  |
+| W4  | The stair tunnel: closed in, dark, blotchy light                                                                   | designed and scripted, not installed; the hall needs top light first                                                                       |
+| W5  | Private living: the sloped box in the floor, and the dark back of the room                                         | designed and scripted, not installed                                                                                                       |
+| W6  | Interior lighting in general, and the pattern on the sea through windows                                           | open                                                                                                                                       |
+| W7  | Full screen arrives at the entrance instead of at what Sirui is doing                                              | open                                                                                                                                       |
+| W8  | The "Find your way" menu and the Back, Walk and Jump buttons                                                       | open                                                                                                                                       |
+| W9  | No cue while the drawn look changes                                                                                | done, on `main` (the dissolve and the cue)                                                                                                 |
+| W10 | Tea garden: more zen, more carefully decorated                                                                     | open                                                                                                                                       |
+| W11 | Swimming                                                                                                           | open                                                                                                                                       |
+| W12 | The speakeasy                                                                                                      | open                                                                                                                                       |
+| W13 | The onsen is not a room you could heat                                                                             | open                                                                                                                                       |
+| W14 | The gym screen: too busy for data that changes rarely, and wrong in the drawn looks                                | done, on `main`; weak: the Brushwork band has low-contrast text and the Field notes band is busy                                           |
+| W15 | The far view, and detail that pops in                                                                              | in progress, with W1 (soft arrival); far land open                                                                                         |
+| W16 | Hard colour edges on the pages in the drawn looks                                                                  | done, `1d34b5715`                                                                                                                          |
+| W17 | The mug drawing looks off                                                                                          | in progress as M1, `work/mug-form-20261207`                                                                                                |
+| W18 | The spill: coffee on the desk and on paper, running over the edge and dripping                                     | in progress as M2, `work/mug-spill-20261206`                                                                                               |
 
 ### W1. Walking starts with a freeze and no cue
 
@@ -265,14 +267,14 @@ Sirui looked at the December 6 desk and asked for a different order of events. H
 
 ### The list
 
-| Item | What he asked                                                                                           | State                                                                                                                        |
-| ---- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| H1   | At rest, only the coffee stain. No mug "hanging there"                                                  | Being built, `work/hero-flow-20261207`                                                                                       |
-| H2   | Hover does not jump to the desk: the portrait first becomes a vinyl disc with a slight feeling of depth | Being built, same branch                                                                                                     |
-| H3   | A click on the vinyl plays the music and opens the desk; the mug arrives then                           | Being built, same branch                                                                                                     |
-| H4   | The album card is small in a wide empty desk ("space wasted there")                                     | Being built, same branch. Read as "make it larger"; if he meant it is too large, the size is two or three custom properties  |
-| H5   | The mug-moving sound and the click on the vinyl are annoying                                            | Being built, `work/site-sound-20261207`                                                                                      |
-| H6   | "make sure the sound and musci design is great, and itertaively imrpove"                                | Started on the same branch: rules, measurements, and a hidden page where he can listen. The music itself still needs his ear |
+| Item | What he asked                                                                                           | State                                                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| H1   | At rest, only the coffee stain. No mug "hanging there"                                                  | Being built, `work/hero-flow-20261207`                                                                                                                 |
+| H2   | Hover does not jump to the desk: the portrait first becomes a vinyl disc with a slight feeling of depth | Being built, same branch                                                                                                                               |
+| H3   | A click on the vinyl plays the music and opens the desk; the mug arrives then                           | Being built, same branch                                                                                                                               |
+| H4   | The album card is small in a wide empty desk ("space wasted there")                                     | Being built, same branch. Read as "make it larger"; if he meant it is too large, the size is two or three custom properties                            |
+| H5   | The mug-moving sound and the click on the vinyl are annoying                                            | Done on `main`: the opener and the album controls are silent, the mug's set-down is low and soft, the press is quieter. Needs his ear on `/sound-lab/` |
+| H6   | "make sure the sound and musci design is great, and itertaively imrpove"                                | First pass done on `main`: five rules, every sound measured, a hidden page to listen on (`/sound-lab/`). The music itself still needs his ear          |
 
 ### The design: three beats
 
@@ -303,22 +305,105 @@ Nobody building this can hear. So every sound is rendered offline and measured (
 - Branch order at the merge: `work/mug-spill-20261206` (the spill, W17 and W18), then `work/hero-flow-20261207` (cut from it), then `work/site-sound-20261207` (cut from `main`; it meets the hero branch only through `data-sound="none"`).
 - Not started: an ear check of the four recordings and the five page soundtracks (item 8 below); a needle-touch texture under the first second of a record, as an option on the listening page; the dried ring of a spill staying on the flat page for the rest of a visit.
 
-### Where the December 7 session stopped (usage limit, about 3 AM)
+### Where it stands (December 7, late morning)
 
-Local `main` on the PC holds eight commits that are not on `origin/main`; they are pushed as the branch `pc-wip-20261207` so the laptop can read them. Do not fast-forward `main` to it before the static light is re-baked: the three scene merges (walk and look loading, speed, gym screen) change scene modules, and the static light cache test fails until `bin/bake_coastal_static_light.cjs` and the loading sketch check have run against a build of that code (a build was started into `C:/dev/site-takeover-worktrees/tools/out/main-site/site/al-folio`; serve it on a spare port and pass it as `COASTAL_CACHE_URL`).
+The 3 AM stop is over. `main` was re-baked and pushed as `34ececbc7` (the walk and look loading cues, the three speed changes, the gym screen, the look inks, the design fixes, the page audit tool), and the temporary branch `pc-wip-20261207` is deleted. The sound pass (H5, H6) is merged on `main` after it and goes out with the next push.
 
-Five builders were stopped mid-work to save the allowance. Each has a worktree under `C:/dev/site-takeover-worktrees/` with its branch; uncommitted edits are in the worktree. Resume each with its brief.
+A lesson for whoever coordinates next: `main` was rebased onto the remote while worker branches were still based on its old commits, so their merges now show conflicts in files they never touched. For those branches, take `git diff <their base>..<their tip>` and apply it to `main`, or keep `main`'s copy of every file the branch did not change. Push `main` before cutting worker branches from it.
 
-| Branch                       | State                                                                                                                                                                                                                                                                                                                                      | Next                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `work/hero-flow-20261207`    | Stopped while writing the Sass for the mug and spill canvases. Brief: `tools/notes/hero-flow-brief-20261207.md`                                                                                                                                                                                                                            | Resume; it must merge `work/mug-spill-20261206` first (a second canvas, `data-home-desk-spill`, now exists) |
-| `work/site-sound-20261207`   | Stopped while editing `gesture-foley.mjs` (it had removed `LAND_MATERIALS` by accident and was restoring it). Brief: `tools/notes/site-sound-brief-20261207.md`                                                                                                                                                                            | Resume; check the file parses before anything else                                                          |
-| `work/mug-spill-20261206`    | Round two committed (`ed9300ac8`), reviewed and accepted as the base. Round three was just sent: no straight bands through the pool, a wet highlight, coffee-coloured drops, a wandering left edge, a pale dried ring on the dark desk                                                                                                     | Resume round three                                                                                          |
-| `work/design-fixes-20261207` | Four commits (12 px floor, publication titles, named transitions, `dvh`); stopped on the Exploring block                                                                                                                                                                                                                                   | Resume, then review pictures and merge                                                                      |
-| `work/page-audit-20261207`   | Two commits (`bin/lab_audit.cjs`); its matrix run had not reported                                                                                                                                                                                                                                                                         | Resume or read `tools/out/audit-20261207/`, then merge                                                      |
-| `work/stair-hall-20261207`   | Script finished and verified on all 61 stations, not installed. Two decisions are open: the hall is nearly black in the daylight study (it needs top light: open or glaze the hall roof over the garden, or add wall washers, before install), and the bed edges make a sawtooth against the rill (a continuous sloped kerb would hide it) | Decide the light, then install through the pipeline in "Before changing the house's geometry"               |
+Builders running, each with a written brief under `C:/dev/site-takeover-worktrees/tools/notes/` (PC only):
 
-Reviewed and merged this session: each drawn look inks its own controls; walk and look loading (W1, W9); three speed changes (W2, still open: the entrance walk is about 11 frames a second in the harness, and "Whole home" blocks for 15 to 17 s the first time); the gym screen (W14).
+| Branch                       | Brief                             | Doing                                                                                                     |
+| ---------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `work/hero-flow-20261207`    | `hero-flow-brief-20261207.md`     | H1 to H4: stain at rest, portrait to vinyl on hover, click plays and opens the desk, a larger album card  |
+| `work/mug-form-20261207`     | `mug-form-brief-20261207.md`      | M1: the mug's shape, glaze, face and base, from his photos                                                |
+| `work/mug-spill-20261206`    | `spill-physics-brief-20261207.md` | M2: coffee that flows, soaks into paper and drips like the real thing                                     |
+| `work/duh-limbs-20261207`    | `duh-limbs-brief-20261207.md`     | D1 to D5: Duh hangs from edges, toddles, has arms and legs, and is drawn for Graphite noir                |
+| `work/look-doorway-20261207` | `look-doorway-brief-20261207.md`  | P1 to P3 and L9: volume level, a Style chooser that names six looks, the squeezed status row, a soft edge |
+
+Not running: `work/stair-hall-20261207` (W3 to W5). The script is finished and verified on all 61 stations and not installed. Two things to settle first: the hall is nearly black in the daylight study, so it needs top light before install (my leaning: a long slot of sky over the garden wall and a larger light well over the maple at the landing); and the bed edges make a sawtooth against the rill, which a continuous sloped kerb would hide. This is the first job of M3 below.
+
+## December 7: the mug, the spill and the architecture
+
+About 3 AM Sirui sent two photos of the real mug on his desk and asked for three things. His words are in [the takeover notes](november-2026-takeover.md) under "December 7, about 3 AM".
+
+| Item | What he asked                                                                                                     | State                                                                        |
+| ---- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| M1   | "cup still look off, both visual and detials, and also shape of cup etc."                                         | In progress, `work/mug-form-20261207`                                        |
+| M2   | "the physcial of cofee spill and how fliud is flowing on tbale and also how coffee itneract and difufse in apper" | In progress, `work/mug-spill-20261206` (rounds three and four)               |
+| M3   | The house and gardens designed further: "both nice comfy, and also experiemntal and avangarde"                    | Not started. A critique and a short programme first, then one move at a time |
+
+### M1. The mug
+
+- **What his photos show.** A squat barrel of a mug, widest at mid-height, with a thick rolled lip, one big ear of a handle, glossy glaze with two soft window reflections, flat decal graphics, an unglazed cream foot ring, and a big open mouth painted on the base. The outline was measured from the front photo and is in the brief as a table (radius by height, handle reach, lip and foot). Today's model is a ball with a small ring for a handle and two small white eyes.
+- **A decision that is mine and that he should hear plainly.** His mug is a shop-bought character mug (Disney's Stitch). The site is public, so the drawn mug takes everything that makes it that object and carries an original face: a film company's character is not redrawn on his site. Three faces are being built so he can choose from pictures: a harbour seal pup (La Jolla's own), Duh (the site's own), and a leopard shark pup. The base keeps the joke he asked for from the start, "a big mouth at the bottom of the cup".
+- **The photos stay on the PC** (`C:/dev/site-takeover-worktrees/tools/notes/mug-reference/`). They are not in the repository.
+- **Where a better model should look.** The face has to be designed for the camera: the open desk sees the mug from 56 degrees above the horizon, so anything below the widest point is hidden. Details must read at 116 CSS pixels. The mug should be restyled for each look later (`INK` palette).
+
+### M2. The spill
+
+- **What is wrong in round two** (`tools/out/mug-spill/page-seq.png` on the PC): every edge is fuzzy, when fuzzy belongs only on paper; the pool is matte and one colour; straight bands show through it where the slips' borders are; it spreads as a disc and then a square; nothing different happens on paper; the pour is a twisted rope; the drops are grey dots; at night it is a ghost.
+- **The physics the brief aims at.** A puddle about 3 mm deep (so area follows volume); a fast first half second and then a creep; an edge that pins and advances in lobes; on paper, wicking that grows with the square root of time, a pale water front ahead of the brown, and a darker line at the stain's edge; rivulets and hanging drops of about 0.05 to 0.1 mL at the desk's lip; colour by depth, honey when thin and espresso at 3 mm; a coffee ring when it dries. The builder returns one sheet of plots from the simulation so the numbers can be read.
+- **Where a better model should look.** Paper cockling; liquid creeping under a slip; the mug dragged through the pool; the stain staying on the flat page for the rest of a visit; a version of the liquid for each look.
+
+### M3. The architecture and the gardens
+
+Not started as building. The order I would take it:
+
+1. Look at the whole house as an architect would: the exterior from the sea and from the road, a plan and a section, each garden, each room at two hours. Write what works and what does not, against his two words, comfortable and experimental.
+2. Settle the stair hall's light and kerb (above) and install the stair hall and the bar (W3 to W5) through "Before changing the house's geometry".
+3. A short programme of a few bold moves, each with a drawing before any geometry, built one at a time. The open W items belong in it: interior light (W6), the tea garden (W10), swimming (W11), the speakeasy (W12), a bath house that can be heated (W13), the far view (W15).
+
+## December 7: every look a whole world
+
+About 3:35 AM he dictated a long note with eleven images, and at 6:30 AM added one line. His words are in [the takeover notes](november-2026-takeover.md). What he wants in general is in [what-sirui-wants.md](what-sirui-wants.md), written the same morning because he asked for a record that later models can critique against. The contract for the looks is [look-worlds.md](look-worlds.md): read it before touching a look.
+
+| Item | What he asked                                                                                                            | State                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| R1   | "record my design rationale, what is my kind of desire and request and want and need"                                    | Done: `docs/what-sirui-wants.md`. Keep adding to it                                                                                 |
+| L1   | Each look pushed "to its edge", the whole site changing with it                                                          | The contract is written (`docs/look-worlds.md`). Building has begun at the edges (L9, P3, D5)                                       |
+| L2   | Graphite noir: "only black and white with like shade of gray" everywhere, a "pencil pen drawing" with "gradient of gray" | Not built. Today the paper is warm and the orange mark stays orange. Next builder                                                   |
+| L3   | Cosmic cel "more like Spider-Verse like", "expressive"                                                                   | Not started. Renamed Halftone in the contract                                                                                       |
+| L4   | "Field Note actually, I'm not sure what is that style"; the screen-print posters as the illustration style               | Not started. Field notes becomes Silkscreen in the contract                                                                         |
+| L5   | Brushwork: "some details can still be improved, like the light, shadow"                                                  | Not started                                                                                                                         |
+| L6   | Thermal: "lighting induce heat residue upon the heat source", not "single heat source"                                   | Not started. Renamed Afterglow in the contract; a heat field is the plan                                                            |
+| L7   | "pick distinct fitting font, and ui ux elemtns design fro each theme"                                                    | Not started. Fonts need his yes to download; controls start with Graphite noir                                                      |
+| L8   | "smoptth when tranisiton"                                                                                                | Partly: the 3D home dissolves between looks (W9). The page's own fade is with `work/look-doorway-20261207`                          |
+| L9   | "the transition between the 3D scene and the rest of the page can be a bit less sharp"                                   | In progress, `work/look-doorway-20261207`; each look's own edge comes later                                                         |
+| L10  | Rendering details that are "a lazy layer of graphics"                                                                    | Open. Each look's 3D section in the contract lists what is weak                                                                     |
+| L11  | "give some good names"                                                                                                   | Proposed in the contract (Photoreal, Halftone, Silkscreen, Graphite noir, Brushwork, Afterglow). Not applied until he has seen them |
+| P1   | "the volume thing ... doesn't really like show different level of volume from 0 to 100%"                                 | In progress, `work/look-doorway-20261207`                                                                                           |
+| P2   | The 3D card's status words "got squished"                                                                                | In progress, same branch. Reproduced: the Thermal look adds a button to the row and the status collapses to one word a line         |
+| P3   | (mine) The Style chooser shows one picture and a lens; a visitor cannot see that there are six looks or their names      | In progress, same branch                                                                                                            |
+| D1   | Duh hangs "if i put it where there is good elelmtn to hang from, like top of page or cettain boxy element"               | In progress, `work/duh-limbs-20261207`                                                                                              |
+| D2   | "tiny leg to walk and woibby aorund like a baby, when it is not roling aorund"                                           | In progress, same branch                                                                                                            |
+| D3   | "adding arm and leg"                                                                                                     | In progress, same branch                                                                                                            |
+| D4   | "the little dot motion"                                                                                                  | In progress, same branch                                                                                                            |
+| D5   | Duh "should also be black and white" in Graphite noir, and belong to each look                                           | In progress for Graphite noir, same branch. The other looks follow with each look's builder                                         |
+| X1   | "the performance and the loading should also be there, and also maybe progressive loading"                               | Standing. Each look's cost is measured when it is built; W2 and W15 are the open speed items                                        |
+
+### What was seen in the six looks that morning
+
+Captures of the home page with the 3D card in each look, by day and at 9:30 pm, are on the PC in `C:/dev/site-takeover-worktrees/tools/out/looks-20261207/` (`sheet_lounge_day.png`, `sheet_whole_day.png`, `sheet_lounge_night.png`, `sheet_whole_night_ui.png`). What they show:
+
+- The page hardly changes between looks: a paper tint, a heading face from the visitor's own system fonts, and (since December 7) the buttons' ink. He is right that they are not distinct.
+- Graphite noir is not black and white: the paper is warm and the orange dot is orange.
+- Cosmic cel is a mild flat cartoon. Nothing in it is dots, hatch or misprint.
+- Field notes is the same picture with the colour turned down.
+- Brushwork is the one with a manner of its own; by night it is lovely, and by day the whole home goes one orange-brown.
+- Thermal is a violet house with three or four bright things in it. Nothing near them is warm.
+- Duh is the same dark blob in every look.
+- The status row under the card wraps into a narrow column in every look and collapses in Thermal.
+- The card's edge is an 8 px feather.
+
+### The order of work
+
+1. The doorway (chooser, volume, status row, edge) and Duh: running.
+2. Graphite noir as the first whole world, because his rule for it is the clearest and can be measured: the greyscale law, the paper, drawn controls, the picture edge, motion, and the look tokens the other looks will reuse.
+3. Afterglow's heat field in the 3D home.
+4. Fonts, once he says yes: specimen sheets of the real headline in each candidate face, then one face per look.
+5. Silkscreen, Halftone and Brushwork as page worlds, one builder each, then their 3D shaders.
+6. The new names, when he has seen them.
 
 ## December 6, 2026 hand-over: homepage desk, glass panel, Style strip (Claude, PC)
 

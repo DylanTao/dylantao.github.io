@@ -1,0 +1,126 @@
+# What Sirui wants, and how to judge work for him
+
+Started by Claude (Fable 5.2) on December 7, 2026, because he asked for it: "make sure like you record my design rationale, what is my kind of desire and request and want and need. So later model can better do the visual critique and iteration loop." Newer models will take this work over. This page is for them.
+
+It is a distillation. The source is his own words, kept in full and in order in [the takeover notes](november-2026-takeover.md) under "What Sirui has asked for". Quotes here are his, typos included, with the date. Anything not in quotes is a reading by the model that wrote it, and a reading can be wrong: when a quote and a reading disagree, follow the quote. Add to this page when he says something new about what he likes; do not rewrite what is here to fit a new build.
+
+## What the site is
+
+His own place on the web: a researcher's pages (papers, projects, writing, a CV) and, behind the portrait, a 3D home on the La Jolla cliffs that follows his day. The hero says "Welcome to Sirui's crib." It is a place to visit, not a pitch. Other people's work that set the bar is in [creative-direction.md](creative-direction.md).
+
+## What he wants, in fourteen lines
+
+Each line has his words, then a question to ask of any picture, sound or build before it is shown to him.
+
+**1. One world at a time, everything in step.**
+"make the whole website sync and coherent in style and vibe" (November 13). "make sure it truly changing the whole ui and ux properly before we launch, like many interaction behavior would change, layout, as well as the basic ui and ux" (November 14). "everything stay in sync, even so the UI element button ... the animation gradient ... the music and the sound ... So it really feels like we are switching to a whole different world" (December 7).
+_Ask:_ in this look, is there anything on screen or in the speakers that still belongs to another look? The contract is [look-worlds.md](look-worlds.md).
+
+**2. Push a style to its edge. No cheap transform.**
+The drawn styles "should not just cheaply do a trivial shitty transform" (November 13). "push each distinctive art style to its edge" and "a lot of details in the rendering ... can also be improved instead of just a lazy layer of graphics" (December 7).
+_Ask:_ is this the medium, or a filter over a photograph? What would a person who works in that medium do here that the render does not?
+
+**3. His own.**
+"right now it's not too distinctive. Like, I actually don't know which one is mine" (December 7). One style should be "uniquely Sirui": "illustration like water color crazy world with vibrant color and wacky physics and expressive stroke" (November 13). "we still want a sirui-ness of our website ... we should always think hard what is sirui and what we should adapt and what wouldn't work as god, also still be bold" (December 7).
+_Ask:_ if this were on someone else's site, would it look out of place there? If not, it is not his yet. The five things that make a page his are in `WEBSITE_DESIGN_HEURISTICS.md`, "Lessons From Ten Agent Design Skills".
+
+**4. Beautiful, joyful and calm.**
+On an early cartoon render: "color is still lame, not vivid and boring" (November 15), then "rendering quality is still low and not studiuo quality and a bit not joyful" (November 16). On music: "too sad and doens't match the ergey of our apge" (November 20). He has asked more than once that the mood be calm and beautiful and never eerie.
+_Ask:_ would this frame make someone smile? Is anything in it grim, dim or lonely without meaning to be?
+
+**5. Real things behave like real things.**
+"design and think like a real arhcitecutre, interior designer, and also gamer devleoper and graphics otpmzier researher" (December 6). About the bath room: "who do you heat the space up ... physcially you got to heat up teh space" (December 6). About the spill: "how fliud is flowing on tbale and also how coffee itneract and difufse in apper" (December 7). About the thermal view: "really good heat simulation and temperature prediction" and "we have to make it really aesthetic" (November 14); "lighting induce heat residue upon the heat source" (December 7).
+_Ask:_ what would a person who does this for a living (an architect, a barista wiping the counter, a thermographer) say is impossible in this picture? Then: is it also good to look at? He wants both.
+
+**6. Nobody is left wondering.**
+"if there need to be some laoding, plz amke sure there is great loading aniamiton to indicate to suer that so they are not confused why page seem frozen" (December 6). "think about the digitially guided experience, does it really make sense that we click full screen and arrive at the entranac,e why not show what sirui is doing, the most killer shot view of that time of the day" (December 6). "the volume thing right now, it doesn't really like show different level of volume from 0 to 100%" (December 7).
+_Ask:_ at every moment, does a first-time visitor know what is happening, what a control is set to, and what the best thing to do next is?
+
+**7. Things appear when they have a reason to.**
+On the homepage desk: "on hover, we don't jump to 3d that fast ... initially, we still just have coffee stain, and only when ppl click vynl disk to start palying we entering 3d, and see the coffee mug? that feel more natural than a weird coffee mug hanging there" (December 7).
+_Ask:_ why is this thing on screen now? What did the visitor do to bring it?
+
+**8. Nothing changes abruptly.**
+"wow, this sharp color transition is also super ugly" (December 6). "the transition between the 3D scene and the rest of the page can be a bit less sharp ... some of these are kind of sharply cleared off" (December 7). "smoptth when tranisiton" (December 7). On music: "too many short ntoes and shrp trnaistion in ovlumnes" (November 20). On the far view: "progressively laoding, so there is not jarring suddenly filing of detials" (December 6).
+_Ask:_ where are the edges, in space and in time? Colour against colour, a picture against the page, one state against the next, a sound starting. Each should be designed.
+
+**9. Sound is part of the soul, and it is quiet.**
+"good music and sounds are also soul for game or movie or itneractive media we are crreating" (November 20). Interface sounds should come "for key interaction moement , but not intrisive, but sutle and deligthful" (November 20). The first synthesised ones were "okish, maybe just use them in minor places" (November 15). "coffee mug moving and clcik on vinyl sounds is anoying" (December 7).
+_Ask:_ is each sound the answer to something the visitor did and can see? Would it still be pleasant the twentieth time? Nobody building this can hear, so measure it and leave him a quick way to listen: `/sound-lab/` and the rules at the top of `assets/js/sound/gesture-foley.mjs`.
+
+**10. Fast on every machine.**
+"seem to be siome perfoamnce issue even on my 3080ti gpu pc. for device with better hardware, peroframcne shoudl be better, and optmized at all level of hardsware" (December 6). "you have to both ensure the artistic quality and also the efficiency and the performance" (December 7).
+_Ask:_ what does this cost per frame and per visit, on a phone and on his PC? Numbers go in [performance-notes.md](performance-notes.md).
+
+**11. A house that is comfortable and daring.**
+"i eel teh 3d architecture design of the house can also be further irmpvoed, and also garden design, teh teh arhciitecutralnness of the overall exterior and intorioer and how to be both nice comfy, and also experiemntal and avangarde here" (December 7). On the stair: "too closed here, feel very hard to breath and too copmress saptially and ugly" (December 6). On a leftover form in a room: "unnecysarily there and make walk aroudn harder" (December 6). On the tea garden: "more zen and better and carefully decorated" (December 6).
+_Ask:_ would you want to sit here for an hour? And is there one idea in this room that no ordinary house has? Space is not wasted (the album card: "space wasted there") and not squeezed.
+
+**12. Characters are alive.**
+Duh should hang "where there is good elelmtn to hang from", and have "tiny leg to walk and woibby aorund like a baby" (December 7). Each drawn world should have its own version of him and of the companion (November 13).
+_Ask:_ does it anticipate, overshoot, look before it moves, and react to what the visitor does?
+
+**13. Less on a screen that changes rarely.**
+"teh gym screen interface should be simplied since the data update is not so frequent" (December 6). From the design review he asked the site to learn from: "each section of the page should be about one thing" and "even subtle motions are well designed" (November 13).
+_Ask:_ what is the one thing this section is about? What can go?
+
+**14. Keep going, and write it down.**
+"be fun and record todos and notes as you go along" (November 13). "you are sorta like an auto-evolving agent of sirui's creative ideas" (November 13). "you can runs these self-critique since liek i did for you" (November 20). "finish both the new list and old improvements, and clsoe them one by one ... if you found more to fix, just keep fixing ... keep them as notes so if not fixed well, later better models also know where to look at and improve" (December 7).
+_Ask:_ did you critique your own work the way he would before showing it? Is what you tried, including what failed, written where the next model will find it ([todo.md](todo.md))?
+
+## How he gives feedback, and how to read it
+
+- **Screenshots with short, blunt notes.** He names what is wrong ("ugly", "off", "weird", "too dark") and seldom the fix. The fix is the model's job, and he expects the reason behind the fault to be found, not the symptom patched.
+- **Dictated notes with slips.** "Spider First" was Spider-Verse; "the DAW thing" was Duh; "series style" was Sirui's style. Write down how a slip was read, and mark the reading as the model's.
+- **Strong words are about the picture.** They mean it matters to him, not that the list should shrink.
+- **He will not say it twice.** Before asking him anything, search his words. Ask only what is truly his to decide, and offer a choice in pictures when asking.
+- **He judges every image he sees,** including ones opened only while working. Never show a broken capture.
+- **One example stands for a class.** When he points at one hard edge, look for every hard edge.
+- **"Can be improved" is a standing order.** After fixing what he named, walk the thing as he would and fix what else is found; then note what is still weak.
+
+## The loop to run before showing him anything
+
+1. Look at the real thing as a visitor: in the browser, at his hour and at noon, in the look in question, at 1440 and at 390 wide. The site follows La Jolla's sun, so a capture taken at night is the evening palette unless the hour is forced.
+2. Go down the fourteen questions above. Write one line for each that fails.
+3. Name the worst thing in your own picture. Fix it. Repeat until the worst thing is small.
+4. Put the picture beside what it claims to be: a reference he set, a photo of the real object, or the medium itself.
+5. Vary one thing before concluding: the width, the hour, the look, the state.
+6. Measure what can be measured (contrast, sizes, frame time, loudness), and say what cannot.
+7. Write down what is still weak and where a better model should look next.
+
+## What he has turned down, so nobody builds it again
+
+| When        | What                                                             | His words                                         |
+| ----------- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| November 13 | Drawn looks made by running a filter over the render             | "cheaply do a trivial shitty transform"           |
+| November 15 | Pastel, one-hue cartoon colour                                   | "lame, not vivid and boring"                      |
+| November 15 | Synthesised interface blips as a main feature                    | "okish, maybe just use them in minor places"      |
+| November 20 | Busy, sad violin writing                                         | "too sad and doens't match the ergey of our apge" |
+| December 6  | A dark, tight stair tunnel                                       | "very hard to breath"                             |
+| December 6  | Leftover geometry in a room                                      | "unnecysarily there"                              |
+| December 6  | An open bath house called a hot spring                           | "physcially you got to heat up teh space"         |
+| December 6  | A dense dashboard on the gym wall                                | "should be simplied"                              |
+| December 6  | Hard colour edges between a panel and the look's paper           | "super ugly"                                      |
+| December 7  | A mug sitting on the flat page before anything has happened      | "a weird coffee mug hanging there"                |
+| December 7  | Hover opening the whole 3D desk at once                          | "we don't jump to 3d that fast"                   |
+| December 7  | A click sound on the thing that starts music; a bright mug knock | "anoying"                                         |
+| December 7  | A look that only tints the page                                  | "not too distinctive"                             |
+| December 7  | Thermal as a few separate hot objects                            | "single heat source, which is not great"          |
+| December 7  | A volume control that does not show its level                    | "doesn't really like show different level"        |
+| December 7  | A pale pencil picture ending in a dark rim on a dark page        | "sharply cleared off"                             |
+
+## What he has liked
+
+- The painted look: "the brushwork kind of is nice. You can see actually every single brush stroke" (December 7). "I feel I like the paintbrush one."
+- Two-part screen-print posters from a Red Note post, each a photo above and a flat illustration of the same place below, with a tall thin title: "they have some really cool designs", and "this illustrative style with like distinctive fonts might make more sense for you to illustrate page element and then illustrate the 3D and 2D thing" (December 7).
+- The path-traced studies over the live build: "blender version seem a bit better" (November 20). The lesson: keep the eye, the lens, the hour and the surface the same when comparing the build with the study, and close the gap.
+- Progress he acknowledged: "getting a bit better" (November 16).
+- The outside work he set as the bar is listed with its makers in [creative-direction.md](creative-direction.md).
+
+## How the work is run for him
+
+- Compute on his own machines only: "unlimited electricity ... limited weekly token" (November 13). Never rent cloud GPUs. Use the PC's GPU for anything that can be computed ahead.
+- Quality before thrift: when the allowance runs out, push half-finished work with notes and wait.
+- On the PC a director model reviews and cheaper workers build, each in its own worktree: "you can stay on fable but do most dumb work with opus" (December 6).
+- Check visual work yourself in a browser before he sees it.
+- No characters, logos or frames of films, shows or brands are copied onto the site; what is learned from them is technique. Other people's artwork he sends is a reference for a manner, and stays off the repository.

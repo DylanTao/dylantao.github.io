@@ -1,0 +1,199 @@
+# The looks: six worlds, one house
+
+Written by Claude (Fable 5.2, creative director on the PC) on December 7, 2026, from Sirui's notes of that morning. This is the contract every look of the site is built and judged against. His own words are in [the takeover notes](november-2026-takeover.md) under "What Sirui has asked for" (December 7, about 3:35 AM and about 6:30 AM); what he wants in general, and how to critique for him, is in [what-sirui-wants.md](what-sirui-wants.md). Where this page and his words disagree, his words win. The names and several choices below are mine and are marked so; he can change any of them in a sentence.
+
+## What he asked
+
+- "make sure to kind of push each distinctive art style to its edge".
+- "when we switch to that style, the whole page, like the whole website, also like the 2D elements, La Jolla 3D thing, all of them" change together: "everything stay in sync, even so the UI element button", the time-of-day control, "the animation gradient", Duh, "and also I guess the music and the sound", "So it really feels like we are switching to a whole different world."
+- "pick distinct fitting font, and ui ux elemtns design fro each theme so everythign feel up to the same high standard and also smoptth when tranisiton".
+- "give some good names."
+- "you have to both ensure the artistic quality and also the efficiency and the performance", with "progressive loading".
+- About today's looks: "right now it's not too distinctive. Like, I actually don't know which one is mine."
+
+## The rule
+
+**A look is a world, not a filter.** Choosing one changes everything a visitor can see or hear: paper, ink, type, the shape of a button, how a picture meets the page, how things move, Duh, the sounds, how things load, and the 3D home. It never changes what the site says.
+
+What a look may never change: the words, the reading order, what is a link, where things are on the page, keyboard order, contrast (body text 4.5:1, marks that carry meaning 3:1), a focus ring that can be seen, reduced motion and the Pause motion switch, and the weight of the default page (a look's fonts, textures and scripts load only when that look is chosen).
+
+## Four checks for any look
+
+1. **The crop test.** Cut a 200 px square from anywhere on any page: a button, a heading, a card corner, Duh, the edge of a picture. A stranger should be able to say which look it is.
+2. **The swap test.** Paste another look's button into this one. It should look wrong.
+3. **The same finish.** Every look fills every row of the contract below. No look is the poor cousin with only a tinted background.
+4. **Its own law, measured.** Each look has one hard rule that can be checked with a number (Graphite noir: no pixel has colour). A look that breaks its own law is not finished.
+
+## The contract: what every look defines
+
+| Row              | The question it answers                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| Idea and parents | One sentence. Which craft it learns from (technique, never a named work's characters or frames) |
+| Law              | The one rule that can be measured                                                               |
+| Colour           | What colours exist here, by day and by night                                                    |
+| Line             | What a line is: weight, wobble, colour                                                          |
+| Tone             | How a surface goes from light to dark: gradient, hatch, dots, flat steps, strokes               |
+| Type             | Display face, label face, case and spacing. Body text stays the site's reading faces            |
+| Controls         | A button, a chip, a tab, a slider, a switch: shape, edge, fill, what pressing does, focus       |
+| Surfaces         | Paper, cards, dividers                                                                          |
+| Picture edge     | How a photo, a figure and the 3D card meet the page                                             |
+| Motion           | Rhythm and easing; what a hover and a press do; how a page or section changes                   |
+| Duh              | The companion's body in this world                                                              |
+| Sound            | The look's piece of music and what its interface sounds are made of                             |
+| Loading          | How something arrives while it loads                                                            |
+| The 3D home      | The rules its shaders follow, and what is weak today                                            |
+| Night            | What the evening hour does to all of the above                                                  |
+
+## The six
+
+Names are mine. The code's ids are older and stay as they are for now (`realistic`, `cosmic`, `field-guide`, `pencil`, `paint`, `thermal` on `html[data-art-style]`, chosen with `?look=`); the visible names live in one list (`worlds` in `assets/js/theme.js`) and in `_includes/home/world_controls.liquid`. Each look also has one small line, the way the posters he sent carry a title and a caption.
+
+| Id            | Was           | Name              | Its line                           |
+| ------------- | ------------- | ----------------- | ---------------------------------- |
+| `realistic`   | Photoreal     | **Photoreal**     | the house as built                 |
+| `cosmic`      | Cosmic cel    | **Halftone**      | ink, dots and colours off register |
+| `field-guide` | Field notes   | **Silkscreen**    | five flat inks on white paper      |
+| `pencil`      | Graphite noir | **Graphite noir** | pencil by day, chalk by night      |
+| `paint`       | Brushwork     | **Brushwork**     | every stroke left showing          |
+| `thermal`     | Thermal print | **Afterglow**     | what stays warm                    |
+
+Two decisions inside that table. "Field notes" becomes Silkscreen, because he said "I'm not sure what is that style" and then pointed at screen-print posters as the thing he wants; the old field-guide manner (thin line, dusty flat colour) was already most of the way there. And "Thermal print" becomes Afterglow, because the thing he asked for is heat that lingers. If he would rather read "Thermal" in the list, it is one word in one file.
+
+### 1. Photoreal: the house as built
+
+- **Idea.** The house and the page as a photograph would show them. The base that the other five depart from. "photoreal makes sense."
+- **Law.** Light behaves: nothing glows that has no source, and nothing is lit from nowhere.
+- **Colour, type, controls.** The site as it is: one orange for identity, the hour's palette, Inter and Newsreader, the glass panel, the Material-Lite tokens in [material-lite-revamp.md](material-lite-revamp.md).
+- **Picture edge.** The 3D card dissolves into the page's own background at that hour over 30 px or more. No rim.
+- **The 3D home.** The open list is the December 6 walk-through in [todo.md](todo.md) (W1 to W18).
+
+### 2. Halftone: ink, dots and colours off register
+
+- **Idea.** A printed comic that moves. He asked for it to be "more like Spider-Verse like", "expressive artistic style". What we take is the craft those films made famous, as their makers have described it in public (to be read again before any of it is quoted on the site): mid-tones carried by printed dots, darks by hatching, colour plates that sit slightly off register where a lens would blur, ink lines of varying weight, poses held on twos, and bold complementary colour. No character, frame or logo of any film is drawn.
+- **Law.** No smooth gradient anywhere: every ramp of tone is dots or hatch. (Measure: in a capture, a tone ramp has only a handful of flat levels inside any 8 px window.)
+- **Colour.** Ink black, newsprint off-white, and three loud inks: a magenta, a cyan and a yellow, with one violet for night. By night the paper is deep indigo and the inks glow.
+- **Line.** Black ink, 2 to 3 px, heavier on the outside of a shape than inside it.
+- **Tone.** Dots that grow with darkness, then hatch, then solid black.
+- **Type.** Display: a heavy condensed italic that looks cut for a cover. Labels: comic lettering in capitals inside caption boxes. Section labels become caption boxes.
+- **Controls.** Inked boxes with a hard offset shadow in one of the loud inks; pressing moves the box into its shadow. The chosen tab is a solid ink block with paper letters. Focus: a second ink outline, off register.
+- **Surfaces.** Cards are panels with ink borders, a degree or two off square. Dividers are gutters.
+- **Picture edge.** A panel border. The 3D card is the splash panel.
+- **Motion.** On twos: changes step rather than glide (a stepped timing function), with one frame of overshoot. A hover makes an outline "boil" for a moment. A page change is a panel turn.
+- **Duh.** A flat black cel with a thick outline, a dot-shaded underside, moving on twos, with speed lines when it rolls.
+- **Sound.** _The Spare Key_: plucked violin and banjo.
+- **Loading.** The picture arrives as a printer would make it: line art first, then each colour plate drops in off register and snaps into place.
+- **The 3D home.** Today: flat fills with outlines, colour that he called "lame, not vivid and boring" in November. Next: dots for mid-tones and hatch for darks from the structure pass, plates off register by depth, a bolder key colour for each hour, line weight by silhouette, figures on twos (already 12 poses a second).
+- **Night.** Indigo paper, neon inks, white hatch.
+
+### 3. Silkscreen: five flat inks on white paper
+
+- **Idea.** A screen-printed travel poster of La Jolla, after the two-part posters he sent from Red Note ("很喜欢的一种画风", a way of drawing someone liked very much; the post's own recipe is in the takeover notes). Few large shapes anyone can recognise, flat colour, a slightly uneven dark outline, a lot of white paper, and a tall thin title with one small spaced line under it. He thinks this "might make more sense for you to illustrate page element and then illustrate the 3D and 2D thing". It is the candidate for the look that is his.
+- **Law.** At most five inks and the paper on one screen, and no gradient, glow or soft shadow at all. (Measure: count the distinct colours in a capture after ignoring anti-aliased edges and photographs of real things.)
+- **Colour.** White paper. Five inks taken from the hour: morning has a peach, a sage and a slate; noon a sky blue, a sand and a kelp green; afternoon an ochre, a terracotta and a teal; evening an indigo, a plum and a lamp yellow. One dark ink for outline and type.
+- **Line.** One medium-weight dark line, uneven by hand, on the outside of shapes only. Almost no inner marks.
+- **Tone.** None. A shadow is another flat shape or it is left out.
+- **Type.** Display: tall, thin capitals, widely spaced, in two short lines. Under it, one small spaced line in lower case. Every section title on the site takes this form.
+- **Controls.** Flat ink blocks with the uneven outline and no shadow. Pressing swaps ink and paper. Focus: a second outline with a gap of paper between.
+- **Surfaces.** Paper everywhere, generous margins. A card is a block of one ink or an outlined window. The page's soft washes become flat bands along the bottom, like the layered ground of the posters.
+- **Picture edge.** A printed window with a paper margin and a slightly uneven edge. The 3D card is a poster: the picture in its window, then "LA JOLLA" and the hour in tall capitals, then what he is doing as the small line.
+- **Motion.** Calm. Shapes slide into register like a second screen being laid down; nothing bounces.
+- **Duh.** One flat black shape with the uneven outline and two paper eyes. No shadow.
+- **Sound.** _A Pocketful of Sky_: acoustic guitar and violin.
+- **Loading.** One ink at a time, lightest first, the outline last.
+- **The 3D home.** Today: the old field-guide shader (thin line, dusty colour, soft). Next: fills reduced to the hour's five inks from each surface's own colour, outline on silhouettes only, small things left out, the sea and the sky as two or three flat bands with a few wave marks, one flat shadow tone, no gradient in the sky.
+- **Night.** The paper stays white in the window's margin and the inks go to the evening set; the page itself may go to a dark ink with paper-coloured type. To be decided from pictures.
+- **Illustration.** This look is also how new drawings for the pages are made (a small flat La Jolla band under a section title, an empty state, a project's cover). They are drawn here, of our own subjects. None of the posters he sent is copied.
+
+### 4. Graphite noir: pencil by day, chalk by night
+
+- **Idea.** By day an architect's pencil drawing of the house and of the page: ruled lines that overshoot their corners, hatching, hand lettering, soft graphite shading. By night the paper turns black and the drawing is chalk and white pencil, lit like a film noir: pools of lamp light, blinds, deep shadow. He asked for "black and white pencil pen drawing, but also with kind of some uh I guess gradient of gray".
+- **Law.** No colour. "the whole page, like the whole website, also like the 2D elements, La Jolla 3D thing, all of them are only black and white with like shade of gray". Every pixel on the screen has equal red, green and blue (within 2 for anti-aliasing): photographs, his portrait, Duh in every form, the 3D home, the orange identity mark, the focus ring, charts, the footer coast, the mug. This overrules the "one orange" idea in the backlog for this look.
+- **How the law is kept.** One greyscale filter on the root element is the guarantee, so nothing can leak. It is the floor, not the design: every element below is still drawn for this look.
+- **Line.** Graphite: slightly textured, drawn twice a little apart on important edges, crossing past its corners.
+- **Tone.** Hatching whose density follows the darkness, cross-hatched in the darks, with smudged graphite for the soft ramps he asked for. Real blacks: today's version is pale all over.
+- **Type.** Display: letters that look drawn and shaded by hand. Labels: an architect's hand capitals.
+- **Controls.** Hand-ruled boxes. A filled button is inked solid with paper letters (built on December 7); a pressed or chosen state is hatched; a switch is a drawn toggle. Focus: a doubled pencil line.
+- **Surfaces.** Drawing paper with tooth by day, black paper by night. Dividers are ruled lines with tick marks.
+- **Picture edge.** The drawing thins out into bare paper: fewer lines, then construction lines, then nothing.
+- **Motion.** Lines draw themselves. A hover redraws an underline. A change of page is a hatch that wipes across.
+- **Duh.** A pencil-shaded ball with a doubled outline and paper eyes, which leaves a smudge that fades when it rolls. Chalk by night.
+- **Sound.** _All the Windows Open_: viola, guitar and violin.
+- **Loading.** The pen drawing the 3D home already loads with is this look's own: here it does not fade out, it becomes the picture.
+- **The 3D home.** Today: a pale grey render with a hard dark rim on the dark page (his screenshot of 3:32 am). Next: full tonal range, hatch that stays on its surface and follows the light, doubled contours, paper showing, the fade to bare paper at the edge, and the night drawing on black paper with lamp pools.
+- **Night.** Black paper, chalk, noir light.
+
+### 5. Brushwork: every stroke left showing
+
+- **Idea.** A painting in thick paint, where "You can see actually every single brush stroke". He likes this one. Its parents are listed in the takeover notes (the painted-game method of dabs pinned to surfaces, and the painters named under "A world is more than a filter").
+- **Law.** No flat fill and no smooth gradient: every area of colour is made of visible strokes with a direction. (Measure: local direction energy in a capture is never zero over an area larger than a button.)
+- **Colour.** Warm ground, mixed colour, shadows that turn cooler instead of only darker. By night a nocturne: blue-black with lamp-orange strokes.
+- **Line.** Mostly none. Edges are where two strokes meet, with a thin dark of the fill's own colour only where forms would melt.
+- **Tone.** Three mixes per thing (light, half-tone, shade), chosen stroke by stroke.
+- **Type.** Display: a serif with a brush or a pen in it. Labels: the site's own.
+- **Controls.** A button is one loaded stroke with a dry edge; pressing drags it. The chosen tab is underlined by a stroke. Focus: a stroke around.
+- **Surfaces.** A primed board. Gradients on the page are replaced by laid strokes.
+- **Picture edge.** Ragged, dry-brushed out to the ground.
+- **Motion.** Wet. Things settle with a little drag; a change of look or page blends like wet paint.
+- **Duh.** A few thick dark strokes and two dabs of white, re-laid a little differently each time it stops.
+- **Sound.** _Copper in the Last Light_: viola and mandolin.
+- **Loading.** Block-in first with a broad brush, then smaller strokes.
+- **The 3D home.** Today: 396,000 strokes pinned to surfaces; the room at night is lovely. What he sees wrong: "some details can still be improved, like the light, shadow". In the day view of the whole home the values sit too close and everything goes one orange-brown. Next: a clear value plan (lights, half-tones, darks), cooler shadows, cast shadows with painted edges, strokes that do not change colour abruptly as the light meter eases, plants, pool and bath painted.
+- **A known tension.** Its rust ink is close to the identity orange.
+
+### 6. Afterglow: what stays warm
+
+- **Idea.** The house through a thermal camera, as an instrument would show it and as heat really behaves. He asked for heat that spreads: "we need to lighting induce heat residue upon the heat source, and sometimes you just do like single heat source, which is not great."
+- **Law.** Nothing is warm alone. Every source warms what is near it and what it shines on, and what was warm stays warm for a while. (Measure: around any hot thing in a capture, temperature falls off over distance instead of ending at the thing's outline; and a seat he left a minute ago is still visibly warm.)
+- **What heat does here.** Radiant: a fire, a lamp, a person and hot water warm the surfaces that face them, less with distance and not through walls. Contact: seats, floors, handles, the bed and the mug keep prints that fade over minutes. Rising air: warmth pools above sources and under ceilings. Stored: stone the sun has been on stays warm into the evening. Water: the bath is hot and steams; wet footprints are cooler than the floor. Glass: opaque to this camera and mirrors the cold sky. Machines: the fridge's back, the espresso machine, screens and chargers are warm.
+- **Colour.** One temperature scale from near-black through violet, magenta and orange to pale yellow, with a legend. The page is the instrument's screen: dark at every hour (my proposal; today the day page is pale lilac with a dark purple picture on it, which is one of the hard edges he pointed at).
+- **Line.** Thin isotherm lines where they help. Hairline rules.
+- **Tone.** The scale itself.
+- **Type.** Labels and numbers in an instrument's fixed-width face. Display stays plain.
+- **Controls.** Thin-bezel readout buttons. What the pointer touches warms and then cools: a press leaves a print that fades in about two seconds, and visited links are still a little warm.
+- **Picture edge.** A viewfinder with a small scale at its side.
+- **Motion.** Everything eases the way things cool: fast at first, then slowly.
+- **Duh.** A warm body: brightest in the middle, cooler at the edge, leaving a short warm trail.
+- **Sound.** _Five Cuts in Pearwood_: mandolin and guitar.
+- **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
+- **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
+
+## Changing from one look to another
+
+He asked for "smoptth when tranisiton". The rules:
+
+1. **Prepare, then apply.** A look's fonts and textures are fetched before it is applied (on hover or focus of its picture in the chooser, at the latest on click), so nothing pops in afterwards.
+2. **One fade.** The page changes inside one view transition of about a quarter of a second where the browser has it, and the 3D home's own dissolve is part of that same moment, not a second one after it.
+3. **Nothing jumps.** Changing look must not move text by more than a few pixels: each look's display face is fitted to the default's size and line height.
+4. **No hard colour edge at any time** during or after the change (the December 6 rule, W16).
+5. **With reduced motion or Pause motion,** the look changes at once without animation.
+
+## What a look may cost
+
+- The default page gets no heavier. A look's assets load when it is chosen.
+- A look's fonts are subset to the characters the site uses and kept under about 60 KB a look.
+- No look may add a full-page effect that costs a frame: check scrolling at 60 frames a second on the home page with the CPU slowed four times.
+- The 3D looks keep to the frame budget in [performance-notes.md](performance-notes.md).
+
+## Where it stands (December 7)
+
+| Part                                                                 | State                                                              |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                    |
+| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)            |
+| A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))   |
+| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                              |
+| The chooser shows and names all six                                  | Being built (`work/look-doorway-20261207`)                         |
+| Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)          |
+| A typeface per look                                                  | Not started: needs font files, which need his yes to download      |
+| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each |
+| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange |
+| The new names                                                        | Not applied yet                                                    |
+| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                |
+
+## Open, for Sirui
+
+1. The names. Mine; say the word and they change.
+2. Silkscreen in place of Field notes.
+3. Which look a first-time visitor meets. Today it is Photoreal. If Silkscreen or Brushwork is "the one that is mine", it could be the first thing people see.
+4. Afterglow's page dark at every hour.
+5. May the fonts be downloaded (open-licence files from Google Fonts' public repository, a few megabytes, kept on the PC until one is chosen for each look)?
