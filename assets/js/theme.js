@@ -859,10 +859,28 @@ let setupThemeModeControl = () => {
 
   if (controls.length === 0) return;
 
+  // The menu sits inside the navbar, which is a backdrop root: a blur there sees only the bar. In the
+  // browser's top layer (the Popover API) it keeps its place in the document but paints over the page,
+  // so it can be glass. Browsers without the API keep the opaque menu positioned by CSS.
+  const topLayer = typeof HTMLElement.prototype.showPopover === "function";
+  const placeMenu = (control, menu) => {
+    const rect = control.getBoundingClientRect();
+    menu.style.setProperty("--menu-top", rect.bottom + "px");
+    menu.style.setProperty("--menu-right", Math.max(0, document.documentElement.clientWidth - rect.right) + "px");
+  };
+  const inTopLayer = (menu) => {
+    try {
+      return menu.matches(":popover-open");
+    } catch {
+      return false;
+    }
+  };
+
   const closeControl = (control) => {
     const toggle = control.querySelector("[data-theme-toggle]");
     const menu = control.querySelector("[data-theme-menu]");
     if (!toggle || !menu) return;
+    if (inTopLayer(menu)) menu.hidePopover();
     menu.hidden = true;
     toggle.setAttribute("aria-expanded", "false");
   };
@@ -876,18 +894,28 @@ let setupThemeModeControl = () => {
   const fitMenu = (menu) => {
     // offsetWidth/Left give the resting layout while the menu is springing open.
     const parent = menu.offsetParent;
-    const left = parent ? parent.getBoundingClientRect().left + menu.offsetLeft : menu.getBoundingClientRect().left;
+    const fixedRight = inTopLayer(menu) ? parseFloat(menu.style.getPropertyValue("--menu-right")) : NaN;
+    const left = Number.isFinite(fixedRight)
+      ? document.documentElement.clientWidth - fixedRight - menu.offsetWidth
+      : parent
+        ? parent.getBoundingClientRect().left + menu.offsetLeft
+        : menu.getBoundingClientRect().left;
     const right = left + menu.offsetWidth;
     const gutter = 10;
     const shift = Math.max(0, gutter - left) + Math.min(0, window.innerWidth - gutter - right);
     menu.style.setProperty("--menu-shift", shift + "px");
   };
-  window.addEventListener("resize", () => {
+  const refit = () => {
     for (const control of controls) {
       const menu = control.querySelector("[data-theme-menu]");
-      if (menu && !menu.hidden) fitMenu(menu);
+      if (!menu || menu.hidden) continue;
+      if (inTopLayer(menu)) placeMenu(control, menu);
+      fitMenu(menu);
     }
-  });
+  };
+  window.addEventListener("resize", refit);
+  // A menu in the top layer is placed against the viewport, so it follows its button when the page moves.
+  if (topLayer) window.addEventListener("scroll", refit, { passive: true });
   const openControl = (control, options) => {
     const toggle = control.querySelector("[data-theme-toggle]");
     const menu = control.querySelector("[data-theme-menu]");
@@ -895,6 +923,14 @@ let setupThemeModeControl = () => {
 
     closeOtherControls(control);
     menu.hidden = false;
+    if (topLayer && menu.hasAttribute("popover")) {
+      placeMenu(control, menu);
+      try {
+        menu.showPopover();
+      } catch {
+        // Already open, or not connected: the menu still shows in place.
+      }
+    }
     fitMenu(menu);
     toggle.setAttribute("aria-expanded", "true");
     // The sun-arc knob takes focus first, so arrow keys move the time of day at once.
@@ -909,6 +945,7 @@ let setupThemeModeControl = () => {
     const options = Array.from(control.querySelectorAll("[data-theme-mode-option]"));
 
     if (!toggle || !menu || options.length === 0) return;
+    if (topLayer) menu.setAttribute("popover", "manual");
 
     toggle.addEventListener("click", () => {
       if (menu.hidden) {

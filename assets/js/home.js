@@ -1032,6 +1032,10 @@
     let restoringRecordFocus = false;
     let isRecordEngaged = false;
     let isSpinning = false;
+    // The open player's record waits on the turntable before anything plays (the desk, home-desk/desk.mjs).
+    let isOnPlatter = false;
+    // The pointer has moved from the player onto another part of the open desk (its slips, its mug).
+    let isLingeringOnDesk = false;
     let playAttempt = 0;
     let playRequested = false;
     let replacingTrack = false;
@@ -1076,6 +1080,11 @@
       recordConsole.hidden = !open;
       recordOpener.setAttribute("aria-expanded", String(open));
       if (open) syncTrackCover(getCurrentRecord().track);
+      // Opening the player puts its record on the platter, paused. (Sirui, December 6, 2026: "hover on
+      // my face ... i thought we turn into vinyl".) Closing leaves hideRecord() to the caller, as before.
+      isOnPlatter = open;
+      if (open && !isRecordEngaged && !isSpinning) void showRecord(Math.max(0, recordIndex), { vinyl: true });
+      else syncRecordVisualState();
     };
 
     const timeText = (seconds) => {
@@ -1289,8 +1298,11 @@
       const isActive = isRecordEngaged || isSpinning || isPreviewing;
       portrait.classList.toggle("is-paused-record", isPausedRecord);
       portrait.classList.toggle("is-playing", isSpinning);
-      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning);
-      portrait.setAttribute("data-record-visual", isPausedRecord ? "paused" : isSpinning ? "spinning" : isPreviewing ? "preview" : "portrait");
+      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning || isOnPlatter);
+      portrait.setAttribute(
+        "data-record-visual",
+        isPausedRecord ? "paused" : isSpinning ? "spinning" : isPreviewing ? "preview" : isOnPlatter ? "platter" : "portrait"
+      );
       if (stage) stage.setAttribute("data-record-active", String(isActive));
     };
 
@@ -1356,7 +1368,7 @@
     };
 
     const showRecord = async (nextIndex, options = {}) => {
-      const showVinyl = options.vinyl ?? (isRecordEngaged || isSpinning);
+      const showVinyl = options.vinyl ?? (isRecordEngaged || isSpinning || isOnPlatter);
       const ticket = ++imageTicket;
       const { image, record } = selectRecord(nextIndex);
       portrait.style.setProperty("--record-image", `url("${record.src}")`);
@@ -1406,7 +1418,7 @@
     const updateSpinState = () => {
       const record = getCurrentRecord();
       portrait.classList.toggle("is-playing", isSpinning);
-      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning);
+      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning || isOnPlatter);
       if (spinButton) {
         spinButton.classList.toggle("is-playing", isSpinning);
         spinButton.setAttribute("aria-pressed", String(isSpinning));
@@ -2040,7 +2052,9 @@
     syncPileState();
 
     recordPlayer.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") isPointerOverRecordPlayer = true;
+      if (event.pointerType !== "mouse") return;
+      isPointerOverRecordPlayer = true;
+      isLingeringOnDesk = false;
     });
     recordOpener.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "mouse" && !dismissRecordHover) setRecordPlayerOpen(true);
@@ -2050,6 +2064,20 @@
       isPointerOverRecordPlayer = false;
       dismissRecordHover = false;
       if (isRecordPlayerPinned || recordPlayer.contains(document.activeElement)) return;
+      // The open desk is one surface: moving on to its slips or its mug keeps the player, which
+      // closes when the pointer leaves the desk. Otherwise reaching for the mug would flatten the
+      // desk on the way there and tip it again on the click.
+      isLingeringOnDesk = Boolean(
+        stage?.classList.contains("is-desk-open") && event.relatedTarget instanceof Node && stage.contains(event.relatedTarget)
+      );
+      if (isLingeringOnDesk) return;
+      setRecordPlayerOpen(false);
+      hideRecord();
+    });
+    stage?.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse" || !isLingeringOnDesk) return;
+      isLingeringOnDesk = false;
+      if (isRecordPlayerPinned || isPointerOverRecordPlayer || recordPlayer.contains(document.activeElement)) return;
       setRecordPlayerOpen(false);
       hideRecord();
     });
@@ -2126,10 +2154,12 @@
       const clickedInsideModeControl =
         deskModeButtons.some((button) => button.contains(event.target)) || (event.detail > 0 && Boolean(deskModePointerTarget));
       const clickedInsidePile = Boolean(pile && pile.contains(event.target));
+      // Picking up the mug is something done at the desk, not a click away from it.
+      const clickedDeskMug = Boolean(event.target instanceof Element && event.target.closest("[data-home-desk-mug]"));
       deskModePointerTarget = null;
 
       if (activeCard && !clickedInsidePile) closeActiveCard();
-      if (!clickedInsidePlayer && !clickedInsideModeControl && !clickedInsidePile) {
+      if (!clickedInsidePlayer && !clickedInsideModeControl && !clickedInsidePile && !clickedDeskMug) {
         setRecordPlayerOpen(false);
         if (!isSpinning && isRecordEngaged) resetRecord();
         else hideRecord();

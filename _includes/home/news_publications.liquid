@@ -5,9 +5,14 @@
     data-home-section="publications"
     aria-labelledby="home-publications-title"
   >
-    <div class="home-section-heading home-publication-heading">
-      <p class="home-kicker">Selected publications</p>
-      <h2 id="home-publications-title">Papers worth opening first.</h2>
+    <div class="home-section-heading home-section-heading-row home-publication-heading">
+      <div>
+        <p class="home-kicker">Selected publications</p>
+        <h2 id="home-publications-title">Papers worth opening first.</h2>
+      </div>
+      <a class="home-text-link home-publication-all" href="{{ '/publications/' | relative_url }}">
+        All publications <span aria-hidden="true">→</span>
+      </a>
     </div>
     {% if page.selected_paper_order %}
       {% comment %}

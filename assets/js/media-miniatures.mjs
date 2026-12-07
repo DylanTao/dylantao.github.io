@@ -1,7 +1,19 @@
-import { controlArt } from "./coastal-control-art.mjs";
+import { waveform } from "./coastal-control-art.mjs";
 
 const svgNS = "http://www.w3.org/2000/svg";
 const looks = ["realistic", "cosmic", "field-guide", "pencil", "paint", "thermal"];
+// The Style strip is the house itself in each look: six stills of one view at one hour, rendered by
+// the scene (bin/capture_style_strip.cjs). The colour is each still's average, as that script
+// reports it, and holds the strip until the still has arrived.
+const stills = {
+  realistic: "#b0895b",
+  cosmic: "#a88e8c",
+  "field-guide": "#b4ae9b",
+  pencil: "#f0efed",
+  paint: "#d2a178",
+  thermal: "#c73942",
+};
+const still = (look) => new URL("../img/media-controls/looks/" + look + ".webp", import.meta.url).href;
 const rails = new WeakMap();
 let sequence = 0;
 
@@ -14,7 +26,7 @@ function mount(rail, position) {
   const prefix = "coastal-plate-" + ++sequence + "-";
   const volume = rail.hasAttribute("data-volume-rail");
   const dimensions = {
-    viewBox: volume ? "0 0 612 66" : "0 0 612 156",
+    viewBox: volume ? "0 0 612 66" : "0 0 612 204",
     preserveAspectRatio: "xMidYMid slice",
     "aria-hidden": "true",
     focusable: "false",
@@ -32,6 +44,9 @@ function mount(rail, position) {
   rail.querySelector(".coastal-slider-lens").append(lens);
   const state = { prefix, volume, defs, first, second, position, target: null, frame: 0, drawn: new Set() };
   rails.set(rail, state);
+  // The other looks are fetched once the open panel has shown the chosen one, so the lens never
+  // slides onto a blank.
+  if (!volume) setTimeout(() => looks.forEach((look) => (new Image().src = still(look))), 400);
   return state;
 }
 
@@ -40,7 +55,12 @@ function impression(s, index) {
     id = s.prefix + key;
   if (!s.drawn.has(index)) {
     const group = node("g", { id });
-    group.innerHTML = controlArt(key, s.volume, id + "-");
+    if (s.volume) group.innerHTML = waveform(key);
+    else
+      group.append(
+        node("rect", { width: 612, height: 204, fill: stills[key] }),
+        node("image", { href: still(key), width: 612, height: 204, preserveAspectRatio: "none" })
+      );
     s.defs.append(group);
     s.drawn.add(index);
   }
@@ -62,7 +82,7 @@ function show(rail, s, position) {
   s.position = position;
 }
 
-// The actual picture and the lens instance have the very same vector source.
+// The strip and the lens over it draw the very same source.
 // A pointer moves continuously between stops; keyboard selection settles from
 // the last visible position, including an interrupted change or reversal.
 export function drawMiniature(rail, value, direct = false) {

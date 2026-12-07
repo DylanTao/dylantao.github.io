@@ -284,6 +284,10 @@
       {
         "file": "coastal-finish.spec.js",
         "title": "coastal rain: first-contact ripples reach exposed sea and retain a paused frame"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: the open player tips the column into a desk and the mug shows its base"
       }
     ],
     "scene-exploration": [

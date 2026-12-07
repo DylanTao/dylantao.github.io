@@ -107,11 +107,18 @@
       {% endif %}
     </div>
 
+    {% comment %}
+      The desk (assets/js/home-desk/desk.mjs, _sass/_home-desk.scss): when the record player opens, the
+      flat column tips back into a desk. The portrait is the record on a turntable, the player is a
+      sleeve beside it, the slips are paper, and a mug stands on the coffee ring.
+    {% endcomment %}
+    <span class="home-desk-mat" data-home-desk-tilt aria-hidden="true"></span>
     {% if page.profile.image %}
       {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
       {% assign meme_records = page.profile.meme_records %}
-      <div class="home-record-player">
+      <div class="home-record-player" data-home-desk-tilt>
         <div class="home-record-carousel">
+          <span class="home-turntable" aria-hidden="true"><i></i></span>
           <div
             class="home-portrait-frame{% if meme_records %} home-profile-recordable{% elsif page.profile.image_hovers %} home-profile-swappable{% endif %}"
             id="home-profile-image-container"
@@ -237,6 +244,7 @@
       {% if meme_records %}
         <div
           class="home-record-card-pile"
+          data-home-desk-tilt
           data-home-record-pile
           aria-live="polite"
           aria-label="Dropped meme record cards"
@@ -246,7 +254,8 @@
     {% endif %}
 
     {% if page.hero.artifacts %}
-      <div class="home-artifact-stack has-coffee-stain" aria-label="Featured research artifacts">
+      <div class="home-artifact-stack has-coffee-stain" data-home-desk-tilt aria-label="Featured research artifacts">
+        <span class="home-desk-mug-spot" data-home-desk-mug-spot aria-hidden="true"></span>
         {% for artifact in page.hero.artifacts %}
           {% assign artifact_tone = artifact.tone | default: 'accent' %}
           {% capture artifact_card_content %}
@@ -292,6 +301,20 @@
           {% endif %}
         {% endfor %}
       </div>
+    {% endif %}
+    {% if page.hero.artifacts %}
+      <canvas class="home-desk-mug-canvas" data-home-desk-mug-canvas aria-hidden="true"></canvas>
+      <button
+        type="button"
+        class="home-desk-mug"
+        data-home-desk-mug
+        aria-pressed="false"
+        aria-label="Pick up the coffee mug"
+        title="Pick up the mug"
+        hidden
+      >
+        <span class="home-desk-mug-rest" aria-hidden="true"></span>
+      </button>
     {% endif %}
   </div>
 </section>

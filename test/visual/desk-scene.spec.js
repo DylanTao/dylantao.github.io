@@ -758,6 +758,66 @@ test("record: touch skip retains a visible play/pause cue with reduced motion", 
   expect(errors).toEqual([]);
 });
 
+test("home desk: the open player tips the column into a desk and the mug shows its base", async ({ page }, testInfo) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  const stage = page.locator("[data-home-artifact-stage]");
+  const portrait = page.locator("#home-profile-image-container");
+  const mug = page.locator("[data-home-desk-mug]");
+  const desk = () => page.evaluate(() => window.homeDesk.evidence());
+  await expect(stage).toHaveClass(/has-desk/);
+  await expect(mug).toBeVisible();
+  expect((await desk()).tilt).toBe(0);
+  // A page under test draws the mug in CSS and asks for nothing more until the mug is used.
+  expect((await desk()).ready).toBe(false);
+
+  // Opening the player puts its record on the platter, paused, and tips the column back.
+  await page.locator("[data-home-record-open]").click();
+  await expect(stage).toHaveClass(/is-desk-open/);
+  await expect(portrait).toHaveAttribute("data-record-visual", "platter");
+  await expect(page.locator("[data-home-record-audio]")).not.toHaveAttribute("src");
+  await expect.poll(async () => (await desk()).tilt).toBeGreaterThan(0.98);
+  // The player lies beside or below the record, not across it.
+  const record = await portrait.boundingBox(),
+    card = await page.locator("[data-home-record-console]").boundingBox();
+  const across = Math.max(0, Math.min(record.x + record.width, card.x + card.width) - Math.max(record.x, card.x)),
+    down = Math.max(0, Math.min(record.y + record.height, card.y + card.height) - Math.max(record.y, card.y));
+  expect((across * down) / (record.width * record.height)).toBeLessThan(0.12);
+  await capture(testInfo, "desk-open", await stage.screenshot());
+
+  // A morning mug, picked up with a key, turns its base to the visitor and pours most of itself out.
+  await page.evaluate(() => window.homeDesk.ensureMug());
+  await expect(stage).toHaveClass(/has-desk-mug/);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("siteTimeChange", { detail: { minute: 450, preview: 450 } })));
+  await expect(stage).toHaveAttribute("data-mug-coffee", "0.900");
+  await mug.focus();
+  await page.keyboard.press("Enter");
+  await expect(mug).toHaveAttribute("aria-pressed", "true");
+  const held = await desk();
+  expect(held.tip).toBeGreaterThan(1.8);
+  expect(held.spilled).toBeGreaterThan(0.8);
+  expect(held.volume).toBeLessThan(0.02);
+  expect(held.blobs).toBeGreaterThan(0);
+  await capture(testInfo, "desk-mug-held", await stage.screenshot());
+  await page.keyboard.press("Enter");
+  await expect(mug).toHaveAttribute("aria-pressed", "false");
+  expect((await desk()).lift).toBeLessThan(1);
+
+  // In the evening only the dregs are left, so a few drops are all that falls.
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("siteTimeChange", { detail: { minute: 1200, preview: 1200 } })));
+  const before = await desk();
+  await page.keyboard.press("Enter");
+  await expect(mug).toHaveAttribute("aria-pressed", "true");
+  const evening = await desk();
+  expect(evening.spilled - before.spilled).toBeGreaterThan(0.02);
+  expect(evening.spilled - before.spilled).toBeLessThan(0.08);
+  await page.keyboard.press("Escape");
+  await expect(mug).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
 async function capture(testInfo, name, buffer) {
   const file = testInfo.outputPath(name + ".png");
   fs.mkdirSync(path.dirname(file), { recursive: true });

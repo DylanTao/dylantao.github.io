@@ -1,5 +1,28 @@
 # The todo list
 
+## December 6, 2026 hand-over: homepage desk, glass panel, Style strip (Claude, PC)
+
+Sirui asked for these on December 6. All of it is on `main`; the usage limit ended the session before the full checks, so read "Not yet checked" before trusting it.
+
+Done and seen rendered on desktop as a visitor:
+
+- Selected publications: calmer text hierarchy, and an "All publications" link beside the heading.
+- The time, style and sound panel is a glass popover. The Volume rail is the piece's waveform in the panel ink. The eight record sleeves were redrawn.
+- The Style strip is now six GPU stills of the real house, one per look (`assets/img/media-controls/looks/`, made by `node bin/capture_style_strip.cjs` against a served site). The hand-drawn vector strip is gone from `assets/js/coastal-control-art.mjs`, which keeps only the waveforms.
+- Opening the record player tips the hero into a desk: turntable with the record on its platter, the player card, the slips as paper, and a 3D mug (`assets/js/home-desk/`, `_sass/_home-desk.scss`). Click the mug and it pours what the hour has left in it (full in the morning, dregs by evening), the coffee pools as a puddle that dries to a ring, and the mug turns its toothed mouth, on its base, to the visitor. An emptied mug refills after 45 seconds at rest.
+- The mug is an original design (round blue mug, two eyes, a mouth underneath). It is not a likeness of the Disney character; the repository does not copy characters.
+- New sounds in `assets/js/sound/gesture-foley.mjs`: a ceramic tick and knock for the mug, and a synthesized pour and drip for the coffee.
+
+Not yet checked (next agent, either machine):
+
+1. Run the desk and record tests after the mug rework: `npx playwright test --config test/visual/public.config.js desk-scene.spec.js --project=desktop-1440 --grep "home desk|record physics"`. The "desk-mug-held" capture is taken mid-transition and should wait for the tilt to settle.
+2. Look at the desk on a phone, in the dark theme and with reduced motion. They were checked before the spill rework, not after.
+3. Listen to the new sounds in a real browser. Nothing has heard them yet, and the liquid foley has no unit test.
+4. Look at all six Style stills in the open panel, the pale Graphite noir one especially, in light and dark.
+5. Interaction, theme and sound Playwright tests have not been re-run since `assets/js/home.js`, `assets/js/theme.js` and the foley changed.
+6. The music itself is untouched. Sirui asked to improve audio and music for the page; only interaction sounds were added.
+7. Visual checkpoints CI has been red since November 22. The cause has not been investigated.
+
 Everything open on Sirui's site, in priority order, for any model on any machine. Started by Claude (Opus 5.5) on November 17, 2026. Keep it current: whoever works an item updates its **State**, adds what was learned under **Progress**, ticks what is done, and commits.
 
 **Read first.** AGENTS.md, then `docs/creative-direction.md` (who does what, the reference works with links, and the briefs). Sirui's own words for every request are in `docs/november-2026-takeover.md`, "What Sirui has asked for"; where a brief and his words disagree, his words win. The mood is calm and beautiful, never eerie. Verify in the browser yourself before showing him anything, and never show him a broken capture.

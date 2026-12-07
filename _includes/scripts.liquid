@@ -156,6 +156,7 @@
 {% if page.home_experience %}
   <script defer src="{{ '/assets/js/home-coffee-stain.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
   <script defer src="{{ '/assets/js/home.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
+  <script type="module" src="{{ '/assets/js/home-desk/desk.mjs' | relative_url | bust_file_cache }}"></script>
 {% endif %}
 {% unless page.ai_profile or page.redirect or page.secret_globe %}
   <script type="module" src="{{ '/assets/js/companion/duh-page.mjs' | relative_url | bust_file_cache }}"></script>

@@ -1,3 +1,57 @@
+@use "md-lite-mixins" as *;
+
+// In the browser's top layer (assets/js/theme.js gives the menu `popover` where the API exists) the
+// panel is clear of the navbar's backdrop root, so it is real glass: the page shows through it,
+// blurred, and the panel carries a specular rim and a soft, wide shadow. (Sirui, December 6, 2026:
+// "more like a glass panel rather than this normie one".) The browser's own popover box (centred,
+// bordered, opaque Canvas) is reset here. Reduced transparency, more contrast, and browsers without
+// a backdrop blur get the solid panel.
+.theme-menu[popover] {
+  --panel-tint: color-mix(in srgb, var(--global-bg-color) 54%, transparent);
+  --panel-fill: color-mix(in srgb, var(--global-text-color) 6%, transparent);
+  --panel-line: color-mix(in srgb, var(--global-text-color) 12%, transparent);
+
+  position: fixed;
+  inset: var(--menu-top, 3.5rem) var(--menu-right, 0.75rem) auto auto;
+  margin: 0.45rem 0 0;
+  color: var(--global-text-color);
+
+  @include chrome-glass(
+    var(--panel-tint),
+    (0 1.4rem 3.2rem -0.9rem rgba(var(--global-shadow-rgb), 0.34), 0 0.2rem 0.6rem rgba(var(--global-shadow-rgb), 0.1))
+  );
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  backdrop-filter: blur(30px) saturate(1.7);
+
+  // Inside the glass, surfaces are a breath of ink rather than opaque cards, and rules are hairlines.
+  .coastal-media {
+    border-top-color: var(--panel-line);
+  }
+
+  .coastal-media-footer.sun-arc-actions {
+    background: var(--panel-fill);
+  }
+
+  .coastal-play {
+    border-color: var(--panel-line);
+    background: color-mix(in srgb, var(--global-bg-color) 62%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .theme-menu[popover] {
+    --panel-tint: var(--md-lite-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .theme-menu[popover] {
+    --panel-tint: var(--md-lite-glass-solid);
+  }
+}
+
 // The panorama under the glass is the same picture at a second magnification.
 .theme-menu.sun-arc-panel {
   width: min(24rem, calc(100vw - 1.5rem));
@@ -64,9 +118,9 @@
 
   &[data-volume-rail] {
     --u: 1;
-    --glass: 2.45rem;
-    --track: 2.05rem;
-    --zoom: 1.55;
+    --glass: 1.5rem;
+    --track: 1.9rem;
+    --zoom: 1;
   }
 
   input {
@@ -106,8 +160,9 @@
     --track: 6.1rem;
     --zoom: 1.94;
     &[data-volume-rail] {
-      --glass: 2.85rem;
-      --track: 2.3rem;
+      --glass: 1.75rem;
+      --track: 2.1rem;
+      --zoom: 1;
     }
   }
 }
@@ -118,8 +173,41 @@
     --track: 6.1rem;
     --zoom: 1.94;
     &[data-volume-rail] {
-      --glass: 2.85rem;
-      --track: 2.3rem;
+      --glass: 1.75rem;
+      --track: 2.1rem;
+      --zoom: 1;
+    }
+  }
+}
+
+// Volume is the style's waveform in the panel's own ink, strong up to the chosen level and faint
+// beyond it, with a small glass bead to hold. (Sirui, December 6, 2026, on the dark waveform plate
+// with a magnifier: "the volume button is not great".)
+[data-volume-rail] {
+  .coastal-slider-scene {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--global-text-color);
+    -webkit-mask-image: linear-gradient(90deg, #000 var(--cx), rgb(0 0 0 / 0.24) var(--cx));
+    mask-image: linear-gradient(90deg, #000 var(--cx), rgb(0 0 0 / 0.24) var(--cx));
+  }
+
+  .coastal-slider-lens {
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--global-bg-color) 78%, transparent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--global-text-color) 16%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 1px 2px rgba(var(--global-shadow-rgb), 0.22),
+      0 4px 10px -2px rgba(var(--global-shadow-rgb), 0.28);
+    -webkit-backdrop-filter: blur(6px) saturate(1.4);
+    backdrop-filter: blur(6px) saturate(1.4);
+
+    svg,
+    &::before,
+    &::after {
+      display: none;
     }
   }
 }

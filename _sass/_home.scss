@@ -2127,8 +2127,9 @@ html[data-theme="dark"] .home-record-card-link {
   mix-blend-mode: var(--home-coffee-stain-blend);
   opacity: 0;
   pointer-events: none;
+  // --home-desk-ring-fit sizes the ring to the foot of the mug that stands on it (_home-desk.scss).
   transform: translate(var(--home-coffee-stain-x, 0), var(--home-coffee-stain-y, 0)) rotate(var(--home-coffee-stain-rotation, 0deg))
-    scale(var(--home-coffee-stain-scale, 1));
+    scale(calc(var(--home-coffee-stain-scale, 1) * var(--home-desk-ring-fit, 1)));
   transform-origin: 50% 50%;
   transition: opacity 420ms ease;
 }
@@ -3227,6 +3228,8 @@ html[data-theme="dark"] .home-artifact-mark {
 }
 
 .home-publication-heading {
+  // As wide as the list below it, so the link to the full list ends where the entries do.
+  max-width: 61rem;
   margin-bottom: 0.5rem;
 }
 
@@ -3249,6 +3252,164 @@ html[data-theme="dark"] .home-artifact-mark {
 
 .home-publication-link {
   margin-top: 0.5rem;
+}
+
+// The whole list is one step away from the heading, not only from the bottom of the section.
+.home-publication-all {
+  flex: none;
+  gap: 0.35rem;
+  color: var(--home-accent-strong);
+  font-size: var(--type-compact);
+  white-space: nowrap;
+
+  span {
+    transition: transform var(--motion-standard);
+  }
+
+  &:hover span {
+    transform: translateX(0.2rem);
+  }
+}
+
+// A homepage entry is read in three steps: where it appeared (one quiet line), what it is (the title,
+// the only strong thing here), and who wrote it. The proceedings line, the citation guide and the links
+// follow in a smaller, lighter voice. Only the venue keeps its pill; the links lose their outlines.
+// (Sirui, December 6, 2026: "the text hierarchy for selected publication is a bit too busy".) The full
+// publications page keeps the denser entry, where filtering and comparing need every field.
+.home-publications-wrap .publications ol.bibliography li {
+  .publication-lens-chips {
+    gap: 0;
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+
+  .publication-lens-chip:not(.publication-lens-chip-venue) {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    color: var(--global-text-color-light);
+    font-size: calc(var(--type-compact) * 0.846);
+    font-weight: 500;
+
+    &::before {
+      margin-inline: 0.45rem;
+      content: "·";
+      opacity: 0.7;
+    }
+  }
+
+  .title {
+    font-size: calc(var(--type-compact) * 1.3);
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+
+    a {
+      color: var(--global-text-color);
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--global-theme-color);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+    }
+  }
+
+  .author {
+    margin-top: 0.3rem;
+    color: var(--global-text-color-light);
+    font-size: calc(var(--type-compact) * 1.05);
+    line-height: 1.5;
+
+    > em {
+      border-bottom-color: color-mix(in srgb, var(--global-text-color) 45%, transparent);
+      color: var(--global-text-color);
+      font-weight: 600;
+    }
+  }
+
+  .periodical {
+    margin-top: 0.1rem;
+    color: var(--global-text-color-light);
+    font-size: calc(var(--type-compact) * 0.96);
+    line-height: 1.45;
+
+    em {
+      color: inherit;
+    }
+
+    &:empty {
+      display: none;
+    }
+
+    // An award or note: the one small accent in the entry.
+    & + .periodical {
+      color: var(--home-accent-strong);
+      font-weight: 600;
+    }
+  }
+
+  .publication-why-cite {
+    max-width: 62ch;
+    margin: 0.55rem 0 0;
+    border: 0;
+
+    summary {
+      min-height: 2.1rem;
+      gap: 0.5rem;
+      font-size: calc(var(--type-compact) * 0.98);
+    }
+
+    &[open] {
+      margin-bottom: 0.4rem;
+      border-bottom: 1px solid var(--home-line);
+    }
+  }
+
+  .publication-why-cite-title {
+    color: var(--global-text-color);
+    font-size: calc(var(--type-compact) * 0.96);
+  }
+
+  .publication-why-cite-meta {
+    font-size: calc(var(--type-compact) * 0.96);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.1rem;
+    margin: 0.2rem 0 0 -0.6rem;
+
+    a.btn {
+      min-height: 2rem;
+      padding: 0.3rem 0.6rem;
+      border-color: transparent;
+      background: none;
+      color: var(--global-text-color-light);
+      font-size: calc(var(--type-compact) * 0.89);
+
+      &:hover,
+      &:focus-visible {
+        border-color: transparent;
+        background: var(--md-lite-state-hover);
+        box-shadow: none;
+        color: var(--global-theme-color);
+        transform: none;
+      }
+    }
+  }
+}
+
+@media (pointer: coarse) {
+  .home-publications-wrap .publications ol.bibliography li {
+    .publication-why-cite summary,
+    .links a.btn {
+      min-height: 2.75rem;
+    }
+  }
 }
 
 .home-recruiting {
