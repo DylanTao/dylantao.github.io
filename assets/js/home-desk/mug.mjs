@@ -157,14 +157,27 @@ export const INK = Object.freeze({
   // The decal: printed under the glaze, flat.
   ink: "#121a26",
   white: "#f8f5ec",
-  belly: "#f2f4f0",
+  belly: "#f4f6f1",
   decalDeep: "#235a95",
   decalPale: "#7cbbe6",
-  mouth: "#b33246",
+  mouth: "#c03a51",
   mouthDeep: "#5e1424",
-  tongue: "#f08c99",
-  tongueLine: "#c85a6c",
-  tooth: "#f7f2e4",
+  tongue: "#f0919c",
+  tongueLine: "#c85e6e",
+  tooth: "#fbf7ec",
+  // The shark: glossy eyes with the desk's light in their lower part, pink cheeks, darker blue gill
+  // slits, and the mouth's roof, throat, tongue and lip line.
+  eye: "#0f1420",
+  eyeDeep: "#2a3d6e",
+  glint: "#ffffff",
+  blush: "#f3a2b6",
+  gill: "#245f9c",
+  palate: "#a12b44",
+  throat: "#4c0e20",
+  throatEdge: "#7c1c34",
+  gum: "#a42c46",
+  tongueLight: "#f8b8c0",
+  lip: "#6e172b",
 });
 
 function canvasTexture(THREE, c, srgb = true) {
@@ -212,39 +225,40 @@ function oval(g, x, y, rx, ry, turn = 0) {
   g.fill();
 }
 
-// The glaze starts at FOOT, just above the bare ring. The eyes: how far round from the front each
-// sits (radians), its height from the desk and its radius, in units of the widest radius.
+// The glaze starts at FOOT, just above the bare ring.
 const FOOT = 0.033;
-const EYES = Object.freeze({ angle: 0.62, height: 0.25, radius: 0.135 });
-// The face the mug wears: it paints the side that faces the visitor and the mouth on the base. It is
-// original, a few large flat shapes, and sits on the upper belly (between about a fifth and a half of
-// the way down from the lip), where the open desk's camera sees it. `place(x, height)` puts the pen at
-// x across the front (0 is the middle, + toward the handle) and a height from the desk; `at(x, height)`
-// gives that point on the canvas. A harbour seal pup and Duh were drawn first and are in the history
-// (commit d91d0fbfd); Sirui read the seal as a dog and asked for a little shark.
+// The face, in units of the widest radius. EYES: how far round from the front each eye sits (radians),
+// the height of its centre from the desk, its half-width and half-height down the surface, and how
+// far its top leans out. BLUSH: the pink cheek under and outside each eye. GILLS: three slits on each
+// side, round from the front, at three heights.
+const EYES = Object.freeze({ angle: 0.56, height: 0.19, rx: 0.15, ry: 0.185, lean: 0.12 });
+const BLUSH = Object.freeze({ angle: 0.99, height: 0.1, rx: 0.11, ry: 0.058 });
+const GILLS = Object.freeze({ angle: 1.3, heights: [0.15, 0.25, 0.35], length: 0.17, width: 0.026 });
+// The face the mug wears: `side` paints the outside and `base` the disc inside the foot ring. It is an
+// original little shark, and all of it is underneath (Sirui, December 7, 2026: "shark face should not
+// be both in front and bottom, only bottom"). Standing on the desk the mug is his plain blue mug,
+// because nothing is painted where the desk's camera can see: on the page it looks down from about 65
+// degrees, which hides the front below about 0.4 of a radius, the sides below the widest point and the
+// back entirely. Picked up, the mug tips back and the shark looks at the visitor: big glossy eyes just
+// above the foot, pink cheeks, three gill slits on each side, a white belly from the sides round the
+// back, and the base inside the foot ring is its wide-open mouth. `place(x, height)` puts the pen at x
+// across the front (0 is the middle, + toward the handle) and a height from the desk, one unit a radius
+// across and down the surface; `at(x, height)` gives that point on the canvas. A harbour seal pup and
+// Duh were drawn first and are in the history (commit d91d0fbfd); Sirui read the seal as a dog. The
+// first shark (commit 7c6cfc8c4) had small plain eyes and sharp teeth; he found it not cute enough.
 const FACES = {
-  // A little shark, and all of it is underneath (Sirui, December 7, 2026: "shark face should not be
-  // both in front and bottom, only bottom"). Standing on the desk the mug is his plain blue mug. Picked
-  // up, its foot is the shark looking straight at the visitor: the base inside the foot ring is the
-  // open mouth, two small eyes sit on the blue just above the ring, and the white of its jaw wraps
-  // the foot from the cheeks round the back. Nothing here is higher than the desk camera can see
-  // while the mug stands (about a third of a radius at the front), and there is no nose and no
-  // muzzle: he read the seal pup this mug wore first as a dog.
   shark: {
     side(g, place, at) {
       // Round the mug by angle (0 faces the visitor), so the white can run round the back.
       const round = (angle, y) => at(angle * outerAt(y), y);
-      // Where the white of the jaw stops: nothing in front, up the cheeks, lower again round the back.
-      const jaw = (angle) => {
-        const a = Math.abs(angle);
-        return FOOT + 0.33 * smooth(0.75, 1.75, a) - 0.1 * smooth(2, 3, a);
-      };
+      // The white belly: nothing in front of the gills; from the sides it rises to a soft chin at the back.
+      const belly = (angle) => FOOT + 0.31 * smooth(1.25, 2.55, Math.abs(angle));
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.fillStyle = INK.belly;
       g.beginPath();
       for (let i = 0; i <= 240; i++) {
         const angle = (i / 240 - 0.5) * TAU,
-          [px, py] = round(angle, jaw(angle));
+          [px, py] = round(angle, belly(angle));
         if (i) g.lineTo(px, py);
         else g.moveTo(px, py);
       }
@@ -252,60 +266,132 @@ const FACES = {
       g.lineTo(...round(-Math.PI, FOOT));
       g.closePath();
       g.fill();
-      // Small eyes set wide, low on the front, each with one glint.
+      // Three gill slits on each cheek, running round the body, the middle one longest.
+      g.strokeStyle = INK.gill;
+      g.lineCap = "round";
+      for (const side of [-1, 1]) {
+        GILLS.heights.forEach((height, i) => {
+          place(side * GILLS.angle * outerAt(height), height);
+          const half = GILLS.length * (i === 1 ? 0.55 : 0.47);
+          g.lineWidth = GILLS.width;
+          g.beginPath();
+          g.moveTo(-half, 0);
+          g.quadraticCurveTo(0, GILLS.width * 1.6, half, 0);
+          g.stroke();
+        });
+      }
+      // Pink cheeks.
+      g.fillStyle = INK.blush;
+      for (const side of [-1, 1]) {
+        place(side * BLUSH.angle * outerAt(BLUSH.height), BLUSH.height);
+        oval(g, 0, 0, BLUSH.rx, BLUSH.ry, side * 0.18);
+      }
+      // Big glossy eyes, leaning out a little at the top.
+      const { rx, ry } = EYES;
       for (const side of [-1, 1]) {
         place(side * EYES.angle * outerAt(EYES.height), EYES.height);
-        g.fillStyle = INK.ink;
-        disc(g, 0, 0, EYES.radius);
-        g.fillStyle = INK.white;
-        disc(g, -EYES.radius * 0.34, -EYES.radius * 0.36, EYES.radius * 0.33);
+        g.rotate(side * EYES.lean);
+        g.fillStyle = INK.eye;
+        oval(g, 0, 0, rx, ry);
+        // The desk's light thrown back into the lower part of the eye.
+        g.save();
+        g.beginPath();
+        g.ellipse(0, 0, rx, ry, 0, 0, TAU);
+        g.clip();
+        g.fillStyle = INK.eyeDeep;
+        oval(g, 0, ry * 0.8, rx * 0.86, ry * 0.46);
+        g.restore();
+        // Two glints, the same light in both eyes: a big one up to the left, a small one below right.
+        g.rotate(-side * EYES.lean);
+        g.fillStyle = INK.glint;
+        oval(g, -rx * 0.3, -ry * 0.36, rx * 0.36, ry * 0.3, -0.35);
+        disc(g, rx * 0.36, ry * 0.3, rx * 0.15);
       }
     },
     base(g, m) {
+      const random = seeded(7);
+      // The mouth, open as wide as the foot ring.
       g.fillStyle = INK.mouth;
       disc(g, m, m, m);
-      g.fillStyle = INK.mouthDeep;
-      oval(g, m, m * 0.84, m * 0.5, m * 0.3);
+      // The roof of the mouth: two soft ridges following the upper teeth.
+      g.strokeStyle = INK.palate;
+      g.lineCap = "round";
+      g.lineWidth = m * 0.032;
+      for (const r of [0.6, 0.73]) {
+        g.beginPath();
+        g.arc(m, m * 1.08, m * r, Math.PI * 1.2, Math.PI * 1.8);
+        g.stroke();
+      }
+      // The throat, deeper in its middle.
+      g.fillStyle = INK.throatEdge;
+      oval(g, m, m * 0.92, m * 0.37, m * 0.23);
+      g.fillStyle = INK.throat;
+      oval(g, m, m * 0.95, m * 0.29, m * 0.17);
+      // The tongue, big and soft, behind the lower teeth, with a light on it and a line down the middle.
       g.fillStyle = INK.tongue;
       g.beginPath();
-      g.moveTo(m * 0.4, m * 1.66);
-      g.bezierCurveTo(m * 0.46, m * 1.08, m * 1.54, m * 1.08, m * 1.6, m * 1.66);
+      g.moveTo(m * 0.28, m * 1.72);
+      g.bezierCurveTo(m * 0.32, m * 1.02, m * 1.68, m * 1.02, m * 1.72, m * 1.72);
       g.closePath();
       g.fill();
+      g.fillStyle = INK.tongueLight;
+      oval(g, m * 0.72, m * 1.3, m * 0.17, m * 0.07, -0.25);
       g.strokeStyle = INK.tongueLine;
-      g.lineWidth = m * 0.035;
-      g.lineCap = "round";
+      g.lineWidth = m * 0.03;
       g.beginPath();
-      g.moveTo(m, m * 1.3);
-      g.lineTo(m, m * 1.56);
+      g.moveTo(m, m * 1.24);
+      g.quadraticCurveTo(m * 1.02, m * 1.4, m, m * 1.56);
       g.stroke();
-      // Pointed teeth along the top and the bottom, biggest in the middle, none at the corners.
+      // The gums: a darker ring under the lip, which the tongue sits behind.
+      g.fillStyle = INK.gum;
+      g.beginPath();
+      g.arc(m, m, m, 0, TAU);
+      g.arc(m, m, m * 0.8, 0, TAU, true);
+      g.fill();
+      // Chunky rounded teeth, a little uneven like a young shark's: seven along the top, six along the
+      // bottom, the middle ones biggest.
+      const row = (count, centre, spread, length, width) => {
+        for (let i = 0; i < count; i++) {
+          const k = i - (count - 1) / 2,
+            middle = 1 - Math.abs(k) / ((count - 1) / 2 + 0.6),
+            wobble = 1 + (random() - 0.5) * 0.16;
+          const degrees = centre + k * spread + (random() - 0.5) * 3;
+          tooth(
+            g,
+            m,
+            degrees,
+            m * 0.97,
+            m * lerp(length[0], length[1], middle) * wobble,
+            m * lerp(width[0], width[1], middle) * wobble,
+            (random() - 0.5) * 0.12
+          );
+        }
+      };
       g.fillStyle = INK.tooth;
-      for (let i = 0; i < 7; i++) {
-        const middle = 1 - Math.abs(i - 3) / 3;
-        tooth(g, m, -90 + (i - 3) * 21, m * 0.95, m * lerp(0.17, 0.27, middle), m * lerp(0.085, 0.11, middle));
-      }
-      for (let i = 0; i < 6; i++) {
-        const middle = 1 - Math.abs(i - 2.5) / 2.5;
-        tooth(g, m, 90 + (i - 2.5) * 21, m * 0.95, m * lerp(0.11, 0.16, middle), m * lerp(0.07, 0.085, middle));
-      }
-      lips(g, m, INK.mouthDeep);
+      row(7, -90, 21, [0.16, 0.25], [0.088, 0.118]);
+      row(6, 90, 21, [0.13, 0.18], [0.078, 0.098]);
+      lips(g, m, INK.lip);
     },
   },
 };
 // The face the mug wears.
 const FACE = "shark";
 
-// A tooth rooted at radius `ring` of the base, pointing in: a little cone.
-function tooth(g, m, degrees, ring, length, width) {
-  const a = (degrees * Math.PI) / 180;
+// A tooth rooted at radius `ring` of the base and pointing in: a little cone with a rounded tip,
+// leaning by `lean` radians.
+function tooth(g, m, degrees, ring, length, width, lean = 0) {
+  const a = (degrees * Math.PI) / 180,
+    tip = width * 0.55;
   g.save();
   g.translate(m + Math.cos(a) * ring, m + Math.sin(a) * ring);
-  g.rotate(a + Math.PI / 2);
+  g.rotate(a + Math.PI / 2 + lean);
   g.beginPath();
-  g.moveTo(-width, -4);
-  g.quadraticCurveTo(-width * 0.5, length * 0.6, 0, length);
-  g.quadraticCurveTo(width * 0.5, length * 0.6, width, -4);
+  g.moveTo(-width, -6);
+  g.lineTo(-width, 0);
+  g.quadraticCurveTo(-width * 0.55, length * 0.55, -tip * 0.7, length - tip * 0.6);
+  g.quadraticCurveTo(0, length + tip * 0.25, tip * 0.7, length - tip * 0.6);
+  g.quadraticCurveTo(width * 0.55, length * 0.55, width, 0);
+  g.lineTo(width, -6);
   g.closePath();
   g.fill();
   g.restore();
@@ -1596,6 +1682,24 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     request();
   }
 
+  // How far to the side the lifted mug is held: a little to its right, unless that would carry it,
+  // its handle or its face past what the visitor can see of the canvas (on a phone the mug rests near
+  // the screen's right edge), in which case it is held toward the middle instead.
+  function heldShift() {
+    let low = -origin[0] * width,
+      high = (1 - origin[0]) * width;
+    const box = canvas.getBoundingClientRect?.();
+    if (box?.width) {
+      const scale = width / box.width,
+        seen = Math.min(box.right, window.innerWidth || box.right);
+      low = Math.max(low, (Math.max(box.left, 0) - box.left) * scale - origin[0] * width);
+      high = Math.min(high, (seen - box.left) * scale - origin[0] * width);
+    }
+    const left = low + R * 1.08 + 8,
+      right = high - R * 1.62 - 8;
+    return right >= left ? clamp(HELD.shift, left, right) : (left + right) / 2;
+  }
+
   // The desk point under the mug's resting place stays at `origin` in the canvas, in both views.
   function aim(cam, elevation) {
     const cx = (0.5 - origin[0]) * width,
@@ -2217,7 +2321,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       rand = seeded(pourSeed());
       held = true;
       peekUntil = 0;
-      target.x = HELD.shift;
+      target.x = heldShift();
       target.lift = HELD.lift;
       target.tip = HELD.tip;
       request();
@@ -2225,7 +2329,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     // dx, dy: how far the hand has moved since it took the mug, in CSS pixels (dy down).
     drag(dx, dy) {
       if (!held) return;
-      target.x = clamp(HELD.shift + dx, -90, 70);
+      target.x = clamp(heldShift() + dx, -90, 70);
       target.lift = clamp(HELD.lift - dy * 0.9, 26, 150);
       // Low in the hand it is carried upright; raised, it turns its base to the visitor.
       target.tip = lerp(0.22, HELD.tip, smooth(48, 98, target.lift));
@@ -2243,7 +2347,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     peek(seconds = 2.1) {
       if (held) return;
       rand = seeded(pourSeed());
-      target.x = HELD.shift;
+      target.x = heldShift();
       target.lift = HELD.lift;
       target.tip = HELD.tip;
       peekUntil = clock + seconds;

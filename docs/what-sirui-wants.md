@@ -110,6 +110,9 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 | December 7  | A pale pencil picture ending in a dark rim on a dark page        | "sharply cleared off"                             |
 | December 7  | A seal pup on the mug: round eyes, a heart nose, a pale muzzle   | "i don't like it being dog"                       |
 | December 7  | A face on the front of the mug as well as underneath             | "should not be both in front and bottom"          |
+| December 7  | A shark with small plain eyes and sharp, even teeth              | "not cute enough or well designed enough"         |
+| December 7  | Six looks as a 2×3 grid of photos, with no room for a seventh    | "a 2\*3 grid might not be the best design"        |
+| December 7  | A scrollbar in the panel where everything fits                   | "the scroll style is ugly"                        |
 
 ## What he has liked
 
