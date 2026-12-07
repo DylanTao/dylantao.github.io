@@ -1,5 +1,223 @@
 # The todo list
 
+Everything open on Sirui's site, in priority order, for any model on any machine. Started by Claude (Opus 5.5) on November 17, 2026. Keep it current: whoever works an item updates its **State**, adds what was learned under **Progress**, ticks what is done, and commits.
+
+**Read first.** AGENTS.md, then `docs/creative-direction.md` (who does what, the reference works with links, and the briefs). Sirui's own words for every request are in `docs/november-2026-takeover.md`, "What Sirui has asked for"; where a brief and his words disagree, his words win. The mood is calm and beautiful, never eerie. Verify in the browser yourself before showing him anything, and never show him a broken capture.
+
+**Machines.**
+
+- **PC.** The desktop has the RTX 3080 Ti. Performance comparisons made there retain that hardware baseline. Native authoring and reference renders also run on the laptop.
+- **Laptop.** Codex on GPT-6.2 Astra leads here with local Blender 4.5.9, CPU Cycles, Intel Arc WebGL and Playwright. Reserve the desktop for like-for-like RTX measurements and large overnight renders.
+- Never rent cloud GPUs (Sirui, November 15). Each machine keeps its own Google Analytics key in its Downloads folder.
+
+**Direction, November 19.** Sirui placed creative direction and development of the whole site with Codex on GPT-6.2 Astra. Sol can support mechanical work. The lead judges concepts against his references, implements them and checks what visitors actually see. [Design process](creative-direction.md#from-a-visitor-view-to-a-playable-design).
+
+**Direction, December 6.** On the PC, Sirui has Claude Fable 5.2 directing and reviewing while Opus workers do the routine work in their own worktrees. The list from his walk through the house that evening is the next section.
+
+**Images.** Original concepts, material studies, prompts and same-view playable frames are in the [coastal concept archive](../artwork/concepts/coastal-home/2026-11-19/prompts.md). Earlier review images remain in `docs/images/`. Other designers’ work is linked at its source.
+
+## December 6 walk-through: what Sirui found in the 3D home, and where each fix lives
+
+Sirui walked the house on the evening of December 6 and sent fourteen screenshots. His words are in [the takeover notes](november-2026-takeover.md) under "December 6, evening"; the screenshots are in `docs/images/walkthrough-2026-12-06/`. This is the working list for all of it. Each item says what he saw, what is known, where the code or the model lives, and its state. He asked for these notes so that a later model can find anything that was not fixed well: keep them current, and write down what you tried even when it failed.
+
+**How the work is run.** Sirui, December 6: "you can stay on fable but do most dumb work with opus". On the PC, Claude Fable 5.2 directs and reviews; Opus workers do the routine work, each in its own hand-made worktree under `C:/dev/site-takeover-worktrees/` (the Agent tool's own worktree isolation fails on this PC). The coordinator squashes each finished branch onto `main` and removes it. One junction, `C:/dev/site-takeover-worktrees/node_modules`, points at the main checkout's `node_modules` so tests and Prettier run in any worktree beside it; in a worktree run Prettier with `--end-of-line auto`.
+
+**Looking at the house without a four-minute build.** With a preview running on port 4101:
+
+- `node bin/lab_scene.cjs <outPrefix> --visitor --clock=2026-12-06T15:40:00-08:00 --actions='[{"fullscreen":true},{"dest":"entrance"},{"walk":true},{"frames":{"ms":4000}},{"evidence":["drawCalls","triangles"]},{"shot":"entrance"}]'` drives the 3D home and saves what a visitor sees. `--live` serves the working tree's scene modules and models over the built site (set `SITE_ROOT` to use another checkout). Its header lists the actions: rooms, destinations, walking, standing at a point, a free camera, the clock, looks, frame timing.
+- `node bin/lab_page.cjs <route> <outPrefix> --css=<file> --live --visitor --clock=<ISO> --actions='[...]'` does the same for any page, and `bundle exec ruby bin/lab_css.rb <out.css>` compiles the stylesheet in under a second for its `--css`.
+- Without `--visitor` the page knows it is automated and holds still (reveals shown, canvases draw one frame). Use it to see what a person sees.
+- `python bin/lab_sheet.py <out.png> <columns> <tileWidth> <images...>` makes a labelled contact sheet.
+
+**Measured on the RTX 3080 Ti before any of this work** (headless Chromium on the real GPU, 1600 by 900, automatic quality, 3:40 pm, photoreal):
+
+| Where                            | Frames a second | Draw calls | Triangles |
+| -------------------------------- | --------------- | ---------- | --------- |
+| Homepage card, a room            | 18.9            | 761        | 2.00 M    |
+| Full screen, orbiting            | 19.2            | 945        | 2.19 M    |
+| Walking at the clifftop entrance | 8.8 to 9.3      | 3,565      | 4.8 M     |
+| Walking on the upper floor       | 10              | 3,580      | 4.9 M     |
+
+The resolution governor was already at its floor (0.8) while walking, so the walk is bound by draw calls and the CPU, not by pixels. The scene was ready about 26 seconds after the click. One frame of 16.6 seconds was recorded somewhere between load and the first steps.
+
+### The list
+
+State words: **open**, **in progress** (with who), **done** (with the commit), **done, weak** (shipped but worth a better pass, with the reason).
+
+| #   | What he saw                                                                                                        | State                                              |
+| --- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| W1  | Pressing V to walk lags with nothing on screen                                                                     | in progress, Opus (`work/scene-loading`)           |
+| W2  | Slow even on the 3080 Ti; should be fast on every class of hardware                                                | in progress, Opus (`work/scene-speed`)             |
+| W3  | Clifftop stair: water, headroom, light, tread texture, flat walls, no light under the rail, grass through the wall | open, design under way (coordinator)               |
+| W4  | The stair tunnel: closed in, dark, blotchy light                                                                   | open, design under way (coordinator)               |
+| W5  | Private living: the sloped box in the floor, and the dark back of the room                                         | open, design under way (coordinator)               |
+| W6  | Interior lighting in general, and the pattern on the sea through windows                                           | open                                               |
+| W7  | Full screen arrives at the entrance instead of at what Sirui is doing                                              | open                                               |
+| W8  | The "Find your way" menu and the Back, Walk and Jump buttons                                                       | open                                               |
+| W9  | No cue while the drawn look changes                                                                                | in progress, with W1                               |
+| W10 | Tea garden: more zen, more carefully decorated                                                                     | open                                               |
+| W11 | Swimming                                                                                                           | open                                               |
+| W12 | The speakeasy                                                                                                      | open                                               |
+| W13 | The onsen is not a room you could heat                                                                             | open                                               |
+| W14 | The gym screen: too busy for data that changes rarely, and wrong in the drawn looks                                | in progress, Opus (`work/gym-screen`)              |
+| W15 | The far view, and detail that pops in                                                                              | in progress, with W1 (soft arrival); far land open |
+| W16 | Hard colour edges on the pages in the drawn looks                                                                  | done, `1d34b5715`                                  |
+| W17 | The mug drawing looks off                                                                                          | open                                               |
+| W18 | The spill: coffee on the desk and on paper, running over the edge and dripping                                     | open                                               |
+
+### W1. Walking starts with a freeze and no cue
+
+"when i clcik v to wak, there is some lag, if there need to be some laoding, plz amke sure there is great loading aniamiton".
+
+- The Walk button is `[data-world-walk]` in `_includes/home/world_controls.liquid`. `assets/js/home-scene/walk-controls.mjs`: `toggle`, `enter()` (its `!geometryReady()` branch sets `pendingEntry` and shows nothing), `prepare()`, `syncChrome`.
+- `controller.mjs`: `loadWalkDetail()` fetches eleven `detail-*.glb` files plus the bedding in one `Promise.all` and never calls `compilePrograms`, unlike `loadDestinationDetail`; `loadSceneDetail()` adds each root at once; `colliders.mjs` `addRoots()` copies mesh data on the main thread.
+- Feedback that already exists: the `[data-world-progress]` bar and `[data-world-status]`, `showHint(text, ms)`, `compilePrograms` (`program-warmup.mjs`).
+- The brief given to the worker: a small pill at the bottom of the view with one plain line and a thin progress line fed by real work, started one frame before the heavy work and animated only with `transform` and `opacity` so it keeps moving through a stall; nothing shown when entry takes under about 150 ms; programs compiled asynchronously and work split across frames; walk detail warmed while idle.
+
+### W2. Speed
+
+"seem to be siome perfoamnce issue even on my 3080ti gpu pc ... optmized at all level of hardsware".
+
+- The numbers above are the baseline. Suspects, none yet confirmed: three's transmission pass redraws the opaque scene whenever a transmissive material is in view (the rill's water in `arrival-rill.mjs` has transmission 0.88; glass); every streamed detail file is visible at once while walking; thousands of small static meshes that share a few materials; `syncCutaway` walks the whole world every frame; a search for the coffee cup every frame; full screen asks for 8.3 megapixels at density 2 (`resolution.mjs`); the haze marches up to 48 steps (`haze.mjs`); each drawn look adds a second scene pass.
+- Where to look: `quality.mjs` (tiers and the governor), `resolution.mjs`, `detail-levels.mjs`, `shadow-cache.mjs`, `gpu-timer.mjs`, `perf-overlay.mjs` (`?perf=1`), `bin/measure_coastal_*.cjs`, `docs/performance-notes.md`.
+- The governor has no lever when the frame is bound by the CPU: lowering resolution does nothing for draw calls.
+
+### W3. The clifftop stair
+
+![The entrance stair under the glass canopy](images/walkthrough-2026-12-06/01-entrance-stair-canopy-rill.webp)
+![Grass through the wall and the loose dark tube](images/walkthrough-2026-12-06/02-rill-grass-and-loose-light.webp)
+
+"water simualtion feel bad, also i feel i mgith hit my head, here, also light simmualtion is not good here. and stairs texture seem ugly and off, also the wall is also too falat and the stair is also ugly and alos there could be subtl elighting undereanth the handrail"; "why grass sticking out".
+
+What the model is (web axes: x north, y up, z inland; Blender is z up with web z = −Blender y):
+
+- The stair is `bin/coastal_arrival_straight_b.py` `build_straight_arrival()`: 2.2 m wide, 48 risers of 0.173 m, going 0.28 m, three flights of 15, 16 and 17 with two 1.4 m landings, from the clifftop at y 8.30 (z 30.66) down to the oak pivot door at z 11.55. Treads are `core_arrival_B_treads__pale oak`, 24 mm thick, on `core_arrival_B_stair_support` in warm cut stone. Walls `core_arrival_B_west_wall` and `east_wall` stand 2.95 m apart and reach y 10.5.
+- **The low slab** is the leading edge of `core_arrival_B_continuous_soffit` at z 27.62, where the open upper flight goes under cover. Its underside is 2.20 m above the stair's pitch line: about 2.05 m straight up from a nosing and only 1.72 to 1.74 m measured square to the slope, which is what the eye reads. `test/coastal-interior.test.mjs` pins `minimumHeadroom` at 2.05 or more and equal to `manifest.entrance.headroom`.
+- **The loose black "light"** is a rain spout, `core_entry_leaf_outlet__dark bronze` (a 43 mm tube at x −1.84 to −1.37, y 6.40 to 8.23, z 27.6), made in `bin/coastal_passage_renovation.py` `glass_canopy()` with the four glass leaves, their gutter and rain chains. It reads as a broken lamp.
+- **The grass through the wall** is drift bed 2 in `bin/coastal_entry_garden.py` `drifts()` (centre x −2.10, z 27.0, 0.6 by 1.35 m): it straddles the west wall and the rill. The clearance check further down that file only covers x −0.92 to 1.31. It ships in `detail-entry-art.glb`.
+- **Tread stripes**, a guess not yet tested: the wood shader's grain is drawn in world space (`realism.mjs`, wood "kind 1", `sin(p.x*115…)`, a 5.5 mm period along x) and the treads run along x, so the grain crosses them front to back and aliases. `materials.mjs` has the other wood path.
+- **Handrails** come from `bin/fit_coastal_arrival_garden.py` `handrail()`: oak, and only on the open flight (z 31.53 to 27.74). The covered flights have none, and nothing lights them.
+- **Lamps**: three bronze and opal wall lamps from `bin/coastal_arrival_b_garden_lights.py`, on the "steps" schedule (0.45 times darkness), so they are off by day.
+- **The water** is `assets/js/home-scene/arrival-rill.mjs` `createArrivalRill()`: a strip of physical material with transmission and normals from travelling cosines, set by `config.entrance.rill`. Nothing is simulated: no foam where it steps down, no pooling on landings, no sound of falling. The bed and kerbs are in the stair script (x −1.47 to −1.07).
+
+### W4. The stair tunnel
+
+![The stair tunnel](images/walkthrough-2026-12-06/03-stair-tunnel.webp)
+
+"weird, shadow and lighting and also too closed here, feel very hard to breath and too copmress saptially and ugly. many lgihtiung off, and weirdly dark, design and think like a real arhcitecutre, interior designer, and also gamer devleoper and graphics otpmzier researher".
+
+- Below z 27.62 the same stair runs about 16 m under the soffit between walls 2.95 m apart: a slot 2.2 m high over the slope with a channel of water down one side. The middle landing (y 2.59, z 18.6 to 20.0) opens east through `core_arrival_B_upper_link_*` (`bin/coastal_arrival_upper_link.py`) to the upper floor.
+- **The glows without lamps** are emitters left from October's arrival hall, which this stair replaced: `interiorLights.entrance` in the manifest (points at [0, 2.9, 17] and [2.65, 4.7, 16.9]); `arrival-daylight-0/1`, whose fixtures now sit hidden above the soffit (`bin/coastal_architecture_finish.py` `hall_light()`); `arrival-rail-a/b/c` and `arrival-well-wash`, a line that passes through both walls (`bin/refresh_coastal_arrival_hall.py`); `back-wall-graze`; `portal-brow`.
+- **Why it is dark and blotchy**: the static light cage "arrival-hall" (x −3.4 to 3.3, y −0.05 to 6.9, z 16.4 to 23) still has the old hall's shape. All eight of its probes stand outside the tunnel's walls, in the sealed void the hall left behind, and one is invalid. The lengths z 11.55 to 16.15 and 23.25 to 27.62 are in no cage at all and take the open-sky fallback. `roomAt` also assigns the stair to the rooms behind its walls.
+- The old hall's void (x −3.40 to 3.30, z 16.40 to 23.00, ceilings at 6.0 and 7.6) is still there around the tunnel (`bin/coastal_arrival_hall.py`). That is room to give back to the stair.
+
+### W5. Private living
+
+![The sloped box in the floor](images/walkthrough-2026-12-06/05-private-living-stair-box.webp)
+![The dark back of the room](images/walkthrough-2026-12-06/06-private-living-dark.webp)
+
+"wwhat the fuck is this ugly geomtry in the lviign quarter. unnecysarily there and make walk aroudn harder. could be coutner space with wooden, nice minfridge and mini-bar setup, etc. bro, another super dark spot."
+
+- The box is the top of the stair's soffit and of the first flight's walls, rising through the slot the old hall left in the upper floor (z 14.50 to 15.60, x −2.04 to 2.04; `SLOT` in `bin/coastal_arrival_hall.py`, `NOTCH` and `build_floors()` in `bin/coastal_shell.py`). The soffit's top crosses the floor (y 2.6) at z 14.98 and stands 0.39 m proud at the back wall. Its guard is `core_arrival_living__honey ash` and `__brushed brass`.
+- What can be cut is set by the headroom of the stair below: the underside must stay above about 2.51 at z 15.0 and 2.89 at z 15.6. So the floor can run flush from z 14.5 to about 14.95, and a counter 0.45 m or taller over x −1.71 to 1.46, z 14.95 to 15.62 can swallow the rest. That counter is the timber bar with a small fridge that he asked for.
+- The dark: the room's light cage (x −4.3 to 1.3, y 2.55 to 4.7, z 10 to 12.8) stops short of the back of the room (z 12.8 to 15.6) and of everything east of x 1.3; the static field carries sky light only, with no bounce of direct sun; the reading lamp (`bin/coastal_private_reading.py`, schedule `privateReading`) gives 0.16 times darkness unless Sirui is there; honey ash is nearly black as a material (albedo 0.13, 0.085, 0.055).
+- The white block in the second screenshot has not been identified. It may be the onsen's ledge seen across the void.
+
+### W6. Interior light, and the pattern on the sea through windows
+
+![The pattern on the sea through the arched window](images/walkthrough-2026-12-06/07-arch-window-sea-pattern.webp)
+
+"some wrong lighitng for itnerior of house, and the light scatter when looking outside the window, also feel off".
+
+- How interiors are lit: `static-light-field.mjs` holds up to 16 regions of 8 probes with sky light and up to three diffuse bounces, baked by `bin/bake_coastal_static_light.cjs` (about 220 s; 746,286 of 750,000 triangles and about 713 of 800 KB used, so there is almost no room to add cages). Outside a cage a surface takes unoccluded sky. Lamps are analytic and unshadowed (`light-installations.mjs`: at most 18 lines and 10 points per receiver; "upper" and "architecture" are full), on schedules that are mostly a multiple of darkness, so by day nearly every lamp is off. Exposure adapts up to 1.8 times (`interior-exposure.mjs`). The design record is `docs/static-light-field.md`; rejected cage trials are in `artwork/coastal-home/reviews/interior-lighting-2026-10-31/README.md`.
+- What makes rooms dark by day, in order of suspicion: no bounce from direct sun; cages that do not cover the room; lamps off by day; dark timber.
+- The sea pattern, inferred from the code and not yet seen in isolation: `sheer-fabric.mjs` writes an ordered 3 by 3 dither into the sun's shadow map, and `haze.mjs` (`hazeShadow`) samples that map with a hard step in a pass at a half to a quarter of the resolution, nearest-filtered and jittered per pixel, with nothing to resolve it over time. Isolate with `?light-air=0`, `?haze=0` and `?sheer=coverage`.
+
+### W7. Where full screen takes you
+
+"does it really make sense that we click full screen and arrive at the entranac,e why not show what sirui is doing, the most killer shot view of that time of the day".
+
+- Today full screen does not move the camera (`world-fullscreen.mjs` `enter()`, `fullscreenChanged` in the controller). A first visit is sent to the entrance by `wantsFirstArrival()` and `showFirstArrival()` (`config.entrance.firstVisit`, the `coastal-home-first-arrival` key in local storage, `arrival-view.mjs`).
+- What to build from: `routine.mjs` `resolveRoutine(config, date, preview)` and `routineRoom()` say where Sirui is at any minute; the "Back to Sirui" handler shows how to go there; the film already has a composed shot for most hours (`visitor-rail-shots.mjs` `visitorRailShots()`, for example training at minute 998, breakfast at 486, the desk at 736, the onsen at 1,295); rooms and walk places carry cameras in the manifest.
+
+### W8. The menu and the buttons
+
+![The Find your way menu](images/walkthrough-2026-12-06/08-find-your-way-menu.webp)
+![The Back, Walk and Jump buttons](images/walkthrough-2026-12-06/09-walk-buttons.webp)
+
+"nvaition manual can be imrpoved. silarly for other button."
+
+- Markup: `_includes/home/world_controls.liquid` (the immersive bar with exit, walk, jump, dive, lift and ladder; the status; `details.home-world-places` "Find your way"; the lab panel). Script: the controller builds the room buttons and handles their clicks, `syncVisitorNavigation()`, `world-fullscreen.mjs`, `visitor-rail-ui.mjs`. Styles: `_sass/_coastal-home.scss` (`.home-world-places`, `.home-world-immersive-bar`, `.home-world-exit`, `.home-world-walk`) and `_sass/_coastal-media.scss`. `navigation.mjs` is Sirui's own walking paths, not interface.
+- Found while looking: in the homepage card the status line wraps to six lines ("Watching / the / Pacific / 3:40 / pm · La / Jolla") because its column is squeezed by the buttons beside it.
+
+### W9. A cue while the look changes
+
+"also when trransiton, could be sublt loading, like when from differnt renderiung style".
+
+- The look buttons are `[data-world-drawing]`; the handler is in the controller (`chooseDrawing`, `showLook`); `print-look.mjs` `setLook` builds a look's passes the first time it draws; `paint-strokes.mjs` scatters its strokes on the CPU, in one task when the scene is still. Nothing marks the change today: the picture cuts.
+
+### W10 to W13. The tea garden, swimming, the speakeasy, the onsen
+
+![The onsen on its open mezzanine](images/walkthrough-2026-12-06/04-onsen-open-mezzanine.webp)
+
+"tea garden can also be further better design to be more zen and better and carefully decorated. and the current swming experience suck and the alchol bar/ speakeays can be imrpoved a lto and the hot spa room deosn't feel like it can actually do hotspa since it is not enclused, who do you heat the space up, i mean, it can be wooden and more glass on other side to expose the view, but physcially you got to heat up teh space".
+
+- **Tea garden (W10).** A sunken court about a metre below the terrace (floor `core_tea_garden_floor`, x −8.35 to −5.28, z 3.40 to 6.29), reached as the walk place `tea-garden`. Its furniture is `kitchen_garden__*` inside `room-kitchen.glb`: travertine deck, oak, a futon, a honey-ash tea table, a paper lantern, ferns, a celadon basin. Scripts: `bin/coastal_sunken_tea.py` `fit_sunken_tea()`, `bin/coastal_tea_landings.py`, `bin/fit_coastal_tea_planting_stone.py`, `bin/coastal_garden_refuge.py` (the lantern), `bin/coastal_breakfast_garden.py`. It is not the hinterland's creek and koi pond (`bin/coastal_water_garden.py`).
+- **Swimming (W11).** The pool is `bin/coastal_estate_outdoors.py` `build_pool()` (`manifest.infinityPool`: 10.8 by 4.75 m, 1.35 m deep, zones for swimming, a sun shelf, entry and sitting). In the browser: `infinity-pool.mjs`, `pool-geometry.mjs`, `pool-stroke.mjs`, `pool-activity.mjs`, `pool-splash.mjs`, `pool-impact.mjs`; the sea is `pacific-diving.mjs`, `pacific-underwater.mjs` and `environment.mjs` `updateUnderwater`; the walker's side is in `walk-controls.mjs`. Underwater the visitor's body is hidden and there are no strokes: you glide as a camera.
+- **Speakeasy (W12).** Destination `speakeasy`, under the study. Scripts: `bin/coastal_listening_bar.py` and `coastal_listening_{joinery,finishes,loggia,roundel,settee,materials}.py`, `coastal_supper_gallery.py`, `coastal_cliff_lift.py`. Shell `core_speakeasy_*`; furniture in `detail-listening-bar.glb`. Lamps on the "listening" schedule (0.34 plus 0.57 times darkness). See also item 4 below.
+- **Onsen (W13).** The tub stands raised on the open upper floor (`onsen_water` x 2.31 to 4.03, y 3.0, z 10.32 to 12.04), fenced only by cedar blades (`onsen_privacy`), the room screens and a noren (`bin/coastal_onsen_noren.py`), under a light well (`bin/coastal_lightwell.py`). A hot bath in an open mezzanine would lose its heat to the whole house. In the browser: `onsen-water.mjs`, `onsen-noren.mjs`, `steam-volume.mjs`.
+
+### W14. The gym screen
+
+![The gym panel](images/walkthrough-2026-12-06/10-gym-panel.webp)
+![The gym screen in Brushwork](images/walkthrough-2026-12-06/11-gym-screen-in-brushwork.webp)
+
+"teh gym screen interface should be simplied since the data update is not so frequent as i have to give you screenshot and screen look a bit off in differnt render style".
+
+- The numbers are in the manifest's `training` key and change only when he sends a screenshot of his training app. The panel is `gym-dashboard.mjs` `createGymDashboard`, styled in `_sass/_home.scss`; the wall screen is a canvas drawn by `drawTrainingScreen` and hung by `gym-props.mjs` `createTrainingScreen`. No drawn look treats the screen specially, so it stays a dark photographic dashboard with tiny text inside a drawing.
+- The brief: keep what stays true for weeks, state the rest as dated fact or drop it; a wall screen that reads from across the room; one rendering of it per look.
+
+### W15. The far view, and detail that pops in
+
+![The far view](images/walkthrough-2026-12-06/12-far-view-slab.webp)
+
+"quality like this can be further imrpoved, and mayhbe for 3d, we could also have progressively laoding, so there is not jarring suddenly filing of detials?"
+
+- Loading order (`initialize` in the controller): the manifest, the shell and the coast, every room and the avatar, the first frame; then detail files by nearness (`approachDetail`), and `loadCoast`, `revealCoast`, `attachFlora`, `attachHinterland`, which all switch `visible` on with no fade. `test/coastal-stream-reveal.test.mjs` reads those functions' source.
+- The flat block of land is `coast()` in `bin/coastal_section.py` (`core_carved_mainland`, `coast_continuous_cliff_foundation`; x −36 to 76, bottom at −8.4). The land beyond is `hinterland.glb` (`bin/coastal_hinterland.py`, 1.4 km across), which only streams on the first outside or overview visit; the screenshot was probably taken before it arrived. Beyond that `far-field.mjs` ray-marches a 32 km map at 320 texels, which may be the flat brown triangle (not checked). `camera.mjs` `farView()` sets fog and the far plane (300 to 440 m).
+
+### W16. Hard colour edges on the pages in the drawn looks: done
+
+![The research panel against the look's paper](images/walkthrough-2026-12-06/13-research-panel-against-look-paper.webp)
+![The top band of the footer coast](images/walkthrough-2026-12-06/14-footer-coast-top-band.webp)
+
+"wow, this sharp color transition is also super ugly"; "IN CERTAIN style, there is too sharp of a transition".
+
+- Cause: the drawn looks retint the page and its containers (`_sass/_coastal-media.scss`, the `html[data-art-style]:not(realistic)` block) but cards, the research sketch's own painted ground and the footer shore's sky kept the hour's white, or blue-grey at night.
+- Fixed in `1d34b5715`: cards and raised surfaces mix from the look's sheet; `assets/js/research-motion.js` resolves `var()` and `color-mix()` values through the page before painting, as does `assets/js/footer-coast/scene.mjs`; the shore's top third fades into the paper (`_sass/_footer-coast.scss`), which also covers the still poster's baked sky; the shore follows a look changed on an open page. Checked in six looks at 3:40 pm and 9:30 pm, still and animated, on eight routes.
+- Left for a decision: project images sit on white frames that glare in the dark theme and on tinted looks, photoreal included (`_components.scss` project card media and `.project-case-media`, `_glass.scss`, `_revamp-device.scss`); tinting the frames would leave the figures' own white backgrounds floating. In light mode cards are now close to the paper and are set apart mostly by border and shadow; the mix strengths (82% by day, 56% at night) are a first choice.
+
+### W17 and W18. The mug and the spill
+
+"coffee mug illsutreation look off, can be imrpoved"; "the coffee spill physcial of both fluid interaction on the table and other paperly material could be more realisitic, and maybe extra fluid un over the table and drip etc."
+
+- The desk is `assets/js/home-desk/`: `desk.mjs` (the stage and its two views), `mug.mjs` (the drawn mug, the pour, the puddle as a field of blobs drawn by a shader, the dry ring), `mug-physics.mjs` (how much a tilted mug holds, slosh), with sounds in `assets/js/sound/gesture-foley.mjs` and tests in `test/home-desk-mug.test.mjs`.
+- Known weak points: at rest the mug is seen from straight above, so it is a circle with a handle and its face cannot be read; the coffee's surface is flat colour; the puddle ignores the paper slips (coffee should soak into paper with a feathered edge and stay beaded on the desk); nothing reaches the desk's edge.
+
+### Before changing the house's geometry
+
+The house is `artwork/coastal-home/coastal-home.blend`, edited by about a hundred scripts in `bin/` that each pin the hash of the file they expect. `bin/build_coastal_home.py` from scratch would not reproduce it and `bin/refresh_coastal_gym.py` is stale: never run either. Write a new pinned script against the current file. The worked example is "Reproduce" in `artwork/coastal-home/reviews/garden-refuge-2026-11-13/README.md`:
+
+1. Run the new script with Blender 4.5 against the `.blend`.
+2. `bin/bake_coastal_light.py` for the changed prefixes (ambient occlusion and bounce into vertex colour).
+3. Export the changed GLB with `bin/optimize_coastal_exports.py --only=<name> --active-geology-ao` through `bin/coastal_geology_export_custody.py`; if shell or detail objects changed, re-pack with `bin/pack_coastal_streamed_models.py` and `bin/update_coastal_streamed_manifest.py`.
+4. `bin/build_coastal_perch_support.py` (a test pins the `.blend` hash).
+5. The overlap audits, native and delivered, then `bin/summarize_coastal_overlaps.py` with `--before=`.
+6. The static light bake and the loading sketch check against a running preview.
+7. All three test suites.
+
+Limits a redesign has to respect: the stair route has 61 stations, a 2.2 m width, a 0.28 m going and headroom of 2.05 m or more in `test/coastal-interior.test.mjs`; Sirui and the other figures walk `navigation.stairs` through the upper link and the first flight to the foyer; walking colliders are derived in the browser from the delivered meshes (`colliders.mjs`: body radius 0.24 m, height 1.75 m, step 0.46 m), and decoration that should not block needs `walk: "through"` in its extras; the camera's collision grid lives in the manifest and has to be regenerated; the first scene must stay under 4 MiB (`test/test_coastal_assets.py`); the static light bake is within half a percent of its triangle ceiling.
+
 ## December 6, 2026 hand-over: homepage desk, glass panel, Style strip (Claude, PC)
 
 Sirui asked for these on December 6. All of it is on `main`; the usage limit ended the session before the full checks, so read "Not yet checked" before trusting it.
@@ -22,20 +240,6 @@ Not yet checked (next agent, either machine):
 5. Interaction, theme and sound Playwright tests have not been re-run since `assets/js/home.js`, `assets/js/theme.js` and the foley changed.
 6. The music itself is untouched. Sirui asked to improve audio and music for the page; only interaction sounds were added.
 7. Visual checkpoints CI has been red since November 22. The cause has not been investigated.
-
-Everything open on Sirui's site, in priority order, for any model on any machine. Started by Claude (Opus 5.5) on November 17, 2026. Keep it current: whoever works an item updates its **State**, adds what was learned under **Progress**, ticks what is done, and commits.
-
-**Read first.** AGENTS.md, then `docs/creative-direction.md` (who does what, the reference works with links, and the briefs). Sirui's own words for every request are in `docs/november-2026-takeover.md`, "What Sirui has asked for"; where a brief and his words disagree, his words win. The mood is calm and beautiful, never eerie. Verify in the browser yourself before showing him anything, and never show him a broken capture.
-
-**Machines.**
-
-- **PC.** The desktop has the RTX 3080 Ti. Performance comparisons made there retain that hardware baseline. Native authoring and reference renders also run on the laptop.
-- **Laptop.** Codex on GPT-6.2 Astra leads here with local Blender 4.5.9, CPU Cycles, Intel Arc WebGL and Playwright. Reserve the desktop for like-for-like RTX measurements and large overnight renders.
-- Never rent cloud GPUs (Sirui, November 15). Each machine keeps its own Google Analytics key in its Downloads folder.
-
-**Direction, November 19.** Sirui placed creative direction and development of the whole site with Codex on GPT-6.2 Astra. Sol can support mechanical work. The lead judges concepts against his references, implements them and checks what visitors actually see. [Design process](creative-direction.md#from-a-visitor-view-to-a-playable-design).
-
-**Images.** Original concepts, material studies, prompts and same-view playable frames are in the [coastal concept archive](../artwork/concepts/coastal-home/2026-11-19/prompts.md). Earlier review images remain in `docs/images/`. Other designers’ work is linked at its source.
 
 ## What remains
 
