@@ -257,6 +257,52 @@ The house is `artwork/coastal-home/coastal-home.blend`, edited by about a hundre
 
 Limits a redesign has to respect: the stair route has 61 stations, a 2.2 m width, a 0.28 m going and headroom of 2.05 m or more in `test/coastal-interior.test.mjs`; Sirui and the other figures walk `navigation.stairs` through the upper link and the first flight to the foyer; walking colliders are derived in the browser from the delivered meshes (`colliders.mjs`: body radius 0.24 m, height 1.75 m, step 0.46 m), and decoration that should not block needs `walk: "through"` in its extras; the camera's collision grid lives in the manifest and has to be regenerated; the first scene must stay under 4 MiB (`test/test_coastal_assets.py`); the static light bake is within half a percent of its triangle ceiling.
 
+## December 7: the homepage desk, second pass
+
+Sirui looked at the December 6 desk and asked for a different order of events. His words, with two screenshots (the open desk with a small player card in the corner of a wide, empty mat; the closed hero with the mug seen from above sitting over the end of the "Design loop" slip):
+
+> also, coffee mug moving and clcik on vinyl sounds is anoying, plz make sure the sound and musci design is great, and itertaively imrpove. also, feel like on lcick on vynl shopuld also play the music instead of haivng to clik album play, also the album ui part can be a bit large, feeel like space wasted there. also, mayhbe on hover, we don't jump to 3d that fast, maybe on hover, first transition into a vynl disk and we can click that is slightly having a 3d feeling? and then, intially, we still just have coffee stain, and only when ppl click vynl disk to start palying we entering 3d, and see the coffee mug? that feel more natural than a weird coffee mug hanging there
+
+### The list
+
+| Item | What he asked                                                                                           | State                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| H1   | At rest, only the coffee stain. No mug "hanging there"                                                  | Being built, `work/hero-flow-20261207`                                                                                       |
+| H2   | Hover does not jump to the desk: the portrait first becomes a vinyl disc with a slight feeling of depth | Being built, same branch                                                                                                     |
+| H3   | A click on the vinyl plays the music and opens the desk; the mug arrives then                           | Being built, same branch                                                                                                     |
+| H4   | The album card is small in a wide empty desk ("space wasted there")                                     | Being built, same branch. Read as "make it larger"; if he meant it is too large, the size is two or three custom properties  |
+| H5   | The mug-moving sound and the click on the vinyl are annoying                                            | Being built, `work/site-sound-20261207`                                                                                      |
+| H6   | "make sure the sound and musci design is great, and itertaively imrpove"                                | Started on the same branch: rules, measurements, and a hidden page where he can listen. The music itself still needs his ear |
+
+### The design: three beats
+
+The hero tells one small story, and each beat adds one thing. Nothing from a later beat shows early.
+
+- **Beat 0, at rest.** The portrait, the two slips, and a dried coffee ring where the mug will later stand. No mug, no mug button, and nothing fetched for the desk.
+- **Beat 1, hover or focus (first tap on a touch screen).** After about 90 ms of intent, the portrait cross-fades into the current record over about 320 ms. Only the disc changes: it lifts a little and leans up to 7 degrees toward the pointer, with a play mark on its label. No console, no tilt, no mug, no sound. It returns to the portrait when the pointer leaves.
+- **Beat 2, a click on the disc (Enter or Space; second tap).** In the same gesture the track starts and the desk opens in a staged second: the tilt, the turntable and tone arm, the album card, the slips as paper, and last the mug, set down on its own ring without a sound. A click on the disc then pauses and plays. The desk stays open when the pointer leaves. Escape closes it; a click outside closes it only when nothing is playing. On close the mug lifts away and the stain remains.
+- With reduced motion each change is a short cross-fade into the final pose.
+
+Decisions that were mine, not his, so they can be changed without re-asking him: two taps on touch (so a face tapped by accident does not start music); the desk staying open while music plays; the mug arriving last; the play mark on the label.
+
+### Sound: the rules this pass works by
+
+What made the two sounds: a click on the opener played the sitewide press ("latch", three modes up to 1790 Hz, on every button) and then an "open" cue, because the button carries `aria-expanded`, and then the music; the mug played a bright ceramic knock (modes up to 4350 Hz) when lifted and again when set down.
+
+1. The thing that starts music is silent. The music is the answer to the click. (`data-sound="none"` on a control.)
+2. A sound belongs to something a visitor can see happen: none for a hover, an arrival or a departure.
+3. Contact sounds are felt more than heard: well under the music, short, and dark, with nothing ringing between 2 and 5 kHz.
+4. One gesture, one sound.
+5. Nothing starts or stops abruptly: records fade in and out.
+
+Nobody building this can hear. So every sound is rendered offline and measured (`bin/render_site_sound.cjs`: peak, level, centroid, energy above 2 kHz, decay, attack) before and after, and the pass ends with a hidden page where each sound can be played, old beside new. That page is how "iteratively improve" works: he listens for two minutes and says which are still wrong.
+
+### Where it is
+
+- Briefs, as given to the builders (PC only): `C:/dev/site-takeover-worktrees/tools/notes/hero-flow-brief-20261207.md` and `site-sound-brief-20261207.md`. They hold the acceptance pictures and numbers.
+- Branch order at the merge: `work/mug-spill-20261206` (the spill, W17 and W18), then `work/hero-flow-20261207` (cut from it), then `work/site-sound-20261207` (cut from `main`; it meets the hero branch only through `data-sound="none"`).
+- Not started: an ear check of the four recordings and the five page soundtracks (item 8 below); a needle-touch texture under the first second of a record, as an option on the listening page; the dried ring of a spill staying on the flat page for the rest of a visit.
+
 ## December 6, 2026 hand-over: homepage desk, glass panel, Style strip (Claude, PC)
 
 Sirui asked for these on December 6. All of it is on `main`; the usage limit ended the session before the full checks, so read "Not yet checked" before trusting it.

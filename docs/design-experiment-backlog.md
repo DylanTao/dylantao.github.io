@@ -21,6 +21,50 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 
 ## Current And Deferred Experiments
 
+### December 7: graphite and one orange
+
+- **Hypothesis:** On the reading pages the six looks change only the paper tint and the heading face, so a visitor who picks "Graphite noir" gets the ordinary blue interface on grey paper. If the pencil look commits to one idea, a page drawn in graphite whose only colour is the orange, it becomes the clearest statement of the site's identity instead of a tinted copy.
+- **Route:** Home first, under `html[data-art-style="pencil"]` only. The look is opt-in, so no visitor meets it without choosing it.
+- **Reference and licensing:** Diagram Design (Cathryn Lavery) for rationing one accent to one or two things a figure; Hallmark for "one thing a page is remembered by"; Frontend Slides for committing a style to a single visual thesis. Principles only. The site's own rule that orange is identity, and Sirui's "no cheap filters". All drawing is ours.
+- **Visitor benefit:** The look they chose is visibly a different drawing of the same place, and the orange reads as the sun it stands for.
+- **Budget:** CSS tokens for one look, no new requests. Links and controls move from the hour's accent to ink, so state must be carried by weight, underline and tone, and every pair must pass the contrast contract in all four hours. The portrait needs a real graphite drawing made on the PC; a CSS grayscale is only a stand-in and must not ship as the answer.
+- **Status:** `prototype`. The token part is built, for all five drawn looks and not only graphite: filled buttons, chips, the selected tab and soft edges now take each look's ink (`_sass/_coastal-media.scss`, the shared look rule). Graphite's filled controls are inked (graphite fill, paper text; chalk by night), because a grey tonal button read as switched off. Photoreal is untouched, checked pixel for pixel on the nav, the buttons and the label. Still an idea: the graphite portrait, and whether links in graphite should be carried by weight and underline alone.
+- **Evidence:** December 7 captures of home, a project page and publications in all six looks at noon showed the same blue buttons, chips and links in every look (`sheet_looks_home.png`, `sheet_looks_project.png` in the December 7 critique folder on the PC). After the change, measured from captures of home at noon and evening in the five looks: the filled button's text is 6.0:1 to 8.4:1 against its fill (before, 5.3:1 to 6.4:1) and the selected tab 6.4:1 to 11.5:1. Before beside after: [`look-ink-controls.png`](design-reviews/2026-12-07/look-ink-controls.png). Known tension: in the Brushwork look the ink is a rust close to the orange, so the identity dot is less distinct there.
+- **Sirui decision:** Not yet shown to him.
+- **Revisit trigger:** His read of the before-and-after sheet; then the graphite portrait.
+
+### December 7: plain-word labels
+
+- **Hypothesis:** The small tracked capitals in a monospace face above headings ("THESIS THREAD", "DESIGN LENS", "MOVES") came from Stripe as a pattern. The home page carries about sixteen of them, and some are under 11 px. Two of the ten skills studied on December 7 name this exact form as what every generated page now does. Labels in the body face, in sentence case, one step smaller than body, with the orange dot kept where it marks a section, should read calmer and more like a person wrote them. Labels that carry no fact their heading lacks should go.
+- **Route:** Home, then the label styles sitewide (58 `text-transform: uppercase` declarations across 12 Sass files).
+- **Reference and licensing:** Hallmark's eyebrow test and its ban on tracked-capital labels; Taste Skill's sentence-case rule. Principles only.
+- **Visitor benefit:** Fewer things shout; the headings lead; nothing a visitor must read is under 12 px.
+- **Budget:** A token for label case, tracking and family so the decision is one line and reversible. Monospace stays for code-like strings, dates and counts. No copy changes except deleting labels that fail the eyebrow test, each listed for review.
+- **Status:** `idea`.
+- **Evidence:** December 7 captures; the type census from `bin/lab_audit.cjs` once it lands.
+- **Sirui decision:** Not yet shown to him. He said on December 6 that the selected publications' text hierarchy was "a bit too busy".
+- **Revisit trigger:** A before-and-after sheet of the home page with the token switched, in light and dark.
+
+### December 7: a labelled section rail on wide screens
+
+- **Hypothesis:** On a 2560 px screen the home page's section rail sits alone at the far left as a pale pill with seven ticks at roughly 1.2:1 against the page. It is wayfinding nobody can find. With the room a wide screen has, the rail can show its section names at rest, in the metadata role, with ticks at 3:1 or more.
+- **Route:** Home at 1600 px and wider; the collapsed rail below that keeps its shape with ticks that pass 3:1.
+- **Reference and licensing:** Scroll World's quiet route rail of labelled dots; WCAG 1.4.11 for the contrast of meaningful marks. Principle only.
+- **Visitor benefit:** A six-thousand-pixel page shows where you are and what is ahead without hovering.
+- **Budget:** CSS only; ordinary links; keyboard reachable; no scroll listening beyond what the rail already does.
+- **Status:** `idea`.
+- **Evidence:** `crop_rail.png` in the December 7 critique folder on the PC.
+- **Sirui decision:** Not yet shown to him.
+- **Revisit trigger:** The next sitewide pass on wide screens.
+
+### December 7: a field-note stamp, his hand, and the looks written down
+
+Three smaller ideas from the same study, kept together until one is picked up.
+
+- **A field-note stamp.** In the "Field notes" look, a margin note on each reading page with the place, the hour and the tide, from the La Jolla clock the site already keeps. One persistent mark makes every page feel like the same notebook (after the corner note in one of Frontend Slides' templates). Budget: text only, the metadata role, hidden from the accessibility tree if it repeats what the page says. Status `idea`. Revisit when the Field notes look gets its next pass.
+- **His hand.** If the drawn looks gain a display voice, it should be lettering from Sirui's own handwriting, not a typeface chosen because another has become common. Four of the ten skills ban Inter; the heuristics refuse that reasoning, and this is what we would do instead. Needs a page of his handwriting. Status `idea`. Revisit when he supplies a sample.
+- **The looks written down.** One short contract for each look: the atmosphere in a sentence; paper, ink and accent, each with a value and a job; type; line and edge; what moves; its one signature; what to do and not do; known gaps (after Frontend Slides' design documents and Stitch's DESIGN.md). The words must be generated from, or checked against, the tokens so they cannot drift. Benefit: Codex, Opus and Fable describe a look the same way. Status `idea`. Revisit before the next look is added or when two models disagree about one.
+
 ### November 15: a key for the hour
 
 - **Hypothesis:** Sound that follows the hour and the visitor's own gestures makes the site feel made rather than assembled, the way its motion does, provided it is asked for, quiet, and never out of tune with itself.
