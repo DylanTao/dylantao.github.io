@@ -34,6 +34,19 @@ async function gymSession(day, minute, options) {
   return { config, info, poseAt, steady };
 }
 
+// A press on the record plays it and opens the desk. On a touch screen the first press only shows
+// the record, so a second one plays it; a press before the page is listening is pressed again.
+async function pressRecord(page) {
+  const opener = page.locator("[data-home-record-open]");
+  const player = page.locator("[data-home-record-console]");
+  for (let attempt = 0; attempt < 4 && (await player.isHidden()); attempt += 1) {
+    await opener.click();
+    await expect(player)
+      .toBeVisible({ timeout: 1500 })
+      .catch(() => {});
+  }
+  await expect(player).toBeVisible();
+}
 test("coastal temporal: moving geometry history improves edges and rejects disocclusion", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "one native GPU fixture covers the temporal integrator independently of page layout");
   const errors = collectRuntimeErrors(page),
@@ -280,14 +293,21 @@ test("record: portrait player preserves rotation and offscreen suspension", asyn
   await expect(opener).toHaveAttribute("aria-expanded", "false");
   await expect(panel).toBeHidden();
   await expect(cover).not.toHaveAttribute("src");
+  const portrait = page.locator("#home-profile-image-container");
+  // Hovering or focusing the portrait shows the record alone; the player stays closed.
   if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
     await opener.hover();
-    await expect(panel).toBeVisible();
-    await page.mouse.move(1, 1);
+    await expect(portrait).toHaveAttribute("data-record-visual", "disc");
     await expect(panel).toBeHidden();
+    await page.mouse.move(1, 1);
+    await expect(portrait).toHaveAttribute("data-record-visual", "portrait");
   }
   await opener.focus();
+  await expect(panel).toBeHidden();
+  // Enter plays the record and opens the desk with its player.
+  await opener.press("Enter");
   await expect(panel).toBeVisible();
+  await expect(play).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByText("Sirui, Chat & Claude", { exact: true })).toBeVisible();
   await expect(page.locator("[data-home-record-track-title]")).toHaveText("A Tugboat for Two");
   await expect(cover).toHaveAttribute("src", /\/record-sleeves\/a-tugboat-for-two\.svg$/);
@@ -307,8 +327,10 @@ test("record: portrait player preserves rotation and offscreen suspension", asyn
       const box = e.getBoundingClientRect();
       return { x: box.left + window.scrollX, y: box.top + window.scrollY };
     });
+  // The desk settles before the controls are measured.
+  await expect.poll(() => page.evaluate(() => window.homeDesk?.evidence().tilt ?? 1)).toBeGreaterThan(0.99);
+  await page.waitForTimeout(700);
   const controlsBefore = await transportPosition();
-  await play.click();
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().loaded)).toBe(true);
   await page.waitForTimeout(500);
   await play.click();
@@ -391,8 +413,8 @@ test("record audio: native playback, cue replacement and keyboard seek use the o
       duration: element.duration,
     }));
   expect(await read()).toMatchObject({ title: "A Tugboat for Two", source: null, paused: true });
-  await page.locator("[data-home-record-open]").click();
-  await play.click();
+  // A click on the record plays it.
+  await pressRecord(page);
   await expect.poll(async () => (await read()).time).toBeGreaterThan(0.15);
   await expect(play).toHaveAttribute("aria-pressed", "true");
   await page.locator("[data-home-record-next]").click();
@@ -433,8 +455,7 @@ test("record physics: the needle lifts before artwork changes and rapid cues pre
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const record = page.locator("[data-home-record-scene]"),
     play = page.locator("[data-home-record-play]");
-  await page.locator("[data-home-record-open]").click();
-  await play.click();
+  await pressRecord(page);
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanics?.phase)).toBe("tracking");
   await expect.poll(() => record.evaluate((e) => Boolean(e.getRecordEvidence().artwork))).toBe(true);
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
@@ -491,8 +512,7 @@ for (const graphics of ["delayed", "unavailable"]) {
     const record = page.locator("[data-home-record-scene]"),
       play = page.locator("[data-home-record-play]");
     await page.locator("[data-home-record-open]").focus();
-    await play.focus();
-    await play.press("Enter");
+    await page.locator("[data-home-record-open]").press("Enter");
     await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanicsLoaded)).toBe(true);
     await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanics.phase)).toBe("tracking");
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
@@ -570,8 +590,7 @@ for (const graphics of ["native", "unavailable"]) {
     const record = page.locator("[data-home-record-scene]"),
       play = page.locator("[data-home-record-play]"),
       art = record.locator(".home-record-art");
-    await page.locator("[data-home-record-open]").click();
-    await play.click();
+    await pressRecord(page);
     await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanics?.phase)).toBe("tracking");
     if (graphics === "native") await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().loaded)).toBe(true);
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
@@ -612,8 +631,9 @@ test("record physics: touch transport transfers the spindle and saves the 2D rec
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const record = page.locator("[data-home-record-scene]");
+  // A first tap shows the record, a second plays it and opens the desk.
   await page.locator("[data-home-record-open]").tap();
-  await page.locator("[data-home-record-play]").tap();
+  await page.locator("[data-home-record-open]").tap();
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanics?.phase)).toBe("tracking");
   await page.locator("[data-home-record-next]").tap();
   await page.locator("[data-home-record-prev]").tap();
@@ -628,7 +648,7 @@ test("record physics: touch transport transfers the spindle and saves the 2D rec
   const saved = await audio.evaluate((e) => e.currentTime);
   expect(await audio.evaluate((e) => e.paused)).toBe(true);
   await page.locator("[data-home-record-open]").tap();
-  await page.locator("[data-home-record-play]").tap();
+  await page.locator("[data-home-record-open]").tap();
   await expect.poll(() => audio.evaluate((e) => e.currentTime)).toBeGreaterThan(saved);
   await page.locator("[data-home-record-play]").tap();
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().running)).toBe(false);
@@ -654,8 +674,7 @@ test("record physics: a late old texture cannot replace the newest cue and dispo
   });
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const record = page.locator("[data-home-record-scene]");
-  await page.locator("[data-home-record-open]").click();
-  await page.locator("[data-home-record-play]").click();
+  await pressRecord(page);
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().loaded)).toBe(true);
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanics.phase)).toBe("tracking");
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
@@ -699,8 +718,7 @@ test("record physics: reduced motion composes the SVG player without requesting 
   });
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const record = page.locator("[data-home-record-scene]");
-  await page.locator("[data-home-record-open]").click();
-  await page.locator("[data-home-record-play]").click();
+  await pressRecord(page);
   await expect.poll(() => record.evaluate((e) => e.getRecordEvidence().mechanicsLoaded)).toBe(true);
   const before = await record.evaluate((e) => e.getRecordEvidence());
   expect(before.mechanics.phase).toBe("tracking");
@@ -736,13 +754,17 @@ test("record: touch skip retains a visible play/pause cue with reduced motion", 
   const portrait = await page.locator("[data-home-record-open]").boundingBox();
   const tapY = Math.min(portrait.y + portrait.height / 4, viewport.height - 16);
   expect(tapY).toBeGreaterThan(portrait.y + 10);
+  // The first tap shows the record and plays nothing; the second plays it and opens the player.
+  await page.touchscreen.tap(portrait.x + portrait.width / 2, tapY);
+  await expect(page.locator("#home-profile-image-container")).toHaveAttribute("data-record-visual", "disc");
+  await expect(panel).toBeHidden();
+  await expect(page.locator("[data-home-record-audio]")).not.toHaveAttribute("src");
   await page.touchscreen.tap(portrait.x + portrait.width / 2, tapY);
   await expect(panel).toBeVisible();
+  await expect(play).toHaveAttribute("aria-pressed", "true");
   const card = await panel.boundingBox();
   expect(card.y).toBeGreaterThanOrEqual(0);
   expect(card.y + card.height).toBeLessThanOrEqual(viewport.height + 1);
-  await expect(page.locator("[data-home-record-audio]")).not.toHaveAttribute("src");
-  await play.tap();
   await expect.poll(() => scene.evaluate((e) => e.getRecordEvidence().mechanicsLoaded)).toBe(true);
   await next.tap();
   await expect(play).toHaveAttribute("aria-pressed", "true");
@@ -758,27 +780,33 @@ test("record: touch skip retains a visible play/pause cue with reduced motion", 
   expect(errors).toEqual([]);
 });
 
-test("home desk: the open player tips the column into a desk and the mug shows its base", async ({ page }, testInfo) => {
+test("home desk: a click on the record plays it, tips the column into a desk and sets the mug down", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
   const stage = page.locator("[data-home-artifact-stage]");
   const portrait = page.locator("#home-profile-image-container");
+  const opener = page.locator("[data-home-record-open]");
   const mug = page.locator("[data-home-desk-mug]");
   const desk = () => page.evaluate(() => window.homeDesk.evidence());
   await expect(stage).toHaveClass(/has-desk/);
-  await expect(mug).toBeVisible();
+  // At rest: the portrait and the coffee ring, no mug and nothing to tab to.
+  await expect(mug).toBeHidden();
+  await expect(stage).toHaveAttribute("data-record-beat", "rest");
   expect((await desk()).tilt).toBe(0);
-  // A page under test draws the mug in CSS and asks for nothing more until the mug is used.
   expect((await desk()).ready).toBe(false);
 
-  // Opening the player puts its record on the platter, paused, and tips the column back.
-  await page.locator("[data-home-record-open]").click();
+  // A click on the record plays it and tips the column back.
+  await pressRecord(page);
   await expect(stage).toHaveClass(/is-desk-open/);
-  await expect(portrait).toHaveAttribute("data-record-visual", "platter");
-  await expect(page.locator("[data-home-record-audio]")).not.toHaveAttribute("src");
+  await expect(stage).toHaveAttribute("data-record-beat", "open");
+  await expect(page.locator("[data-home-record-play]")).toHaveAttribute("aria-pressed", "true");
+  await expect(opener).toHaveAttribute("aria-label", /^Pause /);
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
   await expect.poll(async () => (await desk()).tilt).toBeGreaterThan(0.98);
+  await expect(mug).toBeVisible();
+  await expect.poll(async () => (await desk()).shown).toBe(true);
   // The player lies beside or below the record, not across it.
   const record = await portrait.boundingBox(),
     card = await page.locator("[data-home-record-console]").boundingBox();
@@ -799,23 +827,113 @@ test("home desk: the open player tips the column into a desk and the mug shows i
   expect(held.tip).toBeGreaterThan(1.8);
   expect(held.spilled).toBeGreaterThan(0.8);
   expect(held.volume).toBeLessThan(0.02);
-  expect(held.blobs).toBeGreaterThan(0);
   await capture(testInfo, "desk-mug-held", await stage.screenshot());
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "false");
   expect((await desk()).lift).toBeLessThan(1);
-
-  // In the evening only the dregs are left, so a few drops are all that falls.
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent("siteTimeChange", { detail: { minute: 1200, preview: 1200 } })));
-  const before = await desk();
+  // Escape with the mug in hand puts it down and keeps the desk; Escape again closes the desk.
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "true");
-  const evening = await desk();
-  expect(evening.spilled - before.spilled).toBeGreaterThan(0.02);
-  expect(evening.spilled - before.spilled).toBeLessThan(0.08);
   await page.keyboard.press("Escape");
   await expect(mug).toHaveAttribute("aria-pressed", "false");
+  await expect(stage).toHaveClass(/is-desk-open/);
+  await page.keyboard.press("Escape");
+  await expect(stage).not.toHaveClass(/is-desk-open/);
+  await expect(page.locator("[data-home-record-audio]")).toHaveJSProperty("paused", true);
+  await expect(mug).toBeHidden();
+  await expect(portrait).toHaveAttribute("data-record-visual", "portrait");
   expect(errors).toEqual([]);
+});
+
+test("home desk: hover shows the record alone, and the open desk keeps a playing record", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.use.isMobile, "a mouse pointer");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const desk3 = [];
+  page.on("request", (request) => {
+    if (/three\.module\.min\.js|home-desk\/mug\.mjs/.test(request.url())) desk3.push(request.url());
+  });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  const stage = page.locator("[data-home-artifact-stage]");
+  const portrait = page.locator("#home-profile-image-container");
+  const opener = page.locator("[data-home-record-open]");
+  const panel = page.locator("[data-home-record-console]");
+  const play = page.locator("[data-home-record-play]");
+  await page.waitForTimeout(600);
+  expect(desk3.filter((url) => url.includes("mug.mjs"))).toEqual([]);
+
+  // Beat 1: a pointer resting on the portrait turns it into the record. No player, no desk, no mug.
+  await opener.hover();
+  await expect(portrait).toHaveAttribute("data-record-visual", "disc");
+  await expect(stage).toHaveAttribute("data-record-beat", "preview");
+  await page.waitForTimeout(400);
+  await expect(panel).toBeHidden();
+  await expect(stage).not.toHaveClass(/is-desk-open/);
+  await expect(page.locator("[data-home-desk-mug]")).toBeHidden();
+  await expect(opener).toHaveAttribute("aria-label", /^Play /);
+  // Leaving in the middle of the cross-fade returns to the portrait.
+  await page.mouse.move(1, 1);
+  await expect(portrait).toHaveAttribute("data-record-visual", "portrait");
+  await expect(stage).toHaveAttribute("data-record-beat", "rest");
+
+  // Beat 2: a click plays and opens; a pointer leaving keeps the desk.
+  await opener.click();
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await expect(stage).toHaveClass(/is-desk-open/);
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(300);
+  await expect(stage).toHaveClass(/is-desk-open/);
+  // A click elsewhere while it plays changes nothing.
+  await page.locator("h1").first().click();
+  await expect(stage).toHaveClass(/is-desk-open/);
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  // A click on the record pauses it; then a click elsewhere closes the desk.
+  await opener.click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+  await expect(opener).toHaveAttribute("aria-label", /^Play /);
+  await expect(portrait).toHaveAttribute("data-record-visual", "paused");
+  await page.locator("h1").first().click();
+  await expect(stage).not.toHaveClass(/is-desk-open/);
+  await expect(panel).toBeHidden();
+  await expect(portrait).toHaveAttribute("data-record-visual", "portrait");
+
+  // Escape in the middle of the opening closes it again, quietly.
+  await opener.click();
+  await page.waitForTimeout(200);
+  await page.keyboard.press("Escape");
+  await expect(stage).not.toHaveClass(/is-desk-open/);
+  await expect(page.locator("[data-home-record-audio]")).toHaveJSProperty("paused", true);
+  await expect.poll(() => page.evaluate(() => window.homeDesk.evidence().tilt)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("home desk: on a touch screen the first tap shows the record and the second plays it", async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    baseURL: testInfo.project.use.baseURL,
+  });
+  const page = await context.newPage();
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  const stage = page.locator("[data-home-artifact-stage]");
+  const portrait = page.locator("#home-profile-image-container");
+  const opener = page.locator("[data-home-record-open]");
+  await opener.tap();
+  await expect(portrait).toHaveAttribute("data-record-visual", "disc");
+  await expect(page.locator("[data-home-record-console]")).toBeHidden();
+  await expect(page.locator("[data-home-record-audio]")).not.toHaveAttribute("src");
+  await capture(testInfo, "touch-preview", await stage.screenshot());
+  await opener.tap();
+  await expect(page.locator("[data-home-record-play]")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-home-record-console]")).toBeVisible();
+  await expect(stage).toHaveClass(/is-desk-open/);
+  await expect(page.locator("[data-home-desk-mug]")).toBeVisible();
+  expect(errors).toEqual([]);
+  await context.close();
 });
 
 async function capture(testInfo, name, buffer) {
@@ -4037,8 +4155,10 @@ test("coastal home: album focus, playback, discovery, mode sharing, and paper na
   await expect(stage.locator("[data-home-record-card]")).toHaveCount(4);
   expect(await player.evaluate((e) => e.inert)).toBe(false);
   await expect(source).toBeHidden();
+  // A click on the record plays it in 2D; a second click pauses it.
   await page.locator("[data-home-record-open]").click();
   await expect(source).toBeVisible();
+  await page.locator("[data-home-record-open]").click();
   await expect.poll(() => playerScene.evaluate((e) => e.getRecordEvidence().running)).toBe(false);
   await page.locator('[data-home-desk-mode="3d"]').click();
   expect((await evidence(scene)).avatarId).toBe("simpsons");

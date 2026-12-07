@@ -230,6 +230,7 @@
         setVisible() {},
         setPlaying() {},
         setDrag() {},
+        setArm() {},
         pulse() {},
         dispose() {},
       };
@@ -260,6 +261,8 @@
     let inViewport = true;
     let lastFrameTime = 0;
     let recordMotion = null;
+    // The tone arm belongs to the turntable: a record only shown (beat 1) is the disc alone.
+    let armShown = true;
     const textureCache = new Map();
 
     const render = () => {
@@ -280,6 +283,7 @@
         }
       }
       if (!renderer || !scene || !camera) return;
+      if (armGroup) armGroup.visible = armShown;
       renderer.render(scene, camera);
     };
 
@@ -796,6 +800,11 @@
         container.classList.toggle("is-playing", isPlaying);
         scheduleRender();
       },
+      setArm(nextShown) {
+        if (armShown === Boolean(nextShown)) return;
+        armShown = Boolean(nextShown);
+        render();
+      },
       setDrag(x, tilt) {
         container.style.setProperty("--record-drag-x", `${x.toFixed(2)}px`);
         container.style.setProperty("--record-drag-tilt", `${tilt.toFixed(2)}deg`);
@@ -1026,16 +1035,23 @@
     let pendingRecordAdvance = 0;
     let recordIntentRevision = 0;
     let isPreviewing = false;
-    let isRecordPlayerPinned = false;
     let isPointerOverRecordPlayer = false;
     let dismissRecordHover = false;
     let restoringRecordFocus = false;
     let isRecordEngaged = false;
     let isSpinning = false;
-    // The open player's record waits on the turntable before anything plays (the desk, home-desk/desk.mjs).
+    // The hero tells one small story in three beats (Sirui, December 7, 2026: "on hover, first
+    // transition into a vynl disk and we can click that is slightly having a 3d feeling? and then,
+    // intially, we still just have coffee stain, and only when ppl click vynl disk to start palying we
+    // entering 3d, and see the coffee mug"). At rest: the portrait. Beat 1, a resting pointer, keyboard
+    // focus or a first tap: the portrait becomes the record, a still object that leans toward the
+    // pointer; the page stays flat. Beat 2, a click on that record: the music starts in the same
+    // gesture and the column tips into the desk (home-desk/desk.mjs), where the record lies on its
+    // platter. The stage's data-record-beat says which: rest, preview or open.
+    let isDiscPreview = false;
     let isOnPlatter = false;
-    // The pointer has moved from the player onto another part of the open desk (its slips, its mug).
-    let isLingeringOnDesk = false;
+    let hoverIntentTimer = 0;
+    let touchPreviewTimer = 0;
     let playAttempt = 0;
     let playRequested = false;
     let replacingTrack = false;
@@ -1065,11 +1081,14 @@
       if (track.cover && trackCover.getAttribute("src") !== track.cover) trackCover.src = track.cover;
     };
 
+    const syncRecordBeat = () => {
+      if (stage) stage.dataset.recordBeat = !recordConsole.hidden ? "open" : isDiscPreview ? "preview" : "rest";
+    };
+
     const setRecordPlayerOpen = (open, { restoreFocus = false, dismissHover = false } = {}) => {
       if (open && !recordDeskVisible()) return;
       if (!open) {
         if (dismissHover) dismissRecordHover = isPointerOverRecordPlayer;
-        isRecordPlayerPinned = false;
         // Move focus before hiding the controls, preserving the native focus ring.
         if (restoreFocus) {
           restoringRecordFocus = true;
@@ -1080,11 +1099,134 @@
       recordConsole.hidden = !open;
       recordOpener.setAttribute("aria-expanded", String(open));
       if (open) syncTrackCover(getCurrentRecord().track);
-      // Opening the player puts its record on the platter, paused. (Sirui, December 6, 2026: "hover on
-      // my face ... i thought we turn into vinyl".) Closing leaves hideRecord() to the caller, as before.
+      // Opening the desk puts the record on its platter; closing leaves hideRecord() to the caller.
       isOnPlatter = open;
+      if (open) {
+        isDiscPreview = false;
+        portrait.classList.remove("is-disc-preview");
+        discLean.release();
+        recordScene.setArm(true);
+      }
+      syncRecordBeat();
       if (open && !isRecordEngaged && !isSpinning) void showRecord(Math.max(0, recordIndex), { vinyl: true });
       else syncRecordVisualState();
+    };
+
+    // Beat 1: the record alone, lifted a little off the page and leaning toward the pointer (up to 7
+    // degrees about each axis), on one element, with a critically damped follow driven by animation
+    // frames. Reduced motion or paused site motion: no lean and no lift, only the cross-fade.
+    const discLean = (() => {
+      const MAX_TILT = 7;
+      const OMEGA = 38;
+      const axes = { x: { value: 0, velocity: 0, target: 0 }, y: { value: 0, velocity: 0, target: 0 }, lift: { value: 0, velocity: 0, target: 0 } };
+      let frame = 0;
+      let last = 0;
+      const still = () => reduceMotionQuery.matches || Boolean(window.siteMotion?.paused);
+      const write = () => {
+        const { x, y, lift } = axes;
+        const style = portrait.style;
+        style.setProperty("--disc-tilt-x", `${(-y.value * MAX_TILT).toFixed(3)}deg`);
+        style.setProperty("--disc-tilt-y", `${(x.value * MAX_TILT).toFixed(3)}deg`);
+        style.setProperty("--disc-lift", lift.value.toFixed(4));
+        style.setProperty("--disc-lean-x", x.value.toFixed(4));
+        style.setProperty("--disc-lean-y", y.value.toFixed(4));
+      };
+      const clear = () => {
+        portrait.classList.remove("is-disc-leaning");
+        for (const name of ["--disc-tilt-x", "--disc-tilt-y", "--disc-lift", "--disc-lean-x", "--disc-lean-y"]) portrait.style.removeProperty(name);
+      };
+      const step = (time) => {
+        frame = 0;
+        const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60;
+        last = time;
+        let moving = false;
+        // Sub-steps keep the spring stable on a slow frame.
+        const steps = Math.ceil(dt / (1 / 240));
+        for (let i = 0; i < steps; i += 1) {
+          const h = dt / steps;
+          for (const axis of Object.values(axes)) {
+            const acceleration = OMEGA * OMEGA * (axis.target - axis.value) - 2 * OMEGA * axis.velocity;
+            axis.velocity += acceleration * h;
+            axis.value += axis.velocity * h;
+          }
+        }
+        for (const axis of Object.values(axes)) {
+          if (Math.abs(axis.target - axis.value) > 0.0008 || Math.abs(axis.velocity) > 0.004) moving = true;
+          else {
+            axis.value = axis.target;
+            axis.velocity = 0;
+          }
+        }
+        const resting = !moving && axes.lift.target === 0 && axes.x.target === 0 && axes.y.target === 0;
+        if (resting) {
+          last = 0;
+          clear();
+          return;
+        }
+        write();
+        if (moving) frame = requestAnimationFrame(step);
+        else last = 0;
+      };
+      const run = () => {
+        if (!frame) frame = requestAnimationFrame(step);
+      };
+      return {
+        // x, y: the pointer over the record, -1 to 1 from its centre (y down); null keeps the lean.
+        aim(x = null, y = null) {
+          if (still()) return;
+          portrait.classList.add("is-disc-leaning");
+          axes.lift.target = 1;
+          if (x !== null) axes.x.target = Math.max(-1, Math.min(1, x));
+          if (y !== null) axes.y.target = Math.max(-1, Math.min(1, y));
+          run();
+        },
+        level() {
+          axes.x.target = 0;
+          axes.y.target = 0;
+          if (portrait.classList.contains("is-disc-leaning")) run();
+        },
+        release() {
+          for (const axis of Object.values(axes)) axis.target = 0;
+          if (portrait.classList.contains("is-disc-leaning")) run();
+        },
+        evidence: () => ({ x: axes.x.value, y: axes.y.value, lift: axes.lift.value, running: Boolean(frame) }),
+      };
+    })();
+
+    const showDisc = ({ x = null, y = null } = {}) => {
+      window.clearTimeout(hoverIntentTimer);
+      hoverIntentTimer = 0;
+      if (!recordDeskVisible() || !recordConsole.hidden) return;
+      if (!isDiscPreview) {
+        isDiscPreview = true;
+        portrait.classList.add("is-disc-preview");
+        recordScene.setArm(false);
+        syncRecordBeat();
+        void showRecord(Math.max(0, recordIndex), { vinyl: true });
+      }
+      discLean.aim(x, y);
+    };
+
+    const hideDisc = () => {
+      window.clearTimeout(hoverIntentTimer);
+      window.clearTimeout(touchPreviewTimer);
+      hoverIntentTimer = 0;
+      touchPreviewTimer = 0;
+      if (!isDiscPreview) return;
+      isDiscPreview = false;
+      portrait.classList.remove("is-disc-preview");
+      discLean.release();
+      syncRecordBeat();
+      if (recordConsole.hidden) hideRecord();
+      recordScene.setArm(true);
+      syncRecordVisualState();
+    };
+
+    const pointerOnDisc = (event) => {
+      const box = portrait.getBoundingClientRect();
+      // The full lean is reached a little inside the rim, where a pointer on a round record can still be.
+      const reach = Math.max(1, box.width / 2) * 0.62;
+      return { x: (event.clientX - box.left - box.width / 2) / reach, y: (event.clientY - box.top - box.height / 2) / reach };
     };
 
     const timeText = (seconds) => {
@@ -1143,6 +1285,14 @@
       try {
         if (trusted) {
           sharedAttachment = window.siteSound?.attachMediaElement?.(trackElement);
+          // Start the recording in the click's own task, so every browser counts it as the visitor's
+          // gesture; the site's sound graph takes the element over once it is ready (or pauses it,
+          // and failTrack explains, if sound cannot start).
+          if (sharedAttachment && trackElement.paused) {
+            if (trackElement.ended) trackElement.currentTime = 0;
+            applyTrackSeek();
+            trackElement.play()?.catch?.(() => {});
+          }
         }
         const attached = await sharedAttachment;
         if (attempt !== playAttempt || !recordDeskVisible() || document.hidden) return;
@@ -1253,6 +1403,7 @@
         stopTrack();
         isPointerOverRecordPlayer = false;
         dismissRecordHover = false;
+        hideDisc();
         setRecordPlayerOpen(false);
       } else {
         isSpinning = Boolean(trackElement && !trackElement.paused && !trackElement.ended);
@@ -1298,12 +1449,20 @@
       const isActive = isRecordEngaged || isSpinning || isPreviewing;
       portrait.classList.toggle("is-paused-record", isPausedRecord);
       portrait.classList.toggle("is-playing", isSpinning);
-      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning || isOnPlatter);
+      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning || isOnPlatter || isDiscPreview);
+      // "disc": beat 1, the record shown in the portrait's place before anything plays.
       portrait.setAttribute(
         "data-record-visual",
-        isPausedRecord ? "paused" : isSpinning ? "spinning" : isPreviewing ? "preview" : isOnPlatter ? "platter" : "portrait"
+        isPausedRecord ? "paused" : isSpinning ? "spinning" : isPreviewing ? "preview" : isOnPlatter ? "platter" : isDiscPreview ? "disc" : "portrait"
       );
       if (stage) stage.setAttribute("data-record-active", String(isActive));
+      syncOpenerLabel();
+    };
+
+    // The record itself is the play button: its name says what a press does now.
+    const syncOpenerLabel = () => {
+      const title = getCurrentRecord().track.title;
+      recordOpener.setAttribute("aria-label", `${!recordConsole.hidden && isSpinning ? "Pause" : "Play"} ${title}`);
     };
 
     const setPreviewing = (nextPreviewing) => {
@@ -1328,6 +1487,7 @@
         spinButton.disabled = !record.track.source;
         spinButton.setAttribute("aria-label", `${isSpinning ? "Pause" : "Play"} ${record.track.title}`);
       }
+      syncOpenerLabel();
       if (deskPreviousButton) deskPreviousButton.setAttribute("aria-label", `Previous meme record from ${record.title}`);
       if (deskNextButton) deskNextButton.setAttribute("aria-label", `Next meme record from ${record.title}`);
       if (deskSpinButton) {
@@ -1368,7 +1528,7 @@
     };
 
     const showRecord = async (nextIndex, options = {}) => {
-      const showVinyl = options.vinyl ?? (isRecordEngaged || isSpinning || isOnPlatter);
+      const showVinyl = options.vinyl ?? (isRecordEngaged || isSpinning || isOnPlatter || isDiscPreview);
       const ticket = ++imageTicket;
       const { image, record } = selectRecord(nextIndex);
       portrait.style.setProperty("--record-image", `url("${record.src}")`);
@@ -1418,7 +1578,7 @@
     const updateSpinState = () => {
       const record = getCurrentRecord();
       portrait.classList.toggle("is-playing", isSpinning);
-      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning || isOnPlatter);
+      portrait.classList.toggle("is-vinyl-mode", isRecordEngaged || isSpinning || isOnPlatter || isDiscPreview);
       if (spinButton) {
         spinButton.classList.toggle("is-playing", isSpinning);
         spinButton.setAttribute("aria-pressed", String(isSpinning));
@@ -2050,45 +2210,49 @@
     }
     syncRecordVisualState();
     syncPileState();
+    syncRecordBeat();
 
-    recordPlayer.addEventListener("pointerenter", (event) => {
+    // Beat 0 to 1: a mouse resting on the portrait (hover intent, so passing over it does nothing),
+    // keyboard focus, or a first tap. The open desk stays open when the pointer leaves it: it was
+    // opened on purpose, and closes with Escape or a click elsewhere while nothing plays.
+    const HOVER_INTENT_MS = 90;
+    recordOpener.addEventListener("pointerenter", (event) => {
       if (event.pointerType !== "mouse") return;
       isPointerOverRecordPlayer = true;
-      isLingeringOnDesk = false;
+      if (dismissRecordHover || !recordConsole.hidden || isDiscPreview) return;
+      const aim = pointerOnDisc(event);
+      window.clearTimeout(hoverIntentTimer);
+      hoverIntentTimer = window.setTimeout(() => showDisc(aim), HOVER_INTENT_MS);
     });
-    recordOpener.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse" && !dismissRecordHover) setRecordPlayerOpen(true);
+    recordOpener.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || !recordConsole.hidden || activePointerId !== null) return;
+      const aim = pointerOnDisc(event);
+      if (isDiscPreview) discLean.aim(aim.x, aim.y);
+      else if (hoverIntentTimer) {
+        window.clearTimeout(hoverIntentTimer);
+        hoverIntentTimer = window.setTimeout(() => showDisc(pointerOnDisc(event)), HOVER_INTENT_MS);
+      }
     });
-    recordPlayer.addEventListener("pointerleave", (event) => {
+    recordOpener.addEventListener("pointerleave", (event) => {
       if (event.pointerType !== "mouse") return;
       isPointerOverRecordPlayer = false;
       dismissRecordHover = false;
-      if (isRecordPlayerPinned || recordPlayer.contains(document.activeElement)) return;
-      // The open desk is one surface: moving on to its slips or its mug keeps the player, which
-      // closes when the pointer leaves the desk. Otherwise reaching for the mug would flatten the
-      // desk on the way there and tip it again on the click.
-      isLingeringOnDesk = Boolean(
-        stage?.classList.contains("is-desk-open") && event.relatedTarget instanceof Node && stage.contains(event.relatedTarget)
-      );
-      if (isLingeringOnDesk) return;
-      setRecordPlayerOpen(false);
-      hideRecord();
+      window.clearTimeout(hoverIntentTimer);
+      hoverIntentTimer = 0;
+      if (!recordConsole.hidden) return;
+      if (recordOpener.matches(":focus-visible")) discLean.level();
+      else hideDisc();
     });
-    stage?.addEventListener("pointerleave", (event) => {
-      if (event.pointerType !== "mouse" || !isLingeringOnDesk) return;
-      isLingeringOnDesk = false;
-      if (isRecordPlayerPinned || isPointerOverRecordPlayer || recordPlayer.contains(document.activeElement)) return;
-      setRecordPlayerOpen(false);
-      hideRecord();
+    recordOpener.addEventListener("focus", () => {
+      if (restoringRecordFocus || !recordOpener.matches(":focus-visible")) return;
+      showDisc();
+      discLean.level();
     });
-    recordPlayer.addEventListener("focusin", () => {
-      if (!restoringRecordFocus) setRecordPlayerOpen(true);
+    recordOpener.addEventListener("blur", () => {
+      if (recordConsole.hidden && !isPointerOverRecordPlayer) hideDisc();
     });
-    recordPlayer.addEventListener("focusout", (event) => {
-      if (isPointerOverRecordPlayer || isRecordPlayerPinned || recordPlayer.contains(event.relatedTarget)) return;
-      setRecordPlayerOpen(false);
-      if (!pile?.contains(event.relatedTarget)) hideRecord();
-    });
+    // Beat 1 to 2: a click on the record, Enter or Space, or a second tap. In that same trusted
+    // gesture the music starts and the desk opens; on the open desk the record pauses and plays.
     recordOpener.addEventListener("click", (event) => {
       if (suppressNextPlayerClick && event.detail > 0) {
         suppressNextPlayerClick = false;
@@ -2098,15 +2262,24 @@
         }
         return;
       }
-      if (isRecordPlayerPinned) {
-        setRecordPlayerOpen(false, { dismissHover: true });
-        hideRecord();
-      } else {
-        isRecordPlayerPinned = true;
-        setRecordPlayerOpen(true);
-        const touch = event.pointerType === "touch" || (event.detail > 0 && window.matchMedia("(hover: none)").matches);
-        if (touch) recordConsole.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      if (!recordConsole.hidden) {
+        toggleTrack(event);
+        return;
       }
+      const touch = event.pointerType === "touch" || (event.detail > 0 && window.matchMedia("(hover: none)").matches);
+      if (touch && !isDiscPreview) {
+        showDisc();
+        window.clearTimeout(touchPreviewTimer);
+        touchPreviewTimer = window.setTimeout(() => {
+          if (recordConsole.hidden) hideDisc();
+        }, 5000);
+        return;
+      }
+      window.clearTimeout(touchPreviewTimer);
+      touchPreviewTimer = 0;
+      setRecordPlayerOpen(true);
+      if (event.isTrusted) playTrack(true);
+      if (touch) recordConsole.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     });
     portrait.addEventListener("pointerdown", startShakeGesture);
     portrait.addEventListener("pointermove", updateShakeGesture);
@@ -2136,7 +2309,7 @@
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
       if ([recordOpener, spinButton].includes(event.target) && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
         event.preventDefault();
-        setRecordPlayerOpen(true);
+        showDisc();
         advanceRecord(event.key === "ArrowLeft" ? -1 : 1);
         return;
       }
@@ -2149,6 +2322,16 @@
       }
     });
 
+    // Closing pauses the record and lays the column flat again; the portrait returns.
+    const closeRecordDesk = (options = {}) => {
+      const wasOpen = !recordConsole.hidden;
+      if (wasOpen) stopTrack();
+      setRecordPlayerOpen(false, options);
+      if (wasOpen || (!isSpinning && isRecordEngaged)) resetRecord();
+      else hideRecord();
+      hideDisc();
+    };
+
     document.addEventListener("click", (event) => {
       const clickedInsidePlayer = recordPlayer.contains(event.target);
       const clickedInsideModeControl =
@@ -2160,9 +2343,9 @@
 
       if (activeCard && !clickedInsidePile) closeActiveCard();
       if (!clickedInsidePlayer && !clickedInsideModeControl && !clickedInsidePile && !clickedDeskMug) {
-        setRecordPlayerOpen(false);
-        if (!isSpinning && isRecordEngaged) resetRecord();
-        else hideRecord();
+        // A record that is playing was asked for: the desk stays until it is paused or ends.
+        if (!recordConsole.hidden && (isSpinning || playRequested)) return;
+        closeRecordDesk();
       }
     });
 
@@ -2175,9 +2358,9 @@
         deskControls?.querySelector('[data-home-desk-control="reset"]')?.focus({ preventScroll: true });
       } else if (!recordConsole.hidden) {
         event.preventDefault();
-        setRecordPlayerOpen(false, { restoreFocus: recordPlayer.contains(document.activeElement), dismissHover: true });
-        if (!isSpinning && isRecordEngaged) resetRecord();
-        else hideRecord();
+        closeRecordDesk({ restoreFocus: recordPlayer.contains(document.activeElement), dismissHover: true });
+      } else if (isDiscPreview) {
+        hideDisc();
       }
     });
 

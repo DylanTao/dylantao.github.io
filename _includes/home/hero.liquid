@@ -108,9 +108,10 @@
     </div>
 
     {% comment %}
-      The desk (assets/js/home-desk/desk.mjs, _sass/_home-desk.scss): when the record player opens, the
-      flat column tips back into a desk. The portrait is the record on a turntable, the player is a
-      sleeve beside it, the slips are paper, and a mug stands on the coffee ring.
+      The desk (assets/js/home-desk/desk.mjs, _sass/_home-desk.scss): at rest the column is flat, with a
+      dried coffee ring on the slips. Hovering or focusing the portrait turns it into a record; clicking
+      the record plays it and tips the column back into a desk: the record on a turntable, the player
+      a sleeve beside it, the slips paper, and a mug set down on its ring.
     {% endcomment %}
     <span class="home-desk-mat" data-home-desk-tilt aria-hidden="true"></span>
     {% if page.profile.image %}
@@ -180,13 +181,15 @@
                 class="home-record-opener"
                 type="button"
                 data-home-record-open
-                aria-label="Record player"
+                data-sound="none"
+                aria-label="Play {{ meme_records.first.recording.title | escape }}"
                 aria-controls="home-record-console"
                 aria-expanded="false"
                 aria-describedby="home-record-help"
               ></button>
               <span class="sr-only" id="home-record-help">
-                Left and right change records. Shake the portrait or press D to discover a record card.
+                Press the record to play it and open the desk, press again to pause and Escape to close; left and right change records, and you can
+                shake the portrait or press D to discover a record card.
               </span>
             {% endif %}
           </div>
@@ -194,7 +197,7 @@
         {% if meme_records %}
           <div class="home-record-console" id="home-record-console" data-home-record-console role="group" aria-label="Now playing" hidden>
             <div class="home-record-track">
-              <img class="home-record-sleeve" data-home-record-track-cover width="56" height="56" alt="" hidden>
+              <img class="home-record-sleeve" data-home-record-track-cover width="112" height="112" alt="" hidden>
               <div class="home-record-caption">
                 <strong data-home-record-track-title>{{ meme_records.first.recording.title }}</strong>
                 <span>{{ site.data.coastal_records.artist | escape }}</span>
@@ -213,25 +216,27 @@
                 value="0"
                 aria-label="Record position"
                 data-home-record-seek
+                data-sound="none"
                 disabled
               >
               <span data-home-record-duration aria-hidden="true">0:00</span>
             </div>
             <div class="home-record-transport" role="group" aria-label="Playback controls">
-              <button class="home-record-nav" type="button" data-home-record-prev aria-label="Previous record">
+              <button class="home-record-nav" type="button" data-home-record-prev data-sound="none" aria-label="Previous record">
                 <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
               </button>
               <button
                 class="home-record-play"
                 type="button"
                 data-home-record-play
+                data-sound="none"
                 aria-pressed="false"
                 aria-label="Play {{ meme_records.first.recording.title | escape }}"
               >
                 <i class="fa-solid fa-play" data-home-record-play-icon aria-hidden="true"></i>
                 <i class="fa-solid fa-pause" data-home-record-pause-icon aria-hidden="true"></i>
               </button>
-              <button class="home-record-nav" type="button" data-home-record-next aria-label="Next record">
+              <button class="home-record-nav" type="button" data-home-record-next data-sound="none" aria-label="Next record">
                 <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
               </button>
             </div>

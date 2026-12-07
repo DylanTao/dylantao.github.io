@@ -22,7 +22,8 @@ function keyboardProbe({ foundAll = false, mode = "2d", focus = "play" } = {}) {
     stage: { dataset: { deskMode: mode } },
     records: [{}, {}],
     droppedRecords: new Set(foundAll ? [0, 1] : []),
-    setRecordPlayerOpen: (open) => actions.push({ action: "show", open }),
+    // Arrows show the record (beat 1) without opening the desk or playing it.
+    showDisc: () => actions.push({ action: "show" }),
     advanceRecord: (direction) => actions.push({ action: "advance", direction }),
     dropRecordCard: () => actions.push({ action: "drop" }),
     replayAllDroppedRecordCards: () => actions.push({ action: "replay" }),
@@ -63,10 +64,7 @@ test("disc plain arrows and D including Shift+D retain their actions", () => {
     ]) {
       assert.deepEqual(press({ key }), {
         prevented: true,
-        actions: [
-          { action: "show", open: true },
-          { action: "advance", direction },
-        ],
+        actions: [{ action: "show" }, { action: "advance", direction }],
       });
       assert.deepEqual(keyboardProbe({ focus: "seek" })({ key }), { prevented: false, actions: [] });
     }

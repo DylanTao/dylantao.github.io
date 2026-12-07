@@ -4,6 +4,20 @@ const { collectRuntimeErrors, preparePage, stabilizeVisuals, screenshotMetrics, 
 const { getPublicBaseURL, publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 
+// A press on the record plays it and opens the desk. On a touch screen the first press only shows
+// the record, so a second one plays it; a press before the page is listening is pressed again.
+async function pressRecord(page) {
+  const opener = page.locator("[data-home-record-open]");
+  const player = page.locator("[data-home-record-console]");
+  for (let attempt = 0; attempt < 4 && (await player.isHidden()); attempt += 1) {
+    await opener.click();
+    await expect(player)
+      .toBeVisible({ timeout: 1500 })
+      .catch(() => {});
+  }
+  await expect(player).toBeVisible();
+}
+
 async function openOptionalStarterRoute(page, path) {
   const response = await page.goto(path, { waitUntil: "networkidle" });
   test.skip(response?.status() === 404, `starter fixture route is unpublished: ${path}`);
@@ -873,8 +887,8 @@ test("home keyboard record playback survives shake suppression", async ({ page }
   await expect(spinButton).toHaveAttribute("aria-pressed", "false");
 
   await shakeCurrentRecord(page);
+  // The record is the play button: Space plays it and opens the desk, Enter pauses it.
   await page.locator("[data-home-record-open]").focus();
-  await spinButton.focus();
   await page.keyboard.press("Space");
   await expect(spinButton).toHaveAttribute("aria-pressed", "true");
 
@@ -889,14 +903,14 @@ test("home record shortcuts yield modified and composing keys while plain contro
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   await page.locator('[data-home-desk-mode="2d"]').click();
   const play = page.locator("[data-home-record-play]");
+  const opener = page.locator("[data-home-record-open]");
   const title = page.locator("[data-home-record-title]");
   const cards = page.locator("[data-home-record-card]");
-  await page.locator("[data-home-record-open]").focus();
-  await play.focus();
+  await opener.focus();
   const initialTitle = await title.textContent();
   // Dispatch DOM keys to inspect default cancellation without opening native
   // browser chrome. This does not test delivery of an OS/browser accelerator.
-  const modifiedKeys = await play.evaluate((element) =>
+  const modifiedKeys = await opener.evaluate((element) =>
     ["d", "D", "ArrowLeft", "ArrowRight"].flatMap((key) =>
       ["ctrlKey", "metaKey", "altKey", "isComposing"].map((property) => {
         const event = new KeyboardEvent("keydown", { key, [property]: true, bubbles: true, cancelable: true });
@@ -910,11 +924,13 @@ test("home record shortcuts yield modified and composing keys while plain contro
   await expect(title).toHaveText(initialTitle);
   await expect(cards).toHaveCount(0);
   await expect(play).toHaveAttribute("aria-pressed", "false");
-  await play.press("ArrowRight");
+  // Arrows on the record change it without opening the desk.
+  await opener.press("ArrowRight");
   await expect(title).not.toHaveText(initialTitle);
-  await play.press("ArrowLeft");
+  await expect(page.locator("[data-home-record-console]")).toBeHidden();
+  await opener.press("ArrowLeft");
   await expect(title).toHaveText(initialTitle);
-  await play.press("Space");
+  await opener.press("Space");
   await expect(play).toHaveAttribute("aria-pressed", "true");
   await play.press("Enter");
   await expect(play).toHaveAttribute("aria-pressed", "false");
@@ -965,14 +981,17 @@ for (const action of ["play", "previous", "skip twice"]) {
     const title = page.locator("[data-home-record-title]");
     // Warm the real player, then hold browser time so IPC cannot accidentally
     // let the 460 ms discovery timer expire before the deliberate input.
-    await page.locator("[data-home-record-open]").click();
-    await play.click();
+    await pressRecord(page);
     await expect.poll(() => record.evaluate((element) => element.getRecordEvidence().loaded)).toBe(true);
     await expect.poll(() => record.evaluate((element) => element.getRecordEvidence().mechanics?.phase)).toBe("tracking");
     await play.click();
     await play.press("Escape");
     await expect(page.locator("[data-home-record-open]")).toBeFocused();
+    // Enter on the record plays it and opens the desk; pause it so the desk is open and quiet.
     await page.locator("[data-home-record-open]").press("Enter");
+    await expect(play).toHaveAttribute("aria-pressed", "true");
+    await play.press("Enter");
+    await expect(play).toHaveAttribute("aria-pressed", "false");
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
     await play.press("d");
     await expect(page.locator("[data-home-record-card]")).toHaveCount(1);
@@ -1019,8 +1038,7 @@ test("home record intent: a discovery finishing image decode cannot queue a stal
     };
   });
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
-  const play = page.locator("[data-home-record-play]");
-  await page.locator("[data-home-record-open]").focus();
+  const play = page.locator("[data-home-record-open]");
   await play.focus();
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   await page.evaluate(() => {
@@ -1041,10 +1059,9 @@ test("home record intent: unclaimed discovery still advances and rapid discovery
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.install({ time: new Date("2026-10-02T13:20:00-07:00") });
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
-  const play = page.locator("[data-home-record-play]");
+  const play = page.locator("[data-home-record-open]");
   const cards = page.locator("[data-home-record-card]");
   const title = page.locator("[data-home-record-title]");
-  await page.locator("[data-home-record-open]").focus();
   await play.focus();
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   await play.press("d");
@@ -1074,16 +1091,16 @@ test("home record intent: retained-page lifecycle events cancel stale discovery"
   await page.clock.install({ time: new Date("2026-10-02T13:20:00-07:00") });
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const play = page.locator("[data-home-record-play]");
-  await page.locator("[data-home-record-open]").focus();
-  await play.focus();
+  const opener = page.locator("[data-home-record-open]");
+  await opener.focus();
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
-  await play.press("d");
+  await opener.press("d");
   await expect(page.locator("[data-home-record-card]")).toHaveCount(1);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
   await page.clock.runFor(1000);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
   await expect(page.locator("[data-home-record-title]")).toHaveText("Yellow Submarine");
-  await play.press("Enter");
+  await opener.press("Enter");
   await expect(play).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("[data-home-record-title]")).toHaveText("Yellow Submarine");
 });
@@ -1096,9 +1113,9 @@ test("home record intent: a paused disc survives modes and its artwork source", 
   const play = page.locator("[data-home-record-play]");
   const portrait = page.locator("#home-profile-image-container");
   const title = page.locator("[data-home-record-title]");
-  await page.locator("[data-home-record-open]").click();
-  await play.click();
+  await pressRecord(page);
   await expect.poll(() => page.locator("[data-home-record-scene]").evaluate((element) => element.getRecordEvidence().loaded)).toBe(true);
+  await expect(portrait).toHaveAttribute("data-record-visual", "spinning");
   await play.click();
   await expect(portrait).toHaveAttribute("data-record-visual", "paused");
   const selected = await title.textContent();
@@ -1111,7 +1128,11 @@ test("home record intent: a paused disc survives modes and its artwork source", 
   await expect(title).toHaveText(selected);
   await page.context().route("https://open.spotify.com/**", (route) => route.fulfill({ contentType: "text/html", body: "Artwork source fixture" }));
   const popupPromise = page.waitForEvent("popup");
-  await page.locator("[data-home-record-open]").click();
+  // Back on the page the paused record plays at a click; paused again, its source opens beside it.
+  await pressRecord(page);
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await play.click();
+  await expect(portrait).toHaveAttribute("data-record-visual", "paused");
   await page.locator("[data-home-record-source]").click();
   const popup = await popupPromise;
   await popup.close();
@@ -1137,12 +1158,13 @@ test("home player only toggles playback after card discovery", async ({ page }) 
   await page.goto(publicRouteUrl("/"), { waitUntil: "networkidle" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const play = page.locator("[data-home-record-play]");
-  await page.locator("[data-home-record-open]").focus();
-  await play.press("d");
+  const opener = page.locator("[data-home-record-open]");
+  await opener.focus();
+  await opener.press("d");
   await expect(page.locator("[data-home-record-card]")).toHaveCount(1);
-  await page.locator("[data-home-record-prev]").click();
+  await opener.press("ArrowLeft");
   const selected = await page.locator("[data-home-record-title]").textContent();
-  await play.click();
+  await opener.press("Enter");
   await expect(play).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("[data-home-record-title]")).toHaveText(selected);
   await play.click();

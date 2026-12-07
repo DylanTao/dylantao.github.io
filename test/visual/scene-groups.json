@@ -291,7 +291,15 @@
       },
       {
         "file": "desk-scene.spec.js",
-        "title": "home desk: the open player tips the column into a desk and the mug shows its base"
+        "title": "home desk: a click on the record plays it, tips the column into a desk and sets the mug down"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: hover shows the record alone, and the open desk keeps a playing record"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: on a touch screen the first tap shows the record and the second plays it"
       }
     ],
     "scene-exploration": [
