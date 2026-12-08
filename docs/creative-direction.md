@@ -120,6 +120,16 @@ Turn from the cabinet toward the terrace. Low walnut shoulders cradle the olive 
 
 Other worlds (watercolour, pencil, comic print, field guide, heat: J3 to J9), the film (N), and the worlds across the whole site (M) are in the takeover notes. The rule for all of them: a world is a contract, not a filter (notebook card "A world is a contract").
 
+## Where the worlds fit (proposed December 7, for Sirui to accept or change)
+
+He asked “how should like this great website design inspiration fits into our big picture”, because “right now I just build something that's cool, kind of 3D, but how to use it I still have no clue.” The proposal:
+
+- **Three layers, one site.** The record is the writing and the evidence: publications, blog, CV. The crafts are what he makes, research and fun. The worlds are where the work is lived in: the house is a portrait of a researcher's day.
+- **The house gets a job: it is the map of the crafts.** Each room already holds one of his habits; each should open the craft it shows. For example, the study desk opens the research, the library opens Paper Constellation, the gym's dated training record opens Build Rhythm, and the record player opens the music. The 2D pages stay the fast path, and the house is the slow, story path to the same places. That is what “the word and interface kind of intertwined” can mean here: the same looks draw both, and both lead to the same work.
+- **Crafts, in his words.** Projects become crafts, holding research and fun. Fun splits into worlds (places to walk: the cliff house, the desk scene, La Jolla, light paths) and interfaces (things to use: Paper Constellation, Build Rhythm, Scholar Lens, the Wall of Rejection). The categories already exist (6 research and 17 fun), so the change is labels and one split. The old addresses stay, so no link breaks.
+- **When tokens allow: 2D stories for the crafts.** Each craft page gets a wider canvas: figures up to the full notebook width, prose kept at a reading measure. Each opens with one animated figure that tells what the craft does; for DesignWeaver, a brief becomes tags and the tags become a gallery. It uses the site's own springs and reveal motion, with no new library without his yes. Start with DesignWeaver.
+- **Later, with better models: a world per story.** The designer he admires gives each story a small 3D world, with its own motion, sound and light. That waits until assets, animation, sound and music can be held together at his bar. When it comes, the house is the hub the worlds open from.
+
 ## Judging a frame
 
 - The six views Sirui judges the painted look by: the coast at 3 pm, at dusk and at 9 pm; the living room at 3 pm and at 9 pm; the kitchen nook at 9 pm. Same views, same hours, labelled, side by side.

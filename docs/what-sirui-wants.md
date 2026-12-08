@@ -123,6 +123,8 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 - Progress he acknowledged: "getting a bit better" (November 16).
 - The outside work he set as the bar is listed with its makers in [creative-direction.md](creative-direction.md).
 
+- The website of tcosta, “my favourite contemporary designer” (December 7; address to be confirmed): a site of many stories, “from the 3D modeling to how you interact with the mini worlds”, with a well-animated portfolio of interfaces and a section of worlds. He wants it kept as a later goal, not attempted now, and asked where 3D storytelling belongs in his own site: “right now I just build something that's cool, kind of 3D, but how to use it I still have no clue.”
+
 ## How the work is run for him
 
 - Compute on his own machines only: "unlimited electricity ... limited weekly token" (November 13). Never rent cloud GPUs. Use the PC's GPU for anything that can be computed ahead.
