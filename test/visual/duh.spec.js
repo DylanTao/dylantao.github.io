@@ -1325,6 +1325,11 @@ test("duh mobile: resting on its own, it keeps off the home headline, its text a
   // The same seat in 3D home mode (outside full screen).
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 120000 });
+  // On a software renderer every virtual frame of the 3D home is drawn on the CPU: 4 s at 60 Hz is
+  // 240 full frames, and on the hosted runner the page stopped answering before the check. Draw at
+  // the scenes' shared 10 Hz proof cadence there; each frame still advances the whole elapsed time,
+  // so Duh walks the same 4 s to its seat. A GPU keeps every frame.
+  await useSoftwareSceneCadence(page);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.clock.runFor(4000);
   await check("in 3D mode at the top");
