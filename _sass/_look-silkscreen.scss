@@ -522,6 +522,17 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
+  // The Rooms sheet's own words take the look's label role, like the page's kickers: its heading,
+  // the line under the map, the map's Whole home and the Drawn as line.
+  :is(.home-world-places-title, .home-world-map-caption, .home-world-map-cell.is-whole, .home-world-drawn-toggle, .home-world-drawn-toggle strong) {
+    font-family: var(--look-label-face);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .home-world-places-title {
+    letter-spacing: 0.26em;
+  }
 
   // ---- Loading: one ink at a time, lightest first and the dark ink last, as a print is pulled ----------
   // The five steps of the first view (house, coast, room, Sirui, view) are the five screens.
@@ -714,10 +725,16 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
       border-radius: 0;
     }
   }
+  // Hover lays the light ink, and what is printed on it is the dark ink by day and by night.
   .pg-builder-steps label:hover,
   .pg-builder-nav button:hover,
   .pg-copy:hover {
     background: var(--silk-light);
+    color: var(--silk-dark);
+    span {
+      border-color: var(--silk-dark);
+      color: var(--silk-dark);
+    }
   }
   @for $i from 1 through 4 {
     .pg-builder:has(#pg-step-#{$i}:checked) .pg-builder-steps label[for="pg-step-#{$i}"] {
@@ -730,6 +747,18 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     border: 2px solid var(--silk-type);
     border-radius: 0;
     color: var(--silk-type);
+  }
+  // Back and Next are controls: the look's small spaced capitals. Next is the filled one, an ink
+  // block with its label in the paper (it was ink on ink, a box with no word).
+  .pg-builder-nav button {
+    font-family: var(--silk-face);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .pg-builder-nav [data-pg-next]:not(:hover) {
+    background: var(--silk-type);
+    color: var(--silk-ground);
   }
   // The message already sent: a block of the light ink, cut square.
   .pg-prompt-text {
