@@ -3849,6 +3849,7 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
     "pencil",
     "paint",
     "thermal",
+    "silkscreen",
   ]);
   await sceneInputFrame(page, view, () => ui.locator('[data-world-destination="lounge"]').click());
   if (await rooms.evaluate((element) => element.open)) await menu.click();

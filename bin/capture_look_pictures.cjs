@@ -1,5 +1,5 @@
 // The pictures above the panel's Style slider (assets/js/site-media.mjs): his house from the sea,
-// rendered by the 3D home itself in each look. One camera, one hour, one crop for all six, so the
+// rendered by the 3D home itself in each look. One camera, one hour, one crop for all seven, so the
 // only thing that changes from detent to detent is the look's own manner: pencil, strokes, ink, heat.
 // (Sirui, December 7, 2026, on a pixel-art picture of every look: "pixel art is the not the best
 // represenation", "fior each style, its own unqiue ilsltuaiton styel is best".) Nothing here filters
@@ -11,7 +11,7 @@
 // day, so a re-run compares, and nothing drawn over the canvas is in the picture.
 //
 // PowerShell:
-//   node bin/capture_look_pictures.cjs                 # all six, into assets/img/media-controls/looks/<id>.webp
+//   node bin/capture_look_pictures.cjs                 # all seven, into assets/img/media-controls/looks/<id>.webp
 //   node bin/capture_look_pictures.cjs --look thermal  # one look (also --look=thermal, or a list: --look=pencil,paint)
 //   node bin/capture_look_pictures.cjs --explore       # full frames with the crop marked, and PNG crops, in
 //                                                      # .jekyll-cache/visual-qa/look-pictures/ (nothing in assets/;
@@ -33,7 +33,7 @@ function option(name, fallback) {
   return args[at].includes("=") ? args[at].slice(args[at].indexOf("=") + 1) : args[at + 1];
 }
 
-const LOOKS = ["realistic", "cosmic", "field-guide", "pencil", "paint", "thermal"];
+const LOOKS = ["realistic", "cosmic", "field-guide", "pencil", "paint", "thermal", "silkscreen"];
 const base = (option("base", process.env.LOOK_PICTURES_BASE_URL) || "").replace(/\/$/, "");
 if (!base) throw new Error("Give the served build to capture from: --base=http://127.0.0.1:<port>/al-folio");
 const explore = flag("explore");

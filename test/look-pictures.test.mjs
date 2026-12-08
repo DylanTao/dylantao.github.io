@@ -24,7 +24,7 @@ function webpSize(bytes) {
 }
 
 test("every live look has its picture: a 736 x 216 WebP, twice the slider's 368 x 108 window", () => {
-  assert.equal(worlds.length, 6);
+  assert.equal(worlds.length, 7);
   for (const { id } of worlds) {
     assert.ok(existsSync(pictureFile(id)), `${id} has no picture; run node bin/capture_look_pictures.cjs --look ${id}`);
     assert.deepEqual(webpSize(readFileSync(pictureFile(id))), [736, 216], id);
@@ -34,14 +34,17 @@ test("every live look has its picture: a 736 x 216 WebP, twice the slider's 368 
 // The capture aims at 25 KB a picture but never encodes below WebP quality 0.75, where Thermal's dots
 // smear, so a picture as busy as Thermal's takes a little more. They are fetched only when the panel
 // first opens.
-test("the pictures stay light: 150 KiB for all of them, and none past 36 KiB", () => {
+test("the pictures stay light: 180 KiB for all seven, and none past 36 KiB", () => {
   let total = 0;
   for (const { id } of worlds) {
     const bytes = readFileSync(pictureFile(id)).length;
     assert.ok(bytes <= 36 * 1024, `${id} is ${bytes} bytes`);
     total += bytes;
   }
-  assert.ok(total <= 150 * 1024, `all the pictures come to ${total} bytes`);
+  // 25 KiB a look: 150 KiB for six. Silkscreen, the seventh (December 8, 2026), is a print whose fixed
+  // paper speckle takes about 35 KiB even at the 0.75 quality floor, as Thermal's dots take 33 KiB (the
+  // capture script lets a look that needs more bytes take them, within 36 KiB), so seven come to 180 KiB.
+  assert.ok(total <= 180 * 1024, `all the pictures come to ${total} bytes`);
 });
 
 test("no two looks share a picture", () => {

@@ -10,6 +10,9 @@ window.siteArt = (() => {
     { id: "pencil", name: "Graphite noir", recording: "all-the-windows-open", music: "All the Windows Open" },
     { id: "paint", name: "Brushwork", recording: "paint", music: "Copper in the Last Light" },
     { id: "thermal", name: "Thermal print", recording: "print", music: "Five Cuts in Pearwood" },
+    // The seventh look (Sirui, December 7, 2026): a screen-printed poster of La Jolla. It has no piece
+    // of its own yet and plays Field notes' recording until one is written.
+    { id: "silkscreen", name: "Silkscreen", recording: "watercolour", music: "A Pocketful of Sky" },
   ];
   const key = "site-visit-art";
   const valid = (id) => worlds.some((world) => world.id === id);

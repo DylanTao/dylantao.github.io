@@ -2,7 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { createHearthField, HEARTH_GRID, HEARTH_STEP } from "./hearth-combustion.mjs";
 import { createBurningWood } from "./hearth-wood.mjs";
 
-const modes = { realistic: 0, watercolour: 1, print: 2, toon: 3, paint: 4, pencil: 5, thermal: 6, cosmic: 7, "field-guide": 8 };
+const modes = { realistic: 0, watercolour: 1, print: 2, toon: 3, paint: 4, pencil: 5, thermal: 6, cosmic: 7, "field-guide": 8, silkscreen: 9 };
 const activeHearths = new Set();
 
 export function drawHearths(renderer, scene, camera, depth, width, height) {
@@ -86,7 +86,7 @@ const fragmentShader = /* glsl */ `
       if(peak<.13+.022*score || (peak>.19 && peak<.235)) discard;
       rgb=peak>.34 ? vec3(4.9,3.7,1.8) : vec3(1.45,.29,.07);
       alpha=.98;
-    } else if(art==3 || art==7 || art==8) {
+    } else if(art==3 || art==7 || art==8 || art==9) {
       // A two-colour cel held on twos. The outer silhouette folds first.
       if(peak<.10) discard;
       rgb=peak>.29 ? vec3(4.5,2.55,.55) : vec3(2.4,.37,.035);
@@ -118,6 +118,8 @@ const fragmentShader = /* glsl */ `
       else if(art==3) rgb=peak>.29 ? vec3(1.,.90,.48) : vec3(.97,.47,.12);
       else if(art==7) rgb=peak>.29 ? vec3(1.,.97,.72) : vec3(1.,.31,.19);
       else if(art==8) rgb=peak>.29 ? vec3(1.,.93,.66) : vec3(.94,.55,.23);
+      // Silkscreen: two flat inks pulled one over the other, the lamp yellow over a vermilion.
+      else if(art==9) rgb=peak>.29 ? vec3(.97,.80,.38) : vec3(.80,.33,.20);
       else if(art==4) {
         float load=peak+.09*density+.018*sin(hotAt.x*133.+hotAt.z*43.);
         rgb=mix(vec3(.88,.25,.095),vec3(.998,.72,.32),smoothstep(.075,.27,load));

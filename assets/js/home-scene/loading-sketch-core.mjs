@@ -26,6 +26,8 @@ const WIDTH = [0.6, 0.8, 1.05, 1.4],
 const PENS = {
   cosmic: { width: [0.52, 0.78, 1.64, 2.6], alpha: [0.42, 0.75, 0.9, 1], cap: "round" },
   "field-guide": { width: [0.4, 0.62, 1, 1.5], alpha: [0.39, 0.54, 0.76, 0.93], cap: "round" },
+  // A screen print has few lines and they are firm: the fine seams fall away, the outline stays.
+  silkscreen: { width: [0.3, 0.5, 1.2, 2.2], alpha: [0.12, 0.3, 0.82, 1], cap: "butt" },
   pencil: { width: [0.46, 0.73, 1.25, 2.1], alpha: [0.25, 0.49, 0.7, 0.88], cap: "square" },
   thermal: { width: [0.55, 0.84, 1.58, 2.7], alpha: [0.54, 0.76, 0.91, 1], cap: "butt" },
   realistic: { width: WIDTH, alpha: ALPHA, cap: "round" },

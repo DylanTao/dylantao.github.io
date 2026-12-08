@@ -138,10 +138,10 @@ test("the cartoon is the same pass with brighter, flatter, fuller settings, and 
   assert.equal(createPrintLook().look, "realistic");
 });
 
-test("all five public looks can be opened before the first frame and switched live", () => {
+test("all six public drawn looks can be opened before the first frame and switched live", () => {
   const drawing = createPrintLook({ look: "pencil" });
   assert.equal(drawing.look, "pencil");
-  for (const look of ["cosmic", "field-guide", "pencil", "paint", "thermal"]) {
+  for (const look of ["cosmic", "field-guide", "pencil", "paint", "thermal", "silkscreen"]) {
     assert.equal(readDrawnLook(`?look=${look}`), look);
     assert.equal(drawing.setLook(look), look);
     assert.equal(drawing.enabled, true);

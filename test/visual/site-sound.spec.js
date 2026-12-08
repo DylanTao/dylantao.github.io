@@ -86,10 +86,10 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect(player).toHaveAttribute("aria-pressed", "false");
   await expect(effects).toHaveAttribute("aria-checked", "true");
   // Style: a slider with one detent per look, named by the look under the thumb.
-  await expect(panel.locator("[data-look-stop]")).toHaveCount(6);
+  await expect(panel.locator("[data-look-stop]")).toHaveCount(7);
   await expect(style).toHaveAttribute("tabindex", "0");
   await expect(style).toHaveAttribute("aria-valuemin", "0");
-  await expect(style).toHaveAttribute("aria-valuemax", "5");
+  await expect(style).toHaveAttribute("aria-valuemax", "6");
   await expect(style).toHaveAttribute("aria-valuenow", "0");
   await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
   await expect(panel.locator("[data-art-name]")).toHaveText("Photoreal");
@@ -98,7 +98,7 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect(picture).toHaveCount(1);
   await expect(picture).toHaveAttribute("src", /\/realistic\.webp$/);
   expect(pictures[0]).toBe("realistic.webp");
-  await expect.poll(() => new Set(pictures).size).toBe(6);
+  await expect.poll(() => new Set(pictures).size).toBe(7);
   expect(await picture.evaluate((image) => [image.naturalWidth, image.naturalHeight])).toEqual([736, 216]);
   await expect.poll(async () => (await evidence(page)).context).toBe("running");
   await expect.poll(async () => (await evidence(page)).gestures?.cues.latch).toBeGreaterThan(0);

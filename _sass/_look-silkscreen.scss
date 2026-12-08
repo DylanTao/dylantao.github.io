@@ -1,0 +1,750 @@
+@use "look-tokens" as look;
+
+/*******************************************************************************
+ * Silkscreen (id `silkscreen`): a screen-printed poster of La Jolla
+ *
+ * The seventh look, asked for by Sirui on December 7, 2026 ("this illustrative style with like
+ * distinctive fonts might make more sense for you to illustrate page element and then illustrate
+ * the 3D and 2D thing"). The contract is docs/look-worlds.md, section 3. Its law: at most five inks
+ * and the paper on one screen, and no gradient, glow or soft shadow at all.
+ *
+ * Paper first: warm off-white, flat, and most of the sheet left bare. The hour's five inks are the
+ * 3D home's own (SILK_HOURS in assets/js/home-scene/silkscreen-world.mjs), so the page and the
+ * picture are printed from the same screens: a light ink, a green, an accent, a cool ink and the
+ * dark ink that carries the type and every edge. Titles are tall thin capitals; labels are small
+ * capitals spaced wide. Controls are flat ink blocks that swap ink and paper when pressed. Focus is
+ * a second outline with a gap of paper between.
+ ******************************************************************************/
+
+// `:not(#look-silkscreen)` adds one id to the specificity, so this look's rules win over the
+// component rules they restyle (and over the shared drawn-look rule in _coastal-media.scss)
+// without !important. No element has that id.
+$s: 'html[data-art-style="silkscreen"]:not(#look-silkscreen)';
+$night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
+
+// The display face: Big Shoulders Display (SIL OFL 1.1; assets/fonts/big-shoulders-display/),
+// cut to the Latin the site uses and to weights 300 to 600, 22 KB; the site sets 400 to 600, the
+// weights the style contract allows (test/style_contract.js). A face is fetched only when a
+// rule that is in use names it, so no other look downloads it. Its line box is fitted to Inter's,
+// so a heading keeps its height when the look changes.
+@font-face {
+  font-family: "Big Shoulders Display";
+  src: url("../fonts/big-shoulders-display/BigShouldersDisplay.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 96.9%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+}
+
+#{$s} {
+  // ---- The hour's inks (day) ---------------------------------------------------------------
+  --silk-paper: #f3eee3;
+  --silk-light: #e6cc98;
+  --silk-green: #5e7b4e;
+  --silk-accent: #c4663f;
+  --silk-cool: #86b2c8;
+  --silk-dark: #1d2b36;
+  &[data-theme-mode="morning"] {
+    --silk-light: #efbd96;
+    --silk-green: #8fa483;
+    --silk-accent: #d58468;
+    --silk-cool: #6f8899;
+    --silk-dark: #22303a;
+  }
+  &[data-theme-mode="afternoon"] {
+    --silk-light: #e4a64f;
+    --silk-green: #4f7356;
+    --silk-accent: #bd5a3b;
+    --silk-cool: #3f7b80;
+    --silk-dark: #262229;
+  }
+  // The page: the paper, and the ink every letter and edge is printed in.
+  --silk-ground: var(--silk-paper);
+  --silk-type: var(--silk-dark);
+  // The face is one property; behind it, condensed faces already on people's machines.
+  --silk-face:
+    "Big Shoulders Display", "Bahnschrift SemiLight Condensed", "Bahnschrift Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow",
+    sans-serif;
+
+  // ---- The page is paper; every colour below is the paper or one of the five inks -------------
+  --world-sheet: var(--silk-paper);
+  --world-night: #181727;
+  --world-ink: var(--silk-dark);
+  --world-lamp: #f2c25a;
+  --hour-sheet: var(--silk-ground);
+  --global-bg-color: var(--silk-ground);
+  --global-surface-color: var(--silk-ground);
+  --global-surface-container-low-color: var(--silk-ground);
+  --global-surface-container-color: var(--silk-ground);
+  --global-surface-container-high-color: var(--silk-ground);
+  --global-card-bg-color: var(--silk-ground);
+  --global-nav-bg-color: var(--silk-ground);
+  --global-text-color: var(--silk-type);
+  --global-text-color-light: var(--silk-type);
+  --global-theme-color: var(--silk-type);
+  --global-primary-color: var(--silk-type);
+  --global-primary-hover-color: var(--silk-type);
+  --global-primary-fill-color: var(--silk-type);
+  --global-primary-fill-hover-color: var(--silk-type);
+  --global-on-primary-fill-color: var(--silk-ground);
+  --global-primary-container-color: var(--silk-light);
+  --global-on-primary-container-color: var(--silk-dark);
+  --global-outline-color: var(--silk-type);
+  --global-divider-color: var(--silk-type);
+  --global-hover-color: var(--silk-type);
+  --global-code-bg-color: var(--silk-light);
+  --global-highlight-color: var(--silk-type);
+  --global-paper-edge-color: var(--silk-type);
+  --global-brand-orange-color: var(--silk-accent);
+  --global-footer-bg-color: var(--silk-ground);
+  --global-footer-text-color: var(--silk-type);
+  --global-footer-link-color: var(--silk-type);
+  --global-page-wash: none;
+  --global-tip-block: var(--silk-green);
+  --global-tip-block-bg: var(--silk-ground);
+  --global-tip-block-text: var(--silk-type);
+  --global-tip-block-title: var(--silk-type);
+  --global-warning-block: var(--silk-light);
+  --global-warning-block-bg: var(--silk-ground);
+  --global-warning-block-text: var(--silk-type);
+  --global-warning-block-title: var(--silk-type);
+  --global-danger-block: var(--silk-accent);
+  --global-danger-block-bg: var(--silk-ground);
+  --global-danger-block-text: var(--silk-type);
+  --global-danger-block-title: var(--silk-type);
+  --research-motion-bg-a: var(--silk-ground);
+  --research-motion-bg-b: var(--silk-ground);
+  --research-motion-bg-c: var(--silk-ground);
+  --research-motion-glow: transparent;
+  --research-motion-line-a: var(--silk-cool);
+  --research-motion-line-b: var(--silk-type);
+  --research-motion-line-c: var(--silk-green);
+  --research-motion-dot: var(--silk-accent);
+  --md-lite-card-border: var(--silk-type);
+  --font-display: var(--silk-face);
+
+  // No soft shadow, glow or rounded glass anywhere in this look.
+  --md-lite-elevation-1: none;
+  --md-lite-elevation-2: none;
+  --md-lite-elevation-3: none;
+  --md-lite-orange-shadow-1: none;
+  --md-lite-orange-shadow-2: none;
+  --md-lite-glass-shadow: none;
+  --md-lite-focus-shadow: none;
+  --surface-lift-shadow: none;
+  --md-lite-state-hover: transparent;
+  --md-lite-state-pressed: transparent;
+  --md-lite-radius-sm: 0;
+  --md-lite-radius-md: 0;
+  --md-lite-radius-lg: 0;
+  --md-lite-radius-xl: 0;
+  --md-lite-radius-pill: 0;
+  --md-lite-focus-ring: 2px solid var(--silk-type);
+
+  // ---- The kit's values ---------------------------------------------------------------------
+  --look-ink: var(--silk-type);
+  --look-line: var(--silk-type);
+  --look-line-soft: var(--silk-type);
+  --look-link-rest: var(--silk-accent);
+  --look-card-radius: 0;
+  --look-control-radius: 0;
+  --look-hover-fill: linear-gradient(var(--silk-light), var(--silk-light));
+  --look-chosen-fill: linear-gradient(var(--silk-type), var(--silk-type));
+  --look-display-face: var(--silk-face);
+  --look-label-face: var(--silk-face);
+  --look-focus-outline: 2px solid var(--silk-type);
+  --look-focus-offset: 3px;
+  --look-link-draw-time: 200ms;
+
+  // ---- Night: the page goes to the dark ink and the type is printed in paper ------------------
+  #{$night} {
+    --silk-light: #f2c25a;
+    --silk-green: #3a5254;
+    --silk-accent: #7d4a66;
+    --silk-cool: #3c4573;
+    --silk-dark: #181727;
+    --silk-ground: var(--silk-dark);
+    --silk-type: var(--silk-paper);
+    --global-on-primary-container-color: var(--silk-dark);
+    --look-link-rest: var(--silk-light);
+    --look-hover-fill: linear-gradient(var(--silk-cool), var(--silk-cool));
+    --global-code-bg-color: var(--silk-cool);
+  }
+
+  @include look.look-kit;
+
+  // ---- Paper ---------------------------------------------------------------------------------
+  body {
+    background: var(--silk-ground);
+  }
+  .home-page {
+    --home-paper: var(--silk-ground);
+    --home-paper-warm: var(--silk-ground);
+    --home-line: var(--silk-type);
+    --home-muted: var(--silk-type);
+    --home-accent: var(--silk-type);
+  }
+  .home-motion-stage {
+    --home-sky: var(--silk-cool);
+    --home-mint: var(--silk-green);
+  }
+
+  // Elevation is not shaded: no box or text shadow on the pages. The homepage desk, the record and
+  // Duh are drawn by their own streams and keep their shading.
+  :is(main, [role="main"], .navbar, footer, .theme-menu)
+    :not(:is([class*="home-desk"], .home-turntable, .home-turntable *, [class*="home-record"], .duh-companion, .duh-companion *, .case-stage-lens)) {
+    box-shadow: none;
+    text-shadow: none;
+  }
+  // Corners are cut square. Things that are round by nature keep their shape.
+  :is(main, [role="main"], footer, .navbar)
+    :not(
+      :is(
+        svg,
+        svg *,
+        canvas,
+        video,
+        [class*="portrait"],
+        [class*="profile-image"],
+        [class*="icon"],
+        [class*="avatar"],
+        .home-artifact-route,
+        .blog-nav-arrow,
+        .scholar-lens-profile-link,
+        [class*="home-desk"],
+        .home-turntable,
+        .home-turntable *,
+        [class*="home-record"],
+        .duh-companion,
+        .duh-companion *
+      )
+    ) {
+    border-radius: 0;
+  }
+
+  // ---- Type: titles are tall thin capitals, labels small capitals spaced wide -------------------
+  :is(main, [role="main"]) :is(h1, .home-title, .post-title) {
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+  }
+  :is(main, [role="main"]) :is(h2, h3) {
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  :is(
+    .home-kicker,
+    .project-case-kicker,
+    .scholar-lens-kicker,
+    .rejection-wall-kicker,
+    .publication-spooder-cta-kicker,
+    .blog-nav-kicker,
+    .home-motion-detail-label,
+    .home-motion-credit-label,
+    .section-reading-aid-mobile-label
+  ) {
+    color: var(--silk-type);
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+  .home-kicker::before {
+    display: none;
+  }
+
+  // ---- The top bar ----------------------------------------------------------------------------
+  .navbar {
+    background: var(--silk-ground);
+    border-bottom: 2px solid var(--silk-type);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .navbar .navbar-nav .nav-link,
+  .site-format-link {
+    font-family: var(--silk-face);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .nav-indicator {
+    inset: auto 0.55rem 0.3rem;
+    height: 3px;
+    border-radius: 0;
+    background: var(--silk-type);
+  }
+  .navbar.navbar-light .navbar-nav .nav-item .nav-link::before,
+  .site-format-link::before {
+    border-radius: 0;
+  }
+  .navbar.navbar-light .navbar-nav .nav-item .nav-link:hover::before,
+  .site-format-link:hover::before {
+    background: var(--silk-light);
+  }
+  .site-format-switch {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-ground);
+  }
+  // The Human/AI switch: paper, with the chosen side laid in the light ink.
+  .site-format-switch::before {
+    border-radius: 0;
+    background: transparent;
+  }
+  .site-format-switch .site-format-indicator {
+    border-radius: 0;
+    background: var(--silk-light);
+  }
+  .navbar .navbar-nav .nav-link,
+  .navbar .navbar-nav .nav-item.active .nav-link,
+  .site-format-link {
+    color: var(--silk-type) !important;
+  }
+  .site-format-link[aria-current],
+  .site-format-link.active {
+    color: var(--silk-dark) !important;
+  }
+
+  // The identity mark: the orange is printed flat in the accent ink.
+  .site-brand-mark :is(.brand-orange-body, .brand-orange-sun) {
+    fill: var(--silk-accent);
+  }
+
+  // ---- Controls: flat ink blocks; pressing swaps ink and paper ----------------------------------
+  #{look.$look-controls} {
+    border: 2px solid var(--silk-type);
+    background-color: var(--silk-ground);
+    color: var(--silk-type) !important;
+    font-family: var(--silk-face);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transform: none;
+    transition:
+      background-color 120ms linear,
+      color 120ms linear;
+    &:hover {
+      transform: none;
+    }
+  }
+  :is(#{look.$look-controls}):is(:active, [aria-pressed="true"], [aria-current="page"], [aria-selected="true"], .active, .is-active, .is-on) {
+    background-color: var(--silk-type);
+    background-image: none;
+    color: var(--silk-ground) !important;
+    // Labels inside carry their own colour on other looks; on the ink they take the paper.
+    :not(.sr-only) {
+      color: inherit !important;
+    }
+  }
+  // The Scholar filters are radios drawn as chips: the chosen one is pressed.
+  .scholar-lens-control-group input:checked + span {
+    border-color: var(--silk-type);
+    background: var(--silk-type);
+    color: var(--silk-ground) !important;
+  }
+  #{look.$look-filled} {
+    border: 2px solid var(--silk-type);
+    background: var(--silk-type);
+    color: var(--silk-ground) !important;
+    font-family: var(--silk-face);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    &:hover {
+      transform: none;
+      background: var(--silk-type);
+      box-shadow: inset 0 -5px 0 var(--silk-light);
+    }
+    &:active {
+      background: var(--silk-ground);
+      color: var(--silk-type) !important;
+    }
+  }
+  // Focus: a second outline, with a gap of paper between it and the control.
+  :focus-visible {
+    outline: 2px solid var(--silk-type);
+    outline-offset: 3px;
+  }
+
+  // ---- Cards: a window on the paper, ruled in the dark ink; hover lays the light ink -------------
+  #{look.$look-cards} {
+    border: 2px solid var(--silk-type);
+    background: var(--silk-ground);
+  }
+
+  // ---- Links: the dark ink with an accent rule under it; hover lays the light ink -----------------
+  #{look.$look-text-links} {
+    color: var(--silk-type);
+    background-size:
+      0% 100%,
+      100% 2px;
+    background-position:
+      0 100%,
+      0 calc(100% - 0.04em);
+    &:hover,
+    &:focus-visible {
+      background-image: linear-gradient(var(--silk-light), var(--silk-light)), linear-gradient(var(--silk-accent), var(--silk-accent));
+      background-size:
+        100% 100%,
+        100% 2px;
+      color: var(--silk-dark);
+    }
+  }
+
+  // A link drawn as a control (a tag chip, a filter) is a block, not running text: no rule under it.
+  a:is(#{look.$look-controls}) {
+    background-image: none !important;
+    &:hover,
+    &:focus-visible {
+      background-color: var(--silk-light);
+      color: var(--silk-dark) !important;
+    }
+  }
+
+  // The blog's topic chips: a square ink edge, the label in the poster's small capitals, no rule under.
+  .tag-category-list li {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    color: var(--silk-type);
+    font-family: var(--silk-face);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    a {
+      background-image: none !important;
+    }
+    &:hover,
+    &:hover a {
+      background: var(--silk-light);
+      color: var(--silk-dark);
+    }
+  }
+
+  // ---- Rules ------------------------------------------------------------------------------------
+  hr {
+    border-top: 2px solid var(--silk-type);
+    opacity: 1;
+  }
+
+  // ---- Footer: the paper runs on to the bottom -------------------------------------------------------
+  footer,
+  footer.coastal-page-footer {
+    background: transparent;
+    color: var(--silk-type);
+  }
+
+  // ---- The panel: a sheet of paper with an ink edge, not glass ----------------------------------------
+  .theme-menu[popover] {
+    --panel-tint: var(--silk-ground);
+    --panel-fill: var(--silk-ground);
+    --panel-line: var(--silk-type);
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-ground);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .theme-menu .theme-option.is-active,
+  .theme-stops .theme-option[data-theme-mode-option].is-active {
+    background: var(--silk-type);
+    color: var(--silk-ground);
+  }
+  .coastal-look-window {
+    clip-path: none;
+    outline: 2px solid var(--silk-type);
+    outline-offset: 3px;
+  }
+  .coastal-look-rail {
+    height: 2px;
+    border-radius: 0;
+    background: var(--silk-type);
+  }
+  .coastal-look-stop {
+    width: 2px;
+    border-radius: 0;
+    background: var(--silk-type);
+  }
+  .coastal-look-thumb {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-light);
+  }
+  .coastal-look-slider:active .coastal-look-thumb {
+    background: var(--silk-type);
+  }
+
+  // ---- Full screen: the print fills the paper, and its controls are paper with an ink edge, not glass ----
+  .navbar {
+    box-shadow: none;
+  }
+  .home-hero-media.is-world-immersive {
+    background: var(--silk-ground);
+  }
+  // The print chooses its own inks; a colour filter over the canvas would make new ones.
+  [data-home-desk-scene] canvas {
+    filter: none;
+  }
+  :is(.home-world-exit, .home-world-walk, .home-world-controls, .theme-toggle, .home-motion-readout, .preview-motion-toggle) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .is-world-immersive :is(.home-world-exit, .home-world-walk, .home-world-controls) {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-ground);
+    color: var(--silk-type);
+  }
+
+  // ---- The 3D card is a poster -----------------------------------------------------------------------
+  // The print breaks into bare paper by itself (silkscreen-world.mjs), so the card needs no vignette.
+  // Under the picture: what he is doing as the one small spaced line, and the hour and the place in the
+  // tall capitals, the way a poster sets its title in the bare paper.
+  .home-hero-media.is-desk-3d .home-desk-corner-scene {
+    --scene-edge: none;
+  }
+  .home-world-status p {
+    font-family: var(--silk-face);
+    font-weight: 500;
+    font-size: 0.86rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .home-world-clock {
+    color: var(--silk-type);
+    font-family: var(--silk-face);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 3vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  // ---- Loading: one ink at a time, lightest first and the dark ink last, as a print is pulled ----------
+  // The five steps of the first view (house, coast, room, Sirui, view) are the five screens.
+  .home-world-progress {
+    gap: 4px;
+    span {
+      height: 6px;
+      border-radius: 0;
+      background: transparent;
+      outline: 1px solid var(--silk-type);
+      outline-offset: -1px;
+      &::before {
+        border-radius: 0;
+        transition: transform 160ms steps(4, end);
+      }
+      &:nth-child(1)::before {
+        background: var(--silk-light);
+      }
+      &:nth-child(2)::before {
+        background: var(--silk-green);
+      }
+      &:nth-child(3)::before {
+        background: var(--silk-accent);
+      }
+      &:nth-child(4)::before {
+        background: var(--silk-cool);
+      }
+      // The last screen carries the type: dark ink by day, paper on the night page.
+      &:nth-child(5)::before {
+        background: var(--silk-type);
+      }
+    }
+  }
+  .home-world-progress.is-settling span::before {
+    animation: none;
+  }
+
+  // ---- Drawings for the pages (bin/draw_silkscreen_bands.py), one file per hour ----------------------
+  // A low band of the coast below the house under a page's title, and an empty beach where a place on
+  // a page has nothing in it yet. They are fetched only in this look, and only at the hour shown.
+  --silk-band: url("../img/silkscreen/band-noon.svg");
+  --silk-empty: url("../img/silkscreen/empty-noon.svg");
+  &[data-theme-mode="morning"] {
+    --silk-band: url("../img/silkscreen/band-morning.svg");
+    --silk-empty: url("../img/silkscreen/empty-morning.svg");
+  }
+  &[data-theme-mode="afternoon"] {
+    --silk-band: url("../img/silkscreen/band-afternoon.svg");
+    --silk-empty: url("../img/silkscreen/empty-afternoon.svg");
+  }
+  #{$night} {
+    --silk-band: url("../img/silkscreen/band-evening.svg");
+    --silk-empty: url("../img/silkscreen/empty-evening.svg");
+  }
+  :is(main, [role="main"]) .post-header::after {
+    display: block;
+    height: clamp(2.6rem, 5.4vw, 4.6rem);
+    margin-top: clamp(1rem, 2vw, 1.6rem);
+    background: var(--silk-band) center bottom / cover no-repeat;
+    content: "";
+  }
+  // The page that was not found: the empty beach takes the orange's place.
+  .orange-specimen {
+    width: min(100%, 22.5rem);
+    aspect-ratio: 360 / 220;
+    height: auto;
+    background: var(--silk-empty) center / contain no-repeat;
+    > * {
+      visibility: hidden;
+    }
+  }
+  // The paper map's panel before a paper is chosen.
+  .paper-constellation-detail-empty::before {
+    display: block;
+    width: 9rem;
+    aspect-ratio: 360 / 220;
+    margin: 0 auto 0.6rem;
+    background: var(--silk-empty) center / contain no-repeat;
+    content: "";
+  }
+
+  // ---- The blog index: each note a window ruled in the dark ink; hover lays the light ink under it ----
+  :is(.blog-card, .blog-series-card) {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-ground);
+    box-shadow: none;
+  }
+  .blog-card {
+    transform: none;
+    &::after {
+      content: none;
+    }
+    &:hover,
+    &:focus-visible {
+      background: var(--silk-ground);
+      box-shadow: inset 0 -6px 0 var(--silk-light);
+    }
+    &:hover .blog-card-title,
+    &:focus-visible .blog-card-title {
+      color: var(--silk-type);
+    }
+    // Topics in common with the note under the pointer: the light ink laid as a band, not a tint.
+    &[data-blog-relation="related"] {
+      background: var(--silk-ground);
+      box-shadow: inset 0 0 0 4px var(--silk-light);
+    }
+  }
+  .blog-card-media {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-cool);
+  }
+
+  // ---- The portfolio post's six figures: flat ink blocks on paper, like the controls ---------------
+  // Each surface is the paper or one ink, edged in the dark ink; every tint and soft shadow becomes a
+  // solid ink, and nothing is rounded except the dots that are round by nature.
+  .post-content .pg-label {
+    color: var(--silk-type);
+    font-family: var(--silk-face);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  :is(.pg-cv-sheet, .pg-mini-browser, .pg-builder, .pg-window, .pg-depths, .pg-depths-page, .pg-checklist) {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-ground);
+    box-shadow: none;
+    &:hover {
+      box-shadow: none;
+    }
+  }
+  :is(.pg-mini-bar, .pg-window-bar) {
+    border-bottom: 2px solid var(--silk-type);
+    background: var(--silk-light);
+  }
+  .pg-mini-bar > span:not(.pg-mini-address),
+  .pg-window-dots > *,
+  .pg-sk-dot {
+    background: var(--silk-type);
+  }
+  :is(.pg-mini-address, .pg-window-address, .pg-builder-name input) {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-ground);
+    color: var(--silk-type);
+  }
+  :is(.pg-cv-rule, .pg-sk-bar) {
+    border-radius: 0;
+    background: var(--silk-cool);
+    &.is-title {
+      background: var(--silk-type);
+    }
+  }
+  .pg-sk-pic {
+    border-radius: 0;
+    background: var(--silk-green);
+    &.is-accent {
+      background: var(--silk-accent);
+    }
+  }
+  .pg-sk-choice {
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px var(--silk-type);
+    &.is-picked {
+      background: var(--silk-light);
+      box-shadow: inset 0 0 0 2px var(--silk-type);
+    }
+  }
+  .post-content .pg-page-empty {
+    border: 2px dashed var(--silk-type);
+    border-radius: 0;
+  }
+  .pg-zone {
+    border-radius: 0;
+  }
+  @for $i from 1 through 3 {
+    .pg-depths:has(#pg-depth-#{$i}:checked) .pg-zone-#{$i} {
+      outline: 2px solid var(--silk-accent);
+    }
+  }
+  // The steps and the depth choices are controls: a dark edge, and the chosen one in solid ink.
+  :is(.pg-builder-steps, .pg-depths-pick) {
+    border-radius: 0;
+    background: var(--silk-ground);
+    label,
+    label::before,
+    label > span {
+      border-radius: 0;
+    }
+  }
+  .pg-builder-steps label:hover,
+  .pg-builder-nav button:hover,
+  .pg-copy:hover {
+    background: var(--silk-light);
+  }
+  @for $i from 1 through 4 {
+    .pg-builder:has(#pg-step-#{$i}:checked) .pg-builder-steps label[for="pg-step-#{$i}"] {
+      border-color: var(--silk-type);
+      background: var(--silk-type);
+      color: var(--silk-ground);
+    }
+  }
+  :is(.pg-builder-nav button, .pg-copy) {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    color: var(--silk-type);
+  }
+  // The message already sent: a block of the light ink, cut square.
+  .pg-prompt-text {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+    background: var(--silk-light);
+    box-shadow: none;
+  }
+  :is(.pg-offers, .pg-offers details, .pg-more, .post-content .pg-checklist-foot) {
+    border-color: var(--silk-type);
+  }
+  :is(.pg-offers summary::before, .pg-more summary::marker) {
+    color: var(--silk-accent);
+  }
+  .pg-checklist input {
+    accent-color: var(--silk-type);
+  }
+}

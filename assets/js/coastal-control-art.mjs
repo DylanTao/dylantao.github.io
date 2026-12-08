@@ -10,6 +10,8 @@ const waveforms = {
   paint: "3SRUbhhcEFXedfikLBJilihjhJISfemnNNgOXmqojWRC9YjjqtysPMnkp_twR19conquygBeutpJLqnJfgnomdD2KiijhgOKADWZihecLG50",
   thermal: "GjbVOLHD5ZbOK7biZLLMOLKYhU8XxhZNUQDDgeQLPolYPNXPMGNJCNupcUOMXqdbYL9c_eOSXWNKocQCbjaRLKRNKiUHAPiaTPLKG94LGB40",
 };
+// Silkscreen plays Field notes' recording until it has a piece of its own (assets/js/theme.js).
+waveforms.silkscreen = waveforms["field-guide"];
 // The same windows as numbers from 0 to 1, merged into `count` bars (each bar the loudest window it
 // covers), for the Volume meter in assets/js/site-media.mjs.
 export function waveformLevels(look, count = 108) {

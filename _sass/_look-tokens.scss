@@ -74,8 +74,7 @@ $look-rules-bottom: ".home-hero, .home-section, .post-header, .page-header, head
 // Pictures that sit on the paper: photographs, figures and screenshots, not icons.
 $look-pictures: ":is(figure, picture, .preview, .project-case-media, .case-stage-figure, .post, .post-content, article p, .home-portrait-frame, .publication .preview) img";
 // Content links: words that are links inside reading text.
-$look-text-links: ":is(main, [role=" main
-  "], footer) :is(p, li, td, dd, figcaption, blockquote, .card-text, .home-lede, .home-text-link-row):not(.website-revamp-cta) a:not([class]):not(.blog-inline-toc a, #toc-sidebar a, .toc a), a.home-text-link, a.publication-why-cite-more, a.cv-advisor-link, a.cv-reference-link, .rejection-badge-wall a:not([class])";
+$look-text-links: ":is(main, [role='main'], footer) :is(p, li, td, dd, figcaption, blockquote, .card-text, .home-lede, .home-text-link-row):not(.website-revamp-cta) a:not([class]):not(.blog-inline-toc a, #toc-sidebar a, .toc a), a.home-text-link, a.publication-why-cite-more, a.cv-advisor-link, a.cv-reference-link, .rejection-badge-wall a:not([class])";
 
 // Include under a look's html selector (with enough specificity to win, see _look-graphite.scss).
 @mixin look-kit {

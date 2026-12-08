@@ -1,0 +1,19 @@
+{
+  "family": "Big Shoulders Display",
+  "authors": "The Big Shoulders Project Authors (Patric King)",
+  "license": "SIL OFL 1.1",
+  "look": "silkscreen",
+  "weights": [300, 600],
+  "conversion": "FontTools: subset to Basic Latin and the punctuation and accented letters the site's headings use (kern, liga, calt, tnum, lnum kept), variable weight range cut to 300-600, WOFF2",
+  "chosen": "2026-12-08, by the Silkscreen builder from the specimen of Antonio, Six Caps and Big Shoulders Display; Sirui may choose another",
+  "assets": [
+    {
+      "file": "BigShouldersDisplay.woff2",
+      "source": "https://github.com/google/fonts/tree/main/ofl/bigshouldersdisplay (fetched 2026-12-08 with Sirui's yes; upstream googlefonts/big_shoulders 41153e6fe01d218e933919a1d08c8e45065bc8fe)",
+      "sourceFile": "BigShouldersDisplay[wght].ttf",
+      "sourceSha256": "60e208dc276a1c35fc5b62e94f9fb959c40c11783a9eb7548175c14b1fbeb720",
+      "sha256": "d3aad23253765a0e1d8c4c163b4ef5e0a120acc1110d9103479bbd462094dea5",
+      "bytes": 22012
+    }
+  ]
+}

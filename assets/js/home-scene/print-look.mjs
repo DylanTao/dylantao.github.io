@@ -5,6 +5,7 @@ import { createPaint, paintableFlora } from "./paint-strokes.mjs";
 import { floraSwayProfile, floraSwayVector, patchFloraSway } from "./plant-motion.mjs";
 import { createWatercolourWash } from "./watercolour-world.mjs";
 import { createFieldGuideDrawing } from "./field-guide.mjs";
+import { createSilkscreenDrawing } from "./silkscreen-world.mjs";
 import { createPencilDrawing } from "./pencil-world.mjs";
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
@@ -49,7 +50,7 @@ import { createPencilDrawing } from "./pencil-world.mjs";
 
 export const PRINT_KEY = "scene-print";
 // "realistic" is the render itself; these redraw it.
-export const PUBLIC_DRAWN_LOOKS = Object.freeze(["cosmic", "field-guide", "pencil", "paint", "thermal"]);
+export const PUBLIC_DRAWN_LOOKS = Object.freeze(["cosmic", "field-guide", "pencil", "paint", "thermal", "silkscreen"]);
 export const DRAWN_LOOKS = Object.freeze([...PUBLIC_DRAWN_LOOKS, "toon", "print", "watercolour"]);
 // Sirui, November 13, on the woodblock: "a bit too grim", "maybe a bit more rick and morty vibe".
 // The cartoon is what ?print=1 now means; ?look=print keeps the woodblock.
@@ -512,6 +513,8 @@ export const LOOKS = Object.freeze({
     },
   }),
   "field-guide": Object.freeze({ label: "Field Guide", dials: Object.freeze({ structure: 1 }), way: TOON_LOOK.way }),
+  // A printer masses shadows into a few large shapes: a cast shadow narrower than this is left out.
+  silkscreen: Object.freeze({ label: "Silkscreen", dials: Object.freeze({ structure: 1, shadowMass: 0.05 }), way: TOON_LOOK.way }),
   pencil: Object.freeze({ label: "Pencil", dials: Object.freeze({ structure: 1 }), way: TOON_LOOK.way }),
   thermal: Object.freeze({ label: "Thermal", dials: Object.freeze({ structure: 1 }), way: TOON_LOOK.way }),
   watercolour: Object.freeze({ label: "Watercolour", dials: Object.freeze({ structure: 1, localColour: 1 }), way: TOON_LOOK.way }),
@@ -1830,6 +1833,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     pencilHearth = null,
     drawingLamp = null,
     fieldGuide = null,
+    silkscreen = null,
     seatHeat = null,
     day = 1,
     stillFrame = true,
@@ -1857,7 +1861,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       structure.render(renderer, world, eye, keyLight, {
         outdoors,
         mass: dials.shadowMass,
-        paintFoliage: look === "paint" || look === "field-guide" || look === "thermal",
+        paintFoliage: look === "paint" || look === "field-guide" || look === "thermal" || look === "silkscreen",
         heat: look === "thermal" ? thermalField : null,
       });
       uniforms.tStructure.value = structure.target.textures[0];
@@ -2026,15 +2030,17 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       renderer.setClearColor(colour, alpha);
       return;
     }
-    if (uniforms.printStructure.value.x > 0.5 && ["watercolour", "pencil", "field-guide", "thermal"].includes(look)) {
+    if (uniforms.printStructure.value.x > 0.5 && ["watercolour", "pencil", "field-guide", "thermal", "silkscreen"].includes(look)) {
       const paper = {
         watercolour: () => (watercolour ||= createWatercolourWash(uniforms)),
         pencil: () => (pencil ||= createPencilDrawing(uniforms, pencilHearth)),
         "field-guide": () => (fieldGuide ||= createFieldGuideDrawing(uniforms)),
+        silkscreen: () => (silkscreen ||= createSilkscreenDrawing(uniforms)),
         thermal: () => thermalField,
       }[look]();
       renderer.setRenderTarget(pass.renderToScreen ? null : readBuffer);
       if (look === "pencil") paper.setLamp(drawingLamp);
+      if (look === "silkscreen") paper.setHour(minute, stillFrame);
       if (look === "thermal") paper.draw(renderer, { still: stillFrame, dry });
       else paper.render(renderer);
       drawHearth(renderer, readBuffer);
@@ -2255,6 +2261,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       };
     },
     setLook(next) {
+      if (next === "silkscreen" && look !== "silkscreen") silkscreen?.restart();
       look = DRAWN_LOOKS.includes(next) ? next : "realistic";
       if (look === "thermal") setThermalView();
       pass.enabled = look !== "realistic";
@@ -2371,7 +2378,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
         // Field ink uses seven reads. Graphite also reads the lit side of a wave where the sheet meets the sea.
-        textureReads: structured ? ({ thermal: 23, pencil: 8, "field-guide": 7 }[look] ?? (own ? 53 : 40)) : 23,
+        textureReads: structured ? ({ thermal: 23, pencil: 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40)) : 23,
         // The structure's two targets and its map from above; then the meter's.
         renderTargets: own ? 3 : structured ? 2 : 0,
         structure: structured ? structure.evidence() : null,
@@ -2391,6 +2398,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       watercolour?.dispose();
       fieldGuide?.dispose();
       thermalField?.dispose();
+      silkscreen?.dispose();
       pencil?.dispose();
     },
   };

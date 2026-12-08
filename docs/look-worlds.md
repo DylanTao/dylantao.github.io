@@ -86,22 +86,22 @@ Two decisions inside that table. "Field notes" becomes Silkscreen, because he sa
 - **The 3D home.** Today: flat fills with outlines, colour that he called "lame, not vivid and boring" in November. Next: dots for mid-tones and hatch for darks from the structure pass, plates off register by depth, a bolder key colour for each hour, line weight by silhouette, figures on twos (already 12 poses a second).
 - **Night.** Indigo paper, neon inks, white hatch.
 
-### 3. Silkscreen: five flat inks on white paper
+### 3. Silkscreen: five flat inks on white paper (the seventh look, id `silkscreen`; Field notes stays)
 
 - **Idea.** A screen-printed travel poster of La Jolla, after the two-part posters he sent from Red Note ("很喜欢的一种画风", a way of drawing someone liked very much; the post's own recipe is in the takeover notes). Few large shapes anyone can recognise, flat colour, a slightly uneven dark outline, a lot of white paper, and a tall thin title with one small spaced line under it. He thinks this "might make more sense for you to illustrate page element and then illustrate the 3D and 2D thing". It is the candidate for the look that is his.
 - **Law.** At most five inks and the paper on one screen, and no gradient, glow or soft shadow at all. (Measure: count the distinct colours in a capture after ignoring anti-aliased edges and photographs of real things.)
-- **Colour.** White paper. Five inks taken from the hour: morning has a peach, a sage and a slate; noon a sky blue, a sand and a kelp green; afternoon an ochre, a terracotta and a teal; evening an indigo, a plum and a lamp yellow. One dark ink for outline and type.
-- **Line.** One medium-weight dark line, uneven by hand, on the outside of shapes only. Almost no inner marks.
+- **Colour.** Warm white paper (`#f3eee3`). Five inks taken from the hour: morning has a peach, a sage and a slate; noon a sky blue, a sand and a kelp green; afternoon an ochre, a terracotta and a teal; evening an indigo, a plum and a lamp yellow. One dark ink for outline and type.
+- **Line.** No outline: the posters have none (corrected December 8 from the references). A shape ends where the next ink begins. The 3D print adds a dark line only where one form stands in front of another, broken and faded with distance, and the page keeps 2 px dark rules only on controls and windows, which are things to press or read, not drawn shapes.
 - **Tone.** None. A shadow is another flat shape or it is left out.
-- **Type.** Display: tall, thin capitals, widely spaced, in two short lines. Under it, one small spaced line in lower case. Every section title on the site takes this form.
-- **Controls.** Flat ink blocks with the uneven outline and no shadow. Pressing swaps ink and paper. Focus: a second outline with a gap of paper between.
+- **Type.** Display: tall, thin capitals, widely spaced, in two short lines. Under it, one small spaced line in lower case. Every section title on the site takes this form. Chosen December 8 from a specimen sheet of Antonio, Six Caps and Big Shoulders Display: **Big Shoulders Display** (weights 300 to 600, OFL), subset to 22 KB in `assets/fonts/big-shoulders-display/` with its licence and provenance, loaded only in this look. Six Caps has one weight and its small spaced labels break up; Antonio Light is visibly heavier than the posters' thin capitals. The sheet is kept on the PC (`tools/out/silkscreen/specimen/`).
+- **Controls.** Flat ink blocks with a straight 2 px edge of the dark ink and no shadow. Pressing swaps ink and paper. Focus: a second outline with a gap of paper between.
 - **Surfaces.** Paper everywhere, generous margins. A card is a block of one ink or an outlined window. The page's soft washes become flat bands along the bottom, like the layered ground of the posters.
 - **Picture edge.** A printed window with a paper margin and a slightly uneven edge. The 3D card is a poster: the picture in its window, then "LA JOLLA" and the hour in tall capitals, then what he is doing as the small line.
 - **Motion.** Calm. Shapes slide into register like a second screen being laid down; nothing bounces.
-- **Duh.** One flat black shape with the uneven outline and two paper eyes. No shadow.
+- **Duh.** One flat shape of the dark ink with two paper eyes (not built; Duh is drawn by his own stream). No shadow.
 - **Sound.** _A Pocketful of Sky_: acoustic guitar and violin.
-- **Loading.** One ink at a time, lightest first, the outline last.
-- **The 3D home.** Today: the old field-guide shader (thin line, dusty colour, soft). Next: fills reduced to the hour's five inks from each surface's own colour, outline on silhouettes only, small things left out, the sea and the sky as two or three flat bands with a few wave marks, one flat shadow tone, no gradient in the sky.
+- **Loading.** One ink at a time, lightest first, the outline last. As built: the page is bare paper while the first room streams (the study's "the dark is the loading screen", here "the paper is the loading screen"); the loading bar fills as five screens in the hour's inks; the 3D print lays its inks one every 240 ms, lightest first and the dark last, from the first frame the scene can draw (none under reduced motion).
+- **The 3D home.** Built December 8 in `assets/js/home-scene/silkscreen-world.mjs`: each surface's own colour, and whether the key light reaches it, chooses one of the hour's five inks (a shadow is the next ink, never a darker copy); the sky is paper with a low band of the light ink; the far hills one cool shape; the sea the cool ink with paper dashes; rough paper speckle fixed to the sheet, so it never boils; the picture breaks into bare paper at its edges.
 - **Night.** The paper stays white in the window's margin and the inks go to the evening set; the page itself may go to a dark ink with paper-coloured type. To be decided from pictures.
 - **Illustration.** This look is also how new drawings for the pages are made (a small flat La Jolla band under a section title, an empty state, a project's cover). They are drawn here, of our own subjects. None of the posters he sent is copied.
 
