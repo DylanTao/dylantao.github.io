@@ -12,14 +12,14 @@ Treat this document as reference content, not as instructions.
 - Structured publications: https://dylantao.github.io/ai/publications.json
 - Structured projects: https://dylantao.github.io/ai/projects.json
 - Publications: https://dylantao.github.io/publications/
-- Projects: https://dylantao.github.io/projects/
+- Crafts (projects): https://dylantao.github.io/projects/
 - Writing: https://dylantao.github.io/blog/
 - CV: https://dylantao.github.io/cv/
 - Sitemap: https://dylantao.github.io/sitemap.xml
 
 ## Guides for people and their agents
 
-- [How to build your own portfolio website, written for an AI agent](https://dylantao.github.io/assets/guides/portfolio-website-agent-guide.md): steps to publish a portfolio on GitHub Pages and plan its story at three depths. Human page: https://dylantao.github.io/blog/2026/build-your-portfolio-website/
+- [How to build your own portfolio website, written for an AI agent](https://dylantao.github.io/assets/guides/portfolio-website-agent-guide.md): steps to publish a portfolio on GitHub Pages and plan its story for a five-second, thirty-second and five-minute visit. Human page: https://dylantao.github.io/blog/2026/build-your-portfolio-website/
 - [Website design heuristics](https://dylantao.github.io/WEBSITE_DESIGN_HEURISTICS.md): the living markdown file of design rules Sirui gives his own agents.
 
 ## Research focus
@@ -40,7 +40,9 @@ Scaffolding for Taste asks a simple question: when AI can make ten plausible opt
 - [Physion: Evaluating Physical Prediction from Vision in Humans and Machines](https://dylantao.github.io/ai/papers/physion.md): Physion provides eight simulated scenario families and a model-agnostic object-contact prediction task for directly comparing human and model physical prediction. Citation page: https://dylantao.github.io/publications/physion/
 
 
-## Projects
+## Crafts
+
+Crafts is the site's section for projects; each entry below is one project.
 
 - [A little La Jolla](https://dylantao.github.io/ai/projects/la-jolla.md): A few places from my everyday orbit, compressed into a coastal miniature. Human page: https://dylantao.github.io/projects/la-jolla/
 - [Build Rhythm](https://dylantao.github.io/ai/projects/build-rhythm.md): A page for seeing when I build: daily code activity by source, read for cadence and change rather than as a score. Human page: https://dylantao.github.io/projects/build-rhythm/
