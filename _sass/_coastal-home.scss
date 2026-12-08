@@ -185,7 +185,9 @@
     display: none;
   }
 
-  &:has([data-world-lab]:not([hidden])) .home-world-quiet-actions {
+  // The lab's ⋯ (?scene-lab=1) stands in the top-right corner. Full screen ends the status line, which
+  // is that corner's row whenever the buttons wrap below it, so both rows keep the corner clear.
+  &:has([data-world-lab]:not([hidden])) :is(.home-world-status, .home-world-quiet-actions) {
     padding-right: 44px;
   }
 
