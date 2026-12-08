@@ -192,19 +192,19 @@ He asked for "smoptth when tranisiton". The rules:
 
 ## Where it stands (December 7)
 
-| Part                                                                 | State                                                              |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                    |
-| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)            |
-| A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))   |
-| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                              |
-| The chooser: a slider, a pixel picture and the name of each look     | Built December 7 (`work/panel-chooser-20261207`)                   |
-| Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)          |
-| A typeface per look                                                  | Not started: needs font files, which need his yes to download      |
-| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each |
-| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange |
-| The new names                                                        | Not applied yet                                                    |
-| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                |
+| Part                                                                 | State                                                                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                                                   |
+| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)                                           |
+| A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))                                  |
+| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                                                             |
+| The chooser: a slider, a pixel picture and the name of each look     | Built December 7 (`6038dbd1c`); the picture is being redrawn per look in its own manner (todo P8) |
+| Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)                                         |
+| A typeface per look                                                  | Not started: needs font files, which need his yes to download                                     |
+| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each                                |
+| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange                                |
+| The new names                                                        | Not applied yet                                                                                   |
+| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                                               |
 
 ## Open, for Sirui
 

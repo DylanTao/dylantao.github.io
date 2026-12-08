@@ -114,6 +114,7 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 | December 7  | A shark with small plain eyes and sharp, even teeth                         | "not cute enough or well designed enough"                         |
 | December 7  | Six looks as a 2×3 grid of photos, with no room for a seventh               | "a 2\*3 grid might not be the best design"                        |
 | December 7  | A scrollbar in the panel where everything fits                              | "the scroll style is ugly"                                        |
+| December 7  | Every look shown as the same pixel art, only its colours changed            | "pixel art is the not the best represenation"                     |
 
 ## What he has liked
 
