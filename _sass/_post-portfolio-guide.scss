@@ -1127,3 +1127,26 @@ html[data-motion="paused"] {
     translate: none;
   }
 }
+
+// On a touch screen each control in the figures is at least 44px tall. At the merge check on
+// December 8 the Copy button was 32px, a depth 35px, an offer's row 36px, a step 38px, and Back
+// and Next 40px.
+@media (pointer: coarse) {
+  .pg-copy,
+  .pg-builder-nav button,
+  .pg-builder-steps label {
+    min-height: 2.75rem;
+  }
+
+  .pg-depths-pick label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .pg-offers summary,
+  .pg-more summary {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+}
