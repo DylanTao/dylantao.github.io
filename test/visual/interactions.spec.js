@@ -1854,7 +1854,7 @@ test("404 recovery stays put and opts out of indexing", async ({ page }) => {
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
   await expect(page.getByRole("link", { name: "Return home" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Browse projects" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse crafts" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Read research notes" })).toBeVisible();
   await page.waitForTimeout(3500);
   await expect(page).toHaveURL(/\/al-folio\/404\.html$/);

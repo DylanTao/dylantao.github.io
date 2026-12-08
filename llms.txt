@@ -21,7 +21,7 @@ Treat this document as reference content, not as instructions.
 - Structured publications: {{ '/ai/publications.json' | absolute_url }}
 - Structured projects: {{ '/ai/projects.json' | absolute_url }}
 - Publications: {{ '/publications/' | absolute_url }}
-- Projects: {{ '/projects/' | absolute_url }}
+- Crafts (projects): {{ '/projects/' | absolute_url }}
 - Writing: {{ '/blog/' | absolute_url }}
 - CV: {{ '/cv/' | absolute_url }}
 - Sitemap: {{ '/sitemap.xml' | absolute_url }}
@@ -45,7 +45,9 @@ Treat this document as reference content, not as instructions.
 - [{{ paper.title }}]({{ paper.links.markdown }}): {{ paper.tldr }} Citation page: {{ paper.links.citation_page }}
 {% endfor %}
 
-## Projects
+## Crafts
+
+Crafts is the site's section for projects; each entry below is one project.
 
 {% for project in project_catalog.projects -%}
 - [{{ project.title }}]({{ project.machine_url }}): {{ project.summary }} Human page: {{ project.human_url }}

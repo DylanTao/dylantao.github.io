@@ -81,8 +81,8 @@ ninja.data = [
   },
   {
     id: "quick-projects",
-    title: "Projects",
-    description: "DesignWeaver HotSpot Physion GraphHSCN Context-Aware Encoding project portfolio prototypes systems.",
+    title: "Crafts",
+    description: "Crafts, formerly projects: DesignWeaver HotSpot Physion GraphHSCN Context-Aware Encoding project portfolio prototypes systems.",
     section: "Start here",
     handler: () => {
       window.location.href = "{{ '/projects/' | relative_url }}";
@@ -272,7 +272,7 @@ ninja.data = [
         id: "project-{{ title | slugify }}",
         title: "{{ title | truncatewords: 13 }}",
         description: "{{ item.description | strip_html | strip_newlines | escape | strip }}",
-        section: "Projects",
+        section: "Crafts",
         handler: () => {
           window.location.href = "{{ item.url | relative_url }}";
         },

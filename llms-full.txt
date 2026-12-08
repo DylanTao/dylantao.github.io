@@ -40,9 +40,9 @@ Public example: {{ mode.link_label }} — {{ mode.link_url | absolute_url }}
 {% endif %}
 
 {% endfor %}
-## Projects
+## Crafts
 
-Base project records are derived from public project front matter. Website Revamp and Build Rhythm carry deliberately reviewed question, evidence, boundary, and reproduction fields; other entries declare their conservative fallback basis.
+Crafts is the site's section for projects; each entry below is one project. Base project records are derived from public project front matter. Website Revamp and Build Rhythm carry deliberately reviewed question, evidence, boundary, and reproduction fields; other entries declare their conservative fallback basis.
 
 {% for project in project_catalog.projects %}
 ### {{ project.title }}
@@ -142,7 +142,7 @@ Bibliographic facts are derived from `_bibliography/papers.bib`. Interpretation 
 ## Public routes
 
 - Publications: {{ '/publications/' | absolute_url }}
-- Projects: {{ '/projects/' | absolute_url }}
+- Crafts (projects): {{ '/projects/' | absolute_url }}
 - Blog: {{ '/blog/' | absolute_url }}
 - CV: {{ '/cv/' | absolute_url }}
 - Current structured CV: {{ '/assets/json/resume.json' | absolute_url }}

@@ -79,7 +79,7 @@ hero:
     label: See publications
     url: /publications/
   secondary_cta:
-    label: View projects
+    label: View crafts
     url: /projects/
   tertiary_cta:
     label: Contact

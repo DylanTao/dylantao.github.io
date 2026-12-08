@@ -1,6 +1,6 @@
 {%- comment -%}
-  Where a nested project sits (2026-10-18): Projects, then each project it belongs to, then itself. The first link
-  opens the projects index at the deck that holds this page (#deck/<parent>, assets/js/project-decks.mjs).
+  Where a nested project sits (2026-10-18): Crafts (the section at /projects/, renamed 2026-12-08), then each
+  project it belongs to, then itself. The first link opens the index at the deck that holds this page (#deck/<parent>, assets/js/project-decks.mjs).
   Usage: {% include project_trail.liquid %} on a project page whose front matter names a `parent`.
 {%- endcomment -%}
 {%- assign trail_chain = '' | split: '' -%}
@@ -20,7 +20,7 @@
   <nav class="project-trail" aria-label="Where this project sits">
     <ol>
       <li>
-        <a href="{{ '/projects/' | relative_url }}#deck/{{ page.parent }}">Projects</a>
+        <a href="{{ '/projects/' | relative_url }}#deck/{{ page.parent }}">Crafts</a>
       </li>
       {%- for item in trail_chain %}
         <li>

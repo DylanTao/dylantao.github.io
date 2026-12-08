@@ -44,7 +44,7 @@ sitemap: true
     <nav class="ai-format-actions ai-noscript-nav" aria-label="AI profile sections">
       <a href="#identity">Identity</a>
       <a href="#research">Research</a>
-      <a href="#projects">Projects</a>
+      <a href="#projects">Crafts</a>
       <a href="#publications">Publications</a>
       <a href="#writing">Writing</a>
       <a href="#cv">CV</a>
@@ -116,7 +116,7 @@ sitemap: true
 </section>
 
 <section id="projects" class="ai-section ai-projects-section">
-  <p class="ai-section-label">03 · Projects</p>
+  <p class="ai-section-label">03 · Crafts</p>
   <h2>Artifact context and design boundaries</h2>
   <p class="ai-section-lede">
     Every public project has a stable machine record. Website Revamp and Build Rhythm include deliberately reviewed question, evidence, boundary, and reproduction fields; the others use conservative public-frontmatter fallbacks rather than inferred claims.
