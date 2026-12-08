@@ -142,6 +142,18 @@ function start() {
     };
   }
 
+  // Styles are written only when they change: every write sends the browser to work out the stage's
+  // style again, and while the mug is in the hand this runs every frame.
+  const written = new WeakMap();
+  function setStyle(element, name, value) {
+    let seen = written.get(element);
+    if (!seen) written.set(element, (seen = {}));
+    if (seen[name] === value) return;
+    seen[name] = value;
+    if (name.startsWith("--")) element.style.setProperty(name, value);
+    else element.style[name] = value;
+  }
+
   function place() {
     const view = tilt(),
       r = radius(),
@@ -156,23 +168,23 @@ function start() {
       if (!shown) button.hidden = true;
     }
     // How far the mug is down on its ring (0 in the air or away, 1 standing): its contact shadow.
-    stage.style.setProperty("--desk-mug-down", (pose.opacity * clamp(1 + pose.dy / ARRIVE.drop, 0, 1)).toFixed(3));
+    setStyle(stage, "--desk-mug-down", (pose.opacity * clamp(1 + pose.dy / ARRIVE.drop, 0, 1)).toFixed(3));
     const turn = pose.turn ? ` rotate(${pose.turn.toFixed(2)}deg)` : "";
     // The canvases are placed through the stage's custom properties, not their inline style: mug.mjs
     // copies the mug canvas's inline style onto the spill canvas under it, and the spilled coffee must
     // stay on the desk while the mug alone comes down onto it or lifts away (_home-desk.scss).
-    stage.style.setProperty("--desk-mug-x", (x - CANVAS.origin[0] * CANVAS.width).toFixed(2) + "px");
-    stage.style.setProperty("--desk-mug-y", (y - CANVAS.origin[1] * CANVAS.height).toFixed(2) + "px");
-    stage.style.setProperty("--desk-mug-dy", pose.dy.toFixed(2) + "px");
-    stage.style.setProperty("--desk-mug-turn", pose.turn.toFixed(2) + "deg");
-    stage.style.setProperty("--desk-mug-opacity", mug ? pose.opacity.toFixed(3) : "0");
+    setStyle(stage, "--desk-mug-x", (x - CANVAS.origin[0] * CANVAS.width).toFixed(2) + "px");
+    setStyle(stage, "--desk-mug-y", (y - CANVAS.origin[1] * CANVAS.height).toFixed(2) + "px");
+    setStyle(stage, "--desk-mug-dy", pose.dy.toFixed(2) + "px");
+    setStyle(stage, "--desk-mug-turn", pose.turn.toFixed(2) + "deg");
+    setStyle(stage, "--desk-mug-opacity", mug ? pose.opacity.toFixed(3) : "0");
     // The button covers the mug as drawn (seen from the front and above, a little lower once the desk
     // is open), reaching up to it while it is off the desk, so its focus ring stays around it.
     const up = r * (HIT.up + 0.12 * view) + Math.max(0, lastEvidence?.lift || 0);
-    button.style.transform = `translate(${(x - r * HIT.left).toFixed(2)}px, ${(y - up + pose.dy).toFixed(2)}px)${turn}`;
-    button.style.opacity = pose.opacity.toFixed(3);
-    button.style.width = (r * (HIT.left + HIT.right)).toFixed(1) + "px";
-    button.style.height = (up + r * HIT.below).toFixed(1) + "px";
+    setStyle(button, "transform", `translate(${(x - r * HIT.left).toFixed(2)}px, ${(y - up + pose.dy).toFixed(2)}px)${turn}`);
+    setStyle(button, "opacity", pose.opacity.toFixed(3));
+    setStyle(button, "width", (r * (HIT.left + HIT.right)).toFixed(1) + "px");
+    setStyle(button, "height", (up + r * HIT.below).toFixed(1) + "px");
     mug?.setView(view, true);
     // Once the desk is fully open, what it looks like on screen is measured for the spill.
     if (view > 0.98 && !measuredOpen) {
@@ -329,8 +341,10 @@ function start() {
       button.setAttribute("aria-pressed", String(evidence.held || evidence.peeking));
       sync();
     }
-    stage.dataset.mugCoffee = evidence.volume.toFixed(3);
-    stage.dataset.mugSpilled = evidence.spilled.toFixed(3);
+    const coffee = evidence.volume.toFixed(3),
+      spilled = evidence.spilled.toFixed(3);
+    if (stage.dataset.mugCoffee !== coffee) stage.dataset.mugCoffee = coffee;
+    if (stage.dataset.mugSpilled !== spilled) stage.dataset.mugSpilled = spilled;
   }
 
   function ensureMug() {
@@ -473,7 +487,15 @@ function start() {
   // Fonts and images settle the layout after the first paint.
   addEventListener("load", () => sync(), { once: true });
   window.homeDesk = {
-    evidence: () => ({ ...lastEvidence, open: playerOpen(), tilt: tilt(), ready: Boolean(mug), shown, arriving: arrival?.kind || null }),
+    // The mug hears about itself every frame only in brief; asked here, it measures everything.
+    evidence: () => ({
+      ...(mug ? mug.evidence() : lastEvidence),
+      open: playerOpen(),
+      tilt: tilt(),
+      ready: Boolean(mug),
+      shown,
+      arriving: arrival?.kind || null,
+    }),
     ensureMug,
   };
 }

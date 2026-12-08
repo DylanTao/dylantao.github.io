@@ -360,8 +360,8 @@
   left: 0;
   width: 460px;
   height: 480px;
-  // The spilled coffee (mug.mjs's canvas[data-home-desk-spill], which copies this class) stays where
-  // the desk puts it, and fades with the desk.
+  // The spilled coffee (mug.mjs's canvas[data-home-desk-spill] and canvas[data-home-desk-sheen], which
+  // copy this class) stays where the desk puts it, and fades with the desk.
   opacity: 0;
   pointer-events: none;
   transform: translate(var(--desk-mug-x, 0), var(--desk-mug-y, 0));

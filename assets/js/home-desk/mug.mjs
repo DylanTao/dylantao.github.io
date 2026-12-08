@@ -812,6 +812,94 @@ function baseTexture(THREE, face = FACE) {
 // (left or right of the middle), as a painter puts them, and fade as the mug is tipped. `look`
 // carries the window's colour, the edge's tint, the bounce and how upright the mug stands, shared by
 // its glazed parts and changed for the evening.
+//
+// Over it lies a handmade coat (S2, December 7: one roughness number is what plastic looks like). The
+// glaze pools deeper and darker where it ran thick (a band above the foot with drips at its top, the
+// joins of the handle and the fin, round the eyes) and thins paler and a little rougher over the lip; its
+// surface undulates with the runs and carries a fine peel, which breaks the highlights up; and the room's
+// light is occluded inside the handle's loop, low on the belly near the desk and in the crease under the
+// lip. Everything is worked out from the surface's place on the mug (GLAZE_COMMON), so it costs no maps.
+const GLAZE_COMMON = `// The handmade coat (glazeCoat): a seeded value noise, how thick the glaze lies, and how much of the
+// room reaches it. p is in radii in the body's frame: y up from the desk, +z toward the visitor, +x
+// toward the handle.
+float glazeHash(vec3 p) {
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float glazeNoise(vec3 x) {
+  vec3 i = floor(x), f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(glazeHash(i), glazeHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(glazeHash(i + vec3(0.0, 1.0, 0.0)), glazeHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+    mix(mix(glazeHash(i + vec3(0.0, 0.0, 1.0)), glazeHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(glazeHash(i + vec3(0.0, 1.0, 1.0)), glazeHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+    f.z
+  );
+}
+// 0 thin, 0.5 as meant, 1 pooled.
+float glazeThickness(vec3 p) {
+  float y = p.y;
+  // Runs down the wall: noise drawn out downward, a broad one and a finer one.
+  float t = 0.5 + 0.3 * (glazeNoise(p * vec3(4.0, 1.4, 4.0)) - 0.5) + 0.16 * (glazeNoise(p * vec3(11.0, 3.5, 11.0) + 3.1) - 0.5);
+  // Thicker low on the wall, as it ran in the kiln, and pooled in a band above the foot whose top
+  // comes down in drips.
+  t += 0.14 * (1.0 - smoothstep(0.15, 1.5, y));
+  float drip = 0.07 + 0.09 * glazeNoise(vec3(p.x * 9.0, 0.0, p.z * 9.0));
+  t += 0.42 * (1.0 - smoothstep(drip, drip + 0.07, y - GLAZE_FOOT));
+  // Thin over the rolled lip and toward the fin's tip.
+  t -= 0.5 * smoothstep(1.66, 1.79, y);
+  // Pooled in the joins: the handle's top and bottom, and the fin's root on the back.
+  vec3 a = p - vec3(0.77, 1.62, 0.0), b = p - vec3(0.89, 0.45, 0.0);
+  t += 0.42 * exp(-dot(a, a) / 0.018) + 0.42 * exp(-dot(b, b) / 0.018);
+  float wallR = mix(0.9, 0.75, smoothstep(1.44, 1.7, y));
+  t += 0.32 * exp(-p.x * p.x / 0.012) * smoothstep(1.42, 1.56, y) * step(p.z, -0.4) * exp(-pow(length(p.xz) - wallR, 2.0) / 0.006);
+  // Round the eyes, gathered against their edge.
+  float r = length(p.xz), across = atan(p.x, p.z);
+  for (int k = 0; k < 2; k++) {
+    float side = k == 0 ? -1.0 : 1.0;
+    vec2 q = vec2((across - side * GLAZE_EYE.x) * r, GLAZE_EYE.y - y);
+    float c = cos(side * GLAZE_EYE_LEAN), sn = sin(side * GLAZE_EYE_LEAN);
+    q = vec2(c * q.x + sn * q.y, -sn * q.x + c * q.y) / GLAZE_EYE.zw;
+    t += 0.1 * exp(-pow((length(q) - 1.12) / 0.12, 2.0));
+  }
+  return clamp(t, 0.0, 1.0);
+}
+// 1 over the painted eyes and just round them, where the coat lies smooth so the face reads as drawn.
+float glazeOnEyes(vec3 p) {
+  float r = length(p.xz), across = atan(p.x, p.z), on = 0.0;
+  for (int k = 0; k < 2; k++) {
+    float side = k == 0 ? -1.0 : 1.0;
+    vec2 q = vec2((across - side * GLAZE_EYE.x) * r, GLAZE_EYE.y - p.y);
+    float c = cos(side * GLAZE_EYE_LEAN), sn = sin(side * GLAZE_EYE_LEAN);
+    q = vec2(c * q.x + sn * q.y, -sn * q.x + c * q.y) / GLAZE_EYE.zw;
+    on = max(on, 1.0 - smoothstep(1.05, 1.5, length(q)));
+  }
+  return on;
+}
+// How much of the room reaches the coat (n: the surface's normal in the body's frame).
+float glazeOcclusion(vec3 p, vec3 n) {
+  float ao = 1.0;
+  // Low on the belly, more where it faces down toward the desk.
+  float low = 1.0 - smoothstep(0.0, 0.5, p.y);
+  ao *= 1.0 - 0.45 * low * smoothstep(0.3, -0.5, n.y) - 0.2 * (1.0 - smoothstep(0.0, 0.15, p.y));
+  // Inside the handle's loop: the wall behind it and the handle's inner face.
+  vec3 d = p - vec3(1.12, 1.04, 0.0);
+  float loop = exp(-(d.x * d.x / 0.16 + d.y * d.y / 0.3 + p.z * p.z / 0.03));
+  ao *= 1.0 - 0.45 * loop * smoothstep(-0.2, 0.6, dot(n, normalize(-d)));
+  // The crease where the rolled lip meets the shoulder.
+  ao *= 1.0 - 0.22 * exp(-pow((p.y - 1.725) / 0.022, 2.0)) * smoothstep(0.0, 0.5, length(n.xz));
+  return clamp(ao, 0.0, 1.0);
+}
+// The coat's surface as a bump (h in pixels), from the screen-space change of h.
+vec3 glazeBump(vec3 surfPos, vec3 surfNormal, float h, float facing) {
+  vec3 sigmaX = dFdx(surfPos), sigmaY = dFdy(surfPos);
+  vec3 r1 = cross(sigmaY, surfNormal), r2 = cross(surfNormal, sigmaX);
+  float det = dot(sigmaX, r1) * facing;
+  vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+  return normalize(abs(det) * surfNormal - grad);
+}`;
+const glazeDefines = () =>
+  `#define GLAZE_FOOT ${FOOT.toFixed(3)}\n#define GLAZE_EYE vec4(${EYES.angle}, ${EYES.height}, ${EYES.rx}, ${EYES.ry})\n#define GLAZE_EYE_LEAN ${EYES.lean.toFixed(3)}\n`;
 function glazeWindow(material, strength, look) {
   material.userData.window = { value: strength };
   material.onBeforeCompile = (shader) => {
@@ -820,18 +908,69 @@ function glazeWindow(material, strength, look) {
     shader.uniforms.edgeTint = look.edge;
     shader.uniforms.bounce = look.bounce;
     shader.uniforms.upright = look.upright;
+    shader.uniforms.glazeR = look.radius;
     shader.vertexShader =
-      "varying vec3 vLocalNormal;\n" +
-      shader.vertexShader.replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nvLocalNormal = objectNormal;");
+      "varying vec3 vLocalNormal, vLocalPos;\n" +
+      shader.vertexShader.replace(
+        "#include <beginnormal_vertex>",
+        "#include <beginnormal_vertex>\nvLocalNormal = objectNormal;\nvLocalPos = position;"
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform float windowStrength, upright;\nuniform vec3 windowTint, edgeTint, bounce;\nvarying vec3 vLocalNormal;"
+        "#include <common>\nuniform float windowStrength, upright, glazeR;\nuniform vec3 windowTint, edgeTint, bounce;\nvarying vec3 vLocalNormal, vLocalPos;\n" +
+          glazeDefines() +
+          GLAZE_COMMON
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        vec3 coatP = vLocalPos / glazeR;
+        float coatT = glazeThickness(coatP);
+        float glazed = step(GLAZE_FOOT, coatP.y);
+        float coatThick = smoothstep(0.5, 1.0, coatT) * glazed, coatThin = smoothstep(0.5, 0.05, coatT) * glazed;
+        // Pooled: deeper, the blue more so than the white; thin: paler, the body's cream showing.
+        float coatBlue = clamp((diffuseColor.b - diffuseColor.r) * 3.0, 0.0, 1.0);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.74, 0.82, 0.93), coatThick * mix(0.35, 1.0, coatBlue));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.6 + vec3(0.3, 0.29, 0.26), 0.45 * coatThin);
+        float coatRough = mix(1.0, 0.75, coatThick) * mix(1.0, 1.3, coatThin);
+        // The surface: the runs' undulation and a fine peel, in pixels.
+        float coatH = glazed * (1.0 - glazeOnEyes(coatP)) * ((coatT - 0.5) * 2.0 + 0.12 * (glazeNoise(coatP * 14.0) - 0.5));
+        float coatAO = glazeOcclusion(coatP, normalize(vLocalNormal));`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * coatRough, 0.0, 1.0);"
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        "#include <normal_fragment_maps>\nvec3 coatFlat = normal;\nnormal = glazeBump(-vViewPosition, normal, coatH, faceDirection);"
+      )
+      .replace(
+        "#include <clearcoat_normal_fragment_maps>",
+        "#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal = glazeBump(-vViewPosition, clearcoatNormal, 0.5 * coatH, faceDirection);\n#endif"
+      )
+      .replace(
+        "#include <lights_physical_fragment>",
+        "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoatRoughness = clamp(material.clearcoatRoughness * coatRough, 0.0525, 1.0);\n#endif"
+      )
+      .replace(
+        "#include <aomap_fragment>",
+        `#include <aomap_fragment>
+        reflectedLight.indirectDiffuse *= coatAO;
+        reflectedLight.indirectSpecular *= mix(1.0, coatAO, 0.8);
+        reflectedLight.directDiffuse *= mix(1.0, coatAO, 0.6);
+        reflectedLight.directSpecular *= mix(1.0, coatAO, 0.6);
+        #ifdef USE_CLEARCOAT
+        clearcoatSpecularIndirect *= mix(1.0, coatAO, 0.8);
+        clearcoatSpecularDirect *= mix(1.0, coatAO, 0.6);
+        #endif`
       )
       .replace(
         "#include <opaque_fragment>",
         `{
-          vec3 wn = normalize(normal);
+          // The painted pane follows the coat only a little: its sharp edge would alias on the fine peel.
+          vec3 wn = normalize(mix(coatFlat, normal, 0.35));
           vec3 below = inverseTransformDirection(wn, viewMatrix);
           outgoingLight += diffuseColor.rgb * bounce * smoothstep(0.2, -0.75, below.y);
           outgoingLight *= mix(edgeTint, vec3(1.0), smoothstep(0.0, 0.34, wn.z));
@@ -847,14 +986,49 @@ function glazeWindow(material, strength, look) {
   };
 }
 
+// Inside the mug: the walls and floor see less of the room the deeper they are, and the key reaches only
+// what sees it over the lip (the rim's shadow, from the key's direction in the body's frame, look.key).
+const GLAZE_RIM = `
+float rimLight(vec3 p, vec3 key) {
+  if (key.y <= 0.0) return 0.0;
+  vec2 over = p.xz + key.xz * (${SHAPE.rim.toFixed(3)} - p.y) / key.y;
+  return smoothstep(${(SHAPE.inner + 0.05).toFixed(3)}, ${(SHAPE.inner - 0.06).toFixed(3)}, length(over));
+}`;
+function glazeInside(material, look) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.glazeR = look.radius;
+    shader.uniforms.keyLocal = look.key;
+    shader.vertexShader =
+      "varying vec3 vLocalPos;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocalPos = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float glazeR;\nuniform vec3 keyLocal;\nvarying vec3 vLocalPos;\n" + GLAZE_RIM)
+      .replace(
+        "#include <aomap_fragment>",
+        `#include <aomap_fragment>
+        vec3 insideP = vLocalPos / glazeR;
+        float insideLit = rimLight(insideP, keyLocal);
+        float insideDeep = mix(0.3, 0.85, smoothstep(${SHAPE.floor.toFixed(3)}, ${(SHAPE.rim - 0.05).toFixed(3)}, insideP.y));
+        reflectedLight.directDiffuse *= insideLit;
+        reflectedLight.directSpecular *= insideLit;
+        reflectedLight.indirectDiffuse *= insideDeep;
+        reflectedLight.indirectSpecular *= insideDeep;
+        #ifdef USE_CLEARCOAT
+        clearcoatSpecularDirect *= insideLit;
+        clearcoatSpecularIndirect *= insideDeep;
+        #endif`
+      );
+  };
+}
+
 // The coffee and what floats on it are drawn as discs as wide as the belly and kept inside the wall
 // here, where the wall's radius at each height is known (WALL samples from the floor to the lip's
 // crown, in pixels). With `tint`, the coffee's colour is laid on too: dark in the middle, warmer
 // where it is shallow toward the wall, and a pale meniscus where it climbs the glaze.
 const WALL = 32;
-function insideWall(material, wall, tint) {
+function insideWall(material, wall, tint, look) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, wall, tint || {});
+    if (look) Object.assign(shader.uniforms, { glazeR: look.radius, keyLocal: look.key });
     shader.vertexShader =
       "uniform mat4 bodyInverse;\nvarying vec3 vBody;\n" +
       shader.vertexShader.replace(
@@ -864,7 +1038,14 @@ function insideWall(material, wall, tint) {
     shader.fragmentShader =
       `uniform float wall[${WALL}];\nuniform vec2 wallSpan;\nvarying vec3 vBody;\n` +
       (tint ? "uniform vec3 coffeeDeep, coffeeEdge, meniscus;\nuniform float meniscusWidth;\n" : "") +
-      shader.fragmentShader
+      (look ? "uniform float glazeR;\nuniform vec3 keyLocal;\n" + GLAZE_RIM + "\n" : "") +
+      (look
+        ? shader.fragmentShader.replace(
+            "#include <aomap_fragment>",
+            "#include <aomap_fragment>\nfloat coffeeLit = rimLight(vBody / glazeR, keyLocal);\nreflectedLight.directDiffuse *= coffeeLit;\nreflectedLight.directSpecular *= coffeeLit;\nreflectedLight.indirectDiffuse *= 0.8;\nreflectedLight.indirectSpecular *= 0.6;"
+          )
+        : shader.fragmentShader
+      )
         .replace(
           "#include <clipping_planes_fragment>",
           `#include <clipping_planes_fragment>
@@ -899,6 +1080,8 @@ function softDisc(THREE, stops) {
 
 // The room the glaze and the coffee reflect: a warm, dim room, a tall window to the upper left and a
 // little behind, a paler wall in front, and the desk below. Built once, prefiltered for roughness.
+// The defines three.js gives its own materials to read a blurred room picture (PMREM's packed
+// mip chain), for a shader of our own that reads the same picture.
 function roomEnvironment(THREE, renderer) {
   const room = new THREE.Scene();
   const box = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x6b6258, side: THREE.BackSide }));
@@ -953,20 +1136,29 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   renderer.localClippingEnabled = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.autoClear = false;
+  // Asking after every shader whether it compiled makes the browser finish compiling it there and then;
+  // on a slow machine that stalled the first frames of the spill for half a second.
+  renderer.debug.checkShaderErrors = false;
   // Two views of one desk: the desk itself (the spill on it) is seen as the page shows it, straight down
   // while the homepage is flat; the mug, a standing thing, is always seen a little from the front.
   const scene = new THREE.Scene(),
-    deskScene = new THREE.Scene();
+    deskScene = new THREE.Scene(),
+    // The beads hanging from the desk's lip and falling from it belong to the spill and are drawn with
+    // it, but seen as the mug is.
+    fallScene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000),
     deskCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000);
   const environment = roomEnvironment(THREE, renderer);
   scene.environment = environment.texture;
-  // Sky from above, warm desk bounce from below, and the window's light from the upper left.
+  // Sky from above, warm desk bounce from below, and the key: by day from the window the glaze and the
+  // spill reflect (to the left, a little behind and above: roomEnvironment, and windowDir in the spill's
+  // shader), by evening from the lamp the spill's sheen shows (lampDir).
   scene.add(new THREE.HemisphereLight(0xf4f1ea, 0xc69a6c, 0.9));
+  const KEY = { noon: new THREE.Vector3(-4.9, 1.6, -1.2).normalize(), evening: new THREE.Vector3(0.45, 0.8, -0.4).normalize() };
   const key = new THREE.DirectionalLight(0xfff1dc, 1.7);
-  key.position.set(-300, 380, 160);
+  key.position.copy(KEY.noon).multiplyScalar(400);
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xdfeaff, 0.35);
+  const fill = new THREE.DirectionalLight(0xdfeaff, 0.2);
   fill.position.set(300, 160, 200);
   scene.add(fill);
 
@@ -985,6 +1177,9 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     edge: { value: new THREE.Color(INK.glazeEdge) },
     bounce: { value: new THREE.Color(INK.bounce) },
     upright: { value: 1 },
+    // The mug's radius in pixels, and the key's direction in the body's frame (set as the mug moves).
+    radius: { value: R },
+    key: { value: new THREE.Vector3(0, 1, 0) },
   };
   // Glaze: a glossy coat over a flat-printed body; its highlights broad and soft, never a white dot.
   // Each glazed part holds the room itself, so how much of it each reflects can differ (and drop at evening).
@@ -1015,12 +1210,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     lathe(INNER, 96, Math.PI),
     ceramic({ map: insideMap, side: THREE.DoubleSide, roughness: 0.38, clearcoatRoughness: 0.2, envMapIntensity: 0.55 })
   );
+  glazeInside(inside.material, look);
   body.add(inside);
   const floorMap = floorTexture(THREE);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(INNER[INNER.length - 1][0] * R, 64),
     ceramic({ map: floorMap, roughness: 0.4, envMapIntensity: 0.5 })
   );
+  glazeInside(floor.material, look);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = SHAPE.floor * R + 0.05;
   body.add(floor);
@@ -1073,12 +1270,17 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     clippingPlanes: [rimPlane, floorPlane],
     side: THREE.DoubleSide,
   });
-  insideWall(coffeeMaterial, wall, {
-    coffeeDeep: { value: new THREE.Color(INK.coffee) },
-    coffeeEdge: { value: new THREE.Color(INK.coffeeEdge) },
-    meniscus: { value: new THREE.Color(INK.meniscus) },
-    meniscusWidth: { value: 0.04 * R },
-  });
+  insideWall(
+    coffeeMaterial,
+    wall,
+    {
+      coffeeDeep: { value: new THREE.Color(INK.coffee) },
+      coffeeEdge: { value: new THREE.Color(INK.coffeeEdge) },
+      meniscus: { value: new THREE.Color(INK.meniscus) },
+      meniscusWidth: { value: 0.04 * R },
+    },
+    look
+  );
   const surface = new THREE.Mesh(new THREE.CircleGeometry(1, 64), coffeeMaterial);
   surface.matrixAutoUpdate = false;
   surface.onBeforeRender = () => wall.bodyInverse.value.copy(body.matrixWorld).invert();
@@ -1126,12 +1328,15 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // in key, never glowing against the dark desk.
   const sky = scene.children.find((o) => o.isHemisphereLight);
   let lookDark = -1;
+  const bodyInverse = new THREE.Matrix4();
   scene.onBeforeRender = () => {
     const e = body.matrixWorld.elements;
     look.upright.value = e[5] / Math.hypot(e[4], e[5], e[6]);
+    look.key.value.copy(key.position).transformDirection(bodyInverse.copy(body.matrixWorld).invert());
     const dark = document.documentElement.dataset.themeMode === "evening" ? 1 : 0;
     if (dark === lookDark) return;
     lookDark = dark;
+    key.position.copy(dark ? KEY.evening : KEY.noon).multiplyScalar(400);
     const tint = new THREE.Color(1, 1, 1).lerp(new THREE.Color(INK.evening), dark);
     for (const material of [outside.material, inside.material, floor.material, base.material, glazed]) {
       material.color.copy(tint);
@@ -1143,7 +1348,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     sky.intensity = lerp(0.9, 0.62, dark);
     key.intensity = lerp(1.7, 1.1, dark);
     key.color.set(dark ? 0xffd2a6 : 0xfff1dc);
-    fill.intensity = lerp(0.35, 0.15, dark);
+    fill.intensity = lerp(0.2, 0.1, dark);
   };
   const themeWatch = new MutationObserver(() => (disposed ? themeWatch.disconnect() : request()));
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme-mode"] });
@@ -1218,7 +1423,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   const fallMesh = new THREE.InstancedMesh(fallGeometry, fallMaterial, FALLS);
   fallMesh.frustumCulled = false;
   fallMesh.count = 0;
-  scene.add(fallMesh);
+  fallScene.add(fallMesh);
   // The pour itself: one smooth glossy ribbon through the stream's drops, thinner as it falls and
   // speeds up, breaking into separate drops near its foot and at its end.
   const TUBE_SIDES = 10;
@@ -1248,6 +1453,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // Draws the longest unbroken run of the stream's drops (each within reach of the next) as the
   // ribbon, and returns which drops it took.
   const inRibbon = new Set();
+  const path = new Float32Array(DROPS * 3);
   function drawStream() {
     inRibbon.clear();
     // The stream's drops in order of height (two leave the lip each step at slightly different speeds,
@@ -1274,24 +1480,58 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       thickness = (d) => d.size * 0.95 * clamp((topSpeed / Math.max(40, Math.hypot(d.vx, d.vy, d.vz))) ** 0.33, 0.35, 1);
     for (let n = 0; n < 3 && to - from > 4 && thickness(stream[from]) < 0.6 * thickness(top); n++) from++;
     const count = to - from;
-    const at = (n) => stream[from + clamp(n, 0, count - 1)];
+    // Its path, smoothed through its neighbours four times over (the lip end held where it is), so
+    // drops that left a moving lip at slightly different points never kink it.
     for (let n = 0; n < count; n++) {
-      const a = at(n - 1),
-        b = at(n),
-        c = at(n + 1);
-      inRibbon.add(b);
-      // Smoothed through its neighbours, so the ribbon has no kinks.
-      const x = (a.x + 2 * b.x + c.x) / 4,
-        y = (a.y + 2 * b.y + c.y) / 4,
-        z = (a.z + 2 * b.z + c.z) / 4;
-      along.set(c.x - a.x, c.y - a.y, c.z - a.z);
+      const d = stream[from + n];
+      inRibbon.add(d);
+      path[n * 3] = d.x;
+      path[n * 3 + 1] = d.y;
+      path[n * 3 + 2] = d.z;
+    }
+    for (let pass = 0; pass < 4; pass++)
+      for (let c = 0; c < 3; c++) {
+        let previous = path[c];
+        for (let n = 0; n < count - 1; n++) {
+          const o = n * 3 + c,
+            here = path[o],
+            next = path[o + 3];
+          path[o] = n === 0 ? (2 * here + next) / 3 : (previous + 2 * here + next) / 4;
+          previous = here;
+        }
+      }
+    // A young stream is short and its surface tension holds it nearly straight: drawn toward the
+    // chord from its foot to the lip, less so as it lengthens into its arc.
+    const straighten = 0.75 * clamp(1 - (count - 4) / 18, 0, 1);
+    if (straighten > 0)
+      for (let n = 1; n < count - 1; n++) {
+        const t = n / (count - 1);
+        for (let c = 0; c < 3; c++) {
+          const o = n * 3 + c;
+          path[o] += (path[c] + (path[(count - 1) * 3 + c] - path[c]) * t - path[o]) * straighten;
+        }
+      }
+    const P = (n, c) => path[clamp(n, 0, count - 1) * 3 + c];
+    for (let n = 0; n < count; n++) {
+      const b = stream[from + n];
+      const x = P(n, 0),
+        y = P(n, 1),
+        z = P(n, 2);
+      along.set(P(n + 1, 0) - P(n - 1, 0), P(n + 1, 1) - P(n - 1, 1), P(n + 1, 2) - P(n - 1, 2));
       if (along.lengthSq() < 1e-6) along.set(0, -1, 0);
       along.normalize();
       side.set(0, 0, 1);
       if (Math.abs(along.z) > 0.9) side.set(1, 0, 0);
       side.cross(along).normalize();
       across.crossVectors(along, side);
-      const r = thickness(b);
+      // Its width smoothed along it too, so it narrows evenly rather than in rings.
+      const r =
+        (thickness(stream[from + clamp(n - 2, 0, count - 1)]) +
+          thickness(stream[from + clamp(n - 1, 0, count - 1)]) +
+          thickness(b) +
+          thickness(stream[from + clamp(n + 1, 0, count - 1)]) +
+          thickness(stream[from + clamp(n + 2, 0, count - 1)])) /
+        5;
       for (let s = 0; s < TUBE_SIDES; s++) {
         const angle = (s / TUBE_SIDES) * TAU,
           nx = Math.cos(angle) * side.x + Math.sin(angle) * across.x,
@@ -1313,37 +1553,51 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   }
 
   // The spill (spill.mjs) is drawn as one quad lying on the desk: the film's thickness colours what is
-  // under it the way coffee absorbs light (thin amber, thick near black), its slope catches the
-  // window, and on paper the stain darkens the sheet without gloss. The canvas is composited over the
-  // page, so the colour of what lies beneath is passed in (desk, paper) and the quad writes the
-  // light it takes away as alpha and the coloured remainder as premultiplied colour.
+  // under it the way coffee absorbs light (thin amber, thick near black), its surface mirrors the room
+  // faintly, and on paper the stain darkens the sheet without gloss.
   const SLIPS = 4;
-  // The spill's colour goes on a second canvas just under this one, which the page multiplies by
-  // (mix-blend-mode), so the coffee tints what is really there instead of a guess at it. Without a
-  // place to put it (no parent yet), the colour is drawn here over a measured desk colour instead.
-  const spillCanvas = canvas.parentNode ? document.createElement("canvas") : null;
-  let spillRenderer = null,
-    placeWatch = null;
-  if (spillCanvas) {
-    spillCanvas.className = canvas.className;
-    spillCanvas.setAttribute("aria-hidden", "true");
-    spillCanvas.dataset.homeDeskSpill = "";
-    canvas.parentNode.insertBefore(spillCanvas, canvas);
+  // It is drawn on two canvases of its own just under this one, and only when it changes, so the mug
+  // can move over a still spill, and a spill spread or dry under a still mug, without the other being
+  // drawn again. The first the page multiplies by (mix-blend-mode): on it the coffee filters what is
+  // really there (the slip's words, the desk) instead of a guess at it. On the second, laid over it as
+  // usual, are the deep coffee that hides what is under it and the light its surface mirrors. Without a
+  // place to put them (no parent yet), both are drawn here over a measured desk colour instead.
+  // A spill has no detail finer than its edge, a soft pixel, so its canvases are drawn at one pixel per
+  // CSS pixel even on a dense screen.
+  const SPILL_PIXEL_RATIO = 1;
+  const layer = (name, blend) => {
+    if (!canvas.parentNode) return null;
+    const c = document.createElement("canvas");
+    c.setAttribute("aria-hidden", "true");
+    c.dataset[name] = "";
+    canvas.parentNode.insertBefore(c, canvas);
+    const r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true });
+    r.debug.checkShaderErrors = false;
+    r.setClearColor(0x000000, 0);
+    r.autoClear = false;
+    return { canvas: c, renderer: r, blend };
+  };
+  const layers = [layer("homeDeskSpill", "multiply"), layer("homeDeskSheen", "normal")].filter(Boolean);
+  const spillRenderer = layers[0]?.renderer ?? null,
+    sheenRenderer = layers[1]?.renderer ?? null;
+  let placeWatch = null;
+  if (layers.length) {
     const copyPlace = () => {
-      spillCanvas.className = canvas.className;
-      spillCanvas.style.cssText = canvas.style.cssText;
-      spillCanvas.style.mixBlendMode = "multiply";
-      spillCanvas.style.pointerEvents = "none";
+      for (const { canvas: c, blend } of layers) {
+        c.className = canvas.className;
+        c.style.cssText = canvas.style.cssText;
+        c.style.mixBlendMode = blend;
+        c.style.pointerEvents = "none";
+      }
     };
     copyPlace();
     placeWatch = new MutationObserver(copyPlace);
     placeWatch.observe(canvas, { attributes: true, attributeFilter: ["style", "class"] });
-    spillRenderer = new THREE.WebGLRenderer({ canvas: spillCanvas, alpha: true, antialias: false, premultipliedAlpha: true });
-    spillRenderer.setClearColor(0x000000, 0);
   }
-  const spillScene = new THREE.Scene();
+  const spillScene = new THREE.Scene(),
+    sheenScene = new THREE.Scene();
   const spillMaterial = new THREE.ShaderMaterial({
-    defines: spillCanvas ? { SPLIT: 1 } : {},
+    defines: sheenRenderer ? { SPLIT: 1 } : {},
     transparent: true,
     premultipliedAlpha: true,
     depthWrite: false,
@@ -1357,12 +1611,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       slips: { value: Array.from({ length: SLIPS }, () => new THREE.Vector4(0, 0, 0, 0)) },
       turns: { value: new Array(SLIPS).fill(0) },
       slipCount: { value: 0 },
-      windowAt: { value: new THREE.Vector4(-105, 5, 42, 66) },
       eye: { value: new THREE.Vector3(0, 1, 0) },
       dark: { value: 0 },
       lows: { value: new THREE.Vector3(1e5, 1e5, 1e5) },
-      pool: { value: new THREE.Vector3(0, 0, 1) },
       strength: { value: 1 },
+      // Toward the window the glaze mirrors (to the left, low and a little behind) and, by night,
+      // toward the lamp (up and to the right, behind the desk).
+      windowDir: { value: new THREE.Vector3(-4.9, 1.6, -1.2).normalize() },
+      lampDir: { value: new THREE.Vector3(0.45, 0.8, -0.4).normalize() },
     },
     vertexShader: `
       varying vec2 vDesk;
@@ -1377,14 +1633,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       uniform vec2 size;
       uniform vec4 rect;
       uniform vec3 lows;
-      // The wet pool on the desk: its middle (x, z) and the radius of a disc of its area.
-      uniform vec3 pool;
       uniform vec3 ground, paperTone, eye;
       uniform vec4 slips[${SLIPS}];
       uniform float turns[${SLIPS}];
       uniform int slipCount;
-      uniform vec4 windowAt;
       uniform float dark, strength;
+      uniform vec3 windowDir, lampDir;
       varying vec2 vDesk;
       // The grid, smoothed with a cubic B-spline (four filtered taps), so cells never show as squares.
       // Stored as bytes: thickness x40, stain x80, ring x120, damp x400.
@@ -1422,24 +1676,42 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
       }
+      vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+      vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+      float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+      // The room as coffee mirrors it, in linear light (paper in daylight is about 0.9): below the
+      // horizon the desk; above it the wall and the ceiling, dimmer than the paper and lighter toward
+      // the window; the window itself only a soft glow, never a pane. By night the room is dark but for
+      // a warm lamp.
+      vec3 roomLight(vec3 d) {
+        float w = max(dot(d, windowDir), 0.0);
+        vec3 above = vec3(1.0, 0.96, 0.9) * (0.1 + 1.3 * smoothstep(0.2, -0.4, d.x + 0.5 * d.z));
+        vec3 E = mix(toLinear(ground) * 0.8, above, smoothstep(-0.05, 0.05, d.y));
+        E += vec3(1.0, 0.97, 0.92) * (10.0 * pow(w, 8.0) + 0.4 * pow(w, 3.0));
+        float l = max(dot(d, lampDir), 0.0);
+        vec3 night = E * vec3(0.1, 0.1, 0.12) + vec3(1.0, 0.7, 0.42) * (1.2 * pow(l, 40.0) + 0.14 * pow(l, 5.0));
+        return mix(E, night, smoothstep(0.3, 0.6, dark));
+      }
       void main() {
         vec2 cell = rect.zw / size;
         float onPaper = paperAt(vDesk, 1.2);
         // A slight, broad warp of the lookup, so a hold that ran along the grid never shows as a ruled line.
         vec2 P = vDesk + vec2(noise(vDesk * 0.045) - 0.5, noise(vDesk * 0.045 + 31.0) - 0.5) * 6.0;
+        // The film and four samples seven pixels round it: smoothed by them, the contact line keeps its
+        // broad lobes and loses every wiggle shorter than about twenty pixels.
         float h = F(P).r;
-        float hx = F(P + vec2(cell.x, 0.0)).r - F(P - vec2(cell.x, 0.0)).r;
-        float hz = F(P + vec2(0.0, cell.y)).r - F(P - vec2(0.0, cell.y)).r;
-        vec2 grad = vec2(hx / (2.0 * cell.x), hz / (2.0 * cell.y));
+        float xp = F(P + vec2(7.0, 0.0)).r, xm = F(P - vec2(7.0, 0.0)).r, zp = F(P + vec2(0.0, 7.0)).r, zm = F(P - vec2(0.0, 7.0)).r;
+        float hs = (2.0 * h + xp + xm + zp + zm) / 6.0;
+        vec2 grad = vec2(xp - xm, zp - zm) / 14.0;
         float slope = length(grad);
-        // Distance in pixels to the contact line, read from the film's height and slope: positive inside.
-        float level = 0.22;
-        float dist = (h - level) / max(slope, 0.05);
+        // Distance in pixels to the contact line, read from the smoothed height and slope: positive inside.
+        float level = 0.2;
+        float dist = (hs - level) / max(slope, 0.03);
         // On varnish the edge is crisp, a meniscus about a pixel wide; on paper it feathers over a few
         // pixels, raggedly along the fibres.
-        dist += onPaper * (noise(vDesk * vec2(0.55, 0.18)) - 0.5) * 3.0;
+        dist += onPaper * (noise(vDesk * vec2(0.3, 0.1)) - 0.5) * 1.6;
         float feather = mix(0.7, 1.5, onPaper);
-        float cover = smoothstep(-0.5 * feather, 0.5 * feather, dist) * step(0.02, h);
+        float cover = smoothstep(-0.5 * feather, 0.5 * feather, dist) * step(0.02, max(h, hs));
         // Against the lip the liquid stops in a wandering line a few pixels short of it, except at the
         // low points where it runs over.
         vec3 dl = (vec3(vDesk.x) - lows) / 7.0;
@@ -1449,9 +1721,13 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         // Depth in millimetres (a desk pixel is about one). A puddle on varnish is flat-topped and turns
         // down to the desk within a couple of millimetres of its edge (its capillary length), so near the
         // edge the depth is the plateau's, rounded off over the last two pixels.
-        float plateau = max(h, max(max(F(P + vec2(4.0, 0.0)).r, F(P - vec2(4.0, 0.0)).r), max(F(P + vec2(0.0, 4.0)).r, F(P - vec2(0.0, 4.0)).r)));
-        float meniscus = sqrt(smoothstep(0.0, 1.3, dist));
-        float d = cover * mix(max(h, plateau * meniscus), h * 0.85, onPaper);
+        // Its edge is a wedge: the thickness falls to nothing over its last nine millimetres or so, so a
+        // band of clear amber, three to five pixels wide, shows the desk or a slip's print through it.
+        float plateau = max(max(h, hs), max(max(xp, xm), max(zp, zm)));
+        #define RIM 9.0
+        float rim = clamp(dist / RIM, 0.0, 1.0);
+        float meniscus = rim * (1.2 - 0.2 * rim);
+        float d = cover * (rim < 1.0 ? plateau * meniscus : max(hs, plateau));
         // Beer and Lambert, light crossing the film twice: honey at a fraction of a millimetre, chestnut
         // at one, espresso at three.
         vec3 T = exp(-2.0 * vec3(0.55, 0.95, 1.6) * d);
@@ -1463,15 +1739,15 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         vec4 dried = F(vDesk + warp);
         float tint = 1.0 - 0.92 * dark;
         float pigmentEdge = smoothstep(0.02, 0.1, dried.g) * (1.0 - smoothstep(0.16, 0.55, dried.g));
-        vec3 Ts = exp(-vec3(0.3, 0.56, 0.95) * (dried.g + 0.3 * pigmentEdge) * paperM * tint);
+        vec3 Ts = exp(-vec3(0.4, 0.75, 1.25) * (dried.g + 0.25 * pigmentEdge) * paperM * tint * (1.0 - 0.85 * cover) * (1.0 - 0.6 * smoothstep(-6.0, 0.0, dist)));
         vec3 Tr = exp(-vec3(0.55, 0.9, 1.35) * dried.b * tint);
         float damp = smoothstep(0.008, 0.06, dried.a) * paperM;
-        vec3 Td = mix(vec3(1.0), vec3(0.83, 0.82, 0.8), damp * tint);
+        vec3 Td = mix(vec3(1.0), vec3(0.75, 0.74, 0.72), damp * tint * (1.0 - 0.85 * cover));
         // Just outside a pool on varnish: its soft shadow away from the window, and a faint dark line
         // where the meniscus bends the light away.
         float shade = (1.0 - cover) * smoothstep(0.4, 1.6, F(P - vec2(2.6, -1.8)).r) * 0.12;
-        float outer = (1.0 - cover) * (1.0 - smoothstep(0.0, 1.6, -dist)) * step(0.05, slope) * (1.0 - onPaper);
-        vec3 Tall = T * Ts * Tr * Td * (1.0 - shade) * (1.0 - 0.12 * outer * (1.0 - dark));
+        float outer = (1.0 - cover) * (1.0 - smoothstep(0.0, 1.0, -dist)) * step(0.05, slope) * (1.0 - onPaper);
+        vec3 Tall = T * Ts * Tr * Td * (1.0 - shade) * (1.0 - 0.16 * outer * (1.0 - dark));
         #ifdef MULTIPLY
         // Drawn on its own canvas that the page multiplies by: the thin coffee filters whatever is under
         // it (the slip's words, the desk's grain). Premultiplied, transparent where nothing is filtered.
@@ -1482,42 +1758,52 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         #endif
         // Deep coffee is opaque: as the film thickens past a millimetre it hides what is under it behind
         // its own near-black brown, so the slips' borders never print through the pool's body.
-        vec3 body = mix(vec3(0.15, 0.08, 0.035), vec3(0.05, 0.03, 0.018), dark);
-        float opaque = cover * smoothstep(0.7, 2.3, d);
+        vec3 body = mix(vec3(0.2, 0.1, 0.045), vec3(0.07, 0.04, 0.022), dark);
+        float opaque = cover * smoothstep(0.8, 2.1, d);
+        // What the page shows under this canvas (the desk or a slip, seen through the coffee's filter
+        // where that has a canvas of its own), and the colour this one is to make of it.
+        vec3 page = mix(ground, paperTone, paperM);
+        vec3 filtered = page * mix(vec3(1.0), Tall, strength);
         #ifdef SPLIT
-        vec3 colour = body * opaque;
-        float alpha = opaque;
+        vec3 under = filtered;
         #else
-        vec3 under = mix(ground, paperTone, paperM);
-        float m = min(Tall.r, min(Tall.g, Tall.b));
-        vec3 colour = mix(under * (Tall - m), body, opaque);
-        float alpha = mix(1.0 - m, 1.0, opaque);
+        vec3 under = page;
         #endif
-        // The wet surface: one soft window reflected in the pool, sliding as the pool spreads (it sits
-        // toward the window from the pool's middle and bends with the surface near the edge), and a thin
-        // bright line along the meniscus, strongest on the side facing the window. Both fade as the film
-        // soaks in or dries; neither is on a dried ring.
-        vec3 n = normalize(vec3(-grad.x * 2.0, 1.0, -grad.y * 2.0));
-        vec2 toWindow = vDesk + n.xz * 10.0 - (pool.xy + pool.z * vec2(-0.2, -0.3));
-        vec2 q = abs(toWindow) - pool.z * vec2(0.4, 0.18);
-        float sdw = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-        float window = (1.0 - smoothstep(-0.12 * pool.z, 0.36 * pool.z, sdw)) * (0.75 + 0.25 * smoothstep(0.2, -0.2, toWindow.y / pool.z));
-        float wet = cover * smoothstep(0.5, 1.6, d);
-        float sheen = mix(0.18, 0.28, dark) * window * wet;
+        vec3 colour = mix(filtered, body, opaque);
+        // The surface: flat on top, curving down over the last few pixels to the wedge at the edge, so
+        // the curve lies where the coffee under it is already dark. Its normal is the film's own slope
+        // inside and that curve at the edge.
         vec2 outward = -grad / max(slope, 1e-4);
-        float facing = smoothstep(-0.1, 0.8, dot(outward, normalize(vec2(-0.55, -0.83))));
-        float band = smoothstep(0.15, 0.7, dist) * (1.0 - smoothstep(1.1, 2.5, dist)) * step(0.06, slope);
-        float line = mix(0.17, 0.27, dark) * band * (0.5 + 0.5 * facing) * (1.0 - 0.3 * onPaper) * cover * smoothstep(0.4, 1.2, plateau);
-        // On the dark desk the whole wet surface faintly mirrors the room: that is how a pool is seen at night.
-        float lit = min(0.3, sheen + line + dark * 0.07 * wet);
-        vec3 room = mix(vec3(1.0, 0.98, 0.95), vec3(1.0, 0.9, 0.76), dark);
-        colour = colour * (1.0 - lit) + room * lit;
-        alpha = alpha + lit * (1.0 - alpha);
+        float bend = 1.6 * (1.0 - smoothstep(2.8, 5.5, dist)) * step(0.02, slope) * smoothstep(0.3, 1.2, plateau);
+        vec3 n = normalize(vec3(-0.5 * grad.x + outward.x * bend, 1.0, -0.5 * grad.y + outward.y * bend));
+        vec3 V = normalize(eye);
+        // It mirrors the room by Fresnel: a fiftieth where it lies flat under the eye, a soft sheen over
+        // the coffee's own colour, and much more where the curve turns away from the eye, so a thin
+        // bright line runs inside the far edge while the near edge, turned toward the eye, stays dark.
+        float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
+        vec3 r = reflect(-V, n);
+        // The room is near: followed out from where each ray leaves the coffee, it is lighter toward the
+        // window on that side of a pool, a broad soft gradient rather than an even film of light.
+        vec3 seen = normalize(r * 300.0 + vec3(vDesk.x - 20.0, 0.0, vDesk.y - 60.0));
+        vec3 mirrored = fresnel * roomLight(seen);
+        // Glossy wherever liquid stands over a body of it; thin liquid soaking into paper is matte.
+        float wet = cover * smoothstep(0.25, 0.8, plateau) * (1.0 - onPaper * (1.0 - smoothstep(0.3, 1.0, plateau)));
+        // Light adds to what is seen through the surface, but never lifts the coffee near the paper's
+        // own lightness, so nothing mirrored can read as a hole through to the desk.
+        vec3 lit = toLinear(colour);
+        float most = max(0.42 * luma(toLinear(paperTone)), 0.02);
+        mirrored *= wet * clamp((most - luma(lit)) / max(luma(mirrored), 1e-5), 0.0, 1.0);
+        colour = toSRGB(lit + mirrored);
         // On the dark desk a dried coffee ring is a pale matte line, a little lighter than the desk.
         float tide = dark * (1.0 - cover) * (0.26 * smoothstep(0.04, 0.5, dried.b) + 0.14 * smoothstep(0.05, 0.6, dried.g + 0.6 * pigmentEdge) * paperM * (1.0 - damp));
-        colour = colour * (1.0 - tide) + vec3(0.62, 0.56, 0.48) * tide;
-        alpha = alpha + tide * (1.0 - alpha);
-        gl_FragColor = vec4(colour, alpha) * strength;
+        colour = mix(colour, vec3(0.62, 0.56, 0.48), tide);
+        // Laid over what is under it (premultiplied): the least cover that turns that into this colour,
+        // and full cover over the deep coffee.
+        vec3 lighter = max(colour - under, 0.0) / max(1.0 - under, 1e-3);
+        vec3 darker = max(under - colour, 0.0) / max(under, 1e-3);
+        float alpha = clamp(max(max(lighter.r, max(lighter.g, lighter.b)), max(darker.r, max(darker.g, darker.b))), 0.0, 1.0);
+        alpha = max(alpha, opaque);
+        gl_FragColor = vec4(colour - (1.0 - alpha) * under, alpha) * strength;
       }`,
   });
   // A pour's randomness comes from the hour and the look, so the same morning spills the same way.
@@ -1569,6 +1855,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       edges: { front: desk?.front != null && desk.front < canvasFront, left: desk?.left > canvasLeft, right: desk?.right < canvasRight },
     });
     if (desk) spill.setDesk(desk);
+    written = null;
     spillData = new Uint8Array(spill.nx * spill.nz * 4);
     spillTexture = new THREE.DataTexture(spillData, spill.nx, spill.nz, THREE.RGBAFormat, THREE.UnsignedByteType);
     spillTexture.minFilter = spillTexture.magFilter = THREE.LinearFilter;
@@ -1583,7 +1870,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     spillMesh.rotation.x = -Math.PI / 2;
     spillMesh.position.set((left + right) / 2, 0.3, (back + front) / 2);
     spillMesh.renderOrder = -2;
-    deskScene.add(spillMesh);
+    (sheenRenderer ? sheenScene : deskScene).add(spillMesh);
     tintMesh = new THREE.Mesh(spillMesh.geometry, spillTint);
     tintMesh.rotation.copy(spillMesh.rotation);
     tintMesh.position.copy(spillMesh.position);
@@ -1591,33 +1878,59 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     return spill;
   }
   let blurA = null,
-    blurB = null;
-  function blurred(source, nx, nz, out) {
-    if (!out || out.length !== source.length) {
-      out = new Float32Array(source.length);
-      if (source === spill.h) blurA = out;
-      else blurB = out;
-    }
-    for (let j = 0; j < nz; j++)
-      for (let i = 0; i < nx; i++) {
+    blurB = null,
+    // The part of the texture written last time, so a part that has since emptied is cleared once.
+    written = null;
+  // A small blur over rows j0..j1 and columns i0..i1 (the rest of `out` is left as it was).
+  function blurred(source, nx, i0, i1, j0, j1, out) {
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
         const k = j * nx + i;
         out[k] =
           source[k] * 0.4 +
-          (source[i > 0 ? k - 1 : k] + source[i < nx - 1 ? k + 1 : k] + source[j > 0 ? k - nx : k] + source[j < nz - 1 ? k + nx : k]) * 0.15;
+          (source[i > 0 ? k - 1 : k] + source[i < nx - 1 ? k + 1 : k] + source[j > 0 ? k - nx : k] + source[j < spill.nz - 1 ? k + nx : k]) * 0.15;
       }
     return out;
   }
   // The film's thickness (smoothed a little, for a rounded edge), the stain, the ring and the damp, as
-  // a texture.
+  // a texture. Only the box of cells that hold anything (and what it held last time) is visited.
   function uploadSpill() {
     if (!spill || !spillDirty) return;
     spillDirty = false;
     const { nx, nz, stain, ring, damp } = spill,
       fade = spill.deskFade;
-    // Two passes of a small blur round the film off at the scale of a couple of cells.
-    const h = blurred(blurred(spill.h, nx, nz, blurA), nx, nz, blurB);
-    for (let j = 0; j < nz; j++)
-      for (let i = 0; i < nx; i++) {
+    if (!blurA || blurA.length !== nx * nz) {
+      blurA = new Float32Array(nx * nz);
+      blurB = new Float32Array(nx * nz);
+    }
+    const box = spill.box,
+      m = 4;
+    let i0 = box.i1 < 0 ? nx : Math.max(0, box.i0 - m),
+      i1 = box.i1 < 0 ? -1 : Math.min(nx - 1, box.i1 + m),
+      j0 = box.i1 < 0 ? nz : Math.max(0, box.j0 - m),
+      j1 = box.i1 < 0 ? -1 : Math.min(nz - 1, box.j1 + m);
+    const now = [i0, i1, j0, j1];
+    // The first time, everything (a spill settled at once, without motion, may already have dried and
+    // left only a stain on the paper, which no box holds).
+    if (!written) [i0, i1, j0, j1] = [0, nx - 1, 0, nz - 1];
+    else {
+      i0 = Math.min(i0, written[0]);
+      i1 = Math.max(i1, written[1]);
+      j0 = Math.min(j0, written[2]);
+      j1 = Math.max(j1, written[3]);
+    }
+    written = now;
+    if (i1 < i0) return;
+    // Two passes of a small blur round the film off at the scale of a couple of cells (the first pass
+    // reaches a cell further, so the second reads only what it wrote).
+    const e0 = Math.max(0, i0 - 1),
+      e1 = Math.min(nx - 1, i1 + 1),
+      f0 = Math.max(0, j0 - 1),
+      f1 = Math.min(nz - 1, j1 + 1);
+    blurred(spill.h, nx, e0, e1, f0, f1, blurA);
+    const h = blurred(blurA, nx, e0, e1, f0, f1, blurB);
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
         const k = j * nx + i,
           l = i > 0 ? k - 1 : k,
           r = i < nx - 1 ? k + 1 : k,
@@ -1631,22 +1944,6 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         spillData[o + 3] = Math.min(255, (damp[k] * 0.4 + (damp[l] + damp[r] + damp[u] + damp[d]) * 0.15) * 400);
       }
     spillTexture.needsUpdate = true;
-    // Where the wet pool is, for the window it reflects: its middle and the radius of its area.
-    const [cw, cd] = spill.cell,
-      { left: x0, back: z0 } = spill.bounds;
-    let sum = 0,
-      sx = 0,
-      sz = 0,
-      cells = 0;
-    for (let k = 0; k < nx * nz; k++)
-      if (spill.h[k] > 0.5) {
-        const w = spill.h[k];
-        sum += w;
-        sx += w * (x0 + ((k % nx) + 0.5) * cw);
-        sz += w * (z0 + (Math.floor(k / nx) + 0.5) * cd);
-        cells++;
-      }
-    if (cells) spillMaterial.uniforms.pool.value.set(sx / sum, sz / sum, Math.sqrt((cells * cw * cd) / Math.PI));
   }
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(1, 40),
@@ -1709,6 +2006,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     filling = false,
     refillTimer = 0,
     frame = 0,
+    stepped = false,
     last = 0,
     clock = 0,
     disposed = false,
@@ -1732,8 +2030,16 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // The desk around the mug, in desk pixels from where the mug stands: the paper slips ({x, z, w, d,
   // angle}), the desk's own edges (front, left, right), the turntable's front ({left, right, front}),
   // and the colours of the desk and the paper under the canvas (sRGB, 0..1).
+  // The desk as last given: the page measures it again whenever the mug goes up or comes down, and a
+  // call that changes nothing costs nothing (laying the grid out again visits every cell).
+  let deskGiven = "";
   function setDesk(next) {
+    const given = JSON.stringify(next);
+    if (given === deskGiven) return;
+    const laidOut = Boolean(desk) && JSON.stringify([desk.slips, desk.walls]) === JSON.stringify([next.slips, next.walls]);
+    deskGiven = given;
     desk = next;
+    deskVersion++;
     // The open desk as the page actually tips it (its depth on screen per pixel of desk), so the spill
     // lies on the slips where they are drawn.
     if (next.foreshorten) openElevation = Math.asin(clamp(next.foreshorten, Math.sin(0.8), Math.sin(1.25)));
@@ -1749,14 +2055,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     });
     if (spill && spill.empty) {
       // Nothing spilled yet: lay the grid out afresh for this desk.
-      deskScene.remove(spillMesh);
+      spillMesh.parent?.remove(spillMesh);
       spillScene.remove(tintMesh);
       spillMesh.geometry.dispose();
       spillTexture.dispose();
       spill = null;
-    } else if (spill) {
+    } else if (spill && !laidOut) {
       spill.setDesk(next);
-      spillDirty = true;
+      spillDirty = filmStale = true;
     }
     request();
   }
@@ -1767,8 +2073,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     origin = at;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
-    spillRenderer?.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    spillRenderer?.setSize(width, height, false);
+    for (const r of [spillRenderer, sheenRenderer]) {
+      r?.setPixelRatio(Math.min(window.devicePixelRatio || 1, SPILL_PIXEL_RATIO));
+      r?.setSize(width, height, false);
+    }
+    // A canvas resized is cleared, so all of them are drawn again.
+    mugShown[0] = spillShown[0] = NaN;
     request();
   }
 
@@ -1821,7 +2131,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     landedAt[3] += vx * amount;
     landedAt[4] += vz * amount;
     if (film.land(x, z, amount, vx, vz)) {
-      spillDirty = true;
+      spillDirty = filmStale = true;
       return;
     }
     beyond += amount;
@@ -1834,33 +2144,15 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     falls.push({ x, y, z, vx, vy, vz, size: clamp(Math.cbrt((3 * volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5), y0: y });
   }
 
-  // The desk's part of a step: the spill flows, beads leave its edge and fall past it.
-  // On a slow machine the film is stepped every second or third frame, with the time it missed, so a
-  // frame stays light; its running cost decides.
+  // The desk's part of a step: beads already falling from its edge fall on, the spill flows, and new
+  // beads let go of the lip. On a slow machine a flowing film is stepped every second or third frame
+  // with the time it missed, so a frame stays light (its running cost decides). A film that has stopped
+  // flowing changes only as it dries, slowly: it is stepped every half second.
+  const DRY_STEP = 0.5;
   let spillDue = 0,
     spillCost = 0,
     spillSkip = 0;
   function stepDesk(dt) {
-    if (spill && spill.mode !== "asleep") spillDue += dt;
-    const stride = spillCost > 1.6 ? 3 : spillCost > 0.8 ? 2 : 1;
-    if (spill && spill.mode !== "asleep" && ++spillSkip >= stride) {
-      spillSkip = 0;
-      const begun = performance.now(),
-        fell = spill.step(spillDue);
-      spillDue = 0;
-      spillCost += (performance.now() - begun - spillCost) * 0.2;
-      for (const bead of fell) {
-        // A bead lets go from where it hung on the lip's front; a satellite follows a moment behind.
-        const r = clamp(Math.cbrt((3 * bead.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5);
-        fall(bead.x, bead.satellite ? -4 - 2 * r : -3 - r, bead.z + 1.5, 0, bead.satellite ? -20 : -60, 4, bead.volume);
-        if (bead.satellite) continue;
-        if (clock - dripHeard > 0.11) {
-          dripHeard = clock;
-          onSound("drip", clamp(0.35 + bead.volume / 400, 0.3, 0.9));
-        }
-      }
-      spillDirty = true;
-    }
     for (let i = falls.length - 1; i >= 0; i--) {
       const f = falls[i];
       f.vy -= 4300 * dt;
@@ -1869,6 +2161,27 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       f.z += f.vz * dt;
       if (f.y < f.y0 - 170) falls.splice(i, 1);
     }
+    if (!spill || spill.mode === "asleep") return;
+    spillDue += dt;
+    const flowing = spill.mode === "flowing",
+      stride = spillCost > 1.6 ? 3 : spillCost > 0.8 ? 2 : 1;
+    if (flowing ? ++spillSkip < stride : spillDue < DRY_STEP - 1e-6) return;
+    spillSkip = 0;
+    const begun = performance.now(),
+      fell = spill.step(spillDue);
+    spillDue = 0;
+    if (flowing) spillCost += (performance.now() - begun - spillCost) * 0.2;
+    for (const bead of fell) {
+      // A bead lets go from where it hung on the lip's front; a satellite follows a moment behind.
+      const r = clamp(Math.cbrt((3 * bead.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5);
+      fall(bead.x, bead.satellite ? -4 - 2 * r : -3 - r, bead.z + 1.5, 0, bead.satellite ? -20 : -60, 4, bead.volume);
+      if (bead.satellite) continue;
+      if (clock - dripHeard > 0.11) {
+        dripHeard = clock;
+        onSound("drip", clamp(0.35 + bead.volume / 400, 0.3, 0.9));
+      }
+    }
+    spillDirty = filmStale = true;
   }
 
   // Coffee leaves over the lowest point of the rim, in the direction the mug leans, as a stream: one
@@ -1931,7 +2244,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       airborne = false;
       onSound("land", clamp(0.5 - coffee.volume * 0.25, 0, 1), "ceramic");
       // Set down in coffee, the foot leaves a ring.
-      if (spill?.stamp(pose.x.value, pose.z.value, OUTLINE[2][0] * R)) spillDirty = true;
+      if (spill?.stamp(pose.x.value, pose.z.value, OUTLINE[2][0] * R)) spillDirty = filmStale = true;
     }
     // Side on while it pours; round to the visitor when it has nothing left; and, back on the desk,
     // ready to pour again.
@@ -1999,139 +2312,221 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       tide = coffee.volume;
       if (lifted || coffee.volume >= due) filling = false;
     }
-    onChange(evidence());
   }
 
+  // What each canvas showed when it was last drawn. Each is drawn again only once something on it has
+  // moved by more than a hair (springs creep toward rest long after the eye can tell), so a mug held
+  // still over a spreading spill, or a spill drying under a mug at rest, costs only its own canvas.
+  const mugNow = new Float64Array(19),
+    mugShown = new Float64Array(19).fill(NaN),
+    spillNow = new Float64Array(8),
+    spillShown = new Float64Array(8).fill(NaN);
+  let deskVersion = 0,
+    beadsShown = "",
+    fallsShown = false,
+    dropsShown = false,
+    steamShown = false;
+  const changedSince = (now, shown) => {
+    for (let i = 0; i < now.length; i++) if (!(Math.abs(now[i] - shown[i]) <= 0.03)) return true;
+    return false;
+  };
   function draw() {
     placeCamera();
-    // Coffee surface.
-    const visible = coffee.volume > 0.004 && axis.y > 0.03;
-    surface.visible = crema.visible = glint.visible = visible;
-    paintCup();
-    if (visible) {
-      const slopeX = axis.x / axis.y + coffee.lean[0],
-        slopeZ = axis.z / axis.y + coffee.lean[1];
-      // A level surface in the world, leaning with the slosh.
-      normal.set(-coffee.lean[0], 1, -coffee.lean[1]).normalize();
-      const tilt = Math.atan(Math.hypot(slopeX, slopeZ));
-      const centre = surfaceCentre(coffee.volume, tilt) * pxPerMetre;
-      const along = clamp(centre, -0.2 * R, (SHAPE.rim - SHAPE.floor) * R * 1.2);
-      point
-        .copy(axis)
-        .multiplyScalar((SHAPE.floor - SHAPE.centre) * R + along)
-        .add(mug.position);
-      e1.copy(axis).addScaledVector(normal, -axis.dot(normal));
-      if (e1.lengthSq() < 1e-8) e1.set(1, 0, 0).addScaledVector(normal, -normal.x);
-      e1.normalize();
-      e2.crossVectors(normal, e1).normalize();
-      const cos = Math.max(0.12, Math.abs(axis.dot(normal))),
-        r = SHAPE.belly * R * 0.985;
-      matrix.makeBasis(e1.clone().multiplyScalar(r / cos), e2.clone().multiplyScalar(r), normal);
-      matrix.setPosition(point);
-      surface.matrix.copy(matrix);
-      crema.matrix.copy(matrix);
-      crema.matrix.setPosition(point.clone().addScaledVector(normal, 0.25));
-      cremaMaterial.opacity = freshness(currentMinute, 70) * smooth(0.12, 0.3, coffee.volume);
-      glint.matrix.copy(matrix);
-      glint.matrix.setPosition(point.clone().addScaledVector(normal, 0.35));
-      glintMap.offset.set(-coffee.lean[0] * 0.9, coffee.lean[1] * 0.9);
-      glint.material.opacity = smooth(0.82, 0.97, axis.y);
-      // Keep only what is inside the mug: below the rim, above the floor.
-      rimPlane.setFromNormalAndCoplanarPoint(
-        axis.clone().negate(),
-        axis
-          .clone()
-          .multiplyScalar((SHAPE.rim - SHAPE.centre - 0.015) * R)
-          .add(mug.position)
-      );
-      floorPlane.setFromNormalAndCoplanarPoint(
-        axis,
-        axis
-          .clone()
-          .multiplyScalar((SHAPE.floor - SHAPE.centre) * R)
-          .add(mug.position)
-      );
+    // The mug: where it is and how it leans, its coffee, the view, the canvas, the look.
+    const m = mugNow;
+    m[0] = pose.x.value;
+    m[1] = pose.z.value;
+    m[2] = pose.lift.value;
+    m[3] = pose.tip.value * R;
+    m[4] = pose.roll.value * R;
+    m[5] = pose.turn.value * R;
+    m[6] = pose.view.value * 300;
+    m[7] = openElevation * 300;
+    m[8] = coffee.volume * 300;
+    m[9] = coffee.lean[0] * R;
+    m[10] = coffee.lean[1] * R;
+    m[11] = tide * 300;
+    m[12] = width;
+    m[13] = height;
+    m[14] = origin[0] * width;
+    m[15] = origin[1] * height;
+    m[16] = document.documentElement.dataset.themeMode === "evening" ? 300 : 0;
+    m[17] = spillMaterial.uniforms.dark.value * 300;
+    m[18] = freshness(currentMinute, 70) * 300;
+    const steaming = steamShows();
+    const mugDue = steaming || steamShown || drops.length > 0 || dropsShown || changedSince(mugNow, mugShown);
+    // The beads at the desk's lip and those falling from it. A hanging bead swells slowly, so it is drawn
+    // again only once it has grown or moved enough to see; a falling one, every frame.
+    const beads = spill ? spill.beads : [];
+    let beadKey = "";
+    for (const b of beads) beadKey += Math.round(b.x) + "," + Math.round(b.z) + "," + Math.round(b.volume / 4) + "," + Math.round(b.ripe * 20) + ";";
+    const fallsDue = falls.length > 0 || fallsShown || beadKey !== beadsShown;
+    // The spill: its film, and the view, the canvas, the desk and the fade it is drawn with.
+    const strength = fadeStart ? smooth(0, 0.45, (performance.now() - fadeStart) / 1000) : 1;
+    const v = spillNow;
+    v[0] = pose.view.value * 300;
+    v[1] = openElevation * 300;
+    v[2] = width;
+    v[3] = height;
+    v[4] = origin[0] * width;
+    v[5] = origin[1] * height;
+    v[6] = strength * 300;
+    v[7] = deskVersion;
+    const spillDue = Boolean(spillMesh) && (spillDirty || changedSince(spillNow, spillShown));
+    if (mugDue) {
+      // Coffee surface.
+      const visible = coffee.volume > 0.004 && axis.y > 0.03;
+      surface.visible = crema.visible = glint.visible = visible;
+      paintCup();
+      if (visible) {
+        const slopeX = axis.x / axis.y + coffee.lean[0],
+          slopeZ = axis.z / axis.y + coffee.lean[1];
+        // A level surface in the world, leaning with the slosh.
+        normal.set(-coffee.lean[0], 1, -coffee.lean[1]).normalize();
+        const tilt = Math.atan(Math.hypot(slopeX, slopeZ));
+        const centre = surfaceCentre(coffee.volume, tilt) * pxPerMetre;
+        const along = clamp(centre, -0.2 * R, (SHAPE.rim - SHAPE.floor) * R * 1.2);
+        point
+          .copy(axis)
+          .multiplyScalar((SHAPE.floor - SHAPE.centre) * R + along)
+          .add(mug.position);
+        e1.copy(axis).addScaledVector(normal, -axis.dot(normal));
+        if (e1.lengthSq() < 1e-8) e1.set(1, 0, 0).addScaledVector(normal, -normal.x);
+        e1.normalize();
+        e2.crossVectors(normal, e1).normalize();
+        const cos = Math.max(0.12, Math.abs(axis.dot(normal))),
+          r = SHAPE.belly * R * 0.985;
+        matrix.makeBasis(e1.clone().multiplyScalar(r / cos), e2.clone().multiplyScalar(r), normal);
+        matrix.setPosition(point);
+        surface.matrix.copy(matrix);
+        crema.matrix.copy(matrix);
+        crema.matrix.setPosition(point.clone().addScaledVector(normal, 0.25));
+        cremaMaterial.opacity = freshness(currentMinute, 70) * smooth(0.12, 0.3, coffee.volume);
+        glint.matrix.copy(matrix);
+        glint.matrix.setPosition(point.clone().addScaledVector(normal, 0.35));
+        glintMap.offset.set(-coffee.lean[0] * 0.9, coffee.lean[1] * 0.9);
+        glint.material.opacity = smooth(0.82, 0.97, axis.y);
+        // Keep only what is inside the mug: below the rim, above the floor.
+        rimPlane.setFromNormalAndCoplanarPoint(
+          axis.clone().negate(),
+          axis
+            .clone()
+            .multiplyScalar((SHAPE.rim - SHAPE.centre - 0.015) * R)
+            .add(mug.position)
+        );
+        floorPlane.setFromNormalAndCoplanarPoint(
+          axis,
+          axis
+            .clone()
+            .multiplyScalar((SHAPE.floor - SHAPE.centre) * R)
+            .add(mug.position)
+        );
+      }
+      // The stream as a ribbon, and every drop not in it on its own, drawn along its fall.
+      const night = spillMaterial.uniforms.dark.value;
+      dropMaterial.uniforms.night.value = night;
+      const ribbon = drawStream();
+      let loose = 0;
+      drops.forEach((d) => {
+        if (ribbon.has(d)) return;
+        const speed = Math.hypot(d.vx, d.vy, d.vz);
+        dummy.position.set(d.x, d.y, d.z);
+        if (speed > 1) dummy.quaternion.setFromUnitVectors(up, heading.set(d.vx / speed, d.vy / speed, d.vz / speed));
+        else dummy.quaternion.identity();
+        const r = d.size * (d.bead ? 1 : 0.7);
+        dummy.scale.set(r, r * (1 + Math.min(0.6, speed * (d.bead ? 0.0006 : 0.0012))), r);
+        dummy.updateMatrix();
+        dropMesh.setMatrixAt(loose++, dummy.matrix);
+      });
+      dropMesh.count = loose;
+      dropMesh.instanceMatrix.needsUpdate = true;
+      // Contact shadow: tight and dark on the desk, wide and faint in the air.
+      const lift = pose.lift.value;
+      // The soft shadow falls away from the key (by day the window, to the left and a little behind, so
+      // to the right and a little forward), further the higher the mug; right under the foot a tight dark
+      // contact sits the mug on the desk.
+      const away = Math.hypot(key.position.x, key.position.z) || 1,
+        reach = 0.21 * R + lift * 0.16;
+      shadow.position.set(pose.x.value - (key.position.x / away) * reach, 0.2, pose.z.value - (key.position.z / away) * reach);
+      const spread = R * lerp(1.38, 2.3, smooth(0, 120, lift));
+      shadow.scale.set(spread, spread * 0.92, 1);
+      shadow.material.opacity = lerp(0.62, 0.26, smooth(0, 120, lift));
+      contact.position.set(pose.x.value + 0.03 * R, 0.25, pose.z.value);
+      contact.scale.setScalar(OUTLINE[2][0] * R * lerp(1.16, 1.6, smooth(0, 30, lift)));
+      contact.material.opacity = 1 - smooth(0, 26, lift);
+      drawSteam(steaming);
+      mugShown.set(mugNow);
+      steamShown = steaming;
+      dropsShown = drops.length > 0;
     }
-    // The stream as a ribbon, and every drop not in it on its own, drawn along its fall.
-    const night = spillMaterial.uniforms.dark.value;
-    dropMaterial.uniforms.night.value = fallMaterial.uniforms.night.value = night;
-    const ribbon = drawStream();
-    let loose = 0;
-    drops.forEach((d) => {
-      if (ribbon.has(d)) return;
-      const speed = Math.hypot(d.vx, d.vy, d.vz);
-      dummy.position.set(d.x, d.y, d.z);
-      if (speed > 1) dummy.quaternion.setFromUnitVectors(up, heading.set(d.vx / speed, d.vy / speed, d.vz / speed));
-      else dummy.quaternion.identity();
-      const r = d.size * (d.bead ? 1 : 0.7);
-      dummy.scale.set(r, r * (1 + Math.min(0.6, speed * (d.bead ? 0.0006 : 0.0012))), r);
-      dummy.updateMatrix();
-      dropMesh.setMatrixAt(loose++, dummy.matrix);
-    });
-    dropMesh.count = loose;
-    dropMesh.instanceMatrix.needsUpdate = true;
-    // Beads falling from the desk's edge, drawn along their fall and gone as they drop out of sight.
-    let shown = 0;
-    falls.forEach((f) => {
-      if (shown >= FALLS) return;
-      const speed = Math.hypot(f.vx, f.vy, f.vz);
-      dummy.position.set(f.x, f.y, f.z);
-      if (speed > 1) dummy.quaternion.setFromUnitVectors(up, heading.set(f.vx / speed, f.vy / speed, f.vz / speed));
-      else dummy.quaternion.identity();
-      // Stretched a little along the fall, and fading over its last third.
-      dummy.scale.set(f.size * 0.92, f.size * (1.08 + Math.min(0.5, speed * 0.0009)), f.size * 0.92);
-      dummy.updateMatrix();
-      fallMesh.setMatrixAt(shown, dummy.matrix);
-      fallFade.array[shown++] = 1 - smooth(113, 170, f.y0 - f.y);
-    });
-    // Beads hanging from the lip: a short wet run down its front face, and the bead swelling and
-    // necking below it as it ripens.
-    dummy.quaternion.identity();
-    for (const b of spill ? spill.beads : []) {
-      if (shown > FALLS - 2) break;
-      const r = clamp(Math.cbrt((3 * b.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5),
-        run = 2.5 + 2 * b.ripe;
-      dummy.position.set(b.x, -run / 2, b.z + 0.6);
-      dummy.scale.set(0.55 + 0.35 * b.ripe, run / 2 + 0.4, 0.5);
-      dummy.updateMatrix();
-      fallMesh.setMatrixAt(shown, dummy.matrix);
-      fallFade.array[shown++] = 1;
-      dummy.position.set(b.x, -run - r * (0.85 + 0.25 * b.ripe), b.z + 1.5);
-      dummy.scale.set(r * (1 - 0.08 * b.ripe), r * (1 + 0.3 * b.ripe), r * (1 - 0.08 * b.ripe));
-      dummy.updateMatrix();
-      fallMesh.setMatrixAt(shown, dummy.matrix);
-      fallFade.array[shown++] = 1;
+    if (fallsDue) {
+      fallMaterial.uniforms.night.value = spillMaterial.uniforms.dark.value;
+      // Beads falling from the desk's edge, drawn along their fall and gone as they drop out of sight.
+      let shown = 0;
+      falls.forEach((f) => {
+        if (shown >= FALLS) return;
+        const speed = Math.hypot(f.vx, f.vy, f.vz);
+        dummy.position.set(f.x, f.y, f.z);
+        if (speed > 1) dummy.quaternion.setFromUnitVectors(up, heading.set(f.vx / speed, f.vy / speed, f.vz / speed));
+        else dummy.quaternion.identity();
+        // Stretched a little along the fall, and fading over its last third.
+        dummy.scale.set(f.size * 0.92, f.size * (1.08 + Math.min(0.5, speed * 0.0009)), f.size * 0.92);
+        dummy.updateMatrix();
+        fallMesh.setMatrixAt(shown, dummy.matrix);
+        fallFade.array[shown++] = 1 - smooth(113, 170, f.y0 - f.y);
+      });
+      // Beads hanging from the lip: a short wet run down its front face, and the bead swelling and
+      // necking below it as it ripens.
+      dummy.quaternion.identity();
+      for (const b of beads) {
+        if (shown > FALLS - 2) break;
+        const r = clamp(Math.cbrt((3 * b.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5),
+          run = 2.5 + 2 * b.ripe;
+        dummy.position.set(b.x, -run / 2, b.z + 0.6);
+        dummy.scale.set(0.55 + 0.35 * b.ripe, run / 2 + 0.4, 0.5);
+        dummy.updateMatrix();
+        fallMesh.setMatrixAt(shown, dummy.matrix);
+        fallFade.array[shown++] = 1;
+        dummy.position.set(b.x, -run - r * (0.85 + 0.25 * b.ripe), b.z + 1.5);
+        dummy.scale.set(r * (1 - 0.08 * b.ripe), r * (1 + 0.3 * b.ripe), r * (1 - 0.08 * b.ripe));
+        dummy.updateMatrix();
+        fallMesh.setMatrixAt(shown, dummy.matrix);
+        fallFade.array[shown++] = 1;
+      }
+      fallMesh.count = shown;
+      fallMesh.instanceMatrix.needsUpdate = true;
+      fallFade.needsUpdate = true;
+      fallsShown = falls.length > 0;
+      beadsShown = beadKey;
     }
-    fallMesh.count = shown;
-    fallMesh.instanceMatrix.needsUpdate = true;
-    fallFade.needsUpdate = true;
-    // The spill.
-    if (spillMesh) {
+    if (spillDue) {
       uploadSpill();
-      spillMesh.visible = true;
       spillMaterial.uniforms.eye.value.copy(deskCamera.position).normalize();
-      spillMaterial.uniforms.strength.value = fadeStart ? smooth(0, 0.45, (performance.now() - fadeStart) / 1000) : 1;
+      spillMaterial.uniforms.strength.value = strength;
+      spillShown.set(spillNow);
     }
-    // Contact shadow: tight and dark on the desk, wide and faint in the air.
-    const lift = pose.lift.value;
-    // The window is to the upper left, so the soft shadow falls a little right and behind; right under
-    // the foot a tight dark contact sits the mug on the desk.
-    shadow.position.set(pose.x.value + 0.2 * R + lift * 0.1, 0.2, pose.z.value - 0.06 * R + lift * 0.14);
-    const spread = R * lerp(1.38, 2.3, smooth(0, 120, lift));
-    shadow.scale.set(spread, spread * 0.92, 1);
-    shadow.material.opacity = lerp(0.62, 0.26, smooth(0, 120, lift));
-    contact.position.set(pose.x.value + 0.03 * R, 0.25, pose.z.value);
-    contact.scale.setScalar(OUTLINE[2][0] * R * lerp(1.16, 1.6, smooth(0, 30, lift)));
-    contact.material.opacity = 1 - smooth(0, 26, lift);
-    drawSteam();
-    renderer.setRenderTarget(null);
-    renderer.clear();
-    renderer.render(deskScene, deskCamera);
-    renderer.clearDepth();
-    renderer.render(scene, camera);
-    if (spillRenderer) {
+    if (!sheenRenderer) {
+      // Everything on this one canvas.
+      if (!mugDue && !fallsDue && !spillDue) return;
+      renderer.clear();
+      renderer.render(deskScene, deskCamera);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+      renderer.render(fallScene, camera);
+      return;
+    }
+    if (mugDue) {
+      renderer.clear();
+      renderer.render(scene, camera);
+    }
+    if (spillDue) {
       spillRenderer.clear();
-      if (tintMesh) spillRenderer.render(spillScene, deskCamera);
+      spillRenderer.render(spillScene, deskCamera);
+    }
+    if (spillDue || fallsDue) {
+      sheenRenderer.clear();
+      sheenRenderer.render(sheenScene, deskCamera);
+      sheenRenderer.render(fallScene, camera);
     }
   }
 
@@ -2157,10 +2552,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
 
   // Steam: only over a hot cup standing on the desk, only while something else keeps the canvas
   // drawing (or for a little while after a visitor comes near), never in a still picture.
-  function drawSteam() {
+  function steamShows() {
     const hot = freshness(currentMinute, 100) * smooth(0.15, 0.35, coffee.volume);
-    const upright = axis.y > 0.97 && pose.lift.value < 8;
-    const show = hot > 0 && upright && !still && clock < steamUntil;
+    return hot > 0 && axis.y > 0.97 && pose.lift.value < 8 && !still && clock < steamUntil;
+  }
+  function drawSteam(show) {
+    const hot = freshness(currentMinute, 100) * smooth(0.15, 0.35, coffee.volume);
     const top = mug.position.clone().addScaledVector(axis, (SHAPE.rim - SHAPE.centre) * R);
     for (const wisp of steam) {
       wisp.visible = show;
@@ -2172,7 +2569,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     }
   }
 
-  function moving() {
+  // The mug itself: in the hand, springing, sloshing, steaming, pouring or being filled.
+  function mugMoving() {
     const springs = Object.values(pose).some((s) => Math.abs(s.velocity) > 0.002);
     const settled =
       Math.abs(pose.lift.value - (held || peekUntil ? target.lift : hover ? 5 : 0)) < 0.05 &&
@@ -2180,18 +2578,10 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       Math.abs(pose.view.value - target.view) < 0.002;
     const sloshing = Math.hypot(coffee.lean[0], coffee.lean[1]) > 0.002 || Math.hypot(coffee.rate[0], coffee.rate[1]) > 0.01;
     const steaming = !still && clock < steamUntil && freshness(currentMinute, 100) > 0 && coffee.volume > 0.15 && axis.y > 0.97;
-    return (
-      springs ||
-      !settled ||
-      sloshing ||
-      steaming ||
-      drops.length > 0 ||
-      falls.length > 0 ||
-      spill?.mode === "flowing" ||
-      peekUntil > 0 ||
-      held ||
-      filling
-    );
+    return springs || !settled || sloshing || steaming || drops.length > 0 || peekUntil > 0 || held || filling;
+  }
+  function moving() {
+    return mugMoving() || falls.length > 0 || spill?.mode === "flowing";
   }
 
   function tick(time) {
@@ -2201,9 +2591,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     last = time;
     // Two half steps keep the three-hertz slosh stable at 60 frames a second.
     const t0 = performance.now();
-    step(dt / 2);
-    step(dt / 2);
+    // A mug at rest beside a spreading spill has nothing to work out; only its clock runs.
+    if (mugMoving() || !stepped) {
+      stepped = true;
+      step(dt / 2);
+      step(dt / 2);
+    } else clock += dt;
     stepDesk(dt);
+    onChange(brief());
     const t1 = performance.now();
     draw();
     // What a frame costs on this machine (CPU side; the GPU's work is not counted), kept as a running
@@ -2215,8 +2610,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     if (moving()) frame = requestAnimationFrame(tick);
     else {
       last = 0;
-      // A spill that has stopped flowing is still drying: a few slow steps a second, no animation frames.
-      if (spill?.mode === "drying" && !dryTimer) dryTimer = setTimeout(dry, 125);
+      // A spill that has stopped flowing is still drying: a step every half second, no animation frames.
+      if (spill?.mode === "drying" && !dryTimer) dryTimer = setTimeout(dry, DRY_STEP * 1000);
       // Nothing is moving, so nothing is being drawn: a timer brings the next cup.
       if (emptySince >= 0 && !refillTimer) refillTimer = setTimeout(refill, REFILL_AFTER * 1000);
     }
@@ -2225,10 +2620,11 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   function dry() {
     dryTimer = 0;
     if (disposed || frame || still || !spill || spill.mode === "asleep") return;
-    stepDesk(0.125);
+    stepDesk(DRY_STEP);
     draw();
-    if (spill.mode === "flowing") request();
-    else if (spill.mode === "drying") dryTimer = setTimeout(dry, 125);
+    // A bead let go of the lip falls in animation frames.
+    if (moving()) request();
+    else if (spill.mode === "drying") dryTimer = setTimeout(dry, DRY_STEP * 1000);
   }
 
   function refill() {
@@ -2239,7 +2635,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       tide = coffee.volume;
       emptySince = -1;
       draw();
-      onChange(evidence());
+      onChange(brief());
       return;
     }
     filling = true;
@@ -2299,7 +2695,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     if (spill && spill.mode !== "asleep") {
       spill.relax(10);
       spill.dryOut();
-      spillDirty = true;
+      spillDirty = filmStale = true;
     }
     falls.length = 0;
     if (landed && fade) {
@@ -2321,7 +2717,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       emptySince = clock;
       if (!refillTimer) refillTimer = setTimeout(refill, REFILL_AFTER * 1000);
     }
-    onChange(evidence());
+    onChange(brief());
   }
 
   function fadeIn() {
@@ -2336,8 +2732,27 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
 
   // What can be checked from outside: the mug, and the spill (volumes as shares of a full mug, areas in
   // desk pixels squared).
+  // The film is measured again only once it has changed (measuring visits every cell).
+  let film = null,
+    filmStale = true;
+  // What the page needs to hear every frame (desk.mjs): the mug alone, nothing that measures the film.
+  function brief() {
+    return {
+      volume: coffee.volume,
+      spilled: coffee.spilled,
+      lift: pose.lift.value,
+      tip: pose.tip.value,
+      view: pose.view.value,
+      drops: drops.length,
+      held,
+      peeking: peekUntil > 0,
+    };
+  }
   function evidence() {
-    const film = spill?.measure();
+    if (filmStale || (spill && !film) || (!spill && film)) {
+      film = spill?.measure() ?? null;
+      filmStale = false;
+    }
     return {
       volume: coffee.volume,
       spilled: coffee.spilled,
@@ -2365,6 +2780,30 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     };
   }
 
+  // The spill's and the stream's shaders are compiled in the background soon after the mug appears,
+  // on the canvases that draw them, so the first frames of a spill do not wait for them.
+  setTimeout(() => {
+    if (disposed || !renderer.compileAsync) return;
+    const warm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), spillMaterial),
+      tint = new THREE.Mesh(warm.geometry, spillTint);
+    const done = [renderer.compileAsync(scene, camera)];
+    if (sheenRenderer) {
+      sheenScene.add(warm);
+      spillScene.add(tint);
+      done.push(
+        sheenRenderer.compileAsync(sheenScene, deskCamera),
+        sheenRenderer.compileAsync(fallScene, camera),
+        spillRenderer.compileAsync(spillScene, deskCamera)
+      );
+      sheenScene.remove(warm);
+      spillScene.remove(tint);
+    } else {
+      deskScene.add(warm);
+      done.push(renderer.compileAsync(deskScene, deskCamera), renderer.compileAsync(fallScene, camera));
+      deskScene.remove(warm);
+    }
+    Promise.allSettled(done).then(() => warm.geometry.dispose());
+  }, 600);
   const controller = {
     resize,
     setDesk,
@@ -2451,6 +2890,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         step(1 / 120);
         if (i % 2) stepDesk(1 / 60);
       }
+      onChange(brief());
       draw();
     },
     putDown() {
@@ -2470,9 +2910,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       dropGeometry.dispose();
       dropMaterial.dispose();
       fallMaterial.dispose();
+      fallGeometry.dispose();
       placeWatch?.disconnect();
-      spillRenderer?.dispose();
-      spillCanvas?.remove();
+      for (const { renderer: r, canvas: c } of layers) {
+        r.dispose();
+        c.remove();
+      }
       environment.dispose();
       scene.traverse((o) => {
         o.geometry?.dispose?.();

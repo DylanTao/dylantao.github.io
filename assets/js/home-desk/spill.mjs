@@ -27,7 +27,7 @@ export const FILM = Object.freeze({
   drag: 9,
   // How far the desk falls toward the visitor, and to the right, per pixel: no desk is quite level,
   // and this one runs off to the front right, away from the slips' first words.
-  slope: 0.01,
+  slope: 0.02,
   slopeX: 0.003,
   // Near anything that stops the liquid (the turntable, the record's sleeve, the edge of the picture,
   // the lip of the desk) a dry cell needs this much more height before it wets, so the coffee stops in
@@ -45,6 +45,11 @@ export const FILM = Object.freeze({
   pull: 6,
   // How strongly the moving contact line drags (higher lets the edge advance more freely).
   drag_line: 0.6,
+  // How fast standing liquid seeps onto the dry desk beside it after the spread, and for how long (s).
+  creep: 0.25,
+  creepTime: 20,
+  // The extra hold where paper meets the desk.
+  ridge: 1.4,
   // Paper: how much liquid it holds (as a film thickness), how fast it drinks, how far moisture wicks.
   paperHolds: 0.35,
   soak: 0.5,
@@ -153,8 +158,9 @@ export function createSpill({
   const random = seeded(seed);
   const patch = valueNoise(nx, nz, 7, random),
     grain = valueNoise(nx, nz, 2.2, random),
-    // Lobes about a centimetre across: where the edge holds and where it breaks forward.
-    lobe = valueNoise(nx, nz, 4, random),
+    // Lobes three centimetres across: the few broad fronts where the edge holds and where it breaks
+    // forward.
+    lobe = valueNoise(nx, nz, 11, random),
     // The desk is not flat: a gentle warp, so the way the liquid runs varies from place to place and
     // no edge of the pool lines up with the grid.
     warpX = valueNoise(nx, nz, 16, random),
@@ -208,7 +214,10 @@ export function createSpill({
   let mode = "asleep",
     calm = 0,
     since = 0,
-    last = 0;
+    last = 0,
+    // The thickest film anywhere, kept as the film changes (it sets the flow's time step): the grid is
+    // not scanned for it every step.
+    deepest = 0;
 
   function cellOf(x, z) {
     return [Math.floor((x - left) / cx), Math.floor((z - back) / cz)];
@@ -256,7 +265,15 @@ export function createSpill({
         }
         // The edge of the picture holds the liquid well short of it.
         if (toSide < sideReach) boost = Math.max(boost, 1.6 * FILM.keepOff * (1 - toSide / sideReach) ** 2);
-        pin[k] = (paper[k] ? FILM.pinPaper : FILM.pin) * (0.2 + 1.1 * patch[k] * patch[k] + 1.1 * lobe[k] * lobe[k] + 0.2 * grain[k]) * notch + boost;
+        pin[k] =
+          (paper[k] ? FILM.pinPaper : FILM.pin) * (0.2 + 0.5 * patch[k] * patch[k] + 1.5 * lobe[k] * lobe[k] + 0.12 * grain[k]) * notch + boost;
+      }
+    // Where paper meets the desk the surface changes, and the contact line catches on the change: the
+    // coffee hesitates there and runs along the slip's edge before it crosses.
+    for (let j = 1; j < nz - 1; j++)
+      for (let i = 1; i < nx - 1; i++) {
+        const k = j * nx + i;
+        if (paper[k] !== paper[k - 1] || paper[k] !== paper[k + 1] || paper[k] !== paper[k - nx] || paper[k] !== paper[k + nx]) pin[k] += FILM.ridge;
       }
     sites = [];
     if (edges.front)
@@ -280,6 +297,7 @@ export function createSpill({
   // a few small satellite drops ahead of itself. Returns false if it landed off the grid.
   function land(x, z, volume, vx = 0, vz = 0) {
     if (!(volume > 0)) return true;
+    creepClock = 0;
     const [i, j] = cellOf(x, z);
     if (i < 0 || j < 0 || i >= nx || j >= nz) return false;
     let k = j * nx + i;
@@ -303,6 +321,7 @@ export function createSpill({
         const [si, sj] = cellOf(sx, sz);
         if (si < 0 || sj < 0 || si >= nx || sj >= nz || solid[sj * nx + si]) continue;
         h[sj * nx + si] += share / area;
+        if (h[sj * nx + si] > deepest) deepest = h[sj * nx + si];
         include(si, sj, 2);
         rest -= share;
       }
@@ -322,6 +341,7 @@ export function createSpill({
         const c = (lj + b) * nx + li + a;
         if (li + a < 0 || li + a >= nx || lj + b < 0 || lj + b >= nz || solid[c]) continue;
         h[c] += (rest * Math.exp(-(a * a + b * b) / 2.2)) / weights / area;
+        if (h[c] > deepest) deepest = h[c];
       }
     include(li, lj, 4);
     // Momentum per face: volume times velocity over the cell's width, shared by the two faces around it.
@@ -338,9 +358,28 @@ export function createSpill({
   // all below it, and slowly just above it (the contact line drags), so the edge moves fastest where
   // it is held least and advances in lobes rather than as one straight front.
   const advance = (height, threshold) => (height <= threshold ? 0 : Math.min(1, ((height - threshold) / threshold) * FILM.drag_line));
+  // After the fast spread the contact line still creeps: for about FILM.creepTime seconds after the
+  // last coffee landed, standing liquid seeps a little onto the dry cell beside it whatever holds it
+  // there, more where it is deeper, ever more slowly. Once a cell is wet the pool's own weight decides
+  // whether it fills.
+  let creepClock = 1e9,
+    seeping = 0;
+  // Where the line still creeps, once the pour has stopped: at first along most of the edge, then only
+  // at the lobes that hold least, and nowhere after FILM.creepTime.
+  const creeps = (k) =>
+    seeping > 0 && creepClock > 0.8 && !paper[k] && h[k] < FILM.recede && lobe[k] > 0.52 + 0.48 * (creepClock / FILM.creepTime) ** 0.5;
   function flow(dt) {
+    creepClock += dt;
+    const seep = (seeping = FILM.creep * Math.max(0, 1 - creepClock / FILM.creepTime) ** 2),
+      // Only the rim of a pool that stands well up seeps.
+      deep = 1.6;
     const G = FILM.gravity,
-      wet = FILM.wet;
+      wet = FILM.wet,
+      drag = FILM.drag,
+      viscous = FILM.viscous,
+      recede = FILM.recede,
+      pinned = FILM.pin,
+      pull = FILM.pull;
     let fastest = 0;
     const { i0, i1, j0, j1 } = box;
     if (i1 < 0) return 0;
@@ -359,9 +398,9 @@ export function createSpill({
         }
         const up = qx[a] > 0 || (qx[a] === 0 && ha > hb) ? ha : hb;
         let q = qx[a] + dt * G * up * (ha - hb + fallX * (warpX[a] * 3 - 0.9));
-        q /= 1 + dt * (FILM.drag + FILM.viscous / (up * up + 0.04));
-        if (q > 0 && hb < wet) q *= advance(ha, pin[b]);
-        else if (q < 0 && ha < wet) q *= advance(hb, pin[a]);
+        q /= 1 + dt * (drag + viscous / (up * up + 0.04));
+        if (q > 0 && hb < wet) q = Math.max(q * advance(ha, pin[b]), ha > deep && creeps(b) ? seep * ha : 0);
+        else if (q < 0 && ha < wet) q = Math.min(q * advance(hb, pin[a]), hb > deep && creeps(a) ? -seep * hb : 0);
         qx[a] = q;
       }
     }
@@ -381,9 +420,9 @@ export function createSpill({
         }
         const up = qz[a] > 0 || (qz[a] === 0 && ha > hb) ? ha : hb;
         let q = qz[a] + dt * G * up * (ha - hb + fall * (0.25 + 1.5 * warpZ[a]));
-        q /= 1 + dt * (FILM.drag + FILM.viscous / (up * up + 0.04));
-        if (q > 0 && hb < wet) q *= advance(ha, pin[b]);
-        else if (q < 0 && ha < wet) q *= advance(hb, pin[a]);
+        q /= 1 + dt * (drag + viscous / (up * up + 0.04));
+        if (q > 0 && hb < wet) q = Math.max(q * advance(ha, pin[b]), ha > deep && creeps(b) ? seep * ha : 0);
+        else if (q < 0 && ha < wet) q = Math.min(q * advance(hb, pin[a]), hb > deep && creeps(a) ? -seep * hb : 0);
         qz[a] = q;
       }
     }
@@ -395,34 +434,30 @@ export function createSpill({
         if (qx[k]) qx[k] = 0.6 * qx[k] + 0.1 * (qx[k - 1] + qx[k + 1] + qx[k - nx] + qx[k + nx]);
         if (qz[k]) qz[k] = 0.6 * qz[k] + 0.1 * (qz[k - 1] + qz[k + 1] + qz[k - nx] + qz[k + nx]);
       }
-    // No cell gives more than it holds: scale its outgoing faces down if it would.
-    const ka = Math.max(0, j0 - 1) * nx,
-      kb = Math.min(nz - 1, j1 + 1) * nx + nx - 1;
-    for (let k = ka; k <= kb; k++) {
-      const i = k % nx;
-      if (i < i0 - 1 || i > i1 + 1) continue;
-      let out = 0;
-      if (i < nx - 1 && qx[k] > 0) out += qx[k];
-      if (i > 0 && qx[k - 1] < 0) out -= qx[k - 1];
-      if (k + nx < N && qz[k] > 0) out += qz[k];
-      if (k >= nx && qz[k - nx] < 0) out -= qz[k - nx];
-      out *= dt;
-      const have = h[k] * area;
-      scale[k] = out > have ? have / out : 1;
-    }
-    for (let k = ka; k <= kb; k++) {
-      const i = k % nx;
-      if (i < i0 - 1 || i > i1 + 1) continue;
-      if (i < nx - 1) qx[k] *= qx[k] > 0 ? scale[k] : scale[k + 1];
-      if (k + nx < N) qz[k] *= qz[k] > 0 ? scale[k] : scale[k + nx];
-    }
+    // No cell gives more than it holds: scale its outgoing faces down if it would (applied below, as
+    // the liquid moves).
+    const iA = Math.max(0, i0 - 1),
+      iB = Math.min(nx - 1, i1 + 1),
+      jA = Math.max(0, j0 - 1),
+      jB = Math.min(nz - 1, j1 + 1);
+    for (let j = jA; j <= jB; j++)
+      for (let i = iA, k = j * nx + iA; i <= iB; i++, k++) {
+        let out = 0;
+        if (i < nx - 1 && qx[k] > 0) out += qx[k];
+        if (i > 0 && qx[k - 1] < 0) out -= qx[k - 1];
+        if (j < nz - 1 && qz[k] > 0) out += qz[k];
+        if (j > 0 && qz[k - nx] < 0) out -= qz[k - nx];
+        out *= dt;
+        const have = h[k] * area;
+        scale[k] = out > have ? have / out : 1;
+      }
     // Dewetting: on the desk (not paper, which drinks it), a thin fringe at the edge of the liquid pulls
     // back into its thickest wet neighbour, so a thrown film gathers into beads and lobes.
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) {
         const k = j * nx + i,
           hk = h[k];
-        if (paper[k] || hk <= 0 || hk >= FILM.recede * (0.6 + (0.4 * pin[k]) / FILM.pin)) continue;
+        if (paper[k] || hk <= 0 || hk >= recede * (0.6 + (0.4 * pin[k]) / pinned)) continue;
         let best = -1,
           tallest = hk,
           dryBeside = false;
@@ -444,33 +479,43 @@ export function createSpill({
                     ? k + nx
                     : -1;
           if (n < 0 || solid[n]) continue;
-          if (h[n] < FILM.wet) dryBeside = true;
+          if (h[n] < wet) dryBeside = true;
           else if (h[n] > tallest) {
             tallest = h[n];
             best = n;
           }
         }
         // A fringe at the edge draws back into the liquid.
-        if (best < 0 || !dryBeside) continue;
-        const moved = Math.min(hk, hk * FILM.pull * dt);
+        // (While the line still creeps, the rim of a standing pool stays where it has got to.)
+        if (best < 0 || !dryBeside || (creeps(k) && tallest > recede)) continue;
+        const moved = Math.min(hk, hk * pull * dt);
         h[k] -= moved;
         h[best] += moved;
       }
-    for (let k = ka; k <= kb; k++) {
-      const i = k % nx;
-      if (i < i0 - 1 || i > i1 + 1) continue;
-      let net = 0;
-      if (i < nx - 1) net -= qx[k];
-      if (i > 0) net += qx[k - 1];
-      if (k + nx < N) net -= qz[k];
-      if (k >= nx) net += qz[k - nx];
-      if (net) {
-        h[k] = Math.max(0, h[k] + (net * dt) / area);
-        if (h[k] > 0) include(i, Math.floor(k / nx));
+    let top = 0;
+    for (let j = jA; j <= jB; j++)
+      for (let i = iA, k = j * nx + iA; i <= iB; i++, k++) {
+        let net = 0;
+        if (i < nx - 1) {
+          qx[k] *= qx[k] > 0 ? scale[k] : scale[k + 1];
+          net -= qx[k];
+        }
+        if (i > 0) net += qx[k - 1];
+        if (j < nz - 1) {
+          qz[k] *= qz[k] > 0 ? scale[k] : scale[k + nx];
+          net -= qz[k];
+        }
+        if (j > 0) net += qz[k - nx];
+        if (net) {
+          h[k] = Math.max(0, h[k] + (net * dt) / area);
+          if (h[k] > 0) include(i, j);
+        }
+        if (h[k] > top) top = h[k];
+        const f = Math.abs(qx[k]) + Math.abs(qz[k]);
+        if (f > fastest) fastest = f;
       }
-      const f = Math.abs(qx[k]) + Math.abs(qz[k]);
-      if (f > fastest) fastest = f;
-    }
+    // (Dewetting moved liquid only within these rows, and the rest of the grid is dry.)
+    deepest = top;
     return fastest;
   }
 
@@ -538,6 +583,7 @@ export function createSpill({
           }
         }
       // Evaporation. A wet cell at the edge of the liquid takes the coffee it loses there with it.
+      deepest = 0;
       for (let j = j0; j <= j1; j++)
         for (let i = i0; i <= i1; i++) {
           const k = j * nx + i;
@@ -549,8 +595,10 @@ export function createSpill({
               (j > 0 && h[k - nx] < FILM.wet) ||
               (j < nz - 1 && h[k + nx] < FILM.wet);
             let gone = Math.min(h[k], FILM.evaporate * step * (edge ? 1.6 : 1));
-            if (edge && h[k] - gone < FILM.dry) gone = h[k];
+            // (Not while the line still creeps: the film it has seeped onto would be gone at once.)
+            if (edge && h[k] - gone < FILM.dry && !creeps(k)) gone = h[k];
             h[k] -= gone;
+            if (h[k] > deepest) deepest = h[k];
             totals.evaporated += gone * area;
             ring[k] += gone * FILM.ring * (edge ? 3.2 : 0.35);
             if (paper[k]) stain[k] += gone * FILM.ring * (edge ? 0.8 : 0.1);
@@ -619,6 +667,7 @@ export function createSpill({
       } else if (s.age > 3 && fed === 0) {
         // Too small to fall and nothing more coming: it draws back onto the lip.
         h[s.cells[s.cells.length >> 1]] += s.bead / area;
+        deepest = Math.max(deepest, h[s.cells[s.cells.length >> 1]]);
         s.bead = 0;
         s.age = 0;
       }
@@ -640,9 +689,9 @@ export function createSpill({
     since += dt;
     let released = [];
     if (mode === "flowing") {
-      let deepest = 0;
-      for (let k = 0; k < N; k++) if (h[k] > deepest) deepest = h[k];
-      const limit = (0.42 * Math.min(cx, cz)) / Math.sqrt(FILM.gravity * Math.max(deepest, 0.5));
+      // A Courant number of 0.62: the drag and the outflow limit keep the flow stable at it, and a
+      // morning pour then takes about 1.7 flow steps a frame where 0.42 took 2.2.
+      const limit = (0.62 * Math.min(cx, cz)) / Math.sqrt(FILM.gravity * Math.max(deepest, 0.5));
       const parts = Math.min(6, Math.max(1, Math.ceil(dt / limit))),
         sub = dt / parts;
       let fastest = 0;
@@ -758,6 +807,10 @@ export function createSpill({
     },
     get dripping() {
       return last;
+    },
+    // The cells that hold anything, a cell wider: {i0, i1, j0, j1} (empty when i1 < 0).
+    get box() {
+      return box;
     },
     // The low points of the lip where the liquid runs over (desk x), or none if the front is closed.
     get lows() {
