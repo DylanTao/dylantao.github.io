@@ -3870,7 +3870,8 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
   await rooms.locator("[data-world-drawn-toggle]").click();
   const slider = rooms.locator('[data-world-drawn] [role="slider"]');
   await expect(slider).toHaveAccessibleName("Drawn as");
-  await expect(slider).toHaveAttribute("aria-valuemax", "5");
+  // Seven looks since Silkscreen (December 8), so the last detent is 6.
+  await expect(slider).toHaveAttribute("aria-valuemax", "6");
   expect(await page.evaluate(() => window.siteArt.worlds.map((world) => world.id))).toEqual([
     "realistic",
     "cosmic",

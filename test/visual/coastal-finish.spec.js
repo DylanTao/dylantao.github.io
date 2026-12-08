@@ -37,7 +37,8 @@ test("house film: the first view from the entrance includes the planted coast", 
     await page.locator('[data-home-desk-mode="3d"]').click();
     await host.scrollIntoViewIfNeeded();
     await expect(host).toHaveAttribute("data-scene-state", "ready", { timeout: readyTimeout });
-    await expect(host).toHaveAttribute("data-drawing", "thermal");
+    // End is the last look on the Style slider: Silkscreen since it became the seventh (December 8).
+    await expect(host).toHaveAttribute("data-drawing", "silkscreen");
     await page.locator("[data-world-fullscreen]").click();
     const dock = page.locator("[data-world-media-dock]");
     await dock.locator("[data-theme-toggle]").click();
