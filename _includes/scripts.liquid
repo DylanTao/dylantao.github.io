@@ -159,6 +159,9 @@
     <script type="module" src="{{ '/assets/js/companion/page.mjs' | relative_url | bust_file_cache }}"></script>
     <script type="module" src="{{ '/assets/js/companion/studio.mjs' | relative_url | bust_file_cache }}"></script>
   {% endif %}
+  {% if page.duh_studio %}
+    <script type="module" src="{{ '/assets/js/companion/duh-studio.mjs' | relative_url | bust_file_cache }}"></script>
+  {% endif %}
 {% endunless %}
 {% if page.research_motion %}
   <script defer src="{{ '/assets/js/research-motion.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>

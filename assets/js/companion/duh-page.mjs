@@ -4,8 +4,10 @@ import { clearAt } from "./behaviour.mjs";
 import { chooseDuhPerch } from "./duh-viewport.mjs";
 import { companion } from "./bridge.mjs";
 import { createDuhRig, createDuhPendulum, createDuhGait, walkProfile, DUH_LIMB } from "./duh-limbs.mjs";
-import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone } from "./duh-edges.mjs";
+import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone, DUH_HOLD } from "./duh-edges.mjs";
 import { duhLook } from "./duh-looks.mjs";
+import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING } from "./duh-life.mjs";
+import { createDuhPlayer, blendDuhPoses, duhActBounds, makeDuhClimb, DUH_ACTS, DUH_ACTIVITIES, DUH_RESTS, DUH_HOLD_LOOP } from "./duh-acts.mjs";
 
 const root = document.documentElement;
 const smoothstep = (u) => {
@@ -19,6 +21,8 @@ function start() {
     s = model.state;
   const el = document.createElement("aside");
   el.className = "duh-companion";
+  // Smaller about its feet when it keeps aside.
+  el.style.transformOrigin = "48px 76px";
   el.setAttribute("aria-label", "duh, a little company");
   el.innerHTML =
     '<span class="duh-shadow" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="duh-fallback" aria-hidden="true">••</span><button type="button" class="duh-hit" aria-label="Pet duh" aria-describedby="duh-help" aria-keyshortcuts="P R H T ArrowUp ArrowDown ArrowLeft ArrowRight" title="Tap to pet or wake. Drag to play. Hold to let duh sleep. Shift-click to reset."></button><span id="duh-help" class="duh-sr-only">Tap to pet or wake. Drag to play. Hold still for a moment to pause. Shift-click or R resets. P pauses, H greets, T tosses, arrow keys move. Double-tap then tap empty space to move without dragging. Alt Shift D recalls duh anywhere.</span><span class="duh-sr-only duh-status" role="status" aria-live="polite">Here, quietly.</span>';
@@ -34,6 +38,45 @@ function start() {
     pendulum = createDuhPendulum(),
     gait = createDuhGait();
   let look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
+  // Its own life (December 2026): what it does with its time (duh-life.mjs decides, with the look's
+  // temperament), its repertoire (duh-acts.mjs, played by one player), and this page carrying it out.
+  const storage = (name) => ({
+    get(key) {
+      try {
+        return window[name].getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set(key, value) {
+      try {
+        window[name].setItem(key, value);
+      } catch {
+        /* Storage is optional. */
+      }
+    },
+  });
+  const life = createDuhLife({ look: root.dataset.artStyle, local: storage("localStorage"), session: storage("sessionStorage") });
+  const player = createDuhPlayer();
+  let act = null,
+    actPose = null,
+    lastPose = null,
+    blendFrom = null,
+    blendAt = 0,
+    lifeClock = 0,
+    restPose = DUH_RESTS[life.temperament.rest],
+    asideSmall = life.aside ? 1 : 0,
+    musicPiece = null,
+    heard = { key: null, since: 0 },
+    musicTimer = 0,
+    throwPending = false,
+    throwSide = null,
+    throwFrom = 0,
+    throwDir = 0,
+    actsPlayed = 0,
+    asideTry = 0,
+    lift = [0, 0];
+  const costs = [];
   let hold = null,
     pressedHold = null,
     reachCue = null,
@@ -93,6 +136,14 @@ function start() {
     placed = false,
     parked = false,
     placementOwned = false,
+    // Where a hand last put it (and the scroll it was put at): the wider resting berth is for the
+    // places Duh picks itself, so a spot someone chose holds until the page scrolls or Duh walks off.
+    handSpot = false,
+    handScrollY = 0,
+    // Resting in a bottom corner because nothing else on screen was clear (cornerPerch).
+    cornered = false,
+    // The scroll at the last perch: under reduced motion a scroll is not a reason to move.
+    perchScrollY = 0,
     navigationPlacement = false,
     groundY = s.y,
     elevation = 0,
@@ -101,7 +152,8 @@ function start() {
     inviteArmed = false,
     lastPetAt = -10,
     obstacles = [],
-    // Which element each obstacle came from, for the evidence only (a CI-only miss is otherwise blind).
+    rules = [],
+    // Which element each obstacle came from (for the evidence, and for the berth Duh keeps at rest).
     obstacleLabels = [],
     layoutDirty = true,
     visible = true,
@@ -156,6 +208,9 @@ function start() {
     audibleFlightUntil = s.state === "AIRBORNE" ? s.time + 2.5 : 0;
   }
   const interactive = "a,button,input,select,textarea,summary,[role='button'],[contenteditable='true'],[tabindex]:not([tabindex='-1'])";
+  // An event's target may be the document itself (a script-made key event) or a text node: only an
+  // element can be inside anything.
+  const targetIn = (event, selector) => (event.target instanceof Element ? event.target.closest(selector) : null);
   // The La Jolla coast takes keyboard panning on phones and in the Connect miniature, but only gets
   // its tabindex once its scene module mounts (footer-coast/scene.mjs resize()). Treat it as the
   // obstacle it becomes from the first scan, so a duh perched before the coast mounts is never
@@ -219,9 +274,12 @@ function start() {
     pressedHold = null;
     reachCue = null;
     if (hold) s.state = hold.kind === "hang" ? "HANG" : "SIT";
+    // Whatever it was in the middle of stops too; a music loop picks up again when it is free.
+    stopAct(true);
   }
   function applyLook() {
     look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
+    obey(life.setLook(root.dataset.artStyle));
     shadow.style.background = look.colour ? "" : `radial-gradient(ellipse, rgb(${look.chalk ? "6,6,6" : "24,24,24"}) 0%, transparent 70%)`;
   }
   const holdOffset = (h) => (h.edge.fixed ? { x: 0, y: 0 } : { x: scrollX - h.scrollX, y: scrollY - h.scrollY });
@@ -413,10 +471,23 @@ function start() {
   }
   // Where the hands and feet want to be this frame, in viewport pixels, and how the body is carried.
   function limbTargets() {
+    // A piece from the repertoire (or the temperament's rest pose) poses everything itself. Its body
+    // moves the whole element (lift), so a climb can rise past the canvas.
+    if (actPose) {
+      const p = actPose;
+      const at = ([x, y, pin]) => ({ x: s.x + x, y: s.y + y, pin: Boolean(pin) });
+      const targets = [...p.arms.map(at), ...p.legs.map(at)];
+      if (p.knees) {
+        targets[2].knee = { x: s.x + p.knees[0][0], y: s.y + p.knees[0][1] };
+        targets[3].knee = { x: s.x + p.knees[1][0], y: s.y + p.knees[1][1] };
+      }
+      return { show: p.show, targets, offset: [p.body[0], p.body[1]], rock: p.body[2], turn: p.body[4], front: p.front };
+    }
     const t = s.time;
     let show = 0,
       offset = [0, 0],
-      rock = 0;
+      rock = 0,
+      front = false;
     const targets = [];
     const walking = outing?.kind === "walk" || walkSettling;
     const getUp = t - getUpAt;
@@ -459,8 +530,12 @@ function start() {
         return { x: knee.x + side * 2.5 + swing * 2.5, y: ledge + 16 - Math.max(0, swing) * 5 - Math.abs(swing) * 1.5, knee };
       };
       legs(leg(-1), leg(1));
-      // The mittens grip the front edge, half over it.
-      arms({ x: s.x - 28, y: ledge + 0.5, pin: true }, { x: s.x + 28, y: ledge + 0.5, pin: true });
+      // The mittens grip the front edge, half over it; a temperament that rests with folded arms
+      // folds them here too.
+      if (restPose.front && !hold.act) {
+        front = true;
+        arms({ x: s.x + restPose.a[0][0], y: s.y + restPose.a[0][1] }, { x: s.x + restPose.a[1][0], y: s.y + restPose.a[1][1] });
+      } else arms({ x: s.x - 28, y: ledge + 0.5, pin: true }, { x: s.x + 28, y: ledge + 0.5, pin: true });
     } else if (s.state === "HELD") {
       show = 1;
       legs(at(-8, 37), at(8, 37));
@@ -498,7 +573,9 @@ function start() {
         side = g.swing >= 0 ? g.feet[g.swing].side : 0,
         dir = Math.sign(outing ? outing.to.x - outing.from.x : 0);
       const arm = (k) => at(k * (35 + flail * 0.3) - (k === side ? dir * lift * 5 : 0), 7 - flail + (k === side ? lift * 4 : -lift * 2));
-      arms(arm(-1), arm(1));
+      // A slow walk with its hands behind it (a temperament's walk), or arms out for balance.
+      if (outing?.arms === "behind") arms(at(-9, 9), at(9, 9));
+      else arms(arm(-1), arm(1));
     } else if (s.time < seatedUntil || getUp < 0.3) {
       show = 1;
       legs(at(-15, 28), at(15, 28));
@@ -516,7 +593,7 @@ function start() {
       show = 1;
       arms(at(-21, -16), at(21, -16));
     }
-    return { show, targets, offset, rock };
+    return { show, targets, offset, rock, turn: 0, front };
   }
   function smudge(x, y) {
     const mark = document.createElement("span");
@@ -543,6 +620,10 @@ function start() {
     if (displaced.length || pieces.length) restorePieces();
     obstacles = [];
     obstacleLabels = [];
+    // Rules (an <hr>, a heading's underline): Duh may cross them but does not rest on them.
+    rules = [...document.querySelectorAll("#main hr")]
+      .map((node) => node.getBoundingClientRect())
+      .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight);
     const surfaces = [];
     const nodes = document.querySelectorAll(
       `#main [data-duh-protect], #main p, #main h1, #main h2, #main h3, #main h4, #main h5, #main h6, #main li, #main dl, #main dt, #main dd, #main figcaption, #main caption, #main .caption, #main .project-case-facts, #main pre, #main table, #main figure, #main svg, #main canvas, #main img, ${interactive}, ${coastObstacles()}, header, nav`
@@ -553,7 +634,14 @@ function start() {
       if (node.closest(".duh-companion,.pip-companion,.pip-portals") || node.closest("[aria-hidden='true']")) continue;
       // Article headers contain large empty areas on short Safari viewports.
       // Their headings, paragraphs and links are already protected by ink.
-      if (node.matches("header") && node.closest("#main,main") && !node.matches("[data-duh-static]")) continue;
+      if (node.matches("header") && node.closest("#main,main") && !node.matches("[data-duh-static]")) {
+        // Its rule underneath is still a line on the page (a heading rule): Duh may cross it, but
+        // does not come to rest on it (restObstacles).
+        const r = node.getBoundingClientRect();
+        if (parseFloat(getComputedStyle(node).borderBottomWidth) > 0 && r.bottom > 0 && r.bottom < innerHeight)
+          rules.push({ left: r.left, right: r.right, top: r.bottom - 1, bottom: r.bottom });
+        continue;
+      }
       const r = node.getBoundingClientRect();
       if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
       if (node.matches("p,h1,h2,h3,h4,li")) {
@@ -617,15 +705,139 @@ function start() {
     }
     if (!["HELD", "AIRBORNE"].includes(s.state) && !outing && !hold) perch({ duringScroll });
   }
+  // Where Duh may come to rest keeps a wider berth than where it may pass: a control it sits beside
+  // invites a mis-tap, and a line it sits against is a line someone is trying to read. Links, buttons
+  // and fields keep 22 px clear (30 on a phone), lines of text 16 px to the side and 8 px above and
+  // below. A rule is a shelf: Duh may sit on one, but a rule never runs through its body (ruleClear).
+  function restObstacles() {
+    const blocks = new Map();
+    return obstacles.map((r, i) => {
+      const node = obstacleLabels[i];
+      // A control (a button, a link, a pill) keeps a berth. A whole card that is one link is a
+      // surface, not a control: its words are already kept clear, as on any page.
+      if (node?.matches?.(interactive) && (r.height <= 72 || r.width <= 160)) {
+        // A fingertip is wider than a pointer: on a phone a control keeps a thumb's width clear.
+        const m = narrow() ? 30 : 22;
+        return { left: r.left - m, right: r.right + m, top: r.top - m, bottom: r.bottom + m };
+      }
+      if (!node?.matches?.("p,h1,h2,h3,h4,h5,h6,li")) return r;
+      // On a phone the page's headline is one thing, ragged end and all: the space after its last
+      // word is not a seat (Duh sat on "judgment." on the home page). A short section heading
+      // leaves room beside it, and prose keeps the berth line by line.
+      if (narrow() && node.matches("h1")) {
+        if (!blocks.has(node)) blocks.set(node, node.getBoundingClientRect());
+        r = blocks.get(node);
+      }
+      return { left: r.left - 16, right: r.right + 16, top: r.top - 8, bottom: r.bottom + 8 };
+    });
+  }
+  // No rule crosses the body (head 34 px above the centre down to 6 px above its feet at +30).
+  const ruleClear = (x, y) => !rules.some((r) => x + 24 > r.left && x - 24 < r.right && r.top > y - 34 && r.top < y + 24);
+  const restClear = (x, y, keep) => clearAt(x, y, keep, 96) && ruleClear(x, y);
+  // The wider berth leaves smaller gaps than the perch search looks for (beside a short heading
+  // between two rules, the end of a card's text): look over the whole view, nearest first.
+  function sweepPerch(want, b, keep) {
+    const spots = [];
+    for (let x = b.right; x >= b.left; x -= 14)
+      for (let y = b.top; y <= b.bottom; y += 8) spots.push({ x, y, d: Math.hypot(x - want.x, (y - want.y) * 0.8) });
+    spots.sort((p, q) => p.d - q.d);
+    return spots.find((p) => restClear(p.x, p.y, keep)) || null;
+  }
+  // The body as drawn at rest reaches 31 px to either side of its centre, 26 px above and its feet
+  // 30 px below. A place Duh picks to rest keeps all of it, and 12 px more, inside the viewport and
+  // its safe-area insets, so no rest clips the body at the edge of a phone.
+  const BODY = { half: 31, above: 26, below: 30, clear: 12 };
+  function restBounds(b) {
+    return {
+      left: Math.max(b.left, view.left + view.insetLeft + BODY.half + BODY.clear),
+      right: Math.min(b.right, view.left + view.width - view.insetRight - BODY.half - BODY.clear),
+      top: b.top,
+      bottom: Math.min(b.bottom, view.top + view.height - view.bottom - BODY.below - BODY.clear),
+    };
+  }
+  // Fixed and sticky things (the back-to-top button, a post's chapter pill, a player's controls)
+  // stay where they are on screen, as Duh does in a corner.
+  const pinnedCache = new WeakMap();
+  function pinned(node) {
+    if (pinnedCache.has(node)) return pinnedCache.get(node);
+    let found = false;
+    for (let n = node, i = 0; n && n !== document.body && i < 6; n = n.parentElement, i++) {
+      const p = getComputedStyle(n).position;
+      if (p === "fixed" || p === "sticky") {
+        found = true;
+        break;
+      }
+    }
+    pinnedCache.set(node, found);
+    return found;
+  }
+  // Duh always has a seat. When no clear place is on screen (a phone's first screen is often all
+  // headline, text and buttons), it takes a small perch in a bottom corner: bottom right first, then
+  // bottom left, stacked 12 px above a fixed control or a button there. Over running text it covers
+  // a few words, the accepted cost of always being there; never a button, and never a link's whole label.
+  // The control a body at (x, y) would sit on, if any: something fixed to the screen (a chapter
+  // pill, the back-to-top button), a button or a link drawn as one (only the corner of something
+  // large, such as a photograph that opens a record, may lie under it), or a link's whole label.
+  function controlUnder(x, y) {
+    const body = (m) => ({ left: x - BODY.half - m, right: x + BODY.half + m, top: y - BODY.above - m, bottom: y + BODY.below + m });
+    const meets = (r, q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top;
+    const near = body(BODY.clear),
+      on = body(0);
+    for (let i = 0; i < obstacles.length; i++) {
+      const r = obstacles[i],
+        node = obstacleLabels[i];
+      if (!node?.matches || !meets(r, near)) continue;
+      if (node.matches(".chapter-rail,nav") || (node.matches(interactive) && pinned(node))) return r;
+      if (!node.matches(interactive)) continue;
+      if (node.matches("a") && node.parentElement?.closest("p,li,dd,td,figcaption,blockquote")) {
+        if (r.left >= on.left && r.right <= on.right && r.top >= on.top && r.bottom <= on.bottom) return r;
+        continue;
+      }
+      const w = Math.max(0, Math.min(r.right, near.right) - Math.max(r.left, near.left)),
+        h = Math.max(0, Math.min(r.bottom, near.bottom) - Math.max(r.top, near.top));
+      if (w * h > 0.15 * Math.max(1, (r.right - r.left) * (r.bottom - r.top))) return r;
+    }
+    return null;
+  }
+  function cornerPerch(b) {
+    const blocker = controlUnder;
+    for (const side of ["right", "left"]) {
+      const x = side === "right" ? b.right : b.left;
+      for (let y = b.bottom; y >= b.top + (b.bottom - b.top) * 0.45; ) {
+        const r = blocker(x, y);
+        if (!r) return { x, y, corner: side };
+        y = Math.min(y - 8, r.top - BODY.clear - BODY.below);
+      }
+    }
+    return { x: b.right, y: b.bottom, corner: "right" };
+  }
   function perch({ duringScroll = false } = {}) {
     if ((navigating() && !duringScroll) || pointerId !== null || hold) return;
-    const byHand = placed || parked || placementOwned;
+    const byHand = placed || parked || placementOwned || handSpot;
     placed = false;
-    const b = model.bounds();
-    const target = chooseDuhPerch(view, b, { x: s.x, y: s.y }, obstacles, main?.getBoundingClientRect());
-    if (clearAt(s.x, s.y, obstacles, 96) && s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom) {
+    if (byHand && !handSpot) {
+      handSpot = true;
+      handScrollY = scrollY;
+    }
+    // A hand-placed Duh stays where it was put; one resting by itself keeps the wider berth, and
+    // keeps its whole body on screen.
+    const b = byHand ? model.bounds() : restBounds(model.bounds());
+    const keep = byHand ? obstacles : restObstacles();
+    // Aside, it looks for its rest at its side first.
+    const want = life.aside ? { x: asideX(life.aside), y: s.y } : { x: s.x, y: s.y };
+    let target = chooseDuhPerch(view, b, want, keep, main?.getBoundingClientRect());
+    if (!byHand && !(target && ruleClear(target.x, target.y))) target = sweepPerch(want, b, keep);
+    if (!byHand && !target) target = cornerPerch(b);
+    const atCorner = target?.corner && Math.hypot(s.x - target.x, s.y - target.y) < 2;
+    let stayed = false;
+    if (!byHand) cornered = Boolean(target?.corner);
+    if (
+      atCorner ||
+      ((byHand ? clearAt(s.x, s.y, keep, 96) : restClear(s.x, s.y, keep)) && s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom)
+    ) {
       visible = true;
       parked = false;
+      if (!atCorner && !byHand) cornered = false;
     } else if (!initialized) {
       visible = Boolean(target);
       if (target) {
@@ -645,8 +857,20 @@ function start() {
       visible = true;
       parked = false;
     } else if (still()) {
-      // No surprise repositioning during reduced-motion reading or a pause.
-      visible = false;
+      // Under reduced motion or a pause there is no travel and no surprise jump: it simply stays
+      // where the page's scroll leaves it. A change of layout in place (something opening over it)
+      // takes it straight to its seat.
+      const inside = s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom;
+      const scrolled = Math.abs(scrollY - perchScrollY) > 1;
+      if (target && (!inside || !scrolled)) {
+        s.x = target.x;
+        s.y = target.y;
+        cornered = Boolean(target.corner);
+      } else {
+        cornered = false;
+        stayed = true;
+      }
+      visible = true;
     } else if (target && !byHand) {
       // The page moved beneath an idle character. Resolve that new overlap
       // before paint; an unsolicited recovery arc would cross the reader's ink.
@@ -658,10 +882,14 @@ function start() {
     } else if (target && outing?.kind !== "recover") {
       startOuting(target, "recover");
       parked = false;
+      // Put down by hand, it hops clear and is still where a hand put it: the narrower berth of a
+      // placement holds where it lands, rather than the resting one hiding it.
+      if (byHand) placed = true;
     } else if (!target) {
       visible = false;
     }
     initialized = true;
+    if (!stayed) perchScrollY = scrollY;
   }
 
   function pet(x = s.x, y = s.y - 20, throughPointer = false) {
@@ -685,10 +913,13 @@ function start() {
   }
   function reset() {
     navigationUntil = 0;
+    // A recall is an invitation back, as setting it down by hand is.
+    stopAct();
+    obey(life.placed());
     hold = pressedHold = null;
     walkSettling = false;
     seatedUntil = 0;
-    placementOwned = navigationPlacement = false;
+    placementOwned = navigationPlacement = handSpot = false;
     // Explicit recall may choose a safe nearby perch; viewport updates preserve position.
     initialized = false;
     placed = parked = false;
@@ -722,7 +953,9 @@ function start() {
       clearAt(s.x + (target.x - s.x) * t, s.y + (target.y - s.y) * t - Math.sin(Math.PI * t) * arc, obstacles, 96)
     );
   }
-  function startOuting(target, kind = "hop") {
+  // extra: { speed, arms } for a walk in the temperament's manner, and life: true when the life
+  // machine asked for it (it hears when the trip ends).
+  function startOuting(target, kind = "hop", extra = {}) {
     const distance = Math.hypot(target.x - s.x, target.y - s.y);
     // Short, level trips are walked on tiny legs; long ones still roll.
     if ((kind === "roll" || kind === "hop") && !still() && Math.abs(target.y - s.y) < 26 && Math.abs(target.x - s.x) > 6 && distance < 300)
@@ -734,9 +967,9 @@ function start() {
     const recover = kind === "recover";
     const arc = kind === "roll" || kind === "walk" ? 0 : recover ? clamp(distance * 0.35, 28, 90) : 22;
     if (!recover && !pathClear(target, arc)) return false;
-    if (!recover && kind !== "tidy") placementOwned = false;
+    if (!recover && kind !== "tidy") placementOwned = handSpot = false;
     if (kind !== "greet") gaze = [(target.x - s.x) / 90, (target.y - s.y) / 90];
-    const profile = kind === "walk" ? walkProfile(target.x - s.x) : null;
+    const profile = kind === "walk" ? walkProfile(target.x - s.x, extra.speed || 58) : null;
     if (profile) {
       gait.reset(s.x);
       gaitPose = gait.evidence();
@@ -754,6 +987,8 @@ function start() {
       windup: recover ? 0.1 : kind === "walk" ? 0.12 : 0.18,
       duration: profile ? Math.max(0.2, profile.duration) : recover ? clamp(distance / 300, 0.3, 0.9) : clamp(distance / 115, 0.6, 2.4),
       profile,
+      arms: extra.arms || null,
+      life: Boolean(extra.life),
     };
     groundY = s.y;
     outings++;
@@ -782,21 +1017,28 @@ function start() {
       hugUntil = s.time + 0.9;
     }
   }
+  // Nothing the visitor is doing asks Duh to keep still: no selection, no typing, no link in hand.
+  const quietPage = () =>
+    !readingLink &&
+    !getSelection()?.toString() &&
+    !document.activeElement?.matches("input,textarea,[contenteditable='true']") &&
+    s.time - lastActivity >= 3;
+  // Free to start something: on the ground, at rest, nothing in hand or under way.
+  const canAct = () =>
+    visible &&
+    !still() &&
+    !navigating() &&
+    s.state === "REST" &&
+    !outing &&
+    !hold &&
+    !act &&
+    pointerId === null &&
+    !inviteArmed &&
+    !walkSettling &&
+    s.time >= seatedUntil &&
+    s.time - getUpAt >= 1;
   function autonomous() {
-    if (
-      still() ||
-      !visible ||
-      s.state !== "REST" ||
-      outing ||
-      inviteArmed ||
-      readingLink ||
-      walkSettling ||
-      s.time < seatedUntil ||
-      getSelection()?.toString() ||
-      document.activeElement?.matches("input,textarea,[contenteditable='true']") ||
-      s.time - lastActivity < 3
-    )
-      return;
+    if (!canAct() || !quietPage() || life.state !== "rest") return;
     // The ordinary quiet period has ended; spontaneous motion owns its pose
     // again, rather than indefinitely treating an old invitation as direct play.
     placementOwned = false;
@@ -808,26 +1050,285 @@ function start() {
       const forms = ["apple", "dot", "peach", "watermelon", "square", "triangle"];
       portrait?.change(forms[(formIndex++ - 1) % forms.length], false);
       model.pet();
-      nextMorph = s.time + 14;
+      nextMorph = s.time + 14 * life.temperament.often;
       morphUntil = s.time + 6;
     }
-    if (s.time > nextWander) {
-      nextWander = s.time + 11;
-      const direction = outings % 2 ? 1 : -1,
-        b = model.bounds();
-      // Mostly a toddle of a step or two; every third trip a longer roll.
-      const far = outings % 3 === 2;
-      for (const [dx, dy] of [
-        [direction * (far ? 360 : 90 + (outings % 4) * 35), 0],
-        [-direction * (far ? 340 : 76), 0],
-        [direction * 76, 0],
-        [0, -62],
-        [0, 62],
+  }
+  // A walk to another perch, when the life machine asks for one, in the temperament's manner.
+  function wander({ speed, arms, roll = true }) {
+    const direction = outings % 2 ? 1 : -1,
+      b = restBounds(model.bounds());
+    // Mostly a toddle of a step or two; every third trip a longer roll.
+    const far = roll && outings % 3 === 2;
+    for (const [dx, dy] of [
+      [direction * (far ? 360 : 90 + (outings % 4) * 35), 0],
+      [-direction * (far ? 340 : 76), 0],
+      [direction * 76, 0],
+      [0, -62],
+      [0, 62],
+    ]) {
+      const target = { x: clamp(s.x + dx, b.left + 18, b.right - 18), y: clamp(s.y + dy, b.top + 8, b.bottom - 8) };
+      const kind = !roll ? (dy ? "hop" : "walk") : outings % 2 ? "roll" : "hop";
+      if (Math.hypot(target.x - s.x, target.y - s.y) > 30 && startOuting(target, kind, { speed, arms, life: true })) return true;
+    }
+    return false;
+  }
+
+  // ---- The repertoire on the page.
+  const narrow = () => view.width < 600;
+  const pointerGaze = () => (cursor ? [clamp((cursor.x - s.x) / 100, -1.4, 1.4), clamp((cursor.y - s.y) / 100, -1.4, 1.4)] : [0, 0]);
+  // Room for a piece where Duh is: inside the view, below the top bar, and over nothing anyone reads.
+  function roomFor(name, flip = 1) {
+    const b = duhActBounds(DUH_ACTS[name], flip);
+    const r = { left: s.x + b.left, right: s.x + b.right, top: s.y + b.top, bottom: s.y + b.bottom };
+    if (r.left < view.left + 2 || r.right > view.left + view.width - 2) return false;
+    if (r.top < Math.max(view.top + 2, edgeStats.barBottom + 2) || r.bottom > view.top + view.height - view.bottom + 6) return false;
+    return !obstacles.some((o) => o.right > r.left && o.left < r.right && o.bottom > r.top && o.top < r.bottom);
+  }
+  // A climb: an edge Duh could sit on, its box's side within a few steps, the climb up beside it in
+  // the margin and the seat at the top clear of anything read.
+  function climbPlan() {
+    const ground = s.y + 30,
+      offsetY = scrollY - edgeScroll.y;
+    let best = null;
+    for (const edge of edges) {
+      if (edge.kind !== "sit" || edge.bar) continue;
+      const y = edge.y - (edge.fixed ? 0 : offsetY),
+        H = ground - y;
+      if (H < 100 || H > 220) continue;
+      for (const [end, flip] of [
+        [edge.x1, 1],
+        [edge.x2, -1],
       ]) {
-        const target = { x: clamp(s.x + dx, b.left + 18, b.right - 18), y: clamp(s.y + dy, b.top + 8, b.bottom - 8) };
-        if (Math.hypot(target.x - s.x, target.y - s.y) > 30 && startOuting(target, outings % 2 ? "roll" : "hop")) break;
+        const W = (end - flip * DUH_HOLD.inset - s.x) * flip;
+        if (W < 24 || W > 72 || (best && best.score < W + H * 0.2)) continue;
+        const near = s.x + flip * (W - 2),
+          column = { left: Math.min(s.x, near) - 30, right: Math.max(s.x, near) + 4, top: y + 4, bottom: s.y + 30 };
+        if (obstacles.some((o) => o.right > column.left && o.left < column.right && o.bottom > column.top && o.top < column.bottom)) continue;
+        if (inkUnder(document, sitZone(end, y), el)) continue;
+        best = { score: W + H * 0.2, H, W, flip, edge, x: end, y };
       }
     }
+    return best && { ...best, act: makeDuhClimb(best.H, best.W) };
+  }
+  // What it could do here and now, worked out only when the life machine asks.
+  function available() {
+    const names = [];
+    for (const name of DUH_ACTIVITIES) {
+      if (name === "climb" ? climbPlan() : roomFor(name, 1) || roomFor(name, -1)) names.push(name);
+    }
+    return names;
+  }
+  function playAct(name, kind, { tempo = 1, flip = 1, hold: instrument = null, bpm = 96, built = null, plan = null } = {}) {
+    if (!player.play(built || name, { tempo, flip, hold: instrument, bpm })) return false;
+    // Whatever pose it had blends into the new piece over a quarter of a second.
+    blendFrom = lastPose;
+    blendAt = 0;
+    act = { name, kind, flip, hold: instrument, plan };
+    actsPlayed++;
+    // It does not change shape in the middle of a piece or straight after one.
+    nextMorph = Math.max(nextMorph, s.time + 12);
+    el.dataset.act = name;
+    request();
+    return true;
+  }
+  function stopAct(keepMusic = false) {
+    if (!act || (keepMusic && act.kind === "loop")) return;
+    player.stop();
+    act = null;
+    actPose = null;
+    delete el.dataset.act;
+  }
+  // A piece came to its end: carry over where it ended, then tell the life machine.
+  function finishAct(pose) {
+    const done = act;
+    act = null;
+    delete el.dataset.act;
+    if (done.name === "step-aside") {
+      const x = s.x + pose.body[0];
+      if (clearAt(x, s.y, obstacles, 96)) s.x = x;
+      layoutDirty = true;
+    }
+    if (done.name === "climb" && done.plan) {
+      // Seated on the edge it climbed. If the page moved under it meanwhile, it lets go instead.
+      s.x += pose.body[0];
+      s.y += pose.body[1];
+      const p = done.plan;
+      if (!attach({ edge: p.edge, kind: "sit", x: p.x, y: p.y }, "climb")) model.toss(0, 0);
+    }
+    if (done.kind === "music" && done.name === "music-in" && musicPiece) {
+      startLoop();
+      return;
+    }
+    if (done.kind === "roam") {
+      roamOn();
+      return;
+    }
+    if (done.kind === "music" && done.name === "music-out") musicPiece = null;
+    life.finished(done.kind === "activity" ? done.name : null);
+  }
+  // Carry out what the life machine decided.
+  function obey(commands) {
+    for (const c of commands) {
+      if (c.do === "stop") {
+        stopAct(true);
+        if (outing?.life) {
+          outing = null;
+          tilt = 0;
+          model.cancel();
+        }
+      } else if (c.do === "gesture") {
+        if (c.pat && s.state === "PLAY") {
+          // A pat replaces the plain pet's bounce with the temperament's own answer.
+          s.state = "REST";
+          s.squashV = 0;
+        }
+        const flip = cursor && !c.pat ? (cursor.x < s.x ? -1 : 1) : 1;
+        let name = c.name;
+        if (name === "step-aside" && !clearAt(s.x - 18 * flip, s.y, obstacles, 96)) name = "lean";
+        const free = c.pat ? !hold && !outing && pointerId === null && visible && !still() : canAct();
+        if (!free || !roomFor(name, flip) || !playAct(name, "gesture", { tempo: c.tempo, flip })) life.finished();
+      } else if (c.do === "activity") {
+        let started = false;
+        if (canAct()) {
+          if (c.name === "climb") {
+            const plan = climbPlan();
+            started = Boolean(plan) && playAct("climb", "activity", { tempo: c.tempo, flip: plan.flip, built: plan.act, plan });
+          } else {
+            const flip = roomFor(c.name, 1) ? (roomFor(c.name, -1) && actsPlayed % 2 ? -1 : 1) : roomFor(c.name, -1) ? -1 : 0;
+            started = flip !== 0 && playAct(c.name, "activity", { tempo: c.tempo, flip });
+          }
+        }
+        if (started) notify(`duh: ${DUH_ACTS[c.name].label.toLowerCase()}.`);
+        else life.finished();
+      } else if (c.do === "walk") {
+        if (!canAct() || !wander(c)) life.finished();
+        else request();
+      } else if (c.do === "music") startMusic(c.piece, c.halfTime, c.change);
+      else if (c.do === "music-end") endMusic();
+      else if (c.do === "aside") goAside(c.side);
+      else if (c.do === "roam") {
+        if (!canAct() || !playAct("stretch", "roam", { tempo: life.temperament.tempo })) life.finished();
+      } else if (c.do === "return") backAside();
+      else if (c.do === "rest") restPose = DUH_RESTS[c.pose] || DUH_RESTS.tucked;
+    }
+    if (commands.length) request();
+  }
+
+  // ---- Music: it drops what it is doing, takes up the instrument for the piece, and bows at the end.
+  function startMusic(piece, halfTime, change = false) {
+    musicPiece = { ...piece, halfTime };
+    if (hold) letGo({ hop: 60, fall: !still() });
+    stopAct();
+    if (outing && outing.kind !== "recover") {
+      outing = greetTarget = null;
+      hugUntil = 0;
+      model.cancel();
+    }
+    notify(piece.title ? `duh listens to ${piece.title}.` : "duh listens.");
+    // A change of piece goes straight to the new loop; a first piece starts with a beat of surprise.
+    if (canAct() || (still() && musicReady())) {
+      if (change || still()) startLoop();
+      else playAct("music-in", "music", { tempo: 1, hold: piece.hold });
+    }
+  }
+  // Under Pause motion or reduced motion the music pose is held, not played.
+  const musicReady = () => visible && s.state === "REST" && !outing && !hold && pointerId === null;
+  function startLoop() {
+    if (!musicPiece) return;
+    const loop = DUH_HOLD_LOOP[musicPiece.hold] || "music-deck";
+    playAct(loop, "loop", { hold: musicPiece.hold, bpm: musicPiece.bpm / (musicPiece.halfTime ? 2 : 1) });
+  }
+  function endMusic() {
+    const piece = musicPiece;
+    if (act && (act.kind === "loop" || act.name === "music-in") && !still()) {
+      stopAct();
+      playAct("music-out", "music", { tempo: 1, hold: piece?.hold });
+    } else {
+      stopAct();
+      musicPiece = null;
+      life.finished();
+    }
+  }
+  function checkMusic() {
+    clearTimeout(musicTimer);
+    const evidence = window.siteSound?.evidence?.();
+    let piece = duhPieceFor(evidence);
+    if (evidence?.musicOn && !piece) {
+      // Music is on but nothing says what: after a moment it is the page's own score.
+      heard.since ||= s.time;
+      if (s.time - heard.since > DUH_LIFE_TIMING.musicUnknown) piece = { key: "unknown", ...DUH_PIECES.unknown };
+    } else heard.since = 0;
+    const key = piece?.key ?? null;
+    if (key !== heard.key && (piece || !evidence?.musicOn)) {
+      heard.key = key;
+      obey(life.music(piece));
+    }
+    if (evidence?.musicOn) musicTimer = setTimeout(checkMusic, 1200);
+  }
+  window.addEventListener("siteSoundChange", () => setTimeout(checkMusic, 60));
+
+  // ---- Aside: it learned to keep out of the way. Small, at its side, only breath and eyes.
+  function asideX(side) {
+    const b = model.bounds();
+    return side === "left" ? b.left + 6 : b.right - 6;
+  }
+  // A clear place at the side, as near its present height as there is one: the margin beside a card
+  // or a picture is often taken at exactly this height.
+  function asideSpot(side) {
+    const b = model.bounds(),
+      edge = asideX(side),
+      inward = side === "left" ? 1 : -1,
+      // On a page whose content runs nearly to the edge there is no margin: it keeps within the side band.
+      band = view.width * DUH_LIFE_TIMING.asideBand * 0.9;
+    for (let step = 0; step * 40 <= band - 40; step++) {
+      const x = edge + inward * step * 40;
+      for (const dy of [0, 60, -60, 120, -120, 200, -200, 300, -300, 420, -420]) {
+        const y = s.y + dy;
+        if (y < b.top + 8 || y > b.bottom - 8) continue;
+        if (clearAt(x, y, obstacles, 96)) return { x, y };
+      }
+    }
+    // Further up or down the screen, if somewhere in the band is clear at all.
+    const p = chooseDuhPerch(view, b, { x: edge, y: s.y }, obstacles, main?.getBoundingClientRect());
+    if (p && (side === "left" ? p.x < view.left + band : p.x > view.left + view.width - band)) return p;
+    return { x: edge, y: s.y };
+  }
+  function goAside(side) {
+    stopAct();
+    notify("duh will keep to the side. Pick it up and set it down to invite it back.");
+    // A retreat comes first; the margin is taken later, once it is free again.
+    if (s.state === "RETREAT" || model.evidence().retreatPending) return;
+    const target = asideSpot(side);
+    if (Math.abs(target.x - s.x) < 8) return;
+    if (still() || !canAct() || !startOuting(target, "recover")) settleAt(target);
+  }
+  function backAside() {
+    if (!life.aside) return;
+    if (outing?.life) outing = null;
+    const target = asideSpot(life.aside);
+    if (Math.abs(target.x - s.x) > 8 && (!canAct() || !startOuting(target, "hop"))) settleAt(target);
+  }
+  // No way through for a hop: it is simply there (as on a page load), if the spot is clear.
+  function settleAt(target) {
+    if (clearAt(target.x, target.y, obstacles, 96)) {
+      if (hold) letGo({ fall: false });
+      model.reset(target.x, target.y);
+      // Kept where it went, as a hand-placed Duh is, until the page scrolls.
+      placed = true;
+      parked = false;
+    }
+    layoutDirty = true;
+  }
+  // After a long quiet, aside: it stretches, then hops along its margin away from where the pointer was.
+  function roamOn() {
+    const b = model.bounds();
+    const away = cursor && cursor.y > s.y ? -1 : 1;
+    for (const dy of [away * 150, -away * 150, away * 80]) {
+      const target = { x: s.x, y: clamp(s.y + dy, b.top + 8, b.bottom - 8) };
+      if (Math.abs(target.y - s.y) > 30 && startOuting(target, "hop", { life: true })) return;
+    }
+    life.finished();
   }
   function impact(event) {
     if (!still() && s.time < audibleFlightUntil && event.speed > 80)
@@ -895,6 +1396,73 @@ function start() {
     }
     tidyAt = s.time + 3;
   }
+  // The life machine's clock is Duh's own (s.time), which also runs on the slow idle tick, so a
+  // quiet minute counts while the frame loop sleeps.
+  function live(dt) {
+    const lifeDt = Math.max(0, s.time - lifeClock);
+    lifeClock = s.time;
+    const near = Boolean(cursor && fine.matches && cursor.safe && Math.hypot(cursor.x - s.x, cursor.y - s.y) < DUH_LIFE_TIMING.attendRadius);
+    obey(
+      life.step(lifeDt, {
+        still: still(),
+        hidden: document.hidden,
+        // In a corner perch it keeps its seat: no walks or pieces over the words beneath it.
+        busy: !canAct() || cornered,
+        quiet: quietPage(),
+        near,
+        resting: near && s.time - cursor.at > 0.3,
+        phone: narrow(),
+        // Worked out only when an activity is due.
+        get available() {
+          return available();
+        },
+      })
+    );
+    // Aside, and somewhere else (a throw that did not reach the side, a page that loaded it elsewhere):
+    // it goes back to its side, trying again now and then if the way is not clear.
+    // Seated on an edge or just set down counts as free here: only a hand, a flight or a piece holds it.
+    const free = visible && !still() && !navigating() && pointerId === null && !act && !outing && !["AIRBORNE", "HELD", "RETREAT"].includes(s.state);
+    const band = view.width * DUH_LIFE_TIMING.asideBand;
+    const offSide = life.aside === "left" ? s.x > view.left + band : s.x < view.left + view.width - band;
+    if (life.state === "aside" && free && initialized && s.time > asideTry && offSide) {
+      asideTry = s.time + 5;
+      backAside();
+    }
+    // Music: once it is free again (after a grab, a throw, a scroll) it takes the loop back up.
+    if (life.state === "music" && musicPiece && !act && (canAct() || (still() && musicReady()))) startLoop();
+    // A trip or a piece that ended some other way (a grab, a scroll) leaves nothing to wait for.
+    if (["walk", "activity", "attend", "roam", "music-out"].includes(life.state) && !act && !outing) life.finished();
+    actPose = null;
+    if (act) {
+      const pose = player.step(dt, { still: still(), pointer: pointerGaze() });
+      if (!pose) act = null;
+      else {
+        blendAt += still() ? 1 : dt;
+        actPose = blendFrom ? blendDuhPoses(blendFrom, pose, smoothstep(blendAt / 0.25)) : pose;
+        if (blendAt >= 0.25) blendFrom = null;
+        if (pose.done) {
+          finishAct(pose);
+          actPose = null;
+        }
+      }
+    }
+    // At rest, the temperament's own pose: Graphite noir keeps its arms folded.
+    if (!actPose && restPose.show > 0 && life.state !== "music" && !act && musicReady() && !walkSettling && s.time >= seatedUntil)
+      actPose = restAsPose(restPose);
+    lastPose = actPose;
+  }
+  const restAsPose = (key) => ({
+    body: key.b,
+    arms: key.a,
+    legs: key.l,
+    knees: key.k,
+    gaze: key.e && cursor && Math.hypot(cursor.x - s.x, cursor.y - s.y) < 260 ? null : key.e,
+    mood: key.m,
+    show: key.show,
+    front: key.front,
+    blink: false,
+    prop: null,
+  });
   function finishTidy() {
     outing = null;
     s.state = "TIDY";
@@ -944,7 +1512,17 @@ function start() {
     }
     finishTidy();
   }
+  // In a corner it is a little smaller, as when it keeps aside, and while the reader scrolls past it
+  // it tucks lower, so the few words under it are covered for as little as possible.
+  const smallTarget = () => (life.aside || cornered ? 1 : 0);
+  const tuckTarget = () => (s.state === "RETREAT" ? 1 : cornered && navigating() && !hold ? 0.35 : 0);
+  // Where the element sits: Duh's place plus a piece's lift, a little smaller when it keeps aside.
+  function placeEl() {
+    const k = 1 - 0.22 * asideSmall;
+    el.style.transform = `translate3d(${s.x + lift[0] - 48}px,${s.y + lift[1] - 47}px,0)` + (k < 0.999 ? ` scale(${k.toFixed(3)})` : "");
+  }
   function frame(now) {
+    const frameStart = performance.now();
     raf = 0;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
@@ -956,6 +1534,20 @@ function start() {
     if (s.state === "AIRBORNE" && !hold && !still()) catchEdge(fromX, fromY);
     // A fall in the open ends with a squash and getting up on its legs.
     if (previousState === "AIRBORNE" && !["AIRBORNE", "HELD"].includes(s.state) && !hold && !still()) getUpAt = s.time;
+    // Where a throw ended: at the side of the screen, twice in a visit, and it learns to keep there.
+    // A throw counts for the side it reached in flight: a hard one bounces off the edge of the screen
+    // and lands nearer the middle, but it was still sent to that side.
+    if (throwPending) {
+      const band = view.width * DUH_LIFE_TIMING.asideBand;
+      // A side it reached in the direction it was thrown (the drag from pick-up to release). Velocity
+      // cannot tell: a hard throw meets the edge of the screen and turns back within a frame.
+      if (s.x < view.left + band && throwDir < 0) throwSide = "left";
+      else if (s.x > view.left + view.width - band && throwDir > 0) throwSide = "right";
+    }
+    if (throwPending && previousState === "AIRBORNE" && s.state !== "AIRBORNE") {
+      throwPending = false;
+      obey(life.thrown(throwSide));
+    }
     if (outing && !still()) {
       const t = s.time - outing.at - (outing.lead || 0);
       s.state = outing.kind === "tidy" ? "TIDY" : "PLAY";
@@ -986,6 +1578,7 @@ function start() {
           smudge(s.x, s.y + 25);
         }
         if (u === 1) {
+          // A trip the life machine asked for is reported done by live() once nothing is under way.
           const kind = outing.kind;
           outing = null;
           tilt = 0;
@@ -1053,14 +1646,29 @@ function start() {
       !clearAt(s.x, s.y, obstacles, 72)
     )
       perch();
-    if (cursor && cursor.safe && fine.matches && !still() && s.state === "REST" && s.time - cursor.at > 0.7 && s.time > nextGreeting) greet();
+    // A pointer resting a little way off may bring it over (if its temperament comes over at all);
+    // one resting close by gets a small answer from the life machine instead.
+    if (
+      cursor &&
+      cursor.safe &&
+      fine.matches &&
+      !still() &&
+      s.state === "REST" &&
+      !act &&
+      life.allowApproach() &&
+      Math.hypot(cursor.x - s.x, cursor.y - s.y) > DUH_LIFE_TIMING.attendRadius &&
+      s.time - cursor.at > 0.7 &&
+      s.time > nextGreeting
+    )
+      greet();
     if (!navigating()) autonomous();
+    live(dt);
     el.dataset.state = s.state;
     el.dataset.mood = s.mood;
     el.style.opacity = visible ? (navigating() && !hold ? "0.22" : "1") : "0";
-    tuck += ((s.state === "RETREAT" ? 1 : 0) - tuck) * (still() ? 1 : 1 - Math.exp(-8 * dt));
+    tuck += (tuckTarget() - tuck) * (still() ? 1 : 1 - Math.exp(-8 * dt));
     el.dataset.visible = String(visible);
-    el.style.transform = `translate3d(${s.x - 48}px,${s.y - 47}px,0)`;
+    el.dataset.life = life.state;
     hit.tabIndex = visible ? 0 : -1;
     if (s.state === "RETREAT") hit.setAttribute("aria-label", "Invite duh back");
     else if (!paused) hit.setAttribute("aria-label", "Pet duh");
@@ -1072,23 +1680,41 @@ function start() {
     }
     updatePointerPolicy();
     const pose = limbTargets();
+    // A piece moves the whole element (lift) rather than the body inside the canvas; the shadow stays
+    // on the ground beneath.
+    lift = actPose ? pose.offset : [0, 0];
+    if (actPose) elevation = Math.max(elevation, -lift[1]);
+    if (pointerId !== null || outing || ["HELD", "AIRBORNE"].includes(s.state)) cornered = false;
+    asideSmall += (smallTarget() - asideSmall) * (still() ? 1 : 1 - Math.exp(-4 * dt));
+    placeEl();
     const drawTilt = still() ? 0 : tilt + pose.rock;
     const limbs = rig.update(dt, {
       body: { x: s.x + pose.offset[0], y: s.y + pose.offset[1] },
-      tilt: drawTilt,
+      tilt: drawTilt + pose.turn,
       show: pose.show,
       targets: pose.targets,
       still: still(),
     });
+    const propAt = (p) => {
+      if (!p) return null;
+      if (p.at === "h0" || p.at === "h1") {
+        const end = limbs.limbs[p.at === "h0" ? 0 : 1].end;
+        return { ...p, x: end[0], y: end[1] };
+      }
+      return p.at === "body" ? { ...p, x: s.x + lift[0] + p.x, y: s.y + lift[1] + p.y } : { ...p, x: s.x + p.x, y: s.y + p.y };
+    };
     portrait?.draw({
       dt,
-      gaze: still() ? [0, 0] : gaze,
+      gaze: still() ? [0, 0] : actPose?.gaze || gaze,
       // A sitter's weight settles it a little onto the ledge.
-      squash: still() ? 0 : s.squash + (hold?.kind === "sit" ? 0.06 : 0),
+      squash: still() ? 0 : s.squash + (hold?.kind === "sit" ? 0.06 : 0) + (actPose?.body[3] || 0),
       slowBlink: Boolean(hold),
-      mood: paused ? "sleepy" : s.state === "RETREAT" ? "shy" : s.state === "AIRBORNE" ? "alert" : s.mood,
+      mood: paused ? "sleepy" : s.state === "RETREAT" ? "shy" : s.state === "AIRBORNE" ? "alert" : actPose?.mood || s.mood,
       theme: root.dataset.themeMode || "noon",
-      blink: s.time < blinkUntil,
+      blink: s.time < blinkUntil || Boolean(actPose?.blink),
+      turn: pose.turn,
+      prop: propAt(actPose?.prop),
+      front: pose.front,
       still: still(),
       hug: Boolean(hugUntil) && !still(),
       velocity: [s.vx, s.vy],
@@ -1101,14 +1727,14 @@ function start() {
       contactAngle: s.contactAngle,
       look,
       limbs,
-      at: [s.x, s.y],
-      offset: pose.offset,
+      at: [s.x + lift[0], s.y + lift[1]],
+      offset: actPose ? [0, 0] : pose.offset,
     });
     const footprint = portrait?.contact() || { bottom: 28, halfWidth: 28 };
     shadow.style.top = 47 + (elevation > 0.5 ? 28 : footprint.bottom) - 4 + "px";
     shadow.style.transform =
       "translate(" +
-      clamp(s.vx * 0.003, -5, 5) +
+      (clamp(s.vx * 0.003, -5, 5) - lift[0]) +
       "px," +
       elevation +
       "px) scale(" +
@@ -1127,7 +1753,7 @@ function start() {
           outing ||
           navigating() ||
           layoutDirty ||
-          Math.abs(tuck - (s.state === "RETREAT" ? 1 : 0)) > 0.002 ||
+          Math.abs(tuck - tuckTarget()) > 0.002 ||
           greetTarget ||
           hugUntil ||
           Math.abs(s.squash) > 0.001 ||
@@ -1135,6 +1761,8 @@ function start() {
           portrait?.active() ||
           rig.active() ||
           walkSettling ||
+          act ||
+          Math.abs(asideSmall - smallTarget()) > 0.002 ||
           s.time - getUpAt < 1 ||
           (hold && (!pendulum.resting() || hold.act || hold.moodUntil || hold.shimmy !== null)) ||
           (hold?.kind === "sit" && s.time - hold.since < 4)));
@@ -1144,6 +1772,9 @@ function start() {
       breathing = false;
       canvas.style.transform = "";
     }
+    // What a frame of Duh costs on the main thread, for the evidence (two clock reads a frame).
+    costs.push(performance.now() - frameStart);
+    if (costs.length > 240) costs.shift();
     if (active) request();
     else {
       last = 0;
@@ -1193,6 +1824,11 @@ function start() {
     event.preventDefault();
     lastActivity = s.time;
     navigationUntil = 0;
+    // Picked up: whatever it was doing stops (a music loop picks up again once it is put down).
+    stopAct(true);
+    throwPending = false;
+    // Where it was picked up from: the side a throw starts on is not the side it was sent to.
+    throwFrom = s.x;
     outing = null;
     tilt = 0;
     placed = parked = false;
@@ -1240,6 +1876,10 @@ function start() {
       holdPoint = null;
       model.drag(event.clientX, event.clientY, event.timeStamp);
       placed = model.release(event.timeStamp, still());
+      // Thrown (it flies off fast) or set down (it was carried and let go gently)? A throw is judged
+      // where it lands; setting it down is an invitation back from the side it keeps to.
+      const moved = placed,
+        thrownFast = placed && s.state === "AIRBORNE" && Math.hypot(s.vx, s.vy) > 520;
       reachCue = null;
       const found = placed && Math.hypot(s.vx, s.vy) < 700 ? findHold() : null;
       if (!placed && pressedHold) {
@@ -1255,7 +1895,22 @@ function start() {
       pointerId = null;
       if (hit.hasPointerCapture(event.pointerId)) hit.releasePointerCapture(event.pointerId);
       suppressedClick = true;
-      if (s.state === "PLAY") pet(event.clientX, event.clientY, true);
+      if (moved) {
+        if (thrownFast) {
+          throwPending = true;
+          throwSide = null;
+          throwDir = Math.sign(s.x - throwFrom);
+        } else obey(life.placed());
+      }
+      if (s.state === "PLAY") {
+        // A tap on the top of its head is a pat, with its own answer; anywhere else is a poke.
+        const head = event.clientY < s.y - 6 && Math.abs(event.clientX - s.x) < 30;
+        pet(event.clientX, event.clientY, true);
+        if (head && !inviteArmed) {
+          obey(life.pat());
+          notify("A pat on the head.");
+        }
+      }
       request();
     }
   });
@@ -1329,9 +1984,10 @@ function start() {
     "pointermove",
     (event) => {
       if (pointerId !== null || event.pointerType === "touch") return;
+      obey(life.input("pointer"));
       gaze = [(event.clientX - s.x) / 100, (event.clientY - s.y) / 100];
       const safe =
-        !event.target.closest(`${interactive},.duh-companion`) &&
+        !targetIn(event, `${interactive},.duh-companion`) &&
         !getSelection()?.toString() &&
         !document.activeElement?.matches("input,textarea,[contenteditable='true']");
       if (!cursor || Math.hypot(cursor.x - event.clientX, cursor.y - event.clientY) > 4)
@@ -1352,13 +2008,13 @@ function start() {
   document.addEventListener(
     "pointerdown",
     (event) => {
-      if (inviteArmed && !event.target.closest(".duh-companion")) {
+      if (inviteArmed && !targetIn(event, ".duh-companion")) {
         inviteArmed = false;
         cursor = null;
         nextGreeting = s.time + 12;
         const b = model.bounds();
         const target = { x: clamp(event.clientX, b.left, b.right), y: clamp(event.clientY, b.top, b.bottom) };
-        if (!event.target.closest(interactive) && clearAt(target.x, target.y, obstacles, 96)) {
+        if (!targetIn(event, interactive) && clearAt(target.x, target.y, obstacles, 96)) {
           clearGesture();
           if (still()) {
             s.x = target.x;
@@ -1371,8 +2027,8 @@ function start() {
           request();
         } else notify("That spot needs room. Double-tap and try a clear spot.");
       }
-      if (!event.target.closest(".duh-companion") && (displaced.length || pieces.length)) {
-        if (event.target.closest(interactive)) {
+      if (!targetIn(event, ".duh-companion") && (displaced.length || pieces.length)) {
+        if (targetIn(event, interactive)) {
           // Freeze the clicked visual target until click dispatch selects its
           // native link/button action; moving it on pointer-down can lose a click.
           readingLink = true;
@@ -1417,7 +2073,8 @@ function start() {
       hit.focus();
       return;
     }
-    if (!event.target.closest(".duh-companion")) {
+    if (!targetIn(event, ".duh-companion")) {
+      obey(life.input("key"));
       if (greetTarget || hugUntil || (outing && yields())) model.cancel();
       restorePieces();
       if (yields()) {
@@ -1436,6 +2093,7 @@ function start() {
   });
   document.addEventListener("selectionchange", () => {
     if (getSelection()?.toString()) {
+      obey(life.input("select"));
       restorePieces();
       if (greetTarget || hugUntil || (outing && yields())) model.cancel();
       if (yields()) {
@@ -1467,6 +2125,9 @@ function start() {
     const scrolled = scrollX !== lastScrollX || scrollY !== lastScrollY;
     lastScrollX = scrollX;
     lastScrollY = scrollY;
+    if (scrolled) obey(life.input("scroll"));
+    // A real scroll (not the browser bar settling) ends a hand-chosen spot.
+    if (handSpot && Math.abs(scrollY - handScrollY) > 40) handSpot = false;
     readViewport();
     layoutDirty = true;
     // Safari may resize browser chrome while a finger is captured. Its new
@@ -1487,7 +2148,7 @@ function start() {
         // invitations; it must not leave the old fixed pose over live prose.
         scan({ duringScroll: true });
         el.dataset.visible = String(visible);
-        el.style.transform = `translate3d(${s.x - 48}px,${s.y - 47}px,0)`;
+        placeEl();
         updatePointerPolicy();
       }
     }
@@ -1568,6 +2229,7 @@ function start() {
     const bottom = Math.min(b.bottom - 23, stage.bottom - 100);
     if (bottom < top) return;
     clearGesture();
+    if (event) obey(life.placed());
     placed = placementOwned = Boolean(event);
     parked = navigationPlacement = false;
     paused = false;
@@ -1648,7 +2310,72 @@ function start() {
     },
     seated: s.time < seatedUntil,
     smudges,
+    life: life.evidence(),
+    act: act?.name || null,
+    actTime: act ? player.time : 0,
+    throwing: throwPending ? throwSide || "open" : null,
+    actLength: act ? player.act.duration / (player.options.tempo || 1) : 0,
+    actsPlayed,
+    pose: actPose ? { body: actPose.body.map((v) => +v.toFixed(2)), mood: actPose.mood, prop: actPose.prop?.k || null, front: actPose.front } : null,
+    aside: life.aside,
+    small: +asideSmall.toFixed(3),
+    corner: cornered,
+    music: musicPiece ? { key: musicPiece.key, hold: musicPiece.hold, bpm: musicPiece.bpm } : null,
+    // Main-thread milliseconds per frame over the last 240 frames.
+    cost: (() => {
+      const sorted = [...costs].sort((a, b) => a - b);
+      const at = (q) => +(sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] || 0).toFixed(3);
+      return { frames: sorted.length, p50: at(0.5), p95: at(0.95), max: at(1) };
+    })(),
   });
+  // The studio (the hidden /duh/studio/ page) and the tests: each piece by name, music by piece,
+  // a pat and a poke, a throw to the side, setting it down by hand.
+  el.duhPlay = (name, { flip = 1, tempo = life.temperament.tempo, bpm, hold: instrument } = {}) => {
+    const piece = DUH_ACTS[name];
+    if (!piece || still()) return false;
+    if (hold) letGo({ fall: false });
+    clearGesture();
+    stopAct();
+    // The life machine keeps out of the way of a piece asked for by name, as of one of its own.
+    if (piece.kind === "activity" || piece.kind === "gesture") obey(life.asked(piece.kind));
+    if (name === "climb") {
+      const plan = climbPlan();
+      return Boolean(plan) && playAct("climb", "activity", { tempo, flip: plan.flip, built: plan.act, plan });
+    }
+    if (piece.kind === "loop") return playAct(name, "loop", { hold: instrument || "guitar", bpm: bpm || 100 });
+    return playAct(name, piece.kind === "gesture" ? "gesture" : piece.kind === "music" ? "music" : "activity", { tempo, flip, hold: instrument });
+  };
+  el.duhMusic = (key = null) => {
+    obey(life.music(key ? { key, ...(DUH_PIECES[key] || DUH_PIECES.unknown) } : null));
+    return life.state;
+  };
+  el.duhPat = () => {
+    pet(s.x, s.y - 24);
+    obey(life.pat());
+    return act?.name || null;
+  };
+  el.duhPoke = () => {
+    pet(s.x + 12, s.y + 14);
+    return s.mood;
+  };
+  el.duhThrown = (side) => {
+    obey(life.thrown(side));
+    return life.aside;
+  };
+  el.duhPlace = (x, y) => {
+    clearGesture();
+    hold = null;
+    model.reset(x, y);
+    placed = placementOwned = true;
+    parked = false;
+    initialized = true;
+    visible = true;
+    lastActivity = s.time;
+    obey(life.placed());
+    layoutDirty = true;
+    request();
+    return life.state;
+  };
   // For the lab and tests: change form, as the autonomous morph does.
   el.duhForm = (form) => {
     portrait?.change(form, still());

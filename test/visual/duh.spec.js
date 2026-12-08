@@ -99,7 +99,9 @@ test("duh: default companion preserves content, real links, selection and late r
     Object.assign(p.style, { position: "fixed", inset: "75px 0 0", margin: "0" });
     document.querySelector("#main").append(p);
   });
-  await expect.poll(() => evidence(page).then((e) => e.visible)).toBe(false);
+  // A reading surface that fills the screen leaves no clear place: Duh takes its corner seat
+  // (December 8: it always has a seat) rather than vanishing.
+  await expect.poll(() => evidence(page).then((e) => e.visible && e.corner)).toBe(true);
   await page.locator("[data-duh-probe]").evaluate((e) => e.remove());
   try {
     await expect.poll(() => evidence(page).then((e) => e.visible)).toBe(originallyVisible);
@@ -724,6 +726,7 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
           contacts: e.pageContacts,
           displaced: e.displaced,
           repairs: e.repairs,
+          corner: e.corner,
         });
       };
       const observe = (phase, ms) =>
@@ -753,7 +756,8 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
       "duh must stay visibly present at a real clear perch"
     ).toEqual([]);
     expect(
-      result.frames.filter((f) => f.occluded > 0),
+      // Only the corner seat, taken when no clear place is on screen, may cover a few words.
+      result.frames.filter((f) => f.occluded > 0 && !f.corner),
       "the actual painted contour must stay outside live ink rectangles"
     ).toEqual([]);
     expect(
@@ -786,8 +790,8 @@ test("duh: definition lists, plain captions and project facts remain protected r
       },
       { tag, className, html }
     );
-    await expect.poll(() => evidence(page).then((e) => e.visible)).toBe(false);
-    expect(await page.locator(".duh-hit").evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    // No clear place is left: Duh is in its small corner seat, and the reading stays whole.
+    await expect.poll(() => evidence(page).then((e) => e.visible && e.corner)).toBe(true);
     expect(await page.locator("[data-duh-reading-probe]").innerText()).not.toBe("");
     await page.locator("[data-duh-reading-probe]").evaluate((e) => e.remove());
   }
@@ -858,9 +862,9 @@ test("duh: a new reading layout cancels an approach before it can resume toward 
     document.querySelector("#main").append(reading);
   });
   await expect.poll(() => evidence(page).then((e) => e.greeting)).toBe(false);
-  await expect.poll(() => evidence(page).then((e) => e.visible)).toBe(false);
+  await expect.poll(() => evidence(page).then((e) => e.visible && e.corner)).toBe(true);
   await page.waitForTimeout(1000);
-  expect(await evidence(page)).toMatchObject({ state: "REST", greeting: false, visible: false });
+  expect(await evidence(page)).toMatchObject({ state: "REST", greeting: false, visible: true, corner: true });
   await page.locator("[data-duh-reading-probe]").evaluate((e) => e.remove());
   await reset(page);
   expect((await evidence(page)).greeting).toBe(false);
@@ -1275,6 +1279,60 @@ test("duh mobile: settles clear of the research sketch and the Connect miniature
   expect(errors).toEqual([]);
 });
 
+test("duh mobile: resting on its own, it keeps off the home headline, its text and its buttons", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "The phone keeps the wider berth; desktop has the margins.");
+  test.setTimeout(240000);
+  await page.clock.install({ time: new Date("2026-12-07T22:00:00Z") });
+  const errors = await open(page, "/");
+  // Duh always has a seat: on the first screen it is visible, its whole body inside the viewport,
+  // and off the headline (all of its block), the hero's lines of text and its buttons.
+  const check = async (label) => {
+    const duh = await evidence(page);
+    expect(duh.visible, `duh is visible ${label}`).toBe(true);
+    const found = await page.evaluate(({ x, y }) => {
+      const body = { left: x - 31, right: x + 31, top: y - 26, bottom: y + 30 };
+      const meets = (r) => r.width && r.left < body.right && r.right > body.left && r.top < body.bottom && r.bottom > body.top;
+      const h1 = document.querySelector("h1");
+      const hero = h1?.closest("section,header,div") || document;
+      const hit = [];
+      if (h1 && meets(h1.getBoundingClientRect())) hit.push("h1");
+      for (const p of hero.querySelectorAll("p")) {
+        const range = document.createRange();
+        range.selectNodeContents(p);
+        for (const r of range.getClientRects()) if (meets(r)) hit.push(`p "${p.textContent.trim().slice(0, 24)}"`);
+      }
+      // Buttons and links drawn as buttons; a large photograph that opens a record may lie under a corner.
+      for (const n of document.querySelectorAll("#main a, #main button")) {
+        const r = n.getBoundingClientRect();
+        if (r.width * r.height >= 40000 || !meets(r) || n.closest("p,li")) continue;
+        // Only a control someone can see and reach: the first thing at its centre, under Duh.
+        const top = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((e) => !e.closest(".duh-companion"));
+        if (top && (top === n || n.contains(top))) hit.push(`${n.tagName} "${n.textContent.trim().slice(0, 24)}"`);
+      }
+      const inside = body.left >= 0 && body.right <= innerWidth && body.top >= 0 && body.bottom <= innerHeight;
+      return { hit, inside };
+    }, duh);
+    expect(found.inside, `duh's body is inside the viewport ${label}`).toBe(true);
+    expect(found.hit, `duh rests on the hero ${label}`).toEqual([]);
+  };
+  for (const scroll of [0, 900, 0]) {
+    await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), scroll);
+    for (const wait of [3000, 6000]) {
+      await page.clock.runFor(wait);
+      if (scroll === 0) await check(`in 2D at scroll ${scroll}, ${wait} ms`);
+    }
+  }
+  // The same seat in 3D home mode (outside full screen).
+  await page.getByRole("button", { name: "3D", exact: true }).click();
+  await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 120000 });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.clock.runFor(4000);
+  await check("in 3D mode at the top");
+  // A script-made key event whose target is the document itself is ignored, not thrown on.
+  await page.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true })));
+  expect(errors).toEqual([]);
+});
+
 test("duh mobile: capture survives viewport resize, release throws, and extra touches cancel safely", async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile);
   await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
@@ -1422,9 +1480,16 @@ test("duh: dropped under the top bar, it hangs by its hands and the swing comes 
   expect(errors).toEqual([]);
 });
 
-test("duh: a short trip is walked, and a planted foot never slides", async ({ page }) => {
+test("duh: a short trip is walked, and a planted foot never slides", async ({ page, isMobile }) => {
   const errors = await open(page);
+  // On a phone this page's first screen has no clear floor, so Duh starts in its corner seat, over
+  // words it does not walk across. Invite it onto the playground's floor first.
   await expect.poll(() => evidence(page).then((e) => e.state), { timeout: 10000 }).toBe("REST");
+  if (isMobile && (await evidence(page)).corner) {
+    await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+    await expect.poll(() => evidence(page).then((e) => e.state === "REST" && !e.outing), { timeout: 10000 }).toBe(true);
+  }
   const start = await evidence(page);
   // The walk goes only where the path is clear of reading; on a phone the floor is narrow, so take
   // the longest clear trip of a few on either side, as a short wander would.
@@ -1493,5 +1558,74 @@ test("duh: dropped over prose, it will not hold where it would cover text", asyn
   // Wherever it came to rest, its body does not cover the paragraph it was dropped on.
   const ink = await proseUnder(page, { x1: e.x - 26, x2: e.x + 26, y1: e.y - 22, y2: e.y + 26 });
   expect(ink).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+// ---- Duh's own life (assets/js/companion/duh-life.mjs, duh-acts.mjs). The studio plays each piece by
+// name; the machine's own timing is covered by test/duh-life.test.mjs under a fake clock.
+async function openStudio(page, look = "realistic") {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.clock.install({ time: new Date("2026-12-08T13:00:00") });
+  await page.clock.pauseAt(new Date("2026-12-08T13:00:01"));
+  await page.goto(publicRouteUrl("/duh/studio/") + "?look=" + look, { waitUntil: "load" });
+  await expect(page.locator(".duh-companion")).toHaveCount(1);
+  for (let i = 0; i < 80 && !(await evidence(page).then((e) => e.frames)); i++) await page.clock.runFor(100);
+  await page.clock.runFor(1500);
+  return errors;
+}
+
+test("duh: the studio plays every piece by name, to its end, back at rest", async ({ page }) => {
+  const errors = await openStudio(page);
+  for (const name of ["street-dance", "ballet", "workout", "cooking", "climb"]) {
+    await page.locator(`[data-duh-play="${name}"]`).click();
+    await page.clock.runFor(100);
+    const started = await evidence(page);
+    expect(started.act, name).toBe(name);
+    expect(started.actLength, name).toBeGreaterThan(5);
+    expect(started.actLength, name).toBeLessThan(12.5);
+    await page.clock.runFor(started.actLength * 1000 + 600);
+    const after = await evidence(page);
+    expect(after.act, name).toBeNull();
+    // Nothing the machine wanted cut it short, and the climb ends seated on the rock.
+    if (name === "climb") expect(after.hold?.kind).toBe("sit");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("duh: a pat on the head is answered apart from a poke, and music brings an instrument then a bow", async ({ page }) => {
+  const errors = await openStudio(page);
+  await page.locator("[data-duh-pat]").click();
+  await page.clock.runFor(100);
+  expect((await evidence(page)).act).toBe("pat-bounce");
+  await page.clock.runFor(3000);
+  await page.locator("[data-duh-poke]").click();
+  await page.clock.runFor(100);
+  expect((await evidence(page)).act).toBeNull();
+  // The music buttons sit below the stage; on a phone a click would first scroll the stage (and Duh's
+  // seat on it) away. The press is what is under test here, not the scroll.
+  await page.locator('[data-duh-music="paint"]').dispatchEvent("click");
+  await page.clock.runFor(1500);
+  const playing = await evidence(page);
+  expect(playing.life.state).toBe("music");
+  expect(playing.pose.prop).toBe("mandolin");
+  await page.locator('[data-duh-music=""]').dispatchEvent("click");
+  await page.clock.runFor(300);
+  expect((await evidence(page)).act).toBe("music-out");
+  await page.clock.runFor(2500);
+  expect((await evidence(page)).life.state).toBe("rest");
+  expect(errors).toEqual([]);
+});
+
+test("duh: Graphite noir keeps its own temperament", async ({ page }) => {
+  const errors = await openStudio(page, "pencil");
+  const e = await evidence(page);
+  expect(e.life.look).toBe("pencil");
+  // Its rest: arms down its sides, in front of the body, eyes low.
+  expect(e.pose?.front).toBe(true);
+  await page.locator('[data-duh-play="ballet"]').click();
+  await page.clock.runFor(100);
+  // Slower: the same ballet takes longer than in Photoreal.
+  expect((await evidence(page)).actLength).toBeGreaterThan(10);
   expect(errors).toEqual([]);
 });

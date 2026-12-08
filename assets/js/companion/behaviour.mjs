@@ -41,7 +41,8 @@ export function choosePerch({ width, height, preferred, obstacles, size = 82, ra
 
 const lines = {
   home: ["A little room for curiosity.", "Make yourself at home.", "Just having a look."],
-  projects: ["This one started with a question.", "Tiny steps. Lots of drafts.", "Shall we look closer?"],
+  // The section is called Crafts; its address is still /projects/. Both keys find these lines.
+  crafts: ["This one started with a question.", "Tiny steps. Lots of drafts.", "Shall we look closer at this craft?"],
   designweaver: ["A few possibilities to try.", "Same question, different ideas."],
   publications: ["This one has receipts.", "The details live in the paper.", "Happy reading."],
   blog: ["I saved you a quiet corner.", "Take your time.", "One more paragraph?"],
@@ -55,7 +56,9 @@ const lines = {
 };
 export function phrase(path, section, event, random = Math.random) {
   const context = `${path} ${section}`.toLowerCase();
-  const key = event || ["designweaver", "publications", "projects", "blog", "research", "contact", "cv"].find((k) => context.includes(k)) || "home";
+  const found =
+    event || ["designweaver", "publications", "crafts", "projects", "blog", "research", "contact", "cv"].find((k) => context.includes(k)) || "home";
+  const key = found === "projects" ? "crafts" : found;
   const choices = lines[key] || lines.home;
   return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
 }

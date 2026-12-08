@@ -167,6 +167,12 @@ test("seeded curiosity is repeatable, varied, and has route-appropriate copy", (
     phrase("/", "", "repair", () => 0),
     /better/
   );
+  // Crafts lives at /projects/ today; either address finds its lines, and they say "craft".
+  for (const path of ["/projects/", "/crafts/"])
+    assert.match(
+      phrase(path, "", "", () => 0.99),
+      /craft/
+    );
 });
 test("the expanded beach and animal contact surface share the shoreline", () => {
   for (const x of [-15, 0, 9, 24, 40]) {

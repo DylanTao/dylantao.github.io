@@ -145,6 +145,65 @@
     font-size: 17px;
   }
 }
+// duh's studio (/duh/studio/): a plain floor, one rock to climb, and the pieces by name.
+// The stage itself draws no box, so the rock is the only thing duh can hold or climb there.
+.duh-studio-stage {
+  position: relative;
+  height: 300px;
+  margin: 24px 0 8px;
+  .duh-studio-floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 45px;
+    border-top: 1px solid var(--global-divider-color);
+  }
+  .duh-studio-rock {
+    position: absolute;
+    right: 18%;
+    bottom: 46px;
+    width: 150px;
+    height: 130px;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 14px 18px 4px 4px;
+    background: var(--global-code-bg-color, #eee);
+  }
+}
+.duh-studio-status {
+  min-height: 1.6em;
+  color: var(--global-text-color-light);
+  font-size: 14px;
+}
+.duh-studio-controls {
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    width: 100%;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--global-text-color-light);
+  }
+  button {
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid var(--global-divider-color);
+    background: var(--global-bg-color);
+    color: var(--global-theme-color);
+    border-radius: 9px;
+    font: inherit;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 3px;
+    }
+  }
+}
 @media print {
   .duh-companion,
   .duh-loose-piece {

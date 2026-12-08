@@ -2,6 +2,7 @@ import { createDuhBody, deformDuhContour } from "./duh-body.mjs";
 import { clamp } from "./duh-motion.mjs";
 import { drawDuhLimbs } from "./duh-limbs.mjs";
 import { duhLook } from "./duh-looks.mjs";
+import { drawDuhProp } from "./duh-props.mjs";
 
 export const DUH_FORMS = ["dot", "apple", "peach", "watermelon", "square", "triangle"];
 const colors = {
@@ -103,6 +104,10 @@ export function createDuhPortrait(canvas) {
     at = [0, 0],
     offset = [0, 0],
     slowBlink = false,
+    // A whole-body turn (a spin, a roll) that carries the face with it, a prop, and arms in front.
+    turn = 0,
+    prop = null,
+    front = false,
   } = {}) {
     const blend = still ? 1 : 1 - Math.exp(-5 * clamp(dt, 0, 0.05));
     const shell = body.step(dt, { vx: velocity[0], vy: velocity[1], ax: acceleration[0], ay: acceleration[1], held, grounded, still });
@@ -128,9 +133,15 @@ export function createDuhPortrait(canvas) {
         ? [7, 2, -1]
         : mood === "curious"
           ? [-1, 3, 8]
-          : mood === "sleepy"
-            ? [-3, -1, 3]
-            : [0, 0, 0];
+          : mood === "puffed"
+            ? [8, 1, -2]
+            : mood === "wistful"
+              ? [-2, 0, 3]
+              : mood === "dreamy"
+                ? [5, 2, 0]
+                : mood === "sleepy"
+                  ? [-3, -1, 3]
+                  : [0, 0, 0];
     emotion = emotion.map((v, i) => v + (warmth[i] - v) * blend);
     emotionActive = emotion.some((v, i) => Math.abs(v - warmth[i]) > 0.03);
     color = color.map((v, i) => v + (colors[form][i] - v) * blend);
@@ -139,28 +150,30 @@ export function createDuhPortrait(canvas) {
     ctx.clearRect(0, 0, SIZE, SIZE);
     // Limbs first, behind the body. By day they are the body's colour; on the dark page a dark
     // stroke vanishes, so by night they are solid strokes in the pale rim colour (as chalk is).
-    if (limbs && limbs.shown > 0.02) {
-      const origin = [at[0] - CX, at[1] - CY];
-      if (!look.colour) drawDuhLimbs(ctx, limbs, origin, { ink: (a) => look.rgba(look.line, a), doubled: true });
-      else if (theme === "evening") drawDuhLimbs(ctx, limbs, origin, { ink: (a) => look.rgba([198, 194, 228], a), width: 2.7 });
-      else
-        drawDuhLimbs(ctx, limbs, origin, {
-          ink: (a) =>
-            look.rgba(
-              color.map((v) => v - 4),
-              a
-            ),
-        });
-    }
+    const origin = [at[0] - CX, at[1] - CY];
+    const limbStyle = !look.colour
+      ? { ink: (a) => look.rgba(look.line, a), doubled: true }
+      : theme === "evening"
+        ? { ink: (a) => look.rgba([198, 194, 228], a), width: 2.7 }
+        : {
+            ink: (a) =>
+              look.rgba(
+                color.map((v) => v - 4),
+                a
+              ),
+          };
+    // Arms in front (folded, on an instrument) are drawn after the body and the face.
+    if (limbs && limbs.shown > 0.02) drawDuhLimbs(ctx, limbs, origin, { ...limbStyle, only: front ? (limb) => limb.kind === "leg" : null });
     ctx.save();
     ctx.translate(CX + offset[0], CY + offset[1] + tuck * 12);
     ctx.scale(1 - tuck * 0.38, 1 - tuck * 0.48);
-    ctx.rotate(tilt);
+    const spin = tilt + turn;
+    ctx.rotate(spin);
     const points = deformDuhContour(radii, dents, shell, squash, contactAngle);
     const n = points.length;
     contact = {
-      bottom: tuck * 12 + (1 - tuck * 0.48) * Math.max(...points.map(([x, y]) => x * Math.sin(tilt) + y * Math.cos(tilt))),
-      halfWidth: (1 - tuck * 0.38) * Math.max(...points.map(([x, y]) => Math.abs(x * Math.cos(tilt) - y * Math.sin(tilt)))),
+      bottom: tuck * 12 + (1 - tuck * 0.48) * Math.max(...points.map(([x, y]) => x * Math.sin(spin) + y * Math.cos(spin))),
+      halfWidth: (1 - tuck * 0.38) * Math.max(...points.map(([x, y]) => Math.abs(x * Math.cos(spin) - y * Math.sin(spin)))),
     };
     const outline = (offsetX = 0, offsetY = 0) => {
       const shape = new Path2D();
@@ -341,8 +354,8 @@ export function createDuhPortrait(canvas) {
     ctx.lineCap = "round";
     const cheerful = ["happy", "giggle", "delighted"].includes(mood) || hug;
     const targets = {
-      open: blink ? 0.06 : mood === "sleepy" ? 0.08 : mood === "shy" ? 0.4 : mood === "alert" ? 1.4 : mood === "curious" ? 1.2 : 1,
-      smile: cheerful ? 1 : mood === "sleepy" ? 0.2 : 0,
+      open: blink ? 0.06 : ({ sleepy: 0.08, shy: 0.4, alert: 1.4, curious: 1.2, puffed: 0.55, wistful: 0.62, dreamy: 0.12 }[mood] ?? 1),
+      smile: cheerful ? 1 : mood === "dreamy" ? 0.65 : mood === "sleepy" ? 0.2 : 0,
       arch: mood === "giggle" || hug || effort > 0.6 ? 1 : 0,
     };
     // A holding duh blinks slowly; elsewhere the eyes stay quick.
@@ -368,9 +381,11 @@ export function createDuhPortrait(canvas) {
       ctx.restore();
     }
     ctx.lineWidth = 1.4;
-    ctx.globalAlpha = Math.max(expression.smile, mood === "alert" ? 1 : 0);
+    // An open mouth for surprise, and a smaller one for catching its breath.
+    const mouth = mood === "alert" ? [1.6, 2.3] : mood === "puffed" ? [1.3, 1.8] : null;
+    ctx.globalAlpha = Math.max(expression.smile, mouth ? 1 : 0);
     ctx.beginPath();
-    if (mood === "alert") ctx.ellipse(gx, 7 + gy, 1.6, 2.3, 0, 0, Math.PI * 2);
+    if (mouth) ctx.ellipse(gx, 7 + gy, mouth[0], mouth[1], 0, 0, Math.PI * 2);
     else {
       ctx.moveTo(-3 + gx, 6 + gy);
       ctx.quadraticCurveTo(gx, 6 + expression.smile * 4 + gy, 3 + gx, 6 + gy);
@@ -378,6 +393,14 @@ export function createDuhPortrait(canvas) {
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.restore();
+    if (prop) drawDuhProp(ctx, { ...prop, x: prop.x - origin[0], y: prop.y - origin[1] }, { look, theme });
+    if (front && limbs && limbs.shown > 0.02)
+      drawDuhLimbs(ctx, limbs, origin, {
+        ...limbStyle,
+        only: (limb) => limb.kind === "arm",
+        // Over the body an arm in the body's own colour would vanish: a soft pale rim keeps it.
+        rim: (a) => look.rgba(theme === "evening" ? [40, 38, 52] : [246, 242, 236], a * 0.5),
+      });
     // The old drawn hug strokes stand in only while the real arms are tucked away.
     if ((hug || effort > 0) && !(limbs && limbs.shown > 0.3)) {
       ctx.strokeStyle = look.rgba(theme === "evening" ? [183, 178, 227] : [89, 105, 116]);

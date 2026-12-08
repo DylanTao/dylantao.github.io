@@ -237,11 +237,13 @@ export function createDuhRig() {
 
 // Draw the limbs behind the body: a soft two-part curve with a gentle bend, a mitten hand, a nub foot.
 // `ink(alpha)` returns the stroke colour; `doubled` adds a second offset pencil line.
-export function drawDuhLimbs(ctx, rig, origin, { ink, width = DUH_LIMB.width, doubled = false } = {}) {
+// `only(limb)` draws a subset: the legs behind the body and the arms in front, for folded arms.
+export function drawDuhLimbs(ctx, rig, origin, { ink, width = DUH_LIMB.width, doubled = false, only = null, rim = null } = {}) {
   if (!rig || rig.shown < 0.02) return;
   ctx.save();
   ctx.lineCap = ctx.lineJoin = "round";
   for (const limb of rig.limbs) {
+    if (only && !only(limb)) continue;
     const [rx, ry] = [limb.root[0] - origin[0], limb.root[1] - origin[1]],
       [ex, ey] = [limb.end[0] - origin[0], limb.end[1] - origin[1]];
     const dx = ex - rx,
@@ -260,9 +262,11 @@ export function drawDuhLimbs(ctx, rig, origin, { ink, width = DUH_LIMB.width, do
           [0.7, -0.5, 0.45],
         ]
       : [[0, 0, 1]];
-    for (const [ox, oy, a] of passes) {
-      ctx.strokeStyle = ink(a * Math.min(1, rig.shown * 1.6));
-      ctx.lineWidth = width * (0.65 + 0.35 * rig.shown);
+    // A limb drawn over the body gets a pale rim first, so a dark arm still reads on a dark body.
+    if (rim) passes.unshift([0, 0, 1, true]);
+    for (const [ox, oy, a, edge] of passes) {
+      ctx.strokeStyle = (edge ? rim : ink)(a * Math.min(1, rig.shown * 1.6));
+      ctx.lineWidth = width * (0.65 + 0.35 * rig.shown) + (edge ? 1.6 : 0);
       ctx.beginPath();
       ctx.moveTo(rx + ox, ry + oy);
       if (knee) {
