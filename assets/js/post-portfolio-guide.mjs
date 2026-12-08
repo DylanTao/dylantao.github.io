@@ -1,25 +1,50 @@
-// The portfolio post's small hands (/blog/2026/build-your-portfolio-website/). Everything works
-// without this file: the steps and depths are radio buttons, the prompts are plain text and the
+// The portfolio post's small hands (/blog/2026/build-your-portfolio-website/). Everything can be read
+// without this file: the pictures are drawn in the page, the messages are plain text and the
 // checklist ticks. This adds only:
-//   - the username the reader types, shown in the browser address, the page and the prompts. It never
-//     leaves the page: no request, no storage, no analytics event;
-//   - Back and Next for the builder's four steps;
-//   - a Copy button for each message to an agent;
+//   - the username field in Figure 2 (hidden without this file, since it could do nothing). What the
+//     reader types fills the stations, the four step pictures and the messages. It never leaves the
+//     page: no request, no storage, no analytics event. A name GitHub would refuse is not shown, and
+//     the field says why;
+//   - a "Copy message" button for each message to an agent; a blank is copied as [what goes there];
 //   - the checklist's ticks, kept in this browser's localStorage under one key.
-// Motion lives in CSS, which already stops for reduced motion and the site's Pause motion.
+// Round one's radio stepper (Back and Next) is archived in
+// artwork/concepts/looks/2026-12-08-portfolio-post-norman/code/.
 
 export const USERNAME_PLACEHOLDER = "your-username";
 export const CHECK_STORAGE_KEY = "portfolio-guide-checklist";
+export const USERNAME_HINT = "Letters, numbers and single hyphens, up to 39.";
 
-// GitHub usernames are letters, digits and single hyphens, at most 39 characters, and the address
-// is lower case. Anything else the reader types is dropped as they type it.
-export function cleanUsername(value) {
-  return String(value || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-+/, "")
-    .slice(0, 39);
+// GitHub's rule for a username, as its documentation states it (checked December 8, 2026):
+// letters, digits and dashes only; no dash at the start or the end; never two dashes in a row;
+// at most 39 characters.
+// https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/iam-configuration-reference/username-considerations-for-external-authentication
+// Returns { ok, reason }; reason is a plain sentence for the reader when the name is refused.
+export function checkUsername(value) {
+  const name = String(value ?? "");
+  if (!name) return { ok: false, reason: "" };
+  if (name.length > 39) return { ok: false, reason: "That is longer than 39 characters, GitHub's limit." };
+  const bad = name.match(/[^A-Za-z0-9-]/);
+  if (bad) {
+    const shown = bad[0] === " " ? "a space" : `“${bad[0]}”`;
+    return { ok: false, reason: `GitHub usernames use only letters, numbers and hyphens, so ${shown} will not work.` };
+  }
+  if (name.startsWith("-") || name.endsWith("-")) return { ok: false, reason: "A GitHub username cannot start or end with a hyphen." };
+  if (name.includes("--")) return { ok: false, reason: "A GitHub username cannot have two hyphens in a row." };
+  return { ok: true, reason: "" };
+}
+
+// The address part of a username: web addresses are lower case. A refused name shows the placeholder.
+export function addressName(value) {
+  return checkUsername(value).ok ? String(value).toLowerCase() : USERNAME_PLACEHOLDER;
+}
+
+// A message's text as it should be pasted: whitespace folded, each blank written as [what goes there].
+export function messageText(node) {
+  const copy = node.cloneNode(true);
+  copy.querySelectorAll("[data-pg-slot]").forEach((slot) => {
+    slot.textContent = `[${slot.dataset.pgSlot}]`;
+  });
+  return copy.textContent.replace(/\s+/g, " ").trim();
 }
 
 export function readTicks(storage) {
@@ -41,54 +66,33 @@ export function writeTicks(storage, keys) {
 }
 
 function setupUsername(root) {
+  const field = root.querySelector("[data-pg-name]");
   const input = root.querySelector("[data-pg-username]");
-  if (!input) return;
-  const targets = [...root.querySelectorAll("[data-pg-user]")];
+  const help = root.querySelector("[data-pg-name-help]");
+  if (!field || !input) return;
+  const lower = [...root.querySelectorAll("[data-pg-user]")];
+  const raw = [...root.querySelectorAll("[data-pg-user-raw]")];
   const update = () => {
-    const clean = cleanUsername(input.value);
-    if (clean !== input.value) {
-      const at = Math.max(0, (input.selectionStart ?? clean.length) - (input.value.length - clean.length));
-      input.value = clean;
-      input.setSelectionRange?.(at, at);
-    }
-    const name = clean.replace(/-+$/, "") || USERNAME_PLACEHOLDER;
-    targets.forEach((node) => {
-      node.textContent = name;
+    const value = input.value.trim();
+    const { ok, reason } = checkUsername(value);
+    lower.forEach((node) => {
+      node.textContent = addressName(value);
     });
-    root.classList.toggle("pg-has-username", Boolean(clean));
+    raw.forEach((node) => {
+      node.textContent = ok ? value : USERNAME_PLACEHOLDER;
+    });
+    root.classList.toggle("pg-has-username", ok);
+    input.setAttribute("aria-invalid", String(Boolean(value) && !ok));
+    field.classList.toggle("is-invalid", Boolean(value) && !ok);
+    if (help) help.textContent = reason || USERNAME_HINT;
   };
   input.addEventListener("input", update);
+  field.hidden = false;
+  // The sentence that asks for a username shows only with the field it asks you to use.
+  root.querySelectorAll("[data-pg-name-ask]").forEach((node) => {
+    node.hidden = false;
+  });
   update();
-}
-
-function setupBuilder(builder) {
-  const radios = [...builder.querySelectorAll('input[name="pg-step"]')];
-  const nav = builder.querySelector("[data-pg-nav]");
-  const prev = builder.querySelector("[data-pg-prev]");
-  const next = builder.querySelector("[data-pg-next]");
-  if (!radios.length || !nav || !prev || !next) return;
-  const current = () =>
-    Math.max(
-      0,
-      radios.findIndex((radio) => radio.checked)
-    );
-  const sync = () => {
-    const index = current();
-    prev.disabled = index === 0;
-    next.disabled = index === radios.length - 1;
-  };
-  const go = (delta) => {
-    const index = Math.min(radios.length - 1, Math.max(0, current() + delta));
-    radios[index].checked = true;
-    sync();
-    // Keep focus on a live button: when Next runs out, hand focus to Back.
-    if (document.activeElement?.disabled) (delta > 0 ? prev : next).focus();
-  };
-  prev.addEventListener("click", () => go(-1));
-  next.addEventListener("click", () => go(1));
-  radios.forEach((radio) => radio.addEventListener("change", sync));
-  nav.hidden = false;
-  sync();
 }
 
 function setupCopy(root, clipboard) {
@@ -102,7 +106,7 @@ function setupCopy(root, clipboard) {
     button.setAttribute("aria-live", "polite");
     button.addEventListener("click", async () => {
       try {
-        await clipboard.writeText(text.textContent.replace(/\s+/g, " ").trim());
+        await clipboard.writeText(messageText(text));
         if (label) label.textContent = "Copied";
         button.classList.add("is-copied");
       } catch {
@@ -110,10 +114,31 @@ function setupCopy(root, clipboard) {
       }
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (label) label.textContent = "Copy";
+        if (label) label.textContent = "Copy message";
         button.classList.remove("is-copied");
       }, 2200);
     });
+  });
+}
+
+// Figure 3's captures open whole with the site's own image zoom (medium-zoom, loaded by the layout).
+// It answers clicks only, so each picture also becomes a button that Enter or Space opens, and focus
+// comes back to it when the zoom closes. Without the zoom script nothing here changes.
+function setupZoom(root) {
+  const pictures = [...root.querySelectorAll(".pg-depths img[data-zoomable]")];
+  if (!pictures.length || typeof window.mediumZoom !== "function") return;
+  pictures.forEach((img) => {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      img.click();
+    });
+    img.addEventListener("medium-zoom:closed", () => img.focus({ preventScroll: true }));
+  });
+  root.querySelectorAll("[data-pg-zoom-hint]").forEach((node) => {
+    node.hidden = false;
   });
 }
 
@@ -164,8 +189,9 @@ if (typeof document !== "undefined") {
       storage = null;
     }
     setupUsername(root);
-    root.querySelectorAll("[data-pg-builder]").forEach(setupBuilder);
     setupCopy(root, navigator.clipboard);
     setupChecklist(root, storage);
+    if (document.readyState === "complete") setupZoom(root);
+    else window.addEventListener("load", () => setupZoom(root), { once: true });
   }
 }

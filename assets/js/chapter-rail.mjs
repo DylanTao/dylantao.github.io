@@ -185,7 +185,10 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     const firstTop = sections[0].target.getBoundingClientRect().top;
     // Both forms wait until the first section comes up the screen, so neither sits beside or over the
     // opening (a project's hero and its sticky figure, a post's title block), and leave with the body.
-    const visible = compact.matches ? firstTop < vh * 0.6 && box.bottom > vh * 0.5 : firstTop < vh * 0.85 && box.bottom > vh * 0.4;
+    // A post's margin rail (data-chapter-early) shows from the top: the margin beside a title block is
+    // empty, so the first screen gets its map (December 8, 2026).
+    const early = nav.dataset.chapterEarly === "true" && !compact.matches;
+    const visible = compact.matches ? firstTop < vh * 0.6 && box.bottom > vh * 0.5 : (early || firstTop < vh * 0.85) && box.bottom > vh * 0.4;
     nav.dataset.visible = String(visible || open || nav.matches(":focus-within"));
   };
 

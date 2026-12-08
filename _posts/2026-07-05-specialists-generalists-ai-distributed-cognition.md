@@ -3,6 +3,7 @@ layout: post
 title: specialists, generalists, and AI as distributed cognition
 date: 2026-07-05 20:00:00
 description: A short reading note on Don Norman’s “Beyond Human Categories,” and why it helps me think about AI, research taste, and specialist/generalist work.
+deck: false
 tags: hci research gen-ai writing distributed-cognition
 categories: reflections
 related_posts: false

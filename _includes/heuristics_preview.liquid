@@ -32,6 +32,14 @@
       </a>
     </div>
   </div>
-  <pre class="website-heuristics-preview-scroll" tabindex="0"><code data-heuristics-content>Loading heuristics...</code></pre>
+  {% comment %} collapsed=true folds the file away behind one line, leaving the three buttons showing. {% endcomment %}
+  {% if include.collapsed %}
+    <details class="website-heuristics-preview-fold">
+      <summary>Show the file here</summary>
+      <pre class="website-heuristics-preview-scroll" tabindex="0"><code data-heuristics-content>Loading heuristics...</code></pre>
+    </details>
+  {% else %}
+    <pre class="website-heuristics-preview-scroll" tabindex="0"><code data-heuristics-content>Loading heuristics...</code></pre>
+  {% endif %}
   <p class="website-heuristics-preview-status" data-heuristics-status aria-live="polite"></p>
 </section>

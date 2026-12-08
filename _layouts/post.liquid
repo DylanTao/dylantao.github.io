@@ -27,10 +27,41 @@ layout: default
     data-sidenotes
   {% endif %}
 >
+  {% comment %}
+    The title block (December 8, 2026): the title, a deck that says what the reader gets (the post's
+    description; a post can turn it off with `deck: false`), and one quiet line: the date, the
+    updated date, the reading time and the category. The tags moved to the foot ("Filed under").
+  {% endcomment %}
+  {% assign reading_words = content | strip_html | number_of_words %}
+  {% assign reading_minutes = reading_words | divided_by: 230.0 | ceil %}
+  {% if reading_minutes < 1 %}{% assign reading_minutes = 1 %}{% endif %}
   <header class="post-header">
     <h1 class="post-title">{{ page.title }}</h1>
+    {% if page.description and page.deck != false %}
+      <p class="post-deck">{{ page.description }}</p>
+    {% endif %}
     <p class="post-meta">
-      Created on {{ page.date | date: '%B %d, %Y' }}
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>
+      {%- assign last_date = page.last_modified_at | default: page.last_updated -%}
+      {%- if last_date -%}
+        <span class="post-meta-separator" aria-hidden="true">&middot;</span>updated {{ last_date | date: '%B %-d, %Y' }}
+      {%- endif -%}
+      {%- if page.author %} by {{ page.author }}{% endif -%}
+      <span class="post-meta-separator" aria-hidden="true">&middot;</span>{{ reading_minutes }} min read
+      {%- if categories != '' -%}
+        <span class="post-meta-separator" aria-hidden="true">&middot;</span>
+        {%- for category in page.categories -%}
+          {%- if url_beginning == '/blog/' -%}
+            <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>
+          {%- else -%}
+            {{ category }}
+          {%- endif -%}
+          {%- unless forloop.last %}, {% endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if page.meta -%}
+        <span class="post-meta-separator" aria-hidden="true">&middot;</span>{{ page.meta -}}
+      {%- endif %}
       {% if url_beginning == '/blog/' %}
         <span class="js-blog-read-count-wrap" hidden>
           &nbsp;&middot;&nbsp;
@@ -42,58 +73,6 @@ layout: default
           ></span>
         </span>
       {% endif %}
-      {% if page.author %} by {{ page.author }}{% endif %}
-      {% assign last_date = page.last_modified_at | default: page.last_updated %}
-      {% if last_date %}, last updated on {{ last_date | date: '%B %d, %Y' }}{% endif %}
-      {% if page.meta -%}
-        <span class="post-meta-separator" aria-hidden="true">&middot;</span>{{ page.meta -}}
-      {%- endif %}
-    </p>
-    <p class="post-tags">
-      {% if url_beginning == '/blog/' %}
-        <a href="{{ year | prepend: '/blog/' | relative_url }}">
-          {% include icon.liquid name='calendar' %}
-          {{ year }}
-        </a>
-      {% else %}
-        {% include icon.liquid name='calendar' %}
-        {{ year }}
-      {% endif %}
-      {% if tags != '' %}
-        <span class="post-meta-separator" aria-hidden="true">&middot;</span>
-        {% for tag in display_tags %}
-          {% if url_beginning == '/blog/' %}
-            <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">
-              {% include icon.liquid name='hash' %}
-              {{ tag -}}
-            </a>
-          {% else %}
-            {% include icon.liquid name='hash' %}
-            {{ tag }}
-          {% endif %}
-          {% unless forloop.last %}
-            &nbsp;
-          {% endunless %}
-        {% endfor %}
-      {% endif %}
-
-      {% if categories != '' %}
-        <span class="post-meta-separator" aria-hidden="true">&middot;</span>
-        {% for category in page.categories %}
-          {% if url_beginning == '/blog/' %}
-            <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">
-              {% include icon.liquid name='tag' %}
-              {{ category -}}
-            </a>
-          {% else %}
-            {% include icon.liquid name='tag' %}
-            {{ category }}
-          {% endif %}
-          {% unless forloop.last %}
-            &nbsp;
-          {% endunless %}
-        {% endfor %}
-      {% endif %}
     </p>
   </header>
 
@@ -104,13 +83,41 @@ layout: default
     carry a fixed rail with it.
   {% endcomment %}
   {% unless page.toc.sidebar %}
-    {% include chapter_rail.liquid source='.blog-post #markdown-content' %}
+    {% include chapter_rail.liquid source='.blog-post #markdown-content' early=true %}
   {% endunless %}
   <article class="post-content">
     <div id="markdown-content" class="reading-flow">{{ content }}</div>
     {% if page.sidenotes %}<script type="module" src="{{ '/assets/js/sidenotes.mjs' | relative_url | bust_file_cache }}"></script>{% endif %}
   </article>
   <span id="entry-ready" hidden></span>
+
+  <footer class="post-filed" aria-label="Filed under">
+    <span class="post-filed-label">Filed under</span>
+    {% if url_beginning == '/blog/' %}
+      <a href="{{ year | prepend: '/blog/' | relative_url }}">
+        {%- include icon.liquid name='calendar' -%}
+        {{- year -}}
+      </a>
+    {% else %}
+      <span>
+        {%- include icon.liquid name='calendar' -%}
+        {{- year -}}
+      </span>
+    {% endif %}
+    {% for tag in display_tags %}
+      {% if url_beginning == '/blog/' %}
+        <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">
+          {%- include icon.liquid name='hash' -%}
+          {{- tag -}}
+        </a>
+      {% else %}
+        <span>
+          {%- include icon.liquid name='hash' -%}
+          {{- tag -}}
+        </span>
+      {% endif %}
+    {% endfor %}
+  </footer>
 
   {% if page.citation %}
     {% include citation.liquid %}

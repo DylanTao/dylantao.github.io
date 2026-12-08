@@ -3,6 +3,7 @@ layout: post
 title: prototyping to understand humans
 date: 2026-05-13 09:00:00
 description: Working notes on what good HCI research looks like when AI makes prototypes cheap.
+deck: false
 tags: hci research gen-ai prototyping design
 categories: reflections
 related_posts: false

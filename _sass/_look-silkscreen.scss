@@ -647,9 +647,9 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     background: var(--silk-cool);
   }
 
-  // ---- The portfolio post's six figures: flat ink blocks on paper, like the controls ---------------
-  // Each surface is the paper or one ink, edged in the dark ink; every tint and soft shadow becomes a
-  // solid ink, and nothing is rounded except the dots that are round by nature.
+  // ---- The portfolio post's figures: flat ink blocks on paper, like the controls -----------------
+  // Each surface is the paper or one ink, edged in the dark ink; every tint becomes a solid ink, and
+  // nothing is rounded except the dots that are round by nature.
   .post-content .pg-label {
     color: var(--silk-type);
     font-family: var(--silk-face);
@@ -657,118 +657,85 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     letter-spacing: 0.2em;
     text-transform: uppercase;
   }
-  :is(.pg-cv-sheet, .pg-mini-browser, .pg-builder, .pg-window, .pg-depths, .pg-depths-page, .pg-checklist) {
+  :is(.pg-browser, .pg-cv-sheet, .pg-station, .pg-checklist) {
     border: 2px solid var(--silk-type);
     border-radius: 0;
     background: var(--silk-ground);
     box-shadow: none;
-    &:hover {
-      box-shadow: none;
-    }
   }
-  :is(.pg-mini-bar, .pg-window-bar) {
+  .pg-browser-bar {
     border-bottom: 2px solid var(--silk-type);
     background: var(--silk-light);
   }
-  .pg-mini-bar > span:not(.pg-mini-address),
-  .pg-window-dots > *,
-  .pg-sk-dot {
+  .pg-browser-dots > * {
     background: var(--silk-type);
   }
-  :is(.pg-mini-address, .pg-window-address, .pg-builder-name input) {
+  :is(.pg-browser-address, .pg-name input, .post-content .pg-become-field, .post-content .pg-become-address) {
     border: 2px solid var(--silk-type);
     border-radius: 0;
     background: var(--silk-ground);
     color: var(--silk-type);
   }
-  :is(.pg-cv-rule, .pg-sk-bar) {
-    border-radius: 0;
-    background: var(--silk-cool);
-    &.is-title {
-      background: var(--silk-type);
+  .pg-draw {
+    stroke: var(--silk-type);
+    stroke-width: 2;
+    .is-soft {
+      stroke: var(--silk-cool);
+    }
+    .is-accent {
+      fill: var(--silk-accent);
+    }
+    .is-accent-line {
+      stroke: var(--silk-accent);
     }
   }
-  .pg-sk-pic {
-    border-radius: 0;
-    background: var(--silk-green);
-    &.is-accent {
-      background: var(--silk-accent);
-    }
+  .pg-station:not(:last-child)::after {
+    background: var(--silk-type);
   }
-  .pg-sk-choice {
-    border-radius: 0;
-    box-shadow: inset 0 0 0 2px var(--silk-type);
-    &.is-picked {
-      background: var(--silk-light);
-      box-shadow: inset 0 0 0 2px var(--silk-type);
-    }
+  .pg-cv-heading {
+    border-bottom-color: var(--silk-type);
   }
-  .post-content .pg-page-empty {
-    border: 2px dashed var(--silk-type);
-    border-radius: 0;
+  .pg-cv-entry.is-focus {
+    border-left: 4px solid var(--silk-accent);
   }
-  .pg-zone {
-    border-radius: 0;
+  // Round three: the step pictures carry their one mark in --pg-accent.
+  .pg-panel {
+    --pg-accent: var(--silk-accent);
   }
-  @for $i from 1 through 3 {
-    .pg-depths:has(#pg-depth-#{$i}:checked) .pg-zone-#{$i} {
-      outline: 2px solid var(--silk-accent);
-    }
-  }
-  // The steps and the depth choices are controls: a dark edge, and the chosen one in solid ink.
-  :is(.pg-builder-steps, .pg-depths-pick) {
+  .pg-copy {
+    border: 2px solid var(--silk-type);
     border-radius: 0;
     background: var(--silk-ground);
-    label,
-    label::before,
-    label > span {
-      border-radius: 0;
-    }
-  }
-  // Hover lays the light ink, and what is printed on it is the dark ink by day and by night.
-  .pg-builder-steps label:hover,
-  .pg-builder-nav button:hover,
-  .pg-copy:hover {
-    background: var(--silk-light);
-    color: var(--silk-dark);
-    span {
-      border-color: var(--silk-dark);
+    color: var(--silk-type);
+    &:hover {
+      background: var(--silk-light);
       color: var(--silk-dark);
     }
   }
-  @for $i from 1 through 4 {
-    .pg-builder:has(#pg-step-#{$i}:checked) .pg-builder-steps label[for="pg-step-#{$i}"] {
-      border-color: var(--silk-type);
-      background: var(--silk-type);
-      color: var(--silk-ground);
-    }
-  }
-  :is(.pg-builder-nav button, .pg-copy) {
-    border: 2px solid var(--silk-type);
-    border-radius: 0;
-    color: var(--silk-type);
-  }
-  // Back and Next are controls: the look's small spaced capitals. Next is the filled one, an ink
-  // block with its label in the paper (it was ink on ink, a box with no word).
-  .pg-builder-nav button {
-    font-family: var(--silk-face);
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-  .pg-builder-nav [data-pg-next]:not(:hover) {
-    background: var(--silk-type);
-    color: var(--silk-ground);
-  }
   // The message already sent: a block of the light ink, cut square.
-  .pg-prompt-text {
+  :is(.pg-prompt-text, .post-content .pg-bubble) {
     border: 2px solid var(--silk-type);
     border-radius: 0;
     background: var(--silk-light);
+    color: var(--silk-dark);
     box-shadow: none;
+    p {
+      color: var(--silk-dark);
+    }
   }
-  :is(.pg-offers, .pg-offers details, .pg-more, .post-content .pg-checklist-foot) {
+  .pg-tick,
+  .pg-tick::after {
+    border-color: var(--silk-accent);
+  }
+  .pg-depths-row img {
+    border: 2px solid var(--silk-type);
+    border-radius: 0;
+  }
+  :is(.pg-offers, .pg-offers details, .pg-more, .post-content .pg-checklist-foot, .post-content .pg-worked) {
     border-color: var(--silk-type);
+  }
+  .pg-404 {
+    border-left-color: var(--silk-type);
   }
   :is(.pg-offers summary::before, .pg-more summary::marker) {
     color: var(--silk-accent);

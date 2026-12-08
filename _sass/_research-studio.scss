@@ -330,7 +330,7 @@
   min-width: 0;
 }
 .blog-post .post-content {
-  line-height: 1.85;
+  // The leading is the reading grid's (_reading-grid.scss), 1.62 since December 8, 2026.
   font-weight: 400;
 }
 .blog-post .post-content h2 {
@@ -455,9 +455,6 @@
   }
   .home-title {
     font-size: clamp(2.7rem, 11.8vw, 3.4rem);
-  }
-  .blog-post .post-content {
-    line-height: 1.8;
   }
   .blog-index .post-list > li {
     padding-block: 1.45rem;

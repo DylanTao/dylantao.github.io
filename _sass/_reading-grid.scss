@@ -213,3 +213,85 @@ $flow: ":is(#markdown-content, #main .post.project-detail > article).reading-flo
     max-width: var(--page-wide);
   }
 }
+
+// The leading of every reading page, set once here (December 8, 2026). It was 1.85 on posts (36 px on
+// 19.6 px type at 1750 wide), and paragraphs fell apart into lines; Sirui's window was compared at
+// 1.85, 1.65 and 1.55, and 1.62 holds a paragraph together while keeping the lines easy to follow.
+// Paragraphs are parted by a little less than a line.
+#{$flow} {
+  line-height: 1.62;
+}
+#{$flow} > p {
+  margin-bottom: 0.9em;
+}
+
+// The title block of a post: the title, a deck that says what the reader gets, one quiet line of
+// facts; the tags wait at the foot ("Filed under").
+.post.blog-post > .post-header {
+  .post-deck {
+    max-width: 34em;
+    margin: 0.85rem 0 0.9rem;
+    color: var(--global-text-color-light);
+    font-size: 1.2em;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.15rem;
+    row-gap: 0.1rem;
+    // On a phone the dots are hidden (_blog.scss); the gap keeps the facts apart.
+    @media (max-width: 576px) {
+      column-gap: 0.7rem;
+    }
+    align-items: baseline;
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+      text-underline-offset: 0.2em;
+      &:hover {
+        color: var(--global-text-color);
+      }
+    }
+  }
+}
+.post.blog-post > .post-filed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  width: auto;
+  max-width: var(--reading-measure);
+  margin: 2.5rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--global-divider-color);
+  color: var(--global-text-color-light);
+  font-family: var(--font-mono);
+  font-size: var(--type-meta);
+  .post-filed-label {
+    margin-right: 0.25rem;
+  }
+  > :is(a, span:not(.post-filed-label)) {
+    display: inline-flex;
+    gap: 0.2rem;
+    align-items: center;
+    min-height: 1.6rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: var(--md-lite-radius-pill, 999px);
+    color: var(--global-text-color-light);
+    text-decoration: none;
+  }
+  > a:hover {
+    color: var(--global-text-color);
+    border-color: color-mix(in srgb, var(--global-text-color) 40%, transparent);
+  }
+  .site-icon {
+    width: 0.85em;
+    height: 0.85em;
+  }
+}

@@ -2,10 +2,11 @@
 layout: post
 title: how to build your own portfolio website
 date: 2026-12-07 12:00:00
-description: One project shown twice, as a CV line and as a picture, and a short path to a website of your own with a free AI agent and GitHub Pages.
+description: A CV tells people what you did. A website shows them. A short path to one of your own, with a free AI agent and GitHub Pages.
 tags: design portfolio gen-ai mentorship career
 categories: guides
 related_posts: false
+sidenotes: true
 blog_nav_pool: personal
 blog_nav_track: research
 blog_nav_stage: 5
@@ -19,125 +20,131 @@ og_image_height: 630
 heuristics_preview: true
 ---
 
-Here is one of my projects, twice. On the left is how my CV shows it. On the right is how my website shows it.
+I say this a lot, to the students I TA and to my research mentee. My mentor [Scott Klemmer](https://d.ucsd.edu/srk/) has a rule for advice you catch yourself repeating: write it up once, where people can find it without you and where your best version of it can keep improving.[^klemmer] So this is that write-up, and it starts with the proof.
 
-<figure class="pg-two-ways reading-wide">
-  <div class="pg-two-ways-cv">
-    <p class="pg-label">On my CV</p>
-    <div class="pg-cv-sheet">
-      <span class="pg-cv-rule" aria-hidden="true"></span>
-      <span class="pg-cv-rule is-short" aria-hidden="true"></span>
-      <p class="pg-cv-entry">Tao, S., Liang, I., Peng, C., Wang, Z., Palani, S., and Dow, S. P. 2025. DesignWeaver: Dimensional Scaffolding for Text-to-Image Product Design. <em>CHI 2025</em>.</p>
-      <span class="pg-cv-rule" aria-hidden="true"></span>
-      <span class="pg-cv-rule is-short" aria-hidden="true"></span>
+Here is one of my projects, twice.
+
+<figure class="pg-two-ways reading-full">
+  <div class="pg-two-ways-panel">
+    <p class="pg-label" id="pg-cv-label">On my CV</p>
+    <div class="pg-cv-sheet" role="group" aria-labelledby="pg-cv-label">
+      <p class="pg-cv-heading">Publications</p>
+      <div class="pg-cv-entry is-neighbour">
+        <span class="pg-cv-year">2026</span>
+        <p><span class="pg-cv-key">W1</span> What Happened and Why? Trace-Guided Micro-Episodes with Elicited User Explanations for Product Iteration. <b>Sirui Tao</b>, William P. McCarthy, Steven P. Dow. <i>Conference on Human Factors in Computing Systems 2026 (Position paper for "Herding CATs: Making Sense of Creative Activity Traces" workshop).</i></p>
+      </div>
+      <div class="pg-cv-entry is-focus">
+        <span class="pg-cv-year">2025</span>
+        <p><span class="pg-cv-key">P4</span> DesignWeaver: Dimensional Scaffolding for Text-to-Image Product Design. <b>Sirui Tao</b>, Ivan Liang, Cindy Peng, Zhiqing Wang, Srishti Palani, and Steven P. Dow. <i>Conference on Human Factors in Computing Systems 2025.</i></p>
+      </div>
+      <div class="pg-cv-entry is-neighbour">
+        <span class="pg-cv-year">2025</span>
+        <p><span class="pg-cv-key">P3</span> HotSpot: Signed Distance Function Optimization with an Asymptotically Sufficient Condition. Zimo Wang, Cheng Wang, Taiki Yoshino, <b>Sirui Tao</b>, Ziyang Fu, and Tzu-Mao Li. <i>Conference on Computer Vision and Pattern Recognition 2025 (Highlight).</i></p>
+      </div>
+      <div class="pg-cv-entry is-neighbour">
+        <span class="pg-cv-year">2023</span>
+        <p><span class="pg-cv-key">P2</span> Physion++: Evaluating Physical Scene Understanding with Objects Consisting of Different Physical Attributes in Humans and Machines. Hsiao-Yu Tung, Mingyu Ding, Zhenfang Chen, <b>Sirui Tao</b>, Vedang Lad, Daniel Bear, Chuang Gan, Josh Tenenbaum, Daniel Yamins, Judith Fan, and Kevin Smith. <i>Proceedings of the Annual Meeting of the Cognitive Science Society 2023 (Poster with abstract).</i></p>
+      </div>
+      <div class="pg-cv-entry is-neighbour">
+        <span class="pg-cv-year">2021</span>
+        <p><span class="pg-cv-key">P1</span> Physion: Evaluating Physical Prediction from Vision in Humans and Machines. Daniel Bear, Elias Wang, Damian Mrowca, Felix Binder, Hsiao-Yu Tung, Pramod RT, Cameron Holdaway, <b>Sirui Tao</b>, Kevin Smith, Fan-Yun Sun, Fei-Fei Li, Nancy Kanwisher, Josh Tenenbaum, Dan Yamins, and Judith Fan. <i>Advances in Neural Information Processing Systems 2021 (NeurIPS Datasets &amp; Benchmarks Track).</i></p>
+      </div>
     </div>
   </div>
-  <div class="pg-two-ways-site">
+  <div class="pg-two-ways-panel">
     <p class="pg-label">On my website</p>
-    <a class="pg-mini-browser" href="{{ '/projects/designweaver/' | relative_url }}">
-      <span class="pg-mini-bar" aria-hidden="true"><span></span><span></span><span></span><span class="pg-mini-address">dylantao.github.io/projects/designweaver</span></span>
-      <img src="{{ '/assets/img/publication_preview/designweaver.png' | relative_url }}" width="2294" height="1298" loading="eager" alt="DesignWeaver at a glance: a design specification document feeds a tag-based prompt box, which fills an image gallery. The title reads Dimensional Scaffolding for Novices.">
+    <a class="pg-browser pg-browser-link pg-site" href="{{ '/projects/designweaver/' | relative_url }}">
+      <span class="pg-browser-bar" aria-hidden="true"><span class="pg-browser-dots"><span></span><span></span><span></span></span><span class="pg-browser-address">dylantao.github.io/projects/designweaver</span></span>
+      <span class="pg-site-head"><span class="pg-site-title">DesignWeaver</span> <span class="pg-site-kicker">CHI 2025 · First author</span></span>
+      <span class="pg-site-picture">{% include figures/designweaver-teaser.svg id="pg-dw" %}</span>
     </a>
   </div>
+  <figcaption><b>Figure 1.</b> The same project. On the left you learn that a paper exists. On the right you see what the tool does.</figcaption>
 </figure>
 
 Read the left one and you learn that a paper exists, who wrote it, and where it appeared. Glance at the right one and you see what it does: a design brief feeds a box of prompt tags, which fills a gallery of product pictures to compare. You did not need to read the title.
 
-That is the case for a portfolio website. A CV tells people what you did. A website shows them, and it shows them faster.
-
-I keep making this case to the students I TA and to my research mentee. My mentor [Scott Klemmer](https://d.ucsd.edu/srk/) has a rule for advice you catch yourself repeating: write it up once, where people can find it without you and where your best version of it can keep improving. So here it is.
+That is the whole argument. The rest of this post is how to get the right-hand side for yourself: why it is worth doing, how the pieces fit, and four steps you can take with a free AI agent.
 
 ## Why a website
 
 Scott once told me that for Cognitive Science students at UC San Diego, one of the biggest obstacles to a full-time job after graduation is simple: they do not have a proper portfolio. For a designer, that is often the first thing anyone asks to see.
 
-It is not only jobs. A master's or Ph.D. committee reads your statement of purpose: a page of words about what you hope to do. A website shows what you have already done, and what you care about.
+It is not only jobs. A master's or Ph.D. committee reads your statement of purpose, a page of words about what you hope to do. A website shows what you have already done, and what you care about.
 
-And it is easier to make one than it has ever been. An AI agent can do most of the typing now. You bring the work and the judgment.
+It used to take code, hosting and patience. Now an AI agent can do most of the typing. You bring the work and the judgment.
 
-There is a second reason, and it is the one I like more. Building a website is a design project in itself. You are the client, and everyone you send the link to is a user. You choose the type, the colors, the order, and, hardest of all, what to leave out. Then you watch it on someone else's phone and see what they actually notice. Nobody else's site will look like yours. Your individuality and creativity are part of the point.
+There is a second reason, and it is the one I like more. Building a website is a design project in itself. You are the designer and the client at once, and everyone you send the link to is a user. You choose the type, the colors, the order, and, hardest of all, what to leave out. Then you watch it on someone else's phone and see what they actually notice. Nobody else's site will look like yours, and that is part of the point.
 
-Donald Schön called this reflection-in-action. You make a move, the material talks back, and you rethink the next move. A portfolio talks back a lot. Halfway through, you may notice that the project you most want to show does not exist yet. That is not the website failing. That is the website doing its job.
+Donald Schön called this reflection-in-action.[^schon] You make a move, the material talks back, and you rethink the next move. A portfolio talks back a lot. Halfway through, you may notice that the project you most want to show does not exist yet. That is not the website failing. That is the website doing its job.
+
+## How it works
+
+Before the steps, the three names you will keep hearing.<span data-pg-name-ask hidden> Type the username you would like, and the picture fills in.</span>
+
+<figure class="pg-machine reading-full" data-pg-machine>
+  <div class="pg-name" data-pg-name hidden>
+    <label for="pg-username">A GitHub username</label>
+    <input id="pg-username" type="text" placeholder="your-username" maxlength="39" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pg-name-help pg-name-private" data-pg-username>
+    <p class="pg-name-help" id="pg-name-help" aria-live="polite" data-pg-name-help>Letters, numbers and single hyphens, up to 39.</p>
+    <p class="pg-name-private" id="pg-name-private">It stays in this page. Nothing is sent anywhere.</p>
+  </div>
+  <ol class="pg-stations">
+    <li class="pg-station">
+      <svg class="pg-draw" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><rect x="4" y="6" width="32" height="20" rx="6"/><path d="M12 26v7l7-7"/><path d="M11 14h18M11 19h11"/><rect x="26" y="20" width="34" height="18" rx="6" class="is-soft"/><path d="M52 38v6l-6-6" class="is-soft"/><path d="M33 27h19M33 32h12" class="is-soft"/></svg>
+      <p class="pg-station-name">You and an agent</p>
+      <p class="pg-station-value">signed in as <b data-pg-user-raw>your-username</b></p>
+      <p class="pg-station-job">write the page</p>
+    </li>
+    <li class="pg-station">
+      <svg class="pg-draw" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M6 10h16l4 5h32v27H6z"/><path d="M14 26h14M14 32h20"/><circle cx="47" cy="24" r="2.2"/><circle cx="47" cy="35" r="2.2"/><path d="M47 26.5v6"/></svg>
+      <p class="pg-station-name">A repository</p>
+      <p class="pg-station-value"><code class="pg-unit"><span data-pg-user>your-username</span>.github.io</code></p>
+      <p class="pg-station-job">keeps your files and every change</p>
+    </li>
+    <li class="pg-station">
+      <svg class="pg-draw" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="30" rx="3"/><path d="M11 16h10M11 21h10M11 26h6"/><path d="M30 23h8m-3-3 3 3-3 3"/><rect x="42" y="17" width="18" height="11" rx="5.5" class="is-accent-line"/><circle cx="54.5" cy="22.5" r="3.2" class="is-accent"/></svg>
+      <p class="pg-station-name">GitHub Pages</p>
+      <p class="pg-station-value">publishes <code class="pg-unit"><span data-pg-user>your-username</span>.github.io</code></p>
+      <p class="pg-station-job">turns the files into a website, free</p>
+    </li>
+    <li class="pg-station">
+      <svg class="pg-draw" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><rect x="4" y="6" width="56" height="36" rx="5"/><path d="M4 15h56"/><circle cx="10" cy="10.5" r="1.3"/><circle cx="15" cy="10.5" r="1.3"/><path d="M12 25h20M12 31h13"/><circle cx="47" cy="29" r="7"/><path d="M40 29h14M47 22c2.8 3.5 2.8 10.5 0 14M47 22c-2.8 3.5-2.8 10.5 0 14"/></svg>
+      <p class="pg-station-name">Your address</p>
+      <p class="pg-station-value"><code class="pg-unit">https://<span data-pg-user>your-username</span>.github.io</code></p>
+      <p class="pg-station-job">anyone can open it</p>
+    </li>
+  </ol>
+  <figcaption><b>Figure 2.</b> The whole machine. Once it is set up, you only work in the first box.</figcaption>
+</figure>
+
+An **agent** is an AI assistant that explains each step and, if it runs on your laptop, writes the files for you. **GitHub** is a site that keeps your files and remembers every change, so you can always go back. **GitHub Pages** is a free switch on GitHub that turns those files into a website at your own address.
+
+That is all of it. If something goes wrong later, it went wrong in one of these four boxes, and your agent can tell you which.
 
 ## How to build one
 
 Four steps. The first three put a page online. The fourth is the one you keep coming back to.
 
-Type the username you want, then step through to watch your page grow.
-
-<figure class="pg-builder reading-wide" data-pg-builder>
-  <div class="pg-builder-name">
-    <label for="pg-username">Your GitHub username</label>
-    <input id="pg-username" type="text" placeholder="your-username" maxlength="39" autocomplete="off" autocapitalize="off" spellcheck="false" data-pg-username>
-    <p class="pg-builder-private">It stays in this page. Nothing is sent anywhere.</p>
-  </div>
-  <fieldset class="pg-builder-steps">
-    <legend>Step</legend>
-    <input type="radio" name="pg-step" id="pg-step-1" value="1" checked>
-    <label for="pg-step-1"><span aria-hidden="true">1</span> An agent</label>
-    <input type="radio" name="pg-step" id="pg-step-2" value="2">
-    <label for="pg-step-2"><span aria-hidden="true">2</span> An account</label>
-    <input type="radio" name="pg-step" id="pg-step-3" value="3">
-    <label for="pg-step-3"><span aria-hidden="true">3</span> A first page</label>
-    <input type="radio" name="pg-step" id="pg-step-4" value="4">
-    <label for="pg-step-4"><span aria-hidden="true">4</span> A story</label>
-  </fieldset>
-  <div class="pg-window">
-    <div class="pg-window-bar" aria-hidden="true">
-      <span class="pg-window-dots"><span></span><span></span><span></span></span>
-      <span class="pg-window-address">https://<b data-pg-user>your-username</b>.github.io</span>
-    </div>
-    <div class="pg-window-page">
-      <div class="pg-page pg-page-1">
-        <p class="pg-page-empty">No address yet. First, find a helper.</p>
-      </div>
-      <div class="pg-page pg-page-2">
-        <p class="pg-page-empty">This address is yours. Nothing lives here yet.</p>
-      </div>
-      <div class="pg-page pg-page-3">
-        <p class="pg-page-name" data-pg-user>your-username</p>
-        <p class="pg-page-line">I design things that help people ____.</p>
-      </div>
-      <div class="pg-page pg-page-4">
-        <div class="pg-page-head">
-          <p class="pg-page-name" data-pg-user>your-username</p>
-          <p class="pg-page-line">I design things that help people ____.</p>
-        </div>
-        <div class="pg-page-project">
-          <svg class="pg-page-picture" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
-            <rect x="0" y="0" width="160" height="96" rx="6" />
-            <circle cx="122" cy="28" r="12" />
-            <path d="M0 96 L46 46 L78 74 L104 52 L160 96 Z" />
-          </svg>
-          <div class="pg-page-story">
-            <p class="pg-page-title">Your best project</p>
-            <p>What it lets someone do, in one line.</p>
-            <p>The problem, what you tried, what you chose and why, and what happened.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="pg-builder-notes" aria-live="polite">
-    <p class="pg-note pg-note-1"><strong>1. An agent.</strong> Nothing online yet. You find a helper that will walk you through the rest.</p>
-    <p class="pg-note pg-note-2"><strong>2. An account.</strong> Your GitHub username becomes your address. The page is still empty.</p>
-    <p class="pg-note pg-note-3"><strong>3. A first page.</strong> Your name and one line, live on the web for free.</p>
-    <p class="pg-note pg-note-4"><strong>4. A story.</strong> One project, shown first with a picture, then told: what you chose and why.</p>
-  </div>
-  <div class="pg-builder-nav" data-pg-nav hidden>
-    <button type="button" data-pg-prev>{% include icon.liquid name='arrow-left' %} Back</button>
-    <button type="button" data-pg-next>Next {% include icon.liquid name='arrow-right' %}</button>
-  </div>
-</figure>
-
-Under each step below is one message you can send your agent. Copy it, fill in the blanks, and let the agent lead you through the details.
+Each step has one message you can send your agent as it is. Copy it, fill in the blanks, and let the agent lead you through the details. Each step also says what you should see when it has worked.
 
 ### 1. Get an AI agent {#get-an-agent}
+
+<figure class="pg-panel" aria-labelledby="pg-panel-1-caption">
+  <div class="pg-browser pg-chat">
+    <span class="pg-browser-bar" aria-hidden="true"><span class="pg-browser-dots"><span></span><span></span><span></span></span><span class="pg-browser-address">Your agent</span></span>
+    <div class="pg-panel-page">
+      <p class="pg-bubble is-you">I want to build a personal portfolio website and publish it for free with GitHub Pages. Go one step at a time.</p>
+      <p class="pg-bubble is-agent">Happy to. First, make a free GitHub account. Tell me when it is done.</p>
+    </div>
+  </div>
+  <figcaption id="pg-panel-1-caption"><b>Step 1.</b> Your first message, sent. The agent answers with a first step and waits.</figcaption>
+</figure>
 
 You do not need to pay to start. Any chat assistant can talk you through these steps. An agent that works on your laptop, such as Claude Code, Codex, Antigravity, or Copilot in VS Code, can also write and edit the files for you, which makes step four much faster. Your university may also give you one through your school account.
 
 <div class="pg-offers">
-  <p class="pg-offers-head">What students could get when I checked on December 7, 2026. Offers change often, so read the official page before you sign up.</p>
+  <p class="pg-offers-head">What students could get when I checked on December 8, 2026. Offers change often, so read the official page before you sign up.</p>
   <details>
     <summary><b>Gemini</b> · Google AI Pro free for a year</summary>
     <p>For eligible U.S. college students who are 18 or older. Redeem by December 31, 2026. It asks for a payment method and costs $19.99 a month after the year unless you cancel. <a href="https://gemini.google/students/">Official page</a></p>
@@ -161,85 +168,133 @@ You do not need to pay to start. Any chat assistant can talk you through these s
 </div>
 
 <div class="pg-prompt" data-pg-prompt>
-  <p class="pg-prompt-who">Say to your agent</p>
+  <p class="pg-prompt-who">You, to your agent</p>
   <div class="pg-prompt-text"><p>I want to build a personal portfolio website and publish it for free with GitHub Pages. I have not done this before. Go one step at a time, explain each step in plain words, and wait for me to say "done" before the next.</p></div>
-  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy</span></button>
+  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy message</span></button>
 </div>
 
+<p class="pg-worked"><span class="pg-tick" aria-hidden="true"></span><span><b>You will know it worked when</b> the agent answers with a first step and stops to wait for you.</span></p>
+
 ### 2. Make a GitHub account {#make-a-github-account}
+
+<figure class="pg-panel" aria-labelledby="pg-panel-2-caption">
+  <div class="pg-browser pg-become">
+    <span class="pg-browser-bar" aria-hidden="true"><span class="pg-browser-dots"><span></span><span></span><span></span></span><span class="pg-browser-address">github.com/signup</span></span>
+    <div class="pg-panel-page">
+      <p class="pg-become-label">Username</p>
+      <p class="pg-become-field" data-pg-user-raw>your-username</p>
+      <svg class="pg-draw pg-become-arrow" viewBox="0 0 24 36" aria-hidden="true" focusable="false"><path class="is-accent-line" d="M12 4v26m-7-7 7 7 7-7"/></svg>
+      <p class="pg-become-address">https://<b data-pg-user>your-username</b>.github.io</p>
+    </div>
+  </div>
+  <figcaption id="pg-panel-2-caption"><b>Step 2.</b> Your username becomes your address.</figcaption>
+</figure>
 
 Sign up at [github.com](https://github.com/). Choose your username with care, because it becomes your address: <code>https://<span data-pg-user>your-username</span>.github.io</code>. You will put it on your CV, so pick one you would be happy to say out loud. If you are a student, apply for [GitHub Education](https://github.com/education/students) with your school email. It is free, and it adds GitHub Pro and Copilot.
 
 <div class="pg-prompt" data-pg-prompt>
-  <p class="pg-prompt-who">Say to your agent</p>
-  <div class="pg-prompt-text"><p>Help me choose a GitHub username. It will become my web address, https://username.github.io, so I want something short that I would be happy to put on my CV. My name is ____.</p></div>
-  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy</span></button>
+  <p class="pg-prompt-who">You, to your agent</p>
+  <div class="pg-prompt-text"><p>Help me choose a GitHub username. It will become my web address, https://username.github.io, so I want something short that I would be happy to put on my CV. My name is <span class="pg-slot" data-pg-slot="your name">your name</span>.</p></div>
+  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy message</span></button>
 </div>
+
+<p class="pg-worked"><span class="pg-tick" aria-hidden="true"></span><span><b>You will know it worked when</b> <code>github.com/<span data-pg-user>your-username</span></code> opens your profile, still empty.</span></p>
 
 ### 3. Put a first page online {#put-a-first-page-online}
 
-GitHub Pages hosts a website for free, straight from a GitHub repository. GitHub's own tutorial, [Creating a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site), is clear, and it is worth giving the same link to your agent so it knows exactly what you are trying to do.
+<figure class="pg-panel" aria-labelledby="pg-panel-3-caption">
+  <div class="pg-browser pg-live">
+    <span class="pg-browser-bar" aria-hidden="true"><span class="pg-browser-dots"><span></span><span></span><span></span></span><span class="pg-browser-address is-live"><span class="pg-live-dot"></span>https://<b data-pg-user>your-username</b>.github.io</span></span>
+    <div class="pg-panel-page pg-first-page">
+      <p class="pg-page-name" data-pg-user-raw>your-username</p>
+      <p class="pg-page-line">I design things that help people <span class="pg-slot-mark">____</span>.</p>
+    </div>
+  </div>
+  <figcaption id="pg-panel-3-caption"><b>Step 3.</b> Your name and one line, live on the web.</figcaption>
+</figure>
 
-The short version: make a public repository named <code><span data-pg-user>your-username</span>.github.io</code>, add a page called `index.md` or `index.html`, choose where it publishes from under Settings, then Pages, and wait up to ten minutes. Then open your own address. The first time feels great.
+GitHub Pages hosts a website for free, straight from a repository, which is GitHub's word for a project folder. GitHub's own tutorial, [Creating a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site), is clear, and it is worth giving the same link to your agent so it knows exactly what you are trying to do.
+
+The short version: make a public repository named <code><span data-pg-user>your-username</span>.github.io</code>, add a page called `index.md` or `index.html`, choose where it publishes from under Settings, then Pages, and wait. GitHub says it can take up to ten minutes.
 
 <div class="pg-prompt" data-pg-prompt>
-  <p class="pg-prompt-who">Say to your agent</p>
+  <p class="pg-prompt-who">You, to your agent</p>
   <div class="pg-prompt-text"><p>My GitHub username is <span data-pg-user>your-username</span>. Using GitHub's tutorial, https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site, help me make a public repository named <span data-pg-user>your-username</span>.github.io with one page: my name and one line about what I make. Then help me turn on GitHub Pages and check that https://<span data-pg-user>your-username</span>.github.io works.</p></div>
-  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy</span></button>
+  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy message</span></button>
 </div>
+
+<p class="pg-worked"><span class="pg-tick" aria-hidden="true"></span><span><b>You will know it worked when</b> you open <code>https://<span data-pg-user>your-username</span>.github.io</code> and see your own name. The first time feels great.</span></p>
+
+<details class="pg-404">
+  <summary>If you see a 404 page instead</summary>
+  <p>Nothing is broken, and you did nothing wrong. It is almost always one of these small things:</p>
+  <ul>
+    <li><b>The minutes.</b> A change can take up to ten minutes to publish. Wait, then reload.</li>
+    <li><b>The name.</b> The repository is named exactly <code><span data-pg-user>your-username</span>.github.io</code>, with your own username.</li>
+    <li><b>The first page.</b> A file named <code>index.html</code> or <code>index.md</code> sits at the top of the repository, not in a folder, and in lower case: <code>Index.html</code> will not work.</li>
+    <li><b>The switch.</b> Under Settings, then Pages, the site publishes from your main branch.</li>
+    <li><b>Public.</b> On a free account the repository has to be public.</li>
+  </ul>
+  <p>Paste the address and what you see to your agent and ask it to check these. GitHub keeps the full list in <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites">Troubleshooting 404 errors for GitHub Pages sites</a>.</p>
+</details>
 
 ### 4. Tell your story, then keep revising {#tell-your-story}
 
-Now imagine someone opening your link. They will not read it the way you wrote it, top to bottom. Most visitors give a page a few seconds. Some give it half a minute. A few, often the ones deciding, give it five minutes. Plan for all three.
-
-<figure class="pg-depths reading-wide" data-pg-depths>
-  <fieldset class="pg-depths-pick">
-    <legend>A visitor who stays for</legend>
-    <input type="radio" name="pg-depth" id="pg-depth-1" value="1" checked>
-    <label for="pg-depth-1">5 seconds</label>
-    <input type="radio" name="pg-depth" id="pg-depth-2" value="2">
-    <label for="pg-depth-2">30 seconds</label>
-    <input type="radio" name="pg-depth" id="pg-depth-3" value="3">
-    <label for="pg-depth-3">5 minutes</label>
-  </fieldset>
-  <div class="pg-depths-view">
-    <div class="pg-depths-page" aria-hidden="true">
-      <div class="pg-zone pg-zone-1">
-        <span class="pg-sk-dot"></span>
-        <span class="pg-sk-lines"><span class="pg-sk-bar is-title"></span><span class="pg-sk-bar"></span></span>
-        <span class="pg-sk-pic is-accent"></span>
-      </div>
-      <div class="pg-zone pg-zone-2">
-        <span class="pg-sk-card"><span class="pg-sk-pic is-accent"></span><span class="pg-sk-bar"></span></span>
-        <span class="pg-sk-card"><span class="pg-sk-pic"></span><span class="pg-sk-bar"></span></span>
-        <span class="pg-sk-card"><span class="pg-sk-pic"></span><span class="pg-sk-bar"></span></span>
-      </div>
-      <div class="pg-zone pg-zone-3">
-        <span class="pg-sk-pic is-accent is-wide"></span>
-        <span class="pg-sk-text"><span class="pg-sk-bar is-title"></span><span class="pg-sk-bar"></span><span class="pg-sk-bar"></span><span class="pg-sk-bar is-short"></span></span>
-        <span class="pg-sk-choices"><span class="pg-sk-choice"></span><span class="pg-sk-choice is-picked"></span><span class="pg-sk-choice"></span></span>
+<figure class="pg-panel" aria-labelledby="pg-panel-4-caption">
+  <div class="pg-browser">
+    <span class="pg-browser-bar" aria-hidden="true"><span class="pg-browser-dots"><span></span><span></span><span></span></span><span class="pg-browser-address">https://<b data-pg-user>your-username</b>.github.io</span></span>
+    <div class="pg-panel-page pg-story-page">
+      <p class="pg-page-name is-small" data-pg-user-raw>your-username</p>
+      <div class="pg-story">
+        <svg class="pg-draw pg-story-picture" viewBox="0 0 160 112" aria-hidden="true" focusable="false"><rect x="2" y="2" width="156" height="108" rx="7"/><path class="is-soft" d="M34 94h92"/><rect x="63" y="18" width="34" height="30" rx="5"/><path d="M68 48v13M92 48v13M60 62l-5 32M100 62l5 32M70 62l-1.5 22M90 62l1.5 22"/><path class="is-accent-line is-thick" d="M55 61h50"/></svg>
+        <div class="pg-story-text">
+          <p class="pg-story-title">Your best project</p>
+          <p>What it lets someone do, in one line.</p>
+          <p class="is-faint">The problem, what you tried, what you chose and why.</p>
+        </div>
       </div>
     </div>
-    <ol class="pg-depths-notes">
-      <li class="pg-depth-note-1"><strong>5 seconds:</strong> who you are, what you make, and what you care about, in one line and one picture. Mine says I make AI tools that sharpen design judgment.</li>
-      <li class="pg-depth-note-2"><strong>30 seconds:</strong> two or three projects, each with a picture and a line on what it lets someone do. Your best work, not all of it.</li>
-      <li class="pg-depth-note-3"><strong>5 minutes:</strong> one project opened up: the problem, what you tried, what you chose and why, and what happened.</li>
-    </ol>
   </div>
-  <figcaption>One page, read three ways. Everyone gets the top. The careful reader decides at the bottom.</figcaption>
+  <figcaption id="pg-panel-4-caption"><b>Step 4.</b> One project, picture first, then the story.</figcaption>
 </figure>
 
+Now imagine someone opening your link. They will not read it the way you wrote it, top to bottom. Most visitors give a page a few seconds. Some give it half a minute. A few, often the ones deciding, give it five minutes. Plan for all three.
+
 Jakob Nielsen [makes the point about that last depth well](https://www.linkedin.com/posts/jakobnielsenphd_ux-designportfolio-careeradvice-share-7521466299072462848-Dt2u/): let people see the decisions behind a result, not only the result.
+
+<figure class="pg-depths reading-full">
+  <ol class="pg-depths-row">
+    <li>
+      <img src="{{ '/assets/img/portfolio-post/read-5-seconds.webp' | relative_url }}" width="2200" height="1150" loading="lazy" data-zoomable alt="The top of Sirui's homepage: the line Making AI tools that sharpen design judgment, a short paragraph, three buttons, and his portrait.">
+      <p><b>5 seconds.</b> Who you are, what you make, and what you care about, in one line and one picture. Mine says I make AI tools that sharpen design judgment.</p>
+    </li>
+    <li>
+      <img src="{{ '/assets/img/portfolio-post/read-30-seconds.webp' | relative_url }}" width="2072" height="1226" loading="lazy" data-zoomable alt="Further down the homepage, Papers worth opening first: DesignWeaver and HotSpot, each with a picture, its title, its authors and one line on when it helps.">
+      <p><b>30 seconds.</b> Two or three projects, each with a picture and a line on what it lets someone do. Your best work, not all of it.</p>
+    </li>
+    <li>
+      <img src="{{ '/assets/img/portfolio-post/read-5-minutes.webp' | relative_url }}" width="2200" height="1100" loading="lazy" data-zoomable alt="Inside the DesignWeaver case study, A decision in the interface: the tool's screen, with its prompt box, dimension tags and image gallery, beside three short notes on what was chosen and why.">
+      <p><b>5 minutes.</b> One project opened up: the problem, what you tried, what you chose and why, and what happened.</p>
+    </li>
+  </ol>
+  <figcaption markdown="span"><b>Figure 3.</b> My own site, read three ways (captured December 8, 2026). Everyone gets the top.[^nielsen-time] The careful reader decides at the bottom.<span data-pg-zoom-hint hidden> Click a picture, or press Enter on it, to see it whole.</span></figcaption>
+</figure>
+
+Don Norman has a test for a door: you should be able to tell how to open it without a sign.[^norman] (It is in _The Design of Everyday Things_, the Yellow Book. [Mine is signed]({{ '/blog/2026/don-norman-design-lab-talk/' | relative_url }}).) A homepage has the same test. Can a stranger tell what you make without opening the About page? If they cannot, do not add a sign. Fix the door.
+
+This post is built the same way. The pictures and their captions are the thirty-second version.
 
 Then improve the site in small loops. The loop I used to [redesign this site with an AI coding agent]({{ '/blog/2026/website-redesign-ai-agent/' | relative_url }}) still works. Say what a rushed visitor should understand. Ask the agent for a plan before it writes code. Change one thing. Look at it on a laptop and on a phone. Remove what does not earn its place. Then write what you learned into a small markdown file of design rules, and give that file to your agent next time. Mine is in the resources below.
 
 <div class="pg-prompt" data-pg-prompt>
-  <p class="pg-prompt-who">Say to your agent</p>
-  <div class="pg-prompt-text"><p>Read this guide first: {{ '/assets/guides/portfolio-website-agent-guide.md' | absolute_url }}. Then help me plan my homepage for three kinds of visit: what someone should take away in five seconds, in thirty seconds, and in five minutes. My best projects are ____ and ____. Ask me questions before you write any code.</p></div>
-  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy</span></button>
+  <p class="pg-prompt-who">You, to your agent</p>
+  <div class="pg-prompt-text"><p>Read this guide first: {{ '/assets/guides/portfolio-website-agent-guide.md' | absolute_url }}. Then help me plan my homepage for three kinds of visit: what someone should take away in five seconds, in thirty seconds, and in five minutes. My best projects are <span class="pg-slot" data-pg-slot="project one">project one</span> and <span class="pg-slot" data-pg-slot="project two">project two</span>. Ask me questions before you write any code.</p></div>
+  <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy message</span></button>
 </div>
 
-Use my website as a reference, not a costume. It started from [al-folio](https://github.com/alshedivat/al-folio), a free, open-source Jekyll theme for academic websites, and [its code is public](https://github.com/DylanTao/dylantao.github.io). Borrow structure and tricks freely, and credit where they came from. Keep the words, projects, pictures, and voice your own. Here is a quick test: put someone else's name on your homepage. If nothing looks wrong, it is not yours yet. (I borrowed that test from two design skills for coding agents, Hallmark and Taste Skill.)
+<p class="pg-worked"><span class="pg-tick" aria-hidden="true"></span><span><b>You will know it is working when</b> a friend opens the link and tells you what you make before you tell them.</span></p>
+
+Use my website as a reference, not a costume. It started from [al-folio](https://github.com/alshedivat/al-folio), a free, open-source Jekyll theme for academic websites, and [its code is public](https://github.com/DylanTao/dylantao.github.io). Borrow structure and tricks freely, and credit where they came from. Keep the words, projects, pictures, and voice your own. Here is a quick test: put someone else's name on your homepage. If nothing looks wrong, it is not yours yet.[^swap-test]
 
 <figure class="pg-checklist" data-pg-checklist>
   <figcaption>Before you close this tab</figcaption>
@@ -262,7 +317,7 @@ Everything here is a plain link or a plain markdown file, so you can read it you
 - **[My website design heuristics]({{ '/WEBSITE_DESIGN_HEURISTICS.md' | relative_url }})**: the living file of design rules I use with agents on this site. You can preview it below.
 - **[GitHub Pages documentation](https://docs.github.com/en/pages)** and **[al-folio](https://github.com/alshedivat/al-folio)**.
 
-{% include heuristics_preview.liquid title='Preview my design heuristics' intro='The same living markdown file I give my own agents. Copy it, download it, or point your agent at the source.' id_prefix='portfolio-heuristics' %}
+{% include heuristics_preview.liquid title='Preview my design heuristics' intro='The same living markdown file I give my own agents. Copy it, download it, or point your agent at the source.' id_prefix='portfolio-heuristics' collapsed=true %}
 
 <details class="pg-more" markdown="1">
 <summary>Design skills for coding agents, seven I read this month</summary>
@@ -296,8 +351,18 @@ They change every week, so look at what is new.
 - [Science communication is kindness]({{ '/blog/2026/science-communication-is-kindness/' | relative_url }}), on explaining your work so people outside your field understand it.
 - [What I learned redesigning my website with an AI coding agent]({{ '/blog/2026/website-redesign-ai-agent/' | relative_url }}), the longer story behind this site.
 
-If this helps you build one, I would love to see it.
+If this helps you build one, send me the link. I would love to see it.
 
-_First written on December 7, 2026, and rewritten on December 8. I will keep updating it as the tools and my advice change._
+_First written on December 7, 2026, and rewritten twice on December 8. The student offers and GitHub's steps were checked against their official pages on December 8. I will keep updating it as the tools and my advice change._
+
+[^klemmer]: [Scott Klemmer's page](https://d.ucsd.edu/srk/) at the UC San Diego Design Lab.
+
+[^schon]: Donald A. Schön, _The Reflective Practitioner: How Professionals Think in Action_ (1983).
+
+[^nielsen-time]: Jakob Nielsen, [How Long Do Users Stay on Web Pages?](https://www.nngroup.com/articles/how-long-do-users-stay-on-web-pages/) (Nielsen Norman Group, 2011): most visits are short, and the first ten seconds decide whether people stay.
+
+[^norman]: Don Norman, _The Design of Everyday Things_ (revised and expanded edition, 2013), chapter 1, on doors that need a sign to say push or pull. Paraphrased.
+
+[^swap-test]: I borrowed that test from two design skills for coding agents, [Hallmark](https://github.com/Nutlope/hallmark) and [Taste Skill](https://github.com/Leonxlnx/taste-skill).
 
 <script type="module" src="{{ '/assets/js/post-portfolio-guide.mjs' | relative_url | bust_file_cache }}"></script>

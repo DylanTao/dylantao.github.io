@@ -2,7 +2,8 @@
   The chapter rail (December 8, 2026): an empty nav that assets/js/chapter-rail.mjs fills with one
   link per h2 of `source` (a CSS selector for the reading body). It stays hidden when the page has
   fewer than two sections or no script runs; the headings are still there to read.
-  Parameters: source (required), label (default "Chapters"). A page with reading_aid: false has none.
+  Parameters: source (required), label (default "Chapters"), early (a margin rail that shows from
+  the top of the page; posts use it). A page with reading_aid: false has none.
 {% endcomment %}
 {% unless page.reading_aid == false %}
   <nav
@@ -10,6 +11,9 @@
     aria-label="{{ include.label | default: 'Chapters' }}"
     data-chapter-rail
     data-chapter-source="{{ include.source }}"
+    {% if include.early %}
+      data-chapter-early="true"
+    {% endif %}
     hidden
   ></nav>
   <script type="module" src="{{ '/assets/js/chapter-rail.mjs' | relative_url | bust_file_cache }}"></script>

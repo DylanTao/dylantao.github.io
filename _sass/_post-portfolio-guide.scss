@@ -1,62 +1,110 @@
-// The portfolio post (/blog/2026/build-your-portfolio-website/), rewritten on 2026-12-08. Its pictures
-// do what the post argues a website does: show before they tell. In order down the page:
-//   .pg-two-ways  one project as a CV line and as a picture in a browser (the opening move);
-//   .pg-builder   a browser at the reader's own address whose page grows through the four steps;
-//   .pg-prompt    one message to send an agent, drawn as a sent message with a copy button;
-//   .pg-offers    the dated student offers as a compact list whose details open;
-//   .pg-depths    one portfolio page seen at five seconds, thirty seconds and five minutes;
-//   .pg-checklist six ticks for the first sitting, kept in the reader's browser.
-// The steps and depths are radio buttons, so they work by keyboard and without scripts; the module
-// assets/js/post-portfolio-guide.mjs only adds the typed username, Back and Next, copying and the
-// saved ticks. Every colour is a theme token, so the pictures follow the hour, the theme and the looks.
-// Motion is a short spring on opacity and position, and stops for reduced motion and Pause motion.
+// The portfolio post (/blog/2026/build-your-portfolio-website/), round two (December 8, 2026), told the
+// way Don Norman would tell it: the claim, the proof, the whole machine, then each step with its
+// picture beside it and a line that says what you should see. In order down the page:
+//   .pg-two-ways  Figure 1: one project as three real CV entries and as its project page, whose picture
+//                 is the site's own vector teaser (_includes/figures/designweaver-teaser.svg);
+//   .pg-machine   Figure 2: the four boxes (you and an agent, repository, Pages, address), with the
+//                 reader's username live in them;
+//   .pg-panel     the four step pictures, a comic strip of the page growing. From 1280px each hangs in
+//                 the empty left margin beside its step; below that it sits under the step's heading;
+//   .pg-prompt    a message to send an agent, drawn as a message, with one Copy message button;
+//   .pg-worked    "You will know it worked when", with a tick; .pg-404 what a 404 means;
+//   .pg-depths    Figure 3: three real captures of the site, read for 5 seconds, 30 and 5 minutes,
+//                 each cropped to what its sentence names, large, and opened whole by the site's zoom;
+//   .pg-offers, .pg-checklist, .pg-more as in round one.
+// Every picture is drawn in the page, so it shows without scripts; the module
+// assets/js/post-portfolio-guide.mjs only adds the username, copying and the saved ticks. Every colour
+// is a theme token, so the pictures follow the hour, the theme and the looks; the one accent is the
+// brand orange, used once per figure. Round one's stepper and wireframe depths are archived in
+// artwork/concepts/looks/2026-12-08-portfolio-post-norman/code/.
 
-// The wide figures (.reading-wide) take their width and centring from the reading grid (_reading-grid.scss).
+$pg-line: color-mix(in srgb, var(--global-text-color) 62%, transparent);
 
-.blog-post #markdown-content > :is(.pg-two-ways, .pg-builder, .pg-depths) {
-  margin-top: 1.75rem;
-  margin-bottom: 2rem;
+// Figures: the reading grid sets their track; this sets their breathing room and their captions.
+.blog-post #markdown-content > :is(.pg-two-ways, .pg-machine, .pg-depths) {
+  margin-top: 2.25rem;
+  margin-bottom: 2.25rem;
 }
 
-// Blocks that belong to the running text keep the prose measure.
-.blog-post #markdown-content > :is(.pg-prompt, .pg-offers, .pg-checklist, .pg-more) {
+.blog-post #markdown-content > :is(.pg-prompt, .pg-offers, .pg-checklist, .pg-more, .pg-worked, .pg-404) {
   max-width: var(--measure-prose);
   margin-right: auto;
   margin-left: auto;
 }
 
-// Shared small label in the brand's mono.
+.blog-post .post-content :is(.pg-two-ways, .pg-machine, .pg-panel, .pg-depths) > figcaption {
+  max-width: 44rem;
+  margin-top: 0.85rem;
+  color: var(--global-text-color-light);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  text-align: left;
+
+  b {
+    color: var(--global-text-color);
+    font-weight: 600;
+  }
+
+  [data-pg-zoom-hint] {
+    color: inherit;
+  }
+}
+
 .blog-post .post-content .pg-label {
-  margin: 0 0 0.55rem;
-  color: var(--md-lite-ink-accent, var(--global-theme-color));
+  margin: 0 0 0.5rem;
+  color: var(--global-text-color-light);
   font-family: var(--font-mono);
   font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-// A browser's top bar: three quiet dots and an address pill. Used by the opening figure and the builder.
-@mixin pg-bar {
+// A browser, drawn: a bar with three quiet dots and an address, over a page.
+.pg-browser {
   display: flex;
-  gap: 0.35rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  text-decoration: none;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+}
+
+.pg-browser-bar {
+  display: flex;
+  gap: 0.5rem;
   align-items: center;
   padding: 0.45rem 0.6rem;
   border-bottom: 1px solid var(--md-lite-card-border, var(--global-divider-color));
   background: var(--md-lite-surface-container, var(--global-card-bg-color));
 }
 
-@mixin pg-dot {
-  width: 0.5rem;
-  height: 0.5rem;
+.pg-browser-dots {
+  display: flex;
   flex: none;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--global-text-color) 18%, transparent);
+  gap: 0.3rem;
+
+  > span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--global-text-color) 18%, transparent);
+  }
 }
 
-@mixin pg-address {
+.pg-browser-address {
+  flex: 1;
   min-width: 0;
-  margin-left: 0.4rem;
-  padding: 0.15rem 0.65rem;
+  padding: 0.12rem 0.65rem;
   overflow: hidden;
   border-radius: var(--md-lite-radius-pill, 999px);
   background: var(--global-bg-color);
@@ -66,116 +114,208 @@
   line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
 
-// 1. The opening: one project, twice.
-.pg-two-ways {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 1.1rem;
-  align-items: stretch;
-
-  > div {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  b {
+    color: var(--global-text-color);
+    font-weight: 600;
   }
 }
 
-.pg-cv-sheet {
-  display: grid;
-  flex: 1;
-  align-content: center;
-  gap: 0.6rem;
-  padding: 1.1rem 1.15rem;
-  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
-  border-radius: var(--md-lite-radius-md, 0.72rem);
-  background: var(--md-lite-card-bg, var(--global-card-bg-color));
-}
+.pg-browser-link {
+  transition: border-color 200ms ease;
 
-.pg-cv-rule {
-  display: block;
-  height: 0.42rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--global-text-color) 11%, transparent);
-
-  &.is-short {
-    width: 64%;
-  }
-}
-
-.blog-post .post-content .pg-cv-entry {
-  margin: 0.35rem 0;
-  color: var(--global-text-color);
-  font-size: var(--type-meta);
-  line-height: 1.55;
-}
-
-.pg-mini-browser {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
-  border-radius: var(--md-lite-radius-md, 0.72rem);
-  background: #fff;
-  box-shadow: var(--md-lite-elevation-1, none);
-  text-decoration: none;
-  transition:
-    box-shadow var(--spring-confident-duration, 480ms) var(--spring-confident, ease),
-    translate var(--spring-confident-duration, 480ms) var(--spring-confident, ease);
-
-  &:hover,
-  &:focus-visible {
-    translate: 0 -2px;
-    box-shadow: var(--md-lite-elevation-2, var(--md-lite-elevation-1, none));
+  &:hover {
+    border-color: color-mix(in srgb, var(--global-text-color) 40%, transparent);
   }
 
   &:focus-visible {
     outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
     outline-offset: 3px;
   }
+}
 
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin: auto 0;
+// Line drawings in the site's own hand: one weight, round ends, the text colour; one orange mark.
+.pg-draw {
+  display: block;
+  fill: none;
+  stroke: $pg-line;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .is-soft {
+    stroke: color-mix(in srgb, var(--global-text-color) 34%, transparent);
+  }
+
+  .is-accent {
+    fill: rgb(var(--global-brand-orange-rgb));
+    stroke: none;
+  }
+
+  .is-accent-line {
+    stroke: rgb(var(--global-brand-orange-rgb));
   }
 }
 
-.pg-mini-bar {
-  @include pg-bar;
-
-  > span:not(.pg-mini-address) {
-    @include pg-dot;
-  }
-}
-
-.pg-mini-address {
-  @include pg-address;
-}
-
-// 2. The builder: the reader's own address, growing through the four steps.
-.pg-builder {
+// Figure 1. The same project twice: a CV sheet set like the real one, and the real project page.
+.pg-two-ways {
   display: grid;
-  grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.5fr);
-  grid-template-areas:
-    "name window"
-    "steps window"
-    "notes window"
-    "nav window";
-  grid-template-rows: auto auto 1fr auto;
-  column-gap: 1.4rem;
-  row-gap: 0.9rem;
-  padding: 1.1rem;
-  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
-  border-radius: var(--md-lite-radius-lg, 0.95rem);
-  background: var(--md-lite-card-bg, var(--global-card-bg-color));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1.25rem;
+
+  > figcaption {
+    grid-column: 1 / -1;
+  }
 }
 
-.pg-builder-name {
-  grid-area: name;
+.pg-two-ways-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  > :last-child {
+    flex: 1;
+  }
+}
+
+// The right card: the browser bar, the page's title line, and the project's own picture filling the
+// rest, whole. The card sets the height; the CV sheet beside it stretches to match.
+.pg-site {
+  background: var(--global-bg-color);
+}
+
+.pg-site-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  align-items: baseline;
+  padding: 0.85rem 1.1rem 0.3rem;
+}
+
+.pg-site-title {
+  color: var(--global-text-color);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.pg-site-kicker {
+  color: var(--global-text-color-light);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+}
+
+.pg-site-picture {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 0.4rem 0.9rem 0.9rem;
+
+  > svg {
+    width: 100%;
+  }
+}
+
+// The sheet is a page of a CV: the entries start under the rule and run on past the card's bottom
+// edge, which cuts them the way a page continues. Its height comes from the card beside it (size
+// containment keeps its own text from setting the row); alone on a phone it is 22rem tall.
+.pg-cv-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 20rem;
+  contain: size;
+  padding: 1.1rem 1.2rem 0;
+  overflow: hidden;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  background: var(--global-bg-color);
+
+  > * {
+    flex: none;
+  }
+}
+
+// The reading grid caps every paragraph at the measure; the sheet's heading rule runs the sheet's width.
+.blog-post #markdown-content .pg-cv-sheet > .pg-cv-heading.pg-cv-heading {
+  max-width: none;
+}
+
+.blog-post .post-content .pg-cv-heading {
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1.5px solid var(--global-text-color);
+  color: var(--global-text-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.pg-cv-entry {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.45rem 0 0.45rem 0.55rem;
+  border-left: 2px solid transparent;
+
+  // The neighbours are there to show the page is a list. The one above the project keeps two lines;
+  // the ones below run on in full until the sheet's edge cuts them.
+  &.is-neighbour {
+    opacity: 0.42;
+
+    p {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  &.is-focus ~ &.is-neighbour p {
+    display: block;
+    -webkit-line-clamp: none;
+  }
+
+  &.is-focus {
+    border-left-color: rgb(var(--global-brand-orange-rgb));
+  }
+
+  p {
+    margin: 0;
+    color: var(--global-text-color);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.pg-cv-year {
+  color: var(--global-text-color-light);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.75;
+}
+
+.pg-cv-key {
+  margin-right: 0.15rem;
+  color: var(--global-text-color-light);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+// Figure 2. The whole machine: the username, then four boxes joined by arrows.
+.pg-name {
+  max-width: 26rem;
+  margin: 0 0 1.25rem;
+
+  &[hidden] {
+    display: none;
+  }
 
   label {
     display: block;
@@ -187,13 +327,13 @@
 
   input {
     width: 100%;
-    padding: 0.5rem 0.7rem;
+    padding: 0.55rem 0.75rem;
     border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
     border-radius: var(--md-lite-radius-sm, 0.45rem);
     background: var(--global-bg-color);
     color: var(--global-text-color);
     font-family: var(--font-mono);
-    font-size: 0.95rem;
+    font-size: 1rem;
 
     &::placeholder {
       color: var(--global-text-color-light);
@@ -206,383 +346,393 @@
       outline-offset: 1px;
     }
   }
+
+  &.is-invalid input {
+    border-color: rgb(var(--global-brand-orange-rgb));
+  }
 }
 
-.blog-post .post-content .pg-builder-private {
+.blog-post .post-content :is(.pg-name-help, .pg-name-private) {
   margin: 0.35rem 0 0;
   color: var(--global-text-color-light);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
-// Radio steps: the inputs stay in the tab order and the labels carry the look.
-.pg-builder-steps,
-.pg-depths-pick {
-  position: relative;
-  min-width: 0;
+.blog-post .post-content .pg-name.is-invalid .pg-name-help {
+  color: var(--global-text-color);
+}
+
+.blog-post .post-content .pg-name-private {
+  margin-top: 0.1rem;
+}
+
+.pg-stations {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.1rem;
   margin: 0;
   padding: 0;
-  border: 0;
-
-  legend {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  label {
-    cursor: pointer;
-  }
-
-  input:focus-visible + label {
-    outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
-    outline-offset: 2px;
-  }
+  list-style: none;
 }
 
-.pg-builder-steps {
-  grid-area: steps;
-  display: grid;
-  gap: 0.15rem;
-
-  label {
-    display: flex;
-    gap: 0.65rem;
-    align-items: center;
-    padding: 0.4rem 0.55rem;
-    border-radius: var(--md-lite-radius-sm, 0.45rem);
-    color: var(--global-text-color-light);
-    font-size: var(--type-meta);
-    font-weight: 500;
-    line-height: 1.3;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
-
-    &:hover {
-      background: var(--md-lite-state-hover, color-mix(in srgb, var(--global-text-color) 6%, transparent));
-      color: var(--global-text-color);
-    }
-
-    span {
-      display: grid;
-      width: 1.6rem;
-      height: 1.6rem;
-      flex: none;
-      place-items: center;
-      border: 1.5px solid color-mix(in srgb, var(--global-text-color) 26%, transparent);
-      border-radius: 50%;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      transition:
-        background-color 200ms ease,
-        border-color 200ms ease,
-        color 200ms ease;
-    }
-  }
-
-  // Steps already passed are filled in quietly; the current one is the brand's.
-  label:has(~ input:checked) span {
-    border-color: color-mix(in srgb, var(--global-theme-color) 55%, transparent);
-    background: color-mix(in srgb, var(--global-theme-color) 16%, transparent);
-    color: var(--md-lite-ink-accent, var(--global-theme-color));
-  }
-
-  input:checked + label {
-    background: color-mix(in srgb, var(--global-theme-color) 11%, transparent);
-    color: var(--global-text-color);
-    font-weight: 600;
-
-    span {
-      border-color: var(--global-theme-color);
-      background: var(--global-theme-color);
-      color: var(--global-bg-color);
-    }
-  }
-}
-
-.pg-builder-notes {
-  grid-area: notes;
-  align-self: start;
-
-  .pg-note {
-    display: none;
-    margin: 0;
-    color: var(--global-text-color);
-    font-size: var(--type-meta);
-    line-height: 1.55;
-  }
-
-  strong {
-    font-weight: 600;
-  }
-}
-
-.pg-builder-nav {
-  grid-area: nav;
-  display: flex;
-  gap: 0.5rem;
-
-  &[hidden] {
-    display: none;
-  }
-
-  button {
-    display: inline-flex;
-    gap: 0.35rem;
-    align-items: center;
-    padding: 0.4rem 0.85rem;
-    border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
-    border-radius: var(--md-lite-radius-pill, 999px);
-    background: transparent;
-    color: var(--global-text-color);
-    font-size: var(--type-meta);
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--md-lite-state-hover, color-mix(in srgb, var(--global-text-color) 6%, transparent));
-    }
-
-    &:focus-visible {
-      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    &[data-pg-next] {
-      border-color: var(--global-theme-color);
-      background: var(--global-theme-color);
-      color: var(--global-bg-color);
-    }
-  }
-}
-
-.pg-window {
-  grid-area: window;
+.blog-post .post-content .pg-station {
+  position: relative;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
+  max-width: none;
+  margin: 0;
+  padding: 0.95rem 0.95rem 1rem;
   border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
   border-radius: var(--md-lite-radius-md, 0.72rem);
   background: var(--global-bg-color);
-  box-shadow: var(--md-lite-elevation-1, none);
-}
 
-.pg-window-bar {
-  @include pg-bar;
-}
+  .pg-draw {
+    width: 4.75rem;
+    height: 3.55rem;
+    margin-bottom: 0.7rem;
+  }
 
-.pg-window-dots {
-  display: flex;
-  gap: 0.35rem;
+  p {
+    margin: 0;
+    line-height: 1.4;
+  }
 
-  > span {
-    @include pg-dot;
+  // The arrow to the next box, drawn in the gap.
+  &:not(:last-child)::after {
+    position: absolute;
+    top: 50%;
+    right: -1.75rem;
+    width: 1.4rem;
+    height: 0.9rem;
+    background: $pg-line;
+    content: "";
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M1 7h19m-6-6 6 6-6 6' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    translate: 0 -50%;
   }
 }
 
-.pg-window-address {
-  @include pg-address;
-  flex: 1;
-  transition:
-    color 240ms ease,
-    opacity 240ms ease;
+.blog-post .post-content .pg-station-name {
+  color: var(--global-text-color);
+  font-size: var(--type-meta);
+  font-weight: 600;
+}
 
-  b {
-    color: var(--global-text-color);
+.blog-post .post-content .pg-station-value {
+  margin-top: 0.3rem;
+  overflow-wrap: anywhere;
+  color: var(--global-text-color);
+  font-size: 0.82rem;
+
+  code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.78rem;
+  }
+
+  [data-pg-user],
+  [data-pg-user-raw] {
     font-weight: 600;
   }
 }
 
-.pg-window-page {
-  position: relative;
-  flex: 1;
-  min-height: 16rem;
+.blog-post .post-content .pg-station-job {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  color: var(--global-text-color-light);
+  font-size: 0.8rem;
 }
 
-.pg-page {
-  position: absolute;
-  inset: 0;
+// The four step pictures, round three (December 8): more ink and less air. A firmer frame and title
+// bar, type inside at reading size, the content filling the window, and one orange mark each where
+// the eye should land: the sent message, the username turning into the address, the live address,
+// the project's picture. --pg-accent carries that mark, so a look can recolour it in one place.
+.pg-panel {
+  --pg-accent: rgb(var(--global-brand-orange-rgb));
+  --pg-ink: color-mix(in srgb, var(--global-text-color) 80%, transparent);
+  --pg-frame: color-mix(in srgb, var(--global-text-color) 40%, transparent);
+}
+
+// Below 1280px each step reads heading, picture, text: the picture follows its heading in the page.
+.blog-post #markdown-content > .pg-panel {
+  max-width: min(100%, 27rem);
+  margin: 0.4rem auto 1.4rem;
+
+  > figcaption {
+    margin-top: 0.55rem;
+  }
+
+  .pg-browser {
+    border: 1.5px solid var(--pg-frame);
+  }
+
+  .pg-browser-bar {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1.5px solid var(--pg-frame);
+    background: color-mix(in srgb, var(--global-text-color) 7%, var(--global-bg-color));
+  }
+
+  .pg-browser-dots > span {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: color-mix(in srgb, var(--global-text-color) 34%, transparent);
+  }
+
+  .pg-browser-address {
+    padding: 0.18rem 0.7rem;
+    color: var(--global-text-color);
+    font-size: 0.8rem;
+  }
+
+  .pg-draw {
+    stroke: var(--pg-ink);
+    stroke-width: 2;
+
+    .is-soft {
+      stroke: color-mix(in srgb, var(--global-text-color) 40%, transparent);
+    }
+
+    .is-accent-line {
+      stroke: var(--pg-accent);
+    }
+
+    .is-thick {
+      stroke-width: 3.6;
+    }
+  }
+}
+
+.pg-panel-page {
   display: flex;
   flex-direction: column;
+  gap: 0.7rem;
   justify-content: center;
-  padding: 1.5rem 1.75rem;
-  opacity: 0;
-  translate: 0 0.6rem;
-  visibility: hidden;
-  transition:
-    opacity 260ms ease,
-    translate var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease),
-    visibility 0s linear 260ms;
+  padding: 1rem 1.05rem 1.1rem;
 
   p {
     margin: 0;
   }
 }
 
-.blog-post .post-content .pg-page-empty {
-  align-self: center;
-  padding: 0.9rem 1.2rem;
-  border: 1.5px dashed color-mix(in srgb, var(--global-text-color) 22%, transparent);
-  border-radius: var(--md-lite-radius-md, 0.72rem);
-  color: var(--global-text-color-light);
-  font-size: var(--type-meta);
+// Step 1: your message, sent, and the agent's first step back.
+.blog-post .post-content .pg-bubble {
+  max-width: 90%;
+  padding: 0.6rem 0.85rem;
+  color: var(--global-text-color);
+  font-size: 0.92rem;
+  line-height: 1.45;
+
+  &.is-you {
+    align-self: flex-end;
+    border: 1.5px solid var(--pg-accent);
+    border-radius: 1rem 1rem 0.3rem 1rem;
+    background: color-mix(in srgb, var(--pg-accent) 10%, var(--global-bg-color));
+  }
+
+  &.is-agent {
+    align-self: flex-start;
+    border-radius: 1rem 1rem 1rem 0.3rem;
+    background: color-mix(in srgb, var(--global-text-color) 8%, var(--global-bg-color));
+  }
+}
+
+// Step 2: the username, an arrow, the address it becomes.
+.pg-become .pg-panel-page {
+  gap: 0;
+  align-items: center;
+  padding-block: 1.25rem;
   text-align: center;
+}
+
+.blog-post .post-content .pg-become-label {
+  color: var(--global-text-color-light);
+  font-size: 0.82rem;
+}
+
+.blog-post .post-content .pg-become-field {
+  min-width: 12rem;
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.85rem;
+  overflow-wrap: anywhere;
+  border: 1.5px solid var(--pg-frame);
+  border-radius: var(--md-lite-radius-sm, 0.45rem);
+  color: var(--global-text-color);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+.pg-become-arrow {
+  width: 1.5rem;
+  height: 2.4rem;
+  margin: 0.5rem 0;
+}
+
+.blog-post .post-content .pg-become-address {
+  max-width: 100%;
+  padding: 0.4rem 0.9rem;
+  overflow-wrap: anywhere;
+  border-radius: var(--md-lite-radius-pill, 999px);
+  background: color-mix(in srgb, var(--global-text-color) 8%, var(--global-bg-color));
+  color: var(--global-text-color);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+
+  b {
+    font-weight: 700;
+    text-decoration: underline 2px var(--pg-accent);
+    text-underline-offset: 0.25em;
+  }
+}
+
+// Step 3: the address is live.
+.pg-browser-address.is-live {
+  outline: 1.5px solid var(--pg-accent);
+  outline-offset: -1.5px;
+}
+
+.pg-live-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--pg-accent);
+  vertical-align: 0.05em;
+}
+
+.pg-first-page {
+  padding-block: 1.6rem 1.75rem;
 }
 
 .blog-post .post-content .pg-page-name {
   overflow-wrap: anywhere;
   color: var(--global-text-color);
-  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-size: 1.9rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+
+  &.is-small {
+    font-size: 1.1rem;
+  }
 }
 
 .blog-post .post-content .pg-page-line {
-  margin-top: 0.45rem;
-  color: var(--global-text-color-light);
+  color: var(--global-text-color);
   font-size: 1rem;
+  line-height: 1.4;
 }
 
-.pg-page-4 {
+.pg-slot-mark {
+  color: var(--global-text-color-light);
+  letter-spacing: 0.05em;
+}
+
+// Step 4: one project, a picture drawn in the site's own line (a chair, its seat in the accent), then
+// its story.
+.pg-story-page {
   justify-content: flex-start;
-  gap: 1.1rem;
-
-  .pg-page-name {
-    font-size: 1.25rem;
-  }
-
-  .pg-page-line {
-    margin-top: 0.2rem;
-    font-size: var(--type-meta);
-  }
 }
 
-.pg-page-project {
+.pg-story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 1rem;
-  align-items: start;
+  gap: 0.9rem;
+  align-items: center;
 }
 
-.pg-page-picture {
-  display: block;
+.pg-story-picture {
   width: 100%;
   height: auto;
-
-  rect {
-    fill: rgba(var(--global-brand-orange-rgb), 0.22);
-  }
-
-  circle {
-    fill: rgba(var(--global-brand-orange-rgb), 0.75);
-  }
-
-  path {
-    fill: rgba(var(--global-brand-orange-rgb), 0.5);
-  }
 }
 
-.pg-page-story {
+.pg-story-text {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
 
   p {
-    color: var(--global-text-color-light);
-    font-size: 0.8rem;
-    line-height: 1.45;
-  }
-
-  .pg-page-title {
     color: var(--global-text-color);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  .is-faint {
+    color: var(--global-text-color-light);
   }
 }
 
-@for $i from 1 through 4 {
-  .pg-builder:has(#pg-step-#{$i}:checked) {
-    .pg-page-#{$i} {
-      opacity: 1;
-      translate: 0 0;
-      visibility: visible;
-      transition:
-        opacity 260ms ease 80ms,
-        translate var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease) 80ms,
-        visibility 0s;
-    }
+.blog-post .post-content .pg-story-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
 
-    .pg-note-#{$i} {
-      display: block;
-    }
+// From 1280px the step picture hangs in the left margin, its top level with its step's heading. It is
+// out of the flow: an absolute box keeps its place in the flow as its top, here just under the
+// heading, so a negative margin lifts it by the heading's height. The text column does not move; the
+// window is as wide as the margin allows, 16 to 27.5rem.
+@media (min-width: 1280px) {
+  .blog-post #markdown-content:has(> .pg-panel) {
+    position: relative;
+  }
+
+  .blog-post #markdown-content > .pg-panel {
+    position: absolute;
+    right: calc(50% + var(--reading-measure) / 2 + 2.25rem);
+    width: clamp(16rem, calc((100vw - var(--reading-measure)) / 2 - 4.75rem), 27.5rem);
+    max-width: none;
+    margin: var(--pg-panel-lift, -2.1rem) 0 0;
+    container-type: inline-size;
+  }
+
+  // Step four's text is short before Figure 3, which runs into the margin: the figure waits until the
+  // step's picture has ended (measured at 1280, 1366, 1440, 1600 and 1750 wide).
+  .blog-post #markdown-content > .pg-depths {
+    margin-top: 3.5rem;
   }
 }
 
-// Before an account there is no address to speak of.
-.pg-builder:has(#pg-step-1:checked) .pg-window-address {
-  opacity: 0.45;
-}
-
-// Without :has the builder shows every state at once, in order, which still reads.
-@supports not selector(:has(*)) {
-  .pg-page {
-    position: static;
-    opacity: 1;
-    translate: none;
-    visibility: visible;
-  }
-
-  .pg-builder-notes .pg-note {
-    display: block;
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .blog-post #markdown-content > .pg-depths {
+    margin-top: 5.75rem;
   }
 }
 
-// 3. A message to send an agent, drawn as one already sent.
+// A narrow margin picture keeps only the first two lines of the story.
+@container (max-width: 21rem) {
+  .pg-story-text .is-faint {
+    display: none;
+  }
+}
+
+// A message to send an agent: a message from you, at body size, with its blanks as slots to fill.
 .pg-prompt {
   display: grid;
   justify-items: end;
-  gap: 0.35rem;
-  margin-top: 1.1rem;
-  margin-bottom: 1.6rem;
+  gap: 0.45rem;
+  margin-top: 1.4rem;
+  margin-bottom: 1.1rem;
 }
 
 .blog-post .post-content .pg-prompt-who {
   margin: 0;
   color: var(--global-text-color-light);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
 }
 
 .pg-prompt-text {
-  max-width: min(100%, 31rem);
-  padding: 0.75rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--global-theme-color) 26%, transparent);
-  border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
-  background: color-mix(in srgb, var(--global-theme-color) 10%, var(--md-lite-card-bg, var(--global-card-bg-color)));
+  max-width: min(100%, 36rem);
+  padding: 0.85rem 1.1rem;
+  border-radius: 1.15rem 1.15rem 0.35rem 1.15rem;
+  background: color-mix(in srgb, var(--global-text-color) 7%, var(--global-bg-color));
 
   p {
     margin: 0;
     color: var(--global-text-color);
-    font-size: var(--type-meta);
-    line-height: 1.6;
+    font-size: inherit;
+    line-height: 1.55;
     overflow-wrap: anywhere;
   }
 
@@ -591,26 +741,47 @@
   }
 }
 
+.pg-slot {
+  padding: 0 0.2em;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--global-text-color-light);
+  font-style: italic;
+}
+
 .pg-copy {
   display: inline-flex;
-  gap: 0.35rem;
+  gap: 0.45rem;
   align-items: center;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
+  min-height: 2.25rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--global-text-color) 38%, transparent);
   border-radius: var(--md-lite-radius-pill, 999px);
-  background: transparent;
-  color: var(--global-text-color-light);
-  font-size: 0.78rem;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 
   &[hidden] {
     display: none;
   }
 
+  .site-icon,
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
   &:hover {
-    color: var(--global-text-color);
+    border-color: var(--global-text-color);
     background: var(--md-lite-state-hover, color-mix(in srgb, var(--global-text-color) 6%, transparent));
+  }
+
+  &:active {
+    translate: 0 1px;
   }
 
   &:focus-visible {
@@ -624,7 +795,87 @@
   }
 }
 
-// 4. The student offers: small, dated, and opened only by those who want the details.
+// "You will know it worked when": one line with a tick.
+.blog-post .post-content .pg-worked {
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  margin-top: 0.4rem;
+  margin-bottom: 1.6rem;
+  padding: 0.7rem 0 0.7rem;
+  border-top: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-bottom: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+
+  b {
+    font-weight: 600;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.pg-tick {
+  position: relative;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  translate: 0 0.18rem;
+  border: 1.5px solid var(--md-lite-ink-accent, var(--global-theme-color));
+  border-radius: 50%;
+
+  &::after {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.34rem;
+    width: 0.3rem;
+    height: 0.52rem;
+    border-right: 1.5px solid var(--md-lite-ink-accent, var(--global-theme-color));
+    border-bottom: 1.5px solid var(--md-lite-ink-accent, var(--global-theme-color));
+    content: "";
+    rotate: 45deg;
+  }
+}
+
+// If you see a 404: closed, calm, and specific when opened.
+.pg-404 {
+  margin-top: -0.6rem;
+  margin-bottom: 1.8rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--md-lite-card-border, var(--global-divider-color));
+
+  summary {
+    padding: 0.3rem 0;
+    color: var(--global-text-color);
+    font-style: italic;
+    cursor: pointer;
+
+    &::marker {
+      color: var(--global-text-color-light);
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+  }
+
+  p,
+  li {
+    font-size: var(--type-meta);
+  }
+
+  ul {
+    margin-bottom: 0.6rem;
+    padding-left: 1.1rem;
+  }
+
+  li {
+    margin-bottom: 0.25rem;
+  }
+}
+
+// The student offers: small, dated, and opened only by those who want the details.
 .pg-offers {
   margin-top: 1rem;
   margin-bottom: 1.4rem;
@@ -651,7 +902,7 @@
 
     &::before {
       flex: none;
-      color: var(--global-theme-color);
+      color: var(--global-text-color-light);
       content: "+";
       font-family: var(--font-mono);
       font-weight: 600;
@@ -687,209 +938,54 @@
   line-height: 1.5;
 }
 
-// 5. One page at three depths: more of it comes into focus the longer the visitor stays.
-.pg-depths {
+// Figure 3. The site read three ways: three real captures, each with its sentence.
+// Round three: one row each, the picture as wide as the track allows beside its sentence, so the
+// words in it can be read where they sit; a click or Enter opens it whole.
+.pg-depths-row {
   display: grid;
-  gap: 1rem;
-  padding: 1.1rem;
-  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
-  border-radius: var(--md-lite-radius-lg, 0.95rem);
-  background: var(--md-lite-card-bg, var(--global-card-bg-color));
-
-  figcaption {
-    margin: 0;
-    color: var(--global-text-color-light);
-    font-size: var(--type-meta);
-    line-height: 1.5;
-  }
-}
-
-.pg-depths-pick {
-  display: inline-flex;
-  justify-self: start;
-  padding: 0.2rem;
-  border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
-  border-radius: var(--md-lite-radius-pill, 999px);
-  background: var(--global-bg-color);
-
-  label {
-    padding: 0.3rem 0.85rem;
-    border-radius: var(--md-lite-radius-pill, 999px);
-    color: var(--global-text-color-light);
-    font-size: var(--type-meta);
-    font-weight: 600;
-    white-space: nowrap;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
-
-    &:hover {
-      color: var(--global-text-color);
-    }
-  }
-
-  input:checked + label {
-    background: var(--global-theme-color);
-    color: var(--global-bg-color);
-  }
-}
-
-.pg-depths-view {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.4rem;
-  align-items: center;
-}
-
-.pg-depths-page {
-  display: grid;
-  gap: 0.7rem;
-  padding: 0.9rem;
-  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
-  border-radius: var(--md-lite-radius-md, 0.72rem);
-  background: var(--global-bg-color);
-}
-
-.pg-zone {
-  display: grid;
-  gap: 0.55rem;
-  padding: 0.5rem;
-  border-radius: var(--md-lite-radius-sm, 0.45rem);
-  outline: 2px solid transparent;
-  outline-offset: 0;
-  transition:
-    opacity 320ms ease,
-    filter 320ms ease,
-    outline-color 320ms ease;
-
-  > span,
-  span span {
-    display: block;
-    min-width: 0;
-  }
-}
-
-.pg-zone-1 {
-  grid-template-columns: auto 1fr 1.1fr;
-  align-items: center;
-}
-
-.pg-zone-2 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.pg-zone-3 {
-  grid-template-columns: 1fr 1fr;
-}
-
-.pg-sk-dot {
-  width: 2rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--global-text-color) 16%, transparent);
-}
-
-.pg-sk-lines,
-.pg-sk-text,
-.pg-sk-card {
-  display: grid !important;
-  gap: 0.4rem;
-}
-
-.pg-sk-bar {
-  height: 0.38rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--global-text-color) 13%, transparent);
-
-  &.is-title {
-    width: 80%;
-    height: 0.6rem;
-    background: color-mix(in srgb, var(--global-text-color) 34%, transparent);
-  }
-
-  &.is-short {
-    width: 55%;
-  }
-}
-
-.pg-sk-pic {
-  min-height: 2.6rem;
-  border-radius: 0.3rem;
-  background: color-mix(in srgb, var(--global-text-color) 10%, transparent);
-
-  &.is-accent {
-    background: rgba(var(--global-brand-orange-rgb), 0.34);
-  }
-
-  &.is-wide {
-    min-height: 3.6rem;
-  }
-}
-
-.pg-sk-choices {
-  display: flex !important;
-  grid-column: 1 / -1;
-  gap: 0.4rem;
-}
-
-.pg-sk-choice {
-  flex: 1;
-  height: 1.2rem;
-  border-radius: 0.3rem;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--global-text-color) 20%, transparent);
-
-  &.is-picked {
-    box-shadow: inset 0 0 0 2px var(--global-theme-color);
-    background: color-mix(in srgb, var(--global-theme-color) 14%, transparent);
-  }
-}
-
-.pg-depths-notes {
-  display: grid;
-  gap: 0.6rem;
+  gap: 2.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 
-  li {
+  > li {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+    max-width: none;
     margin: 0;
-    padding: 0.15rem 0 0.15rem 0.85rem;
-    border-left: 2px solid var(--md-lite-card-border, var(--global-divider-color));
-    color: var(--global-text-color-light);
-    font-size: var(--type-meta);
-    line-height: 1.55;
-    transition:
-      color 240ms ease,
-      border-color 240ms ease;
   }
 
-  strong {
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+    border-radius: var(--md-lite-radius-sm, 0.45rem);
+    cursor: zoom-in;
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 3px;
+    }
+  }
+
+  p {
+    margin: 0;
+    color: var(--global-text-color-light);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  b {
     color: var(--global-text-color);
     font-weight: 600;
   }
 }
 
-// What is out of focus at each depth, and which note speaks for it.
-.pg-depths:has(#pg-depth-1:checked) :is(.pg-zone-2, .pg-zone-3),
-.pg-depths:has(#pg-depth-2:checked) .pg-zone-3 {
-  opacity: 0.32;
-  filter: blur(2.5px);
-}
-
-@for $i from 1 through 3 {
-  .pg-depths:has(#pg-depth-#{$i}:checked) {
-    .pg-zone-#{$i} {
-      outline-color: color-mix(in srgb, var(--global-theme-color) 70%, transparent);
-    }
-
-    .pg-depth-note-#{$i} {
-      border-left-color: var(--global-theme-color);
-      color: var(--global-text-color);
-    }
-  }
-}
-
-// 6. The first sitting, ticked off.
+// The first sitting, ticked off.
 .pg-checklist {
   margin-top: 1.8rem;
   margin-bottom: 2rem;
@@ -1002,7 +1098,7 @@
     cursor: pointer;
 
     &::marker {
-      color: var(--global-theme-color);
+      color: var(--global-text-color-light);
     }
 
     &:focus-visible {
@@ -1017,118 +1113,138 @@
   }
 }
 
-// Narrow screens: the builder stacks, its steps become a two-by-two grid, and the depths stack.
+// A tablet: the four boxes make two rows of two.
+@media (max-width: 991.98px) {
+  .pg-stations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.25rem;
+  }
+
+  .blog-post .post-content .pg-station:nth-child(2)::after {
+    display: none;
+  }
+}
+
+// Below a tablet, each capture sits over its sentence.
 @media (max-width: 767.98px) {
-  .pg-builder {
+  .pg-depths-row > li {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "name"
-      "steps"
-      "window"
-      "notes"
-      "nav";
-    grid-template-rows: none;
-    padding: 0.85rem;
+    gap: 0.75rem;
   }
 
-  .pg-builder-steps {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.25rem;
+  .pg-depths-row p {
+    font-size: var(--type-meta);
   }
+}
 
-  .pg-window-page {
-    min-height: 17rem;
-  }
-
-  .pg-page {
-    padding: 1.1rem 1.15rem;
-  }
-
-  .pg-depths-view {
+// A phone: everything in one column; the arrows point down.
+@media (max-width: 575.98px) {
+  .pg-two-ways {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
   }
 
-  .pg-depths-pick {
-    justify-self: stretch;
+  .pg-cv-sheet {
+    height: 22rem;
+  }
 
-    label {
-      flex: 1;
-      padding-inline: 0.4rem;
-      text-align: center;
+  .pg-stations {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.6rem;
+  }
+
+  .blog-post .post-content .pg-station {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    column-gap: 0.85rem;
+    padding: 0.8rem 0.9rem;
+
+    .pg-draw {
+      grid-row: 1 / span 3;
+      width: 3.4rem;
+      height: 2.55rem;
+      margin: 0.1rem 0 0;
+    }
+
+    .pg-station-job {
+      margin-top: 0;
+      padding-top: 0.2rem;
+    }
+
+    &:nth-child(2)::after,
+    &:not(:last-child)::after {
+      display: block;
+      top: auto;
+      right: auto;
+      bottom: -1.45rem;
+      left: 50%;
+      rotate: 90deg;
+      translate: -50% 0;
     }
   }
 }
 
-@media (max-width: 575.98px) {
-  .pg-two-ways {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  // The project keeps its picture beside its story, so step four fits the window on a phone.
-  .pg-page-project {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 0.75rem;
-  }
-}
-
-// Reduced motion and the site's Pause motion: every state change is immediate.
+// Reduced motion and the site's Pause motion: nothing eases.
 @media (prefers-reduced-motion: reduce) {
-  .pg-mini-browser,
-  .pg-page,
-  .pg-zone,
-  .pg-depths-notes li,
-  .pg-builder-steps label,
-  .pg-builder-steps label span,
-  .pg-depths-pick label,
-  .pg-window-address,
+  .pg-copy,
+  .pg-browser-link,
   .pg-checklist label {
     transition: none !important;
-  }
-
-  .pg-mini-browser:hover,
-  .pg-mini-browser:focus-visible {
-    translate: none;
   }
 }
 
 html[data-motion="paused"] {
-  .pg-mini-browser,
-  .pg-page,
-  .pg-zone,
-  .pg-depths-notes li,
-  .pg-builder-steps label,
-  .pg-builder-steps label span,
-  .pg-depths-pick label,
-  .pg-window-address,
+  .pg-copy,
+  .pg-browser-link,
   .pg-checklist label {
     transition: none !important;
   }
-
-  .pg-mini-browser:hover,
-  .pg-mini-browser:focus-visible {
-    translate: none;
-  }
 }
 
-// On a touch screen each control in the figures is at least 44px tall. At the merge check on
-// December 8 the Copy button was 32px, a depth 35px, an offer's row 36px, a step 38px, and Back
-// and Next 40px.
+// On a touch screen each control is at least 44px tall.
 @media (pointer: coarse) {
-  .pg-copy,
-  .pg-builder-nav button,
-  .pg-builder-steps label {
-    min-height: 2.75rem;
-  }
-
-  .pg-depths-pick label {
-    display: inline-flex;
-    align-items: center;
+  .pg-copy {
     min-height: 2.75rem;
   }
 
   .pg-offers summary,
-  .pg-more summary {
+  .pg-more summary,
+  .pg-404 summary {
     padding-top: 0.8rem;
     padding-bottom: 0.8rem;
   }
+}
+
+// An address in Figure 2 moves to its own line whole, and breaks inside only when it cannot fit.
+.pg-unit {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+// The heuristics preview in Resources starts folded: its three buttons show, the file opens on asking.
+.website-heuristics-preview-fold {
+  margin-top: 0.75rem;
+
+  > summary {
+    padding: 0.35rem 0;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    font-weight: 600;
+    cursor: pointer;
+
+    &::marker {
+      color: var(--global-text-color-light);
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+  }
+}
+
+// At night the daytime captures are dimmed a little, so they do not glare off the dark page.
+html[data-theme="dark"] .pg-depths-row img {
+  filter: brightness(0.86);
 }

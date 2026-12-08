@@ -539,45 +539,34 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
   }
 
   // ---- The portfolio post's figures (_sass/_post-portfolio-guide.scss) ------------------------
-  // The site's accent is the heading grey in this look, so every "chosen" there would have become a
-  // solid block, the key's mark. Here chosen is hatched, as everywhere in this look; the builder's
-  // Next stays the figure's one solid action.
+  // Round two (December 8): the drawn browsers, the CV sheet, the four boxes and the message are
+  // sheets laid on the page; the one orange mark becomes the heading grey, hatched where it fills.
   .post-content .pg-label {
     color: var(--graphite-quiet);
   }
-  .pg-mini-browser,
-  .pg-window,
-  .pg-depths-page {
+  :is(.pg-browser, .pg-cv-sheet, .pg-station) {
     background: var(--graphite-raised);
     border-color: var(--graphite-rule);
   }
-  .pg-builder-steps {
-    label span {
-      border: 1px solid var(--graphite-edge);
-      border-radius: 0;
-      background: transparent;
-      color: var(--graphite-quiet);
+  .pg-draw {
+    stroke: var(--graphite-body);
+    .is-soft {
+      stroke: var(--graphite-edge);
     }
-    label:has(~ input:checked) span {
-      border-color: var(--graphite-edge);
-      background: transparent;
-      color: var(--graphite-body);
+    .is-accent {
+      fill: var(--graphite-head);
     }
-    label:hover {
-      background: transparent;
-      color: var(--graphite-head);
-    }
-    input:checked + label {
-      @include chosen-hatch;
-      color: var(--graphite-head);
-      span {
-        border-color: var(--graphite-head);
-        background: var(--graphite-raised);
-        color: var(--graphite-head);
-      }
+    .is-accent-line {
+      stroke: var(--graphite-head);
     }
   }
-  .pg-builder-nav button:not([data-pg-next]),
+  .pg-cv-entry.is-focus {
+    border-left-color: var(--graphite-head);
+  }
+  // Round three: the step pictures carry their one mark in --pg-accent.
+  .pg-panel {
+    --pg-accent: var(--graphite-head);
+  }
   .pg-copy {
     border-color: transparent;
     border-image: var(--look-edge-control);
@@ -594,47 +583,19 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
     @include chosen-hatch;
     color: var(--graphite-head);
   }
-  .pg-prompt-text {
-    border-color: var(--graphite-rule);
+  :is(.pg-prompt-text, .post-content .pg-bubble) {
+    border: 1px solid var(--graphite-rule);
     background: var(--graphite-raised);
+  }
+  .pg-tick,
+  .pg-tick::after {
+    border-color: var(--graphite-head);
   }
   .pg-offers summary::before {
     color: var(--graphite-quiet);
   }
-  .pg-depths-pick {
-    border-radius: 0;
-    border-color: var(--graphite-edge);
-    background: transparent;
-    label {
-      border-radius: 0;
-      color: var(--graphite-quiet);
-      &:hover {
-        color: var(--graphite-head);
-      }
-    }
-    input:checked + label {
-      @include chosen-hatch;
-      color: var(--graphite-head);
-      box-shadow: inset 0 0 0 1px var(--graphite-head);
-    }
-  }
-  .pg-sk-pic.is-accent {
-    background: var(--graphite-raised) var(--look-chosen-fill);
-  }
-  .pg-sk-choice.is-picked {
-    background: transparent var(--look-chosen-fill);
-    box-shadow: inset 0 0 0 1px var(--graphite-head);
-  }
-  @for $i from 1 through 3 {
-    .pg-depths:has(#pg-depth-#{$i}:checked) {
-      .pg-zone-#{$i} {
-        outline: 1px solid var(--graphite-head);
-      }
-      .pg-depth-note-#{$i} {
-        border-left-color: var(--graphite-head);
-        color: var(--graphite-body);
-      }
-    }
+  .pg-depths-row img {
+    border-color: var(--graphite-rule);
   }
   .pg-checklist input {
     accent-color: var(--graphite-head);
@@ -701,9 +662,8 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
   }
   // On a raised sheet the words stand on the sheet's grey.
   #{look.$look-cards},
-  .pg-mini-browser,
-  .pg-window,
-  .pg-depths-page {
+  .pg-browser,
+  .pg-station {
     --look-chosen-ground: var(--graphite-raised);
   }
   .theme-menu[popover] {

@@ -3,6 +3,7 @@ layout: post
 title: science communication is kindness
 date: 2026-05-20 09:00:00
 description: A short reflection on why scientists should communicate publicly, and how to do it with care.
+deck: false
 tags: research writing science-communication public-speaking mentorship
 categories: reflections
 related_posts: false

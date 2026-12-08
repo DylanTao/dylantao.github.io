@@ -3,6 +3,7 @@ layout: post
 title: technical papers i want to remember
 date: 2026-07-05 22:00:00
 description: Short notes on technical papers that changed how I explain AI systems, research artifacts, and model behavior.
+deck: false
 tags: hci research gen-ai reading-notes papers diffusion-models
 categories: reflections
 related_posts: false

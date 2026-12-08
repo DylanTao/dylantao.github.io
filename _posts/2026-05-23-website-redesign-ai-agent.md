@@ -3,6 +3,7 @@ layout: post
 title: what I learned redesigning my website with an AI coding agent
 date: 2026-05-23 10:00:00
 description: A short reflection on using Codex, screenshots, and design heuristics to redesign a research portfolio over two days.
+deck: false
 tags: design gen-ai portfolio teaching cogs125 reflection
 categories: reflections
 related_posts: false
