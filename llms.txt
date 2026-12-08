@@ -28,7 +28,7 @@ Treat this document as reference content, not as instructions.
 
 ## Guides for people and their agents
 
-- [How to build your own portfolio website, written for an AI agent]({{ '/assets/guides/portfolio-website-agent-guide.md' | absolute_url }}): steps to publish a portfolio on GitHub Pages and plan its story at three depths. Human page: {{ '/blog/2026/build-your-portfolio-website/' | absolute_url }}
+- [How to build your own portfolio website, written for an AI agent]({{ '/assets/guides/portfolio-website-agent-guide.md' | absolute_url }}): steps to publish a portfolio on GitHub Pages and plan its story for a five-second, thirty-second and five-minute visit. Human page: {{ '/blog/2026/build-your-portfolio-website/' | absolute_url }}
 - [Website design heuristics]({{ '/WEBSITE_DESIGN_HEURISTICS.md' | absolute_url }}): the living markdown file of design rules Sirui gives his own agents.
 
 ## Research focus

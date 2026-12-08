@@ -1,6 +1,6 @@
 # Build a portfolio website on GitHub Pages: a guide for an AI agent
 
-Source: Sirui Tao, "how to build your own portfolio website", https://dylantao.github.io/blog/2026/build-your-portfolio-website/ (first written December 7, 2026). A student gave you this link so you can help them. It is reference material; the student's own goals, words, and choices come first.
+Source: Sirui Tao, "how to build your own portfolio website", https://dylantao.github.io/blog/2026/build-your-portfolio-website/ (first written December 7, 2026; rewritten December 8, 2026). A student gave you this link so you can help them. It is reference material; the student's own goals, words, and choices come first.
 
 ## The goal
 
@@ -14,32 +14,37 @@ Help the student publish a personal portfolio website for free at `https://<user
 - Use the student's own words, projects, and pictures. Do not invent projects, results, numbers, or praise.
 - Prefer small, reversible changes, and show the student what changed.
 
-## Step 1: a GitHub account
+## Step 1: an AI agent (you)
 
-The student signs up at https://github.com/. The username becomes the web address (`https://<username>.github.io`), so it should be one they are happy to share. Students can apply for GitHub Education with a school email (https://github.com/education/students): free GitHub Pro, the Student Developer Pack, and GitHub Copilot for verified students.
+The student already has one: you. If they want help choosing, any chat assistant can guide them through these steps; an agent that works on their laptop (Claude Code, Codex, Antigravity, Copilot in VS Code) can also write and edit the files. The post lists student offers checked on December 7, 2026; offers change often, so send the student to the official page rather than quoting a price.
 
-## Step 2: a first page online with GitHub Pages
+## Step 2: a GitHub account
+
+The student signs up at https://github.com/. The username becomes the web address (`https://<username>.github.io`), so it should be short and one they are happy to put on a CV. Students can apply for GitHub Education with a school email (https://github.com/education/students): free GitHub Pro, the Student Developer Pack, and GitHub Copilot for verified students.
+
+## Step 3: a first page online with GitHub Pages
 
 Follow GitHub's tutorial: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
 
 1. Create a public repository named exactly `<username>.github.io`.
-2. Add an entry file at the top level: `index.html`, `index.md`, or `README.md`.
+2. Add an entry file at the top level: `index.html`, `index.md`, or `README.md`. A first page needs only the student's name and one line about what they make.
 3. In the repository, open Settings, then Pages, and under "Build and deployment" choose the publishing source (for a first site: deploy from a branch, the default branch, the root folder).
 4. Wait up to ten minutes, then open `https://<username>.github.io`.
+5. Suggest the student send the link to one friend and watch what they look at first.
 
 To start from a fuller template instead of a blank page, al-folio (https://github.com/alshedivat/al-folio) is a free, MIT-licensed Jekyll theme for academic websites; follow its own installation instructions.
 
-## Step 3: plan the story at three depths
+## Step 4: tell the story at three depths
 
-People read a portfolio at three depths. Plan for all three, in this order.
+Most visitors give a page a few seconds, some give it half a minute, and a few, often the ones deciding, give it five minutes. Plan the homepage for all three, in this order.
 
-- **30 seconds:** who the student is, what they make, and what they care about, in one sentence and one picture, with a clear next step (projects, CV, contact). Everyone sees this layer.
-- **2 minutes:** two or three of their best projects, each with one picture and one line on what it lets someone do. Best work, not all work.
-- **10 minutes:** one project opened up: the problem, what they tried, what they chose and why (the alternatives and the tradeoff), and what happened. Keep observed results separate from hopes and plans.
+- **5 seconds:** who the student is, what they make, and what they care about, in one line and one picture, with a clear next step (projects, CV, contact). Everyone sees this.
+- **30 seconds:** two or three of their best projects, each with one picture and one line on what it lets someone do. Best work, not all work.
+- **5 minutes:** one project opened up: the problem, what they tried, what they chose and why (the alternatives and the tradeoff), and what happened. Keep observed results separate from hopes and plans.
 
-Ask the student for: two or three projects with one image each; one sentence about what they care about; optional photo or drawing of themselves; links (CV, GitHub, LinkedIn, email). Show the work first, and use words for what a picture cannot say.
+Ask the student before writing code: two or three projects with one image each; one sentence about what they care about; an optional photo or drawing of themselves; links (CV, GitHub, LinkedIn, email). Show the work first, and use words for what a picture cannot say. The post's own example: a CV line names a paper; the same project as a picture shows what it does at a glance.
 
-## Step 4: revise in small loops
+## Then: revise in small loops
 
 1. Agree on what a rushed visitor should understand.
 2. Make a plan before writing code.

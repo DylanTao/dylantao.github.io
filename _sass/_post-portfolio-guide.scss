@@ -1,0 +1,1129 @@
+// The portfolio post (/blog/2026/build-your-portfolio-website/), rewritten on 2026-12-08. Its pictures
+// do what the post argues a website does: show before they tell. In order down the page:
+//   .pg-two-ways  one project as a CV line and as a picture in a browser (the opening move);
+//   .pg-builder   a browser at the reader's own address whose page grows through the four steps;
+//   .pg-prompt    one message to send an agent, drawn as a sent message with a copy button;
+//   .pg-offers    the dated student offers as a compact list whose details open;
+//   .pg-depths    one portfolio page seen at five seconds, thirty seconds and five minutes;
+//   .pg-checklist six ticks for the first sitting, kept in the reader's browser.
+// The steps and depths are radio buttons, so they work by keyboard and without scripts; the module
+// assets/js/post-portfolio-guide.mjs only adds the typed username, Back and Next, copying and the
+// saved ticks. Every colour is a theme token, so the pictures follow the hour, the theme and the looks.
+// Motion is a short spring on opacity and position, and stops for reduced motion and Pause motion.
+
+// Fallback until the wider-reading work lands. REMOVE AT THAT MERGE: it defines .reading-wide (about
+// 1.35 times the text measure) and .reading-full (the page's wide track). Until then a wide figure
+// takes the article's own width, as the post's figures did before.
+.blog-post #markdown-content > :is(.reading-wide, .reading-full) {
+  max-width: none;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+// With the contents rail in the left margin (1200px and up), a centred wide figure ran under the rail,
+// as the old figures did in Sirui's December 8 screenshot. Until the rail moves, a wide figure starts
+// at the text's left edge and takes its extra width on the right.
+@media (min-width: 1200px) {
+  .blog-post .has-toc #markdown-content > .reading-wide {
+    width: calc(var(--measure-prose) * 1.35);
+    margin-right: 0;
+    margin-left: calc((100% - var(--measure-prose)) / 2);
+  }
+}
+
+.blog-post #markdown-content > :is(.pg-two-ways, .pg-builder, .pg-depths) {
+  margin-top: 1.75rem;
+  margin-bottom: 2rem;
+}
+
+// Blocks that belong to the running text keep the prose measure.
+.blog-post #markdown-content > :is(.pg-prompt, .pg-offers, .pg-checklist, .pg-more) {
+  max-width: var(--measure-prose);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+// Shared small label in the brand's mono.
+.blog-post .post-content .pg-label {
+  margin: 0 0 0.55rem;
+  color: var(--md-lite-ink-accent, var(--global-theme-color));
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+// A browser's top bar: three quiet dots and an address pill. Used by the opening figure and the builder.
+@mixin pg-bar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  background: var(--md-lite-surface-container, var(--global-card-bg-color));
+}
+
+@mixin pg-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--global-text-color) 18%, transparent);
+}
+
+@mixin pg-address {
+  min-width: 0;
+  margin-left: 0.4rem;
+  padding: 0.15rem 0.65rem;
+  overflow: hidden;
+  border-radius: var(--md-lite-radius-pill, 999px);
+  background: var(--global-bg-color);
+  color: var(--global-text-color-light);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 1. The opening: one project, twice.
+.pg-two-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.1rem;
+  align-items: stretch;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+.pg-cv-sheet {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 0.6rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  background: var(--md-lite-card-bg, var(--global-card-bg-color));
+}
+
+.pg-cv-rule {
+  display: block;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--global-text-color) 11%, transparent);
+
+  &.is-short {
+    width: 64%;
+  }
+}
+
+.blog-post .post-content .pg-cv-entry {
+  margin: 0.35rem 0;
+  color: var(--global-text-color);
+  font-size: var(--type-meta);
+  line-height: 1.55;
+}
+
+.pg-mini-browser {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  background: #fff;
+  box-shadow: var(--md-lite-elevation-1, none);
+  text-decoration: none;
+  transition:
+    box-shadow var(--spring-confident-duration, 480ms) var(--spring-confident, ease),
+    translate var(--spring-confident-duration, 480ms) var(--spring-confident, ease);
+
+  &:hover,
+  &:focus-visible {
+    translate: 0 -2px;
+    box-shadow: var(--md-lite-elevation-2, var(--md-lite-elevation-1, none));
+  }
+
+  &:focus-visible {
+    outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+    outline-offset: 3px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: auto 0;
+  }
+}
+
+.pg-mini-bar {
+  @include pg-bar;
+
+  > span:not(.pg-mini-address) {
+    @include pg-dot;
+  }
+}
+
+.pg-mini-address {
+  @include pg-address;
+}
+
+// 2. The builder: the reader's own address, growing through the four steps.
+.pg-builder {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.5fr);
+  grid-template-areas:
+    "name window"
+    "steps window"
+    "notes window"
+    "nav window";
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 1.4rem;
+  row-gap: 0.9rem;
+  padding: 1.1rem;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-lg, 0.95rem);
+  background: var(--md-lite-card-bg, var(--global-card-bg-color));
+}
+
+.pg-builder-name {
+  grid-area: name;
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
+    border-radius: var(--md-lite-radius-sm, 0.45rem);
+    background: var(--global-bg-color);
+    color: var(--global-text-color);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+
+    &::placeholder {
+      color: var(--global-text-color-light);
+      opacity: 0.8;
+    }
+
+    &:focus-visible {
+      border-color: var(--global-theme-color);
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 1px;
+    }
+  }
+}
+
+.blog-post .post-content .pg-builder-private {
+  margin: 0.35rem 0 0;
+  color: var(--global-text-color-light);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+// Radio steps: the inputs stay in the tab order and the labels carry the look.
+.pg-builder-steps,
+.pg-depths-pick {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label {
+    cursor: pointer;
+  }
+
+  input:focus-visible + label {
+    outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+    outline-offset: 2px;
+  }
+}
+
+.pg-builder-steps {
+  grid-area: steps;
+  display: grid;
+  gap: 0.15rem;
+
+  label {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    padding: 0.4rem 0.55rem;
+    border-radius: var(--md-lite-radius-sm, 0.45rem);
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    font-weight: 500;
+    line-height: 1.3;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+
+    &:hover {
+      background: var(--md-lite-state-hover, color-mix(in srgb, var(--global-text-color) 6%, transparent));
+      color: var(--global-text-color);
+    }
+
+    span {
+      display: grid;
+      width: 1.6rem;
+      height: 1.6rem;
+      flex: none;
+      place-items: center;
+      border: 1.5px solid color-mix(in srgb, var(--global-text-color) 26%, transparent);
+      border-radius: 50%;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition:
+        background-color 200ms ease,
+        border-color 200ms ease,
+        color 200ms ease;
+    }
+  }
+
+  // Steps already passed are filled in quietly; the current one is the brand's.
+  label:has(~ input:checked) span {
+    border-color: color-mix(in srgb, var(--global-theme-color) 55%, transparent);
+    background: color-mix(in srgb, var(--global-theme-color) 16%, transparent);
+    color: var(--md-lite-ink-accent, var(--global-theme-color));
+  }
+
+  input:checked + label {
+    background: color-mix(in srgb, var(--global-theme-color) 11%, transparent);
+    color: var(--global-text-color);
+    font-weight: 600;
+
+    span {
+      border-color: var(--global-theme-color);
+      background: var(--global-theme-color);
+      color: var(--global-bg-color);
+    }
+  }
+}
+
+.pg-builder-notes {
+  grid-area: notes;
+  align-self: start;
+
+  .pg-note {
+    display: none;
+    margin: 0;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    line-height: 1.55;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.pg-builder-nav {
+  grid-area: nav;
+  display: flex;
+  gap: 0.5rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  button {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
+    border-radius: var(--md-lite-radius-pill, 999px);
+    background: transparent;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--md-lite-state-hover, color-mix(in srgb, var(--global-text-color) 6%, transparent));
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    &[data-pg-next] {
+      border-color: var(--global-theme-color);
+      background: var(--global-theme-color);
+      color: var(--global-bg-color);
+    }
+  }
+}
+
+.pg-window {
+  grid-area: window;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  background: var(--global-bg-color);
+  box-shadow: var(--md-lite-elevation-1, none);
+}
+
+.pg-window-bar {
+  @include pg-bar;
+}
+
+.pg-window-dots {
+  display: flex;
+  gap: 0.35rem;
+
+  > span {
+    @include pg-dot;
+  }
+}
+
+.pg-window-address {
+  @include pg-address;
+  flex: 1;
+  transition:
+    color 240ms ease,
+    opacity 240ms ease;
+
+  b {
+    color: var(--global-text-color);
+    font-weight: 600;
+  }
+}
+
+.pg-window-page {
+  position: relative;
+  flex: 1;
+  min-height: 16rem;
+}
+
+.pg-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem 1.75rem;
+  opacity: 0;
+  translate: 0 0.6rem;
+  visibility: hidden;
+  transition:
+    opacity 260ms ease,
+    translate var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease),
+    visibility 0s linear 260ms;
+
+  p {
+    margin: 0;
+  }
+}
+
+.blog-post .post-content .pg-page-empty {
+  align-self: center;
+  padding: 0.9rem 1.2rem;
+  border: 1.5px dashed color-mix(in srgb, var(--global-text-color) 22%, transparent);
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  color: var(--global-text-color-light);
+  font-size: var(--type-meta);
+  text-align: center;
+}
+
+.blog-post .post-content .pg-page-name {
+  overflow-wrap: anywhere;
+  color: var(--global-text-color);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.blog-post .post-content .pg-page-line {
+  margin-top: 0.45rem;
+  color: var(--global-text-color-light);
+  font-size: 1rem;
+}
+
+.pg-page-4 {
+  justify-content: flex-start;
+  gap: 1.1rem;
+
+  .pg-page-name {
+    font-size: 1.25rem;
+  }
+
+  .pg-page-line {
+    margin-top: 0.2rem;
+    font-size: var(--type-meta);
+  }
+}
+
+.pg-page-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.pg-page-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  rect {
+    fill: rgba(var(--global-brand-orange-rgb), 0.22);
+  }
+
+  circle {
+    fill: rgba(var(--global-brand-orange-rgb), 0.75);
+  }
+
+  path {
+    fill: rgba(var(--global-brand-orange-rgb), 0.5);
+  }
+}
+
+.pg-page-story {
+  display: grid;
+  gap: 0.35rem;
+
+  p {
+    color: var(--global-text-color-light);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .pg-page-title {
+    color: var(--global-text-color);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+}
+
+@for $i from 1 through 4 {
+  .pg-builder:has(#pg-step-#{$i}:checked) {
+    .pg-page-#{$i} {
+      opacity: 1;
+      translate: 0 0;
+      visibility: visible;
+      transition:
+        opacity 260ms ease 80ms,
+        translate var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease) 80ms,
+        visibility 0s;
+    }
+
+    .pg-note-#{$i} {
+      display: block;
+    }
+  }
+}
+
+// Before an account there is no address to speak of.
+.pg-builder:has(#pg-step-1:checked) .pg-window-address {
+  opacity: 0.45;
+}
+
+// Without :has the builder shows every state at once, in order, which still reads.
+@supports not selector(:has(*)) {
+  .pg-page {
+    position: static;
+    opacity: 1;
+    translate: none;
+    visibility: visible;
+  }
+
+  .pg-builder-notes .pg-note {
+    display: block;
+  }
+}
+
+// 3. A message to send an agent, drawn as one already sent.
+.pg-prompt {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+  margin-top: 1.1rem;
+  margin-bottom: 1.6rem;
+}
+
+.blog-post .post-content .pg-prompt-who {
+  margin: 0;
+  color: var(--global-text-color-light);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.pg-prompt-text {
+  max-width: min(100%, 31rem);
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--global-theme-color) 26%, transparent);
+  border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+  background: color-mix(in srgb, var(--global-theme-color) 10%, var(--md-lite-card-bg, var(--global-card-bg-color)));
+
+  p {
+    margin: 0;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  [data-pg-user] {
+    font-weight: 600;
+  }
+}
+
+.pg-copy {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-pill, 999px);
+  background: transparent;
+  color: var(--global-text-color-light);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--global-text-color);
+    background: var(--md-lite-state-hover, color-mix(in srgb, var(--global-text-color) 6%, transparent));
+  }
+
+  &:focus-visible {
+    outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+    outline-offset: 2px;
+  }
+
+  &.is-copied {
+    border-color: var(--global-theme-color);
+    color: var(--md-lite-ink-accent, var(--global-theme-color));
+  }
+}
+
+// 4. The student offers: small, dated, and opened only by those who want the details.
+.pg-offers {
+  margin-top: 1rem;
+  margin-bottom: 1.4rem;
+  border-top: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+
+  details {
+    border-bottom: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  }
+
+  summary {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.5rem 0.1rem;
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    line-height: 1.45;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      flex: none;
+      color: var(--global-theme-color);
+      content: "+";
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    b {
+      color: var(--global-text-color);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+  }
+
+  details[open] summary::before {
+    content: "\2212";
+  }
+
+  details p {
+    margin: 0 0 0.7rem 1.1rem;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    line-height: 1.55;
+  }
+}
+
+.blog-post .post-content .pg-offers-head {
+  margin: 0.6rem 0 0.4rem;
+  color: var(--global-text-color-light);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+// 5. One page at three depths: more of it comes into focus the longer the visitor stays.
+.pg-depths {
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-lg, 0.95rem);
+  background: var(--md-lite-card-bg, var(--global-card-bg-color));
+
+  figcaption {
+    margin: 0;
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+  }
+}
+
+.pg-depths-pick {
+  display: inline-flex;
+  justify-self: start;
+  padding: 0.2rem;
+  border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-pill, 999px);
+  background: var(--global-bg-color);
+
+  label {
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--md-lite-radius-pill, 999px);
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+
+    &:hover {
+      color: var(--global-text-color);
+    }
+  }
+
+  input:checked + label {
+    background: var(--global-theme-color);
+    color: var(--global-bg-color);
+  }
+}
+
+.pg-depths-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: center;
+}
+
+.pg-depths-page {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-md, 0.72rem);
+  background: var(--global-bg-color);
+}
+
+.pg-zone {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.5rem;
+  border-radius: var(--md-lite-radius-sm, 0.45rem);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition:
+    opacity 320ms ease,
+    filter 320ms ease,
+    outline-color 320ms ease;
+
+  > span,
+  span span {
+    display: block;
+    min-width: 0;
+  }
+}
+
+.pg-zone-1 {
+  grid-template-columns: auto 1fr 1.1fr;
+  align-items: center;
+}
+
+.pg-zone-2 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pg-zone-3 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pg-sk-dot {
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--global-text-color) 16%, transparent);
+}
+
+.pg-sk-lines,
+.pg-sk-text,
+.pg-sk-card {
+  display: grid !important;
+  gap: 0.4rem;
+}
+
+.pg-sk-bar {
+  height: 0.38rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--global-text-color) 13%, transparent);
+
+  &.is-title {
+    width: 80%;
+    height: 0.6rem;
+    background: color-mix(in srgb, var(--global-text-color) 34%, transparent);
+  }
+
+  &.is-short {
+    width: 55%;
+  }
+}
+
+.pg-sk-pic {
+  min-height: 2.6rem;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--global-text-color) 10%, transparent);
+
+  &.is-accent {
+    background: rgba(var(--global-brand-orange-rgb), 0.34);
+  }
+
+  &.is-wide {
+    min-height: 3.6rem;
+  }
+}
+
+.pg-sk-choices {
+  display: flex !important;
+  grid-column: 1 / -1;
+  gap: 0.4rem;
+}
+
+.pg-sk-choice {
+  flex: 1;
+  height: 1.2rem;
+  border-radius: 0.3rem;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--global-text-color) 20%, transparent);
+
+  &.is-picked {
+    box-shadow: inset 0 0 0 2px var(--global-theme-color);
+    background: color-mix(in srgb, var(--global-theme-color) 14%, transparent);
+  }
+}
+
+.pg-depths-notes {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+    padding: 0.15rem 0 0.15rem 0.85rem;
+    border-left: 2px solid var(--md-lite-card-border, var(--global-divider-color));
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    line-height: 1.55;
+    transition:
+      color 240ms ease,
+      border-color 240ms ease;
+  }
+
+  strong {
+    color: var(--global-text-color);
+    font-weight: 600;
+  }
+}
+
+// What is out of focus at each depth, and which note speaks for it.
+.pg-depths:has(#pg-depth-1:checked) :is(.pg-zone-2, .pg-zone-3),
+.pg-depths:has(#pg-depth-2:checked) .pg-zone-3 {
+  opacity: 0.32;
+  filter: blur(2.5px);
+}
+
+@for $i from 1 through 3 {
+  .pg-depths:has(#pg-depth-#{$i}:checked) {
+    .pg-zone-#{$i} {
+      outline-color: color-mix(in srgb, var(--global-theme-color) 70%, transparent);
+    }
+
+    .pg-depth-note-#{$i} {
+      border-left-color: var(--global-theme-color);
+      color: var(--global-text-color);
+    }
+  }
+}
+
+// 6. The first sitting, ticked off.
+.pg-checklist {
+  margin-top: 1.8rem;
+  margin-bottom: 2rem;
+  padding: 1rem 1.15rem 0.9rem;
+  border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  border-radius: var(--md-lite-radius-lg, 0.95rem);
+  background: var(--md-lite-card-bg, var(--global-card-bg-color));
+
+  figcaption {
+    margin: 0 0 0.55rem;
+    color: var(--global-text-color);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  label {
+    display: flex;
+    gap: 0.65rem;
+    align-items: baseline;
+    padding: 0.3rem 0;
+    color: var(--global-text-color);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+    cursor: pointer;
+    transition: color 200ms ease;
+  }
+
+  input {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    translate: 0 0.15rem;
+    accent-color: var(--global-theme-color);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+  }
+
+  label:has(input:checked) {
+    color: var(--global-text-color-light);
+  }
+
+  code {
+    font-size: 0.85em;
+  }
+}
+
+.blog-post .post-content .pg-checklist-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin: 0.6rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+  color: var(--global-text-color-light);
+  font-size: 0.8rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  [data-pg-check-count] {
+    color: var(--global-text-color);
+    font-weight: 600;
+  }
+
+  button {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--global-text-color-light);
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Long resource lists fold away.
+.pg-more {
+  margin-top: 0.6rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--md-lite-card-border, var(--global-divider-color));
+
+  summary {
+    padding: 0.45rem 0;
+    color: var(--global-text-color);
+    font-weight: 600;
+    cursor: pointer;
+
+    &::marker {
+      color: var(--global-theme-color);
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+      outline-offset: 2px;
+    }
+  }
+
+  > p,
+  > ul {
+    font-size: var(--type-meta);
+  }
+}
+
+// Narrow screens: the builder stacks, its steps become a two-by-two grid, and the depths stack.
+@media (max-width: 767.98px) {
+  .pg-builder {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "steps"
+      "window"
+      "notes"
+      "nav";
+    grid-template-rows: none;
+    padding: 0.85rem;
+  }
+
+  .pg-builder-steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+  }
+
+  .pg-window-page {
+    min-height: 17rem;
+  }
+
+  .pg-page {
+    padding: 1.1rem 1.15rem;
+  }
+
+  .pg-depths-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-depths-pick {
+    justify-self: stretch;
+
+    label {
+      flex: 1;
+      padding-inline: 0.4rem;
+      text-align: center;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pg-two-ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The project keeps its picture beside its story, so step four fits the window on a phone.
+  .pg-page-project {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.75rem;
+  }
+}
+
+// Reduced motion and the site's Pause motion: every state change is immediate.
+@media (prefers-reduced-motion: reduce) {
+  .pg-mini-browser,
+  .pg-page,
+  .pg-zone,
+  .pg-depths-notes li,
+  .pg-builder-steps label,
+  .pg-builder-steps label span,
+  .pg-depths-pick label,
+  .pg-window-address,
+  .pg-checklist label {
+    transition: none !important;
+  }
+
+  .pg-mini-browser:hover,
+  .pg-mini-browser:focus-visible {
+    translate: none;
+  }
+}
+
+html[data-motion="paused"] {
+  .pg-mini-browser,
+  .pg-page,
+  .pg-zone,
+  .pg-depths-notes li,
+  .pg-builder-steps label,
+  .pg-builder-steps label span,
+  .pg-depths-pick label,
+  .pg-window-address,
+  .pg-checklist label {
+    transition: none !important;
+  }
+
+  .pg-mini-browser:hover,
+  .pg-mini-browser:focus-visible {
+    translate: none;
+  }
+}
