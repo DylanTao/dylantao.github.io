@@ -2885,6 +2885,35 @@ test("coastal home: full screen opens on the hour's shot of Sirui, and keeps a v
   expect(errors).toEqual([]);
 });
 
+test("coastal home: a fresh load under a stored preview hour opens on Sirui at that minute", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "the opening's framing is the same decision at every width");
+  test.setTimeout(600000);
+  const errors = collectRuntimeErrors(page);
+  // December 8: the hour picked on the page panel is stored for the session; on a later load the
+  // card opened on a raw default pose captioned "Cave study". It opens as if that minute were now.
+  // At 10:10 on this Friday he is asleep upstairs; at the stored 8:15 pm he is in the onsen.
+  await page.addInitScript(() => window.sessionStorage.setItem("site-time", "1215"));
+  const view = await openClockedHome(page, { lab: false, theme: "dark", time: "2026-10-23T10:10:00-07:00" });
+  const { scene, canvas, ui } = view;
+  const info = await evidence(scene);
+  expect(info.clockMode).toBe("preview");
+  expect(info.activity).toBe("soak");
+  expect(info.following).toBe(true);
+  const activity = homeManifest().activities[info.activity];
+  const room = homeManifest().rooms.find((entry) => entry.id === activity.room);
+  expect(info.currentRoom).toBe(room.id);
+  await expect(scene).toHaveAttribute("data-room", room.id);
+  // The room's own framing of him, not the scene's unframed start.
+  expect(Math.hypot(...info.camera.map((v, i) => v - room.target[i]))).toBeLessThan((room.camera?.radius ?? 4.4) + 1.5);
+  await expect(ui.locator("[data-world-status]")).toHaveText(activity.label);
+  await expect(ui.locator("[data-world-now]")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".home-world-clock")).toHaveText("Preview · 8:15 pm · La Jolla");
+  const frame = await canvas.screenshot();
+  expect(screenshotMetrics(frame).luminanceVariance).toBeGreaterThan(80);
+  await capture(testInfo, "preview-opening", frame);
+  expect(errors).toEqual([]);
+});
+
 test("coastal home: a public desktop turn continues looking safely after either orbit axis reaches furniture", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "real mouse continuation complements the four-width public navigation case");
   test.setTimeout(600000);

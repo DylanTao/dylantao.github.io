@@ -119,6 +119,23 @@ test("exploration survives clock changes; Now clears both previews", () => {
   assert.equal(resolveRoutine(config, at("04:01"), state.preview).id, "sleep");
 });
 
+test("the page's preview hour keeps the camera on Sirui; the scene's own slider and a chosen view do not", () => {
+  // A fresh load under a stored preview hour (December 8): the opening follows him at that minute.
+  const state = createExplorationState();
+  state.setTime(1195, true);
+  assert.equal(state.following, true);
+  assert.equal(resolveRoutine(config, at("10:10"), state.preview).minute, 1195);
+  assert.equal(resolveRoutine(config, at("10:10"), state.preview).live, false);
+  state.setTime(701);
+  assert.equal(state.following, false);
+  // A view of the visitor's own stays theirs when the page's hour changes.
+  state.now();
+  state.explore();
+  state.setTime(900, true);
+  assert.equal(state.following, false);
+  assert.equal(state.preview.minute, 900);
+});
+
 test("evening drinks rotate reproducibly and selected times keep exact minutes", () => {
   const drinks = new Set();
   for (let day = 10; day < 14; day++) {

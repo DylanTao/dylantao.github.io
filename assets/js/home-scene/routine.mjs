@@ -95,9 +95,10 @@ export function createExplorationState() {
     explore() {
       following = false;
     },
-    setTime(minute) {
+    // The page's own hour (sun-arc.mjs) keeps the camera on Sirui; the scene's slider ends that.
+    setTime(minute, follow = false) {
       preview = { minute };
-      following = false;
+      following &&= follow;
     },
     setActivity(activity, minute) {
       preview = { activity, minute };

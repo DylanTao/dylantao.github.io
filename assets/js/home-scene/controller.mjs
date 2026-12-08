@@ -2231,7 +2231,7 @@ export function createCoastalHome(container, records, artifacts) {
     const priorRoutine = routine;
     routine = next;
     clockLabel.textContent = `${routine.live ? "" : "Preview · "}${formatMinute(routine.minute)} · La Jolla`;
-    ui.querySelector("[data-world-now]").setAttribute("aria-pressed", String(explore.following && followClock));
+    ui.querySelector("[data-world-now]").setAttribute("aria-pressed", String(explore.following && followClock && routine.live));
     if (container.dataset.sceneState === "ready") status.textContent = routineStatus();
     syncVisitorNavigation();
     container.dataset.activity = routine.id;
@@ -6462,8 +6462,7 @@ export function createCoastalHome(container, records, artifacts) {
     setAvatar,
     setRoom,
     setTimePreview(minute) {
-      explore.setTime(minute);
-      followClock = false;
+      explore.setTime(minute, true);
       updateRoutine(true);
     },
     returnToNow() {
