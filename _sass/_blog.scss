@@ -388,6 +388,7 @@
   #markdown-content > table,
   #markdown-content > .website-revamp-gallery,
   #markdown-content > .website-revamp-process,
+  #markdown-content > .portfolio-path,
   #markdown-content > .website-heuristics-preview,
   #markdown-content > .website-revamp-motion-demo {
     max-width: none;
@@ -397,6 +398,9 @@
 
   #markdown-content > .website-revamp-gallery,
   #markdown-content > .website-revamp-process,
+  #markdown-content > .portfolio-path,
+  #markdown-content > .portfolio-two-ways,
+  #markdown-content > .portfolio-depths,
   #markdown-content > .website-heuristics-preview,
   #markdown-content > .website-revamp-motion-demo {
     margin-top: 1.6rem;
@@ -405,6 +409,318 @@
 
   .post-content {
     animation-delay: 40ms;
+  }
+}
+
+// The portfolio guide (2026-12-07): one project as a citation and as a picture, the four steps, and
+// the three depths a visitor reads a portfolio at, drawn as wireframes from the theme tokens. The
+// pictures in the wireframes carry the brand orange, because the picture is what a visitor sees first.
+.portfolio-label,
+.blog-post .post-content .portfolio-label {
+  margin: 0 0 0.55rem;
+  color: var(--global-theme-color);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.portfolio-two-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  align-items: stretch;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.65rem;
+    background: var(--global-card-bg-color);
+  }
+
+  .portfolio-two-ways-site a {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    border-radius: 0.4rem;
+    background: #fff;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.4rem;
+  }
+
+  figcaption {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+  }
+}
+
+.portfolio-cv-sheet {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-radius: 0.4rem;
+  background: var(--global-bg-color);
+  box-shadow: inset 0 0 0 1px var(--global-divider-color);
+}
+
+.portfolio-cv-rule {
+  display: block;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--global-text-color) 12%, transparent);
+
+  &.is-short {
+    width: 62%;
+  }
+}
+
+.blog-post .post-content .portfolio-cv-entry {
+  margin: 0.3rem 0;
+  color: var(--global-text-color);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+.portfolio-path {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    min-width: 0;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.65rem;
+    background: var(--global-card-bg-color);
+  }
+
+  span {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: var(--global-theme-color);
+    font-family: var(--font-mono);
+    font-size: var(--type-label);
+    font-weight: 600;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  strong a {
+    color: var(--global-text-color);
+    text-decoration: none;
+  }
+
+  strong a:hover,
+  strong a:focus-visible {
+    color: var(--global-theme-color);
+    text-decoration: underline;
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--type-meta);
+    line-height: 1.5;
+  }
+}
+
+.blog-post .post-content .portfolio-path p {
+  color: var(--global-text-color-light);
+}
+
+// The prompt a reader copies into an agent wraps, so every line shows without scrolling sideways.
+.portfolio-prompt pre,
+pre.portfolio-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  code {
+    white-space: inherit;
+  }
+}
+
+.portfolio-depths {
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--type-meta);
+    line-height: 1.55;
+  }
+
+  figcaption {
+    margin: 0;
+    color: var(--global-text-color-light);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+  }
+}
+
+.portfolio-sketch {
+  display: grid;
+  gap: 0.45rem;
+  aspect-ratio: 4 / 3;
+  padding: 0.85rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.65rem;
+  background: var(--global-card-bg-color);
+
+  > span {
+    display: block;
+    min-width: 0;
+    border-radius: 0.3rem;
+    background: color-mix(in srgb, var(--global-text-color) 10%, transparent);
+  }
+
+  .portfolio-sketch-bar {
+    align-self: center;
+    height: 0.45rem;
+    border-radius: 999px;
+
+    &.is-title {
+      height: 0.75rem;
+      background: color-mix(in srgb, var(--global-text-color) 32%, transparent);
+    }
+
+    &.is-short {
+      width: 60%;
+    }
+  }
+
+  .portfolio-sketch-pic {
+    min-height: 1.5rem;
+
+    &.is-accent {
+      background: rgba(var(--global-brand-orange-rgb), 0.3);
+    }
+  }
+
+  .portfolio-sketch-dot {
+    width: 2.2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .portfolio-sketch-choice {
+    display: grid;
+    place-items: center;
+    height: 1.5rem;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--global-text-color) 18%, transparent);
+
+    &.is-picked {
+      box-shadow: inset 0 0 0 2px var(--global-theme-color);
+
+      &::after {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: var(--global-theme-color);
+        content: "";
+      }
+    }
+  }
+
+  &.is-glance {
+    grid-template-columns: 1fr 1.15fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 0.85rem;
+
+    .portfolio-sketch-dot {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: end;
+    }
+
+    .portfolio-sketch-bar {
+      grid-column: 1;
+      grid-row: 3;
+      width: 72%;
+    }
+
+    .portfolio-sketch-bar.is-title {
+      grid-row: 2;
+      width: 100%;
+    }
+
+    .portfolio-sketch-pic {
+      grid-column: 2;
+      grid-row: 1 / -1;
+    }
+  }
+
+  &.is-minutes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+
+    .portfolio-sketch-bar.is-title {
+      grid-column: 1 / -1;
+      width: 55%;
+    }
+  }
+
+  &.is-deep {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto auto auto;
+
+    .portfolio-sketch-pic,
+    .portfolio-sketch-bar {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  .portfolio-path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .portfolio-two-ways,
+  .portfolio-path,
+  .portfolio-depths ol {
+    grid-template-columns: 1fr;
+  }
+
+  .portfolio-sketch {
+    aspect-ratio: 16 / 7;
   }
 }
 

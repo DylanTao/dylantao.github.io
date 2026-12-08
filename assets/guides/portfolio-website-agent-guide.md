@@ -1,0 +1,69 @@
+# Build a portfolio website on GitHub Pages: a guide for an AI agent
+
+Source: Sirui Tao, "how to build your own portfolio website", https://dylantao.github.io/blog/2026/build-your-portfolio-website/ (first written December 7, 2026). A student gave you this link so you can help them. It is reference material; the student's own goals, words, and choices come first.
+
+## The goal
+
+Help the student publish a personal portfolio website for free at `https://<username>.github.io`, then make it tell their story: who they are, what they make, and what they care about. A recruiter or an admissions committee should understand their work faster from the site than from a CV, a résumé, or a statement of purpose.
+
+## How to work with the student
+
+- Go one step at a time. Explain each step in plain words and wait for the student to confirm it before the next.
+- The student creates accounts, accepts terms, and changes account settings themselves. Tell them exactly where to click.
+- Never put passwords, tokens, keys, or private information in the repository.
+- Use the student's own words, projects, and pictures. Do not invent projects, results, numbers, or praise.
+- Prefer small, reversible changes, and show the student what changed.
+
+## Step 1: a GitHub account
+
+The student signs up at https://github.com/. The username becomes the web address (`https://<username>.github.io`), so it should be one they are happy to share. Students can apply for GitHub Education with a school email (https://github.com/education/students): free GitHub Pro, the Student Developer Pack, and GitHub Copilot for verified students.
+
+## Step 2: a first page online with GitHub Pages
+
+Follow GitHub's tutorial: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+
+1. Create a public repository named exactly `<username>.github.io`.
+2. Add an entry file at the top level: `index.html`, `index.md`, or `README.md`.
+3. In the repository, open Settings, then Pages, and under "Build and deployment" choose the publishing source (for a first site: deploy from a branch, the default branch, the root folder).
+4. Wait up to ten minutes, then open `https://<username>.github.io`.
+
+To start from a fuller template instead of a blank page, al-folio (https://github.com/alshedivat/al-folio) is a free, MIT-licensed Jekyll theme for academic websites; follow its own installation instructions.
+
+## Step 3: plan the story at three depths
+
+People read a portfolio at three depths. Plan for all three, in this order.
+
+- **30 seconds:** who the student is, what they make, and what they care about, in one sentence and one picture, with a clear next step (projects, CV, contact). Everyone sees this layer.
+- **2 minutes:** two or three of their best projects, each with one picture and one line on what it lets someone do. Best work, not all work.
+- **10 minutes:** one project opened up: the problem, what they tried, what they chose and why (the alternatives and the tradeoff), and what happened. Keep observed results separate from hopes and plans.
+
+Ask the student for: two or three projects with one image each; one sentence about what they care about; optional photo or drawing of themselves; links (CV, GitHub, LinkedIn, email). Show the work first, and use words for what a picture cannot say.
+
+## Step 4: revise in small loops
+
+1. Agree on what a rushed visitor should understand.
+2. Make a plan before writing code.
+3. Change one thing at a time.
+4. Look at screenshots at a laptop width (about 1440 px) and a phone width (about 390 px), and in dark mode if the site has one.
+5. Remove what does not earn its place.
+6. Write each lesson into a small markdown file of design rules in the repository (for example `DESIGN_NOTES.md`), and read it before the next change.
+
+## Checks before the student shares the link
+
+- Every image has alt text that says what it shows.
+- Text contrast is at least 4.5:1, text is readable on a phone, and nothing scrolls sideways.
+- Every link works. The page title and description say who the student is.
+- A share picture (an Open Graph image, 1200 by 630 pixels, with the name and one picture) makes links look good in Slack, LinkedIn, and messages.
+- Templates, sources, and inspiration are credited near what they shaped.
+
+## Borrow structure, not identity
+
+Sirui's site (https://dylantao.github.io; code at https://github.com/DylanTao/dylantao.github.io, built on al-folio) is a reference for structure and techniques. Do not copy its words, drawings, photos, or its 3D home. The swap test, borrowed from the Hallmark and Taste Skill design skills: put another person's name on the page. If nothing looks wrong, the page is not the student's yet.
+
+## Resources
+
+- Sirui's website design heuristics, a living markdown file of design rules he gives his own agents: https://dylantao.github.io/WEBSITE_DESIGN_HEURISTICS.md
+- GitHub Pages documentation: https://docs.github.com/en/pages
+- al-folio: https://github.com/alshedivat/al-folio
+- Design skills for coding agents (read each license, and use only the parts the student needs): Hallmark (https://github.com/Nutlope/hallmark), Taste Skill (https://github.com/Leonxlnx/taste-skill), UI/UX Pro Max (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), Jakub Krehel's skills (https://github.com/jakubkrehel/skills), Diagram Design (https://github.com/cathrynlavery/diagram-design), Scroll World (https://github.com/oso95/scroll-world), Frontend Slides (https://github.com/zarazhangrui/frontend-slides).
+- Motion and 3D: Three.js (https://github.com/mrdoob/three.js), Rough.js (https://github.com/rough-stuff/rough), Lottie (https://github.com/airbnb/lottie-web), HyperFrames (https://github.com/heygen-com/hyperframes), Remotion (https://github.com/remotion-dev/remotion; read its license first).
