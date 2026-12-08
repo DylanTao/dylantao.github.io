@@ -46,6 +46,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 8        | [Type for two looks](../looks/2026-12-08-type-specimens/README.md)                             | Graphite noir and Screen print specimens.                                                                        |
 | Dec 7 to 8   | [Find your way](../looks/2026-12-08-find-your-way/README.md)                                   | The Rooms menu becomes a map of the house drawn from its own data; the bar one family of buttons.                |
 | Dec 8        | [Reading pages and a chapter rail](../looks/2026-12-08-reading-pages/README.md)                | Wider pages from larger type, one column of 32 type sizes; the outline becomes a rail. Old outline kept.         |
+| Dec 7 to 8   | [Graphite noir, polished in two rounds](../looks/2026-12-08-graphite-noir-polish/README.md)    | A scale of greys with one job a step; at night the 3D home in chalk on the page's black paper.                   |
 | Dec 8        | [Silkscreen, the seventh look](../looks/2026-12-08-silkscreen/README.md)                       | The house and the pages as a screen print: flat inks for each hour, paper left bare, a dark page at night.       |
 
 ## What to keep from a job, where it goes, how it is named
