@@ -3036,7 +3036,8 @@ export function createCoastalHome(container, records, artifacts) {
       yaw = room.camera?.yaw ?? 0.65;
       pitch = room.camera?.pitch ?? 0.24;
       desiredFov = room.camera?.fov ?? 38;
-      if (id === "gym" && routine?.sequence === "cardio" && config.activities[routine.id]?.view) {
+      // An activity's own view frames him where the room's would not (a cardio station, the coffee walk).
+      if (id === routine?.room && config.activities[routine.id]?.view) {
         const view = config.activities[routine.id].view;
         desiredTarget.fromArray(view.target);
         yaw = view.yaw;
@@ -3929,10 +3930,11 @@ export function createCoastalHome(container, records, artifacts) {
     requestFrame();
   }
   // The status names what the hour's shot shows: the routine's label, or the shot's own caption
-  // where the label would not fit the frame (a whiskey by the library fire, the house he sleeps in).
+  // where the label would not fit the frame (a whiskey by the library fire, the house he sleeps in);
+  // a caption of his own room holds in the card too.
   function routineStatus() {
-    const caption = freeLook?.hourShot || shotMove?.shot ? (shotMove?.shot ?? hourShotFor(routine, aspect))?.caption : null;
-    return caption || routine.label;
+    const shot = shotMove?.shot ?? hourShotFor(routine, aspect);
+    return ((freeLook?.hourShot || shotMove?.shot || shot?.room === routine.room) && shot?.caption) || routine.label;
   }
   function settleHourShot() {
     hourShotEvidence.state = "settled";
@@ -5132,7 +5134,7 @@ export function createCoastalHome(container, records, artifacts) {
       container.dataset.sceneState = "ready";
       container.removeAttribute("aria-busy");
       if (progressBar) progressBar.hidden = true;
-      loadingStage("ready", routine.label);
+      loadingStage("ready", routineStatus());
       syncVisitorNavigation();
       // The pen sketch hands over to the drawn view. It must never stop the render loop, so a
       // failure only removes it.

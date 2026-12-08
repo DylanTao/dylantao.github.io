@@ -952,7 +952,14 @@
       "clip": "drink",
       "prop": "coffee",
       "minute": 735,
-      "sequence": "coffee"
+      "sequence": "coffee",
+      "view": {
+        "target": [-3.75, 1.15, 6.45],
+        "yaw": 2.05,
+        "pitch": 0.38,
+        "radius": 4.3,
+        "fov": 56
+      }
     },
     "reading": {
       "label": "Reading & research",

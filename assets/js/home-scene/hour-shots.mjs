@@ -17,13 +17,6 @@ const desk = {
   wide: shot([-10.2, 1.5, 2.7], [-10.85, 1.05, 4.9], 52),
   tall: shot([-9.4, 1.7, 3.0], [-10.8, 1.0, 4.9], 62),
 };
-// Coffee at the kitchen counter: him at the machine with the pool, the terrace and the sea behind
-// (the tall shot comes round to his face; the wide one looks past him to the water).
-const counter = {
-  room: "kitchen",
-  wide: shot([-2.9, 1.9, 9.3], [-4.1, 0.9, 4.4], 42),
-  tall: shot([-4.3, 1.8, 9.6], [-3.8, 1.15, 5.8], 64),
-};
 // A meal at the round table in the glass nook, seen from across the table: his face, his bowl and the bear on the wall.
 const table = {
   room: "kitchen",
@@ -31,19 +24,14 @@ const table = {
   tall: shot([-2.8, 1.3, 3.4], [-4.0, 0.42, 5.1], 62),
 };
 
+// Breakfast and training have none: he walks the kitchen and the gym, which one fixed frame cannot hold,
+// so full screen keeps their room views, which follow him there (December 8, F9).
 export const HOUR_SHOTS = {
   coding: desk,
   work: desk,
   reading: desk,
-  breakfast: counter,
   lunch: table,
   dinner: table,
-  // Between sets: him beside the rack, the session on the screen, the living room's fire beyond.
-  workout: {
-    room: "gym",
-    wide: shot([10.4, 1.7, 5.0], [7.5, 1.15, 6.9], 52),
-    tall: shot([9.2, 1.9, 4.6], [7.6, 1.0, 6.8], 64),
-  },
   // In the tub, by the lantern and the plants, from the bath's open side.
   soak: {
     room: "onsen",
@@ -62,7 +50,7 @@ export const HOUR_SHOTS = {
     room: "library",
     caption: "A whiskey by the fire",
     wide: shot([-10.5, 1.5, 0.6], [-10.55, 1.0, 2.9], 52),
-    tall: shot([-9.2, 1.55, 1.3], [-10.9, 0.8, 3.2], 64),
+    tall: shot([-9.2, 1.55, 1.3], [-11.2, 0.8, 2.95], 64),
   },
   // Asleep: not in his bed but the house he sleeps in, from the water at a respectful distance, its
   // upper floor where the bedroom is (at night a few lamps, in the morning the sun on the cliff).

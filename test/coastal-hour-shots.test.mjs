@@ -24,7 +24,10 @@ const at = (date, minute) => {
   return new Date(`${date}T${hours}:${minutes}:00-08:00`);
 };
 
-test("every slot of the weekday and the weekend has a composed shot of the room he is in, wide and tall", () => {
+// He walks the kitchen at breakfast and the gym in training (December 8, F9): a fixed shot lost him
+// there, so those keep their room views (which follow him) and every other slot has a shot.
+const MOVING = new Set(["breakfast", "workout"]);
+test("every still slot of the weekday and the weekend has a composed shot of the room he is in, wide and tall", () => {
   for (const [date, schedule] of [
     ["2026-12-07", manifest.weekday],
     ["2026-12-05", manifest.weekend],
@@ -34,6 +37,10 @@ test("every slot of the weekday and the weekend has a composed shot of the room 
         const routine = resolveRoutine(manifest, at(date, minute));
         for (const aspect of [WIDE, PHONE]) {
           const shot = hourShotFor(routine, aspect);
+          if (MOVING.has(routine.id)) {
+            assert.equal(shot, null, `${routine.id} keeps the view that follows him`);
+            continue;
+          }
           assert.ok(shot, `${date} ${minute} ${routine.id} has a shot`);
           assert.equal(shot.shape, aspect < 1 ? "tall" : "wide");
           if (shot.room !== "outside") assert.equal(shot.room, routine.room, `${routine.id} is shown where he is`);
