@@ -3918,8 +3918,28 @@ test("coastal home: the lifted roof's seats print as one cut tone, only while th
   const cut = await canvas.screenshot();
   await lab(0);
   const bare = await canvas.screenshot();
-  // A close comparison catches the light stone tone across the actual exposed footprint.
-  expect(screenshotDiffRatio(cut, bare, { threshold: 0.035 })).toBeGreaterThan(0.01);
+  // The cut is measured inside its own mask: the pixels whose luma moves when the tone is switched
+  // off. The tone multiplies the stone darker, so across that mask the frame must darken by a clear
+  // margin. Measured December 8, 2026 on e88447195 (section-cut dials of November 21), CI clock
+  // variables, UTC build: desktop-1440 5101 pixels, laptop-1280 4657, tablet-768 8098, mobile-390
+  // 476; mean luma drop 0.044, 0.040, 0.054 and 0.027. The floors are about half of each count and
+  // half of the smallest drop, so a cut that vanishes, shrinks by half or stops darkening fails.
+  // Re-measure these after a retune of the section-cut dials or the overview camera.
+  const cutFloor = { "desktop-1440": 2500, "laptop-1280": 2300, "tablet-768": 4000, "mobile-390": 240 }[testInfo.project.name] ?? 240;
+  const dayCut = PNG.sync.read(cut),
+    dayBare = PNG.sync.read(bare);
+  let cutPixels = 0,
+    darkened = 0;
+  for (let i = 0; i < dayCut.data.length; i += 4) {
+    const luma = (0.2126 * dayCut.data[i] + 0.7152 * dayCut.data[i + 1] + 0.0722 * dayCut.data[i + 2]) / 255,
+      rock = (0.2126 * dayBare.data[i] + 0.7152 * dayBare.data[i + 1] + 0.0722 * dayBare.data[i + 2]) / 255;
+    if (Math.abs(luma - rock) > 0.012) {
+      cutPixels++;
+      darkened += rock - luma;
+    }
+  }
+  expect(cutPixels, "the cut covers its measured footprint").toBeGreaterThan(cutFloor);
+  expect(darkened / cutPixels, "the tone darkens the cut stone").toBeGreaterThan(0.014);
   await capture(testInfo, "section-bare-rock", bare);
   await capture(testInfo, "section-cut-tone", cut);
   await lab(strength);
