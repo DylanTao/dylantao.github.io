@@ -288,6 +288,12 @@ So he does not have to say it twice. Dated; newest last. The list above says whe
 
 - **December 8, about 12:20 AM, typed, in answer to “May I download the 16 open-licence font candidates for the looks from Google Fonts (about 15 MB)?”:** “Yes, download them”. The families listed under “Typeface candidates” in [look-worlds.md](look-worlds.md) were fetched from Google Fonts' public repository into a folder on the PC, each with its licence file. Nothing is in the site yet: he chooses one face per look from a specimen sheet, and only the chosen faces, cut down, go into `assets/fonts/`.
 
+- **December 8, about 4:00 AM, typed, after the usage limit stopped the work:** “I hit my usage limit while you were working, but it has reset now. Please continue from where you left off.”
+
+- **December 8, about 5:15 AM, typed:** “keep going and merge each job as it hands back”. Read as: each builder's branch is checked and merged as soon as it hands back, not held for a batch.
+
+- **December 8, about 9:00 AM, typed, after the limit stopped the work again:** “I hit my usage limit while you were working, but it has reset now. Please continue from where you left off.”
+
 ## Sixth round (November 15 to 16)
 
 Sirui judged the cartoon's colour ("lame, not vivid and boring") and the sound ("okish", minor places, backlog), asked for Tzu-Mao Li's novelty slides in a blog post, and set a new bar with outside references and a direction for music. His words are in the section above; the references are in the notebook card "The bar, November 15".
