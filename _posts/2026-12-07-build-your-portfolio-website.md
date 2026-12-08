@@ -12,6 +12,10 @@ blog_nav_stage: 5
 blog_nav_next:
   - /blog/2026/website-redesign-ai-agent/
 permalink: /blog/2026/build-your-portfolio-website/
+og_image: /assets/img/share/build-your-portfolio-website-1200x630.jpg
+og_image_alt: The title how to build your own portfolio website under Sirui Tao's name, above one project shown twice, as a citation on a CV and as a picture on a website
+og_image_width: 1200
+og_image_height: 630
 heuristics_preview: true
 ---
 
