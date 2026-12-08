@@ -1,11 +1,12 @@
 // The panel's Style chooser and Volume meter.
 //
 // Style is a slider with one detent per look, in the order of the one list in assets/js/theme.js
-// (window.siteArt.worlds). Above it a small pixel picture of the same view of the house shows the look
-// under the thumb (assets/js/look-pixels.mjs), and the look's name stands in the panel's Style line.
-// One tab stop: Left/Right and Up/Down move one look, Home and End go to the ends. Drag, or tap a
-// detent. The name and the picture follow the thumb at once; the look itself, which cross-fades the
-// page, is applied when the thumb settles: on release, or 300 ms after the last key.
+// (window.siteArt.worlds). Above it a picture of his house from the sea, rendered by the 3D home in the
+// look under the thumb (assets/img/media-controls/looks/, made by bin/capture_look_pictures.cjs), and
+// the look's name stands in the panel's Style line. One tab stop: Left/Right and Up/Down move one look,
+// Home and End go to the ends. Drag, or tap a detent. The name and the picture follow the thumb at
+// once; the look itself, which cross-fades the page, is applied when the thumb settles: on release, or
+// 300 ms after the last key.
 //
 // Volume is the chosen look's music drawn as a waveform whose filled part is the level, with a slim
 // handle. A native range underneath keeps touch, keyboard and speech input; it reaches 16 px into the
@@ -134,10 +135,25 @@ function showLevel(panel, percent) {
 
 // ---- The Style slider ----------------------------------------------------------------------------
 
-// The pictures are drawn the first time a panel opens (or the visitor reaches for its button), not
-// with every page.
-let pixelModule = null;
-const loadPixels = () => (pixelModule ||= import("./look-pixels.mjs"));
+// The pictures: one view of the house, one hour, each rendered by the 3D home in its own look, so a
+// picture shows what that look really draws (Sirui, December 7, 2026: "fior each style, its own
+// unqiue ilsltuaiton styel is best"). Each is 736 x 216, twice the window, for 2x screens. None comes
+// with the page: the first time a panel opens, the picture under the thumb is fetched first and the
+// other looks' pictures after it, so moving the slider later never waits on the network.
+const pictureUrl = (id) => new URL("../img/media-controls/looks/" + id + ".webp", import.meta.url).href;
+const fetchedPictures = new Map();
+function fetchPictures(shown, ids) {
+  // The picture on screen is already loaded; the others are fetched quietly behind it.
+  if (!fetchedPictures.has(shown)) fetchedPictures.set(shown, null);
+  for (const id of ids) {
+    if (fetchedPictures.has(id)) continue;
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
+    image.src = pictureUrl(id);
+    fetchedPictures.set(id, image);
+  }
+}
 const make = (tag, className) => {
   const element = document.createElement(tag);
   element.className = className;
@@ -145,21 +161,31 @@ const make = (tag, className) => {
 };
 
 // Builds the slider inside a panel's [data-look-picker] for `stops` ({ id, name }, in order) and
-// returns its controller. The live panel passes the looks in window.siteArt.worlds; a proof sheet may
-// pass looks that are drawn but not built yet (chooserStops in look-pixels.mjs): they are shown and
-// never applied, since chooseLook only applies a look that exists.
+// returns its controller. The live panel passes the looks in window.siteArt.worlds; a look gets its
+// detent once it is built and its picture has been captured.
 export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) => ({ id, name }))) {
   const group = panel.querySelector("[data-look-picker]");
   const nameText = panel.querySelector("[data-art-name]");
   const label = panel.querySelector("[data-look-row] .coastal-media-line > span[id]");
   const count = stops.length;
+  const ids = stops.map((stop) => stop.id);
   const frame = make("span", "coastal-look-window");
-  const canvas = make("canvas", "coastal-look-pixels");
+  // Two layers, so a new picture can fade in over the one it replaces.
+  const layers = [0, 1].map(() => {
+    const layer = make("img", "coastal-look-picture");
+    layer.alt = "";
+    layer.width = 736;
+    layer.height = 216;
+    layer.decoding = "async";
+    layer.draggable = false;
+    return layer;
+  });
   const slider = make("div", "coastal-look-slider");
   const rail = make("span", "coastal-look-rail");
   const thumb = make("span", "coastal-look-thumb");
+  // The picture repeats what the slider's value already says, so it is decoration.
   frame.setAttribute("aria-hidden", "true");
-  frame.append(canvas);
+  frame.append(...layers);
   slider.setAttribute("role", "slider");
   slider.tabIndex = 0;
   if (label) slider.setAttribute("aria-labelledby", label.id);
@@ -183,84 +209,45 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     drag = null,
     settle = 0,
     intent = 0,
-    animation = 0,
-    columns = 0,
-    scale = 4,
-    pictures = null,
-    ranks = null,
-    image = null,
-    context = null,
-    dissolve = null,
-    drawnOnce = false,
-    open = false;
+    open = false,
+    opened = false,
+    pictured = null,
+    ticket = 0;
 
-  // ---- The picture: one art pixel per canvas pixel, scaled up by CSS in whole pixels ----
-  function fit(pixels) {
-    const available = group.clientWidth;
-    if (!available) return false;
-    const nextScale = available >= 72 * 4 ? 4 : 3;
-    const nextColumns = Math.min(pixels.SCENE.width, Math.floor(available / nextScale));
-    if (pictures && nextColumns === columns && nextScale === scale) return false;
-    columns = nextColumns;
-    scale = nextScale;
-    canvas.width = columns;
-    canvas.height = pixels.SCENE.height;
-    canvas.style.width = columns * scale + "px";
-    canvas.style.height = pixels.SCENE.height * scale + "px";
-    frame.style.setProperty("--px", scale + "px");
-    context = canvas.getContext("2d");
-    image = context.createImageData(columns, pixels.SCENE.height);
-    ranks = pixels.dissolveOrder(columns, pixels.SCENE.height);
-    dissolve = pixels.dissolve;
-    pictures = stops.map((stop) => pixels.lookPicture(stop.id, columns));
-    return true;
-  }
-  function paint(from, to, amount) {
-    if (!image) return;
-    dissolve(image, from, to, ranks, amount);
-    context.putImageData(image, 0, 0);
-  }
-  const blank = () => ({ data: new Uint8ClampedArray(image.data.length) });
-  const shown = () => ({ data: image.data.slice() });
-  // While dragging, the picture between two looks is a mosaic of both, by one fixed order of 2 x 2
-  // blocks, so a drag back and forth over the same stretch shows the same mosaic.
-  function scrub(at) {
-    if (!pictures) return;
-    cancelAnimationFrame(animation);
-    if (reducedMotion()) {
-      const near = pictures[nearestStop(at, count)];
-      return paint(near, near, 1);
+  // ---- The picture: the look under the thumb, faded in over the last one in about 180 ms ----
+  // With reduced motion, Pause motion or a closed panel it changes at once. Nothing is fetched until
+  // the panel has been opened once; then this look's picture comes first and the others after it.
+  function picture() {
+    const id = stops[index]?.id;
+    if (!opened || !id || id === pictured) return;
+    pictured = id;
+    // The later layer is on top. If it shows a picture, that picture stays underneath, whole, and the
+    // other layer comes on top for the new one; if it never appeared (its file was still on the way),
+    // the new picture simply takes its place.
+    let over = frame.lastElementChild;
+    if (over.hasAttribute("data-shown")) {
+      for (const fade of over.getAnimations?.() || []) fade.finish();
+      over = frame.firstElementChild;
+      frame.append(over);
     }
-    const low = Math.floor(at),
-      high = Math.min(count - 1, low + 1);
-    paint(pictures[low], pictures[high], at - low);
-  }
-  // A step, a tap or a release: the picture turns into the look block by block in about a fifth of a
-  // second. With reduced motion, Pause motion or a closed panel it changes at once.
-  function fizzleTo(i, from) {
-    if (!pictures) return;
-    cancelAnimationFrame(animation);
-    const target = pictures[i];
-    if (reducedMotion() || !open) return paint(target, target, 1);
-    const start = performance.now(),
-      before = from || shown();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 220);
-      paint(before, target, 1 - (1 - t) * (1 - t));
-      if (t < 1) animation = requestAnimationFrame(step);
-    };
-    animation = requestAnimationFrame(step);
-  }
-  async function dress() {
-    const pixels = await loadPixels();
-    if (!open || !fit(pixels)) return;
-    if (drawnOnce) {
-      if (!drag) paint(pictures[index], pictures[index], 1);
-      return;
-    }
-    drawnOnce = true;
-    // The first time, the picture arrives block by block.
-    fizzleTo(index, blank());
+    const under = frame.firstElementChild;
+    over.removeAttribute("data-shown");
+    const mine = ++ticket;
+    over.src = pictureUrl(id);
+    over.decode().then(
+      () => {
+        if (mine !== ticket) return;
+        over.setAttribute("data-shown", "");
+        if (open && !reducedMotion() && over.animate) over.animate({ opacity: [0, 1] }, { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+        fetchPictures(id, ids);
+      },
+      () => {
+        if (mine !== ticket) return;
+        // A look without a picture shows the bare window, never another look's picture.
+        under.removeAttribute("data-shown");
+        fetchPictures(id, ids);
+      }
+    );
   }
 
   // ---- The thumb, the name and what is announced ----
@@ -276,6 +263,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     slider.setAttribute("aria-valuetext", stop.name);
     if (nameText) nameText.textContent = stop.name;
     marks.forEach((mark, n) => mark.toggleAttribute("data-current", n === i));
+    picture();
     if (user) {
       const u = count > 1 ? i / (count - 1) : 0.5;
       window.siteSound?.gesture("detent", u, (u - 0.5) * 0.7);
@@ -302,7 +290,6 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     if (next === index) return;
     choose(next, event.isTrusted);
     place(next, true);
-    fizzleTo(next);
     settleOn(300);
   });
 
@@ -318,7 +305,6 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
       near = nearestStop(at, count);
     choose(near, user);
     place(at, true);
-    fizzleTo(near);
   }
   let tapped = -Infinity;
   slider.addEventListener("pointerdown", (event) => {
@@ -354,7 +340,6 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     const at = trackPosition(event.clientX, drag.span[0], drag.span[1], count);
     choose(nearestStop(at, count), event.isTrusted);
     place(at);
-    scrub(at);
     // The thumb rubs its rail, as the volume's handle does.
     const dt = event.timeStamp - drag.time;
     if (dt >= 16) {
@@ -378,10 +363,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     if (how === "up" && held.touch && !held.moved) {
       tapped = event.timeStamp;
       jumpTo(event.clientX, held.span, event.isTrusted);
-    } else {
-      place(index, true);
-      fizzleTo(index);
-    }
+    } else place(index, true);
     settleOn(0);
   };
   slider.addEventListener("pointerup", (event) => release(event, "up"));
@@ -419,21 +401,14 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     );
     const changed = choose(i);
     place(i, open && changed);
-    if (changed) fizzleTo(i);
   }
   function setOpen(next) {
     if (open === next) return;
     open = next;
-    if (open) dress();
-    else {
-      cancelAnimationFrame(animation);
-      if (pictures) paint(pictures[index], pictures[index], 1);
-    }
+    if (!open) return;
+    opened = true;
+    picture();
   }
-  if (window.ResizeObserver)
-    new ResizeObserver(() => {
-      if (open && pixelModule) dress();
-    }).observe(group);
   choose(0);
   place(0);
   return { show, setOpen, slider, stops };
@@ -661,10 +636,5 @@ if (art && panels.length) {
   window.addEventListener("siteMotionChange", updatePulse);
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", updatePulse);
   document.addEventListener("visibilitychange", updatePulse);
-  // Reaching for the panel's button starts fetching the pictures.
-  for (const toggle of document.querySelectorAll("[data-theme-toggle]")) {
-    toggle.addEventListener("pointerenter", loadPixels, { once: true });
-    toggle.addEventListener("focus", loadPixels, { once: true });
-  }
   reflect();
 }

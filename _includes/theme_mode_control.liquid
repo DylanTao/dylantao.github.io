@@ -80,12 +80,12 @@
     </div>
     <div class="coastal-media" data-site-media>
       {% comment %}
-        Style: a slider with one detent per look under a small pixel picture of the same view drawn in
-        the look under the thumb; the look's name stands in the Style line. assets/js/site-media.mjs
-        builds it from window.siteArt.worlds, so a rename there renames it here, and draws the pictures
-        with assets/js/look-pixels.mjs. Volume: the look's own music drawn as a waveform whose filled
-        part is the level, with a slim handle; the native range underneath keeps touch, keyboard and
-        speech input.
+        Style: a slider with one detent per look under a picture of his house from the sea, rendered by
+        the 3D home in the look under the thumb; the look's name stands in the Style line.
+        assets/js/site-media.mjs builds it from window.siteArt.worlds, so a rename there renames it
+        here, and fetches the pictures (assets/img/media-controls/looks/) the first time the panel
+        opens. Volume: the look's own music drawn as a waveform whose filled part is the level, with a
+        slim handle; the native range underneath keeps touch, keyboard and speech input.
       {% endcomment %}
       <div class="coastal-media-row coastal-looks" data-look-row>
         <span class="coastal-media-line"><span id="{{ theme_control_id }}-look-label">Style</span> <strong data-art-name>Photoreal</strong></span>

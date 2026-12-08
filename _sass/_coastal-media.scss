@@ -185,13 +185,12 @@
   }
 }
 
-// Style: a slider with one detent per look (assets/js/site-media.mjs) under a pixel picture of the
-// same view drawn in the look under the thumb (assets/js/look-pixels.mjs). The picture has one canvas
-// pixel per art pixel and is shown at four times in whole pixels (--px, three on the narrowest
-// phones); its corners are stepped like the pixels. The whole track is the target, 44 px tall and
-// about 50 px or more per detent; a tap lands on the nearest detent. The look's name stands in the
-// Style line in full ink. (Sirui, December 7, 2026: a 2 x 3 grid of pictures would not hold a
-// seventh look; he asked for a slider with a pixel-art picture of each rendering style.)
+// Style: a slider with one detent per look (assets/js/site-media.mjs) under a picture of his house
+// from the sea, rendered by the 3D home in the look under the thumb (bin/capture_look_pictures.cjs).
+// The whole track is the target, 44 px tall and about 50 px or more per detent; a tap lands on the
+// nearest detent. The look's name stands in the Style line in full ink. (Sirui, December 7, 2026: a
+// 2 x 3 grid of pictures would not hold a seventh look, so a slider; and then, of a pixel-art picture
+// of every look, "pixel art is the not the best represenation": each look shows its own manner.)
 .coastal-looks {
   cursor: default;
 
@@ -205,47 +204,42 @@
   display: grid;
   gap: 0.1rem;
   margin-top: 0.4rem;
+  container-type: inline-size;
 }
 
+// The picture's window: at most 368 x 108, the house kept at its right edge, so a narrower panel
+// loses the north headland on the left and never the house. On the narrowest phones the window also
+// grows shorter, which shows the picture a little smaller rather than cutting into the house. Until
+// the first picture arrives the window is a breath of ink in its own shape. The picture is decoration:
+// the slider's value names the look.
 .coastal-look-window {
-  --px: 4px;
+  position: relative;
   display: block;
   justify-self: center;
-  max-width: 100%;
-  line-height: 0;
-  // Until the first picture arrives, the window is a breath of ink in its own shape.
+  width: min(23rem, 100%);
+  height: 6.75rem;
+  height: min(6.75rem, 38.5cqw);
+  overflow: hidden;
+  border-radius: var(--md-lite-radius-sm, 0.45rem);
   background: var(--panel-fill, color-mix(in srgb, var(--global-text-color) 6%, transparent));
-  // Two steps of one art pixel at each corner: a rounded corner drawn in pixels.
-  clip-path: polygon(
-    0 calc(var(--px) * 2),
-    var(--px) calc(var(--px) * 2),
-    var(--px) var(--px),
-    calc(var(--px) * 2) var(--px),
-    calc(var(--px) * 2) 0,
-    calc(100% - var(--px) * 2) 0,
-    calc(100% - var(--px) * 2) var(--px),
-    calc(100% - var(--px)) var(--px),
-    calc(100% - var(--px)) calc(var(--px) * 2),
-    100% calc(var(--px) * 2),
-    100% calc(100% - var(--px) * 2),
-    calc(100% - var(--px)) calc(100% - var(--px) * 2),
-    calc(100% - var(--px)) calc(100% - var(--px)),
-    calc(100% - var(--px) * 2) calc(100% - var(--px)),
-    calc(100% - var(--px) * 2) 100%,
-    calc(var(--px) * 2) 100%,
-    calc(var(--px) * 2) calc(100% - var(--px)),
-    var(--px) calc(100% - var(--px)),
-    var(--px) calc(100% - var(--px) * 2),
-    0 calc(100% - var(--px) * 2)
-  );
 }
 
-.coastal-look-pixels {
-  display: block;
-  width: 352px;
-  max-width: 100%;
-  height: 108px;
-  image-rendering: pixelated;
+// Two layers: a new picture fades in over the last (site-media.mjs), or appears at once with reduced
+// motion or Pause motion. Each is 736 x 216, twice the window, so it is sharp on a 2x screen.
+.coastal-look-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+
+  &[data-shown] {
+    opacity: 1;
+  }
 }
 
 .coastal-look-slider {

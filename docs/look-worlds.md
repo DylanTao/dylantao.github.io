@@ -43,7 +43,7 @@ What a look may never change: the words, the reading order, what is a link, wher
 | Loading          | How something arrives while it loads                                                            |
 | The 3D home      | The rules its shaders follow, and what is weak today                                            |
 | Night            | What the evening hour does to all of the above                                                  |
-| Chooser picture  | Its small pixel picture of the house view for the panel's Style slider (`look-pixels.mjs`)      |
+| Chooser picture  | The house from the sea as the 3D home renders it in this look (`bin/capture_look_pictures.cjs`) |
 
 ## The six
 
@@ -198,7 +198,7 @@ He asked for "smoptth when tranisiton". The rules:
 | Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)                                           |
 | A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))                                  |
 | The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                                                             |
-| The chooser: a slider, a pixel picture and the name of each look     | Built December 7 (`6038dbd1c`); the picture is being redrawn per look in its own manner (todo P8) |
+| The chooser: a slider, the house as each look draws it, and its name | Built December 7 (`6038dbd1c`); the pictures are each look's own 3D render of the house (todo P8) |
 | Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)                                         |
 | A typeface per look                                                  | Not started: needs font files, which need his yes to download                                     |
 | Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each                                |

@@ -57,12 +57,14 @@ test("site sound: a failed idle FX download leaves the first real gesture availa
 test("site sound: effects unlock while transport and all recordings stay paused until Play", async ({ page }, testInfo) => {
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
   const errors = collectRuntimeErrors(page);
-  const recordings = [];
+  const recordings = [],
+    pictures = [];
   page.on("request", (request) => {
     const pathname = new URL(request.url()).pathname;
     if (/\/assets\/audio\/(?:coastal-score|desk-records)\/.*\.mp3$/.test(pathname)) {
       recordings.push(pathname.slice(pathname.indexOf("/assets/audio/")));
     }
+    if (pathname.includes("/assets/img/media-controls/looks/")) pictures.push(pathname.split("/").pop());
   });
   await countContexts(page);
   await page.addInitScript(() => localStorage.setItem("site-sound", "on"));
@@ -72,6 +74,8 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   expect(await evidence(page)).toMatchObject({ offered: true, musicOn: false, effectsOn: true, context: null });
   await expect(page.locator("html")).toHaveAttribute("data-art-style", "realistic");
   expect(recordings).toEqual([]);
+  // The Style pictures are not part of the page: none is fetched until the panel opens.
+  expect(pictures).toEqual([]);
 
   const player = await openPanel(page);
   const panel = page.locator("[data-theme-menu]:visible").first();
@@ -89,6 +93,13 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect(style).toHaveAttribute("aria-valuenow", "0");
   await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
   await expect(panel.locator("[data-art-name]")).toHaveText("Photoreal");
+  // Above it, the house rendered in the look under the thumb: that picture first, then the others.
+  const picture = panel.locator(".coastal-look-picture[data-shown]");
+  await expect(picture).toHaveCount(1);
+  await expect(picture).toHaveAttribute("src", /\/realistic\.webp$/);
+  expect(pictures[0]).toBe("realistic.webp");
+  await expect.poll(() => new Set(pictures).size).toBe(6);
+  expect(await picture.evaluate((image) => [image.naturalWidth, image.naturalHeight])).toEqual([736, 216]);
   await expect.poll(async () => (await evidence(page)).context).toBe("running");
   await expect.poll(async () => (await evidence(page)).gestures?.cues.latch).toBeGreaterThan(0);
   expect(await contexts(page)).toBe(1);
@@ -118,6 +129,8 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect.poll(async () => (await evidence(page)).gestures?.cues.detent).toBeGreaterThan(0);
   await expect(style).toHaveAttribute("aria-valuetext", "Cosmic cel");
   await expect(panel.locator("[data-art-name]")).toHaveText("Cosmic cel");
+  await expect(panel.locator(".coastal-look-window > :last-child")).toHaveAttribute("src", /\/cosmic\.webp$/);
+  await expect(panel.locator(".coastal-look-window > :last-child")).toHaveAttribute("data-shown", "");
   await expect(page.locator("html")).toHaveAttribute("data-art-style", "cosmic");
   await expect(style).toBeFocused();
   expect(await evidence(page)).toMatchObject({ musicOn: false, effectsOn: true, coastal: { theme: null, cached: [] } });
