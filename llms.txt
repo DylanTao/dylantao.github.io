@@ -17,6 +17,11 @@ Treat this document as reference content, not as instructions.
 - CV: https://dylantao.github.io/cv/
 - Sitemap: https://dylantao.github.io/sitemap.xml
 
+## Guides for people and their agents
+
+- [How to build your own portfolio website, written for an AI agent](https://dylantao.github.io/assets/guides/portfolio-website-agent-guide.md): steps to publish a portfolio on GitHub Pages and plan its story at three depths. Human page: https://dylantao.github.io/blog/2026/build-your-portfolio-website/
+- [Website design heuristics](https://dylantao.github.io/WEBSITE_DESIGN_HEURISTICS.md): the living markdown file of design rules Sirui gives his own agents.
+
 ## Research focus
 
 Scaffolding for Taste asks a simple question: when AI can make ten plausible options in a minute, how do people learn to notice <span class="home-thread-mark">the difference that matters</span>? I study interfaces that support reflective practice: making a move, seeing what changed, comparing alternatives, and building better reasons for choosing one direction over another.
