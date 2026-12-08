@@ -21,6 +21,30 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 
 ## Current And Deferred Experiments
 
+### December 7: surfaces and light that read as real
+
+- **Hypothesis:** The 3D home and the desk mug still read as made by a program in places: one roughness over a whole object, light with no clear direction, shadows lifted until nothing is dark. Small-scale variation in each material, a directional key with contact shadows and occlusion, and an exposure that lets shadow be shadow should make the same scene read as a real place without more geometry.
+- **Route:** The desk mug first (one object, with its own render harness on the PC at `tools/out/mug-shark/h.cjs`), then one room of the 3D home at one hour.
+- **Reference and licensing:** A Red Note video Sirui sent on December 7 about why 3D made with AI looks fake; the lesson is in `WEBSITE_DESIGN_HEURISTICS.md` under "Surfaces And Light In 3D". Principles only.
+- **Visitor benefit:** The things on the desk and in the house feel touchable, and the light says what time it is.
+- **Budget:** Procedural maps drawn on a canvas at load or baked on the PC; no new requests beyond small textures; frame time measured with the CPU slowed four times on the standard tier; calm and beautiful, never eerie.
+- **Status:** `idea`.
+- **Evidence:** Before-and-after captures of the mug at 65 degrees and the same hour, a count of dark pixels, and frame time.
+- **Sirui decision:** He sent the video so that it would be learned from (December 7).
+- **Revisit trigger:** Once he has judged the third shark.
+
+### December 7: explainer clips rendered from the site's own HTML
+
+- **Hypothesis:** Posts and talks would carry ideas better with short moving explanations (a diagram that builds, a walk through the 3D home), and the site already has the parts in HTML and Three.js. Rendered frame by frame to video, they also travel outside the site.
+- **Route:** One clip for the portfolio post (todo S4), rendered on the PC.
+- **Reference and licensing:** HyperFrames (HeyGen, Apache-2.0) or Remotion (its own licence) as renderers, FFmpeg to encode; see "Tools For Things That Move" in `WEBSITE_DESIGN_HEURISTICS.md`. Nothing is installed without Sirui's yes; with no install, Playwright frame capture can make the frames.
+- **Visitor benefit:** An idea understood in ten seconds that would otherwise take a paragraph.
+- **Budget:** A clip only adds to a still and the words, which carry the idea alone; reduced motion shows the still; files stay small and load lazily.
+- **Status:** `idea`.
+- **Evidence:** None yet.
+- **Sirui decision:** He asked for tools for "moving sdlides, etc. epxlainer etc." (December 7).
+- **Revisit trigger:** When the portfolio post's visual story is drafted.
+
 ### December 7: graphite and one orange (the orange was turned down)
 
 - **Hypothesis:** On the reading pages the six looks change only the paper tint and the heading face, so a visitor who picks "Graphite noir" gets the ordinary blue interface on grey paper. If the pencil look commits to one idea, a page drawn in graphite whose only colour is the orange, it becomes the clearest statement of the site's identity instead of a tinted copy.

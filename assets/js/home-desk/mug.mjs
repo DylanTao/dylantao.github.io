@@ -123,6 +123,11 @@ const HANDLE = [
 ];
 // Its section: nearly round and the same all the way round the loop, a tenth of the body's width.
 const HANDLE_TUBE = 0.095;
+// The shark's dorsal fin, on the back of the mug, rising past the lip and leaning back. `low`: the
+// height where its trailing edge leaves the wall; `tip`: [distance behind the axis, height]; `half`:
+// its half-width where it meets the lip; `hollow`: how far its trailing edge curves in; `sink`: how
+// deep its root goes into the wall (the wall is 0.075 thick).
+const FIN = Object.freeze({ show: true, low: 1.5, tip: [1.1, 1.98], half: 0.18, hollow: 0.05, sink: 0.035, cap: 0.78, end: 0.05 });
 // Seen from the front and a little above while the homepage is flat, from lower once the desk opens.
 const REST_ELEVATION = (64 * Math.PI) / 180;
 const OPEN_ELEVATION = (56 * Math.PI) / 180;
@@ -170,6 +175,7 @@ export const INK = Object.freeze({
   eye: "#0f1420",
   eyeDeep: "#2a3d6e",
   glint: "#ffffff",
+  brow: "#1f3a66",
   blush: "#f3a2b6",
   gill: "#245f9c",
   palate: "#a12b44",
@@ -227,32 +233,38 @@ function oval(g, x, y, rx, ry, turn = 0) {
 
 // The glaze starts at FOOT, just above the bare ring.
 const FOOT = 0.033;
-// The face, in units of the widest radius. EYES: how far round from the front each eye sits (radians),
-// the height of its centre from the desk, its half-width and half-height down the surface, and how
-// far its top leans out. BLUSH: the pink cheek under and outside each eye. GILLS: three slits on each
-// side, round from the front, at three heights.
-const EYES = Object.freeze({ angle: 0.56, height: 0.19, rx: 0.15, ry: 0.185, lean: 0.12 });
-const BLUSH = Object.freeze({ angle: 0.99, height: 0.1, rx: 0.11, ry: 0.058 });
-const GILLS = Object.freeze({ angle: 1.3, heights: [0.15, 0.25, 0.35], length: 0.17, width: 0.026 });
+// The face, in units of the widest radius, heights from the desk. EYES: how far round from the front
+// each eye sits (radians), the height of its centre, its half-width and half-height down the surface,
+// how far its top leans out, and how much of it the upper lid covers (0: none). BROWS: the gap above
+// the eye, the tilt (the inner end lower), the half-length and the width. BLUSH: the cheek under and
+// outside each eye. GILLS: three upright slits on each side behind the eyes. BELLY: the height where
+// the white underside ends, in front, at the sides and at the back.
+const EYES = Object.freeze({ angle: 0.48, height: 1.2, rx: 0.165, ry: 0.2, lean: 0.1, lid: 0 });
+const BROWS = Object.freeze({ gap: 0.07, tilt: 0.16, length: 0.13, width: 0.048, lift: 0 });
+const BLUSH = Object.freeze({ angle: 0.74, height: 0.98, rx: 0.11, ry: 0.058 });
+const GILLS = Object.freeze({ angles: [0.94, 1.06, 1.18], height: 1.1, length: 0.22, width: 0.04 });
+const BELLY = Object.freeze({ front: 0.8, side: 0.97, back: 0.92 });
 // The face the mug wears: `side` paints the outside and `base` the disc inside the foot ring. It is an
-// original little shark, and all of it is underneath (Sirui, December 7, 2026: "shark face should not
-// be both in front and bottom, only bottom"). Standing on the desk the mug is his plain blue mug,
-// because nothing is painted where the desk's camera can see: on the page it looks down from about 65
-// degrees, which hides the front below about 0.4 of a radius, the sides below the widest point and the
-// back entirely. Picked up, the mug tips back and the shark looks at the visitor: big glossy eyes just
-// above the foot, pink cheeks, three gill slits on each side, a white belly from the sides round the
-// back, and the base inside the foot ring is its wide-open mouth. `place(x, height)` puts the pen at x
-// across the front (0 is the middle, + toward the handle) and a height from the desk, one unit a radius
-// across and down the surface; `at(x, height)` gives that point on the canvas. A harbour seal pup and
-// Duh were drawn first and are in the history (commit d91d0fbfd); Sirui read the seal as a dog. The
-// first shark (commit 7c6cfc8c4) had small plain eyes and sharp teeth; he found it not cute enough.
+// original little shark, built the way a shark is: its face is the front of the mug (big glossy eyes,
+// brows, three gill slits on each side, a white underside), a dorsal fin stands on its back (FIN), and
+// its mouth is underneath, where a shark's mouth is, so picking the mug up shows the big open mouth
+// with its teeth. Sirui, December 7,
+// 2026: "if look from front, it should be a cool shark face, and at the bottom is big mouth with
+// teeth". (An afternoon version put the whole face underneath; that was a misreading of his "only
+// bottom", which meant the mouth.) `place(x, height)` puts the pen at x across the front (0 is the
+// middle, + toward the handle) and a height from the desk, one unit a radius across and down the
+// surface; `at(x, height)` gives that point on the canvas. A harbour seal pup and Duh were drawn first
+// and are in the history (commit d91d0fbfd); Sirui read the seal as a dog.
 const FACES = {
   shark: {
     side(g, place, at) {
       // Round the mug by angle (0 faces the visitor), so the white can run round the back.
       const round = (angle, y) => at(angle * outerAt(y), y);
-      // The white belly: nothing in front of the gills; from the sides it rises to a soft chin at the back.
-      const belly = (angle) => FOOT + 0.31 * smooth(1.25, 2.55, Math.abs(angle));
+      // The white underside: a band round the foot, its edge a soft curve under the cheeks that rises at the sides like a jaw.
+      const belly = (angle) => {
+        const mid = (BELLY.front + BELLY.back) / 2;
+        return (mid + BELLY.side) / 2 + ((BELLY.front - BELLY.back) / 2) * Math.cos(angle) + ((mid - BELLY.side) / 2) * Math.cos(2 * angle);
+      };
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.fillStyle = INK.belly;
       g.beginPath();
@@ -266,17 +278,17 @@ const FACES = {
       g.lineTo(...round(-Math.PI, FOOT));
       g.closePath();
       g.fill();
-      // Three gill slits on each cheek, running round the body, the middle one longest.
+      // Three upright gill slits on each side behind the eyes, bowed toward the back, the middle one longest.
       g.strokeStyle = INK.gill;
       g.lineCap = "round";
       for (const side of [-1, 1]) {
-        GILLS.heights.forEach((height, i) => {
-          place(side * GILLS.angle * outerAt(height), height);
-          const half = GILLS.length * (i === 1 ? 0.55 : 0.47);
+        GILLS.angles.forEach((angle, i) => {
+          place(side * angle * outerAt(GILLS.height), GILLS.height);
+          const half = GILLS.length * (i === 1 ? 0.55 : 0.46);
           g.lineWidth = GILLS.width;
           g.beginPath();
-          g.moveTo(-half, 0);
-          g.quadraticCurveTo(0, GILLS.width * 1.6, half, 0);
+          g.moveTo(0, -half);
+          g.quadraticCurveTo(side * GILLS.width * 1.8, 0, 0, half);
           g.stroke();
         });
       }
@@ -286,25 +298,57 @@ const FACES = {
         place(side * BLUSH.angle * outerAt(BLUSH.height), BLUSH.height);
         oval(g, 0, 0, BLUSH.rx, BLUSH.ry, side * 0.18);
       }
-      // Big glossy eyes, leaning out a little at the top.
+      // Big glossy eyes, leaning out a little at the top, under short brows.
       const { rx, ry } = EYES;
       for (const side of [-1, 1]) {
         place(side * EYES.angle * outerAt(EYES.height), EYES.height);
         g.rotate(side * EYES.lean);
         g.fillStyle = INK.eye;
         oval(g, 0, 0, rx, ry);
-        // The desk's light thrown back into the lower part of the eye.
         g.save();
         g.beginPath();
         g.ellipse(0, 0, rx, ry, 0, 0, TAU);
         g.clip();
+        // The desk's light thrown back into the lower part of the eye.
         g.fillStyle = INK.eyeDeep;
         oval(g, 0, ry * 0.8, rx * 0.86, ry * 0.46);
+        // The upper lid, in the glaze's own blue, if the eye is half shut.
+        const lid = -ry + 2 * ry * EYES.lid;
+        if (EYES.lid) {
+          g.fillStyle = INK.glaze;
+          g.beginPath();
+          g.moveTo(-rx * 1.2, -ry * 1.2);
+          g.lineTo(rx * 1.2, -ry * 1.2);
+          g.lineTo(rx * 1.2, lid);
+          g.quadraticCurveTo(0, lid + ry * 0.12, -rx * 1.2, lid);
+          g.closePath();
+          g.fill();
+        }
+        g.restore();
+        if (EYES.lid) {
+          g.strokeStyle = INK.eye;
+          g.lineWidth = 0.032;
+          g.beginPath();
+          g.moveTo(-rx * 1.04, lid - 0.004);
+          g.quadraticCurveTo(0, lid + ry * 0.12, rx * 1.04, lid - 0.004);
+          g.stroke();
+        }
+        // The brow: a short soft stroke, its inner end lower.
+        g.save();
+        g.translate(0, -ry - BROWS.gap - (side > 0 ? BROWS.lift : 0));
+        g.rotate(-side * BROWS.tilt + (side > 0 && BROWS.lift ? BROWS.tilt * 1.6 : 0));
+        g.strokeStyle = INK.brow;
+        g.lineWidth = BROWS.width;
+        g.beginPath();
+        g.moveTo(-BROWS.length, 0);
+        g.quadraticCurveTo(0, -BROWS.width * 0.7, BROWS.length, 0);
+        g.stroke();
         g.restore();
         // Two glints, the same light in both eyes: a big one up to the left, a small one below right.
         g.rotate(-side * EYES.lean);
+        const glintY = EYES.lid ? Math.max(-ry * 0.36, lid + ry * 0.3) : -ry * 0.36;
         g.fillStyle = INK.glint;
-        oval(g, -rx * 0.3, -ry * 0.36, rx * 0.36, ry * 0.3, -0.35);
+        oval(g, -rx * 0.3, glintY, rx * 0.36, ry * 0.3, -0.35);
         disc(g, rx * 0.36, ry * 0.3, rx * 0.15);
       }
     },
@@ -464,6 +508,50 @@ function footMask(THREE) {
   g.fillStyle = "#000";
   g.fillRect(0, row, 4, c.height - row);
   return canvasTexture(THREE, c, false);
+}
+
+// The fin, lofted from level slices from where its trailing edge leaves the wall up to its tip. Each
+// slice is an ellipse across the fin, from its front (inside the wall below the lip, then the round
+// leading edge) to its back (the hollowed trailing edge); front and back meet at the tip, which leans
+// back, and the slices thin toward it.
+function finGeometry(THREE, R) {
+  const { low, half, hollow, sink } = FIN,
+    [tx, ty] = FIN.tip,
+    lipY = FORM.lip.y - 0.02,
+    lipX = FORM.lip.r + FORM.lip.thick + 0.005,
+    top = FORM.outer[FORM.outer.length - 1][0],
+    wall = (y) => (y < top ? outerAt(y) : FORM.lip.r + FORM.lip.thick) - sink,
+    K = 48,
+    J = 28,
+    positions = [],
+    index = [];
+  for (let k = 0; k <= K; k++) {
+    const u = k / K,
+      y = lerp(low, ty, u),
+      s = clamp((y - lipY) / (ty - lipY), 0, 1),
+      front = y < lipY ? wall(y) : lerp(lipX, tx, s ** 1.7),
+      back = Math.max(front, lerp(wall(low), tx, u) - hollow * Math.sin(Math.PI * u)),
+      round = Math.sqrt(Math.max(0, 1 - smooth(FIN.cap, 1, u) ** 2)),
+      w = (half * (1 - u) ** 1.05 + FIN.end) * round,
+      c = (front + back) / 2,
+      a = ((back - front) / 2) * Math.max(round, 0.35);
+    for (let j = 0; j <= J; j++) {
+      const phi = (j / J) * TAU;
+      positions.push(Math.sin(phi) * w * R, y * R, -(c + a * Math.cos(phi)) * R);
+    }
+  }
+  for (let k = 0; k < K; k++)
+    for (let j = 0; j < J; j++) {
+      const p = k * (J + 1) + j,
+        q = p + J + 1;
+      index.push(p, p + 1, q, p + 1, q + 1, q);
+    }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((positions.length / 3) * 2).fill(0.5), 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 function handleTexture(THREE) {
@@ -965,6 +1053,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   const glazed = ceramic({ map: handleTexture(THREE) }, 0.75);
   const handle = new THREE.Mesh(handleGeometry, glazed);
   body.add(handle);
+  // The fin, glazed like the handle.
+  if (FIN.show) body.add(new THREE.Mesh(finGeometry(THREE, R), glazed));
 
   // The coffee: a level plane cut by the inside wall, clipped at the rim and the floor.
   const rimPlane = new THREE.Plane(),

@@ -90,29 +90,30 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 
 ## What he has turned down, so nobody builds it again
 
-| When        | What                                                             | His words                                         |
-| ----------- | ---------------------------------------------------------------- | ------------------------------------------------- |
-| November 13 | Drawn looks made by running a filter over the render             | "cheaply do a trivial shitty transform"           |
-| November 15 | Pastel, one-hue cartoon colour                                   | "lame, not vivid and boring"                      |
-| November 15 | Synthesised interface blips as a main feature                    | "okish, maybe just use them in minor places"      |
-| November 20 | Busy, sad violin writing                                         | "too sad and doens't match the ergey of our apge" |
-| December 6  | A dark, tight stair tunnel                                       | "very hard to breath"                             |
-| December 6  | Leftover geometry in a room                                      | "unnecysarily there"                              |
-| December 6  | An open bath house called a hot spring                           | "physcially you got to heat up teh space"         |
-| December 6  | A dense dashboard on the gym wall                                | "should be simplied"                              |
-| December 6  | Hard colour edges between a panel and the look's paper           | "super ugly"                                      |
-| December 7  | A mug sitting on the flat page before anything has happened      | "a weird coffee mug hanging there"                |
-| December 7  | Hover opening the whole 3D desk at once                          | "we don't jump to 3d that fast"                   |
-| December 7  | A click sound on the thing that starts music; a bright mug knock | "anoying"                                         |
-| December 7  | A look that only tints the page                                  | "not too distinctive"                             |
-| December 7  | Thermal as a few separate hot objects                            | "single heat source, which is not great"          |
-| December 7  | A volume control that does not show its level                    | "doesn't really like show different level"        |
-| December 7  | A pale pencil picture ending in a dark rim on a dark page        | "sharply cleared off"                             |
-| December 7  | A seal pup on the mug: round eyes, a heart nose, a pale muzzle   | "i don't like it being dog"                       |
-| December 7  | A face on the front of the mug as well as underneath             | "should not be both in front and bottom"          |
-| December 7  | A shark with small plain eyes and sharp, even teeth              | "not cute enough or well designed enough"         |
-| December 7  | Six looks as a 2×3 grid of photos, with no room for a seventh    | "a 2\*3 grid might not be the best design"        |
-| December 7  | A scrollbar in the panel where everything fits                   | "the scroll style is ugly"                        |
+| When        | What                                                                        | His words                                                         |
+| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| November 13 | Drawn looks made by running a filter over the render                        | "cheaply do a trivial shitty transform"                           |
+| November 15 | Pastel, one-hue cartoon colour                                              | "lame, not vivid and boring"                                      |
+| November 15 | Synthesised interface blips as a main feature                               | "okish, maybe just use them in minor places"                      |
+| November 20 | Busy, sad violin writing                                                    | "too sad and doens't match the ergey of our apge"                 |
+| December 6  | A dark, tight stair tunnel                                                  | "very hard to breath"                                             |
+| December 6  | Leftover geometry in a room                                                 | "unnecysarily there"                                              |
+| December 6  | An open bath house called a hot spring                                      | "physcially you got to heat up teh space"                         |
+| December 6  | A dense dashboard on the gym wall                                           | "should be simplied"                                              |
+| December 6  | Hard colour edges between a panel and the look's paper                      | "super ugly"                                                      |
+| December 7  | A mug sitting on the flat page before anything has happened                 | "a weird coffee mug hanging there"                                |
+| December 7  | Hover opening the whole 3D desk at once                                     | "we don't jump to 3d that fast"                                   |
+| December 7  | A click sound on the thing that starts music; a bright mug knock            | "anoying"                                                         |
+| December 7  | A look that only tints the page                                             | "not too distinctive"                                             |
+| December 7  | Thermal as a few separate hot objects                                       | "single heat source, which is not great"                          |
+| December 7  | A volume control that does not show its level                               | "doesn't really like show different level"                        |
+| December 7  | A pale pencil picture ending in a dark rim on a dark page                   | "sharply cleared off"                                             |
+| December 7  | A seal pup on the mug: round eyes, a heart nose, a pale muzzle              | "i don't like it being dog"                                       |
+| December 7  | A face on both the front and the base (he meant: the mouth only underneath) | "should not be both in front and bottom"                          |
+| December 7  | The whole shark face moved underneath, a plain mug from the front           | "move shark face too much to bottom of the cup and it look weird" |
+| December 7  | A shark with small plain eyes and sharp, even teeth                         | "not cute enough or well designed enough"                         |
+| December 7  | Six looks as a 2×3 grid of photos, with no room for a seventh               | "a 2\*3 grid might not be the best design"                        |
+| December 7  | A scrollbar in the panel where everything fits                              | "the scroll style is ugly"                                        |
 
 ## What he has liked
 
@@ -128,4 +129,5 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 - Quality before thrift: when the allowance runs out, push half-finished work with notes and wait.
 - On the PC a director model reviews and cheaper workers build, each in its own worktree: "you can stay on fable but do most dumb work with opus" (December 6).
 - Check visual work yourself in a browser before he sees it.
+- When a short instruction can be read two ways, show him a quick picture of the reading before polishing it. On December 7 “only bottom” was taken to mean no face on the front; he meant only the mouth at the bottom, and a polished round was spent on the wrong reading.
 - No characters, logos or frames of films, shows or brands are copied onto the site; what is learned from them is technique. Other people's artwork he sends is a reference for a manner, and stays off the repository.
