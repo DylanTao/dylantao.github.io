@@ -4481,6 +4481,23 @@ export function createCoastalHome(container, records, artifacts) {
     if (!frame && renderer && visible && inViewport && !document.hidden && !disposed) frame = requestAnimationFrame(render);
   }
 
+  // What the thermal look's heat field reads: the routine (for what was on and who sat where),
+  // the figure, the lamp registries and the walls (the camera's collision field, and the regional
+  // ones of the visitor's film, which alone reach the stair hall).
+  function heatContext() {
+    return {
+      config,
+      routine,
+      actor,
+      installations: lightInstallations,
+      grid: cameraField?.grid,
+      grids: visitFields.map((field) => field.grid),
+      visit: currentRoom,
+      floor: config?.rooms.find((room) => room.id === currentRoom)?.floor ?? 0,
+      quality: quality?.tier ?? "standard",
+    };
+  }
+
   function render(now) {
     frame = 0;
     if (!visible || !inViewport || disposed || document.hidden) return;
@@ -5061,6 +5078,7 @@ export function createCoastalHome(container, records, artifacts) {
       room: currentRoom,
       sky: atmosphere?.state,
       thermalSeat: heatChair ? { seat: heatChair, sample: seatHeat.sample() } : null,
+      thermal: printLook.look === "thermal" ? heatContext() : null,
     });
     walkPresence?.withoutHead(() => {
       if (style === "realistic" && finish)
@@ -5800,10 +5818,21 @@ export function createCoastalHome(container, records, artifacts) {
       while (!disposed && printLook.primePaint(12) && performance.now() < until)
         await new Promise((resolve) => (globalThis.scheduler?.postTask ? scheduler.postTask(resolve) : setTimeout(resolve, 0)));
     }
+    await printLook.load(next);
     if (disposed) return;
     const materials = printLook.warm(renderer, next, compileDraw);
     if (!materials) return;
+    // While they compile, the thermal look's field reads the routine and marches its sight maps.
+    let compiled = false;
+    const priming =
+      next === "thermal" &&
+      (async () => {
+        do await new Promise((resolve) => (globalThis.scheduler?.postTask ? scheduler.postTask(resolve) : setTimeout(resolve, 0)));
+        while (!disposed && !compiled && printLook.primeThermal(heatContext(), 6));
+      })();
     if (materials.length) await waitForPrograms(renderer, materials);
+    compiled = true;
+    await priming;
     preparedLooks.add(next);
   }
   let lookTicket = 0;
@@ -6201,6 +6230,7 @@ export function createCoastalHome(container, records, artifacts) {
     rendering: finish?.evidence,
     thermalSeat: { ...seatHeat.sample(), points: heatChair?.points.map((point) => point.toArray()) ?? null },
     thermalSwing: heatSwing?.evidence() ?? null,
+    thermal: printLook.thermalEvidence() ?? null,
     section: sectionCut?.evidence() ?? null,
     roofLift: roofLift.evidence(),
     simulation: {

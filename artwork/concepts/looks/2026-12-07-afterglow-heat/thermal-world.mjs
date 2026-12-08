@@ -1,3 +1,7 @@
+// Kept for the record (December 8, 2026). The Thermal look's first heat model, from the look's start to December 7:
+// one apparent surface temperature per material with a sun response, read through the print's palette, and no field of
+// sources. Removed from the site on work/afterglow-heat-20261207, where assets/js/home-scene/deferred/thermal-world.mjs and
+// thermal-field.mjs replaced it. Kept here as it was; its imports assume assets/js/home-scene/.
 import * as THREE from "../three.module.min.js";
 import { FullScreenQuad } from "../vendor/three-r164/postprocessing/Pass.js";
 

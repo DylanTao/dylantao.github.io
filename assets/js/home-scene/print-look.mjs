@@ -6,8 +6,6 @@ import { floraSwayProfile, floraSwayVector, patchFloraSway } from "./plant-motio
 import { createWatercolourWash } from "./watercolour-world.mjs";
 import { createFieldGuideDrawing } from "./field-guide.mjs";
 import { createPencilDrawing } from "./pencil-world.mjs";
-import { thermalSeatLeather } from "./thermal-seat.mjs";
-import { createThermalDrawing, thermalSurface, thermalWeather } from "./thermal-world.mjs";
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
 // or the lab's switch asks for one. The realistic render stays the source; this pass redraws it.
@@ -643,12 +641,6 @@ uniform mat4 structureSkyMatrix;    // world to the sky map
 uniform vec4 structureSky;          // the sky camera's height, metres of slack, metres per texel, 1 when the map can be read
 uniform float structureLand;        // 1 for the land itself in a view that stands outdoors
 uniform vec2 structureMass;         // how wide a cast shadow must be to be kept, in radians of the view, and the shadow map's width per metre
-uniform bool structureThermal;
-uniform vec4 thermalWeather, thermalFire;
-uniform vec4 thermalMaterial;
-uniform vec3 thermalSeatLeft, thermalSeatRight;
-uniform vec3 thermalSeatNormalLeft, thermalSeatNormalRight, thermalSeatForward;
-uniform vec2 thermalContact;
 varying float vStructureDepth;
 varying vec4 vStructureShadow;
 varying vec3 vStructureWorld;
@@ -699,37 +691,12 @@ float seesSky(vec3 normal) {
   if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0) return 1.0;
   return step(structureSky.x - vStructureWorld.y, texture2D(structureSkyMap, c.xy).w + structureSky.y);
 }
-float contactHeat(vec3 seat, vec3 plane, vec3 normal) {
-  vec3 fromSeat = vStructureWorld - seat;
-  float separation = abs(dot(fromSeat,plane));
-  float match = smoothstep(.52,.86,dot(normal,plane));
-  vec3 side = normalize(cross(thermalSeatForward,plane));
-  vec2 pressureOffset = vec2(dot(fromSeat,side)/.092, dot(fromSeat,thermalSeatForward)/.132) / thermalContact.x;
-  return exp(-.5 * dot(pressureOffset,pressureOffset)) * (1.-smoothstep(.017,.046,separation)) * match;
-}
 void main() {
   #include <clipping_planes_fragment>
   if (structureObject.y > 0.5) discard;
   #include <normal_fragment_begin>
   gl_FragColor = vec4(normal.xy, structureObject.x, vStructureDepth);
-  if (structureThermal) {
-    vec3 worldNormal = inverseTransformDirection(normal,viewMatrix);
-    float exposed = seesSky(normal);
-    float sun = mix(.20,.85,exposed) * (.57 + .31 * max(0.,worldNormal.y) + .12 * keyReaches(normal));
-    float skin = thermalWeather.x + thermalMaterial.x + thermalMaterial.y * sun * thermalWeather.y;
-    if (thermalMaterial.x < 8.) skin += 1.05 * worldNormal.y;
-    skin += thermalFire.w * exp(-length((vStructureWorld-thermalFire.xyz)*vec3(.94,1.07,.94))*2.8);
-    float reflected = thermalWeather.w + 3. * (1. - exposed) - max(worldNormal.y,0.) * thermalWeather.z;
-    float seen = mix(reflected,skin,thermalMaterial.z);
-    if (thermalMaterial.w > .5 && thermalContact.y > .01) {
-      float left = contactHeat(thermalSeatLeft, thermalSeatNormalLeft, worldNormal);
-      float right = contactHeat(thermalSeatRight, thermalSeatNormalRight, worldNormal);
-      seen += thermalContact.y * max(left, right);
-    }
-    float encoded = clamp((seen + 5.) / 85., 0., 1.) * 255.;
-    structureColour = vec4(floor(encoded) / 255., fract(encoded), 0., 1.);
-    return;
-  }
+  // The thermal look adds its own heat here (deferred/thermal-field.mjs).
   vec3 own = structureUsesPicture ? texture2D(structurePicture, vStructurePicture).rgb : structureTint;
   #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
     own *= mix(vec3(1.0), vColor.rgb, structureObject.w);
@@ -758,16 +725,6 @@ void main() {
     structureSkyMap: { value: null },
     structureSkyMatrix: { value: new THREE.Matrix4() },
     structureSky: { value: new THREE.Vector4() },
-    structureThermal: { value: false },
-    thermalWeather: { value: new THREE.Vector4() },
-    thermalFire: { value: new THREE.Vector4() },
-    thermalMaterial: { value: new THREE.Vector4() },
-    thermalSeatLeft: { value: new THREE.Vector3() },
-    thermalSeatRight: { value: new THREE.Vector3() },
-    thermalSeatNormalLeft: { value: new THREE.Vector3() },
-    thermalSeatNormalRight: { value: new THREE.Vector3() },
-    thermalSeatForward: { value: new THREE.Vector3() },
-    thermalContact: { value: new THREE.Vector2(1, 0) },
   };
   const material = new THREE.ShaderMaterial({
     name: "Scene structure",
@@ -782,8 +739,30 @@ void main() {
   });
   patchFloraSway(material, null);
   const floraProfiles = new WeakMap();
-  const thermalProfiles = new WeakMap();
-  let temperature = null;
+  // The thermal look's heat field brings its own fragment stage (its declarations and the
+  // temperature it writes) and its own per-object uniforms; it is built the first time it is used.
+  let temperature = null,
+    heatMaterial = null,
+    heatField = null,
+    active = material;
+  function heatFor(field) {
+    if (heatField === field) return heatMaterial;
+    heatMaterial?.dispose();
+    heatField = field;
+    heatMaterial = new THREE.ShaderMaterial({
+      name: "Scene structure · heat",
+      uniforms: { ...uniforms, ...field.uniforms },
+      vertexShader: material.vertexShader,
+      fragmentShader: fragmentShader
+        .replace("void main() {", `${field.declarations}\nvoid main() {`)
+        .replace("  // The thermal look adds its own heat here (deferred/thermal-field.mjs).\n", field.body),
+      defines: { DOUBLE_SIDED: "" },
+      side: THREE.DoubleSide,
+      vertexColors: true,
+    });
+    heatMaterial.onBeforeRender = material.onBeforeRender;
+    return heatMaterial;
+  }
   const outsideWind = floraSwayVector(null);
   // Each object brings its id and its own colour, and is culled the way its own material is, so a
   // wall the beauty pass looks through from behind is looked through here too.
@@ -801,22 +780,7 @@ void main() {
     }
     uniforms.floraSway.value = profile || outsideWind;
     uniforms.structureLand.value = outdoors && isLand(object, source) ? 1 : 0;
-    let warm;
-    if (temperature) {
-      let profiles = thermalProfiles.get(object);
-      if (!profiles) thermalProfiles.set(object, (profiles = new Map()));
-      warm = profiles.get(source);
-      if (!warm) profiles.set(source, (warm = thermalSurface(object, source)));
-      let chair = false;
-      if (temperature.seat && thermalSeatLeather(object, source)) {
-        for (let node = object; node; node = node.parent) {
-          if (node !== temperature.seat.anchor) continue;
-          chair = true;
-          break;
-        }
-      }
-      uniforms.thermalMaterial.value.set(...warm.temperature, chair ? 1 : 0);
-    }
+    const warm = temperature ? temperature.object(object, source) : null;
     uniforms.structureObject.value.set(
       structureId(object.id, index),
       (warm?.opaque ? source?.visible === false || source?.colorWrite === false : structureSkips(source)) ? 1 : 0,
@@ -830,8 +794,8 @@ void main() {
       picture.updateMatrix();
       uniforms.structurePictureUv.value.copy(picture.matrix);
     }
-    material.side = source?.side ?? THREE.FrontSide;
-    material.uniformsNeedUpdate = true;
+    active.side = source?.side ?? THREE.FrontSide;
+    active.uniformsNeedUpdate = true;
   };
   const target = new THREE.WebGLRenderTarget(1, 1, {
     count: 2,
@@ -908,7 +872,7 @@ void main() {
     renderer.getClearColor(clearColor);
     try {
       renderer.shadowMap.autoUpdate = false;
-      scene.overrideMaterial = material;
+      scene.overrideMaterial = active;
       scene.background = null;
       renderer.setRenderTarget(to);
       // Nothing: no id, facing the camera, farther than anything drawn, and (the byte target
@@ -924,7 +888,7 @@ void main() {
       renderer.setClearColor(clearColor, previousAlpha);
       while (hidden.length) hidden.pop().visible = true;
       while (lifted.length) lifted.pop().visible = false;
-      material.side = THREE.DoubleSide;
+      active.side = THREE.DoubleSide;
     }
   }
   return {
@@ -943,7 +907,7 @@ void main() {
     render(renderer, scene, camera, key = null, { outdoors: viewOutdoors = false, mass = 0, paintFoliage = false, heat = null } = {}) {
       outdoors = Boolean(viewOutdoors);
       temperature = null;
-      uniforms.structureThermal.value = false;
+      active = material;
       const shadow = key?.shadow,
         shadowMap = key?.castShadow ? shadow?.map?.texture : null,
         before = renderer.info.render.calls;
@@ -983,19 +947,7 @@ void main() {
         uniforms.structureSky.value.w = 0;
       }
       temperature = heat;
-      uniforms.structureThermal.value = Boolean(heat);
-      if (heat) {
-        uniforms.thermalWeather.value.fromArray(heat.weather);
-        uniforms.thermalFire.value.copy(heat.fire);
-        uniforms.thermalContact.value.set(heat.sample?.radius ?? 1, heat.sample?.peak ?? 0);
-        if (heat.seat) {
-          uniforms.thermalSeatLeft.value.copy(heat.seat.points[0]);
-          uniforms.thermalSeatRight.value.copy(heat.seat.points[1]);
-          uniforms.thermalSeatNormalLeft.value.copy(heat.seat.normals[0]);
-          uniforms.thermalSeatNormalRight.value.copy(heat.seat.normals[1]);
-          uniforms.thermalSeatForward.value.copy(heat.seat.forward);
-        }
-      }
+      active = heat ? heatFor(heat) : material;
       hide(scene, false, paintFoliage);
       draw(renderer, scene, camera, target);
       draws++;
@@ -1008,6 +960,7 @@ void main() {
       target.dispose();
       skyTarget.dispose();
       material.dispose();
+      heatMaterial?.dispose();
     },
   };
 }
@@ -1791,7 +1744,6 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printSeaDeep: { value: new THREE.Vector3() },
     printDay: { value: new THREE.Vector4(1, 0, -0.4, 0) },
     printMoon: { value: new THREE.Vector4() },
-    thermalSpan: { value: new THREE.Vector4(11, 1 / 30, 0, 0) },
     toneMappingExposure: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
@@ -1878,7 +1830,6 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     pencilHearth = null,
     drawingLamp = null,
     fieldGuide = null,
-    thermal = null,
     seatHeat = null,
     day = 1,
     stillFrame = true,
@@ -1907,7 +1858,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         outdoors,
         mass: dials.shadowMass,
         paintFoliage: look === "paint" || look === "field-guide" || look === "thermal",
-        heat: look === "thermal" ? thermalState : null,
+        heat: look === "thermal" ? thermalField : null,
       });
       uniforms.tStructure.value = structure.target.textures[0];
       uniforms.tAlbedo.value = structure.target.textures[1];
@@ -1981,25 +1932,40 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   // nothing draws into the beauty target again. (A multisampled target discards its depth samples
   // once resolved, so a second resolve would overwrite the scene's depth with nothing.)
   const pass = new Pass();
-  const thermalState = { weather: [], fire: new THREE.Vector4(), seat: null, sample: null };
+  // The thermal look's heat field lives in a module of its own, fetched when the look is first
+  // chosen (deferred/thermal-field.mjs). Until it arrives the viewfinder shows one temperature.
+  let thermalModule = null,
+    thermalLoad = null,
+    thermalField = null,
+    thermalContext = null,
+    thermalSeconds = 0,
+    lastRenderer = null;
+  function loadThermal() {
+    thermalLoad ||= import("./deferred/thermal-field.mjs").then((module) => (thermalModule = module));
+    return thermalLoad;
+  }
+  function setThermalView() {
+    if (!thermalModule) loadThermal();
+    if (!thermalModule || !world || !eye) return;
+    thermalField ||= thermalModule.createThermalField({ printUniforms: uniforms, quality: thermalContext?.quality });
+    thermalField.prepare({
+      ...thermalContext,
+      scene: world,
+      camera: eye,
+      minute,
+      seconds: thermalSeconds,
+      still: stillFrame,
+      day,
+      keyShare,
+      outdoors,
+      thermalSeat: seatHeat,
+    });
+  }
   const windowBounds = new THREE.Box3();
   let livingWindow = null;
   let livingFire = null;
   const fireCentre = new THREE.Vector3(),
     towardFire = new THREE.Vector3();
-  function setThermalView() {
-    thermalState.weather = thermalWeather(minute, day, outdoors);
-    thermalState.seat = seatHeat?.seat ?? null;
-    thermalState.sample = seatHeat?.sample ?? null;
-    thermalState.fire.w = 0;
-    if (!livingFire?.parent) livingFire = world?.getObjectByName("Living hearth · flame volume");
-    if (livingFire?.visible) {
-      livingFire.getWorldPosition(fireCentre);
-      thermalState.fire.set(fireCentre.x, fireCentre.y, fireCentre.z, 20);
-    }
-    const cold = outdoors ? 8 : 13;
-    uniforms.thermalSpan.value.set(cold, 1 / (outdoors ? 29 : 25), 0, 0);
-  }
   function setPaintedHearth(room) {
     const uniform = uniforms.printHearth.value;
     uniform.w = 0;
@@ -2049,16 +2015,28 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     uniforms.printResolution.value.set(readBuffer.width, readBuffer.height);
     uniforms.printCamera.value.w = extent / Math.max(1, readBuffer.height);
     setLivingWindow();
+    lastRenderer = renderer;
+    if (look === "thermal" && !(uniforms.printStructure.value.x > 0.5 && thermalField)) {
+      // The instrument has not found its range yet: one temperature everywhere.
+      renderer.setRenderTarget(pass.renderToScreen ? null : readBuffer);
+      const colour = renderer.getClearColor(new THREE.Color()),
+        alpha = renderer.getClearAlpha();
+      renderer.setClearColor(0x1a1046, 1);
+      renderer.clear(true, false, false);
+      renderer.setClearColor(colour, alpha);
+      return;
+    }
     if (uniforms.printStructure.value.x > 0.5 && ["watercolour", "pencil", "field-guide", "thermal"].includes(look)) {
       const paper = {
         watercolour: () => (watercolour ||= createWatercolourWash(uniforms)),
         pencil: () => (pencil ||= createPencilDrawing(uniforms, pencilHearth)),
         "field-guide": () => (fieldGuide ||= createFieldGuideDrawing(uniforms)),
-        thermal: () => (thermal ||= createThermalDrawing(uniforms)),
+        thermal: () => thermalField,
       }[look]();
       renderer.setRenderTarget(pass.renderToScreen ? null : readBuffer);
       if (look === "pencil") paper.setLamp(drawingLamp);
-      paper.render(renderer);
+      if (look === "thermal") paper.draw(renderer, { still: stillFrame, dry });
+      else paper.render(renderer);
       drawHearth(renderer, readBuffer);
       draws++;
       return;
@@ -2247,8 +2225,38 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       paint ||= createPaint({ glsl: COLOUR_GLSL + FIELD_GLSL, uniforms, tools: { structureId, structureKind, structureSkips } });
       return paint.prime(world, keyLight?.target?.position || eye.position, dials, milliseconds);
     },
+    // Fetches what a look needs before its first frame (the thermal look's heat field).
+    load(next) {
+      return next === "thermal" ? loadThermal() : Promise.resolve();
+    },
+    // While the thermal look's programs compile, its field reads the routine and marches the sight
+    // maps this view needs, a slice at a time; true while work is left.
+    primeThermal(context, milliseconds) {
+      if (!thermalModule || !world || !eye) return false;
+      thermalField ||= thermalModule.createThermalField({ printUniforms: uniforms, quality: context.quality });
+      return thermalField.prime({ ...context, scene: world, camera: eye, minute, seconds: thermalSeconds }, milliseconds);
+    },
+    // The thermal look's instrument: level and span in degrees, the sources and prints in use,
+    // and a spot reading in degrees at a point of the canvas (pixels from its top left).
+    thermalEvidence() {
+      if (look !== "thermal" || !thermalField) return null;
+      return {
+        ...thermalField.evidence(),
+        temperatureAt: (x, y) =>
+          lastRenderer && structure ? thermalField.temperatureAt(lastRenderer, x, y, structure.target.width, structure.target.height) : null,
+        // Where a world point falls on the canvas, in the same pixels (null behind the camera).
+        canvasPoint: (point) => {
+          if (!eye || !structure) return null;
+          const at = new THREE.Vector3(...point).applyMatrix4(eye.matrixWorldInverse);
+          if (at.z > -0.05) return null;
+          at.applyMatrix4(eye.projectionMatrix);
+          return [(at.x * 0.5 + 0.5) * structure.target.width, (0.5 - at.y * 0.5) * structure.target.height];
+        },
+      };
+    },
     setLook(next) {
       look = DRAWN_LOOKS.includes(next) ? next : "realistic";
+      if (look === "thermal") setThermalView();
       pass.enabled = look !== "realistic";
       if (pass.enabled && look !== drawn) {
         drawn = look;
@@ -2279,6 +2287,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         room = null,
         sky = null,
         thermalSeat = null,
+        thermal: nextThermal = null,
       } = {}
     ) {
       if (scene && scene !== poolScene) {
@@ -2338,6 +2347,8 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         sync();
       }
       seatHeat = thermalSeat;
+      thermalContext = nextThermal;
+      thermalSeconds = seconds;
       if (look === "thermal") setThermalView();
       // The cutter's hand: lines resettle six times a second, never continuously.
       uniforms.printGrain.value.w = still ? 0 : Math.floor(seconds * 6) * 7.31;
@@ -2360,7 +2371,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
         // Field ink uses seven reads. Graphite also reads the lit side of a wave where the sheet meets the sea.
-        textureReads: structured ? ({ thermal: 12, pencil: 8, "field-guide": 7 }[look] ?? (own ? 53 : 40)) : 23,
+        textureReads: structured ? ({ thermal: 23, pencil: 8, "field-guide": 7 }[look] ?? (own ? 53 : 40)) : 23,
         // The structure's two targets and its map from above; then the meter's.
         renderTargets: own ? 3 : structured ? 2 : 0,
         structure: structured ? structure.evidence() : null,
@@ -2379,7 +2390,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       paint?.dispose();
       watercolour?.dispose();
       fieldGuide?.dispose();
-      thermal?.dispose();
+      thermalField?.dispose();
       pencil?.dispose();
     },
   };
