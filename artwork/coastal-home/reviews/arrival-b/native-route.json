@@ -1,10 +1,10 @@
 {
-  "outputSha256": "16d50b1f697cfe8b2f26b9bdec9e39360cde4ecba48bbe915c800eaabdc41e5e",
-  "routeSourceSha256": "5a05e72dbce6b89bbc30226f3ded087fad2bbea1e0537934734ef05929e17e73",
+  "outputSha256": "d7e4ee6e98d7951f5a339b6d29eed644fbc2fe14e2c67098ac371f011d09efa1",
+  "routeSourceSha256": "d7e4ee6e98d7951f5a339b6d29eed644fbc2fe14e2c67098ac371f011d09efa1",
   "rows": [
     {
       "index": 0,
-      "foot": [0.195, -31.360000000000042, 8.3],
+      "foot": [0.195, -31.36, 8.3],
       "floor": [
         {
           "dy": 1.9073486257070726e-7,
@@ -21,1303 +21,1303 @@
       ],
       "ceiling": [
         {
-          "headroom": 2.147999954223632,
-          "owner": "core_garden_threshold_oak_portal"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.147999954223632,
-          "owner": "core_garden_threshold_oak_portal"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.147999954223632,
-          "owner": "core_garden_threshold_oak_portal"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 1,
-      "foot": [0.195, -30.520000000000042, 8.299999999999999],
+      "foot": [0.195, -30.52, 8.3],
       "floor": [
         {
-          "dy": 1.907348643470641e-7,
+          "dy": 1.9073486257070726e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.907348643470641e-7,
+          "dy": 1.9073486257070726e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.907348643470641e-7,
+          "dy": 1.9073486257070726e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135417938232433,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135417938232433,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135417938232433,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 2,
-      "foot": [0.195, -30.24000000000004, 8.127083333333331],
+      "foot": [0.195, -30.24, 8.127083],
       "floor": [
         {
-          "dy": 4.450480162176973e-7,
+          "dy": 7.78381346933088e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 4.450480162176973e-7,
+          "dy": 7.78381346933088e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 4.450480162176973e-7,
+          "dy": 7.78381346933088e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113542048136395,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113542048136395,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113542048136395,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 3,
-      "foot": [0.195, -29.96000000000004, 7.954166666666665],
+      "foot": [0.195, -29.96, 7.954167],
       "floor": [
         {
-          "dy": 2.2252400899702707e-7,
+          "dy": -1.1080932615925576e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.2252400899702707e-7,
+          "dy": -1.1080932615925576e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.2252400899702707e-7,
+          "dy": -1.1080932615925576e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135413487752297,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135413487752297,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135413487752297,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 4,
-      "foot": [0.195, -29.68000000000004, 7.781249999999998],
+      "foot": [0.195, -29.68, 7.78125],
       "floor": [
         {
-          "dy": 1.7763568394002505e-15,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.7763568394002505e-15,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.7763568394002505e-15,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135416030883807,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113542556762697,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113542556762697,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 5,
-      "foot": [0.195, -29.400000000000038, 7.608333333333332],
+      "foot": [0.195, -29.4, 7.608333],
       "floor": [
         {
-          "dy": 2.543131527588116e-7,
+          "dy": 5.876464843623808e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.543131527588116e-7,
+          "dy": 5.876464843623808e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.543131527588116e-7,
+          "dy": 5.876464843623808e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135418574015317,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135418574015317,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135418574015317,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 6,
-      "foot": [0.195, -29.120000000000037, 7.435416666666665],
+      "foot": [0.195, -29.12, 7.435417],
       "floor": [
         {
-          "dy": 3.1789145538141383e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.1789145538141383e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.1789145538141383e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135421117146826,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135421117146826,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135421117146826,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 7,
-      "foot": [0.195, -28.840000000000035, 7.262499999999998],
+      "foot": [0.195, -28.84, 7.2625],
       "floor": [
         {
-          "dy": 2.8610229652059616e-7,
+          "dy": 2.861022947442393e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.8610229652059616e-7,
+          "dy": 2.861022947442393e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.8610229652059616e-7,
+          "dy": 2.861022947442393e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135414123535172,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135414123535172,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135414123535172,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 8,
-      "foot": [0.195, -28.560000000000034, 7.089583333333332],
+      "foot": [0.195, -28.56, 7.089583],
       "floor": [
         {
-          "dy": 6.357828929992593e-8,
+          "dy": 3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 6.357828929992593e-8,
+          "dy": 3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 6.357828929992593e-8,
+          "dy": 3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113541666666668,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541666666668,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541666666668,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 9,
-      "foot": [0.195, -28.280000000000033, 6.916666666666665],
+      "foot": [0.195, -28.28, 6.916667],
       "floor": [
         {
-          "dy": 3.178914402823807e-7,
+          "dy": -1.544189487390213e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.178914402823807e-7,
+          "dy": -1.544189487390213e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.178914402823807e-7,
+          "dy": -1.544189487390213e-8,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113541920979819,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541920979819,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541920979819,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.453822120483398,
+          "owner": "core_entry_leaf_rims__dark bronze"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 10,
-      "foot": [0.195, -28.000000000000032, 6.743749999999999],
+      "foot": [0.195, -28.0, 6.74375],
       "floor": [
         {
-          "dy": 9.536743306171047e-8,
+          "dy": 9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 9.536743306171047e-8,
+          "dy": 9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 9.536743306171047e-8,
+          "dy": 9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.11354217529297,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.11354217529297,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.11354217529297,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 11,
-      "foot": [0.195, -27.72000000000003, 6.570833333333332],
+      "foot": [0.195, -27.72, 6.570833],
       "floor": [
         {
-          "dy": -1.2715657415895976e-7,
+          "dy": 2.061767574446094e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -1.2715657415895976e-7,
+          "dy": 2.061767574446094e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -1.2715657415895976e-7,
+          "dy": 2.061767574446094e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135414759318047,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135414759318047,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135414759318047,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 12,
-      "foot": [0.195, -27.44000000000003, 6.397916666666665],
+      "foot": [0.195, -27.44, 6.397917],
       "floor": [
         {
-          "dy": 1.2715657682349502e-7,
+          "dy": -2.061767574446094e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.2715657682349502e-7,
+          "dy": -2.061767574446094e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.2715657682349502e-7,
+          "dy": -2.061767574446094e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113542683919272,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113542683919272,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113542683919272,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 13,
-      "foot": [0.195, -27.16000000000003, 6.224999999999999],
+      "foot": [0.195, -27.16, 6.225],
       "floor": [
         {
-          "dy": -9.536743039717521e-8,
+          "dy": -9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -9.536743039717521e-8,
+          "dy": -9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -9.536743039717521e-8,
+          "dy": -9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135419845581067,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135419845581067,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135419845581067,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 14,
-      "foot": [0.195, -26.880000000000027, 6.052083333333332],
+      "foot": [0.195, -26.88, 6.052083],
       "floor": [
         {
-          "dy": 1.5894572058527956e-7,
+          "dy": 4.922790530770271e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.5894572058527956e-7,
+          "dy": 4.922790530770271e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.5894572058527956e-7,
+          "dy": 4.922790530770271e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135412851969413,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135412851969413,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135412851969413,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 15,
-      "foot": [0.195, -26.600000000000026, 5.8791666666666655],
+      "foot": [0.195, -26.6, 5.879167],
       "floor": [
         {
-          "dy": -6.357828663539067e-8,
+          "dy": -3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -6.357828663539067e-8,
+          "dy": -3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -6.357828663539067e-8,
+          "dy": -3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135420163472505,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135420163472505,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135420163472505,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 16,
-      "foot": [0.195, -26.320000000000025, 5.706249999999999],
+      "foot": [0.195, -26.32, 5.70625],
       "floor": [
         {
-          "dy": 1.907348643470641e-7,
+          "dy": 1.9073486345888568e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.907348643470641e-7,
+          "dy": 1.9073486345888568e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.907348643470641e-7,
+          "dy": 1.9073486345888568e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135417938232433,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135417938232433,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135417938232433,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 17,
-      "foot": [0.195, -26.040000000000024, 5.533333333333332],
+      "foot": [0.195, -26.04, 5.533333],
       "floor": [
         {
-          "dy": -3.1789142873606124e-8,
+          "dy": 3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.1789142873606124e-8,
+          "dy": 3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.1789142873606124e-8,
+          "dy": 3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135425249735524,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135425249735524,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135425249735524,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 18,
-      "foot": [0.195, -24.360000000000024, 5.360416666666666],
+      "foot": [0.195, -24.36, 5.360417],
       "floor": [
         {
-          "dy": 2.2252400810884865e-7,
+          "dy": -1.1080932615925576e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.2252400810884865e-7,
+          "dy": -1.1080932615925576e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.2252400810884865e-7,
+          "dy": -1.1080932615925576e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113542302449545,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135415876464844,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.113541825612387,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135415876464844,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.113542302449545,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135415876464844,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 19,
-      "foot": [0.195, -24.080000000000023, 5.187499999999999],
+      "foot": [0.195, -24.08, 5.1875],
       "floor": [
         {
-          "dy": 8.881784197001252e-16,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 8.881784197001252e-16,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 8.881784197001252e-16,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.11354160308838,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135421752929688,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.11354160308838,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135421752929688,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.11354160308838,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135421752929688,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 20,
-      "foot": [0.195, -23.800000000000022, 5.0145833333333325],
+      "foot": [0.195, -23.8, 5.014583],
       "floor": [
         {
-          "dy": 2.543131518706332e-7,
+          "dy": 5.876464843623808e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.543131518706332e-7,
+          "dy": 5.876464843623808e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.543131518706332e-7,
+          "dy": 5.876464843623808e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135409037272144,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135418092651367,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135413805643726,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135418092651367,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135409037272144,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135418092651367,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 21,
-      "foot": [0.195, -23.52000000000002, 4.841666666666666],
+      "foot": [0.195, -23.52, 4.841667],
       "floor": [
         {
-          "dy": 3.1789144649962964e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.1789144649962964e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.1789144649962964e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135421117146818,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541873748779,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135421117146818,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135423505859373,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135421117146818,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541873748779,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 22,
-      "foot": [0.195, -23.24000000000002, 4.668749999999999],
+      "foot": [0.195, -23.24, 4.66875],
       "floor": [
         {
-          "dy": 2.8610229563241774e-7,
+          "dy": 2.861022947442393e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.8610229563241774e-7,
+          "dy": 2.861022947442393e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 2.8610229563241774e-7,
+          "dy": 2.861022947442393e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135414123535163,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135419845581053,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135414123535163,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135419845581053,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135414123535163,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135419845581053,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 23,
-      "foot": [0.195, -22.96000000000002, 4.495833333333333],
+      "foot": [0.195, -22.96, 4.495833],
       "floor": [
         {
-          "dy": 6.357828841174751e-8,
+          "dy": 3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 6.357828841174751e-8,
+          "dy": 3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 6.357828841174751e-8,
+          "dy": 3.969116209034951e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113541189829509,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135416185302732,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.113540712992351,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135416185302732,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.113540712992351,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135416185302732,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 24,
-      "foot": [0.195, -22.680000000000017, 4.322916666666666],
+      "foot": [0.195, -22.68, 4.322917],
       "floor": [
         {
-          "dy": 3.178914393942023e-7,
+          "dy": -1.544189487390213e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.178914393942023e-7,
+          "dy": -1.544189487390213e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.178914393942023e-7,
+          "dy": -1.544189487390213e-8,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135419209798183,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513542159851074,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135419209798183,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5135416830139157,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135419209798183,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513542159851074,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 25,
-      "foot": [0.195, -22.400000000000016, 4.1499999999999995],
+      "foot": [0.195, -22.4, 4.15],
       "floor": [
         {
-          "dy": 9.536743217353205e-8,
+          "dy": 9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 9.536743217353205e-8,
+          "dy": 9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 9.536743217353205e-8,
+          "dy": 9.536743128535363e-8,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113541221618653,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541793823242,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.113541221618653,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541793823242,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.113541221618653,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541793823242,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 26,
-      "foot": [0.195, -22.120000000000015, 3.9770833333333324],
+      "foot": [0.195, -22.12, 3.977083],
       "floor": [
         {
-          "dy": 1.1126200449851353e-7,
+          "dy": 4.445953369902611e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.1126200449851353e-7,
+          "dy": 4.445953369902611e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.1126200449851353e-7,
+          "dy": 4.445953369902611e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135424296061207,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513542858306885,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135414759318043,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513543335144043,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135424296061207,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513542858306885,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 27,
-      "foot": [0.195, -21.840000000000014, 3.804166666666666],
+      "foot": [0.195, -21.84, 3.804167],
       "floor": [
         {
-          "dy": 1.271565763794058e-7,
+          "dy": -2.061767578886986e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.271565763794058e-7,
+          "dy": -2.061767578886986e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.271565763794058e-7,
+          "dy": -2.061767578886986e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135417302449553,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541969116211,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135417302449553,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541969116211,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.1135417302449553,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541969116211,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 28,
-      "foot": [0.195, -21.560000000000013, 3.631249999999999],
+      "foot": [0.195, -21.56, 3.63125],
       "floor": [
         {
-          "dy": 1.4305114826029808e-7,
+          "dy": 1.4305114737211966e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.4305114826029808e-7,
+          "dy": 1.4305114737211966e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.4305114826029808e-7,
+          "dy": 1.4305114737211966e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.11354103088379,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541603088379,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.11354103088379,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541603088379,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         },
         {
-          "headroom": 2.11354103088379,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.513541603088379,
+          "owner": "core_arrival_C__La Jolla bluff sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 29,
-      "foot": [0.195, -21.280000000000012, 3.4583333333333326],
+      "foot": [0.195, -21.28, 3.458333],
       "floor": [
         {
-          "dy": 1.5894572014119035e-7,
+          "dy": 4.922790526329379e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.5894572014119035e-7,
+          "dy": 4.922790526329379e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.5894572014119035e-7,
+          "dy": 4.922790526329379e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135422388712573,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541285196941,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135422388712573,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 2.5816669618530272,
+          "owner": "core__golden coastal sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 30,
-      "foot": [0.195, -21.00000000000001, 3.285416666666666],
+      "foot": [0.195, -21.0, 3.285417],
       "floor": [
         {
-          "dy": 1.7484029202208262e-7,
+          "dy": -1.5849304180193258e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.7484029202208262e-7,
+          "dy": -1.5849304180193258e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.7484029202208262e-7,
+          "dy": -1.5849304180193258e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.113541539510092,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541539510092,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.113541539510092,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 31,
-      "foot": [0.195, -20.72000000000001, 3.1124999999999994],
+      "foot": [0.195, -20.72, 3.1125],
       "floor": [
         {
-          "dy": 1.907348639029749e-7,
+          "dy": 1.9073486345888568e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.907348639029749e-7,
+          "dy": 1.9073486345888568e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.907348639029749e-7,
+          "dy": 1.9073486345888568e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135408401489264,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135408401489264,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135408401489264,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 32,
-      "foot": [0.195, -20.44000000000001, 2.9395833333333328],
+      "foot": [0.195, -20.44, 2.939583],
       "floor": [
         {
-          "dy": -3.1789143317695334e-8,
+          "dy": 3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.1789143317695334e-8,
+          "dy": 3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.1789143317695334e-8,
+          "dy": 3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135415712992356,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135415712992356,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         },
         {
-          "headroom": 2.1135415712992356,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 33,
-      "foot": [0.195, -20.160000000000007, 2.766666666666666],
+      "foot": [0.195, -20.16, 2.766667],
       "floor": [
         {
-          "dy": -1.5894571436803062e-8,
+          "dy": -3.4922790526081826e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -1.5894571436803062e-8,
+          "dy": -3.4922790526081826e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -1.5894571436803062e-8,
+          "dy": -3.4922790526081826e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.1135413487752284,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.2733329618530274,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.11354087193807,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.2733329618530274,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.11354087193807,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.2733329618530274,
+          "owner": "core__golden coastal sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 34,
-      "foot": [0.195, -18.480000000000008, 2.5937499999999996],
+      "foot": [0.195, -18.48, 2.59375],
       "floor": [
         {
-          "dy": 4.440892098500626e-16,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 4.440892098500626e-16,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 4.440892098500626e-16,
+          "dy": 0.0,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.111540794372559,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.446249485015869,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.111540794372559,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.132128715515137,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.111540794372559,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.4462504386901855,
+          "owner": "core__golden coastal sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 35,
-      "foot": [0.195, -18.200000000000006, 2.420833333333333],
+      "foot": [0.195, -18.2, 2.420833],
       "floor": [
         {
-          "dy": 1.5894572324981482e-8,
+          "dy": 3.4922790526081826e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.5894572324981482e-8,
+          "dy": 3.4922790526081826e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.5894572324981482e-8,
+          "dy": 3.4922790526081826e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.107541338602702,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.038405052368164,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.107541338602702,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.174090973083496,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.107541338602702,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.901012531463623,
+          "owner": "core__golden coastal sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 36,
-      "foot": [0.195, -17.920000000000005, 2.2479166666666663],
+      "foot": [0.195, -17.92, 2.247917],
       "floor": [
         {
-          "dy": 3.1789144205873754e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.1789144205873754e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.1789144205873754e-8,
+          "dy": -3.0154418961814144e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.103540929158529,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.081709083374023,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.103540929158529,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.2191020811157225,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.103540929158529,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 3.9611951673583983,
+          "owner": "core__golden coastal sandstone"
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 37,
-      "foot": [0.195, -17.640000000000004, 2.0749999999999997],
+      "foot": [0.195, -17.64, 2.075],
       "floor": [
         {
-          "dy": 4.7683716086766026e-8,
+          "dy": 4.7683715642676816e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 4.7683716086766026e-8,
+          "dy": 4.7683715642676816e-8,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 4.7683716086766026e-8,
+          "dy": 4.7683715642676816e-8,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.0995405197143557,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.161560344696045,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.0995405197143557,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.262407112121582,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.0995405197143557,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 38,
-      "foot": [0.195, -17.360000000000003, 1.9020833333333331],
+      "foot": [0.195, -17.36, 1.902083],
       "floor": [
         {
-          "dy": -5.563100158312295e-8,
+          "dy": 2.7770233157475843e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -5.563100158312295e-8,
+          "dy": 2.7770233157475843e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -5.563100158312295e-8,
+          "dy": 2.7770233157475843e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.095541540781657,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.222638050262451,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.095541540781657,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.348082462493896,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.095541540781657,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 39,
-      "foot": [0.195, -17.080000000000002, 1.7291666666666665],
+      "foot": [0.195, -17.08, 1.729167],
       "floor": [
         {
-          "dy": -3.973642970223068e-8,
+          "dy": -3.7306976308215667e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.973642970223068e-8,
+          "dy": -3.7306976308215667e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.973642970223068e-8,
+          "dy": -3.7306976308215667e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.091541131337484,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.310832961853027,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.091541131337484,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.428781493957519,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.091541131337484,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
@@ -1341,81 +1341,81 @@
       ],
       "ceiling": [
         {
-          "headroom": 2.0875407218933106,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.483749961853027,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.0875407218933106,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.49296817779541,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.0875404834747315,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 41,
-      "foot": [0.195, -16.52, 1.3833333333333333],
+      "foot": [0.195, -16.52, 1.383333],
       "floor": [
         {
-          "dy": -7.947285940446136e-9,
+          "dy": 3.2538604743947985e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -7.947285940446136e-9,
+          "dy": 3.2538604743947985e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -7.947285940446136e-9,
+          "dy": 3.2538604743947985e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.083541504542033,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.656666961853027,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.083541504542033,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": 4.656666961853027,
+          "owner": "core__golden coastal sandstone"
         },
         {
-          "headroom": 2.083541504542033,
-          "owner": "core_arrival_B_continuous_soffit"
+          "headroom": null,
+          "owner": null
         }
       ],
       "bodyProbeHits": []
     },
     {
       "index": 42,
-      "foot": [0.195, -16.24, 1.2104166666666667],
+      "foot": [0.195, -16.24, 1.210417],
       "floor": [
         {
-          "dy": 7.947285940446136e-9,
+          "dy": -3.2538604743947985e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 7.947285940446136e-9,
+          "dy": -3.2538604743947985e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 7.947285940446136e-9,
+          "dy": -3.2538604743947985e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.0795410950978597,
+          "headroom": 2.079540523345947,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.0795413335164388,
+          "headroom": 2.0795410001831054,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.0795410950978597,
+          "headroom": 2.079540523345947,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1423,7 +1423,7 @@
     },
     {
       "index": 43,
-      "foot": [0.195, -15.959999999999997, 1.0375],
+      "foot": [0.195, -15.96, 1.0375],
       "floor": [
         {
           "dy": 2.3841857821338408e-8,
@@ -1440,15 +1440,15 @@
       ],
       "ceiling": [
         {
+          "headroom": 2.0755414009094237,
+          "owner": "core_arrival_B_continuous_soffit"
+        },
+        {
+          "headroom": 2.0755414009094237,
+          "owner": "core_arrival_B_continuous_soffit"
+        },
+        {
           "headroom": 2.0755411624908446,
-          "owner": "core_arrival_B_continuous_soffit"
-        },
-        {
-          "headroom": 2.0755414009094237,
-          "owner": "core_arrival_B_continuous_soffit"
-        },
-        {
-          "headroom": 2.0755414009094237,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1456,32 +1456,32 @@
     },
     {
       "index": 44,
-      "foot": [0.195, -15.679999999999996, 0.8645833333333335],
+      "foot": [0.195, -15.68, 0.864583],
       "floor": [
         {
-          "dy": 3.973642970223068e-8,
+          "dy": 3.7306976319317897e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.973642970223068e-8,
+          "dy": 3.7306976319317897e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 3.973642970223068e-8,
+          "dy": 3.7306976319317897e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.071541706720988,
+          "headroom": 2.071541801635742,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.071541706720988,
+          "headroom": 2.071541801635742,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.071541706720988,
+          "headroom": 2.071541801635742,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1489,32 +1489,32 @@
     },
     {
       "index": 45,
-      "foot": [0.195, -15.399999999999999, 0.6916666666666668],
+      "foot": [0.195, -15.4, 0.691667],
       "floor": [
         {
-          "dy": -3.9736430812453705e-9,
+          "dy": -3.3730697635014906e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.9736430812453705e-9,
+          "dy": -3.3730697635014906e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -3.9736430812453705e-9,
+          "dy": -3.3730697635014906e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.0675412972768146,
+          "headroom": 2.0675407255249025,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.0675412972768146,
+          "headroom": 2.0675407255249025,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.0675410588582355,
+          "headroom": 2.0675407255249025,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1522,7 +1522,7 @@
     },
     {
       "index": 46,
-      "foot": [0.195, -15.119999999999997, 0.51875],
+      "foot": [0.195, -15.12, 0.51875],
       "floor": [
         {
           "dy": 1.1920928910669204e-8,
@@ -1539,15 +1539,15 @@
       ],
       "ceiling": [
         {
-          "headroom": 2.063541841506958,
+          "headroom": 2.0635413646698,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.063541603088379,
+          "headroom": 2.0635413646698,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.063541603088379,
+          "headroom": 2.0635413646698,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1555,32 +1555,32 @@
     },
     {
       "index": 47,
-      "foot": [0.195, -14.84, 0.3458333333333334],
+      "foot": [0.195, -14.84, 0.345833],
       "floor": [
         {
-          "dy": -1.9868215406226852e-9,
+          "dy": 3.313465118393033e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -1.9868215406226852e-9,
+          "dy": 3.313465118393033e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": -1.9868215406226852e-9,
+          "dy": 3.313465118393033e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.059541432062785,
+          "headroom": 2.0595417653961183,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.059541670481364,
+          "headroom": 2.0595417653961183,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.059541670481364,
+          "headroom": 2.0595417653961183,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1588,32 +1588,32 @@
     },
     {
       "index": 48,
-      "foot": [0.195, -14.559999999999999, 0.1729166666666667],
+      "foot": [0.195, -14.56, 0.172917],
       "floor": [
         {
-          "dy": 1.3907750423536314e-8,
+          "dy": -3.1942558287312295e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.3907750423536314e-8,
+          "dy": -3.1942558287312295e-7,
           "owner": "core_arrival_B_treads__pale oak"
         },
         {
-          "dy": 1.3907750423536314e-8,
+          "dy": -3.1942558287312295e-7,
           "owner": "core_arrival_B_treads__pale oak"
         }
       ],
       "ceiling": [
         {
-          "headroom": 2.055541976292928,
+          "headroom": 2.0555416429595947,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.055541976292928,
+          "headroom": 2.0555416429595947,
           "owner": "core_arrival_B_continuous_soffit"
         },
         {
-          "headroom": 2.055541976292928,
+          "headroom": 2.0555416429595947,
           "owner": "core_arrival_B_continuous_soffit"
         }
       ],
@@ -1687,7 +1687,7 @@
     },
     {
       "index": 51,
-      "foot": [0.195, -13.597999999999999, 0],
+      "foot": [0.195, -13.598, 0],
       "floor": [
         {
           "dy": 0.0020000040531158447,
@@ -1885,7 +1885,7 @@
     },
     {
       "index": 57,
-      "foot": [0.195, -12.062000000000001, 0],
+      "foot": [0.195, -12.062, 0],
       "floor": [
         {
           "dy": 0.001999996602535248,
@@ -1918,7 +1918,7 @@
     },
     {
       "index": 58,
-      "foot": [0.195, -11.806000000000001, 0],
+      "foot": [0.195, -11.806, 0],
       "floor": [
         {
           "dy": 0.001999989151954651,
@@ -2019,23 +2019,25 @@
   "badFloor": [],
   "lowHeadroom": [],
   "bodyProbeHits": [],
-  "minimumHeadroom": 2.055541976292928,
+  "minimumHeadroom": 2.0555416429595947,
   "afterOpen": {
     "pixels": 14400,
-    "seaPercent": 10.694444444444445,
-    "skyPercent": 32.90972222222222,
-    "visiblePercent": 43.604166666666664,
-    "horizonAcrossPercent": 73.125,
+    "seaPercent": 10.54861111111111,
+    "skyPercent": 31.70138888888889,
+    "visiblePercent": 42.25,
+    "seaAndHorizonPercent": 18.4375,
+    "horizonAcrossPercent": 68.75,
     "horizonVerticalPercent": 50
   },
   "optics": {
     "closedApproachMaximum": {
-      "index": 0,
-      "eye": [0.195, -31.360000000000042, 9.9],
+      "index": 12,
+      "eye": [0.195, -27.44, 7.997916999999999],
       "pixels": 3600,
       "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
+      "skyPercent": 11.805555555555555,
+      "visiblePercent": 11.805555555555555,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2046,418 +2048,329 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     "openTerminal": {
       "pixels": 14400,
-      "seaPercent": 10.694444444444445,
-      "skyPercent": 32.90972222222222,
-      "visiblePercent": 43.604166666666664,
-      "horizonAcrossPercent": 73.125,
+      "seaPercent": 10.54861111111111,
+      "skyPercent": 31.70138888888889,
+      "visiblePercent": 42.25,
+      "seaAndHorizonPercent": 18.4375,
+      "horizonAcrossPercent": 68.75,
       "horizonVerticalPercent": 50
     },
-    "deltaPoints": 43.604166666666664,
+    "deltaPoints": 30.444444444444443,
+    "closedRule": "sea plus sky within 4.0 degrees of the horizon, under 2 percent at every closed-door station from z 27.62 down",
     "passed": true
   },
   "closedViewSamples": [
     {
-      "index": 0,
-      "eye": [0.195, -31.360000000000042, 9.9],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 1,
-      "eye": [0.195, -30.520000000000042, 9.899999999999999],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 2,
-      "eye": [0.195, -30.24000000000004, 9.727083333333331],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 3,
-      "eye": [0.195, -29.96000000000004, 9.554166666666665],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 4,
-      "eye": [0.195, -29.68000000000004, 9.381249999999998],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 5,
-      "eye": [0.195, -29.400000000000038, 9.208333333333332],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 6,
-      "eye": [0.195, -29.120000000000037, 9.035416666666665],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 7,
-      "eye": [0.195, -28.840000000000035, 8.862499999999999],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 8,
-      "eye": [0.195, -28.560000000000034, 8.689583333333331],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 9,
-      "eye": [0.195, -28.280000000000033, 8.516666666666666],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 10,
-      "eye": [0.195, -28.000000000000032, 8.343749999999998],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
-      "index": 11,
-      "eye": [0.195, -27.72000000000003, 8.170833333333333],
-      "pixels": 3600,
-      "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
-      "horizonAcrossPercent": 0.0,
-      "horizonVerticalPercent": null
-    },
-    {
       "index": 12,
-      "eye": [0.195, -27.44000000000003, 7.997916666666665],
+      "eye": [0.195, -27.44, 7.997916999999999],
       "pixels": 3600,
       "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
+      "skyPercent": 11.805555555555555,
+      "visiblePercent": 11.805555555555555,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 13,
-      "eye": [0.195, -27.16000000000003, 7.824999999999999],
+      "eye": [0.195, -27.16, 7.824999999999999],
       "pixels": 3600,
       "seaPercent": 0.0,
-      "skyPercent": 0.0,
-      "visiblePercent": 0.0,
+      "skyPercent": 1.3611111111111112,
+      "visiblePercent": 1.3611111111111112,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 14,
-      "eye": [0.195, -26.880000000000027, 7.652083333333332],
+      "eye": [0.195, -26.88, 7.652082999999999],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 15,
-      "eye": [0.195, -26.600000000000026, 7.479166666666666],
+      "eye": [0.195, -26.6, 7.479167],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 16,
-      "eye": [0.195, -26.320000000000025, 7.306249999999999],
+      "eye": [0.195, -26.32, 7.30625],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 17,
-      "eye": [0.195, -26.040000000000024, 7.133333333333333],
+      "eye": [0.195, -26.04, 7.133333],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 18,
-      "eye": [0.195, -24.360000000000024, 6.960416666666665],
+      "eye": [0.195, -24.36, 6.960417],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 19,
-      "eye": [0.195, -24.080000000000023, 6.7875],
+      "eye": [0.195, -24.08, 6.7875],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 20,
-      "eye": [0.195, -23.800000000000022, 6.614583333333332],
+      "eye": [0.195, -23.8, 6.614583],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 21,
-      "eye": [0.195, -23.52000000000002, 6.441666666666666],
+      "eye": [0.195, -23.52, 6.441667000000001],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 22,
-      "eye": [0.195, -23.24000000000002, 6.268749999999999],
+      "eye": [0.195, -23.24, 6.268750000000001],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 23,
-      "eye": [0.195, -22.96000000000002, 6.095833333333333],
+      "eye": [0.195, -22.96, 6.095833000000001],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 24,
-      "eye": [0.195, -22.680000000000017, 5.922916666666666],
+      "eye": [0.195, -22.68, 5.922917],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 25,
-      "eye": [0.195, -22.400000000000016, 5.75],
+      "eye": [0.195, -22.4, 5.75],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 26,
-      "eye": [0.195, -22.120000000000015, 5.5770833333333325],
+      "eye": [0.195, -22.12, 5.577083],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 27,
-      "eye": [0.195, -21.840000000000014, 5.404166666666666],
+      "eye": [0.195, -21.84, 5.404167],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 28,
-      "eye": [0.195, -21.560000000000013, 5.231249999999999],
+      "eye": [0.195, -21.56, 5.23125],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 29,
-      "eye": [0.195, -21.280000000000012, 5.058333333333333],
+      "eye": [0.195, -21.28, 5.058333],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 30,
-      "eye": [0.195, -21.00000000000001, 4.885416666666666],
+      "eye": [0.195, -21.0, 4.885417],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 31,
-      "eye": [0.195, -20.72000000000001, 4.7124999999999995],
+      "eye": [0.195, -20.72, 4.7125],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 32,
-      "eye": [0.195, -20.44000000000001, 4.539583333333333],
+      "eye": [0.195, -20.44, 4.539583],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 33,
-      "eye": [0.195, -20.160000000000007, 4.366666666666666],
+      "eye": [0.195, -20.16, 4.366667],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 34,
-      "eye": [0.195, -18.480000000000008, 4.19375],
+      "eye": [0.195, -18.48, 4.19375],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 35,
-      "eye": [0.195, -18.200000000000006, 4.020833333333333],
+      "eye": [0.195, -18.2, 4.020833],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 36,
-      "eye": [0.195, -17.920000000000005, 3.8479166666666664],
+      "eye": [0.195, -17.92, 3.8479170000000003],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 37,
-      "eye": [0.195, -17.640000000000004, 3.675],
+      "eye": [0.195, -17.64, 3.6750000000000003],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 38,
-      "eye": [0.195, -17.360000000000003, 3.502083333333333],
+      "eye": [0.195, -17.36, 3.502083],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 39,
-      "eye": [0.195, -17.080000000000002, 3.3291666666666666],
+      "eye": [0.195, -17.08, 3.329167],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2468,86 +2381,95 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 41,
-      "eye": [0.195, -16.52, 2.9833333333333334],
+      "eye": [0.195, -16.52, 2.983333],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 42,
-      "eye": [0.195, -16.24, 2.810416666666667],
+      "eye": [0.195, -16.24, 2.810417],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 43,
-      "eye": [0.195, -15.959999999999997, 2.6375],
+      "eye": [0.195, -15.96, 2.6375],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 44,
-      "eye": [0.195, -15.679999999999996, 2.4645833333333336],
+      "eye": [0.195, -15.68, 2.464583],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 45,
-      "eye": [0.195, -15.399999999999999, 2.291666666666667],
+      "eye": [0.195, -15.4, 2.2916670000000003],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 46,
-      "eye": [0.195, -15.119999999999997, 2.1187500000000004],
+      "eye": [0.195, -15.12, 2.1187500000000004],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 47,
-      "eye": [0.195, -14.84, 1.9458333333333335],
+      "eye": [0.195, -14.84, 1.9458330000000001],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 48,
-      "eye": [0.195, -14.559999999999999, 1.7729166666666667],
+      "eye": [0.195, -14.56, 1.772917],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2558,6 +2480,7 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2568,16 +2491,18 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 51,
-      "eye": [0.195, -13.597999999999999, 1.6],
+      "eye": [0.195, -13.598, 1.6],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2588,6 +2513,7 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2598,6 +2524,7 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2608,6 +2535,7 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2618,6 +2546,7 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2628,26 +2557,29 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 57,
-      "eye": [0.195, -12.062000000000001, 1.6],
+      "eye": [0.195, -12.062, 1.6],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
     {
       "index": 58,
-      "eye": [0.195, -11.806000000000001, 1.6],
+      "eye": [0.195, -11.806, 1.6],
       "pixels": 3600,
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     },
@@ -2658,17 +2590,11 @@
       "seaPercent": 0.0,
       "skyPercent": 0.0,
       "visiblePercent": 0.0,
+      "seaAndHorizonPercent": 0.0,
       "horizonAcrossPercent": 0.0,
       "horizonVerticalPercent": null
     }
   ],
   "passed": true,
-  "scope": "Actual native Blender triangles with no cut masks. Glass and water are skipped for the ray test, so delivered walking remains necessary.",
-  "retainedRouteGeometrySha256": "b596d1cb8f175e09a67d65fe73222f86e944f4601ec7ecb30646c41f588c66ed",
-  "sectionSkin": {
-    "proofSha256": "f8ef6b8b61f9ec21677d9508e432f0bde6210d5e8b2a647ed8bcc233aaa66582",
-    "protectedFaces": 1792,
-    "retainedDistantFaces": 108357,
-    "plateauDifferenceSquareMetres": 0.0
-  }
+  "scope": "Actual native Blender triangles with no cut masks. Glass and water are skipped for the ray test, so delivered walking remains necessary."
 }

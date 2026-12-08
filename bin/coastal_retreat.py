@@ -502,7 +502,9 @@ def finish_metadata(scene,config):
     config["equipment"]["gym"]["choreographyOrigin"]=[0,0,SETBACK]
     rooms["study"].pop("lightRegion",None)
     # The vacated sleeping bay remains occupied gallery floor beside the private living room.
-    rooms["library-upper"]["lightRegion"]={"min":[-4.3,2.55,10.0],"max":[1.3,4.7,12.8]}
+    # December 7: it reaches back to the bar on the stair hall's wall (bin/coastal_arrival_stair_hall.py),
+    # x -2.04 to 1.92 at z 14.9 to 15.62.
+    rooms["library-upper"]["lightRegion"]={"min":[-4.3,2.55,10.0],"max":[2.0,4.7,15.55]}
     from coastal_private_reading import register as register_private_reading
     register_private_reading(config)
     config["lightTransportRegions"]=[q for q in config["lightTransportRegions"] if q.get("id")!="retreat-library"]

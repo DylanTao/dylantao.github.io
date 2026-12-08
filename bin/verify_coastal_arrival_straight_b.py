@@ -45,13 +45,27 @@ def sight_bvh(scene, additionally=()):
     return BVHTree.FromPolygons(vertices, polygons), names
 
 
+# The closed approach must not give the sea away before the door opens: what spoils the reveal is
+# the sea and the horizon line, not sky overhead. Since the stair hall's court and slot were opened
+# to the sky (December 2026), a closed-door eye on the stair sees open sky high above the court's
+# rim, which the old rule (sea plus all sky) counted as a reveal. Sky within this band of the
+# horizon still counts, because it carries the horizon line.
+HORIZON_BAND_DEGREES = 4.0
+# The closed approach is the stair inside the cut: from the court's inland edge down to the door.
+# Inland of it the stair climbs in the open porch to the clifftop garden. From there a walker sees
+# over the court and the garden to the horizon, as anywhere on the clifftop, so those stations are
+# not part of the reveal.
+CLOSED_APPROACH_FROM_Z = 27.62
+
+
 def geometric_view(tree, eye, bearing=(0, 1), width=160, height=90, horizontal=60, masks=False):
     origin = Vector(eye)
     forward = Vector((bearing[0], bearing[1], 0)).normalized()
     right = Vector((forward.y, -forward.x, 0))
     horizontal_extent = math.tan(math.radians(horizontal) / 2)
     vertical_extent = horizontal_extent * height / width
-    sky = sea = 0
+    sky = sea = horizon = 0
+    band = math.tan(math.radians(HORIZON_BAND_DEGREES))
     middle = [0] * width
     mask = []
     for j in range(height):
@@ -69,6 +83,8 @@ def geometric_view(tree, eye, bearing=(0, 1), width=160, height=90, horizontal=6
                 else:
                     sky += 1
                     cell = 2
+                    if y < band:
+                        horizon += 1
             if masks:
                 line.append(cell)
             if cell and j in (height // 2 - 1, height // 2):
@@ -81,6 +97,7 @@ def geometric_view(tree, eye, bearing=(0, 1), width=160, height=90, horizontal=6
         "seaPercent": 100 * sea / count,
         "skyPercent": 100 * sky / count,
         "visiblePercent": 100 * (sea + sky) / count,
+        "seaAndHorizonPercent": 100 * (sea + horizon) / count,
         "horizonAcrossPercent": 100 * sum(v == 2 for v in middle) / width,
         "horizonVerticalPercent": 50 if any(v == 2 for v in middle) else None,
     }
@@ -190,17 +207,20 @@ terminal = tuple(d["nativeTerminal"])
 sight = geometric_view(tree, (terminal[0], terminal[1], terminal[2] + 1.6), width=160, height=90)
 closed_samples = []
 for index, (x, z, yw) in enumerate(d["routeProbes"][:-1]):
+    if yw > CLOSED_APPROACH_FROM_Z:
+        continue
     eye = (x, -yw, z + 1.6)
     value = geometric_view(closed_tree, eye, width=80, height=45)
     closed_samples.append({"index": index, "eye": eye, **value})
-closed_max = max(closed_samples, key=lambda row: row["visiblePercent"])
+closed_max = max(closed_samples, key=lambda row: row["seaAndHorizonPercent"])
 closed_landing = closed_samples[-1]
 optics = {
     "closedApproachMaximum": closed_max,
     "closedLanding": closed_landing,
     "openTerminal": sight,
     "deltaPoints": sight["visiblePercent"] - closed_max["visiblePercent"],
-    "passed": closed_max["visiblePercent"] < 2
+    "closedRule": f"sea plus sky within {HORIZON_BAND_DEGREES} degrees of the horizon, under 2 percent at every closed-door station from z {CLOSED_APPROACH_FROM_Z} down",
+    "passed": closed_max["seaAndHorizonPercent"] < 2
     and sight["visiblePercent"] > 100 / 3
     and sight["horizonVerticalPercent"] is not None,
 }

@@ -16,7 +16,9 @@ SHADE_TOP = 5.10
 SHADE_MATERIAL = 'private living washi diffuser'
 # The November bedroom-lighting repair expands this containing receiver to
 # preserve both occupied loft envelopes. The reading fixture itself stays put.
-RETAINED_CAGE = {'min': [-4.3, 2.55, 10.0], 'max': [1.3, 4.7, 12.8]}
+# December 7: the cage reaches back to the bar on the stair hall's wall (z 15.55). The lantern at
+# x .65, z 12.65 stays inside it, under the same ceiling.
+RETAINED_CAGE = {'min': [-4.3, 2.55, 10.0], 'max': [2.0, 4.7, 15.55]}
 
 
 def installation():

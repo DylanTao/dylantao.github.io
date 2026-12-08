@@ -97,10 +97,12 @@ test("the lamp lights the garden and the terrace it opens onto, and costs the fu
     .filter(([, value]) => [value].flat().some(overlaps))
     .map(([name]) => name)
     .sort();
-  // The living floor, upper floor and shell are at their ten-point capacity.
+  // The living floor, upper floor and shell are at or near their ten-point capacity.
   // The east fin shields them while the garden and library still receive the lantern.
   assert.deepEqual(reached, ["exterior", "library"]);
   const packs = createLightInstallations(manifest).evidence().receiverPacks;
   for (const [name, pack] of Object.entries(packs)) assert.ok(pack.points <= MAX_POINTS, `${name}: ${pack.points} points`);
-  assert.equal(packs.living.points, MAX_POINTS, "the living floor has no room for an eleventh light");
+  // The opened stair hall (December 7) took away the old hall's bodiless entrance light, which reached
+  // the living floor; the lantern still does not reach it.
+  assert.equal(packs.living.points, MAX_POINTS - 1, "the living floor holds nine lights");
 });

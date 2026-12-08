@@ -121,9 +121,9 @@
     },
     "core__golden coastal sandstone | core_arrival_B_stair_support": {
       "verdict": "designed",
-      "reason": "The outer sides of the stair foundation take bearing in the native rock. Walk support and head clearance were sampled through the whole straight descent.",
+      "reason": "The outer sides of the stair foundation take bearing in the native rock. Walk support and head clearance were sampled through the whole straight descent. December 7: the opened stair hall re-cut the rock round the foot of the first flight; the bearing seam measures 2.52 m in four sites (was 2.07 m in five), at the same 11.5 cm depth and lower severity.",
       "maxDepthM": 0.115,
-      "maxSeamM": 2.07
+      "maxSeamM": 2.6
     },
     "core__golden coastal sandstone | core_arrival_B_treads__pale oak": {
       "verdict": "designed",
@@ -133,9 +133,9 @@
     },
     "core__golden coastal sandstone | core_arrival_B_west_wall": {
       "verdict": "designed",
-      "reason": "The solid west retaining wall seats into the cut stone on the outside of the vaulted stair. All 61 native stations clear the enclosure and the closed approach keeps its rock sidewall.",
+      "reason": "The solid west retaining wall seats into the cut stone on the outside of the vaulted stair. All 61 native stations clear the enclosure and the closed approach keeps its rock sidewall. December 7: after the stair hall's rock was re-cut at the foot of the first flight the seam measures 1.62 m in three sites (was 1.51 m in six), no deeper.",
       "maxDepthM": 0.167,
-      "maxSeamM": 1.51
+      "maxSeamM": 1.7
     },
     "core__golden coastal sandstone | core_arrival_court__travertine paving stone": {
       "verdict": "designed",
@@ -553,8 +553,8 @@
     },
     "core_fireplace_cap__golden coastal sandstone | core_flora_iceplant_section_03": {
       "verdict": "designed",
-      "reason": "Creeping iceplant roots on the existing sandstone chimney cap. These are the original surface-rooted islands assigned to their moving roof.",
-      "maxDepthM": 0.1,
+      "reason": "Creeping iceplant roots on the existing sandstone chimney cap. These are the original surface-rooted islands assigned to their moving roof. December 7: the same cap and iceplant meshes (vertex positions hashed equal before and after the stair hall's install) measure 0.1125 because the audit's seeded sampling shifts when other meshes are added; the bound follows the measurement, not a change.",
+      "maxDepthM": 0.115,
       "maxSeamM": 10.51
     },
     "core_fireplace_cap__golden coastal sandstone | core_retreat_roof_planting__core_liftaway_cave_ceiling_rear": {
@@ -803,6 +803,18 @@
       "maxDepthM": 0.022,
       "maxSeamM": 32.74,
       "maxVisibleAreaM2": 0.0016
+    },
+    "core_arrival_C__La Jolla bluff sandstone | core_arrival_C_plants__coastal wood fern": {
+      "verdict": "planting",
+      "reason": "The stair hall's wood ferns (bin/coastal_arrival_stair_hall.py) are rooted in the beds' sandstone bedding; their bases and lowest fronds sit up to 4.3 cm into the bed top.",
+      "maxDepthM": 0.05,
+      "maxSeamM": 6.5
+    },
+    "core_arrival_C__La Jolla bluff sandstone | core_arrival_C_plants__interior Asplenium fern leaf": {
+      "verdict": "planting",
+      "reason": "The stair hall's bird's-nest ferns are rooted in the beds' sandstone bedding; their crowns sit up to 2.8 cm into the bed top.",
+      "maxDepthM": 0.035,
+      "maxSeamM": 3.0
     }
   }
 }

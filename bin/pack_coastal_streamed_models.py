@@ -235,6 +235,16 @@ def finish_donors(document, mesh_nodes):
     return {name: choices[name][1] for name in sorted(choices)}
 
 
+# The stair hall's garden (maple, ferns, moss, stones, the small bronze bed lights) and the bar in Private living, with its
+# bottles, glasses and books (bin/coastal_arrival_stair_hall.py), stream after the first scene:
+# the first scene's download is within a few kilobytes of its four-MiB budget, and neither is
+# seen from the first view.
+STAIR_HALL_DETAIL = (
+    "core_arrival_C_plants__", "core_arrival_C_rocks__", "core_arrival_C_ware__", "core_arrival_C_bed_light__",
+    "core_private_bar__", "core_private_bar_shelf_light__", "core_private_bar_ware__",
+)
+
+
 def pack_shell(path, output_dir):
     document, binary = read_glb(path)
     nodes = document["nodes"]
@@ -245,6 +255,7 @@ def pack_shell(path, output_dir):
     entry_art = set()
     pool_relief = set()
     firewood = set()
+    stair_hall = set()
     expanded_terrace = any(node["name"].startswith("core_arrival_B_") for node in nodes if "mesh" in node)
     prefixes = tuple(f"core_speakeasy_{part}__" for part in BAR_DETAIL)
     upper_joinery = tuple(f"core_listening_gallery_{part}__" for part in SUPPER_DETAILS)
@@ -267,6 +278,8 @@ def pack_shell(path, output_dir):
             pool_relief.add(index)
         elif name.startswith("core_living_log_gallery_"):
             firewood.add(index)
+        elif name.startswith(STAIR_HALL_DETAIL):
+            stair_hall.add(index)
         elif name.startswith("core_estate_garden_flora_") or (
             expanded_terrace and (
                 name.startswith("core_retreat_roof_planting__")
@@ -295,7 +308,7 @@ def pack_shell(path, output_dir):
     donors = finish_donors(document, mesh_nodes)
     bar_donors = {index for name, index in donors.items() if name.startswith("listening room ")}
     bath_donors = {index for name, index in donors.items() if name in ("Silver pea gravel", BASIN_GLAZE)}
-    primary = set(mesh_nodes) - bar - bath - garden - entry_art - pool_relief - firewood
+    primary = set(mesh_nodes) - bar - bath - garden - entry_art - pool_relief - firewood - stair_hall
     def emit(filename, members, **options):
         return pack_model(output_dir, filename, document, binary, members, **options)
 
@@ -320,6 +333,11 @@ def pack_shell(path, output_dir):
         **(
             {"poolRelief": emit("detail-pool-relief.glb", pool_relief), "poolReliefGeometryOnly": node_names(document, pool_relief)}
             if pool_relief
+            else {}
+        ),
+        **(
+            {"stairHall": emit("detail-stair-hall.glb", stair_hall), "stairHallGeometryOnly": node_names(document, stair_hall)}
+            if stair_hall
             else {}
         ),
     }

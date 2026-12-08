@@ -116,6 +116,15 @@ def update_manifest(manifest, report):
             "members": report["poolReliefGeometryOnly"],
         })
 
+    if "stairHall" in report:
+        # The opened stair hall's garden and the bar's ware in Private living, warmed from the
+        # pivot door, down the stair and in the living room upstairs.
+        manifest["streamedDetails"].append({
+            "file": report["stairHall"]["file"],
+            "places": ["entrance", "library-upper", "outside", "overview"],
+            "near": {"min": [-4.4, -0.5, 9.8], "max": [2.6, 10.5, 27.8]},
+            "members": report["stairHallGeometryOnly"],
+        })
     for room, packed in report.get("roomDetails", {}).items():
         low, high = ROOM_APPROACH[room]
         places = [room, "overview", "outside"]
@@ -163,6 +172,8 @@ def main():
         verify_output(root, report["poolRelief"])
     if "firewood" in report:
         verify_output(root, report["firewood"])
+    if "stairHall" in report:
+        verify_output(root, report["stairHall"])
     for packed in report.get("roomDetails", {}).values():
         verify_output(root, packed["base"])
         verify_output(root, packed["detail"])

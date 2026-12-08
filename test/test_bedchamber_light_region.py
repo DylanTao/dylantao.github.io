@@ -87,7 +87,8 @@ class BedchamberLightRegionTests(unittest.TestCase):
         config = copy.deepcopy(self.baseline)
         original = next(r for r in config["rooms"] if r["id"] == "library-upper")["lightRegion"]
         actual = emit_gallery_region(config)
-        self.assertEqual(actual, {"min": [-4.3, 2.55, 10.0], "max": [1.3, 4.7, 12.8]})
+        # December 7: the gallery's region reaches back to the bar on the stair hall's wall.
+        self.assertEqual(actual, {"min": [-4.3, 2.55, 10.0], "max": [2.0, 4.7, 15.55]})
         # A containing AABB also preserves its monotone 25 cm support skirt.
         # Check complete bounds, rather than relying on sampled room vertices.
         for region in [original, {"min": [-4.3, 2.55, 10.0], "max": [-1.85, 4.4, 12.8]}]:

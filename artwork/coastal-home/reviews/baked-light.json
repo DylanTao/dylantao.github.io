@@ -2229,12 +2229,6 @@
       "max": 0.6914294094118911
     },
     {
-      "mesh": "core_arrival_hall__golden coastal sandstone",
-      "corners": 1132,
-      "min": 0.68,
-      "max": 0.770000002682209
-    },
-    {
       "mesh": "core_arrival_hall__pale oak",
       "corners": 4512,
       "min": 0.68,
@@ -2281,36 +2275,6 @@
       "corners": 24,
       "min": 0.68,
       "max": 0.6805523710162379
-    },
-    {
-      "mesh": "core_arrival_court__warm cut stone",
-      "corners": 4536,
-      "min": 0.68,
-      "max": 0.9509626392275096
-    },
-    {
-      "mesh": "core_arrival_court__golden coastal sandstone",
-      "corners": 3960,
-      "min": 0.68,
-      "max": 0.9510520038194955
-    },
-    {
-      "mesh": "core_arrival_court__estate warm opal diffuser",
-      "corners": 96,
-      "min": 0.6803685941376414,
-      "max": 0.7399488678822915
-    },
-    {
-      "mesh": "core_arrival_court__honey ash",
-      "corners": 1632,
-      "min": 0.68,
-      "max": 0.7666098677118619
-    },
-    {
-      "mesh": "core_arrival_court__travertine paving stone",
-      "corners": 608,
-      "min": 0.68,
-      "max": 0.9392511321231723
     },
     {
       "mesh": "core_arrival_paths__travertine paving stone",
@@ -4119,18 +4083,6 @@
       "max": 0.7372548681373399
     },
     {
-      "mesh": "core_arrival_B_continuous_soffit",
-      "corners": 96,
-      "min": 0.68,
-      "max": 0.9500000000000001
-    },
-    {
-      "mesh": "core_arrival_B_west_wall",
-      "corners": 654,
-      "min": 0.68,
-      "max": 0.9500000000000001
-    },
-    {
       "mesh": "core_arrival_B_rill_kerb_outer",
       "corners": 72,
       "min": 0.68,
@@ -4653,12 +4605,6 @@
       "max": 0.7978157548358044
     },
     {
-      "mesh": "core_arrival_B_east_wall",
-      "corners": 710,
-      "min": 0.68,
-      "max": 0.9500000000000001
-    },
-    {
       "mesh": "core_arrival_B_compression_floor",
       "corners": 24,
       "min": 0.68,
@@ -4861,6 +4807,276 @@
       "corners": 384,
       "min": 0.6800000071525574,
       "max": 0.7259457111358643
+    },
+    {
+      "mesh": "core_arrival_hall__golden coastal sandstone",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.7475
+    },
+    {
+      "mesh": "core_arrival_court__golden coastal sandstone",
+      "corners": 3312,
+      "min": 0.68,
+      "max": 0.9512374155533811
+    },
+    {
+      "mesh": "core_arrival_court__travertine paving stone",
+      "corners": 608,
+      "min": 0.68,
+      "max": 0.9500000000000001
+    },
+    {
+      "mesh": "core_finish_hall_daylight_0__brushed brass",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.6836008238171538
+    },
+    {
+      "mesh": "core_finish_hall_daylight_0__estate warm opal diffuser",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.690738202308615
+    },
+    {
+      "mesh": "core_finish_hall_daylight_1__brushed brass",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.6848352645710111
+    },
+    {
+      "mesh": "core_finish_hall_daylight_1__estate warm opal diffuser",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.6909453428536654
+    },
+    {
+      "mesh": "core_arrival_B_continuous_soffit",
+      "corners": 36,
+      "min": 0.68,
+      "max": 0.727026378804197
+    },
+    {
+      "mesh": "core_arrival_B_west_wall",
+      "corners": 474,
+      "min": 0.68,
+      "max": 0.9283714980694155
+    },
+    {
+      "mesh": "core_arrival_B_east_wall",
+      "corners": 904,
+      "min": 0.68,
+      "max": 0.9500000000000001
+    },
+    {
+      "mesh": "core_arrival_C_plants__bath maple grey bark",
+      "corners": 4128,
+      "min": 0.68,
+      "max": 0.9500000000000001
+    },
+    {
+      "mesh": "core_arrival_C_guard__dark bronze",
+      "corners": 4536,
+      "min": 0.68,
+      "max": 0.9505861910991371
+    },
+    {
+      "mesh": "core_arrival_C_ware__dark bronze",
+      "corners": 828,
+      "min": 0.68,
+      "max": 0.7159018583099048
+    },
+    {
+      "mesh": "core_arrival_C_rail__cedar wood",
+      "corners": 2316,
+      "min": 0.68,
+      "max": 0.8174169694011411
+    },
+    {
+      "mesh": "core_arrival_C__La Jolla bluff sandstone",
+      "corners": 3288,
+      "min": 0.68,
+      "max": 0.9500000000000001
+    },
+    {
+      "mesh": "core_arrival_C_plants__interior Asplenium fern leaf",
+      "corners": 10164,
+      "min": 0.68,
+      "max": 0.7025000006705523
+    },
+    {
+      "mesh": "core_arrival_C_bed_light__estate warm opal diffuser",
+      "corners": 396,
+      "min": 0.68,
+      "max": 0.7151289412875971
+    },
+    {
+      "mesh": "core_arrival_C_rail_light__estate warm opal diffuser",
+      "corners": 1056,
+      "min": 0.68,
+      "max": 0.7491530155825119
+    },
+    {
+      "mesh": "core_arrival_C__warm sandstone bedding",
+      "corners": 216,
+      "min": 0.68,
+      "max": 0.7030586957512424
+    },
+    {
+      "mesh": "core_arrival_C_plants__bath maple tea-green leaf",
+      "corners": 44268,
+      "min": 0.68,
+      "max": 0.7160358238468568
+    },
+    {
+      "mesh": "core_arrival_C_plants__bath maple copper leaf",
+      "corners": 9282,
+      "min": 0.68,
+      "max": 0.7168404712776344
+    },
+    {
+      "mesh": "core_arrival_C_plants__interior Epipremnum leaf",
+      "corners": 1800,
+      "min": 0.68,
+      "max": 0.7267809176569184
+    },
+    {
+      "mesh": "core_arrival_C_plants__dark sage leaf",
+      "corners": 5280,
+      "min": 0.68,
+      "max": 0.6814572566685577
+    },
+    {
+      "mesh": "core_arrival_C_rocks__wet greenstone",
+      "corners": 1320,
+      "min": 0.68,
+      "max": 0.68
+    },
+    {
+      "mesh": "core_arrival_C__golden coastal sandstone",
+      "corners": 96,
+      "min": 0.68,
+      "max": 0.7031666519089292
+    },
+    {
+      "mesh": "core_arrival_C_plants__coastal wood fern",
+      "corners": 11340,
+      "min": 0.68,
+      "max": 0.7040884507323305
+    },
+    {
+      "mesh": "core_private_bar_ware__bar amber bottle",
+      "corners": 2448,
+      "min": 0.68,
+      "max": 0.7251522530436827
+    },
+    {
+      "mesh": "core_private_bar__honey ash",
+      "corners": 3864,
+      "min": 0.68,
+      "max": 0.726102722613141
+    },
+    {
+      "mesh": "core_private_bar__tv black glass",
+      "corners": 132,
+      "min": 0.68,
+      "max": 0.702669797539711
+    },
+    {
+      "mesh": "core_private_bar_ware__brushed brass",
+      "corners": 132,
+      "min": 0.6800605016713962,
+      "max": 0.7044703861512244
+    },
+    {
+      "mesh": "core_private_bar__dark bronze",
+      "corners": 36,
+      "min": 0.68,
+      "max": 0.6929776490355531
+    },
+    {
+      "mesh": "core_private_bar_ware__celadon glaze",
+      "corners": 576,
+      "min": 0.68,
+      "max": 0.7045202735314767
+    },
+    {
+      "mesh": "core_private_bar_ware__library clay cloth",
+      "corners": 216,
+      "min": 0.68,
+      "max": 0.7190186035633088
+    },
+    {
+      "mesh": "core_private_bar_ware__library olive cloth",
+      "corners": 216,
+      "min": 0.68,
+      "max": 0.7173091339692474
+    },
+    {
+      "mesh": "core_private_bar_ware__library slate cloth",
+      "corners": 108,
+      "min": 0.68,
+      "max": 0.714193434288415
+    },
+    {
+      "mesh": "core_private_bar__honed travertine",
+      "corners": 264,
+      "min": 0.68,
+      "max": 0.7047840704023839
+    },
+    {
+      "mesh": "core_private_bar_ware__coffee hopper glass",
+      "corners": 3936,
+      "min": 0.68,
+      "max": 0.7367779833652701
+    },
+    {
+      "mesh": "core_private_bar_shelf_light__estate warm opal diffuser",
+      "corners": 36,
+      "min": 0.6800583041750361,
+      "max": 0.7051166803079347
+    },
+    {
+      "mesh": "core_private_bar_ware__polished nickel",
+      "corners": 228,
+      "min": 0.68,
+      "max": 0.7025000006705523
+    },
+    {
+      "mesh": "core_private_bar__pale oak",
+      "corners": 540,
+      "min": 0.68,
+      "max": 0.7036171550676227
+    },
+    {
+      "mesh": "core_private_bar_ware__bar olive bottle",
+      "corners": 2040,
+      "min": 0.68,
+      "max": 0.7252256861600714
+    },
+    {
+      "mesh": "core_private_bar_ware__library warm paper edges",
+      "corners": 180,
+      "min": 0.68,
+      "max": 0.702545056299811
+    },
+    {
+      "mesh": "core_private_bar__chalk limestone",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.6921319243420537
+    },
+    {
+      "mesh": "core_private_bar__bar smoked oak",
+      "corners": 36,
+      "min": 0.6800792254305755,
+      "max": 0.7029397718732556
+    },
+    {
+      "mesh": "core_private_bar__satin appliance stainless",
+      "corners": 264,
+      "min": 0.68,
+      "max": 0.7149137538593885
     }
   ]
 }

@@ -2,11 +2,11 @@
   "tool": "bin/audit_coastal_overlaps.py",
   "toolSha256": "4c9ba12322748f2920677c964f29ba89a99e228c509e92d1fdc6447052c616cf",
   "toolDependencies": {
-    "bin/pack_coastal_streamed_models.py": "3ad1b82b165be38839c09f635b8d4584612455f21bef62d4891238afba0f61c7"
+    "bin/pack_coastal_streamed_models.py": "b2d76782e6d55607e4e4dfaf05be052eb275a1008dc66de8bcb20d11d57e0d27"
   },
   "source": "artwork/coastal-home/coastal-home.blend",
-  "sourceSha256": "55860de252da1c18429b138f8039b4e49f073cdb2854ddae8375218091320483",
-  "manifestSha256": "3975a90b6df8532942afedba40735d1450d59d777f3bfadb61e3aa7fbd2f5ec1",
+  "sourceSha256": "ffb611fa823a018b6ff5966a3fb8150bb7f5fa9e45d81753ee0cc376b0346f7b",
+  "manifestSha256": "e27537f2b3cef7ed2a824e96134826f12c6accfa5439c521cb78311d129b2014",
   "modelCoverage": {
     "home-shell.glb": null,
     "coast.glb": null,
@@ -147,6 +147,21 @@
       "core_retreat_roof_planting__core_liftaway_cave_ceiling_rear",
       "core_retreat_roof_planting__core_retreat_liftaway_roof"
     ],
+    "detail-firewood.glb": [
+      "core_living_log_gallery__gallery charcoal oak back",
+      "core_living_log_gallery__gallery honed smoke limestone",
+      "core_living_log_gallery__pale oak",
+      "core_living_log_gallery_billet_01",
+      "core_living_log_gallery_billet_02",
+      "core_living_log_gallery_billet_03",
+      "core_living_log_gallery_billet_04",
+      "core_living_log_gallery_billet_05",
+      "core_living_log_gallery_billet_06",
+      "core_living_log_gallery_billet_07",
+      "core_living_log_gallery_billet_08",
+      "core_living_log_gallery_billet_09",
+      "core_living_log_gallery_endgrain_checks"
+    ],
     "detail-entry-art.glb": [
       "core_entry_landscape_bark",
       "core_entry_landscape_berries",
@@ -166,7 +181,6 @@
       "core_entry_leaf_cantilevers__dark bronze",
       "core_entry_leaf_collector__dark bronze",
       "core_entry_leaf_laminated_glass__facade low-iron glass",
-      "core_entry_leaf_outlet__dark bronze",
       "core_entry_leaf_rain_chains__dark bronze",
       "core_entry_leaf_rain_cups__brushed brass",
       "core_entry_leaf_rims__dark bronze"
@@ -177,6 +191,37 @@
       "core_pool_tide_relief_saddle_oxide",
       "core_pool_tide_relief_saddle_pale",
       "core_pool_tide_relief_saddle_slate"
+    ],
+    "detail-stair-hall.glb": [
+      "core_arrival_C_bed_light__estate warm opal diffuser",
+      "core_arrival_C_plants__bath maple copper leaf",
+      "core_arrival_C_plants__bath maple grey bark",
+      "core_arrival_C_plants__bath maple tea-green leaf",
+      "core_arrival_C_plants__coastal wood fern",
+      "core_arrival_C_plants__dark sage leaf",
+      "core_arrival_C_plants__interior Asplenium fern leaf",
+      "core_arrival_C_plants__interior Epipremnum leaf",
+      "core_arrival_C_rocks__wet greenstone",
+      "core_arrival_C_ware__dark bronze",
+      "core_private_bar__bar smoked oak",
+      "core_private_bar__chalk limestone",
+      "core_private_bar__dark bronze",
+      "core_private_bar__honed travertine",
+      "core_private_bar__honey ash",
+      "core_private_bar__pale oak",
+      "core_private_bar__satin appliance stainless",
+      "core_private_bar__tv black glass",
+      "core_private_bar_shelf_light__estate warm opal diffuser",
+      "core_private_bar_ware__bar amber bottle",
+      "core_private_bar_ware__bar olive bottle",
+      "core_private_bar_ware__brushed brass",
+      "core_private_bar_ware__celadon glaze",
+      "core_private_bar_ware__coffee hopper glass",
+      "core_private_bar_ware__library clay cloth",
+      "core_private_bar_ware__library olive cloth",
+      "core_private_bar_ware__library slate cloth",
+      "core_private_bar_ware__library warm paper edges",
+      "core_private_bar_ware__polished nickel"
     ],
     "detail-library.glb": [
       "library__library clay cloth",
@@ -233,21 +278,6 @@
       "bath-bedroom_refined_botanical__pale oak"
     ],
     "detail-onsen.glb": ["onsen__olive leaf", "onsen__terracotta", "onsen_decor warm cut stone"],
-    "detail-firewood.glb": [
-      "core_living_log_gallery__gallery charcoal oak back",
-      "core_living_log_gallery__gallery honed smoke limestone",
-      "core_living_log_gallery__pale oak",
-      "core_living_log_gallery_billet_01",
-      "core_living_log_gallery_billet_02",
-      "core_living_log_gallery_billet_03",
-      "core_living_log_gallery_billet_04",
-      "core_living_log_gallery_billet_05",
-      "core_living_log_gallery_billet_06",
-      "core_living_log_gallery_billet_07",
-      "core_living_log_gallery_billet_08",
-      "core_living_log_gallery_billet_09",
-      "core_living_log_gallery_endgrain_checks"
-    ],
     "bedding-empty.glb": null,
     "bedding-ghibli.glb": null,
     "bedding-lizard.glb": null,
@@ -266,15 +296,16 @@
     "detail-bath-bedroom.glb": "b5bc4125e8cfdd51f4655c4bf33a6b1bb9975f7aaf0a4b3efe87529839e8f293",
     "detail-bath-living.glb": "46fc28df054069aa15d4340b635af1662666f42a564d56aec90e009951f8c7cc",
     "detail-court-garden.glb": "48f210724c897b720925511aabc354296186e8acf384f6c1ed36a353cfc595cd",
-    "detail-entry-art.glb": "bca379d83abc275fcf2a8673ebc85c138c04e91877c575f3588b959f373c3ac3",
+    "detail-entry-art.glb": "c6349edcffe634f45df65d3e5b8cf97d8cae7ae262a387bcdf731fda60c9f663",
     "detail-firewood.glb": "bb86f97e83c85f30aaafebc52899ba56447541889992d1a7170e590a8926968d",
     "detail-library.glb": "c042c568d7546a8b7d61066010bd7f333b92d204d2c54ebb27d1f43c708520e6",
     "detail-listening-bar.glb": "0374dbfee04d1920995bcfd28af8a84830e7235e389ecc1f9679b24a73ef040e",
     "detail-ocean-baths.glb": "9d5f36e3fd86efa143876dcad680dea000667d7aec8943e03a1322f4fd8ca7cb",
     "detail-onsen.glb": "4c2f740b38886108142d509dd0f69160dae74285896451b6e8c93c27ce1f277e",
     "detail-pool-relief.glb": "4f31a12f0aae4649c61935bfec200a444b497e9cdfbad1ea937d151bf1cd080e",
-    "flora.glb": "b90cf95449e17ed80337cbf03d437ba5fee3515cbb1d21efc91fdb48b8069e68",
-    "home-shell.glb": "86b777ba4c18f970de45b1e39d8ad9691777c46047ce49959d53581e61ea857b",
+    "detail-stair-hall.glb": "7b52bbd180df592e3f5a627d2ce09fbe39625708ed4889929a568d35fe067b76",
+    "flora.glb": "5979a4c2d410c2f73d397ba7a0c96da874d136b7d49e17011f48d4312c05081b",
+    "home-shell.glb": "4154e1820b0297b0db1c97f0103589a9be776bfb2482be21d2c1e782066ab46e",
     "room-bath-bedroom.glb": "a4b0fc22296454f0bf5f22d0e470f2930f3077ce0ce48328b61bf2f1b45fa1e4",
     "room-bath-living.glb": "6a7eb3ba01c6fec1c9f505e52b7b7e8993215e8112cb981846f3c5bb44fc0941",
     "room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
@@ -505,39 +536,39 @@
     "never-drawn": 1
   },
   "counts": {
-    "meshes": 1040,
-    "triangles": 1422409,
-    "closedMeshes": 882,
-    "pairsTested": 8247,
-    "crossingPairs": 1685,
-    "sites": 22019,
-    "offenders": 1240,
-    "coplanarPairs": 689,
+    "meshes": 1064,
+    "triangles": 1452896,
+    "closedMeshes": 899,
+    "pairsTested": 8564,
+    "crossingPairs": 1663,
+    "sites": 21442,
+    "offenders": 1217,
+    "coplanarPairs": 682,
     "zFightingPairs": 47,
-    "coplanarTrianglePairsTested": 84669
+    "coplanarTrianglePairsTested": 84234
   },
   "ruleCounts": {
-    "unclassified": 1240,
-    "one-sided-embed": 3409,
-    "support-rest": 323,
-    "shallow-seam": 12026,
+    "unclassified": 1217,
+    "one-sided-embed": 3203,
+    "support-rest": 316,
+    "shallow-seam": 11684,
     "water-in-basin": 197,
-    "structural-joint": 192,
-    "planting-root": 2176,
-    "terrain-landform": 2456
+    "structural-joint": 188,
+    "planting-root": 2151,
+    "terrain-landform": 2486
   },
   "foliageOverlap": {
-    "pairs": 191,
-    "seamM": 477.35
+    "pairs": 188,
+    "seamM": 482.27
   },
   "totals": {
     "zFightingPairs": 47,
-    "zFightingVisibleAreaM2": 0.8467,
-    "grazingSites": 25,
-    "grazingSeamM": 3.638,
-    "deepSites": 1215,
-    "deepSitesOver5cm": 343,
-    "deepSeverity": 41939.2,
+    "zFightingVisibleAreaM2": 0.8556,
+    "grazingSites": 9,
+    "grazingSeamM": 1.835,
+    "deepSites": 1208,
+    "deepSitesOver5cm": 330,
+    "deepSeverity": 41273.9,
     "maxDeepSeverity": 1327.6
   },
   "before": {
@@ -554,15 +585,15 @@
     }
   },
   "beforeProvenance": {
-    "file": "artwork\\coastal-home\\reviews\\house-2026-10-24\\before-v3-overlap-audit.json",
-    "sha256": "d56dc581c4e723cc597cb455c3a99bb42c58318d31716179d58fed141ea7cbb3",
+    "file": "C:\\dev\\site-takeover-worktrees\\tools\\out\\stair-hall-b\\overlap\\committed-before.json",
+    "sha256": "28aca9f93938e8a6660cb03ae69fbec985fd0b96ba3e9d8149f4b964c86d82e2",
     "kind": "retained-before-record-in-compact-audit"
   },
   "delivered": {
     "exportsSha256": {
-      "home-shell.glb": "86b777ba4c18f970de45b1e39d8ad9691777c46047ce49959d53581e61ea857b",
+      "home-shell.glb": "4154e1820b0297b0db1c97f0103589a9be776bfb2482be21d2c1e782066ab46e",
       "coast.glb": "c0695d32317f1b8c72ab02f464dd26a2631c2260698d17780adeae168e4a2bfa",
-      "flora.glb": "b90cf95449e17ed80337cbf03d437ba5fee3515cbb1d21efc91fdb48b8069e68",
+      "flora.glb": "5979a4c2d410c2f73d397ba7a0c96da874d136b7d49e17011f48d4312c05081b",
       "room-study.glb": "46473743dcb7395710692c04c1a207ac961ab5010fb9c4210ee65014d7e8f432",
       "room-kitchen.glb": "097f760e0e0516b1ac7b98db84d2231d8e780c044503a1cebf89cb0d7f88c80a",
       "room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
@@ -576,13 +607,14 @@
       "detail-listening-bar.glb": "0374dbfee04d1920995bcfd28af8a84830e7235e389ecc1f9679b24a73ef040e",
       "detail-ocean-baths.glb": "9d5f36e3fd86efa143876dcad680dea000667d7aec8943e03a1322f4fd8ca7cb",
       "detail-court-garden.glb": "48f210724c897b720925511aabc354296186e8acf384f6c1ed36a353cfc595cd",
-      "detail-entry-art.glb": "bca379d83abc275fcf2a8673ebc85c138c04e91877c575f3588b959f373c3ac3",
+      "detail-firewood.glb": "bb86f97e83c85f30aaafebc52899ba56447541889992d1a7170e590a8926968d",
+      "detail-entry-art.glb": "c6349edcffe634f45df65d3e5b8cf97d8cae7ae262a387bcdf731fda60c9f663",
       "detail-pool-relief.glb": "4f31a12f0aae4649c61935bfec200a444b497e9cdfbad1ea937d151bf1cd080e",
+      "detail-stair-hall.glb": "7b52bbd180df592e3f5a627d2ce09fbe39625708ed4889929a568d35fe067b76",
       "detail-library.glb": "c042c568d7546a8b7d61066010bd7f333b92d204d2c54ebb27d1f43c708520e6",
       "detail-bath-living.glb": "46fc28df054069aa15d4340b635af1662666f42a564d56aec90e009951f8c7cc",
       "detail-bath-bedroom.glb": "b5bc4125e8cfdd51f4655c4bf33a6b1bb9975f7aaf0a4b3efe87529839e8f293",
       "detail-onsen.glb": "4c2f740b38886108142d509dd0f69160dae74285896451b6e8c93c27ce1f277e",
-      "detail-firewood.glb": "bb86f97e83c85f30aaafebc52899ba56447541889992d1a7170e590a8926968d",
       "bedding-empty.glb": "18edeaa85b48ffc6258e4cbc0075797f847012c9d7055c36c4e556944bb47970",
       "bedding-ghibli.glb": "4f3eb9abbd43c536f0b872e2aae9b6a43f7d58c797e42f6368e38ed1987335ec",
       "bedding-lizard.glb": "1f342585f79d7e3b9b002d66e5a21f4d7f855f14ff2af18f8f0e63eadae0330e",
@@ -598,14 +630,14 @@
       "detail-ocean-baths.glb": ["core_estate_pool__warm cut stone"]
     },
     "totals": {
-      "zFightingPairs": 40,
-      "zFightingVisibleAreaM2": 1.2697,
-      "grazingSites": 26,
-      "grazingSeamM": 4.183,
-      "deepSites": 1107,
-      "deepSitesOver5cm": 213,
-      "deepSeverity": 31729.3,
-      "maxDeepSeverity": 1379.0
+      "zFightingPairs": 43,
+      "zFightingVisibleAreaM2": 1.406,
+      "grazingSites": 7,
+      "grazingSeamM": 1.585,
+      "deepSites": 1111,
+      "deepSitesOver5cm": 211,
+      "deepSeverity": 31672.0,
+      "maxDeepSeverity": 1389.2
     },
     "zFighting": [
       {
@@ -633,6 +665,12 @@
         "normal": [-1.0, 0.0, 0.0]
       },
       {
+        "pair": "core__golden coastal sandstone | core_arrival_C__La Jolla bluff sandstone",
+        "visibleAreaM2": 0.105189,
+        "at": [-2.113, -22.996, 8.275],
+        "normal": [-0.0, 1.0, 0.0]
+      },
+      {
         "pair": "lounge__woven jute | lounge_refined_botanical__honed travertine",
         "visibleAreaM2": 0.074219,
         "at": [4.731, -4.496, 0.0],
@@ -655,6 +693,12 @@
         "visibleAreaM2": 0.054666,
         "at": [5.151, -4.183, -0.26],
         "normal": [0.0, 0.0, -1.0]
+      },
+      {
+        "pair": "core__golden coastal sandstone | core_arrival_B_treads__pale oak",
+        "visibleAreaM2": 0.028826,
+        "at": [-0.868, -16.268, 1.21],
+        "normal": [-0.0, 0.0, 1.0]
       },
       {
         "pair": "core__golden coastal sandstone | core_retreat_liftaway_roof",
@@ -753,16 +797,22 @@
         "normal": [0.0, 1.0, 0.0]
       },
       {
+        "pair": "bath-living__bathroom clear shower glass | bath-living__pale oak",
+        "visibleAreaM2": 0.002376,
+        "at": [-7.693, -11.014, 0.674],
+        "normal": [-0.0, 1.0, 0.0]
+      },
+      {
         "pair": "bath-bedroom__bathroom clear shower glass | bath-bedroom__pale oak",
         "visibleAreaM2": 0.002376,
         "at": [-7.693, -11.014, 3.274],
         "normal": [-0.0, 1.0, 0.0]
       },
       {
-        "pair": "bath-living__bathroom clear shower glass | bath-living__pale oak",
-        "visibleAreaM2": 0.002376,
-        "at": [-7.693, -11.014, 0.674],
-        "normal": [-0.0, 1.0, 0.0]
+        "pair": "core__golden coastal sandstone | core_arrival_B_west_wall",
+        "visibleAreaM2": 0.002292,
+        "at": [-1.778, -25.49, 8.497],
+        "normal": [-1.0, -0.0, 0.0]
       },
       {
         "pair": "core_arrival_lid__golden coastal sandstone | core_retreat_liftaway_roof",
@@ -825,15 +875,15 @@
         "normal": [-0.0, 0.0, 1.0]
       },
       {
-        "pair": "core_cliff_lift_beachGate_right_1__facade low-iron glass | core_cliff_lift_beachGate_right_1__ocean lift dry bronze",
+        "pair": "core_cliff_lift_beachGate_left_1__facade low-iron glass | core_cliff_lift_beachGate_left_1__ocean lift dry bronze",
         "visibleAreaM2": 0.000119,
-        "at": [-13.235, 10.318, -4.4],
+        "at": [-14.055, 10.318, -4.4],
         "normal": [-1.0, 0.0, 0.0]
       },
       {
-        "pair": "core_cliff_lift_cabDoorBeach_right_1__facade low-iron glass | core_cliff_lift_cabDoorBeach_right_1__ocean lift dry bronze",
+        "pair": "core_cliff_lift_beachGate_right_1__facade low-iron glass | core_cliff_lift_beachGate_right_1__ocean lift dry bronze",
         "visibleAreaM2": 0.000119,
-        "at": [-13.235, 10.224, 2.051],
+        "at": [-13.235, 10.318, -4.4],
         "normal": [-1.0, 0.0, 0.0]
       },
       {
@@ -843,9 +893,9 @@
         "normal": [-1.0, 0.0, 0.0]
       },
       {
-        "pair": "core_cliff_lift_beachGate_left_1__facade low-iron glass | core_cliff_lift_beachGate_left_1__ocean lift dry bronze",
+        "pair": "core_cliff_lift_cabDoorBeach_right_1__facade low-iron glass | core_cliff_lift_cabDoorBeach_right_1__ocean lift dry bronze",
         "visibleAreaM2": 0.000119,
-        "at": [-14.055, 10.318, -4.4],
+        "at": [-13.235, 10.224, 2.051],
         "normal": [-1.0, 0.0, 0.0]
       }
     ]
@@ -924,13 +974,13 @@
       "verdict": null
     },
     {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_east__La Jolla bluff sandsto",
-      "materials": ["golden coastal sandstone", "La Jolla bluff sandstone"],
-      "visibleAreaM2": 0.011813,
-      "areaM2": 0.011813,
-      "at": [-1.171, -17.113, 7.988],
-      "normal": [0.104, 0.108, 0.989],
-      "verdict": null
+      "pair": "core__golden coastal sandstone | core_arrival_B_stair_support",
+      "materials": ["golden coastal sandstone", "warm cut stone"],
+      "visibleAreaM2": 0.01635,
+      "areaM2": 0.01635,
+      "at": [-0.83, -16.1, 1.091],
+      "normal": [0.0, 1.0, 0.0],
+      "verdict": "designed"
     },
     {
       "pair": "core_reno_floorboards_lower | lounge__honey ash",
@@ -949,6 +999,15 @@
       "at": [-0.753, -5.323, 7.096],
       "normal": [-0.0, 1.0, -0.027],
       "verdict": null
+    },
+    {
+      "pair": "core__golden coastal sandstone | core_arrival_B_treads__pale oak",
+      "materials": ["golden coastal sandstone", "pale oak"],
+      "visibleAreaM2": 0.006852,
+      "areaM2": 0.006852,
+      "at": [-0.906, -16.182, 1.195],
+      "normal": [-1.0, -0.0, -0.0],
+      "verdict": "designed"
     },
     {
       "pair": "kitchen__honey ash | kitchen__pale oak",
@@ -1029,15 +1088,6 @@
       "areaM2": 0.002511,
       "at": [-7.701, -6.45, 9.513],
       "normal": [0.0, 1.0, 0.0],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "materials": ["golden coastal sandstone", "La Jolla bluff sandstone"],
-      "visibleAreaM2": 0.002487,
-      "areaM2": 0.006331,
-      "at": [-3.665, -23.13, 8.288],
-      "normal": [0.0, -1.0, 0.0],
       "verdict": null
     },
     {
@@ -1158,21 +1208,21 @@
       "verdict": null
     },
     {
-      "pair": "core_living_log_gallery_billet_01 | core_living_log_gallery_endgrain_checks",
-      "materials": ["split wood dry end grain", "split wood dry growth rings"],
-      "visibleAreaM2": 0.000241,
-      "areaM2": 0.000241,
-      "at": [2.379, -15.309, 0.129],
-      "normal": [-0.052, 0.999, -0.0],
-      "verdict": null
-    },
-    {
       "pair": "core_living_log_gallery_billet_02 | core_living_log_gallery_endgrain_checks",
       "materials": ["split wood tawny end grain", "split wood dry growth rings"],
       "visibleAreaM2": 0.000241,
       "areaM2": 0.000241,
       "at": [2.472, -15.291, 0.138],
       "normal": [-0.092, 0.996, -0.0],
+      "verdict": null
+    },
+    {
+      "pair": "core_living_log_gallery_billet_01 | core_living_log_gallery_endgrain_checks",
+      "materials": ["split wood dry end grain", "split wood dry growth rings"],
+      "visibleAreaM2": 0.000241,
+      "areaM2": 0.000241,
+      "at": [2.379, -15.309, 0.129],
+      "normal": [-0.052, 0.999, -0.0],
       "verdict": null
     },
     {
@@ -1239,6 +1289,24 @@
       "verdict": null
     },
     {
+      "pair": "core_cliff_lift_cabDoorBeach_left_1__facade low-iron glass | core_cliff_lift_cabDoorBeach_left_1__ocean lift dry bronze",
+      "materials": ["facade low-iron glass", "ocean lift dry bronze"],
+      "visibleAreaM2": 0.00012,
+      "areaM2": 0.00012,
+      "at": [-14.055, 10.225, 2.05],
+      "normal": [-1.0, 0.0, 0.0],
+      "verdict": null
+    },
+    {
+      "pair": "core_cliff_lift_beachGate_right_1__facade low-iron glass | core_cliff_lift_beachGate_right_1__ocean lift dry bronze",
+      "materials": ["facade low-iron glass", "ocean lift dry bronze"],
+      "visibleAreaM2": 0.00012,
+      "areaM2": 0.00012,
+      "at": [-13.235, 10.319, -4.4],
+      "normal": [-1.0, 0.0, 0.0],
+      "verdict": null
+    },
+    {
       "pair": "core_cliff_lift_cabDoorBeach_right_1__facade low-iron glass | core_cliff_lift_cabDoorBeach_right_1__ocean lift dry bronze",
       "materials": ["facade low-iron glass", "ocean lift dry bronze"],
       "visibleAreaM2": 0.00012,
@@ -1253,24 +1321,6 @@
       "visibleAreaM2": 0.00012,
       "areaM2": 0.00012,
       "at": [-14.055, 10.319, -4.4],
-      "normal": [-1.0, 0.0, 0.0],
-      "verdict": null
-    },
-    {
-      "pair": "core_cliff_lift_beachGate_right_1__facade low-iron glass | core_cliff_lift_beachGate_right_1__ocean lift dry bronze",
-      "materials": ["facade low-iron glass", "ocean lift dry bronze"],
-      "visibleAreaM2": 0.00012,
-      "areaM2": 0.00012,
-      "at": [-13.235, 10.319, -4.4],
-      "normal": [-1.0, 0.0, 0.0],
-      "verdict": null
-    },
-    {
-      "pair": "core_cliff_lift_cabDoorBeach_left_1__facade low-iron glass | core_cliff_lift_cabDoorBeach_left_1__ocean lift dry bronze",
-      "materials": ["facade low-iron glass", "ocean lift dry bronze"],
-      "visibleAreaM2": 0.00012,
-      "areaM2": 0.00012,
-      "at": [-14.055, 10.225, 2.05],
       "normal": [-1.0, 0.0, 0.0],
       "verdict": null
     }
@@ -1305,48 +1355,6 @@
       "verdict": "follow-up"
     },
     {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.1906,
-      "depthM": 0.0218,
-      "center": [-4.35, -18.285, 8.741],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.1906,
-      "depthM": 0.0218,
-      "center": [-4.35, -18.095, 8.756],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.1906,
-      "depthM": 0.0218,
-      "center": [-4.35, -17.905, 8.771],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.1905,
-      "depthM": 0.0218,
-      "center": [-4.349, -17.715, 8.783],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.1901,
-      "depthM": 0.0218,
-      "center": [-4.349, -17.525, 8.793],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.17,
-      "depthM": 0.022,
-      "center": [-4.35, -23.025, 8.33],
-      "verdict": null
-    },
-    {
       "pair": "core__golden coastal sandstone | core_arrival_court__travertine paving stone",
       "grazingSeamM": 0.2131,
       "depthM": 0.0019,
@@ -1361,52 +1369,10 @@
       "verdict": "designed"
     },
     {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.1084,
-      "depthM": 0.0052,
-      "center": [-3.614, -20.738, 10.293],
-      "verdict": null
-    },
-    {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.1084,
-      "depthM": 0.0052,
-      "center": [-2.624, -20.738, 10.293],
-      "verdict": null
-    },
-    {
       "pair": "core__chalk limestone | core_reno_floorboards_upper",
       "grazingSeamM": 0.1294,
       "depthM": 0.0025,
       "center": [-4.584, -14.806, 2.601],
-      "verdict": null
-    },
-    {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.0856,
-      "depthM": 0.0065,
-      "center": [-3.62, -19.031, 9.596],
-      "verdict": null
-    },
-    {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.0856,
-      "depthM": 0.0065,
-      "center": [-2.63, -19.031, 9.596],
-      "verdict": null
-    },
-    {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.0897,
-      "depthM": 0.0047,
-      "center": [-3.529, -21.305, 10.521],
-      "verdict": null
-    },
-    {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.0897,
-      "depthM": 0.0047,
-      "center": [-2.539, -21.305, 10.521],
       "verdict": null
     },
     {
@@ -1417,39 +1383,11 @@
       "verdict": null
     },
     {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.0408,
-      "depthM": 0.0043,
-      "center": [-3.446, -21.858, 10.711],
-      "verdict": null
-    },
-    {
-      "pair": "core_finish_pavilion_planted_roof__pavilion mineral roof soil | core_finish_pavilion_planted_roof__pavilion native succulent le",
-      "grazingSeamM": 0.0408,
-      "depthM": 0.0043,
-      "center": [-2.456, -21.858, 10.711],
-      "verdict": null
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_finish_pavilion_rock_shoulder_west__La Jolla bluff sandsto",
-      "grazingSeamM": 0.0146,
-      "depthM": 0.0212,
-      "center": [-4.349, -18.753, 8.707],
-      "verdict": null
-    },
-    {
       "pair": "core__golden coastal sandstone | core_arrival_court__travertine paving stone",
       "grazingSeamM": 0.022,
       "depthM": 0.0019,
       "center": [-3.251, -24.378, 8.339],
       "verdict": "designed"
-    },
-    {
-      "pair": "core_arrival_B_rill_kerb_outer | core_entry_landscape_grass_light",
-      "grazingSeamM": 0.0171,
-      "depthM": 0.0037,
-      "center": [-1.504, -27.406, 6.131],
-      "verdict": null
     }
   ],
   "deepOffenderPairs": [
@@ -1505,11 +1443,11 @@
     },
     {
       "pair": "core__golden coastal sandstone | core_arrival_paths__travertine paving stone",
-      "sites": 25,
-      "seamM": 5.824,
+      "sites": 23,
+      "seamM": 5.535,
       "maxDepthM": 0.1248,
-      "severity": 1331.9,
-      "worstSite": [1.4, -23.912, 8.159],
+      "severity": 1232.7,
+      "worstSite": [1.23, -24.154, 8.24],
       "categories": ["rock", "shell"],
       "verdict": "designed"
     },
@@ -1597,8 +1535,8 @@
       "pair": "lounge__honey ash | lounge__washi lantern paper",
       "sites": 2,
       "seamM": 10.751,
-      "maxDepthM": 0.1774,
-      "severity": 617.8,
+      "maxDepthM": 0.1543,
+      "severity": 542.3,
       "worstSite": [-0.72, -5.82, 0.959],
       "categories": ["room"],
       "verdict": "designed"
@@ -1614,24 +1552,14 @@
       "verdict": "designed"
     },
     {
-      "pair": "core__golden coastal sandstone | core_arrival_B_west_wall",
-      "sites": 6,
-      "seamM": 1.51,
-      "maxDepthM": 0.1667,
-      "severity": 451.0,
-      "worstSite": [-1.65, -16.36, 1.111],
-      "categories": ["rock", "shell"],
+      "pair": "core_fireplace_cap__golden coastal sandstone | core_flora_iceplant_section_03",
+      "sites": 3,
+      "seamM": 10.506,
+      "maxDepthM": 0.1125,
+      "severity": 436.6,
+      "worstSite": [0.863, -7.233, 7.516],
+      "categories": ["plant", "rock"],
       "verdict": "designed"
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_arrival_hall__warm cut stone",
-      "sites": 13,
-      "seamM": 8.144,
-      "maxDepthM": 0.06,
-      "severity": 437.0,
-      "worstSite": [3.3, -16.155, 4.85],
-      "categories": ["rock", "shell"],
-      "verdict": "built-into-rock"
     },
     {
       "pair": "core_arrival_court__golden coastal sandstone | core_arrival_paths__travertine paving stone",
@@ -1654,24 +1582,14 @@
       "verdict": "follow-up"
     },
     {
-      "pair": "core_fireplace_cap__golden coastal sandstone | core_flora_iceplant_section_03",
-      "sites": 3,
-      "seamM": 10.506,
-      "maxDepthM": 0.0993,
-      "severity": 401.6,
-      "worstSite": [0.863, -7.233, 7.516],
-      "categories": ["plant", "rock"],
-      "verdict": "designed"
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_flora_yucca_skirt",
-      "sites": 3,
-      "seamM": 2.304,
-      "maxDepthM": 0.1684,
-      "severity": 396.7,
-      "worstSite": [31.348, 4.803, 11.18],
-      "categories": ["plant", "rock"],
-      "verdict": "planting"
+      "pair": "core__golden coastal sandstone | core_arrival_hall__warm cut stone",
+      "sites": 11,
+      "seamM": 7.872,
+      "maxDepthM": 0.06,
+      "severity": 392.7,
+      "worstSite": [3.3, -16.155, 4.85],
+      "categories": ["rock", "shell"],
+      "verdict": "built-into-rock"
     },
     {
       "pair": "furniture:living-sofa/cloud-sofa.lod0__cloud boucle textile | furniture:living-sofa/cloud-sofa.lod0__honey ash",
@@ -1714,34 +1632,24 @@
       "verdict": "designed"
     },
     {
-      "pair": "core__golden coastal sandstone | core_arrival_B_stair_support",
-      "sites": 5,
-      "seamM": 2.065,
-      "maxDepthM": 0.115,
-      "severity": 330.1,
-      "worstSite": [-0.847, -16.277, 1.048],
-      "categories": ["rock", "shell"],
-      "verdict": "designed"
-    },
-    {
       "pair": "kitchen__dining lantern paper | kitchen__pale oak",
       "sites": 2,
       "seamM": 5.965,
       "maxDepthM": 0.0979,
       "severity": 329.3,
-      "worstSite": [-2.4, -10.19, 1.6],
+      "worstSite": [-1.3, -10.19, 1.6],
       "categories": ["room"],
       "verdict": "designed"
     },
     {
-      "pair": "core__golden coastal sandstone | core_arrival_court__warm cut stone",
-      "sites": 3,
-      "seamM": 8.85,
-      "maxDepthM": 0.06,
-      "severity": 309.2,
-      "worstSite": [-1.4, -18.6, 8.019],
+      "pair": "core__golden coastal sandstone | core_arrival_B_stair_support",
+      "sites": 4,
+      "seamM": 2.518,
+      "maxDepthM": 0.115,
+      "severity": 318.1,
+      "worstSite": [-0.847, -16.23, 1.023],
       "categories": ["rock", "shell"],
-      "verdict": "built-into-rock"
+      "verdict": "designed"
     },
     {
       "pair": "core_bathwing_lower_slab__warm cut stone | core_retreat_gallery__warm cut stone",
@@ -1784,6 +1692,16 @@
       "verdict": "designed"
     },
     {
+      "pair": "core_estate_library_liftaway_roof | core_flora_yucca_skirt",
+      "sites": 2,
+      "seamM": 2.636,
+      "maxDepthM": 0.1658,
+      "severity": 287.9,
+      "worstSite": [-9.288, 5.675, 9.856],
+      "categories": ["plant", "rock"],
+      "verdict": "follow-up"
+    },
+    {
       "pair": "core_arrival_hall__warm cut stone | core_reno_slab_ground",
       "sites": 3,
       "seamM": 2.329,
@@ -1804,6 +1722,16 @@
       "verdict": "designed"
     },
     {
+      "pair": "core__golden coastal sandstone | core_flora_sage",
+      "sites": 19,
+      "seamM": 1.398,
+      "maxDepthM": 0.0816,
+      "severity": 274.7,
+      "worstSite": [-19.154, 2.685, 10.337],
+      "categories": ["plant", "rock"],
+      "verdict": "planting"
+    },
+    {
       "pair": "core_fireplace_cap__blackened steel flue | core_liftaway_cave_ceiling_rear",
       "sites": 1,
       "seamM": 0.629,
@@ -1814,12 +1742,12 @@
       "verdict": "designed"
     },
     {
-      "pair": "core__golden coastal sandstone | core_flora_sage",
-      "sites": 17,
-      "seamM": 1.081,
-      "maxDepthM": 0.0816,
-      "severity": 234.9,
-      "worstSite": [-19.154, 2.685, 10.337],
+      "pair": "core__golden coastal sandstone | core_flora_yucca_skirt",
+      "sites": 2,
+      "seamM": 1.382,
+      "maxDepthM": 0.1531,
+      "severity": 246.8,
+      "worstSite": [31.348, 4.803, 11.18],
       "categories": ["plant", "rock"],
       "verdict": "planting"
     },
@@ -1831,6 +1759,16 @@
       "severity": 233.8,
       "worstSite": [-0.362, -5.333, -0.009],
       "categories": ["room", "shell"],
+      "verdict": "designed"
+    },
+    {
+      "pair": "core__golden coastal sandstone | core_arrival_B_west_wall",
+      "sites": 3,
+      "seamM": 1.618,
+      "maxDepthM": 0.15,
+      "severity": 231.1,
+      "worstSite": [-1.65, -15.997, 1.236],
+      "categories": ["rock", "shell"],
       "verdict": "designed"
     },
     {
@@ -1878,8 +1816,8 @@
       "sites": 14,
       "seamM": 8.344,
       "maxDepthM": 0.03,
-      "severity": 193.7,
-      "worstSite": [9.4, -8.75, 0.009],
+      "severity": 193.9,
+      "worstSite": [9.4, -7.95, 0.009],
       "categories": ["room"],
       "verdict": "designed"
     },
@@ -1898,7 +1836,7 @@
       "sites": 5,
       "seamM": 3.886,
       "maxDepthM": 0.0499,
-      "severity": 185.0,
+      "severity": 184.9,
       "worstSite": [1.4, -14.56, -0.009],
       "categories": ["shell"],
       "verdict": "hidden"
@@ -1922,16 +1860,6 @@
       "worstSite": [0.95, -6.85, 7.462],
       "categories": ["rock", "shell"],
       "verdict": "follow-up"
-    },
-    {
-      "pair": "core__golden coastal sandstone | core_arrival_B_treads__pale oak",
-      "sites": 2,
-      "seamM": 1.164,
-      "maxDepthM": 0.115,
-      "severity": 175.5,
-      "worstSite": [-0.848, -16.275, 1.198],
-      "categories": ["rock", "shell"],
-      "verdict": "designed"
     },
     {
       "pair": "core_finish_bedchamber_rock_fin__La Jolla bluff sandstone | core_retreat_gallery__pale oak",
@@ -1964,11 +1892,21 @@
       "verdict": "designed"
     },
     {
+      "pair": "core_arrival_C__La Jolla bluff sandstone | core_arrival_C_plants__coastal wood fern",
+      "sites": 5,
+      "seamM": 6.006,
+      "maxDepthM": 0.0433,
+      "severity": 148.2,
+      "worstSite": [-3.142, -21.182, 3.668],
+      "categories": ["rock", "shell"],
+      "verdict": "planting"
+    },
+    {
       "pair": "core_entry_landscape_grass | core_entry_landscape_stone_seat",
       "sites": 4,
       "seamM": 1.656,
       "maxDepthM": 0.0969,
-      "severity": 143.8,
+      "severity": 145.0,
       "worstSite": [3.043, -31.443, 8.617],
       "categories": ["plant", "shell"],
       "verdict": "designed"
@@ -1978,7 +1916,7 @@
       "sites": 4,
       "seamM": 3.106,
       "maxDepthM": 0.0395,
-      "severity": 136.8,
+      "severity": 139.0,
       "worstSite": [-4.062, -11.355, 2.001],
       "categories": ["furniture"],
       "verdict": "follow-up"
@@ -2064,6 +2002,16 @@
       "verdict": "designed"
     },
     {
+      "pair": "core_estate_garden__warm cut stone_seat_01 | core_flora_iceplant_section_04",
+      "sites": 1,
+      "seamM": 7.731,
+      "maxDepthM": 0.0428,
+      "severity": 119.0,
+      "worstSite": [-4.724, -10.529, 8.411],
+      "categories": ["plant", "shell"],
+      "verdict": null
+    },
+    {
       "pair": "core_arrival_living__warm cut stone | core_reno_slab_upper",
       "sites": 2,
       "seamM": 0.929,
@@ -2072,26 +2020,6 @@
       "worstSite": [4.643, -15.535, 2.469],
       "categories": ["shell"],
       "verdict": "designed"
-    },
-    {
-      "pair": "core_lightwell_rim | core_retreat_liftaway_roof",
-      "sites": 1,
-      "seamM": 2.6,
-      "maxDepthM": 0.0713,
-      "severity": 115.0,
-      "worstSite": [2.055, -11.216, 6.968],
-      "categories": ["rock", "shell"],
-      "verdict": "follow-up"
-    },
-    {
-      "pair": "core_estate_garden__warm cut stone_seat_01 | core_flora_iceplant_section_04",
-      "sites": 1,
-      "seamM": 7.731,
-      "maxDepthM": 0.0402,
-      "severity": 111.8,
-      "worstSite": [-4.724, -10.529, 8.411],
-      "categories": ["plant", "shell"],
-      "verdict": null
     },
     {
       "pair": "core_estate_pavilion__honey ash | core_estate_pavilion__pale oak",
@@ -2112,6 +2040,16 @@
       "worstSite": [-0.44, -16.236, 7.74],
       "categories": ["rock", "shell"],
       "verdict": null
+    },
+    {
+      "pair": "core_lightwell_rim | core_retreat_liftaway_roof",
+      "sites": 1,
+      "seamM": 2.6,
+      "maxDepthM": 0.0614,
+      "severity": 99.0,
+      "worstSite": [2.055, -11.216, 6.968],
+      "categories": ["rock", "shell"],
+      "verdict": "follow-up"
     },
     {
       "pair": "core_estate_garden__warm cut stone_seat_01 | core_retreat_liftaway_roof",
@@ -2142,16 +2080,6 @@
       "worstSite": [-5.35, -8.454, -0.101],
       "categories": ["rock", "shell"],
       "verdict": "built-into-rock"
-    },
-    {
-      "pair": "core_flora_dry_grass_section_04 | core_retreat_clifftop__warm cut stone",
-      "sites": 7,
-      "seamM": 0.344,
-      "maxDepthM": 0.0656,
-      "severity": 94.4,
-      "worstSite": [6.242, -9.185, 7.059],
-      "categories": ["plant", "shell"],
-      "verdict": null
     },
     {
       "pair": "core_gym_front_frame | core_gym_front_header",
@@ -2198,7 +2126,7 @@
       "sites": 4,
       "seamM": 0.236,
       "maxDepthM": 0.0987,
-      "severity": 81.5,
+      "severity": 81.3,
       "worstSite": [5.623, -17.954, 7.373],
       "categories": ["plant", "shell"],
       "verdict": "follow-up"
@@ -2242,6 +2170,16 @@
       "worstSite": [-4.407, -13.523, 8.725],
       "categories": ["rock", "shell"],
       "verdict": null
+    },
+    {
+      "pair": "core_arrival_C__La Jolla bluff sandstone | core_arrival_C_plants__interior Asplenium fern leaf",
+      "sites": 5,
+      "seamM": 2.57,
+      "maxDepthM": 0.028,
+      "severity": 80.6,
+      "worstSite": [-2.969, -17.542, 2.341],
+      "categories": ["plant", "rock"],
+      "verdict": "planting"
     },
     {
       "pair": "kitchen_garden__dark sage leaf | kitchen_garden__pale oak",
