@@ -52,7 +52,7 @@ const expectedRoomCount = JSON.parse(fs.readFileSync(path.join(__dirname, "../as
     await browser.close();
     throw error;
   }
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator("canvas.home-desk-corner-canvas");
   await canvas.scrollIntoViewIfNeeded();
   if (args.fullscreen) await page.locator("[data-world-fullscreen]").click();
   const now = await page.evaluate(() => Date.now());

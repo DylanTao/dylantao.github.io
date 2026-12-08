@@ -67,7 +67,7 @@ const ROOT = path.resolve(__dirname, "..");
           const drawnBefore = document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.().frames;
           cb(now);
           if (!cap.recording) return;
-          const source = document.querySelector("[data-home-desk-scene] canvas");
+          const source = document.querySelector("[data-home-desk-scene] canvas.home-desk-corner-canvas");
           if (!source || !source.width) return;
           if (!cap.canvas) {
             cap.canvas = document.createElement("canvas");
@@ -105,7 +105,7 @@ const ROOT = path.resolve(__dirname, "..");
     timeout: 240000,
   });
   const ui = page.locator("[data-home-world-controls]");
-  const canvas = page.locator("[data-home-desk-scene] canvas").first();
+  const canvas = page.locator("[data-home-desk-scene] canvas.home-desk-corner-canvas").first();
   const ev = () => page.evaluate(() => document.querySelector("[data-home-desk-scene]").getSceneEvidence());
   const dest = async (id) => {
     const d = ui.locator("[data-world-places]");

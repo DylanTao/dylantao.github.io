@@ -449,7 +449,7 @@ async function main(options) {
         );
       });
       const scene = page.locator("[data-home-desk-scene]"),
-        canvas = scene.locator("canvas"),
+        canvas = scene.locator("canvas.home-desk-corner-canvas"),
         read = () =>
           scene.evaluate((element) => {
             const value = element.getSceneEvidence();

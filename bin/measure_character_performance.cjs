@@ -59,7 +59,7 @@ const { collectRuntimeErrors } = require("../test/visual/helpers");
         if (room === "study" || room === "outside") {
           await controls.locator(`[data-world-room="${room}"]`).first().click();
         } else {
-          const canvas = scene.locator("canvas");
+          const canvas = scene.locator("canvas.home-desk-corner-canvas");
           for (let index = 0; index < 17; index++) {
             await canvas.press("n");
             if ((await scene.evaluate((element) => element.getSceneEvidence())).inspection?.id === room) break;

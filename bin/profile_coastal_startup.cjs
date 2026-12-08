@@ -250,7 +250,7 @@ const summarize = (values) => {
     result.sceneModuleSHA256 = createHash("sha256")
       .update(await sourceResponse.body())
       .digest("hex");
-    result.gpuContext = await scene.locator("canvas").evaluate((canvas) => {
+    result.gpuContext = await scene.locator("canvas.home-desk-corner-canvas").evaluate((canvas) => {
       const gl = canvas.getContext("webgl2"),
         extension = gl?.getExtension("WEBGL_debug_renderer_info");
       return extension

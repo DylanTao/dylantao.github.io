@@ -3,7 +3,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors, screenshotMetrics } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock } = require("./scene-clock");
 const root = path.resolve(__dirname, "../..");
@@ -39,7 +39,7 @@ const sketchState = (scene, { includeScene = false } = {}) =>
         }
       : null;
     if (!includeScene) return state;
-    const canvas = host.querySelector("canvas:not(.home-world-sketch)");
+    const canvas = host.querySelector("canvas.home-desk-corner-canvas");
     const gl = canvas.getContext("webgl2"),
       extension = gl?.getExtension("WEBGL_debug_renderer_info");
     return {
@@ -206,7 +206,7 @@ test("coastal loading drawing: complete geometric detail stays legible through t
     expect(coverage, "the final pen drawing is visibly populated").toBeGreaterThan(0.005);
     expect(coverage, "fine form lines preserve open paper around the structure").toBeLessThan(0.35);
     await current.evaluate(() => window.__releaseInspectedDrawing());
-    const revealed = scene.filter({ hasNot: current.locator(".home-world-sketch") }).locator("canvas");
+    const revealed = scene.filter({ hasNot: current.locator(".home-world-sketch") }).locator(SCENE_CANVAS);
     await expect(revealed).toHaveCSS("opacity", "1", { timeout: handoffTimeout });
     const revealedPixels = await captureDrawingPixels(
       current,

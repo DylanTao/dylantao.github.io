@@ -38,7 +38,7 @@ fs.mkdirSync(outDir, { recursive: true });
         raf((now) => {
           callback(now);
           if (!capture.recording) return;
-          const source = document.querySelector("[data-home-desk-scene] canvas");
+          const source = document.querySelector("[data-home-desk-scene] canvas.home-desk-corner-canvas");
           if (!source) return;
           if (!capture.canvas) {
             capture.canvas = document.createElement("canvas");
@@ -96,7 +96,7 @@ fs.mkdirSync(outDir, { recursive: true });
   await scene.scrollIntoViewIfNeeded();
   // Let streamed detail settle (hinterland, flora, deferred programs).
   await page.waitForTimeout(8000);
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator("canvas.home-desk-corner-canvas");
   const box = await canvas.boundingBox();
   const cx = box.x + box.width / 2,
     cy = box.y + box.height / 2;

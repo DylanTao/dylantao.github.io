@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { preparePage, collectRuntimeErrors, screenshotMetrics } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../assets/models/home/manifest.json"), "utf8"));
@@ -47,7 +47,7 @@ async function open(page, avatarId = "south-park") {
   }
   expect((await state(scene)).bedTransfer).toMatchObject({ bound: true, error: null });
   expect((await state(scene)).bedTransfer.enabled).toBe(avatarId !== "lizard");
-  return { scene, ui, canvas: scene.locator("canvas:not(.home-world-sketch)") };
+  return { scene, ui, canvas: scene.locator(SCENE_CANVAS) };
 }
 
 async function record(scene) {

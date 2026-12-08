@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const { test, expect } = require("@playwright/test");
-const { collectRuntimeErrors, preparePage, stabilizeVisuals, screenshotMetrics, screenshotDiffRatio } = require("./helpers");
+const { collectRuntimeErrors, preparePage, stabilizeVisuals, screenshotMetrics, screenshotDiffRatio, SCENE_CANVAS } = require("./helpers");
 const { getPublicBaseURL, publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 
@@ -77,7 +77,7 @@ async function shakeCurrentRecord(page) {
 }
 
 async function clickDeskCanvasAt(page, xRatio, yRatio, options = {}) {
-  const canvas = page.locator(".home-desk-corner-canvas");
+  const canvas = page.locator(SCENE_CANVAS);
   await expect(canvas).toBeVisible();
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
@@ -149,7 +149,7 @@ async function dragDeskAlbumFromRack(page, scene, index) {
 }
 
 async function dragDeskCanvasAt(page, fromXRatio, fromYRatio, toXRatio, toYRatio) {
-  const canvas = page.locator(".home-desk-corner-canvas");
+  const canvas = page.locator(SCENE_CANVAS);
   await expect(canvas).toBeVisible();
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
@@ -1324,7 +1324,7 @@ test("home opened meme record cards settle back on top of the 2D pile", async ({
 });
 
 async function clickCoastalObject(page, scene, type, index) {
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   await canvas.scrollIntoViewIfNeeded();
   const target = await scene.evaluate(
     (element, query) =>
@@ -1377,7 +1377,7 @@ test("home 3D outside visit survives zoom and scrolling until an explicit return
   // Keep the occupied room stable while exercising the public return action.
   await page.clock.setFixedTime(new Date("2026-10-02T13:20:00-07:00"));
   const scene = await coastalHome(page, { openLab: false, controlledFrames: true });
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   // Observe each actual input draw before advancing again. A coarse clock pump
   // can queue several costly software paints before the assertion gets to run.
   const inputFrame = async (input) => {
@@ -1455,7 +1455,7 @@ test("home 3D album rack ignores dropped sleeves and replaces focused albums", a
   await expect(stage).toHaveAttribute("data-record-tone", "sunday");
   await expect(page.locator('[data-home-desk-control="spin"]')).toHaveAttribute("aria-pressed", "true");
   await expect(scene).not.toHaveAttribute("data-focused-desk-object", /record-/);
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   await canvas.focus();
   await canvas.press("d");
   await page.clock.runFor(32);

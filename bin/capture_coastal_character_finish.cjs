@@ -99,7 +99,7 @@ async function capture() {
           file = `${activity}-${avatar}-${name}.png`;
         await page.screenshot({ path: path.join(out, file) });
         const after = await evidence(),
-          backend = await scene.locator("canvas:not(.home-world-sketch)").evaluate((canvas) => {
+          backend = await scene.locator("canvas.home-desk-corner-canvas").evaluate((canvas) => {
             const gl = canvas.getContext("webgl2"),
               debug = gl.getExtension("WEBGL_debug_renderer_info");
             return {

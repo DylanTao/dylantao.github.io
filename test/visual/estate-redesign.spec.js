@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors } = require("./helpers");
+const { preparePage, collectRuntimeErrors, SCENE_CANVAS } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 
@@ -92,7 +92,7 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]");
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: software ? 120000 : 90000 });
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   await canvas.scrollIntoViewIfNeeded();
   await pauseSceneClock(page);
   await useSoftwareSceneCadence(page, { continuousHz: 10, force: true });
@@ -121,8 +121,17 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
   await expect(page.locator("[data-world-pause]")).toBeEnabled();
   await page.clock.runFor(800);
   const initial = await stateOf(scene);
-  // The study bookcase also pivots on the way to the BBQ court and listening room.
-  expect(initial.simulation.estateDoors.doors.map((door) => door.id).sort()).toEqual(["library-patio", "main", "study-bookcase", "upper"]);
+  // The study bookcase also pivots on the way to the BBQ court and listening room. The sunken tea
+  // garden's two pocket windows (November 21) open on the same approach, but their sill stands
+  // above the tea floor: they are opened, slid and closed here, never walked through.
+  expect(initial.simulation.estateDoors.doors.map((door) => door.id).sort()).toEqual([
+    "library-patio",
+    "main",
+    "study-bookcase",
+    "tea-garden-window-1",
+    "tea-garden-window-2",
+    "upper",
+  ]);
   const receipts = [];
   const pose = async () => (await stateOf(scene)).walk;
   const door = async (id) => (await stateOf(scene)).simulation.estateDoors.doors.find((entry) => entry.id === id);
@@ -198,19 +207,27 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
           expect(yawTurn(rest.quaternion, part.quaternion), `${id} ${part.name}: turns with the leaf`).toBeCloseTo(definition.pivot.angle, 2);
         } else expect(part.x - rest.x).toBeCloseTo(definition.slideX, 3);
       }
-      const before = await pose();
-      const inside = await walkAcross(id, definition, center - 0.8, axis);
-      expect(inside.position[axis]).toBeLessThan(center - 0.6);
-      await page.screenshot({ path: testInfo.outputPath(`estate-${id}-door-open.png`) });
-      const stood = [...inside.position];
-      await inputFrame(page, scene, canvas, () => place(stood, outwardYaw));
-      expect(
-        Math.hypot(...(await pose()).position.map((value, axis) => value - stood[axis])),
-        "turning back does not teleport across a threshold"
-      ).toBeLessThan(0.02);
-      const outside = await walkAcross(id, definition, center + 0.8, axis);
-      expect(outside.position[axis]).toBeGreaterThan(center + 0.6);
-      expect(outside.distance - before.distance, `${id}: complete physical round trip`).toBeGreaterThan(2.6);
+      // A door's opening starts at its floor; a window's sill stands above it, so only a door is
+      // walked through. Each kind is named in the list above, so a window can't pass as a door.
+      const threshold = definition.opening.min[1] - definition.floor < 0.05;
+      expect(threshold, `${id}: walkable threshold`).toBe(!id.startsWith("tea-garden-window-"));
+      let inside = null,
+        outside = null;
+      if (threshold) {
+        const before = await pose();
+        inside = await walkAcross(id, definition, center - 0.8, axis);
+        expect(inside.position[axis]).toBeLessThan(center - 0.6);
+        await page.screenshot({ path: testInfo.outputPath(`estate-${id}-door-open.png`) });
+        const stood = [...inside.position];
+        await inputFrame(page, scene, canvas, () => place(stood, outwardYaw));
+        expect(
+          Math.hypot(...(await pose()).position.map((value, axis) => value - stood[axis])),
+          "turning back does not teleport across a threshold"
+        ).toBeLessThan(0.02);
+        outside = await walkAcross(id, definition, center + 0.8, axis);
+        expect(outside.position[axis]).toBeGreaterThan(center + 0.6);
+        expect(outside.distance - before.distance, `${id}: complete physical round trip`).toBeGreaterThan(2.6);
+      }
       await inputFrame(page, scene, canvas, () => place(config.walk.start.position, config.walk.start.yaw));
       await settleDoor(id, 0);
       const closed = await door(id);
@@ -320,7 +337,7 @@ test("visitor circulation: the study joins outdoor living and the living facade 
   await page.goto(publicRouteUrl("/") + "?scene-lab=1", { waitUntil: "domcontentloaded" });
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
-    canvas = scene.locator("canvas");
+    canvas = scene.locator(SCENE_CANVAS);
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: software ? 150000 : 90000 });
   await canvas.scrollIntoViewIfNeeded();
   const startup = [];
@@ -337,7 +354,7 @@ test("visitor circulation: the study joins outdoor living and the living facade 
           hidden: document.hidden,
           visibilityState: document.visibilityState,
           bounds: element.getBoundingClientRect().toJSON(),
-          canvas: [element.querySelector("canvas").width, element.querySelector("canvas").height],
+          canvas: [element.querySelector("canvas.home-desk-corner-canvas").width, element.querySelector("canvas.home-desk-corner-canvas").height],
         };
       }, stage)
     );
@@ -532,7 +549,7 @@ async function openFlightVisitor(page, testInfo, start, { keepViewport = false }
   await page.goto(publicRouteUrl("/") + "?scene-lab=1", { waitUntil: "domcontentloaded" });
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
-    canvas = scene.locator("canvas");
+    canvas = scene.locator(SCENE_CANVAS);
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 150000 });
   await canvas.scrollIntoViewIfNeeded();
   if (software && !keepViewport) {

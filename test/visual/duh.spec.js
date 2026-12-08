@@ -388,7 +388,7 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
     .toBe(false);
   await expect(page.locator(".duh-companion")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("duh-home-3d.png") });
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator("canvas.home-desk-corner-canvas");
   const before = await canvas.screenshot();
   expect(screenshotMetrics(before).uniqueColors).toBeGreaterThan(60);
   // CI's trace showed 11s to focus and 25/30s per key while continuous

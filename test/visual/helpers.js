@@ -111,6 +111,11 @@ async function applyNetworkStubs(page) {
   });
 }
 
+// The home scene's WebGL canvas. The scene host also holds 2D canvases of its own: the loading
+// pen drawing (`.home-world-sketch`) and, from the first look change or late reveal on, the held
+// frame of a dissolve (`.home-world-dissolve`). Name the drawn canvas, never just `canvas`.
+const SCENE_CANVAS = "canvas.home-desk-corner-canvas";
+
 async function preparePage(page, themeSetting = "light") {
   await page.addInitScript((setting) => {
     const normalizedSetting = setting === "dark" ? "evening" : setting === "light" ? "noon" : setting;
@@ -335,6 +340,7 @@ module.exports = {
   collectRuntimeErrors,
   isExpectedExternalStubIntegrityError,
   preparePage,
+  SCENE_CANVAS,
   screenshotDiffRatio,
   screenshotMetrics,
   stabilizeVisuals,

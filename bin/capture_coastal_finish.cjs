@@ -15,7 +15,7 @@ const assert = require("node:assert/strict");
     await page.locator('[data-home-desk-mode="3d"]').click();
     const scene = page.locator("[data-home-desk-scene]"),
       ui = page.locator("[data-home-world-controls]"),
-      canvas = scene.locator("canvas");
+      canvas = scene.locator("canvas.home-desk-corner-canvas");
     await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.dataset.sceneState === "ready");
     await ui.locator("summary").first().click();
     await ui.locator('[data-world-room="outside"]').first().click();

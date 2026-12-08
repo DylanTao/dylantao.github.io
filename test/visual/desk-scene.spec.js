@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { preparePage, collectRuntimeErrors, screenshotDiffRatio, screenshotMetrics } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotDiffRatio, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence, useNativeSceneFrames } = require("./scene-clock");
 const { PNG } = require("pngjs");
@@ -256,7 +256,7 @@ test("coastal transport: cold onsen arrival waits for a delayed avatar before fi
     const waiting = await evidence(scene);
     expect(waiting.activity).toBe("soak");
     expect(waiting.actorCount).toBe(0);
-    await scene.locator("canvas").screenshot({ path: testInfo.outputPath("onsen-awaiting-avatar.png") });
+    await scene.locator(SCENE_CANVAS).screenshot({ path: testInfo.outputPath("onsen-awaiting-avatar.png") });
     expect(errors).toEqual([]);
     releaseAvatar();
     await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
@@ -267,7 +267,7 @@ test("coastal transport: cold onsen arrival waits for a delayed avatar before fi
     expect(arrived.simulation.onsen.obstacle.radius).toBe(0.17);
     expect(Math.abs(arrived.simulation.onsen.relativeMassError)).toBeLessThan(1e-10);
     expect(arrived.animationSeconds).toBe(0);
-    await scene.locator("canvas").screenshot({ path: testInfo.outputPath("onsen-avatar-arrived.png") });
+    await scene.locator(SCENE_CANVAS).screenshot({ path: testInfo.outputPath("onsen-avatar-arrived.png") });
     expect(errors).toEqual([]);
   } finally {
     releaseAvatar();
@@ -425,6 +425,8 @@ test("record audio: native playback, cue replacement and keyboard seek use the o
     .toBe(true);
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "false");
+  // Since eb2f7a897 a record fades out over 220 ms before the element itself pauses.
+  await expect.poll(async () => (await read()).paused).toBe(true);
   await seek.press("Home");
   await seek.press("PageUp");
   await expect.poll(async () => (await read()).time).toBeGreaterThan(1);
@@ -435,6 +437,7 @@ test("record audio: native playback, cue replacement and keyboard seek use the o
   await play.click();
   await expect.poll(async () => (await read()).time).toBeGreaterThan(paused.time + 0.05);
   await play.click();
+  await expect.poll(async () => (await read()).paused).toBe(true);
   await capture(testInfo, "record-seek-paused", await page.locator(".home-record-player").screenshot());
   const saved = await read();
   // The pointer is still over Play. Hiding the card must not let the portrait
@@ -1003,7 +1006,7 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
     expect(ready.roomCount).toBe(homeManifest().rooms.length);
     expect(ready.frames).toBeGreaterThan(0);
     await expect(page.locator("[data-world-view]")).toBeEnabled();
-    const frame = await scene.locator("canvas").screenshot();
+    const frame = await scene.locator(SCENE_CANVAS).screenshot();
     expect(screenshotMetrics(frame).uniqueColors).toBeGreaterThan(60);
     expect(screenshotMetrics(frame).luminanceVariance).toBeGreaterThan(80);
     await capture(testInfo, "coastal-module-retry-ready", frame);
@@ -1078,7 +1081,7 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     await expect(page.locator("[data-world-progress]")).toBeHidden();
     await expect(scene).not.toHaveAttribute("aria-busy", "true");
     await expect(page.locator("[data-world-view]")).toBeEnabled();
-    const frame = await scene.locator("canvas").screenshot();
+    const frame = await scene.locator(SCENE_CANVAS).screenshot();
     expect(screenshotMetrics(frame).uniqueColors).toBeGreaterThan(60);
     expect(screenshotMetrics(frame).luminanceVariance).toBeGreaterThan(80);
     await capture(testInfo, "coastal-first-complete-frame", frame);
@@ -1142,7 +1145,7 @@ test("coastal loading sketch: pen strokes fill the empty scene until the first f
     await expect(sketch).toHaveCount(1);
     await expect(sketch).toHaveAttribute("aria-hidden", "true");
     // The render waits, transparent, beneath the drawing.
-    expect(await scene.locator("canvas:not(.home-world-sketch)").evaluate((c) => getComputedStyle(c).opacity)).toBe("0");
+    expect(await scene.locator(SCENE_CANVAS).evaluate((c) => getComputedStyle(c).opacity)).toBe("0");
     await page.waitForTimeout(1600);
     const drawing = PNG.sync.read(await sketch.screenshot());
     let ink = 0;
@@ -1158,8 +1161,8 @@ test("coastal loading sketch: pen strokes fill the empty scene until the first f
     // The bound is page time: Linux CI's software renderer holds the page for seconds per frame,
     // which delays the hand-over's timers to about 20 s there.
     await expect(sketch).toHaveCount(0, { timeout: 45000 });
-    await expect(scene.locator("canvas")).toHaveCount(1);
-    await expect.poll(() => scene.locator("canvas").evaluate((c) => getComputedStyle(c).opacity), { timeout: 15000 }).toBe("1");
+    await expect(scene.locator("canvas:not(.home-world-dissolve)")).toHaveCount(1);
+    await expect.poll(() => scene.locator(SCENE_CANVAS).evaluate((c) => getComputedStyle(c).opacity), { timeout: 15000 }).toBe("1");
     expect(errors).toEqual([]);
   } finally {
     releaseAvatar();
@@ -1303,7 +1306,7 @@ async function openHome(
   const scene = page.locator("[data-home-desk-scene]");
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   await canvas.scrollIntoViewIfNeeded();
   return { stage, scene, canvas, ui: page.locator("[data-home-world-controls]") };
 }
@@ -1996,7 +1999,7 @@ test("coastal home: quiet public controls, capybara wall art and a new arrival o
   await ui.locator("[data-world-view]").click();
   await expect(scene).toHaveAttribute("data-room", "outside");
   await expect(ui.locator("[data-world-view]")).toHaveText(/Back inside/);
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   await canvas.focus();
   await canvas.press("Escape");
   await expect(ui.locator("[data-world-view]")).toHaveText(/Look around/);
@@ -2004,6 +2007,10 @@ test("coastal home: quiet public controls, capybara wall art and a new arrival o
   await ui.locator("[data-world-view]").click();
   expect((await evidence(scene)).following).toBe(true);
   await page.reload();
+  // A new visit opens on the portrait (ab6e1ca9d, November 21); the house is one click away.
+  await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
+  await expect(scene).not.toHaveAttribute("data-scene-state", "ready");
+  await page.locator('[data-home-desk-mode="3d"]').click();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
   await expect(scene).toHaveAttribute("data-room", "study");
   expect((await evidence(scene)).avatarId).not.toBe(first);
@@ -2174,7 +2181,7 @@ test("coastal home: compiled avatar replacements release their bone textures", a
       await ui.locator("[data-world-avatar]").selectOption(avatar);
       await settleAvatarLoad(ui, page);
       await expect(scene).toHaveAttribute("data-avatar", avatar);
-      await scene.locator("canvas").scrollIntoViewIfNeeded();
+      await scene.locator(SCENE_CANVAS).scrollIntoViewIfNeeded();
       await page.clock.runFor(100);
       await expect.poll(async () => (await evidence(scene)).frames).toBeGreaterThan(frame);
       await settle(page);
@@ -3697,6 +3704,14 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
   const look = (name) => ui.locator(`details.home-world-objects [data-world-drawing="${name}"]`);
   await ui.locator("details.home-world-objects:has([data-world-drawing]) > summary").click();
   await expect(look("realistic")).toHaveAttribute("aria-pressed", "true");
+  // A look not yet prepared is shown only once its programs are ready: at once on software WebGL,
+  // after the driver's parallel compile on a GPU, so the first frame after the click can still be
+  // the old look. Wait until the chosen look is shown, then draw one frame more, so every reading
+  // below is of a frame drawn in the new look.
+  const chooseLook = async (name) => {
+    await sceneInputFrame(page, view, () => look(name).click(), { acceptFrame: (state) => state.rendering.print.look === name });
+    return sceneInputFrame(page, view, () => scene.evaluate((element) => element.labScene.requestFrame()));
+  };
   await expect(look("toon")).toHaveAttribute("aria-pressed", "false");
   const before = await evidence(scene);
   expect(before.rendering.print.enabled).toBe(false);
@@ -3705,7 +3720,7 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
   const realistic = await canvas.screenshot();
 
   // The cartoon: the same frame in lifted flat colour with an even outline.
-  await sceneInputFrame(page, view, () => look("toon").click());
+  await chooseLook("toon");
   await expect(look("toon")).toHaveAttribute("aria-pressed", "true");
   await expect(look("realistic")).toHaveAttribute("aria-pressed", "false");
   const drawn = await evidence(scene);
@@ -3741,7 +3756,7 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
   expect(colour.cartoon, JSON.stringify(colour)).toBeGreaterThan(colour.realistic * 1.3);
 
   // The woodblock: the same pass with its own settings, a different picture again.
-  await sceneInputFrame(page, view, () => look("print").click());
+  await chooseLook("print");
   await expect(look("print")).toHaveAttribute("aria-pressed", "true");
   await expect(look("toon")).toHaveAttribute("aria-pressed", "false");
   const block = (await evidence(scene)).rendering.print;
@@ -3760,7 +3775,7 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
 
   // Painted: the cartoon's colour as a coat, and over it brush strokes fixed to the scene's
   // surfaces, each asking the structure about its own spot, with edges drawn back in on top.
-  await sceneInputFrame(page, view, () => look("paint").click());
+  await chooseLook("paint");
   await expect(look("paint")).toHaveAttribute("aria-pressed", "true");
   await expect(look("print")).toHaveAttribute("aria-pressed", "false");
   const painted = (await evidence(scene)).rendering.print;
@@ -3779,7 +3794,7 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
   await capture(testInfo, "print-painted", painting);
 
   // Off again, the output pass draws the same frame it drew before.
-  await sceneInputFrame(page, view, () => look("realistic").click());
+  await chooseLook("realistic");
   await expect(look("realistic")).toHaveAttribute("aria-pressed", "true");
   expect((await evidence(scene)).rendering.print.enabled).toBe(false);
   expect(await page.evaluate(() => sessionStorage.getItem("scene-print"))).toBe(null);
@@ -4066,7 +4081,7 @@ test("coastal home: an adaptive resolution step is drawn in the frame that makes
         const before = element.getSceneEvidence().frames;
         callback(now);
         if (element.getSceneEvidence().frames === before) return;
-        const source = element.querySelector("canvas");
+        const source = element.querySelector("canvas.home-desk-corner-canvas");
         context.fillStyle = "#fff";
         context.fillRect(0, 0, 32, 18);
         context.drawImage(source, 0, 0, 32, 18);
@@ -4248,7 +4263,7 @@ for (const persisted of [true, false]) {
     if (persisted) {
       await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
       await expect(stage).toHaveAttribute("data-desk-mode", "3d");
-      await expect(scene.locator("canvas")).toHaveCount(1);
+      await expect(scene.locator("canvas:not(.home-world-dissolve)")).toHaveCount(1);
       const after = await evidence(scene);
       expect(after.actorCount).toBe(1);
       expect(after.avatarId).toBe(before.avatarId);
@@ -4444,7 +4459,7 @@ async function openTrainingScreenHome(page, testInfo) {
     activate = (locator) => (touch ? locator.tap() : locator.click());
   await activate(page.locator('[data-home-desk-mode="3d"]'));
   const scene = page.locator("[data-home-desk-scene]"),
-    canvas = scene.locator("canvas"),
+    canvas = scene.locator(SCENE_CANVAS),
     ui = page.locator("[data-home-world-controls]"),
     stage = page.locator("[data-home-artifact-stage]");
   await scene.scrollIntoViewIfNeeded();
@@ -5085,7 +5100,7 @@ test("coastal home: live animation pauses offscreen and recovers after a hidden 
     JSON.stringify(
       await scene.evaluate((element) => ({
         scene: element.getBoundingClientRect().toJSON(),
-        canvas: element.querySelector("canvas").getBoundingClientRect().toJSON(),
+        canvas: element.querySelector("canvas.home-desk-corner-canvas").getBoundingClientRect().toJSON(),
         scrollY: window.scrollY,
         viewportHeight: window.innerHeight,
         evidence: element.getSceneEvidence(),

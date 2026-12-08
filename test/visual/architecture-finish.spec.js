@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors } = require("./helpers");
+const { preparePage, collectRuntimeErrors, SCENE_CANVAS } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -91,7 +91,7 @@ test("finished house: public gym visits light the lifting bay by day and the bag
   const scene = page.locator("[data-home-desk-scene]");
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 180000 });
-  const canvas = scene.locator("canvas:not(.home-world-sketch)");
+  const canvas = scene.locator(SCENE_CANVAS);
   const visit = async (room) => {
     await page.locator("[data-world-places]>summary").click();
     await page.locator(`[data-world-destination="${room}"]`).click();
@@ -162,7 +162,7 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
     ui = page.locator("[data-home-world-controls]");
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 150000 });
-  const canvas = scene.locator("canvas");
+  const canvas = scene.locator(SCENE_CANVAS);
   await ui.locator("[data-world-fullscreen]").click();
   await expect.poll(async () => Boolean((await evidence(scene)).fullscreen), { timeout: 60000 }).toBe(true);
   const initial = await evidence(scene);

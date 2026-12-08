@@ -96,7 +96,7 @@ test("the first interior-to-exterior reflection never uses main-camera contact u
     await page.locator('[data-home-desk-mode="3d"]').click();
     const scene = page.locator("[data-home-desk-scene]"),
       ui = page.locator("[data-home-world-controls]");
-    await scene.locator("canvas").waitFor();
+    await scene.locator("canvas.home-desk-corner-canvas").waitFor();
     await page.waitForFunction(
       (roomCount) => document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.().roomCount === roomCount,
       expectedRoomCount
@@ -140,7 +140,7 @@ test("a lost room WebGL context rebuilds one clean pipeline without stale contac
     await toggle.click();
     await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.().ready);
     await scene.scrollIntoViewIfNeeded();
-    await scene.locator("canvas").evaluate((canvas) => {
+    await scene.locator("canvas.home-desk-corner-canvas").evaluate((canvas) => {
       window.previousContactCanvas = canvas;
       const extension = canvas.getContext("webgl2").getExtension("WEBGL_lose_context");
       if (!extension) throw new Error("The renderer does not expose the context-loss test extension");
@@ -151,12 +151,12 @@ test("a lost room WebGL context rebuilds one clean pipeline without stale contac
     await toggle.click();
     await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.().ready);
     await scene.scrollIntoViewIfNeeded();
-    assert.equal(await scene.locator("canvas").count(), 1);
+    assert.equal(await scene.locator("canvas:not(.home-world-dissolve)").count(), 1);
     assert.equal(await page.evaluate(() => window.previousContactCanvas.isConnected), false);
-    assert.equal(await scene.locator("canvas").evaluate((canvas) => canvas.getContext("webgl2").isContextLost()), false);
+    assert.equal(await scene.locator("canvas.home-desk-corner-canvas").evaluate((canvas) => canvas.getContext("webgl2").isContextLost()), false);
     const state = await scene.evaluate((element) => element.getSceneEvidence());
     assert.equal(state.rendering.method, "cosine-weighted horizons / indirect diffuse");
-    assert.ok(screenshotMetrics(await scene.locator("canvas").screenshot()).luminanceVariance > 80);
+    assert.ok(screenshotMetrics(await scene.locator("canvas.home-desk-corner-canvas").screenshot()).luminanceVariance > 80);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

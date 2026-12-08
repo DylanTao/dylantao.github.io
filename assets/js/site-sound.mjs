@@ -266,11 +266,21 @@ if (params.get("sound") === "0") {
 
   function installFades(element, fader) {
     const nativePlay = element.play,
-      nativePause = element.pause;
+      nativePause = element.pause,
+      nativeLoad = element.load;
     let pending = 0;
     const cancel = () => {
       window.clearTimeout(pending);
       pending = 0;
+    };
+    // A new record is pause(), a new source, load() and play() in one task (home.js selectRecord).
+    // The load's own "emptied" event comes a task later, so the fade-out still looked pending when
+    // play() arrived, and play() only raised the level of an element the load had already stopped:
+    // the next record never started. The load cuts the fade at once instead.
+    element.load = function load() {
+      cancel();
+      fader.to(0, 0.01);
+      return nativeLoad.call(element);
     };
     element.pause = function pause() {
       if (pending) return;
@@ -322,7 +332,9 @@ if (params.get("sound") === "0") {
   document.addEventListener(
     "click",
     (event) => {
-      if (event.target.closest?.('[data-home-desk-mode="3d"]')) stopSelectedRecord();
+      // After the click: stopping the record announces the music off, and if the 2D desk still showed
+      // then, the home would pause the record it hands to the 3D room, which keeps turning (home.js).
+      if (event.target.closest?.('[data-home-desk-mode="3d"]')) window.setTimeout(stopSelectedRecord, 0);
     },
     true
   );

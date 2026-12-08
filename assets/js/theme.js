@@ -47,7 +47,10 @@ window.siteArt = (() => {
     if (persist) {
       try {
         sessionStorage.setItem(key, id);
-        sessionStorage.setItem("scene-print", id);
+        // The house keeps only a drawn look under "scene-print" (writeDrawnLook in
+        // home-scene/print-look.mjs); the realistic render clears it.
+        if (id === "realistic") sessionStorage.removeItem("scene-print");
+        else sessionStorage.setItem("scene-print", id);
       } catch {
         // Storage is optional.
       }

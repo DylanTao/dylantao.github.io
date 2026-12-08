@@ -128,7 +128,7 @@ async function main() {
     const e = await evidence(),
       began = Date.now(),
       filename = label + ".png";
-    const body = await scene.locator("canvas").screenshot({ path: path.join(out, filename) }),
+    const body = await scene.locator("canvas.home-desk-corner-canvas").screenshot({ path: path.join(out, filename) }),
       image = PNG.sync.read(body);
     if (image.width !== width || image.height !== height) throw Error("Actual buffer/capture dimensions differ");
     const gl = await scene.evaluate((el) => {
@@ -191,7 +191,7 @@ async function main() {
     const pausedA = await shot(room + "-paused-a");
     await page.waitForTimeout(350);
     const pausedB = await shot(room + "-paused-b");
-    const box = await scene.locator("canvas").boundingBox();
+    const box = await scene.locator("canvas.home-desk-corner-canvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.52);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.52, { steps: 10 });

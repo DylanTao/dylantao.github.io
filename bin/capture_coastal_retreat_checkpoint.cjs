@@ -157,7 +157,7 @@ async function main(options) {
           );
       });
       const scene = page.locator("[data-home-desk-scene]"),
-        canvas = scene.locator("canvas");
+        canvas = scene.locator("canvas.home-desk-corner-canvas");
       async function settle() {
         await page.waitForFunction(
           (count) => {

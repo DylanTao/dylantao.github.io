@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const { preparePage, collectRuntimeErrors, screenshotMetrics } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 const { pathToFileURL } = require("node:url");
@@ -244,7 +244,7 @@ test("coastal reflection: late models are excluded on the first sea mirror draw 
     await draw();
     await draw();
     expect(await page.evaluate(() => window.__lateSeaProbe.passes.slice(-2).every((p) => p.transmission.length === 0))).toBe(true);
-    const image = await scene.locator("canvas").screenshot(),
+    const image = await scene.locator(SCENE_CANVAS).screenshot(),
       pixels = screenshotMetrics(image);
     expect(pixels.uniqueColors).toBeGreaterThan(128);
     expect(pixels.luminanceVariance).toBeGreaterThan(12);
@@ -277,7 +277,12 @@ test("coastal quality: a lost graphics context returns to the desk and retries a
   // native live-motion/offscreen recovery has its own registered case.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(publicRouteUrl("/?scene-lab=1&quality=auto&perf=1"), { waitUntil: "domcontentloaded" });
-  await page.locator("[data-home-record-next]").click();
+  // Choose a later record first, so recovery must keep it. At rest the hero shows only the
+  // portrait (December 7): Left and Right on it change the record without opening the desk.
+  const recordTitle = page.locator("[data-home-record-title]");
+  const firstTitle = await recordTitle.textContent();
+  await page.locator("[data-home-record-open]").press("ArrowRight");
+  await expect(recordTitle).not.toHaveText(firstTitle);
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]");
   await scene.scrollIntoViewIfNeeded();
@@ -308,7 +313,7 @@ test("coastal quality: a lost graphics context returns to the desk and retries a
   // Compact full screen deliberately caps samples at two even in standard.
   expect(allocated.rendering.msaaSamples).toBe(allocated.resolution.compact ? 2 : 4);
   const loss = await scene.evaluate((element) => {
-    const canvas = element.querySelector("canvas");
+    const canvas = element.querySelector("canvas.home-desk-corner-canvas");
     const extension = canvas.getContext("webgl2").getExtension("WEBGL_lose_context");
     if (!extension) return { supported: false };
     // Use a real allocated standard tier, then lose its actual context. No synthetic frame costs,
@@ -335,8 +340,8 @@ test("coastal quality: a lost graphics context returns to the desk and retries a
   expect(after.fullscreen).toBeFalsy();
   expect(after.avatarId).toBeTruthy();
   expect(after.canvasWidth * after.canvasHeight).toBeGreaterThan(0);
-  expect(await scene.evaluate((element) => element.querySelector("canvas") !== window.__coastalLostCanvas)).toBe(true);
-  const screenshot = await scene.locator("canvas").screenshot();
+  expect(await scene.evaluate((element) => element.querySelector("canvas.home-desk-corner-canvas") !== window.__coastalLostCanvas)).toBe(true);
+  const screenshot = await scene.locator(SCENE_CANVAS).screenshot();
   const pixels = screenshotMetrics(screenshot);
   expect(pixels.uniqueColors).toBeGreaterThan(128);
   expect(pixels.luminanceVariance).toBeGreaterThan(12);
@@ -371,7 +376,7 @@ test("coastal weather: retained natural rain clears the actual roofs, falls outs
   await page.goto(publicRouteUrl("/?scene-lab=1"), { waitUntil: "domcontentloaded" });
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
-    canvas = scene.locator("canvas"),
+    canvas = scene.locator(SCENE_CANVAS),
     ui = page.locator("[data-home-world-controls]");
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: readyTimeout });
@@ -478,7 +483,7 @@ test("coastal rain: first-contact ripples reach exposed sea and retain a paused 
   await page.goto(publicRouteUrl("/?scene-lab=1&weather=rain"), { waitUntil: "domcontentloaded" });
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
-    canvas = scene.locator("canvas"),
+    canvas = scene.locator(SCENE_CANVAS),
     ui = page.locator("[data-home-world-controls]");
   await scene.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: readyTimeout });

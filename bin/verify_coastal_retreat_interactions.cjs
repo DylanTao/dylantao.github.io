@@ -163,7 +163,7 @@ async function main(options) {
             );
         });
         const scene = page.locator("[data-home-desk-scene]"),
-          canvas = scene.locator("canvas"),
+          canvas = scene.locator("canvas.home-desk-corner-canvas"),
           button = page.locator("[data-world-ladder]"),
           pause = page.locator("[data-world-pause]");
         const click = (locator) => (viewport === "mobile" ? locator.tap() : locator.click());

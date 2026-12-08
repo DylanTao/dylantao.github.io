@@ -69,6 +69,18 @@ async function capture({ webAudio }) {
       origin = performance.now();
       element.pause();
       await watch("pause", 450);
+      // A new record while one plays (home.js selectRecord): pause, drop the source and load, then
+      // the next source and play, all in one task. The new record must start.
+      await element.play();
+      await watch("again", 600);
+      const source = element.src;
+      origin = performance.now();
+      element.pause();
+      element.removeAttribute("src");
+      element.load();
+      element.src = source;
+      await element.play().catch(() => {});
+      await watch("replaced", 700);
       return { attached, route: window.siteSound.evidence().recordRoute, samples };
     });
   } finally {
@@ -95,6 +107,10 @@ function check({ attached, samples }, route) {
   assert.ok(at(pause, 120).level < 0.75 && at(pause, 120).level > 0.05, `${route}: halfway down at 120 ms (${at(pause, 120).level})`);
   const end = at(pause, 330);
   assert.ok(end.paused && end.level < 0.02, `${route}: paused and silent by 330 ms`);
+  // Replaced: the next record plays and comes back up to full.
+  const replaced = samples.filter((s) => s.phase === "replaced");
+  assert.ok(!replaced.at(-1).paused, `${route}: the next record plays after a replacement`);
+  assert.ok(replaced.at(-1).level > 0.95, `${route}: the next record is at full level (${replaced.at(-1).level})`);
 }
 
 test("a record fades in and out through the graph", { skip, timeout: 30000 }, async () => {

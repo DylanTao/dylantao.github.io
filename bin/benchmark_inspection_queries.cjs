@@ -36,7 +36,7 @@ const { collectRuntimeErrors } = require("../test/visual/helpers");
     await page.goto(`${base}/?scene-lab=1`, { waitUntil: "domcontentloaded" });
     await page.locator('[data-home-desk-mode="3d"]').click();
     const scene = page.locator("[data-home-desk-scene]"),
-      canvas = scene.locator("canvas");
+      canvas = scene.locator("canvas.home-desk-corner-canvas");
     await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.()?.ecology?.wildlife?.modelsReady);
     await page.locator("[data-world-view]").click();
     await canvas.scrollIntoViewIfNeeded();

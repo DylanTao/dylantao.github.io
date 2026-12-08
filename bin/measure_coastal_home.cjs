@@ -117,7 +117,7 @@ async function sample(page, ms = 4000, measuringCompanion = false) {
         .filter((r) => /home-scene|models\/home|three\.module|three-r164|sirui_capy\.jpg|coastal-vignette\.svg/.test(r.name))
         .map((r) => ({ path: new URL(r.name).pathname, encodedBodySize: r.encodedBodySize, transferSize: r.transferSize }))
     );
-    const canvas = page.locator("[data-home-desk-scene] canvas");
+    const canvas = page.locator("[data-home-desk-scene] canvas.home-desk-corner-canvas");
     const gpu = await canvas.evaluate((c) => {
       const gl = c.getContext("webgl2"),
         ext = gl.getExtension("WEBGL_debug_renderer_info");

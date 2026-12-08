@@ -2769,11 +2769,18 @@ test("projects nest the site experiments under the website revamp, newest first 
   await expect(page.locator("[data-project-deck-trail]")).toBeHidden();
 });
 
+// The field mounts when it comes within 600 px of the viewport (paper-research-field.js). Its top
+// sits about 1600 px down at 1440 wide, right on that line in a 1000 px tall window, so the
+// "pending" step uses an 800 px tall window, where the field is about 200 px past the line.
+const researchFieldPendingViewport = { width: 1440, height: 800 };
+const researchFieldPastLookAhead = (target) =>
+  target.locator("[data-paper-research-field]").evaluate((field) => field.getBoundingClientRect().top - (window.innerHeight + 600));
+
 test("Research Focus Paper field stays semantic, bounded, pausable, and optional", async ({ page, browser }, testInfo) => {
   test.setTimeout(300000);
   test.skip(testInfo.project.name !== "desktop-1440", "one desktop browser covers the single-context progressive-enhancement contract");
 
-  const fallbackContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const fallbackContext = await browser.newContext({ viewport: researchFieldPendingViewport });
   const fallbackPage = await fallbackContext.newPage();
   const fallbackErrors = collectRuntimeErrors(fallbackPage);
   await fallbackPage.addInitScript(() => {
@@ -2790,7 +2797,9 @@ test("Research Focus Paper field stays semantic, bounded, pausable, and optional
     await fallbackPage.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
     const fallbackField = fallbackPage.locator("[data-paper-research-field]");
     // The field mounts only as the reader scrolls toward it.
+    expect(await researchFieldPastLookAhead(fallbackPage)).toBeGreaterThan(150);
     await expect(fallbackField).toHaveAttribute("data-paper-shader-state", "pending");
+    await fallbackPage.setViewportSize({ width: 1440, height: 1000 });
     await fallbackField.scrollIntoViewIfNeeded();
     await expect(fallbackField).toHaveAttribute("data-paper-shader-state", "fallback");
     await expect(fallbackPage.locator("[data-research-motion-canvas]")).toBeVisible();
@@ -2811,13 +2820,17 @@ test("Research Focus Paper field stays semantic, bounded, pausable, and optional
   }
 
   const runtimeErrors = collectRuntimeErrors(page);
+  const viewport = page.viewportSize();
+  await page.setViewportSize(researchFieldPendingViewport);
   await preparePage(page, "light");
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const field = page.locator("[data-paper-research-field]");
   const stage = page.locator("[data-research-motion]");
   // Below the first screen, nothing mounts until the reader scrolls toward the field.
+  expect(await researchFieldPastLookAhead(page)).toBeGreaterThan(150);
   await expect(field).toHaveAttribute("data-paper-shader-state", "pending");
   expect(await page.evaluate(() => window.__siruiPaperResearchField.getState().contextCount)).toBe(0);
+  await page.setViewportSize(viewport);
   await stage.scrollIntoViewIfNeeded();
   await expect(field).toHaveAttribute("data-paper-shader-state", "ready");
   await expect.poll(() => page.evaluate(() => window.__siruiPaperResearchField?.getState().inViewport)).toBe(true);
