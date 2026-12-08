@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Share card: a post</title>
+    <link rel="stylesheet" href="/templates/base.css" />
+    <style>
+      /* A post's card, on the site's noon paper: his name small, the post's title large, then either one
+         picture (--picture) or two labelled panels side by side (--label with --picture or --sheet, and
+         --label2 with --picture2 or --sheet2). A sheet is a few lines of text set like an entry on a CV,
+         between grey rules, as the portfolio post draws it. */
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 30px 56px 28px;
+      }
+      .byline {
+        font-size: 34px;
+      }
+      .title {
+        margin: 0 auto;
+        max-width: var(--title-width, 820px);
+        font-size: var(--title-size, 64px);
+        font-weight: 600;
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      .subtitle {
+        margin: 0 auto;
+        max-width: 820px;
+        color: var(--ink-light);
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 1.22;
+        text-align: center;
+        text-wrap: balance;
+      }
+      .pictures {
+        flex: 1;
+        min-height: 0;
+        margin-top: 8px;
+        display: flex;
+        justify-content: center;
+      }
+      .pictures > img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 12px;
+        object-fit: contain;
+      }
+      .pictures.pair {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: 24px;
+      }
+      .panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        padding: 18px 20px 20px;
+        border: 1px solid var(--divider);
+        border-radius: 16px;
+        background: var(--card);
+      }
+      .label {
+        margin: 0 0 12px;
+        color: var(--theme);
+        font-size: 32px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: 0.01em;
+      }
+      .shot {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #fff;
+      }
+      .shot img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 10px;
+      }
+      .sheet {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        align-content: center;
+        gap: 9px;
+        padding: 16px 20px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: var(--paper);
+        box-shadow: inset 0 0 0 1px var(--divider);
+      }
+      .rule {
+        display: block;
+        height: 9px;
+        border-radius: 999px;
+        background: rgb(35 40 42 / 0.12);
+      }
+      .rule.is-short {
+        width: 62%;
+      }
+      .entry {
+        margin: 4px 0;
+        font-size: 18px;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="lockup byline" data-square="byline">
+        <img class="mark" src="/templates/mark.svg" alt="" />
+        <span class="name" data-text="byline"></span>
+      </div>
+      <h1 class="title" data-text="title" data-square="title"></h1>
+      <p class="subtitle" data-text="subtitle"></p>
+      <div class="pictures"></div>
+    </div>
+    <script>
+      const card = Object.assign({ name: "Sirui Tao", title: "", subtitle: "" }, window.CARD || {});
+      document.querySelector(".name").textContent = card.name;
+      document.querySelector(".title").textContent = card.title;
+      if (card["title-size"]) document.documentElement.style.setProperty("--title-size", card["title-size"] + "px");
+      if (card["title-width"]) document.documentElement.style.setProperty("--title-width", card["title-width"] + "px");
+      const subtitle = document.querySelector(".subtitle");
+      if (card.subtitle) subtitle.textContent = card.subtitle;
+      else subtitle.remove();
+      const pictures = document.querySelector(".pictures");
+      const waits = [];
+      const picture = (src) => {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = src;
+        waits.push(img.decode().catch(() => {}));
+        return img;
+      };
+      // A sheet: two rules and a short one, the text, then two rules and a short one.
+      const sheet = (text) => {
+        const box = document.createElement("div");
+        box.className = "sheet";
+        const rules = () => ["", "", " is-short"].map((cls) => Object.assign(document.createElement("span"), { className: "rule" + cls }));
+        const entry = Object.assign(document.createElement("p"), { className: "entry", textContent: text });
+        box.append(...rules(), entry, ...rules());
+        return box;
+      };
+      const panel = (label, src, text) => {
+        const box = document.createElement("div");
+        box.className = "panel";
+        const p = Object.assign(document.createElement("p"), { className: "label", textContent: label });
+        p.dataset.text = "label";
+        box.append(p);
+        if (text) box.append(sheet(text));
+        else if (src) {
+          const shot = document.createElement("div");
+          shot.className = "shot";
+          shot.append(picture(src));
+          box.append(shot);
+        }
+        return box;
+      };
+      if (card.label || card.label2) {
+        pictures.classList.add("pair");
+        pictures.append(panel(card.label, card.picture, card.sheet), panel(card.label2, card.picture2, card.sheet2));
+      } else if (card.picture) pictures.append(picture(card.picture));
+      else pictures.remove();
+      window.cardReady = Promise.all([document.fonts.ready, ...waits]);
+    </script>
+  </body>
+</html>

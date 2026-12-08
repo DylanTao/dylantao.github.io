@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Share card: one home, six looks</title>
+    <link rel="stylesheet" href="/templates/base.css" />
+    <style>
+      /* The site card (December 2026): the name and the homepage's line over six bands, each the same
+         crop of the cliff house in one of the home's six looks. The frames come from the 3D home's scene
+         lab (?scene-lab=1&look=<look>&quality=high), full screen at 1200 x 630 and device scale 2
+         (2400 x 1260), camera target [2, 3, -6], yaw 3.7, pitch -0.03, radius 55, at 17:46 on
+         16 October; every band shows them at the same focus and scale, so the house sits in each. */
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 26px 24px 24px;
+        background: var(--card-paper, var(--paper));
+      }
+      .words {
+        text-align: center;
+      }
+      .lockup {
+        font-size: 104px;
+      }
+      .line {
+        margin: 10px auto 0;
+        max-width: 600px;
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 1.22;
+        letter-spacing: -0.005em;
+        text-wrap: balance;
+      }
+      .window {
+        flex: 1;
+        display: flex;
+        gap: 6px;
+        min-height: 0;
+      }
+      .panel {
+        position: relative;
+        flex: 1 1 0;
+        overflow: hidden;
+        border-radius: 3px;
+        background: #ddd;
+      }
+      .panel img {
+        position: absolute;
+        max-width: none;
+      }
+      /* A hairline inside each panel, so a pale look (Graphite noir) still has an edge on the paper. */
+      .panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px rgb(31 28 24 / 0.14);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="words">
+        <div class="lockup" data-square="name">
+          <img class="mark" src="/templates/mark.svg" alt="" />
+          <span class="name" data-text="name"></span>
+        </div>
+        <p class="line" data-text="line"></p>
+      </div>
+      <div class="window"></div>
+    </div>
+    <script>
+      const card = Object.assign(
+        {
+          name: "Sirui Tao",
+          line: "Making AI tools that sharpen design judgment.",
+          // The six frames, hot to grey, separated by "|".
+          frames: "",
+          // The point every band centres on, in frame pixels, and the frames' scale on the card.
+          focus: "1432,690",
+          scale: 0.47,
+          paper: "",
+        },
+        window.CARD || {}
+      );
+      document.querySelector(".name").textContent = card.name;
+      const line = document.querySelector(".line");
+      if (card.line) line.textContent = card.line;
+      else line.remove();
+      if (card.paper) document.documentElement.style.setProperty("--card-paper", card.paper);
+      const win = document.querySelector(".window");
+      const frames = String(card.frames).split("|").filter(Boolean);
+      const images = frames.map((src) => {
+        const panel = document.createElement("div");
+        panel.className = "panel";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = src;
+        panel.append(img);
+        win.append(panel);
+        return img;
+      });
+      // The two middle bands are the picture a square crop keeps: the check holds them to the centre.
+      const panels = [...win.children];
+      for (const panel of panels.slice(Math.ceil(panels.length / 2) - 1, Math.floor(panels.length / 2) + 1)) panel.dataset.square = "house";
+      // Place the frames once the type and the pictures are in, when the bands have their final size.
+      window.cardReady = Promise.all([document.fonts.ready, ...images.map((img) => img.decode().catch(() => {}))]).then(() => {
+        const [fx, fy] = String(card.focus).split(",").map(Number);
+        const s = Number(card.scale);
+        for (const img of images) {
+          const r = img.parentElement.getBoundingClientRect();
+          img.style.width = img.naturalWidth * s + "px";
+          img.style.left = r.width / 2 - fx * s + "px";
+          img.style.top = r.height / 2 - fy * s + "px";
+        }
+      });
+    </script>
+  </body>
+</html>

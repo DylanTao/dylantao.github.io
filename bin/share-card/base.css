@@ -1,0 +1,65 @@
+/* Shared by every share card: the site's own face (Inter, self-hosted in assets/fonts/inter, weights
+   400 to 600 with its optical sizes), the site's noon paper and ink, and a 1200 x 630 page. */
+@font-face {
+  font-family: "Inter";
+  src: url("/site/assets/fonts/inter/Inter.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: block;
+}
+:root {
+  --paper: #fffefa;
+  --card: #ffffff;
+  --ink: #23282a;
+  --ink-light: #5d6565;
+  --theme: #3b6a98;
+  --divider: rgb(59 106 152 / 0.2);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+}
+body {
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.card {
+  position: relative;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+}
+/* The mark and the name, as the navbar sets them. */
+.lockup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  width: max-content;
+  margin: 0 auto;
+}
+.mark {
+  flex: none;
+  display: block;
+  width: 0.74em;
+  height: 0.74em;
+  margin-top: 0.04em;
+}
+.name {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+}
