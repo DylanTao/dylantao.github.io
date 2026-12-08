@@ -1437,10 +1437,18 @@ test("home 3D album rack ignores dropped sleeves and replaces focused albums", a
   );
   expect(rack).toEqual([2, 3]);
   await page.locator('[data-home-desk-mode="2d"]').click();
-  await page.locator("[data-home-record-open]").click();
+  // Since the hero flow (December 7) a press on the record plays it and opens the desk with its
+  // transport, and on a touch screen the first press only shows the record. Step back one record
+  // there, then pause, so the 3D rack below still has to start the music itself.
+  await pressRecord(page);
+  const play = page.locator("[data-home-record-play]");
   await page.locator("[data-home-record-prev]").click();
   await expect(stage).toHaveAttribute("data-record-tone", "jude");
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
   await page.locator('[data-home-desk-mode="3d"]').click();
+  await expect(page.locator('[data-home-desk-control="spin"]')).toHaveAttribute("aria-pressed", "false");
   await page.locator('[data-world-room="study"]').first().click();
   await page.clock.runFor(32);
   await clickCoastalObject(page, scene, "record", 2);

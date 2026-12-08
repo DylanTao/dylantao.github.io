@@ -193,14 +193,24 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
   expect(initial.simulation.estateDoors.doors.map((door) => door.id)).toContain("library-patio");
   const native = await scene.evaluate((element) => {
     const objects = [];
+    const finish =
+      /core_finish_(bedchamber|pavilion|pool_front_box|terrace_structure)|core_arrival_C(?:_guard|_rail)?__|library_patio_|gallery_finish_/;
     element.labScene.scene.traverse((node) => {
-      if (/core_finish_(bedchamber|pavilion|pool_front_box|terrace_structure)|library_patio_|gallery_finish_/.test(node.name))
-        objects.push({ name: node.name, visible: node.visible, mesh: Boolean(node.isMesh) });
+      if (finish.test(node.name)) objects.push({ name: node.name, visible: node.visible, mesh: Boolean(node.isMesh) });
     });
     return objects;
   });
   expect(native.some((node) => node.name.includes("bedchamber"))).toBe(true);
-  expect(native.some((node) => node.name.includes("pavilion"))).toBe(true);
+  // The garden pavilion over the west light well is gone on purpose (the stair hall, December 7,
+  // f89b94893): its roof capped the well and left the hall dark. The well is now one slot open to
+  // the sky, ringed by a dressed sandstone kerb that carries the court's bronze guard, and a cedar
+  // handrail runs down the hall. Those delivered pieces stand where the pavilion stood here.
+  expect(native.some((node) => node.name.includes("pavilion"))).toBe(false);
+  for (const name of ["core_arrival_C__La_Jolla_bluff_sandstone", "core_arrival_C_guard__dark_bronze", "core_arrival_C_rail__cedar_wood"])
+    expect(
+      native.find((node) => node.name === name),
+      name
+    ).toMatchObject({ mesh: true });
   const lab = ui.locator("[data-world-lab]");
   const labOpen = () => page.evaluate(() => document.querySelector("[data-world-lab]").open);
   if (!(await labOpen())) await lab.locator("summary").first().click();

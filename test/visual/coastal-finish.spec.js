@@ -43,7 +43,14 @@ test("house film: the first view from the entrance includes the planted coast", 
     await dock.locator("[data-theme-toggle]").click();
     const style = dock.getByRole("slider", { name: "Style" });
     await style.press("Home");
-    await expect(host).toHaveAttribute("data-drawing", "realistic");
+    // The slider applies the look 300 ms after the key, and on a GPU the scene shows it at once. On a
+    // software renderer (CI's llvmpipe) the page itself can be held for tens of seconds while the
+    // full-screen frames are drawn (on SwiftShader it stopped answering for 40 to 230 s at a time, with
+    // or without a look change, and showed Photoreal as soon as it answered), so there the check waits
+    // as long as the scene's own software budget. On a GPU it keeps the default window, and the look
+    // must still become Photoreal.
+    const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
+    await expect(host).toHaveAttribute("data-drawing", "realistic", software ? { timeout: readyTimeout } : {});
     await style.press("Escape");
     await expect(dock.locator("[data-theme-toggle]")).toBeFocused();
     await page.locator("[data-world-places] summary").click();

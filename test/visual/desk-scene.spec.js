@@ -1061,11 +1061,20 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     const ready = await evidence(scene);
     expect(ready.actorCount).toBe(1);
     expect(ready.frames).toBeGreaterThan(0);
-    expect(ready.currentRoom).toBe("outside");
-    expect(ready.walk.destination).toBe("entrance");
-    expect(ready.loading.streamedDetails.ready).toContain("detail-entry-art.glb");
-    await expect(page.locator("[data-world-status]")).toHaveText("Main entrance");
-    // Sirui is already in his study when a first-time visitor stands at the closed entrance.
+    // A first visit opens on Sirui where he is (December 7): at 13:20 on this Friday he is reading in
+    // the study. The clifftop entrance is a destination now, not a forced first stop, so nothing has
+    // chosen it for Walk; the study's own first-frame details are in, and the status says what he does.
+    expect(ready.currentRoom).toBe("study");
+    expect(ready.activity).toBe("reading");
+    expect(ready.following).toBe(true);
+    expect(ready.walk.destination).toBeNull();
+    const studyDetails = homeManifest()
+      .streamedDetails.filter((entry) => entry.firstFrame?.includes("study"))
+      .map((entry) => entry.file);
+    expect(studyDetails.length).toBeGreaterThan(0);
+    for (const file of studyDetails) expect(ready.loading.streamedDetails.ready).toContain(file);
+    await expect(page.locator("[data-world-status]")).toHaveText("Reading & research");
+    // The room he occupies and his figure are parsed before the first frame that shows them.
     for (const name of ["room-study.glb", `sirui-${ready.avatarId}.glb`]) {
       const model = ready.loading.models.find((model) => model.asset === name);
       expect(model.bytes).toBeGreaterThan(0);
@@ -1258,15 +1267,17 @@ test("coastal loading sketch: the pen draws only what finished work allows, dens
       const previous = samples[k - 1];
       if (previous?.drawing === state.drawing) expect(state.drawn).toBeGreaterThanOrEqual(previous.drawn);
     }
-    // The final drawing meets the first visitor at the actual stone gate.
+    // The final drawing meets the first visitor where the scene opens: on Sirui, reading in the study
+    // at 13:20 on this Friday (December 7: a first visit no longer starts at the entrance).
     const last = samples.at(-1),
       room = samples.filter((state) => state.drawing === last.drawing);
-    expect(ready.currentRoom).toBe("outside");
-    expect(ready.walk.destination).toBe("entrance");
-    expect(last.drawing).toBe("entrance");
+    expect(ready.currentRoom).toBe("study");
+    expect(ready.following).toBe(true);
+    expect(ready.walk.destination).toBeNull();
+    expect(last.drawing).toBe("study");
     expect(last.drawn).toBe(Math.max(...room.map((state) => state.drawn)));
-    // Of the room drawings, only the arrival room's was fetched, after the index with the coast view.
-    expect(sketchFiles).toEqual(["loading-sketch.json", "loading-sketch/entrance.json"]);
+    // Of the room drawings, only the opening room's was fetched, after the index with the coast view.
+    expect(sketchFiles).toEqual(["loading-sketch.json", "loading-sketch/study.json"]);
     fs.writeFileSync(
       testInfo.outputPath("coastal-loading-sketch-progress.json"),
       JSON.stringify({ samples, sketchFiles, stages: ready.loading.stages }, null, 2)
@@ -1735,6 +1746,9 @@ test("coastal physics: dispersive water changes visible pixels, shares La Jolla 
   // glitter (environment.mjs). 18:30 on the test's September 11: the sun 5.9 degrees up, 32 minutes
   // before it sets at 19:02.
   await ui.locator("[data-world-time]").fill("1110");
+  // Setting the time scrolls to its control below the picture. At 1280x800 that leaves the canvas
+  // above the viewport, where the scene rightly stops drawing, so look at the picture again first.
+  await canvas.scrollIntoViewIfNeeded();
   // The scene clock is the test's: frames (and the sea's light sync) come as it runs.
   await expect
     .poll(
@@ -4200,6 +4214,10 @@ test("coastal home: album focus, playback, discovery, mode sharing, and paper na
   expect(await source.evaluate((e) => e === document.activeElement)).toBe(false);
   await capture(testInfo, "record-caption-hidden-in-3d", await page.locator(".home-hero-media").screenshot());
   await ui.locator("[data-world-avatar]").selectOption("simpsons");
+  // The new figure is parsed behind the first view's deferred work, which on a software renderer can
+  // outlast the default expect window. Wait on the public loading state as every other avatar choice
+  // in this file does; the figure must still be the one chosen.
+  await settleAvatarLoad(ui);
   await expect(scene).toHaveAttribute("data-avatar", "simpsons");
   for (let i = 0; i < 4; i++) {
     await canvas.focus();

@@ -53,11 +53,21 @@ async function withPage(run) {
 const start = (page, instrumentLab) =>
   page.evaluate(async (instrumentLab) => {
     const { createSiteSound } = await import("/assets/js/sound/site.mjs");
-    const site = createSiteSound({ instrumentLab, audioContext: new AudioContext() });
+    window.audio = new AudioContext();
+    const site = createSiteSound({ instrumentLab, audioContext: window.audio });
     window.site = site;
     return site.start();
   }, instrumentLab);
-const settle = (page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 30)));
+// A press schedules its latch on the next task, and gesture-foley.mjs drops a second cue of the same
+// kind within 45 ms of audio time. When the PC is busy the audio clock can fall behind the page's,
+// so 30 ms of page time alone let the next press land inside that window and lose a real latch.
+// Settle on both clocks: 30 ms of page time and 60 ms of audio time.
+const settle = (page) =>
+  page.evaluate(async () => {
+    const from = window.audio.currentTime;
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    while (window.audio.state === "running" && window.audio.currentTime - from < 0.06) await new Promise((resolve) => setTimeout(resolve, 5));
+  });
 const latches = (page) => page.evaluate(() => window.site.evidence().gestures?.cues.latch ?? 0);
 const played = (page) => page.evaluate(() => window.site.evidence().played);
 

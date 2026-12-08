@@ -108,9 +108,11 @@ export function createDuhGait({ stepTime = 0.27, hip = DUH_LIMB.hip[0], lift = 4
     if (swing < 0) {
       const idle = Math.abs(vx) < 1 && feet.every((f) => Math.abs(f.x - nominal(f, bodyX)) < 1.5);
       if (!idle) {
-        // Step with the foot that is furthest behind, alternating when they are level.
-        const dir = Math.sign(vx) || Math.sign(nominal(feet[0], bodyX) - feet[0].x) || 1;
-        const lag = feet.map((f) => (nominal(f, bodyX) - f.x) * dir);
+        // Step with the foot that is furthest behind, alternating when they are level. Standing
+        // still there is no behind: the foot furthest from its place steps, whichever side it is on
+        // (a forced forward reading never chose a foot left ahead, and the other marched in place).
+        const dir = Math.abs(vx) < 1 ? 0 : Math.sign(vx);
+        const lag = feet.map((f) => (dir ? (nominal(f, bodyX) - f.x) * dir : Math.abs(nominal(f, bodyX) - f.x)));
         swing = Math.abs(lag[0] - lag[1]) < 1 ? 1 - lastSwing : lag[0] > lag[1] ? 0 : 1;
         const f = feet[swing];
         thisStep = stepTime * (1 + (random() * 2 - 1) * vary);

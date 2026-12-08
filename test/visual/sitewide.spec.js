@@ -1,6 +1,52 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 const { attachScreenshot, collectRuntimeErrors, preparePage, screenshotDiffRatio, stabilizeVisuals } = require("./helpers");
 const { ALL_SITEWIDE_ROUTES, SITEWIDE_ROUTES, publicRouteUrl } = require("./public-routes");
+
+const POSTS_FOLDER = path.resolve(__dirname, "../../_posts");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// One post as the build reads it: its date (front matter, else the file name; without an offset,
+// UTC, as on the CI build), the archive's month/day label, its title and the link the archive gives.
+function readPost(file) {
+  const name = /^(\d{4})-(\d{2})-(\d{2})-(.+)\.(?:md|markdown|html)$/.exec(file);
+  if (!name) return null;
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(path.join(POSTS_FOLDER, file), "utf8"))?.[1] ?? "";
+  const field = (key) => new RegExp(`^${key}:[ \\t]*(.*?)[ \\t]*$`, "m").exec(front)?.[1]?.replace(/^(["'])(.*)\1$/, "$2");
+  const stamp = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?\s*(Z|[+-]\d{2}:?\d{2})?$/.exec(field("date") || "") || [
+    null,
+    name[1],
+    name[2],
+    name[3],
+  ];
+  const [, year, month, day, hour = 0, minute = 0, second = 0, zone] = stamp;
+  const offset = zone && zone !== "Z" ? (zone[0] === "-" ? -1 : 1) * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(-2))) : 0;
+  const time = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second)) - offset * 60000;
+  const date = new Date(time);
+  return {
+    slug: name[4],
+    time,
+    year: date.getUTCFullYear(),
+    label: `${MONTHS[date.getUTCMonth()]} ${String(date.getUTCDate()).padStart(2, "0")}`,
+    title: field("title"),
+    permalink: field("permalink") || `/blog/${date.getUTCFullYear()}/${name[4]}/`,
+    published: field("published") !== "false",
+  };
+}
+
+// The posts of the same year written after a pinned one, newest first, as the archive lists them.
+// Unpublished and future posts are left out, as the build leaves them out.
+function postsNewerThan(slug) {
+  const posts = fs.readdirSync(POSTS_FOLDER).map(readPost).filter(Boolean);
+  const pinned = posts.find((post) => post.slug === slug);
+  if (!pinned) throw new Error(`No post named ${slug} in _posts`);
+  return posts
+    .filter((post) => post.published && post.year === pinned.year && post.time > pinned.time && post.time <= Date.now())
+    .sort((a, b) => b.time - a.time);
+}
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const FUN_PROJECT_ROUTE_IDS = new Set([
   "project-house-in-the-cliff",
@@ -1254,8 +1300,13 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   if (route.id === "blog-archive-2026") {
     const archiveRows = page.locator(".archive table tr");
     // The October 23 reflection leads the explicit 2026 fixture; retain every
-    // older row in chronological order with compact month/day dates.
+    // older row in chronological order with compact month/day dates. Posts
+    // written after it stand above the fixture, newest first, each as its own
+    // _posts file dates, titles and links it: a new post no longer breaks the
+    // fixture, and a missing, extra or misplaced one still fails.
+    const newer = postsNewerThan("when-the-website-talks-back");
     await expect(archiveRows.locator("th")).toHaveText([
+      ...newer.map((post) => post.label),
       "Oct 23",
       "Oct 16",
       "Jul 05",
@@ -1267,17 +1318,23 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       "Apr 23",
       "Mar 04",
     ]);
-    await expect(archiveRows.first().getByRole("link", { name: "When the website talks back", exact: true })).toHaveAttribute(
+    for (const [index, post] of newer.entries()) {
+      await expect(archiveRows.nth(index).getByRole("link", { name: post.title, exact: true })).toHaveAttribute(
+        "href",
+        new RegExp(`${escapeRegExp(post.permalink)}$`)
+      );
+    }
+    const fixture = newer.length;
+    await expect(archiveRows.nth(fixture).getByRole("link", { name: "When the website talks back", exact: true })).toHaveAttribute(
       "href",
       /\/blog\/2026\/when-the-website-talks-back\/$/
     );
-    await expect(archiveRows.nth(1).getByRole("link", { name: "Got to hold an Emmy at the Design Lab retreat!", exact: true })).toHaveAttribute(
-      "href",
-      /\/blog\/2026\/design-lab-retreat-emmy\/$/
-    );
-    await expect(archiveRows.nth(2).getByRole("link", { name: "technical papers i want to remember", exact: true })).toBeVisible();
     await expect(
-      archiveRows.nth(3).getByRole("link", { name: "specialists, generalists, and AI as distributed cognition", exact: true })
+      archiveRows.nth(fixture + 1).getByRole("link", { name: "Got to hold an Emmy at the Design Lab retreat!", exact: true })
+    ).toHaveAttribute("href", /\/blog\/2026\/design-lab-retreat-emmy\/$/);
+    await expect(archiveRows.nth(fixture + 2).getByRole("link", { name: "technical papers i want to remember", exact: true })).toBeVisible();
+    await expect(
+      archiveRows.nth(fixture + 3).getByRole("link", { name: "specialists, generalists, and AI as distributed cognition", exact: true })
     ).toBeVisible();
     await expect(archiveRows.last().getByRole("link", { name: "an afternoon with don norman", exact: true })).toBeVisible();
   }

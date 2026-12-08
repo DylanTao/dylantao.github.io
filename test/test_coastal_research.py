@@ -469,7 +469,8 @@ class CoastalResearchTests(unittest.TestCase):
 
     def test_children_cannot_outlive_successful_process(self):
         marker = self.base / "orphan-marker"
-        result = RESEARCH.process([sys.executable, str(self.fake), f"orphan:{marker}"], "fixture", self.base, self.base / "stdout", self.base / "stderr", 2)
+        # The budget only has to cover a loaded PC starting Python; the fixture exits at once.
+        result = RESEARCH.process([sys.executable, str(self.fake), f"orphan:{marker}"], "fixture", self.base, self.base / "stdout", self.base / "stderr", 10)
         self.assertEqual(result["returncode"], 0)
         self.assertTrue(result["tree_stop_confirmed"])
         time.sleep(1.15)
@@ -485,7 +486,9 @@ class CoastalResearchTests(unittest.TestCase):
             testcase.assertFalse(spawned.exists(), "target started before the Job's stdin gate opened")
             return original(job, child)
         with patch.object(RESEARCH.WindowsJob, "assign", delayed_assign) if os.name == "nt" else nullcontext():
-            result = RESEARCH.process([sys.executable, str(self.fake), f"early-child:{marker}"], "fixture", self.base, self.base / "stdout", self.base / "stderr", 3)
+            # The fixture ends by itself in about a second; the budget is not what this checks, so leave
+            # a loaded PC room to start Python twice.
+            result = RESEARCH.process([sys.executable, str(self.fake), f"early-child:{marker}"], "fixture", self.base, self.base / "stdout", self.base / "stderr", 10)
         self.assertEqual(result["returncode"], 0)
         self.assertTrue(result["tree_stop_confirmed"])
         self.assertTrue(spawned.is_file(), "control never actually spawned its immediate child")
@@ -495,7 +498,9 @@ class CoastalResearchTests(unittest.TestCase):
     def test_failed_and_timed_out_iterations_keep_usage_as_reported(self):
         for mode in ("exit-with-usage", "sleep-with-usage", "turn-failed-with-usage", "invalid-jsonl-with-usage"):
             with self.subTest(mode=mode):
-                directory, receipt = self.run_fixture(mode, max_seconds=2)
+                # Three modes end by themselves and sleep-with-usage sleeps 30 s, so 10 s still times it out,
+                # after its usage line even when a loaded PC is slow to start Python.
+                directory, receipt = self.run_fixture(mode, max_seconds=10)
                 self.assertEqual(receipt["status"], "guarded-failure")
                 row = receipt["iterations"][0]
                 self.assertEqual(row["usage_as_reported"], [{"input_tokens": 11, "cached_input_tokens": 3, "output_tokens": 5}])

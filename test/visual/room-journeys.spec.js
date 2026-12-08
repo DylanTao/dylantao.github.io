@@ -169,6 +169,12 @@ test("coastal journeys: the pool visit uses real entry steps, holds on its floor
   expect(still.simulation.infinityPool.activity.phase).toBe("quiet in the water");
   expect(still.actorPosition[1]).toBeCloseTo(config.infinityPool.activity.path.at(-1).position[1], 3);
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // CDP acknowledges the emulation before the page's own media listener runs, and behind a busy
+  // software renderer that listener can land after the visit below has begun (the first frame
+  // after the choice is then still the reduced-motion pose in the water). It recomposes the routine
+  // and restarts the visit, so the walk back is cut short and the recorder misses the dry deck.
+  // The listener enables Pause; wait for it, so the choice below is the visit's one start.
+  await expect(ui.locator("[data-world-pause]")).toBeEnabled();
   await page.clock.runFor(100);
   await ui.locator("[data-world-activity]").selectOption("pool");
   await page.clock.runFor(500);

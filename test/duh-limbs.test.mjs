@@ -213,3 +213,24 @@ test("gait: steps vary in length and timing, seeded, and a planted foot still ne
   const spread = (Math.max(...mid) - Math.min(...mid)) / (mid.reduce((p, q) => p + q, 0) / mid.length);
   assert.ok(spread > 0.06 && spread < 0.4, `step-time spread ${spread.toFixed(3)} over ${mid.length} cruise steps`);
 });
+
+test("gait: standing still, a foot left ahead of its place steps back and the feet come to rest", () => {
+  // Duh arrives with one foot on its place and the other a little ahead of it (here the body eases
+  // back 2 px after the feet are planted, and the first corrective step puts the left foot home).
+  // The foot that is off its place must be the one that steps, so the gait goes idle and Duh's
+  // ordinary life (changing form, wandering) resumes. Before December 8 the choice measured how
+  // far each foot was behind in a forced forward direction, so the foot ahead was never chosen and
+  // the left foot marched in place for ever.
+  const g = createDuhGait();
+  g.reset(500);
+  const body = 498;
+  let pose = g.evidence();
+  let landings = 0;
+  for (let t = 0; t < 3; t += 1 / 60) {
+    pose = g.update(1 / 60, body, 0);
+    if (pose.landed) landings++;
+  }
+  assert.ok(pose.idle, `still stepping after 3 s: ${JSON.stringify(pose.feet.map((f) => f.x))}`);
+  assert.ok(landings <= 3, `${landings} steps to stand still`);
+  for (const f of pose.feet) assert.ok(Math.abs(f.x - (body + f.side * DUH_LIMB.hip[0])) < 1.5, `foot ${f.side} off its place at ${f.x}`);
+});

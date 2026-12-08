@@ -176,10 +176,13 @@ test("coastal loading drawing: complete geometric detail stays legible through t
     // transition still advances in browser time and removes the drawing.
     if (software) await pauseSceneClock(current, { advanceDate: false });
     const { state, evidence, backend } = await sketchState(scene, { includeScene: true });
-    // Both pages share the visitor's storage. The second visit opens with Sirui at his desk.
-    const destination = index === 0 ? "entrance" : "study";
-    expect(evidence.currentRoom).toBe(index === 0 ? "outside" : "study");
-    if (index === 0) expect(evidence.walk.destination).toBe("entrance");
+    // Both pages share the visitor's storage, and both visits open on Sirui where he is: reading in
+    // the study at 13:20 on this Friday. Since December 7 a first visit no longer starts at the
+    // entrance, so nothing has chosen it for Walk on either visit.
+    const destination = "study";
+    expect(evidence.currentRoom).toBe(destination);
+    expect(evidence.following).toBe(true);
+    expect(evidence.walk.destination).toBeNull();
     expect(state.drawing).toBe(destination);
     expect(state.drawn).toBeLessThanOrEqual(state.allowed);
     expect(evidence.loading.firstFrameMilliseconds).toBeGreaterThan(0);
