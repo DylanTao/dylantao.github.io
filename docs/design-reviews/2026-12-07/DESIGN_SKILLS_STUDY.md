@@ -211,7 +211,25 @@ Two things looked like defects and were not. Every capture labelled "light" was 
 
 ### Open
 
-- Run `bin/lab_audit_matrix.cjs` on a fresh build of `main` for home, publications and the CV, at noon and evening, at 1440 and 390, and put the counts here (text under 12 px, contrast failures, small targets, `transition: all`).
+- Done on December 7 against the build of `main` from 7:42 PM (Photoreal; the full sheets are on the PC in `tools/out/audit-20261207/`). The numbers are prompts to look, not a pass mark.
+
+  | Page         | Size | Hour    | Contrast failures | Text under 12 px | Targets under 24 px | Touch targets under 44 px | `transition: all` |
+  | ------------ | ---- | ------- | ----------------- | ---------------- | ------------------- | ------------------------- | ----------------- |
+  | Home         | 1440 | noon    | 2                 | 2                | 1                   | n/a                       | 0                 |
+  | Home         | 1440 | evening | 0                 | 2                | 1                   | n/a                       | 0                 |
+  | Home         | 390  | noon    | 3                 | 2                | 1                   | 29                        | 0                 |
+  | Home         | 390  | evening | 0                 | 2                | 1                   | 29                        | 0                 |
+  | Publications | 1440 | noon    | 10                | 0                | 0                   | n/a                       | 0                 |
+  | Publications | 1440 | evening | 0                 | 0                | 0                   | n/a                       | 0                 |
+  | Publications | 390  | noon    | 11                | 0                | 0                   | 33                        | 0                 |
+  | Publications | 390  | evening | 0                 | 0                | 0                   | 33                        | 0                 |
+  | CV           | 1440 | noon    | 1                 | 0                | 0                   | n/a                       | 0                 |
+  | CV           | 1440 | evening | 0                 | 0                | 0                   | n/a                       | 0                 |
+  | CV           | 390  | noon    | 2                 | 0                | 0                   | 57                        | 0                 |
+  | CV           | 390  | evening | 0                 | 0                | 0                   | 57                        | 0                 |
+
+  What they point to. Every contrast failure is by day; the night pages are clean. The worst are in the footer at noon, where dark text sits on the sea: "Back to top" on a phone (2.1 to 1) and the copyright line (2.2 to 2.7 to 1, where 4.5 is needed). Then the year headings on the publications page (2.5 to 1, where 3 is needed), the small caption under the La Jolla miniature (3.8), the credit line in the scholar card and the format chips (4.3). Touch targets under 44 px are many on a phone: 57 on the CV, 33 on publications, 29 on the home page. No page uses `transition: all`. These are todo row A15.
+
 - A cold read of the changed pages by someone who has only the picture and the visitor's question.
 - 11, 12 and 13.
 - The four bolder ideas in `docs/design-experiment-backlog.md` (December 7 entries): plain-word labels; a labelled section rail; the graphite portrait (the orange in that look was turned down by Sirui the same day; see the backlog entry); a field-note stamp, his hand, and the looks written down.
