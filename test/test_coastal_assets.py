@@ -137,7 +137,12 @@ class CoastalAssetsTest(unittest.TestCase):
         # reviews/pc-quality-2026-10-26/wasm-transfer.json). Count a level-six transfer consistently
         # for every input; the four-MiB ceiling is unchanged. This is not allocated/decoded memory.
         def transfer_size(path):
-            return len(gzip.compress(path.read_bytes(), compresslevel=6))
+            data = path.read_bytes()
+            # The repository stores every text input with LF line ends and Pages serves those bytes;
+            # a Windows checkout adds a CR to each line, which no visitor downloads.
+            if path.suffix in {".mjs", ".js", ".json", ".svg"}:
+                data = data.replace(b"\r\n", b"\n")
+            return len(gzip.compress(data, compresslevel=6))
 
         runtime = list((ROOT / "assets/js/home-scene").glob("*.mjs"))
         runtime += list((ROOT / "assets/js/vendor/three-r164").rglob("*.js"))
