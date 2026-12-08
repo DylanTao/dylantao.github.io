@@ -2625,6 +2625,11 @@ test("coastal home: every Rooms destination receives pointer input above followi
     }
     for (const id of destinations) {
       await activate(summary);
+      // The sheet takes its side and height in its own "toggle" handler, a task after the tap. On a
+      // loaded runner the hit test below could run first and see the card's last placement (below the
+      // row, off the bottom of a full-screen phone) on the first opening in full screen. Two frames let
+      // that handler run; a sheet that still covers or misplaces a row fails as before.
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const button = places.locator(`[data-world-destination="${id}"]`);
       // The trusted click/tap below already waits for a stable target. Scroll
       // first without a second pair of driver RAF waits per destination, then
