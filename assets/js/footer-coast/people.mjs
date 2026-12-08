@@ -127,7 +127,11 @@ export function createPeople(scene, model, figures, { hostVisible = () => true }
   let period = "noon",
     lastPose = null,
     night = false,
-    view = null;
+    view = null,
+    // "quiet" (Graphite noir, graphite.mjs): nobody plays. The courts and the water are empty,
+    // and the walkers stroll slower, so their pauses to look out to sea last longer.
+    quiet = false;
+  const PLAY = new Set(["tennis", "volleyball", "swimmer", "sunbather"]);
   // Present: out at this time of day, on a risen court or a shown board. Visible: also
   // inside the camera's horizontal span, so worth posing and drawing.
   const presence = new Map(),
@@ -137,6 +141,7 @@ export function createPeople(scene, model, figures, { hostVisible = () => true }
     for (const actor of cast) {
       const present =
         isVisible(actor.figure, period) &&
+        !(quiet && PLAY.has(actor.figure.kind)) &&
         (!actor.figure.host || hostVisible(actor.figure.host)) &&
         (!actor.figure.parent || Boolean(actor.parent?.visible));
       const inView = !view || !actor.extent || (actor.extent[1] >= view[0] && actor.extent[0] <= view[1]);
@@ -183,7 +188,7 @@ export function createPeople(scene, model, figures, { hostVisible = () => true }
       const repose = force || changed || !actor.posed || (moving && (!SLOW.has(actor.figure.kind) || (tick + actor.slot) % 3 === 0));
       if (repose) {
         actor.ride = actor.parent?.userData.coastRide;
-        poseActor(actor, t);
+        poseActor(actor, quiet && actor.figure.kind === "walker" ? t * 0.6 : t);
         actor.posed = true;
         actor.cleared = false;
       }
@@ -246,6 +251,12 @@ export function createPeople(scene, model, figures, { hostVisible = () => true }
       period = next;
       night = isNight;
       shadows.material.uniforms.strength.value = night ? 0.16 : 0.26;
+    },
+    setMood(mood) {
+      const next = mood === "quiet";
+      if (next === quiet) return;
+      quiet = next;
+      for (const actor of cast) actor.posed = false;
     },
     evidence() {
       const present = cast.filter((a) => presence.get(a));

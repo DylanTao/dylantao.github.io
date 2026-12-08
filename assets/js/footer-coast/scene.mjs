@@ -181,6 +181,12 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   const dropLight = new THREE.Color(),
     dropSky = new THREE.Color();
   const finish = createFinish(renderer, scene, camera, { transparentOutput: true });
+  // Graphite noir draws the coast itself (graphite.mjs), fetched the first time that look is
+  // chosen. Until it has arrived, and in every other look, the finish above draws as always.
+  let graphite = null,
+    graphiteLoad = null,
+    noir = false,
+    leaned = false;
   let model, manifest;
   // The hills' relief (sky.mjs) loads beside the model; the miniature sits on its map instead.
   const relief = miniature ? null : loadRelief();
@@ -409,6 +415,19 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   }
 
   function lights() {
+    if (noir) {
+      // Graphite noir: the village's windows are dark and one studio window is still lit.
+      if (officeMaterial) {
+        officeMaterial.color.set(lightOn ? 0xd8a05c : 0x55777e);
+        officeMaterial.emissive.set(lightOn ? 0xffb956 : 0);
+        officeMaterial.emissiveIntensity = lightOn ? 0.9 + theme.night * 1.2 : 0;
+      }
+      officeGlow.intensity = lightOn ? 0.7 + theme.night * 0.8 : 0;
+      windows.forEach((m) => {
+        m.emissiveIntensity = 0;
+      });
+      return;
+    }
     if (officeMaterial) {
       officeMaterial.color.set(lightOn ? 0xd8a05c : 0x55777e);
       officeMaterial.emissive.set(lightOn ? 0xffb956 : 0);
@@ -450,6 +469,19 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
 
   function syncTheme() {
     const root = document.documentElement;
+    const wantNoir = root.dataset.artStyle === "pencil";
+    if (wantNoir && !graphite && !graphiteLoad && !disposed) {
+      graphiteLoad = import("./graphite.mjs?v=graphite-coast-20261208")
+        .then(({ createGraphite }) => {
+          if (disposed) return;
+          graphite = createGraphite(renderer, scene, { seaMaterial: water.material });
+          syncTheme();
+        })
+        .catch(() => {
+          // The finish keeps drawing the coast as before.
+        });
+    }
+    noir = wantNoir && Boolean(graphite);
     const selected = root.dataset.themeMode || (root.dataset.theme === "dark" ? "evening" : "noon");
     const time = window.siteTime;
     let manual = false;
@@ -509,8 +541,10 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
       scene.fog.color.copy(pageColor).multiplyScalar(1 + 1.4 * pageColor.getHSL({}).l);
       if (sky?.weight > 0) scene.fog.color.lerp(sceneColor(sky.skyColor(1.5, haze), theme.exposure, haze), sky.weight);
     }
+    // Graphite noir: by day a sea mist comes in over the surf and the beach.
+    const mist = noir ? clamp(1 - theme.night * 1.4) : 0;
     marine?.set({
-      density: theme.fog,
+      density: noir ? Math.max(theme.fog, 0.95 * mist) : theme.fog,
       ambient: sceneColor(haze.set(theme.fogColor), theme.exposure, fogAmbient).multiplyScalar(0.5),
       sunLight: fogSun.set(theme.sun).multiplyScalar(theme.key * 1.4),
       shafts: theme.rays * 2,
@@ -528,7 +562,8 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     } else water.setTheme(theme, { direction: keyDir });
     placeSky();
     lampsOn = clamp((theme.night - 0.35) / 0.45);
-    lamps?.set(lampsOn);
+    // In Graphite noir the bulbs stay dark: the drawing lights one lamp itself.
+    lamps?.set(noir ? 0 : lampsOn);
     if (footer) {
       const halo = creditHalo(theme, selected !== "evening");
       footer.style.setProperty("--coast-halo", halo.inner);
@@ -536,6 +571,8 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     }
     const lateNight = Math.floor(Date.now() / 86400000) % 5 < 2;
     lightOn = selected === "noon" || selected === "afternoon" || (selected === "evening" && lateNight);
+    // Graphite noir: one window stays on late, every night.
+    if (noir && selected === "evening") lightOn = true;
     const night = theme.night > 0.8;
     model.scene.getObjectByName("EveningBonfire")?.traverse((o) => {
       o.visible = night;
@@ -543,10 +580,44 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     model.scene.getObjectByName("ParkedBoards")?.traverse((o) => {
       o.visible = night;
     });
-    surfers.forEach(({ object }) => (object.visible = !night && selected !== "morning"));
+    surfers.forEach(({ object }) => (object.visible = !noir && !night && selected !== "morning"));
     // Who is out: night brings the fire circle; a daytime preview of the evening theme
     // shows the afternoon crowd.
     people?.setPeriod(night ? "evening" : selected === "evening" ? "afternoon" : selected, night);
+    people?.setMood(noir ? "quiet" : "");
+    if (graphite) {
+      const pageLight = pageColor.getHSL({}).l;
+      const lit = [];
+      if (noir && theme.night > 0.35) {
+        const strength = clamp((theme.night - 0.35) / 0.45);
+        // One street lamp: the pier's first, nearest the beach, and its pool.
+        if (lamps) lit.push({ ...lamps.lights[0], power: strength, radius: 70 });
+        if (lightOn)
+          lit.push({
+            x: officePosition.x,
+            y: officePosition.y,
+            z: officePosition.z + 0.3,
+            power: 0.55 * strength,
+            halo: 0.25 * strength,
+            radius: 26,
+          });
+        const fire = people?.fire?.();
+        if (fire) lit.push({ x: fire.x, y: fire.y + 0.25, z: fire.z, power: 0.8 * strength, halo: 0.3 * strength, radius: 34 });
+      }
+      const reach = cameraBase.distanceTo(target);
+      graphite.set({
+        key: keyDir,
+        // The small La Jolla has no street lamp: its chalk outline carries it at night.
+        nightLine: miniature ? 0.36 : 0.2,
+        dark: pageLight < 0.4 ? 1 : 0,
+        mist: [miniature ? 0.4 * mist : mist, reach - 4, reach + 22],
+        lamps: lit,
+        rain: noir && theme.night > 0.5 ? 1 : 0,
+      });
+    }
+    // A still frame in Photoreal keeps the palms as modelled; only a lean is set or undone here.
+    if (noir || leaned) poseCrowns();
+    leaned = noir;
     host.dataset.theme = selected;
     host.dataset.office = String(lightOn);
     host.dataset.sun = sunNow ? sunNow.altitude.toFixed(2) : "";
@@ -682,7 +753,8 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     }
     marine?.update(camera, elapsed);
     if (mounted) water.update(scene, camera, { size: renderer.getDrawingBufferSize(bufferSize), live: running });
-    finish.render(camera, false);
+    if (noir) graphite.render(camera, elapsed);
+    else finish.render(camera, false);
     updatePlaceMarker();
     host.dataset.frames = String(++frameCount);
   }
@@ -722,10 +794,16 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     renderedOrbitY = clamp(motion.step("orbitY", renderedOrbitY, orbitY, dt, false, drag ? 28 : 16), -Math.PI / 18, Math.PI / 18);
     sky?.tick(elapsed, peopleLive());
     splash?.update(Math.min(dt, 0.1), elapsed);
-    crowns.forEach((o, i) => {
-      o.rotation.z = Math.sin(elapsed * 0.65 + i) * 0.008;
-    });
+    poseCrowns();
     draw();
+  }
+
+  // The palms sway a little. In Graphite noir an onshore wind leans them all one way and they
+  // move slower and further.
+  function poseCrowns() {
+    crowns.forEach((o, i) => {
+      o.rotation.z = noir ? 0.075 + Math.sin(elapsed * 0.4 + i) * 0.018 : Math.sin(elapsed * 0.65 + i) * 0.008;
+    });
   }
 
   function syncRunning() {
@@ -906,6 +984,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     splash?.dispose();
     sky?.dispose();
     marine?.dispose();
+    graphite?.dispose();
     finish.dispose();
     renderer.dispose();
   });
@@ -1009,6 +1088,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     splash: splash?.evidence() ?? null,
     sky: sky?.evidence() ?? null,
     marineLayer: marine?.evidence() ?? null,
+    drawing: noir ? graphite.evidence() : null,
     sun: sunNow ? { altitude: +sunNow.altitude.toFixed(2), azimuth: +sunNow.azimuth.toFixed(1), rising: sunNow.rising } : null,
     resources: renderer.info.memory,
     framing: { width: cameraWidth, height: camera.top - camera.bottom, center: target.toArray() },
@@ -1089,6 +1169,23 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     };
   }
   if (navigator.webdriver) {
+    // Milliseconds one frame of the coast costs, the GPU waited for: `count` frames drawn back to
+    // back, each finished by reading one pixel. Used to compare the looks (performance notes).
+    host.measureCoastDraw = (count = 30) => {
+      const gl = renderer.getContext(),
+        pixel = new Uint8Array(4);
+      draw();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      const times = [];
+      for (let i = 0; i < count; i++) {
+        const t0 = performance.now();
+        draw();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        times.push(performance.now() - t0);
+      }
+      times.sort((a, b) => a - b);
+      return { median: times[count >> 1], p90: times[Math.floor(count * 0.9)] };
+    };
     host.setCoastWaterProof = (options) => {
       water.setProof(options);
       draw();
