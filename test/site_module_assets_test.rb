@@ -45,8 +45,10 @@ class SiteModuleAssetsTest < Minitest::Test
     source = compiled = 0
     paths.each do |path|
       raw = File.binread(path)
-      source += transfer.call(raw)
-      compiled += transfer.call(SiruiSite::ModuleAssets.compile(raw.force_encoding("UTF-8").gsub("\r\n", "\n")).b)
+      # Pages serves LF text; a Windows checkout adds CRs, so measure both sides from the LF text.
+      text = raw.force_encoding("UTF-8").gsub("\r\n", "\n")
+      source += transfer.call(text.b)
+      compiled += transfer.call(SiruiSite::ModuleAssets.compile(text).b)
     end
     assert_operator source - compiled, :>=, credit, "compiled scene modules save #{source - compiled} gzip bytes; the budget credits #{credit}"
   end
