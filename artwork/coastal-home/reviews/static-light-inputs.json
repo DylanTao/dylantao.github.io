@@ -1,8 +1,8 @@
 {
-  "signature": "7e5c81028e2e649a133e9adaa73686e52c02d348860de6703c34aed112df799a",
+  "signature": "50ca3463c906da7c4a08aed3e4096c8e4d75a4928397e254df3e6e07a665e5b2",
   "inputs": {
     "version": 1,
-    "manifestSha256": "dc2aafba27084af7ab81e371a1996dd92a1fe6e81148f4427a2ee11f8ef2eb01",
+    "manifestSha256": "a7cb9cb8ef716a3dfcf2cab19368167306356a865120d8fbef9e292449238e39",
     "dependencies": {
       "Gemfile.lock": "c65febf05c7df8c13d4b3e167f5880d144e6bf780d7cf0c8ef4d8057ef72da46",
       "_plugins/site_module_assets.rb": "fe93afacf8a3cc996297d2b354b999885351d64515c00e33a456b73f41af5d75",
@@ -10,7 +10,7 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "390e7fcf423a6964e7311d41725e90d44bdc8a9710cbd3b2002c38c1c7bf5308",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "5f712307d3e98a3fe34284716792454ed080ae2e7675f386080aee20e32f6c75",
+      "assets/js/home-scene/controller.mjs": "23891905cce9d6ad9e9fc646ad70e5ae197d7acb49a5acd9f5de706e4bcc3be3",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "5a222eba1a633df1ec79715f3d342dd12e16b8758510716edc74f0420d229c20",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",
