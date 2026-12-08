@@ -49,7 +49,13 @@ export function modeForMinute(minute, day) {
 // The minute a mode's stop stands for on `day`.
 export const modeMinute = (mode, day) => wrapMinute(fromReference(MODE_MINUTE[mode] ?? MODE_MINUTE.noon, day));
 
-export const modeLabel = (mode) => MODE_LABEL[mode] || "Noon";
+// The theme's evening runs on to dawn; the name shown with a minute follows the clock: night after
+// ten, and before dawn from four (F5: "Evening, 5:08 am").
+export function modeLabel(mode, minute) {
+  const m = minute == null ? null : wrapMinute(minute);
+  if (mode === "evening" && m !== null && (m >= 1320 || m < 720)) return m >= 240 && m < 720 ? "Before dawn" : "Night";
+  return MODE_LABEL[mode] || "Noon";
+}
 
 export const isNight = (minute, day) => {
   const m = wrapMinute(minute);

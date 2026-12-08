@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MODE_MINUTE, formatMinute, isNight, minuteToPoint, modeForMinute, pointToMinute, skyColor, wrapMinute } from "../assets/js/sun-arc-math.mjs";
+import {
+  MODE_MINUTE,
+  formatMinute,
+  isNight,
+  minuteToPoint,
+  modeForMinute,
+  modeLabel,
+  pointToMinute,
+  skyColor,
+  wrapMinute,
+} from "../assets/js/sun-arc-math.mjs";
 
 test("theme modes keep theme.js's boundaries (5, 11, 15, 20 o'clock)", () => {
   assert.equal(modeForMinute(299), "evening");
@@ -37,4 +47,19 @@ test("labels, wrapping and sky colors stay in range", () => {
   assert.equal(wrapMinute(1445), 5);
   for (let minute = 0; minute < 1440; minute += 30) for (const channel of skyColor(minute)) assert.ok(channel >= 0 && channel <= 255);
   assert.notDeepEqual(skyColor(750), skyColor(1320));
+});
+
+test("the name of the part of the day agrees with the hour shown (F5)", () => {
+  // The early morning is still the evening theme, but never called Evening.
+  assert.equal(modeLabel("evening", 308), "Before dawn");
+  assert.equal(modeLabel("evening", 30), "Night");
+  assert.equal(modeLabel("evening", 1290), "Evening");
+  assert.equal(modeLabel("evening", 1330), "Night");
+  assert.equal(modeLabel("morning", 480), "Morning");
+  assert.equal(modeLabel("evening"), "Evening");
+  for (let minute = 0; minute < 1440; minute++) {
+    const label = modeLabel(modeForMinute(minute), minute);
+    if (minute < 720) assert.notEqual(label, "Evening", `minute ${minute}`);
+    if (minute >= 720) assert.notEqual(label, "Morning", `minute ${minute}`);
+  }
 });

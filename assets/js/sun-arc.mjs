@@ -20,7 +20,7 @@ import {
   pointToMinute,
   skyColor,
   wrapMinute,
-} from "./sun-arc-math.mjs?v=sun-day-20261019";
+} from "./sun-arc-math.mjs?v=sun-label-20261208";
 
 const STORAGE_KEY = "site-time";
 const root = document.documentElement;
@@ -69,7 +69,7 @@ function paint() {
   root.style.setProperty("--site-sky", `${r} ${g} ${b}`);
   root.style.setProperty("--site-sun-x", `${(8 + across * 84).toFixed(1)}%`);
   const mode = modeForMinute(minute, day),
-    label = modeLabel(mode),
+    label = modeLabel(mode, minute),
     time = formatMinute(minute),
     night = isNight(minute, day),
     following = previewMinute === null && storage.get("theme-manual") !== "true";
