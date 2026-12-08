@@ -373,8 +373,29 @@ if (params.get("sound") === "0") {
     updateSession();
   });
 
+  // The panel's volume pulse (assets/js/site-media.mjs) follows the music while the panel is open: an
+  // analyser on the dry bus, where every recording passes before the volume is applied, made the
+  // first time it is asked for. It is read once a frame and costs one short buffer copy.
+  let meter = null;
+  function musicLevel() {
+    const graph = site?.sound.graph;
+    if (!graph || !musicOn) return null;
+    if (meter?.graph !== graph) {
+      const node = graph.context.createAnalyser();
+      node.fftSize = 512;
+      node.smoothingTimeConstant = 0;
+      graph.dry.connect(node);
+      meter = { graph, node, samples: new Float32Array(node.fftSize) };
+    }
+    meter.node.getFloatTimeDomainData(meter.samples);
+    let sum = 0;
+    for (const sample of meter.samples) sum += sample * sample;
+    return Math.sqrt(sum / meter.samples.length);
+  }
+
   globalThis.siteSound = {
     attachMediaElement,
+    musicLevel,
     detachMediaElement(element) {
       if (record === element) stopSelectedRecord();
     },

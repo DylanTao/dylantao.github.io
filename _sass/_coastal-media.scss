@@ -6,10 +6,18 @@
 // "more like a glass panel rather than this normie one".) The browser's own popover box (centred,
 // bordered, opaque Canvas) is reset here. Reduced transparency, more contrast, and browsers without
 // a backdrop blur get the solid panel.
+//
+// The reading surface stays steady over any picture. (Sirui, December 7, 2026: over Thermal print's
+// violet and magenta 3D card the panel turned purple and its grey labels faded.) The frosted base is
+// the look's own sheet at 82%, not 54%, and the backdrop is desaturated (it was saturate(1.7)), so a
+// vivid world behind the panel is calmed instead of amplified while some of it still shows through.
+// --panel-ink-soft is the second ink for small labels on this glass. Both were measured from
+// composited pixels over the most vivid backgrounds found: text 4.5:1 or more, control edges 3:1.
 .theme-menu[popover] {
-  --panel-tint: color-mix(in srgb, var(--global-bg-color) 54%, transparent);
+  --panel-tint: color-mix(in srgb, var(--global-bg-color) 82%, transparent);
   --panel-fill: color-mix(in srgb, var(--global-text-color) 6%, transparent);
   --panel-line: color-mix(in srgb, var(--global-text-color) 12%, transparent);
+  --panel-ink-soft: color-mix(in srgb, var(--global-text-color-light) 62%, var(--global-text-color));
 
   position: fixed;
   inset: var(--menu-top, 3.5rem) var(--menu-right, 0.75rem) auto auto;
@@ -20,8 +28,8 @@
     var(--panel-tint),
     (0 1.4rem 3.2rem -0.9rem rgba(var(--global-shadow-rgb), 0.34), 0 0.2rem 0.6rem rgba(var(--global-shadow-rgb), 0.1))
   );
-  -webkit-backdrop-filter: blur(30px) saturate(1.7);
-  backdrop-filter: blur(30px) saturate(1.7);
+  -webkit-backdrop-filter: blur(30px) saturate(0.8);
+  backdrop-filter: blur(30px) saturate(0.8);
 
   // Inside the glass, surfaces are a breath of ink rather than opaque cards, and rules are hairlines.
   .coastal-media {
@@ -36,6 +44,23 @@
     border-color: var(--panel-line);
     background: color-mix(in srgb, var(--global-bg-color) 62%, transparent);
   }
+
+  // Small labels take the steadier second ink: the time beside the hour, Pause motion, the record's
+  // artist. (The page's light ink fell to 2.2:1 here over Thermal print's 3D card.)
+  .sun-arc-readout span,
+  .sun-arc-actions .sun-arc-motion,
+  .coastal-media-piece > span {
+    color: var(--panel-ink-soft);
+  }
+
+  .sun-arc-actions .sun-arc-motion:hover {
+    color: var(--global-text-color);
+  }
+}
+
+// A switch that is off still shows its track at 3:1 or more against the panel.
+.sun-arc-motion-track {
+  background: color-mix(in srgb, var(--global-text-color) 56%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -52,17 +77,76 @@
   }
 }
 
+// The panel is as tall as its rows. It was capped at 42rem (672 px), shorter than its 695 px of rows,
+// so at 1440 x 1000 it scrolled 23 px under a grey bar while 250 px of window stood empty below it.
+// Now only the window decides: in the top layer the panel may reach to 0.75rem above the window's
+// bottom edge (it starts 0.45rem under its button, at --menu-top), and never less than 16rem.
+@property --panel-scroll-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 .theme-menu.sun-arc-panel {
+  --panel-scroll-ink: transparent;
   width: min(24rem, calc(100vw - 1.5rem));
-  max-height: min(42rem, calc(100dvh - 5rem));
+  max-height: calc(100dvh - 5rem);
   overflow-y: auto;
   translate: var(--menu-shift, 0px) 0;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   padding: 0.85rem 1rem;
 
   .sun-arc {
     aspect-ratio: 3.25;
+  }
+
+  // Where it must scroll (a short landscape phone, a button low in a tall page): a slim translucent
+  // pill, no track, held clear of the rounded corners, shown only while the panel is hovered or
+  // scrolling (assets/js/site-media.mjs sets .is-scrolling for 700 ms after each scroll).
+  &:hover,
+  &.is-scrolling {
+    --panel-scroll-ink: color-mix(in srgb, var(--global-text-color) 34%, transparent);
+  }
+  &::-webkit-scrollbar {
+    width: 11px;
+  }
+  &::-webkit-scrollbar-track {
+    margin-block: 1.1rem;
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    min-height: 2.5rem;
+    border: 3.5px solid transparent;
+    border-radius: 999px;
+    background: var(--panel-scroll-ink) padding-box;
+  }
+  &::-webkit-scrollbar-button,
+  &::-webkit-scrollbar-corner {
+    display: none;
+  }
+}
+
+.theme-menu[popover].sun-arc-panel {
+  max-height: max(16rem, calc(100dvh - var(--menu-top, 3.5rem) - 1.2rem));
+}
+
+// The pill fades in and out. A transition set on the panel alone would replace the spring it opens
+// with (_sass/_springs.scss: the same weight, earlier in the sheet), so that spring is restated here.
+@media (prefers-reduced-motion: no-preference) {
+  .theme-menu.sun-arc-panel:not([hidden]) {
+    transition:
+      opacity 160ms ease,
+      transform var(--spring-confident-duration) var(--spring-confident),
+      --panel-scroll-ink 240ms ease;
+  }
+}
+
+// Firefox draws its own thin scrollbar from these two. Chromium and WebKit use the rules above, and
+// Chromium ignores those whenever these are set, so they stay apart.
+@supports not selector(::-webkit-scrollbar) {
+  .theme-menu.sun-arc-panel {
+    scrollbar-width: thin;
+    scrollbar-color: var(--panel-scroll-ink) transparent;
   }
 }
 
@@ -94,84 +178,156 @@
 .coastal-media-line {
   font: 600 var(--type-label)/1.3 var(--font-ui);
   strong {
-    color: var(--global-text-color-light);
+    color: var(--panel-ink-soft, var(--global-text-color-light));
     font-size: var(--type-meta);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 }
 
-// Style: six named pictures of the same view of the house, two rows of three (assets/js/site-media.mjs).
-// Each still (assets/img/media-controls/looks/) is cropped to the house with a background position.
-// The chosen one carries a ring in the ink colour and its name in the heavier weight. (Sirui,
-// December 7, 2026: a visitor could not see that there were six or what each was called.)
-.coastal-looks-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem 0.45rem;
-  margin-top: 0.3rem;
-}
+// Style: a slider with one detent per look (assets/js/site-media.mjs) under a pixel picture of the
+// same view drawn in the look under the thumb (assets/js/look-pixels.mjs). The picture has one canvas
+// pixel per art pixel and is shown at four times in whole pixels (--px, three on the narrowest
+// phones); its corners are stepped like the pixels. The whole track is the target, 44 px tall and
+// about 50 px or more per detent; a tap lands on the nearest detent. The look's name stands in the
+// Style line in full ink. (Sirui, December 7, 2026: a 2 x 3 grid of pictures would not hold a
+// seventh look; he asked for a slider with a pixel-art picture of each rendering style.)
+.coastal-looks {
+  cursor: default;
 
-.coastal-look {
-  appearance: none;
-  display: grid;
-  gap: 0.28rem;
-  justify-items: stretch;
-  min-width: 0;
-  margin: 0;
-  padding: 0.2rem 0.2rem 0.3rem;
-  border: 0;
-  border-radius: 0.7rem;
-  background: transparent;
-  color: var(--global-text-color-light);
-  font: 400 var(--type-fine) / 1.2 var(--font-ui);
-  text-align: center;
-  cursor: pointer;
-  transition: background-color 140ms ease;
-
-  &:hover {
-    background: color-mix(in srgb, var(--global-text-color) 6%, transparent);
-  }
-
-  &:focus-visible {
-    outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
-    outline-offset: 2px;
-  }
-
-  &[aria-checked="true"] {
+  .coastal-media-line strong {
     color: var(--global-text-color);
-    font-weight: 700;
+    font-weight: 600;
   }
 }
 
-.coastal-look-picture {
-  display: block;
-  aspect-ratio: 16 / 10;
-  border-radius: 0.5rem;
-  background-repeat: no-repeat;
-  // The house sits right of centre in every still; this frame holds the cliff house and its terrace.
-  background-size: 250% auto;
-  background-position: 86% 70%;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--global-text-color) 14%, transparent);
+.coastal-look-chooser {
+  display: grid;
+  gap: 0.1rem;
+  margin-top: 0.4rem;
+}
 
-  [aria-checked="true"] > & {
-    box-shadow:
-      0 0 0 2px var(--global-bg-color),
-      0 0 0 4px var(--global-text-color);
+.coastal-look-window {
+  --px: 4px;
+  display: block;
+  justify-self: center;
+  max-width: 100%;
+  line-height: 0;
+  // Until the first picture arrives, the window is a breath of ink in its own shape.
+  background: var(--panel-fill, color-mix(in srgb, var(--global-text-color) 6%, transparent));
+  // Two steps of one art pixel at each corner: a rounded corner drawn in pixels.
+  clip-path: polygon(
+    0 calc(var(--px) * 2),
+    var(--px) calc(var(--px) * 2),
+    var(--px) var(--px),
+    calc(var(--px) * 2) var(--px),
+    calc(var(--px) * 2) 0,
+    calc(100% - var(--px) * 2) 0,
+    calc(100% - var(--px) * 2) var(--px),
+    calc(100% - var(--px)) var(--px),
+    calc(100% - var(--px)) calc(var(--px) * 2),
+    100% calc(var(--px) * 2),
+    100% calc(100% - var(--px) * 2),
+    calc(100% - var(--px)) calc(100% - var(--px) * 2),
+    calc(100% - var(--px)) calc(100% - var(--px)),
+    calc(100% - var(--px) * 2) calc(100% - var(--px)),
+    calc(100% - var(--px) * 2) 100%,
+    calc(var(--px) * 2) 100%,
+    calc(var(--px) * 2) calc(100% - var(--px)),
+    var(--px) calc(100% - var(--px)),
+    var(--px) calc(100% - var(--px) * 2),
+    0 calc(100% - var(--px) * 2)
+  );
+}
+
+.coastal-look-pixels {
+  display: block;
+  width: 352px;
+  max-width: 100%;
+  height: 108px;
+  image-rendering: pixelated;
+}
+
+.coastal-look-slider {
+  --u: 0;
+  --inset: 0.8rem;
+  position: relative;
+  display: block;
+  height: 2.75rem;
+  touch-action: pan-y;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.coastal-look-rail {
+  position: absolute;
+  top: 50%;
+  right: var(--inset);
+  left: var(--inset);
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--global-text-color) 26%, transparent);
+}
+
+// Each detent is a pixel, a little softened, on whole pixels so it stays crisp.
+.coastal-look-stop {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--at, 0));
+  left: round(calc(var(--inset) + (100% - 2 * var(--inset)) * var(--at, 0)), 1px);
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--global-text-color) 62%, transparent);
+}
+
+// The thumb: a bead of the panel's sheet ringed in its ink. The ring is a border, so looks that take
+// shadows away keep it. Presses go through it to the track (and to the detent beneath it).
+.coastal-look-thumb {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--u));
+  box-sizing: border-box;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: -0.6875rem 0 0 -0.6875rem;
+  border: 2px solid var(--global-text-color);
+  border-radius: 0.42rem;
+  background: var(--global-bg-color);
+  box-shadow: 0 0.15rem 0.5rem rgba(var(--global-shadow-rgb), 0.28);
+  transition: transform 140ms ease;
+
+  [data-gliding] > & {
+    transition:
+      left 180ms cubic-bezier(0.2, 0, 0, 1),
+      transform 140ms ease;
+  }
+}
+
+.coastal-look-slider:focus-visible .coastal-look-thumb {
+  outline: var(--md-lite-focus-ring, 2px solid var(--global-text-color));
+  outline-offset: 3px;
+}
+
+.coastal-look-slider:active .coastal-look-thumb {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) {
+  .coastal-look-slider:hover .coastal-look-thumb {
+    transform: scale(1.08);
   }
 }
 
 // The site colours every span with the page ink; these follow their parent instead.
-.coastal-look-name,
 .coastal-volume-value span,
 .coastal-media-line > span {
   color: inherit;
-}
-
-.coastal-look-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 // Volume: the look's waveform as a meter. Bars up to the level are solid ink, bars after it faint, and a
@@ -293,7 +449,8 @@
 @media (prefers-reduced-motion: reduce) {
   .coastal-volume-wave.is-filled,
   .coastal-volume-handle,
-  .coastal-look {
+  .coastal-look-thumb,
+  [data-gliding] > .coastal-look-thumb {
     transition: none;
   }
 }
@@ -363,7 +520,7 @@
   height: 1.16rem;
   padding: 0.13rem;
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--global-text-color) 34%, transparent);
+  background: color-mix(in srgb, var(--global-text-color) 56%, transparent);
   &::before {
     content: "";
     height: 0.9rem;
@@ -422,7 +579,7 @@
     max-width: calc(100% - 4.3rem);
   }
 }
-html[data-motion="paused"] :is(.coastal-volume-wave, .coastal-volume-handle, .coastal-look) {
+html[data-motion="paused"] :is(.coastal-volume-wave, .coastal-volume-handle, .coastal-look-thumb) {
   transition: none;
 }
 // Forced colours: the native range and plain outlines carry the controls.
@@ -435,9 +592,13 @@ html[data-motion="paused"] :is(.coastal-volume-wave, .coastal-volume-handle, .co
   .coastal-volume-handle {
     visibility: hidden;
   }
-  .coastal-look[aria-checked="true"] .coastal-look-picture {
-    outline: 3px solid Highlight;
-    outline-offset: 2px;
+  .coastal-look-rail,
+  .coastal-look-stop {
+    background: CanvasText;
+  }
+  .coastal-look-thumb {
+    border-color: Highlight;
+    background: Canvas;
   }
 }
 

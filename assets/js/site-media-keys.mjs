@@ -23,24 +23,54 @@ export function volumeText(percent) {
   return percent <= 0 ? "Off" : percent + "%";
 }
 
-// A radio group: arrows move and select, wrapping at the ends; Home and End go to the first and last.
-// Left and Right follow reading order; Up and Down move by a row of `columns` when the group is a grid.
-export function radioAfterKey(index, key, count, columns = count) {
-  const wrap = (i) => (i + count) % count;
-  switch (key) {
-    case "ArrowLeft":
-      return wrap(index - 1);
-    case "ArrowRight":
-      return wrap(index + 1);
-    case "ArrowUp":
-      return columns < count ? wrap(index - columns) : wrap(index - 1);
-    case "ArrowDown":
-      return columns < count ? wrap(index + columns) : wrap(index + 1);
-    case "Home":
-      return 0;
-    case "End":
-      return count - 1;
-    default:
-      return null;
-  }
+// The Style slider: Left/Down and Right/Up move one look, and so do Page Down and Page Up; Home and
+// End go to the first and last. It stops at the ends rather than wrapping, as a slider does. Any
+// other key returns null and is left to the browser.
+const stopKeys = { ArrowLeft: -1, ArrowDown: -1, PageDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 1 };
+export function stopAfterKey(index, key, count) {
+  if (count < 1) return null;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  if (!(key in stopKeys)) return null;
+  return Math.min(count - 1, Math.max(0, index + stopKeys[key]));
+}
+
+// Where a pointer `x` px along the track falls, in stops (fractional between two). `first` and
+// `last` are the x of the first and last detent; outside them it holds at the ends.
+export function trackPosition(x, first, last, count) {
+  if (count < 2 || last <= first) return 0;
+  return Math.min(1, Math.max(0, (x - first) / (last - first))) * (count - 1);
+}
+
+// The stop a position settles on.
+export function nearestStop(position, count) {
+  return Math.min(count - 1, Math.max(0, Math.round(position)));
+}
+
+// The volume pulses with the music while it plays. `pulseDepth` is how far the filled bars swell on a
+// beat: a breath at 10% (under 2%), a clear beat at 100% (16%). Louder also follows the music more
+// tightly: `pulseTimes` gives the envelope's rise and fall in seconds.
+export function pulseDepth(percent) {
+  const level = Math.min(1, Math.max(0, percent / 100));
+  return level <= 0 ? 0 : 0.012 + 0.148 * level ** 1.5;
+}
+export function pulseTimes(percent) {
+  const level = Math.min(1, Math.max(0, percent / 100));
+  return { rise: 0.14 - 0.08 * level, fall: 0.5 - 0.22 * level };
+}
+// One step of an envelope that rises in `rise` seconds and falls in `fall`: it never jumps.
+export function follow(previous, target, seconds, rise, fall) {
+  const time = target > previous ? rise : fall;
+  return previous + (target - previous) * (1 - Math.exp(-seconds / Math.max(1e-3, time)));
+}
+// How loud the music is now against its recent loudest, from 0 to 1, with the quiet floor taken away
+// so the swell comes on the notes.
+export function pulseTarget(level, peak) {
+  if (!(peak > 1e-4) || !(level > 0)) return 0;
+  return Math.min(1, Math.max(0, (level / peak - 0.3) / 0.7));
+}
+// Without a level to read (no Web Audio), a soft beat at the house pieces' tempo.
+export function tempoPulse(seconds, bpm = 96) {
+  const phase = (seconds * bpm) / 60;
+  return (0.5 + 0.5 * Math.cos(2 * Math.PI * (phase - Math.floor(phase)))) ** 3;
 }

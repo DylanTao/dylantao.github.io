@@ -43,6 +43,7 @@ What a look may never change: the words, the reading order, what is a link, wher
 | Loading          | How something arrives while it loads                                                            |
 | The 3D home      | The rules its shaders follow, and what is weak today                                            |
 | Night            | What the evening hour does to all of the above                                                  |
+| Chooser picture  | Its small pixel picture of the house view for the panel's Style slider (`look-pixels.mjs`)      |
 
 ## The six
 
@@ -176,7 +177,7 @@ How one is chosen: fetch the candidates into a folder on the PC, set the real ho
 
 He asked for "smoptth when tranisiton". The rules:
 
-1. **Prepare, then apply.** A look's fonts and textures are fetched before it is applied (on hover or focus of its picture in the chooser, at the latest on click), so nothing pops in afterwards.
+1. **Prepare, then apply.** A look's fonts and textures are fetched before it is applied (when the pointer or the thumb rests on its detent in the chooser for 150 ms, at the latest when the thumb settles), so nothing pops in afterwards.
 2. **One fade.** The page changes inside one view transition of about a quarter of a second where the browser has it, and the 3D home's own dissolve is part of that same moment, not a second one after it.
 3. **Nothing jumps.** Changing look must not move text by more than a few pixels: each look's display face is fitted to the default's size and line height.
 4. **No hard colour edge at any time** during or after the change (the December 6 rule, W16).
@@ -197,7 +198,7 @@ He asked for "smoptth when tranisiton". The rules:
 | Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)            |
 | A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))   |
 | The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                              |
-| The chooser shows and names all six                                  | Being built (`work/look-doorway-20261207`)                         |
+| The chooser: a slider, a pixel picture and the name of each look     | Built December 7 (`work/panel-chooser-20261207`)                   |
 | Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)          |
 | A typeface per look                                                  | Not started: needs font files, which need his yes to download      |
 | Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each |

@@ -239,7 +239,7 @@ $chalk: "%23d4d4d4";
       linear-gradient(to right, rgb(0 0 0 / 0.25), #000 6px, #000 calc(100% - 6px), rgb(0 0 0 / 0.25)),
       linear-gradient(to bottom, rgb(0 0 0 / 0.25), #000 6px, #000 calc(100% - 6px), rgb(0 0 0 / 0.25));
     --look-picture-filter: brightness(0.74) contrast(0.96);
-    .theme-menu .coastal-look-picture {
+    .theme-menu .coastal-look-pixels {
       filter: brightness(0.74);
     }
     .theme-menu[popover] {
@@ -440,6 +440,15 @@ $chalk: "%23d4d4d4";
   .theme-stops .theme-option[data-theme-mode-option].is-active {
     background-color: transparent;
     background-image: var(--look-chosen-fill);
+
+    // The hour's name stands in a break in the cross-hatch, as a draughtsman stops hatching short of
+    // an inscription, so its letters sit on the bare tone of the chosen stop. By night the chalk lines
+    // under them had brought "Evening" down to 3.4:1.
+    > span {
+      margin: -0.15em -0.25em;
+      padding: 0.15em 0.25em;
+      background-color: var(--md-lite-tonal);
+    }
   }
   .theme-menu :is(.sun-arc-now, .coastal-play) {
     border-style: solid;
@@ -448,32 +457,47 @@ $chalk: "%23d4d4d4";
     background-color: transparent;
   }
 
-  // The style chooser: six pictures, each a study on the paper. In grey the pictures differ by
-  // texture (dots, flat steps, hatch, strokes, glow), so the names carry the choice: full ink, and
-  // the chosen one is bold, underlined by a doubled line, its picture framed by a doubled pencil line.
-  .coastal-look {
-    border-radius: 0.12rem;
-    color: var(--global-text-color);
-    &:hover {
-      background: var(--look-hover-fill);
-    }
-    &[aria-checked="true"] {
-      background: transparent;
-      .coastal-look-name {
-        text-decoration: underline double var(--look-ink);
-        text-decoration-thickness: 1px;
-        text-underline-offset: 0.22em;
-      }
-    }
+  // The style chooser: the pixel picture is a study on the paper in a doubled pencil frame, the track
+  // is a ruled line with a drafter's tick at each look, and the thumb is a small drawn box, hatched
+  // when hovered and cross-hatched while held. In grey the pictures differ by texture (dots, flat
+  // steps, hatch, strokes, glow), so the name in the Style line carries the choice.
+  .coastal-look-window {
+    clip-path: none;
+    outline: 3px double var(--look-ink);
+    outline-offset: 2px;
   }
-  .coastal-look-picture {
+  .coastal-look-rail {
+    height: 1px;
+    margin-top: 0;
     border-radius: 0;
-    outline: 1px solid var(--look-line-soft);
-    outline-offset: 0;
-    [aria-checked="true"] > & {
-      outline: 3px double var(--look-ink);
-      outline-offset: 2px;
-    }
+    background: var(--look-line);
+  }
+  .coastal-look-stop {
+    width: 1px;
+    height: 9px;
+    margin: -4px 0 0;
+    border-radius: 0;
+    background: var(--look-ink);
+  }
+  .coastal-look-thumb {
+    border-style: solid;
+    border-radius: 0.12rem;
+    border-image: var(--look-edge-control);
+    background-color: var(--global-card-bg-color);
+  }
+  .coastal-look-slider:hover .coastal-look-thumb {
+    background-image: var(--look-hover-fill);
+  }
+  .coastal-look-slider:active .coastal-look-thumb {
+    background-image: var(--look-chosen-fill);
+  }
+  // The kit draws focus around every focused element; here it goes round the thumb, not the track.
+  .coastal-look-slider:focus-visible {
+    outline: none;
+  }
+  .coastal-look-slider:focus-visible .coastal-look-thumb {
+    outline: 4px double var(--look-ink);
+    outline-offset: 2px;
   }
   // Volume: bars drawn in graphite up to the level, faint pencil after it, a ruled handle.
   .coastal-volume-handle {

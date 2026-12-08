@@ -76,18 +76,19 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   const player = await openPanel(page);
   const panel = page.locator("[data-theme-menu]:visible").first();
   const effects = panel.locator("[data-effects-toggle]");
-  const styles = panel.getByRole("radiogroup", { name: "Style" });
-  const style = (name) => styles.getByRole("radio", { name });
+  const style = panel.getByRole("slider", { name: "Style" });
   const volume = panel.getByRole("slider", { name: "Music and sound volume" });
   await expect(player).toHaveAccessibleName("Play music");
   await expect(player).toHaveAttribute("aria-pressed", "false");
   await expect(effects).toHaveAttribute("aria-checked", "true");
-  await expect(styles.getByRole("radio")).toHaveCount(6);
-  await expect(style("Photoreal")).toHaveAttribute("aria-checked", "true");
-  await expect(style("Photoreal")).toHaveAttribute("tabindex", "0");
-  await expect(style("Cosmic cel")).toHaveAttribute("tabindex", "-1");
-  await expect(style("Thermal print")).toHaveAttribute("aria-posinset", "6");
-  await expect(style("Thermal print")).toHaveAttribute("aria-setsize", "6");
+  // Style: a slider with one detent per look, named by the look under the thumb.
+  await expect(panel.locator("[data-look-stop]")).toHaveCount(6);
+  await expect(style).toHaveAttribute("tabindex", "0");
+  await expect(style).toHaveAttribute("aria-valuemin", "0");
+  await expect(style).toHaveAttribute("aria-valuemax", "5");
+  await expect(style).toHaveAttribute("aria-valuenow", "0");
+  await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
+  await expect(panel.locator("[data-art-name]")).toHaveText("Photoreal");
   await expect.poll(async () => (await evidence(page)).context).toBe("running");
   await expect.poll(async () => (await evidence(page)).gestures?.cues.latch).toBeGreaterThan(0);
   expect(await contexts(page)).toBe(1);
@@ -110,25 +111,31 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect(volume).toHaveAttribute("aria-valuetext", "35%");
   await page.evaluate(() => window.siteSound.setVolume(1));
 
-  // Style: one tab stop; arrows move and choose.
-  await style("Photoreal").focus();
+  // Style: one tab stop; an arrow moves one look, the name follows at once, and the look itself is
+  // applied when the keys rest (300 ms).
+  await style.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(async () => (await evidence(page)).gestures?.cues.detent).toBeGreaterThan(0);
-  await expect(style("Cosmic cel")).toHaveAttribute("aria-checked", "true");
-  await expect(style("Cosmic cel")).toBeFocused();
+  await expect(style).toHaveAttribute("aria-valuetext", "Cosmic cel");
+  await expect(panel.locator("[data-art-name]")).toHaveText("Cosmic cel");
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "cosmic");
+  await expect(style).toBeFocused();
   expect(await evidence(page)).toMatchObject({ musicOn: false, effectsOn: true, coastal: { theme: null, cached: [] } });
   expect(recordings).toEqual([]);
 
   await page.keyboard.press("Home");
-  await expect(style("Photoreal")).toHaveAttribute("aria-checked", "true");
+  await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "realistic");
   await player.click();
   await expect(player).toHaveAccessibleName("Pause music");
   await expect(player).toHaveAttribute("aria-pressed", "true");
   await expect.poll(async () => (await evidence(page)).coastal?.theme).toBe("realistic");
   expect(recordings).toContain("/assets/audio/coastal-score/realistic.mp3");
 
-  await style("Graphite noir").click();
-  await expect(style("Graphite noir")).toHaveAttribute("aria-checked", "true");
+  // A click on a detent chooses that look.
+  await panel.locator('[data-look-stop="pencil"]').click();
+  await expect(style).toHaveAttribute("aria-valuetext", "Graphite noir");
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
   await expect(panel.locator("[data-art-piece]")).toHaveText("All the Windows Open");
   await expect.poll(async () => (await evidence(page)).coastal?.theme).toBe("all-the-windows-open");
   expect(recordings).toContain("/assets/audio/desk-records/all-the-windows-open.mp3");

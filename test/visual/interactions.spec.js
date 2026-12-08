@@ -617,10 +617,10 @@ test("mobile navbar can expand/collapse", async ({ page }, testInfo) => {
   await themeToggle.click();
   await expect(page.locator("#theme-menu")).toBeVisible();
   await expect(nav).not.toHaveClass(/show/);
-  // The Style chooser is a radio group of six named pictures; a tap chooses one.
-  const art = page.locator("#theme-menu [data-look-picker]").getByRole("radio", { name: "Graphite noir" });
-  await art.tap();
-  await expect(art).toHaveAttribute("aria-checked", "true");
+  // The Style chooser is a slider with a detent per look; a tap on a detent chooses that look.
+  const style = page.locator("#theme-menu").getByRole("slider", { name: "Style" });
+  await page.locator('#theme-menu [data-look-stop="pencil"]').tap();
+  await expect(style).toHaveAttribute("aria-valuetext", "Graphite noir");
   await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
   await expect(page.locator("#theme-menu [data-art-piece]")).toHaveText("All the Windows Open");
   const volume = page.locator("#theme-menu [data-volume-slider]");

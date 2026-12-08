@@ -32,8 +32,8 @@ test("house film: the first view from the entrance includes the planted coast", 
     await page.goto(publicRouteUrl("/?scene-lab=1"), { waitUntil: "domcontentloaded" });
     const appearance = page.locator(".theme-mode-control-nav");
     await appearance.locator("[data-theme-toggle]").click();
-    await appearance.getByRole("slider", { name: "Art style" }).press("End");
-    await appearance.getByRole("slider", { name: "Art style" }).press("Escape");
+    await appearance.getByRole("slider", { name: "Style" }).press("End");
+    await appearance.getByRole("slider", { name: "Style" }).press("Escape");
     await page.locator('[data-home-desk-mode="3d"]').click();
     await host.scrollIntoViewIfNeeded();
     await expect(host).toHaveAttribute("data-scene-state", "ready", { timeout: readyTimeout });
@@ -41,7 +41,7 @@ test("house film: the first view from the entrance includes the planted coast", 
     await page.locator("[data-world-fullscreen]").click();
     const dock = page.locator("[data-world-media-dock]");
     await dock.locator("[data-theme-toggle]").click();
-    const style = dock.getByRole("slider", { name: "Art style" });
+    const style = dock.getByRole("slider", { name: "Style" });
     await style.press("Home");
     await expect(host).toHaveAttribute("data-drawing", "realistic");
     await style.press("Escape");

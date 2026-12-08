@@ -80,15 +80,16 @@
     </div>
     <div class="coastal-media" data-site-media>
       {% comment %}
-        Style: the six looks as small pictures of the same view, named, in a radio group (one tab stop,
-        arrows move and choose). assets/js/site-media.mjs fills the options from window.siteArt.worlds,
-        so a rename there renames them here. Volume: the look's own music drawn as a waveform whose
-        filled part is the level, with a slim handle; the native range underneath keeps touch, keyboard
-        and speech input.
+        Style: a slider with one detent per look under a small pixel picture of the same view drawn in
+        the look under the thumb; the look's name stands in the Style line. assets/js/site-media.mjs
+        builds it from window.siteArt.worlds, so a rename there renames it here, and draws the pictures
+        with assets/js/look-pixels.mjs. Volume: the look's own music drawn as a waveform whose filled
+        part is the level, with a slim handle; the native range underneath keeps touch, keyboard and
+        speech input.
       {% endcomment %}
       <div class="coastal-media-row coastal-looks" data-look-row>
         <span class="coastal-media-line"><span id="{{ theme_control_id }}-look-label">Style</span> <strong data-art-name>Photoreal</strong></span>
-        <div class="coastal-looks-grid" role="radiogroup" aria-labelledby="{{ theme_control_id }}-look-label" data-look-picker></div>
+        <div class="coastal-look-chooser" data-look-picker></div>
       </div>
       <label class="coastal-media-row" data-volume-row>
         <span class="coastal-media-line"
