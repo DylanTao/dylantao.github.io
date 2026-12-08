@@ -302,6 +302,8 @@ So he does not have to say it twice. Dated; newest last. The list above says whe
 
   Read as: round one of the rewrite (N2, merged that morning as `11aa1c8a1`) is not there yet in three things at once, the layout, the content and the telling, and Don Norman's writing is again the bar, as on December 7 (“both clear and also great to read”). The study of the page at his window size, the design and a full draft of the words are in the brief on the PC (`tools/notes/post-norman-brief-20261208.md`); the lessons from Norman are in `WEBSITE_DESIGN_HEURISTICS.md` under Blog Voice. Two things are still his to give: a real moment to open the “why” with, and the title.
 
+- **December 8, afternoon (recorded by the integrator, not his words):** the framing fix is merged: the 3D home opens on Sirui whole at every stop of his day, and the time panel says Night and Before dawn in the small hours (F5, F9 in [todo.md](todo.md)). The build machine's red "Integration tests" since 10:54 AM came from measuring the first-scene credit from CRLF files on this PC; both sides are now measured from LF text (F15). Three visual cases still fail there and are with the triage builder (F16).
+
 ## Sixth round (November 15 to 16)
 
 Sirui judged the cartoon's colour ("lame, not vivid and boring") and the sound ("okish", minor places, backlog), asked for Tzu-Mao Li's novelty slides in a blog post, and set a new bar with outside references and a direction for music. His words are in the section above; the references are in the notebook card "The bar, November 15".
