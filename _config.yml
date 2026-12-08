@@ -124,11 +124,11 @@ max_width: 930px
 # see https://schema.org/docs/faq.html for more information
 serve_og_meta: true # Include Open Graph meta tags in the HTML head
 serve_schema_org: true # Include Schema.org in the HTML head
-og_image: /assets/img/sirui_pic.jpg # The site-wide (default for all links) Open Graph preview image
-og_image_width: 2242
-og_image_height: 2146
-og_image_alt: Portrait of Sirui Tao # alt text for the site-wide og_image; pages with their own image use og_image_alt or their title
-person_image: /assets/img/sirui_pic.jpg
+og_image: /assets/img/share/site-1200x630.jpg # The site-wide (default for all links) Open Graph preview image; made with bin/make_share_card.cjs (template looks)
+og_image_width: 1200
+og_image_height: 630
+og_image_alt: Sirui Tao's cliff house drawn six ways, side by side, under his name and the line Making AI tools that sharpen design judgment. # alt text for the site-wide og_image; pages with their own image use og_image_alt or their title
+person_image: /assets/img/sirui_pic.jpg # the portrait for schema.org Person; without it, Person would fall back to og_image (the share card)
 person_job_title: HCI Researcher and Cognitive Science Ph.D. Student
 profile_works_for:
   "@type": Organization
