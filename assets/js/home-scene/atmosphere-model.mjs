@@ -28,8 +28,9 @@ export const ATMOSPHERE = Object.freeze({
   mieScaleHeight: 1.2,
   // Marine aerosol: a forward lobe a little broader than the reference's 0.8.
   mieG: 0.76,
-  // Chappuis-band ozone absorption (Hillaire's values), a tent from 10 km to 40 km peaking at 25 km.
-  ozoneAbsorption: [0.65e-3, 1.881e-3, 0.085e-3],
+  // Chappuis ozone (10-40 km tent). Hillaire's (0.65, 1.881, 0.085)e-3 sample 680/550/440 nm; weighted
+  // by the CIE 1931 functions into linear sRGB the band gives 1.28, 0.95, 0.02 of the 550 nm value.
+  ozoneAbsorption: [2.4e-3, 1.79e-3, 0.03e-3],
   ozoneCenter: 25,
   ozoneHalfWidth: 15,
   // The Pacific below: dark water, about 6 % albedo for diffuse light.
@@ -288,11 +289,12 @@ export function sampleMultipleScattering(table, r, muSun, a = ATMOSPHERE) {
 }
 
 let cpuTables = null;
-// The CPU's tables, built once on first use (about 10 ms): enough for the light colours and the tests.
+// The CPU's tables, built once (about 60 ms). Twilight's sky is mostly multiple scattering: 24 columns
+// and 16 directions put -12 degrees three times too bright, with kinks near -14.
 export function atmosphereTables() {
   if (!cpuTables) {
     const transmittance = buildTransmittanceTable();
-    cpuTables = { transmittance, multiple: buildMultipleScatteringTable(transmittance) };
+    cpuTables = { transmittance, multiple: buildMultipleScatteringTable(transmittance, 40, 8, 8, ATMOSPHERE, 12) };
   }
   return cpuTables;
 }
@@ -470,37 +472,188 @@ export function fogNoiseVolume(size = 32, seed = 7) {
 // ── Light for the scene ─────────────────────────────────────────────────────────────────────────
 const luminance = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
-// The eye adapts as the light fails. Without it a fixed exposure turns civil twilight black; with
-// full adaptation the evening would look like noon. This gain lifts natural light (sun, sky, haze,
-// moon and stars) by a stop at sunrise and sunset, easing to none by 20 degrees, about 5.4 stops
-// three degrees after sunset, 6.6 at the end of civil twilight and 9.1 by nautical dusk, leaving the
-// house's lamps at their authored brightness, so the blue hour reads as dusk with the lamps glowing. The stops follow the fall of twilight's sky luminance less
-// two to three stops, a photographer's bracketing rather than a full photopic adaptation.
-// Below the horizon the lift is taken from the model itself: the zenith, as the eye sees it, darkens
-// by a steady 0.42 stop for each degree the sun sinks, so twilight never brightens on its way down.
-let twilightStops = null;
-function twilightLift(depression) {
-  if (!twilightStops) {
-    const zenith = (h) => luminance(skyRadiance([0, 1, 0], [-0.22 * Math.cos(h * DEG), Math.sin(h * DEG), -0.97 * Math.cos(h * DEG)])),
-      reference = zenith(0);
-    let lift = 0;
-    twilightStops = Array.from({ length: 13 }, (_, i) => (lift = Math.max(lift, Math.log2(reference / Math.max(zenith(-i), 1e-12)) - 0.42 * i)));
-  }
-  const d = Math.min(12, Math.max(0, depression)),
-    i = Math.min(11, Math.floor(d));
-  return twilightStops[i] + (twilightStops[i + 1] - twilightStops[i]) * (d - i);
+// The sky in rings (skyLighting): six elevation bands, eight azimuths from the sun's; radiance per
+// unit solar illuminance, [band][azimuth].
+export const SKY_BANDS = Object.freeze(
+  (() => {
+    const centres = [3, 12, 25, 40, 58, 78].map((e) => e * DEG),
+      edges = [0, 7.5, 18, 32, 49, 68, 90].map((e) => e * DEG);
+    return centres.map((elevation, i) => ({
+      elevation,
+      solidAngle: 2 * PI * (Math.sin(edges[i + 1]) - Math.sin(edges[i])),
+      cosine: (Math.sin(edges[i + 1]) ** 2 - Math.sin(edges[i]) ** 2) / 2 / (Math.sin(edges[i + 1]) - Math.sin(edges[i])),
+    }));
+  })()
+);
+export function skyRings(sun, tables = atmosphereTables(), steps = 24) {
+  const azimuth = Math.atan2(sun[2], sun[0]);
+  return SKY_BANDS.map(({ elevation }) =>
+    Array.from({ length: 8 }, (_, k) => {
+      const a = azimuth + (k * PI) / 4;
+      return {
+        azimuth: a,
+        radiance: skyRadiance([Math.cos(elevation) * Math.cos(a), Math.sin(elevation), Math.cos(elevation) * Math.sin(a)], sun, { tables, steps }),
+      };
+    })
+  );
 }
-// The lift stops at 9.3 stops: past nautical dusk the CPU table's twilight is too coarse to follow
-// (it overshot to 12 stops and brightened the sky after 18:45), and the authored night has taken over.
-export function adaptationGain(sunAltitude) {
-  const h = sunAltitude / DEG;
-  if (h >= 20) return 1;
-  return 2 ** (h >= 0 ? (1 - h / 20) ** 2 : Math.min(9.3, 1 + twilightLift(-h)));
+export function ringIrradiance(rings) {
+  const out = [0, 0, 0];
+  rings.forEach((ring, i) => {
+    const { solidAngle, cosine } = SKY_BANDS[i];
+    for (const { radiance } of ring) for (let c = 0; c < 3; c++) out[c] += (radiance[c] * solidAngle * cosine) / ring.length;
+  });
+  return out;
 }
 
-// The night sky that remains once twilight is gone: authored, not physical (a moonless night is
-// a million times darker than day), about as bright as the house's former night sky so the cliff and
-// the sea stay legible. A moonlit night is a little bluer and brighter.
+// ── The scene's sky as its lights see it ────────────────────────────────────────────────────────
+// The probe field lights every surface from a sky the same all round, mix(horizon, zenith, y^0.45)
+// over a ground colour; probeSky fixes those colours from the rings (per unit solar illuminance).
+export const PROBE_BASIS = Object.freeze(
+  (() => {
+    let level0 = 0,
+      level1 = 0;
+    SKY_BANDS.forEach(({ elevation, solidAngle, cosine }) => {
+      const basis = Math.sin(elevation) ** 0.45;
+      level0 += (1 - basis) * solidAngle * cosine;
+      level1 += basis * solidAngle * cosine;
+    });
+    // West-facing wall integrals (exact) and its ground's (pi / 2).
+    return { level: [level0, level1], wall: [0.5711, 0.9997], wallGround: PI / 2 };
+  })()
+);
+export const GROUND_ALBEDO = [0.21, 0.17, 0.13];
+export function probeSky(rings) {
+  const level = ringIrradiance(rings),
+    band = [0, 0, 0],
+    wall = [0, 0, 0];
+  let weights = 0;
+  for (const { azimuth, radiance } of rings[0]) {
+    const weight = 0.08 + Math.max(0, -Math.sin(azimuth));
+    for (let c = 0; c < 3; c++) band[c] += radiance[c] * weight;
+    weights += weight;
+  }
+  // Horizon: the west-weighted 3-degree band's brightness in the colour a west-facing wall sees (rose
+  // at sunset, lavender in civil twilight, cool at dawn).
+  rings.forEach((ring, i) => {
+    const { elevation, solidAngle } = SKY_BANDS[i];
+    for (const { azimuth, radiance } of ring) {
+      const weight = (Math.cos(elevation) * Math.max(0, -Math.sin(azimuth)) * solidAngle) / ring.length;
+      for (let c = 0; c < 3; c++) wall[c] += radiance[c] * weight;
+    }
+  });
+  const scale = luminance(band) / weights / Math.max(luminance(wall), 1e-30),
+    horizon = wall.map((v) => v * scale);
+  // Zenith: solved so level surfaces get the true irradiance, never below the sky overhead.
+  const [h0, h1] = PROBE_BASIS.level,
+    overhead = rings[rings.length - 1].reduce((sum, { radiance }) => sum.map((v, c) => v + radiance[c] / rings[rings.length - 1].length), [0, 0, 0]),
+    zenith = level.map((e, c) => Math.max(overhead[c], (e - horizon[c] * h0) / h1));
+  return { level, horizon, zenith };
+}
+// Probe sky (and sun) light on a level surface and a west-facing wall (luminance).
+export function probeMeters(horizon, zenith, sunLevel = 0, sunWall = 0) {
+  const [h0, h1] = PROBE_BASIS.level,
+    [w0, w1] = PROBE_BASIS.wall,
+    level = h0 * horizon + h1 * zenith + sunLevel,
+    groundRadiance = (0.17 * level) / PI;
+  return { level, wall: w0 * horizon + w1 * zenith + groundRadiance * PROBE_BASIS.wallGround + sunWall };
+}
+
+// ── The eye's adaptation (the scene's exposure for natural light) ───────────────────────────────
+// An eye opens up as the light fails, by part of the fall. After sunset a west-facing cliff and level
+// ground part ways (the western glow outlasts the sky overhead, then dies into the night's even
+// light), so a gain metered on either one brightens the other. The gain is built from the clear sky a
+// half step at a time down the sun's elevation, for every bearing the sun sets at over the year: each
+// step it grows by (1 - shownShare) of the fewest stops either surface fell, so neither can brighten.
+// shownShare, the part of each stop's fall the picture keeps: 0.75 by day; easing to 0.2 at sunset;
+// to 0.08 by the end of civil twilight and on (twelve stops of fall shown as about one: a bright
+// western sky over a softly lit cliff, then a clear night). NIGHT_ILLUMINANCE is airglow, starlight
+// and the suburbs' glow, about 8 millilux. Building the curve takes some 900 sky evaluations, so
+// EXPOSURE_CURVE holds it (log2 gain, each half degree from +20 to
+// -19); test/atmosphere.test.mjs rebuilds it and checks that it agrees.
+export const NIGHT_ILLUMINANCE = 6e-8;
+// Full moon at the zenith outside the air: about 0.27 lux.
+export const MOON_ILLUMINANCE = 2.1e-6;
+export const EXPOSURE_TOP = 20;
+export const EXPOSURE_STEP = 0.5;
+export const EXPOSURE_BOTTOM = -19;
+export function shownShare(elevationDegrees) {
+  const h = elevationDegrees;
+  if (h >= 10) return 0.75;
+  if (h >= 0) return 0.2 + 0.55 * smooth(0, 10, h);
+  if (h >= -6) return 0.2 - 0.12 * smooth(0, -6, h);
+  return 0.08;
+}
+// Both meters for a sun at an elevation (degrees) and bearing north of west (radians), night included.
+export function clearMeters(elevationDegrees, tables = atmosphereTables(), steps = 24, bearing = -0.22) {
+  const h = elevationDegrees * DEG,
+    sun = [Math.sin(bearing) * Math.cos(h), Math.sin(h), -Math.cos(bearing) * Math.cos(h)],
+    probe = probeSky(skyRings(sun, tables, steps)),
+    night = nightSky(0, 0),
+    nightScale = NIGHT_ILLUMINANCE / probeMeters(luminance(night.horizon), luminance(night.zenith)).level,
+    t = luminance(transmittanceToTop(a0(), sun[1], ATMOSPHERE, 60));
+  return probeMeters(
+    luminance(probe.horizon) + luminance(night.horizon) * nightScale,
+    luminance(probe.zenith) + luminance(night.zenith) * nightScale,
+    t * Math.max(0, sun[1]),
+    t * Math.max(0, -sun[2])
+  );
+}
+export function deriveExposureCurve(tables = atmosphereTables(), steps = 24) {
+  const stops = [];
+  let gain = 0,
+    previous = null;
+  // Bearings span the year's sunsets; half steps keep it true within a step.
+  const bearings = [-0.5, -0.25, 0, 0.4, 0.8],
+    half = EXPOSURE_STEP / 2;
+  for (let k = 0, h = EXPOSURE_TOP; h >= EXPOSURE_BOTTOM - 1e-9; k++, h -= half) {
+    const now = bearings.map((bearing) => clearMeters(h, tables, steps, bearing));
+    if (previous) {
+      const fall = Math.min(...now.map((m, b) => Math.min(Math.log2(previous[b].level / m.level), Math.log2(previous[b].wall / m.wall))));
+      gain += (1 - shownShare(h + half / 2)) * Math.max(0, fall);
+    }
+    if (k % 2 === 0) {
+      stops.push(+gain.toFixed(3));
+    }
+    previous = now;
+  }
+  return { stops };
+}
+// prettier-ignore
+export const EXPOSURE_CURVE = Object.freeze({
+  stops: [0, 0.002, 0.004, 0.006, 0.009, 0.011, 0.014, 0.017, 0.021, 0.025, 0.029, 0.033, 0.038, 0.044, 0.05, 0.056, 0.064, 0.072, 0.08, 0.09, 0.101, 0.114, 0.128, 0.145, 0.165, 0.19, 0.221, 0.259, 0.306, 0.363, 0.434, 0.52, 0.627, 0.756, 0.915, 1.108, 1.341, 1.619, 1.95, 2.332, 2.76, 3.202, 3.624, 4.015, 4.435, 4.859, 5.307, 5.754, 6.225, 6.757, 7.268, 7.775, 8.324, 8.904, 9.423, 9.942, 10.479, 11.062, 11.606, 12.139, 12.694, 13.279, 13.927, 14.505, 15.052, 15.591, 16.104, 16.569, 16.937, 17.213, 17.337, 17.466, 17.52, 17.544, 17.56, 17.563, 17.564, 17.566, 17.567],
+});
+// Gain for a sun altitude (radians), monotone cubic between the steps (Fritsch-Carlson): a straight
+// line would outrun the light within a step.
+export function adaptationGain(sunAltitude, curve = EXPOSURE_CURVE) {
+  const { stops } = curve,
+    x = clamp((EXPOSURE_TOP - sunAltitude / DEG) / EXPOSURE_STEP, 0, stops.length - 1),
+    i = Math.min(stops.length - 2, Math.floor(x));
+  const slope = (k) => {
+    if (k <= 0 || k >= stops.length - 1) return 0;
+    const a = stops[k] - stops[k - 1],
+      b = stops[k + 1] - stops[k];
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  };
+  const t = x - i,
+    d = stops[i + 1] - stops[i];
+  return 2 ** (stops[i] + t * t * (3 - 2 * t) * d + t * (1 - t) * ((1 - t) * slope(i) - t * slope(i + 1)));
+}
+// Phase law (Allen: 0.026 mag per degree plus a quartic term); a half moon is a tenth of full.
+export function moonPhaseBrightness(illumination) {
+  const phase = Math.acos(clamp(2 * illumination - 1, -1, 1)) / DEG;
+  return 10 ** (-0.4 * (0.026 * phase + 4e-9 * phase ** 4));
+}
+const a0 = () => ATMOSPHERE.bottomRadius + 0.03;
+// Moon's level illuminance per unit solar: direct through the air plus the sky it lights (+17 %).
+export function moonIlluminance(moon, illumination) {
+  if (!moon || moon[1] <= 0) return 0;
+  const t = luminance(transmittanceToTop(a0(), moon[1], ATMOSPHERE, 40));
+  return MOON_ILLUMINANCE * moonPhaseBrightness(illumination) * t * moon[1] * 1.17;
+}
+
+// Night sky (airglow, stars, suburbs' glow): authored colour and spread; skyLighting scales it to
+// NIGHT_ILLUMINANCE under the same exposure. Moonlit: a little bluer and brighter.
 export function nightSky(moonUp, illumination) {
   const moon = moonUp * (0.35 + 0.65 * illumination);
   return {

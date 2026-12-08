@@ -3,8 +3,13 @@ import assert from "node:assert/strict";
 import {
   ATMOSPHERE,
   DEG,
+  EXPOSURE_CURVE,
+  PROBE_BASIS,
   SUNSET_ALTITUDE,
   adaptationGain,
+  deriveExposureCurve,
+  ringIrradiance,
+  skyRings,
   fogNoiseVolume,
   marineLayerAt,
   marineTop,
@@ -174,22 +179,85 @@ test("the scene's key light follows the sun from midday to dusk without a jump",
   assert.ok(zenith[2] / zenith[0] > horizon[2] / horizon[0]);
 });
 
-test("twilight darkens monotonically and the eye's adaptation never inverts it", () => {
-  let previousSky = Infinity,
-    previousShown = Infinity,
-    previousGain = 0;
-  for (let elevation = 10; elevation >= -12; elevation -= 1) {
-    const sun = [Math.cos(elevation * DEG) * -0.22, Math.sin(elevation * DEG), Math.cos(elevation * DEG) * -0.97],
-      zenith = luminance(skyRadiance([0, 1, 0], sun)),
-      gain = adaptationGain(elevation * DEG);
-    assert.ok(zenith < previousSky, `zenith brightened at ${elevation}`);
+test("the eye's adaptation only opens up as the sun sinks, and is none by day", () => {
+  let previousGain = 0;
+  for (let elevation = 30; elevation >= -30; elevation -= 0.25) {
+    const gain = adaptationGain(elevation * DEG);
     assert.ok(gain >= previousGain, `gain fell at ${elevation}`);
-    assert.ok(zenith * gain < previousShown * 1.05, `adapted zenith brightened at ${elevation}`);
-    previousSky = zenith;
-    previousShown = zenith * gain;
     previousGain = gain;
   }
   assert.equal(adaptationGain(25 * DEG), 1);
+});
+
+test("a full moon lifts the night, its shade about as light as a moonless night, its light short of sunset's", () => {
+  const sun = [0, -0.8, -0.6],
+    sunset = [0, 0, -1],
+    moonless = sceneLight(skyLighting({ sun }), sun).level,
+    light = skyLighting({ sun, moon: [0.3, 0.9, 0.3], moonIllumination: 1 }),
+    shade = sceneLight(light, sun).level,
+    lit = shade + light.moonLuminance * 0.9,
+    dusk = sceneLight(skyLighting({ sun: sunset }), sunset).level;
+  assert.ok(shade >= moonless * 0.9 && lit > moonless * 2 && lit < dusk, `moonless ${moonless}, shade ${shade}, lit ${lit}, sunset ${dusk}`);
+});
+
+// The light the scene's probe sky (mix(horizon, zenith, y^0.45) above a ground of 17 % albedo) puts on
+// a level surface and on a west-facing wall, with the key light, as rendered (luminance).
+function sceneLight(light, sun) {
+  const [h0, h1] = PROBE_BASIS.level,
+    [w0, w1] = PROBE_BASIS.wall,
+    level = h0 * luminance(light.horizon) + h1 * luminance(light.zenith) + light.sunLuminance * Math.max(0, sun[1]);
+  return {
+    level,
+    wall: w0 * luminance(light.horizon) + w1 * luminance(light.zenith) + (0.17 * level) / 2 + light.sunLuminance * Math.max(0, -sun[2]),
+  };
+}
+
+test("from the golden hour to the end of astronomical twilight the cliff and the ground only darken", () => {
+  for (const dateKey of ["2026-12-07", "2026-06-21"]) {
+    let previous = null;
+    for (let minute = 900; minute <= 1320; minute += 2) {
+      const daylight = coastalDaylight(dateKey, minute);
+      if (daylight.altitude > 10) continue;
+      if (daylight.altitude < -18) break;
+      const sun = apparentDirection(daylight.direction),
+        now = sceneLight(skyLighting({ sun }), sun);
+      // The CPU sky resolves the end of twilight's glow to about half a percent: where it dies in
+      // June's north-west a two-minute step can gain that much (0.006 stops), and no more.
+      if (previous) {
+        assert.ok(now.level <= previous.level * 1.005, `${dateKey} ${minute}: level light rose ${previous.level} -> ${now.level}`);
+        assert.ok(now.wall <= previous.wall * 1.005, `${dateKey} ${minute}: west wall rose ${previous.wall} -> ${now.wall}`);
+      }
+      previous = now;
+    }
+  }
+});
+
+test("the exposure curve the scene ships is the one the model gives", () => {
+  const derived = deriveExposureCurve();
+  assert.equal(derived.stops.length, EXPOSURE_CURVE.stops.length);
+  derived.stops.forEach((stops, i) =>
+    assert.ok(Math.abs(stops - EXPOSURE_CURVE.stops[i]) < 0.02, `step ${i}: ${stops} vs ${EXPOSURE_CURVE.stops[i]}`)
+  );
+});
+
+test("the clear sky's light on level ground has twilight's measured orders of magnitude", () => {
+  // Horizontal illuminance (lux) for the sun at an elevation, with a 128 000 lux sun: published
+  // clear-sky values, within a factor of two of their ranges.
+  const reference = [
+    [10, 10000, 15000],
+    [5, 4000, 6000],
+    [0, 400, 800],
+    [-6, 3, 4],
+    [-12, 0.006, 0.01],
+  ];
+  for (const [elevation, low, high] of reference) {
+    const h = elevation * DEG,
+      sun = [Math.cos(h), Math.sin(h), 0],
+      sky = luminance(ringIrradiance(skyRings(sun))),
+      direct = elevation > 0 ? luminance(transmittanceToTop(r0, Math.sin(h))) * Math.sin(h) : 0,
+      lux = (sky + direct) * 128000;
+    assert.ok(lux > low / 2 && lux < high * 2, `${elevation} degrees: ${lux.toPrecision(3)} lux`);
+  }
 });
 
 test("the moon's phase matches published lunations", () => {

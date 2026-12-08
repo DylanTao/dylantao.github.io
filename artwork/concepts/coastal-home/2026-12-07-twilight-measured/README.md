@@ -10,10 +10,18 @@
 
 ![Colour curves before](colour-curves-before.webp)
 
-After (work in progress on `work/twilight-20261207`, not yet merged):
+After, as merged:
 
 ![Colour curves after](colour-curves-after.webp)
 
+**The same twelve moments after the change**, and one dusk frame at full width. The cliff goes peach, rose, lavender-grey, blue and then night, and never climbs back:
+
+![Dusk from the sea after the change](dusk-from-the-sea-after.webp)
+
+![One dusk frame after the change](dusk-shot-after.webp)
+
 **What was learned.** The curves made the fault visible as a shape: before, the cliff's lightness falls off a step and climbs again after sunset (the old gain followed the zenith and lifted up to 9.3 stops by -9°, and the night sky was added on a ramp outside it). After, the cliff and the ground only darken as the sun goes down. The fixes were physical: ozone absorption that turns twilight skies blue, a multiple-scattering table checked against measured twilight illuminance (0.006 lux at -12° against 0.008 measured), and an exposure curve built over every sunset bearing of the year.
 
-Branch `work/twilight-20261207` (`5e4eb0f3a`, `69aa7a13c`, `a7fb84da8`), open at the time of writing. Full-size originals: `C:/dev/site-takeover-worktrees/tools/out/twilight/` (544 meter frames in `meter/dec/` and `meter/jun/`, before and after) and `C:/dev/site-takeover-worktrees/tools/out/dusk-20261207/`. The brief: `C:/dev/site-takeover-worktrees/tools/notes/twilight-brief-20261207.md`.
+**What is still weak (the director's reading at the merge, December 8).** From the sea at nautical twilight the eastern sky is darker than the rock and near black for a few minutes. A full-moon sky reads slate brown-grey, not blue. The rooms were not part of this job: in the browser the cave study's first view is nearly black from sunset through the night (mean 15 of 255, against 117 at noon; 8 at dusk before this change), because the exposure no longer lifts the scene after sunset and the lamps have not been designed for it yet. That is part two.
+
+Merged from branch `work/twilight-20261207` (`5e4eb0f3a`, `69aa7a13c`, `a7fb84da8`, `794a50c18`, `8c614f207`, `528ab2009`) on December 8. Full-size originals: `C:/dev/site-takeover-worktrees/tools/out/twilight/` (544 meter frames in `meter/dec/` and `meter/jun/`, before and after) and `C:/dev/site-takeover-worktrees/tools/out/dusk-20261207/`. The brief: `C:/dev/site-takeover-worktrees/tools/notes/twilight-brief-20261207.md`.

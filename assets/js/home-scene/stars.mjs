@@ -259,7 +259,7 @@ void main() {
   float magnitude = starInfo.x - 2.5 * starLog10(through);
   // The sky behind the star: twilight from the scattering atmosphere, the suburbs' glow (brighter
   // toward the horizon) and the moon's light (brighter near the moon).
-  float twilight = dot(texture2D(atmoSkyView, atmoSkyViewUv(d, atmoSun)).rgb, STAR_LUMA) * SOLAR_LUX_PLACEHOLDER;
+  float twilight = dot(texture2D(atmoSkyView, atmoSkyViewUv(d, atmoSun)).rgb, STAR_LUMA) / atmoSkyViewScale * SOLAR_LUX_PLACEHOLDER;
   float low = 1.0 - max(d.y, 0.0);
   float city = max(0.0, dot(d.xz, vec2(GLOW_X, GLOW_Z)) / max(length(d.xz), 1e-6));
   float nearMoon = acos(clamp(dot(d, atmoMoon), -1.0, 1.0));

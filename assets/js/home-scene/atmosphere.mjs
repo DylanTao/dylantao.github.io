@@ -2,17 +2,25 @@ import * as THREE from "../three.module.min.js";
 import {
   ATMOSPHERE,
   DEG,
-  adaptationGain,
+  MOON_ILLUMINANCE,
+  NIGHT_ILLUMINANCE,
+  SKY_BANDS,
   atmosphereTables,
-  buildMultipleScatteringTable,
-  buildTransmittanceTable,
+  adaptationGain,
   luminance,
   marineLayerAt,
   marineTop,
+  moonIlluminance,
+  moonPhaseBrightness,
   moonPosition,
   nightSky,
+  probeSky,
+  PROBE_BASIS,
+  GROUND_ALBEDO,
   refraction,
+  ringIrradiance,
   skyRadiance,
+  skyRings,
   transmittanceToTop,
   weatherFor,
 } from "./atmosphere-model.mjs";
@@ -45,10 +53,14 @@ export const SEA_LEVEL = -7.35;
 export const SUN_ILLUMINANCE = 3.4;
 // The extraterrestrial sun in linear sRGB, a little warmer than the D65 white point (5800 K).
 export const SOLAR_WHITE = [1.0, 0.955, 0.885];
+// Moonlight: regolith B-V 0.92 against the Sun's 0.65.
+export const LUNAR_TINT = [1.0, 0.95, 0.88];
 // A photograph of the coast exposed for sunlit sandstone shows the sky two to three times brighter
 // than the radiance a scattering model gives per unit of the same sunlight; the dome, its
 // reflections and the haze take that fill, so the sky reads as it does on camera.
 export const SKY_FILL = 2.0;
+const NIGHT_GAIN = adaptationGain(-Math.PI / 2),
+  MOON_SHOWN = 0.12;
 // The sky's highlight shoulder (atmoSkyRadiance): radiance is divided by 1 + luminance / SKY_KNEE.
 export const SKY_KNEE = 1.2;
 // The share of the light's colour cast the eye discounts (skyLighting).
@@ -103,6 +115,9 @@ vec2 atmoMultipleUv(float r, float muSun) {
   vec2 x = vec2(0.5 + 0.5 * sign(muSun) * sqrt(min(1.0, abs(muSun))), sqrt(clamp((r - ATMO_BOTTOM) / (ATMO_TOP - ATMO_BOTTOM), 0.0, 1.0)));
   return vec2(atmoUnitToTexel(x.x, ${glslFloat(MULTIPLE[0])}), atmoUnitToTexel(x.y, ${glslFloat(MULTIPLE[1])}));
 }
+// Half floats end near 6e-8: Ψ_ms is stored lifted by the sun's depression, the sky view times
+// atmoSkyViewScale (atmoScale divides it out).
+float atmoMultipleLift(float muSun) { return exp2(min(24.0, 60.0 * max(0.0, -muSun))); }
 float atmoRayleighPhase(float c) { return 3.0 / (16.0 * ATMO_PI) * (1.0 + c * c); }
 float atmoMiePhase(float c, float g) {
   float k = 3.0 / (8.0 * ATMO_PI) * (1.0 - g * g) / (2.0 + g * g);
@@ -182,7 +197,7 @@ vec3 atmoIntegrate(float altitude, vec3 dir, vec3 sun, int stepCount, out vec3 m
     vec3 sampleT = exp(-extinction * dt);
     vec3 source = toSun * (sR * phaseR + sM * phaseM);
 #ifndef ATMO_ISOTROPIC
-    source += texture2D(atmoMultiple, atmoMultipleUv(r, muSun)).rgb * scattering;
+    source += texture2D(atmoMultiple, atmoMultipleUv(r, muSun)).rgb / atmoMultipleLift(muSun) * scattering;
 #endif
     vec3 integral = (vec3(1.0) - sampleT) / max(extinction, vec3(1e-9));
     radiance += throughput * source * integral;
@@ -249,7 +264,7 @@ void main() {
       fms += single / count;
     }
   }
-  gl_FragColor = vec4(light / (vec3(1.0) - min(vec3(0.99), fms)), 1.0);
+  gl_FragColor = vec4(light / (vec3(1.0) - min(vec3(0.99), fms)) * atmoMultipleLift(muSun), 1.0);
 }`;
 
 // The sky from the coast: RGB is in-scattered radiance per unit solar illuminance, A the ray's
@@ -258,6 +273,7 @@ const skyViewFragment = `
 precision highp float;
 uniform vec3 atmoSun;
 uniform int atmoSteps;
+uniform float atmoViewScale;
 ${atmosphereConstantsGLSL}
 ${integrateGLSL}
 void main() {
@@ -281,85 +297,71 @@ void main() {
   vec3 dir = vec3(sinZ * lightViewCos, viewZenithCos, sinZ * sqrt(max(0.0, 1.0 - lightViewCos * lightViewCos)));
   vec3 fms, throughput;
   vec3 radiance = atmoIntegrate(ATMO_VIEW_ALTITUDE, dir, sun, atmoSteps, fms, throughput);
-  gl_FragColor = vec4(radiance, dot(throughput, vec3(0.2126, 0.7152, 0.0722)));
+  gl_FragColor = vec4(radiance * atmoViewScale, dot(throughput, vec3(0.2126, 0.7152, 0.0722)));
 }`;
 
 const fullscreenVertex = "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }";
 
 // ── The scene's light from the sky ──────────────────────────────────────────────────────────────
-const vec = (x, y, z) => [x, y, z];
-const dirFromAngles = (elevation, azimuth) =>
-  vec(Math.cos(elevation) * Math.cos(azimuth), Math.sin(elevation), Math.cos(elevation) * Math.sin(azimuth));
-// The probe field's sky is mix(horizon, zenith, y^0.45) (static-light-field.mjs, light-trace-core.mjs).
-// Its horizon colour is the sky's azimuthal mean just above the horizon; its zenith colour is chosen
-// so the model's irradiance on an upward surface equals the scattering sky's.
-const BANDS = [3, 12, 25, 40, 58, 78].map((e) => e * DEG);
-const BAND_WEIGHTS = (() => {
-  const edges = [0, 7.5, 18, 32, 49, 68, 90].map((e) => e * DEG);
-  return BANDS.map((_, i) => ({
-    solidAngle: 2 * Math.PI * (Math.sin(edges[i + 1]) - Math.sin(edges[i])),
-    cosine: (Math.sin(edges[i + 1]) ** 2 - Math.sin(edges[i]) ** 2) / 2 / (Math.sin(edges[i + 1]) - Math.sin(edges[i])),
-    basis: Math.sin(BANDS[i]) ** 0.45,
-  }));
-})();
+const shoulder = (color) => color.map((v) => v / (1 + luminance(color) / SKY_KNEE));
 
 // Every light colour the scene takes from the sky, in linear scene units, for an apparent sun
-// direction (unit, toward the sun) and moon. Cheap (about 50 rays on the CPU's small tables).
+// direction (unit, toward the sun) and moon. Cheap (48 rays on the CPU's small tables).
 export function skyLighting({ sun, moon = null, moonIllumination = 0, marine = 0 }) {
   const tables = atmosphereTables(),
     elevation = Math.asin(Math.max(-1, Math.min(1, sun[1]))),
-    gain = adaptationGain(elevation),
-    sunAzimuth = Math.atan2(sun[2], sun[0]),
+    rings = skyRings(sun, tables),
+    clearSky = ringIrradiance(rings),
+    transmittance = transmittanceToTop(ATMOSPHERE.bottomRadius + VIEW_ALTITUDE, sun[1]),
+    moonLevel = moonIlluminance(moon, moonIllumination),
+    daylightIlluminance = luminance(clearSky) + luminance(transmittance) * Math.max(0, sun[1]),
+    illuminance = daylightIlluminance + NIGHT_ILLUMINANCE + moonLevel,
+    // A moonlit night keeps MOON_SHOWN of each stop the moon adds over the moonless night. Its sky is
+    // drawn with SKY_FILL and its direct light is metered at a quarter (most of what is seen faces away
+    // from the moon or slants to it), so the shade stays as light as a moonless night's.
+    moonGain =
+      NIGHT_GAIN *
+      ((SKY_FILL * NIGHT_ILLUMINANCE) / (SKY_FILL * (NIGHT_ILLUMINANCE + moonLevel * (0.17 / 1.17)) + moonLevel / 4.68)) *
+      (1 + moonLevel / NIGHT_ILLUMINANCE) ** MOON_SHOWN,
+    gain = Math.min(adaptationGain(elevation), moonGain),
     skyScale = SOLAR_WHITE.map((w) => w * SUN_ILLUMINANCE * SKY_FILL * gain);
   // The probe field's sky has one colour all round, but the house's glass, the cliff and the beach all
-  // face the Pacific: the bands are averaged with the cosine toward the west (and a small floor for
-  // the sky overhead and behind), so a sunrise behind the cliff lights its shade from the cool western
-  // sky rather than the eastern glow, and a sunset from the glow it faces.
-  const bandMeans = BANDS.map((band) => {
-    const mean = [0, 0, 0];
-    let total = 0;
-    for (let k = 0; k < 8; k++) {
-      const azimuth = sunAzimuth + (k * Math.PI) / 4,
-        weight = 0.08 + Math.max(0, -Math.sin(azimuth)),
-        radiance = skyRadiance(dirFromAngles(band, azimuth), sun, { tables, steps: 24 });
-      for (let c = 0; c < 3; c++) mean[c] += radiance[c] * weight;
-      total += weight;
-    }
-    for (let c = 0; c < 3; c++) mean[c] /= total;
-    const scaled = mean.map((v, c) => v * skyScale[c]),
-      shoulder = 1 / (1 + luminance(scaled) / SKY_KNEE);
-    return scaled.map((v) => v * shoulder);
-  });
-  let irradiance = [0, 0, 0],
-    basisA = 0,
-    basisB = 0;
-  BAND_WEIGHTS.forEach(({ solidAngle, cosine, basis }, i) => {
-    for (let c = 0; c < 3; c++) irradiance[c] += bandMeans[i][c] * solidAngle * cosine;
-    basisA += (1 - basis) * solidAngle * cosine;
-    basisB += basis * solidAngle * cosine;
+  // face the Pacific (atmosphere-model.mjs probeSky).
+  const probe = probeSky(rings);
+  // Level irradiance, each ring shouldered as the dome draws it (water and fog ambient).
+  let irradiance = [0, 0, 0];
+  rings.forEach((ring, i) => {
+    const { solidAngle, cosine } = SKY_BANDS[i],
+      mean = [0, 0, 0];
+    for (const { radiance } of ring) for (let c = 0; c < 3; c++) mean[c] += radiance[c] / ring.length;
+    const shown = shoulder(mean.map((v, c) => v * skyScale[c]));
+    for (let c = 0; c < 3; c++) irradiance[c] += shown[c] * solidAngle * cosine;
   });
   // An authored cloud optical-depth approximation, not a cloud-transport solver: direct light
   // follows Beer-Lambert attenuation; a quarter of the removed downward sunlight becomes broad
   // diffuse light. The rest is backscattered/absorbed. A full deck must not keep a crisp 15% sun.
   const cloud = Math.max(0, Math.min(1, marine)),
     veil = Math.exp(-8 * cloud * cloud),
-    transmittance = transmittanceToTop(ATMOSPHERE.bottomRadius + VIEW_ALTITUDE, sun[1]),
     sunColor = SOLAR_WHITE.map((w, c) => w * SUN_ILLUMINANCE * transmittance[c] * gain);
   irradiance = irradiance.map((e, c) => e * (1 - 0.25 * cloud) + sunColor[c] * Math.max(0, sun[1]) * (1 - veil) * 0.25);
+  // The night sky at its physical share, under the same exposure.
   const night = nightSky(moon ? Math.max(0, Math.min(1, moon[1] * 6 + 0.3)) : 0, moonIllumination),
-    nightWeight = Math.max(0, Math.min(1, (-elevation / DEG - 3) / 10));
-  const horizon = bandMeans[0].map((v, c) => v + night.horizon[c] * nightWeight);
-  const zenith = irradiance.map((e, c) => Math.max(0.15 * horizon[c], (e - horizon[c] * basisA) / basisB) + night.zenith[c] * nightWeight * 0.6);
-  irradiance = irradiance.map((e, c) => e + (night.horizon[c] * 0.55 + night.zenith[c] * 0.45) * Math.PI * nightWeight);
+    [h0, h1] = PROBE_BASIS.level,
+    nightLevel = h0 * luminance(night.horizon) + h1 * luminance(night.zenith),
+    nightShown = (SUN_ILLUMINANCE * SKY_FILL * gain * (NIGHT_ILLUMINANCE + moonLevel * (0.17 / 1.17))) / nightLevel,
+    nightZenith = night.zenith.map((v) => v * nightShown),
+    nightHorizon = night.horizon.map((v) => v * nightShown),
+    nightWeight = Math.min(1, nightShown);
+  const horizon = shoulder(probe.horizon.map((v, c) => v * skyScale[c])).map((v, c) => v + nightHorizon[c]),
+    zenith = shoulder(probe.zenith.map((v, c) => v * skyScale[c])).map((v, c) => v + nightZenith[c]);
+  irradiance = irradiance.map((e, c) => e + nightHorizon[c] * h0 + nightZenith[c] * h1);
   // The ground below the horizon: sand, sandstone and sea, about 18 % albedo, lit by sun and sky.
   const sunOnGround = sunColor.map((v) => v * veil * Math.max(0, sun[1])),
-    ground = [0.21, 0.17, 0.13].map((albedo, c) => (albedo * (sunOnGround[c] + irradiance[c])) / Math.PI);
-  // Moonlight, authored rather than physical (a full moon is 400 000 times dimmer than the sun): the
-  // night's key light, brighter with the illuminated fraction, reddened near the horizon like the sun.
-  const moonUp = moon ? Math.max(0, Math.min(1, moon[1] * 8 + 0.15)) : 0,
-    moonTransmittance = moon ? transmittanceToTop(ATMOSPHERE.bottomRadius + VIEW_ALTITUDE, moon[1]) : [0, 0, 0],
-    moonColor = [0.74, 0.82, 1.0].map(
-      (tint, c) => tint * 0.22 * (0.25 + 0.75 * moonIllumination) * moonUp * Math.sqrt(moonTransmittance[c]) * nightWeight
+    ground = GROUND_ALBEDO.map((albedo, c) => (albedo * (sunOnGround[c] + irradiance[c])) / Math.PI);
+  // Moonlight: phase law, air, the night's exposure; silver beside warm lamps.
+  const moonTransmittance = moon && moon[1] > 0 ? transmittanceToTop(ATMOSPHERE.bottomRadius + VIEW_ALTITUDE, moon[1]) : [0, 0, 0],
+    moonColor = SOLAR_WHITE.map(
+      (w, c) => w * LUNAR_TINT[c] * SUN_ILLUMINANCE * gain * MOON_ILLUMINANCE * moonPhaseBrightness(moonIllumination) * moonTransmittance[c]
     );
   // Partial chromatic adaptation (von Kries): the eye discounts a little of the light's colour cast
   // (ADAPTATION), so a frame lit by the last red sun keeps some distinction between its colours. The white is the chromaticity of everything lighting a level
@@ -379,8 +381,10 @@ export function skyLighting({ sun, moon = null, moonIllumination = 0, marine = 0
     horizon: balance(horizon.map((v) => v * (1 - marine) + (marine * 0.7 * luminance(irradiance)) / Math.PI)),
     irradiance: balance(irradiance),
     ground: balance(ground),
-    night,
+    night: { zenith: balance(nightZenith), horizon: balance(nightHorizon) },
     nightWeight,
+    illuminance,
+    daylightIlluminance,
     sunColor: balancedSun,
     sunTransmittance: transmittance,
     cloudTransmission: veil,
@@ -398,6 +402,7 @@ export function skyLighting({ sun, moon = null, moonIllumination = 0, marine = 0
 // dissolves meets a horizon of the same colour.
 export const atmosphereSkyGLSL = `
 uniform sampler2D atmoTransmittance, atmoSkyView;
+uniform float atmoSkyViewScale;
 uniform vec3 atmoSun, atmoSunLight, atmoMoon, atmoMoonLight, atmoScale, atmoNightZenith, atmoNightHorizon, atmoAmbient;
 uniform vec4 atmoHaze, atmoMarine;
 uniform vec3 atmoHazeAway;
@@ -679,6 +684,8 @@ export function createAtmosphere(renderer, { site = { latitude: 32.83, longitude
     atmoMoonLight: { value: new THREE.Vector3() },
     atmoMoonDisc: { value: new THREE.Vector4(DISC_RADIUS, 0, 0, 0) },
     atmoScale: { value: new THREE.Vector3(1, 1, 1) },
+    // The sky table's storage scale (atmoScale already divides it out; stars.mjs reads the raw table).
+    atmoSkyViewScale: { value: 1 },
     atmoNightZenith: { value: new THREE.Vector3() },
     atmoNightHorizon: { value: new THREE.Vector3() },
     // Mean square slope of the distant sea: Cox and Munk's 0.003 + 0.00512 U for a 5 m/s breeze is
@@ -699,7 +706,7 @@ export function createAtmosphere(renderer, { site = { latitude: 32.83, longitude
   const transmittanceMaterial = pass(transmittanceFragment, { atmoSteps: { value: 96 } }),
     multipleMaterial = pass(multipleFragment, {
       atmoTransmittance: uniforms.atmoTransmittance,
-      atmoSqrtDirections: { value: 8 },
+      atmoSqrtDirections: { value: 16 },
       atmoSteps: { value: 20 },
     }),
     skyViewMaterial = pass(skyViewFragment, {
@@ -707,6 +714,7 @@ export function createAtmosphere(renderer, { site = { latitude: 32.83, longitude
       atmoMultiple: uniforms.atmoMultiple,
       atmoSun: { value: new THREE.Vector3(0, 1, 0) },
       atmoSteps: { value: 40 },
+      atmoViewScale: uniforms.atmoSkyViewScale,
     });
   const quad = new THREE.Mesh(triangle, transmittanceMaterial);
   quad.frustumCulled = false;
@@ -769,12 +777,14 @@ export function createAtmosphere(renderer, { site = { latitude: 32.83, longitude
       tablesDrawn = true;
     }
     skyViewMaterial.uniforms.atmoSun.value.fromArray(sun);
+    // Stored at about a thousandth of the sun's light on a level surface (1 by day, up to 2^20).
+    uniforms.atmoSkyViewScale.value = Math.min(2 ** 20, Math.max(1, 1e-3 / Math.max(light.daylightIlluminance, 1e-12)));
     draw(skyViewMaterial, skyViewTarget);
     skyDraws++;
     uniforms.atmoSun.value.fromArray(sun);
     uniforms.atmoSunCentre.value.fromArray(disc.centre);
     uniforms.atmoSunSquash.value = disc.squash;
-    uniforms.atmoScale.value.fromArray(light.skyScale);
+    uniforms.atmoScale.value.fromArray(light.skyScale).divideScalar(uniforms.atmoSkyViewScale.value);
     uniforms.atmoMarine.value.set(marine, marineTop(marine), overcast, 0);
     uniforms.atmoSunLight.value.fromArray(light.sunColor);
     const discScale = (SUN_ILLUMINANCE * light.gain * light.cloudTransmission) / (Math.PI * DISC_RADIUS * DISC_RADIUS * disc.squash),
@@ -791,9 +801,8 @@ export function createAtmosphere(renderer, { site = { latitude: 32.83, longitude
       moonDirection[1] > -0.02 ? 1 : 0
     );
     uniforms.atmoMoonLight.value.fromArray(light.moonColor);
-    const nightWeight = Math.max(0, Math.min(1, (-daylight.altitude - 3) / 10));
-    uniforms.atmoNightZenith.value.fromArray(light.night.zenith).multiplyScalar(nightWeight);
-    uniforms.atmoNightHorizon.value.fromArray(light.night.horizon).multiplyScalar(nightWeight);
+    uniforms.atmoNightZenith.value.fromArray(light.night.zenith);
+    uniforms.atmoNightHorizon.value.fromArray(light.night.horizon);
     // The mean sky (for the deep water's own light and the fog's); marine mornings thicken the haze.
     uniforms.atmoAmbient.value.fromArray(light.irradiance).multiplyScalar(1 / Math.PI);
     // The antisolar horizon 2.5 degrees up, as the dome's atmoSkyRadiance draws it (the shafts' shade).
@@ -803,7 +812,7 @@ export function createAtmosphere(renderer, { site = { latitude: 32.83, longitude
         raw = skyRadiance(direction, sun).map((v, c) => v * light.skyScale[c]),
         shoulder = 1 / (1 + luminance(raw) / SKY_KNEE),
         basis = 0.0436 ** 0.45,
-        away = raw.map((v, c) => v * shoulder + (light.night.horizon[c] + (light.night.zenith[c] - light.night.horizon[c]) * basis) * nightWeight);
+        away = raw.map((v, c) => v * shoulder + light.night.horizon[c] + (light.night.zenith[c] - light.night.horizon[c]) * basis);
       uniforms.atmoHazeAway.value.fromArray(away);
     }
     uniforms.atmoHaze.value.x = HAZE.density * (1 + 2.5 * marine + 1.8 * rain);

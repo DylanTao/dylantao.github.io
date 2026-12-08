@@ -2,7 +2,7 @@
 //
 // node bin/lab_scene.cjs <outPrefix> [--look=realistic] [--clock=ISO] [--w=1600] [--h=900] [--dpr=1]
 //   [--quality=auto|low|standard|high] [--query=a=1&b=2] [--live] [--visitor] [--public] [--first] [--reduced]
-//   [--base=http://127.0.0.1:4101/al-folio/] --actions='[...]'
+//   [--base=http://127.0.0.1:4101/al-folio/] --actions='[...]' (or --actions=@list.json)
 //
 // --live-paths=assets/js/home-scene,assets/models serves only those folders from the checkout, when the built
 // site is older than it and the page's own scripts must match the built markup.
@@ -53,7 +53,10 @@ const path = require("path");
   const base = opt.base || "http://127.0.0.1:4101/al-folio/";
   const width = Number(opt.w || 1600),
     height = Number(opt.h || 900);
-  const actions = JSON.parse(opt.actions || "[]");
+  // --actions=@file.json reads the list from a file (a long list overflows a Windows command line).
+  const actions = JSON.parse(
+    typeof opt.actions === "string" && opt.actions.startsWith("@") ? fs.readFileSync(opt.actions.slice(1), "utf8") : opt.actions || "[]"
+  );
   const browser = await chromium.launch({
     headless: opt.headed ? false : true,
     args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--autoplay-policy=no-user-gesture-required"],
