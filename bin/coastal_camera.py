@@ -71,11 +71,31 @@ def create_camera_height(objects, sea_level=-7.35):
     return height
 
 
+# The opened stair hall's slot (with the round bay over the maple) and its two skylights, at the
+# heights of the slot's kerb and the skylights' collars (bin/coastal_arrival_stair_hall.py).
+CAMERA_COVERS = [
+    {'id': 'stair-hall-slot', 'min': [-3.45, 16.35], 'max': [-0.74, 23.05], 'height': 8.621},
+    {'id': 'stair-hall-skylight-1', 'min': [-1.14, 19.06], 'max': [0.14, 20.34], 'height': 8.474},
+    {'id': 'stair-hall-skylight-2', 'min': [-0.24, 20.16], 'max': [1.04, 21.44], 'height': 8.535},
+]
+
+
+def covered_height(collision, x, z, height):
+    """A sample inside an authored cover (`cameraCollision.covers`) stands at least at the cover's
+    height. The covers are openings in the clifftop narrower than the 2 m lattice, like the stair
+    hall's slot and skylights: a ray through one finds the hall floor far below, and the exterior
+    orbit would then sink into the opening. Their rims are what the camera rests on."""
+    for cover in collision.get('covers', ()):
+        if cover['min'][0] <= x <= cover['max'][0] and cover['min'][1] <= z <= cover['max'][1]:
+            height = max(height, cover['height'])
+    return height
+
+
 def sample_camera_elevations(collision, height):
     """Row-major Three X/Z grid sampled from the Blender X/Y surface."""
     x0, z0 = collision['origin']
     step = collision['step']
-    return [round(height(x0 + i * step, -(z0 + j * step)), 3)
+    return [round(covered_height(collision, x0 + i * step, z0 + j * step, height(x0 + i * step, -(z0 + j * step))), 3)
             for j in range(collision['height']) for i in range(collision['width'])]
 
 
@@ -88,6 +108,7 @@ def camera_manifest(config, height):
         'origin': [-36, -30], 'step': 2, 'width': len(xs), 'height': len(ys),
         'elevations': [],
         'clearance': .32,
+        'covers': [dict(cover) for cover in CAMERA_COVERS],
         'walls': [
             {'min':[-5.2,-.26,-4.5], 'max':[-4.7,6,5.55]},
             {'min':[4.7,-.26,-4.5], 'max':[5.2,6,5.55]},

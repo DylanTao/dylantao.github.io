@@ -89,11 +89,12 @@ def timber_returns(scene, config):
     j.block("sill", oak, (2.028, -17.633, 2.566), (3.278, -17.597, 2.597), 0.002)
     for name, obj in j.finish():
         if name == "paper":
-            obj["installationGlow"] = "outdoor-portal"
+            obj["installationGlow"] = "onsen-side-oak-cove"
     config["installationLines"].append(
         {
             "id": "onsen-side-oak-cove",
             "schedule": "steps",
+            "glowTag": "onsen-side-oak-cove",
             "a": [2.009, 4.633, 16.46],
             "b": [2.009, 4.633, 18.56],
             "intensity": 0.72,

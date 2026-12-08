@@ -130,6 +130,9 @@ const remember = (key, value) => {
   }
 };
 
+// The lamp each former outdoor-portal diffuser now glows with (bound with the shell's diffusers below).
+const PORTAL_GLOW_OWNERS = { core_onsen_passage_paper: "onsen-side-oak-cove", core_listening_gallery_shades: "supper-bench" };
+
 // Look-lab tone curves (look.mjs). Exposure factors keep each curve's mean frame brightness close to
 // ACES, so a comparison shows tone and color rather than a brighter or darker picture.
 const TONE_MAPPING = { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping };
@@ -1064,7 +1067,14 @@ export function createCoastalHome(container, records, artifacts) {
         else if (o.name.startsWith("core_estate_structure")) o.userData.installationGlow = "gallery-lower";
         else if (o.name.startsWith("core_estate_pavilion")) o.userData.installationGlow = "outdoor-pavilion";
         else if (o.name.startsWith("core_estate_garden")) o.userData.installationGlow = "garden-path";
-        else if (o.name.startsWith("core_estate_portal") || o.name.startsWith("core_estate_arrival")) o.userData.installationGlow = "outdoor-portal";
+      }
+      // Two diffusers still carry the "outdoor-portal" tag of the pavilion lamp the opened stair hall
+      // retired (portal-brow, December 7); untended, they glowed at full strength day and night. Each now
+      // glows with the lamp it sits beside: the onsen-side oak cove, and the supper gallery's bench.
+      if (o.isMesh && o.userData.installationGlow === "outdoor-portal") {
+        const owner = Object.entries(PORTAL_GLOW_OWNERS).find(([prefix]) => o.name.startsWith(prefix))?.[1];
+        if (owner) o.userData.installationGlow = owner;
+        else delete o.userData.installationGlow;
       }
     });
     syncBedding();

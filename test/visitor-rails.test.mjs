@@ -305,6 +305,30 @@ test("the packed straight-arrival film follows the public Walk floor positions",
   assert.ok(compileVisitorRail(plan.shots, plan.landmarks, () => null).shots.some(({ id }) => id === "arrival"));
 });
 
+test("the arrival film looks into the opened stair hall on the way down, then along the passage", () => {
+  const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const arrival = visitorRailShots(config).shots.find((shot) => shot.id === "arrival");
+  assert.equal(arrival.fov, 50);
+  const degrees = (radians) => (radians * 180) / Math.PI;
+  const look = ({ eye, target }) => {
+    const [dx, dy, dz] = target.map((value, axis) => value - eye[axis]);
+    // yaw from straight down the stair (toward -z); positive turns west (toward -x).
+    return { pitch: degrees(Math.atan2(dy, Math.hypot(dx, dz))), yaw: degrees(Math.atan2(-dx, -dz)) };
+  };
+  for (const key of arrival.keys) {
+    const { pitch, yaw } = look(key);
+    // Composed like the hour shots: looking down at the steps, never at the soffit, never at the floor.
+    assert.ok(pitch < 0 && pitch > -30, `pitch ${pitch.toFixed(1)} at z ${key.eye[2]}`);
+    assert.ok(Math.abs(yaw) < 35, `yaw ${yaw.toFixed(1)} at z ${key.eye[2]}`);
+  }
+  // In the hall the eye turns west, onto the bed and the maple under the slot (x -3.4..-1.95).
+  const hall = arrival.keys.filter(({ eye }) => eye[2] < 24 && eye[2] > 20.5);
+  assert.ok(hall.length > 3 && hall.every((key) => look(key).yaw > 15 && key.target[0] < -1.5));
+  // From the landing down, the eye runs straight along the flight and the passage to the pivot door.
+  const passage = arrival.keys.filter(({ eye }) => eye[2] < 13.6);
+  assert.ok(passage.length > 2 && passage.every((key) => Math.abs(key.target[0] - key.eye[0]) < 1e-9));
+});
+
 test("film score cues report cuts and scrubs once and keep paused previews silent", () => {
   const events = [];
   const signal = createFilmScoreCue((event) => events.push(event));

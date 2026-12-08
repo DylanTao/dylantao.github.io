@@ -70,18 +70,44 @@ function straightArrivalEyes(config) {
     : null;
 }
 
+// Where the eye rests on the way down the opened stair hall (December 7), composed by eye at the
+// film's minute like the hour shots (hour-shots.mjs): each aim is held from its station (the web z
+// of the eye) and eased into the next. Web axes: x north, y up, z inland; the stair runs down
+// toward -z along x 0.195, the bed and the maple are on its west side under the open slot.
+export const ARRIVAL_AIMS = [
+  // From the top of the stair: down the court flight and through the gate, to the slot's light on the bed.
+  { z: 31.4, target: [-0.9, 6.6, 20.6] },
+  // Through the gate: the maple and the bed under the slot, beside the hall flight.
+  { z: 24.4, target: [-2.1, 5.0, 18.7] },
+  // Down the hall flight beside the bed, the maple's crown at the landing.
+  { z: 21.2, target: [-1.8, 3.8, 17.4] },
+  // The landing turns the eye down the first flight to the passage.
+  { z: 19.2, target: [0.195, 1.2, 13.4] },
+  // Down the first flight under the passage lintel, the eye on the treads and the passage floor so the
+  // lintel's soffit stays above the frame.
+  { z: 16.2, target: [0.195, 0.5, 11.6] },
+  // Along the passage, level again, to the pivot door and the living floor beyond.
+  { z: 13.4, target: [0.195, 1.3, 9.2] },
+];
+const ease = (t) => t * t * (3 - 2 * t);
+
+function arrivalAim(z) {
+  const aims = ARRIVAL_AIMS;
+  if (z >= aims[0].z) return aims[0].target.slice();
+  for (let i = 1; i < aims.length; i++)
+    if (z >= aims[i].z) {
+      const t = ease((aims[i - 1].z - z) / (aims[i - 1].z - aims[i].z));
+      return aims[i - 1].target.map((value, axis) => value + (aims[i].target[axis] - value) * t);
+    }
+  return aims.at(-1).target.slice();
+}
+
 function straightArrivalKeys(eyes) {
   if (!eyes) return null;
   let total = 0;
   const offsets = eyes.map((p, i) => (total += i ? span(p, eyes[i - 1]) : 0));
   if (!(total > 0)) return null;
-  const [x, y, z] = eyes.at(-1);
-  const reveal = [x, y - 0.14, z - 3.4];
-  return eyes.map((eye, i) => ({
-    at: offsets[i] / total,
-    eye,
-    target: eyes[i + 4]?.map((value, axis) => (axis === 1 ? value + 0.23 : value)) ?? reveal,
-  }));
+  return eyes.map((eye, i) => ({ at: offsets[i] / total, eye, target: arrivalAim(eye[2]) }));
 }
 
 export function visitorRailRegions(config) {
@@ -205,7 +231,7 @@ export function visitorRailShots(config, dateKey = pacificClock(new Date(), conf
       duration: 14,
       minute: 530,
       room: config.entrance?.straightDescent ? "lounge" : "library",
-      fov: 53,
+      fov: 50,
       keys: arrival,
     });
   }

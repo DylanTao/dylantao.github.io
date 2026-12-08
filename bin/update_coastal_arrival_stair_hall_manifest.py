@@ -79,7 +79,11 @@ def rail(key, a, b, region):
 # The light line under the oak rail, 3 cm below its top (bin/coastal_arrival_stair_hall.py rail_paths),
 # as (z, y) at the ends of its three straight runs.
 NEW_LINES = [
-    rail("first", (14.10, 0.93), (18.57, 3.66), {"min": [-1.8, -0.1, 13.6], "max": [1.5, 7.3, 19.0]}),
+    # The first run's light reaches back along the passage to the foyer (z 11.1). Its region used to
+    # stop at z 13.6, and the passage's floor fell from 0.35 to 0.014 across that line at noon. The
+    # passage's surfaces are the arrival group's (their installationGroup), so they take the arrival
+    # pack; that pack already holds this line, and the region adds no source to any pack.
+    rail("first", (14.10, 0.93), (18.57, 3.66), {"min": [-1.8, -0.1, 11.1], "max": [1.5, 7.3, 19.0]}),
     rail("hall", (20.02, 3.70), (24.45, 6.43), {"min": [-1.8, 2.5, 19.8], "max": [1.53, 9.2, 24.6]}),
     rail("court", (25.90, 6.46), (27.74, 7.60), COURT),
     {

@@ -82,7 +82,12 @@ export function cameraTerrainHeight(x, z, collision, surfaceFloor = -Infinity) {
     a = u - i,
     b = v - j;
   const at = (dx, dz) => collision.elevations[(j + dz) * collision.width + i + dx];
-  return Math.max(surfaceFloor, (at(0, 0) * (1 - a) + at(1, 0) * a) * (1 - b) + (at(0, 1) * (1 - a) + at(1, 1) * a) * b);
+  let height = (at(0, 0) * (1 - a) + at(1, 0) * a) * (1 - b) + (at(0, 1) * (1 - a) + at(1, 1) * a) * b;
+  // Openings in the clifftop (the stair hall's slot and skylights, bin/coastal_camera.py) read from
+  // outside as their kerbs: the 2 m grid alone would let an orbit sink between its samples into the void.
+  for (const cover of collision.covers ?? [])
+    if (x >= cover.min[0] && x <= cover.max[0] && z >= cover.min[1] && z <= cover.max[1]) height = Math.max(height, cover.height);
+  return Math.max(surfaceFloor, height);
 }
 // `walls: false` skips the wall boxes once the voxel collision field (below) keeps the camera clear:
 // the boxes predate it and know nothing of rooms added beyond them.

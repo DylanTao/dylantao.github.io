@@ -213,7 +213,7 @@ def build_supper_gallery(scene, config):
     upstairs(j)
     for piece, obj in j.finish():
         if piece == "shades":
-            obj["installationGlow"] = "outdoor-portal"
+            obj["installationGlow"] = "supper-bench"
         if piece in ("joints", "shades", "lamps"):
             obj["walk"] = "through"
     config["walk"]["places"]["supper-gallery"] = {
@@ -232,6 +232,7 @@ def build_supper_gallery(scene, config):
         {
             "id": "supper-bench",
             "schedule": "steps",
+            "glowTag": "supper-bench",
             "a": [-12.07, 3.96, -6.78],
             "b": [-12.07, 3.96, -8.95],
             "intensity": 0.57,

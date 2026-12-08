@@ -471,6 +471,28 @@ test("a rear exterior near plane is lifted out of the actual mainland surface", 
   assert.ok(p.y >= cameraTerrainHeight(0, 15, c.cameraCollision) + c.cameraCollision.clearance - 0.000001);
 });
 
+test("the exterior orbit never rests inside the stair hall's open slot or under its skylights", () => {
+  const covers = c.cameraCollision.covers;
+  assert.deepEqual(
+    covers.map((cover) => cover.id),
+    ["stair-hall-slot", "stair-hall-skylight-1", "stair-hall-skylight-2"]
+  );
+  // The slot (x -3.4..-1.95, z 16.4..23.0) and the bay beside it read as their kerb from outside.
+  for (const [x, z] of [
+    [-2.7, 19.7],
+    [-2.0, 17.0],
+    [-2.0, 22.6],
+    [-1.4, 18.6],
+    [-0.5, 19.7],
+    [0.4, 20.8],
+  ])
+    assert.ok(cameraTerrainHeight(x, z, c.cameraCollision) >= 8.47, `terrain over the hall at ${x}, ${z}`);
+  // A camera the orbit places in the slot's void is lifted clear of the kerb.
+  const p = { x: -2.7, y: 4.36, z: 21.6 };
+  keepCameraClear(p, c, "outside");
+  assert.ok(p.y >= 8.621 + c.cameraCollision.clearance - 0.000001, `lifted to ${p.y}`);
+});
+
 test("the actual beach and open sea do not inherit the mainland height fallback", () => {
   assert.ok(cameraTerrainHeight(-10, -16, c.cameraCollision) < -6, "sea lion beach is below the occupied home");
   assert.ok(cameraTerrainHeight(-10, 5, c.cameraCollision) > 8, "finished inland cliff remains solid");
