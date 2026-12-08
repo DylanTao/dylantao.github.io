@@ -294,6 +294,14 @@ So he does not have to say it twice. Dated; newest last. The list above says whe
 
 - **December 8, about 9:00 AM, typed, after the limit stopped the work again:** “I hit my usage limit while you were working, but it has reset now. Please continue from where you left off.”
 
+- **December 8, 11:48 AM, typed, with one screenshot of the portfolio post (kept as `docs/images/review-2026-12-08/01-portfolio-post-opening.webp`):**
+
+  > FEEL Like layout content storytelling, can be bettter here, learn from great don norman
+
+  What the screenshot shows. The top of “how to build your own portfolio website” in the light theme in a window about 1750 px wide: the title on two lines, the date, seven tag pills on two rows, the two-sentence opening, the figure “On my CV” (a card that is mostly blank: four grey bars and one citation) beside “On my website” (the DesignWeaver picture in a small browser frame), then three short paragraphs. The text column is about 630 px of the 1750; both margins are empty apart from the look's corner drawing and Duh.
+
+  Read as: round one of the rewrite (N2, merged that morning as `11aa1c8a1`) is not there yet in three things at once, the layout, the content and the telling, and Don Norman's writing is again the bar, as on December 7 (“both clear and also great to read”). The study of the page at his window size, the design and a full draft of the words are in the brief on the PC (`tools/notes/post-norman-brief-20261208.md`); the lessons from Norman are in `WEBSITE_DESIGN_HEURISTICS.md` under Blog Voice. Two things are still his to give: a real moment to open the “why” with, and the title.
+
 ## Sixth round (November 15 to 16)
 
 Sirui judged the cartoon's colour ("lame, not vivid and boring") and the sound ("okish", minor places, backlog), asked for Tzu-Mao Li's novelty slides in a blog post, and set a new bar with outside references and a direction for music. His words are in the section above; the references are in the notebook card "The bar, November 15".

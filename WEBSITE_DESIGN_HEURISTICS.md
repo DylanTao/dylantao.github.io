@@ -353,6 +353,16 @@ Visual evidence matches the decision being made. Do not spend a release-sized te
 - A small playful interaction is fine when it rewards curiosity and does not block reading.
 - Long research notes need generous line length, heading rhythm, and a clear next-read path.
 - Pinned notes behave like starting-point cards: compact, with the same trust signals as normal posts, and the canonical list stays intact.
+- What Don Norman's writing teaches a post (read December 8, 2026, from _The Design of Everyday Things_ and two of his 2026 essays; evolving):
+  - Lead with the claim, then one line about yourself, then the example.
+  - Example first, name second, principle third.
+  - Tell it on yourself, and never blame the reader: when a step fails, say that nothing is broken and what the usual small causes are.
+  - Show the whole machine before the steps, so the reader can predict and repair.
+  - After every action, say what the reader should see.
+  - Put each picture beside the words it explains, and give it a full-sentence caption that says what to notice.
+  - “I” for stories, “you” for instructions; short paragraphs; a subhead every few hundred words.
+  - End on one plain sentence that names one action.
+  - A post should pass its own depth test: the title, one sentence and the first figure for five seconds; the pictures and captions alone for thirty; the text for five minutes.
 
 ## Conservative Inspiration Boundaries
 

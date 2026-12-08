@@ -90,38 +90,39 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 
 ## What he has turned down, so nobody builds it again
 
-| When        | What                                                                           | His words                                                                       |
-| ----------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| November 13 | Drawn looks made by running a filter over the render                           | "cheaply do a trivial shitty transform"                                         |
-| November 15 | Pastel, one-hue cartoon colour                                                 | "lame, not vivid and boring"                                                    |
-| November 15 | Synthesised interface blips as a main feature                                  | "okish, maybe just use them in minor places"                                    |
-| November 20 | Busy, sad violin writing                                                       | "too sad and doens't match the ergey of our apge"                               |
-| December 6  | A dark, tight stair tunnel                                                     | "very hard to breath"                                                           |
-| December 6  | Leftover geometry in a room                                                    | "unnecysarily there"                                                            |
-| December 6  | An open bath house called a hot spring                                         | "physcially you got to heat up teh space"                                       |
-| December 6  | A dense dashboard on the gym wall                                              | "should be simplied"                                                            |
-| December 6  | Hard colour edges between a panel and the look's paper                         | "super ugly"                                                                    |
-| December 7  | A mug sitting on the flat page before anything has happened                    | "a weird coffee mug hanging there"                                              |
-| December 7  | Hover opening the whole 3D desk at once                                        | "we don't jump to 3d that fast"                                                 |
-| December 7  | A click sound on the thing that starts music; a bright mug knock               | "anoying"                                                                       |
-| December 7  | A look that only tints the page                                                | "not too distinctive"                                                           |
-| December 7  | Thermal as a few separate hot objects                                          | "single heat source, which is not great"                                        |
-| December 7  | A volume control that does not show its level                                  | "doesn't really like show different level"                                      |
-| December 7  | A pale pencil picture ending in a dark rim on a dark page                      | "sharply cleared off"                                                           |
-| December 7  | A seal pup on the mug: round eyes, a heart nose, a pale muzzle                 | "i don't like it being dog"                                                     |
-| December 7  | A face on both the front and the base (he meant: the mouth only underneath)    | "should not be both in front and bottom"                                        |
-| December 7  | The whole shark face moved underneath, a plain mug from the front              | "move shark face too much to bottom of the cup and it look weird"               |
-| December 7  | A shark with small plain eyes and sharp, even teeth                            | "not cute enough or well designed enough"                                       |
-| December 7  | Six looks as a 2×3 grid of photos, with no room for a seventh                  | "a 2\*3 grid might not be the best design"                                      |
-| December 7  | A scrollbar in the panel where everything fits                                 | "the scroll style is ugly"                                                      |
-| December 7  | Every look shown as the same pixel art, only its colours changed               | "pixel art is the not the best represenation"                                   |
-| December 7  | A narrow text column on a wide screen, with the outline parked beside it       | "there is clearly space on left and right"                                      |
-| December 7  | The portfolio post as first written: its words and its pictures                | "the layout sucks and also the content is really bad"                           |
-| December 7  | Removing the stills, measurements and drawings made along the way              | "You don't have to kind of remove them"                                         |
-| December 7  | A series shown as a stack that only opens its top post                         | "there's no intuitive way to open them"                                         |
-| December 7  | A look that is the same picture under a colour filter                          | "not applying a color filter should kind of more be something more substantial" |
-| December 7  | Graphite noir as first built: too many kinds of mark at once                   | "a bit too busy and jarring", "a bit too messy"                                 |
-| December 7  | An ask that is written down and then not built (the illustration look, Crafts) | "don't forget stuff"                                                            |
+| When        | What                                                                                                      | His words                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| November 13 | Drawn looks made by running a filter over the render                                                      | "cheaply do a trivial shitty transform"                                                   |
+| November 15 | Pastel, one-hue cartoon colour                                                                            | "lame, not vivid and boring"                                                              |
+| November 15 | Synthesised interface blips as a main feature                                                             | "okish, maybe just use them in minor places"                                              |
+| November 20 | Busy, sad violin writing                                                                                  | "too sad and doens't match the ergey of our apge"                                         |
+| December 6  | A dark, tight stair tunnel                                                                                | "very hard to breath"                                                                     |
+| December 6  | Leftover geometry in a room                                                                               | "unnecysarily there"                                                                      |
+| December 6  | An open bath house called a hot spring                                                                    | "physcially you got to heat up teh space"                                                 |
+| December 6  | A dense dashboard on the gym wall                                                                         | "should be simplied"                                                                      |
+| December 6  | Hard colour edges between a panel and the look's paper                                                    | "super ugly"                                                                              |
+| December 7  | A mug sitting on the flat page before anything has happened                                               | "a weird coffee mug hanging there"                                                        |
+| December 7  | Hover opening the whole 3D desk at once                                                                   | "we don't jump to 3d that fast"                                                           |
+| December 7  | A click sound on the thing that starts music; a bright mug knock                                          | "anoying"                                                                                 |
+| December 7  | A look that only tints the page                                                                           | "not too distinctive"                                                                     |
+| December 7  | Thermal as a few separate hot objects                                                                     | "single heat source, which is not great"                                                  |
+| December 7  | A volume control that does not show its level                                                             | "doesn't really like show different level"                                                |
+| December 7  | A pale pencil picture ending in a dark rim on a dark page                                                 | "sharply cleared off"                                                                     |
+| December 7  | A seal pup on the mug: round eyes, a heart nose, a pale muzzle                                            | "i don't like it being dog"                                                               |
+| December 7  | A face on both the front and the base (he meant: the mouth only underneath)                               | "should not be both in front and bottom"                                                  |
+| December 7  | The whole shark face moved underneath, a plain mug from the front                                         | "move shark face too much to bottom of the cup and it look weird"                         |
+| December 7  | A shark with small plain eyes and sharp, even teeth                                                       | "not cute enough or well designed enough"                                                 |
+| December 7  | Six looks as a 2×3 grid of photos, with no room for a seventh                                             | "a 2\*3 grid might not be the best design"                                                |
+| December 7  | A scrollbar in the panel where everything fits                                                            | "the scroll style is ugly"                                                                |
+| December 7  | Every look shown as the same pixel art, only its colours changed                                          | "pixel art is the not the best represenation"                                             |
+| December 7  | A narrow text column on a wide screen, with the outline parked beside it                                  | "there is clearly space on left and right"                                                |
+| December 7  | The portfolio post as first written: its words and its pictures                                           | "the layout sucks and also the content is really bad"                                     |
+| December 7  | Removing the stills, measurements and drawings made along the way                                         | "You don't have to kind of remove them"                                                   |
+| December 7  | A series shown as a stack that only opens its top post                                                    | "there's no intuitive way to open them"                                                   |
+| December 7  | A look that is the same picture under a colour filter                                                     | "not applying a color filter should kind of more be something more substantial"           |
+| December 7  | Graphite noir as first built: too many kinds of mark at once                                              | "a bit too busy and jarring", "a bit too messy"                                           |
+| December 7  | An ask that is written down and then not built (the illustration look, Crafts)                            | "don't forget stuff"                                                                      |
+| December 8  | The portfolio post after its first rewrite: one long grey column, a half-blank first figure, flat telling | "FEEL Like layout content storytelling, can be bettter here, learn from great don norman" |
 
 ## What he has liked
 
@@ -133,7 +134,7 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 
 - The website of tcosta, Thiago Costa (`https://tcosta.com/interfaces/`), “my favourite contemporary designer” (December 7): a site of many stories, “from the 3D modeling to how you interact with the mini worlds”, with a well-animated portfolio of interfaces and a section of worlds. He wants it kept as a later goal, not attempted now, and asked where 3D storytelling belongs in his own site: “right now I just build something that's cool, kind of 3D, but how to use it I still have no clue.”
 
-- Don Norman's writing, as the bar for every post: “Think about the great writings Don Norman have is both clear and also great to read” (December 7).
+- Don Norman's writing, as the bar for every post: “Think about the great writings Don Norman have is both clear and also great to read” (December 7). On December 8, about the same post after one rewrite: “learn from great don norman”. What was taken from Norman's writing is in `WEBSITE_DESIGN_HEURISTICS.md` under Blog Voice.
 - What gets made along the way: the GPU measurements, the stills, the drawings of the house while it was being laid out. “Those are actually like a good kind of intermediate artifact you can kind of keep either for record keeping or for later iteration”; “Some of them are actually kind of neat”; they are “like when an architect is trying to do their portfolio” (December 7). Keep them, and show the good ones.
 - An architect's portfolio as a printed book: “really elegantly designed”, “double page”, “a fancy printed book like feeling where there's like the nice material and you can kind of actually turn page”, a big diagram across both pages (December 7).
 - A chapter rail that is a few quiet dashes until the pointer comes near, then the chapter titles (an example he sent on December 7; the pictures are on the PC).
