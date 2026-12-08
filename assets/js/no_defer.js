@@ -19,7 +19,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!insideExcludedParent) {
       table.classList.add("table", "table-hover");
-      table.parentElement?.classList.add("table-responsive");
+      // Give the table its own sideways scroller. Never mark its parent: a Markdown table's parent
+      // is the whole post body, which then became one scroll box with a bar of its own (December 8).
+      const parent = table.parentElement;
+      if (parent && parent.children.length === 1 && parent.matches("div, figure") && !parent.matches("#markdown-content, .reading-flow")) {
+        parent.classList.add("table-responsive");
+      } else if (parent) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-responsive";
+        parent.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      }
 
       if (compatBootstrap) {
         table.setAttribute("data-toggle", "table");

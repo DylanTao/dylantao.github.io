@@ -223,39 +223,41 @@ test("CV preserves semantic sections, native navigation and printable current te
   }
 });
 
-test("project reading dock stays available while scrolling and returns keyboard focus to the selected section", async ({ page }, testInfo) => {
+test("project chapter rail stays available while scrolling and returns keyboard focus to the selected section", async ({ page }, testInfo) => {
   const runtimeErrors = collectRuntimeErrors(page);
   await preparePage(page);
   await page.goto(publicRouteUrl("/projects/designweaver/"), { waitUntil: "domcontentloaded" });
-  const dock = page.locator(".section-reading-aid-mobile-dock");
-  await expect(dock).toBeAttached();
-  expect(await dock.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
-  // The dock intentionally stays quiet over the hero and inline contents.
-  // Crossing an actual body heading supplies the normal navigation cue.
+  const rail = page.locator(".chapter-rail");
+  await expect(rail).toHaveAttribute("data-mode", /^(margin|compact)$/);
+  expect(await rail.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+  // The pill waits until the reader reaches a section; crossing a body heading brings it.
   await page
     .locator(".project-detail article > h2")
     .nth(1)
     .evaluate((heading) => {
       window.scrollTo({ top: window.scrollY + heading.getBoundingClientRect().top - 150, behavior: "instant" });
     });
-  await expect(dock).toBeVisible();
-  const bounds = await dock.boundingBox();
+  await expect(rail).toHaveAttribute("data-visible", "true");
+  const bounds = await rail.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.y).toBeGreaterThan(60);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
   expect(bounds.y + bounds.height).toBeLessThan(page.viewportSize().height);
-  const toggle = dock.locator("button");
-  await toggle.focus();
-  await page.keyboard.press("Enter");
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  const destination = dock.locator("a[data-section-id]").nth(1);
-  const target = await destination.getAttribute("data-section-id");
+  const compact = (await rail.getAttribute("data-mode")) === "compact";
+  const toggle = rail.locator(".chapter-rail-toggle");
+  if (compact) {
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+  const destination = rail.locator(".chapter-rail-link").nth(1);
+  const target = (await destination.getAttribute("href")).slice(1);
   await destination.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(`[id="${target}"]`)).toBeFocused();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  if (compact) await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(page).toHaveURL(new RegExp(`#${target}$`));
-  await attachScreenshot(page, testInfo, "project-reading-dock", { fullPage: false });
+  await attachScreenshot(page, testInfo, "project-chapter-rail", { fullPage: false });
   expect(runtimeErrors).toEqual([]);
 });
 
@@ -437,10 +439,9 @@ async function expectMobileChromeInViewport(page, routePath) {
 }
 
 async function expectCompactBlogOpening(page) {
-  const toc = page.locator("details.blog-inline-toc");
-  await expect(toc).toBeVisible();
-  await expect(toc.locator("summary")).toHaveText("On this page");
-  await expect(toc).not.toHaveAttribute("open", "");
+  // The chapter list no longer sits above the opening: the pill appears once the reader reaches a section.
+  await expect(page.locator(".chapter-rail")).toHaveAttribute("data-mode", "compact");
+  await expect(page.locator(".chapter-rail")).toHaveAttribute("data-visible", "false");
 
   const separators = page.locator(".blog-post .post-meta-separator");
   expect(await separators.count()).toBeGreaterThan(0);

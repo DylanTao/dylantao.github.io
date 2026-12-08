@@ -97,43 +97,18 @@ layout: default
     </p>
   </header>
 
+  {% comment %}
+    One reading flow (December 8, 2026): the opening paragraph, the prose and every figure sit in one
+    column grid (_sass/_reading-grid.scss); the chapters are a rail in the margin, or a pill without one.
+    The rail sits outside the article: the cinematic entrance transforms the article, which would
+    carry a fixed rail with it.
+  {% endcomment %}
+  {% unless page.toc.sidebar %}
+    {% include chapter_rail.liquid source='.blog-post #markdown-content' %}
+  {% endunless %}
   <article class="post-content">
-    {% assign heading_count = content | split: '<h2' | size %}
-    {% assign studio_toc = false %}
-    {% if heading_count > 2 and page.toc.sidebar != true %}{% assign studio_toc = true %}{% endif %}
-    {% assign reading_content = content %}
-    {% assign first_block = content | strip | slice: 0, 3 %}
-    {% if studio_toc and first_block == '<p>' %}
-      {% assign opening_paragraph = content | split: '</p>' | first | append: '</p>' %}
-      <div class="blog-opening">{{ opening_paragraph }}</div>
-      {% assign reading_content = content | remove_first: opening_paragraph %}
-    {% endif %}
-    <div class="blog-reading-layout{% if studio_toc %} has-toc{% endif %}">
-      {% if studio_toc %}
-        <aside class="blog-contents-rail" aria-label="Article contents">
-          <details id="table-of-contents" class="blog-inline-toc">
-            <summary>On this page</summary>
-            <div class="blog-inline-toc-list">
-              {% assign sections = reading_content | split: '<h2 id="' %}
-              <ul>
-                {% for section in sections offset: 1 %}
-                  {% assign section_id = section | split: '"' | first %}
-                  {% assign section_label = section | split: '</h2>' | first | remove_first: section_id | remove_first: '">' | strip_html %}
-                  <li>
-                    <a href="#{{ section_id }}">{{ section_label }}</a>
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
-          </details>
-          <script>
-            document.getElementById('table-of-contents').open = window.matchMedia('(min-width: 1200px)').matches;
-          </script>
-        </aside>
-      {% endif %}
-      <div id="markdown-content">{{ reading_content }}</div>
-      {% if page.sidenotes %}<script type="module" src="{{ '/assets/js/sidenotes.mjs' | relative_url | bust_file_cache }}"></script>{% endif %}
-    </div>
+    <div id="markdown-content" class="reading-flow">{{ content }}</div>
+    {% if page.sidenotes %}<script type="module" src="{{ '/assets/js/sidenotes.mjs' | relative_url | bust_file_cache }}"></script>{% endif %}
   </article>
   <span id="entry-ready" hidden></span>
 

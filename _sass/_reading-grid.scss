@@ -1,0 +1,215 @@
+/*******************************************************************************
+ * The reading grid (December 8, 2026)
+ *
+ * One page grid for every reading page: a post, the blog index, the projects index and each
+ * project page. Its tracks are defined once, here, on :root, in units that resolve the same
+ * anywhere (rem and vw, never em), so the chapter rail and other fixed parts can line up with
+ * them from outside the article.
+ *
+ *   --reading-size     the body type: 17 px on a phone, about 18.7 px at 1280, 19 px at 1440 and
+ *                      20 px from 1920
+ *   --reading-measure  the text column: 32 of those sizes (608 px at 1440, 640 px at 1920; the old
+ *                      column was 536 px at 1440, which Sirui called cramped). Inter averages 0.464 em
+ *                      a character in this prose (measured), so that is 69 characters at every width,
+ *                      and no line passes 75
+ *   --reading-wide     figures, tables, code and rows of cards: 1.35 times the measure
+ *   --reading-full     a big diagram: the wide page track, less the rail's gutter each side
+ *   --page-wide        the wide page track that index pages fill (75rem)
+ *
+ * The alignment rule: every block is centred on the text column. A wide or full block breaks out
+ * by the same amount on both sides, so the title, the date, the tags, the opening paragraph and
+ * every line of prose share one left edge, and a picture is always centred under the text.
+ *
+ * Which track a block takes:
+ *   text   prose, headings, lists, quotes, notes, captions, footnotes, references, disclosures of text
+ *   wide   `reading-wide`, and without a class: figures, tables, code, rows of pictures, and any other
+ *          section or box of cards (the general rule below)
+ *   full   `reading-full`, and the few big interactive pieces listed below
+ *
+ * Wider is not longer lines: the gain comes from larger type on large screens, pictures and tables
+ * that run wide, the chapter rail in the margin, and index pages that fill their track.
+ ******************************************************************************/
+
+:root {
+  --reading-size: clamp(1.0625rem, 0.2083vw + 1rem, 1.25rem);
+  // The one number that sets the column: how many type sizes wide the text is.
+  --reading-ems: 32;
+  --reading-measure: calc(var(--reading-size) * var(--reading-ems));
+  --reading-wide: calc(var(--reading-measure) * 1.35);
+  --page-wide: 75rem;
+  // The margin the full track leaves each side; the chapter rail lives in it.
+  --page-gutter: 0rem;
+  --reading-full: min(var(--page-wide), 100% - 2 * var(--page-gutter));
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --page-gutter: 4.5rem;
+  }
+}
+
+// The reading body of a post or a project page. An id keeps these rules above the older
+// `.blog-post #markdown-content > x` ones.
+$flow: ":is(#markdown-content, #main .post.project-detail > article).reading-flow";
+
+// The frame: the post or project fills the page-wide track and centres its tracks in it.
+// (The container around it, .container.panel-shell, is wider than 75rem, so this sets the width.)
+.post.blog-post,
+.post.project-detail {
+  width: 100%;
+  max-width: var(--page-wide);
+  margin-inline: auto;
+  font-size: var(--reading-size);
+  // The type roles read inside an article follow the reading size.
+  --type-reading: var(--reading-size);
+  --type-body: var(--reading-size);
+  --type-prose: var(--reading-size);
+  --type-lede: var(--reading-size);
+  // Older names for the column, kept as aliases so earlier rules agree with the grid.
+  --reading-width: var(--reading-measure);
+  --reading-wide-width: var(--reading-wide);
+  --measure-prose: var(--reading-measure);
+
+  > .post-content,
+  > article {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+// The title block and the end matter sit on the text column.
+.post.blog-post,
+.post.project-detail {
+  > :is(.post-header, .blog-post-navigation, .publications, h2, .citation, .project-trail, .giscus, .project-children) {
+    width: auto;
+    max-width: var(--reading-measure);
+    margin-inline: auto;
+  }
+  > .post-header .post-title {
+    max-width: none;
+  }
+}
+
+// Text: every child of the reading body takes the text column, centred.
+#{$flow} > * {
+  max-width: var(--reading-measure);
+  margin-inline: auto;
+}
+
+// Wide: figures, tables, code, rows of pictures, any section or box of cards, and `reading-wide`.
+#{$flow} > :is(.reading-wide, figure, section, table, pre, div, p:has(> img, > picture, > video, > iframe)) {
+  max-width: min(100%, var(--reading-wide));
+}
+// …except the boxes that hold text, which stay on the column. A post can mark any other box
+// `reading-text` to keep it there.
+#{$flow}
+  > :is(
+    .reading-text,
+    .pg-prompt,
+    .pg-offers,
+    .pg-checklist,
+    .pg-more,
+    .caption,
+    .footnotes,
+    .publications,
+    .citation,
+    .project-author-strip,
+    .project-story-note,
+    .project-story-disclosure,
+    .site-experiment-reproduce,
+    .website-revamp-cta,
+    .chapter-rail
+  ) {
+  max-width: var(--reading-measure);
+}
+
+// Text inside a wide block (an intro to a row of cards, a note in a figure) still keeps to the measure.
+// Smaller text (a caption, a card's note) gets the same count of characters, so its line is shorter.
+#{$flow} :is(p, li, blockquote, dd):not(:has(img, picture, video, iframe, canvas, svg)) {
+  max-width: min(var(--reading-measure), calc(var(--reading-ems) * 1em));
+}
+
+// Full: a big diagram or an interactive piece, and `reading-full`.
+#{$flow} > :is(.reading-full, .l-screen, .l-screen-inset, .artifact-spread, .coast-explorer, .studio-print-pair, .light-lab) {
+  max-width: var(--reading-full);
+}
+
+// Tables fill their track; a table too wide for it scrolls sideways inside its own box, never the page.
+#{$flow} > table,
+#{$flow} > .table-responsive > table {
+  width: 100%;
+}
+// The table's wrapper scrolls only sideways: the table's own bottom margin made it a few pixels
+// taller than its box, which gave it a vertical scroll bar of its own.
+#{$flow} > .table-responsive {
+  overflow-y: hidden;
+  margin-bottom: 1.25rem;
+  > table {
+    margin-bottom: 0;
+  }
+}
+#{$flow} :is(pre, .highlight) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+// Bootstrap rows inside the flow are their own grid; their negative gutters would push them off the track.
+#{$flow} > .row {
+  margin-inline: auto;
+}
+
+// The case-study hero: its copy on the text column, its media on the wide track.
+#{$flow} > .project-case-hero {
+  max-width: var(--reading-full);
+  > .project-case-copy,
+  .case-scroll-steps {
+    max-width: var(--reading-measure);
+    margin-inline: auto;
+  }
+  > .project-case-media {
+    max-width: var(--reading-wide);
+    margin-inline: auto;
+  }
+}
+
+// DesignWeaver's scrolling hero keeps its small sticky figure just right of the text column, as before
+// (its copy and steps on the column, the figure in a 280px track beside them), clear of the rail.
+@media (min-width: 1440px) {
+  #{$flow} > .project-case-hero.case-scroll-hero {
+    grid-template-columns: var(--reading-measure) 280px;
+    // A padding's percentage is the article's width, not the hero's, so measure from the hero's own
+    // track (--reading-full resolves against the article here too): the copy then starts on the text column.
+    padding-left: calc((var(--reading-full) - var(--reading-measure)) / 2);
+    > .project-case-copy,
+    .case-scroll-steps {
+      margin-inline: 0;
+    }
+  }
+}
+
+// A chapter reached from the rail lands below the fixed navbar.
+#{$flow} > :is(h2, h3) {
+  scroll-margin-top: 6.5rem;
+}
+
+// Margin notes sit just right of the text column (reading.scss places them; this keeps them on the grid).
+@media screen and (min-width: 1440px) {
+  [data-sidenotes] #markdown-content.has-sidenotes .footnotes > ol > li {
+    left: calc(50% + var(--reading-measure) / 2 + 1.75rem);
+    width: min(12.5rem, calc((100% - var(--reading-measure)) / 2 - 3.25rem));
+  }
+}
+
+// Index pages fill the wide track.
+.blog-index {
+  --blog-index-width: var(--page-wide);
+  max-width: min(100%, var(--page-wide));
+}
+.post:has(article .projects) {
+  max-width: var(--page-wide);
+  margin-inline: auto;
+  > .post-header {
+    max-width: var(--page-wide);
+  }
+}

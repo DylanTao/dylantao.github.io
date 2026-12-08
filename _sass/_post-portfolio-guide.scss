@@ -11,25 +11,7 @@
 // saved ticks. Every colour is a theme token, so the pictures follow the hour, the theme and the looks.
 // Motion is a short spring on opacity and position, and stops for reduced motion and Pause motion.
 
-// Fallback until the wider-reading work lands. REMOVE AT THAT MERGE: it defines .reading-wide (about
-// 1.35 times the text measure) and .reading-full (the page's wide track). Until then a wide figure
-// takes the article's own width, as the post's figures did before.
-.blog-post #markdown-content > :is(.reading-wide, .reading-full) {
-  max-width: none;
-  margin-right: auto;
-  margin-left: auto;
-}
-
-// With the contents rail in the left margin (1200px and up), a centred wide figure ran under the rail,
-// as the old figures did in Sirui's December 8 screenshot. Until the rail moves, a wide figure starts
-// at the text's left edge and takes its extra width on the right.
-@media (min-width: 1200px) {
-  .blog-post .has-toc #markdown-content > .reading-wide {
-    width: calc(var(--measure-prose) * 1.35);
-    margin-right: 0;
-    margin-left: calc((100% - var(--measure-prose)) / 2);
-  }
-}
+// The wide figures (.reading-wide) take their width and centring from the reading grid (_reading-grid.scss).
 
 .blog-post #markdown-content > :is(.pg-two-ways, .pg-builder, .pg-depths) {
   margin-top: 1.75rem;

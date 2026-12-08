@@ -214,20 +214,25 @@ async function getContentReadingAidState(page, protectedSelectors) {
       return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
     };
 
-    const desktop = document.querySelector(".section-reading-aid-desktop");
-    const mobile = document.querySelector(".section-reading-aid-mobile");
-    const desktopStyle = desktop ? window.getComputedStyle(desktop) : null;
-    const desktopRect = rectFor(desktop);
+    // The chapter rail (assets/js/chapter-rail.mjs): dashes in the margin, or a pill without one.
+    const rail = document.querySelector(".chapter-rail");
+    const railStyle = rail ? window.getComputedStyle(rail) : null;
+    const railRect = rectFor(rail);
     const protectedRects = selectors.flatMap((selector) => Array.from(document.querySelectorAll(selector)).map(rectFor)).filter(Boolean);
-    const desktopVisible = isDisplayed(desktop) && desktopStyle.pointerEvents !== "none" && Number.parseFloat(desktopStyle.opacity || "0") > 0.5;
+    // Text the rail must never cover, open or closed: every paragraph, heading and list of the reading body.
+    const textRects = Array.from(document.querySelectorAll(".reading-flow > :is(p, h2, h3, ul, ol, blockquote)")).map(rectFor).filter(Boolean);
+    const railVisible = isDisplayed(rail) && railStyle.pointerEvents !== "none" && Number.parseFloat(railStyle.opacity || "0") > 0.5;
+    const labelRects = rail ? Array.from(rail.querySelectorAll(".chapter-rail-label")).map(rectFor).filter(Boolean) : [];
+    const labelsShown = rail
+      ? Array.from(rail.querySelectorAll(".chapter-rail-label")).some((label) => Number.parseFloat(getComputedStyle(label).opacity) > 0.5)
+      : false;
 
     return {
-      desktopDisplay: desktopStyle?.display || null,
-      desktopOpacity: desktopStyle?.opacity || null,
-      desktopVisible,
-      intersectsProtected: desktopVisible && protectedRects.some((protectedRect) => intersects(desktopRect, protectedRect)),
-      mobileDisplay: mobile ? window.getComputedStyle(mobile).display : null,
-      mobileUsable: isDisplayed(mobile),
+      mode: rail?.dataset.mode || null,
+      railVisible,
+      labelsShown,
+      intersectsProtected: railVisible && protectedRects.some((protectedRect) => intersects(railRect, protectedRect)),
+      coversText: railVisible && [railRect, ...(labelsShown ? labelRects : [])].some((box) => textRects.some((text) => intersects(box, text))),
     };
   }, protectedSelectors);
 }
@@ -677,7 +682,7 @@ test("blog pagination uses the site-native styling contract", async ({ page }) =
   expect(styles.paddingLeft).not.toBe("0px");
 });
 
-test("content reading aid avoids headers and uses inline fallback on medium desktops", async ({ page }, testInfo) => {
+test("chapter rail sits in the margin, opens on focus, never covers text, and turns into a pill without a margin", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "desktop viewport contract");
 
   const routes = [
@@ -687,11 +692,11 @@ test("content reading aid avoids headers and uses inline fallback on medium desk
     },
     {
       path: "projects/designweaver/",
-      protectedSelectors: [".project-case-hero"],
+      protectedSelectors: [".project-case-hero .project-case-copy"],
     },
     {
       path: "projects/website-revamp/",
-      protectedSelectors: [".project-case-hero"],
+      protectedSelectors: [".project-case-hero .project-case-copy"],
     },
   ];
 
@@ -700,87 +705,104 @@ test("content reading aid avoids headers and uses inline fallback on medium desk
   for (const route of routes) {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto(visualRoute(route.path), { waitUntil: "domcontentloaded" });
-    if (route.path.startsWith("blog/")) {
-      const contents = page.locator(".blog-contents-rail details");
-      await expect(contents).toHaveAttribute("open", "");
-      const bounds = await page.evaluate(() => {
-        const rail = document.querySelector(".blog-contents-rail").getBoundingClientRect();
-        const header = document.querySelector(".post-header").getBoundingClientRect();
-        const opening = document.querySelector(".blog-opening").getBoundingClientRect();
-        return { railTop: rail.top, headerBottom: header.bottom, openingBottom: opening.bottom };
-      });
-      expect(bounds.railTop).toBeGreaterThanOrEqual(bounds.headerBottom);
-      expect(bounds.railTop).toBeGreaterThanOrEqual(bounds.openingBottom);
-      await expect(page.locator(".section-reading-aid")).toHaveCount(0);
-      await page.setViewportSize({ width: 768, height: 1024 });
-      await expect(contents).not.toHaveAttribute("open", "");
-      await contents.locator("summary").click();
-      const destination = contents.locator("a").first();
-      const hash = await destination.getAttribute("href");
-      await destination.click();
-      await expect(page.locator(`[id="${hash.slice(1)}"]`)).toBeFocused();
-      await expect(contents).not.toHaveAttribute("open", "");
-      continue;
-    }
-    await page.waitForSelector(".section-reading-aid-mobile", { state: "attached" });
+    await page.waitForSelector(".chapter-rail[data-mode]", { state: "attached" });
     await stabilizeVisuals(page);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
+
+    const rail = page.locator(".chapter-rail");
+    await expect(rail).toHaveAttribute("aria-label", /\S/);
+    expect(await rail.evaluate((element) => element.tagName)).toBe("NAV");
+    await expect(rail).toHaveAttribute("data-mode", "margin");
 
     const topState = await getContentReadingAidState(page, route.protectedSelectors);
-    expect(topState.desktopVisible && topState.intersectsProtected, `${route.path} rail overlaps protected header at top`).toBe(false);
+    expect(topState.intersectsProtected, `${route.path} rail overlaps the title block at top`).toBe(false);
+    expect(topState.coversText, `${route.path} rail covers text at top`).toBe(false);
 
     await scrollFirstReadableHeadingIntoRailZone(page);
     await expect
-      .poll(async () => (await getContentReadingAidState(page, route.protectedSelectors)).desktopVisible, {
-        message: `${route.path} rail becomes visible after entering body sections`,
+      .poll(async () => (await getContentReadingAidState(page, route.protectedSelectors)).railVisible, {
+        message: `${route.path} rail is visible beside the reading body`,
         timeout: 5000,
       })
       .toBe(true);
-    const sectionState = await getContentReadingAidState(page, route.protectedSelectors);
-    expect(sectionState.intersectsProtected, `${route.path} rail overlaps protected header near first section`).toBe(false);
+    await expect(rail.locator('a[aria-current="location"]')).toHaveCount(1);
+    const restState = await getContentReadingAidState(page, route.protectedSelectors);
+    expect(restState.labelsShown, `${route.path} titles stay closed at rest`).toBe(false);
+
+    // Keyboard focus opens the titles, and the open titles still never reach the text column.
+    await rail.locator(".chapter-rail-link").first().focus();
+    await page.waitForTimeout(400);
+    const focusState = await getContentReadingAidState(page, route.protectedSelectors);
+    expect(focusState.labelsShown, `${route.path} focus opens the titles`).toBe(true);
+    expect(focusState.coversText, `${route.path} open titles cover text`).toBe(false);
+    await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
 
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.waitForTimeout(300);
-
     const mediumState = await getContentReadingAidState(page, route.protectedSelectors);
-    expect(mediumState.desktopDisplay, `${route.path} fixed rail should be hidden on medium desktop`).toBe("none");
-    expect(mediumState.mobileUsable, `${route.path} inline helper should remain available on medium desktop`).toBe(true);
+    expect(mediumState.mode, `${route.path} rail keeps the margin on a 1366 desktop`).toBe("margin");
+    expect(mediumState.coversText, `${route.path} rail covers text at 1366`).toBe(false);
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.waitForTimeout(300);
+    expect((await getContentReadingAidState(page, route.protectedSelectors)).mode, `${route.path} rail is a pill without a margin`).toBe("compact");
   }
 });
 
-test("explicit reading-aid navigation marks one destination while ordinary scroll stays passive", async ({ page }, testInfo) => {
+test("explicit chapter-rail navigation marks one destination while ordinary scroll stays passive", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "desktop reading-aid contract");
 
   await preparePage(page, "light");
-  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto(visualRoute("projects/designweaver/"), { waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".section-reading-aid-mobile-inline", { state: "attached" });
+  await page.waitForSelector('.chapter-rail[data-mode="compact"]', { state: "attached" });
   await stabilizeVisuals(page);
+  await scrollFirstReadableHeadingIntoRailZone(page);
 
-  const inlineAid = page.locator(".section-reading-aid-mobile-inline");
-  const toggle = inlineAid.locator(".section-reading-aid-mobile-toggle");
+  const rail = page.locator(".chapter-rail");
+  const toggle = rail.locator(".chapter-rail-toggle");
+  await expect(toggle).toBeVisible();
   await toggle.click();
-  const links = inlineAid.locator("a[data-section-id]");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const links = rail.locator(".chapter-rail-link");
   const firstLink = links.first();
-  const firstId = await firstLink.getAttribute("data-section-id");
+  const firstId = (await firstLink.getAttribute("href")).slice(1);
   await firstLink.click();
 
-  const firstTarget = page.locator(`#${firstId}`);
+  const firstTarget = page.locator(`[id="${firstId}"]`);
   await expect(firstTarget).toBeFocused();
   await expect(firstTarget).toHaveClass(/site-anchor-arrival/);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
   await toggle.click();
   const secondLink = links.nth(1);
-  const secondId = await secondLink.getAttribute("data-section-id");
+  const secondId = (await secondLink.getAttribute("href")).slice(1);
   await secondLink.click();
-  const secondTarget = page.locator(`#${secondId}`);
+  const secondTarget = page.locator(`[id="${secondId}"]`);
   await expect(firstTarget).not.toHaveClass(/site-anchor-arrival/);
   await expect(secondTarget).toBeFocused();
   await expect(secondTarget).toHaveClass(/site-anchor-arrival/);
   await expect(secondTarget).not.toHaveClass(/site-anchor-arrival/, { timeout: 2500 });
 
+  // Escape closes the open list and returns focus to the pill.
+  await toggle.click();
+  await rail.locator(".chapter-rail-link").first().focus();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+
+  // Reading on: the pill steps out of the way while the reader scrolls down, and comes back on the way up.
+  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await page.mouse.move(512, 450);
+  await page.mouse.wheel(0, 500);
+  await expect(rail).toHaveAttribute("data-tucked", "true");
+  expect(await rail.evaluate((element) => getComputedStyle(element).pointerEvents)).toBe("none");
+  await page.mouse.wheel(0, -200);
+  await expect(rail).toHaveAttribute("data-tucked", "false");
+  await expect(toggle).toBeVisible();
+
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".section-reading-aid-mobile-inline", { state: "attached" });
+  await page.waitForSelector(".chapter-rail[data-mode]", { state: "attached" });
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     window.scrollTo({ top: 1200, behavior: "auto" });

@@ -173,8 +173,7 @@ figcaption,
     max-width: none;
     margin-inline: auto;
   }
-  .post-header,
-  .blog-opening {
+  .post-header {
     margin-inline: auto;
   }
   .post-header {
@@ -196,20 +195,7 @@ figcaption,
     font-size: var(--type-subheading);
     font-weight: 600;
   }
-  // Prose takes the reading column, centred in the wider article.
-  article > :is(p, h2, h3, h4, ul, ol, blockquote, dl, .project-author-strip),
-  #markdown-content > :is(p, h2, h3, h4, ul, ol, blockquote, dl) {
-    max-width: var(--measure-prose);
-    margin-left: auto;
-    margin-right: auto;
-  }
-  // Code and figure captions keep the article width, like the figures they sit beside.
-  article > :is(pre, .caption),
-  #markdown-content > :is(pre, .caption) {
-    max-width: none;
-    margin-left: 0;
-    margin-right: 0;
-  }
+  // Block widths: the reading grid (_reading-grid.scss).
   article > h2,
   #markdown-content > h2 {
     margin-top: 2.75rem;
@@ -257,20 +243,6 @@ figcaption,
     font-size: var(--type-meta);
     font-weight: 500;
   }
-  .blog-reading-layout.has-toc {
-    display: block;
-    position: relative;
-  }
-  .blog-opening {
-    max-width: var(--measure-prose);
-    margin-inline: auto;
-    font-size: var(--type-reading);
-  }
-  .blog-contents-rail {
-    position: static;
-    margin: 0 0 1.75rem;
-    max-height: none;
-  }
   .blog-post-navigation {
     margin-top: 3rem;
   }
@@ -283,11 +255,6 @@ figcaption,
   .row > :last-child {
     padding-right: 0;
   }
-}
-// Override the former asymmetric title/intro offset when the contents rail exists.
-.blog-post:has(.has-toc) .post-header,
-.blog-post:has(.has-toc) .blog-opening {
-  margin-inline: auto;
 }
 .case-step,
 html.cinematic-live .case-scroll-hero:not(.is-static) .case-step {
@@ -310,31 +277,6 @@ html.cinematic-live .case-scroll-hero:not(.is-static) .case-step {
   box-shadow: inset 0 0 0 1px var(--global-bg-color);
 }
 
-@media (min-width: 1200px) {
-  .blog-post .blog-contents-rail {
-    position: absolute;
-    // Sit 2.5rem left of the centred reading column rather than of the wider article.
-    right: calc((100% + var(--measure-prose)) / 2 + 2.5rem);
-    top: 0;
-    width: 11.5rem;
-    height: 100%;
-    overflow: visible;
-  }
-  .blog-post .blog-inline-toc {
-    position: sticky;
-    top: 6rem;
-    max-height: calc(100vh - 8rem);
-    max-height: calc(100dvh - 8rem);
-    overflow: auto;
-  }
-  .project-detail article > .row,
-  .blog-post #markdown-content > .row {
-    width: min(84vw, 960px);
-    max-width: none;
-    margin-left: calc((100% - min(84vw, 960px)) / 2);
-    margin-right: 0;
-  }
-}
 @media (min-width: 1440px) {
   .project-detail .case-scroll-hero {
     display: grid;

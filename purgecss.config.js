@@ -66,6 +66,8 @@ module.exports = {
       /theme-toggle/,
       /is-active/,
       /view-transition/,
+      // The chapter rail (assets/js/chapter-rail.mjs) builds its markup and states at runtime.
+      /chapter-rail/,
     ],
     keyframes: [/^home-/, /^site-/, /^cinematic-/, /^brand-/],
     variables: [
@@ -79,6 +81,10 @@ module.exports = {
       /^--spot-/,
       /^--tilt-/,
       /^--case-/,
+      /^--reading-/,
+      /^--page-/,
+      /^--rail-/,
+      /^--look-rail-/,
     ],
   },
 };

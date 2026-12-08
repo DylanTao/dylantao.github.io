@@ -326,15 +326,6 @@
   font-weight: 400;
   line-height: 1.1;
 }
-.blog-opening {
-  max-width: var(--measure-prose);
-  margin: 0 auto 1.8rem;
-  font-size: 1.13rem;
-  line-height: 1.85;
-}
-.blog-reading-layout {
-  min-width: 0;
-}
 .blog-post #markdown-content {
   min-width: 0;
 }
@@ -351,49 +342,6 @@
   font-family: var(--font-ui);
   font-size: 1.2rem;
 }
-.blog-post .blog-inline-toc {
-  margin: 0 0 1.75rem;
-  padding: 0.65rem 0;
-  border: 0;
-  border-block: 1px solid var(--global-divider-color);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.blog-inline-toc > summary {
-  min-height: 2.1rem;
-  font-family: var(--font-ui);
-  font-size: var(--type-reading);
-}
-.blog-post .blog-inline-toc-list {
-  font-size: 0.86rem;
-  line-height: 1.7;
-}
-.blog-inline-toc-list a {
-  display: block;
-  padding-block: 0.16rem;
-}
-.blog-post #table-of-contents.blog-inline-toc {
-  border: 0;
-  border-top: 1px solid var(--global-divider-color);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 0.65rem 0;
-}
-.blog-post .blog-inline-toc-list ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.blog-post .blog-inline-toc-list li {
-  margin: 0.45rem 0;
-  line-height: 1.5;
-}
-.blog-post .blog-inline-toc-list ol {
-  padding-left: 1rem;
-}
-
 .cv .card {
   padding: 1.6rem 0 !important;
   border: 0;
@@ -477,34 +425,6 @@
   --font-display: var(--font-ui);
 }
 
-@media (min-width: 1200px) {
-  .blog-post:has(.has-toc) .post-header,
-  .blog-post:has(.has-toc) .blog-opening {
-    margin-left: 15rem;
-  }
-  .blog-reading-layout.has-toc {
-    display: grid;
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-    gap: 2.5rem;
-    align-items: start;
-  }
-  .blog-contents-rail {
-    position: sticky;
-    top: 5.5rem;
-    max-height: calc(100vh - 7rem);
-    max-height: calc(100dvh - 7rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .blog-post .blog-inline-toc {
-    margin: 0;
-  }
-  .blog-post .blog-inline-toc > summary {
-    cursor: pointer;
-    font-size: 0.9rem;
-  }
-}
-
 @media (max-width: 991px) {
   .home-title {
     max-width: 18ch;
@@ -535,10 +455,6 @@
   }
   .home-title {
     font-size: clamp(2.7rem, 11.8vw, 3.4rem);
-  }
-  .blog-opening {
-    font-size: var(--type-reading);
-    line-height: 1.8;
   }
   .blog-post .post-content {
     line-height: 1.8;

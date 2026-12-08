@@ -1,3 +1,4 @@
+// Kept for the record (December 8, 2026): the outline beside a post and a project page, a sticky list of the h2 sections with a progress mark, and a mobile pill; replaced by the chapter rail (assets/js/chapter-rail.mjs). Not loaded by the site.
 (() => {
   const MIN_SECTION_COUNT = 2;
   const SECTION_CUE_DURATION_MS = 2200;

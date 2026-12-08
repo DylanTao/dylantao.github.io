@@ -1,0 +1,337 @@
+/*******************************************************************************
+ * The chapter rail (December 8, 2026; assets/js/chapter-rail.mjs builds it)
+ *
+ * In the margin (1280 px and wider): a short column of thin dashes right of the full track, one per
+ * section, the current one longer and brighter. When the pointer comes near or a link takes focus,
+ * the titles open to the left of their dashes over the margin, the current one bright, each a link.
+ * It never reaches the text column: the titles are at most as wide as the space between the column
+ * and the dashes.
+ *
+ * Without a margin (tablet and phone): a small pill at the bottom left names the section being read
+ * and shows the same dashes in a row; it opens the list above itself.
+ *
+ * Every colour, face and edge comes from a --look-rail-* property (_look-tokens.scss), so each look
+ * can draw it in its own world. It holds still under reduced motion and under Pause motion.
+ ******************************************************************************/
+
+.chapter-rail {
+  --rail-mark: 0.85rem;
+  --rail-mark-current: 1.6rem;
+  --rail-row: 1.35rem;
+  --rail-time: 220ms;
+  // Measured against the window (100vw), since these are used on the fixed nav and inside it.
+  // The dashes sit 3.5rem right of the full track; the titles may take the room between the wide
+  // track (tables, code and figures are text too) and the dashes, never more.
+  --rail-full: min(var(--page-wide), 100vw - 2 * var(--page-gutter));
+  --rail-inset: max(1rem, calc((100vw - var(--rail-full)) / 2 - 3.5rem));
+  --rail-room: clamp(8rem, calc((100vw - var(--reading-wide)) / 2 - var(--rail-inset) - 4.5rem), 17rem);
+
+  z-index: 20;
+  color: var(--look-rail-label);
+  font-family: var(--look-rail-face);
+  font-size: var(--type-compact);
+  line-height: 1.3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rail-time) ease;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.chapter-rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-rail-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--look-rail-label-current);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: var(--look-focus-outline);
+    outline-offset: var(--look-focus-offset);
+  }
+
+  &[aria-current="location"] {
+    color: var(--look-rail-label-current);
+    font-weight: 600;
+  }
+}
+
+.chapter-rail-mark {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--look-rail-mark);
+  transition:
+    width var(--rail-time) ease,
+    background-color var(--rail-time) ease;
+}
+
+/* ---- In the margin ---------------------------------------------------------- */
+
+.chapter-rail[data-mode="margin"] {
+  position: fixed;
+  top: 50%;
+  right: var(--rail-inset);
+  // A wide hit area around the dashes: the pointer opens the rail when it comes near, not only on a dash.
+  padding: 1rem 0.5rem 1rem 2rem;
+  transform: translateY(-50%);
+
+  .chapter-rail-toggle {
+    display: none;
+  }
+
+  // The sheet behind the titles: the page's own paper, so a figure under it never shows through the words.
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--rail-room) + 3.25rem);
+    border: 1px solid var(--look-rail-panel-edge);
+    border-radius: var(--look-card-radius);
+    border-image: var(--look-edge-card);
+    background: var(--look-rail-panel);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--rail-time) ease;
+  }
+
+  .chapter-rail-list {
+    position: relative;
+    display: grid;
+    gap: 0;
+  }
+
+  .chapter-rail-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: var(--rail-mark-current);
+    min-height: var(--rail-row);
+  }
+
+  .chapter-rail-mark {
+    width: var(--rail-mark);
+  }
+
+  .chapter-rail-item[data-state="read"] .chapter-rail-mark {
+    background: var(--look-rail-mark-read);
+  }
+
+  [aria-current="location"] .chapter-rail-mark {
+    width: var(--rail-mark-current);
+    background: var(--look-rail-mark-current);
+  }
+
+  .chapter-rail-link:hover .chapter-rail-mark {
+    width: var(--rail-mark-current);
+    background: var(--look-rail-mark-current);
+  }
+
+  .chapter-rail-label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.85rem);
+    width: max-content;
+    max-width: var(--rail-room);
+    text-align: right;
+    text-wrap: balance;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(0.35rem, -50%);
+    transition:
+      opacity var(--rail-time) ease,
+      transform var(--rail-time) ease;
+  }
+
+  // Open: the pointer is near, or a title has keyboard focus.
+  // Written out, not :is(:hover, :focus-within): PurgeCSS drops pseudo-only :is() groups.
+  &:hover,
+  &:focus-within {
+    &::before {
+      opacity: 1;
+    }
+
+    .chapter-rail-label {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(0, -50%);
+    }
+
+    // The row grows to fit a title that wraps, so two titles never overlap.
+    .chapter-rail-link {
+      min-height: max(var(--rail-row), 2.1rem);
+    }
+  }
+}
+
+/* ---- Without a margin: the pill ------------------------------------------------ */
+
+.chapter-rail[data-mode="compact"] {
+  position: fixed;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: max(0.85rem, env(safe-area-inset-left, 0px));
+  max-width: min(22rem, calc(100vw - 6.5rem));
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--rail-time) ease,
+    transform var(--rail-time) ease;
+
+  &[data-visible="true"] {
+    transform: none;
+  }
+
+  // While the reader scrolls down through the text, the pill steps out of the way, so it never sits
+  // over the line being read; scrolling back up, focus or an open list brings it back (chapter-rail.mjs).
+  &[data-visible="true"][data-tucked="true"] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(100% + 1.5rem));
+  }
+
+  .chapter-rail-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.95rem 0.55rem 0.8rem;
+    border: 1px solid var(--look-rail-panel-edge);
+    border-radius: var(--look-control-radius);
+    background: var(--look-rail-panel);
+    box-shadow: var(--md-lite-elevation-2);
+    color: var(--look-rail-label-current);
+    font: inherit;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+
+    &:focus-visible {
+      outline: var(--look-focus-outline);
+      outline-offset: var(--look-focus-offset);
+    }
+  }
+
+  .chapter-rail-pill-marks {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+
+    i {
+      display: block;
+      width: 0.45rem;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--look-rail-mark);
+    }
+
+    i[data-state="read"] {
+      background: var(--look-rail-mark-read);
+    }
+
+    i[data-state="current"] {
+      width: 0.95rem;
+      background: var(--look-rail-mark-current);
+    }
+  }
+
+  .chapter-rail-now {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chapter-rail-list {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 0;
+    width: min(20rem, calc(100vw - 1.7rem));
+    max-height: min(60vh, 24rem);
+    overflow-y: auto;
+    padding: 0.4rem;
+    border: 1px solid var(--look-rail-panel-edge);
+    border-radius: var(--look-card-radius);
+    background: var(--look-rail-panel-solid);
+    box-shadow: var(--md-lite-elevation-2);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .chapter-rail-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: calc(var(--look-card-radius) - 2px);
+
+    &[aria-current="location"] {
+      background: var(--look-rail-current-fill);
+    }
+  }
+
+  .chapter-rail-mark {
+    flex: none;
+    width: 0.7rem;
+  }
+
+  [aria-current="location"] .chapter-rail-mark {
+    width: 1.2rem;
+    background: var(--look-rail-mark-current);
+  }
+}
+
+/* ---- Still ---------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-rail,
+  .chapter-rail *,
+  .chapter-rail::before {
+    transition: none !important;
+  }
+}
+
+html[data-motion="paused"] {
+  .chapter-rail,
+  .chapter-rail *,
+  .chapter-rail::before {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .chapter-rail {
+    display: none !important;
+  }
+}

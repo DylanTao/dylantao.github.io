@@ -46,12 +46,24 @@
   // The focus ring (outline shorthand) and its offset.
   --look-focus-outline: var(--md-lite-focus-ring);
   --look-focus-offset: 2px;
+  // The chapter rail (_chapter-rail.scss): its dashes (ahead, read, current), its titles, the sheet
+  // behind the open titles and the pill, and the face it is set in.
+  --look-rail-mark: color-mix(in srgb, var(--global-text-color-light) 42%, transparent);
+  --look-rail-mark-read: color-mix(in srgb, var(--global-text-color-light) 70%, transparent);
+  --look-rail-mark-current: var(--look-ink);
+  --look-rail-label: var(--global-text-color-light);
+  --look-rail-label-current: var(--global-text-color);
+  --look-rail-panel: color-mix(in srgb, var(--global-bg-color) 94%, transparent);
+  --look-rail-panel-solid: var(--global-bg-color);
+  --look-rail-panel-edge: var(--look-line-soft);
+  --look-rail-current-fill: color-mix(in srgb, var(--global-text-color) 7%, transparent);
+  --look-rail-face: var(--look-label-face);
 }
 
 // Pressable things that read as outlined controls: buttons, chips, filters, small tabs.
-$look-controls: ".btn, .home-world-quiet-actions > button:not(.home-world-fullscreen), .home-world-places > summary, .home-btn-secondary, .home-btn-contact, .home-btn-quiet, .rejection-xp-ledger-item, .project-case-actions a:not(:first-child), .publication-lens-chip-venue, .publication-view-button, .rejection-wall-view-button, .scholar-lens-filter button, .dw-scaffold__tag, .research-lens__open, .blog-nav-direction, .blog-nav-read-next, .home-motion-mode, .post-tags a, .tag, .chip, .badge, .cv-pdf-link, button.copy, .scholar-lens-control-group span, .home-desk-mode-button, .preview-motion-toggle";
+$look-controls: ".btn, .home-world-quiet-actions > button:not(.home-world-fullscreen), .home-world-places > summary, .home-btn-secondary, .home-btn-contact, .home-btn-quiet, .rejection-xp-ledger-item, .project-case-actions a:not(:first-child), .publication-lens-chip-venue, .publication-view-button, .rejection-wall-view-button, .scholar-lens-filter button, .dw-scaffold__tag, .research-lens__open, .blog-nav-direction, .blog-nav-read-next, .home-motion-mode, .post-tags a, .tag, .chip, .badge, .cv-pdf-link, button.copy, .scholar-lens-control-group span, .home-desk-mode-button, .preview-motion-toggle, .chapter-rail-toggle";
 // Cards and panels: anything that is a raised sheet in the default look.
-$look-cards: ".card, .home-artifact-card, .home-motion-detail, .home-motion-readout, .home-recruiting-steps, .scholar-lens-card, .rejection-badge-wall, .rejection-xp-panel, .failure-xp-rules-panel, .publication-spooder-cta, .research-lens, .home-thesis-card, .resource-folder, .project-story-disclosure, .section-reading-aid, .home-motion-stage, .home-proof-card, .home-signal-card, .blog-card, .blog-series-card";
+$look-cards: ".card, .home-artifact-card, .home-motion-detail, .home-motion-readout, .home-recruiting-steps, .scholar-lens-card, .rejection-badge-wall, .rejection-xp-panel, .failure-xp-rules-panel, .publication-spooder-cta, .research-lens, .home-thesis-card, .resource-folder, .project-story-disclosure, .chapter-rail[data-mode='compact'] .chapter-rail-list, .home-motion-stage, .home-proof-card, .home-signal-card, .blog-card, .blog-series-card";
 // Small boxes that are not pressable: stat cells, fields, code blocks. They take the control's line.
 $look-boxes: ".scholar-lens-stats div, input[type='text'], input[type='search'], input.search, textarea, select, :is(main, [role='main']) pre, :is(main, [role='main']) table:not(.table-cv), .failure-xp-history-block, .scholar-lens-year-bars, .website-heuristics-preview, .project-case-facts span";
 // Filled (primary) actions.
@@ -80,7 +92,7 @@ $look-text-links: ":is(main, [role=" main
     .blog-nav-kicker,
     .home-motion-detail-label,
     .home-motion-credit-label,
-    .section-reading-aid-mobile-label
+    .chapter-rail-now
   ) {
     font-family: var(--look-label-face);
   }

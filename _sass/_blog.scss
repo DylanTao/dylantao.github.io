@@ -352,48 +352,7 @@
     }
   }
 
-  #markdown-content > p,
-  #markdown-content > ul,
-  #markdown-content > ol,
-  #markdown-content > blockquote,
-  #markdown-content > dl {
-    max-width: var(--measure-prose);
-    margin-right: auto;
-    margin-left: auto;
-  }
-
-  #markdown-content > h2,
-  #markdown-content > h3,
-  #markdown-content > h4,
-  #markdown-content > h5,
-  #markdown-content > h6,
-  #markdown-content > .website-revamp-cta {
-    max-width: var(--measure-prose);
-    margin-right: auto;
-    margin-left: auto;
-  }
-
-  #markdown-content > p:has(img),
-  #markdown-content > p:has(picture),
-  #markdown-content > p:has(iframe),
-  #markdown-content > p:has(video),
-  #markdown-content > p:has(canvas) {
-    max-width: none;
-  }
-
-  #markdown-content > figure,
-  #markdown-content > .highlight,
-  #markdown-content > .highlighter-rouge,
-  #markdown-content > .table-responsive,
-  #markdown-content > table,
-  #markdown-content > .website-revamp-gallery,
-  #markdown-content > .website-revamp-process,
-  #markdown-content > .website-heuristics-preview,
-  #markdown-content > .website-revamp-motion-demo {
-    max-width: none;
-    margin-right: auto;
-    margin-left: auto;
-  }
+  // The widths of the post's blocks are set by the reading grid (_reading-grid.scss).
 
   #markdown-content > .website-revamp-gallery,
   #markdown-content > .website-revamp-process,
@@ -416,47 +375,6 @@
 
   a {
     text-decoration: none;
-  }
-}
-
-#table-of-contents {
-  background: var(--global-card-bg-color);
-  border: 1px solid var(--global-divider-color);
-  border-radius: 0.55rem;
-  margin-bottom: 1.25rem;
-  padding: 0.9rem 1rem;
-
-  summary {
-    color: var(--global-text-color);
-    cursor: pointer;
-    font-weight: 600;
-
-    &::marker {
-      color: var(--global-theme-color);
-    }
-
-    &:focus-visible {
-      border-radius: 0.2rem;
-      outline: 2px solid var(--global-theme-color);
-      outline-offset: 3px;
-    }
-  }
-
-  .blog-inline-toc-list {
-    margin-top: 0.7rem;
-  }
-
-  ul {
-    margin-bottom: 0;
-  }
-
-  a {
-    color: var(--global-text-color);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--global-theme-color);
-    }
   }
 }
 
@@ -612,20 +530,6 @@
     }
 
     .post-meta-separator {
-      display: none;
-    }
-
-    .blog-inline-toc {
-      margin-bottom: 0.75rem;
-      padding: 0.55rem 0.8rem;
-
-      summary {
-        min-height: 2.75rem;
-        line-height: 2.75rem;
-      }
-    }
-
-    .blog-inline-toc + hr {
       display: none;
     }
   }

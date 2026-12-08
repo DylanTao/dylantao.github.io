@@ -34,7 +34,14 @@ layout: default
     </header>
   {% endunless %}
 
-  <article>
+  {% if page.collection == 'projects' %}
+    {% include chapter_rail.liquid source='.post.project-detail > article' %}
+  {% endif %}
+  <article
+    {% if page.collection == 'projects' %}
+      class="reading-flow"
+    {% endif %}
+  >
     {{ content }}
 
     {% comment %}

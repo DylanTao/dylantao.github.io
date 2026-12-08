@@ -538,8 +538,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: assets/js/no_defer.js
     upstream_sha256: 30c1e442becaefce36dba46082f93dc21c8334f102301cb8f1d08ceb7e0aad51
-    local_sha256: a4f0b16a5edf4bc44baa47461177da52022860b7cbae861583e98da92c00d154
-    acknowledged_at: "2026-06-16"
+    local_sha256: 02f01dc2932a95fd1069139ec6e69f4091d1b144e2a1bede15c31ebdab3af32a
+    acknowledged_at: "2026-12-08"
   assets/js/progress-bar.js:
     owner: al_folio_core
     gem_version: 1.0.11
