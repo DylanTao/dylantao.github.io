@@ -1,1 +1,0 @@
-const e={realistic:"#b0895b",cosmic:"#a88e8c","field-guide":"#b4ae9b",pencil:"#f0efed",paint:"#d2a178",thermal:"#c73942"};export function lookStill(o){return{src:new URL("../img/media-controls/looks/"+o+".webp",import.meta.url).href,color:e[o]||"#b0895b"}}
