@@ -6,7 +6,7 @@ import { floraSwayProfile, floraSwayVector, patchFloraSway } from "./plant-motio
 import { createWatercolourWash } from "./watercolour-world.mjs";
 import { createFieldGuideDrawing } from "./field-guide.mjs";
 import { createSilkscreenDrawing } from "./silkscreen-world.mjs";
-import { createPencilDrawing } from "./pencil-world.mjs";
+import { createPencilDrawing } from "./pencil-world.mjs?v=chalk-night-20261208";
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
 // or the lab's switch asks for one. The realistic render stays the source; this pass redraws it.

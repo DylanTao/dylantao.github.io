@@ -18,6 +18,11 @@ const fragmentShader = /* glsl */ `
   uniform vec3 hearthFoot;
   uniform vec4 printSea, printSunDir, taskLamp;
   uniform float sheetMargin;
+  // 0 graphite on white paper, 1 chalk on black paper (the page's own night paper), in between only
+  // while the sheet turns with the page at dusk and dawn.
+  uniform float chalkNight;
+  uniform vec3 nightPaper, chalkInk;
+  uniform vec4 chalkTone;
   varying vec2 sheet;
   const vec3 luminance = vec3(.23,.65,.12);
   const vec3 cotton = vec3(.978,.975,.967);
@@ -123,6 +128,20 @@ const fragmentShader = /* glsl */ `
     float deposit = clamp(ground+(1.-ground)*stroke + outline,0.,1.);
     deposit *= .84+.16*grain;
     deposit *= mix(.21,1.,solid);
+    // Chalk on black paper (Graphite noir by night, as the coast at the foot of the page draws it,
+    // assets/js/footer-coast/graphite.mjs): what is drawn is the light, not the shade. Lamps, lit
+    // windows and the fire take the chalk heaviest, rubbed in; moonlight is bare black paper with
+    // faint chalk contours so the rooms can still be read.
+    float glow = smoothstep(chalkTone.x, chalkTone.y, lit);
+    glow = max(glow, pool*.8*room);
+    glow = max(glow, billet*smoothstep(.25,.6,lit));
+    vec2 chalkHatch = hatching(plane, glow);
+    // Only the heart of a light is rubbed in, and softly; around it the chalk is hatched, then
+    // cross-hatched toward the light, the way the coast's lamp pool is laid.
+    float rubbedIn = smoothstep(.78,1.,glow);
+    float laid = rubbedIn*.56 + (1.-rubbedIn)*(smoothstep(.06,.42,glow)*chalkHatch.x*.6 + smoothstep(.32,.72,glow)*chalkHatch.y*.32);
+    float dust = clamp(laid*mix(.45,1.,solid) + edge*(chalkTone.z + chalkTone.w*glow), 0., 1.);
+    dust *= (.9+.1*grain)*(.9+.1*grainBed);
     // The structure layer sees the seabed through water. Intersect the real tide
     // level first, so the same sheet retains its shore, gulls, boat and window frames.
     if(printSea.w>.5 && printCamera.z>.5){
@@ -149,6 +168,10 @@ const fragmentShader = /* glsl */ `
           float pressureAlongHorizon=.5+.5*sin(direction.x*17.+direction.z*12.+.7*sin(direction.x*29.));
           seaTone=mix(seaTone,.043+.055*pressureAlongHorizon,farWater)*(.56+.44*deep);
           deposit=mix(deposit,clamp(seaTone,.005,.35)*(.87+.13*grain),smoothstep(.005,.13,under));
+          // By night the swell is a few chalk strokes, and only what light lies on the water is laid
+          // on them: the moon's path, a window's reflection.
+          float seaChalk=strokes*(.07+.45*glow)*(1.-.6*farWater)+.55*smoothstep(.55,.95,glow)+max(0.,waveEdge)*glow*2.;
+          dust=mix(dust,clamp(seaChalk,0.,.6)*(.85+.15*grain),smoothstep(.005,.13,under));
         }
       }
     }
@@ -160,14 +183,40 @@ const fragmentShader = /* glsl */ `
     inset += .012*sin(sheet.x*19.+3.*sin(sheet.y*7.))+.012*sin(sheet.y*23.+2.*sin(sheet.x*5.));
     float drawn = smoothstep(.05, .17, inset);
     float speck = tooth(floor(gl_FragCoord.xy*.5)+71.);
+    // Graphite breaks into the white paper's tooth; chalk on black paper only thins away, since
+    // broken chalk at the edge of a dark sheet reads as noise, not as tooth.
+    float chalkDrawn = mix(1., drawn*drawn, sheetMargin);
     drawn = mix(1., drawn*mix(1., step(speck, drawn*1.25), .75), sheetMargin);
     deposit *= drawn;
-    vec3 display = mix(cotton*(.992+.008*grain),graphite,deposit);
+    dust *= chalkDrawn;
+    vec3 display = mix(
+      mix(cotton*(.992+.008*grain),graphite,deposit),
+      mix(nightPaper,chalkInk,dust),
+      chalkNight);
     vec3 linear = mix(display/12.92,pow((display+.055)/1.055,vec3(2.4)),step(vec3(.04045),display));
     gl_FragColor = vec4(linear,1.);
     #include <colorspace_fragment>
   }
 `;
+
+// The page's own paper, as display values (0 to 1), and whether it is the night's black paper.
+// Graphite noir's grey scale lives in _sass/_look-graphite.scss (--graphite-paper).
+const NIGHT_PAPER = [16 / 255, 16 / 255, 16 / 255];
+function pagePaper() {
+  if (typeof document === "undefined") return { dark: false, paper: NIGHT_PAPER };
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--graphite-paper").trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)?.[1];
+  if (!hex) {
+    const root = document.documentElement;
+    return { dark: root.dataset.theme === "dark" || root.dataset.themeMode === "evening", paper: NIGHT_PAPER };
+  }
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+  const paper = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+  const light = 0.2126 * paper[0] + 0.7152 * paper[1] + 0.0722 * paper[2];
+  return { dark: light < 0.4, paper };
+}
+// How long the sheet takes to turn from graphite on white to chalk on black when the page turns.
+const TURN_SECONDS = 1.6;
 
 export function createPencilDrawing(uniforms, hearthFoot) {
   const material = new THREE.ShaderMaterial({
@@ -177,6 +226,12 @@ export function createPencilDrawing(uniforms, hearthFoot) {
       hearthFoot: { value: new THREE.Vector3(...(hearthFoot ?? [0, 1e5, 0])) },
       taskLamp: { value: new THREE.Vector4() },
       sheetMargin: { value: 1 },
+      chalkNight: { value: 0 },
+      nightPaper: { value: new THREE.Vector3(...NIGHT_PAPER) },
+      chalkInk: { value: new THREE.Vector3(0.86, 0.86, 0.86) },
+      // Where chalk begins and where it is laid full on the light, and the contour's weight where no
+      // light falls and where it does.
+      chalkTone: { value: new THREE.Vector4(0.46, 0.95, 0.24, 0.5) },
     },
     vertexShader,
     fragmentShader,
@@ -185,18 +240,44 @@ export function createPencilDrawing(uniforms, hearthFoot) {
     toneMapped: false,
   });
   const quad = new FullScreenQuad(material);
+  // The sheet follows the page: graphite on white paper while the page is white, chalk on the page's
+  // own black paper while it is black, so the card's fade always falls into the same paper. When the
+  // page turns at dusk or dawn the drawing turns with it over TURN_SECONDS (at once with reduced
+  // motion, and at once on the first frame).
+  let page = pagePaper();
+  let turned = null;
+  let last = 0;
+  const observer =
+    typeof MutationObserver !== "undefined" && typeof document !== "undefined"
+      ? new MutationObserver(() => {
+          page = pagePaper();
+        })
+      : null;
+  observer?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-mode", "data-art-style", "class"] });
+  const still = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   return {
     render(renderer) {
       // The sheet's margin belongs to the card on the page; a full-screen view is drawn to its edge.
       const full = typeof document !== "undefined" && document.fullscreenElement?.contains(renderer.domElement);
       material.uniforms.sheetMargin.value = full ? 0 : 1;
+      const target = page.dark ? 1 : 0;
+      const now = typeof performance !== "undefined" ? performance.now() : 0;
+      // A scene that was resting (no frame for a quarter second) is not left half turned.
+      if (turned === null || still() || now - last > 250) turned = target;
+      else turned += Math.sign(target - turned) * Math.min(Math.abs(target - turned), Math.max(0, now - last) / 1000 / TURN_SECONDS);
+      last = now;
+      material.uniforms.chalkNight.value = turned * turned * (3 - 2 * turned);
+      if (page.dark) material.uniforms.nightPaper.value.fromArray(page.paper);
       quad.render(renderer);
     },
+    // What the sheet is drawn as, for the scene's evidence and its tests.
+    sheet: () => ({ chalk: material.uniforms.chalkNight.value, paper: material.uniforms.nightPaper.value.toArray() }),
     setHearth: (position) => material.uniforms.hearthFoot.value.fromArray(position ?? [0, 1e5, 0]),
     setLamp(lamp) {
       if (lamp) material.uniforms.taskLamp.value.set(lamp.position.x, lamp.position.y, lamp.position.z, lamp.intensity);
     },
     dispose() {
+      observer?.disconnect();
       material.dispose();
       quad.dispose();
     },
