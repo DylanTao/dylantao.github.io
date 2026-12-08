@@ -170,10 +170,7 @@ html.glass-motion .projects .project-card:not(.is-expanded):not(.is-open) > .car
 .projects .project-card .card-body .card-text,
 .projects .project-card-meta span:not(:last-child)::after,
 .lab-card-idea,
-.project-child-line,
-.blog-card-description,
-.blog-card-meta,
-.blog-card-tags span {
+.project-child-line {
   color: var(--glass-ink-soft);
 }
 
@@ -183,10 +180,7 @@ html.glass-motion .projects .project-card:not(.is-expanded):not(.is-open) > .car
 .projects .project-deck.is-current > .card .card-title,
 .projects .project-card-preview:hover .card-title,
 .projects .project-card-preview:focus-within .card-title,
-.projects .project-card-direct-link,
-.blog-card-series,
-.blog-card-related,
-.blog-series-toggle {
+.projects .project-card-direct-link {
   color: var(--glass-ink-accent);
 }
 
@@ -195,8 +189,7 @@ html.glass-motion .projects .project-card:not(.is-expanded):not(.is-open) > .car
 .projects .project-card-open-link span,
 .projects .project-card-secondary-link span,
 .project-case-actions a span,
-.project-children-deck span,
-.blog-series-toggle span {
+.project-children-deck span {
   color: inherit;
 }
 
@@ -1599,313 +1592,6 @@ html[data-blog-layout="cards"] .blog-list-view {
   display: none;
 }
 
-.blog-cards-view {
-  max-width: var(--blog-index-width, var(--measure-notebook));
-  margin: 0 auto 2.5rem;
-}
-
-.blog-cards {
-  display: grid;
-  gap: 2.1rem;
-}
-
-.blog-deck-header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--global-divider-color);
-
-  h2 {
-    margin: 0;
-    color: var(--global-text-color);
-    font-size: var(--type-subheading);
-    font-weight: 600;
-    line-height: 1.2;
-  }
-}
-
-.blog-deck-count {
-  color: var(--global-text-color-light);
-  font-size: var(--type-meta);
-}
-
-.blog-card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 1.1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.blog-card-item,
-.blog-series {
-  display: flex;
-  min-width: 0;
-}
-
-// A stacked series shows its newest note; the others wait under it.
-.blog-series-member[hidden] {
-  display: none;
-}
-
-.blog-card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--md-lite-shape-lg);
-  background: var(--surface-card);
-  box-shadow: none;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    background-color var(--motion-standard),
-    box-shadow var(--motion-standard),
-    opacity 220ms ease,
-    filter 220ms ease;
-
-  &::after {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(
-        circle 13rem at var(--glass-x, 50%) var(--glass-y, 0%),
-        color-mix(in srgb, var(--surface-light) calc(var(--glass-hover, 0) * 100%), transparent),
-        transparent 70%
-      )
-      no-repeat;
-    content: "";
-    pointer-events: none;
-  }
-
-  &:hover,
-  &:focus-visible {
-    background: var(--surface-card-hover);
-    box-shadow: var(--surface-lift-shadow);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  &:focus-visible {
-    outline: var(--md-lite-focus-ring);
-    outline-offset: 3px;
-  }
-
-  &:hover .blog-card-title,
-  &:focus-visible .blog-card-title {
-    color: var(--global-theme-color);
-  }
-
-  // Topics in common with the note under the pointer or focus: a tonal ring, not a glow.
-  &[data-blog-relation="related"] {
-    background: color-mix(in srgb, var(--global-theme-color) 6%, var(--surface-card));
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--global-theme-color) 40%, transparent);
-  }
-
-  &[data-blog-relation="quiet"] {
-    opacity: 0.58;
-    filter: saturate(0.75);
-  }
-}
-
-html.glass-motion .blog-card {
-  transform: translate3d(0, var(--glass-lift), 0) scale(var(--glass-press));
-
-  @include md-press-motion((box-shadow var(--motion-standard), opacity 220ms ease, filter 220ms ease));
-
-  &:hover {
-    --glass-lift: -3px;
-  }
-}
-
-.blog-card-media {
-  display: block;
-  aspect-ratio: 16 / 10;
-  margin: 0.5rem 0.5rem 0;
-  overflow: hidden;
-  border-radius: calc(var(--md-lite-shape-lg) - 0.5rem);
-  background: var(--md-lite-surface-container-high);
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-.blog-card-body {
-  display: grid;
-  align-content: start;
-  gap: 0.45rem;
-  padding: 0.85rem 1rem 1rem;
-}
-
-.blog-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.4rem;
-  color: var(--glass-ink-soft);
-  font-size: var(--type-meta);
-  line-height: 1.35;
-
-  time {
-    color: var(--global-text-color);
-    font-weight: 500;
-  }
-}
-
-.blog-card-title {
-  color: var(--global-text-color);
-  font-size: 1.12rem;
-  font-weight: 600;
-  line-height: 1.28;
-  transition: color var(--motion-standard);
-}
-
-.blog-card-description {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--glass-ink-soft);
-  font-size: var(--type-meta);
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.blog-card-series {
-  color: var(--glass-ink-accent);
-  font-size: var(--type-meta);
-  font-weight: 600;
-}
-
-.blog-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-
-  span {
-    padding: 0.05rem 0.45rem;
-    border: 0;
-    border-radius: var(--md-lite-shape-sm);
-    background: var(--md-lite-surface-container-highest);
-    color: var(--glass-ink-soft);
-    font-size: var(--type-label);
-    line-height: 1.5;
-  }
-}
-
-.blog-card-related {
-  min-height: 1.3em;
-  color: var(--glass-ink-accent);
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-// A series is a deck of notes: the newest on top, the others peeking under it
-// as flat layers, and a tab that fans them out in place.
-.blog-series {
-  position: relative;
-  margin-top: 0.85rem;
-
-  &.is-stacked::before,
-  &.is-stacked::after {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border: 0;
-    border-radius: var(--md-lite-shape-lg);
-    box-shadow: none;
-    content: "";
-    transform-origin: 50% 100%;
-    transition: transform var(--spring-layout-duration) var(--spring-layout);
-  }
-
-  &.is-stacked::before {
-    background: color-mix(in srgb, var(--md-lite-on-surface) 5%, var(--surface-card));
-    transform: translateY(7px) scaleX(0.965);
-  }
-
-  &.is-stacked::after {
-    background: color-mix(in srgb, var(--md-lite-on-surface) 9%, var(--surface-card));
-    transform: translateY(14px) scaleX(0.93);
-  }
-
-  &.is-stacked:hover::before {
-    transform: translateY(10px) scaleX(0.955);
-  }
-
-  &.is-stacked:hover::after {
-    transform: translateY(19px) scaleX(0.915);
-  }
-
-  &.is-fanned {
-    grid-column: span 2;
-    display: grid;
-    grid-template-columns: repeat(var(--series-count, 2), minmax(0, 1fr));
-    gap: 1.1rem;
-  }
-}
-
-.blog-series-toggle {
-  position: absolute;
-  top: -0.95rem;
-  left: 0.8rem;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2rem;
-  padding: 0.2rem 0.7rem 0.2rem 0.5rem;
-  cursor: pointer;
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1.2;
-
-  @include md-button-tonal(1rem);
-
-  svg {
-    width: 0.95rem;
-    height: 0.95rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-  }
-
-  &:focus-visible {
-    outline: var(--md-lite-focus-ring);
-    outline-offset: 2px;
-  }
-
-  // A larger hit area than the tab draws, so it is easy to press.
-  &::after {
-    position: absolute;
-    inset: -0.45rem -0.2rem;
-    content: "";
-  }
-}
-
-.blog-series-count {
-  min-width: 1.25rem;
-  padding: 0 0.35rem;
-  border-radius: var(--md-lite-radius-pill);
-  background: color-mix(in srgb, var(--md-lite-on-tonal) 12%, transparent);
-  text-align: center;
-}
-
 // The list's own controls: text buttons, the current page filled.
 .blog-index .pagination .page-item .page-link {
   @include md-button-text(1.375rem);
@@ -1917,30 +1603,9 @@ html.glass-motion .blog-card {
   border-color: var(--md-lite-filled);
 }
 
-@media (max-width: 991px) {
-  .blog-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 575px) {
-  .blog-card-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .blog-series.is-fanned {
-    grid-column: auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (scripting: none) {
   .blog-view-bar {
     display: none;
-  }
-
-  .blog-series-member[hidden] {
-    display: flex;
   }
 }
 
@@ -1951,18 +1616,6 @@ html.glass-motion .blog-card {
 
   .blog-layout-blob {
     background: Highlight;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blog-card,
-  .blog-card-media img {
-    transform: none !important;
-  }
-
-  .blog-series::before,
-  .blog-series::after {
-    transition: none;
   }
 }
 
@@ -2006,7 +1659,6 @@ html.blog-layout-morphing::view-transition-new(root) {
   .project-children-deck,
   .projects .project-deck-trail button,
   .projects .project-deck-inside a,
-  .blog-series-toggle,
   .blog-index .pagination .page-link {
     transition:
       background-color 120ms linear,

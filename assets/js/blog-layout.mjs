@@ -1,7 +1,12 @@
-// The blog's two layouts (2026-10-18): the list (the default, as the blog has always been) and cards
-// that group the notes by kind, stack each series like a project deck, and light up the notes that
-// share a topic with the one under the pointer or focus. The choice is remembered per visitor
-// (localStorage, read before the first paint by the inline script in _pages/blog.md).
+// The blog's two layouts (2026-10-18): the list (the default, as the blog has always been) and a grid
+// of cards that groups the notes by kind and lights up the notes that share a topic with the one
+// under the pointer or focus. The choice is remembered per visitor (localStorage, read before the
+// first paint by the inline script in _pages/blog.md).
+//
+// The grid (December 8, 2026): a note with a picture is a two-column feature, and a series is one
+// card that lists its notes. packSpans widens a cell wherever a row would otherwise end early, so
+// every row is full at two and at three columns; _sass/_blog-index.scss picks the span for the
+// column count the page has room for.
 //
 // The toggle's selected drop is liquid glass (liquid-drop.mjs): it pulls away from one icon, a
 // bridge stretches and snaps, and it pools under the other; where the browser can, a lens bends the
@@ -59,7 +64,48 @@ export function relatedNotes(source, notes) {
   return out;
 }
 
+// The cell each grid item takes at a given column count, in order, with no reordering. kinds are
+// "note", "feature" (a note with a picture, two columns where there are two or more) or "series".
+// When the next item would not fit in what is left of a row, or the section ends, the row's gap is
+// given to one item already in it: its feature, else its series, else its last note. So no row ends
+// in a hole, and a lone note in a section becomes one wide card.
+export function packSpans(kinds, columns) {
+  const n = Math.max(1, Math.floor(Number(columns)) || 1);
+  const spans = kinds.map((kind) => (kind === "feature" ? Math.min(2, n) : 1));
+  let row = [];
+  let fill = 0;
+  const close = () => {
+    const gap = n - fill;
+    if (gap > 0 && row.length) {
+      const pick = row.find((i) => kinds[i] === "feature") ?? row.find((i) => kinds[i] === "series") ?? row.at(-1);
+      spans[pick] += gap;
+    }
+    row = [];
+    fill = 0;
+  };
+  spans.forEach((span, index) => {
+    if (fill + span > n) close();
+    row.push(index);
+    fill += span;
+    if (fill === n) close();
+  });
+  if (fill > 0) close();
+  return spans;
+}
+
+// Write each item's span at two and three columns; the stylesheet chooses by the width it has.
+export function applySpans(grid) {
+  const items = Array.from(grid.children);
+  const kinds = items.map((item) => item.getAttribute("data-blog-kind") || "note");
+  [2, 3].forEach((columns) => {
+    const spans = packSpans(kinds, columns);
+    items.forEach((item, index) => item.style.setProperty(`--blog-span-${columns}`, String(spans[index])));
+  });
+}
+
 if (typeof window !== "undefined" && typeof document !== "undefined") {
+  // Rows first, so the grid settles before anything else runs.
+  document.querySelectorAll("[data-blog-grid]").forEach(applySpans);
   const toggle = document.querySelector("[data-blog-layout-toggle]");
   if (toggle) boot(toggle);
 }
@@ -149,7 +195,7 @@ function boot(toggle) {
       const title = row.querySelector("[data-entry-title]");
       if (link && title) entries.set(link.href, { row: title });
     });
-    document.querySelectorAll(".blog-cards-view .blog-card").forEach((card) => {
+    document.querySelectorAll(".blog-cards-view .blog-card, .blog-cards-view .blog-series-note").forEach((card) => {
       const title = card.querySelector("[data-entry-title]");
       const entry = entries.get(card.href);
       if (entry && title) entry.card = title;
@@ -208,7 +254,7 @@ function boot(toggle) {
     const motion = springs();
     if (!motion || !live() || layout !== "cards") return;
     const origin = toggle.getBoundingClientRect();
-    const cards = Array.from(document.querySelectorAll(".blog-cards-view .blog-card-item, .blog-cards-view .blog-series"));
+    const cards = Array.from(document.querySelectorAll(".blog-cards-view .blog-card-item"));
     const delays = window.SiteMotion.rippleDelays(
       cards.map((card) => {
         const box = card.getBoundingClientRect();
@@ -256,11 +302,7 @@ function boot(toggle) {
   let dimTimer = 0;
   const unlight = () => {
     lit = null;
-    notes.forEach((note) => {
-      note.element.removeAttribute("data-blog-relation");
-      const label = note.element.querySelector("[data-blog-related]");
-      if (label) label.textContent = "";
-    });
+    notes.forEach((note) => note.element.removeAttribute("data-blog-relation"));
   };
   const light = (element) => {
     window.clearTimeout(dimTimer);
@@ -273,10 +315,7 @@ function boot(toggle) {
     source.element.setAttribute("data-blog-relation", "source");
     notes.forEach((note) => {
       if (note === source) return;
-      const tags = related.get(note);
-      note.element.setAttribute("data-blog-relation", tags ? "related" : "quiet");
-      const label = note.element.querySelector("[data-blog-related]");
-      if (label && tags) label.textContent = `shares #${tags[0]}${tags.length > 1 ? ` +${tags.length - 1}` : ""}`;
+      note.element.setAttribute("data-blog-relation", related.has(note) ? "related" : "quiet");
     });
   };
   const dim = () => {
@@ -290,53 +329,6 @@ function boot(toggle) {
     card.addEventListener("pointerleave", dim);
     card.addEventListener("focus", () => light(card));
     card.addEventListener("blur", dim);
-  });
-
-  // Series: a stack opens in place; its notes fan out of the top card and the cards after it make room.
-  document.querySelectorAll("[data-blog-series]").forEach((series, seriesIndex) => {
-    const button = series.querySelector("[data-blog-series-toggle]");
-    const members = Array.from(series.querySelectorAll(".blog-series-member"));
-    members.forEach((member, index) => {
-      member.id ||= `blog-series-${seriesIndex}-${index + 1}`;
-      member.hidden = true;
-    });
-    if (!button || !members.length) return;
-    button.setAttribute("aria-controls", members.map((member) => member.id).join(" "));
-    series.classList.add("is-stacked");
-    button.addEventListener("click", () => {
-      const grid = series.closest(".blog-cards");
-      const items = Array.from(grid.querySelectorAll(".blog-card-item, .blog-series, .blog-series .blog-card"));
-      const before = new Map(items.map((item) => [item, item.getBoundingClientRect()]));
-      const top = series.querySelector(".blog-card:not(.blog-series-member)");
-      const origin = top?.getBoundingClientRect();
-      const opening = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", opening ? "true" : "false");
-      series.classList.toggle("is-fanned", opening);
-      series.classList.toggle("is-stacked", !opening);
-      members.forEach((member) => (member.hidden = !opening));
-      members.forEach((member) => window.SiteGlass?.paintTeaser?.(member));
-      const motion = springs();
-      if (!motion || reduce.matches) return;
-      const { layout: travel, playful } = motion;
-      items.forEach((item) => {
-        const old = before.get(item);
-        const now = item.getBoundingClientRect();
-        if (!now.width || !old) return;
-        if (members.includes(item) && opening && origin) {
-          const dx = origin.left - now.left;
-          const dy = origin.top - now.top;
-          const drop = liquid?.dropFrames ? liquid.dropFrames(travel, playful, { x0: dx, y0: dy, s0: 0.9, stretch: 0.08 }) : null;
-          if (drop) item.animate(drop, { duration: travel.duration, easing: "linear", fill: "backwards", delay: 40 });
-          return;
-        }
-        if (!old.width) return;
-        const dx = old.left - now.left;
-        const dy = old.top - now.top;
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-        const flight = window.SiteMotion.flightFrames(travel, { x0: dx, y0: dy, squash: 0.03 }).map((transform) => ({ transform }));
-        item.animate(flight, { duration: travel.duration, easing: "linear" });
-      });
-    });
   });
 
   window.SiteBlogLayout = { choose, layout: () => layout };

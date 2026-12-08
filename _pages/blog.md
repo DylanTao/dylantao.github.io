@@ -293,19 +293,6 @@ pagination:
     {% endif %}
 
     <li class="post-row{% if post.thumbnail %} post-row--with-thumbnail{% endif %}" data-entry>
-        <h3>
-        {% if post.redirect == blank %}
-          <a class="post-title" href="{{ post.url | relative_url }}" data-entry-title>{{ post.title }}</a>
-        {% elsif post.redirect contains '://' %}
-          <a class="post-title" href="{{ post.redirect }}" target="_blank">{{ post.title }}</a>
-          <svg width="2rem" height="2rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-        {% else %}
-          <a class="post-title" href="{{ post.redirect | relative_url }}">{{ post.title }}</a>
-        {% endif %}
-      </h3>
-      <p class="post-row-description">{{ post.description }}</p>
       <p class="post-meta">
         {% if is_featured_post %}
           <span class="blog-pinned-chip">Pinned</span>
@@ -321,13 +308,44 @@ pagination:
           <span class="post-row-dot" aria-hidden="true">&middot;</span>
           <span>{{ post.external_source }}</span>
         {% endif %}
+        {% assign row_series = null %}
+        {% for series in site.data.blog_series %}
+          {% if series.posts contains post.slug %}
+            {% assign row_series = series %}
+          {% endif %}
+        {% endfor %}
+        {% if row_series %}
+          {% assign row_series_size = row_series.posts | size %}
+          {% comment %} A series is read oldest first: this note's place is one after every earlier note in it. {% endcomment %}
+          {% assign row_series_index = 1 %}
+          {% for other in site.posts %}
+            {% if row_series.posts contains other.slug and other.date < post.date %}
+              {% assign row_series_index = row_series_index | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+          <span class="post-row-dot" aria-hidden="true">&middot;</span>
+          <span class="post-row-series">{{ row_series.title }}, {{ row_series_index }} of {{ row_series_size }}</span>
+        {% endif %}
       </p>
+      <h3>
+        {% if post.redirect == blank %}
+          <a class="post-title" href="{{ post.url | relative_url }}" data-entry-title>{{ post.title }}</a>
+        {% elsif post.redirect contains '://' %}
+          <a class="post-title" href="{{ post.redirect }}" target="_blank">{{ post.title }}</a>
+          <svg width="2rem" height="2rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        {% else %}
+          <a class="post-title" href="{{ post.redirect | relative_url }}">{{ post.title }}</a>
+        {% endif %}
+      </h3>
+      <p class="post-row-description">{{ post.description }}</p>
       <div class="post-tags" role="group" aria-label="Post topics">
         <a href="{{ year | prepend: '/blog/' | relative_url }}">
           {% include icon.liquid name='calendar' %} {{ year }} </a>
 
           {% if tags != "" %}
-            {% for tag in display_tags limit: 4 %}
+            {% for tag in display_tags limit: 3 %}
             <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">
               {% include icon.liquid name='hash' %} {{ tag }}</a>
             {% endfor %}

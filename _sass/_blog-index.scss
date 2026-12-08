@@ -1,0 +1,452 @@
+@use "md-lite-mixins" as *;
+
+/*******************************************************************************
+ * The blog's grid view: one card, rows without holes, and series that open
+ * (December 8, 2026; replaces the October 18 cards and stacked series in _glass.scss)
+ *
+ * Sirui, December 8: "when you have a stack of stuff ... there's no intuitive way to
+ * open them", "the card design is a bit ugly and all over the place", and the page "a
+ * bit too narrow". So:
+ * - Every note is one card with one anatomy, in one order: an optional picture at 3:2,
+ *   then the date and reading time, the title, two lines of summary, and at most three
+ *   topics. Topics sit on the card's floor, so the cards of a row end on one line.
+ * - The grid fills whatever width its container is given: three columns from 56rem,
+ *   two from 34rem, one below. Every cell in a row is as tall as the row.
+ * - A note with a picture is a feature: two columns wide, its picture beside its words.
+ *   assets/js/blog-layout.mjs (packSpans) widens a cell where a row would otherwise end
+ *   early, so a section of one, two, five or eight notes still fills its rows. It writes
+ *   --blog-span-2 and --blog-span-3; the column count below picks one.
+ * - A series is one card that names the series and lists its notes in reading order,
+ *   each a link. Nothing is hidden behind a stack.
+ ******************************************************************************/
+
+.blog-cards-view {
+  container: blog-cards / inline-size;
+  max-width: var(--blog-index-width, var(--measure-notebook));
+  margin: 0 auto 2.5rem;
+}
+
+.blog-cards {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.blog-deck-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--global-divider-color);
+
+  h2 {
+    margin: 0;
+    color: var(--global-text-color);
+    font-size: var(--type-subheading);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+.blog-deck-count {
+  color: var(--glass-ink-soft);
+  font-size: var(--type-meta);
+}
+
+.blog-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container blog-cards (min-width: 34rem) {
+  .blog-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .blog-card-item {
+    grid-column: span var(--blog-span-2, 1);
+  }
+}
+
+@container blog-cards (min-width: 56rem) {
+  .blog-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .blog-card-item {
+    grid-column: span var(--blog-span-3, 1);
+  }
+}
+
+// Each cell is its own container, so a card lays itself out by the width it was given.
+.blog-card-item {
+  display: flex;
+  min-width: 0;
+  container: blog-card / inline-size;
+}
+
+/* ---------------------------------------------------------------------------
+ * One note
+ * ------------------------------------------------------------------------- */
+
+.blog-card,
+.blog-series-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--md-lite-shape-lg);
+  background: var(--surface-card);
+  box-shadow: none;
+  color: inherit;
+}
+
+.blog-card {
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-standard),
+    box-shadow var(--motion-standard),
+    opacity 220ms ease,
+    filter 220ms ease;
+
+  // The soft light that pools under the pointer (assets/js/glass-motion.mjs).
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle 13rem at var(--glass-x, 50%) var(--glass-y, 0%),
+        color-mix(in srgb, var(--surface-light) calc(var(--glass-hover, 0) * 100%), transparent),
+        transparent 70%
+      )
+      no-repeat;
+    content: "";
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--surface-card-hover);
+    box-shadow: var(--surface-lift-shadow);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: var(--md-lite-focus-ring);
+    outline-offset: 3px;
+  }
+
+  &:hover .blog-card-title,
+  &:focus-visible .blog-card-title {
+    color: var(--global-theme-color);
+  }
+
+  // Topics in common with the note under the pointer or focus: a tonal ring, not a glow.
+  &[data-blog-relation="related"] {
+    background: color-mix(in srgb, var(--global-theme-color) 6%, var(--surface-card));
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--global-theme-color) 40%, transparent);
+  }
+
+  &[data-blog-relation="quiet"] {
+    opacity: 0.7;
+  }
+}
+
+html.glass-motion .blog-card {
+  transform: translate3d(0, var(--glass-lift), 0) scale(var(--glass-press));
+
+  @include md-press-motion((box-shadow var(--motion-standard), opacity 220ms ease, filter 220ms ease));
+
+  &:hover {
+    --glass-lift: -3px;
+  }
+}
+
+// One proportion for every picture, inset from the card's edge by the same step as its words.
+.blog-card-media {
+  display: block;
+  flex: 0 0 auto;
+  aspect-ratio: 3 / 2;
+  margin: 0.5rem 0.5rem 0;
+  overflow: hidden;
+  border-radius: calc(var(--md-lite-shape-lg) - 0.5rem);
+  background: var(--md-lite-surface-container-high);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.blog-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.95rem 1.1rem 1.05rem;
+}
+
+// When and how long: the first thing read, in the card's quiet ink.
+.blog-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.4rem;
+  color: var(--glass-ink-soft);
+  font-size: var(--type-meta);
+  line-height: 1.35;
+
+  time {
+    color: var(--global-text-color);
+    font-weight: 500;
+  }
+
+  .blog-pinned-chip {
+    margin: 0 0 0 0.2rem;
+  }
+}
+
+.blog-card-title {
+  color: var(--global-text-color);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+  transition: color var(--motion-standard);
+}
+
+// What it is about, in two lines.
+.blog-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--glass-ink-soft);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+// At most three topics, as words: they sit on the card's floor so a row's cards end together.
+.blog-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+
+  span {
+    color: var(--glass-ink-soft);
+    font-size: var(--type-label);
+    line-height: 1.45;
+  }
+}
+
+// A wide cell: the picture stands beside the words at the same 3:2, and the summary may take a third line.
+@container blog-card (min-width: 34rem) {
+  .blog-card--media {
+    flex-direction: row;
+    align-items: stretch;
+
+    .blog-card-media {
+      flex: 0 0 min(40%, 22rem);
+      align-self: flex-start;
+      margin: 0.5rem 0 0.5rem 0.5rem;
+    }
+
+    .blog-card-body {
+      justify-content: flex-start;
+      padding: 1.15rem 1.35rem 1.15rem;
+    }
+
+    .blog-card-title {
+      font-size: 1.3rem;
+    }
+
+    .blog-card-description {
+      -webkit-line-clamp: 3;
+    }
+  }
+
+  // A wide note without a picture keeps its summary to a readable measure.
+  .blog-card:not(.blog-card--media) .blog-card-body {
+    padding: 1.05rem 1.35rem 1.15rem;
+  }
+
+  .blog-card:not(.blog-card--media) :is(.blog-card-title, .blog-card-description) {
+    max-width: 40rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * A series: one card that names the series and lists its notes in reading order
+ * ------------------------------------------------------------------------- */
+
+.blog-series-card {
+  gap: 0.4rem;
+  padding: 0.95rem 1.1rem 0.8rem;
+
+  > .blog-card-meta {
+    color: var(--glass-ink-accent);
+    font-weight: 600;
+  }
+}
+
+.blog-series-mark {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.blog-series-notes {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.2rem -0.55rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Each note is a link of its own: the number says where it falls, the title opens it.
+.blog-series-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: var(--md-lite-shape-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--motion-standard);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--surface-card-hover);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: var(--md-lite-focus-ring);
+    outline-offset: 1px;
+  }
+
+  &:hover .blog-series-note-title,
+  &:focus-visible .blog-series-note-title {
+    color: var(--global-theme-color);
+  }
+}
+
+.blog-series-step {
+  display: inline-flex;
+  flex: 0 0 1.6rem;
+  align-items: center;
+  justify-content: center;
+  height: 1.6rem;
+  margin-top: 0.05rem;
+  border-radius: var(--md-lite-radius-pill);
+  background: var(--md-lite-surface-container-highest);
+  color: var(--global-text-color);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.blog-series-note-body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.blog-series-note-title {
+  color: var(--global-text-color);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: color var(--motion-standard);
+}
+
+.blog-series-note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.4rem;
+  color: var(--glass-ink-soft);
+  font-size: var(--type-meta);
+  line-height: 1.35;
+}
+
+.blog-series-note-description {
+  display: none;
+}
+
+// A wide series card sets its notes side by side, each with its own two lines of summary.
+@container blog-card (min-width: 34rem) {
+  .blog-series-card {
+    padding: 1.05rem 1.35rem 0.95rem;
+  }
+
+  .blog-series-notes {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.4rem 1rem;
+  }
+
+  .blog-series-note-description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--glass-ink-soft);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Plain surfaces when contrast or colours are forced, and stillness
+ * ------------------------------------------------------------------------- */
+
+@media (prefers-contrast: more) {
+  .blog-series-card {
+    box-shadow: inset 0 0 0 1px var(--md-lite-outline-variant);
+  }
+}
+
+@media (forced-colors: active) {
+  .blog-series-card {
+    border: 1px solid CanvasText;
+  }
+
+  .blog-series-step {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-card,
+  .blog-card-media img {
+    transform: none !important;
+  }
+
+  .blog-series-note,
+  .blog-series-note-title,
+  .blog-card-title {
+    transition: none;
+  }
+}

@@ -1,7 +1,10 @@
 {%- comment -%}
-  The blog's card view (2026-10-18): every note as a glass card, grouped by kind (the post's category, most notes
-  first), with series from _data/blog_series.yml stacked like the project decks. Hovering or focusing a card lights
-  the notes that share a topic with it (assets/js/blog-layout.mjs). The list view stays the default.
+  The blog's grid view (2026-10-18; rebuilt December 8, 2026). Notes are grouped by kind (the post's category, most
+  notes first). Each section is a grid of rows a reader can follow: every cell in a row is as tall as the row, a
+  note with a picture is a wide feature (two columns, picture beside the words), and a series from
+  _data/blog_series.yml is one card that names the series and lists its notes in reading order, each a link.
+  assets/js/blog-layout.mjs (packSpans) widens a cell where a row would otherwise end in a hole, so any mix of
+  notes fills its rows. Without scripting every cell is one column wide and the grid still has no holes inside.
   Usage: {% include blog_cards.liquid posts=active_posts categories=ranked_category_entries %}
 {%- endcomment -%}
 {%- assign cards_posts = include.posts | sort: 'date' | reverse -%}
@@ -32,7 +35,7 @@
           {% if group_posts.size == 1 %}note{% else %}notes{% endif -%}
         </span>
       </header>
-      <ul class="blog-card-grid">
+      <ul class="blog-card-grid" data-blog-grid>
         {%- assign group_series_done = '' | split: '' -%}
         {%- for post in group_posts -%}
           {%- assign post_series = null -%}
@@ -47,34 +50,62 @@
             {%- endif -%}
             {%- assign group_series_done = group_series_done | push: post_series.id -%}
             {%- assign series_posts = '' | split: '' -%}
+            {%- assign series_minutes = 0 -%}
             {%- for member in group_posts -%}
               {%- if post_series.posts contains member.slug -%}
                 {%- assign series_posts = series_posts | push: member -%}
+                {%- capture member_minutes %}{% include read_time.liquid post=member %}{% endcapture -%}
+                {%- assign member_minutes = member_minutes | strip | plus: 0 -%}
+                {%- assign series_minutes = series_minutes | plus: member_minutes -%}
               {%- endif -%}
-            {%- endfor %}
-            <li class="blog-series" data-blog-series="{{ post_series.id }}" style="--series-count: {{ series_posts.size }};">
-              {%- for member in series_posts %}
-                {%- assign card_post = member -%}
-                {%- capture card_extra_class -%}{% unless forloop.first %} blog-series-member{% endunless %}{%- endcapture -%}
-                {%- assign card_series_index = forloop.length | minus: forloop.index0 -%}
-                {% include blog_card.liquid post=card_post extra_class=card_extra_class series=post_series series_index=card_series_index series_size=forloop.length %}
-              {%- endfor %}
-              <button
-                class="blog-series-toggle glass-pressable"
-                type="button"
-                aria-expanded="false"
-                data-blog-series-toggle
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M4 9.5 12 5l8 4.5-8 4.5z" />
-                  <path d="m4 13.5 8 4.5 8-4.5" />
-                </svg>
-                <span>{{ post_series.title }}</span>
-                <span class="blog-series-count">{{ series_posts.size }}</span>
-              </button>
-            </li>
+            {%- endfor -%}
+            {%- comment -%} The group is newest first; a series is read oldest first. {%- endcomment -%}
+            {%- assign series_posts = series_posts | reverse -%}
+            {%- assign series_dom_id = post_series.id | slugify | prepend: 'blog-series-' -%}
+            {%- if series_posts.size == 1 -%}
+              <li class="blog-card-item" data-blog-kind="{% if post.thumbnail %}feature{% else %}note{% endif %}">
+                {% include blog_card.liquid post=post %}
+              </li>
+            {%- else %}
+              <li class="blog-card-item" data-blog-kind="series" data-blog-series="{{ post_series.id }}">
+                <div class="blog-series-card" role="group" aria-labelledby="{{ series_dom_id }}">
+                  <span class="blog-card-meta">
+                    <svg class="blog-series-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M4 9.5 12 5l8 4.5-8 4.5z" />
+                      <path d="m4 13.5 8 4.5 8-4.5" />
+                    </svg>
+                    <span>A series of {{ series_posts.size }} notes</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>{{ series_minutes }} min read</span>
+                  </span>
+                  <span class="blog-card-title" id="{{ series_dom_id }}">{{ post_series.title }}</span>
+                  {%- if post_series.description %}
+                    <span class="blog-card-description">{{ post_series.description }}</span>
+                  {%- endif %}
+                  <ol class="blog-series-notes">
+                    {%- for member in series_posts %}
+                      {%- capture member_minutes %}{% include read_time.liquid post=member %}{% endcapture -%}
+                      <li>
+                        <a class="blog-series-note" href="{{ member.url | relative_url }}" data-entry>
+                          <span class="blog-series-step" aria-hidden="true">{{ forloop.index }}</span>
+                          <span class="blog-series-note-body">
+                            <span class="blog-series-note-title" data-entry-title>{{ member.title }}</span>
+                            <span class="blog-series-note-meta">
+                              <time datetime="{{ member.date | date_to_xmlschema }}">{{ member.date | date: '%b %-d, %Y' }}</time>
+                              <span aria-hidden="true">&middot;</span>
+                              <span>{{ member_minutes | strip }} min read</span>
+                            </span>
+                            <span class="blog-series-note-description">{{ member.description }}</span>
+                          </span>
+                        </a>
+                      </li>
+                    {%- endfor %}
+                  </ol>
+                </div>
+              </li>
+            {%- endif -%}
           {%- else %}
-            <li class="blog-card-item">
+            <li class="blog-card-item" data-blog-kind="{% if post.thumbnail %}feature{% else %}note{% endif %}">
               {% include blog_card.liquid post=post %}
             </li>
           {%- endif -%}
