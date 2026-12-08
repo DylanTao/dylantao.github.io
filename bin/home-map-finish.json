@@ -1,0 +1,49 @@
+{
+  "about": "Hand-finish for the Find your way map (bin/build_home_map.mjs). Only what a script cannot judge lives here: the names of the levels, menu wording, plain lines for places the routine does not visit, and the cliff's outline. Where each room and place sits is read from assets/models/home/manifest.json and the room models, every time.",
+  "levels": [
+    { "id": "clifftop", "name": "Clifftop", "from": 6 },
+    { "id": "upper", "name": "Upper level", "from": 1.2 },
+    { "id": "living", "name": "Living level", "from": -4 },
+    { "id": "sea", "name": "By the sea", "front": true, "below": 1.2 }
+  ],
+  "labels": {
+    "overview": "Whole home",
+    "outside": "Patio & coast",
+    "entrance": "Clifftop entrance"
+  },
+  "extentFrom": {
+    "outside": "infinityPool"
+  },
+  "lines": {
+    "overview": "The whole house, its roof lifted",
+    "outside": "The pool ledge and the coast below it",
+    "garden": "An open lawn on the terrace, out from the gym",
+    "ocean-baths": "Baths at the cliff's edge, north of the pool",
+    "speakeasy": "The listening bar, under the supper gallery",
+    "supper-gallery": "An open cedar frame on the bar's roof",
+    "tea-garden": "A sunken court beside the kitchen, a metre below the terrace",
+    "entrance": "Where the stair goes down into the house",
+    "arrival-hall": "The foot of the stair from the clifftop",
+    "library": "The two-storey bookcase and its ladder",
+    "library-upper": "A sitting room on the upper level",
+    "bath-living": "A bathroom on the living level",
+    "bath-bedroom": "A bathroom on the upper level"
+  },
+  "cliff": {
+    "about": "The cliff seen from the sea, in map units: x from 0 (north) to 1000 (south), y in pixels of the drawn map. The ground line runs across the top under the clifftop row; the rock falls to the water at both ends.",
+    "north": [
+      [0, 58],
+      [16, 70],
+      [10, 120],
+      [22, 176],
+      [8, 216]
+    ],
+    "south": [
+      [1000, 58],
+      [984, 74],
+      [992, 132],
+      [978, 180],
+      [992, 216]
+    ]
+  }
+}

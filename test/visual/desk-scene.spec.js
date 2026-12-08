@@ -2707,15 +2707,28 @@ test("coastal home: public room navigation works in the embed and starts a safe 
   await expect(ui.locator("[data-world-lab]")).toBeHidden();
   await expect(places).not.toHaveAttribute("inert");
   await summary.click();
-  await expect(places.locator("[data-world-destinations] button")).toHaveCount(homeManifest().rooms.length);
+  // The map (bin/build_home_map.mjs) carries one cell for every room, place and view of the manifest.
+  const manifest = homeManifest();
+  const destinations = [...manifest.rooms.map((room) => room.id), ...Object.keys(manifest.walk.places), ...Object.keys(manifest.views)];
+  expect(
+    new Set(
+      await places.locator("[data-world-map] [data-world-destination]").evaluateAll((cells) => cells.map((cell) => cell.dataset.worldDestination))
+    )
+  ).toEqual(new Set(destinations));
+  await expect(places.locator("[data-world-unmapped]")).toHaveCount(0);
   await expect.poll(() => places.getAttribute("data-placement")).toMatch(/above|below/);
   const panel = await places.locator("nav").boundingBox();
   expect(panel.y).toBeGreaterThanOrEqual(0);
   expect(panel.y + panel.height).toBeLessThanOrEqual(page.viewportSize().height);
   const header = await page.locator("#navbar").boundingBox();
   if (header && header.y <= 1) expect(panel.y).toBeGreaterThanOrEqual(header.y + header.height);
+  // 44 px targets on touch; a mouse gets 36 px map cells, never under 24 px.
+  const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
   for (const button of await places.locator("button:visible").all()) {
-    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const box = await button.boundingBox();
+    const cell = await button.evaluate((element) => element.matches("[data-world-map] [data-world-destination]"));
+    expect(box.height).toBeGreaterThanOrEqual(coarse || !cell ? 44 : 24);
+    expect(box.width).toBeGreaterThanOrEqual(24);
   }
   await capture(testInfo, "public-embed-rooms", await page.screenshot());
   await selectClockedRoom(page, view, "study");
@@ -3823,8 +3836,13 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
   const { scene, canvas, ui } = view;
   const rooms = ui.locator("[data-world-places]");
   const menu = rooms.locator("summary");
-  const looks = rooms.locator("[data-world-drawing]");
-  expect(await looks.evaluateAll((buttons) => buttons.map((button) => button.dataset.worldDrawing))).toEqual([
+  // Drawn as is the page panel's own Style slider (W8): one detent per look, in the page's order.
+  await menu.click();
+  await rooms.locator("[data-world-drawn-toggle]").click();
+  const slider = rooms.locator('[data-world-drawn] [role="slider"]');
+  await expect(slider).toHaveAccessibleName("Drawn as");
+  await expect(slider).toHaveAttribute("aria-valuemax", "5");
+  expect(await page.evaluate(() => window.siteArt.worlds.map((world) => world.id))).toEqual([
     "realistic",
     "cosmic",
     "field-guide",
@@ -3832,20 +3850,39 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
     "paint",
     "thermal",
   ]);
-  await menu.click();
   await sceneInputFrame(page, view, () => ui.locator('[data-world-destination="lounge"]').click());
   if (await rooms.evaluate((element) => element.open)) await menu.click();
   let prior = await canvas.screenshot();
   for (const medium of ["field-guide", "pencil", "paint", "thermal"]) {
     await menu.click();
-    const button = rooms.locator(`[data-world-drawing="${medium}"]`);
-    await sceneInputFrame(page, view, () => button.click(), { acceptFrame: (e) => e.rendering.print.look === medium });
-    await expect(button).toHaveAttribute("aria-pressed", "true");
+    const detent = await page.evaluate((id) => window.siteArt.worlds.findIndex((world) => world.id === id), medium);
+    if ((await rooms.locator("[data-world-drawn-toggle]").getAttribute("aria-expanded")) !== "true")
+      await rooms.locator("[data-world-drawn-toggle]").click();
+    await sceneInputFrame(
+      page,
+      view,
+      async () => {
+        await slider.focus();
+        await slider.press("Home");
+        for (let step = 0; step < detent; step++) await slider.press("ArrowRight");
+        await expect(slider).toHaveAttribute("aria-valuenow", String(detent));
+        // The sheet lies over the card's picture: close it before the frame that is compared.
+        if (await rooms.evaluate((element) => element.open)) await menu.click();
+      },
+      { acceptFrame: (e) => e.rendering.print.look === medium }
+    );
     expect(await page.evaluate(() => window.siteArt.look)).toBe(medium);
-    if (await rooms.evaluate((element) => element.open)) await menu.click();
-    const frame = await canvas.screenshot();
+    // The slider applies a look 300 ms after the last key, so the first frame that reports it can still
+    // be the old drawing: keep the clock moving until the picture has changed.
+    let frame;
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(200);
+        frame = await canvas.screenshot();
+        return screenshotDiffRatio(frame, prior);
+      })
+      .toBeGreaterThan(0.06);
     expect(screenshotMetrics(frame).uniqueColors).toBeGreaterThan(40);
-    expect(screenshotDiffRatio(frame, prior)).toBeGreaterThan(0.06);
     prior = frame;
   }
 

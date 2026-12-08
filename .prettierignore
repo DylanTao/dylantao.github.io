@@ -41,3 +41,5 @@ assets/json/design-records/
 artwork/coastal-home/reviews/visible-wildlife-release-2026-11-01/*.json
 artwork/coastal-home/reviews/resting-wildlife-integration-2026-11-01/*.json
 artwork/coastal-home/reviews/resting-wildlife-integration-2026-11-01/paws*-results/**
+# The Find your way map, written by bin/build_home_map.mjs and checked byte for byte by test/home-map.test.mjs.
+_includes/home/world_map.liquid

@@ -1,63 +1,79 @@
 <div class="home-world-media-dock" data-world-media-dock></div>
+{% comment %}
+  The full-screen bar (W8, December 7, 2026): one glass bar, in groups with a hairline between: leave,
+  then move. Walk, while on, is the only filled button. Jump, Dive, Ride lift and Roll ladder appear by
+  context: they slide in beside Walk, and the first time in a visit the hint says why
+  (assets/js/home-scene/world-menu.mjs). Key caps show only where a keyboard is likely.
+{% endcomment %}
 <div class="home-world-immersive-bar" data-world-immersive-bar hidden>
-  <button type="button" class="home-world-exit" data-world-exit>
-    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    <span>Back to the site</span>
-    <kbd aria-hidden="true">Esc</kbd>
-  </button>
-  <button type="button" class="home-world-walk" data-world-walk aria-pressed="false" aria-keyshortcuts="V" title="Walk around (V)">
-    <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
-    <span>Walk</span>
-    <kbd aria-hidden="true">V</kbd>
-  </button>
-  <button type="button" class="home-world-walk home-world-jump" data-world-jump hidden aria-keyshortcuts="Space" title="Jump (Space)">
-    <span>Jump ↑</span><kbd aria-hidden="true">Space</kbd>
-  </button>
-  <button type="button" class="home-world-walk home-world-dive" data-world-dive hidden aria-keyshortcuts="C" title="Dive below the Pacific (C)">
-    <span>Dive</span><kbd aria-hidden="true">C</kbd>
-  </button>
-  <button type="button" class="home-world-walk home-world-cliff-lift" data-world-cliff-lift hidden aria-keyshortcuts="E">
-    <span>Ride lift</span><kbd aria-hidden="true">E</kbd>
-  </button>
-  <button type="button" class="home-world-walk home-world-ladder" data-world-ladder hidden aria-keyshortcuts="L" title="Roll library ladder (L)">
-    Roll ladder
-  </button>
+  <div class="home-world-bar-group" role="group" aria-label="Leave">
+    <button type="button" class="home-world-exit" data-world-exit>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <span>Back<span class="home-world-exit-more"> to the site</span></span>
+      <kbd aria-hidden="true">Esc</kbd>
+    </button>
+  </div>
+  <div class="home-world-bar-group" role="group" aria-label="Move">
+    <button type="button" class="home-world-walk" data-world-walk aria-pressed="false" aria-keyshortcuts="V" title="Walk around (V)">
+      <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
+      <span>Walk</span>
+      <kbd aria-hidden="true">V</kbd>
+    </button>
+    <button type="button" class="home-world-walk home-world-jump" data-world-jump hidden aria-keyshortcuts="Space" title="Jump (Space)">
+      <span>Jump</span><kbd aria-hidden="true">Space</kbd>
+    </button>
+    <button type="button" class="home-world-walk home-world-dive" data-world-dive hidden aria-keyshortcuts="C" title="Dive below the Pacific (C)">
+      <span>Dive</span><kbd aria-hidden="true">C</kbd>
+    </button>
+    <button type="button" class="home-world-walk home-world-cliff-lift" data-world-cliff-lift hidden aria-keyshortcuts="E">
+      <span>Ride lift</span><kbd aria-hidden="true">E</kbd>
+    </button>
+    <button type="button" class="home-world-walk home-world-ladder" data-world-ladder hidden aria-keyshortcuts="L" title="Roll library ladder (L)">
+      <span>Roll ladder</span><kbd aria-hidden="true">L</kbd>
+    </button>
+  </div>
 </div>
 <div class="home-world-controls" data-home-world-controls hidden inert>
   <div class="home-world-status">
-    <p data-world-status role="status" aria-live="polite" aria-atomic="true">Opening the little home…</p>
-    <div
-      class="home-world-progress"
-      data-world-progress
-      role="progressbar"
-      aria-label="Loading the 3D home"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow="0"
-    >
-      <span data-progress-step="house"></span><span data-progress-step="coast"></span><span data-progress-step="room"></span
-      ><span data-progress-step="sirui"></span><span data-progress-step="view"></span>
+    <div class="home-world-status-text">
+      <p data-world-status role="status" aria-live="polite" aria-atomic="true">Opening the little home…</p>
+      <div
+        class="home-world-progress"
+        data-world-progress
+        role="progressbar"
+        aria-label="Loading the 3D home"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span data-progress-step="house"></span><span data-progress-step="coast"></span><span data-progress-step="room"></span
+        ><span data-progress-step="sirui"></span><span data-progress-step="view"></span>
+      </div>
+      <span class="home-world-clock" data-world-clock>San Diego time</span>
     </div>
-    <span class="home-world-clock" data-world-clock>San Diego time</span>
+    {% comment %} Full screen stands on the status's own line, so it never wraps alone under the other buttons. {% endcomment %}
+    <button type="button" class="home-world-fullscreen" data-world-fullscreen aria-label="Full screen" title="Full screen (F)">
+      <i class="fa-solid fa-expand" aria-hidden="true"></i><span class="home-world-fullscreen-label" aria-hidden="true">Full screen</span>
+    </button>
   </div>
   <div class="home-world-quiet-actions">
     <button type="button" data-world-heat-seat hidden>Sit by the window</button>
     <details class="home-world-places" data-world-places>
-      <summary>Rooms <span aria-hidden="true">⌄</span></summary>
-      <nav class="home-world-places-panel" aria-label="Explore the coastal home">
-        <p class="home-world-places-title">Find your way</p>
-        <div class="home-world-places-shortcuts">
-          <button type="button" data-world-destination="overview">Whole home</button>
-          <button type="button" data-world-destination="outside">Patio & coast</button>
-          <button type="button" data-world-destination="garden">Workout garden</button>
-          <button type="button" data-world-destination="ocean-baths">Ocean baths</button>
-          <button type="button" data-world-destination="speakeasy">Speakeasy</button>
-          <button type="button" data-world-destination="supper-gallery">Supper gallery</button>
-          <button type="button" data-world-destination="tea-garden">Tea garden</button>
-          <button type="button" data-world-destination="entrance">Clifftop entrance</button>
-          <button type="button" data-world-destination="arrival-hall" hidden>Arrival hall</button>
-        </div>
-        <div class="home-world-places-rooms" data-world-destinations></div>
+      <summary>
+        <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M2.5 14V6.5L8 2.5l5.5 4V14zM2.5 9.5h11M8 9.5V14" />
+        </svg>
+        <span>Rooms</span>
+      </summary>
+      {% comment %}
+        Find your way (W8): the house seen from the sea, drawn from its own data by bin/build_home_map.mjs;
+        a row of actions; then the page panel's own Style slider (site-media.mjs), folded to one line. A
+        glass sheet against the card's bottom edge or, in full screen on a wide window, against its side.
+      {% endcomment %}
+      <nav class="home-world-places-panel" aria-labelledby="home-world-places-title">
+        <p class="home-world-places-title" id="home-world-places-title">Find your way</p>
+        {% include home/world_map.liquid %}
+        <p class="home-world-map-caption" data-world-map-caption></p>
         <div class="home-world-listening" data-world-listening hidden>
           <label class="home-world-stations"
             >Sleeve artwork
@@ -72,24 +88,64 @@
             <option value="">Choose a station</option>
           </select>
         </label>
-        <p class="home-world-places-note" data-world-places-note role="status">Choose a view. In full screen, Walk starts there.</p>
-        <div class="home-world-places-tools">
-          <button type="button" data-world-visit-start="film" hidden>House film</button>
-          <button type="button" data-world-visit-start="boat" hidden>Shore by boat</button>
-          <button type="button" data-world-visit-cancel hidden>Cancel</button>
-          {% include home/world_sound_control.liquid %}
-          <button type="button" data-world-look aria-pressed="false">Look freely</button>
-          <button type="button" data-world-recenter>Reset view</button>
-          <button type="button" data-world-follow>Back to Sirui</button>
+        <p class="home-world-places-note" data-world-places-note role="status"></p>
+        <div class="home-world-places-actions">
+          <div class="home-world-places-tools" role="group" aria-label="Travel">
+            <button type="button" data-world-visit-start="film" hidden>
+              <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M2.5 3.5h11v9h-11zM5 3.5v9M11 3.5v9M2.5 6.5H5M2.5 9.5H5M11 6.5h2.5M11 9.5h2.5" />
+              </svg>
+              <span>House film</span>
+            </button>
+            <button type="button" data-world-visit-start="boat" hidden>
+              <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M8 1.8v8.4M8 2.6l4.6 6.4H8M2 10.6h12l-2.2 3H4.2z" />
+              </svg>
+              <span>Shore by boat</span>
+            </button>
+            <button type="button" data-world-visit-cancel hidden><span>Cancel</span></button>
+          </div>
+          <div class="home-world-places-tools" role="group" aria-label="View">
+            <button type="button" data-world-look aria-pressed="false">
+              <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M1.5 8S4 3.6 8 3.6 14.5 8 14.5 8 12 12.4 8 12.4 1.5 8 1.5 8z" />
+                <circle cx="8" cy="8" r="2" />
+              </svg>
+              <span data-world-look-label>Look freely</span>
+            </button>
+            <button type="button" data-world-recenter>
+              <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3.2 8a4.8 4.8 0 1 0 1.4-3.4M3.6 2.4v2.6h2.6" />
+              </svg>
+              <span>Reset view</span>
+            </button>
+            <button type="button" data-world-follow>
+              <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M8 14.4s4.4-4.1 4.4-7.6a4.4 4.4 0 0 0-8.8 0c0 3.5 4.4 7.6 4.4 7.6z" />
+                <circle cx="8" cy="6.8" r="1.5" />
+              </svg>
+              <span>Back to Sirui</span>
+            </button>
+            {% include home/world_sound_control.liquid %}
+          </div>
         </div>
-        <div class="home-world-places-looks" role="group" aria-label="How the home is drawn">
-          <p class="home-world-places-title">Drawn as</p>
-          <button type="button" data-world-drawing="realistic" aria-pressed="true">Photoreal</button>
-          <button type="button" data-world-drawing="cosmic" aria-pressed="false">Cosmic cel</button>
-          <button type="button" data-world-drawing="field-guide" aria-pressed="false">Field notes</button>
-          <button type="button" data-world-drawing="pencil" aria-pressed="false">Graphite noir</button>
-          <button type="button" data-world-drawing="paint" aria-pressed="false">Brushwork</button>
-          <button type="button" data-world-drawing="thermal" aria-pressed="false">Thermal print</button>
+        {% comment %}
+          A button and a region, not a nested details: the sheet's own summary stays the only one.
+        {% endcomment %}
+        <div class="home-world-drawn" data-world-drawn data-look-row>
+          <button
+            type="button"
+            class="coastal-media-line home-world-drawn-toggle"
+            data-world-drawn-toggle
+            aria-expanded="false"
+            aria-controls="home-world-drawn-picker"
+          >
+            <span id="home-world-drawn-label">Drawn as</span> <strong data-art-name>Photoreal</strong>
+            <svg class="home-world-icon home-world-drawn-caret" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          <div class="coastal-look-chooser" id="home-world-drawn-picker" data-look-picker hidden></div>
         </div>
         <div class="home-world-places-tools" data-world-heat-swing-tools hidden>
           <button type="button" data-world-heat-swing>Push the rope swing</button>
@@ -97,9 +153,6 @@
       </nav>
     </details>
     <button type="button" data-world-view>Look around <span aria-hidden="true">↗</span></button>
-    <button type="button" class="home-world-fullscreen" data-world-fullscreen aria-label="Full screen" title="Full screen (F)">
-      <i class="fa-solid fa-expand" aria-hidden="true"></i><span class="home-world-fullscreen-label" aria-hidden="true">Full screen</span>
-    </button>
   </div>
   <section class="home-world-visit" data-world-visit-controls hidden aria-label="Guided visit">
     <p data-world-visit-caption aria-live="polite"></p>

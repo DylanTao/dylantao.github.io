@@ -1,0 +1,141 @@
+// The Find your way map, its Drawn as line and the bar's arrivals (W8). Notes: bin/build_home_map.mjs.
+
+const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+const REASONS = {
+  "data-world-dive": "Deep water here: Dive goes under the surface",
+  "data-world-cliff-lift": "The cliff lift is here: ride it down to the shore",
+  "data-world-ladder": "The library ladder is beside you: roll it along the shelves",
+};
+
+export function bindWorldMenu(ui, { stage, listen, hint }) {
+  const map = ui.querySelector("[data-world-map]");
+  const caption = ui.querySelector("[data-world-map-caption]");
+  const cells = map ? [...map.querySelectorAll("[data-world-destination]")] : [];
+  const cellOf = new Map(cells.map((cell) => [cell.dataset.worldDestination, cell]));
+  const boxes = map ? new Map([...map.querySelectorAll("[data-map-box]")].map((box) => [box.dataset.mapBox, box])) : new Map();
+  const dot = document.createElement("span");
+  dot.className = "home-world-map-sirui";
+  dot.setAttribute("aria-hidden", "true");
+  let rest = "",
+    viewed = null,
+    sirui = null;
+
+  const nameOf = (cell) => cell.querySelector(".home-world-map-name")?.textContent.trim() || cell.textContent.trim();
+  const lineOf = (cell) => document.getElementById(cell.getAttribute("aria-describedby"))?.textContent.trim() || "";
+  function say(cell) {
+    if (!caption) return;
+    const text = cell ? `${nameOf(cell)} · ${lineOf(cell)}` : rest;
+    if (caption.textContent !== text) caption.textContent = text;
+    caption.toggleAttribute("data-describing", Boolean(cell));
+  }
+  const focusedCell = () => (map?.contains(document.activeElement) ? document.activeElement.closest("[data-world-destination]") : null);
+
+  if (map) {
+    listen(map, "pointerover", (event) => {
+      const cell = event.target.closest?.("[data-world-destination]");
+      if (cell) say(cell);
+    });
+    listen(map, "pointerleave", () => say(focusedCell()));
+    listen(map, "focusin", (event) => say(event.target.closest?.("[data-world-destination]")));
+    listen(map, "focusout", (event) => {
+      if (!map.contains(event.relatedTarget)) say(null);
+    });
+    // Arrows step over hidden or disabled neighbours.
+    listen(map, "keydown", (event) => {
+      const direction = KEYS[event.key];
+      const from = event.target.closest?.("[data-world-destination]");
+      if (!direction || !from || event.altKey || event.ctrlKey || event.metaKey) return;
+      let next = from;
+      for (let guard = 0; guard < cells.length; guard++) {
+        const id = next.dataset[`map${direction[0].toUpperCase()}${direction.slice(1)}`];
+        next = id && cellOf.get(id);
+        if (!next || (!next.hidden && !next.disabled)) break;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (next && next !== from) next.focus({ preventScroll: true });
+    });
+  }
+
+  const drawn = ui.querySelector("[data-world-drawn]");
+  const drawnName = drawn?.querySelector("[data-art-name]");
+  let slider = null,
+    mounting = null;
+  const art = () => window.siteArt;
+  const lookName = (id) => art()?.worlds.find((world) => world.id === id)?.name;
+  function showLook(id = art()?.look) {
+    const name = lookName(id);
+    if (name && drawnName && drawnName.textContent !== name) drawnName.textContent = name;
+    slider?.show(id);
+  }
+  function mountSlider() {
+    if (mounting || !drawn) return mounting;
+    // The page's own module URL: one instance.
+    const script = document.querySelector('script[type="module"][src*="/assets/js/site-media.mjs"]');
+    if (!script || !art()) return (mounting = Promise.resolve(null));
+    mounting = import(script.src)
+      .then(({ mountStyleSlider }) => {
+        slider = mountStyleSlider(drawn);
+        slider.show(art().look);
+        slider.setOpen(!picker.hidden);
+        return slider;
+      })
+      .catch(() => null);
+    return mounting;
+  }
+  const toggle = drawn?.querySelector("[data-world-drawn-toggle]");
+  const picker = drawn?.querySelector("[data-look-picker]");
+  if (toggle && picker) {
+    listen(toggle, "click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      picker.hidden = !open;
+      if (open) mountSlider().then(() => slider?.slider.focus({ preventScroll: true }));
+      slider?.setOpen(open);
+    });
+    listen(toggle, "pointerenter", mountSlider);
+    listen(window, "siteArtChange", (event) => showLook(event.detail?.look));
+    showLook();
+  }
+
+  const bar = stage?.querySelector("[data-world-immersive-bar]");
+  const told = new Set();
+  if (bar && typeof MutationObserver === "function") {
+    const watch = new MutationObserver((records) => {
+      for (const record of records) {
+        const button = record.target;
+        const key = Object.keys(REASONS).find((name) => button.hasAttribute(name));
+        if (!key || button.hidden || told.has(key) || bar.hidden) continue;
+        told.add(key);
+        hint(REASONS[key], 3600);
+      }
+    });
+    watch.observe(bar, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  return {
+    sync({ viewed: nextViewed, room, activity }) {
+      if (!map) return;
+      const siruiCell = cellOf.get(room === "terrace" ? "outside" : room) || null;
+      if (siruiCell !== sirui) {
+        sirui = siruiCell;
+        if (sirui) sirui.append(dot);
+        else dot.remove();
+        for (const [id, box] of boxes) box.classList.toggle("is-sirui", id === sirui?.dataset.worldDestination);
+      }
+      if (nextViewed !== viewed) {
+        viewed = nextViewed;
+        for (const [id, box] of boxes) box.classList.toggle("is-current", id === viewed);
+      }
+      const where = sirui ? nameOf(sirui) : "";
+      const text = activity ? `Sirui · ${activity}${where ? ` · ${where}` : ""}` : "";
+      if (text !== rest) {
+        rest = text;
+        const hovered = map.querySelector("[data-world-destination]:hover");
+        say(focusedCell() || hovered);
+      }
+    },
+    // A keyboard choice keeps the sheet open.
+    keyboard: (event) => event.detail === 0,
+  };
+}

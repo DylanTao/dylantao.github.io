@@ -111,6 +111,7 @@ import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { bindCliffLift } from "./cliff-lift.mjs";
+import { bindWorldMenu } from "./world-menu.mjs";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
 manifestUrl.searchParams.set("v", new URL(import.meta.url).searchParams.get("v") || "diffuse-20261103");
@@ -310,6 +311,8 @@ export function createCoastalHome(container, records, artifacts) {
     actions,
     currentAction,
     avatarTicket = 0;
+  // The Find your way map and the bar's reasons (world-menu.mjs), bound with the controls.
+  let worldMenu = null;
   let routine,
     currentRoom = "study",
     currentRecord = 0,
@@ -3081,7 +3084,10 @@ export function createCoastalHome(container, records, artifacts) {
     const look = ui.querySelector("[data-world-look]");
     look.disabled = Boolean(walkMode?.active || animalFocus || (["outside", "overview"].includes(currentRoom) && !freeLook?.destination));
     look.setAttribute("aria-pressed", String(Boolean(freeLook)));
-    look.textContent = freeLook?.destination === "entrance" ? "Coast view" : freeLook ? "Orbit view" : "Look freely";
+    const lookLabel = freeLook?.destination === "entrance" ? "Coast view" : freeLook ? "Orbit view" : "Look freely";
+    const lookText = look.querySelector("[data-world-look-label]") || look;
+    if (lookText.textContent !== lookLabel) lookText.textContent = lookLabel;
+    worldMenu?.sync({ viewed: viewedDestination, room: routine?.room, activity: routine?.label });
     if (!labEnabled && container.dataset.sceneState === "ready" && !(explore.following && followClock)) {
       const label =
         viewedDestination === "entrance"
@@ -3368,6 +3374,7 @@ export function createCoastalHome(container, records, artifacts) {
       places.querySelector("nav").style.maxHeight = `${Math.max(44, Math.min(window.innerHeight * 0.65, upward ? above : below))}px`;
     }
     listen(places, "toggle", fitPlaces);
+    worldMenu = bindWorldMenu(ui, { stage, listen, hint: showHint });
     listen(window, "resize", fitPlaces);
     listen(window, "scroll", fitPlaces, { passive: true });
     listen(ui, "keydown", (event) => {
@@ -3396,22 +3403,25 @@ export function createCoastalHome(container, records, artifacts) {
       if (!b) return;
       if (b.dataset.worldDestination || b.matches("[data-world-follow], [data-world-now], [data-world-view]")) cancelPendingVisit();
       if (b.matches("[data-world-follow], [data-world-now], [data-world-recenter], [data-world-look], [data-world-view]")) cancelPendingRoom();
-      if (b.dataset.worldDestination) {
+      if (b.dataset.worldDestination && b.getAttribute("aria-disabled") !== "true") {
         const destination = b.dataset.worldDestination;
         const selection = ++roomSelection;
-        closePlaces();
+        // Chosen with a pointer, the sheet closes and the scene takes the keys; chosen from the
+        // keyboard, the visitor is browsing the map, so it stays open with focus where it was.
+        if (!worldMenu?.keyboard(event)) closePlaces();
         const finishing = loadDestinationDetail(destination);
         setRoomFinishing(Boolean(finishing));
         if (finishing) {
           status.textContent = `Opening ${b.textContent.trim()}…`;
-          b.disabled = true;
+          // aria-disabled, not disabled: a disabled cell would drop a keyboard visitor's focus to the page.
+          b.setAttribute("aria-disabled", "true");
           try {
             await finishing;
           } catch {
             if (selection === roomSelection) status.textContent = "This view could not finish loading. Try again.";
             return;
           } finally {
-            b.disabled = false;
+            b.removeAttribute("aria-disabled");
             if (selection === roomSelection) setRoomFinishing(false);
           }
           if (selection !== roomSelection || disposed || !visible) return;
@@ -5480,7 +5490,7 @@ export function createCoastalHome(container, records, artifacts) {
       const roomSelect = ui.querySelector("[data-world-room-list]");
       const destinations = ui.querySelector("[data-world-destinations]");
       roomSelect.replaceChildren();
-      destinations.replaceChildren();
+      destinations.querySelectorAll("[data-world-unmapped]").forEach((button) => button.remove());
       for (const room of config.rooms) {
         const button = document.createElement("button");
         button.type = "button";
@@ -5488,9 +5498,14 @@ export function createCoastalHome(container, records, artifacts) {
         button.textContent = room.label;
         button.setAttribute("aria-pressed", "false");
         roomSelect.append(button);
+        // The map (bin/build_home_map.mjs) draws every room; one it does not know yet still gets a
+        // plain button, so a stale map never makes a room unreachable.
+        if (destinations.querySelector(`[data-world-destination="${room.id}"]`)) continue;
         const destination = document.createElement("button");
         destination.type = "button";
+        destination.className = "home-world-map-cell is-unmapped";
         destination.dataset.worldDestination = room.id;
+        destination.dataset.worldUnmapped = "";
         destination.textContent = room.label;
         destination.setAttribute("aria-pressed", "false");
         destinations.append(destination);
