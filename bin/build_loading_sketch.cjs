@@ -105,6 +105,10 @@ async function capture(views, { firstArrival = false } = {}) {
   };
   await settle();
   if (firstArrival) {
+    // The clifftop arrival is a destination: the scene opens on Sirui, then stands at the entrance.
+    await page.locator("[data-world-places]").evaluate((menu) => (menu.open = true));
+    await page.locator('[data-world-destination="entrance"]').click();
+    await settle();
     await page.waitForFunction(() => {
       const host = document.querySelector("[data-home-desk-scene]"),
         evidence = host.getSceneEvidence(),
@@ -113,7 +117,6 @@ async function capture(views, { firstArrival = false } = {}) {
       return (
         entrance &&
         view &&
-        document.querySelector("[data-world-arrival-skip]")?.hidden === false &&
         entrance.position.every((value, axis) => Math.abs(evidence.camera[axis] - value) < 1e-5) &&
         Math.abs(view.yaw - entrance.yaw) < 1e-5 &&
         Math.abs(view.pitch - entrance.pitch) < 1e-5 &&

@@ -1,8 +1,21 @@
 // Scripted captures of the 3D coastal home, for judging a view the way a visitor meets it.
 //
 // node bin/lab_scene.cjs <outPrefix> [--look=realistic] [--clock=ISO] [--w=1600] [--h=900] [--dpr=1]
-//   [--quality=auto|low|standard|high] [--query=a=1&b=2] [--live] [--visitor] [--base=http://127.0.0.1:4101/al-folio/]
-//   --actions='[...]'
+//   [--quality=auto|low|standard|high] [--query=a=1&b=2] [--live] [--visitor] [--public] [--first] [--reduced]
+//   [--base=http://127.0.0.1:4101/al-folio/] --actions='[...]'
+//
+// --live-paths=assets/js/home-scene,assets/models serves only those folders from the checkout, when the built
+// site is older than it and the page's own scripts must match the built markup.
+//
+// --patch=<file.json> (with --live) edits served modules in flight: [{ "file": "assets/js/home-scene/x.mjs",
+// "find": "text", "replace": "text" }], for instance to expose a function to {"eval"} in a public page. A
+// find that does not match stops the run.
+//
+// --storage=key=value[,key=value] seeds local storage (for instance an older build's own keys).
+//
+// --public opens the home without ?scene-lab=1, as a visitor's page (the lab panel and its room list are then
+// absent: set the hour with --clock). --first starts with empty local storage (a first visit). --reduced asks
+// for reduced motion.
 //
 // SITE_ROOT=<checkout> with --live serves that checkout's assets/js and assets/models over the built site,
 // so scene modules and models can be seen without a four-minute Jekyll build.
@@ -20,6 +33,8 @@
 //   {"turn":[dx,dy]}                              drag the view by pixels
 //   {"wait":ms} {"eval":"js"} {"log":"js"}
 //   {"shot":"name"}                               viewport, interface hidden ({"ui":true} keeps it)
+//   {"burst":{"name":"move","count":8,"every":150}}  screenshots one after another (interface hidden), as fast as asked
+//   {"click":"css selector"}                      click an element (a closed details menu is opened first)
 //   {"evidence":["frameTiming","drawCalls"]}      print fields of getSceneEvidence()
 //   {"frames":{"ms":4000}}                        measure frame intervals for a while and print the summary
 const { chromium } = require("playwright");
@@ -43,18 +58,35 @@ const path = require("path");
     headless: opt.headed ? false : true,
     args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--autoplay-policy=no-user-gesture-required"],
   });
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: Number(opt.dpr || 1) });
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: Number(opt.dpr || 1),
+    ...(opt.reduced ? { reducedMotion: "reduce" } : {}),
+  });
   if (opt.visitor)
     await ctx.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
     });
-  // A returning visitor: no first-arrival walk unless asked for.
+  // A returning visitor carries local storage from an earlier visit (a chosen look and the like);
+  // --first starts empty. The house opens on Sirui either way.
   if (!opt.first)
     await ctx.addInitScript(() => {
       try {
-        localStorage.setItem("coastal-home-first-arrival", "1");
+        localStorage.setItem("coastal-home-visited", "1");
       } catch (e) {}
     });
+  const livePaths = typeof opt["live-paths"] === "string" ? opt["live-paths"].split(",") : null;
+  const patches = opt.patch ? JSON.parse(fs.readFileSync(opt.patch, "utf8")) : [];
+  // --storage=key=value[,key=value] puts entries in local storage before the page loads.
+  if (typeof opt.storage === "string")
+    await ctx.addInitScript((pairs) => {
+      for (const pair of pairs) {
+        const at = pair.indexOf("=");
+        try {
+          localStorage.setItem(pair.slice(0, at), pair.slice(at + 1));
+        } catch (e) {}
+      }
+    }, opt.storage.split(","));
   if (opt.live) {
     const types = {
       js: "text/javascript",
@@ -72,6 +104,7 @@ const path = require("path");
       const url = new URL(route.request().url());
       const file = path.join(root, decodeURIComponent(url.pathname.replace(/^\/al-folio\//, "")));
       if (!fs.existsSync(file)) return route.continue();
+      if (livePaths && !livePaths.some((prefix) => path.relative(root, file).split(path.sep).join("/").startsWith(prefix))) return route.continue();
       const ext = file.split(".").pop().toLowerCase();
       if (ext === "js" || ext === "mjs") {
         const head = Buffer.alloc(3);
@@ -80,18 +113,35 @@ const path = require("path");
         fs.closeSync(fd);
         if (head.toString() === "---") return route.continue();
       }
+      const rel = path.relative(root, file).split(path.sep).join("/");
+      const edits = patches.filter((p) => p.file === rel);
+      if (edits.length) {
+        let body = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+        for (const { find, replace } of edits) {
+          if (!body.includes(find)) {
+            console.log("PATCH NOT FOUND", rel, find.slice(0, 80));
+            process.exit(2);
+          }
+          body = body.replace(find, replace);
+        }
+        return route.fulfill({ body, contentType: types[ext] });
+      }
       return route.fulfill({ path: file, contentType: types[ext] });
     });
   }
   if (opt.css) await ctx.route(/\/assets\/css\/main\.css/, (route) => route.fulfill({ path: opt.css, contentType: "text/css; charset=utf-8" }));
   const page = await ctx.newPage();
   const errors = [];
-  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("pageerror", (e) => {
+    errors.push("pageerror: " + e.message);
+    // Said at once too: an error during loading otherwise only shows after the ready wait times out.
+    console.log("PAGEERROR", e.message.slice(0, 300));
+  });
   page.on("console", (m) => {
     if (m.type() === "error") errors.push("console: " + m.text().slice(0, 200));
   });
   if (opt.clock) await page.clock.setFixedTime(new Date(opt.clock));
-  const query = ["scene-lab=1", "sound=0", `look=${opt.look || "realistic"}`];
+  const query = [...(opt.public ? [] : ["scene-lab=1"]), "sound=0", `look=${opt.look || "realistic"}`];
   if (opt.quality) query.push(`quality=${opt.quality}`);
   if (opt.query) query.push(opt.query);
   const started = Date.now();
@@ -99,6 +149,8 @@ const path = require("path");
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
     ui = page.locator("[data-home-world-controls]");
+  // A card below the fold never draws its first frame, so it would never report ready.
+  await scene.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.dataset.sceneState === "ready", null, { timeout: 240000 });
   console.log("READY", Date.now() - started, "ms");
   await scene.scrollIntoViewIfNeeded();
@@ -152,6 +204,25 @@ const path = require("path");
         await page.mouse.down();
         await page.mouse.move(x + a.turn[0], y + a.turn[1], { steps: 12 });
         await page.mouse.up();
+      } else if (a.click) {
+        const target = page.locator(a.click).first();
+        await target.evaluate((e) => {
+          const menu = e.closest("details");
+          if (menu) menu.open = true;
+          e.click();
+        });
+      } else if (a.burst) {
+        const tag = await page.addStyleTag({ content: hide });
+        const { name = "burst", count = 8, every = 150 } = a.burst;
+        const t0 = Date.now();
+        for (let i = 0; i < count; i++) {
+          const wanted = t0 + i * every;
+          if (Date.now() < wanted) await page.waitForTimeout(wanted - Date.now());
+          const file = `${out}-${name}-${i}.png`;
+          await page.screenshot({ path: file });
+          console.log("BURST", file, Date.now() - t0, "ms");
+        }
+        await tag.evaluate((e) => e.remove());
       } else if (a.wait) await page.waitForTimeout(a.wait);
       else if (a.eval) await page.evaluate(a.eval);
       else if (a.log) console.log("LOG", JSON.stringify(await page.evaluate(a.log)));

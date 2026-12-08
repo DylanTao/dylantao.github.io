@@ -238,8 +238,7 @@ test("record: a discovered card keeps its source link keyboard activation", asyn
 test("coastal transport: cold onsen arrival waits for a delayed avatar before filling its footprint", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
-  // On a return visit the camera opens in the occupied bath, where its silhouette and water are inspected.
-  await page.addInitScript(() => localStorage.setItem("coastal-home-first-arrival", "1"));
+  // The camera opens in the occupied bath, where its silhouette and water are inspected.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.setFixedTime(new Date("2026-10-02T20:10:00-07:00"));
   let releaseAvatar;
@@ -1985,12 +1984,10 @@ test("coastal home: quiet public controls, capybara wall art and a new arrival o
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
   const first = (await evidence(scene)).avatarId;
   const ui = page.locator("[data-home-world-controls]");
-  const skipArrival = ui.locator("[data-world-arrival-skip]");
-  await expect(skipArrival).toBeVisible();
-  await expect(scene).toHaveAttribute("data-room", "outside");
-  await skipArrival.click();
-  await expect(skipArrival).toBeHidden();
+  // A first visit opens on Sirui where he is, like every later one; the clifftop arrival is a destination.
+  await expect(ui.locator("[data-world-arrival-skip]")).toBeHidden();
   await expect(scene).toHaveAttribute("data-room", "study");
+  expect((await evidence(scene)).following).toBe(true);
   await expect(ui.locator("button:visible")).toHaveCount(2);
   await expect(ui.locator("[data-world-fullscreen]")).toHaveAccessibleName("Full screen");
   await expect(scene).toHaveAttribute("data-render-style", "realistic");
@@ -2008,7 +2005,6 @@ test("coastal home: quiet public controls, capybara wall art and a new arrival o
   expect((await evidence(scene)).following).toBe(true);
   await page.reload();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
-  await expect(skipArrival).toBeHidden();
   await expect(scene).toHaveAttribute("data-room", "study");
   expect((await evidence(scene)).avatarId).not.toBe(first);
   await expect.poll(async () => (await evidence(scene)).portrait).toContain("/img/home/sirui_capy.jpg");
@@ -2808,6 +2804,50 @@ test("coastal home: sleeping privacy drapes retain a usable room view and gather
   expect(awake.camera[2]).toBeGreaterThan(3.9);
   await capture(testInfo, "sleep-privacy-awake", await canvas.screenshot());
   fs.writeFileSync(testInfo.outputPath("bedroom-privacy.json"), JSON.stringify({ asleep, fullscreen, awake }, null, 2));
+  expect(errors).toEqual([]);
+});
+
+test("coastal home: full screen opens on the hour's shot of Sirui, and keeps a view the visitor chose", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "one width proves who frames full screen; both shapes are unit-tested");
+  test.setTimeout(600000);
+  const errors = collectRuntimeErrors(page);
+  // A Friday afternoon: he is at the desk. Reduced motion, so the way there is a cut.
+  const view = await openClockedHome(page, { lab: false, time: "2026-10-23T14:45:00-07:00" });
+  const { stage, scene, ui } = view;
+  const status = ui.locator("[data-world-status]");
+  const shown = async () => {
+    await page.clock.runFor(100);
+    return (await evidence(scene)).hourShot.shown;
+  };
+  expect((await evidence(scene)).following).toBe(true);
+  await sceneInputFrame(page, view, () => ui.locator("[data-world-fullscreen]").click(), { clockStep: 100 });
+  await expect(stage).toHaveClass(/is-world-immersive/);
+  await expect.poll(shown, { timeout: 60000 }).toBe("work");
+  const desk = await evidence(scene);
+  expect(desk.hourShot).toMatchObject({ transition: "cut", shape: "wide", state: "settled" });
+  expect(desk.currentRoom).toBe("study");
+  await expect(status).toHaveText("At the desk");
+  await capture(testInfo, "hour-shot-desk", await stage.screenshot());
+  // Leaving returns the card to its own framing of the same room.
+  await page.locator("[data-world-exit]").click();
+  await expect(stage).not.toHaveClass(/is-world-immersive/);
+  await page.clock.runFor(300);
+  const card = await evidence(scene);
+  expect(card.freeLook).toBeNull();
+  expect(card.currentRoom).toBe("study");
+  // A room of the visitor's choosing is kept in full screen; Back to Sirui then brings the shot.
+  await ui.locator("[data-world-places] summary").click();
+  await selectClockedRoom(page, view, "kitchen");
+  await sceneInputFrame(page, view, () => ui.locator("[data-world-fullscreen]").click(), { clockStep: 100 });
+  await expect(stage).toHaveClass(/is-world-immersive/);
+  await page.clock.runFor(600);
+  const kept = await evidence(scene);
+  expect(kept.hourShot.shown).toBeNull();
+  expect(kept.currentRoom).toBe("kitchen");
+  await ui.locator("[data-world-places] summary").click();
+  await sceneInputFrame(page, view, () => ui.locator("[data-world-follow]").click(), { clockStep: 100 });
+  await expect.poll(shown, { timeout: 60000 }).toBe("work");
+  expect((await evidence(scene)).currentRoom).toBe("study");
   expect(errors).toEqual([]);
 });
 

@@ -93,6 +93,7 @@ import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
 import { createWalkMode, WALK } from "./walk-controls.mjs?v=garden-approach-20261120";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
+import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransition, wantsHourShot } from "./hour-shots.mjs";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=gym-stations-20261119";
 import { createFurniture } from "./furniture.mjs";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
@@ -2218,7 +2219,7 @@ export function createCoastalHome(container, records, artifacts) {
     routine = next;
     clockLabel.textContent = `${routine.live ? "" : "Preview · "}${formatMinute(routine.minute)} · La Jolla`;
     ui.querySelector("[data-world-now]").setAttribute("aria-pressed", String(explore.following && followClock));
-    if (container.dataset.sceneState === "ready") status.textContent = routine.label;
+    if (container.dataset.sceneState === "ready") status.textContent = routineStatus();
     syncVisitorNavigation();
     container.dataset.activity = routine.id;
     container.dataset.clockMode = routine.live ? "now" : "preview";
@@ -2265,7 +2266,11 @@ export function createCoastalHome(container, records, artifacts) {
         propFor(routine.prop);
       }
       actorGoal = goal;
-      if (explore.following && followClock) setRoom(room.id, false);
+      if (explore.following && followClock) {
+        setRoom(room.id, false);
+        // In full screen the clock's camera is the hour's shot.
+        if (fullscreen.mode) showHourShot();
+      }
     }
     // An unchanged clip evaluation would erase the paused wrist correction.
     if ((reduced || paused) && (changed || force)) mixer?.update(0);
@@ -3051,8 +3056,6 @@ export function createCoastalHome(container, records, artifacts) {
   function syncVisitorNavigation() {
     syncThermalControls();
     const viewedDestination = walkPlace || freeLook?.destination || currentRoom;
-    const skipArrival = ui.querySelector("[data-world-arrival-skip]");
-    if (skipArrival && (viewedDestination !== "entrance" || walkMode?.active)) skipArrival.hidden = true;
     const atGym = viewedDestination === "gym";
     gymDashboard?.setAvailable(atGym);
     if (listeningPanel) listeningPanel.hidden = viewedDestination !== "speakeasy" || !records.length;
@@ -3084,34 +3087,9 @@ export function createCoastalHome(container, records, artifacts) {
     }
   }
 
-  const firstArrivalKey = "coastal-home-first-arrival";
-  let startupArrivalPlaced = false;
-  function wantsFirstArrival() {
-    if (labEnabled || config?.entrance?.firstVisit !== true || !ui.querySelector("[data-world-arrival-skip]")) return false;
-    if (!arrivalStandingView(config, { eyeHeight: WALK.eyeHeight, fov: WALK.fov })) return false;
-    try {
-      return !localStorage.getItem(firstArrivalKey);
-    } catch {
-      return true;
-    }
-  }
-
-  function showFirstArrival() {
-    const skip = ui.querySelector("[data-world-arrival-skip]");
-    explore.explore();
-    followClock = false;
-    setRoom("outside", false);
-    walkMode?.chooseDestination("entrance");
-    frameStandingView("entrance");
-    skip.hidden = false;
-    try {
-      localStorage.setItem(firstArrivalKey, "1");
-    } catch {
-      // This controller has already marked the visit.
-    }
-    return true;
-  }
-
+  // Every visit, the first included, opens on Sirui where he is at this minute (December 7: "why
+  // not show what sirui is doing"). The clifftop arrival is a destination ("Find your way",
+  // entrance) and where Walk begins when chosen there, not the default.
   function frameStandingView(destination) {
     const place = config.walk?.places?.[destination];
     const entry =
@@ -3408,15 +3386,6 @@ export function createCoastalHome(container, records, artifacts) {
       if (!b) return;
       if (b.dataset.worldDestination || b.matches("[data-world-follow], [data-world-now], [data-world-view]")) cancelPendingVisit();
       if (b.matches("[data-world-follow], [data-world-now], [data-world-recenter], [data-world-look], [data-world-view]")) cancelPendingRoom();
-      if (b.hasAttribute("data-world-arrival-skip")) {
-        b.hidden = true;
-        ui.querySelector("[data-world-follow]").click();
-        return;
-      }
-      if (b.dataset.worldDestination || b.hasAttribute("data-world-follow")) {
-        const skip = ui.querySelector("[data-world-arrival-skip]");
-        if (skip) skip.hidden = true;
-      }
       if (b.dataset.worldDestination) {
         const destination = b.dataset.worldDestination;
         const selection = ++roomSelection;
@@ -3550,6 +3519,17 @@ export function createCoastalHome(container, records, artifacts) {
     canvas.setAttribute("aria-label", canvasLabel(config.rooms.length));
     // Right-drag moves the viewpoint, so the canvas keeps its own context menu out of the way.
     listen(canvas, "contextmenu", (e) => e.preventDefault());
+    // A touch, a wheel or a key that steers the view stops a move to the hour's shot where it is.
+    listen(canvas, "pointerdown", interruptShotMove, { capture: true });
+    listen(canvas, "wheel", interruptShotMove, { capture: true, passive: true });
+    listen(
+      canvas,
+      "keydown",
+      (e) => {
+        if (!["f", "F", "Escape", "Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) interruptShotMove();
+      },
+      { capture: true }
+    );
     listen(canvas, "click", (event) => {
       const pending = pendingTrainingClick;
       pendingTrainingClick = null;
@@ -3824,6 +3804,13 @@ export function createCoastalHome(container, records, artifacts) {
     aspect = nextAspect;
     perspective.aspect = aspect;
     perspective.updateProjectionMatrix();
+    if (freeLook?.hourShot && fullscreen.mode) {
+      const shot = hourShotFor(routine, aspect);
+      if (shot && shot.id === freeLook.hourShot && shot.shape !== freeLook.shape) {
+        placeHourShot(shot);
+        hourShotEvidence.shape = shot.shape;
+      }
+    }
     applyDetail();
     finish?.resize(size.width, size.height);
     if (redraw) requestFrame();
@@ -3855,6 +3842,187 @@ export function createCoastalHome(container, records, artifacts) {
     else {
       stopVisit({ focus: false });
       walkMode?.exit();
+    }
+    if (mode) enterHourShot();
+    else leaveHourShot();
+  }
+
+  // Full screen's own picture (hour-shots.mjs). With no choice of the visitor's own this visit,
+  // opening full screen travels from the card's framing to a composed shot of what Sirui is doing
+  // at this hour, and leaving returns to the card's framing of the same place. A visitor who chose a
+  // room, a destination or a view keeps it; Back to Sirui then offers the shot.
+  let shotMove = null,
+    shotTicket = 0;
+  const orbitEye = new THREE.Vector3(),
+    orbitAim = new THREE.Vector3();
+  const hourShotEvidence = { state: "idle", id: null, shape: null, transition: null, requested: 0, started: 0, settled: 0 };
+  const stillMotion = () => reduced || paused || Boolean(window.siteMotion?.paused);
+  // ?shot-slowdown=8 stretches the move and the dissolve, so a capture can sample them frame by frame.
+  const shotSlowdown = clamp(Number(detailFlags.get("shot-slowdown")) || 1, 1, 20);
+  const currentView = () => ({ eye: camera.position.toArray(), target: aim.toArray(), fov: perspective.fov });
+  const showingHourShot = () => Boolean(freeLook?.hourShot || shotMove?.shot);
+  function hourShotWanted() {
+    return wantsHourShot({
+      following: explore.following,
+      followClock,
+      visit: Boolean(visit || pendingVisit),
+      walking: Boolean(walkMode?.active),
+      focused: Boolean(focused || animalFocus),
+      // The lab inspects authored views and its tests measure them: full screen keeps them there.
+      lab: labEnabled || labFreeCamera,
+    });
+  }
+  // A wall between the two eyes (the camera collision field): the change dissolves instead.
+  function shotPathBlocked(from, to) {
+    const grid = cameraField?.grid;
+    if (!grid?.ready) return false;
+    const d = to.map((v, i) => v - from[i]);
+    const length = Math.hypot(...d);
+    if (!(length > 0.05)) return false;
+    return Boolean(
+      grid.march(
+        from,
+        d.map((v) => v / length),
+        length,
+        BLOCKING
+      ).blocked
+    );
+  }
+  function placeHourShot(shot) {
+    const { yaw: lookYaw, pitch: lookPitch } = lookAngles(shot);
+    freeLook = {
+      position: new THREE.Vector3(...shot.eye),
+      yaw: lookYaw,
+      pitch: lookPitch,
+      shownYaw: lookYaw,
+      shownPitch: lookPitch,
+      hourShot: shot.id,
+      shape: shot.shape,
+      exactLens: true,
+    };
+    desiredFov = shot.fov;
+    perspective.fov = shot.fov;
+    perspective.updateProjectionMatrix();
+    inertia.stop();
+    cameraMotion.stop();
+    syncVisitorNavigation();
+    requestFrame();
+  }
+  // The status names what the hour's shot shows: the routine's label, or the shot's own caption
+  // where the label would not fit the frame (a whiskey by the library fire, the house he sleeps in).
+  function routineStatus() {
+    const caption = freeLook?.hourShot || shotMove?.shot ? (shotMove?.shot ?? hourShotFor(routine, aspect))?.caption : null;
+    return caption || routine.label;
+  }
+  function settleHourShot() {
+    hourShotEvidence.state = "settled";
+    hourShotEvidence.settled = performance.now();
+  }
+  // Starts the way to the hour's shot from the picture on screen now. Returns false when there is
+  // nothing to go to (not full screen, a choice of the visitor's own, no shot for this activity).
+  function showHourShot() {
+    if (!fullscreen.mode || !config || !routine || !compositionReady || !hourShotWanted()) return false;
+    const shot = hourShotFor(routine, aspect);
+    if (!shot) return false;
+    const from = currentView();
+    const ticket = ++shotTicket;
+    shotMove = null;
+    Object.assign(hourShotEvidence, {
+      state: "waiting",
+      id: shot.id,
+      shape: shot.shape,
+      transition: null,
+      requested: performance.now(),
+      started: 0,
+      settled: 0,
+    });
+    if (shot.room !== currentRoom) setRoom(shot.room, false);
+    status.textContent = shot.caption || routine.label;
+    // No downloads of its own: the shot shows the room the first frame furnished, and any detail
+    // nearer the new eye streams in softly as the scene's detail always does (approachDetail).
+    const to = { eye: shot.eye, target: shot.target, fov: shot.fov };
+    let kind = shotTransition(from, to, { still: stillMotion(), blocked: shotPathBlocked(from.eye, to.eye) });
+    if (kind === "dissolve" && !sceneDissolve) kind = "cut";
+    hourShotEvidence.transition = kind;
+    hourShotEvidence.started = performance.now();
+    if (kind === "cut") {
+      placeHourShot(shot);
+      settleHourShot();
+    } else if (kind === "dissolve") {
+      hourShotEvidence.state = "dissolving";
+      sceneDissolve
+        .after(() => ticket === shotTicket && placeHourShot(shot), { milliseconds: 700 * shotSlowdown, settle: 2 })
+        .then(() => setTimeout(() => ticket === shotTicket && settleHourShot(), 700 * shotSlowdown));
+    } else {
+      hourShotEvidence.state = "moving";
+      freeLook = null;
+      shotMove = { from, to, shot, start: performance.now(), duration: SHOT_MOVE_SECONDS * 1000 * shotSlowdown };
+      requestFrame();
+    }
+    return true;
+  }
+  // Full screen opens on the card's picture at the new size for a moment, then travels.
+  function enterHourShot() {
+    if (!hourShotWanted()) {
+      if (!labEnabled && compositionReady && config && !visit && !walkMode?.active && hourShotFor(routine, aspect))
+        showHint("Your view stays. Back to Sirui, under Rooms, shows what he is doing now.", 5000);
+      return;
+    }
+    const ticket = ++shotTicket;
+    // Two frames at full size first, so the move begins from the settled card framing.
+    requestAnimationFrame(() => requestAnimationFrame(() => ticket === shotTicket && showHourShot()));
+  }
+  // Leaving full screen returns the camera to the card's framing of the same place.
+  function leaveHourShot() {
+    shotTicket++;
+    const showing = showingHourShot();
+    const from = currentView();
+    shotMove = null;
+    if (!showing) return;
+    hourShotEvidence.state = "idle";
+    status.textContent = routine.label;
+    const room = routineRoom(config, routine);
+    setRoom(room?.id ?? currentRoom, false);
+    if (stillMotion()) return;
+    shotMove = { from, to: null, shot: null, start: performance.now(), duration: SHOT_MOVE_SECONDS * 700 };
+    requestFrame();
+  }
+  // The visitor's hand during the move: it stops where it is and the view is theirs.
+  function interruptShotMove() {
+    if (!shotMove?.shot) return;
+    shotMove = null;
+    shotTicket++;
+    hourShotEvidence.state = "interrupted";
+    const view = currentView();
+    const { yaw: lookYaw, pitch: lookPitch } = lookAngles(view);
+    freeLook = { position: camera.position.clone(), yaw: lookYaw, pitch: lookPitch, shownYaw: lookYaw, shownPitch: lookPitch, exactLens: true };
+    desiredFov = view.fov;
+    cameraMotion.stop();
+  }
+  // One frame of the move: the camera and the point it looks at, after the orbit and free look.
+  function stepShotMove() {
+    const t = Math.min(1, (performance.now() - shotMove.start) / shotMove.duration);
+    // The screen can still be settling into its full size: aim for the shot of its present shape.
+    const fresh = shotMove.shot && hourShotFor(routine, aspect);
+    if (fresh?.id === shotMove.shot.id && fresh.shape !== shotMove.shot.shape) {
+      shotMove.shot = fresh;
+      shotMove.to = { eye: fresh.eye, target: fresh.target, fov: fresh.fov };
+      hourShotEvidence.shape = fresh.shape;
+    }
+    const to = shotMove.to ?? { eye: orbitEye.toArray(), target: orbitAim.toArray(), fov: perspective.fov };
+    const pose = sampleShotMove(shotMove.from, to, t);
+    camera.position.fromArray(pose.eye);
+    aim.fromArray(pose.target);
+    if (shotMove.to && Math.abs(perspective.fov - pose.fov) > 1e-5) {
+      perspective.fov = pose.fov;
+      perspective.updateProjectionMatrix();
+    }
+    if (t < 1) return requestFrame();
+    const { shot } = shotMove;
+    shotMove = null;
+    if (shot) {
+      placeHourShot(shot);
+      settleHourShot();
     }
   }
 
@@ -4377,7 +4545,7 @@ export function createCoastalHome(container, records, artifacts) {
     for (const axis of ["x", "y", "z"]) target[axis] = cameraMotion.step(axis, target[axis], desiredTarget[axis], frameDelta, stillCamera);
     radius = cameraMotion.step("radius", radius, desiredRadius, frameDelta, stillCamera);
     // A portrait screen in full screen keeps the authored horizontal coverage; page embeds keep the lens.
-    const framedFov = fullscreen.mode ? portraitFov(desiredFov, aspect, { max: freeLook?.portrait?.maxFov }) : desiredFov;
+    const framedFov = fullscreen.mode && !freeLook?.exactLens ? portraitFov(desiredFov, aspect, { max: freeLook?.portrait?.maxFov }) : desiredFov;
     const fov = cameraMotion.step("fov", perspective.fov, framedFov, frameDelta, stillCamera);
     // A composed still reaches the exact lens, including a residual smaller
     // than the live camera's projection-update threshold.
@@ -4447,6 +4615,8 @@ export function createCoastalHome(container, records, artifacts) {
       keepCameraClear(camera.position, config, animalFocus?.id === "balcony-gull-0" ? "study" : currentRoom, {
         walls: !(armActive() && cameraField?.ready),
       });
+    orbitEye.copy(camera.position);
+    orbitAim.copy(aim);
     if (freeLook && !walkMode?.active) {
       freeLook.shownYaw = cameraMotion.step("look-yaw", freeLook.shownYaw, freeLook.yaw, frameDelta, stillCamera, 20);
       freeLook.shownPitch = cameraMotion.step("look-pitch", freeLook.shownPitch, freeLook.pitch, frameDelta, stillCamera, 20);
@@ -4486,6 +4656,7 @@ export function createCoastalHome(container, records, artifacts) {
         perspective.updateProjectionMatrix();
       }
     }
+    if (shotMove && !tourPose && !walking) stepShotMove();
     const exteriorRange = tourPose ? camera.position.distanceTo(aim) : !walking && currentRoom === "outside" && !animalFocus ? radius : 0;
     const far = farView(exteriorRange, tourPose ? Infinity : groundClearance);
     if (perspective.near !== far.near || perspective.far !== far.far) {
@@ -5459,8 +5630,7 @@ export function createCoastalHome(container, records, artifacts) {
       // sandstone and the plaster walls are the slowest, 10-25 s each on ANGLE/D3D11) start now,
       // while the rooms download; the warmup before the first frame waits for every program.
       compilePrograms(null, { wait: false });
-      const firstArrival = wantsFirstArrival();
-      startupView = firstArrival ? "entrance" : currentRoom;
+      startupView = currentRoom;
       loadingStage("room", "Furnishing the home.");
       const initialDetail = (config.streamedDetails || []).filter((entry) => entry.firstFrame?.includes(startupView));
       let furnishedRooms = 0;
@@ -5530,7 +5700,6 @@ export function createCoastalHome(container, records, artifacts) {
       });
       if (disposed) return;
       progress("view", 1);
-      if (firstArrival) startupArrivalPlaced = showFirstArrival();
       compositionReady = true;
       clockTimer = window.setInterval(() => {
         if (visible && !document.hidden) updateRoutine();
@@ -5912,6 +6081,7 @@ export function createCoastalHome(container, records, artifacts) {
     callbacks.toggleSpin?.();
   };
   container.getSceneEvidence = () => ({
+    hourShot: { ...hourShotEvidence, shown: freeLook?.hourShot ?? null, moving: Boolean(shotMove), fullscreen: fullscreen.mode ?? null },
     ready: container.dataset.sceneState === "ready",
     style,
     avatarId,
@@ -6194,8 +6364,7 @@ export function createCoastalHome(container, records, artifacts) {
           await initialize();
           if (disposed) return;
           resize();
-          if (startupArrivalPlaced) startupArrivalPlaced = false;
-          else resumeRoutine();
+          resumeRoutine();
           requestFrame();
         } catch {
           /* The 2D recovery event handles this. */

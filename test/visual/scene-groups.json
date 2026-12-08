@@ -451,6 +451,10 @@
       },
       {
         "file": "desk-scene.spec.js",
+        "title": "coastal home: full screen opens on the hour's shot of Sirui, and keeps a view the visitor chose"
+      },
+      {
+        "file": "desk-scene.spec.js",
         "title": "coastal home: a public desktop turn continues looking safely after either orbit axis reaches furniture"
       },
       {
