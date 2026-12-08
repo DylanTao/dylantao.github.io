@@ -13,6 +13,13 @@ const STAGES = new Set(["home", "coast", "room", "lighting", "first-frame", "rea
 const REVEAL_DELAY = 240,
   FADE_DELAY = 820,
   FADE = 560;
+// Graphite noir (docs/look-worlds.md section 4, Loading): the pen drawing is this look's own, so it
+// does not leave before the picture is there. It stays on the paper while the drawing's tone rises
+// beneath it, and its lines are absorbed into the
+// picture's own lines over a longer, gentler fade. The scene takes input from the start
+// (.home-world-sketch has no pointer events), so the longer hand-off delays nothing.
+const PENCIL_FADE_DELAY = 1500,
+  PENCIL_FADE = 1700;
 
 // Where the sun stands in the opening mark: the share of today's daylight already gone, or null
 // at night for a crescent moon.
@@ -35,7 +42,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
       darkTheme = 0.2126 * r + 0.7152 * g + 0.0722 * b > 140;
     const medium = window.siteArt?.look || "realistic";
     const worldInk = style.getPropertyValue(darkTheme ? "--world-lamp" : "--world-ink").trim();
-    return { medium, ink: worldInk || ink, accent: darkTheme ? "#f2b45f" : "#d2812c" };
+    return { medium, dark: darkTheme, ink: worldInk || ink, accent: darkTheme ? "#f2b45f" : "#d2812c" };
   };
   const measure = () => {
     const rect = container.getBoundingClientRect();
@@ -237,10 +244,16 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
         cover.style.transition = `opacity var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease) ${REVEAL_DELAY}ms`;
         cover.style.opacity = "1";
       }
-      canvas.style.transition = `opacity ${FADE}ms var(--md-lite-easing-standard, ease) ${FADE_DELAY}ms`;
+      const pencil = (window.siteArt?.look || options.medium) === "pencil",
+        delay = pencil ? PENCIL_FADE_DELAY : FADE_DELAY,
+        fade = pencil ? PENCIL_FADE : FADE;
+      // Graphite on the white sheet is laid into it; chalk by night stays as it is, and the rising
+      // paper takes the chalk lines in.
+      if (pencil && !options.dark) canvas.style.mixBlendMode = "multiply";
+      canvas.style.transition = `opacity ${fade}ms var(--md-lite-easing-standard, ease) ${delay}ms`;
       canvas.style.opacity = "0";
       canvas.addEventListener("transitionend", dispose, { once: true });
-      setTimeout(dispose, FADE_DELAY + FADE + 400);
+      setTimeout(dispose, delay + fade + 400);
     },
     dispose,
   };

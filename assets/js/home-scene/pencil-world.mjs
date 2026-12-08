@@ -17,6 +17,7 @@ const fragmentShader = /* glsl */ `
   uniform mat4 printWorld;
   uniform vec3 hearthFoot;
   uniform vec4 printSea, printSunDir, taskLamp;
+  uniform float sheetMargin;
   varying vec2 sheet;
   const vec3 luminance = vec3(.23,.65,.12);
   const vec3 cotton = vec3(.978,.975,.967);
@@ -151,6 +152,16 @@ const fragmentShader = /* glsl */ `
         }
       }
     }
+    // The edge of the sheet (Graphite noir's picture edge, docs/look-worlds.md section 4): toward the
+    // border the drawing gives out, its lines lighter and then broken into the paper's tooth, and the
+    // last band is bare paper. Off in full screen, where the screen's edge is the sheet's edge.
+    vec2 fromEdge = min(sheet, 1.-sheet)*printResolution;
+    float inset = min(fromEdge.x, fromEdge.y)/min(printResolution.x, printResolution.y);
+    inset += .012*sin(sheet.x*19.+3.*sin(sheet.y*7.))+.012*sin(sheet.y*23.+2.*sin(sheet.x*5.));
+    float drawn = smoothstep(.05, .17, inset);
+    float speck = tooth(floor(gl_FragCoord.xy*.5)+71.);
+    drawn = mix(1., drawn*mix(1., step(speck, drawn*1.25), .75), sheetMargin);
+    deposit *= drawn;
     vec3 display = mix(cotton*(.992+.008*grain),graphite,deposit);
     vec3 linear = mix(display/12.92,pow((display+.055)/1.055,vec3(2.4)),step(vec3(.04045),display));
     gl_FragColor = vec4(linear,1.);
@@ -161,7 +172,12 @@ const fragmentShader = /* glsl */ `
 export function createPencilDrawing(uniforms, hearthFoot) {
   const material = new THREE.ShaderMaterial({
     name: "Graphite on rag paper",
-    uniforms: { ...uniforms, hearthFoot: { value: new THREE.Vector3(...(hearthFoot ?? [0, 1e5, 0])) }, taskLamp: { value: new THREE.Vector4() } },
+    uniforms: {
+      ...uniforms,
+      hearthFoot: { value: new THREE.Vector3(...(hearthFoot ?? [0, 1e5, 0])) },
+      taskLamp: { value: new THREE.Vector4() },
+      sheetMargin: { value: 1 },
+    },
     vertexShader,
     fragmentShader,
     depthTest: false,
@@ -170,7 +186,12 @@ export function createPencilDrawing(uniforms, hearthFoot) {
   });
   const quad = new FullScreenQuad(material);
   return {
-    render: (renderer) => quad.render(renderer),
+    render(renderer) {
+      // The sheet's margin belongs to the card on the page; a full-screen view is drawn to its edge.
+      const full = typeof document !== "undefined" && document.fullscreenElement?.contains(renderer.domElement);
+      material.uniforms.sheetMargin.value = full ? 0 : 1;
+      quad.render(renderer);
+    },
     setHearth: (position) => material.uniforms.hearthFoot.value.fromArray(position ?? [0, 1e5, 0]),
     setLamp(lamp) {
       if (lamp) material.uniforms.taskLamp.value.set(lamp.position.x, lamp.position.y, lamp.position.z, lamp.intensity);
