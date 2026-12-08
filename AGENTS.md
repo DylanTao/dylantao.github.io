@@ -11,6 +11,7 @@
 - Use `docs/creative-direction.md` for Sirui’s November 19 handover of creative direction and development to Codex, Claude’s original briefs and the reference works that set the quality bar.
 - Use `docs/what-sirui-wants.md` for what Sirui wants and the questions to judge work by, in his own words. He asked for it on December 7 so that later models can run the critique loop for him; add to it when he says something new about what he likes.
 - Use `docs/look-worlds.md` before touching any look (art style) of the site or the 3D home: one contract per look, covering colour, type, controls, motion, Duh, sound, loading and the scene.
+- Use `artwork/concepts/journal/README.md` for the design journal and its keep-rule (December 8): nothing made along the way is deleted. Drawings, plots, measurements and the scripts that made them move to the dated concept archive when they leave the live site, and each job adds the one to five pieces that show its decision.
 - Use `.agents/skills/al-folio-bootstrap/SKILL.md` for new-site setup tasks.
 - Use `.agents/skills/al-folio-v1-migration/SKILL.md` when planning a full customized-fork migration.
 - Use `.codex/skills/tacit-knowledge-to-skill/SKILL.md` when deciding whether a living heuristic should stay human-facing, become a new Codex skill, or update an existing skill.

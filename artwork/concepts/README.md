@@ -23,3 +23,7 @@ The second painted living room concentrates its darks around the hanging hearth.
 From the ocean the arch, pool edge and rock bearings establish the house. The upper garden makes a shaded place to arrive. This sheet puts the gym, sheltered supper terrace, embedded lift and entry into one plan for the next build. [Coast and arrival](coastal-home/2026-11-19/coast-and-arrival-01.png).
 
 The next drawing follows a guest from the sheltered listening seat to a fire terrace and into the descending cab. The wider view of the Pacific comes from the opening in the rock. The bench conceals its heating under the seat. [Listening room, loggia and lift](coastal-home/2026-11-19/listening-loggia-and-lift-02.png).
+
+## Design journal
+
+The [design journal](journal/README.md) indexes the dated entries in this archive in the order the work was done (part one the architecture, part two the graphics experiments), and holds the rule for what a job keeps.
