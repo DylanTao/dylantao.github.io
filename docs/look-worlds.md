@@ -158,9 +158,9 @@ Two decisions inside that table. "Field notes" becomes Silkscreen, because he sa
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
 - **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
 
-## Typeface candidates (December 7; none downloaded)
+## Typeface candidates (December 7; fetched to the PC on December 8, none in the site yet)
 
-He asked for a "distinct fitting font" for each look. These are the candidates, all published under open licences on Google Fonts (to be confirmed from each family's own licence file when it is fetched). Nothing is downloaded until he says yes. Only headings and labels change face; body text stays Inter and Newsreader in every look, so pages keep their length and their legibility.
+He asked for a "distinct fitting font" for each look. These are the candidates, all published under open licences on Google Fonts (to be confirmed from each family's own licence file when it is fetched). He said yes to the download on December 8 at 12:20 AM ("Yes, download them"); the files are in a folder on the PC outside the repository, with each family's licence file and a manifest, until one is chosen for each look. Only headings and labels change face; body text stays Inter and Newsreader in every look, so pages keep their length and their legibility.
 
 | Look          | What changes                                                                           | Candidates                                                                                               | Why                                                                              |
 | ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -192,24 +192,24 @@ He asked for "smoptth when tranisiton". The rules:
 
 ## Where it stands (December 7)
 
-| Part                                                                 | State                                                                                             |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                                                   |
-| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)                                           |
-| A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))                                  |
-| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                                                             |
-| The chooser: a slider, the house as each look draws it, and its name | Built December 7 (`6038dbd1c`); the pictures are each look's own 3D render of the house (todo P8) |
-| Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)                                         |
-| A typeface per look                                                  | Not started: needs font files, which need his yes to download                                     |
-| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each                                |
-| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange                                |
-| The new names                                                        | Not applied yet                                                                                   |
-| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                                               |
+| Part                                                                 | State                                                                                                    |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                                                          |
+| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)                                                  |
+| A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))                                         |
+| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                                                                    |
+| The chooser: a slider, the house as each look draws it, and its name | Built December 7 (`6038dbd1c`); the pictures are each look's own 3D render of the house (todo P8)        |
+| Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)                                                |
+| A typeface per look                                                  | Candidates fetched to the PC on December 8 with his yes; a specimen sheet for him to choose from is next |
+| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each                                       |
+| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange                                       |
+| The new names                                                        | Not applied yet                                                                                          |
+| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                                                      |
 
 ## Open, for Sirui
 
 1. The names. Mine; say the word and they change.
-2. Silkscreen in place of Field notes.
+2. Silkscreen in place of Field notes: answered on December 7 at 11:32 PM ("there's maybe now 7 themes"). It is a seventh look and Field notes stays.
 3. Which look a first-time visitor meets. Today it is Photoreal. If Silkscreen or Brushwork is "the one that is mine", it could be the first thing people see.
 4. Afterglow's page dark at every hour.
-5. May the fonts be downloaded (open-licence files from Google Fonts' public repository, a few megabytes, kept on the PC until one is chosen for each look)?
+5. The fonts: answered. He said yes to the download on December 8; what waits now is his choice of one face per look from the specimen sheet.
