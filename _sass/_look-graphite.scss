@@ -731,22 +731,66 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
     font-weight: 600;
   }
 
-  // ---- The panel: the drawing sheet ------------------------------------------------------------------
-  // The one thing ruled with crossing corners. It floats over the page's own sheets (cards), so it
-  // takes the step above them, --graphite-float: one flat grey, no tooth, no smudge.
+  // ---- The panel: the drawing sheet, laid on as tracing paper ----------------------------------------
+  // Rounds one and two made it the one sheet ruled with crossing corners: --graphite-float, flat, no
+  // tooth, no smudge, no shadow. It keeps all of that, but the float is laid at 60% over the drawing
+  // blurred under it, so the drawing shows through as soft grey shapes that move (Sirui, December 7:
+  // "kind of glassy feeling as the background changes"; until December 8 only 8% came through).
+  // Its words follow the drawing under it (assets/js/glass-ink.mjs): when the drawing under it is dark
+  // by day, or bright by night, the sheet turns to the other hour's float and inks (below), so chalk
+  // reads over a dark band and graphite over a light one.
+  --glass-clear: 60%;
+  --glass-guard: 76%;
+  --glass-veil: 82%;
+  --glass-blur: 10px;
+  --glass-saturate: 1;
+  --glass-specular: transparent;
+  --glass-rim: transparent;
+  --glass-shadow: 0 0 transparent;
+  --glass-edge: var(--look-edge-sheet);
+  --glass-radius: 0;
+  --glass-texture: none;
+  --glass-light-sheet: #fff;
+  --glass-light-ink: #141414;
+  --glass-light-soft: #333;
+  --glass-dark-sheet: #121212;
+  --glass-dark-ink: #e8e8e8;
+  --glass-dark-soft: #c4c4c4;
   .theme-menu[popover] {
-    --panel-tint: var(--graphite-float);
+    --glass-page-sheet: var(--graphite-float);
+    --glass-page-ink: var(--graphite-head);
+    --glass-page-soft: var(--graphite-body);
     --panel-fill: transparent;
     --panel-line: var(--graphite-rule);
-    border-style: solid;
-    border-radius: 0;
-    border-image: var(--look-edge-sheet);
-    background-color: var(--graphite-float);
-    background-image: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    color: var(--graphite-body);
+    --look-chosen-ground: var(--glass-sheet);
+  }
+  // Turned: the panel takes the other hour's greys (the same values as the palettes above), and the
+  // edges and hatches drawn from them, which the html level resolved in this hour's greys.
+  .theme-menu[popover][data-glass-flip][data-glass-ink="light"] {
+    --graphite-float: #121212;
+    --graphite-rule: #3c3c3c;
+    --graphite-edge: #707070;
+    --graphite-quiet: #a6a6a6;
+    --graphite-body: #c4c4c4;
+    --graphite-head: #e8e8e8;
+    --graphite-key: #fafafa;
+    --graphite-on-key: #101010;
+    --glass-edge: #{edge-sheet($chalk)};
+    --look-edge-control: #{ruled(var(--graphite-edge))};
+    --look-chosen-fill: #{hatch($chalk, 0.4)};
+  }
+  .theme-menu[popover][data-glass-flip][data-glass-ink="dark"] {
+    --graphite-float: #fff;
+    --graphite-rule: #d0d0d0;
+    --graphite-edge: #8a8a8a;
+    --graphite-quiet: #555;
+    --graphite-body: #333;
+    --graphite-head: #141414;
+    --graphite-key: #141414;
+    --graphite-on-key: #f2f2f2;
+    --glass-edge: #{edge-sheet($graphite)};
+    --look-edge-control: #{ruled(var(--graphite-edge))};
+    --look-chosen-fill: #{hatch($graphite, 0.42)};
   }
   .theme-menu .coastal-volume-value {
     color: var(--graphite-quiet);

@@ -435,17 +435,38 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     color: var(--silk-type);
   }
 
-  // ---- The panel: a sheet of paper with an ink edge, not glass ----------------------------------------
+  // ---- The panel: a sheet of thin paper with an ink edge ----------------------------------------------
+  // Sirui asked for the panel to be glass whatever the look (December 7: "kind of glassy feeling as
+  // the background changes"). In a print the glass is thin paper: the page's paper laid at 70% over
+  // the print, which shows through it softened (a 4 px blur, the paper's own diffusion; no shine, no
+  // shadow, no gradient), and the 2 px edge in the type's ink. Its words follow the print under it
+  // (assets/js/glass-ink.mjs): over a dark band by day the sheet turns to the night paper and its words
+  // to the paper ink, and back. Seen through, the inks are thinned by the paper; no new ink is added.
+  --glass-clear: 70%;
+  --glass-guard: 82%;
+  --glass-veil: 88%;
+  --glass-blur: 4px;
+  --glass-saturate: 1;
+  --glass-specular: transparent;
+  --glass-rim: transparent;
+  --glass-shadow: 0 0 transparent;
+  --glass-edge: linear-gradient(currentColor, currentColor) 1;
+  --glass-edge-width: 2px;
+  --glass-radius: 0;
+  --glass-texture: none;
+  --glass-light-sheet: #f3eee3;
+  --glass-light-ink: #1d2b36;
+  --glass-light-soft: #1d2b36;
+  --glass-dark-sheet: #181727;
+  --glass-dark-ink: #f3eee3;
+  --glass-dark-soft: #f3eee3;
   .theme-menu[popover] {
-    --panel-tint: var(--silk-ground);
-    --panel-fill: var(--silk-ground);
-    --panel-line: var(--silk-type);
-    border: 2px solid var(--silk-type);
-    border-radius: 0;
-    background: var(--silk-ground);
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    // The panel's own paper and type ink are the sheet's, so the chosen hour, the switches and the
+    // slider (printed in --silk-type on --silk-ground) turn with it.
+    --silk-ground: var(--glass-sheet);
+    --silk-type: var(--glass-ink);
+    --panel-fill: transparent;
+    --panel-line: var(--glass-ink);
   }
   .theme-menu .theme-option.is-active,
   .theme-stops .theme-option[data-theme-mode-option].is-active {

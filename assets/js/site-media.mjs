@@ -27,6 +27,8 @@ import {
   volumePercent,
   volumeText,
 } from "./site-media-keys.mjs";
+// The panel's glass: words that follow what is behind it (light over dark, dark over light).
+import "./glass-ink.mjs";
 
 const art = window.siteArt;
 const panels = [...document.querySelectorAll("[data-site-media]")];

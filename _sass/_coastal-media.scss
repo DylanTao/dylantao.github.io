@@ -1,35 +1,91 @@
 @use "md-lite-mixins" as *;
+@use "look-tokens" as look;
 
-// In the browser's top layer (assets/js/theme.js gives the menu `popover` where the API exists) the
-// panel is clear of the navbar's backdrop root, so it is real glass: the page shows through it,
-// blurred, and the panel carries a specular rim and a soft, wide shadow. (Sirui, December 6, 2026:
-// "more like a glass panel rather than this normie one".) The browser's own popover box (centred,
-// bordered, opaque Canvas) is reset here. Reduced transparency, more contrast, and browsers without
-// a backdrop blur get the solid panel.
+// The panel is a sheet of glass over the page, in every look and at every hour. (Sirui, December 6,
+// 2026: "more like a glass panel rather than this normie one"; December 7, 11:32 PM: "kind of glassy
+// feeling as the background changes, like the scene pop-up window ... Like if it's dark, it will be
+// light. If it's light, it will be dark.")
 //
-// The reading surface stays steady over any picture. (Sirui, December 7, 2026: over Thermal print's
-// violet and magenta 3D card the panel turned purple and its grey labels faded.) The frosted base is
-// the look's own sheet at 82%, not 54%, and the backdrop is desaturated (it was saturate(1.7)), so a
-// vivid world behind the panel is calmed instead of amplified while some of it still shows through.
-// --panel-ink-soft is the second ink for small labels on this glass. Both were measured from
-// composited pixels over the most vivid backgrounds found: text 4.5:1 or more, control edges 3:1.
+// In the browser's top layer (assets/js/theme.js gives the menu `popover` where the API exists) the
+// panel is clear of the navbar's backdrop root, so the page shows through it, blurred, and moves behind
+// it as the page scrolls or the 3D scene turns. The sheet is the look kit's `glass-sheet`
+// (_sass/_look-tokens.scss): each look sets how clear it is, its blur, texture, edge and shadow.
+//
+// Why it had stopped being glass (December 8): on December 7 the shared sheet went from 54% to 82% of
+// the page's paper with a 30 px blur (6038dbd1c, after Thermal print's purple 3D card faded the grey
+// labels), and Graphite noir laid its card colour at 92% with the paper's tooth over it (dc418c681).
+// Measured over black and white, 18% and 8% of the page came through, blurred past recognition: an
+// opaque sheet. Now the words carry the contrast: glass-ink.mjs reads what is behind the panel and
+// the words are light over dark and dark over light, so the scrim can be thin over paper (56% here)
+// and stronger only over a picture (72%), where what is behind cannot always be read.
+//
+// Reduced transparency, more contrast, and browsers without a backdrop blur get the solid sheet.
+.theme-mode-control {
+  // The page's own paper and inks, caught above the panel so the panel can restate them.
+  --glass-page-ink: var(--global-text-color);
+  --glass-page-soft: color-mix(in srgb, var(--global-text-color-light) 62%, var(--global-text-color));
+  --glass-page-sheet: var(--global-bg-color);
+}
+
 .theme-menu[popover] {
-  --panel-tint: color-mix(in srgb, var(--global-bg-color) 82%, transparent);
-  --panel-fill: color-mix(in srgb, var(--global-text-color) 6%, transparent);
-  --panel-line: color-mix(in srgb, var(--global-text-color) 12%, transparent);
-  --panel-ink-soft: color-mix(in srgb, var(--global-text-color-light) 62%, var(--global-text-color));
+  // The words and the sheet: the page's own unless the backdrop says otherwise.
+  --glass-ink: var(--glass-page-ink);
+  --glass-ink-soft: var(--glass-page-soft);
+  --glass-sheet: var(--glass-page-sheet);
+  --glass-strength: var(--glass-clear);
+  --global-text-color: var(--glass-ink);
+  --global-text-color-light: var(--glass-ink-soft);
+  --panel-ink-soft: var(--glass-ink-soft);
+  --panel-fill: color-mix(in srgb, var(--glass-ink) 6%, transparent);
+  --panel-line: color-mix(in srgb, var(--glass-ink) 14%, transparent);
 
   position: fixed;
   inset: var(--menu-top, 3.5rem) var(--menu-right, 0.75rem) auto auto;
   margin: 0.45rem 0 0;
-  color: var(--global-text-color);
+  color: var(--glass-ink);
 
-  @include chrome-glass(
-    var(--panel-tint),
-    (0 1.4rem 3.2rem -0.9rem rgba(var(--global-shadow-rgb), 0.34), 0 0.2rem 0.6rem rgba(var(--global-shadow-rgb), 0.1))
-  );
-  -webkit-backdrop-filter: blur(30px) saturate(0.8);
-  backdrop-filter: blur(30px) saturate(0.8);
+  @include look.glass-sheet;
+
+  // Over a picture, or a band of dark and light across the sheet: one ink is over the wrong side somewhere.
+  &[data-glass-over="picture"],
+  &[data-glass-over="mixed"] {
+    --glass-strength: var(--glass-guard);
+  }
+  &[data-glass-over="veil"] {
+    --glass-strength: var(--glass-veil);
+  }
+
+  // Words against the page: over a dark band by day the sheet turns to the look's dark glass and its
+  // words to light ones, and over a bright picture by night the other way. Everything the panel draws
+  // with is restated from the two inks, so its chips, rules and switches turn with the words.
+  &[data-glass-flip][data-glass-ink="light"] {
+    --glass-ink: var(--glass-dark-ink);
+    --glass-ink-soft: var(--glass-dark-soft);
+    --glass-sheet: var(--glass-dark-sheet);
+  }
+  &[data-glass-flip][data-glass-ink="dark"] {
+    --glass-ink: var(--glass-light-ink);
+    --glass-ink-soft: var(--glass-light-soft);
+    --glass-sheet: var(--glass-light-sheet);
+  }
+  &[data-glass-flip] {
+    --global-bg-color: var(--glass-sheet);
+    --global-card-bg-color: color-mix(in srgb, var(--glass-sheet) 90%, var(--glass-ink));
+    --global-surface-color: var(--glass-sheet);
+    --global-surface-container-color: color-mix(in srgb, var(--glass-sheet) 92%, var(--glass-ink));
+    --global-divider-color: color-mix(in srgb, var(--glass-ink) 20%, transparent);
+    --global-theme-color: var(--glass-ink);
+    --global-hover-color: var(--glass-ink);
+    --md-lite-tonal: color-mix(in srgb, var(--glass-ink) 13%, var(--glass-sheet));
+    --md-lite-on-tonal: var(--glass-ink);
+    --md-lite-surface-tonal: color-mix(in srgb, var(--glass-ink) 10%, transparent);
+    --md-lite-state-hover: color-mix(in srgb, var(--glass-ink) 7%, transparent);
+    --md-lite-on-surface: var(--glass-ink);
+    --md-lite-on-surface-variant: var(--glass-ink-soft);
+    --look-ink: var(--glass-ink);
+    --look-line: color-mix(in srgb, var(--glass-ink) 76%, transparent);
+    --look-line-soft: color-mix(in srgb, var(--glass-ink) 30%, transparent);
+  }
 
   // Inside the glass, surfaces are a breath of ink rather than opaque cards, and rules are hairlines.
   .coastal-media {
@@ -63,9 +119,12 @@
   background: color-mix(in srgb, var(--global-text-color) 56%, transparent);
 }
 
+// The solid sheet: the same sheet with nothing showing through.
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .theme-menu[popover] {
-    --panel-tint: var(--md-lite-glass-solid);
+    --glass-clear: 100%;
+    --glass-guard: 100%;
+    --glass-veil: 100%;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -73,7 +132,9 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .theme-menu[popover] {
-    --panel-tint: var(--md-lite-glass-solid);
+    --glass-clear: 100%;
+    --glass-guard: 100%;
+    --glass-veil: 100%;
   }
 }
 
@@ -132,8 +193,21 @@
 
 // The pill fades in and out. A transition set on the panel alone would replace the spring it opens
 // with (_sass/_springs.scss: the same weight, earlier in the sheet), so that spring is restated here.
+// When the words turn from dark to light (or back) they fade over 240 ms with the sheet and its
+// strength; glass-ink.mjs has already held the change for 140 ms, so a thin band never makes them
+// flicker. Reduced motion and Pause motion change them at once.
 @media (prefers-reduced-motion: no-preference) {
   .theme-menu.sun-arc-panel:not([hidden]) {
+    transition:
+      opacity 160ms ease,
+      transform var(--spring-confident-duration) var(--spring-confident),
+      --panel-scroll-ink 240ms ease,
+      --glass-ink 240ms ease,
+      --glass-ink-soft 240ms ease,
+      --glass-sheet 240ms ease,
+      --glass-strength 240ms ease;
+  }
+  html[data-motion="paused"] .theme-menu.sun-arc-panel:not([hidden]) {
     transition:
       opacity 160ms ease,
       transform var(--spring-confident-duration) var(--spring-confident),
@@ -781,4 +855,64 @@ html[data-art-style="print"] :is(main, [role="main"], article) h2 {
 html[data-art-style="toon"] :is(main, [role="main"]) :is(h1, h2) {
   font-weight: 700;
   letter-spacing: -0.025em;
+}
+
+// ---- Each look's glass (the look kit's --glass-* properties, _sass/_look-tokens.scss) ----------------
+// The two sheets are each look's own paper by day and by night (measured from the pages, December 8),
+// for the moments the words disagree with the page. Values that must follow the words (an ink edge, a
+// dot screen) are drawn in currentColor, which is the panel's ink where the panel uses them.
+// Photoreal keeps the defaults: frosted glass, a bright top edge and a soft shadow. Graphite noir's
+// tracing paper is in _look-graphite.scss.
+
+// Halftone: a sheet of acetate with a dot screen printed on it, an ink border and a hard offset shadow
+// in the look's ink, as its cards are panels with ink borders (look-worlds.md, Halftone, Surfaces).
+html[data-art-style="cosmic"],
+html[data-art-style="toon"] {
+  --glass-light-sheet: #f1f7f6;
+  --glass-dark-sheet: #16212a;
+  --glass-specular: transparent;
+  --glass-rim: transparent;
+  --glass-edge: linear-gradient(currentColor, currentColor) 1;
+  --glass-edge-width: 2px;
+  --glass-radius: 0.2rem;
+  --glass-shadow: 0.3rem 0.3rem 0 var(--global-primary-color);
+  --glass-texture: radial-gradient(circle, color-mix(in srgb, currentColor 13%, transparent) 0.9px, transparent 1.3px);
+  --glass-texture-size: 5px 5px;
+  --glass-saturate: 1.3;
+}
+
+// Field notes: thin flat paper with one dark line round it; no gradient, glow or soft shadow.
+html[data-art-style="field-guide"],
+html[data-art-style="watercolour"] {
+  --glass-light-sheet: #f7f5eb;
+  --glass-dark-sheet: #182225;
+  --glass-specular: transparent;
+  --glass-rim: color-mix(in srgb, currentColor 72%, transparent);
+  --glass-radius: 0.25rem;
+  --glass-shadow: 0 0 transparent;
+  --glass-saturate: 1;
+}
+
+// Brushwork: a glaze over the board, with the strokes of the brush that laid it left in it.
+html[data-art-style="paint"] {
+  --glass-light-sheet: #f7ebde;
+  --glass-dark-sheet: #1c1f22;
+  --glass-specular: rgb(255 244 228 / 0.4);
+  // Two layers of strokes at slightly different angles and spacings, so they never line up as stripes.
+  --glass-texture:
+    repeating-linear-gradient(104deg, color-mix(in srgb, currentColor 3%, transparent) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(97deg, color-mix(in srgb, currentColor 2.5%, transparent) 0 4px, transparent 4px 17px);
+  --glass-radius: 0.6rem;
+}
+
+// Afterglow: the instrument's screen, a smoked glass in a thin bezel with faint scan lines.
+html[data-art-style="thermal"] {
+  --glass-light-sheet: #f7f1f4;
+  --glass-dark-sheet: #181d28;
+  --glass-specular: transparent;
+  --glass-rim: color-mix(in srgb, currentColor 34%, transparent);
+  --glass-radius: 0.35rem;
+  --glass-texture: repeating-linear-gradient(to bottom, color-mix(in srgb, currentColor 4%, transparent) 0 1px, transparent 1px 3px);
+  --glass-saturate: 0.9;
+  --glass-shadow: 0 0.8rem 2rem -0.8rem rgba(var(--global-shadow-rgb), 0.4);
 }

@@ -58,6 +58,83 @@
   --look-rail-panel-edge: var(--look-line-soft);
   --look-rail-current-fill: color-mix(in srgb, var(--global-text-color) 7%, transparent);
   --look-rail-face: var(--look-label-face);
+
+  // ---- Glass: the sheet that floats over the page (the time, style and sound panel; the 3D home's menus)
+  // One component (`glass-sheet` below, used in _coastal-media.scss and _coastal-home.scss). The page shows
+  // through it, blurred, and its words follow what is behind it (assets/js/glass-ink.mjs). The defaults
+  // are Photoreal's frosted glass; a look restyles the sheet by setting these on its html selector, and
+  // unlike the rest of the kit they apply to every look, Photoreal included.
+  //
+  // How much of the sheet's own colour lies over the blurred page: over paper, and over a picture (a
+  // photograph or the 3D card) whose colour was read, and the veil over one that could not be read,
+  // where the scrim alone must carry the contrast for either ink.
+  --glass-clear: 56%;
+  --glass-guard: 74%;
+  --glass-veil: 80%;
+  --glass-blur: 16px;
+  --glass-saturate: 1.15;
+  // A texture laid in the sheet (tooth, fibres, a dot screen), over the scrim, under the words.
+  --glass-texture: none;
+  --glass-texture-size: auto;
+  // The edge: a thin bright line at the top and a hairline rim make a sheet with thickness; a look may
+  // draw its edge instead (`border-image` shorthand) and set its own corner and shadow.
+  --glass-specular: var(--md-lite-glass-specular);
+  --glass-rim: var(--md-lite-glass-rim);
+  --glass-edge: none;
+  --glass-edge-width: 0;
+  --glass-radius: var(--md-lite-radius-lg);
+  --glass-shadow: 0 1.4rem 3.2rem -0.9rem rgba(var(--global-shadow-rgb), 0.34), 0 0.2rem 0.6rem rgba(var(--global-shadow-rgb), 0.1);
+  // The two sheets and their words, whatever the hour: a light sheet with dark words (over a light
+  // backdrop) and a dark sheet with light words (over a dark one). When the words agree with the page
+  // the sheet takes the page's own paper and ink; these are for when they disagree (a dark band by day,
+  // a bright one by night).
+  --glass-light-sheet: #fffefa;
+  --glass-light-ink: #23282a;
+  --glass-light-soft: #3a4143;
+  --glass-dark-sheet: #111c22;
+  --glass-dark-ink: #f8f3ec;
+  --glass-dark-soft: #d4dad8;
+}
+
+// Registered so a change of words fades instead of jumping (the stylesheet transitions them).
+@property --glass-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #23282a;
+}
+@property --glass-ink-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3a4143;
+}
+@property --glass-sheet {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fffefa;
+}
+@property --glass-strength {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 56%;
+}
+
+// The glass sheet. Include on the sheet's own selector; the sheet's ink and strength come from the
+// properties above, chosen per sheet by glass-ink.mjs (data-glass-ink, data-glass-over, data-glass-flip).
+// $over is the scrim strength to use when the sheet does not sample (a menu that always sits over the
+// 3D picture passes var(--glass-guard)).
+@mixin glass-sheet($over: var(--glass-strength)) {
+  border: var(--glass-edge-width) solid transparent;
+  border-radius: var(--glass-radius);
+  border-image: var(--glass-edge);
+  background-color: color-mix(in srgb, var(--glass-sheet) #{$over}, transparent);
+  background-image: var(--glass-texture);
+  background-size: var(--glass-texture-size);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 // Pressable things that read as outlined controls: buttons, chips, filters, small tabs.

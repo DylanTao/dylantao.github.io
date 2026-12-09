@@ -1,4 +1,5 @@
 @use "md-lite-mixins" as *;
+@use "look-tokens" as look;
 
 /* Scene controls and sizing belong to the inhabited home, independent of page theme. */
 .home-world-heading {
@@ -385,7 +386,7 @@
 // ---- Find your way (W8, December 7, 2026) ------------------------------------------------------------
 // Sirui on December 6, on the menu of thirty-one plain words and the three unrelated pills: "nvaition
 // manual can be imrpoved. silarly for other button." The sheet is glass, the page panel's material
-// (chrome-glass and the --md-lite-glass-* tokens), and holds three parts in order: the map of the house
+// (glass-sheet and the shared --glass-* tokens in _look-tokens.scss), and holds three parts in order: the map of the house
 // (_includes/home/world_map.liquid, drawn from the house's own data by bin/build_home_map.mjs), a
 // toolbar of actions, and Drawn as (the page panel's own Style slider). Every colour, edge and corner
 // comes from the look (--home-*, --look-*), so the map and the buttons change with the look without a
@@ -464,10 +465,21 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0.7rem 0.8rem 0.55rem;
-  border-radius: var(--md-lite-radius-lg);
   color: var(--home-ink);
   text-align: left;
-  @include chrome-glass(var(--md-lite-glass-tint-strong));
+  // Rooms opens over the 3D picture, so it is the time, style and sound panel's own glass at its guard
+  // strength: the shared --glass-* tokens and glass-sheet in _sass/_look-tokens.scss, which each look
+  // restyles in one place. The sheet has no fixed descendants, so the glass can sit on it; the bars
+  // keep theirs on ::before (below) so Jump and Dive stay fixed to the screen.
+  --glass-sheet: var(--home-paper);
+  @include look.glass-sheet(var(--glass-guard));
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .home-world-places-panel {
+    --glass-guard: 100%;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .home-world-controls:has([data-world-places][open]) {
   z-index: 16;
