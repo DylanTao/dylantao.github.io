@@ -99,9 +99,9 @@ test("duh: default companion preserves content, real links, selection and late r
     Object.assign(p.style, { position: "fixed", inset: "75px 0 0", margin: "0" });
     document.querySelector("#main").append(p);
   });
-  // A reading surface that fills the screen leaves no clear place: Duh takes its corner seat
-  // (December 8: it always has a seat) rather than vanishing.
-  await expect.poll(() => evidence(page).then((e) => e.visible && e.corner)).toBe(true);
+  // A reading surface that fills the screen leaves no clear place: Duh waits half behind the bottom
+  // edge (December 8: it always has a seat, and covers nothing but a thin strip) rather than vanishing.
+  await expect.poll(() => evidence(page).then((e) => e.visible && e.peek)).toBe(true);
   await page.locator("[data-duh-probe]").evaluate((e) => e.remove());
   try {
     await expect.poll(() => evidence(page).then((e) => e.visible)).toBe(originallyVisible);
@@ -440,7 +440,9 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
 // Drag duh to a point and let go after a still moment, so the release is a drop rather than a
 // throw (Zhiqing parked duh on the 3D home and on project cards, then could not pick it up again).
 async function dropDuhOn(page, isMobile, point) {
-  const start = await evidence(page);
+  // Pressed where it is drawn: in a peek that is below its seat, the top of it above the edge.
+  const e0 = await evidence(page);
+  const start = { x: e0.drawn[0], y: e0.drawn[1] - (e0.peek ? 10 : 0) };
   // The first move follows the press at once: a busy page could otherwise hold the press past
   // duh's 700 ms hold-to-sleep before any movement arrives.
   // Public Touchscreen supports tap only; the generic drop still uses a real
@@ -726,7 +728,7 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
           contacts: e.pageContacts,
           displaced: e.displaced,
           repairs: e.repairs,
-          corner: e.corner,
+          peek: e.peek,
         });
       };
       const observe = (phase, ms) =>
@@ -756,14 +758,19 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
       "duh must stay visibly present at a real clear perch"
     ).toEqual([]);
     expect(
-      // Only the corner seat, taken when no clear place is on screen, may cover a few words.
-      result.frames.filter((f) => f.occluded > 0 && !f.corner),
+      // Only the peek from the bottom edge, taken when no clear place is on screen, may cover a thin strip.
+      result.frames.filter((f) => f.occluded > 0 && !f.peek),
       "the actual painted contour must stay outside live ink rectangles"
     ).toEqual([]);
-    expect(
-      result.frames.some((f) => f.form !== "dot" || ["hop", "roll"].includes(f.outing)),
-      "native idle motion remains active"
-    ).toBe(true);
+    // Idle life goes on wherever it sits; a peek is a deliberate wait in its plain form (it comes out
+    // only to act or when called), so a phone page with no clear place shows it peeking throughout.
+    const idle = result.frames.filter((f) => f.phase === "idle");
+    if (idle.every((f) => f.peek)) expect(idle.length, "it waits in its peek").toBeGreaterThan(0);
+    else
+      expect(
+        result.frames.some((f) => f.form !== "dot" || ["hop", "roll"].includes(f.outing)),
+        "native idle motion remains active"
+      ).toBe(true);
     expect(result.frames.filter((f) => f.contacts || f.displaced || f.repairs)).toEqual([]);
     expect(result.animations).toEqual([]);
     expect(await page.locator("#markdown-content").textContent()).toBe(original);
@@ -790,8 +797,8 @@ test("duh: definition lists, plain captions and project facts remain protected r
       },
       { tag, className, html }
     );
-    // No clear place is left: Duh is in its small corner seat, and the reading stays whole.
-    await expect.poll(() => evidence(page).then((e) => e.visible && e.corner)).toBe(true);
+    // No clear place is left: Duh peeks from the bottom edge, and the reading stays whole.
+    await expect.poll(() => evidence(page).then((e) => e.visible && e.peek)).toBe(true);
     expect(await page.locator("[data-duh-reading-probe]").innerText()).not.toBe("");
     await page.locator("[data-duh-reading-probe]").evaluate((e) => e.remove());
   }
@@ -862,9 +869,9 @@ test("duh: a new reading layout cancels an approach before it can resume toward 
     document.querySelector("#main").append(reading);
   });
   await expect.poll(() => evidence(page).then((e) => e.greeting)).toBe(false);
-  await expect.poll(() => evidence(page).then((e) => e.visible && e.corner)).toBe(true);
+  await expect.poll(() => evidence(page).then((e) => e.visible && e.peek)).toBe(true);
   await page.waitForTimeout(1000);
-  expect(await evidence(page)).toMatchObject({ state: "REST", greeting: false, visible: true, corner: true });
+  expect(await evidence(page)).toMatchObject({ state: "REST", greeting: false, visible: true, peek: true });
   await page.locator("[data-duh-reading-probe]").evaluate((e) => e.remove());
   await reset(page);
   expect((await evidence(page)).greeting).toBe(false);
@@ -1282,7 +1289,7 @@ test("duh mobile: settles clear of the research sketch and the Connect miniature
 test("duh mobile: resting on its own, it keeps off the home headline, its text and its buttons", async ({ page, isMobile }) => {
   test.skip(!isMobile, "The phone keeps the wider berth; desktop has the margins.");
   test.setTimeout(240000);
-  await page.clock.install({ time: new Date("2026-12-07T22:00:00Z") });
+  await page.clock.install({ time: new Date("2026-10-09T22:00:00Z") });
   const errors = await open(page, "/");
   // Duh always has a seat: on the first screen it is visible, its whole body inside the viewport,
   // and off the headline (all of its block), the hero's lines of text and its buttons.
@@ -1487,10 +1494,10 @@ test("duh: dropped under the top bar, it hangs by its hands and the swing comes 
 
 test("duh: a short trip is walked, and a planted foot never slides", async ({ page, isMobile }) => {
   const errors = await open(page);
-  // On a phone this page's first screen has no clear floor, so Duh starts in its corner seat, over
-  // words it does not walk across. Invite it onto the playground's floor first.
+  // On a phone this page's first screen has no clear floor, so Duh starts peeking from the bottom
+  // edge, where it does not walk. Invite it onto the playground's floor first.
   await expect.poll(() => evidence(page).then((e) => e.state), { timeout: 10000 }).toBe("REST");
-  if (isMobile && (await evidence(page)).corner) {
+  if (isMobile && (await evidence(page)).peek) {
     await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
     await expect.poll(() => evidence(page).then((e) => e.state === "REST" && !e.outing), { timeout: 10000 }).toBe(true);
@@ -1571,11 +1578,13 @@ test("duh: dropped over prose, it will not hold where it would cover text", asyn
 async function openStudio(page, look = "realistic") {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
-  await page.clock.install({ time: new Date("2026-12-08T13:00:00") });
-  await page.clock.pauseAt(new Date("2026-12-08T13:00:01"));
+  await page.clock.install({ time: new Date("2026-10-09T13:00:00") });
+  await page.clock.pauseAt(new Date("2026-10-09T13:00:01"));
   await page.goto(publicRouteUrl("/duh/studio/") + "?look=" + look, { waitUntil: "load" });
   await expect(page.locator(".duh-companion")).toHaveCount(1);
   for (let i = 0; i < 80 && !(await evidence(page).then((e) => e.frames)); i++) await page.clock.runFor(100);
+  // The floor comes after the stages of every piece: Duh comes to it when it is in view.
+  await page.locator("[data-duh-studio-stage]").scrollIntoViewIfNeeded();
   await page.clock.runFor(1500);
   return errors;
 }
@@ -1632,5 +1641,285 @@ test("duh: Graphite noir keeps its own temperament", async ({ page }) => {
   await page.clock.runFor(100);
   // Slower: the same ballet takes longer than in Photoreal.
   expect((await evidence(page)).actLength).toBeGreaterThan(10);
+  expect(errors).toEqual([]);
+});
+
+// What Duh's drawn pixels cover where it rests: past the visual viewport, words, pictures of people,
+// controls, and fixed or sticky things. Read from the canvas itself, so limbs, props and forms count.
+async function restCover(page) {
+  return page.evaluate(() => {
+    const el = document.querySelector(".duh-companion");
+    const e = el.getDuhEvidence();
+    const canvas = el.querySelector("canvas");
+    const vv = window.visualViewport;
+    const V = { left: vv.offsetLeft, top: vv.offsetTop, right: vv.offsetLeft + vv.width, bottom: vv.offsetTop + vv.height };
+    const cr = canvas.getBoundingClientRect();
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    const step = canvas.width / cr.width;
+    const pts = [];
+    for (let y = 0; y < cr.height; y++)
+      for (let x = 0; x < cr.width; x++)
+        if (data[(Math.floor(y * step) * canvas.width + Math.floor(x * step)) * 4 + 3] > 64) pts.push([cr.left + x + 0.5, cr.top + y + 0.5]);
+    const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > V.top && r.top < V.bottom && r.right > V.left && r.left < V.right;
+    const seen = (n) => {
+      for (; n && n !== document.documentElement; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) < 0.05) return false;
+      }
+      return true;
+    };
+    const mine = (n) => n.closest(".duh-companion");
+    const text = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const p = n.parentElement;
+      if (!n.data.trim() || !p || mine(p) || p.closest("script,style,noscript,template,.duh-sr-only,.sr-only,.visually-hidden")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const rects = [...range.getClientRects()].filter(inView);
+      if (rects.length && seen(p)) for (const r of rects) text.push({ r, what: n.data.trim().slice(0, 24) });
+    }
+    const people = [];
+    for (const img of document.querySelectorAll("img,picture,canvas,video")) {
+      if (mine(img)) continue;
+      const who = `${img.alt || ""} ${img.className || ""} ${img.getAttribute("src") || ""}`;
+      if (!/portrait|headshot|avatar|profile|sirui_pic|photo of/i.test(who)) continue;
+      const r = img.getBoundingClientRect();
+      let round = false;
+      for (let n = img, i = 0; n && i < 4; n = n.parentElement, i++) {
+        const q = n.getBoundingClientRect();
+        if (Math.abs(q.width - r.width) > 4 || Math.abs(q.height - r.height) > 4) continue;
+        const radius = getComputedStyle(n).borderTopLeftRadius;
+        round ||= radius.endsWith("%") ? parseFloat(radius) >= 40 : parseFloat(radius) >= Math.min(q.width, q.height) * 0.4;
+      }
+      if (inView(r) && seen(img)) people.push({ r, round, what: img.alt || img.tagName });
+    }
+    const controls = [];
+    for (const c of document.querySelectorAll(
+      "a[href],button,input,select,textarea,summary,[role=button],[role=link],[tabindex]:not([tabindex='-1'])"
+    )) {
+      if (mine(c) || !seen(c)) continue;
+      const r = c.getBoundingClientRect();
+      // A control is something pressed; a scene one pans or a card that is one link is a large surface.
+      // A link that wraps in a paragraph is its line boxes, not the box around them.
+      if (r.width * r.height >= 40000) continue;
+      const what = (c.getAttribute("aria-label") || c.textContent || c.tagName).trim().slice(0, 24);
+      for (const line of c.getClientRects()) if (inView(line)) controls.push({ r: line, what });
+    }
+    const floating = [];
+    const area = (V.right - V.left) * (V.bottom - V.top);
+    for (const n of document.body.querySelectorAll("*")) {
+      if (mine(n)) continue;
+      const cs = getComputedStyle(n);
+      if (cs.position !== "fixed" && cs.position !== "sticky") continue;
+      const r = n.getBoundingClientRect();
+      if (!inView(r) || r.width * r.height > area * 0.6 || !seen(n)) continue;
+      if (cs.position === "sticky" && !(Math.abs(r.top - parseFloat(cs.top)) < 1.5)) continue;
+      floating.push({ r, what: "." + [...n.classList].slice(0, 2).join(".") });
+    }
+    const over = (list) => {
+      let px = 0;
+      const what = new Set();
+      for (const [x, y] of pts)
+        for (const { r, round, what: w } of list)
+          if (
+            x >= r.left &&
+            x < r.right &&
+            y >= r.top &&
+            y < r.bottom &&
+            (!round || ((x - (r.left + r.right) / 2) / (r.width / 2)) ** 2 + ((y - (r.top + r.bottom) / 2) / (r.height / 2)) ** 2 <= 1)
+          ) {
+            px++;
+            what.add(w);
+            break;
+          }
+      return { px, what: [...what].slice(0, 4) };
+    };
+    // For a peek: the least any place along the bottom edge could cover of controls, fixed things and
+    // faces (the same drawing slid sideways, 1 px inside the viewport). A full-width button or a wrapped
+    // link across the whole bottom strip leaves no place that covers nothing.
+    let least = null;
+    if (e.peek && pts.length) {
+      const hard = [...people, ...controls, ...floating];
+      const minX = Math.min(...pts.map((p) => p[0])) - 0.5,
+        maxX = Math.max(...pts.map((p) => p[0])) + 0.5;
+      for (let dx = V.left + 1 - minX; maxX + dx <= V.right - 1; dx += 2) {
+        let px = 0;
+        for (const [x, y] of pts)
+          if (
+            hard.some(
+              ({ r, round }) =>
+                x + dx >= r.left &&
+                x + dx < r.right &&
+                y >= r.top &&
+                y < r.bottom &&
+                (!round || ((x + dx - (r.left + r.right) / 2) / (r.width / 2)) ** 2 + ((y - (r.top + r.bottom) / 2) / (r.height / 2)) ** 2 <= 1)
+            )
+          )
+            px++;
+        if (least === null || px < least) least = px;
+        if (!least) break;
+      }
+    }
+    let top = Infinity,
+      bottom = -Infinity,
+      outside = 0;
+    for (const [x, y] of pts) {
+      top = Math.min(top, y - 0.5);
+      bottom = Math.max(bottom, y + 0.5);
+      outside = Math.max(outside, V.left - x + 0.5, x + 0.5 - V.right, V.top - y + 0.5, y + 0.5 - V.bottom);
+    }
+    return {
+      least,
+      peek: e.peek,
+      visible: e.visible && getComputedStyle(el).visibility !== "hidden",
+      drawn: pts.length,
+      outside: Math.max(0, Math.round(outside)),
+      visibleHeight: Math.round(Math.min(bottom, V.bottom) - Math.max(top, V.top)),
+      text: over(text),
+      people: over(people),
+      controls: over(controls),
+      floating: over(floating),
+    };
+  });
+}
+// At rest Duh covers nothing, or it peeks: half behind the bottom edge, its eyes above it, covering
+// a thin strip that is never a control, a fixed thing or a face where any place along the edge is free
+// of them; where none is (a full-width button along the bottom), no more than the least it could.
+function expectRestCover(cover, label) {
+  expect(cover.visible, `duh is visible ${label}`).toBe(true);
+  if (cover.peek) {
+    expect(cover.visibleHeight, `the peek shows its eyes and the top of it ${label}`).toBeGreaterThanOrEqual(20);
+    expect(cover.visibleHeight, `the peek is half behind the edge ${label}`).toBeLessThanOrEqual(38);
+    expect(cover.floating, `the peek covers no fixed thing ${label}`).toMatchObject({ px: 0 });
+    if (cover.least === 0) {
+      expect(cover.controls, `the peek covers no control ${label}`).toMatchObject({ px: 0 });
+      expect(cover.people, `the peek covers no face ${label}`).toMatchObject({ px: 0 });
+    }
+    // Where every place crosses a control or a picture of a person: within 25% (and 120 px²) of the
+    // least, since the choice is made on boxes a little wider than the drawing.
+    else
+      expect(cover.controls.px + cover.people.px, `the peek covers as little as any place could ${label}`).toBeLessThanOrEqual(
+        cover.least * 1.25 + 120
+      );
+    return;
+  }
+  expect(cover.outside, `duh is wholly inside the viewport ${label}`).toBe(0);
+  expect(cover.text, `duh covers no words ${label}`).toMatchObject({ px: 0 });
+  expect(cover.people, `duh covers no face ${label}`).toMatchObject({ px: 0 });
+  expect(cover.controls, `duh covers no control ${label}`).toMatchObject({ px: 0 });
+  expect(cover.floating, `duh covers no fixed thing ${label}`).toMatchObject({ px: 0 });
+}
+
+test("duh mobile: at rest on seven pages it covers no words, face, control or fixed thing, or it peeks", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "The phone is where a clear place runs out.");
+  test.setTimeout(300000);
+  await page.clock.install({ time: new Date("2026-10-09T22:00:00Z") });
+  const errors = collectRuntimeErrors(page);
+  for (const route of [
+    "/",
+    "/blog/2026/build-your-portfolio-website/",
+    "/blog/2026/don-norman-design-lab-talk/",
+    "/blog/",
+    "/projects/light-paths/",
+    "/publications/",
+    "/cv/",
+  ]) {
+    await preparePage(page, "light");
+    await page.goto(publicRouteUrl(route), { waitUntil: "load" });
+    await expect(page.locator(".duh-companion")).toHaveCount(1);
+    await page.clock.runFor(3000);
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (const share of [0, 0.35, 0.7]) {
+      await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Math.round(max * share));
+      await page.clock.runFor(4000);
+      expectRestCover(await restCover(page), `on ${route} at ${Math.round(share * 100)}%`);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test("duh mobile: called out of a peek it comes all the way up, then waits half behind the edge again", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.clock.install({ time: new Date("2026-10-09T22:00:00Z") });
+  const errors = await open(page, "/blog/2026/build-your-portfolio-website/");
+  await page.clock.runFor(3000);
+  // A reading surface over the whole screen leaves no clear place.
+  await page.evaluate(() => {
+    const p = document.createElement("div");
+    p.className = "caption";
+    p.dataset.duhReadingProbe = "";
+    p.textContent = "Words from top to bottom. ".repeat(80);
+    Object.assign(p.style, { position: "fixed", inset: "60px 0 0", margin: "0", overflow: "hidden" });
+    document.querySelector("#main").append(p);
+  });
+  await page.clock.runFor(3000);
+  const peeking = await restCover(page);
+  expect(peeking.peek).toBe(true);
+  expectRestCover(peeking, "peeking");
+  // A keyboard reaching it calls it out: its whole body is above the edge.
+  await page.locator(".duh-hit").focus();
+  await page.clock.runFor(1500);
+  const out = await restCover(page);
+  expect(out.outside, "called out, it is wholly inside the viewport").toBe(0);
+  expect((await evidence(page)).sink).toBe(0);
+  await page.locator(".duh-hit").blur();
+  await page.clock.runFor(10000);
+  expect((await evidence(page)).sink).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("duh: the studio gives every piece a stage of 240 px, its name, what sets it off and a keyboard replay", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.goto(publicRouteUrl("/duh/studio/"), { waitUntil: "load" });
+  // The page stays out of search engines and the sitemap.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  const sitemap = await page.request.get(publicRouteUrl("/sitemap.xml"));
+  if (sitemap.ok()) expect(await sitemap.text()).not.toContain("/duh/studio/");
+  const cards = page.locator("[data-duh-act]");
+  await expect(cards).toHaveCount(18);
+  for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    const stage = await card.locator("canvas").boundingBox();
+    expect(stage.width).toBeGreaterThanOrEqual(240);
+    expect(stage.height).toBeGreaterThanOrEqual(240);
+    expect((await card.locator("h3").textContent()).trim()).not.toBe("");
+    expect(await card.locator(".duh-act-trigger").textContent()).toMatch(/Sets it off: \S/);
+    // Drawn: the stage is not blank.
+    await expect
+      .poll(() =>
+        card.locator("canvas").evaluate((c) =>
+          c
+            .getContext("2d")
+            .getImageData(0, 0, c.width, c.height)
+            .data.some((v, i) => i % 4 === 3 && v > 0)
+        )
+      )
+      .toBe(true);
+  }
+  // Replay by keyboard: Tab reaches it, Enter plays it.
+  const first = cards.first();
+  await first.scrollIntoViewIfNeeded();
+  await first.locator("[data-duh-replay]").focus();
+  await expect(first.locator("[data-duh-replay]")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(first).toHaveAttribute("data-playing", "true");
+  await page.keyboard.press("Tab");
+  await expect(first.locator("[data-duh-frames]")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(first.locator("[data-duh-frames]")).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
+test("duh: under reduced motion the studio shows each piece as six still moments", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/duh/studio/"), { waitUntil: "load" });
+  const first = page.locator("[data-duh-act]").first();
+  await expect(first.locator("[data-duh-frames]")).toHaveAttribute("aria-pressed", "true");
+  await first.locator("[data-duh-replay]").click();
+  await expect(first).not.toHaveAttribute("data-playing", "true");
   expect(errors).toEqual([]);
 });

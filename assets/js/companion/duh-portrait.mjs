@@ -41,13 +41,14 @@ const softLight = {
 
 // Twenty fixed-angle radii preserve a simple boundary. Quadratic midpoints
 // stay inside their control hull; springs never alter the center collider.
-export function createDuhPortrait(canvas) {
+// `scale` draws it larger at full sharpness (the studio's stages); the page keeps 1.
+export function createDuhPortrait(canvas, { scale = 1 } = {}) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, 2) * scale;
   // The canvas reaches 16 px past the 96 px element on every side so arms and legs fit; the body's
   // centre stays where it always was.
-  canvas.width = canvas.height = SIZE * dpr;
+  canvas.width = canvas.height = Math.round(SIZE * dpr);
   Object.assign(canvas.style, { width: SIZE + "px", height: SIZE + "px", left: -PAD + "px", top: -PAD + "px" });
   let form = "dot",
     radii = Array(count).fill(1),

@@ -1,13 +1,131 @@
-// duh's studio (/duh/studio/): each piece by name on a plain floor, music by piece without sound, a
-// pat beside a poke, and the learning, for review one at a time. It only calls duh's own controls
-// (duh-page.mjs: duhPlay, duhMusic, duhPat, duhPoke, duhThrown, duhPlace).
+// duh's studio (/duh/studio/): every piece on a stage of its own, drawn large enough to judge, with its
+// name, what sets it off on the site, and a replay; then the page's own duh on a plain floor, for a pat
+// beside a poke, music by piece without sound, and the learning. The stages draw their own duh
+// (duh-stage.mjs); the floor only calls the page duh's controls (duh-page.mjs: duhPlay, duhMusic,
+// duhPat, duhPoke, duhThrown, duhPlace).
+import { createDuhStage, duhStageLength } from "./duh-stage.mjs";
+import { duhTemperament } from "./duh-life.mjs";
+
+// Every piece in the repertoire, and what sets each off on the site.
+const PIECES = [
+  [
+    "street-dance",
+    "Street dance",
+    "On its own, when the page has been quiet for 20 seconds and there is room around it (at most once a minute or two). Photoreal.",
+  ],
+  ["ballet", "Ballet", "On its own, on a quiet page with room around it. Photoreal and Graphite noir."],
+  ["workout", "A workout", "On its own, on a quiet page with room around it. Photoreal."],
+  ["climb", "Climbing", "On its own, when an edge it could sit on is a few steps away and the way up is clear. Here, the rock."],
+  ["cooking", "Cooking", "On its own, on a quiet page with room around it. Photoreal and Graphite noir."],
+  ["muse", "A long look", "On its own, on a quiet page. Graphite noir's first choice."],
+  ["wave", "Wave", "A pointer resting near it (within 110 px, for about a second). Photoreal answers wave, lean, step aside, in turn."],
+  ["lean", "Lean", "A pointer resting near it. Both looks."],
+  ["step-aside", "Step aside", "A pointer resting near it, when there is room to its side. Photoreal."],
+  ["glance", "Glance", "A pointer resting near it. Graphite noir answers with a glance instead of a wave."],
+  ["pat-bounce", "Pat: a bounce", "A pat on its head (a tap on the top of it). Photoreal."],
+  ["pat-glance", "Pat: a glance", "A pat on its head. Graphite noir."],
+  ["stretch", "Stretch", "After a minute and a half kept aside (once it has learned to keep to one side), before it moves about the margins."],
+  ["music-in", "Takes up the music", "Music starts (a record, or a look's score): it takes up what the piece is played on."],
+  ["music-strum", "Strums", "While a piece plays that has a guitar, a mandolin or a banjo in it."],
+  ["music-deck", "At the deck", "While a piece plays that it does not know, or the page's own score."],
+  ["music-sway", "Sways", "While a slow piece in three plays."],
+  ["music-out", "Puts the music down", "The music stops."],
+];
+
 const studio = document.querySelector("[data-duh-studio]");
 if (studio) start();
 
 function start() {
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const gallery = studio.querySelector("[data-duh-acts]");
+  const status = studio.querySelector("[data-duh-studio-status]");
+  const say = (text) => (status.textContent = text);
+  const stages = [];
+  const options = () => {
+    const look = root.dataset.artStyle || "realistic";
+    return { look, theme: root.dataset.themeMode || "noon", tempo: duhTemperament(look).tempo };
+  };
+  if (gallery) {
+    for (const [name, title, trigger] of PIECES) {
+      const card = document.createElement("article");
+      card.className = "duh-act";
+      card.dataset.duhAct = name;
+      card.setAttribute("aria-labelledby", `duh-act-${name}`);
+      card.innerHTML = `<canvas class="duh-act-stage" role="img"></canvas><h3 id="duh-act-${name}"></h3><p class="duh-act-trigger"><span>Sets it off:</span> </p><div class="duh-act-controls"><button type="button" data-duh-replay>Replay</button><button type="button" data-duh-frames aria-pressed="false">Frames</button><span class="duh-act-length"></span></div>`;
+      card.querySelector("h3").textContent = title;
+      card.querySelector(".duh-act-trigger").append(trigger);
+      card.querySelector("[data-duh-replay]").setAttribute("aria-label", `Replay ${title}`);
+      card.querySelector("[data-duh-frames]").setAttribute("aria-label", `${title} as six moments`);
+      const canvas = card.querySelector("canvas");
+      canvas.setAttribute("aria-label", `duh: ${title}`);
+      gallery.append(card);
+      stages.push({ name, title, card, canvas, stage: null, frames: false });
+    }
+    const draw = (entry) => {
+      entry.stage?.stop();
+      entry.stage = createDuhStage(entry.canvas, entry.name, options());
+      const showFrames = entry.frames || reduced.matches;
+      // Only what changed is written: every change in the page sets the page's duh measuring it again.
+      const pressed = entry.card.querySelector("[data-duh-frames]");
+      if (pressed.getAttribute("aria-pressed") !== String(showFrames)) pressed.setAttribute("aria-pressed", String(showFrames));
+      const label = entry.card.querySelector(".duh-act-length"),
+        length = `${duhStageLength(entry.name, options().tempo).toFixed(1)} s`;
+      if (label.textContent !== length) label.textContent = length;
+      if (showFrames) entry.stage.frames(6);
+      else entry.stage.still();
+    };
+    // Each stage is drawn when it comes near the screen; a theme or look change redraws them.
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          if (e.isIntersecting) {
+            const entry = stages.find((s) => s.card === e.target);
+            if (entry && !entry.stage) draw(entry);
+          }
+      },
+      { rootMargin: "300px 0px" }
+    );
+    stages.forEach((s) => seen.observe(s.card));
+    // Redrawn only when the look or the time of day really changed (a write of the same value is no change).
+    let drawnFor = JSON.stringify(options());
+    new MutationObserver(() => {
+      const now = JSON.stringify(options());
+      if (now === drawnFor) return;
+      drawnFor = now;
+      stages.forEach((s) => s.stage && draw(s));
+    }).observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme-mode", "data-art-style"],
+    });
+    gallery.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest("button") : null;
+      const entry = button && stages.find((s) => s.card.contains(button));
+      if (!entry) return;
+      if (!entry.stage) draw(entry);
+      if ("duhReplay" in button.dataset) {
+        // Under reduced motion a replay shows the six moments instead of moving.
+        if (reduced.matches) {
+          entry.frames = true;
+          draw(entry);
+          say(`${entry.title}: six moments (reduced motion).`);
+          return;
+        }
+        entry.frames = false;
+        entry.card.querySelector("[data-duh-frames]").setAttribute("aria-pressed", "false");
+        for (const s of stages) if (s !== entry && s.stage?.playing) s.stage.still();
+        entry.card.dataset.playing = "true";
+        say(`${entry.title}.`);
+        entry.stage.play(() => delete entry.card.dataset.playing);
+      } else if ("duhFrames" in button.dataset) {
+        entry.frames = !entry.frames;
+        draw(entry);
+      }
+    });
+  }
+
   const stage = studio.querySelector("[data-duh-studio-stage]"),
-    rock = studio.querySelector("[data-duh-studio-rock]"),
-    status = studio.querySelector("[data-duh-studio-status]");
+    rock = studio.querySelector("[data-duh-studio-rock]");
   const duh = () => document.querySelector(".duh-companion");
   // Its spot on the floor: the middle of the stage, or a step from the rock for the climb.
   function spot(name) {
@@ -20,9 +138,8 @@ function start() {
     const p = spot(name);
     duh()?.duhPlace(p.x, p.y);
   }
-  const say = (text) => (status.textContent = text);
-  studio.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
+  studio.querySelector(".duh-studio-controls")?.addEventListener("click", (event) => {
+    const button = event.target instanceof Element ? event.target.closest("button") : null;
     const el = duh();
     if (!button || !el?.duhPlay) return;
     if (button.dataset.duhPlay) {
@@ -45,7 +162,17 @@ function start() {
       say("Set down by hand: invited back.");
     }
   });
-  // On arrival duh comes to the floor.
-  const ready = () => (duh()?.duhPlace ? place("rest") : requestAnimationFrame(ready));
-  requestAnimationFrame(ready);
+  // When the floor comes into view, duh comes to it (once; after that it is where a hand puts it).
+  let arrived = false;
+  const floor = new IntersectionObserver(
+    (entries) => {
+      if (arrived || !entries.some((e) => e.intersectionRatio > 0.6)) return;
+      const ready = () => (duh()?.duhPlace ? place("rest") : requestAnimationFrame(ready));
+      arrived = true;
+      floor.disconnect();
+      requestAnimationFrame(ready);
+    },
+    { threshold: [0, 0.6, 1] }
+  );
+  floor.observe(stage);
 }

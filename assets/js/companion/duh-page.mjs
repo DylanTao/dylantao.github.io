@@ -77,6 +77,18 @@ function start() {
     asideTry = 0,
     lift = [0, 0];
   const costs = [];
+  // Where a frame's time goes (scan, move, choose, life; then the pose, placing the element, the limbs
+  // and the painting; other), for the evidence.
+  const phases = { scan: 0, move: 0, choose: 0, life: 0, pose: 0, place: 0, limbs: 0, draw: 0, other: 0 };
+  let phaseAt = 0,
+    worstFrame = { ms: 0 },
+    // When a change on the page waiting to be measured was first seen during a piece (frame).
+    dirtySince = null;
+  const phase = (name) => {
+    const t = performance.now();
+    phases[name] += t - phaseAt;
+    phaseAt = t;
+  };
   let hold = null,
     pressedHold = null,
     reachCue = null,
@@ -140,10 +152,13 @@ function start() {
     // places Duh picks itself, so a spot someone chose holds until the page scrolls or Duh walks off.
     handSpot = false,
     handScrollY = 0,
-    // Resting in a bottom corner because nothing else on screen was clear (cornerPerch).
-    cornered = false,
-    // The scroll at the last perch: under reduced motion a scroll is not a reason to move.
+    // The scroll at its last seat: under reduced motion it stays where a scroll leaves it.
     perchScrollY = 0,
+    // Waiting half behind the bottom edge because nothing else on screen was clear (peekPerch): how far
+    // it has sunk (0 out, 1 peeking), and until when it stays out because it was called.
+    peeking = false,
+    sink = 0,
+    calledUntil = 0,
     navigationPlacement = false,
     groundY = s.y,
     elevation = 0,
@@ -645,17 +660,16 @@ function start() {
       const r = node.getBoundingClientRect();
       if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
       if (node.matches("p,h1,h2,h3,h4,li")) {
-        if (!node.closest("nav,header,[data-pip-studio]") && !node.matches("[data-duh-static]") && r.width > 30 && r.height > 8) {
-          const ink = document.createRange();
-          ink.selectNodeContents(node);
-          // Nested list paragraphs own their contact. Long reading columns stay still.
-          if (!node.querySelector("p,li") && r.height < 180)
-            for (const line of ink.getClientRects())
-              if (line.width > 20 && line.height > 8) surfaces.push({ node, rect: line, blockRect: r, reading: true });
-        }
+        // Its line boxes, read once: they are both the lines it may stand on and the ink it keeps clear of.
         const range = document.createRange();
         range.selectNodeContents(node);
-        for (const rect of range.getClientRects())
+        const lines = range.getClientRects();
+        if (!node.closest("nav,header,[data-pip-studio]") && !node.matches("[data-duh-static]") && r.width > 30 && r.height > 8) {
+          // Nested list paragraphs own their contact. Long reading columns stay still.
+          if (!node.querySelector("p,li") && r.height < 180)
+            for (const line of lines) if (line.width > 20 && line.height > 8) surfaces.push({ node, rect: line, blockRect: r, reading: true });
+        }
+        for (const rect of lines)
           if (rect.bottom > 0 && rect.top < innerHeight) {
             obstacles.push(rect);
             obstacleLabels.push(node);
@@ -743,15 +757,16 @@ function start() {
     spots.sort((p, q) => p.d - q.d);
     return spots.find((p) => restClear(p.x, p.y, keep)) || null;
   }
-  // The body as drawn at rest reaches 31 px to either side of its centre, 26 px above and its feet
-  // 30 px below. A place Duh picks to rest keeps all of it, and 12 px more, inside the viewport and
-  // its safe-area insets, so no rest clips the body at the edge of a phone.
-  const BODY = { half: 31, above: 26, below: 30, clear: 12 };
+  // The drawing at rest, measured from the canvas in every form and look (December 8): the dot reaches
+  // 31 px to either side, the square 38; the apple's leaf 35 px above the centre, the watermelon 41 as it
+  // turns; the feet and the square 33 below. A place Duh picks to rest keeps all of it, and 12 px more,
+  // inside the visual viewport and its safe-area insets, so no rest clips the drawing at a phone's edge.
+  const BODY = { half: 38, above: 41, below: 33, clear: 12 };
   function restBounds(b) {
     return {
       left: Math.max(b.left, view.left + view.insetLeft + BODY.half + BODY.clear),
       right: Math.min(b.right, view.left + view.width - view.insetRight - BODY.half - BODY.clear),
-      top: b.top,
+      top: Math.max(b.top, view.top + view.insetTop + BODY.above + BODY.clear),
       bottom: Math.min(b.bottom, view.top + view.height - view.bottom - BODY.below - BODY.clear),
     };
   }
@@ -771,46 +786,118 @@ function start() {
     pinnedCache.set(node, found);
     return found;
   }
-  // Duh always has a seat. When no clear place is on screen (a phone's first screen is often all
-  // headline, text and buttons), it takes a small perch in a bottom corner: bottom right first, then
-  // bottom left, stacked 12 px above a fixed control or a button there. Over running text it covers
-  // a few words, the accepted cost of always being there; never a button, and never a link's whole label.
-  // The control a body at (x, y) would sit on, if any: something fixed to the screen (a chapter
-  // pill, the back-to-top button), a button or a link drawn as one (only the corner of something
-  // large, such as a photograph that opens a record, may lie under it), or a link's whole label.
-  function controlUnder(x, y) {
-    const body = (m) => ({ left: x - BODY.half - m, right: x + BODY.half + m, top: y - BODY.above - m, bottom: y + BODY.below + m });
-    const meets = (r, q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top;
-    const near = body(BODY.clear),
-      on = body(0);
-    for (let i = 0; i < obstacles.length; i++) {
-      const r = obstacles[i],
-        node = obstacleLabels[i];
-      if (!node?.matches || !meets(r, near)) continue;
-      if (node.matches(".chapter-rail,nav") || (node.matches(interactive) && pinned(node))) return r;
-      if (!node.matches(interactive)) continue;
-      if (node.matches("a") && node.parentElement?.closest("p,li,dd,td,figcaption,blockquote")) {
-        if (r.left >= on.left && r.right <= on.right && r.top >= on.top && r.bottom <= on.bottom) return r;
-        continue;
+  // Duh always has a seat. When no place on screen is clear (a phone's first screen is often all
+  // headline, text, a portrait and buttons), he waits half behind the bottom edge on purpose: his eyes
+  // and the top of him above it, his hands on it, so it reads as a peek and not as a clip. The strip he
+  // shows is put where it covers least: never a control, a fixed thing (the chapter pill, back to top)
+  // or a picture if anywhere else will do, then the fewest words, then the right before the left. He
+  // comes out fully only when called (a tap, a focus, a recall) or set down by hand.
+  const PEEK = { show: 30, eyes: 4, half: 35 };
+  const peekEdge = () => view.top + view.height - view.bottom;
+  function peekPerch(b) {
+    const edge = peekEdge();
+    let best = null;
+    const costAt = (x) => {
+      // The strip it shows: its drawing (mittens 34 px to a side, 27 px above the edge) and 2 px more.
+      const q = { left: x - PEEK.half - 1, right: x + PEEK.half + 1, top: edge - PEEK.show - 2, bottom: edge };
+      let cost = (view.left + view.width - x) * 2;
+      for (let i = 0; i < obstacles.length; i++) {
+        const r = obstacles[i];
+        let w = Math.min(r.right, q.right) - Math.max(r.left, q.left),
+          h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+        if (w <= 0 || h <= 0) continue;
+        const node = obstacleLabels[i];
+        // A link that wraps inside a paragraph is its line boxes, not the box around them: the strip
+        // may sit beside the end of its first line.
+        const lines = node?.matches?.(interactive) ? lineBoxes(node) : null;
+        if (lines) {
+          let area = 0;
+          for (const l of lines)
+            area +=
+              Math.max(0, Math.min(l.right, q.right) - Math.max(l.left, q.left)) * Math.max(0, Math.min(l.bottom, q.bottom) - Math.max(l.top, q.top));
+          if (!area) continue;
+          w = area;
+          h = 1;
+        }
+        // A round portrait covers its circle, not its square box: only the part of the strip inside it counts.
+        const inside = node?.matches?.("img,picture") && roundPicture(node) ? ellipseShare(r, q) : 1;
+        if (inside <= 0) continue;
+        // A control (something pressed, not a whole scene or a card that is one link) or a fixed thing
+        // is all but forbidden; a picture nearly so; a large surface or a line of words is the cost.
+        const area = (r.right - r.left) * (r.bottom - r.top);
+        const weight = !node?.matches
+          ? 1
+          : node.matches(".chapter-rail,nav") || pinned(node)
+            ? 1000
+            : node.matches(interactive)
+              ? area < 40000
+                ? 1000
+                : 2
+              : node.matches("img,picture,canvas,video,svg,figure")
+                ? 100
+                : 1;
+        cost += w * h * weight * inside;
       }
-      const w = Math.max(0, Math.min(r.right, near.right) - Math.max(r.left, near.left)),
-        h = Math.max(0, Math.min(r.bottom, near.bottom) - Math.max(r.top, near.top));
-      if (w * h > 0.15 * Math.max(1, (r.right - r.left) * (r.bottom - r.top))) return r;
+      return cost;
+    };
+    // Peeking it keeps its plain round form, so the strip can go nearer the sides than a seat does: its
+    // drawing (31 px to a side, its mittens on the edge 34) stays 1 px inside the viewport's edge.
+    const left = view.left + view.insetLeft + PEEK.half,
+      right = view.left + view.width - view.insetRight - PEEK.half;
+    for (let x = right; x >= left - 0.5; x -= 4) {
+      const cost = costAt(x);
+      if (!best || cost < best.cost) best = { x, cost };
     }
-    return null;
+    // Already peeking somewhere nearly as good: it stays, rather than hopping along the edge as the page scrolls.
+    if (best && peeking && s.x >= left && s.x <= right && costAt(s.x) <= best.cost * 1.15 + 300) best = { x: s.x };
+    return { x: best ? best.x : right, y: b.bottom, peek: true };
   }
-  function cornerPerch(b) {
-    const blocker = controlUnder;
-    for (const side of ["right", "left"]) {
-      const x = side === "right" ? b.right : b.left;
-      for (let y = b.bottom; y >= b.top + (b.bottom - b.top) * 0.45; ) {
-        const r = blocker(x, y);
-        if (!r) return { x, y, corner: side };
-        y = Math.min(y - 8, r.top - BODY.clear - BODY.below);
+  // The line boxes of a control that wraps (two or more), read once per layout scan.
+  const lineCache = new WeakMap();
+  function lineBoxes(node) {
+    let hit = lineCache.get(node);
+    if (!hit || hit.scan !== layoutScans) {
+      const rects = [...node.getClientRects()];
+      hit = { scan: layoutScans, rects: rects.length > 1 ? rects : null };
+      lineCache.set(node, hit);
+    }
+    return hit.rects;
+  }
+  const roundCache = new WeakMap();
+  function roundPicture(node) {
+    if (roundCache.has(node)) return roundCache.get(node);
+    const r = node.getBoundingClientRect();
+    let round = false;
+    for (let n = node, i = 0; n && i < 4 && !round; n = n.parentElement, i++) {
+      const q = n.getBoundingClientRect();
+      if (Math.abs(q.width - r.width) > 4 || Math.abs(q.height - r.height) > 4) continue;
+      const radius = getComputedStyle(n).borderTopLeftRadius;
+      round = radius.endsWith("%") ? parseFloat(radius) >= 40 : parseFloat(radius) >= Math.min(q.width, q.height) * 0.4;
+    }
+    roundCache.set(node, round);
+    return round;
+  }
+  // The share of the overlap of box q with rect r that lies inside the ellipse r encloses (sampled).
+  function ellipseShare(r, q) {
+    const left = Math.max(r.left, q.left),
+      right = Math.min(r.right, q.right),
+      top = Math.max(r.top, q.top),
+      bottom = Math.min(r.bottom, q.bottom);
+    const cx = (r.left + r.right) / 2,
+      cy = (r.top + r.bottom) / 2,
+      rx = (r.right - r.left) / 2,
+      ry = (r.bottom - r.top) / 2;
+    let n = 0;
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 4; j++) {
+        const x = left + ((i + 0.5) * (right - left)) / 6,
+          y = top + ((j + 0.5) * (bottom - top)) / 4;
+        if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) n++;
       }
-    }
-    return { x: b.right, y: b.bottom, corner: "right" };
+    return n / 24;
   }
+  // How far the element sinks for the peek: the eyes stay just above the edge.
+  const peekDepth = () => Math.max(0, peekEdge() - PEEK.eyes - s.y);
   function perch({ duringScroll = false } = {}) {
     if ((navigating() && !duringScroll) || pointerId !== null || hold) return;
     const byHand = placed || parked || placementOwned || handSpot;
@@ -827,17 +914,22 @@ function start() {
     const want = life.aside ? { x: asideX(life.aside), y: s.y } : { x: s.x, y: s.y };
     let target = chooseDuhPerch(view, b, want, keep, main?.getBoundingClientRect());
     if (!byHand && !(target && ruleClear(target.x, target.y))) target = sweepPerch(want, b, keep);
-    if (!byHand && !target) target = cornerPerch(b);
-    const atCorner = target?.corner && Math.hypot(s.x - target.x, s.y - target.y) < 2;
+    if (!byHand && !target) target = peekPerch(b);
+    const atPeek = target?.peek && Math.hypot(s.x - target.x, s.y - target.y) < 2;
     let stayed = false;
-    if (!byHand) cornered = Boolean(target?.corner);
+    if (!byHand) peeking = Boolean(target?.peek);
+    // A peek is in its plain round form.
+    if (peeking && portrait?.form() !== "dot") {
+      portrait.change("dot", still());
+      morphUntil = 0;
+    }
     if (
-      atCorner ||
+      atPeek ||
       ((byHand ? clearAt(s.x, s.y, keep, 96) : restClear(s.x, s.y, keep)) && s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom)
     ) {
       visible = true;
       parked = false;
-      if (!atCorner && !byHand) cornered = false;
+      if (!atPeek && !byHand) peeking = false;
     } else if (!initialized) {
       visible = Boolean(target);
       if (target) {
@@ -857,17 +949,17 @@ function start() {
       visible = true;
       parked = false;
     } else if (still()) {
-      // Under reduced motion or a pause there is no travel and no surprise jump: it simply stays
-      // where the page's scroll leaves it. A change of layout in place (something opening over it)
-      // takes it straight to its seat.
+      // Under reduced motion or a pause there is no travel and no surprise jump: it stays where the
+      // page's scroll leaves it, inside the viewport. A change of layout in place (something opening
+      // over it) takes it straight to its seat.
       const inside = s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom;
       const scrolled = Math.abs(scrollY - perchScrollY) > 1;
       if (target && (!inside || !scrolled)) {
         s.x = target.x;
         s.y = target.y;
-        cornered = Boolean(target.corner);
+        peeking = Boolean(target.peek);
       } else {
-        cornered = false;
+        peeking = false;
         stayed = true;
       }
       visible = true;
@@ -907,6 +999,8 @@ function start() {
     }
     portrait?.pet(Math.atan2(y - s.y, x - s.x), still());
     lastActivity = s.time;
+    // Called out of a peek: it comes all the way up for a while.
+    if (peeking) calledUntil = s.time + 8;
     if (inviteArmed) notify("Tap an empty spot to invite duh there. Escape cancels.");
     else notify(s.mood === "giggle" ? "A happy little squish." : "Pet received.");
     request();
@@ -920,6 +1014,7 @@ function start() {
     walkSettling = false;
     seatedUntil = 0;
     placementOwned = navigationPlacement = handSpot = false;
+    calledUntil = s.time + 8;
     // Explicit recall may choose a safe nearby perch; viewport updates preserve position.
     initialized = false;
     placed = parked = false;
@@ -1046,7 +1141,7 @@ function start() {
       portrait?.change("dot", false);
       morphUntil = 0;
     }
-    if (s.time > nextMorph && !morphUntil) {
+    if (s.time > nextMorph && !morphUntil && !peeking) {
       const forms = ["apple", "dot", "peach", "watermelon", "square", "triangle"];
       portrait?.change(forms[(formIndex++ - 1) % forms.length], false);
       model.pet();
@@ -1082,7 +1177,7 @@ function start() {
     const b = duhActBounds(DUH_ACTS[name], flip);
     const r = { left: s.x + b.left, right: s.x + b.right, top: s.y + b.top, bottom: s.y + b.bottom };
     if (r.left < view.left + 2 || r.right > view.left + view.width - 2) return false;
-    if (r.top < Math.max(view.top + 2, edgeStats.barBottom + 2) || r.bottom > view.top + view.height - view.bottom + 6) return false;
+    if (r.top < Math.max(view.top + 2, edgeStats.barBottom + 2) || r.bottom > view.top + view.height - view.bottom - 2) return false;
     return !obstacles.some((o) => o.right > r.left && o.left < r.right && o.bottom > r.top && o.top < r.bottom);
   }
   // A climb: an edge Duh could sit on, its box's side within a few steps, the climb up beside it in
@@ -1406,8 +1501,8 @@ function start() {
       life.step(lifeDt, {
         still: still(),
         hidden: document.hidden,
-        // In a corner perch it keeps its seat: no walks or pieces over the words beneath it.
-        busy: !canAct() || cornered,
+        // Peeking from the bottom edge it keeps its seat: no walks or pieces over the words above it.
+        busy: !canAct() || peeking,
         quiet: quietPage(),
         near,
         resting: near && s.time - cursor.at > 0.3,
@@ -1446,11 +1541,32 @@ function start() {
         }
       }
     }
+    // Peeking, its hands are on the edge it peeks over.
+    if (!actPose && !act && sink > 0.02) actPose = PEEK_POSE;
     // At rest, the temperament's own pose: Graphite noir keeps its arms folded.
     if (!actPose && restPose.show > 0 && life.state !== "music" && !act && musicReady() && !walkSettling && s.time >= seatedUntil)
       actPose = restAsPose(restPose);
     lastPose = actPose;
   }
+  const PEEK_POSE = Object.freeze({
+    body: [0, 0, 0, 0, 0],
+    // Mittens on the edge either side of it, the arms behind the body, as over a wall.
+    arms: [
+      [-31, PEEK.eyes - 3, 1],
+      [31, PEEK.eyes - 3, 1],
+    ],
+    legs: [
+      [-10, 30, 0],
+      [10, 30, 0],
+    ],
+    knees: null,
+    gaze: [0, -0.12],
+    mood: "content",
+    show: 1,
+    front: false,
+    blink: false,
+    prop: null,
+  });
   const restAsPose = (key) => ({
     body: key.b,
     arms: key.a,
@@ -1512,22 +1628,38 @@ function start() {
     }
     finishTidy();
   }
-  // In a corner it is a little smaller, as when it keeps aside, and while the reader scrolls past it
-  // it tucks lower, so the few words under it are covered for as little as possible.
-  const smallTarget = () => (life.aside || cornered ? 1 : 0);
-  const tuckTarget = () => (s.state === "RETREAT" ? 1 : cornered && navigating() && !hold ? 0.35 : 0);
+  // A little smaller when it keeps aside.
+  const smallTarget = () => (life.aside ? 1 : 0);
+  const tuckTarget = () => (s.state === "RETREAT" ? 1 : 0);
+  // Peeking, it sinks half behind the bottom edge; called (a tap, a focus, a recall), held, flying, on a
+  // trip or in a piece, it is all the way out.
+  const sinkTarget = () =>
+    peeking && s.time >= calledUntil && !act && !outing && !hold && pointerId === null && ["REST", "PLAY"].includes(s.state) ? 1 : 0;
   // Where the element sits: Duh's place plus a piece's lift, a little smaller when it keeps aside.
   function placeEl() {
     const k = 1 - 0.22 * asideSmall;
-    el.style.transform = `translate3d(${s.x + lift[0] - 48}px,${s.y + lift[1] - 47}px,0)` + (k < 0.999 ? ` scale(${k.toFixed(3)})` : "");
+    el.style.transform =
+      `translate3d(${s.x + lift[0] - 48}px,${s.y + lift[1] + sink * peekDepth() - 47}px,0)` + (k < 0.999 ? ` scale(${k.toFixed(3)})` : "");
   }
   function frame(now) {
     const frameStart = performance.now();
+    phaseAt = frameStart;
+    for (const key in phases) phases[key] = 0;
     raf = 0;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
     const previousState = s.state;
-    if ((layoutDirty || edgesDirty) && !navigating()) scan();
+    // A piece under way is not stopped mid-step to measure the page again (a full measure of a long page
+    // is a frame of 100 ms and more on a slow phone, December 8): a change elsewhere on the page waits for
+    // the piece to end, for at most 4 s. A scroll is measured at once, as always.
+    if ((layoutDirty || edgesDirty) && !navigating()) {
+      if (act && !still() && (dirtySince === null || s.time - dirtySince < 4)) dirtySince ??= s.time;
+      else {
+        scan();
+        dirtySince = null;
+      }
+    }
+    phase("scan");
     const fromX = s.x,
       fromY = s.y;
     if (!paused) for (const contact of model.step(dt, reduced.matches)) impact(contact);
@@ -1637,6 +1769,8 @@ function start() {
     if (
       !outing &&
       !parked &&
+      // A peek is a seat chosen because nothing was clear; only a change of the page moves it.
+      !peeking &&
       initialized &&
       visible &&
       s.state === "REST" &&
@@ -1661,8 +1795,11 @@ function start() {
       s.time > nextGreeting
     )
       greet();
+    phase("move");
     if (!navigating()) autonomous();
+    phase("choose");
     live(dt);
+    phase("life");
     el.dataset.state = s.state;
     el.dataset.mood = s.mood;
     el.style.opacity = visible ? (navigating() && !hold ? "0.22" : "1") : "0";
@@ -1684,9 +1821,13 @@ function start() {
     // on the ground beneath.
     lift = actPose ? pose.offset : [0, 0];
     if (actPose) elevation = Math.max(elevation, -lift[1]);
-    if (pointerId !== null || outing || ["HELD", "AIRBORNE"].includes(s.state)) cornered = false;
+    if (pointerId !== null || outing || ["HELD", "AIRBORNE"].includes(s.state)) peeking = false;
+    sink += (sinkTarget() - sink) * (still() ? 1 : 1 - Math.exp(-6 * dt));
+    if (Math.abs(sink - sinkTarget()) < 0.002) sink = sinkTarget();
     asideSmall += (smallTarget() - asideSmall) * (still() ? 1 : 1 - Math.exp(-4 * dt));
+    phase("pose");
     placeEl();
+    phase("place");
     const drawTilt = still() ? 0 : tilt + pose.rock;
     const limbs = rig.update(dt, {
       body: { x: s.x + pose.offset[0], y: s.y + pose.offset[1] },
@@ -1695,6 +1836,7 @@ function start() {
       targets: pose.targets,
       still: still(),
     });
+    phase("limbs");
     const propAt = (p) => {
       if (!p) return null;
       if (p.at === "h0" || p.at === "h1") {
@@ -1730,6 +1872,7 @@ function start() {
       at: [s.x + lift[0], s.y + lift[1]],
       offset: actPose ? [0, 0] : pose.offset,
     });
+    phase("draw");
     const footprint = portrait?.contact() || { bottom: 28, halfWidth: 28 };
     shadow.style.top = 47 + (elevation > 0.5 ? 28 : footprint.bottom) - 4 + "px";
     shadow.style.transform =
@@ -1742,7 +1885,9 @@ function start() {
       "," +
       (1 + Math.min(elevation, 160) / 110) +
       ")";
-    shadow.style.opacity = hold ? "0" : String((root.dataset.themeMode === "evening" ? 0.32 : 0.19) * Math.exp(-elevation / 65) * (1 - tuck * 0.45));
+    shadow.style.opacity = hold
+      ? "0"
+      : String((root.dataset.themeMode === "evening" ? 0.32 : 0.19) * Math.exp(-elevation / 65) * (1 - tuck * 0.45) * (1 - sink));
     frames++;
     const active =
       navigating() ||
@@ -1763,6 +1908,7 @@ function start() {
           walkSettling ||
           act ||
           Math.abs(asideSmall - smallTarget()) > 0.002 ||
+          sink !== sinkTarget() ||
           s.time - getUpAt < 1 ||
           (hold && (!pendulum.resting() || hold.act || hold.moodUntil || hold.shimmy !== null)) ||
           (hold?.kind === "sit" && s.time - hold.since < 4)));
@@ -1773,8 +1919,19 @@ function start() {
       canvas.style.transform = "";
     }
     // What a frame of Duh costs on the main thread, for the evidence (two clock reads a frame).
-    costs.push(performance.now() - frameStart);
+    const cost = performance.now() - frameStart;
+    costs.push(cost);
     if (costs.length > 240) costs.shift();
+    // The dearest frame since the evidence last asked, and where its time went.
+    if (cost > worstFrame.ms) {
+      phase("other");
+      worstFrame = {
+        ms: +cost.toFixed(2),
+        act: act?.name || null,
+        state: s.state,
+        ...Object.fromEntries(Object.entries(phases).map(([k, v]) => [k, +v.toFixed(2)])),
+      };
+    }
     if (active) request();
     else {
       last = 0;
@@ -1803,6 +1960,12 @@ function start() {
       );
     }
   }
+  // A keyboard reaching it calls it out of a peek, as a tap does.
+  hit.addEventListener("focus", () => {
+    if (!peeking) return;
+    calledUntil = s.time + 8;
+    request();
+  });
   hit.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
       clearGesture();
@@ -1842,6 +2005,12 @@ function start() {
     carryVx = 0;
     walkSettling = false;
     seatedUntil = 0;
+    // Picked up out of a peek: it is held where it is drawn, not at the seat above it.
+    if (sink > 0) {
+      model.reset(s.x, s.y + sink * peekDepth());
+      sink = 0;
+    }
+    peeking = false;
     model.grab(event.clientX, event.clientY, event.timeStamp);
     dragSoundSpeed = 0;
     hit.setPointerCapture(pointerId);
@@ -2319,13 +2488,18 @@ function start() {
     pose: actPose ? { body: actPose.body.map((v) => +v.toFixed(2)), mood: actPose.mood, prop: actPose.prop?.k || null, front: actPose.front } : null,
     aside: life.aside,
     small: +asideSmall.toFixed(3),
-    corner: cornered,
+    peek: peeking,
+    sink: +sink.toFixed(3),
+    // Where its body is drawn on screen (in a peek, below its seat by the depth it has sunk).
+    drawn: [+(s.x + lift[0]).toFixed(1), +(s.y + lift[1] + sink * peekDepth()).toFixed(1)],
     music: musicPiece ? { key: musicPiece.key, hold: musicPiece.hold, bpm: musicPiece.bpm } : null,
     // Main-thread milliseconds per frame over the last 240 frames.
     cost: (() => {
       const sorted = [...costs].sort((a, b) => a - b);
       const at = (q) => +(sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] || 0).toFixed(3);
-      return { frames: sorted.length, p50: at(0.5), p95: at(0.95), max: at(1) };
+      const worst = worstFrame;
+      worstFrame = { ms: 0 };
+      return { frames: sorted.length, p50: at(0.5), p95: at(0.95), max: at(1), worst };
     })(),
   });
   // The studio (the hidden /duh/studio/ page) and the tests: each piece by name, music by piece,
