@@ -364,6 +364,20 @@ Visual evidence matches the decision being made. Do not spend a release-sized te
   - End on one plain sentence that names one action.
   - A post should pass its own depth test: the title, one sentence and the first figure for five seconds; the pictures and captions alone for thirty; the text for five minutes.
 
+### Telling it the way Don Norman would (December 8, 2026; an evolving reading, not a template)
+
+Sirui set Don Norman's writing as the bar for every post: "both clear and also great to read" (December 7), and of the portfolio post's second version, "learn from great don norman" (December 8). The director's reading of what that writing does, paraphrased from _The Design of Everyday Things_ and Norman's 2026 essays, first applied to the portfolio post (`_posts/2026-12-07-build-your-portfolio-website.md`):
+
+- Lead with the claim, then one line about yourself, then the example. Example first, its name second, the principle third.
+- Tell failures on yourself and never blame the reader. When a step can fail, say so plainly: nothing is broken, and they did nothing wrong.
+- Give the whole machine before the steps (a conceptual model), so the reader can predict and repair.
+- After every action, say what the reader should see when it has worked (feedback).
+- Put each picture beside the words it explains (mapping), and give it a full-sentence caption that says what to notice.
+- "I" for stories, "you" for instructions. Short paragraphs, and a subhead every few hundred words.
+- End with one plain sentence that names one action.
+- A post practises its own advice: the title, the deck and the first figure work in 5 seconds; the pictures and captions alone tell it in 30; the text is the 5-minute version.
+- Under the title, the deck (the post's `description`) says what the reader gets; the tags wait at the foot. Body leading on reading pages is 1.62.
+
 ## Conservative Inspiration Boundaries
 
 - Stripe is a pattern reference, not a costume: crisp hierarchy, proof near claims, strong section rhythm, quiet controls, a clean sans-serif system with a monospaced accent only for labels, metadata, dates, and code-like signals, navigation that survives zoom and tablet widths, and a time-of-day control that stays small while the palette changes coherently. Do not borrow its gradient spectacle, sales posture, or company-site goals.
