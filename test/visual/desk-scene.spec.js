@@ -3759,7 +3759,11 @@ function softShare(buffer) {
 test("coastal home: the woodblock print redraws the live frame and hands the realistic one back", async ({ page }, testInfo) => {
   if (process.platform === "linux") test.setTimeout(600000);
   const errors = collectRuntimeErrors(page);
-  const view = await openClockedHome(page, { time: "2026-10-23T12:00:00-07:00", look: "realistic" });
+  // One in the afternoon, still the noon colourway. Since the opening view frames Sirui at every stop
+  // of his day (7059748cf), 12:00 opens on the wide kitchen, where white counters fill the measured
+  // middle and the cartoon came out only 1.26 to 1.34 times the render's colour (measured December 8
+  // at every hour and four widths). At 13:00 it is 1.56 to 2.05.
+  const view = await openClockedHome(page, { time: "2026-10-23T13:00:00-07:00", look: "realistic" });
   const { scene, canvas, ui } = view;
   await explore(ui);
   const look = (name) => ui.locator(`details.home-world-objects [data-world-drawing="${name}"]`);
