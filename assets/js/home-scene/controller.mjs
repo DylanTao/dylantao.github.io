@@ -4,7 +4,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific } from "./environment.mjs?v=terrain-reflections-20261120";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -193,7 +193,11 @@ export function createCoastalHome(container, records, artifacts) {
   const lookQuery = new URLSearchParams(location.search);
   const requestedLook = lookQuery.get("look");
   const explicitLook = requestedLook === "realistic" || DRAWN_LOOKS.includes(requestedLook) || lookQuery.has("print");
-  const printLook = createPrintLook({ look: explicitLook ? readDrawnLook(location.search, lookStorage) : window.siteArt?.look });
+  const printLook = createPrintLook({
+    look: explicitLook ? readDrawnLook(location.search, lookStorage) : window.siteArt?.look,
+    // A drawn look's own code arrives after the frame that wanted it (print-look.mjs LOOK_CODE).
+    onCode: (name) => name === printLook.look && requestFrame(),
+  });
   const seatHeat = createSeatHeat();
   const heatSeatButton = ui.querySelector("[data-world-heat-seat]");
   const heatSwingTools = ui.querySelector("[data-world-heat-swing-tools]");
@@ -239,7 +243,8 @@ export function createCoastalHome(container, records, artifacts) {
     desiredFov = perspective.fov;
   let visit = null,
     visitPreview = null;
-  const visitFields = [];
+  const visitFields = [],
+    filmLookWait = new Set();
   let cameraYaw = yaw,
     cameraPitch = pitch;
   // The spring arm's current length (it shortens at once and lengthens smoothly), the look point
@@ -4299,7 +4304,10 @@ export function createCoastalHome(container, records, artifacts) {
         syncVisit({ ready: false, pending: kind });
         // A visitor can start the film while the entrance is already marked
         // outside. Prepare the coast here so it is present at the first note.
-        Promise.all([loadWalkDetail(), loadCoast({ surveyBeforeReveal: true })])
+        // The drawn looks its shots cut to (print-look.mjs LOOK_CODE) are fetched with the coast.
+        const { shots, boat } = visitorRailShots(config),
+          looks = new Set([...shots, ...boat].map((shot) => shot.look));
+        Promise.all([loadWalkDetail(), loadCoast({ surveyBeforeReveal: true }), ...[...looks].map((look) => printLook.loadDrawing(look))])
           .then(() => {
             visitCoastPrepared = true;
             requestFrame();
@@ -4380,7 +4388,12 @@ export function createCoastalHome(container, records, artifacts) {
     stage.classList.remove("is-world-visit");
     walkMode?.suspendInput(false);
     followClock = saved.followClock;
-    if (!lookOverride && printLook.look !== startLook) printLook.setLook(startLook);
+    // The look shown before the film: its code was here then. If not (a failed fetch), the change
+    // goes through chooseDrawing, which keeps the film's look until the code lands.
+    if (!lookOverride && printLook.look !== startLook) {
+      if (printLook.ready(startLook)) printLook.setLook(startLook);
+      else chooseDrawing(startLook);
+    }
     showLook();
     walkRoomChanged(saved.room);
     updateRoutine(true);
@@ -4462,9 +4475,19 @@ export function createCoastalHome(container, records, artifacts) {
     }
     if (kind === "film" && !lookOverride) {
       const drawn = pose.look ?? "realistic";
+      // A shot's look shows only once its code is here (the film's preparation fetches it); until
+      // then the previous shot's look holds, and a failed fetch is retried after a few seconds.
       if (printLook.look !== drawn) {
-        printLook.setLook(drawn);
-        showLook();
+        if (printLook.ready(drawn)) {
+          printLook.setLook(drawn);
+          showLook();
+        } else if (!filmLookWait.has(drawn)) {
+          filmLookWait.add(drawn);
+          printLook.loadDrawing(drawn).then(
+            () => filmLookWait.delete(drawn),
+            () => setTimeout(() => filmLookWait.delete(drawn), 3000)
+          );
+        }
       }
     }
     const state = player.state;
@@ -5166,6 +5189,11 @@ export function createCoastalHome(container, records, artifacts) {
         if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(run, { priority: "user-visible" }).catch(() => {});
         else setTimeout(run, 0);
       }
+      // The public looks' own code (print-look.mjs LOOK_CODE) follows the first frame in the
+      // background, so a visitor's first change of look waits for no download.
+      const fetchLooks = () => PUBLIC_DRAWN_LOOKS.forEach((next) => printLook.loadDrawing(next).catch(() => {}));
+      if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(fetchLooks, { priority: "background" }).catch(() => {});
+      else setTimeout(fetchLooks, 0);
     }
     approachLoungeSolar();
     const settledRadius = constrainOrbit({ yaw, pitch, radius: desiredRadius }, cameraEnvelope()).radius;
@@ -5224,6 +5252,9 @@ export function createCoastalHome(container, records, artifacts) {
     if (initPromise) return initPromise;
     initPromise = (async () => {
       startupStart = performance.now();
+      // The opening look's own drawing code (none for the realistic picture) is fetched beside the
+      // house and waited for before the first frame, below.
+      printLook.loadDrawing(printLook.look).catch(() => {});
       if (perfRequested) showPerfOverlay().catch(() => {});
       container.dataset.sceneState = "loading";
       container.setAttribute("aria-busy", "true");
@@ -5724,7 +5755,8 @@ export function createCoastalHome(container, records, artifacts) {
       setStyle();
       resize();
       loadingStage("lighting", "Warming the light.");
-      await Promise.all([prepareStaticLight(), steamSetupPromise, ...textureLoads]);
+      // A look chosen while the house loaded is the one waited for; a failed fetch leaves its coat.
+      await Promise.all([prepareStaticLight(), steamSetupPromise, ...textureLoads, printLook.loadDrawing(printLook.look).catch(() => {})]);
       if (disposed) return;
       interiorReflections = createInteriorReflections({
         renderer,
@@ -5819,6 +5851,9 @@ export function createCoastalHome(container, records, artifacts) {
   const preparedLooks = new Set(["realistic"]);
   async function prepareLook(next) {
     if (preparedLooks.has(next) || !renderer || !compositionReady) return;
+    // The look's own code first (print-look.mjs LOOK_CODE): the painted look's strokes are in it.
+    await printLook.load(next);
+    if (disposed) return;
     if (next === "paint") {
       // A still view is painted in one go at its first frame, so all of it is scattered here; a
       // moving one gets a head start and fills in over its first frames as before.
@@ -5827,7 +5862,6 @@ export function createCoastalHome(container, records, artifacts) {
       while (!disposed && printLook.primePaint(12) && performance.now() < until)
         await new Promise((resolve) => (globalThis.scheduler?.postTask ? scheduler.postTask(resolve) : setTimeout(resolve, 0)));
     }
-    await printLook.load(next);
     if (disposed) return;
     const materials = printLook.warm(renderer, next, compileDraw);
     if (!materials) return;
@@ -5887,6 +5921,21 @@ export function createCoastalHome(container, records, artifacts) {
       });
     lookButtons.forEach((entry) => setBusy(entry, false));
     setBusy(placesToggle, false);
+    // Never a plain frame: until the look's own code is here (print-look.mjs LOOK_CODE) the shown
+    // look stays, the button is busy, and the choice is made again when the code lands (unless a
+    // later choice replaced it). A failed fetch leaves the shown look.
+    if (!printLook.ready(next)) {
+      busy(true);
+      printLook
+        .loadDrawing(next)
+        .catch(() => {})
+        .then(() => {
+          if (ticket !== lookTicket || disposed) return;
+          busy(false);
+          if (printLook.ready(next)) chooseDrawing(next, page);
+        });
+      return;
+    }
     // Before the scene draws, or for a look already prepared, the change is made at once (softly
     // while the scene is drawing); otherwise the chosen button is busy while the look prepares.
     if (!compositionReady || preparedLooks.has(next) || !DRAWN_LOOKS.includes(next)) {

@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { floraSwayGLSL, floraSwayProfile, floraSwayVector } from "./plant-motion.mjs";
+import { floraSwayGLSL, floraSwayProfile, floraSwayVector, paintableFlora } from "./plant-motion.mjs";
 import { coastWind } from "./wind-field.mjs";
 
 // Brush strokes fixed to the scene's surfaces: the painted look's paint.
@@ -64,15 +64,8 @@ export const STROKE_COVER = Object.freeze([0.9, 1.2, 1.5]);
 export const STROKE_LIMITS = Object.freeze({ scene: 1300000, mesh: 260000 });
 export const FLORA_STROKES = Object.freeze({ scene: 48000, batch: 5200, density: 39, minPixels: 2.2 });
 
-export const paintableFlora = (mesh) =>
-  Boolean(
-    mesh.isMesh &&
-    !mesh.isSkinnedMesh &&
-    mesh.userData.flora &&
-    !Array.isArray(mesh.material) &&
-    mesh.geometry?.attributes.position &&
-    !mesh.geometry.attributes.coastalPlantRoot
-  );
+// Which plants take strokes of their own is decided with the plants' motion (plant-motion.mjs).
+export { paintableFlora };
 // Close to, the house needs finer paint than its walls and floors carry from across a room. A
 // made thing is given every size below its own finest when the eye comes within `near` metres of
 // it, each covering it `cover` times, and gives them up again past `far`. Only the part of it

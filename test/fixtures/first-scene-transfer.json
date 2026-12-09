@@ -1,11 +1,32 @@
 {
-  "compiledSceneModuleCreditBytes": 323700,
+  "compiledSceneModuleCreditBytes": 305800,
   "measured": {
-    "date": "2026-12-08",
-    "modules": 171,
-    "sourceGzip6Bytes": 924357,
-    "compiledGzip6Bytes": 600568,
-    "savingBytes": 323789,
+    "date": "2026-12-09",
+    "modules": 155,
+    "sourceGzip6Bytes": 848074,
+    "compiledGzip6Bytes": 542261,
+    "savingBytes": 305813,
     "compiler": "_plugins/site_module_assets.rb"
+  },
+  "laterSceneModules": {
+    "note": "Scene modules in assets/js/home-scene/ that the first picture does not fetch, so the first-scene budget and its compiler credit leave them out. test_coastal_assets.py fails if any of them is in the static import closure of controller.mjs. Proof: the request log of a default-look visit at 1440x1000 and 390x844 (December 8, 2026), where none is requested before the first rendered frame.",
+    "modules": {
+      "coffee-chair.mjs": "research: used only by bin/produce_coastal_coffee_chair.mjs and its tests, never by the page",
+      "coffee-chair-motion.mjs": "research: used only by tests, never by the page",
+      "contact-lab.mjs": "research: the contact-lab.html study page",
+      "temporal-aa.mjs": "lab: imported only when the scene lab asks for temporal antialiasing",
+      "perf-overlay.mjs": "lab: imported when ?perf asks for the overlay",
+      "still-photo.mjs": "lab: imported when a still photograph is captured",
+      "ink-study.mjs": "lab: imported when an ink study is captured",
+      "hinterland.mjs": "coast: imported when the hinterland is first needed, after the first frame",
+      "gliders.mjs": "coast: imported by hinterland.mjs",
+      "water-garden.mjs": "coast: imported by hinterland.mjs",
+      "walk-field-worker.mjs": "walk: the worker that builds the walk field when a visitor first walks",
+      "paint-strokes.mjs": "looks: the Painted look's strokes (print-look.mjs LOOK_CODE), fetched in the background after the first frame, or before it when the visit opens in that look",
+      "watercolour-world.mjs": "looks: the lab's Watercolour study paper, fetched when that look is first wanted",
+      "field-guide.mjs": "looks: the Field Guide look's paper, fetched in the background after the first frame, or before it when the visit opens in that look",
+      "silkscreen-world.mjs": "looks: the Silkscreen look's paper, fetched in the background after the first frame, or before it when the visit opens in that look",
+      "pencil-world.mjs": "looks: the Pencil look's paper, fetched in the background after the first frame, or before it when the visit opens in that look"
+    }
   }
 }

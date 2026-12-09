@@ -11,6 +11,19 @@ import {
   wrapWindPhase,
 } from "./wind-field.mjs";
 
+// A plant the painted looks give strokes of their own. It lives with the plants' motion, not in
+// paint-strokes.mjs: the drawn looks' structure pass asks it every frame, and the stroke code is
+// fetched only when the painted look is first wanted (print-look.mjs LOOK_CODE).
+export const paintableFlora = (mesh) =>
+  Boolean(
+    mesh.isMesh &&
+    !mesh.isSkinnedMesh &&
+    mesh.userData.flora &&
+    !Array.isArray(mesh.material) &&
+    mesh.geometry?.attributes.position &&
+    !mesh.geometry.attributes.coastalPlantRoot
+  );
+
 const TAU = Math.PI * 2;
 const smoothstepFloat = (e0, e1, v) => {
   const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));

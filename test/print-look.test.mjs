@@ -150,6 +150,15 @@ test("all six public drawn looks can be opened before the first frame and switch
   drawing.dispose();
 });
 
+test("a look with its own code is ready only once that code is here; the coats and the render always are", async () => {
+  const drawing = createPrintLook({ look: "realistic" });
+  for (const look of ["realistic", "toon", "cosmic", "thermal"]) assert.equal(drawing.ready(look), true, look);
+  assert.equal(drawing.ready("silkscreen"), false);
+  await drawing.loadDrawing("silkscreen");
+  assert.equal(drawing.ready("silkscreen"), true);
+  drawing.dispose();
+});
+
 test("OKLab is one set of matrices: white is L 1, and a colour survives the round trip", () => {
   const white = linearToOklab([1, 1, 1]);
   assert.ok(Math.abs(white[0] - 1) < 1e-6 && Math.abs(white[1]) < 1e-6 && Math.abs(white[2]) < 1e-6);

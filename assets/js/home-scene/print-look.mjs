@@ -1,12 +1,21 @@
 import * as THREE from "../three.module.min.js";
 import { drawHearths, warmHearths } from "./furniture-fire.mjs";
 import { Pass, FullScreenQuad } from "../vendor/three-r164/postprocessing/Pass.js";
-import { createPaint, paintableFlora } from "./paint-strokes.mjs";
-import { floraSwayProfile, floraSwayVector, patchFloraSway } from "./plant-motion.mjs";
-import { createWatercolourWash } from "./watercolour-world.mjs";
-import { createFieldGuideDrawing } from "./field-guide.mjs";
-import { createSilkscreenDrawing } from "./silkscreen-world.mjs";
-import { createPencilDrawing } from "./pencil-world.mjs?v=chalk-night-20261208";
+import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } from "./plant-motion.mjs";
+
+// Each drawn look's own drawing is fetched the first time that look is wanted, as the thermal look's
+// heat field is (deferred/thermal-field.mjs), so a visitor who opens on the realistic picture
+// downloads none of it before the first frame (December 8, 2026: room in the first-scene transfer
+// budget). The scene waits for the opening look's code before its first frame (controller.mjs
+// initialize), fetches the public looks' code in the background after it, and waits for a chosen
+// look's code before showing it (prepareLook); test/fixtures/first-scene-transfer.json lists them.
+const LOOK_CODE = Object.freeze({
+  paint: () => import("./paint-strokes.mjs"),
+  watercolour: () => import("./watercolour-world.mjs"),
+  "field-guide": () => import("./field-guide.mjs"),
+  silkscreen: () => import("./silkscreen-world.mjs"),
+  pencil: () => import("./pencil-world.mjs?v=chalk-night-20261208"),
+});
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
 // or the lab's switch asks for one. The realistic render stays the source; this pass redraws it.
@@ -1687,7 +1696,34 @@ export function readMeter(pixels, dials = PRINT_DEFAULTS, day = 1) {
   };
 }
 
-export function createPrintLook({ look: startLook = "realistic", enabled = false, settings = {} } = {}) {
+export function createPrintLook({ look: startLook = "realistic", enabled = false, settings = {}, onCode = null } = {}) {
+  // The drawn looks' code as it arrives (LOOK_CODE). A frame drawn before a look's code is in shows
+  // the look's coat without its paper or strokes, and `onCode` asks for another frame once it lands.
+  const lookCode = {},
+    lookLoads = {};
+  function loadCode(name) {
+    lookLoads[name] ||= LOOK_CODE[name]().then(
+      (module) => {
+        lookCode[name] = module;
+        onCode?.(name);
+        return module;
+      },
+      (error) => {
+        delete lookLoads[name];
+        throw error;
+      }
+    );
+    return lookLoads[name];
+  }
+  // The painted look's strokes, once their code is in (null and fetching until then).
+  function strokes() {
+    if (paint || !lookCode.paint) {
+      if (!paint) loadCode("paint").catch(() => {});
+      return paint;
+    }
+    paint = lookCode.paint.createPaint({ glsl: COLOUR_GLSL + FIELD_GLSL, uniforms, tools: { structureId, structureKind, structureSkips } });
+    return paint;
+  }
   // `enabled` is the older switch: on means the default drawn look.
   let look = DRAWN_LOOKS.includes(startLook) ? startLook : enabled ? DEFAULT_DRAWN_LOOK : "realistic",
     drawn = look === "realistic" ? DEFAULT_DRAWN_LOOK : look;
@@ -2030,14 +2066,19 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       renderer.setClearColor(colour, alpha);
       return;
     }
-    if (uniforms.printStructure.value.x > 0.5 && ["watercolour", "pencil", "field-guide", "thermal", "silkscreen"].includes(look)) {
-      const paper = {
-        watercolour: () => (watercolour ||= createWatercolourWash(uniforms)),
-        pencil: () => (pencil ||= createPencilDrawing(uniforms, pencilHearth)),
-        "field-guide": () => (fieldGuide ||= createFieldGuideDrawing(uniforms)),
-        silkscreen: () => (silkscreen ||= createSilkscreenDrawing(uniforms)),
+    // A paper look whose code has not arrived yet (LOOK_CODE) shows its coat below for that frame.
+    const code = lookCode[look];
+    if (uniforms.printStructure.value.x > 0.5 && look !== "paint" && LOOK_CODE[look] && !code) loadCode(look).catch(() => {});
+    const paper =
+      uniforms.printStructure.value.x > 0.5 &&
+      {
+        watercolour: () => code && (watercolour ||= code.createWatercolourWash(uniforms)),
+        pencil: () => code && (pencil ||= code.createPencilDrawing(uniforms, pencilHearth)),
+        "field-guide": () => code && (fieldGuide ||= code.createFieldGuideDrawing(uniforms)),
+        silkscreen: () => code && (silkscreen ||= code.createSilkscreenDrawing(uniforms)),
         thermal: () => thermalField,
-      }[look]();
+      }[look]?.();
+    if (paper) {
       renderer.setRenderTarget(pass.renderToScreen ? null : readBuffer);
       if (look === "pencil") paper.setLamp(drawingLamp);
       if (look === "silkscreen") paper.setHour(minute, stillFrame);
@@ -2051,8 +2092,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     renderer.setRenderTarget(pass.renderToScreen ? null : readBuffer);
     quad.render(renderer);
     // The painted look lays its strokes over that coat.
-    if (dials.paint > 0 && uniforms.printKey.value.w > 0.5 && world && eye) {
-      paint ||= createPaint({ glsl: COLOUR_GLSL + FIELD_GLSL, uniforms, tools: { structureId, structureKind, structureSkips } });
+    if (dials.paint > 0 && uniforms.printKey.value.w > 0.5 && world && eye && strokes()) {
       paint.render(renderer, world, eye, {
         width: readBuffer.width,
         height: readBuffer.height,
@@ -2227,13 +2267,23 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     // still view (reduced or paused motion) is painted in slices instead of one long task. True
     // while strokes remain.
     primePaint(milliseconds) {
-      if (!world || !eye) return false;
-      paint ||= createPaint({ glsl: COLOUR_GLSL + FIELD_GLSL, uniforms, tools: { structureId, structureKind, structureSkips } });
+      if (!world || !eye || !strokes()) return false;
       return paint.prime(world, keyLight?.target?.position || eye.position, dials, milliseconds);
     },
-    // Fetches what a look needs before its first frame (the thermal look's heat field).
+    // Fetches what a look needs before its first frame: its own drawing code (LOOK_CODE) and the
+    // thermal look's heat field. The realistic picture and the woodblock and cartoon coats need none.
     load(next) {
-      return next === "thermal" ? loadThermal() : Promise.resolve();
+      return Promise.all([next === "thermal" ? loadThermal() : null, this.loadDrawing(next)]);
+    },
+    // Only the look's own drawing code: what its first frame cannot be drawn without. (The thermal
+    // field may arrive after the first frame; the viewfinder shows one temperature until then.)
+    loadDrawing(next) {
+      return LOOK_CODE[next] ? loadCode(next) : Promise.resolve();
+    },
+    // Whether a look's own drawing code is here, so setLook(next) draws it and not its plain coat.
+    // Every path that changes the look asks this first and keeps the shown look until it is true.
+    ready(next) {
+      return !LOOK_CODE[next] || Boolean(lookCode[next]);
     },
     // While the thermal look's programs compile, its field reads the routine and marches the sight
     // maps this view needs, a slice at a time; true while work is left.

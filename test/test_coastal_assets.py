@@ -3,6 +3,7 @@
 from pathlib import Path
 import gzip
 import json
+import re
 import struct
 import unittest
 import os
@@ -10,6 +11,7 @@ import os
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path(os.environ.get("COASTAL_MODELS_ROOT", ROOT / "assets/models/home")).resolve()
 MANIFEST = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
+FIRST_SCENE = json.loads((ROOT / "test/fixtures/first-scene-transfer.json").read_text(encoding="utf-8"))
 
 
 def asset_path(name):
@@ -144,7 +146,11 @@ class CoastalAssetsTest(unittest.TestCase):
                 data = data.replace(b"\r\n", b"\n")
             return len(gzip.compress(data, compresslevel=6))
 
-        runtime = list((ROOT / "assets/js/home-scene").glob("*.mjs"))
+        # The scene modules the first picture never fetches (research, lab tools, places reached after
+        # the first frame, looks other than the opening one) are listed in the fixture and left out
+        # here and in its credit; test_later_scene_modules_stay_out_of_the_first_picture guards them.
+        later = set(FIRST_SCENE["laterSceneModules"]["modules"])
+        runtime = [p for p in (ROOT / "assets/js/home-scene").glob("*.mjs") if p.name not in later]
         runtime += list((ROOT / "assets/js/vendor/three-r164").rglob("*.js"))
         runtime += [
             ROOT / "assets/js/three.module.min.js",
@@ -194,11 +200,30 @@ class CoastalAssetsTest(unittest.TestCase):
         # Pages serves each scene module after the site's Terser step (_plugins/site_module_assets.rb),
         # not the source counted above. The credit is a floor on that saving, not an estimate:
         # test/site_module_assets_test.rb compiles every module and fails if the real saving is smaller.
-        credit = json.loads((ROOT / "test/fixtures/first-scene-transfer.json").read_text(encoding="utf-8"))[
-            "compiledSceneModuleCreditBytes"
-        ]
+        credit = FIRST_SCENE["compiledSceneModuleCreditBytes"]
         self.assertGreater(credit, 0)
         self.assertLess(base + all_rooms + largest_actor + largest_startup_details + defaults + auxiliary - credit, 4 * 1024 * 1024)
+
+    def test_later_scene_modules_stay_out_of_the_first_picture(self):
+        # A module the budget leaves out must exist and must not be reached by a static import from
+        # controller.mjs: such a module is fetched before the first frame whatever the scene does.
+        # (A dynamic import() or a worker is fetched when the code asks; the fixture says when.)
+        scene = ROOT / "assets/js/home-scene"
+        later = set(FIRST_SCENE["laterSceneModules"]["modules"])
+        for name in later:
+            self.assertTrue((scene / name).is_file(), name)
+        specifier = re.compile(r"(?:^|[\s;])(?:import|export)\s+(?:[^'\";]*?\sfrom\s+)?[\"']([^\"']+)[\"']", re.M)
+        seen, pending = set(), [scene / "controller.mjs"]
+        while pending:
+            path = pending.pop().resolve()
+            if path in seen or path.suffix != ".mjs":
+                continue
+            seen.add(path)
+            text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+            text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+            pending += [path.parent / m.split("?")[0] for m in specifier.findall(text) if m.startswith(".")]
+        self.assertIn((scene / "print-look.mjs").resolve(), seen)
+        self.assertEqual({p.name for p in seen if p.parent == scene.resolve()} & later, set())
 
     def test_mesh_compression_is_shipped_and_has_a_local_decoder(self):
         for entry in MANIFEST["rooms"] + MANIFEST["avatars"]:

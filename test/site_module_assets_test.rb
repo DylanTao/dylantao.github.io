@@ -38,9 +38,12 @@ class SiteModuleAssetsTest < Minitest::Test
   # first-scene transfer. Compile every scene module with the build's own compiler so the credit
   # can never exceed what Pages actually saves.
   def test_compiled_scene_modules_save_at_least_the_first_scene_credit
-    credit = JSON.parse(File.read(File.expand_path("fixtures/first-scene-transfer.json", __dir__)))["compiledSceneModuleCreditBytes"]
+    fixture = JSON.parse(File.read(File.expand_path("fixtures/first-scene-transfer.json", __dir__)))
+    credit = fixture["compiledSceneModuleCreditBytes"]
     transfer = ->(bytes) { Zlib.gzip(bytes, level: 6).bytesize }
-    paths = Dir[File.expand_path("../assets/js/home-scene/*.mjs", __dir__)]
+    # Only the modules the budget counts: those the first picture never fetches are left out of both.
+    later = fixture.dig("laterSceneModules", "modules").keys
+    paths = Dir[File.expand_path("../assets/js/home-scene/*.mjs", __dir__)].reject { |path| later.include?(File.basename(path)) }
     refute_empty paths
     source = compiled = 0
     paths.each do |path|
