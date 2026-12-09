@@ -135,6 +135,7 @@ Each step has one message you can send your agent as it is. Copy it, fill in the
     <span class="pg-browser-bar" aria-hidden="true"><span class="pg-browser-dots"><span></span><span></span><span></span></span><span class="pg-browser-address">Your agent</span></span>
     <div class="pg-panel-page">
       <p class="pg-bubble is-you">I want to build a personal portfolio website and publish it for free with GitHub Pages. Go one step at a time.</p>
+      <p class="pg-bubble-who">An example reply</p>
       <p class="pg-bubble is-agent">Happy to. First, make a free GitHub account. Tell me when it is done.</p>
     </div>
   </div>
@@ -265,19 +266,19 @@ Jakob Nielsen [makes the point about that last depth well](https://www.linkedin.
 <figure class="pg-depths reading-full">
   <ol class="pg-depths-row">
     <li>
-      <img src="{{ '/assets/img/portfolio-post/read-5-seconds.webp' | relative_url }}" width="2200" height="1150" loading="lazy" data-zoomable alt="The top of Sirui's homepage: the line Making AI tools that sharpen design judgment, a short paragraph, three buttons, and his portrait.">
+      <a class="pg-depths-open" href="{{ '/assets/img/portfolio-post/read-5-seconds.webp' | relative_url }}"><img src="{{ '/assets/img/portfolio-post/read-5-seconds.webp' | relative_url }}" width="2200" height="1150" loading="lazy" data-zoomable alt="The top of Sirui's homepage: the line Making AI tools that sharpen design judgment, a short paragraph, three buttons, and his portrait."></a>
       <p><b>5 seconds.</b> Who you are, what you make, and what you care about, in one line and one picture. Mine says I make AI tools that sharpen design judgment.</p>
     </li>
     <li>
-      <img src="{{ '/assets/img/portfolio-post/read-30-seconds.webp' | relative_url }}" width="2072" height="1226" loading="lazy" data-zoomable alt="Further down the homepage, Papers worth opening first: DesignWeaver and HotSpot, each with a picture, its title, its authors and one line on when it helps.">
+      <a class="pg-depths-open" href="{{ '/assets/img/portfolio-post/read-30-seconds.webp' | relative_url }}"><img src="{{ '/assets/img/portfolio-post/read-30-seconds.webp' | relative_url }}" width="2072" height="1226" loading="lazy" data-zoomable alt="Further down the homepage, Papers worth opening first: DesignWeaver and HotSpot, each with a picture, its title, its authors and one line on when it helps."></a>
       <p><b>30 seconds.</b> Two or three projects, each with a picture and a line on what it lets someone do. Your best work, not all of it.</p>
     </li>
     <li>
-      <img src="{{ '/assets/img/portfolio-post/read-5-minutes.webp' | relative_url }}" width="2200" height="1100" loading="lazy" data-zoomable alt="Inside the DesignWeaver case study, A decision in the interface: the tool's screen, with its prompt box, dimension tags and image gallery, beside three short notes on what was chosen and why.">
+      <a class="pg-depths-open" href="{{ '/assets/img/portfolio-post/read-5-minutes.webp' | relative_url }}"><img src="{{ '/assets/img/portfolio-post/read-5-minutes.webp' | relative_url }}" width="2200" height="1100" loading="lazy" data-zoomable alt="Inside the DesignWeaver case study, A decision in the interface: the tool's screen, with its prompt box, dimension tags and image gallery, beside three short notes on what was chosen and why."></a>
       <p><b>5 minutes.</b> One project opened up: the problem, what you tried, what you chose and why, and what happened.</p>
     </li>
   </ol>
-  <figcaption markdown="span"><b>Figure 3.</b> My own site, read three ways (captured December 8, 2026). Everyone gets the top.[^nielsen-time] The careful reader decides at the bottom.<span data-pg-zoom-hint hidden> Click a picture, or press Enter on it, to see it whole.</span></figcaption>
+  <figcaption markdown="span"><b>Figure 3.</b> My own site, read three ways (captured December 8, 2026). Everyone gets the top.[^nielsen-time] The careful reader decides at the bottom.<span data-pg-zoom-hint> Click a picture, or press Enter on it, to see it whole.</span></figcaption>
 </figure>
 
 Don Norman has a test for a door: you should be able to tell how to open it without a sign.[^norman] (It is in _The Design of Everyday Things_, the Yellow Book. [Mine is signed]({{ '/blog/2026/don-norman-design-lab-talk/' | relative_url }}).) A homepage has the same test. Can a stranger tell what you make without opening the About page? If they cannot, do not add a sign. Fix the door.

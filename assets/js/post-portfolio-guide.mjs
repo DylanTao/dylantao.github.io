@@ -121,24 +121,20 @@ function setupCopy(root, clipboard) {
   });
 }
 
-// Figure 3's captures open whole with the site's own image zoom (medium-zoom, loaded by the layout).
-// It answers clicks only, so each picture also becomes a button that Enter or Space opens, and focus
-// comes back to it when the zoom closes. Without the zoom script nothing here changes.
+// Figure 3's captures are plain links to the full pictures, so they open without scripts. With the
+// site's own image zoom (medium-zoom, loaded by the layout) a click or Enter opens the picture over the
+// page instead, and focus comes back to its link when the zoom closes.
 function setupZoom(root) {
-  const pictures = [...root.querySelectorAll(".pg-depths img[data-zoomable]")];
-  if (!pictures.length || typeof window.mediumZoom !== "function") return;
-  pictures.forEach((img) => {
-    img.tabIndex = 0;
-    img.setAttribute("role", "button");
-    img.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
+  const links = [...root.querySelectorAll(".pg-depths a.pg-depths-open")];
+  if (!links.length || typeof window.mediumZoom !== "function") return;
+  links.forEach((link) => {
+    const img = link.querySelector("img[data-zoomable]");
+    if (!img) return;
+    link.addEventListener("click", (event) => {
       event.preventDefault();
-      img.click();
+      if (event.target === link) img.click();
     });
-    img.addEventListener("medium-zoom:closed", () => img.focus({ preventScroll: true }));
-  });
-  root.querySelectorAll("[data-pg-zoom-hint]").forEach((node) => {
-    node.hidden = false;
+    img.addEventListener("medium-zoom:closed", () => link.focus({ preventScroll: true }));
   });
 }
 

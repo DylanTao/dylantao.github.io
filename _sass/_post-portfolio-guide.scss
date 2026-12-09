@@ -965,11 +965,6 @@ $pg-line: color-mix(in srgb, var(--global-text-color) 62%, transparent);
     border: 1px solid var(--md-lite-card-border, var(--global-divider-color));
     border-radius: var(--md-lite-radius-sm, 0.45rem);
     cursor: zoom-in;
-
-    &:focus-visible {
-      outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
-      outline-offset: 3px;
-    }
   }
 
   p {
@@ -1247,4 +1242,23 @@ html[data-motion="paused"] {
 // At night the daytime captures are dimmed a little, so they do not glare off the dark page.
 html[data-theme="dark"] .pg-depths-row img {
   filter: brightness(0.86);
+}
+
+// Step 1: the agent's reply is an example of what comes back, and says so.
+.blog-post .post-content .pg-bubble-who {
+  align-self: flex-start;
+  margin: 0.15rem 0 -0.35rem;
+  color: var(--global-text-color-light);
+  font-size: var(--type-label);
+}
+
+// Figure 3: each capture is a link to the full picture, so it opens without scripts.
+.pg-depths-open {
+  display: block;
+  border-radius: var(--md-lite-radius-sm, 0.45rem);
+
+  &:focus-visible {
+    outline: var(--md-lite-focus-ring, 2px solid var(--global-theme-color));
+    outline-offset: 3px;
+  }
 }

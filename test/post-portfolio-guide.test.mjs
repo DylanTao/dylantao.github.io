@@ -133,3 +133,9 @@ test("posts whose description reads as a label do not show it as a deck", () => 
     assert.match(text.split(/^---\s*$/m)[1], /^deck: false$/m, name);
   }
 });
+
+test("Figure 3's captures open as plain links, and step 1's reply says it is an example", () => {
+  const post = readFileSync(new URL("../_posts/2026-12-07-build-your-portfolio-website.md", import.meta.url), "utf8");
+  assert.equal((post.match(/<a class="pg-depths-open" href=/g) || []).length, 3);
+  assert.match(post, /An example reply/);
+});
