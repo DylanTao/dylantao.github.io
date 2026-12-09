@@ -4049,7 +4049,13 @@ test("coastal home: the lifted roof's seats print as one cut tone, only while th
   await capture(testInfo, "section-cut-tone-night", PNG.sync.write(nightCut));
   expect(seats / (nightCut.data.length / 4), "the cut is a visible share of the night view").toBeGreaterThan(0.01);
   expect(lifted / seats, "the cut keeps a tone at night").toBeGreaterThan(0.03);
-  expect(lifted / seats, "and stays darker than the lit rooms").toBeLessThan(0.3);
+  // Mean luma of the night cut, measured December 8, 2026 (UTC build, CI clock variables): before the
+  // twilight light (d5e2e42c2) 0.206 at 1280, 0.202 at 1440, 0.194 at 768, 0.252 at 390; after it, whose night
+  // exposure lifts the cut's stone, 0.245, 0.247, 0.216 and 0.307 here and 0.309 at 1280 on CI. The
+  // lit rooms reach 0.996. The limit keeps the cut well under the rooms with room for the renderer.
+  // The build machine read 0.064 above this PC at 1280 (0.309 against 0.245), and the 390 case (0.307 here) has not
+  // run there yet because an earlier case in the same file failed first; 0.45 is still under half of the lit rooms' 0.996.
+  expect(lifted / seats, "and stays darker than the lit rooms").toBeLessThan(0.45);
   expect(brightest).toBeGreaterThan(0.6);
 
   // Outside, the roof is on: nothing is marked and nothing extra is drawn.
