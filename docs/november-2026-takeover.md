@@ -312,6 +312,10 @@ So he does not have to say it twice. Dated; newest last. The list above says whe
 
 - **December 8, 7:55 PM, a click** on the next-step box that asked “Which face for each look?” (buttons “Use your picks” and “I'll choose”): “Use your picks”. Recorded under L7 in [todo.md](todo.md).
 
+- **December 8, 8:15 PM, typed:** “what quote?”, about the question “The book quotes your December 6 words about the stair hall. Keep the quote?”
+
+- **December 8, 8:17 PM:** shown the book's tidied version beside his original from the December 6 walk-through, he answered “Keep it”. The quote stays on the book's stair hall spread exactly as it is; this approves that one quote only (N5 in [todo.md](todo.md)).
+
 ## Sixth round (November 15 to 16)
 
 Sirui judged the cartoon's colour ("lame, not vivid and boring") and the sound ("okish", minor places, backlog), asked for Tzu-Mao Li's novelty slides in a blog post, and set a new bar with outside references and a direction for music. His words are in the section above; the references are in the notebook card "The bar, November 15".
