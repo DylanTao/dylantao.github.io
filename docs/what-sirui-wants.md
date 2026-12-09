@@ -8,7 +8,7 @@ It is a distillation. The source is his own words, kept in full and in order in 
 
 His own place on the web: a researcher's pages (papers, projects, writing, a CV) and, behind the portrait, a 3D home on the La Jolla cliffs that follows his day. The hero says "Welcome to Sirui's crib." It is a place to visit, not a pitch. Other people's work that set the bar is in [creative-direction.md](creative-direction.md).
 
-## What he wants, in fourteen lines
+## What he wants, in seventeen lines
 
 Each line has his words, then a question to ask of any picture, sound or build before it is shown to him.
 
@@ -68,6 +68,18 @@ _Ask:_ what is the one thing this section is about? What can go?
 "be fun and record todos and notes as you go along" (November 13). "you are sorta like an auto-evolving agent of sirui's creative ideas" (November 13). "you can runs these self-critique since liek i did for you" (November 20). "finish both the new list and old improvements, and clsoe them one by one ... if you found more to fix, just keep fixing ... keep them as notes so if not fixed well, later better models also know where to look at and improve" (December 7).
 _Ask:_ did you critique your own work the way he would before showing it? Is what you tried, including what failed, written where the next model will find it ([todo.md](todo.md))?
 
+**15. Warm light, because it is a home.**
+"in general, I like a bit of warm lighting to the tone because the home is a bit more homey" (December 8).
+_Ask:_ does this room feel like a lived-in home at that hour, warm where people sit, or like a showroom? Warm is the tone of the light, not an orange filter over the picture.
+
+**16. Delight that is rare and quiet.**
+Of a cat that now and then plays behind the page's glass: "It's almost like an Easter egg that when you visit my website often enough, there will be these cool interactions", and it should "not really be too distracting, kind of very subtle" (December 8).
+_Ask:_ does this surprise reward someone who comes back, without getting in the way of someone who came to read? Would it still be welcome the tenth time?
+
+**17. No teleports.**
+Of Duh: "sudden teleportation just feels kind of weird"; instead "it can roll around or like fast walks there or fast jogs there in kind of funny, exaggerated animated motion" (December 8).
+_Ask:_ between any two places, does the character travel in a way the eye can follow, or vanish here and appear there?
+
 ## How he gives feedback, and how to read it
 
 - **Screenshots with short, blunt notes.** He names what is wrong ("ugly", "off", "weird", "too dark") and seldom the fix. The fix is the model's job, and he expects the reason behind the fault to be found, not the symptom patched.
@@ -81,7 +93,7 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 ## The loop to run before showing him anything
 
 1. Look at the real thing as a visitor: in the browser, at his hour and at noon, in the look in question, at 1440 and at 390 wide. The site follows La Jolla's sun, so a capture taken at night is the evening palette unless the hour is forced.
-2. Go down the fourteen questions above. Write one line for each that fails.
+2. Go down the seventeen questions above. Write one line for each that fails.
 3. Name the worst thing in your own picture. Fix it. Repeat until the worst thing is small.
 4. Put the picture beside what it claims to be: a reference he set, a photo of the real object, or the medium itself.
 5. Vary one thing before concluding: the width, the hour, the look, the state.
@@ -123,6 +135,7 @@ _Ask:_ did you critique your own work the way he would before showing it? Is wha
 | December 7  | Graphite noir as first built: too many kinds of mark at once                                              | "a bit too busy and jarring", "a bit too messy"                                           |
 | December 7  | An ask that is written down and then not built (the illustration look, Crafts)                            | "don't forget stuff"                                                                      |
 | December 8  | The portfolio post after its first rewrite: one long grey column, a half-blank first figure, flat telling | "FEEL Like layout content storytelling, can be bettter here, learn from great don norman" |
+| December 8  | Duh jumping from one spot to another in a single frame                                                    | "sudden teleportation just feels kind of weird"                                           |
 
 ## What he has liked
 

@@ -49,6 +49,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 7 to 8   | [Graphite noir, polished in two rounds](../looks/2026-12-08-graphite-noir-polish/README.md)    | A scale of greys with one job a step; at night the 3D home in chalk on the page's black paper.                   |
 | Dec 8        | [Silkscreen, the seventh look](../looks/2026-12-08-silkscreen/README.md)                       | The house and the pages as a screen print: flat inks for each hour, paper left bare, a dark page at night.       |
 | Dec 8        | [Duh's own life](../looks/2026-12-08-duh-life/README.md)                                       | Pieces he plays by himself, the music, learning from throws, and a temperament per look.                         |
+| Dec 8 to 9   | [Duh, round two: where he rests on a phone](../looks/2026-12-08-duh-life/round2/README.md)     | Covering nothing, or a peek from the bottom edge; no page measure inside a piece; a stage for each piece.        |
+| Dec 8 to 9   | [Room in the first-scene budget](../looks/2026-12-08-first-scene-room/README.md)               | Sixteen modules the first picture never fetches leave its count; the opening picture unchanged; 60 KB of room.   |
 
 ## What to keep from a job, where it goes, how it is named
 
