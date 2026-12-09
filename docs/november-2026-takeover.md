@@ -306,6 +306,12 @@ So he does not have to say it twice. Dated; newest last. The list above says whe
 
 - **December 8, late afternoon (recorded by the integrator, not his words):** round two of the portfolio post is merged (`6000d4d40`): it shows before it tells, the way he asked it to learn from Don Norman, and every post now opens with one sentence under its title (N2 in [todo.md](todo.md)). The title, a real moment for the why, and three lines written in his voice wait for him. The three visual cases that failed on the build machine are fixed in the tests (F16), and framing round two is merged: the whiskey card shows him whole by the fire, and no time-of-day stop is lit in the small hours (F17, F18). A new question is on the waiting list: whether the CV should give HotSpot its published title (Q17).
 
+- **December 8, 6:47 PM, a click** on the next-step box that asked “Everything you asked for today is live. Start Duh's next round now, or pause here?”: “Start Duh's round”.
+
+- **December 8, 6:52 PM, typed:** “keep moving on with all the todos”. The director's reading (the director's, not his words): every parked row is un-parked, and pacing is not to be asked again.
+
+- **December 8, 7:55 PM, a click** on the next-step box that asked “Which face for each look?” (buttons “Use your picks” and “I'll choose”): “Use your picks”. Recorded under L7 in [todo.md](todo.md).
+
 ## Sixth round (November 15 to 16)
 
 Sirui judged the cartoon's colour ("lame, not vivid and boring") and the sound ("okish", minor places, backlog), asked for Tzu-Mao Li's novelty slides in a blog post, and set a new bar with outside references and a direction for music. His words are in the section above; the references are in the notebook card "The bar, November 15".
