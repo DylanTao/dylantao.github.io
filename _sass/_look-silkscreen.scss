@@ -472,6 +472,11 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
   .theme-stops .theme-option[data-theme-mode-option].is-active {
     background: var(--silk-type);
     color: var(--silk-ground);
+    // The hour's sign and name set their own ink elsewhere; on the ink block they take the paper
+    // (until December 8 the chosen hour was ink on ink by day, so it read as a blank block).
+    :not(.sr-only) {
+      color: inherit;
+    }
   }
   .coastal-look-window {
     clip-path: none;
