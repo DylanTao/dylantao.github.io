@@ -4,6 +4,7 @@ import {
   MODE_MINUTE,
   formatMinute,
   isNight,
+  litStop,
   minuteToPoint,
   modeForMinute,
   modeLabel,
@@ -61,5 +62,20 @@ test("the name of the part of the day agrees with the hour shown (F5)", () => {
     const label = modeLabel(modeForMinute(minute), minute);
     if (minute < 720) assert.notEqual(label, "Evening", `minute ${minute}`);
     if (minute >= 720) assert.notEqual(label, "Morning", `minute ${minute}`);
+  }
+});
+
+test("no stop is lit when the name shown is not a stop's: Night, Before dawn", () => {
+  assert.equal(litStop("evening", 308), null);
+  assert.equal(litStop("evening", 30), null);
+  assert.equal(litStop("evening", 1330), null);
+  assert.equal(litStop("evening", 1290), "evening");
+  assert.equal(litStop("noon", 750), "noon");
+  for (let minute = 0; minute < 1440; minute++) {
+    const mode = modeForMinute(minute),
+      lit = litStop(mode, minute);
+    // A lit stop always names what the panel says; an unlit one leaves the name to the clock.
+    if (lit) assert.equal(modeLabel(mode, minute), modeLabel(lit), `minute ${minute}`);
+    else assert.ok(minute >= 1320 || minute < 300, `minute ${minute}`);
   }
 });

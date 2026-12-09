@@ -12,6 +12,7 @@ import {
   GEOMETRY,
   formatMinute,
   isNight,
+  litStop,
   minuteOfDate,
   minuteToPoint,
   modeForMinute,
@@ -20,7 +21,7 @@ import {
   pointToMinute,
   skyColor,
   wrapMinute,
-} from "./sun-arc-math.mjs?v=sun-label-20261208";
+} from "./sun-arc-math.mjs?v=sun-stop-20261208";
 
 const STORAGE_KEY = "site-time";
 const root = document.documentElement;
@@ -70,6 +71,7 @@ function paint() {
   root.style.setProperty("--site-sun-x", `${(8 + across * 84).toFixed(1)}%`);
   const mode = modeForMinute(minute, day),
     label = modeLabel(mode, minute),
+    lit = litStop(mode, minute),
     time = formatMinute(minute),
     night = isNight(minute, day),
     following = previewMinute === null && storage.get("theme-manual") !== "true";
@@ -84,6 +86,13 @@ function paint() {
     control.querySelector("[data-sun-label]").textContent = label;
     control.querySelector("[data-sun-time]").textContent = following ? `${time} · now` : time;
     control.querySelector("[data-sun-now]").setAttribute("aria-pressed", String(following));
+    // theme.js lights the theme's stop; at night and before dawn no stop is the name shown.
+    for (const option of control.querySelectorAll("[data-theme-mode-option]")) {
+      const on = option.dataset.themeModeOption === lit;
+      option.classList.toggle("is-active", on);
+      option.setAttribute("aria-selected", String(on));
+    }
+    control.querySelector("[data-theme-stop-indicator]")?.toggleAttribute("hidden", !lit);
     const motion = control.querySelector("[data-motion-toggle]");
     motion?.setAttribute("aria-checked", String(Boolean(window.siteMotion?.paused)));
   }

@@ -57,6 +57,9 @@ export function modeLabel(mode, minute) {
   return MODE_LABEL[mode] || "Noon";
 }
 
+// The stop lit in the panel: none when the name shown is not a stop's (Night, Before dawn).
+export const litStop = (mode, minute) => (modeLabel(mode, minute) === (MODE_LABEL[mode] || "Noon") ? mode : null);
+
 export const isNight = (minute, day) => {
   const m = wrapMinute(minute);
   return day ? m < day.start || m >= day.end : m < DAY_START || m >= DAY_END;

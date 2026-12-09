@@ -854,7 +854,9 @@ let updateThemeToggleUI = (themeSetting = determineThemeSetting()) => {
   });
 
   options.forEach((option) => {
-    const isSelected = option.getAttribute("data-theme-mode-option") === mode;
+    // The sun arc (sun-arc.mjs) hides the indicator at night and before dawn, when no stop is the name shown.
+    const unlit = option.parentElement?.querySelector("[data-theme-stop-indicator]")?.hidden;
+    const isSelected = !unlit && option.getAttribute("data-theme-mode-option") === mode;
     option.classList.toggle("is-active", isSelected);
     option.setAttribute("aria-selected", isSelected ? "true" : "false");
   });
