@@ -342,7 +342,7 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _layouts/post.liquid
     upstream_sha256: b70376c20e97692e319650efd8db6e224439f4ea3257bc32a04b3299d54ad94b
-    local_sha256: 21064528597b5cba6b8d324df74740284dddfe64bea70fae822360bfaf64722e
+    local_sha256: aef45ee9a123991ea03277e4e563fb5bd294cd1d2dc1f6185589be3352c4dabe
     acknowledged_at: "2026-12-08"
   _layouts/profiles.liquid:
     owner: al_folio_core
