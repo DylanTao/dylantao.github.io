@@ -50,7 +50,7 @@ export const HOUR_SHOTS = {
     room: "library",
     caption: "A whiskey by the fire",
     wide: shot([-10.5, 1.5, 0.6], [-10.55, 1.0, 2.9], 52),
-    tall: shot([-9.2, 1.55, 1.3], [-11.2, 0.8, 2.95], 64),
+    tall: shot([-9.2, 1.55, 1.3], [-11.4, 0.8, 2.9], 68),
   },
   // Asleep: not in his bed but the house he sleeps in, from the water at a respectful distance, its
   // upper floor where the bedroom is (at night a few lamps, in the morning the sun on the cliff).

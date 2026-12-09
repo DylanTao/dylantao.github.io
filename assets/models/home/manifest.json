@@ -1083,7 +1083,16 @@
       "clip": "drink",
       "prop": "evening",
       "minute": 1320,
-      "whiskeyStation": "study-whiskey-lounge"
+      "whiskeyStation": "study-whiskey-lounge",
+      "view": {
+        "room": "library",
+        "target": [-10.6, 0.95, 2.75],
+        "yaw": 3.12,
+        "pitch": 0.22,
+        "radius": 2.7,
+        "fov": 52,
+        "envelope": { "yaw": [2.75, 3.45], "pitch": [0.05, 0.6], "radius": [1.6, 3.6] }
+      }
     },
     "coding": {
       "label": "One more idea…",

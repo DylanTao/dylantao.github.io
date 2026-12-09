@@ -2606,12 +2606,18 @@ export function createCoastalHome(container, records, artifacts) {
   // the orbit instead of a hand-set arc. Every room gets this, including ones added later; a room
   // can bound it with camera.explore ({ yaw, pitch, radius }).
   const exploringEnvelopes = new WeakMap();
+  const activityView = (id) => {
+    const view = id === routine?.room && config.activities[routine.id]?.view;
+    return view && (view.room ?? id) === id ? view : null;
+  };
   // `orbitYaw` and `orbitPitch` say which orbit the envelope is for: the requested one by default,
   // or the shown, still-settling one (the whole-house view's limits depend on where the orbit is).
   function cameraEnvelope(orbitYaw = yaw, orbitPitch = pitch) {
     if (labFreeCamera) return null;
     if (animalFocus) return wildlifeEnvelope(animalFocus.radius);
     if (currentRoom === "gym" && routine?.sequence === "cardio") return cardioEnvelope;
+    const own = activityView(currentRoom)?.envelope;
+    if (own) return own;
     const authored = envelopeFor(config, currentRoom);
     if (!authored) return authored;
     let envelope = nearerEnvelopes.get(authored);
@@ -3036,9 +3042,10 @@ export function createCoastalHome(container, records, artifacts) {
       yaw = room.camera?.yaw ?? 0.65;
       pitch = room.camera?.pitch ?? 0.24;
       desiredFov = room.camera?.fov ?? 38;
-      // An activity's own view frames him where the room's would not (a cardio station, the coffee walk).
-      if (id === routine?.room && config.activities[routine.id]?.view) {
-        const view = config.activities[routine.id].view;
+      // An activity's own view frames him where the room's would not (a cardio station, the coffee walk,
+      // a whiskey by the library fire): in its room, or in the one it names.
+      const view = activityView(id);
+      if (view) {
         desiredTarget.fromArray(view.target);
         yaw = view.yaw;
         pitch = view.pitch;
