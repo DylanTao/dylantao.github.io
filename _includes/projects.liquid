@@ -186,46 +186,67 @@
   {% assign project_deck_id = project_file_slug | prepend: 'deck-' %}
   {% capture project_deck_label %}{% if project_deck_record %}{{ project_deck_experiments }} experiments{% elsif project_deck_size == 1 %}{{ project_deck_kids.first.title }}{% else %}{{ project_deck_size }} inside{% endif %}{% endcapture %}
   <article
-    class="project-card{% if project_deck_size > 0 %} project-deck{% if include.deck_feature %} project-deck--feature{% endif %}{% endif %}{% if project_wide_media %} project-card--wide-media{% endif %}"
+    class="project-card{% if project_deck_size > 0 %} project-deck{% if include.deck_feature %} project-deck--feature{% endif %}{% if project_deck_record %} project-deck--record{% endif %}{% endif %}{% if project_wide_media %} project-card--wide-media{% endif %}"
     data-project-card
     data-entry
     {% if project_deck_size > 0 %}
       data-project-deck="{{ project_file_slug }}" data-project-deck-size="{{ project_deck_size }}" id="{{ project_deck_id }}"
     {% endif %}
     {% if include.deck_parent %}
-      data-project-deck-parent="{{ include.deck_parent }}"
+      data-project-deck-parent="{{ include.deck_parent }}" data-project-card-slug="{{ project_file_slug }}"
     {% endif %}
     {% if project_card_data.accents %}
       style="{{ project_card_style | strip_newlines | strip }}"
     {% endif %}
   >
     {% if project_deck_size > 0 %}
-      {% comment %} The cards inside peek out from under the deck; a feature deck fans a few of them out. {% endcomment %}
-      <div class="project-deck-sheets" aria-hidden="true">
+      {% comment %}
+        The cards under the deck's face (2026-12-09: Sirui could barely see them). Each sheet is a small copy of a card
+        inside, picture and name: at rest the first two show as the stack's offset edges; where the grid leaves free
+        columns beside the deck, the sheets lie spread out there (_sass/_glass.scss), and opening the deck deals them
+        to their places (assets/js/project-decks.mjs). A record deck shows the first experiment of each group; any
+        other deck its first cards, in the order its level lists them.
+      {% endcomment %}
+      {% assign project_deck_sheet_count = 0 %}
+      {% capture project_deck_sheets_markup %}
         {% if project_deck_record %}
-          {% assign project_deck_peeks = '' | split: '' %}
           {% for system in project_deck_record.systems %}
-            {% unless system.index == false %}
-              {% for technique in system.techniques %}
-                {% if technique.thumbnail %}
-                  {% assign project_deck_peeks = project_deck_peeks | push: technique.thumbnail.path %}
-                {% endif %}
-              {% endfor %}
-            {% endunless %}
+            {% if system.index == false or project_deck_sheet_count >= 5 %}
+              {% continue %}
+            {% endif %}
+            {% assign project_deck_peek = null %}
+            {% for technique in system.techniques %}
+              {% if technique.thumbnail and project_deck_peek == null %}
+                {% assign project_deck_peek = technique %}
+              {% endif %}
+            {% endfor %}
+            {% if project_deck_peek %}
+              <span class="project-deck-sheet" style="--sheet-index: {{ project_deck_sheet_count }};" data-project-deck-sheet="{{ system.id }}">
+                <span class="project-deck-sheet-picture project-deck-sheet-picture--cover">
+                  <img src="{{ project_deck_peek.thumbnail.path | relative_url }}" alt="" width="480" height="360" loading="lazy" decoding="async">
+                </span>
+                <span class="project-deck-sheet-name">{{ project_deck_peek.name | smartify }}</span>
+              </span>
+              {% assign project_deck_sheet_count = project_deck_sheet_count | plus: 1 %}
+            {% endif %}
           {% endfor %}
         {% else %}
-          {% assign project_deck_peeks = project_deck_kids | sort: 'debut_date' | reverse | map: 'img' %}
+          {% assign project_deck_peeks = project_deck_kids | sort: 'debut_date' | reverse %}
+          {% for peek in project_deck_peeks limit: 5 %}
+            <span class="project-deck-sheet" style="--sheet-index: {{ forloop.index0 }};" data-project-deck-sheet="{{ peek.slug }}">
+              <span class="project-deck-sheet-picture">
+                {% if peek.img %}
+                  <img src="{% include responsive_variant.liquid path=peek.img width=480 %}" alt="" loading="lazy" decoding="async">
+                {% endif %}
+              </span>
+              <span class="project-deck-sheet-name">{{ peek.title }}</span>
+            </span>
+            {% assign project_deck_sheet_count = forloop.length %}
+          {% endfor %}
         {% endif %}
-        {% assign project_deck_peek_count = 2 %}
-        {% if include.deck_feature %}
-          {% assign project_deck_peek_count = 5 %}
-        {% endif %}
-        {% for peek in project_deck_peeks limit: project_deck_peek_count %}
-          <span
-            class="project-deck-sheet"
-            style="--sheet-index: {{ forloop.index0 }}; --sheet-image: url('{% include responsive_variant.liquid path=peek width=480 %}');"
-          ></span>
-        {% endfor %}
+      {% endcapture %}
+      <div class="project-deck-sheets" aria-hidden="true" data-project-deck-sheets style="--deck-sheet-count: {{ project_deck_sheet_count }};">
+        {{ project_deck_sheets_markup }}
       </div>
     {% endif %}
     {% comment %} A deck's card sizes itself (the h-100 utility is a layered !important that would hold an open banner at the deck's full height). {% endcomment %}
@@ -356,9 +377,16 @@
               </ul>
             </div>
           {% endif %}
-          <span class="project-card-preview-affordance" aria-hidden="true">
+          {% comment %}
+            A deck's button counts what is in its stack, the same number its label gives (the Graphics Lab counts its
+            experiments, not its write-up); the trigger's label says it in words.
+          {% endcomment %}
+          <span class="project-card-preview-affordance{% if project_deck_size > 0 %} project-deck-badge{% endif %}" aria-hidden="true">
             {% if project_deck_size > 0 %}
               {% include icon.liquid name='layers' %}
+              <span class="project-deck-badge-count">
+                {%- if project_deck_record %}{{ project_deck_experiments }}{% else %}{{ project_deck_size }}{% endif -%}
+              </span>
             {% else %}
               {% include icon.liquid name='plus' class='project-card-plus' %}
             {% endif %}

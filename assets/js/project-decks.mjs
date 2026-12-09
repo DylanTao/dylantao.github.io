@@ -8,12 +8,16 @@
 // wide screens, and every deck's face names what it holds.
 //
 // Motion: one clock per change on the site's springs (site-motion.mjs): the opened card travels to
-// the banner on the layout spring and grows out of its old footprint; children fly out of the deck in
-// a ripple ordered by distance, stretch a little as they speed up, squash as they land and settle with
-// the playful spring's bounce; cards leaving fold toward the trail. An interrupted change continues
-// from where everything is. Reduced motion changes level at once.
+// the banner on the layout spring and grows out of its old footprint. Its level is dealt out of the
+// stack (2026-12-09): the cards wait in a pile where the deck lay, the first on top, and leave one after
+// another for their places, whole the whole way, settling with the playful spring's bounce; the cards
+// the deck's hand showed leave from the hand. Closing gathers them back into the stack the other way
+// round. Cards beside an opened deck fold toward the trail. An interrupted change continues from where
+// everything is. Reduced motion changes level at once.
 
 const KEYFRAMES = 30;
+// How many cards of a level are dealt from the stack; the rest, mostly below the fold, fade in after them.
+const DEALT = 12;
 
 // #deck/<slug> -> slug, or null.
 export function parseDeckHash(hash) {
@@ -105,6 +109,30 @@ export function fanFrames(travel, bounce, { x0 = 0, y0 = 0, s0 = 1, r0 = 0, squa
     });
   }
   return frames;
+}
+
+// The deal (2026-12-09: Sirui could not tell a deck was a stack once he opened it). Opening a deck deals its
+// cards out of the stack one after another, and closing gathers them back the other way round. Each card's
+// delay and its place in the pile (z, the first card on top), the whole deal inside `budget` ms however many
+// cards the level holds. Reversed, the last card goes first and the first card is the last back on top.
+export function dealSchedule(count, { stagger = 45, budget = 420, reverse = false } = {}) {
+  if (count <= 0) return [];
+  const step = count > 1 ? Math.min(stagger, budget / (count - 1)) : 0;
+  return Array.from({ length: count }, (_, i) => ({ delay: Math.round((reverse ? count - 1 - i : i) * step), z: count - i }));
+}
+
+// Keyframes for a card gathered back into its stack: from rest toward offset (x1, y1) on `travel`, changing to
+// scale s1, whole until it is nearly there; it fades only in the last 30% of the time, as it slips into the stack.
+export function gatherFrames(travel, { x1 = 0, y1 = 0, s1 = 1 } = {}, count = 18) {
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const p = i / count;
+    const e = i === count ? 1 : travel.ease(p);
+    return {
+      offset: p,
+      transform: `translate(${(x1 * e).toFixed(2)}px, ${(y1 * e).toFixed(2)}px) scale(${(1 + (s1 - 1) * e).toFixed(4)})`,
+      opacity: p <= 0.7 ? 1 : +Math.max(0, 1 - (p - 0.7) / 0.3).toFixed(3),
+    };
+  });
 }
 
 // Keyframes for a card leaving: from rest toward offset (x1, y1), shrinking to s1 and turning to r1,
@@ -327,10 +355,56 @@ function boot(stage) {
     return ghost;
   };
 
+  // A deck's hand: its sheets shown as cards beside it where its row leaves columns free (_sass/_glass.scss),
+  // keyed by the card each stands for. Elsewhere the sheets are only the stack's edges and give no places.
+  const shown = (element) => (element.checkVisibility ? element.checkVisibility() : getComputedStyle(element).display !== "none");
+  const handOf = (deck) => {
+    const hand = new Map();
+    deck?.querySelectorAll(":scope > [data-project-deck-sheets] > [data-project-deck-sheet]").forEach((sheet) => {
+      if (sheet.firstElementChild && shown(sheet.firstElementChild)) {
+        hand.set(sheet.getAttribute("data-project-deck-sheet"), { sheet, rect: sheet.getBoundingClientRect() });
+      }
+    });
+    return hand;
+  };
+  // The card a sheet stands for: a card of the deck's level by its slug, or the first experiment of a lab group.
+  const handCard = (deck, key) => {
+    const level = deck ? childrenOf(deck) : null;
+    if (!level || !key) return null;
+    return (
+      level.querySelector(`:scope > .project-card-grid > [data-project-card-slug="${key}"]`) ||
+      level.querySelector(`[aria-labelledby="lab-deck-${key}"] .lab-deck-item`)
+    );
+  };
+  // The decks of a level that lie with their hands out, and where each hand lies.
+  const handsIn = (deck) => {
+    const hands = new Map();
+    childrenOf(deck)
+      ?.querySelectorAll(":scope > .project-card-grid > [data-project-deck]:not(.is-open)")
+      .forEach((child) => {
+        const sheets = child.querySelector(":scope > [data-project-deck-sheets]");
+        if (sheets && getComputedStyle(sheets).position === "relative") hands.set(child, sheets.getBoundingClientRect());
+      });
+    return hands;
+  };
+  const inDocumentOrder = (a, b) => (a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+
+  // The cards a level deals out, in order. Off screen a card normally skips rendering and stands in at a
+  // guessed height (_sass/_glass.scss), which would send it to the wrong place; the ones dealt are drawn in
+  // full while the level opens, so where they land is where they stay.
+  const dealtCards = (deck) => {
+    const level = deck ? childrenOf(deck) : null;
+    if (!level) return [];
+    return Array.from(level.querySelectorAll(":scope > .project-card-grid > [data-project-card], .lab-deck-item")).slice(0, DEALT);
+  };
+  const markDealt = (cards) => cards.forEach((card) => card.setAttribute("data-project-deck-dealt", ""));
+  const clearDealt = () => stage.querySelectorAll("[data-project-deck-dealt]").forEach((card) => card.removeAttribute("data-project-deck-dealt"));
+
   const settle = () => {
     if (!run) return;
     const finished = run;
     run = null;
+    clearDealt();
     // A follow that already landed ignores this; one cut short leaves the page where it is.
     finished.follow?.cancel();
     finished.animations.forEach((animation) => animation.cancel());
@@ -359,29 +433,64 @@ function boot(stage) {
     const deckRectBefore = opened ? before.get(surfaceOf(opened)) : null;
     const deckRectAfter = closed ? after.get(surfaceOf(closed)) : null;
 
-    // 1. Things leaving fold away as ghosts: into the trail when going down, into their deck going up.
-    const leaving = [...before.keys()].filter((element) => !after.has(element) && stage.contains(element));
+    // 1. Things leaving go as ghosts. Closing a deck gathers its level back into the stack: each card travels
+    //    whole to the deck, or to its own place in the deck's hand, and slips in, the last card first. Going
+    //    down a level, the cards beside the opened deck fold into the trail.
+    const leaving = [...before.keys()].filter((element) => !after.has(element) && stage.contains(element)).sort(inDocumentOrder);
     const parentCrumb = crumbRectIn(after, plan.direction === "down" ? (plan.from.at(-1) ?? "") : "");
-    const foldTarget = (element) => (closed && closed.contains(element) && deckRectAfter ? deckRectAfter : parentCrumb);
+    const handPlaces = new Map();
+    plan.handAfter?.forEach(({ rect }, key) => {
+      const card = handCard(closed, key);
+      if (!card) return;
+      handPlaces.set(card, rect);
+      if (card.matches("[data-project-deck]")) handPlaces.set(surfaceOf(card), rect);
+    });
+    const gathering = closed && deckRectAfter ? leaving.filter((element) => closed.contains(element)) : [];
+    const gatherSchedule = new Map();
+    dealSchedule(gathering.length, { reverse: true, budget: 300 }).forEach((slot, index) => gatherSchedule.set(gathering[index], slot));
     const fragment = document.createDocumentFragment();
-    const folds = [];
+    const ghosts = [];
     leaving.forEach((element, index) => {
       const rect = before.get(element);
       if (!rect?.width || !rect.height) return;
-      folds.push({ ghost: ghostOf(element, rect, stageRect, fragment), rect, target: foldTarget(element), index });
+      ghosts.push({ ghost: ghostOf(element, rect, stageRect, fragment), rect, element, index, gather: gatherSchedule.get(element) });
     });
     // Everything that reads layout is done; from here on the change only writes.
     root.setAttribute("data-project-deck-moving", "");
     placeClose(after.banner);
-    if (folds.length) ghostLayer().append(fragment);
-    folds.forEach(({ ghost, rect, target, index }) => {
+    if (ghosts.length) ghostLayer().append(fragment);
+    ghosts.forEach(({ ghost, rect, element, index, gather }) => {
       const from = center(rect);
-      const to = target ? center(target) : { x: from.x, y: from.y - 40 };
-      const scale = target ? Math.max(0.12, Math.min(0.5, target.width / rect.width)) : 0.6;
-      const frames = foldFrames(gentle, { x1: to.x - from.x, y1: to.y - from.y, s1: scale });
-      const animation = ghost.animate(frames, timing(gentle.duration * 0.7, Math.min(index, 8) * 14, "both"));
+      let animation;
+      if (gather) {
+        const target = handPlaces.get(element) || deckRectAfter;
+        const to = center(target);
+        const s1 = Math.max(0.2, Math.min(1, target.width / rect.width));
+        ghost.style.zIndex = String(gather.z);
+        animation = ghost.animate(gatherFrames(layout, { x1: to.x - from.x, y1: to.y - from.y, s1 }), timing(layout.duration, gather.delay, "both"));
+      } else {
+        const to = parentCrumb ? center(parentCrumb) : { x: from.x, y: from.y - 40 };
+        const scale = parentCrumb ? Math.max(0.12, Math.min(0.5, parentCrumb.width / rect.width)) : 0.6;
+        const frames = foldFrames(gentle, { x1: to.x - from.x, y1: to.y - from.y, s1: scale });
+        animation = ghost.animate(frames, timing(gentle.duration * 0.7, Math.min(index, 8) * 14, "both"));
+      }
       animation.finished.finally(() => ghost.remove());
     });
+    // The closed deck's own sheets wait for what comes back to them: its edges show once its face has landed,
+    // and each card of its hand as its own card arrives.
+    const closedSheets = closed && deckRectAfter ? closed.querySelector(":scope > [data-project-deck-sheets]") : null;
+    if (closedSheets && plan.handAfter?.size) {
+      plan.handAfter.forEach(({ sheet }, key) => {
+        const card = handCard(closed, key);
+        const slot = card && (gatherSchedule.get(card) || gatherSchedule.get(surfaceOf(card)));
+        if (!slot) return;
+        const end = slot.delay + layout.duration;
+        const frames = [{ opacity: 0 }, { opacity: 0, offset: (slot.delay + layout.duration * 0.72) / end }, { opacity: 1 }];
+        current.animations.push(sheet.animate(frames, timing(end)));
+      });
+    } else if (closedSheets) {
+      current.animations.push(closedSheets.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], timing(layout.duration)));
+    }
 
     // 2. Things staying glide from where they were, with the squash of the shared springs.
     const SiteMotion = window.SiteMotion;
@@ -421,6 +530,9 @@ function boot(stage) {
           squash: 0.02,
         });
         current.animations.push(surface.animate(frames, timing(layout.duration)));
+        // Its stack shows once its face is back on it (the closed deck's own is timed in step 1).
+        const sheets = deck !== closed && !deck.classList.contains("is-open") ? deck.querySelector(":scope > [data-project-deck-sheets]") : null;
+        if (sheets) current.animations.push(sheets.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], timing(layout.duration)));
         return;
       }
       const from = center(old);
@@ -451,7 +563,9 @@ function boot(stage) {
           height: `${old.height}px`,
         });
         ghostLayer().append(face);
-        const back = 1 / scale;
+        // Opening, the old face keeps its size while it fades (2026-12-09): grown with the banner, its words
+        // swelled into a blur three times their size over everything else. Closing, the banner's copy shrinks.
+        const back = scale < 1 ? 1 : 1 / scale;
         const fade = remaining.map((k, i) => ({
           offset: i / KEYFRAMES,
           transform: `translate(${(-dx * (1 - k)).toFixed(2)}px, ${(-dy * (1 - k)).toFixed(2)}px) scale(${(1 + (back - 1) * (1 - k)).toFixed(4)})`,
@@ -462,31 +576,81 @@ function boot(stage) {
       }
     });
 
-    // 4. Things arriving: children fly out of the deck that opened, in a ripple from it; anything else
-    //    that appears (a level coming back from the trail) unfolds from the trail.
-    const arriving = [...after.keys()].filter((element) => !before.has(element) && stage.contains(element) && !element.matches(".card"));
-    const origin = deckRectBefore
-      ? center(deckRectBefore)
-      : (() => {
-          const crumb = crumbRectIn(after, plan.to.at(-1) ?? "");
-          return crumb ? center(crumb) : null;
-        })();
-    if (origin) {
-      const rects = arriving.map((element) => after.get(element));
-      const delays = SiteMotion.rippleDelays(rects.map(center), origin, { speed: 7, maxDelay: 140 });
-      arriving.forEach((element, index) => {
-        const rect = rects[index];
-        if (!rect?.width || !rect.height) return;
-        const c = center(rect);
-        const fit = deckRectBefore ? Math.min(deckRectBefore.width / rect.width, deckRectBefore.height / rect.height) * 0.62 : 0.35;
-        const frames = fanFrames(layout, playful, {
-          x0: origin.x - c.x,
-          y0: origin.y - c.y,
-          s0: Math.max(0.18, Math.min(0.9, fit)),
-          squash: 0,
-        });
-        current.animations.push(element.animate(frames, timing(layout.duration, delays[index])));
+    // 4. Things arriving. Opening a deck deals its level out of the stack: the cards wait in a pile where the
+    //    deck lay, the first card on top, and leave one after another for their places, whole the whole way;
+    //    the cards its hand showed leave from the hand. On a phone the level is one row, so the pile sits at
+    //    the row's first place and the cards deal along it. A deck in the level comes with its stack (the
+    //    article moves, not only its face), and a hand of its own slides out from under its face once it has
+    //    landed. Anything else that appears (a level coming back from the trail) unfolds from the trail.
+    const arrivingRects = new Map();
+    after.forEach((rect, element) => {
+      if (before.has(element) || !stage.contains(element)) return;
+      if (!element.matches(".card")) {
+        arrivingRects.set(element, rect);
+        return;
+      }
+      // A deck that was open before comes back out of its crumb (step 3).
+      const deck = element.parentElement;
+      if (deck?.matches("[data-project-deck]") && !deck.classList.contains("is-open") && !plan.from.includes(deck.dataset.projectDeck)) {
+        arrivingRects.set(deck, rect);
+      }
+    });
+    const arriving = [...arrivingRects.keys()].sort(inDocumentOrder);
+    if (opened && deckRectBefore && plan.direction === "down") {
+      const handFrom = new Map();
+      plan.handBefore?.forEach(({ rect }, key) => {
+        const card = handCard(opened, key);
+        if (card) handFrom.set(card, rect);
       });
+      const row = phone.matches ? childrenOf(opened)?.querySelector(":scope > .project-card-grid") : null;
+      const firstInRow = row ? arriving.find((element) => element.parentElement === row) : null;
+      const pile = firstInRow ? arrivingRects.get(firstInRow) : deckRectBefore;
+      const dealt = new Set(plan.dealt);
+      const dealing = arriving.filter((element) => dealt.has(element));
+      const schedule = dealSchedule(dealing.length);
+      // The cards after the deal appear in their places once it is done.
+      const fadeAt = (schedule.at(-1)?.delay || 0) + layout.duration * 0.5;
+      arriving
+        .filter((element) => !dealt.has(element))
+        .forEach((element) => current.animations.push(element.animate([{ opacity: 0 }, { opacity: 1 }], timing(220, fadeAt))));
+      dealing.forEach((element, index) => {
+        const rect = arrivingRects.get(element);
+        if (!rect?.width || !rect.height) return;
+        const from = handFrom.get(element) || pile;
+        const s0 = from === pile ? Math.min(1, pile.width / rect.width) * 0.96 : Math.max(0.3, Math.min(1.3, from.width / rect.width));
+        const o = center(from);
+        const c = center(rect);
+        const { delay, z } = schedule[index];
+        const frames = fanFrames(layout, playful, { x0: o.x - c.x, y0: o.y - c.y, s0, squash: 0.02, fade: false }).map((frame) => ({
+          ...frame,
+          zIndex: String(z),
+        }));
+        current.animations.push(element.animate(frames, timing(layout.duration, delay)));
+        const hand = plan.childHands?.get(element);
+        const sheets = hand ? element.querySelector(":scope > [data-project-deck-sheets]") : null;
+        if (sheets) {
+          const dx = c.x - (hand.left + hand.width / 2);
+          const dy = c.y - (hand.top + hand.height / 2);
+          const slide = SiteMotion.springSamples(layout, 1, 0, layout.duration, KEYFRAMES).map((k) => ({
+            transform: `translate(${(dx * k).toFixed(2)}px, ${(dy * k).toFixed(2)}px)`,
+          }));
+          current.animations.push(sheets.animate(slide, timing(layout.duration, delay + layout.duration * 0.45)));
+        }
+      });
+    } else {
+      const crumb = crumbRectIn(after, plan.to.at(-1) ?? "");
+      const origin = crumb ? center(crumb) : null;
+      if (origin) {
+        const rects = arriving.map((element) => arrivingRects.get(element));
+        const delays = SiteMotion.rippleDelays(rects.map(center), origin, { speed: 7, maxDelay: 140 });
+        arriving.forEach((element, index) => {
+          const rect = rects[index];
+          if (!rect?.width || !rect.height) return;
+          const c = center(rect);
+          const frames = fanFrames(layout, playful, { x0: origin.x - c.x, y0: origin.y - c.y, s0: 0.35, squash: 0 });
+          current.animations.push(element.animate(frames, timing(layout.duration, delays[index])));
+        });
+      }
     }
 
     // The banner and its words are one surface; no delayed reveal gates the story.
@@ -555,6 +719,8 @@ function boot(stage) {
     // Close any open preview inside the level first (project-cards.js), without its own motion.
     document.dispatchEvent(new CustomEvent("project-cards:reset"));
     const before = measure();
+    // Where the opened deck's hand lay, so its cards can leave from there.
+    plan.handBefore = handOf(plan.openedDeck);
     // The faces of the decks that change shape, as they look now, for the morph.
     plan.faces = new Map();
     [plan.openedDeck, plan.closedDeck].forEach((deck) => {
@@ -569,8 +735,13 @@ function boot(stage) {
     // The page's speed, if the change being cut short was still carrying it.
     plan.scrollSpeed = run?.follow?.speed() || 0;
     settle();
+    plan.dealt = plan.direction === "down" && springs() ? dealtCards(plan.openedDeck) : [];
+    markDealt(plan.dealt);
     applyState(next);
     const after = measure();
+    // Where the closed deck's hand lies now, so its cards can go back to it, and the hands of the decks in the new level.
+    plan.handAfter = handOf(plan.closedDeck);
+    plan.childHands = plan.direction === "down" ? handsIn(plan.openedDeck) : null;
     plan.scrollTop = scroll ? restingTop() : null;
     animate(before, after, plan, null);
     if (updateHash && window.history?.replaceState) {
@@ -579,8 +750,11 @@ function boot(stage) {
     }
     if (next.length) {
       const deck = bySlug.get(next.at(-1));
-      const size = deck.dataset.projectDeckSize;
-      announce(`${titleOf(deck)} opened, ${size} inside.`);
+      // The Graphics Lab counts its experiments, as its button and its badge do; other decks count what they hold.
+      const counted = deck.classList.contains("project-deck--record")
+        ? surfaceOf(deck)?.querySelector(".project-deck-count")?.textContent.replace(/\s+/g, " ").trim()
+        : "";
+      announce(`${titleOf(deck)} opened, ${counted || `${deck.dataset.projectDeckSize} inside`}.`);
     } else {
       announce(`Back to ${rootLabel.toLowerCase()}.`);
     }
@@ -642,6 +816,11 @@ function boot(stage) {
     surface?.querySelector("[data-project-deck-close]")?.addEventListener("click", () => {
       const index = path.indexOf(slug);
       go(index >= 0 ? path.slice(0, index) : path);
+    });
+    // A hand beside the deck is part of the stack: pressing it opens the deck too (the face's button is the
+    // one keyboard and screen readers use; the hand is hidden from them).
+    deck.querySelector(":scope > [data-project-deck-sheets]")?.addEventListener("click", () => {
+      if (!path.includes(slug)) go(deckPath(slug, parentOf));
     });
     deck.addEventListener("pointerenter", () => warm(deck), { once: true });
     deck.addEventListener("focusin", () => warm(deck), { once: true });
