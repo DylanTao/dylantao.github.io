@@ -16,7 +16,7 @@ duh_studio: true
   <p class="duh-studio-looks">Temperament: <a href="?look=realistic">Photoreal</a> · <a href="?look=pencil">Graphite noir</a></p>
   <div class="duh-acts" data-duh-acts></div>
   <h2 class="duh-studio-floor-title">On the page</h2>
-  <p class="duh-studio-lede">The page's own duh on a plain floor: each piece by name at its real size, a pat beside a poke, music by piece without sound, and the learning.</p>
+  <p class="duh-studio-lede">The page's own duh on a plain floor: each piece by name at its real size, a pat beside a poke, music by piece without sound, how it gets about, and the learning.</p>
   <div class="duh-studio-stage" data-duh-studio-stage>
     <div class="duh-studio-rock" data-duh-studio-rock></div>
     <div class="duh-studio-floor" aria-hidden="true"></div>
@@ -49,6 +49,12 @@ duh_studio: true
       <button type="button" data-duh-music="all-the-windows-open">All the Windows Open</button>
       <button type="button" data-duh-music="unknown">The page score</button>
       <button type="button" data-duh-music="">Stop</button>
+    </fieldset>
+    <fieldset>
+      <legend>Getting about</legend>
+      <button type="button" data-duh-travel="roll">A short roll</button>
+      <button type="button" data-duh-travel="jog">A long jog</button>
+      <button type="button" data-duh-travel="hop">Hops over words</button>
     </fieldset>
     <fieldset>
       <legend>Learning</legend>

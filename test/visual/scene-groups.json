@@ -129,6 +129,34 @@
       },
       {
         "file": "duh.spec.js",
+        "title": "duh never teleports: thrown or dropped on words, it gets off them by a trip"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh never teleports: something opening over it sends it on by a trip"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh never teleports: a scroll that brings words under it is waited out, then left by a trip"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh never teleports: when the window changes it travels to a seat inside it"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh never teleports: into a peek, called out of it and back, and out of it to a seat"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh never teleports: on a new page it makes a short entrance, or under reduced motion is simply there"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh never teleports: called back with R or Alt+Shift+D it comes by a trip"
+      },
+      {
+        "file": "duh.spec.js",
         "title": "duh mobile: resting on its own, it keeps off the home headline, its text and its buttons"
       },
       {

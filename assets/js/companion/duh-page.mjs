@@ -8,6 +8,7 @@ import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone
 import { duhLook } from "./duh-looks.mjs";
 import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING } from "./duh-life.mjs";
 import { createDuhPlayer, blendDuhPoses, duhActBounds, makeDuhClimb, DUH_ACTS, DUH_ACTIVITIES, DUH_RESTS, DUH_HOLD_LOOP } from "./duh-acts.mjs";
+import { planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, duhSkidStance, DUH_TRAVEL } from "./duh-travel.mjs";
 
 const root = document.documentElement;
 const smoothstep = (u) => {
@@ -187,7 +188,14 @@ function start() {
     nextMorph = 5,
     morphUntil = 0,
     formIndex = 1,
-    outings = 0;
+    outings = 0,
+    // Getting about (duh-travel.mjs): a slide under reduced motion or a pause, the trip just finished
+    // (for the wobble and the skid's recoil after it), whether a trip set the tilt, and whether it has
+    // come onto this page yet (its first seat is reached by a short entrance, not a pop).
+    slide = null,
+    arrival = null,
+    tripTilt = false,
+    arrived = false;
   let parts = [],
     heavy = [],
     pieces = [],
@@ -250,8 +258,8 @@ function start() {
     hit.style.pointerEvents = visible && (s.state === "HELD" || (!navigating() && s.state !== "TIDY" && !greetTarget && !hugUntil)) ? "auto" : "none";
   }
   // Outings duh starts to be polite (approaching a cursor, wandering) give way when the visitor
-  // types, selects or points at a control; the jump that carries duh off the page's content does not.
-  const yields = () => outing?.kind !== "recover";
+  // types, selects or points at a control; a trip that carries duh off the page's content does not.
+  const yields = () => outing?.kind !== "recover" && outing?.kind !== "journey";
   function restorePieces() {
     for (const a of animations) a.cancel();
     animations.clear();
@@ -265,7 +273,7 @@ function start() {
     tidyAt = Infinity;
     tidyUntil = 0;
   }
-  function clearGesture() {
+  function clearGesture({ keepTrip = false } = {}) {
     if (pointerId !== null) gestureSound("rest");
     audibleFlightUntil = 0;
     const id = pointerId;
@@ -278,8 +286,14 @@ function start() {
     if (id !== null && hit.hasPointerCapture(id)) hit.releasePointerCapture(id);
     model.cancel();
     inviteArmed = false;
-    outing = null;
-    tilt = effort = 0;
+    // A trip or a slide stops where it is (never a jump), and the page decides again from there; a
+    // scroll lets it go on (its seat is checked again when the scroll ends).
+    if (!keepTrip || (outing && outing.kind !== "journey")) {
+      if (outing?.kind === "journey" || slide) s.vx = s.vy = s.ax = s.ay = elevation = 0;
+      endTrip();
+    }
+    if (!outing) tilt = 0;
+    effort = 0;
     greetTarget = null;
     hugUntil = 0;
     cursor = null;
@@ -502,11 +516,21 @@ function start() {
     let show = 0,
       offset = [0, 0],
       rock = 0,
-      front = false;
+      front = false,
+      turn = 0;
     const targets = [];
+    // On a trip (duh-travel.mjs), or just arrived from one: a jog runs on its legs and stands on them a
+    // moment after the skid; a hop lands with its feet apart.
+    const trip = outing?.kind === "journey" && outing.now ? outing : null,
+      style = trip?.trip.style,
+      jog = style === "jog" ? duhJogLegs(trip.trip, trip.now) : null,
+      settle = !trip && arrival && !hold ? duhArrival(arrival.trip, t - arrival.at) : null,
+      stance = settle?.stance || 0;
     const walking = outing?.kind === "walk" || walkSettling;
     const getUp = t - getUpAt;
-    if (walking) offset = [0, -DUH_LIMB.stand * rig.shown() + gaitPose.bob];
+    if (jog) offset = [0, -DUH_LIMB.stand * rig.shown() + jog.bob];
+    else if (stance > 0 && arrival.trip.style === "jog") offset = [0, -DUH_LIMB.stand * rig.shown() + 2.5 * stance];
+    else if (walking) offset = [0, -DUH_LIMB.stand * rig.shown() + gaitPose.bob];
     else if (hold?.kind === "sit") offset = [0, 1.5];
     else if (s.time < seatedUntil) offset = [0, 2];
     else if (getUp < 0.62) offset = [0, getUp < 0.3 ? 3 : 3 - 9 * smoothstep((getUp - 0.3) / 0.3)];
@@ -566,6 +590,43 @@ function start() {
       // Arms flung out and up, legs loose: it is falling and it knows it.
       arms(at(-34, -14 + f), at(34, -14 - f));
       legs(at(-11, 36), at(11, 35));
+    } else if (trip) {
+      const p = trip.now,
+        dir = trip.trip.side * trip.trip.across;
+      if (style === "roll" || trip.keep) {
+        // Rolling it is a ball: the limbs tuck in and the whole of it turns, face and all.
+        turn = p.turn;
+      } else if (jog) {
+        show = 1;
+        const ground = s.y + 30;
+        legs(...jog.feet.map((f) => ({ x: s.x + f.x, y: ground - f.lift, pin: true })));
+        // The arms pump against the legs, and fly back for balance in the skid.
+        const arm = (side) => {
+          const swing = -side * jog.pump;
+          return at(side * (26 + 4 * jog.skid) + dir * (8 * swing * (1 - jog.skid) - 8 * jog.skid), 4 - 5 * Math.max(0, swing) - 14 * jog.skid);
+        };
+        arms(arm(-1), arm(1));
+      } else if (style === "hop" || style === "pop") {
+        show = 1;
+        if (p.phase === "windup" || p.phase === "lead") {
+          // Crouched to spring: feet planted apart, arms back.
+          legs({ x: s.x - 12, y: s.y + 30, pin: true }, { x: s.x + 12, y: s.y + 30, pin: true });
+          arms(at(-22 - dir * 6, 9), at(22 - dir * 6, 9));
+        } else if (p.air && (p.elevation > 4 || style === "pop")) {
+          // Up: knees tucked under, arms up.
+          legs(at(-8, 32), at(8, 32));
+          arms(at(-24, -17), at(24, -17));
+        } else {
+          legs(at(-11, 35), at(11, 35));
+          arms(at(-27, -4), at(27, -4));
+        }
+      }
+    } else if (stance > 0.02) {
+      // Arrived: feet apart where it stopped (ahead of it after a skid), coming home; arms out.
+      show = 1;
+      const feet = arrival.trip.style === "jog" ? duhSkidStance(arrival.trip, stance) : [{ x: -10 - 4 * stance }, { x: 10 + 4 * stance }];
+      legs(...feet.map((f) => ({ x: s.x + f.x, y: s.y + 30, pin: true })));
+      arms(at(-27 - 5 * stance, 3 - 7 * stance), at(27 + 5 * stance, 3 - 7 * stance));
     } else if (walking) {
       show = 1;
       const ground = s.y + 30;
@@ -608,7 +669,7 @@ function start() {
       show = 1;
       arms(at(-21, -16), at(21, -16));
     }
-    return { show, targets, offset, rock, turn: 0, front };
+    return { show, targets, offset, rock, turn, front };
   }
   function smudge(x, y) {
     const mark = document.createElement("span");
@@ -710,14 +771,24 @@ function start() {
     parts = [...document.querySelectorAll("[data-duh-piece][aria-hidden='true']")]
       .slice(0, 4)
       .map((node) => ({ node, rect: node.getBoundingClientRect() }));
+    // A trip off the page's content may cross what it is leaving: only a destination the new layout has
+    // taken (or moved out of view) sends it somewhere else, from where it is, by another trip.
+    const trip = outing?.kind === "journey" ? outing : slide;
+    if (trip) {
+      if (!duringScroll && !tripStillGood(trip)) {
+        endTrip();
+        tilt = elevation = 0;
+        s.vx = s.vy = s.ax = s.ay = 0;
+      }
+    }
     // Reflow only invalidates a path if new geometry actually blocks it.
-    if (outing && !pathClear(outing.to, outing.arc)) {
+    else if (outing && !pathClear(outing.to, outing.arc)) {
       model.cancel();
       outing = greetTarget = null;
       hugUntil = tilt = effort = 0;
       cursor = null;
     }
-    if (!["HELD", "AIRBORNE"].includes(s.state) && !outing && !hold) perch({ duringScroll });
+    if (!["HELD", "AIRBORNE"].includes(s.state) && !outing && !slide && !hold) perch({ duringScroll });
   }
   // Where Duh may come to rest keeps a wider berth than where it may pass: a control it sits beside
   // invites a mis-tap, and a line it sits against is a line someone is trying to read. Links, buttons
@@ -899,7 +970,10 @@ function start() {
   // How far the element sinks for the peek: the eyes stay just above the edge.
   const peekDepth = () => Math.max(0, peekEdge() - PEEK.eyes - s.y);
   function perch({ duringScroll = false } = {}) {
-    if ((navigating() && !duringScroll) || pointerId !== null || hold) return;
+    if ((navigating() && !duringScroll) || pointerId !== null || hold || slide) return;
+    // While the page scrolls it holds still, dimmed, over whatever passes under it. Once the scroll has
+    // ended the page is measured again and it travels from there (December 9: no jump behind the dim).
+    if (duringScroll && arrived) return;
     const byHand = placed || parked || placementOwned || handSpot;
     placed = false;
     if (byHand && !handSpot) {
@@ -917,71 +991,247 @@ function start() {
     if (!byHand && !target) target = peekPerch(b);
     const atPeek = target?.peek && Math.hypot(s.x - target.x, s.y - target.y) < 2;
     let stayed = false;
+    // Half sunk now, and going to another peek: it shuffles along the edge without coming up.
+    const sunkNow = peeking && sink > 0.5;
     if (!byHand) peeking = Boolean(target?.peek);
     // A peek is in its plain round form.
     if (peeking && portrait?.form() !== "dot") {
       portrait.change("dot", still());
       morphUntil = 0;
     }
-    if (
+    const here =
       atPeek ||
-      ((byHand ? clearAt(s.x, s.y, keep, 96) : restClear(s.x, s.y, keep)) && s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom)
-    ) {
+      ((byHand ? clearAt(s.x, s.y, keep, 96) : restClear(s.x, s.y, keep)) && s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom);
+    if (!arrived) {
+      // Its first seat on a page is reached by a short entrance (enter), not a pop; under reduced motion
+      // it is simply there.
+      const seat = here && !atPeek ? { x: s.x, y: s.y } : target;
+      if (here && !atPeek && !byHand) peeking = false;
+      if (seat) enter(seat);
+      else visible = false;
+    } else if (here) {
       visible = true;
       parked = false;
       if (!atPeek && !byHand) peeking = false;
-    } else if (!initialized) {
-      visible = Boolean(target);
-      if (target) {
-        s.x = target.x;
-        s.y = target.y;
-      }
     } else if (byHand && !target) {
       // Nothing near is clear (a phone-width card, the 3D home filling the view): a duh someone
       // put here stays where they can pick it up again, rather than vanishing, until the page scrolls.
       visible = true;
       parked = true;
-    } else if (byHand && still()) {
-      // Under reduced motion or a pause, the jump off the page's content after a drop is an
-      // immediate move to the nearest clear spot; hiding duh would read as losing it.
-      s.x = target.x;
-      s.y = target.y;
-      visible = true;
-      parked = false;
     } else if (still()) {
-      // Under reduced motion or a pause there is no travel and no surprise jump: it stays where the
-      // page's scroll leaves it, inside the viewport. A change of layout in place (something opening
-      // over it) takes it straight to its seat.
+      // Under reduced motion or a pause there is no travel and no surprise jump: after a scroll it stays
+      // where the scroll leaves it, inside the viewport. A change of layout in place (something opening
+      // over it), a recall or a drop on the page's content takes it to its seat by a short, linear slide.
       const inside = s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom;
       const scrolled = Math.abs(scrollY - perchScrollY) > 1;
-      if (target && (!inside || !scrolled)) {
-        s.x = target.x;
-        s.y = target.y;
-        peeking = Boolean(target.peek);
+      if (target && (byHand || !inside || !scrolled)) {
+        slideTo(target, { placed: byHand, peek: Boolean(target.peek) });
+        parked = false;
       } else {
         peeking = false;
         stayed = true;
       }
       visible = true;
-    } else if (target && !byHand) {
-      // The page moved beneath an idle character. Resolve that new overlap
-      // before paint; an unsolicited recovery arc would cross the reader's ink.
-      // A deliberate hand drop keeps its existing physical recovery below.
-      s.x = target.x;
-      s.y = target.y;
+    } else if (target) {
+      // The page moved beneath it, something opened over it, the window changed, it was recalled, or a
+      // hand set it down on the page's content: it goes to its seat by a trip, never a jump (December 9).
+      // Put down by hand, it is still where a hand put it when it gets there: the narrower berth of a
+      // placement holds, rather than the resting one sending it on again.
+      travelTo(target, { peek: Boolean(target.peek), sunk: Boolean(target.peek) && sunkNow, placed: byHand });
       visible = true;
       parked = false;
-    } else if (target && outing?.kind !== "recover") {
-      startOuting(target, "recover");
-      parked = false;
-      // Put down by hand, it hops clear and is still where a hand put it: the narrower berth of a
-      // placement holds where it lands, rather than the resting one hiding it.
-      if (byHand) placed = true;
-    } else if (!target) {
-      visible = false;
-    }
-    initialized = true;
+    } else visible = false;
+    initialized = arrived = true;
     if (!stayed) perchScrollY = scrollY;
+  }
+  // Its first seat on a page is reached by a short entrance: up out of the bottom edge into a peek, a
+  // pop up from below to a seat near the bottom, or in from the nearer side (a roll, a jog, or hops when
+  // words are in the way). Under reduced motion it is simply there.
+  function enter(seat) {
+    visible = true;
+    if (still()) {
+      s.x = seat.x;
+      s.y = seat.y;
+      sink = seat.peek ? 1 : 0;
+      return;
+    }
+    const edge = peekEdge();
+    if (seat.peek) {
+      sink = 1;
+      travelTo(seat, { peek: true, sunk: true, enter: true, style: "rise", from: { x: seat.x, y: edge + 44 } });
+      return;
+    }
+    // Far enough beyond the edge that none of it shows before it sets off.
+    const below = edge + 32 - seat.y,
+      left = seat.x - (view.left - 34),
+      right = view.left + view.width + 34 - seat.x;
+    if (below <= Math.min(left, right) && below <= 230) travelTo(seat, { enter: true, style: "pop", from: { x: seat.x, y: edge + 32 } });
+    else travelTo(seat, { enter: true, from: { x: left < right ? view.left - 34 : view.left + view.width + 34, y: seat.y } });
+  }
+  // Is the straight way from a to b blocked, beyond what it is leaving (the samples at the start that are
+  // not clear) and, going into a peek, the strip it sinks into? Words, controls and pictures all count.
+  function wayBlocked(a, b, { intoPeek = false } = {}) {
+    const n = Math.max(6, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 16));
+    const clear = [];
+    for (let i = 0; i <= n; i++) clear.push(clearAt(a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, obstacles, 80));
+    let first = 0,
+      last = n;
+    while (first <= n && !clear[first]) first++;
+    if (intoPeek) while (last >= first && !clear[last]) last--;
+    for (let i = first; i <= last; i++) if (!clear[i]) return true;
+    return false;
+  }
+  // Go there by a trip (duh-travel.mjs): a roll, a jog or hops, or along the bottom edge half sunk.
+  //   peek: the seat is a peek;  sunk: it stays half behind the edge on the way;  placed: a hand put it
+  //   down (the narrower berth of a placement holds where it arrives);  from: where the trip starts when
+  //   it is not where Duh is (an entrance from beyond the edge);  enter: an entrance (no wind-up).
+  function travelTo(target, { peek = false, sunk = false, placed: byHand = false, from = null, enter: entering = false, style = null } = {}) {
+    if (still()) return slideTo(target, { placed: byHand, peek });
+    slide = null;
+    // A piece it was in the middle of stops where it has its body (stopAct keeps that place).
+    stopAct();
+    if (from) {
+      s.x = from.x;
+      s.y = from.y;
+    }
+    const start = { x: s.x, y: s.y };
+    // Tucked up for a breather, it rolls there as the ball it is, and stays tucked.
+    const tucked = s.state === "RETREAT";
+    const blocked = !style && !sunk && !tucked && wayBlocked(start, target, { intoPeek: peek });
+    // Half behind the edge and going somewhere that is not a peek: it comes up out of it before it sets off.
+    const unsink = !sunk && sink > 0.02 ? sink : 0;
+    const trip = planDuhTrip(start, target, {
+      blocked,
+      sunk,
+      enter: entering,
+      minPre: unsink ? DUH_TRAVEL.sinkRamp + 0.02 : 0,
+      style: tucked ? "roll" : style,
+    });
+    outing = {
+      kind: "journey",
+      trip,
+      from: start,
+      to: { x: target.x, y: target.y },
+      at: s.time,
+      peek,
+      sunk,
+      unsink,
+      enter: entering,
+      placed: byHand,
+      arc: 0,
+      keep: tucked ? "RETREAT" : null,
+      now: null,
+    };
+    if (!tucked) s.state = "PLAY";
+    s.mood = trip.style === "jog" && trip.reach > 0.4 ? "delighted" : "happy";
+    s.vx = s.vy = s.ax = s.ay = 0;
+    s.squashV = 0;
+    arrival = null;
+    walkSettling = false;
+    seatedUntil = 0;
+    getUpAt = -10;
+    greetTarget = null;
+    hugUntil = 0;
+    lastSmudge = null;
+    // The eyes go first.
+    gaze = [clamp((target.x - s.x) / 90, -1.2, 1.2), clamp((target.y - s.y) / 90, -1, 1)];
+    request();
+    return true;
+  }
+  // Reduced motion or a pause: a short linear slide (out of a peek first), never more than 22 px a frame.
+  function slideTo(target, { placed: byHand = false, peek = false } = {}) {
+    outing = null;
+    arrival = null;
+    slide = { trip: planDuhTrip({ x: s.x, y: s.y }, target, { style: "slide" }), covered: 0, to: { x: target.x, y: target.y }, placed: byHand, peek };
+    request();
+    return true;
+  }
+  // A trip or a slide stops where it is.
+  function endTrip() {
+    outing = null;
+    slide = null;
+    arrival = null;
+  }
+  // A trip under way still has somewhere to go after the page changed: its seat is still clear, in view.
+  function tripStillGood(trip) {
+    const b = model.bounds(),
+      to = trip.to;
+    if (to.x < b.left - 1 || to.x > b.right + 1 || to.y < b.top - 1 || to.y > b.bottom + 1) return false;
+    if (trip.peek) return true;
+    return trip.placed ? clearAt(to.x, to.y, obstacles, 96) : restClear(to.x, to.y, restObstacles());
+  }
+  // One frame of a trip: where it is, how it carries itself, and what it does on arriving.
+  function stepTrip(dt) {
+    const o = outing;
+    if (still()) {
+      // Reduced motion or a pause came in the middle of the way: the rest of it is a slide.
+      outing = null;
+      tilt = elevation = 0;
+      if (!o.keep) s.state = "REST";
+      slideTo(o.to, { placed: o.placed, peek: o.peek });
+      return;
+    }
+    const t = s.time - o.at,
+      trip = o.trip,
+      p = sampleDuhTrip(trip, t);
+    o.now = p;
+    // A breather that ends on the way ends the tuck too.
+    if (o.keep && s.state !== o.keep) o.keep = null;
+    if (!o.keep) s.state = "PLAY";
+    // Along the edge it stays half behind it; out of a peek it comes up before it sets off.
+    if (o.sunk) sink = 1;
+    else if (o.unsink) sink = o.unsink * (1 - smoothstep(t / Math.max(0.01, trip.lead + trip.windup)));
+    const k = dt > 1e-4 ? 1 / dt : 0;
+    s.ax = clamp(((p.x - s.x) * k - s.vx) * k, -16000, 16000);
+    s.ay = clamp(((p.y - s.y) * k - s.vy) * k, -16000, 16000);
+    s.vx = (p.x - s.x) * k;
+    s.vy = (p.y - s.y) * k;
+    s.x = p.x;
+    s.y = p.y;
+    elevation = p.elevation;
+    groundY = p.y + p.elevation;
+    tilt = p.tilt;
+    tripTilt = true;
+    s.squash = p.squash;
+    s.squashV = 0;
+    // The eyes on where it is going, back to the front as it gets there.
+    const left = Math.hypot(o.to.x - s.x, o.to.y - s.y);
+    gaze = left < 24 ? [0, 0.05] : [clamp((o.to.x - s.x) / 90, -1.2, 1.2), clamp((o.to.y - s.y) / 90, -1, 1)];
+    // Its marks on the page, in a look that leaves them: a roll's track, and the skid's.
+    if (look.smudge && p.phase === "move" && (trip.style === "roll" || p.skid > 0)) {
+      if (!lastSmudge || Math.hypot(s.x - lastSmudge.x, s.y - lastSmudge.y) > (trip.style === "roll" ? 9 : 6)) {
+        lastSmudge = { x: s.x, y: s.y };
+        smudge(s.x, s.y + 25);
+      }
+    }
+    if (!p.done) return;
+    // Arrived: a bump as it stops that is bigger for a longer way, then a wobble or the skid's recoil.
+    outing = null;
+    s.vx = s.vy = s.ax = s.ay = 0;
+    elevation = 0;
+    groundY = s.y;
+    lastSmudge = null;
+    s.squashV = trip.landing;
+    arrival = { trip, at: s.time };
+    if (o.peek) peeking = true;
+    if (o.placed) placed = true;
+    if (!o.keep) s.state = "REST";
+  }
+  // One frame of a slide: after any sink has come up, along the way at most 22 px a frame.
+  function stepSlide(dt) {
+    if (sink > 0.001) return;
+    const tr = slide.trip,
+      d = tr.distance;
+    slide.covered = Math.min(d, slide.covered + Math.min(DUH_TRAVEL.frameStep, (d / tr.move) * dt));
+    const k = d ? slide.covered / d : 1;
+    s.x = tr.from.x + tr.dx * k;
+    s.y = tr.from.y + tr.dy * k;
+    s.vx = s.vy = s.ax = s.ay = 0;
+    if (slide.covered < d) return;
+    const done = slide;
+    slide = null;
+    if (done.peek) peeking = true;
+    if (done.placed) placed = true;
   }
 
   function pet(x = s.x, y = s.y - 20, throughPointer = false) {
@@ -990,7 +1240,7 @@ function start() {
       return;
     }
     if (outing) clearGesture();
-    if (s.state === "RETREAT") model.reset(s.x, s.y);
+    if (s.state === "RETREAT") resetHere();
     if (!throughPointer) model.pet(still());
     gestureSound("pet");
     if (throughPointer) {
@@ -1015,11 +1265,13 @@ function start() {
     seatedUntil = 0;
     placementOwned = navigationPlacement = handSpot = false;
     calledUntil = s.time + 8;
-    // Explicit recall may choose a safe nearby perch; viewport updates preserve position.
+    // Explicit recall may choose a safe nearby perch, and it goes there by a trip; viewport updates
+    // preserve position. Nowhere to be seen, it comes back by its entrance.
     initialized = false;
+    if (!visible) arrived = false;
     placed = parked = false;
     clearGesture();
-    model.reset(s.x, s.y);
+    resetHere();
     portrait?.change("dot", still());
     nextWander = s.time + 6;
     nextMorph = s.time + 5;
@@ -1030,6 +1282,15 @@ function start() {
     layoutDirty = true;
     notify("Here, quietly.");
     request();
+  }
+  // The model's reset, in place: a place outside the bounds (after the window shrank) is left for the
+  // page to travel from, not pulled in within a frame.
+  function resetHere() {
+    const x = s.x,
+      y = s.y;
+    model.reset(x, y);
+    s.x = x;
+    s.y = y;
   }
   function pause(value = !paused) {
     clearGesture();
@@ -1125,6 +1386,8 @@ function start() {
     !navigating() &&
     s.state === "REST" &&
     !outing &&
+    !slide &&
+    !arrival &&
     !hold &&
     !act &&
     pointerId === null &&
@@ -1232,6 +1495,16 @@ function start() {
     player.stop();
     act = null;
     actPose = null;
+    // Stopped part way through (a climb is 110 px up the side of a box), it stays where the piece had its
+    // body rather than dropping back to the piece's start in a frame (December 9); a piece after it blends
+    // in from there.
+    if (lift[0] || lift[1]) {
+      s.x += lift[0];
+      s.y += lift[1];
+      lift = [0, 0];
+      if (lastPose) lastPose = { ...lastPose, body: [0, 0, ...lastPose.body.slice(2)] };
+      layoutDirty = true;
+    }
     delete el.dataset.act;
   }
   // A piece came to its end: carry over where it ended, then tell the life machine.
@@ -1315,7 +1588,7 @@ function start() {
     musicPiece = { ...piece, halfTime };
     if (hold) letGo({ hop: 60, fall: !still() });
     stopAct();
-    if (outing && outing.kind !== "recover") {
+    if (outing && yields()) {
       outing = greetTarget = null;
       hugUntil = 0;
       model.cancel();
@@ -1328,7 +1601,7 @@ function start() {
     }
   }
   // Under Pause motion or reduced motion the music pose is held, not played.
-  const musicReady = () => visible && s.state === "REST" && !outing && !hold && pointerId === null;
+  const musicReady = () => visible && s.state === "REST" && !outing && !slide && !hold && pointerId === null;
   function startLoop() {
     if (!musicPiece) return;
     const loop = DUH_HOLD_LOOP[musicPiece.hold] || "music-deck";
@@ -1396,24 +1669,23 @@ function start() {
     if (s.state === "RETREAT" || model.evidence().retreatPending) return;
     const target = asideSpot(side);
     if (Math.abs(target.x - s.x) < 8) return;
-    if (still() || !canAct() || !startOuting(target, "recover")) settleAt(target);
+    moveAside(target);
   }
   function backAside() {
     if (!life.aside) return;
     if (outing?.life) outing = null;
     const target = asideSpot(life.aside);
-    if (Math.abs(target.x - s.x) > 8 && (!canAct() || !startOuting(target, "hop"))) settleAt(target);
+    if (Math.abs(target.x - s.x) > 8) moveAside(target);
   }
-  // No way through for a hop: it is simply there (as on a page load), if the spot is clear.
-  function settleAt(target) {
-    if (clearAt(target.x, target.y, obstacles, 96)) {
+  // To its side by a trip (a slide under reduced motion), if the spot there is clear, and kept where it
+  // went, as a hand-placed Duh is, until the page scrolls. It used to be put there outright when it was
+  // busy or the way was blocked (December 9: never a jump).
+  function moveAside(target) {
+    if (clearAt(target.x, target.y, obstacles, 96) && pointerId === null && !["HELD", "AIRBORNE"].includes(s.state)) {
       if (hold) letGo({ fall: false });
-      model.reset(target.x, target.y);
-      // Kept where it went, as a hand-placed Duh is, until the page scrolls.
-      placed = true;
+      travelTo(target, { placed: true });
       parked = false;
-    }
-    layoutDirty = true;
+    } else layoutDirty = true;
   }
   // After a long quiet, aside: it stretches, then hops along its margin away from where the pointer was.
   function roamOn() {
@@ -1544,7 +1816,7 @@ function start() {
     // Peeking, its hands are on the edge it peeks over.
     if (!actPose && !act && sink > 0.02) actPose = PEEK_POSE;
     // At rest, the temperament's own pose: Graphite noir keeps its arms folded.
-    if (!actPose && restPose.show > 0 && life.state !== "music" && !act && musicReady() && !walkSettling && s.time >= seatedUntil)
+    if (!actPose && restPose.show > 0 && life.state !== "music" && !act && musicReady() && !walkSettling && !arrival && s.time >= seatedUntil)
       actPose = restAsPose(restPose);
     lastPose = actPose;
   }
@@ -1634,7 +1906,7 @@ function start() {
   // Peeking, it sinks half behind the bottom edge; called (a tap, a focus, a recall), held, flying, on a
   // trip or in a piece, it is all the way out.
   const sinkTarget = () =>
-    peeking && s.time >= calledUntil && !act && !outing && !hold && pointerId === null && ["REST", "PLAY"].includes(s.state) ? 1 : 0;
+    peeking && s.time >= calledUntil && !act && !outing && !slide && !hold && pointerId === null && ["REST", "PLAY"].includes(s.state) ? 1 : 0;
   // Where the element sits: Duh's place plus a piece's lift, a little smaller when it keeps aside.
   function placeEl() {
     const k = 1 - 0.22 * asideSmall;
@@ -1680,7 +1952,8 @@ function start() {
       throwPending = false;
       obey(life.thrown(throwSide));
     }
-    if (outing && !still()) {
+    if (outing?.kind === "journey") stepTrip(dt);
+    else if (outing && !still()) {
       const t = s.time - outing.at - (outing.lead || 0);
       s.state = outing.kind === "tidy" ? "TIDY" : "PLAY";
       if (t < 0) {
@@ -1734,6 +2007,19 @@ function start() {
         }
       }
     }
+    if (slide) stepSlide(dt);
+    // Just arrived: a roll wobbles on the spot, a jog's lean back from the skid springs past upright.
+    if (arrival) {
+      const a = !outing && !hold && pointerId === null && !act && !still() ? duhArrival(arrival.trip, s.time - arrival.at) : null;
+      if (a) {
+        tilt = a.tilt;
+        tripTilt = true;
+      } else arrival = null;
+    }
+    if (tripTilt && !arrival && outing?.kind !== "journey") {
+      tilt = 0;
+      tripTilt = false;
+    }
     if (hold) updateHold(dt);
     if ((outing?.kind === "walk" || walkSettling) && !still()) {
       gaitPose = gait.update(dt, s.x, outing?.kind === "walk" ? clamp(s.vx, -120, 120) : 0);
@@ -1768,6 +2054,7 @@ function start() {
     // jump off them early, it settles again from where it stopped.
     if (
       !outing &&
+      !slide &&
       !parked &&
       // A peek is a seat chosen because nothing was clear; only a change of the page moves it.
       !peeking &&
@@ -1802,7 +2089,9 @@ function start() {
     phase("life");
     el.dataset.state = s.state;
     el.dataset.mood = s.mood;
-    el.style.opacity = visible ? (navigating() && !hold ? "0.22" : "1") : "0";
+    // Not drawn before its first seat on the page is chosen: it comes in from there, never from where it
+    // was waiting to be placed.
+    el.style.opacity = visible && arrived ? (navigating() && !hold ? "0.22" : "1") : "0";
     tuck += (tuckTarget() - tuck) * (still() ? 1 : 1 - Math.exp(-8 * dt));
     el.dataset.visible = String(visible);
     el.dataset.life = life.state;
@@ -1821,9 +2110,13 @@ function start() {
     // on the ground beneath.
     lift = actPose ? pose.offset : [0, 0];
     if (actPose) elevation = Math.max(elevation, -lift[1]);
-    if (pointerId !== null || outing || ["HELD", "AIRBORNE"].includes(s.state)) peeking = false;
-    sink += (sinkTarget() - sink) * (still() ? 1 : 1 - Math.exp(-6 * dt));
-    if (Math.abs(sink - sinkTarget()) < 0.002) sink = sinkTarget();
+    if (pointerId !== null || outing || slide || ["HELD", "AIRBORNE"].includes(s.state)) peeking = false;
+    if (outing?.kind !== "journey") {
+      const goal = sinkTarget();
+      if (still()) sink = goal > sink ? Math.min(goal, sink + dt / DUH_TRAVEL.sinkRamp) : Math.max(goal, sink - dt / DUH_TRAVEL.sinkRamp);
+      else sink += (goal - sink) * (1 - Math.exp(-6 * dt));
+      if (Math.abs(sink - goal) < 0.002) sink = goal;
+    }
     asideSmall += (smallTarget() - asideSmall) * (still() ? 1 : 1 - Math.exp(-4 * dt));
     phase("pose");
     placeEl();
@@ -1863,7 +2156,8 @@ function start() {
       acceleration: [s.ax, s.ay],
       held: s.state === "HELD",
       tuck,
-      grounded: !["AIRBORNE", "HELD"].includes(s.state) && !outing,
+      grounded:
+        !["AIRBORNE", "HELD"].includes(s.state) && (!outing || (outing.kind === "journey" && outing.trip.style !== "roll" && !outing.now?.air)),
       tilt: drawTilt,
       effort: still() ? 0 : effort,
       contactAngle: s.contactAngle,
@@ -1893,6 +2187,9 @@ function start() {
       navigating() ||
       layoutDirty ||
       edgesDirty ||
+      slide ||
+      arrival ||
+      sink !== sinkTarget() ||
       (!still() &&
         (["HELD", "AIRBORNE", "PLAY", "TIDY"].includes(s.state) ||
           outing ||
@@ -1979,7 +2276,7 @@ function start() {
     }
     if (paused || s.state === "RETREAT") {
       pause(false);
-      model.reset(s.x, s.y);
+      resetHere();
       pet();
       suppressedClick = true;
       return;
@@ -1992,7 +2289,7 @@ function start() {
     throwPending = false;
     // Where it was picked up from: the side a throw starts on is not the side it was sent to.
     throwFrom = s.x;
-    outing = null;
+    endTrip();
     tilt = 0;
     placed = parked = false;
     restorePieces();
@@ -2093,7 +2390,7 @@ function start() {
     if (event.detail === 0) {
       if (paused || s.state === "RETREAT") {
         pause(false);
-        model.reset(s.x, s.y);
+        resetHere();
       }
       pet();
     }
@@ -2120,10 +2417,8 @@ function start() {
       return;
     }
     placed = parked = false;
-    if (still()) {
-      s.x = x;
-      s.y = y;
-    } else startOuting({ x, y }, "roll");
+    if (still()) slideTo({ x, y });
+    else startOuting({ x, y }, "roll");
     placementOwned = true;
     visible = true;
     request();
@@ -2185,10 +2480,8 @@ function start() {
         const target = { x: clamp(event.clientX, b.left, b.right), y: clamp(event.clientY, b.top, b.bottom) };
         if (!targetIn(event, interactive) && clearAt(target.x, target.y, obstacles, 96)) {
           clearGesture();
-          if (still()) {
-            s.x = target.x;
-            s.y = target.y;
-          } else startOuting(target, "hop");
+          if (still()) slideTo(target);
+          else startOuting(target, "hop");
           placementOwned = true;
           lastActivity = s.time;
           cursor = null;
@@ -2304,7 +2597,7 @@ function start() {
     if (pointerId === null) {
       if (!navigating()) {
         navigationPlacement = placementOwned || placed || parked;
-        clearGesture();
+        clearGesture({ keepTrip: true });
         lastActivity = s.time;
         nextWander = s.time + 6;
         nextGreeting = s.time + 12;
@@ -2403,6 +2696,12 @@ function start() {
     parked = navigationPlacement = false;
     paused = false;
     syncPauseState();
+    // Its seat on the stage when the page opens is reached by its entrance, like any page's first seat.
+    if (event) arrived = true;
+    // Invited onto the stage it stands on it: a peek it was waiting in ends here (it used to end in a
+    // re-perch during the scroll to the stage, which now waits for the scroll to end).
+    peeking = false;
+    sink = 0;
     model.reset(stage.left + Math.min(140, stage.width * 0.28), clamp(stage.top + 140, top, bottom));
     lastActivity = s.time;
     nextGreeting = s.time + 1;
@@ -2418,7 +2717,12 @@ function start() {
     paused,
     reduced: reduced.matches,
     elevation,
-    recovering: outing?.kind === "recover",
+    // A hop off the page's content after a drop (now a trip that keeps the placement's berth).
+    recovering: outing?.kind === "recover" || (outing?.kind === "journey" && outing.placed),
+    // A trip under way (duh-travel.mjs): roll, jog, hop, pop, rise or scoot, or a reduced-motion slide.
+    journey: outing?.kind === "journey" ? outing.trip.style : slide ? "slide" : null,
+    entering: outing?.kind === "journey" && outing.enter,
+    arrived,
     navigating: navigating(),
     viewport: { ...view },
     bounds: model.bounds(),
@@ -2539,10 +2843,12 @@ function start() {
   el.duhPlace = (x, y) => {
     clearGesture();
     hold = null;
+    peeking = false;
+    sink = 0;
     model.reset(x, y);
     placed = placementOwned = true;
     parked = false;
-    initialized = true;
+    initialized = arrived = true;
     visible = true;
     lastActivity = s.time;
     obey(life.placed());
@@ -2565,6 +2871,20 @@ function start() {
     const started = startOuting({ x: clamp(s.x + dx, b.left + 18, b.right - 18), y: s.y }, kind);
     request();
     return started;
+  };
+  // For the studio and tests: a trip to a place on the screen, as the page makes one (a roll, a jog, hops
+  // over words in the way; a slide under reduced motion). It is kept where it arrives, as if set there.
+  el.duhTravel = (x, y, { style = null } = {}) => {
+    if (s.state === "RETREAT" || pointerId !== null || paused) return null;
+    if (hold) letGo({ fall: false });
+    clearGesture();
+    const b = model.bounds();
+    placed = parked = false;
+    placementOwned = true;
+    visible = true;
+    lastActivity = s.time;
+    travelTo({ x: clamp(x, b.left, b.right), y: clamp(y, b.top, b.bottom) }, { placed: true, style });
+    return outing?.kind === "journey" ? outing.trip.style : slide ? "slide" : null;
   };
   request();
 }

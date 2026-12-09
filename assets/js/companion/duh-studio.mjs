@@ -1,8 +1,8 @@
 // duh's studio (/duh/studio/): every piece on a stage of its own, drawn large enough to judge, with its
 // name, what sets it off on the site, and a replay; then the page's own duh on a plain floor, for a pat
-// beside a poke, music by piece without sound, and the learning. The stages draw their own duh
-// (duh-stage.mjs); the floor only calls the page duh's controls (duh-page.mjs: duhPlay, duhMusic,
-// duhPat, duhPoke, duhThrown, duhPlace).
+// beside a poke, music by piece without sound, how it gets about, and the learning. The stages draw their
+// own duh (duh-stage.mjs); the floor only calls the page duh's controls (duh-page.mjs: duhPlay, duhMusic,
+// duhPat, duhPoke, duhThrown, duhPlace, duhTravel).
 import { createDuhStage, duhStageLength } from "./duh-stage.mjs";
 import { duhTemperament } from "./duh-life.mjs";
 
@@ -138,11 +138,52 @@ function start() {
     const p = spot(name);
     duh()?.duhPlace(p.x, p.y);
   }
+  // Getting about (December 9): a short roll, a long jog across the floor to the foot of the rock, and
+  // hops over a line of words set down in the way (taken up again by the next button). On a narrow floor
+  // (a phone) the rock stands in the middle of the way, so it is put away until the next button.
+  let words = null;
+  function travel(kind, title) {
+    const el = duh(),
+      r = stage.getBoundingClientRect(),
+      y = r.bottom - 76,
+      left = r.left + 40;
+    rock.hidden = rock.getBoundingClientRect().left - 50 - left < 320;
+    const near = rock.hidden ? r.right - 40 : rock.getBoundingClientRect().left - 50;
+    const from = kind === "roll" ? { x: Math.min(spot("rest").x, near), y } : { x: left, y };
+    const to = kind === "roll" ? { x: Math.max(left, from.x - 90), y } : { x: Math.max(from.x + 160, near), y };
+    el.duhPlace(from.x, from.y);
+    if (kind === "hop") {
+      words = document.createElement("p");
+      words.className = "duh-studio-words";
+      words.textContent = "A line of words in the way.";
+      Object.assign(words.style, {
+        position: "absolute",
+        left: `${(from.x + to.x) / 2 - r.left - 70}px`,
+        bottom: "60px",
+        width: "140px",
+        margin: "0",
+        fontSize: "0.8rem",
+        lineHeight: "1.2",
+      });
+      stage.append(words);
+    }
+    // The page measures itself again a frame after a change; then it sets off.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const style = el.duhTravel(to.x, to.y);
+        say(style ? `${title}${style === "slide" ? " (a short slide under reduced motion)" : ""}.` : "duh keeps still.");
+      })
+    );
+  }
   studio.querySelector(".duh-studio-controls")?.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest("button") : null;
     const el = duh();
     if (!button || !el?.duhPlay) return;
-    if (button.dataset.duhPlay) {
+    words?.remove();
+    words = null;
+    rock.hidden = false;
+    if (button.dataset.duhTravel) travel(button.dataset.duhTravel, button.textContent);
+    else if (button.dataset.duhPlay) {
       const name = button.dataset.duhPlay;
       place(name);
       // The climb needs the rock measured from where duh now stands: one frame later.

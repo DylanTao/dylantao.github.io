@@ -11,10 +11,16 @@ async function open(page, route = "/projects/p/", reduced = false) {
   await page.goto(publicRouteUrl(route), { waitUntil: "load" });
   await expect(page.locator(".duh-companion")).toHaveCount(1);
   await expect.poll(() => evidence(page).then((e) => e.frames)).toBeGreaterThan(0);
+  // On a new page Duh makes a short entrance (December 9): the cases start once it has come in.
+  await expect.poll(() => evidence(page).then((e) => e.arrived && !e.entering), { timeout: 10000 }).toBe(true);
   return errors;
 }
 async function reset(page) {
   await page.keyboard.press("Alt+Shift+KeyD");
+}
+// A recall that has to move it goes by a trip (December 9: never a jump); the case goes on once it is there.
+async function arrive(page) {
+  await expect.poll(() => evidence(page).then((e) => e.journey), { timeout: 10000 }).toBe(null);
 }
 async function pause(page) {
   await page.locator(".duh-hit").press("p");
@@ -198,6 +204,7 @@ test("duh: recovery stays on the character and invitation restores its accessibl
   await toss(page);
   await hit.press("r");
   await expect(hit).toBeFocused();
+  await arrive(page);
   expect(await evidence(page)).toMatchObject({ paused: false, held: false, state: "REST", roughThrows: 0, fragments: 0, displaced: 0 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.screenshot({ path: info.outputPath("character-only-controls.png") });
@@ -252,6 +259,8 @@ test("duh: deliberate throws are bounded, retreat is temporary, repeated regrabs
   await throwDuh(page, -90, -60);
   await page.setViewportSize({ width: 480, height: 700 });
   await page.clock.runFor(4000);
+  // Left outside the smaller window, it comes back inside by a trip (December 9: never a jump).
+  for (let i = 0; i < 30 && (await evidence(page)).journey; i++) await page.clock.runFor(200);
   await expect.poll(() => evidence(page).then((e) => e.state)).toBe("REST");
   const p = await evidence(page);
   expect(p.x).toBeLessThanOrEqual(444);
@@ -366,6 +375,8 @@ test("duh: lifecycle suspends rendering and refresh restores the intact default"
   });
   await expect.poll(() => evidence(page).then((e) => e.frames)).toBeGreaterThan(before.frames);
   await page.reload();
+  // A fresh page: it comes in by its entrance first (December 9), then is the intact default.
+  await expect.poll(() => evidence(page).then((e) => e.frames > 0 && e.arrived && !e.journey), { timeout: 10000 }).toBe(true);
   expect(await evidence(page)).toMatchObject({ state: "REST", form: "dot", fragments: 0, roughThrows: 0 });
   expect(errors).toEqual([]);
 });
@@ -521,6 +532,8 @@ test("duh: dropped on a project card, it stays grabbable, hops clear, and the ca
     if (!isMobile) await page.mouse.move(drop.x + i * 3, drop.y + i * 2);
     await page.clock.runFor(200);
   }
+  // It gets off by a trip (December 9: never a jump); off a big card the way can take a little more than 2 s.
+  for (let i = 0; i < 20 && (await evidence(page)).recovering; i++) await page.clock.runFor(200);
   const settled = await evidence(page);
   expect(settled).toMatchObject({ visible: true, grabbable: true, held: false, recovering: false });
   if (!settled.parked) expect(overlaps(settled, await card.boundingBox()), JSON.stringify(settled)).toBe(false);
@@ -677,6 +690,8 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
     await page.goto(`${publicRouteUrl("/blog/2026/research-skills-starter-pack/")}?cinematic=live`, { waitUntil: "domcontentloaded" });
     await page.evaluate(() => document.fonts.ready);
     await expect.poll(() => evidence(page).then((e) => e.frames)).toBeGreaterThan(0);
+    // It comes in first (December 9: a short entrance on a new page); the reading starts once it is here.
+    await expect.poll(() => evidence(page).then((e) => e.arrived && !e.entering), { timeout: 10000 }).toBe(true);
     const original = await page.locator("#markdown-content").textContent();
     const result = await page.evaluate(async () => {
       const host = document.querySelector(".duh-companion"),
@@ -729,7 +744,12 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
           displaced: e.displaced,
           repairs: e.repairs,
           peek: e.peek,
+          journey: e.journey,
+          step: 0,
         });
+        const a = frames[frames.length - 2],
+          b = frames[frames.length - 1];
+        if (a && a.visible && b.visible) b.step = Math.hypot(b.x - a.x, b.y - a.y);
       };
       const observe = (phase, ms) =>
         new Promise((resolve) => {
@@ -757,10 +777,19 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
       result.frames.filter((f) => !f.visible || f.opacity < 0.05 || f.painted < 700),
       "duh must stay visibly present at a real clear perch"
     ).toEqual([]);
+    // While the page scrolls it holds still, dimmed, over whatever passes under it, and then goes to a clear
+    // seat by a trip that may cross a line on the way: December 9, Sirui, "sudden teleportation just feels
+    // kind of weird". It used to be put on its new seat before the next paint. At rest only the peek from
+    // the bottom edge, taken when no clear place is on screen, may cover a thin strip.
     expect(
-      // Only the peek from the bottom edge, taken when no clear place is on screen, may cover a thin strip.
-      result.frames.filter((f) => f.occluded > 0 && !f.peek),
-      "the actual painted contour must stay outside live ink rectangles"
+      result.frames.filter((f) => f.occluded > 0 && !f.peek && f.opacity > 0.5 && !f.journey),
+      "the actual painted contour must stay outside live ink rectangles at rest"
+    ).toEqual([]);
+    expect(Math.max(...result.frames.map((f) => f.step)), "it goes, never jumps").toBeLessThanOrEqual(24);
+    // The way off the words is short: well before the idle watch ends it is at rest again, clear of them.
+    expect(
+      result.frames.slice(-30).filter((f) => f.journey || (f.occluded > 0 && !f.peek)),
+      "back at rest, clear of the words"
     ).toEqual([]);
     // Idle life goes on wherever it sits; a peek is a deliberate wait in its plain form (it comes out
     // only to act or when called), so a phone page with no clear place shows it peeking throughout.
@@ -842,13 +871,19 @@ test("duh: body padding refreshes clearance when main only changes position", as
   const after = await page.locator("#main").boundingBox();
   expect(after.height).toBeCloseTo(geometry.height, 0);
   expect(after.y - geometry.top).toBeCloseTo(140, 0);
-  expect(
-    await page.evaluate(() => {
-      const p = document.querySelector(".duh-companion").getDuhEvidence();
-      const r = document.querySelector("[data-duh-reading-probe]").getBoundingClientRect();
-      return !p.visible || p.x + 28 <= r.left || p.x - 28 >= r.right || p.y + 28 <= r.top || p.y - 28 >= r.bottom;
-    })
-  ).toBe(true);
+  // The shifted caption now lies over its seat: it goes off it by a trip (December 9: never a jump, where it
+  // used to be set clear before the next paint), and at rest it is clear of it.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const p = document.querySelector(".duh-companion").getDuhEvidence();
+          const r = document.querySelector("[data-duh-reading-probe]").getBoundingClientRect();
+          return !p.journey && (!p.visible || p.x + 28 <= r.left || p.x - 28 >= r.right || p.y + 28 <= r.top || p.y - 28 >= r.bottom);
+        }),
+      { timeout: 10000 }
+    )
+    .toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -1922,4 +1957,259 @@ test("duh: under reduced motion the studio shows each piece as six still moments
   await first.locator("[data-duh-replay]").click();
   await expect(first).not.toHaveAttribute("data-playing", "true");
   expect(errors).toEqual([]);
+});
+
+// December 9 (round three): Duh never teleports. Sirui: "sudden teleportation just feels kind of weird"; it
+// rolls, jogs or hops wherever it has to go, and under reduced motion it slides. Every frame's painted place
+// of its body (the centre of its element, as a visitor sees it) is watched, and the largest move between two
+// frames where it is shown and not in a throw's own flight, a hand or a hold (AIRBORNE, HELD, HANG, SIT) is
+// no more than 24 px. Each case runs with motion and under reduced motion, on the phone and the desktop.
+const STEP_LIMIT = 24;
+const WORDS = "/blog/2026/build-your-portfolio-website/";
+function stepWatcher() {
+  // hand: a case's own pointer gesture is under way (a hand's move is a hold, not a jump).
+  const w = (window.__duhSteps = { max: 0, worst: null, frames: 0, shown: 0, trips: [], first: null, last: null, hand: false });
+  const tick = () => {
+    const host = document.querySelector(".duh-companion");
+    const e = host?.getDuhEvidence?.();
+    if (e) {
+      const r = host.getBoundingClientRect(),
+        shown = e.visible && e.frames > 0 && r.width > 0 && +getComputedStyle(host).opacity > 0.05,
+        free = !w.hand && !["AIRBORNE", "HELD", "HANG", "SIT"].includes(e.state),
+        p = { x: +(r.left + r.width / 2).toFixed(1), y: +(r.top + r.height / 2).toFixed(1), state: e.state, trip: e.journey };
+      if (shown && free && w.last) {
+        const d = Math.hypot(p.x - w.last.x, p.y - w.last.y);
+        if (d > w.max) {
+          w.max = +d.toFixed(1);
+          w.worst = { from: w.last, to: p, frame: w.frames };
+        }
+      }
+      if (shown && !w.first) w.first = { ...p, entering: e.entering, view: [innerWidth, innerHeight] };
+      if (e.journey && !w.trips.includes(e.journey)) w.trips.push(e.journey);
+      w.last = shown && free ? p : null;
+      if (shown) w.shown++;
+    }
+    w.frames++;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const steps = (page) => page.evaluate(() => window.__duhSteps);
+// A page on the test's clock, with Duh come in and at rest.
+async function openStill(page, route, reduced) {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+  await page.goto(publicRouteUrl(route), { waitUntil: "load" });
+  await expect(page.locator(".duh-companion")).toHaveCount(1);
+  for (let i = 0; i < 80 && !(await evidence(page).then((e) => e.frames && e.arrived && !e.journey)); i++) await page.clock.runFor(100);
+  await page.clock.runFor(1500);
+  return errors;
+}
+// Until any trip, slide or scroll's dim is over (at most 12 s).
+async function settle(page) {
+  for (let i = 0; i < 60 && (await evidence(page).then((e) => e.journey || e.navigating || !["REST", "RETREAT"].includes(e.state))); i++)
+    await page.clock.runFor(200);
+}
+function expectNoJump(seen, label) {
+  expect(seen.shown, `duh was seen ${label}`).toBeGreaterThan(20);
+  expect(seen.max, `no single-frame move over ${STEP_LIMIT} px ${label}: ${JSON.stringify(seen.worst)}`).toBeLessThanOrEqual(STEP_LIMIT);
+}
+const motion = (reduced) => (reduced ? "under reduced motion" : "with motion");
+
+test("duh never teleports: thrown or dropped on words, it gets off them by a trip", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  for (const reduced of [false, true]) {
+    const errors = await openStill(page, WORDS, reduced);
+    await page.evaluate(stepWatcher);
+    // Picked up where it is drawn (out of a peek on a phone), and flung toward the middle of the article's
+    // words; under reduced motion the same gesture puts it down there.
+    const e = await evidence(page);
+    const view = page.viewportSize();
+    await page.evaluate(() => (window.__duhSteps.hand = true));
+    await page.mouse.move(e.drawn[0], e.drawn[1] - (e.peek ? 10 : 0));
+    await page.mouse.down();
+    await releaseQuickly(page, [
+      { x: (e.drawn[0] + view.width * 0.5) / 2, y: (e.drawn[1] + view.height * 0.42) / 2 },
+      { x: view.width * 0.5, y: view.height * 0.42 },
+    ]);
+    await page.mouse.up();
+    // The hand's own move (picked up, carried, let go) comes between two frames of the test's clock, and the
+    // page draws it at its next frame: that is a hold, not a jump, so the watch goes on from where the hand
+    // let go once it is drawn there.
+    await page.clock.runFor(34);
+    await page.evaluate(() => (window.__duhSteps.hand = false));
+    await page.clock.runFor(6000);
+    await settle(page);
+    const seen = await steps(page);
+    expectNoJump(seen, motion(reduced));
+    if (reduced)
+      expect(
+        seen.trips.every((t) => t === "slide"),
+        JSON.stringify(seen.trips)
+      ).toBe(true);
+    expect(errors).toEqual([]);
+  }
+});
+
+test("duh never teleports: something opening over it sends it on by a trip", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  for (const reduced of [false, true]) {
+    const errors = await openStill(page, "/blog/", reduced);
+    await page.evaluate(stepWatcher);
+    const seat = await evidence(page);
+    await page.evaluate((e) => {
+      const p = document.createElement("figure");
+      p.dataset.duhProbe = "";
+      p.textContent = "Something opened here. ".repeat(12);
+      Object.assign(p.style, {
+        position: "fixed",
+        left: e.x - 150 + "px",
+        top: e.y - 120 + "px",
+        width: "300px",
+        height: "240px",
+        margin: 0,
+        background: "#eee",
+      });
+      document.querySelector("#main").append(p);
+    }, seat);
+    await page.clock.runFor(5000);
+    await settle(page);
+    const seen = await steps(page);
+    expectNoJump(seen, motion(reduced));
+    const now = await evidence(page);
+    expect(Math.hypot(now.x - seat.x, now.y - seat.y), "it left the covered seat").toBeGreaterThan(20);
+    if (reduced) expect(seen.trips).toEqual(["slide"]);
+    else {
+      expect(seen.trips.length, "by a trip").toBeGreaterThan(0);
+      expect(seen.trips).not.toContain("slide");
+    }
+    expect(errors).toEqual([]);
+  }
+});
+
+test("duh never teleports: a scroll that brings words under it is waited out, then left by a trip", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  for (const reduced of [false, true]) {
+    const errors = await openStill(page, WORDS, reduced);
+    await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
+    await page.clock.runFor(4000);
+    await settle(page);
+    await page.evaluate(stepWatcher);
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => scrollBy({ top: 260, behavior: "instant" }));
+      await page.clock.runFor(700);
+    }
+    await page.clock.runFor(4000);
+    await settle(page);
+    expectNoJump(await steps(page), motion(reduced));
+    // Under reduced motion it stays where a scroll leaves it (939197c6d); with motion it is clear again.
+    if (!reduced) expectRestCover(await restCover(page), "after the scroll");
+    expect(errors).toEqual([]);
+  }
+});
+
+test("duh never teleports: when the window changes it travels to a seat inside it", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  const size = page.viewportSize();
+  for (const reduced of [false, true]) {
+    await page.setViewportSize(size);
+    const errors = await openStill(page, "/blog/", reduced);
+    await page.evaluate(stepWatcher);
+    await page.setViewportSize({ width: size.width, height: size.height - 240 });
+    await page.clock.runFor(3000);
+    await page.setViewportSize({ width: Math.round(size.width * (size.width < 500 ? 0.92 : 0.7)), height: size.height });
+    await page.clock.runFor(4000);
+    await settle(page);
+    expectNoJump(await steps(page), motion(reduced));
+    const now = await evidence(page);
+    expect(now.x).toBeGreaterThanOrEqual(now.bounds.left - 1);
+    expect(now.x).toBeLessThanOrEqual(now.bounds.right + 1);
+    expect(now.y).toBeLessThanOrEqual(now.bounds.bottom + 1);
+    expect(errors).toEqual([]);
+  }
+  await page.setViewportSize(size);
+});
+
+test("duh never teleports: into a peek, called out of it and back, and out of it to a seat", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T22:00:00Z") });
+  for (const reduced of [false, true]) {
+    const errors = await openStill(page, WORDS, reduced);
+    await page.evaluate(stepWatcher);
+    // Words over the whole screen leave no clear place.
+    await page.evaluate(() => {
+      const p = document.createElement("div");
+      p.className = "caption";
+      p.dataset.duhReadingProbe = "";
+      p.textContent = "Words from top to bottom. ".repeat(80);
+      Object.assign(p.style, { position: "fixed", inset: "60px 0 0", margin: "0", overflow: "hidden" });
+      document.querySelector("#main").append(p);
+    });
+    await page.clock.runFor(4000);
+    await settle(page);
+    expect((await evidence(page)).peek, `it peeks ${motion(reduced)}`).toBe(true);
+    await page.locator(".duh-hit").focus();
+    await page.clock.runFor(1500);
+    expect((await evidence(page)).sink).toBe(0);
+    await page.locator(".duh-hit").blur();
+    await page.clock.runFor(10000);
+    expect((await evidence(page)).sink).toBe(1);
+    await page.evaluate(() => document.querySelector("[data-duh-reading-probe]").remove());
+    await page.clock.runFor(5000);
+    await settle(page);
+    expectNoJump(await steps(page), motion(reduced));
+    expect(errors).toEqual([]);
+  }
+});
+
+test("duh never teleports: on a new page it makes a short entrance, or under reduced motion is simply there", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  await page.addInitScript(stepWatcher);
+  for (const reduced of [false, true])
+    for (const route of ["/blog/", "/projects/p/", WORDS]) {
+      const errors = collectRuntimeErrors(page);
+      await preparePage(page, "light");
+      await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+      await page.goto(publicRouteUrl(route), { waitUntil: "load" });
+      await expect(page.locator(".duh-companion")).toHaveCount(1);
+      await page.clock.runFor(4000);
+      await settle(page);
+      const seen = await steps(page);
+      const label = `on ${route} ${motion(reduced)}`;
+      expectNoJump(seen, label);
+      if (reduced) {
+        // Simply there: no entrance, and only a slide if the page moves under it after.
+        expect(seen.first.entering, `it is simply there ${label}`).toBe(false);
+        expect(
+          seen.trips.every((t) => t === "slide"),
+          JSON.stringify(seen.trips)
+        ).toBe(true);
+      } else {
+        // An entrance: it is first seen at an edge of the screen, on its way in.
+        expect(seen.first.entering, `it comes in ${label}`).toBe(true);
+        const [w, h] = seen.first.view;
+        expect(Math.min(seen.first.x, w - seen.first.x, h - seen.first.y), `from an edge ${label}`).toBeLessThan(40);
+      }
+      expect(errors).toEqual([]);
+    }
+});
+
+test("duh never teleports: called back with R or Alt+Shift+D it comes by a trip", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  for (const reduced of [false, true]) {
+    const errors = await openStill(page, WORDS, reduced);
+    await page.evaluate(stepWatcher);
+    // A scroll first: under reduced motion it stays where the scroll leaves it, over the words, until called.
+    await page.evaluate(() => scrollBy({ top: 420, behavior: "instant" }));
+    await page.clock.runFor(3000);
+    await settle(page);
+    await page.locator(".duh-hit").press("r");
+    await page.clock.runFor(3500);
+    await settle(page);
+    await reset(page);
+    await page.clock.runFor(3500);
+    await settle(page);
+    expectNoJump(await steps(page), motion(reduced));
+    expect(errors).toEqual([]);
+  }
 });
