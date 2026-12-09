@@ -105,17 +105,21 @@ const fragmentShader = /* glsl */ `
   vec2 edgeV(vec2 uv, vec2 px) {
     return breakBetween(texture2D(tStructure, uv), texture2D(tStructure, uv + vec2(px.x, 0.)), 0.);
   }
+  float busyAt(vec2 uv, vec4 s) {
+    vec4 o = texture2D(tStructure, uv);
+    return step(.5, abs(o.z - s.z)) + step(.35, length(o.xy - s.xy));
+  }
   // Short slanted streaks falling through the lamp's light.
   float rain(vec2 frag) {
     vec2 q = frag / uPx;
     q.x += q.y * .16;
     q.y += uTime * 380.;
-    vec2 cellSize = vec2(9., 52.);
+    vec2 cellSize = vec2(7., 70.);
     vec2 cell = floor(q / cellSize), f = fract(q / cellSize);
     float h = hash(cell);
     float x = .5 + .3 * (hash(cell + 7.1) - .5);
-    float streak = (1. - smoothstep(.35, .9, abs(f.x - x) * cellSize.x)) * smoothstep(.0, .12, f.y) * (1. - smoothstep(.36, .62, f.y));
-    return streak * step(.55, h);
+    float streak = (1. - smoothstep(.35, .9, abs(f.x - x) * cellSize.x)) * smoothstep(.0, .1, f.y) * (1. - smoothstep(.5, .78, f.y));
+    return streak * step(.42, h) * (.65 + .35 * hash(cell + 3.3));
   }
 
   // Side-of-lead strokes along the swell, fixed to the water's own plane.
@@ -161,6 +165,15 @@ const fragmentShader = /* glsl */ `
     // A strong outline is drawn twice, the second pass a pixel and a half off and lighter.
     vec2 twin = vUv + vec2(1.4, -1.1) * uPx * px;
     float second = smoothstep(.8, 1., max(edgeH(twin, px).x, edgeV(twin, px).x)) * (1. - edge.x);
+    // Clutter (leaves, small parts): where the structure changes object or turns in most
+    // directions within a few pixels, a pencil leaves the mass to its tone and draws one thin
+    // line, not every edge with its run-on and its double (the house's clutterStrength).
+    float busy = busyAt(vUv + vec2(4., 4.) * uPx * px, s) + busyAt(vUv + vec2(-4., 4.) * uPx * px, s)
+      + busyAt(vUv + vec2(4., -4.) * uPx * px, s) + busyAt(vUv + vec2(-4., -4.) * uPx * px, s);
+    float clutter = smoothstep(3., 6., busy) * solid;
+    edge.x = mix(edge.x, max(h0.x, v0.x) * .5, clutter);
+    edge.y *= 1. - .7 * clutter;
+    second *= 1. - clutter;
     // Mist: the farther a thing stands, the fewer lines it keeps.
     float far = smoothstep(uMist.y, uMist.z, s.w);
     float thin = 1. - uMist.x * far * .85;
@@ -175,14 +188,19 @@ const fragmentShader = /* glsl */ `
       // A wall turned from the sun is shade, however bright the sky makes it.
       float facing = smoothstep(-.05, .45, dot(n, uKey));
       value = min(value, mix(.3, 1., facing) + (1. - solid));
+      // Cast shadow: a surface that faces the sun but is dark in the light pass, and the undersides
+      // of the cliffs and the overhangs, take the cross-hatch.
+      float shadowed = facing * (1. - smoothstep(.45, .75, clamp((lit - uTone.x + .2) / (uTone.y - uTone.x), 0., 1.)));
+      float under = 1. - smoothstep(-.6, -.15, n.y);
+      value = min(value, 1. - .78 * max(shadowed, under) * solid);
       float pressure = 1. - smoothstep(.12, .62, value);
       float broad = 1. - smoothstep(.36, .8, value);
-      float crossed = 1. - smoothstep(.16, .42, value);
-      float deepest = 1. - smoothstep(.08, .24, value);
+      float crossed = 1. - smoothstep(.2, .48, value);
+      float deepest = 1. - smoothstep(.1, .3, value);
       float hatchA = pencilLine(q, .95, spacing, pressure, 1.3);
       float hatchB = pencilLine(q, -.62, spacing * 1.35, pressure, 4.1);
-      float smudge = .22 * deepest + .08 * broad;
-      float tone = smudge + (1. - smudge) * (broad * hatchA * .78 + crossed * hatchB * .5);
+      float smudge = .4 * deepest + .12 * broad;
+      float tone = smudge + (1. - smudge) * (broad * hatchA * .82 + crossed * hatchB * .62);
       float line = edge.x * (.58 + .3 * pressure) + edge.y * (.12 + .2 * pressure) + second * .22;
       deposit = clamp(tone * solid * faint + line * faint, 0., 1.);
       if (sea > .5) {
@@ -216,8 +234,8 @@ const fragmentShader = /* glsl */ `
         halo = max(halo, screen.z * (exp(-r * r * 3.) * .4 + exp(-r * r * 900.)));
         // The light's broken path on the water, straight down from it.
         vec2 off = (vUv - screen.xy) * uRes / max(screen.w, 1.);
-        column = max(column, screen.z * sea * exp(-off.x * off.x * 30.) * (1. - smoothstep(-.3, 0., off.y)) * smoothstep(-3.5, -1., off.y));
-        rainLight = max(rainLight, screen.z * (1. - smoothstep(.2, 1., r)));
+        column = max(column, screen.z * sea * exp(-off.x * off.x * 30.) * (1. - smoothstep(-.3, 0., off.y)) * smoothstep(-6., -1., off.y));
+        rainLight = max(rainLight, screen.z * (1. - smoothstep(.15, 1.5, r)));
       }
       value = max(value, pool * .9);
       float hatchA = pencilLine(q, .95, spacing * 1.1, value, 1.3);
@@ -230,11 +248,15 @@ const fragmentShader = /* glsl */ `
       if (sea > .5) {
         // Moonlit swell: a few chalk strokes, and the lamp's path broken by them.
         float stroke = seaStroke(p);
-        deposit = max(deposit, stroke * (.11 + .5 * value + .85 * column));
+        // The moon's own broken path down the middle of the bay, and a faint swell everywhere else.
+        float moonPath = exp(-pow((vUv.x - .62) * 3.2, 2.)) * smoothstep(.0, .6, vUv.y);
+        float moon = .3 + .2 * smoothstep(.35, .8, hash(floor(p.xz * vec2(.35, 1.1)))) + .45 * moonPath;
+        deposit = max(deposit, stroke * (moon + .5 * value + .85 * column));
+        deposit = max(deposit, seaStroke(p * vec3(1.7, 1., 2.3) + 11.) * .2 * (1. + moonPath));
       }
       if (!drawn) deposit = smoothstep(.32, .75, lit) * b.a * .9;
       deposit = max(deposit, halo * (.6 + .4 * grain));
-      deposit = max(deposit, rain(gl_FragCoord.xy) * rainLight * uRain * .7);
+      deposit = max(deposit, rain(gl_FragCoord.xy) * rainLight * uRain * .9);
       deposit *= .78 + .22 * grain;
     }
     float ink = mix(.15, .9, step(.5, uDark));
