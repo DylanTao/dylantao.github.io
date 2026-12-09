@@ -161,6 +161,12 @@ body {
   background: transparent;
 }
 
+// At night and before dawn no stop is the name shown (sun-arc.mjs hides the indicator): the
+// theme's own stop keeps no fill either (_themes.scss fills it by the page's mode).
+.theme-stops:has(> [data-theme-stop-indicator][hidden]) .theme-option[data-theme-mode-option] {
+  background: transparent;
+}
+
 html[data-theme-mode="morning"] {
   --theme-stop-index: 0;
 }
