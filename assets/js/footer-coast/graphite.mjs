@@ -55,6 +55,7 @@ const fragmentShader = /* glsl */ `
   uniform float uRain;
   uniform vec4 uTone;         // where the day's scale starts and ends, and the night's
   uniform vec3 uKey;
+  uniform vec4 uQuiet;        // the footer's own words, in canvas uv (left, bottom, right, top); zero when none
   uniform float uNightLine;   // how strongly the chalk contours show where no light falls          // toward the sun
   varying vec2 vUv;
 
@@ -259,6 +260,13 @@ const fragmentShader = /* glsl */ `
       deposit = max(deposit, rain(gl_FragCoord.xy) * rainLight * uRain * .9);
       deposit *= .78 + .22 * grain;
     }
+    // Where the footer's own words sit, the drawing goes faint under them, feathered so no edge shows:
+    // the credit keeps its contrast over the strokes, the moon's path and the reflections.
+    if (uQuiet.z > uQuiet.x) {
+      vec2 outside = max(max(uQuiet.xy - vUv, vUv - uQuiet.zw), 0.) * uRes / uPx;
+      float quiet = (1. - smoothstep(4., 34., outside.x)) * (1. - smoothstep(4., 22., outside.y));
+      deposit = min(deposit, mix(1., mix(.24, .2, step(.5, uDark)), quiet));
+    }
     float ink = mix(.15, .9, step(.5, uDark));
     gl_FragColor = vec4(vec3(ink) * deposit, deposit);
   }
@@ -329,6 +337,7 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
       uTone: { value: new THREE.Vector4(0.56, 0.95, 0.4, 0.82) },
       uKey: { value: new THREE.Vector3(0, 1, 0) },
       uNightLine: { value: 0.2 },
+      uQuiet: { value: new THREE.Vector4() },
     },
     vertexShader,
     fragmentShader,
@@ -344,6 +353,30 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
   let lampList = [];
   let rainSize = 90;
   const u = material.uniforms;
+  // The footer's credit and its Back to top link: the extent of their text relative to the canvas,
+  // read now and then (it moves with layout, not with scrolling).
+  const canvas = renderer.domElement;
+  const words = canvas.closest?.("footer")?.querySelector(":scope > .container") ?? null;
+  let quietAge = Infinity;
+  function measureQuiet() {
+    quietAge = 0;
+    const box = canvas.getBoundingClientRect();
+    if (!words || !box.width || !box.height) return u.uQuiet.value.set(0, 0, 0, 0);
+    const range = document.createRange();
+    range.selectNodeContents(words);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+    if (!rects.length) return u.uQuiet.value.set(0, 0, 0, 0);
+    const left = Math.min(...rects.map((r) => r.left)),
+      right = Math.max(...rects.map((r) => r.right)),
+      top = Math.min(...rects.map((r) => r.top)),
+      bottom = Math.max(...rects.map((r) => r.bottom));
+    u.uQuiet.value.set(
+      (left - box.left) / box.width,
+      1 - (bottom - box.top) / box.height,
+      (right - box.left) / box.width,
+      1 - (top - box.top) / box.height
+    );
+  }
 
   function drawStructure(camera) {
     scene.traverse((object) => {
@@ -397,6 +430,7 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
       structure.setSize(size.x, size.y);
       u.uRes.value.copy(size);
       u.uPx.value = renderer.getPixelRatio();
+      measureQuiet();
     },
     render(camera, time = 0) {
       renderer.getDrawingBufferSize(size);
@@ -407,6 +441,7 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
       u.uPPU.value = size.x / (camera.right - camera.left);
       u.uExposure.value = renderer.toneMappingExposure;
       u.uTime.value = time;
+      if (++quietAge > 30) measureQuiet();
       for (let i = 0; i < LAMPS; i++) {
         const lamp = lampList[i];
         if (!lamp) {
@@ -435,6 +470,7 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
         mist: u.uMist.value.x,
         rain: u.uRain.value,
         lamps: lampList.length,
+        quiet: u.uQuiet.value.toArray().map((v) => Math.round(v * 1000) / 1000),
         width: beauty.width,
         height: beauty.height,
       };
