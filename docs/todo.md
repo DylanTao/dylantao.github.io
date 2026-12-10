@@ -8,6 +8,7 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 
 - **PC.** The desktop has the RTX 3080 Ti. Performance comparisons made there retain that hardware baseline. Native authoring and reference renders also run on the laptop.
 - **Laptop.** Codex on GPT-6.2 Astra leads here with local Blender 4.5.9, CPU Cycles, Intel Arc WebGL and Playwright. Reserve the desktop for like-for-like RTX measurements and large overnight renders.
+- **MacBook.** New on December 10: Apple silicon, with Claude in the desktop app. It builds and serves the site, through Docker too, and runs the Node and Python checks. It has no Playwright browsers, no Blender and no Analytics key yet, so nothing is measured or rendered there. [What waits for Sirui there](#the-macbook-and-what-waits-for-him-there).
 - Never rent cloud GPUs (Sirui, November 15). Each machine keeps its own Google Analytics key in its Downloads folder.
 
 **Direction, November 19.** Sirui placed creative direction and development of the whole site with Codex on GPT-6.2 Astra. Sol can support mechanical work. The lead judges concepts against his references, implements them and checks what visitors actually see. [Design process](creative-direction.md#from-a-visitor-view-to-a-playable-design).
@@ -15,6 +16,8 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 **Direction, December 6.** On the PC, Sirui has Claude Fable 5.2 directing and reviewing while Opus workers do the routine work in their own worktrees. The list from his walk through the house that evening is the next section.
 
 **Direction, December 7.** Sirui asked for a record of what he wants, so that later models can critique for him ([what-sirui-wants.md](what-sirui-wants.md)), and for every look to become a whole world ([look-worlds.md](look-worlds.md)). The three December 7 sections below are the working lists: the homepage desk (H), the mug, the spill and the architecture (M), and the looks, the panel and Duh (L, P, D).
+
+**Direction, December 10.** From the new MacBook, Sirui set aims for speed, polish, writing and reach, and asked for them as a list by difficulty, “So each model can take a step and then iteratively improve”: the easy steps now, the hard ones for stronger models. He asked for the list before any building. [The ladder](#december-10-speed-polish-and-reach-as-a-ladder-by-difficulty).
 
 **Images.** Original concepts, material studies, prompts and same-view playable frames are in the [coastal concept archive](../artwork/concepts/coastal-home/2026-11-19/prompts.md). Earlier review images remain in `docs/images/`. Other designers’ work is linked at its source.
 
@@ -655,6 +658,99 @@ Found while merging and checking the day's work. F1, F4, F5, F7, F8, F9, F13, F1
 | K2   | November 13: “use graphics experts in the domain as simulated experts to grill the idea”                                                                                                                  | I1 in the takeover notes ran the panel once, on November 20. Open: the panel as separate agents, as a standing step                                                                                   |
 | K3   | November 15: “do clean up weird feature branches into main when you are done so we have clean branches”; then “local worktrees are fine”                                                                  | About 45 worktrees under `C:/dev/site-takeover-worktrees/` with merged branches on this PC. Open: fold and remove merged ones at the end of a batch, never a forced clean-up                          |
 | K4   | November 13, his ask: “a light network trained on quantized bigger models” (the takeover's list had marked it “idea”; his own words make it an ask): a smaller light cache from a small quantized network | Parked, as the director's reading of his December 8 words “stick with what is already proven in research to be cool and useful” (3D-E): a light network trained on quantized models is still research |
+
+## December 10: speed, polish and reach, as a ladder by difficulty
+
+At 3:43 AM, on the new MacBook, he dictated one long note and pasted three links to a learned cloth solver. His words are whole in `docs/november-2026-takeover.md` under that time. The note names no single job. It sets aims for the whole site and says how to work on them: "you can pick and implement the simple, easier hanging fruit", the harder work "might need to wait a bit for smarter models", and "have like the list of to-do kind of based on level of difficulty. So each model can take a step and then iteratively improve." This section is that list. Claude (Fable 5.2) wrote it on the MacBook, and whatever is outside quotation marks is a reading. None of it is built yet: he asked for the list first ("don't start so fast yet").
+
+### His aims
+
+- **Smooth, on an ordinary machine.** "we really need everything to run super smoothly, because we have like those glossy kind of feeling", "both for the regular website and for the 3D environment", with Duh, the widgets and "the interaction between text element and the different things" included. How: "loading optimistic pre-computation", "compute something so runtime is faster", "bake some stuff". For whom: "We don't have to over-optimize. We should just optimize for normal common site visitors, as either using a PC or laptop", and "balance the engineering effort to also the elegance of the solution".
+- **Serious and delightful.** "the loading animation, also motions when people through or when they are interacting with the page element"; "clean, elegant, simple to use, easy to understand, and also UI UX interaction should be delightful, and it should carry a serious vibe and have consistent color, font design, information hierarchy, layout".
+- **Understood and found.** "what should actually be best written so it's very understandable to human"; "a lot of people are searching with AI how to also optimize that so I get more citations, more page visit"; "how people navigate between page and page, easy like directions"; "we also link that to our Google Analytics, so you can also kind of use those page data to like later refine things".
+- **Later.** "more malleable interface and intelligent interface", "even like local small models"; "3D Gaussian splatting based neural scene reconstruction, level of detail"; a learned method for cloth and contact. Of these: "those, you might need to wait a bit for smarter models".
+
+### How to take a step
+
+1. Take the lowest open step that the machine you are on can finish and check. Rung 1 needs nothing new on the PC or the laptop, and changes little or nothing.
+2. Start from a number or a picture of the present state, and end with the same number or picture after the change. A step without both is not done.
+3. Tick the step, add one dated line saying what you measured, and commit. A step that proves harder than its rung moves up a rung with a line saying why. That is a result.
+4. A stronger model starts by reading rungs 3 and 4 again and moving down what has become easy for it. He named Opus 5.6 and "ChatGPT 6.3" as coming.
+5. The visitor to optimise for uses an ordinary PC or laptop. Phones keep the checks they already have. A fix that needs a new dependency, a download or a rewrite has to beat a simpler fix that was measured first.
+
+### Where it stands, measured
+
+- **The live home page's weight** (December 10, from the MacBook with `curl`: sizes only, no timings). 137 KB of HTML (32 KB compressed). 44 script tags, of which the 38 that are the site's own files come to 399 KB (147 KB compressed). Its eight own stylesheets come to 855 KB (152 KB compressed), and `main.css` alone is 731 KB (120 KB compressed). GitHub Pages answers the page and its files with `cache-control: max-age=600` and gzip.
+- **One stylesheet for every page.** 111 of the 115 built pages link `main.css`. It is compiled from 72 Sass files (1,114 KB of source). The deploy removes unused rules (`purgecss.config.js`), but it reads all pages together, so a rule that one page uses is sent to every page. `_home.scss`, `_coastal-home.scss`, `_coastal-media.scss` and `_publications.scss` are 263 KB of that source.
+- **What the browser is told ahead.** The home page declares four preloads and no preconnect, prefetch, modulepreload or speculation rules. Six of its 17 images are marked lazy. The site has no service worker.
+- **The 3D home's files.** 127 `.glb` files, 17.5 MB in the source, already read through Draco, Meshopt and KTX2 decoders. Plain compression is not the open step there.
+- **From the PC**, not repeated here: the measuring audit in three conditions (N22, in the [December 8 section](#december-8-evening-duhs-journeys-speed-the-logo-3d-quality-the-sea-the-cat-behind-the-glass)), the entrance walk at about 11 frames a second and Whole home blocking 15 to 17 s the first time (W2), and the per-frame list in [performance-notes.md](performance-notes.md#what-remains).
+
+### Rung 1: low-hanging
+
+A session each for any current model. Read-only, or one small change with its proof.
+
+- [ ] **Y1. Put the audit's table in the repository.** N22's phase one is in progress on the PC. When it ends, its ranked table and its quality floor belong in `performance-notes.md`, so that every step below can start from them on any machine. _Machine: PC._
+- [ ] **Y2. How much of `main.css` each kind of page uses.** Read-only. With Playwright's CSS coverage in Chromium, open the home page, a blog post, publications, the CV and a project page, and record the used and unused bytes for each. The table decides whether Y12 is worth doing. _Machine: any with Playwright's Chromium._
+- [ ] **Y3. The first three seconds, as pictures.** A frame every 100 ms for the same five pages and for the 3D home's opening, on a slowed processor and connection. Mark every blank frame, every jump of the layout and every late font. This is the brief for Y15 and the proof for Y4. If the audit already made these, link them here and tick this. _Machine: any with Playwright._
+- [ ] **Y4. Hints the browser can use today.** One small change at a time, each kept only if Y3's pictures improve: lazy loading for the home page's images below the first screen, a preconnect for an outside host that the first screen needs (the page names `cdn.jsdelivr.net` three times), and modulepreload for the modules the hero imports.
+- [ ] **Y5. Two per-frame savings that are already named** in [performance-notes.md](performance-notes.md#what-remains): update the scene's matrices once a frame instead of on every `render()` call (about 1.8 ms a frame), and cache the `syncCutaway` traverse. Check first that neither was done since December 6. Proof: `bin/measure_coastal_views.cjs` before and after, and `bin/compare_coastal_stills.cjs` showing no changed pixel. _Machine: PC or laptop._
+- [ ] **Y6. What Duh and the glass panel cost.** Script time per frame on a reading page with Duh and with him switched off, and the same for the glass panel, in the audit's busy-laptop condition. Note every place where either one reads the layout on each frame. Their known weak points are F33 and F39 to F43.
+- [ ] **Y7. Count the one-off values.** Read-only: list the colours, type sizes and spacings in `_sass/` that are written as raw values where a `--md-lite-*` token exists ([material-lite-revamp.md](material-lite-revamp.md)), worst files first. It turns "consistent color, font design" into a number that can go down. _Machine: any._
+- [ ] **Y8. What an assistant finds.** Ask three AI assistants the same five questions about his work (who he is, what DesignWeaver found, which paper to cite on a topic of his). For each answer record whether the site was found, whether the answer was right and what was cited. Keep the questions and the table under [SEO.md](SEO.md#measure-outcomes) and repeat monthly. The site already publishes `/ai/`, `llms.txt`, `llms-full.txt` and structured data. What is missing is a reading of whether they work. _Machine: any._
+- [ ] **Y9. The first-screen test for his three most read pages.** After the first screen, could a newcomer say what the work found and why it matters? Rewrite only those openings, in his voice (`$portfolio-writing-voice`), and show him each before and after. The pages come from the visitor report (item 2).
+- [ ] **Y10. Read the December 15 visitor report** (item 2): how many enter the 3D home, which rooms they choose, how they arrive at DesignWeaver, and the three commonest paths from page to page. Those paths choose the pages for Y9 and the links for Y14. _Machine: one with the Analytics key._
+
+### Rung 2: medium
+
+Each needs a measured reason from rung 1, a design decision and the visual checkpoint on the routes it touches.
+
+- [ ] **Y11. Take the uncounted downloads out of the first frame.** N22's lead: about 357 KB is fetched before the 3D home's first frame and not counted in its budget (eight wildlife models, `pip.glb`, three JSON files), and walk mode (about 14.4 KB) could leave the first scene. Do it inside that job.
+- [ ] **Y12. Split `main.css` by kind of page,** if Y2 shows that reading pages use little of it: a core that every page needs, and one sheet each for the home page with its desk and 3D home, for publications and for long posts. The looks restyle every page, so each look's rules have to follow their page. Proof: Y3's pictures, and the checkpoint in both themes.
+- [ ] **Y13. Start before the click.** His "optimistic". When the page is idle and the connection is neither metered nor slow, fetch what the likely next step needs: the 3D home's first scene while the visitor reads the hero, and the next page on the commonest paths (speculation rules, which a browser that does not know them ignores). Never before the page itself is usable. Proof: click-to-ready time from `bin/measure_coastal_startup.cjs`, with the first screen's own timings unchanged.
+- [ ] **Y14. Directions on every page.** Each kind of page ends by saying where to go next, in one consistent place, chosen from the real paths (Y10). Item 14 reviewed wayfinding on 98 pages. This adds the data.
+- [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3.
+- [ ] **Y16. One motion grammar.** A short table of durations, easings and distances for scrolling, hovering and pressing, used by every page and every look, with the reduced-motion form of each. The December 7 motion notes and Q5 belong here.
+- [ ] **Y17. Bake the cloth the site already simulates.** `cloth-solver.mjs` is deterministic and runs under Node. Where no visitor can touch a curtain and the air is calm, play back a loop computed ahead, and keep the live solver for cloth a visitor can move (3D-D). First measure what the live curtains, noren and duvet cost per frame in their rooms. Without that number this is not worth starting.
+- [ ] **Y18. Repeat visits.** GitHub Pages lets a browser keep a file for ten minutes. A small service worker could keep versioned files longer. It can also show a stale page after a deploy, so it needs a version check and a way to switch it off. Measure a second visit first.
+- [ ] **Y19. Fewer draws at the entrance, and a lever for frames limited by script.** Merge or share materials at re-export (about 3,500 draws there), weighed against the October 29 regression, and give the quality governor something to lower when script time is the limit ([performance-notes.md](performance-notes.md#what-remains)). _Machine: PC._
+
+### Rung 3: hard
+
+For a stronger model, or as a bounded trial with a kill criterion written before it starts. The [3D quality plan](#the-3d-quality-plan-3d-a-to-3d-m) keeps its own order. These are its steps and the speed work that need the most judgment.
+
+- [ ] **Y20. Level of detail for the triangles** (3D-C, first half): simplified meshes made ahead and swapped by distance, with no visible pop. _Machine: PC._
+- [ ] **Y21. One outside view on WebGPU, as a trial.** A real port of that view's materials and post-processing, compared with WebGL on matched stills, startup, frame cost and memory ([performance-notes.md](performance-notes.md#webgpu)).
+- [ ] **Y22. Clothes on his figure, computed ahead with NeDO** (3D-A, 3D-J, and the note below). _Machine: PC._
+- [ ] **Y23. Rust or WebAssembly for one loop that a profile names.** His "harder re-engineering". Only after rungs 1 and 2 leave a frame that is limited by script inside a numeric loop, such as the cloth solver or the wildlife update. Port that loop alone and keep the JavaScript beside it as the reference.
+
+### Rung 4: research
+
+Not before he asks again.
+
+- [ ] **Y24. A bounded Gaussian-splat trial** (3D-C, second half), with proven methods only and its kill criterion.
+- [ ] **Y25. NeDO live in the browser,** on WebGPU, with the baked or XPBD cloth for every other visitor.
+- [ ] **Y26. A malleable, intelligent interface, and small local models.** First write down three things a visitor would do better with a small model in the page than with plain code. Then check what runs in an ordinary browser without a large download. The field moves fast, so check the browsers and libraries of that day and trust no list written today.
+- Parked by his own decision: quantized models as research (3D-E, K4).
+
+### The cloth solver he sent (NeDO)
+
+Read on December 10 from its [project page](https://zhoujingyu.com/nedo/) and [repository](https://github.com/zhojyu/nedo) (Jingyu Zhou, Chenyang Zhou, Junjie Cao, Miles Macklin and Anka He Chen; Apache-2.0). Nothing was installed or run.
+
+- **What it is.** A small graph network that replaces the inner iterations of an implicit cloth solver, trained without a teacher solver or simulation data. The authors report about 110,000 parameters, training in under two hours on one RTX 4090, a two-layer outfit of 45,000 triangles faster than real time on one GPU, and no intersections. The released weights are 462 KB. The reference code is PyTorch with CUDA, tested on Linux with an NVIDIA GPU.
+- **In a browser.** The project page shows other people's ports, and nobody here has run them: a WebGPU port as a three.js library, an npm library (`nedo-web-sim`) whose author says the inference and the solver steps run in WGSL compute shaders, and an ONNX export of 1.3 MB that its author reports at about 30 frames a second on a phone with 640 cloth points. They need WebGPU or a phone's own runtime. This site renders with three.js r164 on WebGL.
+- **His thought of a quantized version.** It needs none. The weights are smaller than the site's copy of three.js (674 KB). So this does not reopen 3D-E.
+- **What the site has.** Its own cloth: small-step XPBD in plain JavaScript (`assets/js/home-scene/cloth-solver.mjs`), about 700 particles for a curtain panel (33 by 21) with six substeps, and cheap stand-ins for self-collision. It drives the curtains, the onsen noren and the duvet. For those it is enough, and NeDO would add a GPU path for no visible gain.
+- **Where it would earn its place.** Cloth on a moving body, which is what it was trained on: his figure's clothes (3D-A, 3D-J). The proven route is the one he asked for in 3D-D: compute on the PC's RTX 3080 Ti, store the motion and play it back (Y22). Running it live for every visitor (Y25) waits for a decision on WebGPU and for a stronger model.
+- **Kill criterion for Y22.** Stop if a baked garment on his figure does not look clearly better than the present one in a side-by-side shown to him, or if its file does not fit the first scene's budget.
+
+### The MacBook, and what waits for him there
+
+Set up on December 10. It builds and serves the site (a full build takes about 24 s) and runs the style contract, the Node tests (1,386 of 1,399 pass, and the 13 skipped need a browser) and the Python tests (437 run, and 3 fail only because macOS keeps its temporary folder behind a link). Docker serves the site at `http://localhost:8080` from the pulled image. Its first answer took 102 s, because the container installed 15 gems that the image lacks and wrote its own copies of the pictures, and it does both again after every `docker compose down`. The MacBook can do Y7, Y8 and Y9 and the reading for any step. Three things wait there:
+
+- **His yes: Playwright's Chromium and WebKit** for the pinned Playwright 1.58.2. Y2, Y3, Y4 and Y6 and every visual check need them. With WebKit the MacBook would also be the first machine to measure Safari.
+- **His key: the read-only Analytics key** in this Mac's Downloads folder, and his yes for the two Python packages the report imports (`google-auth`, `requests`). Y10 needs them here.
+- [ ] **Three Python tests assume a temporary folder that is not a link** (`test_ga4_report`, `test_kitchen_island`, `test_pavilion_breakfast`). They pass with `TMPDIR` set to a plain folder. Resolving the path inside the tests would let the plain command pass on macOS.
 
 ## What the audit of December 7 found
 

@@ -8,7 +8,7 @@ It is a distillation. The source is his own words, kept in full and in order in 
 
 His own place on the web: a researcher's pages (papers, projects, writing, a CV) and, behind the portrait, a 3D home on the La Jolla cliffs that follows his day. The hero says "Welcome to Sirui's crib." It is a place to visit, not a pitch. Other people's work that set the bar is in [creative-direction.md](creative-direction.md).
 
-## What he wants, in seventeen lines
+## What he wants, in twenty lines
 
 Each line has his words, then a question to ask of any picture, sound or build before it is shown to him.
 
@@ -79,6 +79,18 @@ _Ask:_ does this surprise reward someone who comes back, without getting in the 
 **17. No teleports.**
 Of Duh: "sudden teleportation just feels kind of weird"; instead "it can roll around or like fast walks there or fast jogs there in kind of funny, exaggerated animated motion" (December 8).
 _Ask:_ between any two places, does the character travel in a way the eye can follow, or vanish here and appear there?
+
+**18. Smooth on an ordinary machine, and no cleverer than it needs to be.**
+"we really need everything to run super smoothly, because we have like those glossy kind of feeling" (December 10). Two days earlier: "on my shitty laptops that I have like 20 agents running" (December 8). And the limit he set himself: "We don't have to over-optimize. We should just optimize for normal common site visitors, as either using a PC or laptop"; "balance the engineering effort to also the elegance of the solution" (December 10).
+_Ask:_ on an ordinary laptop, does it move without a hitch from the first frame, with nothing glossy stuttering? Was it measured before and after? Is this the simplest fix that does it?
+
+**19. Serious and delightful at once.**
+"clean, elegant, simple to use, easy to understand, and also UI UX interaction should be delightful, and it should carry a serious vibe and have consistent color, font design, information hierarchy, layout" (December 10). The same note asks for a better loading animation and for motion "when they are interacting with the page element".
+_Ask:_ would a senior researcher take this page seriously in its first five seconds, and still smile once? Does it use the site's colours, type and layout, or invent its own? Can a first-time visitor tell what to do without being told?
+
+**20. Understood by people, and found by the machines that answer for them.**
+"what should actually be best written so it's very understandable to human"; "a lot of people are searching with AI how to also optimize that so I get more citations, more page visit"; "how people navigate between page and page, easy like directions" (December 10).
+_Ask:_ after the first screen, could a newcomer say what this work found? Would an assistant asked about the topic find the claim, the evidence and the citation here without guessing? Does the page say where to go next?
 
 ## How he gives feedback, and how to read it
 
@@ -162,6 +174,7 @@ _Ask:_ between any two places, does the character travel in a way the eye can fo
 
 - Compute on his own machines only: "unlimited electricity ... limited weekly token" (November 13). Never rent cloud GPUs. Use the PC's GPU for anything that can be computed ahead.
 - Quality before thrift: when the allowance runs out, push half-finished work with notes and wait.
+- A ladder by difficulty: "you can pick and implement the simple, easier hanging fruit"; the harder work "might need to wait a bit for smarter models"; "have like the list of to-do kind of based on level of difficulty. So each model can take a step and then iteratively improve" (December 10). The ladder is in [todo.md](todo.md#december-10-speed-polish-and-reach-as-a-ladder-by-difficulty). When tokens are short he wants the list before the building: "don't start so fast yet".
 - On the PC a director model reviews and cheaper workers build, each in its own worktree: "you can stay on fable but do most dumb work with opus" (December 6).
 - Check visual work yourself in a browser before he sees it.
 - When a short instruction can be read two ways, show him a quick picture of the reading before polishing it. On December 7 “only bottom” was taken to mean no face on the front; he meant only the mouth at the bottom, and a polished round was spent on the wrong reading.
