@@ -47,7 +47,8 @@ class KitchenIslandTests(unittest.TestCase):
 
     def test_private_replay_fails_closed_and_never_replaces_failed_outputs(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            # Resolved, because macOS keeps its temporary folder behind a link and validate_paths() resolves it.
+            root = Path(temp).resolve()
             source = root / "source.blend"
             source.write_bytes(b"native source")
             digest = hashlib.sha256(source.read_bytes()).hexdigest()

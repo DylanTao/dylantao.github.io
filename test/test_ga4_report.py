@@ -79,7 +79,8 @@ class PlanTests(unittest.TestCase):
 
     def test_private_paths_reject_public_paths_traversal_and_root(self):
         with TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            # Resolved, because macOS keeps its temporary folder behind a link and private_path() resolves it.
+            root = Path(temporary).resolve()
             self.assertEqual(ga4.private_path(".codex/local/analytics/reports/new", root), root / ".codex/local/analytics/reports/new")
             for path in ("assets/report.json", ".codex/local/analytics/../../public.json", ".codex/local/analytics"):
                 with self.assertRaises(ga4.ReportError):

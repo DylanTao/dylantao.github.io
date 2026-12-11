@@ -52,7 +52,8 @@ class PavilionFootrestTests(unittest.TestCase):
 
     def test_source_and_output_guards_preserve_failed_work(self):
         with tempfile.TemporaryDirectory() as temp:
-            repo = Path(temp)
+            # Resolved, because macOS keeps its temporary folder behind a link and validate_paths() resolves it.
+            repo = Path(temp).resolve()
             source = repo / "pinned.blend"
             source.write_bytes(b"private explicit source control")
             sha = hashlib.sha256(source.read_bytes()).hexdigest()
