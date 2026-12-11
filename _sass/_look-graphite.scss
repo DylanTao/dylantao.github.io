@@ -75,6 +75,9 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
   // ---- The law ------------------------------------------------------------------------
   filter: grayscale(1);
 
+  // The top bar's rule (below) makes the bar 1 px taller, so the page starts 1 px lower (_layout.scss).
+  --site-top-bar-extra: 1px;
+
   // ---- The scale of greys: one job per step (contrast on the paper, measured December 8) --
   // Day: white paper, graphite.                                       on paper
   --graphite-paper: #f2f2f2; //  the page

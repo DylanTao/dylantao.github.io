@@ -137,7 +137,16 @@ pagination:
         aria-controls="sirui-secret-dialog"
         data-secret-url="{{ '/blog/2026/sirui-research-thoughts/' | relative_url }}"
       >
-        <img src="{{ '/assets/img/meme_dog.png' | relative_url }}" alt="">
+        {% comment %} Drawn about 50 px wide: the 480 px copy the build makes (40 KB) stands in for the 1.7 MB original. {% endcomment %}
+        <img
+          src="{% include responsive_variant.liquid path='/assets/img/meme_dog.png' width=480 %}"
+          data-original-src="{{ '/assets/img/meme_dog.png' | relative_url }}"
+          alt=""
+          width="480"
+          height="480"
+          decoding="async"
+          onerror="this.onerror=null; this.src=this.dataset.originalSrc;"
+        >
       </button>
       <span class="sirui-secret-origin" data-sirui-secret-origin hidden>
         {% include widget_origin_link.liquid href="/projects/dogtor-portal/" label="Read how this portal began" %}

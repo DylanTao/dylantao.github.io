@@ -68,9 +68,23 @@ body {
   outline: none;
 }
 
+// The top bar is fixed, so the page starts below it by the bar's height. assets/js/progress-bar.js reads
+// the real height 50 ms after load and corrects this padding, and when the two differ the whole page moves:
+// 3 px at 768 px and wider and 13 px on a phone, on every page, until December 10, 2026. These are the bar's
+// measured outer heights, rounded as that script rounds them. A look whose bar is taller says by how much in
+// --site-top-bar-extra. `node bin/find_layout_jumps.cjs` prints the bar beside this padding for each page.
+:root {
+  --site-top-bar-height: 60px;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --site-top-bar-height: 70px;
+  }
+}
+
 body.fixed-top-nav {
-  // Add some padding for the nav-bar.
-  padding-top: 57px;
+  padding-top: calc(var(--site-top-bar-height) + var(--site-top-bar-extra, 0px));
 }
 
 body:not(.home-body) {

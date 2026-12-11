@@ -2963,8 +2963,17 @@ a.publication-lens-chip-venue:focus-visible {
   justify-content: flex-end;
   margin: 1rem 0 0.25rem;
 
+  // Hidden until paper-constellation.js is ready, but its place is kept. When it appeared from nothing the
+  // search box beside it crossed the row (530 px at 1440 px wide) and the list moved: a layout shift of 0.126,
+  // measured December 10, 2026 with bin/find_layout_jumps.cjs. Where no script will run, the place is given back.
   &[hidden] {
-    display: none;
+    visibility: hidden;
+  }
+
+  @media (scripting: none) {
+    &[hidden] {
+      display: none;
+    }
   }
 
   > div {

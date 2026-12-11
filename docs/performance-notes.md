@@ -31,6 +31,18 @@ How fast the coastal home and the site are, what has been done about it, and wha
 - `bin/measure_coastal_flicker.cjs`: frame-to-frame change while the view zooms, orbits, pans or walks with the world paused (mean change, acceleration, A-B-A flips, pops), with the scene's static shadow redraws and resolution changes over each recording.
 - Run them from PowerShell against a no-watch server (`bundle exec jekyll serve --port 4136 --baseurl /al-folio --no-watch`); `COASTAL_VIEWS_URL` / `COASTAL_STILLS_URL` point at it. The A/B tools serve changed modules themselves, so the server need not be rebuilt between variants.
 
+For the pages themselves (everything before the 3D home opens), from December 10, 2026. These run on any machine with Node and Playwright's Chromium, against a folder built the way the deploy builds it (`JEKYLL_ENV=production bundle exec jekyll build`, then `npx purgecss -c purgecss.config.js`). They serve that folder themselves and block analytics hosts, so no visit reaches the live site or the visitor counts:
+
+- `bin/measure_first_seconds.cjs`: the first seconds of each kind of page as numbers and as a sheet of pictures, one every 100 ms: first paint, largest paint, layout shift, time blocked by long tasks, when the page stops changing, blank frames, late fonts, and what was fetched by when. It slows the processor (`--cpu=6`) and the connection (`--down=10 --latency=40`), draws with the machine's GPU, with none, or through SwiftShader (`--gpu`), and `--swap` answers one path with another file to time a variant without a rebuild. `--open3d` times the 3D home from the click to ready.
+- `bin/find_layout_jumps.cjs`: every layout shift on a page with the element that moved, how far, and which element changed size just before; also the top bar's height against the page's top padding before and after the load.
+- `bin/measure_css_coverage.cjs`: how much of each stylesheet a page uses, and which families of rules.
+- `bin/compare_site_builds.cjs`: two built folders photographed page by page and compared pixel by pixel, with the first folder photographed twice as the control. For a change that must not move a pixel.
+- `bin/subset_inter.py` and `bin/compare_font_drawing.cjs`: cut the text font to the characters the pages use, and prove that the cut file draws them exactly as the whole file does.
+- `bin/count_one_off_values.cjs`: colours, type sizes, corners, timings and spacings written by hand in `_sass/` where a shared name exists, worst files first.
+- `bin/pages_like_server.cjs` serves a built folder as GitHub Pages does (HTTP/2, gzip, `max-age=600`). `bin/site_probe_lib.cjs` holds what the tools share, with tests.
+
+Three cautions for these page tools. Software drawing (`--gpu=software`, the flags `--use-angle=swiftshader --enable-unsafe-swiftshader`) adds seconds to every first paint by itself, because the page's own layers then go through an emulated GPU: read such a run beside one with the machine's GPU, and never as "a slow laptop". The slowed processor is a factor of the machine in use, so name the machine with every number. The emulated connection shares its bandwidth between requests and knows no HTTP/2 priorities, so a file that competes with the stylesheet (a preloaded font) costs the first paint more here than it would behind a real CDN.
+
 This laptop is shared: other agents' servers and browsers use about half the CPU and sometimes the same integrated GPU, which stretches frame intervals without any page work (a 0.9 s gap with an idle page is GPU contention, not script). Compare only interleaved runs, report medians with their range, and prefer draw counts, script time per frame and pixel parity over frame rates.
 
 ## Where the frame goes, and what it costs now
@@ -392,3 +404,72 @@ Each build ran twice. At the four stations and the night (21:30) full-screen orb
 - **The quality governor** (`quality.mjs`) refuses to demote script-bound frames. A CPU lever is needed there, such as the sea mirror interval on lower tiers.
 - **A terrain-aware shadow bound** would let more animals drop to the twelfth-frame rate.
 - **Unexplained: entrance wildlife timing.** At the entrance, the new build's wildlife update read 28–39 ms against 16 ms in one paired run, with one stall of about 1.5 s. With no animal skipped there, the code path should be identical, and the paired suite samples (27.9/26.6 against 26.3/21.7 ms) did not show the gap. This needs a quiet-machine A/B.
+
+## December 10, 2026: the first seconds of the pages (MacBook)
+
+That day Sirui asked for everything to "run super smoothly" for "normal common site visitors, as either using a PC or laptop", by steps of rising difficulty ([the ladder](todo.md#december-10-speed-polish-and-reach-as-a-ladder-by-difficulty)). This section holds the measuring that the ladder's first rung asked for (Y2, Y3, Y7) and the four small changes it led to. The pictures and CSV files are in [the journal entry](../artwork/concepts/looks/2026-12-10-first-seconds/README.md).
+
+All numbers come from the MacBook (Apple M6, 12 cores, macOS 27.3) and Chrome for Testing 145 with a visitor profile. The folder was built as the deploy builds it and served locally over HTTP/2 with gzip. Each load had an empty cache, 10 Mbit/s down, 5 up, 40 ms a request and a 1440 by 1000 window, and each number is the median of three loads. "Before" is the site at `4b6a83218`. A KB is 1,024 bytes.
+
+### What makes the first paint late
+
+Time to the first text or picture on screen, before any change:
+
+| Page                   | The Mac as it is | Processor slowed 6 times | Slowed 6 times, no GPU | Slowed 6 times, drawing through SwiftShader |
+| ---------------------- | ---------------- | ------------------------ | ---------------------- | ------------------------------------------- |
+| Home                   | 0.43 s           | 0.52 s                   | 0.50 s                 | 5.61 s                                      |
+| Blog post              | 0.44 s           | 0.47 s                   | 0.50 s                 | 2.23 s                                      |
+| Blog index             | 0.53 s           | 0.62 s                   | 0.63 s                 | 2.46 s                                      |
+| Publications           | 0.48 s           | 0.62 s                   | 0.63 s                 | 3.47 s                                      |
+| CV                     | 0.45 s           | 0.55 s                   | 0.62 s                 | 2.50 s                                      |
+| Project (DesignWeaver) | 0.44 s           | 0.58 s                   | 0.58 s                 | 2.39 s                                      |
+
+- Slowing the processor six times adds about a tenth of a second. Taking the GPU away adds nothing more. Sending the page's drawing through SwiftShader adds two to five seconds. In that last column the load event still comes at 1.2 to 2.8 s: the page is ready and waits to be drawn.
+- So on this Mac the blank seconds of the audit's "busy laptop" condition (N22: processor slowed six times, GPU in software) come from SwiftShader and not from the site's scripts or styles. The column was timed without the tool's pictures, which slow that mode further (3.6 to 6.4 s with them). Claude's reading: an ordinary laptop draws pages with its GPU, so the second column is the one to work on, and the fourth matters only for the 3D home on a machine with no GPU.
+- With the processor slowed six times, long tasks block 0.02 to 0.18 s of a load and the longest single task is 0.07 to 0.12 s. Script is not what a reading page waits for.
+- What it waits for is files. A reading page makes 112 to 126 requests, and the two Inter files were 498 KB of what it fetched: 59% of the CV's 846 KB and 56% of a blog post's 892 KB. The home page fetched 1,596 KB, of which 773 KB were five font files (the two Inter files, Font Awesome's solid and brands files, and Academicons).
+- Text first appeared in the fallback font, and Inter replaced it 0.6 to 1.2 s later, redrawing 5 to 9% of the screen.
+
+### The four changes
+
+1. **The dog on the blog index's button** was a 1,024 px PNG of 1,672 KB, drawn about 50 px wide. The build already made a 480 px WebP of it (40 KB), and `_pages/blog.md` now asks for that one, with the PNG as the fallback.
+2. **The Publications view switcher** appeared from nothing when `paper-constellation.js` was ready. The search box beside it crossed the row (530 px at 1440 px wide) and the list moved: a jump of 0.126, nearly all of the page's 0.129. Its place is now kept while it is hidden (`_sass/_publications.scss`), and given back where no script will run.
+3. **The top padding of every page** was 57 px in the stylesheet, while the bar is 60 px tall (70 px under 768 px wide, 1 px more in Graphite noir, 6 px more in Screen print). `progress-bar.js` corrected it 50 ms after the load, so every page dropped by 3 px, or by 13 px on a phone. The stylesheet now holds the bar's height (`--site-top-bar-height` in `_sass/_layout.scss`, `--site-top-bar-extra` in the two looks), and the script finds nothing to correct.
+4. **Inter is cut in two** (`bin/subset_inter.py`, `_sass/_reading.scss`). A small file for each style holds Latin letters, punctuation and the arrows and signs the pages use: 438 characters, 94.0 KB upright and 101.0 KB italic. The whole files (239.5 KB and 258.4 KB) stay, and a browser fetches one only for a page that shows a character outside the small file. `bin/list_font_fetches.cjs` opened every page in Chromium: 4 of the 115 do (three design records with Greek letters and superscripts, and Light Paths, whose chart labels a curve "∝ 1/√time"), and the fonts a page fetches fell to 94.0 KB at the median. Every layout feature that acts on a kept character, both variation axes and the glyph names are kept. `bin/compare_font_drawing.cjs` draws all 428 visible characters and 72 lines of text from each file of a pair, each file alone in a fresh Chromium, at three weights, four sizes and one and two device pixels a pixel: 0 of 51 million pixels differ and no line changes width. `bin/compare_site_builds.cjs` photographed whole pages from the build before the split and the build after it (six pages, Light Paths and a graphics record, at 1440 and 390 px): 12 of 16 are identical; the home page at both widths and Publications on a phone differ no more than each differs from itself photographed twice; Light Paths differs in 3 pixels of two tick marks by 1 to 3 levels of 255 when the Mac's GPU draws it, and in none when it is drawn in software.
+   - The first cut dropped the glyph names (the `post` table's format 3), and its proof drew only at two device pixels a pixel. Whole pages photographed at one showed some letters shaded differently, up to 108 levels of 255 on single pixels, though the outlines, advances and kerning of all 438 characters were the same in both files, the letters stood at the same places to a millionth of a pixel and the browser used the same font instances. Cutting the character map alone, the Mac name records, the glyph numbering, the WOFF2 transform, the GPU flag and Chromium's two font back ends changed nothing; keeping the glyph names brought every pixel back, for about 4 KB a file. Why the names matter to the browser is not known. So the proof draws at both densities now.
+   - The first cut missed something, and the browser showed it. A scan of the pages' text found 3 pages needing the whole file, yet 4 of the 6 measured pages still fetched it. The cause was marks a browser draws by itself in the text font. All four pages have `<details>` summaries, and they asked for the hollow list bullet (U+25E6) and for the range that holds a summary's triangles (U+25B8, U+25BE). No page's text holds these. The six such marks are in the small file's range now, and the check asks the browser.
+
+### Before and after
+
+The site before (`4b6a83218`) and with the four changes, processor slowed six times as in the plots, median of three loads:
+
+| Page                   | First paint    | Fetched in the first 8 s | Until the page stops changing | Layout shift   |
+| ---------------------- | -------------- | ------------------------ | ----------------------------- | -------------- |
+| Home                   | 0.52 to 0.51 s | 1,596 to 1,294 KB        | 2.0 to 1.5 s                  | 0.029 to 0.027 |
+| Blog post              | 0.47 to 0.52 s | 892 to 590 KB            | 1.3 to 1.1 s                  | 0.003 to 0.001 |
+| Blog index             | 0.62 to 0.56 s | 2,484 to 707 KB          | 2.5 to 1.1 s                  | 0.003 to 0.000 |
+| Publications           | 0.62 to 0.60 s | 1,160 to 858 KB          | 1.6 to 1.3 s                  | 0.129 to 0.000 |
+| CV                     | 0.55 to 0.61 s | 846 to 544 KB            | 1.4 to 1.0 s                  | 0.003 to 0.000 |
+| Project (DesignWeaver) | 0.58 to 0.60 s | 1,050 to 749 KB          | 1.5 to 1.4 s                  | 0.003 to 0.000 |
+
+- The first paint did not move. Loads of the same build differ by up to 0.06 s here, and the three changes without the font split read 0.53 to 0.60 s.
+- As the Mac is, the first paint is 0.41 to 0.48 s after against 0.43 to 0.53 s before, and Inter replaces the stand-in font 0.38 to 0.96 s after it against 0.66 to 1.23 s (slowed six times, 0.26 to 0.81 s against 0.59 to 1.17 s).
+- In WebKit (Playwright's 26.0) the six pages at 1440 and 390 px fetch the small Inter files only, keep the top bar's height as their padding from the start, overflow nowhere and log no errors.
+- `main.css` (117.5 KB as sent) is now the largest file of a first visit to five of the six pages. On the blog index one picture below the first screen (153 KB) is larger.
+
+### Tried and not kept
+
+- **A preload of the whole upright Inter file.** Four of the six pages stopped changing 0.5 to 1.0 s sooner, and the first paint came 0.1 to 0.3 s later on all six. The emulated connection shares its bandwidth among requests and knows no priorities, so a preload competes with the stylesheet harder than it would behind a real server; even so, a later first paint is the wrong trade for a reading page.
+- **A preload of the small upright file** (after the split). At 10 Mbit/s and 40 ms the first paint came 0.06 to 0.11 s later on all six pages, while four stopped changing 0.4 to 0.7 s sooner. At 50 Mbit/s and 20 ms: 0.00 to 0.06 s later, 0.1 to 0.2 s sooner. Not kept: whether a page should wait a little for its own font is a question for the design of the loading moment (Y15), not a free gain.
+
+### The 3D home's opening
+
+From the click on the 3D card until the scene reports itself ready: 5.70 s as the Mac is and 12.97 s with the processor slowed six times (median of three). The opening makes 255 requests for 4,612 to 4,780 KB, which alone take 3.8 to 3.9 s at 10 Mbit/s. This is where fetching before the click (Y13) would be felt most.
+
+### What remains for the first seconds
+
+- **Icon fonts.** The home page fetches 470.5 KB of fonts; 276 KB of it are Font Awesome's solid and brands files and Academicons, for a few dozen icons. Publications and the project page fetch the solid file too.
+- **The home page's hero.** In some loads its text block moves when the world heading appears, about 0.4 s in (0.02 to 0.04 of layout shift), and the record carousel settles at about 0.9 s (0.005).
+- **The rest of Y4.** Images below the first screen are mostly fetched anyway: 10 of 11 on the home page (62 KB), where 7 of them are not marked lazy, and 5 of 7 on Publications (228 KB), all marked lazy, because Chromium fetches lazy pictures within a distance of more than a screen. The preconnect and modulepreload hints are untried.
+- **Splitting `main.css`** by kind of page (Y12), now that it is the largest file of most first visits.
+- **Silkscreen on a phone.** Before, the page dropped 19 px after loading there (0.021); now it holds still (0.0002 in three loads). Once, in one earlier load, the home page's title was first set over more lines and wrapped again when the look's display face arrived (0.256). Three more loads did not show it; the display face's arrival belongs to the design of the loading moment (Y15).

@@ -58,10 +58,10 @@ code {
 // Progress bars
 
 progress {
-  /* Positioning */
+  /* Positioning: under the top bar, at the height _layout.scss gives the page's top padding. */
   position: fixed;
   left: 0;
-  top: 56px;
+  top: calc(var(--site-top-bar-height) + var(--site-top-bar-extra, 0px));
   z-index: 10;
 
   /* Dimensions */

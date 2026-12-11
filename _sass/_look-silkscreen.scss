@@ -39,6 +39,10 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
 }
 
 #{$s} {
+  // The top bar (below) is 6 px taller in this look, with its larger letters and 2 px rule, so the page
+  // starts 6 px lower (_layout.scss).
+  --site-top-bar-extra: 6px;
+
   // ---- The hour's inks (day) ---------------------------------------------------------------
   --silk-paper: #f3eee3;
   --silk-light: #e6cc98;

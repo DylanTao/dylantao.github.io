@@ -53,6 +53,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 9        | [Duh, round three: he never teleports](../looks/2026-12-08-duh-life/round3/README.md)          | A roll, a jog or hops to a new place, a slide under reduced motion; 650 px to 22 px a frame.                     |
 | Dec 8 to 9   | [Room in the first-scene budget](../looks/2026-12-08-first-scene-room/README.md)               | Sixteen modules the first picture never fetches leave its count; the opening picture unchanged; 60 KB of room.   |
 | Dec 8 to 9   | [The crafts page's card stacks](2026-12-09-crafts-card-stacks/README.md)                       | A closed deck shows its edges and count, spreads its cards into a free column, deals them out.                   |
+| Dec 10 to 11 | [The first seconds, measured](../looks/2026-12-10-first-seconds/README.md)                     | Where a page's first seconds go on a laptop; four fixes, each with the same numbers before and after.            |
 
 ## What to keep from a job, where it goes, how it is named
 
