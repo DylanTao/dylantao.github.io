@@ -1,0 +1,107 @@
+# Public names for the items of docs/todo.md whose own name is Sirui's dictated words (the "His words" and
+# "What he asked" columns). /roadmap/ shows these names in place of the dictation (_plugins/roadmap.rb).
+# Add a line when such a row is added to the list; a row without one is shown by its own heading or its State.
+# A name here is public: it does not give away a surprise the site keeps for its visitors.
+# Keep each name short and in plain words; the list holds his words and the detail.
+
+H1: At rest, only the coffee stain
+H2: On hover, the portrait becomes a record
+H3: A click on the record plays the music and opens the desk
+H4: A larger album card on the desk
+H5: Quieter sounds for the mug and the record
+H6: Sound and music, improved in rounds
+R1: A record of what Sirui wants, for later critique
+L1: Each look pushed to its edge, the whole site with it
+L2: "Graphite noir: black, white and greys everywhere"
+L3: "Halftone: an expressive look in the manner of Spider-Verse"
+L4: "Silkscreen: screen-print posters as the illustration style"
+L5: "Brushwork: better light and shadow"
+L6: "Afterglow: heat that lingers where light falls"
+L7: A typeface and controls of its own for each look
+L8: Smooth changes from one look to another
+L9: A softer edge between the 3D scene and the page
+L10: Richer rendering detail in every look
+L11: Good names for the looks
+P1: A volume control that shows its level
+P2: Status words in the 3D card that keep their shape
+P3: A Style chooser that shows every look by name
+P4: A designed slider for choosing the look
+P5: No needless scroll bar in the panel
+P6: Glass controls that stay readable over any background
+P7: Volume bars that pulse with the music
+P8: Each look's picture drawn in that look
+D1: Duh hangs from the top bar and from card edges
+D2: Duh walks and wobbles on tiny legs
+D3: Arms and legs for Duh
+D4: Duh's small dot motion
+D5: Duh drawn in each look, black and white in Graphite noir
+X1: Fast, progressive loading in every look
+B1: A small world for each craft, after Thiago Costa's site
+B2: Crafts in two halves, research and fun
+B3: Animated figures that show what each project is about
+S1: Animation tools to learn from
+S2: Lessons for better 3D surfaces and light
+S3: A better link preview than a headshot
+S4: A post on building a portfolio website
+N1: Blog posts with room to read, and a better-placed outline
+N2: The portfolio post, redesigned and rewritten
+N3: Card stacks on the blog that open clearly
+N4: The design experiments kept in an archive
+N5: A portfolio book under Crafts, with pages that turn
+N6: Projects renamed Crafts
+N7: More to do in blog posts, and easier reading
+N8: Wider craft and blog pages
+N9: Duh answers hover, clicks and being thrown
+N10: Better design and writing on every page
+N11: The illustration styles he asked for, as a seventh look
+N12: The Style picture no longer in pixel art
+N13: A glass panel that reads well over any background
+N14: A calmer Graphite noir with a clear scale of greys
+N15: The footer's 3D scene drawn in each look, not filtered
+N16: A temperament for each look
+N17: Each look's own loading animation
+N18: Crafts and the Thiago Costa notes, checked
+N19: A design journal of how the work changes
+N20: Every past ask checked against the list
+N21: Duh travels with lively motion instead of jumping
+N22: A faster site on busy laptops, and better quality
+N23: The logo at sunset, with faint pink and orange clouds
+3D-A: How his figure looks in 3D
+3D-B: Materials, lighting and normal maps in 3D
+3D-C: Level of detail, with triangles or neural representations
+3D-D: Computing ahead what the scene will do
+3D-E: Quantized models, which he set aside
+3D-F: Lighting, scene design, movement and layout in the house
+3D-G: Where to see the site as a design portfolio
+3D-H: Warm, homely light
+3D-I: Better wall and cliff textures
+3D-J: Better solids, fluids and cloth
+3D-K: Reflections in the onsen and in the lift down to the sea
+3D-L: Undersea exploration with depth
+3D-M: Performance engineering, for speed and quality
+U1: Depth under the sea, and a better dive from the surface
+U2: A small open world to explore, above and below the sea
+U3: What lives in La Jolla's sea, researched
+U4: Expressive black-and-white drawing in the drawn looks
+U5: More glass, polish and detail
+U6: The cat behind the glass
+U7: Card stacks on the crafts page that show they are stacks
+K1: A carousel to beat Blossom's, and one style across the site
+K2: Simulated graphics experts to test ideas
+K3: Merged branches and worktrees cleaned up
+K4: A light cache from a small quantized network
+A1: A version of him and a companion for each world
+A2: The last causes of flashing in the 3D scene
+A3: A fire that burns, with logs kept somewhere beautiful
+A4: A truly floaty feel in the pencil look
+A5: Cartoon timing, with anticipation, overshoot and held poses
+A6: A composed view for each look and hour
+A7: A research loop that keeps improving the site
+A8: The unfinished public record entries
+A9: Music that adapts to each world
+A10: Art history studied, and the site's own style recorded as it grows
+A11: The 3D build brought closer to the approved drawings
+A12: The whistle among the instruments
+A13: Token and time estimates for each item
+A14: The CHI 2027 reviews on the CV
+A15: Fixes from the page audit

@@ -21,6 +21,18 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 
 **Images.** Original concepts, material studies, prompts and same-view playable frames are in the [coastal concept archive](../artwork/concepts/coastal-home/2026-11-19/prompts.md). Earlier review images remain in `docs/images/`. Other designers’ work is linked at its source.
 
+**On the site.** Sirui asked on December 11 to see this list on the site, "lively updated". [The roadmap](https://dylantao.github.io/roadmap/) is built from this file at every deploy by `_plugins/roadmap.rb`: the table below, the ladder, the streams, the state of every row in the working lists, and the questions for him. The deploy runs on every push that changes this file and once a day. The page shows the first sentence of each State and never the "His words" or "What he asked" columns: a row in such a table is named there by `_data/roadmap_titles.yml`, so a new row gets a short public name in that file too (`test/roadmap_test.rb` fails when a cell of his words would reach the page). Everything written here is public.
+
+## Now: who is working on what
+
+One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
+
+| Who                                      | Machine | Working on                                                                                                | Since       | Last confirmed                         |
+| ---------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------- |
+| Claude Opus 5.5                          | MacBook | The ladder's first rung (Y3 is done and Y4 begun: the first seconds of the pages), and the public roadmap | December 10 | December 11                            |
+| Claude Fable 5.2, directing Opus workers | PC      | The measuring audit's phase one (N22), whose table Y1 waits for                                           | December 9  | December 9, from N22's row             |
+| Codex on GPT-6.2 Astra                   | Laptop  | Creative direction and development of the whole site, placed with it by Sirui on November 19              | November 19 | November 19, from that day's direction |
+
 ## Waiting for Sirui (put to him together on December 8)
 
 Seventeen things only he can decide or judge, each written so a few words answer it. None stops the work in progress; the last column says what an answer would start. When he answers one, record his words in `docs/november-2026-takeover.md` and remove its row. The audit's own list is section 5 of [asks-audit-2026-12-07.md](asks-audit-2026-12-07.md).

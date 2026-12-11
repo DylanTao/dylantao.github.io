@@ -1,0 +1,612 @@
+/*******************************************************************************
+ * The roadmap (/roadmap/): the working list, docs/todo.md, as the site shows it
+ * (December 11, 2026; _plugins/roadmap.rb reads the list, _includes/roadmap.liquid
+ * lays it out). One square is one item. Its form carries the state, so the squares
+ * read in every look and theme with one ink: filled is done, striped is in progress,
+ * ringed is for Sirui, hollow is open, dashed is noted and dotted is parked. Every
+ * state is also written out beside the squares.
+ ******************************************************************************/
+
+.post:has(> article > .roadmap) {
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.roadmap {
+  --roadmap-ink: var(--global-theme-color);
+  --roadmap-muted: var(--global-text-color-light);
+  --roadmap-line: var(--md-lite-outline-variant);
+  --roadmap-unit: 0.75rem;
+  width: 100%;
+  padding: clamp(0.75rem, 2vw, 1.5rem) 0 var(--md-lite-space-7);
+  color: var(--global-text-color);
+
+  h2,
+  h3 {
+    margin: 0;
+    color: var(--global-text-color);
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+.roadmap-eyebrow {
+  margin: 0 0 0.55rem;
+  color: var(--roadmap-muted);
+  font: 600 var(--type-label) var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roadmap-hero h1 {
+  margin: 0;
+  font-size: var(--type-page-title);
+  line-height: 1.08;
+}
+
+.roadmap-lede {
+  max-width: 46rem;
+  margin: 0.8rem 0 0;
+  font-size: var(--type-lede);
+  line-height: 1.6;
+}
+
+/* The five numbers */
+
+.roadmap-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--md-lite-space-3);
+  margin: var(--md-lite-space-6) 0 0;
+}
+
+.roadmap-tile {
+  padding: var(--md-lite-space-4);
+  border: 1px solid var(--md-lite-card-border);
+  border-radius: var(--md-lite-radius-lg);
+  background: var(--md-lite-card-bg);
+
+  dt {
+    color: var(--roadmap-muted);
+    font: 600 var(--type-label) var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+
+  dd {
+    margin: 0.35rem 0 0;
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+}
+
+.roadmap-tiles-note {
+  margin: var(--md-lite-space-2) 0 0;
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+}
+
+/* Sections and cards */
+
+.roadmap-section {
+  margin-top: var(--md-lite-space-8);
+
+  > h2 {
+    margin-bottom: var(--md-lite-space-2);
+    font-size: var(--type-section-title);
+    line-height: 1.2;
+  }
+}
+
+.roadmap-note {
+  max-width: 48rem;
+  margin: 0 0 var(--md-lite-space-4);
+  color: var(--roadmap-muted);
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.roadmap-now,
+.roadmap-rungs,
+.roadmap-streams,
+.roadmap-rows,
+.roadmap-key,
+.roadmap-open-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roadmap-now-card,
+.roadmap-rung,
+.roadmap-list,
+.roadmap-stream {
+  min-width: 0;
+  padding: var(--md-lite-space-4) var(--md-lite-space-5);
+  border: 1px solid var(--md-lite-card-border);
+  border-radius: var(--md-lite-radius-lg);
+  background: var(--md-lite-card-bg);
+
+  h3 {
+    font-size: var(--type-body);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+/* Working now */
+
+.roadmap-now {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--md-lite-space-3);
+
+  p {
+    margin: 0;
+  }
+}
+
+.roadmap-now-who {
+  font-weight: 600;
+}
+
+.roadmap-now-machine {
+  color: var(--roadmap-muted);
+  font: 600 var(--type-label) var(--font-mono);
+}
+
+.roadmap-now-doing {
+  margin-top: var(--md-lite-space-2) !important;
+  line-height: 1.55;
+}
+
+.roadmap-now-dates {
+  margin-top: var(--md-lite-space-2) !important;
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+}
+
+/* The squares: one item each */
+
+.roadmap-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: var(--md-lite-space-2) 0 0;
+}
+
+.roadmap-unit {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--roadmap-unit);
+  height: var(--roadmap-unit);
+  border: 1px solid var(--roadmap-ink);
+  border-radius: 2px;
+  background: transparent;
+
+  &[data-status="done"] {
+    background: var(--roadmap-ink);
+  }
+
+  &[data-status="doing"] {
+    background: repeating-linear-gradient(135deg, var(--roadmap-ink) 0 1.5px, transparent 1.5px 3.5px);
+  }
+
+  &[data-status="waiting"] {
+    border-width: 3px;
+  }
+
+  &[data-status="open"] {
+    border-color: var(--roadmap-muted);
+  }
+
+  &[data-status="noted"] {
+    border-style: dashed;
+    border-color: var(--roadmap-muted);
+  }
+
+  &[data-status="parked"] {
+    border-style: dotted;
+    border-color: var(--roadmap-muted);
+  }
+}
+
+.roadmap-count {
+  margin: var(--md-lite-space-2) 0 0;
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rows of items and steps */
+
+.roadmap-rows {
+  margin-top: var(--md-lite-space-3);
+}
+
+.roadmap-row {
+  display: grid;
+  grid-template-columns: var(--roadmap-unit) 3.4rem minmax(0, 1fr) auto;
+  column-gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--roadmap-line);
+
+  > .roadmap-unit {
+    align-self: start;
+    margin-top: 0.35em;
+  }
+}
+
+.roadmap-id {
+  color: var(--roadmap-muted);
+  font: 600 var(--type-fine) / 1.4 var(--font-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.roadmap-row-name {
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.roadmap-chip {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--roadmap-line);
+  border-radius: var(--md-lite-shape-full);
+  color: var(--global-text-color);
+  font: 600 var(--type-fine) / 1.5 var(--font-mono);
+  white-space: nowrap;
+}
+
+// Open is where every item starts, and its hollow square says so: its word stays for screen readers only.
+.roadmap-chip[data-status="open"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.roadmap-row-detail {
+  grid-column: 3 / -1;
+  margin-top: 0.2rem;
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+/* The ladder */
+
+.roadmap-rungs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--md-lite-space-3);
+  align-items: start;
+}
+
+.roadmap-rung[data-stronger] {
+  border-style: dashed;
+}
+
+.roadmap-tag {
+  display: inline-block;
+  margin: var(--md-lite-space-2) 0 0;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--roadmap-ink);
+  border-radius: var(--md-lite-shape-full);
+  font: 600 var(--type-fine) / 1.5 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.roadmap-rung-note {
+  margin: var(--md-lite-space-2) 0 0;
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+
+.roadmap-rung .roadmap-row {
+  grid-template-columns: var(--roadmap-unit) 2.4rem minmax(0, 1fr);
+
+  > .roadmap-chip {
+    grid-column: 3;
+    justify-self: start;
+    margin-top: 0.2rem;
+  }
+}
+
+/* The working lists and their filter */
+
+.roadmap-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0 0 var(--md-lite-space-3);
+  padding: 0;
+  border: 0;
+
+  legend {
+    float: left;
+    width: auto;
+    margin: 0 0.4rem 0 0;
+    padding: 0;
+    color: var(--roadmap-muted);
+    font: 600 var(--type-label) var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    margin: 0;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--roadmap-line);
+    border-radius: var(--md-lite-shape-full);
+    color: var(--global-text-color);
+    font-size: var(--type-compact);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--roadmap-ink);
+    }
+  }
+
+  input:checked + label {
+    border-color: var(--roadmap-ink);
+    background: var(--roadmap-ink);
+    color: var(--global-on-primary-color);
+  }
+
+  input:focus-visible + label {
+    outline: 2px solid var(--md-lite-focus-color);
+    outline-offset: 2px;
+  }
+}
+
+.roadmap-filter-count {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.roadmap-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-bottom: var(--md-lite-space-4);
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+// Columns rather than a grid, so a short list does not leave a hole beside a long one; they read down.
+.roadmap-lists {
+  columns: 2 30rem;
+  column-gap: var(--md-lite-space-3);
+
+  .roadmap-list {
+    break-inside: avoid;
+    margin-bottom: var(--md-lite-space-3);
+  }
+}
+
+// Each choice shows its rows and hides the lists that have none of them. Without :has() every row shows.
+.roadmap-filter-scope {
+  @each $status in (doing, waiting, open, done) {
+    &:has(#roadmap-show-#{$status}:checked) {
+      .roadmap-list .roadmap-row:not([data-status="#{$status}"]) {
+        display: none;
+      }
+
+      .roadmap-list[data-#{$status}="0"] {
+        display: none;
+      }
+    }
+  }
+}
+
+/* The long streams */
+
+.roadmap-streams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--md-lite-space-3);
+  align-items: start;
+}
+
+.roadmap-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  margin: var(--md-lite-space-3) 0 0;
+  font-size: var(--type-meta);
+  line-height: 1.5;
+
+  div {
+    display: contents;
+  }
+
+  dt {
+    color: var(--roadmap-muted);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.roadmap-open-title {
+  margin: var(--md-lite-space-3) 0 0.25rem;
+  color: var(--roadmap-muted);
+  font: 600 var(--type-label) var(--font-mono);
+}
+
+.roadmap-open-steps li {
+  position: relative;
+  padding-left: calc(var(--roadmap-unit) + 0.6rem);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+
+  & + li {
+    margin-top: 0.3rem;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.35em;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--roadmap-unit);
+    height: var(--roadmap-unit);
+    border: 1px solid var(--roadmap-muted);
+    border-radius: 2px;
+  }
+}
+
+.roadmap-subhead {
+  margin: var(--md-lite-space-6) 0 var(--md-lite-space-2) !important;
+  font-size: var(--type-subheading);
+  line-height: 1.3;
+}
+
+.roadmap-streams-done {
+  max-width: 52rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.15rem 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--roadmap-line);
+  }
+
+  a {
+    color: var(--global-text-color);
+  }
+}
+
+.roadmap-streams-done-meta {
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+}
+
+/* The questions, and how the page is made */
+
+.roadmap-details {
+  max-width: 52rem;
+
+  summary {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--roadmap-line);
+    border-radius: var(--md-lite-shape-full);
+    font-size: var(--type-compact);
+    cursor: pointer;
+  }
+
+  &[open] summary {
+    margin-bottom: var(--md-lite-space-3);
+  }
+}
+
+.roadmap-questions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--roadmap-line);
+    line-height: 1.5;
+  }
+}
+
+.roadmap-how p {
+  max-width: 48rem;
+  color: var(--roadmap-muted);
+  font-size: var(--type-meta);
+  line-height: 1.6;
+}
+
+@media (max-width: 575.98px) {
+  .roadmap-list,
+  .roadmap-rung,
+  .roadmap-stream,
+  .roadmap-now-card {
+    padding: var(--md-lite-space-3) var(--md-lite-space-4);
+  }
+
+  .roadmap-row {
+    grid-template-columns: var(--roadmap-unit) 2.6rem minmax(0, 1fr);
+
+    > .roadmap-chip {
+      grid-column: 3;
+      justify-self: start;
+      margin-top: 0.2rem;
+    }
+  }
+
+  .roadmap-tile dd {
+    font-size: 2rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .roadmap {
+    --roadmap-ink: CanvasText;
+    --roadmap-muted: GrayText;
+  }
+
+  .roadmap-unit,
+  .roadmap-open-steps li::before {
+    forced-color-adjust: none;
+  }
+
+  .roadmap-filter input:checked + label {
+    outline: 2px solid Highlight;
+  }
+}

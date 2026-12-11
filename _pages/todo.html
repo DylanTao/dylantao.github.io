@@ -1,0 +1,24 @@
+---
+layout: null
+permalink: /todo/
+sitemap: false
+nav: false
+search: false
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <noscript><meta http-equiv="refresh" content="0; url={{ '/roadmap/' | relative_url }}" /></noscript>
+    <link rel="canonical" href="{{ '/roadmap/' | absolute_url }}" />
+    <meta name="robots" content="noindex" />
+    <title>The to-do list is the roadmap</title>
+  </head>
+  <body>
+    <p><a href="{{ '/roadmap/' | relative_url }}">The site's to-do list is on its roadmap.</a></p>
+    <script>
+      window.location.replace(document.querySelector("a").href + window.location.search + window.location.hash);
+    </script>
+  </body>
+</html>

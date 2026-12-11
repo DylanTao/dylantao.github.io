@@ -98,6 +98,13 @@ const ALL_SITEWIDE_ROUTES = [
     fullPage: true,
   },
   {
+    id: "roadmap",
+    path: "/roadmap/",
+    readySelector: ".roadmap .roadmap-tiles",
+    contentSelector: ".roadmap",
+    fullPage: true,
+  },
+  {
     id: "blog-archive-2026",
     path: "/blog/2026/",
     readySelector: ".archive table tr",

@@ -703,6 +703,25 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     await expect(page.getByText("Source-reviewed citation guide", { exact: true })).toHaveCount(0);
   }
 
+  if (route.id === "roadmap") {
+    // The roadmap is read from docs/todo.md at build (December 11, 2026). Its filter is CSS alone: each choice
+    // shows only its rows and hides the lists that have none, and the page opens on what is in progress.
+    await expect(page.locator(".roadmap-tile")).toHaveCount(5);
+    await expect(page.locator(".roadmap-now-card").first()).toBeVisible();
+    await expect(page.locator(".roadmap-rung")).toHaveCount(4);
+    const rows = page.locator(".roadmap-lists .roadmap-row");
+    const visibleStatuses = () =>
+      rows.evaluateAll((nodes) => [...new Set(nodes.filter((node) => node.getClientRects().length > 0).map((node) => node.dataset.status))]);
+    await expect(page.locator("#roadmap-show-doing")).toBeChecked();
+    expect(await visibleStatuses()).toEqual(["doing"]);
+    await page.locator('label[for="roadmap-show-open"]').click();
+    expect(await visibleStatuses()).toEqual(["open"]);
+    await page.locator('label[for="roadmap-show-all"]').click();
+    const total = await rows.count();
+    expect(await rows.evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length > 0).length)).toBe(total);
+    await page.locator('label[for="roadmap-show-doing"]').click();
+  }
+
   const geometry = await page.evaluate(() => {
     const documentElement = document.documentElement;
     return {

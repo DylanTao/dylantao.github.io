@@ -1,0 +1,345 @@
+{% comment %}
+  The roadmap (/roadmap/, December 11, 2026). Everything here comes from site.data.roadmap, which
+  _plugins/roadmap.rb reads from docs/todo.md at every build. Squares are one item each; their form says
+  the state (filled: done, striped: in progress, ringed: for Sirui, hollow: open, dashed: noted or parked),
+  and every state is also written out in words beside them.
+{% endcomment %}
+{% assign roadmap = site.data.roadmap %}
+{% assign source = page.source_url %}
+{% assign unit_order = 'done,doing,waiting,open,noted,parked' | split: ',' %}
+{% assign row_order = 'doing,waiting,open,noted,parked,done' | split: ',' %}
+<section class="roadmap" aria-labelledby="roadmap-title">
+  <header class="roadmap-hero">
+    <p class="roadmap-eyebrow">The site's working list</p>
+    <h1 id="roadmap-title">Roadmap</h1>
+    <p class="roadmap-lede">
+      What is being built on this site, what is still open, and what waits for a stronger model. The models that build it keep one working list,
+      <a href="{{ source }}">docs/todo.md</a>, and this page is read from that list each time the site is published
+      {%- if roadmap %}: this copy on {{ roadmap.built }}{% endif %}.
+    </p>
+  </header>
+
+  {% if roadmap %}
+    {% assign totals = roadmap.totals %}
+    <dl class="roadmap-tiles">
+      <div class="roadmap-tile">
+        <dt>In progress</dt>
+        <dd>{{ totals.all.doing }}</dd>
+      </div>
+      <div class="roadmap-tile">
+        <dt>Open</dt>
+        <dd>{{ totals.all.open }}</dd>
+      </div>
+      <div class="roadmap-tile">
+        <dt>For a stronger model</dt>
+        <dd>{{ totals.stronger_model }}</dd>
+      </div>
+      <div class="roadmap-tile">
+        <dt>Questions for Sirui</dt>
+        <dd>{{ totals.questions }}</dd>
+      </div>
+      <div class="roadmap-tile">
+        <dt>Done</dt>
+        <dd>{{ totals.all.done }}</dd>
+      </div>
+    </dl>
+    <p class="roadmap-tiles-note">
+      Items of the lists and steps of the ladder below, counted together. The questions are separate: only Sirui can answer them.
+    </p>
+
+    {% if roadmap.now.size > 0 %}
+      <section class="roadmap-section" aria-labelledby="roadmap-now">
+        <h2 id="roadmap-now">Working now</h2>
+        <p class="roadmap-note">
+          Each model keeps its own row in the list's <a href="{{ source }}#{{ roadmap.now_anchor }}">table of who is working on what</a>. A row that
+          has not been confirmed for some days may be out of date.
+        </p>
+        <ul class="roadmap-now">
+          {% for row in roadmap.now %}
+            <li class="roadmap-now-card">
+              <p class="roadmap-now-who">{{ row.who }}</p>
+              {% if row.machine != '' %}
+                <p class="roadmap-now-machine">{{ row.machine }}</p>
+              {% endif %}
+              <p class="roadmap-now-doing">{{ row.doing }}</p>
+              {% capture age %}{% if row.days_since_confirmed and row.days_since_confirmed > 3 %}, {{ row.days_since_confirmed }} days before this copy{% endif %}{% endcapture %}
+              <p class="roadmap-now-dates">
+                {% if row.since != '' %}Since {{ row.since }}.{% endif %}
+                {% if row.confirmed != '' -%}
+                  Last confirmed {{ row.confirmed -}}
+                  {{- age }}.
+                {%- endif %}
+              </p>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if roadmap.ladder %}
+      <section class="roadmap-section" aria-labelledby="roadmap-ladder">
+        <h2 id="roadmap-ladder">Speed, polish and reach, by difficulty</h2>
+        <p class="roadmap-note">
+          Sirui's aims of December 10 as a ladder: the lower rungs for any model today, the top two for a stronger model. A step starts and ends with
+          the same measurement or picture. <a href="{{ source }}#{{ roadmap.ladder.anchor }}">The ladder in the list</a>
+        </p>
+        <ol class="roadmap-rungs">
+          {% for rung in roadmap.ladder.rungs %}
+            <li
+              class="roadmap-rung"
+              {% if rung.stronger %}
+                data-stronger
+              {% endif %}
+            >
+              <div class="roadmap-rung-head">
+                <h3>
+                  <a href="{{ source }}#{{ rung.anchor }}">Rung {{ rung.number }}: {{ rung.name | capitalize }}</a>
+                </h3>
+                {% if rung.stronger %}
+                  <p class="roadmap-tag">For a stronger model</p>
+                {% endif %}
+                <p class="roadmap-count">{{ rung.done }} of {{ rung.total }} done</p>
+                <div class="roadmap-units" aria-hidden="true">
+                  {%- for item in rung.items -%}
+                    <span
+                      class="roadmap-unit"
+                      data-status="{{ item.status }}"
+                      title="{{ item.id }}: {{ item.title | escape }} ({{ item.label }})"
+                    ></span>
+                  {%- endfor -%}
+                </div>
+                {% if rung.note %}
+                  <p class="roadmap-rung-note">{{ rung.note }}.</p>
+                {% endif %}
+              </div>
+              <ul class="roadmap-rows">
+                {% for item in rung.items %}
+                  <li class="roadmap-row" data-status="{{ item.status }}">
+                    <span class="roadmap-unit" data-status="{{ item.status }}" aria-hidden="true"></span>
+                    <span class="roadmap-id">{{ item.id }}</span>
+                    <span class="roadmap-row-name">{{ item.title }}</span>
+                    <span class="roadmap-chip" data-status="{{ item.status }}">{{ item.label }}</span>
+                    {% if item.result %}
+                      <span class="roadmap-row-detail">{{ item.result }}</span>
+                    {% elsif item.machine %}
+                      <span class="roadmap-row-detail">Machine: {{ item.machine }}</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if roadmap.lists.size > 0 %}
+      {% assign list_total = 0 %}
+      {% for list in roadmap.lists %}
+        {% assign list_total = list_total | plus: list.items.size %}
+      {% endfor %}
+      <section class="roadmap-section roadmap-lists-section" aria-labelledby="roadmap-lists">
+        <h2 id="roadmap-lists">The working lists</h2>
+        <p class="roadmap-note">
+          Every list of items in the file, in the order Sirui's notes came in: the 3D home, the desk, the looks, the pages, Duh and what the audits
+          found. Each square is one item.
+        </p>
+        <div class="roadmap-filter-scope">
+          <fieldset class="roadmap-filter">
+            <legend>Show</legend>
+            <input type="radio" name="roadmap-show" id="roadmap-show-doing" value="doing" checked>
+            <label for="roadmap-show-doing">
+              In progress <span class="roadmap-filter-count">{{ totals.list.doing }}</span>
+            </label>
+            <input type="radio" name="roadmap-show" id="roadmap-show-waiting" value="waiting">
+            <label for="roadmap-show-waiting">
+              For Sirui <span class="roadmap-filter-count">{{ totals.list.waiting }}</span>
+            </label>
+            <input type="radio" name="roadmap-show" id="roadmap-show-open" value="open">
+            <label for="roadmap-show-open">
+              Open <span class="roadmap-filter-count">{{ totals.list.open }}</span>
+            </label>
+            <input type="radio" name="roadmap-show" id="roadmap-show-done" value="done">
+            <label for="roadmap-show-done">
+              Done <span class="roadmap-filter-count">{{ totals.list.done }}</span>
+            </label>
+            <input type="radio" name="roadmap-show" id="roadmap-show-all" value="all">
+            <label for="roadmap-show-all">
+              All <span class="roadmap-filter-count">{{ list_total }}</span>
+            </label>
+          </fieldset>
+          <ul class="roadmap-key" aria-label="Key to the squares">
+            {% for status in unit_order %}
+              <li><span class="roadmap-unit" data-status="{{ status }}" aria-hidden="true"></span>{{ roadmap.labels[status] }}</li>
+            {% endfor %}
+          </ul>
+          <div class="roadmap-lists">
+            {% for list in roadmap.lists %}
+              {% assign parts = '' | split: '' %}
+              {% for status in unit_order %}
+                {% assign n = list.counts[status] %}
+                {% if n > 0 %}
+                  {% capture part %}{{ n }} {{ roadmap.count_words[status] }}{% endcapture %}
+                  {% assign parts = parts | push: part %}
+                {% endif %}
+              {% endfor %}
+              <article
+                class="roadmap-list"
+                data-doing="{{ list.counts.doing }}"
+                data-waiting="{{ list.counts.waiting }}"
+                data-open="{{ list.counts.open }}"
+                data-done="{{ list.counts.done }}"
+              >
+                <div class="roadmap-list-head">
+                  <h3>
+                    <a href="{{ source }}#{{ list.anchor }}">{{ list.title }}</a>
+                  </h3>
+                  <div class="roadmap-units" aria-hidden="true">
+                    {%- for status in unit_order -%}
+                      {%- assign group = list.items | where: 'status', status -%}
+                      {%- for item in group -%}
+                        <span
+                          class="roadmap-unit"
+                          data-status="{{ status }}"
+                          title="{{ item.id }}: {{ item.name | escape }} ({{ item.label }})"
+                        ></span>
+                      {%- endfor -%}
+                    {%- endfor -%}
+                  </div>
+                  <p class="roadmap-count">{{ parts | join: ' · ' }}</p>
+                </div>
+                <ul class="roadmap-rows">
+                  {% for status in row_order %}
+                    {% assign group = list.items | where: 'status', status %}
+                    {% for item in group %}
+                      <li class="roadmap-row" data-status="{{ item.status }}">
+                        <span class="roadmap-unit" data-status="{{ item.status }}" aria-hidden="true"></span>
+                        <span class="roadmap-id">{{ item.id }}</span>
+                        <span class="roadmap-row-name">{{ item.name }}</span>
+                        <span class="roadmap-chip" data-status="{{ item.status }}">{{ item.label }}</span>
+                        {% if item.detail %}
+                          <span class="roadmap-row-detail">{{ item.detail }}</span>
+                        {% endif %}
+                      </li>
+                    {% endfor %}
+                  {% endfor %}
+                </ul>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if roadmap.streams.size > 0 %}
+      <section class="roadmap-section" aria-labelledby="roadmap-streams">
+        <h2 id="roadmap-streams">The long streams</h2>
+        <p class="roadmap-note">
+          The {{ totals.streams }} longer streams of work, in priority order, with the size the list estimates for each (in billions of tokens, and in
+          time) and who it suits. {{ totals.streams_open }} of them still have open steps.
+        </p>
+        {% assign open_streams = roadmap.streams | where: 'complete', false %}
+        {% assign done_streams = roadmap.streams | where: 'complete', true %}
+        <ol class="roadmap-streams">
+          {% for stream in open_streams %}
+            <li class="roadmap-stream">
+              <h3>
+                <a href="{{ source }}#{{ stream.anchor }}">{{ stream.number }}. {{ stream.title }}</a>
+              </h3>
+              {% if stream.total > 0 %}
+                {% assign steps_done = stream.steps | where: 'done', true %}
+                {% assign steps_open = stream.steps | where: 'done', false %}
+                <div class="roadmap-units" aria-hidden="true">
+                  {%- for step in steps_done -%}
+                    <span class="roadmap-unit" data-status="done" title="{{ step.text | escape }}"></span>
+                  {%- endfor -%}
+                  {%- for step in steps_open -%}
+                    <span class="roadmap-unit" data-status="open" title="{{ step.text | escape }}"></span>
+                  {%- endfor -%}
+                </div>
+                <p class="roadmap-count">{{ stream.done }} of {{ stream.total }} steps done</p>
+              {% endif %}
+              {% if stream.size or stream.fit or stream.machine %}
+                <dl class="roadmap-facts">
+                  {% if stream.size %}
+                    <div>
+                      <dt>Size</dt>
+                      <dd>{{ stream.size }}</dd>
+                    </div>
+                  {% endif %}
+                  {% if stream.fit %}
+                    <div>
+                      <dt>Who</dt>
+                      <dd>{{ stream.fit }}</dd>
+                    </div>
+                  {% endif %}
+                  {% if stream.machine %}
+                    <div>
+                      <dt>Machine</dt>
+                      <dd>{{ stream.machine }}</dd>
+                    </div>
+                  {% endif %}
+                </dl>
+              {% endif %}
+              {% if stream.open_steps.size > 0 %}
+                <p class="roadmap-open-title">Still open</p>
+                <ul class="roadmap-open-steps">
+                  {% for step in stream.open_steps %}
+                    <li>{{ step }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+        {% if done_streams.size > 0 %}
+          <h3 class="roadmap-subhead">Every listed step done</h3>
+          <p class="roadmap-note">The list keeps these streams, and any of them can be given new steps.</p>
+          <ol class="roadmap-streams-done">
+            {% for stream in done_streams %}
+              <li>
+                <a href="{{ source }}#{{ stream.anchor }}">{{ stream.number }}. {{ stream.title }}</a>
+                <span class="roadmap-streams-done-meta">
+                  {{- stream.total }} of {{ stream.total }} steps
+                  {%- if stream.size %} · {{ stream.size }}{% endif -%}
+                </span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if roadmap.waiting.items.size > 0 %}
+      <section class="roadmap-section" aria-labelledby="roadmap-questions">
+        <h2 id="roadmap-questions">Questions for Sirui</h2>
+        <p class="roadmap-note">
+          {{ totals.questions }} things only he can decide, each written so that a few words answer it. None of them stops the work in progress.
+          <a href="{{ source }}#{{ roadmap.waiting.anchor }}">The questions in the list</a>
+        </p>
+        <details class="roadmap-details">
+          <summary>Show the {{ totals.questions }} questions</summary>
+          <ol class="roadmap-questions">
+            {% for question in roadmap.waiting.items %}
+              <li>
+                <span class="roadmap-id">{{ question.id }}</span> {{ question.question }}
+              </li>
+            {% endfor %}
+          </ol>
+        </details>
+      </section>
+    {% endif %}
+
+    <section class="roadmap-section roadmap-how" aria-labelledby="roadmap-how">
+      <h2 id="roadmap-how">How this page is made</h2>
+      <p>
+        A small plugin, <code>_plugins/roadmap.rb</code>, reads the list when the site is built: the table of who is working on what, the ladder, the
+        streams, every table of items with a state, and the questions. An item's state is read from the first words the models wrote for it (“Done”,
+        “Partly”, “Not started” and so on), and each text is cut to its first sentence. Where a list holds Sirui's own words, the page shows a short
+        name in their place. The whole list, with every detail and link, is <a href="{{ source }}">docs/todo.md</a> on GitHub.
+      </p>
+    </section>
+  {% else %}
+    <p class="roadmap-note">This copy of the site could not read the list. It is at <a href="{{ source }}">docs/todo.md</a> on GitHub.</p>
+  {% endif %}
+</section>
