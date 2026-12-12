@@ -1,0 +1,47 @@
+<style>
+  .prototype-diagram {
+    --fig-ink: #1c3346;
+    --fig-muted: #52687b;
+    --fig-paper: #fdfdf9;
+    --fig-rule: #a5b5bf;
+    --fig-blue: #32678e;
+    --fig-blue-pale: #e2edf7;
+    --fig-jade: #18756b;
+    --fig-jade-pale: #dcf0e9;
+    --fig-violet: #7463a4;
+    --fig-violet-pale: #ece8f6;
+    --fig-path: #b24618;
+    --fig-highlight: #ffe5ad;
+    --fig-shadow: #1e4259;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--fig-ink);
+  }
+  {% if include.standalone %}
+  @media (prefers-color-scheme: dark) {
+    .prototype-diagram {
+  {% else %}
+    html[data-theme="dark"] .prototype-diagram {
+  {% endif %}
+      --fig-ink: #f3f3e9;
+      --fig-muted: #c1d2d9;
+      --fig-paper: #1d3038;
+      --fig-rule: #8195a3;
+      --fig-blue: #96ceff;
+      --fig-blue-pale: #233c54;
+      --fig-jade: #7ee1c7;
+      --fig-jade-pale: #1b3d3e;
+      --fig-violet: #c9bafb;
+      --fig-violet-pale: #39334e;
+      --fig-path: #ffad79;
+      --fig-highlight: #5b3926;
+      --fig-shadow: #050c11;
+    }
+  {% if include.standalone %}
+  }
+  {% endif %}
+  .prototype-diagram text { fill: var(--fig-ink); }
+  .prototype-diagram .diagram-note { fill: var(--fig-muted); }
+  .prototype-diagram .diagram-route { fill: var(--fig-path); }
+  .prototype-diagram .diagram-knockout { fill: var(--fig-paper); }
+  .prototype-diagram .diagram-serif { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+</style>

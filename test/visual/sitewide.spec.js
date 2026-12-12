@@ -1250,6 +1250,34 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     }
   }
 
+  if (["project-context-aware-encoding", "project-graphhscn"].includes(route.id)) {
+    const example = page.locator(".project-case-hero .prototype-example");
+    const figure = example.locator('svg[role="img"]');
+    await expect(figure).toBeVisible();
+    await expect(example.getByRole("link", { name: "Earlier illustration" })).toHaveAttribute("href", /-teaser\.png$/);
+    const drawing = await figure.evaluate((svg) => {
+      const bounds = svg.viewBox.baseVal;
+      const labels = [...svg.querySelectorAll("text")];
+      return {
+        width: svg.getBoundingClientRect().width,
+        labels: labels.length,
+        ink: getComputedStyle(svg).getPropertyValue("--fig-ink").trim(),
+        missing: [...svg.querySelectorAll("use")].filter((symbol) => !svg.querySelector(symbol.getAttribute("href"))).length,
+        clipped: labels
+          .filter((text) => {
+            const b = text.getBBox();
+            return b.x < 0 || b.x + b.width > bounds.width || b.y < 0 || b.y + b.height > bounds.height;
+          })
+          .map((text) => text.textContent),
+      };
+    });
+    expect(drawing.width).toBeGreaterThan(250);
+    expect(drawing.labels).toBeGreaterThanOrEqual(5);
+    expect(drawing.ink.toLowerCase()).toBe(theme === "dark" ? "#f3f3e9" : "#1c3346");
+    expect(drawing.missing).toBe(0);
+    expect(drawing.clipped).toEqual([]);
+  }
+
   if (route.id === "project-homepage-desk-scene") {
     const comparison = page.locator(".desk-scene-evidence-pair").first();
     await comparison.scrollIntoViewIfNeeded();
@@ -1474,6 +1502,11 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     const edition = page.getByRole("link", { name: /open the coastal house portfolio/i });
     await expect(edition).toBeVisible();
     await expect(edition).toHaveAttribute("href", /\/projects\/house-in-the-cliff\/portfolio\/$/);
+    for (const slug of ["context-aware-encoding", "graphhscn"]) {
+      const illustration = page.locator(`.project-card-media img[src*="/${slug}/${slug}-teaser.svg"]`);
+      await expect(illustration).toHaveCount(1);
+      await expect(illustration).toHaveAttribute("alt", /.+/);
+    }
     // Every fun project keeps its icon in the page; the ones inside a closed deck are drawn when it opens.
     const icons = page.locator(".projects [data-project-card-icon]");
     await expect(icons).toHaveCount(INDEXED_FUN_PROJECT_COUNT);

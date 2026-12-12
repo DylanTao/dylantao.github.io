@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{% include figures/cluster-route.svg standalone=true %}

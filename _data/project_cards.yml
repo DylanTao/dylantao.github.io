@@ -297,23 +297,23 @@ hci-spooder-man:
     - "The serious rejection record stays one click away from the joke."
 
 context-aware-encoding:
-  teaser_alt: Diagram of a tree-of-thoughts context encoding pipeline routing document passages into a language model beside a phone mockup
+  teaser_alt: A question about a library follows the hours branch to the Friday entry and its 6 pm closing time.
   accents:
     morning: "#a2b6e5"
     noon: "#7f9ed8"
     afternoon: "#cad4e4"
     evening: "#d3dbe6"
   takeaways:
-    - "Tree structure organizes long context."
-    - "Retrieval becomes easier to inspect."
+    - "The model can answer from a summary or ask for a passage."
+    - "An exception buried in a passage can change the answer."
 
 graphhscn:
-  teaser_alt: Graph neural network architecture diagram with clustered node groups linked by multi-scale edges
+  teaser_alt: A message crosses three edges from A to B through two virtual nodes, drawn as diamonds.
   accents:
     morning: "#ebd1ad"
     noon: "#a8cfda"
     afternoon: "#ccd2e9"
     evening: "#dae9ef"
   takeaways:
-    - "Graph structure models long-range interactions."
-    - "Prototype explores structured-data reasoning."
+    - "One virtual node connects to each member of a cluster."
+    - "A message can cross between two clusters in three hops."

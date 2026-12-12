@@ -112,6 +112,18 @@ const ALL_SITEWIDE_ROUTES = [
     fullPage: true,
   },
   {
+    id: "project-context-aware-encoding",
+    path: "/projects/context-aware-encoding/",
+    readySelector: ".project-detail .project-case-hero",
+    contentSelector: ".project-detail article",
+  },
+  {
+    id: "project-graphhscn",
+    path: "/projects/graphhscn/",
+    readySelector: ".project-detail .project-case-hero",
+    contentSelector: ".project-detail article",
+  },
+  {
     id: "project-designweaver",
     path: "/projects/designweaver/",
     readySelector: ".project-detail .project-case-hero",

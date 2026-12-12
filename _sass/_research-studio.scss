@@ -92,6 +92,31 @@
   border: 0;
   box-shadow: none;
 }
+.project-case-media .prototype-example {
+  max-width: 44rem;
+  margin: 0 auto;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    max-width: 56ch;
+    margin: 1.25rem auto 0;
+    color: var(--global-text-color-light);
+    font-size: var(--type-label);
+    line-height: 1.6;
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.18em;
+    text-decoration: underline;
+  }
+}
 .home-work-card:hover .home-work-image-wrap img {
   transform: none;
 }
