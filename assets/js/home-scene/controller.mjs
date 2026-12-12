@@ -1010,6 +1010,10 @@ export function createCoastalHome(container, records, artifacts) {
   }
 
   const receiverBindings = new WeakMap();
+  // The section tags are authored on the models. Keep the objects themselves so
+  // the lift and its moving plants still see each change of pose and visibility.
+  const cutawayRoofs = [];
+  const cutawayCeilings = [];
   const cutawayPlantSupports = [];
   const plantBrush = createPlantBrush();
   const sceneFoley = createSceneFoley({
@@ -1058,6 +1062,8 @@ export function createCoastalHome(container, records, artifacts) {
         o.traverse((part) => (part.userData.dynamic = true));
       }
       if (o.userData.libraryLadder) o.userData.dynamic = true;
+      if (o.userData.caveRoof) cutawayRoofs.push(o);
+      else if (o.userData.roomCeilingFor || o.userData.bathroomCeilingFor) cutawayCeilings.push(o);
       const cutawaySupport = o.userData.cutawayCompanionSupport ?? o.userData.cutawayVegetationSupport;
       if (cutawaySupport) {
         const name = THREE.PropertyBinding.sanitizeNodeName(cutawaySupport);
@@ -2955,19 +2961,13 @@ export function createCoastalHome(container, records, artifacts) {
     // library-upper ID visits the private living floor in the current estate.
     const enclosedRoom =
       currentRoom === "sleep" || currentRoom === "library" || currentRoom === (config?.retreat?.version ? "study" : "library-upper");
-    const roofs = [];
     const closedRoof = currentRoom === "outside" || (routine?.sequence === "pool" && currentRoom === routine.room) || enclosedRoom || guestEnclosure;
-    world.traverse((object) => {
-      // Orbiting opens the section; a visitor inside the house keeps its real enclosing ceiling.
-      if (object.userData.caveRoof) roofs.push(object);
-      // The stacked bath's slab opens only for its lower-room inspection, preserving the upper
-      // bathroom's real floor in every other view and throughout first-person exploration.
-      else if (object.userData.roomCeilingFor || object.userData.bathroomCeilingFor)
-        object.visible = enclosedRoom || currentRoom !== (object.userData.roomCeilingFor || object.userData.bathroomCeilingFor) || guestEnclosure;
-    });
+    // Only the lower-room inspection opens a stacked bath's slab. Walking always keeps the floor above.
+    for (const object of cutawayCeilings)
+      object.visible = enclosedRoom || currentRoom !== (object.userData.roomCeilingFor || object.userData.bathroomCeilingFor) || guestEnclosure;
     // The smaller rock bays open with the whole-home section. Their real
     // ceilings stay seated when entering a named room or walking.
-    roofLift.sync(roofs, cutawayPlantSupports, !closedRoof, {
+    roofLift.sync(cutawayRoofs, cutawayPlantSupports, !closedRoof, {
       dt,
       // The overnight bath cuts directly to a daytime architectural section.
       // Its first image is the finished section on the same beat as the score.
@@ -5100,48 +5100,58 @@ export function createCoastalHome(container, records, artifacts) {
     // The marine fog drifts with the coast's breeze on the scene's clock (haze.mjs).
     finish?.haze?.advance(elapsed, coastWind.state);
     renderer.info.reset();
-    withoutContactLighting(finish?.contactLighting, () =>
-      pacific?.reflect(camera, !submerged && style === "realistic" && currentRoom === "outside" && labSettings.reflection)
-    );
-    interiorReflections?.update(camera, {
-      room: currentRoom,
-      levels: lightInstallations?.evidence().levels,
-      lightKey: JSON.stringify([routine?.dateKey, routine?.minute]),
-      now,
-    });
-    const exposureRoom = config?.rooms.find((room) => room.id === currentRoom);
-    exposureMeter = exposureMeterPoint(camera.position.toArray(exposurePoint), exposureRoom?.target, {
-      firstPerson: Boolean(walkMode?.active || freeLook),
-      outside: currentRoom === "outside",
-    });
-    const exposureGain = interiorExposure.update(staticLightField?.ambientAt(exposureMeter), frameDelta, {
-      instant: reduced || paused || style !== "realistic",
-    });
-    renderer.toneMappingExposure = (style === "realistic" ? 1.05 * exposureGain : 1.18) * TONE_EXPOSURE[look.tone];
-    // The drawn looks cut their cast shadows from the key light's own shadow map.
-    printLook.prepare(camera, {
-      scene,
-      minute: routine?.minute,
-      seconds: elapsed,
-      still: reduced || paused,
-      key: sun,
-      day: daylight?.sunlight ?? 1,
-      sea: SEA_LEVEL,
-      outdoors: currentRoom === "outside",
-      room: currentRoom,
-      sky: atmosphere?.state,
-      thermalSeat: heatChair ? { seat: heatChair, sample: seatHeat.sample() } : null,
-      thermal: printLook.look === "thermal" ? heatContext() : null,
-    });
-    walkPresence?.withoutHead(() => {
-      if (style === "realistic" && finish)
-        finish.render(
-          camera,
-          (currentRoom === "outside" && !animalFocus) || Boolean(submerged),
-          JSON.stringify([currentRoom, avatarId, routine?.minute, paused, reduced, consecutive, Boolean(submerged)])
-        );
-      else renderer.render(scene, camera);
-    });
+    // Animation and placement have finished. Mirrors, depth and colour now
+    // draw the same pose. Keep three's normal updates for out-of-band renders
+    // such as a still photo, shader warm-up, or a newly streamed room.
+    const autoUpdate = scene.matrixWorldAutoUpdate;
+    if (autoUpdate) scene.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    try {
+      withoutContactLighting(finish?.contactLighting, () =>
+        pacific?.reflect(camera, !submerged && style === "realistic" && currentRoom === "outside" && labSettings.reflection)
+      );
+      interiorReflections?.update(camera, {
+        room: currentRoom,
+        levels: lightInstallations?.evidence().levels,
+        lightKey: JSON.stringify([routine?.dateKey, routine?.minute]),
+        now,
+      });
+      const exposureRoom = config?.rooms.find((room) => room.id === currentRoom);
+      exposureMeter = exposureMeterPoint(camera.position.toArray(exposurePoint), exposureRoom?.target, {
+        firstPerson: Boolean(walkMode?.active || freeLook),
+        outside: currentRoom === "outside",
+      });
+      const exposureGain = interiorExposure.update(staticLightField?.ambientAt(exposureMeter), frameDelta, {
+        instant: reduced || paused || style !== "realistic",
+      });
+      renderer.toneMappingExposure = (style === "realistic" ? 1.05 * exposureGain : 1.18) * TONE_EXPOSURE[look.tone];
+      // The drawn looks cut their cast shadows from the key light's own shadow map.
+      printLook.prepare(camera, {
+        scene,
+        minute: routine?.minute,
+        seconds: elapsed,
+        still: reduced || paused,
+        key: sun,
+        day: daylight?.sunlight ?? 1,
+        sea: SEA_LEVEL,
+        outdoors: currentRoom === "outside",
+        room: currentRoom,
+        sky: atmosphere?.state,
+        thermalSeat: heatChair ? { seat: heatChair, sample: seatHeat.sample() } : null,
+        thermal: printLook.look === "thermal" ? heatContext() : null,
+      });
+      walkPresence?.withoutHead(() => {
+        if (style === "realistic" && finish)
+          finish.render(
+            camera,
+            (currentRoom === "outside" && !animalFocus) || Boolean(submerged),
+            JSON.stringify([currentRoom, avatarId, routine?.minute, paused, reduced, consecutive, Boolean(submerged)])
+          );
+        else renderer.render(scene, camera);
+      });
+    } finally {
+      scene.matrixWorldAutoUpdate = autoUpdate;
+    }
     // Any change of the camera's pose (a drag, a zoom, a pan, coasting, walking, a view's springs
     // settling) holds adaptive resolution until the view has rested 0.6 s. The first frame's pose
     // is where the view starts, not a move.

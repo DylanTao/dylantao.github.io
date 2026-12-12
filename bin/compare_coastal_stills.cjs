@@ -178,6 +178,8 @@ async function capture(variant, round) {
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     await page.evaluate(() => document.fonts.ready);
     const host = page.locator("[data-home-desk-scene]");
+    // A soft room change leaves a second, hidden canvas for the previous frame.
+    const sceneCanvas = host.locator("canvas.home-desk-corner-canvas");
     await page.locator('[data-home-desk-mode="3d"]').click();
     await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.dataset.sceneState === "ready", null, { timeout: 180000 });
     await host.scrollIntoViewIfNeeded();
@@ -210,7 +212,7 @@ async function capture(variant, round) {
           { timeout: 180000 }
         );
       } else if (view === "coast160") {
-        await host.locator("canvas").focus();
+        await sceneCanvas.focus();
         for (let i = 0; i < 10; i++) await page.keyboard.press("-");
         await page.waitForFunction(
           () => Math.abs(document.querySelector("[data-home-desk-scene]").getSceneEvidence().cameraOrbit.radius - 160) < 0.5
@@ -218,7 +220,8 @@ async function capture(variant, round) {
       }
       await settle(page);
       const file = path.join(outputDir, `${view}-${variant}-${round}.png`);
-      await host.locator("canvas").screenshot({ path: file });
+      await host.locator(".home-world-dissolve").waitFor({ state: "hidden" });
+      await sceneCanvas.screenshot({ path: file });
       shots[view] = file;
     }
   } finally {

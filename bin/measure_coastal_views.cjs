@@ -410,6 +410,8 @@ async function measureRun(variant, runIndex, browserCDPInfo) {
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     await page.evaluate(() => document.fonts.ready);
     const host = page.locator("[data-home-desk-scene]");
+    // A soft room change leaves a second, hidden canvas for the previous frame.
+    const sceneCanvas = host.locator("canvas.home-desk-corner-canvas");
     const evidence = () => host.evaluate((element) => element.getSceneEvidence());
     await page.locator('[data-home-desk-mode="3d"]').click();
     await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.dataset.sceneState === "ready", null, { timeout: 180000 });
@@ -419,7 +421,7 @@ async function measureRun(variant, runIndex, browserCDPInfo) {
       const button = page.locator("[data-world-fullscreen]");
       if (await button.isVisible().catch(() => false)) await button.click();
       else {
-        await host.locator("canvas").focus();
+        await sceneCanvas.focus();
         await page.keyboard.press("f");
       }
       await page.waitForFunction(() => Boolean(document.querySelector("[data-home-desk-scene]").getSceneEvidence().fullscreen));
@@ -519,7 +521,7 @@ async function measureRun(variant, runIndex, browserCDPInfo) {
           .catch(() => result.errors.push("outside models not visible"));
         await page.waitForTimeout(3000);
       } else if (view === "coast160") {
-        await host.locator("canvas").focus();
+        await sceneCanvas.focus();
         for (let i = 0; i < 10; i++) {
           await page.keyboard.press("-");
           await page.waitForTimeout(120);
@@ -533,14 +535,14 @@ async function measureRun(variant, runIndex, browserCDPInfo) {
       } else if (view === "outside-turned") {
         // A coast pose turned about 62 degrees from the authored one, where the onsen water is hidden
         // (the transmission gate's case). Follows "outside" in the list.
-        await host.locator("canvas").focus();
+        await sceneCanvas.focus();
         for (let i = 0; i < 6; i++) {
           await page.keyboard.press("ArrowLeft");
           await page.waitForTimeout(80);
         }
         await page.waitForTimeout(2500);
       } else if (view === "overview") {
-        await host.locator("canvas").focus();
+        await sceneCanvas.focus();
         await page.keyboard.press("Home");
         await page.waitForTimeout(2500);
       } else if (view === "kitchen" || view === "lounge") {
