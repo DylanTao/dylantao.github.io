@@ -6065,9 +6065,9 @@
         "label": "Tea garden",
         "room": "kitchen",
         "position": [-7.681, -1.025, 5.36],
-        "yaw": 2.41,
-        "pitch": -0.43,
-        "fov": 67,
+        "yaw": 2.1,
+        "pitch": -0.81,
+        "fov": 76,
         "bounds": {
           "min": [-8.43, -1.07, 3.4],
           "max": [-5.25, 1.34, 6.3]

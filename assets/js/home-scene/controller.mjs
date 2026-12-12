@@ -46,6 +46,7 @@ import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
 import { createTeaSet } from "./tea-set.mjs?v=tea-set-20261211";
+import { createTeaLantern } from "./tea-lantern.mjs?v=washi-20261211";
 import { createRakedGravel } from "./raked-gravel.mjs?v=tea-set-20261211";
 import { createGardenMaple } from "./garden-maple.mjs?v=tea-set-20261211";
 import { createCardioStations } from "./gym-cardio.mjs";
@@ -4802,9 +4803,8 @@ export function createCoastalHome(container, records, artifacts) {
     let liftThisFrame = false;
     let panFrame = null;
     // The tea garden as painted (W19): a turned tea set in place of the house file's three cylinders
-    // (tea-set.mjs), gravel raked around a stone (raked-gravel.mjs) and a potted maple whose leaves
-    // the afternoon sun throws onto the wall (garden-maple.mjs), whenever the kitchen model, which
-    // carries the garden, is loaded; once per model.
+    // (tea-set.mjs), a round paper shade, gravel raked around a stone and a potted maple.
+    // The kitchen model carries the garden. Fit the pieces once per model.
     const kitchenRoom = rooms.get("kitchen");
     if (kitchenRoom && kitchenRoom !== teaSetRoom) {
       if (!teaSetRoom) cleanup.push(() => teaSet?.forEach((piece) => piece?.dispose()));
@@ -4812,6 +4812,7 @@ export function createCoastalHome(container, records, artifacts) {
       teaSetRoom = kitchenRoom;
       teaSet = [
         createTeaSet({ room: kitchenRoom, material }),
+        createTeaLantern({ room: kitchenRoom, material }),
         createRakedGravel({ room: kitchenRoom, material }),
         createGardenMaple({ room: kitchenRoom, material }),
       ];
