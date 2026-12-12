@@ -1945,8 +1945,12 @@ test("coastal physics: the study label transfers only above contact and keeps th
   await first.click();
   await first.click();
   await canvas.scrollIntoViewIfNeeded();
-  await expect.poll(async () => (await evidence(scene)).recordMechanics.phase).toBe("tracking");
-  await expect.poll(async () => (await evidence(scene)).displayedVinylRecord).toBe(0);
+  // The arm moves only in drawn frames. On GitHub's software renderer this case takes over two minutes, and
+  // once (December 10, phone) the cue was still lifting after the usual 15 s; it still has to arrive.
+  const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
+  const arrival = { timeout: software ? 60000 : 15000 };
+  await expect.poll(async () => (await evidence(scene)).recordMechanics.phase, arrival).toBe("tracking");
+  await expect.poll(async () => (await evidence(scene)).displayedVinylRecord, arrival).toBe(0);
   await pauseSceneClock(page);
   await useSoftwareSceneCadence(page);
   // Preserve pauseAt's original ten-second, single-callback jump while

@@ -146,7 +146,11 @@ test("details: an opened project card keeps its row, stays inside the page, and 
   if (columns >= 2) expect(Math.abs(open.x + open.width - (before.x + before.width)) < 2 || Math.abs(open.x - before.x) < 2).toBe(true);
   const geometry = await card.evaluate((node) => {
     const box = node.getBoundingClientRect();
-    const body = node.querySelector(".project-card-body").getBoundingClientRect();
+    // On a phone the copy keeps its own box under the picture. From 768 px an open card lays its parts on one
+    // grid (December 9, _sass/_glass.scss): the copy's wrapper steps aside (display: contents, no box) and the
+    // copy starts at the card's top, beside the picture.
+    const copy = node.querySelector(".project-card-body");
+    const body = copy.getClientRects().length ? copy.getBoundingClientRect() : box;
     const picture = node.querySelector(".project-card-media").getBoundingClientRect();
     const close = node.querySelector("[data-project-card-close]").getBoundingClientRect();
     const links = Array.from(node.querySelectorAll("a[href]")).filter(

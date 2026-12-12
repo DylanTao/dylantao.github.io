@@ -133,7 +133,7 @@ test("page navigation reverses an available axis on Back and retains stationary 
   await expect.poll(() => page.evaluate(() => window.routeMotionEvidence)).toBe(hasNavigationIndices ? "back" : undefined);
 });
 
-test("ink close changes semantics immediately and cancels its prose copy on reopening", async ({ page, isMobile }) => {
+test("ink close changes semantics immediately and leaves no prose copy over the card's words", async ({ page, isMobile }) => {
   await preparePage(page, "noon");
   await page.goto(`${publicRouteUrl("/projects/")}?cinematic=live`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.SiteMotion?.dissolveCardInk);
@@ -147,16 +147,30 @@ test("ink close changes semantics immediately and cancels its prose copy on reop
   await page.clock.install({ time: instant });
   // Acquire the pause without a wall-clock deadline that can expire during CI's browser IPC.
   await pauseSceneClock(page);
+  // The afterimage itself: a copy of the story's prose only, inert and hidden from assistive technology,
+  // gone at once when cancelled.
+  const afterimage = await card.evaluate((node) => {
+    const ink = window.SiteMotion.dissolveCardInk(node);
+    const ghost = document.querySelector(".project-card-ink");
+    const seen = ghost && {
+      inert: ghost.inert,
+      hidden: ghost.getAttribute("aria-hidden"),
+      media: ghost.querySelectorAll("img, picture, canvas, video, iframe, button, input").length,
+      prose: ghost.textContent.trim().length > 0,
+    };
+    ink?.cancel();
+    return { made: Boolean(ink), seen, left: document.querySelectorAll(".project-card-ink").length };
+  });
+  expect(afterimage).toEqual({ made: true, seen: { inert: true, hidden: "true", media: 0, prose: true }, left: 0 });
   await card.locator("[data-project-card-close]").focus();
   await card.locator("[data-project-card-close]").evaluate((button) => button.click());
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
-  // Below the wide card layout, closing gives the story's space to the links beneath it.
-  const narrow = await page.evaluate(() => innerWidth < 992);
-  await expect(page.locator(".project-card-ink")).toHaveCount(narrow ? 0 : 1);
-  await expect(page.locator(".project-card-ink img, .project-card-ink canvas, .project-card-ink video")).toHaveCount(0);
-  if (!narrow)
-    expect(await page.locator(".project-card-ink").evaluate((node) => node.inert && node.getAttribute("aria-hidden") === "true")).toBe(true);
+  // The afterimage is drawn only where the story's place is clear once the card has closed. Since an open card
+  // runs its story across the card under its picture and copy (December 9, _sass/_glass.scss), the closed card's
+  // own title and words lie there at every width (below 992 px the links beneath it did already), so closing
+  // leaves no copy over them.
+  await expect(page.locator(".project-card-ink")).toHaveCount(0);
   await trigger.evaluate((button) => button.click());
   await expect(page.locator(".project-card-ink")).toHaveCount(0);
   await expect(trigger).toHaveAttribute("aria-expanded", "true");

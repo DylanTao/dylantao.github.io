@@ -18,9 +18,27 @@ async function open(page, route = "/projects/p/", reduced = false) {
 async function reset(page) {
   await page.keyboard.press("Alt+Shift+KeyD");
 }
-// A recall that has to move it goes by a trip (December 9: never a jump); the case goes on once it is there.
-async function arrive(page) {
-  await expect.poll(() => evidence(page).then((e) => e.journey), { timeout: 10000 }).toBe(null);
+// R: a recall that has to move it goes by a trip (December 9: never a jump). The page picks the seat on its
+// next layout pass and the trip starts in that frame, so until the pass has run, "no trip" only means "not
+// yet". Wait for the pass, then for the trip to end at rest, so a case reads, or takes hold of, duh where it
+// actually is. At sixty frames a second (not the build machine's ten) a grab straight after the key found it
+// already on its way. The rest found is returned: about five seconds after R it plays again, so a later read
+// can already find it playing.
+async function recall(page) {
+  const scans = (await evidence(page)).layoutScans;
+  await page.locator(".duh-hit").press("r");
+  let rested = null;
+  await expect
+    .poll(
+      async () => {
+        const e = await evidence(page);
+        if (e.layoutScans > scans && e.journey === null && e.state === "REST") rested = e;
+        return rested !== null;
+      },
+      { timeout: 10000 }
+    )
+    .toBe(true);
+  return rested;
 }
 async function pause(page) {
   await page.locator(".duh-hit").press("p");
@@ -202,10 +220,9 @@ test("duh: recovery stays on the character and invitation restores its accessibl
   await invite.click();
   await expect(page.getByRole("button", { name: "Pet duh", exact: true })).toHaveCount(1);
   await toss(page);
-  await hit.press("r");
+  const rested = await recall(page);
   await expect(hit).toBeFocused();
-  await arrive(page);
-  expect(await evidence(page)).toMatchObject({ paused: false, held: false, state: "REST", roughThrows: 0, fragments: 0, displaced: 0 });
+  expect(rested).toMatchObject({ paused: false, held: false, state: "REST", roughThrows: 0, fragments: 0, displaced: 0 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.screenshot({ path: info.outputPath("character-only-controls.png") });
   expect(errors).toEqual([]);
@@ -601,6 +618,15 @@ test("duh: dropped on the 3D home, it can be caught, settles clear, and the canv
     if (!isMobile) await page.mouse.move(drop.x + i * 4, drop.y + i * 3);
     await page.clock.runFor(250);
   }
+  // Since December 9 duh never jumps: it hops, rolls or jogs to its clear seat. The software cadence (ten
+  // frames a second, each at most 50 ms of duh's time) runs that trip at half speed, and a phone's way off
+  // the canvas can still be under way after three seconds; it gets up to ten more to arrive.
+  let settleSteps = 0;
+  for (; settleSteps < 40; settleSteps++) {
+    const now = await evidence(page);
+    if (now.state === "REST" && !now.recovering && !now.navigating) break;
+    await page.clock.runFor(250);
+  }
   const settled = await evidence(page);
   expect(settled, JSON.stringify(settled)).toMatchObject({ visible: true, state: "REST", recovering: false, navigating: false });
   expect(settled.grabbable).toBe(true);
@@ -637,7 +663,7 @@ test("duh: dropped on the 3D home, it can be caught, settles clear, and the canv
   await page.clock.runFor(800);
   const turned = await orbit();
   await info.attach("unobstructed-study-drag", {
-    body: JSON.stringify({ turning, turned, from, to, targets, software }),
+    body: JSON.stringify({ turning, turned, from, to, targets, software, settleSteps }),
     contentType: "application/json",
   });
   expect(Math.abs(turned.yaw - turning.yaw)).toBeGreaterThan(0.02);
@@ -657,7 +683,12 @@ test("duh: greeting is click-through and graphics failure retains accessible con
   await expect.poll(() => evidence(page).then((e) => e.greeting), { timeout: 5000 }).toBe(true);
   expect(await page.locator(".duh-hit").evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
   await page.keyboard.press("Escape");
-  expect(await evidence(page)).toMatchObject({ state: "REST", greeting: false });
+  // Escape ends the greeting at once. Since December 9 duh never jumps: from a spot that is not clear it
+  // then rolls, jogs or hops to one, and rests there.
+  expect((await evidence(page)).greeting).toBe(false);
+  await expect
+    .poll(() => evidence(page).then(({ state, greeting, journey }) => ({ state, greeting, journey })), { timeout: 10000 })
+    .toEqual({ state: "REST", greeting: false, journey: null });
   await page.mouse.move(1, 1);
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -964,8 +995,13 @@ test("duh: a real paragraph receives a reversible impact and an active repair", 
   expect(repaired.y).toBeCloseTo(r.y, 1);
   expect(await paragraph.innerHTML()).toBe(original);
   for (const interruption of ["selection", "reduced"]) {
-    await page.locator(".duh-hit").press("r");
-    await page.clock.runFor(30);
+    // A hard contact within 0.6 s of duh's own time after the last one moves nothing (impact() in
+    // duh-page.mjs), and the last one is often the side of the window, where the bounce off the paragraph
+    // carries it. At sixty frames a second the steps from there to the next throw can take less than 0.6 s:
+    // the throw then met the paragraph without moving it. Its clock runs by frames, or by one-second ticks
+    // once it is idle, so two seconds always move it on by one at least. After R nothing hits anything.
+    await page.clock.runFor(2000);
+    await recall(page);
     const p = await evidence(page);
     await page.mouse.move(p.x, p.y);
     await page.mouse.down();
@@ -1002,8 +1038,8 @@ test("duh: a real paragraph receives a reversible impact and an active repair", 
     link.dataset.duhLinkProbe = "";
     node.append(" ", link);
   });
-  await page.locator(".duh-hit").press("r");
-  await page.clock.runFor(50);
+  await page.clock.runFor(2000);
+  await recall(page);
   const linkedRect = await paragraph.boundingBox(),
     p2 = await evidence(page);
   await page.mouse.move(p2.x, p2.y);
@@ -1080,7 +1116,7 @@ test("duh: autonomous movement and grip jiggle are observable and reduced motion
   expect(autonomous.outings).toBeGreaterThan(0);
   expect(autonomous.roughThrows).toBe(0);
   if (!isMobile) {
-    await page.locator(".duh-hit").press("r");
+    await recall(page);
     const p = await evidence(page);
     await page.mouse.move(p.x, p.y);
     await page.mouse.down();

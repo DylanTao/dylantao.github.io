@@ -1187,13 +1187,16 @@ test("coastal ground: source relief meets the native coast and keeps the measure
 test("coastal view: pointer glide stays bounded and settles without rolling the horizon", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   const host = await openTiltCoast(page);
+  // The independent companion travels instead of jumping (December 9); on a phone it often jogs down
+  // across the coast to a seat in it. Passing under the resting pointer it takes the hover off the scene,
+  // whose view then glides back. This check is the camera's, so the companion stays out of it.
+  await page.evaluate(() => document.querySelector(".duh-companion")?.style.setProperty("display", "none"));
   const surface = host.locator(".footer-coast__scene");
   const box = await surface.boundingBox();
   const before = await evidence(host);
   const clip = { x: box.x, y: box.y, width: box.width, height: box.height * 0.72 };
   const still = await page.screenshot({ clip });
-  // The independent companion can pass over the footer. Find actual exposed
-  // scene pixels so this camera check does not accidentally hover its hit target.
+  // Rest the pointer on actual exposed scene pixels, not on anything drawn over the scene.
   const point = await surface.evaluate((element) => {
     const r = element.getBoundingClientRect();
     for (const x of [0.92, 0.96, 0.9])
