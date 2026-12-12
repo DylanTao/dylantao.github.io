@@ -6149,8 +6149,8 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "e62894aa760b5f57399fc1f699d5482e5a32f34100c02a67554336b52b819a03",
-    "sha256": "f44a9a57735b2e581b71d4dffa05f2bd83909121986e2d7a966641a5e9694083",
+    "signature": "2fe736922a1139326780c7d183b53bd9bacd3f69b192e3a3b1dcd9b57ae43098",
+    "sha256": "fce848d10aa6cdef275fdda8c4697f418cc4471dacff5832bc206df51a954764",
     "loungeSolar": "lounge-solar.json",
     "loungeSolarSha256": "a11e0c42aaf102f39c962c3921e5d12778a0589eaa9b560f3118a38e810634d6",
     "loungeSolarGeometry": "4082069ecd7ded4ecda0ddf33283bffcc48f3f95f40f84486027620c02db3e5e"
@@ -8397,9 +8397,9 @@
     },
     {
       "id": "tea-garden-lantern",
-      "schedule": "steps",
+      "schedule": "teaLantern",
       "position": [-7.27, -0.349, 5.06],
-      "intensity": 1.2,
+      "intensity": 2.4,
       "color": [1, 0.62, 0.34],
       "region": {
         "min": [-8.43, -1.08, 3.4],
