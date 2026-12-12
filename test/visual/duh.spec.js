@@ -1882,6 +1882,26 @@ function expectRestCover(cover, label) {
   expect(cover.floating, `duh covers no fixed thing ${label}`).toMatchObject({ px: 0 });
 }
 
+// A scroll can start a trip from one peek to another. During that trip the drawing
+// stays half sunk but the destination is not marked as a peek until arrival.
+// Observe the new layout and the end of the trip before testing the drawn pixels.
+async function scrollToRest(page, top) {
+  const before = await evidence(page);
+  const moved = await page.evaluate((top) => {
+    const start = scrollY;
+    scrollTo({ top, behavior: "instant" });
+    return scrollY !== start;
+  }, top);
+  for (let step = 0; step < 40; step++) {
+    await page.clock.runFor(200);
+    const e = await evidence(page);
+    if (moved && e.layoutScans <= before.layoutScans) continue;
+    if (e.arrived && !e.navigating && !e.journey && e.state === "REST" && e.sink === (e.peek ? 1 : 0)) return;
+  }
+  const { state, journey, peek, sink, navigating, layoutScans } = await evidence(page);
+  throw new Error(`Duh did not settle at ${page.url()} scroll ${top}: ${JSON.stringify({ state, journey, peek, sink, navigating, layoutScans })}`);
+}
+
 test("duh mobile: at rest on seven pages it covers no words, face, control or fixed thing, or it peeks", async ({ page, isMobile }) => {
   test.skip(!isMobile, "The phone is where a clear place runs out.");
   test.setTimeout(300000);
@@ -1902,8 +1922,7 @@ test("duh mobile: at rest on seven pages it covers no words, face, control or fi
     await page.clock.runFor(3000);
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     for (const share of [0, 0.35, 0.7]) {
-      await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Math.round(max * share));
-      await page.clock.runFor(4000);
+      await scrollToRest(page, Math.round(max * share));
       expectRestCover(await restCover(page), `on ${route} at ${Math.round(share * 100)}%`);
     }
   }

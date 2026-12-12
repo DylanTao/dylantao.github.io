@@ -139,6 +139,7 @@ jobs:
         run: |
           sudo python3 - <<'PY'
           from pathlib import Path
+          import re
 
           apt = Path("/etc/apt")
           sources = apt / "sources.list.d"
@@ -153,6 +154,14 @@ jobs:
               if not path.is_file():
                   continue
               original = path.read_text(encoding="utf-8")
+              # A 403 from the runner's optional Microsoft feed stopped a mobile job
+              # before Chromium started. The visual suite uses Ubuntu packages only.
+              # Leave mixed lists alone. Playwright runs apt again in the next step.
+              hosts = set(re.findall(r"https?://([^/\s]+)", original))
+              if path.parent == sources and hosts == {"packages.microsoft.com"}:
+                  path.rename(path.with_suffix(path.suffix + ".disabled"))
+                  print(f"Skipping the unused Microsoft feed in {path}")
+                  continue
               updated = original
               for scheme in ("http", "https"):
                   updated = updated.replace(
