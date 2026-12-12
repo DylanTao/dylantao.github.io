@@ -399,8 +399,7 @@ Each build ran twice. At the four stations and the night (21:30) full-screen orb
 ### What remains
 
 - **Draw submission at the entrance.** About 3,500 draws over three full-scene passes. An offline merge or material sharing at re-export is the lever, and should be weighed against the October 29 ABBA regression.
-- **Matrix updates.** `scene.updateMatrixWorld` runs on every `render()` call, about 1.8 ms a frame. Updating once per frame would save most of that.
-- **The `syncCutaway` traverse** could be cached.
+- For the results of sharing the frame's matrices and keeping a list of the cutaway parts, see [December 11](#december-11-what-the-house-repeats-each-frame).
 - **The quality governor** (`quality.mjs`) refuses to demote script-bound frames. A CPU lever is needed there, such as the sea mirror interval on lower tiers.
 - **A terrain-aware shadow bound** would let more animals drop to the twelfth-frame rate.
 - **Unexplained: entrance wildlife timing.** At the entrance, the new build's wildlife update read 28–39 ms against 16 ms in one paired run, with one stall of about 1.5 s. With no animal skipped there, the code path should be identical, and the paired suite samples (27.9/26.6 against 26.3/21.7 ms) did not show the gap. This needs a quiet-machine A/B.
@@ -474,3 +473,53 @@ From the click on the 3D card until the scene reports itself ready: 5.70 s as th
 - **Paper badges.** The home page's selected papers load Altmetric's and Dimensions' badge scripts from three outside hosts (`d1bxh8uas1mnw7.cloudfront.net`, `badge.dimensions.ai`, `embed.altmetric.com`) 0.09 to 0.24 s into a load, for papers below the first screen. Loading them when the papers come near the screen would take three outside hosts out of the first second.
 - **Splitting `main.css`** by kind of page (Y12), now that it is the largest file of most first visits.
 - **Silkscreen on a phone.** Before, the page dropped 19 px after loading there (0.021); now it holds still (0.0002 in three loads). Once, in one earlier load, the home page's title was first set over more lines and wrapped again when the look's display face arrived (0.256). Three more loads did not show it; the display face's arrival belongs to the design of the loading moment (Y15).
+
+## December 11. What the house repeats each frame
+
+In the study, the same two pieces of JavaScript took an average of 6.00 ms per frame before the change and 1.88 ms after. This is a measurement on the Windows laptop's Intel Arc with Chromium and Direct3D 11. It does not predict a visitor's frame rate.
+
+| Work in a study frame          |  Before |   After |
+| ------------------------------ | ------: | ------: |
+| Updating world matrices        | 4.44 ms | 1.84 ms |
+| Opening or closing the section | 1.56 ms | 0.03 ms |
+
+The house file has 19 roof groups and five ceiling groups. The loader already visits them to attach materials. It now keeps their references for the lift and the stacked rooms, saving a search through the whole scene on each frame. Moving plants and the lifted copies still take their pose from the originals.
+
+Once the people and furniture have moved, the mirror, depth and colour passes can share their world matrices. The draw restores three's automatic updates even on an exception. Shader warm-up, still photography and other renders outside the frame keep their own updates.
+
+**How I checked.** I compared the two paths against `a64198076` inside one running study, in groups of four frames, old, new, new, old. There were 64 frames of each with ten rooms loaded, at 1:20 pm on October 2 on the scene clock. The timers surround the scene's `updateMatrixWorld` calls and the section update. The former ran twice per old frame and once per new frame. Both paths had a median 733 draw calls. The median time from the start of the section update to the end of drawing was 75 and 67 ms. That larger interval includes waits on the GPU. The local record is `.jekyll-cache/visual-qa/w19-dec11/paired.json` with `paired.cjs` and `y5-paired.mjs`.
+
+**What varied.** Four fresh browsers with `bin/measure_coastal_views.cjs` gave the following frames per second. The original study itself fell from 20.3 to 11.0. The two new study readings were lower than both originals, and the order reversed outside. On a shared laptop the total is inconclusive. Recheck the entrance and the coast on the quiet PC before changing the quality settings.
+
+| View                 |  Old |  New | New |  Old |
+| -------------------- | ---: | ---: | --: | ---: |
+| Study                | 20.3 | 10.2 | 8.7 | 11.0 |
+| Outside              |  4.3 |  3.1 | 3.8 |  2.9 |
+| 160 m from the house |  3.5 |  3.2 | 3.6 |  2.8 |
+
+`bin/compare_coastal_stills.cjs` found zero changed pixels in all three views in both comparisons and both repeat controls. Both tools now address the interactive canvas by class. A room transition leaves another canvas in the same container with a copy of the old picture. The first motion run stopped at that ambiguity, so I started the four runs again. See `y5-interleaved.json` and `y5-stills/parity.json` in the same folder.
+
+## December 11. Reading with Duh and the appearance panel
+
+I watched [the post on specialists and generalists](/blog/2026/specialists-generalists-ai-distributed-cognition/) on the Windows laptop. Chromium recalculated layout **487 times** across the four six-second samples with Duh, and zero times without him. His shadow followed his feet by changing its top position every frame. Keeping the same position in the stylesheet and translating the shadow with the foot brought the layout count to **zero in all eight repeat samples**.
+
+The script timings tell a different story. Each pair below is the page's total script time in milliseconds per animation frame, one visit in each order. With Duh, both closed-panel readings were higher in the second set. The animation and the load on this shared laptop varied between visits. This test shows a saving in layout. It has yet to show a reduction in total script time.
+
+| Duh | Appearance panel | Original script time | With the translated shadow | Layouts before | Layouts after |
+| --- | ---------------- | -------------------- | -------------------------- | -------------- | ------------- |
+| Off | Closed           | 1.00, 0.78           | 1.21, 1.57                 | 0, 0           | 0, 0          |
+| On  | Closed           | 15.66, 8.51          | 34.54, 16.92               | 76, 108        | 0, 0          |
+| On  | Open             | 37.05, 6.90          | 23.78, 20.83               | 102, 201       | 0, 0          |
+| Off | Open             | 1.04, 2.92           | 6.98, 1.94                 | 0, 0           | 0, 0          |
+
+### Where the page measures itself
+
+- In `duh-page.mjs`, `frame` asks for a scan when the page or its edges change. `scan` reads text ranges, protected elements and their styles, pictures, controls, rules and the edges in `duh-edges.mjs`. Scrolling triggers an immediate scan of the text and defers the edges. Choosing or checking a seat can read the main column, lines of text, the pinned ancestors of a control and the corners of a round picture. The viewport and safe insets are read at setup and on viewport changes. The resting frame uses stored geometry. The shadow was a layout **write**.
+- The open panel in `glass-ink.mjs` samples the background in a grid of three by five. It reads the sheet and any picture underneath, the stack of elements and their background colours. Opening can sample up to eight more frames as the veil lifts. A scroll or resize schedules a pass at most once every 90 ms. An open panel also checks every 1.2 seconds and when the theme changes. Closed sheets stop that timer.
+- `theme.js` measures the control and the available width to place the open menu. `site-media.mjs` measures the rail or the hour marks when positioning controls. The playing volume wave writes a transform from the audio level. The separate hover effect in `glass-motion.mjs` reads the card on pointer movement and writes custom properties in its animation loop.
+
+### Repeat the reading test
+
+Serve a production build on the loopback address. For example, with the root preview on port 4187, run `node bin/measure_reading_frames.cjs http://127.0.0.1:4187/ .jekyll-cache/visual-qa/reading-frames.json`. Use a fresh output name each time. The probe blocks external traffic, requests the noon theme and checks the article, Duh and panel state before and after each sample. The off condition serves an empty entry module for Duh. The open condition clicks the theme button.
+
+The busy-laptop condition uses a 1440 × 1000 viewport, Chromium's sixfold CPU slowdown and SwiftShader, 10 Mbit/s down, 5 up and 40 ms latency. There is a 4.5 second pause after page setup. The probe divides Chromium's change in `ScriptDuration` by the observed frame count. The local files are `y6-reading.json` and `y6-shadow.json` in `.jekyll-cache/visual-qa/w19-dec11/`. The second set changed only the compiled companion module. Next, profile the portrait draw during a fixed action to separate it from the time spent measuring the page.

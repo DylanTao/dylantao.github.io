@@ -1115,6 +1115,10 @@ test("duh: autonomous movement and grip jiggle are observable and reduced motion
   const autonomous = await evidence(page);
   expect(autonomous.outings).toBeGreaterThan(0);
   expect(autonomous.roughThrows).toBe(0);
+  // The contact point moves with the feet without changing layout on every step.
+  const shadow = page.locator(".duh-shadow");
+  expect(await shadow.evaluate((e) => e.style.top)).toBe("");
+  expect(await shadow.evaluate((e) => e.style.transform)).toContain("translate");
   if (!isMobile) {
     await recall(page);
     const p = await evidence(page);
@@ -2158,8 +2162,7 @@ test("duh never teleports: a scroll that brings words under it is waited out, th
     await page.clock.runFor(4000);
     await settle(page);
     expectNoJump(await steps(page), motion(reduced));
-    // Under reduced motion it stays where a scroll leaves it (939197c6d); with motion it is clear again.
-    if (!reduced) expectRestCover(await restCover(page), "after the scroll");
+    expectRestCover(await restCover(page), "after the scroll " + motion(reduced));
     expect(errors).toEqual([]);
   }
 });
@@ -2254,7 +2257,7 @@ test("duh never teleports: called back with R or Alt+Shift+D it comes by a trip"
   for (const reduced of [false, true]) {
     const errors = await openStill(page, WORDS, reduced);
     await page.evaluate(stepWatcher);
-    // A scroll first: under reduced motion it stays where the scroll leaves it, over the words, until called.
+    // Recall it from the seat it found after scrolling.
     await page.evaluate(() => scrollBy({ top: 420, behavior: "instant" }));
     await page.clock.runFor(3000);
     await settle(page);

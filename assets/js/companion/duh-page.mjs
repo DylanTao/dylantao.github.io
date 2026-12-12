@@ -1019,12 +1019,12 @@ function start() {
       visible = true;
       parked = true;
     } else if (still()) {
-      // Under reduced motion or a pause there is no travel and no surprise jump: after a scroll it stays
-      // where the scroll leaves it, inside the viewport. A change of layout in place (something opening
-      // over it), a recall or a drop on the page's content takes it to its seat by a short, linear slide.
+      // A clear seat was kept above. If scrolling brought text under Duh, wait for
+      // scrolling to stop, then use the same short slide as a layout change.
+      // An explicit pause still holds its position in the viewport.
       const inside = s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom;
       const scrolled = Math.abs(scrollY - perchScrollY) > 1;
-      if (target && (byHand || !inside || !scrolled)) {
+      if (target && (!paused || byHand || !inside || !scrolled)) {
         slideTo(target, { placed: byHand, peek: Boolean(target.peek) });
         parked = false;
       } else {
@@ -2168,12 +2168,14 @@ function start() {
     });
     phase("draw");
     const footprint = portrait?.contact() || { bottom: 28, halfWidth: 28 };
-    shadow.style.top = 47 + (elevation > 0.5 ? 28 : footprint.bottom) - 4 + "px";
+    // The stylesheet seats the shadow at the resting foot (28 px below the
+    // centre). Move with the foot without laying out the page on each step.
+    const contactY = elevation > 0.5 ? 0 : footprint.bottom - 28;
     shadow.style.transform =
       "translate(" +
       (clamp(s.vx * 0.003, -5, 5) - lift[0]) +
       "px," +
-      elevation +
+      (elevation + contactY) +
       "px) scale(" +
       (1 + Math.min(elevation, 160) / 180) * (1 + s.squash * 0.7) * (1 - tuck * 0.38) +
       "," +
