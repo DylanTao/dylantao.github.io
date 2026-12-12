@@ -73,14 +73,11 @@
 {% if site.plugins contains 'al_icons' %}
   {% include plugins/al_icons_styles.liquid %}
 {% endif %}
-<link
-  rel="preload"
-  as="style"
-  type="text/css"
-  href="{{ site.third_party_libraries.google_fonts.url.fonts }}"
-  onload="this.onload=null;this.rel='stylesheet'"
->
-<noscript><link rel="stylesheet" href="{{ site.third_party_libraries.google_fonts.url.fonts }}"></noscript>
+{% comment %}
+  The theme's head also loads Material Icons from Google Fonts (third_party_libraries.google_fonts), for search
+  actions that set an mdIcon. None does and no page uses the font, so since December 11, 2026 no page asks Google
+  for it: one outside host fewer on every visit (docs/todo.md, Y4).
+{% endcomment %}
 
 <!-- Code Syntax Highlighting -->
 <link

@@ -199,7 +199,8 @@ class RoadmapTest < Minitest::Test
     assert(roadmap["ladder"]["rungs"].any? { |rung| rung["stronger"] })
     assert_operator roadmap["lists"].length, :>=, 5
     refute_empty roadmap["streams"]
-    refute_empty roadmap["waiting"]["items"]
+    # Since December 11 the models decide small questions themselves, so the list may hold none for him.
+    assert_kind_of Array, roadmap["waiting"]["items"]
 
     shown = JSON.generate(roadmap.slice("now", "waiting", "ladder", "streams", "lists"))
     words = dictation_cells(source)

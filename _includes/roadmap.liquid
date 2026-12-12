@@ -34,17 +34,20 @@
         <dt>For a stronger model</dt>
         <dd>{{ totals.stronger_model }}</dd>
       </div>
-      <div class="roadmap-tile">
-        <dt>Questions for Sirui</dt>
-        <dd>{{ totals.questions }}</dd>
-      </div>
+      {% if totals.questions > 0 %}
+        <div class="roadmap-tile">
+          <dt>Questions for Sirui</dt>
+          <dd>{{ totals.questions }}</dd>
+        </div>
+      {% endif %}
       <div class="roadmap-tile">
         <dt>Done</dt>
         <dd>{{ totals.all.done }}</dd>
       </div>
     </dl>
     <p class="roadmap-tiles-note">
-      Items of the lists and steps of the ladder below, counted together. The questions are separate: only Sirui can answer them.
+      Items of the lists and steps of the ladder below, counted together.
+      {%- if totals.questions > 0 %} The questions are separate: only Sirui can answer them.{% endif %}
     </p>
 
     {% if roadmap.now.size > 0 %}
@@ -151,10 +154,12 @@
             <label for="roadmap-show-doing">
               In progress <span class="roadmap-filter-count">{{ totals.list.doing }}</span>
             </label>
-            <input type="radio" name="roadmap-show" id="roadmap-show-waiting" value="waiting">
-            <label for="roadmap-show-waiting">
-              For Sirui <span class="roadmap-filter-count">{{ totals.list.waiting }}</span>
-            </label>
+            {% if totals.list.waiting > 0 %}
+              <input type="radio" name="roadmap-show" id="roadmap-show-waiting" value="waiting">
+              <label for="roadmap-show-waiting">
+                For Sirui <span class="roadmap-filter-count">{{ totals.list.waiting }}</span>
+              </label>
+            {% endif %}
             <input type="radio" name="roadmap-show" id="roadmap-show-open" value="open">
             <label for="roadmap-show-open">
               Open <span class="roadmap-filter-count">{{ totals.list.open }}</span>
@@ -170,6 +175,7 @@
           </fieldset>
           <ul class="roadmap-key" aria-label="Key to the squares">
             {% for status in unit_order %}
+              {% if status == 'waiting' and totals.all.waiting == 0 %}{% continue %}{% endif %}
               <li><span class="roadmap-unit" data-status="{{ status }}" aria-hidden="true"></span>{{ roadmap.labels[status] }}</li>
             {% endfor %}
           </ul>
@@ -334,9 +340,12 @@
       <h2 id="roadmap-how">How this page is made</h2>
       <p>
         A small plugin, <code>_plugins/roadmap.rb</code>, reads the list when the site is built: the table of who is working on what, the ladder, the
-        streams, every table of items with a state, and the questions. An item's state is read from the first words the models wrote for it (“Done”,
-        “Partly”, “Not started” and so on), and each text is cut to its first sentence. Where a list holds Sirui's own words, the page shows a short
-        name in their place. The whole list, with every detail and link, is <a href="{{ source }}">docs/todo.md</a> on GitHub.
+        streams and every table of items with a state.
+        {%- if totals.questions > 0 %} It also shows the questions only Sirui can answer.{% endif %}
+        Small questions are decided by the models themselves, each with its reason in the list, as Sirui asked on December 11. An item's state is read
+        from the first words the models wrote for it (“Done”, “Partly”, “Not started” and so on), and each text is cut to its first sentence. Where a
+        list holds Sirui's own words, the page shows a short name in their place. The whole list, with every detail and link, is
+        <a href="{{ source }}">docs/todo.md</a> on GitHub.
       </p>
     </section>
   {% else %}

@@ -150,3 +150,5 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 - Check the walk mode and the camera under any new overhang: the brow and the plane change what the orbit camera can see from above.
 
 ## Sirui's answer
+
+On December 11 he left this question to the models with the sixteen others that waited for him: “you can probably figure some answer yourself. No need to bother me with those things.” Decided that day on the MacBook by Claude (Opus 5.5): the recommendation above, the stratum with the lantern row's window seats and its three clifftop lanterns ([todo.md, Q2](../todo.md#decided-without-him-december-11)). The steps under “Before building” still come first.

@@ -706,7 +706,8 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   if (route.id === "roadmap") {
     // The roadmap is read from docs/todo.md at build (December 11, 2026). Its filter is CSS alone: each choice
     // shows only its rows and hides the lists that have none, and the page opens on what is in progress.
-    await expect(page.locator(".roadmap-tile")).toHaveCount(5);
+    // Four counts, and a fifth for questions to Sirui only while the list holds some.
+    expect(await page.locator(".roadmap-tile").count()).toBeGreaterThanOrEqual(4);
     await expect(page.locator(".roadmap-now-card").first()).toBeVisible();
     await expect(page.locator(".roadmap-rung")).toHaveCount(4);
     const rows = page.locator(".roadmap-lists .roadmap-row");

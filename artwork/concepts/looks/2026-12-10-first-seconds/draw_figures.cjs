@@ -55,6 +55,13 @@ const PASSES = {
   "before-cpu6-software": { build: "before", processor: 6, drawing: "swiftshader" },
   // The tool's own pictures slow software drawing further, so this condition was also timed without them.
   "before-cpu6-software-nopictures": { build: "before", processor: 6, drawing: "swiftshader", pictures: "no" },
+  // The rest of Y4 (December 11), the home page only: "y4-before" is the site at aadbdecc0 with the December 11
+  // edits, timed before and after "y4-preconnect" (the same page with a preconnect to cdn.jsdelivr.net, a trial,
+  // not kept); "y4-no-material-icons" drops the unused Material Icons stylesheet from every page (kept).
+  "y4-base": { build: "y4-before", processor: 6, drawing: "gpu" },
+  "y4-preconnect": { build: "y4-preconnect", processor: 6, drawing: "gpu" },
+  "y4-base2": { build: "y4-before-again", processor: 6, drawing: "gpu" },
+  "y4-no-material": { build: "y4-no-material-icons", processor: 6, drawing: "gpu" },
 };
 const OPENING_PASSES = { "open3d-asis": 1, "open3d-cpu6": 6 };
 const LAST_BUILD = "small-font";
