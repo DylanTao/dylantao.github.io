@@ -767,6 +767,7 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
           opacity: +getComputedStyle(host).opacity,
           state: e.state,
           outing: e.outing,
+          layoutScans: e.layoutScans,
           form: e.form,
           frame: e.frames,
           painted,
@@ -825,6 +826,14 @@ test("duh: live article scrolling and idle motion leave ink clear without moving
     // Idle life goes on wherever it sits; a peek is a deliberate wait in its plain form (it comes out
     // only to act or when called), so a phone page with no clear place shows it peeking throughout.
     const idle = result.frames.filter((f) => f.phase === "idle");
+    // Catch a bad landing even when the corrective hop finishes before the final 30 frames.
+    expect(
+      idle.filter((f, i) => {
+        const previous = idle[i - 1];
+        return f.journey && previous && previous.layoutScans === f.layoutScans && ["walk", "roll", "hop"].includes(previous.outing);
+      }),
+      "on an unchanged page an idle outing should land somewhere Duh can stay"
+    ).toEqual([]);
     if (idle.every((f) => f.peek)) expect(idle.length, "it waits in its peek").toBeGreaterThan(0);
     else
       expect(

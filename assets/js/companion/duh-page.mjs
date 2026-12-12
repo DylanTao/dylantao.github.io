@@ -1415,7 +1415,8 @@ function start() {
   // A walk to another perch, when the life machine asks for one, in the temperament's manner.
   function wander({ speed, arms, roll = true }) {
     const direction = outings % 2 ? 1 : -1,
-      b = restBounds(model.bounds());
+      b = restBounds(model.bounds()),
+      keep = restObstacles();
     // Mostly a toddle of a step or two; every third trip a longer roll.
     const far = roll && outings % 3 === 2;
     for (const [dx, dy] of [
@@ -1427,7 +1428,10 @@ function start() {
     ]) {
       const target = { x: clamp(s.x + dx, b.left + 18, b.right - 18), y: clamp(s.y + dy, b.top + 8, b.bottom - 8) };
       const kind = !roll ? (dy ? "hop" : "walk") : outings % 2 ? "roll" : "hop";
-      if (Math.hypot(target.x - s.x, target.y - s.y) > 30 && startOuting(target, kind, { speed, arms, life: true })) return true;
+      // A gap wide enough to pass through can still be too close to a line or a control to stay.
+      // Check the destination against the same margins as perch() before committing to the walk.
+      if (Math.hypot(target.x - s.x, target.y - s.y) <= 30 || !restClear(target.x, target.y, keep)) continue;
+      if (startOuting(target, kind, { speed, arms, life: true })) return true;
     }
     return false;
   }

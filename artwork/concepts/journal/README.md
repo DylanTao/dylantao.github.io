@@ -60,6 +60,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 10 to 11 | [The first seconds, measured](../looks/2026-12-10-first-seconds/README.md)                     | Where a page's first seconds go on a laptop; four fixes, each with the same numbers before and after.            |
 | Dec 12       | [Two examples at card size](2026-12-12-research-examples/README.md)                            | A library question, a route through a graph and the same pair at night.                                          |
 | Dec 12       | [Three opening screens](2026-12-12-three-openings/README.md)                                   | A chair study, one exercise with a paper and a reason to open the house portfolio.                               |
+| Dec 12       | [A place to stay beside a heading](../looks/2026-12-12-duh-landing/README.md)                  | Two phone captures and the short walk that ended with an unnecessary hop.                                        |
 
 ## What to keep from a job, where it goes, how it is named
 
