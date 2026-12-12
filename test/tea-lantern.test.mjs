@@ -35,6 +35,22 @@ test("the shade encloses the lamp, clears the tray and keeps its hoops on the st
   }
 });
 
+test("the lantern gives the full beam to the opening and a softer glow to the paper", () => {
+  const { bamboo, shade } = lanternGeometries();
+  const p = bamboo.attributes.position;
+  let aperture = 0;
+  for (let i = 0; i < p.count; i++) {
+    const v = new THREE.Vector3().fromBufferAttribute(p, i).normalize();
+    aperture = Math.max(aperture, v.y);
+  }
+  assert.deepEqual(lamp.cone.slice(0, 3), [0, 1, 0]);
+  assert.ok(Math.abs(lamp.cone[3] - aperture) < 0.001, "the cone clears the inside of the top collar");
+  assert.ok(lamp.shadeTransmission > 0 && lamp.shadeTransmission < 1);
+  assert.ok(Math.abs(lamp.intensity * lamp.shadeTransmission - 2.4) < 0.01, "keep the original side light on the cups");
+  bamboo.dispose();
+  shade.dispose();
+});
+
 test("the stand keeps the table in the same batch and returns the original meshes and scheduled paper on unload", () => {
   const room = new THREE.Group();
   const origin = new THREE.Vector3(...lamp.position);
