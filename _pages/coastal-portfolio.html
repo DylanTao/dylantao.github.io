@@ -15,7 +15,7 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
     <meta name="theme-color" content="#192d2e" />
     <link rel="canonical" href="{{ page.url | absolute_url }}" />
     <link rel="stylesheet" href="{{ '/assets/css/coastal-book.css' | relative_url | bust_file_cache }}" />
-    <script defer src="{{ '/assets/js/coastal-book.js' | relative_url | bust_file_cache }}"></script>
+    <script type="module" src="{{ '/assets/js/coastal-book.js' | relative_url | bust_file_cache }}"></script>
   </head>
   <body>
     <header class="tools">
@@ -40,20 +40,21 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
         <div class="leaf index">
           <div class="running"><span>Portfolio</span><span>01</span></div>
           <h2>Contents</h2>
-          <p class="intro">I built a house inside my homepage. Come in through the rooms, or follow the light.</p>
+          <p class="intro">A house inside a homepage. Enter through the rooms, or follow the light.</p>
           <nav aria-label="Contents">
-            {% for plate in site.data.coastal_portfolio %} {% ifchanged %}
-            <h3>{{ plate.section }}</h3>
-            {% endifchanged %}
-            <a class="entry" href="#{{ plate.key }}"
-              ><span>{{ plate.name }}</span><span>{{ forloop.index | times: 2 | prepend: '0' | slice: -2, 2 }}</span></a
-            >
+            {% assign chapters = site.data.coastal_portfolio | group_by: "section" %} {% assign folio_number = 0 %} {% for chapter in chapters %}
+            <div>
+              <h3>{{ chapter.name }}</h3>
+              {% for plate in chapter.items %} {% assign folio_number = folio_number | plus: 2 %}
+              <a class="entry" href="#{{ plate.key }}"><span>{{ plate.name }}</span><span>{{ folio_number | prepend: '0' | slice: -2, 2 }}</span></a>
+              {% endfor %}
+            </div>
             {% endfor %}
           </nav>
         </div>
       </section>
       {% for plate in site.data.coastal_portfolio %} {% assign number = forloop.index | times: 2 %}
-      <section class="spread chapter" id="{{ plate.key }}" aria-labelledby="chapter-{{ plate.key }}">
+      <section class="spread chapter{% if plate.panorama %} panorama{% endif %}" id="{{ plate.key }}" aria-labelledby="chapter-{{ plate.key }}">
         <div class="leaf recto recto-{{ plate.key }}">
           <div class="running"><span>{{ plate.section }}</span><span>{{ number | prepend: '0' | slice: -2, 2 }}</span></div>
           <h2 id="chapter-{{ plate.key }}">{{ plate.title }}</h2>
@@ -63,8 +64,13 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
             <figcaption>{{ plate.caption }}</figcaption>
           </figure>
         </div>
-        <div class="leaf verso facing-{{ plate.key }}">
+        <div class="leaf verso facing-{{ plate.key }}" id="{{ plate.key }}-facing">
           <div class="running"><span>{{ plate.name }}</span><span>{{ number | plus: 1 | prepend: '0' | slice: -2, 2 }}</span></div>
+          {% if plate.panorama %}
+          <figure aria-hidden="true">
+            <img loading="lazy" decoding="async" src="{{ plate.image | prepend: '/assets/img/' | relative_url }}" alt="" />
+          </figure>
+          {% else %}
           <figure>
             <img
               loading="lazy"
@@ -73,6 +79,7 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
               alt="{{ plate.facing_alt | escape }}"
             />
           </figure>
+          {% endif %}
           <h3>{{ plate.note }}</h3>
           <p>{{ plate.detail }}</p>
           <a class="source" href="{% if plate.source contains '://' %}{{ plate.source }}{% else %}{{ plate.source | relative_url }}{% endif %}"
@@ -82,6 +89,15 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
       </section>
       {% endfor %}
     </main>
+    <dialog id="drawing" aria-labelledby="drawing-title">
+      <div class="drawing-tools">
+        <span id="drawing-title"></span>
+        <button type="button" data-detail>Enlarge</button>
+        <button type="button" data-dismiss autofocus>Close</button>
+      </div>
+      <div class="drawing-paper" tabindex="0" role="region" aria-label="Drawing"></div>
+    </dialog>
+    <nav data-thumb-index aria-label="Jump to a spread" hidden></nav>
     <nav class="controls" aria-label="Turn the pages" hidden>
       <button type="button" data-step="-1" aria-keyshortcuts="ArrowLeft" aria-label="Previous spread">
         <span aria-hidden="true">←</span> <span class="word">Previous</span>

@@ -59,8 +59,9 @@ const motionIsStill = () =>
  * @param {Element} [options.mount]   an existing empty <nav> to fill (else one is made before `watch`)
  * @param {string}  [options.label]   the nav's accessible name
  * @param {string}  [options.compactQuery]  the media query for the pill form
+ * @param {() => number} [options.activeIndex]  paginated readers own the links and call update() on each turn
  */
-export function createChapterRail({ sections, watch, mount, label = "Chapters", compactQuery = COMPACT_QUERY }) {
+export function createChapterRail({ sections, watch, mount, label = "Chapters", compactQuery = COMPACT_QUERY, activeIndex }) {
   if (!sections?.length || !watch) return null;
   railCount += 1;
   const listId = `chapter-rail-list-${railCount}`;
@@ -160,6 +161,11 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   };
 
   const update = () => {
+    if (activeIndex) {
+      setCurrent(activeIndex());
+      nav.dataset.visible = "true";
+      return;
+    }
     const vh = window.innerHeight;
     const threshold = Math.min(vh * 0.34, 260);
     const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 4;
@@ -220,6 +226,10 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
 
   links.forEach((link, index) => {
     link.addEventListener("click", (event) => {
+      if (activeIndex) {
+        setOpen(false);
+        return;
+      }
       event.preventDefault();
       const target = sections[index].target;
       const wasCompact = compact.matches;
@@ -242,11 +252,13 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     request();
   };
   compact.addEventListener("change", onModeChange);
-  window.addEventListener("scroll", request, { passive: true });
-  window.addEventListener("resize", request);
-  window.addEventListener("wheel", markReaderScroll, { passive: true });
-  window.addEventListener("touchmove", markReaderScroll, { passive: true });
-  window.addEventListener("keydown", onScrollKey);
+  if (!activeIndex) {
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    window.addEventListener("wheel", markReaderScroll, { passive: true });
+    window.addEventListener("touchmove", markReaderScroll, { passive: true });
+    window.addEventListener("keydown", onScrollKey);
+  }
   onModeChange();
   update();
 

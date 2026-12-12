@@ -17,9 +17,9 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   const spread = page.locator("#folio .spread:visible");
   await expect(spread).toHaveId("light");
   await page.getByRole("button", { name: "Print" }).click();
-  await expect.poll(() => page.evaluate(() => window.printedPlates)).toBe(14);
+  await expect.poll(() => page.evaluate(() => window.printedPlates)).toBe(26);
   await page.emulateMedia({ media: "print" });
-  await expect(spread).toHaveCount(8);
+  await expect(spread).toHaveCount(14);
   await page.emulateMedia({ media: "screen" });
   await expect(spread).toHaveId("light");
   await page.keyboard.press("ArrowLeft");
@@ -31,6 +31,31 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await expect(page).toHaveURL(/#plans$/);
   await expect(page.locator(".turn")).toHaveCount(0);
   await expect(spread.locator("img")).toHaveCount(2);
+  const narrow = await page.evaluate(() => matchMedia("(max-width: 850px), (max-height: 620px)").matches);
+  await expect(spread.locator(".leaf:visible")).toHaveCount(narrow ? 1 : 2);
+  await expect(page.locator(".chapter-rail-link[aria-current]")).toHaveAttribute("href", "#plans");
+  if (narrow) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(/#plans-facing$/);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(spread.locator(".verso")).toBeVisible();
+    await expect(spread.locator(".recto")).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+  } else {
+    await page.locator('.chapter-rail-link[href="#section"]').click();
+  }
+  await expect(spread).toHaveId("section");
+  await expect(spread.locator("figure:visible")).toHaveCount(narrow ? 1 : 2);
+  await spread.locator(".inspect").first().click();
+  const drawing = page.getByRole("dialog");
+  await expect(drawing).toBeVisible();
+  await expect(drawing.locator("img")).toHaveAttribute("src", /coastal-book\/section\.svg$/);
+  await drawing.locator("[data-detail]").click();
+  await expect(drawing.locator("[data-detail]")).toHaveText(narrow ? "Enlarge" : "Fit");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(drawing).toBeHidden();
+  await expect(spread).toHaveId("section");
   await page.keyboard.press("End");
   await expect(page.locator('[data-step="1"]')).toBeDisabled();
   await page.keyboard.press("Home");
