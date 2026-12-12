@@ -318,7 +318,11 @@ class CoastalResearchTests(unittest.TestCase):
         self.assertNotIn("--dangerously-bypass-approvals-and-sandbox", chosen)
 
     def test_key_environment_is_not_used_for_account_runner(self):
-        with patch.dict(RESEARCH.os.environ, {"OPENAI_API_KEY": "fixture-never-a-secret", "CODEX_API_KEY": "fixture-never-a-secret"}):
+        # patch.dict clears the process environment on exit. On Windows this can
+        # lose empty Git configuration values while retaining GIT_CONFIG_COUNT,
+        # breaking every later git init and check-ignore in the same test run.
+        fixture = dict(os.environ, OPENAI_API_KEY="fixture-never-a-secret", CODEX_API_KEY="fixture-never-a-secret")
+        with patch.object(RESEARCH.os, "environ", fixture):
             self.assertNotIn("OPENAI_API_KEY", RESEARCH.private_env())
             self.assertNotIn("CODEX_API_KEY", RESEARCH.private_env())
             self.assertEqual(RESEARCH.private_env()["PYTHONDONTWRITEBYTECODE"], "1")
