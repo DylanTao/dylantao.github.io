@@ -207,6 +207,9 @@ export const SCHEDULES = {
   soffit: ({ minute, dark, activity, sheltered }) =>
     Math.max(sheltered ? 0.18 : 0, dark.inside * Math.max(windowLevel(minute, 17 * 60 + 30, 23 * 60 + 30, 25), activity === "coding" ? 0.35 : 0)),
   steps: ({ dark }) => 0.45 * dark.outside,
+  // The tea garden's paper lantern (W19): the garden's own light from dusk through the evening, as
+  // the November 21 painting has it lighting the tea table, then a low glow through the night.
+  teaLantern: ({ minute, dark }) => dark.outside * Math.max(0.35, windowLevel(minute, 16 * 60, 23 * 60 + 30, 30)),
   pool: ({ minute, dark, activity }) => (activity === "soak" ? 1 : 0.4 * dark.outside * windowLevel(minute, 19 * 60, 23 * 60, 20)),
   gym: ({ dark, activity, visit }) => (activity === "workout" ? Math.max(0.65, dark.inside) : visit === "gym" ? 0.65 * (1 - dark.inside) : 0),
   boxing: ({ dark, visit, activity }) =>

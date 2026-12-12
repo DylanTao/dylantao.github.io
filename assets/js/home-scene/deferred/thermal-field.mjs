@@ -3,7 +3,7 @@ import { resolveRoutine, routineRoom } from "../routine.mjs";
 import { coastalDaylight } from "../daylight.mjs";
 import { roomRoute } from "../navigation.mjs";
 import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=ambience-20261102";
-import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=gym-stations-20261119";
+import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=tea-lantern-20261211";
 import { thermalSeatLeather } from "../thermal-seat.mjs";
 import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs";
 import {
@@ -310,6 +310,7 @@ function gatherSources(scene, installations) {
       add("machine:espresso", "machine", { radius: 0.3, full: 7, plume: 0.6, level: (s) => s.channels.espresso });
     else if (/kitchen_espresso_cup$|kitchen_espresso_cup /.test(names))
       add("drink:coffee", "machine", { radius: 0.08, full: 10, plume: 0.4, sight: false, level: (s) => s.channels.coffee });
+    else if (/kyusu/.test(names)) add("drink:tea", "machine", { radius: 0.1, full: 10, plume: 0.5, sight: false, level: (s) => s.channels.tea });
     else if (/fridge ivory interior/.test(names)) {
       // The condenser behind and the grille on top: warm, while the cabinet itself is cold.
       add("machine:fridge", "machine", { radius: 0.32, full: 6, plume: 0.7, level: () => 1 });
@@ -437,7 +438,7 @@ export function createThermalField({ printUniforms, quality = "standard" } = {})
   const state = {
     lamps: {},
     installations: {},
-    channels: { desk: 0, hob: 0, espresso: 0, coffee: 0, amplifier: 0, radiator: 0 },
+    channels: { desk: 0, hob: 0, espresso: 0, coffee: 0, tea: 0, amplifier: 0, radiator: 0 },
     nightInside: 0,
     on: (id) => (liveLevels.get(id)?.on ? 1 : 0),
     // A source whose state the routine does not say (a fire): eased toward on or off as it is seen.
@@ -541,13 +542,16 @@ export function createThermalField({ printUniforms, quality = "standard" } = {})
       hob: entries.map((e, i) => (["lunch", "dinner"].includes(e.id) && since(i, [e.id]) <= 20 ? 1 : 0)),
       espresso: entries.map((e) => (e.id === "breakfast" ? 1 : 0)),
       coffee: entries.map((e, i) => (e.id === "breakfast" && since(i, ["breakfast"]) <= 25 ? 1 : 0)),
+      // The tea garden's pot is made when its lantern comes up for the evening and kept hot until the
+      // lantern drops to its night glow (light-installations.mjs, teaLantern).
+      tea: (installLevels.teaLantern || entries.map(() => 0)).map((level) => (level > 0.5 ? 1 : 0)),
       amplifier: installLevels.listening || entries.map(() => 0),
       radiator: entries.map((e) => (e.minute >= 17 * 60 || e.minute < 60 ? 1 : 0)),
     };
     return { entries, lampLevels, installLevels, channels, dateKey: routine.dateKey };
   }
 
-  const TAU = { lamp: 3, installation: 2.5, desk: 5, hob: 14, espresso: 18, coffee: 14, amplifier: 12, radiator: 25 };
+  const TAU = { lamp: 3, installation: 2.5, desk: 5, hob: 14, espresso: 18, coffee: 14, tea: 20, amplifier: 12, radiator: 25 };
   function applyHistory(fraction) {
     if (!history) return;
     for (const [id, levels] of Object.entries(history.lampLevels)) state.lamps[id] = laggedLevel(levels, TAU.lamp, fraction);

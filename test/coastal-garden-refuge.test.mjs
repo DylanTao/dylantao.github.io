@@ -77,9 +77,14 @@ test("the lantern's lamp sits inside its paper shade and glows with it", () => {
   const [r, g, b] = material.emissiveFactor;
   assert.ok(r > g && g > b && b > 0, "a warm lamp behind the paper");
   // Off by day, a steady low level through the dark, like the path lights outside.
-  assert.equal(lamp.schedule, "steps");
-  assert.equal(SCHEDULES.steps({ dark: { outside: 0, inside: 0 } }), 0);
-  assert.ok(SCHEDULES.steps({ dark: { outside: 1, inside: 1 } }) > 0.3);
+  // Since December 11 (W19) it is the garden's own light from dusk through the evening, as in the
+  // painting the garden was built from, and a low glow after half past eleven; still off by day.
+  assert.equal(lamp.schedule, "teaLantern");
+  const night = { outside: 1, inside: 1 };
+  assert.equal(SCHEDULES.teaLantern({ minute: 19 * 60, dark: { outside: 0, inside: 0 } }), 0);
+  assert.equal(SCHEDULES.teaLantern({ minute: 19 * 60, dark: night }), 1);
+  const late = SCHEDULES.teaLantern({ minute: 2 * 60, dark: night });
+  assert.ok(late > 0.3 && late < 0.5, `late-night glow ${late}`);
 });
 
 test("the lamp lights the garden and the terrace it opens onto, and costs the full receivers nothing", () => {

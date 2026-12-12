@@ -180,6 +180,11 @@ test("materials: heated water is absolute, glass reflects, seats hold prints by 
   assert.ok(surface("chair", "bar saddle leather").hold > surface("floor", "pale oak").hold);
   assert.ok(surface("floor", "pale oak").hold > surface("slab", "warm cut stone").hold);
   assert.equal(surface("study__monitor_screen_glass", "monitor screen glass").channel, "desk");
+  // The tea garden's set (tea-set.mjs): hot tea, a warm pot and cups, while the garden is lit for tea.
+  assert.deepEqual(surface("tea-garden-tea-1", "steeped tea"), { temperature: [38, 0, 0.96], hold: 12, channel: "tea" });
+  assert.equal(surface("tea-garden-kyusu", "kyusu stoneware ceramic").channel, "tea");
+  assert.equal(surface("tea-garden-yunomi-1", "celadon yunomi ceramic").channel, "tea");
+  assert.equal(surface("tea-garden-tray", "oiled walnut tray").hold, 60);
   assert.ok(
     surface("HarborSeal_skin_1", "Harbor seal coat", { isSkinnedMesh: true }).temperature[0] <
       surface("Sirui", "skin", { isSkinnedMesh: true }).temperature[0]

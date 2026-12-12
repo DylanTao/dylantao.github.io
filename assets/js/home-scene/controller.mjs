@@ -45,6 +45,9 @@ import { activityPose, createHandContacts } from "./activities.mjs";
 import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
+import { createTeaSet } from "./tea-set.mjs?v=tea-set-20261211";
+import { createRakedGravel } from "./raked-gravel.mjs?v=tea-set-20261211";
+import { createGardenMaple } from "./garden-maple.mjs?v=tea-set-20261211";
 import { createCardioStations } from "./gym-cardio.mjs";
 import { createGymDashboard } from "./gym-dashboard.mjs?v=gym-board-20261206";
 import { sessionPose } from "./gym-session.mjs";
@@ -94,7 +97,7 @@ import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031"
 import { createWalkMode, WALK } from "./walk-controls.mjs?v=garden-approach-20261120";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransition, wantsHourShot } from "./hour-shots.mjs";
-import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=gym-stations-20261119";
+import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=tea-lantern-20261211";
 import { createFurniture } from "./furniture.mjs";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs";
@@ -345,6 +348,8 @@ export function createCoastalHome(container, records, artifacts) {
     liftRig = null,
     liftActive = false,
     gymProps = null,
+    teaSet = null,
+    teaSetRoom = null,
     cardioStations = null,
     gymScreen = null,
     gymDashboard = null,
@@ -4796,6 +4801,21 @@ export function createCoastalHome(container, records, artifacts) {
     }
     let liftThisFrame = false;
     let panFrame = null;
+    // The tea garden as painted (W19): a turned tea set in place of the house file's three cylinders
+    // (tea-set.mjs), gravel raked around a stone (raked-gravel.mjs) and a potted maple whose leaves
+    // the afternoon sun throws onto the wall (garden-maple.mjs), whenever the kitchen model, which
+    // carries the garden, is loaded; once per model.
+    const kitchenRoom = rooms.get("kitchen");
+    if (kitchenRoom && kitchenRoom !== teaSetRoom) {
+      if (!teaSetRoom) cleanup.push(() => teaSet?.forEach((piece) => piece?.dispose()));
+      teaSet?.forEach((piece) => piece?.dispose());
+      teaSetRoom = kitchenRoom;
+      teaSet = [
+        createTeaSet({ room: kitchenRoom, material }),
+        createRakedGravel({ room: kitchenRoom, material }),
+        createGardenMaple({ room: kitchenRoom, material }),
+      ];
+    }
     // The gym's bars, dumbbells and board exist whenever its room is loaded.
     if (!gymProps && config?.equipment?.gym && rooms.get("gym")) {
       gymProps = createGymProps({ room: rooms.get("gym"), world, gym: config.equipment.gym, training: config.training, material, screen: gymScreen });

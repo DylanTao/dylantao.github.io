@@ -19,6 +19,10 @@ export function thermalSurface(object, material) {
     return rule([-1.5, 0.5, 0.96], { opaque: true });
   if (/whiskey ice/.test(name)) return rule([3, 0, 0.96], { absolute: true });
   if (/espresso crema|table liquid/.test(name)) return rule([38, 0, 0.96], { channel: "coffee" });
+  // The tea garden's tea (tea-set.mjs), made when the garden's lantern comes up for the evening,
+  // and the pot and the cups warm around it.
+  if (/steeped tea/.test(name)) return rule([38, 0, 0.96], { channel: "tea" });
+  if (/kyusu|yunomi/.test(name)) return rule([26, 0, 0.94], { channel: "tea" });
   if (/coastal glazing|glass|mirror/.test(name) && !/washi|eyeglass|tempered|monitor|hopper/.test(name)) return rule([-1, 1, 0.32], { opaque: true });
   if (/charred billet|burning wood|ember|fireplace fuel|hearth warm flame|split oak and embers/.test(name)) return rule([53, 0, 0.96]);
   if (/fireplace.*(?:steel|bowl)|soot/.test(name)) return rule([15, 0, 0.81]);
