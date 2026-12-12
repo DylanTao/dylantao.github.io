@@ -1,0 +1,97 @@
+---
+layout: null
+title: The house in the cliff
+permalink: /projects/house-in-the-cliff/portfolio/
+description: "Sirui Tao's architectural and graphics portfolio for an inhabited house on a virtual La Jolla coast."
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{{ page.title }} · Sirui Tao</title>
+    <meta name="description" content="{{ page.description | escape }}" />
+    <meta name="theme-color" content="#192d2e" />
+    <link rel="canonical" href="{{ page.url | absolute_url }}" />
+    <link rel="stylesheet" href="{{ '/assets/css/coastal-book.css' | relative_url | bust_file_cache }}" />
+    <script defer src="{{ '/assets/js/coastal-book.js' | relative_url | bust_file_cache }}"></script>
+  </head>
+  <body>
+    <header class="tools">
+      <a class="back" data-leave href="{{ '/projects/' | relative_url }}"><span aria-hidden="true">←</span> <span data-back-label>Crafts</span></a>
+      <span class="signature">Sirui Tao <i>/</i> Selected work</span>
+      <div class="tools-actions">
+        <button type="button" data-print hidden>Print</button>
+        <button type="button" data-full hidden aria-pressed="false">Full screen</button>
+      </div>
+    </header>
+    <main id="folio" aria-label="Coastal house portfolio">
+      <section class="spread opening" id="contents" aria-labelledby="book-title">
+        <div class="leaf cover">
+          <div class="cover-image"></div>
+          <div class="cover-type">
+            <p class="running"><span>La Jolla</span><span>California &nbsp; / &nbsp; 2026</span></p>
+            <h1 id="book-title">The house<br /><em>in the cliff</em></h1>
+            <p class="byline">Sirui Tao</p>
+          </div>
+          <p class="credit">Concept study &nbsp; / &nbsp; AI-assisted illustration</p>
+        </div>
+        <div class="leaf index">
+          <div class="running"><span>Portfolio</span><span>01</span></div>
+          <h2>Contents</h2>
+          <p class="intro">I built a house inside my homepage. Come in through the rooms, or follow the light.</p>
+          <nav aria-label="Contents">
+            {% for plate in site.data.coastal_portfolio %} {% ifchanged %}
+            <h3>{{ plate.section }}</h3>
+            {% endifchanged %}
+            <a class="entry" href="#{{ plate.key }}"
+              ><span>{{ plate.name }}</span><span>{{ forloop.index | times: 2 | prepend: '0' | slice: -2, 2 }}</span></a
+            >
+            {% endfor %}
+          </nav>
+        </div>
+      </section>
+      {% for plate in site.data.coastal_portfolio %} {% assign number = forloop.index | times: 2 %}
+      <section class="spread chapter" id="{{ plate.key }}" aria-labelledby="chapter-{{ plate.key }}">
+        <div class="leaf recto recto-{{ plate.key }}">
+          <div class="running"><span>{{ plate.section }}</span><span>{{ number | prepend: '0' | slice: -2, 2 }}</span></div>
+          <h2 id="chapter-{{ plate.key }}">{{ plate.title }}</h2>
+          <p>{{ plate.text }}</p>
+          <figure>
+            <img loading="lazy" decoding="async" src="{{ plate.image | prepend: '/assets/img/' | relative_url }}" alt="{{ plate.alt | escape }}" />
+            <figcaption>{{ plate.caption }}</figcaption>
+          </figure>
+        </div>
+        <div class="leaf verso facing-{{ plate.key }}">
+          <div class="running"><span>{{ plate.name }}</span><span>{{ number | plus: 1 | prepend: '0' | slice: -2, 2 }}</span></div>
+          <figure>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="{{ plate.facing | prepend: '/assets/img/' | relative_url }}"
+              alt="{{ plate.facing_alt | escape }}"
+            />
+          </figure>
+          <h3>{{ plate.note }}</h3>
+          <p>{{ plate.detail }}</p>
+          <a class="source" href="{% if plate.source contains '://' %}{{ plate.source }}{% else %}{{ plate.source | relative_url }}{% endif %}"
+            >{{ plate.link }} <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+      {% endfor %}
+    </main>
+    <nav class="controls" aria-label="Turn the pages" hidden>
+      <button type="button" data-step="-1" aria-keyshortcuts="ArrowLeft" aria-label="Previous spread">
+        <span aria-hidden="true">←</span> <span class="word">Previous</span>
+      </button>
+      <a href="#contents" class="index-link">Contents</a>
+      <span class="pages" aria-hidden="true"></span>
+      <span class="announcement" role="status"></span>
+      <button type="button" data-step="1" aria-keyshortcuts="ArrowRight" aria-label="Next spread">
+        <span class="word">Next</span> <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+  </body>
+</html>

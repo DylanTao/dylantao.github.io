@@ -180,8 +180,8 @@
   background-position: center;
   background-size: cover;
   content: "";
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 15%, transparent 100%);
-  opacity: 0.16;
+  mask-image: radial-gradient(ellipse closest-side at center, #000 0%, #0008 45%, transparent 100%);
+  opacity: 0.09;
   pointer-events: none;
 }
 

@@ -29,6 +29,7 @@ og_image_height: 756
     </p>
     <div class="project-case-actions">
       <a href="{{ '/projects/graphics-lab/record/' | relative_url }}">Read the technical record</a>
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}#light">Open the graphics portfolio</a>
       <a href="{{ '/projects/graphics-performance/' | relative_url }}">How I made it fast</a>
       <a href="{{ '/' | relative_url }}">Open the 3D home</a>
     </div>

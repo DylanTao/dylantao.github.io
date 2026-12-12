@@ -338,6 +338,79 @@ html.site-motion-ready .hoverable.site-visible:hover {
     border-bottom: 1px solid var(--global-divider-color);
   }
 
+  @media (min-width: 40rem) {
+    .project-category-heading:has(.coastal-edition) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+
+  .coastal-edition {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0.55rem;
+    line-height: 1.35;
+    font-size: var(--type-label);
+    font-weight: 600;
+    color: var(--global-text-color);
+    text-decoration: none;
+    border-radius: 0.8rem;
+    background: linear-gradient(162deg, var(--global-card-bg-color), transparent);
+    box-shadow: inset 0 0 0 1px var(--global-divider-color);
+
+    small {
+      display: block;
+      margin-bottom: 0.15rem;
+      color: var(--global-text-color-light);
+      font-size: 0.78rem;
+      font-weight: 400;
+    }
+
+    > span:last-child {
+      color: var(--global-theme-color);
+      margin-left: auto;
+      font-size: 1.2rem;
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring);
+      outline-offset: 3px;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--global-surface-container-low-color);
+      color: var(--global-theme-color);
+      text-decoration: none;
+    }
+  }
+
+  .coastal-edition-cover {
+    flex: 0 0 2rem;
+    aspect-ratio: 3 / 4;
+    border-radius: 1px 3px 3px 1px;
+    box-shadow:
+      inset 2px 0 2px #0c27277a,
+      1px 1px #f9f4df,
+      2px 2px #a0a59c,
+      2px 3px 5px #0e302f26;
+    background: url("../img/project_pics/graphics-lab/camera-field.webp") center / cover;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .coastal-edition-cover {
+      transform-origin: left;
+      transition: transform var(--motion-standard);
+    }
+
+    .coastal-edition:hover .coastal-edition-cover,
+    .coastal-edition:focus-visible .coastal-edition-cover {
+      transform: perspective(9rem) rotateY(-24deg) rotate(-4deg);
+    }
+  }
+
   .project-card-grid + .project-category-heading,
   > .row + .project-category-heading {
     margin-top: 1.75rem;
@@ -764,6 +837,17 @@ html.site-motion-ready .hoverable.site-visible:hover {
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+  }
+
+  // Retain the figures' original white ground at night, when blending their
+  // fine black lettering into the dark page would make it disappear.
+  :root:not([data-theme="dark"], [data-theme-mode="evening"]) & .project-card-media:not(.project-card-media-cover) {
+    isolation: isolate;
+    background: color-mix(in srgb, var(--global-bg-color) 68%, white);
+
+    img {
+      mix-blend-mode: multiply;
     }
   }
 

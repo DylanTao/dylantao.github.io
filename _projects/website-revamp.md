@@ -87,11 +87,12 @@ research_motion:
     <p class="project-case-kicker">A website that learned to ask a better question</p>
     <h1>Vibe-Coding a Research Portfolio</h1>
     <p class="project-case-lede">
-      My old site listed projects and papers, but it did not tell visitors what I was actually studying. I wanted the redesign to feel like me—curious, a little playful, and serious about evidence—while making the research question easier to find than the interface tricks.
+      My old site listed papers and projects. It took a lot of reading to find out what I was curious about. I started the redesign there. Then the paper desk on the homepage grew into a house you can walk through.
     </p>
     <p class="project-design-question"><span>Design question</span> How can the site show both the work and the judgment that shaped it without asking people to read a development log?</p>
     <div class="project-case-actions">
       <a href="{{ '/' | relative_url }}">Open the live homepage</a>
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the house portfolio</a>
       <a href="{{ '/design-lab/' | relative_url }}">Open the design notebook</a>
       <a href="{{ '/WEBSITE_DESIGN_HEURISTICS.md' | relative_url }}" download>Download the heuristics</a>
       <a href="https://web.archive.org/web/20260209013429/https://dylantao.github.io/" target="_blank" rel="noopener noreferrer">Open the old site</a>

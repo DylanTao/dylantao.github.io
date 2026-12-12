@@ -62,6 +62,8 @@ class SunArcTests(unittest.TestCase):
         styles = STYLES.read_text(encoding="utf-8")
         self.assertRegex(styles, r"radial-gradient\(circle at var\(--site-sun-x\)")
         self.assertIn("var(--global-page-wash)", styles)
+        self.assertIn('url("../img/coastal-book/grain.png")', styles)
+        self.assertIn("background-repeat: repeat, no-repeat, no-repeat, no-repeat;", styles)
         self.assertIn('html[data-motion="paused"]', styles)
         self.assertIn("animation-play-state: paused", styles)
         self.assertIsNotNone(re.search(r"@media \(forced-colors: active\)", styles))

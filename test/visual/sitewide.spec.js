@@ -4,6 +4,41 @@ const { test, expect } = require("@playwright/test");
 const { attachScreenshot, collectRuntimeErrors, preparePage, screenshotDiffRatio, stabilizeVisuals } = require("./helpers");
 const { ALL_SITEWIDE_ROUTES, SITEWIDE_ROUTES, publicRouteUrl } = require("./public-routes");
 
+test("the coastal portfolio opens at a chapter and prints both halves from that first visit", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    window.print = () => {
+      window.printedPlates = [...document.querySelectorAll("#folio .spread img")].filter((img) => img.complete && img.naturalWidth > 0).length;
+    };
+  });
+  await page.goto(publicRouteUrl("/projects/house-in-the-cliff/portfolio/") + "#light", { waitUntil: "domcontentloaded" });
+  const spread = page.locator("#folio .spread:visible");
+  await expect(spread).toHaveId("light");
+  await page.getByRole("button", { name: "Print" }).click();
+  await expect.poll(() => page.evaluate(() => window.printedPlates)).toBe(14);
+  await page.emulateMedia({ media: "print" });
+  await expect(spread).toHaveCount(8);
+  await page.emulateMedia({ media: "screen" });
+  await expect(spread).toHaveId("light");
+  await page.keyboard.press("ArrowLeft");
+  await expect(spread).toHaveId("tea");
+  await page.getByRole("link", { name: "Contents", exact: true }).click();
+  await expect(page.locator(".index h3")).toHaveText(["Architecture", "Graphics"]);
+  await page.locator('.entry[href="#plans"]').click();
+  await expect(spread).toHaveId("plans");
+  await expect(page).toHaveURL(/#plans$/);
+  await expect(page.locator(".turn")).toHaveCount(0);
+  await expect(spread.locator("img")).toHaveCount(2);
+  await page.keyboard.press("End");
+  await expect(page.locator('[data-step="1"]')).toBeDisabled();
+  await page.keyboard.press("Home");
+  await expect(spread).toHaveId("contents");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 const POSTS_FOLDER = path.resolve(__dirname, "../../_posts");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -1436,6 +1471,9 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   await attachScreenshot(page, testInfo, `${route.id}-${theme}-${testInfo.project.name}`, { fullPage: false });
 
   if (route.id === "projects-index") {
+    const edition = page.getByRole("link", { name: /open the coastal house portfolio/i });
+    await expect(edition).toBeVisible();
+    await expect(edition).toHaveAttribute("href", /\/projects\/house-in-the-cliff\/portfolio\/$/);
     // Every fun project keeps its icon in the page; the ones inside a closed deck are drawn when it opens.
     const icons = page.locator(".projects [data-project-card-icon]");
     await expect(icons).toHaveCount(INDEXED_FUN_PROJECT_COUNT);

@@ -38,6 +38,7 @@ cinematic: true
     </div>
     <div class="project-case-actions">
       <a href="{{ '/' | relative_url }}">Try the homepage desk</a>
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the house portfolio</a>
       <a href="#build-diary">Scroll the build diary</a>
       <a href="{{ '/assets/downloads/site-experiments/homepage-desk-scene-reproduction.md' | relative_url }}" download>Download reproduction MD</a>
     </div>

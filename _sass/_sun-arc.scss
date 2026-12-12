@@ -28,7 +28,17 @@ html[data-theme-mode="evening"] {
 }
 
 body {
-  background-image: radial-gradient(circle at var(--site-sun-x) -6rem, rgb(var(--site-sky) / 0.3), transparent 36rem), var(--global-page-wash);
+  // The first layer dithers the glow. Only the grain repeats. Leave enough
+  // height for the sky and both washes to fade out on a landscape phone.
+  background-image:
+    url("../img/coastal-book/grain.png"), radial-gradient(circle at var(--site-sun-x) -6rem, rgb(var(--site-sky) / 0.3), transparent 36rem),
+    var(--global-page-wash);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size:
+    96px 96px,
+    100% 48rem,
+    100% 48rem,
+    100% 48rem;
 }
 
 @media (forced-colors: active) {

@@ -1,0 +1,99 @@
+# Pairs of facing pages. The first image sits below the question, the second faces it.
+- key: site
+  section: Architecture
+  name: The cliff and the coast
+  title: Start with the rock
+  text: I started with a room on a ledge. From the water it looked like a stage. Moving the rooms eight metres back into the cliff let the sandstone become the roof.
+  image: project_pics/graphics-lab/camera-field.webp
+  alt: A long sandstone cliff seen across the green Pacific, the house a small opening at its centre
+  caption: The west face, from the water
+  facing: project_pics/homepage-desk-scene/diary/retreat-after.webp
+  facing_alt: Cutaway of a two-storey house with glass across the living room
+  note: The cutaway
+  detail: The glass follows the cliff face. I left a room two floors high at the opening so someone upstairs can look down to the water through the same window.
+  source: /projects/house-in-the-cliff/
+  link: Read the house diary
+- key: plans
+  section: Architecture
+  name: Two floor plans
+  title: Read the voids
+  text: The Pacific is at the top of both drawings. Find the living room in the middle, then look for the same space upstairs. Part of the upper floor gives way to the view.
+  image: coastal-book/lower.svg
+  alt: Horizontal cut across the lower level with the outer shell in green and the room models in rust
+  caption: Lower cut · 1.10 m above the datum
+  facing: coastal-book/upper.svg
+  facing_alt: At 4.10 metres the upper cut reveals openings above the rooms below
+  note: The upper cut
+  detail: I sliced the 3D model at two heights. Green traces the shell, rust the rooms. Each square is one metre. A gap can also mean the cut passed above the furniture.
+  source: https://github.com/DylanTao/dylantao.github.io/blob/main/bin/draw_coastal_plan.mjs
+  link: See how I drew the plans
+- key: tea
+  section: Architecture
+  name: A room for two
+  title: Sit below the stair
+  text: At the last step down, I want you to see what the lantern lights. I turned the view until both cups cleared its rim and the teapot had a little wood around it.
+  image: coastal-book/afternoon.webp
+  alt: The window casts shadows over the timber deck, with a small patch of dappled light on the futon
+  caption: June 21 · 3 pm
+  facing: coastal-book/lantern.webp
+  facing_alt: A round standing paper lantern lights a teapot, two cups and two cushions
+  note: After sunset
+  detail: The November drawing had a hanging lamp. I kept this one low. The paper spreads a warm glow across the tray. A narrower beam escapes through the open top.
+  source: /?look=realistic
+  link: Visit the home and choose Tea garden
+- key: light
+  section: Graphics
+  name: Light and shadow
+  title: Borrow the sky
+  text: A room cut this far into the rock needs another way to see the sky. A shaft over the bath gives the sun a way in. The patch on the stone tells you where the opening is.
+  image: project_pics/graphics-lab/light-well.webp
+  alt: A shaft of daylight crossing the stone bath at an angle
+  caption: Direct light · The bath
+  facing: project_pics/graphics-lab/light-field.webp
+  facing_alt: The softly lit study under rock with a bright patch near the foot of the desk
+  note: Beyond the sunbeam
+  detail: I trace light between surfaces at a set of points in the house and save the result. The browser blends nearby samples to light the desk even where the sky is out of sight.
+  source: /projects/graphics-lab/
+  link: Open Graphics Lab
+- key: materials
+  section: Graphics
+  name: Plaster and cloth
+  title: Keep the grain quiet
+  text: On a broad wall, a little surface variation goes a long way. I look at the plaster beside the window, then in the shadow under the shelf. The finish has to read in both.
+  image: project_pics/graphics-lab/lime-plaster.webp
+  alt: A pale plaster wall behind a white sofa with blue cushions
+  caption: Lime plaster · Living room
+  facing: project_pics/graphics-lab/curtains.webp
+  facing_alt: Sunlight catches the pleats of a curtain behind the glazed front
+  note: A softer edge
+  detail: Look for the folds where the sun comes through the fabric. The rails and the glass stay sharp. The cloth needs enough light through it to show how the layers overlap.
+  source: /projects/graphics-lab/record/
+  link: Read the rendering notes
+- key: water
+  section: Graphics
+  name: Water and steam
+  title: Give the wind a scale
+  text: From the cliff I read the sea by the way the reflection breaks. A spectrum of waves puts small ripples across long swells. The sun picks out a different set of slopes as it moves.
+  image: project_pics/graphics-lab/fft-ocean.webp
+  alt: Broken ribbons of sunlight on the ripples of the Pacific
+  caption: Waves · Outside the house
+  facing: project_pics/graphics-lab/steam.webp
+  facing_alt: Steam drifting through the light over a round stone bath
+  note: The air above the bath
+  detail: In the bath the air moves more slowly. I carry the mist through a small volume over the water. The steam follows the indoor drift and shows up most clearly in the shaft of light.
+  source: /projects/graphics-lab/
+  link: See the simulation studies
+- key: brushwork
+  section: Graphics
+  name: Ink and brushwork
+  title: Paint the same room
+  text: I use the room itself as the drawing surface. The edge of a cushion can hold a line. A larger patch of colour needs a stroke that stays with the surface when you move.
+  image: project_pics/graphics-lab/painted-strokes.webp
+  alt: Painted strokes along the sofa and boards of the living room
+  caption: Brushwork · Living room
+  facing: coastal-book/brushwork.webp
+  facing_alt: The same tea service in Brushwork with blue ink shadows and warm orange light
+  note: Back at the stair
+  detail: Compare this with page 07. The lantern, the cups and your place on the gravel stay put. Here the light breaks into strokes of yellow and orange against indigo.
+  source: /?look=paint
+  link: Try Brushwork on the homepage

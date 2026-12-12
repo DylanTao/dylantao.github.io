@@ -30,6 +30,7 @@ og_image_height: 675
       The house in my homepage's 3D world began as a room on a rock. It now sits eight metres inside a sandstone cliff above the Pacific, on two floors, with a library, a pool court and separate ways in. Each change below started with a render that looked wrong, to me or to the agents building it.
     </p>
     <div class="project-case-actions">
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the architectural portfolio</a>
       <a href="{{ '/projects/homepage-desk-scene/' | relative_url }}#build-diary">Back to the build diary</a>
       <a href="{{ '/projects/homepage-desk-scene/record/' | relative_url }}#authoring">Read how it is built</a>
     </div>

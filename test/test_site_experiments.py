@@ -113,11 +113,12 @@ class SiteExperimentsTests(unittest.TestCase):
 
     def test_projects_index_groups_experiments_once_and_sorts_by_debut(self) -> None:
         source = PROJECTS_PAGE.read_text(encoding="utf-8")
-        rationale = (
-            "I keep these site experiments on record so newer models can re-review the last best pass—and I keep only changes that survive "
-            "screenshots, accessibility checks, and my own judgment."
+        introduction = (
+            "My homepage began as a paper desk. Open the website redesign to follow it into the house, "
+            "the graphics experiments and the things you can play with."
         )
-        self.assertEqual(source.count(rationale), 1)
+        self.assertEqual(source.count(introduction), 1)
+        self.assertEqual(source.count("/projects/house-in-the-cliff/portfolio/"), 1)
         self.assertIn('where: "site_experiment", true | sort: "debut_date" | reverse', source)
         self.assertIn("data-site-experiment-grid", source)
         self.assertIn("Other playful builds", source)

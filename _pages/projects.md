@@ -3,7 +3,7 @@ layout: page
 title: crafts
 display_title: Crafts.
 permalink: /projects/
-description: "Research artifacts, prototypes, and studies that make questions concrete. Open a card to inspect the artifact, contribution, and links."
+description: "Open a project to see what I made, the question that started it, and what I learned along the way."
 nav: true
 nav_order: 2
 panel_wide: true
@@ -24,6 +24,13 @@ cinematic: true
     <a class="project-category-link" id="{{ category }}" href=".#{{ category }}">
       <h2 class="category">{{ category_label }}</h2>
     </a>
+    {% if category == 'research' %}
+      <a class="coastal-edition" href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">
+        <span class="coastal-edition-cover" aria-hidden="true"></span>
+        <span><small>Architecture &amp; graphics</small>Open the coastal house portfolio</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    {% endif %}
   </div>
   {% comment %} A project with a parent (Light Paths in the Graphics Lab) is listed on its parent's page, not here. {% endcomment %}
   {% assign categorized_projects = site.projects | where: "category", category | where_exp: "project", "project.parent == nil" %}
@@ -58,7 +65,7 @@ cinematic: true
       <p class="project-case-kicker">A CHRONOLOGICAL DESIGN RECORD</p>
       <h3 id="site-experiments-title">Site experiments</h3>
       <p>
-        I keep these site experiments on record so newer models can re-review the last best pass—and I keep only changes that survive screenshots, accessibility checks, and my own judgment.
+        My homepage began as a paper desk. Open the website redesign to follow it into the house, the graphics experiments and the things you can play with.
       </p>
     </div>
     <nav class="project-deck-trail" aria-label="Where you are in the site experiments" data-project-deck-trail hidden>

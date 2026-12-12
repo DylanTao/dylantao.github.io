@@ -18,7 +18,7 @@ PROJECT_OPENINGS = {
     "scholar-lens.md": "Scholar Lens adds filters and linked highlights to my publications page.",
     "wall-of-rejection.md": "Wall of Rejection began as the Steam-style badge meme",
     "ikea-project-cards.md": "Click a project card and it opens right where it was.",
-    "website-revamp.md": "My old site listed projects and papers, but it did not tell visitors what I was actually studying.",
+    "website-revamp.md": "My old site listed papers and projects. It took a lot of reading to find out what I was curious about.",
     "dogtor-portal.md": "There is a small dog next to the blog title.",
     "not-a-good-driver.md": "I built a small VRChat world around three ways into one joke",
 }
