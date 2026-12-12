@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="prototype-diagram" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="hscn-title hscn-desc"> <title id="hscn-title">A three-edge route between two distant nodes</title> <desc id="hscn-desc">Three groups of round graph nodes each connect to a diamond. Each diamond connects to both of the other diamonds. The orange route runs from A to the first diamond, then to the third diamond, then to B.</desc> <style>
+  .prototype-diagram {
+    --fig-ink: #1c3346;
+    --fig-muted: #52687b;
+    --fig-paper: #fdfdf9;
+    --fig-rule: #a5b5bf;
+    --fig-blue: #32678e;
+    --fig-blue-pale: #e2edf7;
+    --fig-jade: #18756b;
+    --fig-jade-pale: #dcf0e9;
+    --fig-violet: #7463a4;
+    --fig-violet-pale: #ece8f6;
+    --fig-path: #b24618;
+    --fig-highlight: #ffe5ad;
+    --fig-shadow: #1e4259;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--fig-ink);
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    .prototype-diagram {
+  
+      --fig-ink: #f3f3e9;
+      --fig-muted: #c1d2d9;
+      --fig-paper: #1d3038;
+      --fig-rule: #8195a3;
+      --fig-blue: #96ceff;
+      --fig-blue-pale: #233c54;
+      --fig-jade: #7ee1c7;
+      --fig-jade-pale: #1b3d3e;
+      --fig-violet: #c9bafb;
+      --fig-violet-pale: #39334e;
+      --fig-path: #ffad79;
+      --fig-highlight: #5b3926;
+      --fig-shadow: #050c11;
+    }
+  
+  }
+  
+  .prototype-diagram text { fill: var(--fig-ink); }
+  .prototype-diagram .diagram-note { fill: var(--fig-muted); }
+  .prototype-diagram .diagram-route { fill: var(--fig-path); }
+  .prototype-diagram .diagram-knockout { fill: var(--fig-paper); }
+  .prototype-diagram .diagram-serif { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+</style> <defs> <g id="hscn-node"> <circle cy="5" r="13" fill="var(--fig-shadow)" opacity=".13"/> <circle r="13" fill="var(--fig-paper)" stroke="currentColor" stroke-width="4"/> <circle r="5" fill="currentColor"/> </g> <g id="hscn-relay"> <rect x="-22" y="-22" width="44" height="44" rx="6" fill="var(--fig-paper)" stroke="var(--fig-ink)" stroke-width="4" transform="rotate(45)"/> <rect x="-12" y="-12" width="24" height="24" rx="3" fill="var(--fig-ink)" transform="rotate(45)"/> </g> <path id="hscn-arrow" d="m-9 -11 15 11-15 11" fill="none" stroke="var(--fig-path)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/> </defs> <g stroke-width="2.5"> <path d="M23 322C23 238 94 193 171 202Q319 195 332 313T224 460Q41 471 23 322Z" fill="var(--fig-blue-pale)" stroke="var(--fig-blue)" stroke-opacity=".4"/> <path d="M344 272Q350 162 479 164T622 253Q635 352 518 389T344 272Z" fill="var(--fig-jade-pale)" stroke="var(--fig-jade)" stroke-opacity=".4"/> <path d="M632 325Q635 189 796 201C971 215 979 412 833 450Q640 494 632 325Z" fill="var(--fig-violet-pale)" stroke="var(--fig-violet)" stroke-opacity=".4"/> </g> <g fill="none" stroke="var(--fig-muted)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M293 346 371 284M269 249 401 202M563 194 682 266M577 306 717 374"/> <path d="M214 147 480 54 746 147" stroke-width="4.5" stroke="var(--fig-ink)"/> </g> <g fill="none" stroke="var(--fig-muted)" stroke-opacity=".74" stroke-width="2.5" stroke-dasharray="6 7"> <path d="M107 251 214 147 183 296M269 249 214 147 293 346M166 405 214 147 244 389"/> <path d="M401 202 480 54 460 195M478 267 480 54 563 194M577 306 480 54 480 349M371 284 480 54"/> <path d="M682 266 746 147 765 237M742 315 746 147 877 275M717 374 746 147 811 417"/> </g> <g style="color:var(--fig-blue)"> <path d="M84 344 107 251 183 296 84 344 166 405 183 296 244 389 293 346 269 249 183 296 293 346M166 405 244 389" fill="none" stroke="currentColor" stroke-width="4"/> <use href="#hscn-node" x="107" y="251"/> <use href="#hscn-node" x="183" y="296"/> <use href="#hscn-node" x="166" y="405"/> <use href="#hscn-node" x="244" y="389"/> <use href="#hscn-node" x="293" y="346"/> <use href="#hscn-node" x="269" y="249"/> </g> <g style="color:var(--fig-jade)"> <path d="M401 202 460 195 563 194 478 267 401 202 371 284 480 349 478 267 577 306 563 194M371 284 478 267 460 195M480 349 577 306" fill="none" stroke="currentColor" stroke-width="4"/> <use href="#hscn-node" x="401" y="202"/> <use href="#hscn-node" x="460" y="195"/> <use href="#hscn-node" x="563" y="194"/> <use href="#hscn-node" x="478" y="267"/> <use href="#hscn-node" x="371" y="284"/> <use href="#hscn-node" x="480" y="349"/> <use href="#hscn-node" x="577" y="306"/> </g> <g style="color:var(--fig-violet)"> <path d="M682 266 765 237 742 315 717 374 811 417 877 275 765 237M717 374 682 266 742 315 811 417 879 357 877 275 742 315" fill="none" stroke="currentColor" stroke-width="4"/> <use href="#hscn-node" x="682" y="266"/> <use href="#hscn-node" x="765" y="237"/> <use href="#hscn-node" x="742" y="315"/> <use href="#hscn-node" x="717" y="374"/> <use href="#hscn-node" x="811" y="417"/> <use href="#hscn-node" x="877" y="275"/> </g> <g stroke-linejoin="round" fill="none"> <path d="M84 344 214 147H746L879 357" stroke="var(--fig-paper)" stroke-width="16"/> <path d="M84 344 214 147H746L879 357" stroke="var(--fig-path)" stroke-width="7"/> </g> <use href="#hscn-arrow" transform="translate(156,235) rotate(-57)"/> <use href="#hscn-arrow" x="533" y="147"/> <use href="#hscn-arrow" transform="translate(813,253) rotate(58)"/> <use href="#hscn-relay" x="214" y="147"/> <use href="#hscn-relay" x="480" y="54"/> <use href="#hscn-relay" x="746" y="147"/> <g fill="var(--fig-path)" stroke="var(--fig-paper)" stroke-width="5"> <circle cx="84" cy="344" r="34"/> <circle cx="879" cy="357" r="34"/> </g> <g class="diagram-knockout" text-anchor="middle" font-size="38" font-weight="700"> <text x="84" y="357" class="diagram-knockout">A</text> <text x="879" y="370" class="diagram-knockout">B</text> </g> <use href="#hscn-node" x="58" y="503" style="color:var(--fig-blue)"/> <use href="#hscn-relay" transform="translate(327,503) scale(.66)"/> <path stroke="var(--fig-path)" stroke-width="6" d="M607 503h50"/> <use href="#hscn-arrow" x="654" y="503"/> <g font-size="33" font-weight="500"> <text x="90" y="515">Local node</text> <text x="364" y="515">Virtual node</text> <text x="684" y="515" class="diagram-route">Route A to B</text> </g> </svg>

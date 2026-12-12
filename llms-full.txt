@@ -668,7 +668,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/context-aware-encoding.md
 - Context basis: public-frontmatter-fallback
 
-A tree-of-thoughts context encoding experiment for improving retrieval and long-document contextual understanding.
+A language model starts with a summary and can follow one branch back to the original passage.
 
 #### Question
 
@@ -698,7 +698,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/graphhscn.md
 - Context basis: public-frontmatter-fallback
 
-A graph neural network architecture prototype for modeling long-range interactions in structured data.
+We added one virtual node per cluster so distant parts of a graph could exchange messages over a shorter path.
 
 #### Question
 

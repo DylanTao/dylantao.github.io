@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="prototype-diagram" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="cac-title cac-desc"> <title id="cac-title">A question about Friday hours</title> <desc id="cac-desc">A library guide branches into directions and hours. The highlighted path follows hours to the original Friday entry, which gives a closing time of six in the evening. This is an invented example.</desc> <style>
+  .prototype-diagram {
+    --fig-ink: #1c3346;
+    --fig-muted: #52687b;
+    --fig-paper: #fdfdf9;
+    --fig-rule: #a5b5bf;
+    --fig-blue: #32678e;
+    --fig-blue-pale: #e2edf7;
+    --fig-jade: #18756b;
+    --fig-jade-pale: #dcf0e9;
+    --fig-violet: #7463a4;
+    --fig-violet-pale: #ece8f6;
+    --fig-path: #b24618;
+    --fig-highlight: #ffe5ad;
+    --fig-shadow: #1e4259;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--fig-ink);
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    .prototype-diagram {
+  
+      --fig-ink: #f3f3e9;
+      --fig-muted: #c1d2d9;
+      --fig-paper: #1d3038;
+      --fig-rule: #8195a3;
+      --fig-blue: #96ceff;
+      --fig-blue-pale: #233c54;
+      --fig-jade: #7ee1c7;
+      --fig-jade-pale: #1b3d3e;
+      --fig-violet: #c9bafb;
+      --fig-violet-pale: #39334e;
+      --fig-path: #ffad79;
+      --fig-highlight: #5b3926;
+      --fig-shadow: #050c11;
+    }
+  
+  }
+  
+  .prototype-diagram text { fill: var(--fig-ink); }
+  .prototype-diagram .diagram-note { fill: var(--fig-muted); }
+  .prototype-diagram .diagram-route { fill: var(--fig-path); }
+  .prototype-diagram .diagram-knockout { fill: var(--fig-paper); }
+  .prototype-diagram .diagram-serif { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+</style> <defs> <g id="cac-page"> <rect x="-72" y="9" width="144" height="112" rx="13" fill="var(--fig-shadow)" opacity=".1"/> <rect x="-65" y="-7" width="142" height="116" rx="12" fill="var(--fig-paper)" stroke="var(--fig-rule)" stroke-width="2"/> <rect x="-74" width="144" height="114" rx="12" fill="var(--fig-paper)" stroke="var(--fig-rule)" stroke-width="2.4"/> <path d="M-48 60h88m-88 21h62" fill="none" stroke="var(--fig-rule)" stroke-width="6" stroke-linecap="round"/> </g> <path id="cac-tip" d="M-10-6 0 5 10-6" stroke="var(--fig-path)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"/> </defs> <g text-anchor="middle"> <text x="480" y="52" font-size="42" class="diagram-serif">When does the library close on Friday?</text> <g fill="none" stroke-width="3" stroke="var(--fig-rule)" stroke-linecap="round"> <path d="M480 161v8q0 26-27 26H203q-20 0-20 21v14M183 301v8q0 25-23 25h-50q-20 0-20 23v15M183 301v8q0 25 23 25h50q20 0 20 23v15"/> <path d="M675 301v9q0 24-24 24H510q-20 0-20 23v15M675 301v9q0 24 24 24h141q20 0 20 23v15"/> <path d="M480 161v8q0 26 27 26h148q20 0 20 21v8M675 301v63" stroke="var(--fig-path)" stroke-width="6"/> </g> <use href="#cac-tip" x="675" y="221"/> <use href="#cac-tip" x="675" y="363"/> <rect x="304" y="86" width="352" height="76" rx="38" fill="var(--fig-ink)"/> <path d="M334 106q16-5 32 5 14-10 31-5v34q-17-5-31 5-16-10-32-5ZM366 111v34" stroke="var(--fig-paper)" fill="none" stroke-width="3" stroke-linejoin="round"/> <text x="521" y="136" font-size="34" font-weight="600" class="diagram-knockout">Library guide</text> <rect x="56" y="232" width="254" height="69" rx="34" stroke="var(--fig-blue)" fill="var(--fig-blue-pale)" stroke-width="3"/> <rect x="549" y="232" width="252" height="69" rx="34" stroke="var(--fig-path)" fill="var(--fig-highlight)" stroke-width="4"/> <g font-size="36" font-weight="600"> <text x="183" y="278">Directions</text> <text x="675" y="278" class="diagram-route">Hours</text> </g> <g font-size="30" font-weight="500"> <use href="#cac-page" x="90" y="385"/> <use href="#cac-page" x="276" y="385"/> <use href="#cac-page" x="490" y="385"/> <use href="#cac-page" x="860" y="385"/> <text x="88" y="424">Bus</text> <text x="274" y="424">Bike</text> <text x="488" y="424">Mon–Thu</text> <text x="858" y="424">Sat–Sun</text> </g> <rect x="595" y="384" width="166" height="126" rx="14" fill="var(--fig-shadow)" opacity=".12"/> <rect x="592" y="376" width="166" height="126" rx="14" fill="var(--fig-paper)" stroke-width="4.5" stroke="var(--fig-path)"/> <path d="M613 453 740 450 737 485 610 487Z" fill="var(--fig-highlight)"/> <text x="675" y="423" font-size="37" font-weight="600">Friday</text> <text x="675" y="479" font-size="40" font-weight="600" class="diagram-route">6 pm</text> </g> </svg>

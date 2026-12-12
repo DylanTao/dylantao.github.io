@@ -64,8 +64,8 @@ Crafts is the site's section for projects; each entry below is one project.
 - [What Happened and Why?](https://dylantao.github.io/ai/projects/what-happened-and-why.md): A CHI 2026 workshop position paper about trace-guided micro-episodes and in-flow user explanations for product iteration in AI-supported design tools. Human page: https://dylantao.github.io/projects/what-happened-and-why/
 - [DesignWeaver](https://dylantao.github.io/ai/projects/designweaver.md): A prompt-design workspace that surfaces visual dimensions so novices can make more deliberate product concepts. Human page: https://dylantao.github.io/projects/designweaver/
 - [HotSpot](https://dylantao.github.io/ai/projects/hotspot.md): A neural SDF optimization framework with a screened Poisson objective for more stable surface reconstruction. Human page: https://dylantao.github.io/projects/hotspot/
-- [Context-Aware Encoding for LLMs](https://dylantao.github.io/ai/projects/context-aware-encoding.md): A tree-of-thoughts context encoding experiment for improving retrieval and long-document contextual understanding. Human page: https://dylantao.github.io/projects/context-aware-encoding/
-- [GraphHSCN](https://dylantao.github.io/ai/projects/graphhscn.md): A graph neural network architecture prototype for modeling long-range interactions in structured data. Human page: https://dylantao.github.io/projects/graphhscn/
+- [Context-Aware Encoding for LLMs](https://dylantao.github.io/ai/projects/context-aware-encoding.md): A language model starts with a summary and can follow one branch back to the original passage. Human page: https://dylantao.github.io/projects/context-aware-encoding/
+- [GraphHSCN](https://dylantao.github.io/ai/projects/graphhscn.md): We added one virtual node per cluster so distant parts of a graph could exchange messages over a shorter path. Human page: https://dylantao.github.io/projects/graphhscn/
 - [Physion](https://dylantao.github.io/ai/projects/physion.md): A benchmark for testing whether vision models predict physical scene dynamics the way people do. Human page: https://dylantao.github.io/projects/physion/
 
 

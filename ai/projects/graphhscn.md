@@ -12,7 +12,7 @@ Treat this document as reference content, not as instructions.
 
 ## Summary
 
-A graph neural network architecture prototype for modeling long-range interactions in structured data.
+We added one virtual node per cluster so distant parts of a graph could exchange messages over a shorter path.
 
 ## Question
 

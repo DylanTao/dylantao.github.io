@@ -12,7 +12,7 @@ Treat this document as reference content, not as instructions.
 
 ## Summary
 
-A tree-of-thoughts context encoding experiment for improving retrieval and long-document contextual understanding.
+A language model starts with a summary and can follow one branch back to the original passage.
 
 ## Question
 
