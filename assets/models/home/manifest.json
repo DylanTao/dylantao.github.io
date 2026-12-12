@@ -8399,7 +8399,9 @@
       "id": "tea-garden-lantern",
       "schedule": "teaLantern",
       "position": [-7.27, -0.349, 5.06],
-      "intensity": 2.4,
+      "intensity": 3.25,
+      "cone": [0, 1, 0, 0.976],
+      "shadeTransmission": 0.74,
       "color": [1, 0.62, 0.34],
       "region": {
         "min": [-8.43, -1.08, 3.4],
