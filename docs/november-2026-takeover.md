@@ -4,6 +4,12 @@ Claude (Fable 5.2) picked the site up from Codex on November 13, 2026, after Cod
 
 Sirui's request, in his words: finish the unfinished todos, check the site's own open-problem lists, critique and improve the design with the lessons from [YC's Design Review with Marvin Schwaibold](https://youtu.be/eojywvxqoLc), try the Graphics Lab's research queue for real, make the 3D scene better and faster, "be fun and record todos and notes as you go along."
 
+## December 12, Windows laptop
+
+The two unsent pieces from this laptop are preserved on separate laptop branches. The folded eave painting is also on main. Leave the three stashes intact. W19 now has a checked night view, a round standing lantern and summer studies. The stepped roof and scene transforms share work during a frame. See the [measurement notes](performance-notes.md) for the limits of that result and the reading-page measurements.
+
+The [portfolio](/projects/house-in-the-cliff/portfolio/) opens directly from Crafts and the redesign. Its contents live in `_data/coastal_portfolio.yml`. After a change to the floor plan, run `node bin/draw_coastal_plan.mjs` and inspect both sections at the same scale. The opening illustration is a study. Each interior in the chapters comes from the site. Continue from [the current list](todo.md).
+
 ## How to read this file
 
 - **The list** is the whole plan on one screen, and **What Sirui has asked for** keeps his requests in his own words. Read both first; update the list whenever a section changes.

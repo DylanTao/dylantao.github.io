@@ -8,6 +8,16 @@ It is a distillation. The source is his own words, kept in full and in order in 
 
 His own place on the web: a researcher's pages (papers, projects, writing, a CV) and, behind the portrait, a 3D home on the La Jolla cliffs that follows his day. The hero says "Welcome to Sirui's crib." It is a place to visit, not a pitch. Other people's work that set the bar is in [creative-direction.md](creative-direction.md).
 
+## The December 11 brief for the house and Crafts
+
+He wants to be able to open “like a really polished printed, like, book” from the redesign. Think of a graduating architecture student's portfolio. Show the approach, exterior, floor plans and interiors, then a second part on graphics, including illumination, materials and fluids. Let him turn a page and see it fill the screen. The art can start from a sketch with the image model or a drawing from code. Clearly distinguish a study from a view that a visitor can reach in the house.
+
+His example for looking closely is the paper lamp. Light through the shade should spread, and the light escaping the open top should be stronger and narrower. Inspect a screenshot, imagine the room again if it needs it, then build the geometry and give each material its own behaviour. A screenshot can guide another drawing. It does not set the limit on what the room could be.
+
+For the site, look for visible steps in a gradient and check hover, press, loading and motion together. He wants “almost like a glossy glass feeling.” Use real reading and navigation patterns when choosing what to improve. Keep the good diagrams in DesignWeaver and HotSpot. For earlier teasers, check whether the background fits the page while labels stay legible. Keep the explanation concrete. Do the same for the first paragraphs of projects and older writing.
+
+Run the website from the Windows laptop, with capacity left for the landscape review and its managers. Measure cost as the quality improves. Save the large Blender and GPU work for the desktop.
+
 ## What he wants, in twenty lines
 
 Each line has his words, then a question to ask of any picture, sound or build before it is shown to him.
