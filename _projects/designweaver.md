@@ -40,7 +40,7 @@ cinematic: true
     <p class="project-case-kicker">CHI 2025 · First author</p>
     <h1>DesignWeaver</h1>
     <p class="project-case-lede">
-      A workspace for turning vague product ideas into inspectable design dimensions, richer prompts, and better comparison across generated concepts.
+      A chair’s shape can be easier to recognize than to name. We turned details from generated images into tags for the next prompt. In our study, novices who used DesignWeaver explored a wider range of chair designs.
     </p>
     <div class="project-case-facts">
       <span data-count-up>52-participant study</span>

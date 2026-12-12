@@ -2,7 +2,7 @@
 layout: post
 title: research skills starter pack
 date: 2026-04-27 09:00:00
-description: An ongoing self-study list for learning research reading, project scoping, writing, reviewing, Ph.D. life, and empirical methods.
+description: What to practice when you’re reading your first paper, choosing a project, or writing up a study.
 tags: research writing phd methods qualitative statistics modeling mentorship
 categories: guides
 related_posts: false
@@ -15,24 +15,18 @@ blog_nav_next:
 permalink: /blog/2026/research-skills-starter-pack/
 ---
 
-Getting started in research is not just about joining a lab.
+Pick a paper you might want to build on. Close the PDF and try to explain
+what the authors found in one sentence. Then open it again. Which figure,
+quote, or observation would you use to convince a skeptical labmate?
 
-It is also about slowly building the invisible skills that make research work
-feel less mysterious: how to read, how to scope a project, how to write, how to
-run a study, how to interpret evidence, and how to stay alive through long,
-uncertain projects.
+These are the resources I point students to when they ask what they can practice
+on their own. If you already have a paper in mind, start below. If your idea
+still feels too big, start with [narrowing the question](#2-learn-to-define-and-refine-a-research-direction).
+If you have results and a blank page, jump to [writing](#3-learn-to-write-research-clearly).
 
-This is a small starter pack I point students to when they ask, "What should I
-learn on my own before, during, or after joining a research project?"
-
-It is not a complete syllabus. It is a map.
-
-It is also an ongoing thing. I will keep updating this post when I run into
-more resources that feel genuinely helpful.
-
-Related note: I also wrote a more reflective piece on what counts as good HCI
-research now that AI makes prototyping easier:
+I wrote about a related question in
 [prototyping to understand humans]({% link _posts/2026-05-13-prototyping-to-understand-humans.md %}).
+When AI makes it easier to build a prototype, what do we still need to learn from people?
 
 ## 1. Learn to read research papers
 
