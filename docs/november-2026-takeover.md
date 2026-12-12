@@ -705,6 +705,10 @@ Ideas wait here until someone tries them. Each names what it would change, why i
 
 ## Notebook
 
+### December 11 · What the tea garden shows from the landing
+
+The first Brushwork view at 7:15 pm gave the top half of the frame to a wall and a window. Most of the tea service was behind the controls. I kept the landing, tried three angles, and chose the one that puts the lamp below and to the left of the pot. At phone width there is room for both cups. The picture that prompted this is [the November 21 study](../artwork/concepts/coastal-home/2026-11-21/folded-eave-and-tea-garden.png). The next comparison is the light on the plain wall behind the cushions. The dark rock still swallows it. See [W19](todo.md#w19-the-folded-eave-and-the-tea-nook-as-painted-december-11).
+
 ### November 21 · From the driveway to the turntable
 
 Sirui’s walking frames reopened the approach, the bath side door, the lift and the two social floors. We drew the three thresholds at standing eye height before cutting the retained model. The upper arrival had a solid liner under open sky. Four pitched glass leaves, bronze rain chains and a sloping collector now lead water into the existing rill. A second look from the drive revealed remnants of the old timber canopy. At the indoor onsen a retired switchback left five flight bodies, forty tread caps and a rail running across the side entrance. The straight arrival stair stays in service. The new oak lining came forward by 103 mm after a visitor-height ray showed the old stone was hiding it. [Drawing and frame archive](../artwork/concepts/coastal-home/2026-11-21/README.md)

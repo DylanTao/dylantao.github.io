@@ -173,6 +173,8 @@ _Ask:_ after the first screen, could a newcomer say what this work found? Would 
 
 ## How the work is run for him
 
+- On December 11 Sirui put one developer on the Windows laptop in charge of the site, including the roadmap. His request for “things run faster and with higher quality” covers the drawn looks, physical behaviour, the house and its objects, exploring it, animation, music, sound and the interface. Test the actual experience in the browser. His review work shares the laptop, so check available memory and load, run one heavy job at a time and leave room for the research.
+
 - Compute on his own machines only: "unlimited electricity ... limited weekly token" (November 13). Never rent cloud GPUs. Use the PC's GPU for anything that can be computed ahead.
 - Quality before thrift: when the allowance runs out, push half-finished work with notes and wait.
 - The website comes after his research: "my personal website is not in a super priority list. Whenever we have a bit more free token, we can run something fun here" (December 11). A big piece is recorded as a to-do for a later model: "It's also okay just record that as a to-do and let later more capable model handle them. You can work on lower hanging easier fruits" (December 11). Later that night Claude's tokens were short again: "we don't have that many Claude tokens, so we can be a bit more conservative here" (December 11).
