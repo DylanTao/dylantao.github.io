@@ -41,8 +41,76 @@
 }
 
 .home-desk-mode-switch button {
-  min-width: 2.5rem;
-  min-height: 2.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+// Match the Human / AI control. The highlight moves between the two
+// buttons without moving their hit areas or starting a second animation in JS.
+:where(html:not([data-art-style]), html[data-art-style="realistic"]) .home-hero-media .home-desk-mode-switch {
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+
+  .home-desk-mode-divider {
+    display: none;
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: var(--md-lite-shape-full);
+  }
+
+  &::before {
+    inset: 0.25rem 0;
+    background: color-mix(in srgb, var(--md-lite-on-surface) 6%, transparent);
+  }
+
+  &::after {
+    inset: 0.5rem auto 0.5rem 0.25rem;
+    width: calc(50% - 0.25rem);
+    background: var(--md-lite-tonal);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-lite-on-tonal) 12%, transparent);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--spring-morph-duration) var(--spring-morph);
+    }
+  }
+
+  &:has([data-home-desk-mode="3d"][aria-pressed="true"])::after {
+    transform: translateX(100%);
+  }
+
+  button {
+    border-radius: var(--md-lite-shape-full);
+    background: transparent;
+    color: var(--md-lite-on-surface-variant);
+    opacity: 1;
+
+    &[aria-pressed="true"] {
+      color: var(--md-lite-on-tonal);
+    }
+
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring);
+      box-shadow: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &::after {
+      border: 2px solid Highlight;
+    }
+  }
+}
+
+html[data-motion="paused"] .home-hero-media .home-desk-mode-switch::after {
+  transition: none;
 }
 
 .home-hero-media.is-desk-3d .home-desk-corner-scene {
@@ -977,8 +1045,8 @@
   }
 }
 
-// Full screen (world-fullscreen.mjs). The entry sits beside Look around; its label folds away on
-// phones, where the icon stays.
+// Leave space for the clock and the full gap before Rooms. In Graphite noir
+// the label still borrows 6 px of that gap at 576 px. Keep the named icon.
 .home-world-fullscreen {
   display: inline-flex;
   align-items: center;
@@ -989,7 +1057,7 @@
   }
 }
 
-@media (max-width: 575px) {
+@media (max-width: 599.98px) {
   .home-world-fullscreen-label {
     display: none;
   }

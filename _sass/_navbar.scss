@@ -524,21 +524,6 @@
     min-height: 0;
   }
 
-  // Phones fit the brand, the format switch, search, theme and the menu button on one line at 390 px;
-  // the icon buttons take 36 px targets (WCAG 2.5.8 asks for 24; they were 30 px before).
-  .theme-toggle,
-  #search-toggle .nav-control-link,
-  .navbar-toggler {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .theme-toggle::before,
-  #search-toggle .nav-control-link::before,
-  .navbar-toggler::before {
-    inset: 0.125rem;
-  }
-
   .navbar-actions {
     gap: 0;
   }
@@ -583,8 +568,8 @@
     gap: 4px;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     margin-left: 0 !important;
     padding: 0;
     border: 0;
@@ -680,17 +665,22 @@
   }
 }
 
-@media (max-width: 388px) {
-  .navbar .container.panel-shell {
-    gap: 0.3rem;
+// Reclaim the edges before shrinking a target. The 36 px state layers
+// still leave a little daylight between adjacent 44 px buttons.
+@media (max-width: 419.98px) {
+  .navbar.navbar-light {
+    padding-inline: 0.5rem;
   }
 
+  .navbar .container.panel-shell {
+    padding-inline: 0.5rem;
+    gap: 0.125rem;
+  }
+}
+
+@media (max-width: 388px) {
   .navbar.navbar-light .site-brand-name {
     display: none;
-  }
-
-  .navbar-actions {
-    gap: 0.08rem;
   }
 }
 

@@ -1993,12 +1993,19 @@ test("duh mobile: called out of a peek it comes all the way up, then waits half 
   const peeking = await restCover(page);
   expect(peeking.peek).toBe(true);
   expectRestCover(peeking, "peeking");
+  // A song alone should never pull the player back up over the article.
+  await page.locator(".duh-companion").evaluate((el) => el.duhMusic("paint"));
+  await page.clock.runFor(2000);
+  expect((await evidence(page)).life.state).toBe("music");
+  expect((await evidence(page)).sink).toBe(1);
+  expectRestCover(await restCover(page), "listening");
   // A keyboard reaching it calls it out: its whole body is above the edge.
   await page.locator(".duh-hit").focus();
   await page.clock.runFor(1500);
   const out = await restCover(page);
   expect(out.outside, "called out, it is wholly inside the viewport").toBe(0);
   expect((await evidence(page)).sink).toBe(0);
+  await page.locator(".duh-companion").evaluate((el) => el.duhMusic(null));
   await page.locator(".duh-hit").blur();
   await page.clock.runFor(10000);
   expect((await evidence(page)).sink).toBe(1);

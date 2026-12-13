@@ -8,6 +8,10 @@ Sirui's request, in his words: finish the unfinished todos, check the site's own
 
 ## December 13, Windows laptop
 
+W2 and F27. [Interrupting the room load](../artwork/concepts/coastal-home/2026-12-13-recovery/README.md) now leaves a notice outside the hidden scene, restores keyboard focus when needed and remembers 2D. A canceled request stays quiet.
+
+F3. [The two phone comparisons](../artwork/concepts/looks/2026-12-13-phone/README.md) include the guide at 320 pixels. Check 410 as well as 390 and 420. The menu wrapped there during the first trial. Keep the music playing when checking the heading under the desk.
+
 W2. [Six comparisons of mirrors and the held cup](../artwork/concepts/coastal-home/2026-12-13-reflections/README.md). The shared machine took up to 125 seconds to get to a first picture. A later repeat returned to 2D with `data-scene-state=failed`. The successful comparisons used the same local startup allowance on both revisions. Record which stage and resource failed if it happens again. Check the entrance walk and the first Whole home visit separately.
 
 [Search on a small phone](../artwork/concepts/looks/2026-12-13-search/README.md) (F6). Test a name with several words, a search with no matches, then Escape and Tab. The two stray hashes sat just below the fold on the AI profile. The shorter screen and the initial text check both missed them. The check now reads the generated content as well as the title itself. For La Jolla check the name on arrival, the chapter count by the model folder and the name again on returning to the top. The failure on `c7ccef81d` checked for the opening name halfway through this journey. In the separate loading comparison, moving Duh alone could take the coast from 2.83% changed pixels to 5.44%. The two measurement frames now expose the full coast underneath at the same 4.5% limit.

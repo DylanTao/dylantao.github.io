@@ -369,7 +369,7 @@ test("the portfolio guide keeps pasted names intact and the chapter switch clear
   expect(requests.some((url) => url.toLowerCase().includes(name.toLowerCase()) || url.includes("/blog-post.js"))).toBe(false);
 
   const rail = page.locator("[data-chapter-rail]");
-  for (const width of [320, 360, 390, 768]) {
+  for (const width of [320, 360, 375, 390, 410, 768]) {
     await page.setViewportSize({ width, height: 844 });
     await page
       .locator("#markdown-content h2")
@@ -385,6 +385,26 @@ test("the portfolio guide keeps pasted names intact and the chapter switch clear
     expect(bounds.height).toBeGreaterThanOrEqual(44);
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(header.y + header.height);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual((await page.locator(".navbar-actions").boundingBox()).x);
+    if (width < 768) {
+      const controls = page.locator(
+        "#navbar :is(.site-brand-home, .chapter-rail-toggle, .site-format-link, #search-toggle, #theme-toggle, .navbar-toggler)"
+      );
+      const targets = await controls.evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect();
+          const reachable = [0.1, 0.5, 0.9].every((u) => button.contains(document.elementFromPoint(x + u * width, y + height / 2)));
+          return { x, width, height, reachable };
+        })
+      );
+      expect(targets).toHaveLength(7);
+      for (const target of targets) {
+        expect(target.width).toBeGreaterThanOrEqual(44);
+        expect(target.height).toBeGreaterThanOrEqual(44);
+        expect(target.x).toBeGreaterThanOrEqual(0);
+        expect(target.x + target.width).toBeLessThanOrEqual(width);
+        expect(target.reachable, `${width}px target at ${target.x}px`).toBe(true);
+      }
+    }
     await toggle.click();
     await page.keyboard.press("End");
     await expect(rail.locator("a").last()).toBeFocused();
@@ -2632,7 +2652,7 @@ test("Human and AI formats keep stable, auditable route counterparts", async ({ 
   expect(new URL(page.url()).hash, "manual reading should not pollute browser history with synthetic hashes").toBe("");
   await expect(page.locator('[data-site-format="human"]')).toHaveAttribute("href", /\/$/);
 
-  const widths = [320, 350, 375, 384, 390];
+  const widths = [320, 350, 375, 384, 390, 410, 420];
   await page.goto(publicRouteUrl("/ai/"), { waitUntil: "domcontentloaded" });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
@@ -3486,6 +3506,46 @@ test("the desk's coffee ring rests on the top slip clear of its words, stays who
   expect(errors).toEqual([]);
 });
 
+test("a failed 3D load leaves a visible explanation and a reachable switch", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "One narrow Graphite noir visit exercises the loading card and its fallback.");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  let finish;
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  await page.route("**/home-scene/controller.mjs*", async (route) => {
+    await pending;
+    await route.fulfill({ contentType: "text/javascript", body: "throw Error('Interrupted scene load')" });
+  });
+  const three = page.locator('[data-home-desk-mode="3d"]');
+  try {
+    await page.goto(publicRouteUrl("/") + "?look=pencil", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
+    await three.press("Enter");
+    const full = page.locator("[data-world-fullscreen]");
+    await expect(full).toBeVisible();
+    for (const width of [390, 576, 600]) {
+      await page.setViewportSize({ width, height: 900 });
+      const box = await full.boundingBox();
+      const row = await page.locator(".home-world-status").boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
+    }
+    await full.focus();
+    await expect(full).toBeFocused();
+  } finally {
+    finish();
+  }
+  await expect(page.locator('[data-home-desk-mode="2d"]')).toHaveAttribute("aria-pressed", "true");
+  const notice = page.locator(".home-world-welcome[role=status]");
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveText("3D stopped. Try again.");
+  await expect(three).toBeFocused();
+  expect(await page.evaluate(() => sessionStorage.getItem("sirui-scene-mode"))).toBe("2d");
+  expect(errors).toEqual([]);
+});
+
 test("desk mode switch keeps two reachable controls and no origin speck", async ({ page }, testInfo) => {
   await preparePage(page, "light");
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
@@ -3509,10 +3569,10 @@ test("desk mode switch keeps two reachable controls and no origin speck", async 
 
   expect(geometry.documentOverflow).toBeLessThanOrEqual(0);
   expect(geometry.modeTargets).toHaveLength(2);
-  // WCAG 2.2 target size (minimum): 24 x 24 CSS px.
+  // The mode switch uses the same thumb-sized targets as the header.
   for (const target of geometry.modeTargets) {
-    expect(target.width).toBeGreaterThanOrEqual(24 - 0.01);
-    expect(target.height).toBeGreaterThanOrEqual(24 - 0.01);
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
   }
   expect(geometry.sameRow).toBe(true);
 

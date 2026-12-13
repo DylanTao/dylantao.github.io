@@ -428,12 +428,28 @@
   }
 }
 
-@media (max-width: 374.98px) {
+@media (max-width: 388px) {
   .navbar.navbar-light:has(.site-brand .chapter-rail) {
-    padding-inline: clamp(0px, (100vw - 320px) / 2, 16px);
+    padding-inline: clamp(0px, (100vw - 345px) / 2, 0.5rem);
     > .container.panel-shell {
       padding-inline: 0.5rem 0.25rem;
       gap: 0.125rem;
+    }
+
+    // At 320 the orange, chapter count and five actions need 308 px.
+    @media (max-width: 347.98px) {
+      > .container.panel-shell {
+        gap: 0;
+        padding-right: 0;
+      }
+
+      .site-format-switch {
+        padding-inline: 0;
+      }
+
+      .site-format-link {
+        padding-inline: 0.0625rem;
+      }
     }
   }
 }

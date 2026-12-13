@@ -981,6 +981,9 @@
     const recordScene = createRecordSceneController(recordSceneElement);
     const deskSceneElement = stage?.querySelector("[data-home-desk-scene]");
     const deskModeButtons = stage ? Array.from(stage.querySelectorAll("[data-home-desk-mode]")) : [];
+    const deskWelcome = stage?.querySelector(".home-world-welcome");
+    const greeting = deskWelcome?.textContent;
+    deskWelcome?.setAttribute("role", "status");
     const deskControls = stage?.querySelector("[data-home-desk-controls]");
     const deskPreviousButton = deskControls?.querySelector('[data-home-desk-control="previous"]');
     const deskNextButton = deskControls?.querySelector('[data-home-desk-control="next"]');
@@ -1394,6 +1397,7 @@
         }
       }
       const is3D = mode === "3d";
+      if (is3D && deskWelcome && deskWelcome.textContent !== greeting) deskWelcome.textContent = greeting;
       if (stage) {
         stage.classList.toggle("is-desk-3d", is3D);
         stage.setAttribute("data-desk-mode", is3D ? "3d" : "2d");
@@ -2143,8 +2147,17 @@
       /* The portrait is the default when storage is unavailable. */
     }
     stage?.addEventListener("home-scene-unavailable", () => {
-      setDeskMode("2d");
+      // The scene's own status and controls disappear with it. Keep the
+      // explanation beside the switch and don't reopen a failed view on return.
+      const wasOpen = stage.dataset.deskMode === "3d";
+      const returnFocus = wasOpen && stage.contains(document.activeElement);
+      if (wasOpen) {
+        deskSceneElement?.removeAttribute("data-desk-mode-lock-until");
+        setDeskMode("2d", true);
+        if (deskWelcome) deskWelcome.textContent = "3D stopped. Try again.";
+      }
       deskScene.dispose();
+      if (returnFocus) stage.querySelector('[data-home-desk-mode="3d"]')?.focus({ preventScroll: true });
     });
     setDeskMode(initialDeskMode);
     // Keep a canceled mode press from becoming an outside-player dismissal.

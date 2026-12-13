@@ -1606,6 +1606,7 @@ function start() {
   }
   // Under Pause motion or reduced motion the music pose is held, not played.
   const musicReady = () => visible && s.state === "REST" && !outing && !slide && !hold && pointerId === null;
+  const playingMusic = () => act?.kind === "loop" || act?.kind === "music";
   function startLoop() {
     if (!musicPiece) return;
     const loop = DUH_HOLD_LOOP[musicPiece.hold] || "music-deck";
@@ -1819,6 +1820,14 @@ function start() {
     }
     // Peeking, its hands are on the edge it peeks over.
     if (!actPose && !act && sink > 0.02) actPose = PEEK_POSE;
+    // On a crowded screen the song keeps playing below the edge. Borrow the
+    // musician's tilt and squash on each beat, without lifting the instrument
+    // into the text. The same loop continues when there's room to stand up.
+    if (actPose && playingMusic() && sink > 0.02) {
+      const [, , tilt, squash] = actPose.body;
+      const listener = still() ? PEEK_POSE : { ...PEEK_POSE, body: [0, 0, tilt, squash, 0], blink: actPose.blink };
+      actPose = blendDuhPoses(actPose, listener, smoothstep(sink));
+    }
     // At rest, the temperament's own pose: Graphite noir keeps its arms folded.
     if (!actPose && restPose.show > 0 && life.state !== "music" && !act && musicReady() && !walkSettling && !arrival && s.time >= seatedUntil)
       actPose = restAsPose(restPose);
@@ -1908,9 +1917,18 @@ function start() {
   const smallTarget = () => (life.aside ? 1 : 0);
   const tuckTarget = () => (s.state === "RETREAT" ? 1 : 0);
   // Peeking, it sinks half behind the bottom edge; called (a tap, a focus, a recall), held, flying, on a
-  // trip or in a piece, it is all the way out.
+  // trip or in a piece other than the music, it is all the way out.
   const sinkTarget = () =>
-    peeking && s.time >= calledUntil && !act && !outing && !slide && !hold && pointerId === null && ["REST", "PLAY"].includes(s.state) ? 1 : 0;
+    peeking &&
+    s.time >= calledUntil &&
+    (!act || playingMusic()) &&
+    !outing &&
+    !slide &&
+    !hold &&
+    pointerId === null &&
+    ["REST", "PLAY"].includes(s.state)
+      ? 1
+      : 0;
   // Where the element sits: Duh's place plus a piece's lift, a little smaller when it keeps aside.
   function placeEl() {
     const k = 1 - 0.22 * asideSmall;
