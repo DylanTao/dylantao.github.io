@@ -3173,10 +3173,11 @@ test("projects nest the site experiments under the website revamp, newest first 
   await expect(page.locator("[data-project-deck-trail]")).toBeHidden();
 });
 
-// The field mounts when it comes within 600 px of the viewport (paper-research-field.js). Its top
-// sits about 1600 px down at 1440 wide, right on that line in a 1000 px tall window, so the
-// "pending" step uses an 800 px tall window, where the field is about 200 px past the line.
-const researchFieldPendingViewport = { width: 1440, height: 800 };
+// The field mounts within 600 px of the viewport (paper-research-field.js).
+// The classroom example puts it near y=1514 on Linux. Start with a short
+// window to leave room for font and line-wrap differences before revealing
+// the field at the full desktop size. Check the actual clearance below.
+const researchFieldPendingViewport = { width: 1440, height: 640 };
 const researchFieldPastLookAhead = (target) =>
   target.locator("[data-paper-research-field]").evaluate((field) => field.getBoundingClientRect().top - (window.innerHeight + 600));
 
