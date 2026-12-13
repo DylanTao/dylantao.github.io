@@ -4,6 +4,8 @@ Claude (Fable 5.2) picked the site up from Codex on November 13, 2026, after Cod
 
 Sirui's request, in his words: finish the unfinished todos, check the site's own open-problem lists, critique and improve the design with the lessons from [YC's Design Review with Marvin Schwaibold](https://youtu.be/eojywvxqoLc), try the Graphics Lab's research queue for real, make the 3D scene better and faster, "be fun and record todos and notes as you go along."
 
+**December 12, Windows laptop.** Sirui asked us to keep checking earlier requests against the [roadmap](todo.md). Try opening Crafts → Site experiments → the portfolio → the 3D home → Graphics Lab and coming back up one level at a time. On a phone the first project should already be visible. In the house turn the phone sideways while walking and open Rooms. For the calendar, test a hidden plot that becomes visible and changes height without a window resize.
+
 ## December 12, Windows laptop
 
 The two unsent pieces from this laptop are preserved on separate laptop branches. The folded eave painting is also on main. Leave the three stashes intact. W19 now has a checked night view, a round standing lantern and summer studies. The stepped roof and scene transforms share work during a frame. See the [measurement notes](performance-notes.md) for the limits of that result and the reading-page measurements.

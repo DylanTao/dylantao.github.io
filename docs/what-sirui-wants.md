@@ -18,6 +18,10 @@ For the site, look for visible steps in a gradient and check hover, press, loadi
 
 Run the website from the Windows laptop, with capacity left for the landscape review and its managers. Measure cost as the quality improves. Save the large Blender and GPU work for the desktop.
 
+## December 12, working through the list
+
+Sirui asked to use the roadmap as a notebook and look back for things we missed. Follow one visit through the site. After a tap, what moved, where is the next choice, and where does the visitor land on the way back? Check the smallest screen again after turning it sideways. When a task looks finished, compare the original request with the current page and keep the part that still needs work.
+
 ## What he wants, in twenty lines
 
 Each line has his words, then a question to ask of any picture, sound or build before it is shown to him.

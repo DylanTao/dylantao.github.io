@@ -1,4 +1,4 @@
-# The looks: six worlds, one house
+# The looks: seven worlds, one house
 
 Written by Claude (Fable 5.2, creative director on the PC) on December 7, 2026, from Sirui's notes of that morning. This is the contract every look of the site is built and judged against. His own words are in [the takeover notes](november-2026-takeover.md) under "What Sirui has asked for" (December 7, about 3:35 AM and about 6:30 AM); what he wants in general, and how to critique for him, is in [what-sirui-wants.md](what-sirui-wants.md). Where this page and his words disagree, his words win. The names and several choices below are mine and are marked so; he can change any of them in a sentence.
 
@@ -45,26 +45,27 @@ What a look may never change: the words, the reading order, what is a link, wher
 | Night            | What the evening hour does to all of the above                                                  |
 | Chooser picture  | The house from the sea as the 3D home renders it in this look (`bin/capture_look_pictures.cjs`) |
 
-## The six
+## The seven looks
 
-Names are mine. The code's ids are older and stay as they are for now (`realistic`, `cosmic`, `field-guide`, `pencil`, `paint`, `thermal` on `html[data-art-style]`, chosen with `?look=`); the visible names live in one list (`worlds` in `assets/js/theme.js`) and in `_includes/home/world_controls.liquid`. Each look also has one small line, the way the posters he sent carry a title and a caption.
+The picker in `assets/js/theme.js` supplies the names visitors see. The ID also works in `?look=` and `html[data-art-style]`. The design names below keep the December 7 proposals so that older studies can still be found.
 
-| Id            | Was           | Name              | Its line                           |
+| Id            | In the picker | Design name       | Its line                           |
 | ------------- | ------------- | ----------------- | ---------------------------------- |
 | `realistic`   | Photoreal     | **Photoreal**     | the house as built                 |
 | `cosmic`      | Cosmic cel    | **Halftone**      | ink, dots and colours off register |
-| `field-guide` | Field notes   | **Silkscreen**    | five flat inks on white paper      |
+| `field-guide` | Field notes   | **Field notes**   | ink and opaque colour              |
 | `pencil`      | Graphite noir | **Graphite noir** | pencil by day, chalk by night      |
 | `paint`       | Brushwork     | **Brushwork**     | every stroke left showing          |
 | `thermal`     | Thermal print | **Afterglow**     | what stays warm                    |
+| `silkscreen`  | Silkscreen    | **Silkscreen**    | five flat inks on white paper      |
 
-Two decisions inside that table. "Field notes" becomes Silkscreen, because he said "I'm not sure what is that style" and then pointed at screen-print posters as the thing he wants; the old field-guide manner (thin line, dusty flat colour) was already most of the way there. And "Thermal print" becomes Afterglow, because the thing he asked for is heat that lingers. If he would rather read "Thermal" in the list, it is one word in one file.
+Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglow describe where the two treatments are headed. The picker still calls them Cosmic cel and Thermal print.
 
 ### 1. Photoreal: the house as built
 
 - **Idea.** The house and the page as a photograph would show them. The base that the other five depart from. "photoreal makes sense."
 - **Law.** Light behaves: nothing glows that has no source, and nothing is lit from nowhere.
-- **Colour, type, controls.** The site as it is: one orange for identity, the hour's palette, Inter and Newsreader, the glass panel, the Material-Lite tokens in [material-lite-revamp.md](material-lite-revamp.md).
+- **Colour, type, controls.** The site as it is: one orange for identity, the hour's palette, Inter, the glass panel, the Material-Lite tokens in [material-lite-revamp.md](material-lite-revamp.md).
 - **Picture edge.** The 3D card dissolves into the page's own background at that hour over 30 px or more. No rim.
 - **The 3D home.** The open list is the December 6 walk-through in [todo.md](todo.md) (W1 to W18).
 
@@ -86,14 +87,21 @@ Two decisions inside that table. "Field notes" becomes Silkscreen, because he sa
 - **The 3D home.** Today: flat fills with outlines, colour that he called "lame, not vivid and boring" in November. Next: dots for mid-tones and hatch for darks from the structure pass, plates off register by depth, a bolder key colour for each hour, line weight by silhouette, figures on twos (already 12 poses a second).
 - **Night.** Indigo paper, neon inks, white hatch.
 
-### 3. Silkscreen: five flat inks on white paper (the seventh look, id `silkscreen`; Field notes stays)
+### 3. Field notes
+
+- **Paper and ink.** A peach sheet (`#f0dfd4`) with violet ink (`#674681`). After dark a violet lamp lights a dark blue sheet (`#292736`). Check the labels and glass controls in both states.
+- **Type.** `_sass/_coastal-media.scss` asks for Iowan Old Style with Georgia as the next choice. Compare the same heading on Windows and Mac before choosing a common face (F32).
+- **The house.** `assets/js/home-scene/field-guide.mjs` draws ink over opaque colour. Compare the roof edge, the plants and the rail in front of the sea from one fixed view. The ink should describe the near objects clearly and leave the distance quiet.
+- **Arrival and sound.** Keep a small field sketch legible as the drawing gives way to the room. Check that Duh and the controls stay readable through that change, including with motion off. “A Pocketful of Sky” also plays for Silkscreen until it has a recording of its own.
+
+### 3a. Silkscreen: five flat inks on white paper
 
 - **Idea.** A screen-printed travel poster of La Jolla, after the two-part posters he sent from Red Note ("很喜欢的一种画风", a way of drawing someone liked very much; the post's own recipe is in the takeover notes). Few large shapes anyone can recognise, flat colour, a slightly uneven dark outline, a lot of white paper, and a tall thin title with one small spaced line under it. He thinks this "might make more sense for you to illustrate page element and then illustrate the 3D and 2D thing". It is the candidate for the look that is his.
 - **Law.** At most five inks and the paper on one screen, and no gradient, glow or soft shadow at all. (Measure: count the distinct colours in a capture after ignoring anti-aliased edges and photographs of real things.)
 - **Colour.** Warm white paper (`#f3eee3`). Five inks taken from the hour: morning has a peach, a sage and a slate; noon a sky blue, a sand and a kelp green; afternoon an ochre, a terracotta and a teal; evening an indigo, a plum and a lamp yellow. One dark ink for outline and type.
 - **Line.** No outline: the posters have none (corrected December 8 from the references). A shape ends where the next ink begins. The 3D print adds a dark line only where one form stands in front of another, broken and faded with distance, and the page keeps 2 px dark rules only on controls and windows, which are things to press or read, not drawn shapes.
 - **Tone.** None. A shadow is another flat shape or it is left out.
-- **Type.** Display: tall, thin capitals, widely spaced, in two short lines. Under it, one small spaced line in lower case. Every section title on the site takes this form. Chosen December 8 from a specimen sheet of Antonio, Six Caps and Big Shoulders Display: **Big Shoulders Display** (weights 300 to 600, OFL), subset to 22 KB in `assets/fonts/big-shoulders-display/` with its licence and provenance, loaded only in this look. Six Caps has one weight and its small spaced labels break up; Antonio Light is visibly heavier than the posters' thin capitals. The sheet is kept on the PC (`tools/out/silkscreen/specimen/`).
+- **Type.** Display: tall, thin capitals, widely spaced, in two short lines. Under it, one small spaced line in lower case. Every section title on the site takes this form. Chosen December 8 from a specimen sheet of Antonio, Six Caps and Big Shoulders Display: **Big Shoulders Display** (CSS weights 400 to 600, OFL), subset to 22 KB in `assets/fonts/big-shoulders-display/` with its licence and provenance, loaded only in this look. Six Caps has one weight and its small spaced labels break up; Antonio Light is visibly heavier than the posters' thin capitals. The sheet is kept on the PC (`tools/out/silkscreen/specimen/`).
 - **Controls.** Flat ink blocks with a straight 2 px edge of the dark ink and no shadow. Pressing swaps ink and paper. Focus: a second outline with a gap of paper between.
 - **Surfaces.** Paper everywhere, generous margins. A card is a block of one ink or an outlined window. The page's soft washes become flat bands along the bottom, like the layered ground of the posters.
 - **Picture edge.** A printed window with a paper margin and a slightly uneven edge. The 3D card is a poster: the picture in its window, then "LA JOLLA" and the hour in tall capitals, then what he is doing as the small line.
@@ -158,15 +166,16 @@ Two decisions inside that table. "Field notes" becomes Silkscreen, because he sa
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
 - **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
 
-## Typeface candidates (December 7; fetched to the PC on December 8, none in the site yet)
+## Typeface choices and candidates, December 12
 
-He asked for a "distinct fitting font" for each look. These are the candidates, all published under open licences on Google Fonts (to be confirmed from each family's own licence file when it is fetched). He said yes to the download on December 8 at 12:20 AM ("Yes, download them"); the files are in a folder on the PC outside the repository, with each family's licence file and a manifest, until one is chosen for each look. Only headings and labels change face; body text stays Inter and Newsreader in every look, so pages keep their length and their legibility.
+He asked for a “distinct fitting font” for each look. The December 8 specimens on the PC include their licences. Silkscreen has shipped. Keep the reading size steady as the headings and labels change.
 
 | Look          | What changes                                                                           | Candidates                                                                                               | Why                                                                              |
 | ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Photoreal     | Inter and Newsreader, as now                                                           | Nothing to choose                                                                                        | It is the site as built                                                          |
+| Photoreal     | Inter                                                                                  | Already in use                                                                                           | Reference size for the other looks                                               |
 | Halftone      | A heavy condensed italic for headings; a comic letterer's hand for labels and captions | Barlow Condensed ExtraBold Italic, Anton or Bangers for headings; Shantell Sans or Comic Neue for labels | Comic title lettering is tall, heavy and leaning; captions are lettered by hand  |
-| Silkscreen    | Tall thin capitals, widely spaced, for headings and labels                             | Antonio Light, Six Caps or Big Shoulders Display                                                         | The posters he sent set a few tall light capitals against flat shapes            |
+| Field notes   | Old-style serif for headings                                                           | Iowan Old Style and Georgia                                                                              | Compare line breaks and small capitals at phone size (F32)                       |
+| Silkscreen    | Tall, widely spaced capitals                                                           | Big Shoulders Display 400, shipped                                                                       | Keeps the open space between the letters in the posters                          |
 | Graphite noir | A drawn or chalked display face; an architect's lettering hand for labels              | Fredericka the Great or Cabin Sketch for headings; Architects Daughter for labels                        | Drawings are titled and dimensioned by hand; at night the same letters are chalk |
 | Brushwork     | A brushed or soft old-style face for headings                                          | Yuji Boku, Fraunces or Caveat Brush                                                                      | The letter should show the tool, as the picture does                             |
 | Afterglow     | A fixed-width instrument face for labels and numbers; headings stay plain              | B612 Mono or JetBrains Mono                                                                              | B612 was drawn for aircraft displays: it is what an instrument reads like        |
@@ -190,7 +199,7 @@ He asked for "smoptth when tranisiton". The rules:
 - No look may add a full-page effect that costs a frame: check scrolling at 60 frames a second on the home page with the CPU slowed four times.
 - The 3D looks keep to the frame budget in [performance-notes.md](performance-notes.md).
 
-## Where it stands (December 7)
+## December 7 snapshot, before the seventh look shipped
 
 | Part                                                                 | State                                                                                                    |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -212,4 +221,4 @@ He asked for "smoptth when tranisiton". The rules:
 2. Silkscreen in place of Field notes: answered on December 7 at 11:32 PM ("there's maybe now 7 themes"). It is a seventh look and Field notes stays.
 3. Which look a first-time visitor meets. Today it is Photoreal. If Silkscreen or Brushwork is "the one that is mine", it could be the first thing people see.
 4. Afterglow's page dark at every hour.
-5. The fonts: answered. He said yes to the download on December 8; what waits now is his choice of one face per look from the specimen sheet.
+5. He approved downloading the fonts on December 8. Keep the Silkscreen choice and compare specimens for the remaining looks.

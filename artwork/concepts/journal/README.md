@@ -61,6 +61,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 12       | [Two examples at card size](2026-12-12-research-examples/README.md)                            | A library question, a route through a graph and the same pair at night.                                          |
 | Dec 12       | [Three opening screens](2026-12-12-three-openings/README.md)                                   | A chair study, one exercise with a paper and a reason to open the house portfolio.                               |
 | Dec 12       | [A place to stay beside a heading](../looks/2026-12-12-duh-landing/README.md)                  | Two phone captures and the short walk that ended with an unnecessary hop.                                        |
+| Dec 12       | [Two thumbs, one view of the cliff](../coastal-home/2026-12-12-walk-controls/README.md)        | A portrait pair and two landscape walks show how the controls fit around the view.                               |
+| Dec 12       | [Keeping the next project in sight](2026-12-12-crafts-navigation/README.md)                    | Where the first project appears on a phone and where the card lands on the way back.                             |
 
 ## What to keep from a job, where it goes, how it is named
 
