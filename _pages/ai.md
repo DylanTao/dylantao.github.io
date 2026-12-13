@@ -94,7 +94,8 @@ sitemap: true
 <section id="research" class="ai-section">
   <p class="ai-section-label">02 · Research through-line</p>
   <h2>{{ profile_page.thesis.title }}</h2>
-  <p class="ai-section-lede">{{ profile_page.thesis.lead }}</p>
+  <p class="ai-section-lede">{{ profile_page.thesis.lead | strip_html }}</p>
+  <p>{{ profile_page.thesis.domain_note }}</p>
 
   <div class="ai-research-modes">
     {% for mode in profile_page.research_motion.modes %}

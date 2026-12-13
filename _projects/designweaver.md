@@ -103,7 +103,7 @@ cinematic: true
   <div class="dw-scaffold__head">
     <p class="project-case-kicker">Try it</p>
     <h3 id="dw-scaffold-title">Build a prompt from dimensions.</h3>
-    <p>Imagine furnishing a classroom where students move the chairs every day. Try dropping “Lightweight” and adding “Sturdy.” Read the prompt again. Would you keep both?</p>
+    <p>Select or remove a tag to see how the wording of the prompt changes.</p>
   </div>
   <div class="dw-scaffold__palette">
     {% for dimension in scaffold.dimensions %}

@@ -64,7 +64,7 @@ profile:
 hero:
   eyebrow: Design judgment + human-centered AI
   title: Making AI tools that sharpen design judgment.
-  lede: I build and study interfaces that help people learn a craft as they work with AI. I care about what you make today and what you’ll notice the next time you sit down to design.
+  lede: I build and study interfaces for creative work with AI. I’m interested in how people recognize a good idea, explain a choice, and change their minds.
   affiliation_lines:
     - text: Cognitive Science Ph.D. student at UC San Diego
     - parts:
@@ -119,40 +119,36 @@ thesis:
   eyebrow: Thesis thread
   title: Scaffolding taste in an age of generative abundance.
   lead: >-
-    Imagine picking chairs for a classroom. I like the clean lines of one.
-    Then I picture a teacher moving thirty of them before a group activity.
-    Suddenly I care how much each chair weighs and whether they stack.
-    To me, taste starts with noticing <span class="home-thread-mark">the difference that matters</span>
-    to the person who will live with a choice.
+    When I work with AI, I care about three things. Productivity is what I can accomplish
+    in the time I have. Learning is how my thinking changes with practice.
+    Craftsmanship is the care I put into the work and the
+    <span class="home-thread-mark">standards I hold it to</span>.
   origin:
     text: "My work with Steven P. Dow and conversations with Don Norman and many others keep shaping how I think about taste and design judgment."
     link_label: Notes from Don Norman's talk
     url: /blog/2026/don-norman-design-lab-talk/
-  principle_label: Design principle
+  principle_label: The social side of craft
   principle: >-
-    What will I notice on my own next time?
+    Where do those standards come from?
   domain_note: >-
-    In DesignWeaver, a detail you spot in a picture can become a word you use in your next prompt.
-    I’m interested in what happens when that word becomes part of your own design vocabulary.
-  example:
-    label: Try the chair exercise
-    url: /projects/designweaver/#dw-scaffold-title
+    I develop my taste in conversation. I ask friends and colleagues how they made a choice,
+    invite them to question mine, and listen to the people who use what I make.
 
 why_now:
   title: Why this work matters now
-  intro: AI makes it easy to produce variants; my question is how people learn to choose well.
+  intro: AI changes how much we can do, what we learn along the way, and how we judge the work together.
   influence:
     quote: AI is sparking a creative renaissance in design.
     person: Katie Dill
     source: AI in Design 2026
     url: https://stateofaidesign.com/
   claims:
-    - title: More output does not mean more taste.
-      text: "When generation is cheap, the scarce work is structuring the design space: what dimensions matter, what to vary, what to preserve, and how to justify a direction."
-    - title: Everyone is closer to the prototype.
-      text: Designers, researchers, PMs, and engineers all shape early artifacts now. Interfaces need to support shared reasoning before decisions harden.
-    - title: Speed still needs reflection.
-      text: Fast cycles are useful only if teams keep room for critique, incubation, and explaining why a direction is better.
+    - title: Productivity
+      text: What can I accomplish in the time I have?
+    - title: Learning
+      text: How does practice change what I notice, understand, and can do?
+    - title: Craftsmanship
+      text: What standards do we set for the work, and whose needs do they serve?
 
 research_motion:
   eyebrow: Research focus
@@ -190,56 +186,51 @@ research_motion:
     - id: design
       label: Design
       title: Scaffold design thinking
-      text: Help people externalize dimensions, vary alternatives, compare structures, and move ideas through staged fidelity.
+      text: Help people put a design idea into words, compare options, and decide what to keep.
       motion_summary: Vary the alternatives, compare them, then refine.
       detail_title: Human-AI for design thinking
       detail_text: >-
-        I study interfaces that support design thinking beyond artifact
-        generation: dimensional scaffolds that make the design space visible,
-        variation mechanisms that expose alternatives, structured comparison that
-        helps people reason across options, and staged fidelity that lets ideas
-        mature from rough intent to defensible direction.
+        I can often see a detail I like before I know what to call it.
+        In DesignWeaver, people can pick out qualities they see in generated
+        images and use those words to describe what they want to try next.
       detail_points:
-        - Externalize useful dimensions so people can see what matters.
-        - Use variation and structured comparison to reason across alternatives.
-        - Move from coarse ideas to committed artifact choices through staged fidelity.
+        - Name a quality you notice.
+        - Compare how it appears across designs.
+        - Choose what to carry into the next prompt.
       detail_points_label: Moves
       link_label: See DesignWeaver
       link_url: /projects/designweaver/
     - id: evaluate
       label: Evaluate
-      title: Study process, not just output
-      text: Use prototypes, traces, rationales, and transfer probes to learn how an interface changes design thinking.
+      title: Study how decisions unfold
+      text: Follow what people tried, what changed in the work, and why they made those changes.
       motion_summary: Read the process traces, not just the final artifact.
       detail_title: Evaluation for design thinking
       detail_text: >-
-        I evaluate AI tools with evidence between controlled psychology tasks and
-        outcome-only benchmarks: process traces, artifact changes, rationales,
-        preservation and explanation behavior, and learning probes that show what
-        users carry beyond the interface.
+        A finished design leaves out much of the thinking behind it.
+        I’m interested in what we can learn by looking at earlier versions
+        alongside people’s accounts of their decisions.
       detail_points:
-        - Treat final artifact quality as one layer of evidence.
-        - Connect traces and rationales to concrete design questions.
-        - Measure explanation, preservation, revision, and transfer.
-      detail_points_label: Evidence loop
+        - What did the designer try?
+        - Where did the work change direction?
+        - How did the designer explain the choice?
+      detail_points_label: Questions
       link_label: Read CHI 2026 workshop paper
       link_url: /projects/what-happened-and-why/
     - id: situated
       label: Situate
       title: Fit help to everyday contexts
-      text: Adapt assistance to the practice, medium, and setting, from studio work to everyday robotics.
+      text: Consider who is doing the work, who else is involved, and when help would get in the way.
       motion_summary: Fit the help to the person, task, tool, and space.
       detail_title: Interfaces fitted to context
       detail_text: >-
-        I use situated work for settings where judgment depends on practice and
-        medium: studio critique, mixed reality, everyday robotics, and civic or
-        urban projects each change what help should do, when it should appear,
-        and when it should stay out of the way.
+        People already have ways of working together. I want to understand
+        whose judgment they rely on and how a new tool would fit into those relationships.
       detail_points:
-        - Let practice shape what assistance should do.
-        - Match the interface to the medium and setting.
-        - Make help fit the situation instead of interrupting it.
-      detail_points_label: Situations
+        - Who has a say in the decision?
+        - Where do people turn for advice?
+        - Who will live with the result?
+      detail_points_label: Questions
 
 recruiting:
   eyebrow: Research opportunities

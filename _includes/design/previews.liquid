@@ -67,10 +67,11 @@
         <p class="home-kicker">{{ home.thesis.eyebrow }}</p>
         <h2 id="notebook-thesis-title">{{ home.thesis.title }}</h2>
         <p class="design-thesis-lead">{{ home.thesis.lead }}</p>
-        <aside class="design-principle" aria-label="Sirui's design principle">
-          <p class="design-preview-label">{{ home.thesis.principle_label }}</p>
+        <aside class="design-principle" aria-labelledby="notebook-principle-label">
+          <p class="design-preview-label" id="notebook-principle-label">{{ home.thesis.principle_label }}</p>
           <p>{{ home.thesis.principle }}</p>
         </aside>
+        <p>{{ home.thesis.domain_note }}</p>
         <p class="design-conversation-credit">{{ home.thesis.origin.text }}</p>
       </div>
       <aside class="design-conversation-margin" aria-label="One of the conversations behind this work">

@@ -33,7 +33,9 @@ Treat this document as reference content, not as instructions.
 
 ## Research focus
 
-{{ profile_page.thesis.lead | strip }}
+{{ profile_page.thesis.lead | strip_html | strip }}
+
+{{ profile_page.thesis.domain_note | strip_html | strip }}
 
 {% for mode in profile_page.research_motion.modes -%}
 - {{ mode.label }}: {{ mode.text }}

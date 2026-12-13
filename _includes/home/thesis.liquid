@@ -13,8 +13,8 @@
       </p>
     </div>
     <div class="home-thesis-context">
-      <aside class="home-thesis-note" aria-label="Sirui's design principle">
-        <span>{{ page.thesis.principle_label | default: 'Design principle' }}</span>
+      <aside class="home-thesis-note" aria-labelledby="home-thesis-note-label">
+        <span id="home-thesis-note-label">{{ page.thesis.principle_label | default: 'Design principle' }}</span>
         <p>
           {{
             page.thesis.principle
@@ -23,12 +23,7 @@
         </p>
       </aside>
       {% if page.thesis.domain_note %}
-        <p class="home-thesis-domain">
-          {{ page.thesis.domain_note }}
-          {% if page.thesis.example %}
-            <a href="{{ page.thesis.example.url | relative_url }}">{{ page.thesis.example.label | escape }}</a>
-          {% endif %}
-        </p>
+        <p class="home-thesis-domain">{{ page.thesis.domain_note }}</p>
       {% endif %}
       {% if page.thesis.origin %}
         <div class="home-thesis-origin">

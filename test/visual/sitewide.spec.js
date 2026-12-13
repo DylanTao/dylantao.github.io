@@ -866,6 +866,10 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   // Check the opening before any journey scrolls away from it. In reading
   // position the chapter count deliberately occupies the name's place.
   if (testInfo.project.name === "mobile-390") await expectMobileChromeInViewport(page, route.path);
+  const thesis = { home: "#taste", "ai-profile": "#research", "design-lab": "#thesis" }[route.id];
+  if (thesis) {
+    await expect(page.locator(thesis)).toContainText(/productivity.*learning.*craftsmanship.*friends and colleagues/is);
+  }
   if (route.id === "ai-profile") {
     // Text extraction misses punctuation inserted by a pseudo-element.
     const headings = page.locator(".ai-section > h2");
@@ -879,8 +883,9 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     const sections = await page.locator("[data-home-section]").evaluateAll((nodes) => nodes.map((node) => node.dataset.homeSection));
     expect(sections).toEqual(["start", "taste", "focus", "publications", "updates", "students", "connect"]);
     await expect(page.locator("#taste")).toHaveCount(1);
-    await expect(page.locator("#taste .home-thesis-domain a")).toHaveAttribute("href", /\/projects\/designweaver\/#dw-scaffold-title$/);
+    await expect(page.locator("#taste").getByRole("complementary", { name: "The social side of craft" })).toBeAttached();
     await expect(page.locator("#focus")).toHaveCount(1);
+    await expect(page.locator('#focus [data-research-detail="design"] a')).toHaveAttribute("href", /\/projects\/designweaver\/$/);
     await expect(page.locator("#publications")).toHaveCount(1);
     await expect(page.locator("#focus-details, .home-research-summary")).toHaveCount(0);
     await expect(page.locator("#focus .home-motion-mode")).toHaveCount(3);
@@ -1469,9 +1474,9 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
 
   if (route.id === "project-designweaver") {
     await expect(page.locator("[data-dw-scaffold] #dw-scaffold-title")).toBeVisible();
-    for (const tag of ["Lightweight", "Sturdy"]) {
-      await expect(page.locator("[data-dw-scaffold]").getByRole("button", { name: tag, exact: true })).toBeEnabled();
-    }
+    const scaffold = page.locator("[data-dw-scaffold]");
+    await expect(scaffold.locator('[data-dw-tag][aria-pressed="true"]').first()).toBeEnabled();
+    await expect(scaffold.locator('[data-dw-tag][aria-pressed="false"]').first()).toBeEnabled();
   }
 
   if (["project-context-aware-encoding", "project-graphhscn"].includes(route.id)) {
@@ -2788,6 +2793,14 @@ test("no-JavaScript AI hash routes keep current state neutral", async ({ browser
 test("head alternates are scoped to equivalent machine-readable documents", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "one browser covers the document-equivalence matrix");
 
+  for (const path of ["/llms.txt", "/llms-full.txt"]) {
+    const profile = await page.request.get(publicRouteUrl(path));
+    expect(profile.ok()).toBe(true);
+    const text = await profile.text();
+    expect(text).toMatch(/productivity.*learning.*craftsmanship.*friends and colleagues/is);
+    expect(text).not.toContain("home-thread-mark");
+  }
+
   const cases = [
     { route: "/", expected: [["text/plain", "/llms.txt"]] },
     { route: "/ai/", expected: [["text/plain", "/llms-full.txt"]] },
@@ -3174,8 +3187,7 @@ test("projects nest the site experiments under the website revamp, newest first 
 });
 
 // The field mounts within 600 px of the viewport (paper-research-field.js).
-// The classroom example puts it near y=1514 on Linux. Start with a short
-// window to leave room for font and line-wrap differences before revealing
+// Start with a short window to allow for font and line-wrap differences before revealing
 // the field at the full desktop size. Check the actual clearance below.
 const researchFieldPendingViewport = { width: 1440, height: 640 };
 const researchFieldPastLookAhead = (target) =>

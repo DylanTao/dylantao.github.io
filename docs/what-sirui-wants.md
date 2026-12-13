@@ -1,10 +1,10 @@
 # What Sirui wants, and how to judge work for him
 
-## Learning a craft, December 13
+## Productivity, learning and craftsmanship, December 13
 
-Sirui wants the site to show what someone makes with a tool and what they learn to notice for themselves. Pick a familiar decision from public work. Let the reader try it. Keep a personal ambition distinct from what a study measured.
+Keep three concerns distinct. Productivity is what people can accomplish with the time they have. Learning includes how their thinking develops through practice. Craftsmanship involves judgment, care and the standards people bring to the work. Give its social side room. People ask peers questions, offer critique and listen to those who use what they make.
 
-Use public examples in the writing, illustrations, captions and project notes. Keep private research plans off the site. Check the public record and Sirui’s release instructions before adding questions, methods, results or links.
+Let a general idea stand on its own. Don’t invent a setting or turn a personal reflection into a project or exercise. Keep project specifics tied to the public record. Treat notes from other threads as private context until Sirui clears the work for release. Check captions, illustrations, summaries and project links as well as the prose.
 
 ## A quieter page, December 13
 

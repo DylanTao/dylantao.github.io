@@ -326,7 +326,7 @@ I gave Codex one bounded change at a time, inspected the rendered result, and de
 <aside class="project-story-note" aria-labelledby="build-week-claim-boundary-title">
   <p class="project-case-kicker">Claim boundary</p>
   <h2 id="build-week-claim-boundary-title">An inspectable method is not a measured learning outcome.</h2>
-  <p>This page documents a workflow, not a learning study. I have not yet tested whether it helps students critique better; model and activity counts record provenance, not quality.</p>
+  <p>The commits show when I made each change. The screenshots let you judge the result for yourself. Neither tells us what a reader learned from the process.</p>
 </aside>
 
 <h2 id="build-week-design-memory">What another student can reuse</h2>
@@ -350,10 +350,6 @@ The checklist turns recurring screenshot critiques into checks for hierarchy, mo
     </ol>
   </div>
 </details>
-
-## What comes next
-
-Next I want to turn this into a classroom critique exercise with fixed viewports, one shared brief, comparable screenshots, and a worksheet for deciding which observations are worth keeping. Any claim about learning waits for an actual evaluation.
 
 ## Credits
 

@@ -1,15 +1,15 @@
-# Who moves the chairs?
+# Where do our standards come from?
 
 December 13, 2026
 
-The first draft asked readers to notice a consequential difference. It left the work of finding an example to them.
+The earlier introduction moved quickly from design judgment to a list of places where an interface might help.
 
 ![Earlier thesis section with a list of places where tools could help](before.png)
 
-A teacher has to move thirty chairs between classes. Suddenly the weight of each chair matters. That gives the word _taste_ a person, a place and a cost.
+On the phone, the introduction now gives productivity, learning and craftsmanship a sentence each. The margin note brings the reader back to the people who shape a designer’s judgment.
 
-![The classroom story and a link to try the choice](phone.png)
+![The homepage asks where standards come from and describes the role of friends, colleagues and the people using the work](phone.png)
 
-The link opens the tags from a DesignWeaver session shown at CHI 2025. Try swapping Lightweight for Sturdy. You can keep both. The classroom is an invitation to the reader. The study’s findings are about the designs participants explored and the prompts they wrote.
+The DesignWeaver page keeps its own interaction. The initial prompt comes from a session shown at CHI 2025. Changing a tag rewrites the prompt locally. Resetting the selection brings back the original text.
 
-![The prompt and its four rows of tags at the point of arrival](exercise.png)
+![The original prompt and the four groups of tags in DesignWeaver](exercise.png)
