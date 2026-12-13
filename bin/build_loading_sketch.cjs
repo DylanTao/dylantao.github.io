@@ -50,6 +50,7 @@ const ROOMS = [
 ].sort();
 const ENTRANCE = MANIFEST.entrance?.firstVisit === true && MANIFEST.entrance.straightDescent === true ? ["entrance"] : [];
 const VIEWS = ["outside", ...ROOMS, ...ENTRANCE];
+const PASSES = ["ids", "normals", "depth"];
 const LIVE = /pip|companion|wildlife|gull|rabbit|raccoon|seal|lion|sandpiper|neighbou?r|active-Sirui|sirui-/i;
 const SEA = /ocean|pacific|sea\b|surf|wave|foam|swash|onsen.*water|water/i;
 const TYPES = {
@@ -241,7 +242,7 @@ async function capture(views, { firstArrival = false } = {}) {
         entrancePoint: ENTRANCE.length ? (MANIFEST.walk?.places?.entrance?.position ?? MANIFEST.entrance.portal) : null,
       }
     );
-    for (const name of ["ids", "normals", "depth"]) fs.writeFileSync(path.join(CACHE, `${view}-${name}.bin`), Buffer.from(pass[name], "base64"));
+    for (const name of PASSES) fs.writeFileSync(path.join(CACHE, `${view}-${name}.bin`), Buffer.from(pass[name], "base64"));
     const meta = {
       width: pass.width,
       height: pass.height,
@@ -291,6 +292,47 @@ function classify(names, root) {
     return "detail";
   if (/^room-/.test(root) || !/^Scene$/.test(root)) return "furniture";
   return "shell";
+}
+
+// One missing last room used to cost a full trace of every other view. Check
+// sizes before allocating pixel buffers, too. Out-of-bounds reads in the
+// decoder can turn a truncated pass into plausible but incorrect strokes.
+function checkPassCache(views, files = fs) {
+  const problems = [];
+  for (const view of views) {
+    let meta;
+    try {
+      meta = JSON.parse(files.readFileSync(path.join(CACHE, `${view}.json`), "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+      problems.push(`${view} (missing or unreadable metadata)`);
+      continue;
+    }
+    if (![meta?.width, meta?.height].every((n) => Number.isSafeInteger(n) && n > 0) || !Array.isArray(meta.inventory)) {
+      problems.push(`${view} (invalid dimensions or mesh inventory)`);
+      continue;
+    }
+    if (!Number.isFinite(meta.near) || !Number.isFinite(meta.far) || meta.near <= 0 || meta.far <= meta.near) {
+      problems.push(`${view} (invalid depth range)`);
+    }
+    if (view === "outside") {
+      for (const id of views) {
+        const point = meta.focus?.[id];
+        if (id !== "outside" && (!Number.isFinite(point?.u) || !Number.isFinite(point?.v))) problems.push(`outside (missing ${id} focus)`);
+      }
+    }
+    const bytes = meta.width * meta.height * 4;
+    for (const pass of PASSES) {
+      const file = `${view}-${pass}.bin`;
+      const stat = files.statSync(path.join(CACHE, file), { throwIfNoEntry: false });
+      if (stat?.size !== bytes) problems.push(`${file} (expected ${bytes} bytes, found ${stat?.size ?? "no file"})`);
+    }
+  }
+  if (problems.length) {
+    throw new Error(
+      `Incomplete loading sketch cache. Refresh the passes with node bin/build_loading_sketch.cjs --capture-only, then run --check.\n${problems.join("\n")}`
+    );
+  }
 }
 
 function decodePass(view) {
@@ -771,7 +813,9 @@ function traceView(view, budget) {
   }
   lines = [...mergeChains(lines), ...normalContourLines(pass)].map((line) => {
     const organic = ORGANIC.has(line.category) || line.form,
-      points = organic ? simplify(smooth(simplify(line.points, 0.9)), 0.45) : simplify(line.points, 0.9);
+      // The capture is twice display resolution. Keep 0.3 display pixels
+      // of tolerance on smoothed contours. Straight edges bypass smoothing.
+      points = organic ? simplify(smooth(simplify(line.points, 0.9)), 0.6) : simplify(line.points, 0.9);
     return { ...line, points, length: lengthOf(points) };
   });
   const inside = (p) => Math.abs((p[0] - cx) / cy) <= RANGE.u && Math.abs((p[1] - cy) / cy) <= 0.99;
@@ -821,6 +865,7 @@ function traceView(view, budget) {
 // Every file the trace produces, by absolute path: the index with the coast view inline, and one
 // file per room that the index names.
 function sketchFiles() {
+  checkPassCache(VIEWS);
   const views = {},
     rooms = new Map(),
     report = {};
@@ -882,6 +927,8 @@ module.exports = {
   VIEWS,
   RANGE,
   CACHE,
+  checkPassCache,
+  sketchFiles,
   OUT,
   GRID,
   LAYERS,
@@ -898,6 +945,7 @@ module.exports = {
 
 if (require.main === module)
   (async () => {
+    if (CAPTURE_ONLY && REUSE) throw new Error("--capture-only cannot be combined with --check or --reuse");
     if (CAPTURE_VIEW !== undefined && (!CAPTURE_ONLY || REUSE || !VIEWS.includes(CAPTURE_VIEW)))
       throw new Error("--capture-view needs --capture-only and an authored view id");
     if (!REUSE) {

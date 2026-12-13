@@ -8,6 +8,8 @@ Sirui's request, in his words: finish the unfinished todos, check the site's own
 
 ## December 13, Windows laptop
 
+F25. [The entrance and eight other views](../artwork/concepts/coastal-home/2026-12-13-sketch/README.md) match the new cache on this laptop. Two WebGL visits captured the passes. The prior drawings and the comparison script are in the journal.
+
 W2 and F27. [Interrupting the room load](../artwork/concepts/coastal-home/2026-12-13-recovery/README.md) now leaves a notice outside the hidden scene, restores keyboard focus when needed and remembers 2D. A canceled request stays quiet.
 
 F3. [The two phone comparisons](../artwork/concepts/looks/2026-12-13-phone/README.md) include the guide at 320 pixels. Check 410 as well as 390 and 420. The menu wrapped there during the first trial. Keep the music playing when checking the heading under the desk.

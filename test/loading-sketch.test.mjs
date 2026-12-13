@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { basename } from "node:path";
+import { spawnSync } from "node:child_process";
 import { deflateSync, gzipSync } from "node:zlib";
 import { resolveRoutine } from "../assets/js/home-scene/routine.mjs";
 import {
@@ -22,6 +24,35 @@ const generator = require("../bin/build_loading_sketch.cjs");
 const MODELS = new URL("../assets/models/home/", import.meta.url);
 const sketch = JSON.parse(readFileSync(new URL("loading-sketch.json", MODELS), "utf8"));
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", MODELS), "utf8"));
+
+test("the sketch checks every view and the coast's focus points before tracing any pixels", () => {
+  const views = ["outside", "study", "entrance"];
+  const focus = { study: { u: 0, v: -0.2 }, entrance: { u: -0.16, v: 0.1 } };
+  const metadata = { width: 8, height: 4, near: 0.05, far: 300, inventory: [] };
+  const files = {
+    readFileSync: (name) => JSON.stringify(basename(name) === "outside.json" ? { ...metadata, focus } : metadata),
+    statSync: () => ({ size: 128 }),
+  };
+  generator.checkPassCache(views, files);
+  delete focus.entrance;
+  files.statSync = (name) => {
+    if (basename(name) === "study-depth.bin") return { size: 124 };
+    if (basename(name) === "entrance-normals.bin") return undefined;
+    return { size: 128 };
+  };
+  assert.throws(
+    () => generator.checkPassCache(views, files),
+    /--capture-only.*--check.*missing entrance focus.*study-depth.bin.*124.*entrance-normals.bin.*no file/s
+  );
+  files.readFileSync = () => "{";
+  assert.throws(() => generator.checkPassCache(views, files), /outside .*study .*entrance .*unreadable metadata/s);
+});
+
+test("the sketch checker cannot silently skip verification in capture-only mode", () => {
+  const run = spawnSync(process.execPath, [require.resolve("../bin/build_loading_sketch.cjs"), "--check", "--capture-only"], { encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /--capture-only cannot be combined with --check/);
+});
 // The coast view's strokes sit in the index; each room's sit in the file the index names.
 const payloadOf = (id) => (sketch.views[id].strokes ? sketch.views[id] : JSON.parse(readFileSync(new URL(sketch.views[id].file, MODELS), "utf8")));
 

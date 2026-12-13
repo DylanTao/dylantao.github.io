@@ -69,6 +69,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 13       | [Just below the fold](../looks/2026-12-13-headings/README.md)                                  | How a heading on the AI profile escaped two checks.                                                              |
 | Dec 13       | [The cup and the mirror](../coastal-home/2026-12-13-reflections/README.md)                     | What can the house stop calculating without changing a reflection or a hand holding a cup?                       |
 | Dec 13       | [When the room won't open](../coastal-home/2026-12-13-recovery/README.md)                      | Where do the explanation and the keyboard go if the 3D scene disappears?                                         |
+| Dec 13       | [Nine drawings for the arrival](../coastal-home/2026-12-13-sketch/README.md)                   | Can the pen include the new planting and send fewer bytes?                                                       |
 | Dec 13       | [A thumb and a song](../looks/2026-12-13-phone/README.md)                                      | Can seven controls fit a small phone and a musician leave a heading legible?                                     |
 
 ## What to keep from a job, where it goes, how it is named
