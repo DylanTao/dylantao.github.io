@@ -55,8 +55,7 @@ export function mountCommitOverview(overview, source) {
     detailPainted = [],
     historyTransform;
   let tableScope = null,
-    resizeFrame = 0,
-    previousWidth = 0;
+    resizeFrame = 0;
   let retargets = 0;
   const rangeLabel = () => (range.startYear === range.endYear ? String(range.startYear) : `${range.startYear}–${range.endYear}`);
   for (const row of history.years) {
@@ -230,6 +229,9 @@ export function mountCommitOverview(overview, source) {
     const box = historyChart.getBoundingClientRect(),
       width = box.width,
       height = box.height;
+    // Wait for space beyond the axes. A hidden chart can report a zero box
+    // while the surrounding page is still being laid out.
+    if (width <= 50 || height <= 39) return;
     const target = historyGeometry(range, width, height);
     const from = historyTransform ?? target.transform;
     historyLayout = target;
@@ -284,6 +286,9 @@ export function mountCommitOverview(overview, source) {
     const box = detailChart.getBoundingClientRect(),
       width = box.width,
       height = box.height;
+    // The narrow calendar splits into two blocks. Allow for both month
+    // labels, the day gutter and the gaps before calculating square sizes.
+    if (width < 120 || height < 90) return;
     const target = view === "daily" ? calendarGeometry(year, width, height, width < 500) : weeklyGeometry(year, width, height);
     const from = detailPainted.length ? detailPainted : target.marks;
     detailLayout = target;
@@ -375,6 +380,7 @@ export function mountCommitOverview(overview, source) {
     return { x: ((event.clientX - box.left) * dimensions.width) / box.width, y: ((event.clientY - box.top) * dimensions.height) / box.height };
   }
   function inspectHistory(event) {
+    if (!historyLayout) return;
     const p = point(event, historyChart);
     // Use the last painted positions, including every interrupted motion frame.
     const plot = historyLayout.plot;
@@ -445,15 +451,21 @@ export function mountCommitOverview(overview, source) {
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) finishMotion();
   }).observe(overview);
-  new ResizeObserver(([entry]) => {
-    if (Math.abs(entry.contentRect.width - previousWidth) < 1) return;
-    previousWidth = entry.contentRect.width;
-    cancelAnimationFrame(resizeFrame);
+  // Either plot can disappear and return at the same width, or change
+  // height independently. Coalesce the notifications into one paint.
+  const resized = new Set();
+  const plots = new ResizeObserver((entries) => {
+    for (const entry of entries) resized.add(entry.target);
+    if (resizeFrame) return;
     resizeFrame = requestAnimationFrame(() => {
-      renderHistory(false);
-      renderDetail(false);
+      resizeFrame = 0;
+      if (resized.has(historyChart)) renderHistory(false);
+      if (resized.has(detailChart)) renderDetail(false);
+      resized.clear();
     });
-  }).observe(historyChart);
+  });
+  plots.observe(historyChart);
+  plots.observe(detailChart);
 
   window.getCommitOverviewEvidence = () => ({
     years: history.years.map((row) => row.year),

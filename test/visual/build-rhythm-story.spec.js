@@ -255,6 +255,42 @@ test("all four themes keep readable chart states and preserve the selected histo
   expect(errors).toEqual([]);
 });
 
+test("a hidden activity plot resumes at its own size without invalid SVG cells", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const url = publicRouteUrl("/github-activity/");
+  const response = await page.request.get(url);
+  expect(response.ok()).toBe(true);
+  const html = (await response.text()).replace(
+    "</head>",
+    '<style id="hold-plots">[data-rhythm-chart],[data-rhythm-detail-chart]{display:none!important}</style></head>'
+  );
+  await page.route(url, (r) => r.fulfill({ contentType: "text/html", body: html }));
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-build-rhythm-overview]")).toHaveAttribute("data-state", "ready");
+  const history = page.locator("[data-rhythm-chart]");
+  const detail = page.locator("[data-rhythm-detail-chart]");
+  await expect(detail.locator("[data-rhythm-slot]")).toHaveCount(0);
+  await page.locator("#hold-plots").evaluate((css) => (css.textContent = "[data-rhythm-detail-chart]{display:none!important}"));
+  await expect.poll(() => history.evaluate((el) => el.viewBox.baseVal.width)).toBeGreaterThan(50);
+  await expect(detail.locator("[data-rhythm-slot]")).toHaveCount(0);
+  await page.locator("#hold-plots").evaluate((css) => css.remove());
+  await expect.poll(() => detail.locator("[data-rhythm-slot]").count()).toBeGreaterThan(360);
+  const height = await detail.evaluate((el) => {
+    const next = Math.ceil(el.getBoundingClientRect().height) + 40;
+    el.style.setProperty("height", next + "px", "important");
+    return next;
+  });
+  await expect.poll(() => detail.evaluate((el) => el.viewBox.baseVal.height)).toBeCloseTo(height, 0);
+  expect(
+    await detail
+      .locator("[data-rhythm-slot]")
+      .evaluateAll((cells) => cells.every((cell) => Number(cell.getAttribute("width")) > 0 && Number(cell.getAttribute("height")) > 0))
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("wide calendars use the full detail width while keeping square dates and one fixed slot", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await page.setViewportSize({ width: 1920, height: 1000 });

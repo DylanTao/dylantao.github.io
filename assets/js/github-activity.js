@@ -138,7 +138,7 @@
   try {
     source = JSON.parse(dataNode.textContent);
     if (!validCodeActivitySource(source)) throw new Error("Invalid source coverage");
-    const { mountCommitOverview } = await import(new URL("build-rhythm-overview.mjs", activityScriptBase));
+    const { mountCommitOverview } = await import(new URL("build-rhythm-overview.mjs?v=plot-resize-20261212", activityScriptBase));
     mountCommitOverview(root.querySelector("[data-build-rhythm-overview]"), source);
     root.dataset.state = "ready";
   } catch {
