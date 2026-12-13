@@ -346,6 +346,7 @@ export function createCoastalHome(container, records, artifacts) {
     sequenceStart = 0,
     sequencePose = null,
     coffeeCup = null,
+    coffeeHand = null,
     liftRig = null,
     liftActive = false,
     gymProps = null,
@@ -358,6 +359,8 @@ export function createCoastalHome(container, records, artifacts) {
     labSession = null,
     worldCompanion,
     actorGoal = null;
+  const coffeePieces = [];
+  const cupTarget = new THREE.Vector3();
   let pointer = null,
     pendingTrainingClick = null,
     followClock = true,
@@ -1132,6 +1135,9 @@ export function createCoastalHome(container, records, artifacts) {
         root.name = `room-${id}`;
         world.add(root);
         root.traverse((o) => {
+          // Collect the authored cup in the room's existing load pass. Before
+          // the kitchen arrives there is nothing to look for in the world.
+          if (o.userData.activityProp === "coffee-cup") coffeePieces.push(o);
           if (o.isMesh && o.name.startsWith("onsen_water")) {
             water = o;
             water.updateWorldMatrix(true, false);
@@ -1661,6 +1667,10 @@ export function createCoastalHome(container, records, artifacts) {
       }
       actor = prepareModel(gltf.scene, { group: receiverForRoom(routine?.room || currentRoom) });
       actor.name = "active-Sirui";
+      coffeeHand = null;
+      actor.traverse((bone) => {
+        if (bone.isBone && bone.name.replaceAll(".", "") === "HandR") coffeeHand = bone;
+      });
       activeGripOffsets = entry.gripWristOffsets;
       footContacts = createFootContacts(actor, config.terrain);
       poolFootContacts = poolVisit ? createFootContacts(actor, poolVisit.terrain) : null;
@@ -1909,7 +1919,7 @@ export function createCoastalHome(container, records, artifacts) {
     lightInstallations?.settle(seconds);
     warmPracticals?.settle(seconds);
     staticLightField?.setPracticalPowers([...warmPracticals.lights.map((light) => light.intensity), ...(lightInstallations?.indirectPowers() || [])]);
-    if (!lightInstallations?.settling && !warmPracticals?.settling) interiorReflections?.bind(lightInstallations?.evidence().levels);
+    if (!lightInstallations?.settling && !warmPracticals?.settling) interiorReflections?.bind(lightInstallations?.levels);
     return true;
   }
   function updateLight() {
@@ -3232,7 +3242,7 @@ export function createCoastalHome(container, records, artifacts) {
     });
     art.apply(world, style);
     configureStaticModelIndices(world, style);
-    interiorReflections?.bind(lightInstallations?.evidence().levels);
+    interiorReflections?.bind(lightInstallations?.levels);
     pacific?.setStyle(style);
     updateLight();
     wardrobe();
@@ -4944,28 +4954,18 @@ export function createCoastalHome(container, records, artifacts) {
     const holdActivityProps = paused && !reduced && Boolean(sequencePose);
     let cupCreated = false;
     // Move the authored cup itself; there is never a second coffee cup in a hand.
-    if (!coffeeCup && config?.equipment?.coffee) {
-      const pieces = [];
-      world.traverse((o) => {
-        if (o.userData.activityProp === "coffee-cup") pieces.push(o);
-      });
-      if (pieces.length) {
-        coffeeCup = new THREE.Group();
-        cupCreated = true;
-        coffeeCup.position.fromArray(config.equipment.coffee.cup);
-        world.add(coffeeCup);
-        world.updateMatrixWorld(true);
-        pieces.forEach((o) => coffeeCup.attach(o));
-      }
+    if (!coffeeCup && coffeePieces.length && config?.equipment?.coffee) {
+      coffeeCup = new THREE.Group();
+      cupCreated = true;
+      coffeeCup.position.fromArray(config.equipment.coffee.cup);
+      world.add(coffeeCup);
+      world.updateMatrixWorld(true);
+      coffeePieces.forEach((piece) => coffeeCup.attach(piece));
+      coffeePieces.length = 0;
     }
     if (coffeeCup && (!holdActivityProps || cupCreated || walking)) {
-      const cupTarget = new THREE.Vector3(...config.equipment.coffee.cup);
-      if (sequencePose?.cup && !walking) {
-        actor.updateMatrixWorld(true);
-        actor.traverse((o) => {
-          if (o.isBone && o.name.replaceAll(".", "") === "HandR") o.getWorldPosition(cupTarget);
-        });
-      }
+      cupTarget.fromArray(config.equipment.coffee.cup);
+      if (sequencePose?.cup && !walking) coffeeHand?.getWorldPosition(cupTarget);
       if (moving) coffeeCup.position.lerp(cupTarget, 1 - Math.exp(-frameDelta * 16));
       else coffeeCup.position.copy(cupTarget);
     }
@@ -5111,12 +5111,7 @@ export function createCoastalHome(container, records, artifacts) {
       withoutContactLighting(finish?.contactLighting, () =>
         pacific?.reflect(camera, !submerged && style === "realistic" && currentRoom === "outside" && labSettings.reflection)
       );
-      interiorReflections?.update(camera, {
-        room: currentRoom,
-        levels: lightInstallations?.evidence().levels,
-        lightKey: JSON.stringify([routine?.dateKey, routine?.minute]),
-        now,
-      });
+      interiorReflections?.update(camera, { room: currentRoom, now });
       const exposureRoom = config?.rooms.find((room) => room.id === currentRoom);
       exposureMeter = exposureMeterPoint(camera.position.toArray(exposurePoint), exposureRoom?.target, {
         firstPerson: Boolean(walkMode?.active || freeLook),
@@ -5800,6 +5795,10 @@ export function createCoastalHome(container, records, artifacts) {
         withoutContact: (draw) => withoutContactLighting(finish?.contactLighting, draw),
         getDynamicRoots: () => (walkPresence?.object.visible ? [walkPresence.object] : [actor, selectedProp].filter(Boolean)),
         getContentVersion: () => `${avatarId}|${elapsed}|${walkPresence?.contentVersion}`,
+        getLighting: () => ({
+          levels: lightInstallations?.levels,
+          lightKey: JSON.stringify([routine?.dateKey, routine?.minute]),
+        }),
       });
       applyTierDetail();
       loadingStage("first-frame", "Preparing the view.");
@@ -6089,11 +6088,7 @@ export function createCoastalHome(container, records, artifacts) {
             withoutContactLighting(finish?.contactLighting, () =>
               pacific?.reflect(camera, style === "realistic" && currentRoom === "outside" && labSettings.reflection)
             );
-            interiorReflections?.update(camera, {
-              room: currentRoom,
-              levels: lightInstallations?.evidence().levels,
-              lightKey: JSON.stringify([routine?.dateKey, routine?.minute]),
-            });
+            interiorReflections?.update(camera, { room: currentRoom });
             walkPresence?.withoutHead(() => {
               if (style === "realistic" && finish) finish.render(camera, currentRoom === "outside" && !animalFocus);
               else renderer.render(scene, camera);

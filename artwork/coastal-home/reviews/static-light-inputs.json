@@ -1,5 +1,5 @@
 {
-  "signature": "73ec52bcf185b5f0f579d36315b0c3dcde078e7e12ecbbce3a24ab1d3e6d07ed",
+  "signature": "b185454b98292f91eacdc705fa98b51bef93f44ef68e1ebae50e4a67dd351f47",
   "inputs": {
     "version": 1,
     "manifestSha256": "f27c341deb8ffafcc35c691bae88dde74779b2d51af5b08febf154f67bbf7657",
@@ -10,13 +10,13 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "390e7fcf423a6964e7311d41725e90d44bdc8a9710cbd3b2002c38c1c7bf5308",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "f62430ec1ab7130bddc3de5598c682a657d3a69057a1f37f14c0f061048e221d",
+      "assets/js/home-scene/controller.mjs": "428c591dff83f4b1b9cfc788595ce8e13eb2fc0efc5db10cb3c48b3a7bc86f47",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "5a222eba1a633df1ec79715f3d342dd12e16b8758510716edc74f0420d229c20",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",
       "assets/js/home-scene/gym-props.mjs": "3ed58a605f769c72210ef695a4f1d2a4ac9d00116a41f564fb497bc772abedca",
       "assets/js/home-scene/interior-exposure.mjs": "ebcade3636e753488802fcb755ed3bbe652a878f71f88fda59a44ff15f2a012b",
-      "assets/js/home-scene/interior-reflections.mjs": "d24b2f8249d955bde81c476334037466c02335fef66ba06cb7be4f81b623c27d",
+      "assets/js/home-scene/interior-reflections.mjs": "acb049575c604df7e7c960d87cd58b6817a8b30801d4530a88f38664c77ef14d",
       "assets/js/home-scene/light-installations.mjs": "944037079caf94645de60eacf63f80d15bed3cae90d83665ed7449815567fb00",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
       "assets/js/home-scene/materials.mjs": "f822225c14749f0855029ecbcf7486e945b03bc9ec03ec73f93b8f8e1be3a7a0",

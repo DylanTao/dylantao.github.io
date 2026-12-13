@@ -5,7 +5,7 @@ import { createInteriorReflections, mirrorPlane, reflectInteriorCamera } from ".
 
 const close = (actual, expected, epsilon = 1e-6) => assert.ok(Math.abs(actual - expected) < epsilon, `${actual} vs ${expected}`);
 
-function fixture(compact = false) {
+function fixture(compact = false, getLighting) {
   const scene = new THREE.Scene(),
     world = new THREE.Group(),
     shell = new THREE.Group(),
@@ -95,6 +95,7 @@ function fixture(compact = false) {
     compact,
     getDynamicRoots: () => dynamicRoots,
     getContentVersion: () => contentVersion,
+    getLighting,
     withoutContact: (draw) => {
       withoutContact++;
       return draw();
@@ -293,6 +294,34 @@ test("posed content refreshes behind a still camera at 15 Hz and freezes with it
   assert.equal(f.reflections.update(f.camera, { room: "bath-living", now: 2100 }), true, "leaving actors invalidate their previous pixels");
   f.advanceContent();
   assert.equal(f.reflections.update(f.camera, { room: "bath-living", now: 2200 }), false, "unseen content does not recapture an empty room");
+  f.reflections.dispose();
+});
+
+test("only visible reflections sample the lamps, and a change refreshes the very next frame", () => {
+  let reads = 0;
+  let power = 0.16;
+  let minute = 900;
+  const f = fixture(false, () => {
+    reads++;
+    return { levels: { "room:bath-living": power }, lightKey: String(minute) };
+  });
+  const update = (room, now) => f.reflections.update(f.camera, { room, now });
+  for (let i = 0; i < 60; i++) assert.equal(update("study", i), false);
+  f.roots.get("bath-living").visible = false;
+  assert.equal(update("bath-living", 60), false);
+  f.roots.get("bath-living").visible = true;
+  f.camera.lookAt(0, 1.6, 4.6);
+  assert.equal(update("bath-living", 61), false);
+  assert.equal(reads, 0);
+  f.camera.lookAt(-8.179, 1.67, 3.65);
+  assert.equal(update("bath-living", 62), true);
+  assert.equal(update("bath-living", 63), false);
+  power = 0.5;
+  assert.equal(update("bath-living", 64), true);
+  minute++;
+  assert.equal(update("bath-living", 65), true);
+  assert.equal(reads, 4);
+  assert.equal(f.draws.length, 3);
   f.reflections.dispose();
 });
 

@@ -1,0 +1,62 @@
+[
+  {
+    "file": "bath-living-day.png",
+    "pixels": 251790,
+    "changed": 34109,
+    "largestDelta": 9,
+    "meanRGBDelta": 0.15662390616519056,
+    "visualTestRatio": 0,
+    "before": "9689f9245bf78877bc23cbbf6a7b319b6213102aeeb1eb207cb99729ac9b38b6",
+    "after": "b731dedd2c81dcd31d4874a45b20730dd1510397d4d7ae8dcaca0b5560aae587"
+  },
+  {
+    "file": "bath-living-night.png",
+    "pixels": 251790,
+    "changed": 0,
+    "largestDelta": 0,
+    "meanRGBDelta": 0,
+    "visualTestRatio": 0,
+    "before": "7808452e85074210b5f7298b4f0bb471fad44f5aa7bee5f51c15726581cedf62",
+    "after": "7808452e85074210b5f7298b4f0bb471fad44f5aa7bee5f51c15726581cedf62"
+  },
+  {
+    "file": "bath-bedroom-day.png",
+    "pixels": 251790,
+    "changed": 0,
+    "largestDelta": 0,
+    "meanRGBDelta": 0,
+    "visualTestRatio": 0,
+    "before": "f196af6e830b16907128a0d05e6bdca3a51165c8c4829636b8e57243d21b2f8b",
+    "after": "f196af6e830b16907128a0d05e6bdca3a51165c8c4829636b8e57243d21b2f8b"
+  },
+  {
+    "file": "bath-bedroom-night.png",
+    "pixels": 251790,
+    "changed": 0,
+    "largestDelta": 0,
+    "meanRGBDelta": 0,
+    "visualTestRatio": 0,
+    "before": "1ce18d5d3c141e82c15e3eace6acde0da639d6988cb494b2f99f44dbde053eba",
+    "after": "1ce18d5d3c141e82c15e3eace6acde0da639d6988cb494b2f99f44dbde053eba"
+  },
+  {
+    "file": "before-pause.png",
+    "pixels": 251790,
+    "changed": 0,
+    "largestDelta": 0,
+    "meanRGBDelta": 0,
+    "visualTestRatio": 0,
+    "before": "73089442950a68f0590c12a22ecc34d947858dc746f799dcc0da52c671f1b215",
+    "after": "73089442950a68f0590c12a22ecc34d947858dc746f799dcc0da52c671f1b215"
+  },
+  {
+    "file": "paused.png",
+    "pixels": 251790,
+    "changed": 0,
+    "largestDelta": 0,
+    "meanRGBDelta": 0,
+    "visualTestRatio": 0,
+    "before": "73089442950a68f0590c12a22ecc34d947858dc746f799dcc0da52c671f1b215",
+    "after": "73089442950a68f0590c12a22ecc34d947858dc746f799dcc0da52c671f1b215"
+  }
+]

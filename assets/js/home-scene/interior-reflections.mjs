@@ -93,6 +93,7 @@ export function createInteriorReflections({
   compact = false,
   getDynamicRoots = () => [],
   getContentVersion = () => 0,
+  getLighting,
   withoutContact = (draw) => draw(),
 }) {
   const ownSize = compact ? 128 : 256;
@@ -256,8 +257,11 @@ export function createInteriorReflections({
     };
   }
 
-  function bind(levels) {
+  function rememberLevels(levels) {
     if (levels) latestLevels = JSON.stringify(Object.entries(levels).sort(([a], [b]) => a.localeCompare(b)));
+  }
+  function bind(levels) {
+    rememberLevels(levels);
     for (const { material } of materialBindings) material.envMapIntensity = 0;
   }
   function clearReflection() {
@@ -326,7 +330,11 @@ export function createInteriorReflections({
     const position = camera.getWorldPosition(new THREE.Vector3());
     const rotation = camera.getWorldQuaternion(new THREE.Quaternion());
     const projection = camera.projectionMatrix.elements;
-    const light = `${latestLevels}|${lightKey}`;
+    // Only a visible mirror needs to compare its light with the last capture.
+    // Keep explicit binds live while a room is hidden or the camera turns away.
+    const lighting = getLighting?.();
+    rememberLevels(lighting?.levels);
+    const light = `${latestLevels}|${lighting?.lightKey ?? lightKey}`;
     const projectionChanged = !lastPose || projection.some((value, i) => Math.abs(value - lastPose.projection[i]) > 1e-6);
     const shift = lastPose ? position.distanceTo(lastPose.position) : Infinity;
     const turn = lastPose ? rotation.angleTo(lastPose.rotation) : Infinity;

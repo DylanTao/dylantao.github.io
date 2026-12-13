@@ -67,6 +67,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 12       | [The scrub above the entrance](../coastal-home/2026-12-12-clifftop/README.md)                  | The same late afternoon walk before and after the leaf tips break up the outline.                                |
 | Dec 13       | [A search you can leave](../looks/2026-12-13-search/README.md)                                 | Which key gets me back to the sentence I was reading?                                                            |
 | Dec 13       | [Just below the fold](../looks/2026-12-13-headings/README.md)                                  | How a heading on the AI profile escaped two checks.                                                              |
+| Dec 13       | [The cup and the mirror](../coastal-home/2026-12-13-reflections/README.md)                     | What can the house stop calculating without changing a reflection or a hand holding a cup?                       |
 
 ## What to keep from a job, where it goes, how it is named
 

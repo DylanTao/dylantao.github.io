@@ -122,6 +122,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
+**December 13, Windows laptop.** [The cup and the mirror](../artwork/concepts/coastal-home/2026-12-13-reflections/README.md). A frame no longer requests the whole lighting report to get the lamp levels. Only a mirror in view asks for them. The kitchen load finds the three parts of the cup. The animation no longer searches the whole house while the kitchen is absent. Six matched captures, five pixel-identical, the other with a mean absolute channel difference of 0.157 out of 255. Still open for the walk and Whole home. No frame rate claim from this run.
+
 "seem to be siome perfoamnce issue even on my 3080ti gpu pc ... optmized at all level of hardsware".
 
 - The numbers above are the baseline. Suspects, none yet confirmed: three's transmission pass redraws the opaque scene whenever a transmissive material is in view (the rill's water in `arrival-rill.mjs` has transmission 0.88; glass); every streamed detail file is visible at once while walking; thousands of small static meshes that share a few materials; `syncCutaway` walks the whole world every frame; a search for the coffee cup every frame; full screen asks for 8.3 megapixels at density 2 (`resolution.mjs`); the haze marches up to 48 steps (`haze.mjs`); each drawn look adds a second scene pass.
