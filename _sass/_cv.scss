@@ -183,20 +183,6 @@ a.btncv:focus-visible {
   }
 }
 
-@media (min-width: 1600px) {
-  .toc-layout-cv.toc-layout-left {
-    margin-left: -3rem;
-    column-gap: 5.5rem;
-  }
-}
-
-@media (min-width: 1920px) {
-  .toc-layout-cv.toc-layout-left {
-    margin-left: -4rem;
-    column-gap: 6.5rem;
-  }
-}
-
 .cv {
   max-width: 68rem;
 

@@ -297,7 +297,7 @@ hci-spooder-man:
     - "The serious rejection record stays one click away from the joke."
 
 context-aware-encoding:
-  teaser_alt: A question about a library follows the hours branch to the Friday entry and its 6 pm closing time.
+  teaser_alt: Diagram of a tree-of-thoughts context encoding pipeline routing document passages into a language model beside a phone mockup
   accents:
     morning: "#a2b6e5"
     noon: "#7f9ed8"
@@ -308,7 +308,7 @@ context-aware-encoding:
     - "An exception buried in a passage can change the answer."
 
 graphhscn:
-  teaser_alt: A message crosses three edges from A to B through two virtual nodes, drawn as diamonds.
+  teaser_alt: Graph neural network architecture diagram with clustered node groups linked by multi-scale edges
   accents:
     morning: "#ebd1ad"
     noon: "#a8cfda"

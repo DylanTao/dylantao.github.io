@@ -426,6 +426,12 @@
             <span>{{ project_cta_label }}</span>
             {% include icon.liquid name=project_cta_icon %}
           </a>
+          {% if project_file_slug == 'house-in-the-cliff' %}
+            <a class="project-card-action-link project-card-secondary-link" href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">
+              <span>Architecture &amp; graphics book</span>
+              {% include icon.liquid name='arrow-right' %}
+            </a>
+          {% endif %}
           {% if project.github %}
             <a
               class="project-card-action-link project-card-secondary-link"

@@ -4,8 +4,8 @@ require "date"
 
 # The public roadmap at /roadmap/, read from docs/todo.md at every build (December 11, 2026).
 #
-# Sirui asked for the to-do list on the site itself, "lively updated": what is ongoing, what would need a newer
-# model, and what each model is doing now. docs/todo.md is already the one list that every model keeps current
+# Sirui asked for the to-do list on the site itself, "lively updated". An explicit backlog entry names the
+# condition for another pass. docs/todo.md is already the one list that every model keeps current
 # (AGENTS.md), so this reads it when the site is built instead of keeping a second copy. The deploy builds the
 # site on every push that changes the list and once a day, so the page follows the list. It takes only the
 # parts of the list that have a fixed form:
@@ -33,6 +33,7 @@ module SiruiSite
     NAME_COLUMNS = /\A(?:what he saw|what was found|the question|what|item name)\z/i.freeze
 
     STATUS_AT_START = [
+      ["backlog", /\Abacklog\b/i],
       ["parked", /\A(?:not doing|parked|replaced by|dropped)\b/i],
       ["done", /\A(?:done|merged|fixed|answered|closed|shipped|recorded|built|live on main|on main|in main|(?:both|all) (?:\w+ )?(?:done|merged))\b/i],
       ["doing", /\A(?:partly|partially|begun|first pass|in progress|being built|running|started|(?:a )?standing|ongoing|round \w+ (?:is )?(?:on main|merged))\b/i],
@@ -52,18 +53,17 @@ module SiruiSite
     BARE_STATE = /\A(?:open|not started|not built|later|done|merged|standing|in progress|partly|begun|to-?do)\z/i.freeze
 
     STATUS_LABELS = {
-      "done" => "Done",
       "doing" => "In progress",
-      "waiting" => "For Sirui",
       "open" => "Open",
-      "parked" => "Parked",
+      "waiting" => "For Sirui",
+      "backlog" => "Backlog",
       "noted" => "Noted",
+      "parked" => "Parked",
+      "done" => "Done",
     }.freeze
     STATUSES = STATUS_LABELS.keys.freeze
     # The same states inside a count: "9 done · 4 in progress · 1 for Sirui".
     COUNT_WORDS = STATUS_LABELS.to_h { |status, label| [status, status == "waiting" ? label.sub(/\AFor/, "for") : label.downcase] }.freeze
-    # Rungs from this number up are written for a stronger model than today's.
-    STRONGER_RUNG = 3
 
     module_function
 
@@ -239,9 +239,17 @@ module SiruiSite
       result["ladder"] = read_ladder(lines, headings)
       result["streams"] = read_streams(lines, headings)
       result["lists"].reject! { |list| list["items"].empty? }
-      result["lists"].each { |list| list["counts"] = counts(list["items"].map { |item| item["status"] }) }
+      # One filter and one denominator for the original lists, audit findings and ladder.
+      result["groups"] = result["lists"] + Array(result.dig("ladder", "rungs"))
+      result["groups"].each do |group|
+        group["counts"] = counts(group["items"].map { |item| item["status"] })
+        group["heading"] = titles.dig("groups", group["anchor"]) || group["title"] || "Rung #{group['number']} · #{group['name'].capitalize}"
+      end
       result["totals"] = totals(result)
+      result["filters"] = result["totals"]["all"].reject { |_, count| count.zero? }
+      result["filters"]["all"] = result["totals"]["all"].values.sum
       result["labels"] = STATUS_LABELS.dup
+      result["labels"]["all"] = "All"
       result["count_words"] = COUNT_WORDS.dup
       result
     end
@@ -319,7 +327,7 @@ module SiruiSite
           else
             sentence(state, 160)
           end
-        detail = capital(sentence(state, 200))
+        detail = capital(sentence(plain(state).sub(/\ABacklog\.\s*/i, ""), 200))
         detail = nil if detail.empty? || detail.match?(BARE_STATE) || detail.casecmp?(name)
         list["items"] << {
           "id" => id,
@@ -359,10 +367,14 @@ module SiruiSite
           body.each do |text|
             if (item = text.match(/\A- \[( |x|X)\] \*\*(Y\d+)\.\s+(.+?)\*\*(.*)\z/))
               machine = item[4][/_Machine:\s*(.+?)\._/, 1]
+              revisit = item[4][/_Backlog\.\s+(.+?)\._/, 1]
+              status = item[1].casecmp?("x") ? "done" : "open"
+              status = "backlog" if revisit && status == "open"
               items << {
                 "id" => item[2],
                 "title" => plain(item[3]).sub(/[.,:;]+\z/, ""),
-                "status" => item[1].casecmp?("x") ? "done" : "open",
+                "status" => status,
+                "detail" => status == "backlog" ? plain(revisit) : nil,
                 "machine" => machine ? plain(machine) : nil,
                 "result" => nil,
               }
@@ -371,14 +383,16 @@ module SiruiSite
               items.last["status"] = "doing" if items.last["status"] == "open" && items.last["result"].match?(STEP_BEGUN)
             end
           end
-          items.each { |item| item["label"] = STATUS_LABELS.fetch(item["status"]) }
+          items.each do |item|
+            item["label"] = STATUS_LABELS.fetch(item["status"])
+            item["detail"] ||= item["result"]
+          end
           number = match[1].to_i
           {
             "number" => number,
             "name" => match[2].to_s.strip,
             "anchor" => rung["anchor"],
             "note" => note ? sentence(note, 200) : nil,
-            "stronger" => number >= STRONGER_RUNG,
             "items" => items,
             "done" => items.count { |item| item["status"] == "done" },
             "total" => items.length,
@@ -434,7 +448,6 @@ module SiruiSite
 
     def totals(result)
       ladder_items = result["ladder"] ? result["ladder"]["rungs"].flat_map { |rung| rung["items"] } : []
-      stronger = result["ladder"] ? result["ladder"]["rungs"].select { |rung| rung["stronger"] } : []
       list_items = result["lists"].flat_map { |list| list["items"] }
       all = counts(list_items.map { |item| item["status"] } + ladder_items.map { |item| item["status"] })
       {
@@ -442,7 +455,6 @@ module SiruiSite
         "list" => counts(list_items.map { |item| item["status"] }),
         "ladder" => counts(ladder_items.map { |item| item["status"] }),
         "ladder_open" => ladder_items.count { |item| item["status"] != "done" },
-        "stronger_model" => stronger.sum { |rung| rung["items"].count { |item| item["status"] != "done" } },
         "streams" => result["streams"].length,
         "streams_open" => result["streams"].count { |stream| !stream["complete"] },
         "stream_steps_open" => result["streams"].sum { |stream| stream["total"] - stream["done"] },

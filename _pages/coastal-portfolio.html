@@ -12,35 +12,56 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>{{ page.title }} · Sirui Tao</title>
     <meta name="description" content="{{ page.description | escape }}" />
-    <meta name="theme-color" content="#192d2e" />
+    <meta name="theme-color" content="#e5e5df" />
     <link rel="canonical" href="{{ page.url | absolute_url }}" />
     <link rel="stylesheet" href="{{ '/assets/css/coastal-book.css' | relative_url | bust_file_cache }}" />
     <script type="module" src="{{ '/assets/js/coastal-book.js' | relative_url | bust_file_cache }}"></script>
   </head>
   <body>
     <header class="tools">
-      <a class="back" data-leave href="{{ '/projects/' | relative_url }}"><span aria-hidden="true">←</span> <span data-back-label>Crafts</span></a>
-      <span class="signature">Sirui Tao <i>/</i> Selected work</span>
+      <a class="back" data-leave href="{{ '/projects/house-in-the-cliff/' | relative_url }}" aria-label="Back to project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg><span data-back-label>Project</span>
+      </a>
+      <nav class="controls" aria-label="Turn the pages" hidden>
+        <a href="#contents" class="index-link" aria-label="Contents" title="Contents">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12" /></svg>
+          <span>Contents</span>
+        </a>
+        <button type="button" data-step="-1" aria-keyshortcuts="ArrowLeft" aria-label="Previous spread" title="Previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <span class="pages" aria-hidden="true"></span>
+        <span class="announcement" role="status"></span>
+        <button type="button" data-step="1" aria-keyshortcuts="ArrowRight" aria-label="Next spread" title="Next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </nav>
       <div class="tools-actions">
-        <button type="button" data-print hidden>Print</button>
-        <button type="button" data-full hidden aria-pressed="false">Full screen</button>
+        <output data-print-status aria-live="polite"></output>
+        <button type="button" data-print hidden aria-label="Print" title="Print">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zm11-2h1" /></svg>
+        </button>
+        <button type="button" data-full hidden aria-pressed="false" aria-label="Full screen" title="Full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></svg>
+        </button>
       </div>
     </header>
     <main id="folio" aria-label="Coastal house portfolio">
       <section class="spread opening" id="contents" aria-labelledby="book-title">
         <div class="leaf cover">
-          <div class="cover-image"></div>
+          <div class="cover-image" aria-hidden="true"></div>
           <div class="cover-type">
-            <p class="running"><span>La Jolla</span><span>California &nbsp; / &nbsp; 2026</span></p>
+            <p class="running"><span>Sirui Tao</span><span>La Jolla &nbsp; / &nbsp; 2026</span></p>
             <h1 id="book-title">The house<br /><em>in the cliff</em></h1>
-            <p class="byline">Sirui Tao</p>
           </div>
-          <p class="credit">Concept study &nbsp; / &nbsp; AI-assisted illustration</p>
+          <p class="credit">Coast study &nbsp; · &nbsp; AI-assisted illustration</p>
         </div>
         <div class="leaf index">
-          <div class="running"><span>Portfolio</span><span>01</span></div>
+          <div class="running"><span>Architecture &amp; graphics</span><span>01</span></div>
           <h2>Contents</h2>
-          <p class="intro">A house inside a homepage. Enter through the rooms, or follow the light.</p>
+          <p class="intro">
+            I built a house inside my homepage. The first drawings ask where the rooms fit. The second half follows the light through them.
+          </p>
           <nav aria-label="Contents">
             {% assign chapters = site.data.coastal_portfolio | group_by: "section" %} {% assign folio_number = 0 %} {% for chapter in chapters %}
             <div>
@@ -54,12 +75,16 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
         </div>
       </section>
       {% for plate in site.data.coastal_portfolio %} {% assign number = forloop.index | times: 2 %}
-      <section class="spread chapter{% if plate.panorama %} panorama{% endif %}" id="{{ plate.key }}" aria-labelledby="chapter-{{ plate.key }}">
+      <section
+        class="spread chapter{% if plate.panorama %} panorama{% endif %}{% if plate.layout %} {{ plate.layout }}{% endif %}"
+        id="{{ plate.key }}"
+        aria-labelledby="chapter-{{ plate.key }}"
+      >
         <div class="leaf recto recto-{{ plate.key }}">
           <div class="running"><span>{{ plate.section }}</span><span>{{ number | prepend: '0' | slice: -2, 2 }}</span></div>
           <h2 id="chapter-{{ plate.key }}">{{ plate.title }}</h2>
           <p>{{ plate.text }}</p>
-          <figure>
+          <figure class="{{ plate.frame }}">
             <img loading="lazy" decoding="async" src="{{ plate.image | prepend: '/assets/img/' | relative_url }}" alt="{{ plate.alt | escape }}" />
             <figcaption>{{ plate.caption }}</figcaption>
           </figure>
@@ -71,7 +96,7 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
             <img loading="lazy" decoding="async" src="{{ plate.image | prepend: '/assets/img/' | relative_url }}" alt="" />
           </figure>
           {% else %}
-          <figure>
+          <figure class="{{ plate.facing_frame }}">
             <img
               loading="lazy"
               decoding="async"
@@ -82,9 +107,11 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
           {% endif %}
           <h3>{{ plate.note }}</h3>
           <p>{{ plate.detail }}</p>
-          <a class="source" href="{% if plate.source contains '://' %}{{ plate.source }}{% else %}{{ plate.source | relative_url }}{% endif %}"
+          {% if plate.source %}<a
+            class="source"
+            href="{% if plate.source contains '://' %}{{ plate.source }}{% else %}{{ plate.source | relative_url }}{% endif %}"
             >{{ plate.link }} <span aria-hidden="true">↗</span></a
-          >
+          >{% endif %}
         </div>
       </section>
       {% endfor %}
@@ -93,21 +120,15 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
       <div class="drawing-tools">
         <span id="drawing-title"></span>
         <button type="button" data-detail>Enlarge</button>
-        <button type="button" data-dismiss autofocus>Close</button>
+        <button type="button" data-full hidden aria-label="Full screen" aria-pressed="false" title="Full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></svg>
+        </button>
+        <button type="button" data-dismiss autofocus aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
+        </button>
       </div>
       <div class="drawing-paper" tabindex="0" role="region" aria-label="Drawing"></div>
     </dialog>
     <nav data-thumb-index aria-label="Jump to a spread" hidden></nav>
-    <nav class="controls" aria-label="Turn the pages" hidden>
-      <button type="button" data-step="-1" aria-keyshortcuts="ArrowLeft" aria-label="Previous spread">
-        <span aria-hidden="true">←</span> <span class="word">Previous</span>
-      </button>
-      <a href="#contents" class="index-link">Contents</a>
-      <span class="pages" aria-hidden="true"></span>
-      <span class="announcement" role="status"></span>
-      <button type="button" data-step="1" aria-keyshortcuts="ArrowRight" aria-label="Next spread">
-        <span class="word">Next</span> <span aria-hidden="true">→</span>
-      </button>
-    </nav>
   </body>
 </html>

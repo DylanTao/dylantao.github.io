@@ -8,7 +8,7 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
   const controls = document.querySelector(".controls");
   const previous = controls.querySelector('[data-step="-1"]');
   const next = controls.querySelector('[data-step="1"]');
-  const fullscreen = document.querySelector("[data-full]");
+  const fullscreen = document.querySelectorAll("[data-full]");
   const print = document.querySelector("[data-print]");
   const drawing = document.querySelector("#drawing");
   const leave = document.querySelector("[data-leave]");
@@ -57,32 +57,79 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     for (const el of copy.querySelectorAll("[id]")) el.removeAttribute("id");
     return copy;
   }
+  // Treat the sheet as narrow, joined strips. Their angles follow the spine
+  // with a slight delay towards the fore edge. Both sides share each hinge.
+  // Precompute the arc once so layout is out of the animation loop.
   function turn(old, current, forward) {
     if (reduce.matches || !book.animate) return;
     if (narrow.matches) {
       current.animate(
         [
-          { opacity: 0.55, transform: `translateX(${forward ? 10 : -10}px)` },
+          { opacity: 0.72, transform: `translateX(${forward ? 12 : -12}px)` },
           { opacity: 1, transform: "none" },
         ],
-        { duration: 180, easing: "ease-out" }
+        { duration: 210, easing: "ease-out" }
       );
       return;
     }
-    // The old page stays underneath until the reverse face reaches the binding.
+    const width = current.getBoundingClientRect().width / 2;
     const layer = document.createElement("div");
     layer.className = "turn";
     layer.setAttribute("aria-hidden", "true");
     layer.inert = true;
-    const face = leaf(old, !forward, true),
-      back = leaf(current, forward, true);
-    layer.append(leaf(old, forward, false), face, back);
+    layer.append(leaf(old, forward, false));
+    const count = navigator.deviceMemory <= 4 ? 4 : 8;
+    const direction = forward ? 1 : -1;
+    const stripWidth = width / count;
+    const options = { duration: 720, easing: "cubic-bezier(.33,.05,.23,1)", fill: "both" };
+    const frames = Array.from({ length: count }, () => [[], []]);
+    for (let frame = 0; frame <= 32; frame++) {
+      const t = frame / 32;
+      let x = 0,
+        z = 0;
+      for (let band = 0; band < count; band++) {
+        const u = (band + 0.5) / count;
+        const angle = Math.PI * t + (0.5 - u) * 0.83 * Math.sin(Math.PI * t);
+        for (const back of [0, 1]) {
+          const rotate = -direction * angle + Math.PI * back;
+          frames[band][back].push({
+            transform: `translate3d(${x}px,0,${z}px) rotateY(${rotate}rad)`,
+          });
+        }
+        x += direction * stripWidth * Math.cos(angle);
+        z += stripWidth * Math.sin(angle);
+      }
+    }
+    const strips = [];
+    for (let band = 0; band < count; band++) {
+      for (const back of [0, 1]) {
+        const left = back ? forward : !forward;
+        const edge = left ? "right" : "left";
+        const holder = document.createElement("div");
+        holder.className = "strip " + edge;
+        holder.style.width = stripWidth + (band === count - 1 ? 0 : 0.65) + "px";
+        const page = leaf(back ? current : old, left, true);
+        page.style.width = width + "px";
+        page.style[edge] = -band * stripWidth + "px";
+        holder.append(page);
+        layer.append(holder);
+        strips.push([holder, frames[band][back]]);
+      }
+    }
+    const shadow = document.createElement("div");
+    shadow.className = "shadow";
+    layer.append(shadow);
     book.append(layer);
     turning = layer;
-    const direction = forward ? -1 : 1;
-    const options = { duration: 590, easing: "cubic-bezier(.3,.05,.25,1)", fill: "both" };
-    face.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${direction * 180}deg)` }], options);
-    const finish = back.animate([{ transform: `rotateY(${-direction * 180}deg)` }, { transform: "rotateY(0deg)" }], options);
+    for (const [strip, keys] of strips) strip.animate(keys, options);
+    const finish = shadow.animate(
+      [
+        { opacity: 0, transform: `translateX(${direction * 50}%)` },
+        { opacity: 1, transform: "translateX(0)" },
+        { opacity: 0, transform: `translateX(${-direction * 50}%)` },
+      ],
+      options
+    );
     finish.onfinish = () => {
       if (turning === layer) cancel();
     };
@@ -112,10 +159,21 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     const active = single ? current.children[Number(right)] : current;
     const title = active.querySelector("h1,h2,h3");
     for (const img of active.querySelectorAll("img")) img.loading = "eager";
+    // Warm just the next leaf. A fast turn should already have something to reveal.
+    if (!navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType || "")) {
+      const upcoming = single && !second ? current.children[1] : spreads[index + 1];
+      const first = upcoming?.querySelector("img");
+      if (first) {
+        first.fetchPriority = "low";
+        first.loading = "eager";
+      }
+    }
     previous.disabled = firstPage;
     next.disabled = finalPage;
     const number = index * 2 + Number(right);
-    controls.querySelector(".pages").textContent = single ? pageNumber(number) : pageNumber(number) + " / " + pageNumber(number + 1);
+    controls.querySelector(".pages").textContent = narrow.matches
+      ? pageNumber(Math.max(1, number)) + " / " + pageNumber(last * 2 + 1)
+      : pageNumber(index + 1) + " / " + pageNumber(spreads.length);
     controls.querySelector(".announcement").textContent =
       (single ? `Page ${number}.` : `Spread ${index + 1} of ${spreads.length}.`) + " " + title.innerText;
     rail.update();
@@ -141,7 +199,7 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
   controls.hidden = print.hidden = false;
   openAddress(location.hash, false);
   document.addEventListener("click", (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+    if (drawing.open || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
     const step = e.target.closest("[data-step]");
     const link = e.target.closest('a[href^="#"]');
     if (step) stepBy(Number(step.dataset.step));
@@ -160,34 +218,44 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     else return;
     e.preventDefault();
   });
-  // Use the same drawing as the printed leaf. In particular the two visible
-  // halves of the section open a single, uncut SVG with its original labels.
+  // Keep a plate in the book. The figure's real asset is also the zoom source.
   if (drawing.showModal) {
     const paper = drawing.querySelector(".drawing-paper");
     const detail = drawing.querySelector("[data-detail]");
-    const size = (enlarge) => {
+    let opener, drag, moved;
+    function size(enlarge, point) {
+      const img = paper.querySelector("img");
+      if (!img) return;
+      const before = img.getBoundingClientRect();
+      const fx = point ? (point.clientX - before.left) / before.width : 0.5;
+      const fy = point ? (point.clientY - before.top) / before.height : 0.5;
       paper.classList.toggle("detail", enlarge);
       detail.textContent = enlarge ? "Fit" : "Enlarge";
-      paper.scrollTo((paper.scrollWidth - paper.clientWidth) / 2, (paper.scrollHeight - paper.clientHeight) / 2);
-    };
-    for (const figure of book.querySelectorAll("#stair figure, #plans figure, #section figure")) {
+      detail.setAttribute("aria-pressed", String(enlarge));
+      paper.scrollTo(img.offsetWidth * fx - paper.clientWidth / 2, img.offsetHeight * fy - paper.clientHeight / 2);
+    }
+    for (const figure of book.querySelectorAll(".chapter figure")) {
       const spread = figure.closest(".spread");
       const source = spread.classList.contains("panorama") ? spread.querySelector("img") : figure.querySelector("img");
       const title = figure.querySelector("figcaption")?.textContent || figure.closest(".leaf").querySelector("h3").textContent;
       const trigger = document.createElement("button");
       trigger.type = "button";
       trigger.className = "inspect";
-      trigger.setAttribute("aria-label", "Enlarge " + title);
+      trigger.setAttribute("aria-label", "View full size · " + title);
       trigger.setAttribute("aria-haspopup", "dialog");
       if (figure.hasAttribute("aria-hidden")) trigger.tabIndex = -1;
+      trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10V5h5m4 0h5v5M5 14v5h5m9-5v5h-5"/></svg>';
       trigger.addEventListener("click", () => {
         cancel();
+        opener = trigger;
         const img = source.cloneNode();
         img.loading = "eager";
+        img.draggable = false;
+        if (figure.matches(".scene,.lamp")) img.classList.add("scene-frame");
         paper.replaceChildren(img);
         drawing.querySelector("#drawing-title").textContent = title;
         drawing.showModal();
-        size(narrow.matches);
+        size(false);
       });
       figure.append(trigger);
     }
@@ -195,8 +263,30 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
       size(!paper.classList.contains("detail"));
       paper.focus();
     });
+    paper.addEventListener("pointerdown", (event) => {
+      moved = false;
+      if (!paper.classList.contains("detail") || event.pointerType !== "mouse" || event.button) return;
+      drag = { x: event.clientX, y: event.clientY, left: paper.scrollLeft, top: paper.scrollTop };
+      paper.setPointerCapture(event.pointerId);
+    });
+    paper.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x,
+        dy = event.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      if (moved) paper.scrollTo(drag.left - dx, drag.top - dy);
+    });
+    paper.addEventListener("lostpointercapture", () => {
+      drag = null;
+    });
+    paper.addEventListener("click", (e) => {
+      if (!moved) size(!paper.classList.contains("detail"), e);
+    });
     drawing.querySelector("[data-dismiss]").addEventListener("click", () => drawing.close());
-    drawing.addEventListener("close", () => paper.replaceChildren());
+    drawing.addEventListener("close", () => {
+      paper.replaceChildren();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    });
   }
   book.addEventListener(
     "touchstart",
@@ -215,9 +305,12 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
       const dx = e.changedTouches[0].clientX - touch.clientX;
       const dy = e.changedTouches[0].clientY - touch.clientY;
       touch = null;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2 && !getSelection()?.toString()) stepBy(Math.sign(-dx));
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2 && !getSelection()?.toString()) {
+        if (e.cancelable) e.preventDefault();
+        stepBy(Math.sign(-dx));
+      }
     },
-    { passive: true }
+    { passive: false }
   );
   // A reader can print straight from a deep link. A hidden spread has no
   // intersection with the viewport, so its lazy images may still be waiting.
@@ -229,31 +322,51 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
   }
   print.addEventListener("click", async () => {
     print.disabled = true;
-    print.textContent = "Preparing…";
+    print.setAttribute("aria-busy", "true");
+    const status = document.querySelector("[data-print-status]");
+    const plates = preparePrint();
+    let ready = 0;
+    status.textContent = "Preparing print…";
     try {
-      await Promise.allSettled(preparePrint().map((plate) => plate.decode()));
+      const results = await Promise.allSettled(
+        plates.map(async (plate) => {
+          await plate.decode();
+          status.textContent = `Preparing print · ${++ready} / ${plates.length}`;
+        })
+      );
+      if (results.some((result) => result.status === "rejected")) {
+        status.textContent = "Some pictures could not load. Reload before printing.";
+        return;
+      }
+      status.textContent = "";
       window.print();
     } finally {
       print.disabled = false;
-      print.textContent = "Print";
+      print.removeAttribute("aria-busy");
     }
   });
   if (document.fullscreenEnabled) {
-    fullscreen.hidden = false;
-    fullscreen.addEventListener("click", async () => {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
-      } catch {
-        fullscreen.hidden = true;
-      }
-    });
+    for (const control of fullscreen) {
+      control.hidden = false;
+      control.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          control.hidden = true;
+        }
+      });
+    }
     document.addEventListener("fullscreenchange", () => {
       const full = !!document.fullscreenElement;
-      fullscreen.textContent = full ? "Exit full screen" : "Full screen";
-      fullscreen.setAttribute("aria-pressed", String(full));
+      for (const control of fullscreen) {
+        control.title = full ? "Exit full screen" : "Full screen";
+        control.setAttribute("aria-label", control.title);
+        control.setAttribute("aria-pressed", String(full));
+      }
     });
   }
+  window.addEventListener("resize", cancel);
   window.addEventListener("hashchange", () => openAddress(location.hash, false));
   window.addEventListener("beforeprint", preparePrint);
   matchMedia("print").addEventListener("change", (event) => {

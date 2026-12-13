@@ -2,7 +2,7 @@
 layout: page
 title: GraphHSCN
 description: We added one virtual node per cluster so distant parts of a graph could exchange messages over a shorter path.
-img: assets/img/project_pics/graphhscn/graphhscn-teaser.svg
+img: assets/img/project_pics/graphhscn/graphhscn-teaser.png
 og_image: https://dylantao.github.io/assets/img/project_pics/graphhscn/graphhscn-teaser.png
 image_aspect: 16 / 9
 importance: 2
@@ -32,11 +32,8 @@ cinematic: true
       <a href="https://github.com/camille-004/Graph-HSCN" target="_blank" rel="noopener noreferrer">View code</a>
     </div>
   </div>
-  <div class="project-case-media research-figure-stage">
-    <figure class="prototype-example">
-      {% include figures/cluster-route.svg %}
-      <figcaption>Follow the arrows from A to B. The two diamonds on this path let the message cross three edges without passing through the middle cluster. <a href="{{ '/assets/img/project_pics/graphhscn/graphhscn-teaser.png' | relative_url }}">Earlier illustration</a></figcaption>
-    </figure>
+  <div class="project-case-media">
+    {% include figure.liquid loading="eager" path="assets/img/project_pics/graphhscn/graphhscn-teaser.png" width="1672" height="941" title="GraphHSCN teaser" alt="Graph neural network clusters with long-range connections and layered message passing" class="img-fluid" %}
   </div>
 </section>
 
@@ -61,4 +58,4 @@ We used spectral clustering to group nodes. The original edges still connect nei
 
 ## What gets through
 
-The diagram shows a route that the graph makes possible. Whether a message still carries the detail needed at B is a separate question. We tested the model on peptide graphs and a sample of the Cora citation network. The [project report](https://graphhscn.github.io/) gives the comparisons for each task.
+A short path lets a message travel farther in a few steps. How much of the original detail reaches the other end? We tested the model on peptide graphs and a sample of the Cora citation network. The [project report](https://graphhscn.github.io/) gives the comparisons for each task.

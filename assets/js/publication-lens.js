@@ -309,26 +309,7 @@
 
   const setupAdaptiveLens = () => {
     const desktopQuery = window.matchMedia("(min-width: 992px)");
-    const layoutShell = workbench.closest(".panel-shell") || workbench.closest(".container");
-    const rootFontSize = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-
-    const setRightBleed = (isPaperFocus) => {
-      if (!desktopQuery.matches || !isPaperFocus || !layoutShell) {
-        workbench.style.setProperty("--scholar-lens-right-bleed", "0px");
-        return;
-      }
-
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const shellRight = layoutShell.getBoundingClientRect().right;
-      const availableRight = Math.max(0, viewportWidth - shellRight - 8);
-      const maxBleedRem = viewportWidth >= 1400 ? 4 : 2;
-      const rightBleed = Math.min(availableRight, rootFontSize() * maxBleedRem);
-
-      workbench.style.setProperty("--scholar-lens-right-bleed", `${Math.round(rightBleed)}px`);
-    };
-
     const setPaperFocus = (isPaperFocus) => {
-      setRightBleed(isPaperFocus);
       workbench.classList.toggle("publication-workbench-paper-focus", isPaperFocus);
     };
 

@@ -70,6 +70,9 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 13       | [The cup and the mirror](../coastal-home/2026-12-13-reflections/README.md)                     | What can the house stop calculating without changing a reflection or a hand holding a cup?                       |
 | Dec 13       | [When the room won't open](../coastal-home/2026-12-13-recovery/README.md)                      | Where do the explanation and the keyboard go if the 3D scene disappears?                                         |
 | Dec 13       | [Nine drawings for the arrival](../coastal-home/2026-12-13-sketch/README.md)                   | Can the pen include the new planting and send fewer bytes?                                                       |
+| Dec 13       | [The room after the pen stops](../coastal-home/2026-12-13-controls/README.md)                  | Giving the clock room when the loading bar disappears.                                                           |
+| Dec 13       | [A working list](2026-12-13-roadmap/README.md)                                                 | One count for each filter, with the reason to return to a deferred idea.                                         |
+| Dec 13       | [A house, bound](../coastal-home/2026-12-13-folio/README.md)                                   | From small screen captures to a book of fourteen spreads, with the first turn held in mid-air.                   |
 | Dec 13       | [A thumb and a song](../looks/2026-12-13-phone/README.md)                                      | Can seven controls fit a small phone and a musician leave a heading legible?                                     |
 
 ## What to keep from a job, where it goes, how it is named

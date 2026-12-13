@@ -24,13 +24,6 @@ cinematic: true
     <a class="project-category-link" id="{{ category }}" href=".#{{ category }}">
       <h2 class="category">{{ category_label }}</h2>
     </a>
-    {% if category == 'research' %}
-      <a class="coastal-edition" href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">
-        <span class="coastal-edition-cover" aria-hidden="true"></span>
-        <span><small>Architecture &amp; graphics</small>Open the coastal house portfolio</span>
-        <span aria-hidden="true">↗</span>
-      </a>
-    {% endif %}
   </div>
   {% comment %} A project with a parent (Light Paths in the Graphics Lab) is listed on its parent's page, not here. {% endcomment %}
   {% assign categorized_projects = site.projects | where: "category", category | where_exp: "project", "project.parent == nil" %}

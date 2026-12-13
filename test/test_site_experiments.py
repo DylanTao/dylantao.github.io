@@ -118,7 +118,10 @@ class SiteExperimentsTests(unittest.TestCase):
             "the graphics experiments and the things you can play with."
         )
         self.assertEqual(source.count(introduction), 1)
-        self.assertEqual(source.count("/projects/house-in-the-cliff/portfolio/"), 1)
+        self.assertNotIn("/projects/house-in-the-cliff/portfolio/", source)
+        card = (REPO_ROOT / "_includes" / "projects.liquid").read_text(encoding="utf-8")
+        self.assertIn("if project_file_slug == 'house-in-the-cliff'", card)
+        self.assertEqual(card.count("/projects/house-in-the-cliff/portfolio/"), 1)
         self.assertIn('where: "site_experiment", true | sort: "debut_date" | reverse', source)
         self.assertIn("data-site-experiment-grid", source)
         self.assertIn("Other playful builds", source)

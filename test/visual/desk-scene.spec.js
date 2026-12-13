@@ -2011,6 +2011,15 @@ test("coastal home: quiet public controls, capybara wall art and a new arrival o
   expect((await evidence(scene)).following).toBe(true);
   await expect(ui.locator("button:visible")).toHaveCount(2);
   await expect(ui.locator("[data-world-fullscreen]")).toHaveAccessibleName("Full screen");
+  // The loading bar gives the status a temporary width. Once it disappears,
+  // a short activity name used to let Rooms cover the end of Full screen.
+  const clearance = await ui.evaluate((controls) => {
+    const rect = (selector) => controls.querySelector(selector).getBoundingClientRect();
+    const full = rect("[data-world-fullscreen]");
+    const rooms = rect("[data-world-places] > summary");
+    return Math.max(rooms.left - full.right, rooms.top - full.bottom);
+  });
+  expect(clearance, "Rooms clears Full screen on either row").toBeGreaterThanOrEqual(3);
   await expect(scene).toHaveAttribute("data-render-style", "realistic");
   await expect(ui.locator("select:visible")).toHaveCount(0);
   await expect.poll(async () => (await evidence(scene)).portrait).toContain("/img/home/sirui_capy.jpg");

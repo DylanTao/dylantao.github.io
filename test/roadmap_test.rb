@@ -63,6 +63,8 @@ class RoadmapTest < Minitest::Test
     For a stronger model.
 
     - [ ] **Y4. A port to WebGPU.**
+    - [ ] **Y5. A faster loop.** _Backlog. Revisit if a profile shows a slow loop._
+      - **December 12, begun.** Took a first reading.
 
     ## Open, in priority order
 
@@ -160,7 +162,10 @@ class RoadmapTest < Minitest::Test
   def test_the_ladder_reads_rungs_steps_and_how_far_each_got
     rungs = parsed["ladder"]["rungs"]
     assert_equal [1, 3], rungs.map { |rung| rung["number"] }
-    assert_equal [false, true], rungs.map { |rung| rung["stronger"] }
+    hard, deferred = rungs.last["items"]
+    assert_equal "open", hard["status"], "difficulty alone does not defer a task"
+    assert_equal "backlog", deferred["status"]
+    assert_equal "Revisit if a profile shows a slow loop", deferred["detail"]
     steps = rungs.first["items"]
     assert_equal %w[done doing open], steps.map { |step| step["status"] }
     assert_equal "Count the files", steps.first["title"]
@@ -182,7 +187,9 @@ class RoadmapTest < Minitest::Test
     assert_equal 2, totals["all"]["done"]
     assert_equal 2, totals["all"]["doing"]
     assert_equal 3, totals["all"]["open"]
-    assert_equal 1, totals["stronger_model"]
+    assert_equal 1, totals["all"]["backlog"]
+    assert_equal 11, parsed["filters"]["all"]
+    assert_equal 11, parsed["groups"].sum { |g| g["items"].length }
     assert_equal 1, totals["questions"]
     assert_equal 2, totals["working_now"]
     assert_equal "Keep the name?", parsed["waiting"]["items"].first["question"]
@@ -196,7 +203,13 @@ class RoadmapTest < Minitest::Test
 
     refute_empty roadmap["now"], "the table of who is working on what"
     assert_operator roadmap["ladder"]["rungs"].length, :>=, 4
-    assert(roadmap["ladder"]["rungs"].any? { |rung| rung["stronger"] })
+    items = roadmap["groups"].flat_map { |group| group["items"] }
+    ids = items.map { |item| item["id"] }
+    assert_equal ids.uniq, ids, "every counted task should have one row"
+    assert_empty (1..47).map { |n| "F#{n}" } - ids
+    items.select { |item| item["status"] == "backlog" }.each { |item| refute_empty item["detail"] }
+    assert_equal ids.size, roadmap["filters"]["all"]
+    assert_equal items.map { |item| item["status"] }.tally, roadmap["filters"].except("all")
     assert_operator roadmap["lists"].length, :>=, 5
     refute_empty roadmap["streams"]
     # Since December 11 the models decide small questions themselves, so the list may hold none for him.
@@ -207,6 +220,15 @@ class RoadmapTest < Minitest::Test
     refute_empty words, "the words columns were found"
     leaked = words.select { |cell| shown.include?(cell) }
     assert_empty leaked, "his words reached the page; add a public name to _data/roadmap_titles.yml"
+  end
+
+  def test_explicit_backlog_keeps_the_reason_and_yields_to_completion
+    list = FIXTURE.sub("Not started", "Backlog. Try after the first print.")
+    item = Roadmap.parse(list)["lists"].first["items"][2]
+    assert_equal "backlog", item["status"]
+    assert_equal "Try after the first print", item["detail"]
+    checked = Roadmap.parse(list.sub("- [ ] **Y5", "- [x] **Y5"))
+    assert_equal "done", checked["ladder"]["rungs"].last["items"].last["status"]
   end
 
   # Cells of the "His words" and "What he asked" columns, as plain text, long enough to be his own phrasing.

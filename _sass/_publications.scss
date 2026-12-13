@@ -1119,8 +1119,6 @@ body.rejection-meme-viewer-open {
 }
 
 .publication-workbench {
-  --scholar-lens-right-bleed: 0px;
-
   display: grid;
   grid-template-areas: "list lens";
   grid-template-columns: minmax(0, 1.08fr) minmax(17rem, 20.5rem);
@@ -1280,10 +1278,9 @@ body.rejection-meme-viewer-open {
   position: relative;
   box-sizing: border-box;
   min-width: 0;
-  width: calc(100% + var(--scholar-lens-right-bleed, 0px));
+  width: 100%;
   max-height: calc(100vh - 5.8rem);
   max-height: calc(100dvh - 5.8rem);
-  margin-right: calc(var(--scholar-lens-right-bleed, 0px) * -1);
   overflow: auto;
   border: 1px solid color-mix(in srgb, var(--global-divider-color) 76%, rgba(255, 255, 255, 0.36));
   border-radius: 0.85rem;
@@ -2870,8 +2867,6 @@ a.publication-lens-chip-venue:focus-visible {
   }
 
   .publication-workbench {
-    --scholar-lens-right-bleed: 0px !important;
-
     grid-template-columns: 1fr;
   }
 

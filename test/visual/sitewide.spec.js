@@ -16,13 +16,31 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await page.goto(publicRouteUrl("/projects/house-in-the-cliff/portfolio/") + "#light", { waitUntil: "domcontentloaded" });
   const spread = page.locator("#folio .spread:visible");
   await expect(spread).toHaveId("light");
+  // The rendered scene plates and the drawings share the same in-place viewer.
+  await expect(page.locator("#folio .inspect")).toHaveCount(26);
+  const plate = spread.locator(".inspect").first();
+  await plate.click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("img")).toHaveAttribute("src", /coastal-book\/paper\.svg$/);
+  await viewer.locator("img").click();
+  await expect(viewer.locator(".drawing-paper")).toHaveClass(/detail/);
+  await viewer.getByRole("button", { name: "Close" }).click();
+  await expect(plate).toBeFocused();
+  await expect(page).toHaveURL(/#light$/);
   await page.getByRole("button", { name: "Print" }).click();
-  await expect.poll(() => page.evaluate(() => window.printedPlates)).toBe(26);
+  // A cold print fetches and decodes the original artwork on every hidden leaf.
+  await expect.poll(() => page.evaluate(() => window.printedPlates), { timeout: 45000 }).toBe(26);
+  await expect(page.locator("[data-print-status]")).toBeEmpty();
   await page.emulateMedia({ media: "print" });
   await expect(spread).toHaveCount(14);
   await page.emulateMedia({ media: "screen" });
   await expect(spread).toHaveId("light");
   await page.keyboard.press("ArrowLeft");
+  await expect(spread).toHaveId("tea");
+  await spread.locator(".inspect:visible").first().click();
+  await expect(viewer.locator("img")).toHaveAttribute("src", /coastal-book\/(?:afternoon|lantern)\.webp$/);
+  await page.keyboard.press("Escape");
   await expect(spread).toHaveId("tea");
   await page.getByRole("link", { name: "Contents", exact: true }).click();
   await expect(page.locator(".index h3")).toHaveText(["Architecture", "Graphics"]);
@@ -51,7 +69,8 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await expect(drawing).toBeVisible();
   await expect(drawing.locator("img")).toHaveAttribute("src", /coastal-book\/section\.svg$/);
   await drawing.locator("[data-detail]").click();
-  await expect(drawing.locator("[data-detail]")).toHaveText(narrow ? "Enlarge" : "Fit");
+  await expect(drawing.locator("[data-detail]")).toHaveText("Fit");
+  expect(await drawing.locator(".drawing-paper").evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Escape");
   await expect(drawing).toBeHidden();
@@ -912,23 +931,38 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   }
 
   if (route.id === "roadmap") {
-    // The roadmap is read from docs/todo.md at build (December 11, 2026). Its filter is CSS alone: each choice
-    // shows only its rows and hides the lists that have none, and the page opens on what is in progress.
-    // Four counts, and a fifth for questions to Sirui only while the list holds some.
+    // The counts are also the no-script filters. Include the ladder and audit in the same denominator.
     expect(await page.locator(".roadmap-tile").count()).toBeGreaterThanOrEqual(4);
     await expect(page.locator(".roadmap-now-card").first()).toBeVisible();
     await expect(page.locator(".roadmap-rung")).toHaveCount(4);
     const rows = page.locator(".roadmap-lists .roadmap-row");
-    const visibleStatuses = () =>
-      rows.evaluateAll((nodes) => [...new Set(nodes.filter((node) => node.getClientRects().length > 0).map((node) => node.dataset.status))]);
-    await expect(page.locator("#roadmap-show-doing")).toBeChecked();
-    expect(await visibleStatuses()).toEqual(["doing"]);
-    await page.locator('label[for="roadmap-show-open"]').click();
-    expect(await visibleStatuses()).toEqual(["open"]);
-    await page.locator('label[for="roadmap-show-all"]').click();
+    const options = page.locator(".roadmap-tile input");
+    const statuses = await options.evaluateAll((nodes) => nodes.map((node) => node.value));
+    await expect(options.first()).toBeChecked();
+    expect(statuses).toContain("done");
+    expect(statuses.at(-1)).toBe("all");
     const total = await rows.count();
-    expect(await rows.evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length > 0).length)).toBe(total);
-    await page.locator('label[for="roadmap-show-doing"]').click();
+    let sum = 0;
+    for (const [index, status] of statuses.entries()) {
+      const button = page.locator(`label[for="roadmap-show-${status}"]`);
+      if (index === 1) {
+        await options.first().press("ArrowRight");
+      } else if (index > 1) {
+        await button.click();
+      }
+      await expect(options.nth(index)).toBeChecked();
+      const visible = await rows.evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length).map((node) => node.dataset.status));
+      expect(visible.length).toBe(Number(await button.locator(".roadmap-filter-count").textContent()));
+      await expect(page.locator(".roadmap-list:visible:not(:has(.roadmap-row:visible))")).toHaveCount(0);
+      if (status === "all") {
+        expect(visible.length).toBe(total);
+        expect(sum).toBe(total);
+      } else {
+        expect([...new Set(visible)]).toEqual([status]);
+        sum += visible.length;
+      }
+    }
+    await page.locator(".roadmap-tile label").first().click();
   }
 
   const geometry = await page.evaluate(() => {
@@ -1433,31 +1467,15 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   }
 
   if (["project-context-aware-encoding", "project-graphhscn"].includes(route.id)) {
-    const example = page.locator(".project-case-hero .prototype-example");
-    const figure = example.locator('svg[role="img"]');
-    await expect(figure).toBeVisible();
-    await expect(example.getByRole("link", { name: "Earlier illustration" })).toHaveAttribute("href", /-teaser\.png$/);
-    const drawing = await figure.evaluate((svg) => {
-      const bounds = svg.viewBox.baseVal;
-      const labels = [...svg.querySelectorAll("text")];
-      return {
-        width: svg.getBoundingClientRect().width,
-        labels: labels.length,
-        ink: getComputedStyle(svg).getPropertyValue("--fig-ink").trim(),
-        missing: [...svg.querySelectorAll("use")].filter((symbol) => !svg.querySelector(symbol.getAttribute("href"))).length,
-        clipped: labels
-          .filter((text) => {
-            const b = text.getBBox();
-            return b.x < 0 || b.x + b.width > bounds.width || b.y < 0 || b.y + b.height > bounds.height;
-          })
-          .map((text) => text.textContent),
-      };
+    const image = page.locator(".project-case-hero .project-case-media img");
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute("src", /-teaser\.png/);
+    await expect(image).toHaveAttribute("alt", /.+/);
+    const shape = await image.evaluate(async (el) => {
+      await el.decode();
+      return [el.naturalWidth / el.naturalHeight, el.clientWidth / el.clientHeight];
     });
-    expect(drawing.width).toBeGreaterThan(250);
-    expect(drawing.labels).toBeGreaterThanOrEqual(5);
-    expect(drawing.ink.toLowerCase()).toBe(theme === "dark" ? "#f3f3e9" : "#1c3346");
-    expect(drawing.missing).toBe(0);
-    expect(drawing.clipped).toEqual([]);
+    for (const ratio of shape) expect(ratio).toBeCloseTo(16 / 9, 1);
   }
 
   if (route.id === "project-homepage-desk-scene") {
@@ -1680,11 +1698,12 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   await attachScreenshot(page, testInfo, `${route.id}-${theme}-${testInfo.project.name}`, { fullPage: false });
 
   if (route.id === "projects-index") {
-    const edition = page.getByRole("link", { name: /open the coastal house portfolio/i });
-    await expect(edition).toBeVisible();
-    await expect(edition).toHaveAttribute("href", /\/projects\/house-in-the-cliff\/portfolio\/$/);
+    const edition = page.locator('.projects a[href$="/projects/house-in-the-cliff/portfolio/"]');
+    await expect(edition).toHaveCount(1);
+    await expect(page.locator(".project-category-heading").locator(edition)).toHaveCount(0);
+    await expect(page.locator('[data-project-card-slug="house-in-the-cliff"] a[href$="/portfolio/"]')).toHaveCount(1);
     for (const slug of ["context-aware-encoding", "graphhscn"]) {
-      const illustration = page.locator(`.project-card-media img[src*="/${slug}/${slug}-teaser.svg"]`);
+      const illustration = page.locator(`.project-card-media img[src*="/${slug}/${slug}-teaser.png"]`);
       await expect(illustration).toHaveCount(1);
       await expect(illustration).toHaveAttribute("alt", /.+/);
     }

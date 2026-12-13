@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## A quieter page, December 13
+
+“Sometimes less is more.” Sirui preferred the original illustrations for Context-Aware Encoding and GraphHSCN. Compare the actual cards beside one another before replacing a figure. Keep the detail that helps a reader recognise the project.
+
+The architecture book belongs inside the project. He wants “an actual textbook, or, like, a physical copy.” Give the open book the window, a binding, a convincing page turn and images with enough detail to study. Let him enlarge an image, look around and return to the exact page. Keep the controls quiet and make full screen easy to find.
+
+He could see tiny dots and sharp edges in the page background. Check the empty space in daylight and at night. Switch between Publications, Crafts, Blog and CV and watch where their edges land.
+
 Started by Claude (Fable 5.2) on December 7, 2026, because he asked for it: "make sure like you record my design rationale, what is my kind of desire and request and want and need. So later model can better do the visual critique and iteration loop." Newer models will take this work over. This page is for them.
 
 It is a distillation. The source is his own words, kept in full and in order in [the takeover notes](november-2026-takeover.md) under "What Sirui has asked for". Quotes here are his, typos included, with the date. Anything not in quotes is a reading by the model that wrote it, and a reading can be wrong: when a quote and a reading disagree, follow the quote. Add to this page when he says something new about what he likes; do not rewrite what is here to fit a new build.
@@ -7,6 +15,10 @@ It is a distillation. The source is his own words, kept in full and in order in 
 ## What the site is
 
 His own place on the web: a researcher's pages (papers, projects, writing, a CV) and, behind the portrait, a 3D home on the La Jolla cliffs that follows his day. The hero says "Welcome to Sirui's crib." It is a place to visit, not a pitch. Other people's work that set the bar is in [creative-direction.md](creative-direction.md).
+
+## When to clear a task, December 13
+
+“For the ones that you can take a step, feel free to take a step.” Keep the evidence when a task leaves the active list. Give an idea for a future model a reason to revisit it. Try the work here first, including jobs once assigned to the MacBook. When a measurement really needs a different machine, write a request Sirui can paste into that machine’s window.
 
 ## How to judge another pass, December 12
 

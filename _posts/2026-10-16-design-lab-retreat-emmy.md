@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Got to hold an Emmy at the Design Lab retreat!
-date: 2026-10-16 00:00:00
+date: 2026-10-16 00:00:00 -0700
 description: Nadir shared The Last Gift at the Design Lab retreat and brought the documentary's Pacific Southwest Emmy along.
 tags: design-lab documentary research
 categories: reflections

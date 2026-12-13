@@ -3,7 +3,7 @@
  ******************************************************************************/
 
 .blog-index {
-  --blog-index-width: var(--measure-notebook);
+  --blog-index-width: 100%;
 
   max-width: min(100%, var(--measure-panel));
   margin-right: auto;

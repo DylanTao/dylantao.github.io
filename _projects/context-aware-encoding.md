@@ -2,7 +2,7 @@
 layout: page
 title: Context-Aware Encoding for LLMs
 description: A language model starts with a summary and can follow one branch back to the original passage.
-img: assets/img/project_pics/context-aware-encoding/context-aware-encoding-teaser.svg
+img: assets/img/project_pics/context-aware-encoding/context-aware-encoding-teaser.png
 og_image: https://dylantao.github.io/assets/img/project_pics/context-aware-encoding/context-aware-encoding-teaser.png
 image_aspect: 16 / 9
 importance: 1
@@ -30,11 +30,8 @@ cinematic: true
       <a href="https://github.com/DylanTao/CAC" target="_blank" rel="noopener noreferrer">Read the algorithm</a>
     </div>
   </div>
-  <div class="project-case-media research-figure-stage">
-    <figure class="prototype-example">
-      {% include figures/context-tree.svg %}
-      <figcaption>In this example, the guide points to the hours section. The Friday entry gives the answer. <a href="{{ '/assets/img/project_pics/context-aware-encoding/context-aware-encoding-teaser.png' | relative_url }}">Earlier illustration</a></figcaption>
-    </figure>
+  <div class="project-case-media">
+    {% include figure.liquid loading="eager" path="assets/img/project_pics/context-aware-encoding/context-aware-encoding-teaser.png" width="1672" height="941" title="Context-aware encoding teaser" alt="Documents flowing into a branching context tree and an LLM interface" class="img-fluid" %}
   </div>
 </section>
 

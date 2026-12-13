@@ -105,3 +105,76 @@ A12: The whistle among the instruments
 A13: Token and time estimates for each item
 A14: The CHI 2027 reviews on the CV
 A15: Fixes from the page audit
+
+# Findings from testing, with the original notes in docs/todo.md.
+F1: Room in the first scene download budget
+F2: Changing the hour at laptop height
+F3: Larger phone targets for search, desk and theme
+F4: Keeping Duh clear of the introduction
+F5: Naming the hours before sunrise
+F6: Phone search and heading marks in the AI view
+F7: Keyboard events sent to the document
+F8: Opening the house with a saved preview time
+F9: Framing the daily routine in the kitchen
+F10: Keeping the room in view while choosing a destination
+F11: A seat beside the house on narrow screens
+F12: Reading Duh’s performances in motion
+F13: Timing the Graphite noir performance
+F14: Separating Full screen and the lab menu
+F15: Consistent transfer figures across operating systems
+F16: Rooms and companion checks on the build server
+F17: The active time preset before dawn
+F18: A wider fireside view at night
+F19: Different faces on each arrival
+F20: Detecting a camera too close to the figure
+F21: A stable comparison for the woodblock print
+F22: One reading time for each post
+F23: Patient checks for the record arm and scene startup
+F24: The retreat post’s calendar date across time zones
+F25: Nine fresh drawings while the house loads
+F26: Keeping the apple off the phone scene
+F27: Room for the clock, Full screen and Rooms
+F28: Breakfast, gym and lounge camera distances
+F29: A working example in the portfolio guide
+F30: Reading time for posts with code
+F31: Seven looks and their names in the guide
+F32: Field notes type on Windows and macOS
+F33: Legibility of the controls over the loading drawing
+F34: Chapter navigation clear of the text
+F35: Timing the deal as the other stacks fold
+F36: Reaching the first project on a phone
+F37: Returning to a focused project card
+F38: Space below the pinned trail
+F39: An entrance for Duh on the studio stage
+F40: A clear seat after scrolling with reduced motion
+F41: Duh’s path around words
+F42: A smoother entrance as the page loads
+F43: The length of a trip across the page
+F44: Restoring the browser checks after a layout change
+F45: The last trace of ink when a card closes
+F46: Resuming the footer glide as Duh passes
+F47: Drawing the activity calendar after it has space
+F48: The original context tree and graph illustrations
+F49: The book inside the house project
+F50: Larger plates, a turning sheet and a full-screen image viewer
+F51: A smooth sky and consistent page margins
+
+# Short public headings keyed to the source links.
+groups:
+  december-6-walk-through-what-sirui-found-in-the-3d-home-and-where-each-fix-lives: Walking through the house
+  december-7-the-homepage-desk-second-pass: The desk
+  december-7-the-mug-the-spill-and-the-architecture: Objects and materials
+  december-7-every-look-a-whole-world: The seven looks
+  the-big-picture-december-7-night: Finding work on the site
+  december-7-evening-tools-for-motion-a-lesson-for-3d-share-pictures-the-portfolio-post: Motion and illustration
+  december-7-late-evening-reading-pages-the-blog-the-portfolio-book-duh-the-looks: Reading and the portfolio
+  december-8-evening-duhs-journeys-speed-the-logo-3d-quality-the-sea-the-cat-behind-the-glass: Performance and character
+  the-3d-quality-plan-3d-a-to-3d-m: Light, detail and movement
+  the-sea-the-drawn-looks-the-cat-behind-the-glass-the-card-stacks-u1-to-u7: Sea, glass and paper
+  found-on-december-8: Findings from testing
+  his-asks-that-had-no-row-found-december-8: Earlier requests
+  what-the-audit-of-december-7-found: Reviewing the design brief
+  rung-1-low-hanging: First measurements
+  rung-2-medium: Speed and interaction
+  rung-3-hard: Graphics experiments
+  rung-4-research: Research ideas

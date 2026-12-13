@@ -8,6 +8,12 @@ Sirui's request, in his words: finish the unfinished todos, check the site's own
 
 ## December 13, Windows laptop
 
+F48–F51. The replacement research diagrams lost the detail Sirui wanted. Restored the original illustrations and kept the clearer prose. [The second edition](../artwork/concepts/coastal-home/2026-12-13-folio/README.md) puts the house book inside its project, brings the drawings into the window and keeps the reader’s place through zoom. The four main indexes share their outer margins and the page sky no longer tiles a grain texture.
+
+F2 and F27. [After the study loads](../artwork/concepts/coastal-home/2026-12-13-controls/README.md), the status strip makes space for the clock before it wraps the actions. The public sun panel kept the room in sight. Check the authoring lab slider separately.
+
+Sirui asked to clear work when it is finished and to take on what other machines had been assigned. The [roadmap](todo.md) keeps the evidence under Done. Each backlog entry names a reason to return. The Windows laptop handles development. The [desktop request](machine-checks.md) covers historical measurements and worktrees.
+
 F25. [The entrance and eight other views](../artwork/concepts/coastal-home/2026-12-13-sketch/README.md) match the new cache on this laptop. Two WebGL visits captured the passes. The prior drawings and the comparison script are in the journal.
 
 W2 and F27. [Interrupting the room load](../artwork/concepts/coastal-home/2026-12-13-recovery/README.md) now leaves a notice outside the hidden scene, restores keyboard focus when needed and remembers 2D. A canceled request stays quiet.

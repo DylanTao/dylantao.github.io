@@ -201,19 +201,6 @@ $flow: ":is(#markdown-content, #main .post.project-detail > article).reading-flo
   }
 }
 
-// Index pages fill the wide track.
-.blog-index {
-  --blog-index-width: var(--page-wide);
-  max-width: min(100%, var(--page-wide));
-}
-.post:has(article .projects) {
-  max-width: var(--page-wide);
-  margin-inline: auto;
-  > .post-header {
-    max-width: var(--page-wide);
-  }
-}
-
 // The leading of every reading page, set once here (December 8, 2026). It was 1.85 on posts (36 px on
 // 19.6 px type at 1750 wide), and paragraphs fell apart into lines; Sirui's window was compared at
 // 1.85, 1.65 and 1.55, and 1.62 holds a paragraph together while keeping the lines easy to follow.
