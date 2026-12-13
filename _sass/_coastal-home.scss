@@ -1553,6 +1553,127 @@ html[data-motion="paused"] {
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
 }
 
+// The two-line portrait caption also needs room for the Move and Look
+// labels below the pads. Keep Jump just above the right pad.
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 40rem) {
+  .home-hero-media.is-world-immersive.is-world-walking {
+    --walk-lift: calc(8.75rem + env(safe-area-inset-bottom, 0px));
+
+    .home-world-sticks {
+      bottom: var(--walk-lift);
+    }
+
+    .home-world-jump,
+    .home-world-dive {
+      bottom: calc(var(--walk-lift) + clamp(6.5rem, 26vmin, 9rem) + 0.75rem);
+    }
+  }
+}
+
+// A landscape phone has room beside the caption but little height above it.
+// Keep the centre of the view open, with a thumb pad in each lower corner.
+@media (orientation: landscape) and (max-height: 30rem) {
+  .home-hero-media.is-desk-3d.is-world-immersive:not(.is-world-visit) {
+    --walk-edge: max(0.65rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --walk-foot: max(0.6rem, env(safe-area-inset-bottom, 0px));
+    --walk-pad: clamp(4.5rem, 16vw, 6.5rem);
+
+    .home-world-controls {
+      width: min(34rem, 100% - 2 * var(--walk-edge));
+      bottom: var(--walk-foot);
+      gap: 0 0.35rem;
+      padding-left: 0.65rem;
+    }
+
+    .home-world-status {
+      flex: 1 1 7.875rem;
+      min-width: 0;
+    }
+
+    .home-world-status-text {
+      min-width: 0;
+    }
+
+    .home-world-clock {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-world-controls:has([data-world-lab]:not([hidden])) {
+      padding-right: 44px;
+      :is(.home-world-status, .home-world-quiet-actions) {
+        padding-right: 0;
+      }
+    }
+
+    .home-world-quiet-actions > button,
+    .home-world-places > summary {
+      padding-inline: 0.45rem;
+    }
+
+    &:has(.home-world-places[open], [data-world-lab][open]) .home-world-hint {
+      visibility: hidden;
+    }
+
+    // The open sheet can use the whole safe width. Keep it clear of Back
+    // and its own toggle even when the caption wraps onto a second line.
+    .home-world-places .home-world-places-panel,
+    .home-world-panel {
+      position: absolute;
+      inset: auto auto calc(100% + 0.45rem) 50%;
+      translate: -50% 0;
+      width: min(38rem, 100vw - 2 * var(--walk-edge));
+      // fitPlaces sets an inline viewport cap for the embed. Here 100% is
+      // the actual height of the bottom bar, including a wrapped clock.
+      max-height: calc(100dvh - var(--walk-foot) - 5rem - env(safe-area-inset-top, 0px) - 100%) !important;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    @media (pointer: coarse) {
+      .home-world-sticks {
+        bottom: calc(var(--walk-foot) + 1.4rem);
+        inset-inline: var(--walk-edge);
+      }
+
+      .home-world-stick {
+        width: var(--walk-pad);
+      }
+
+      .home-world-jump,
+      .home-world-dive {
+        bottom: calc(var(--walk-foot) + var(--walk-pad) + 2.1rem);
+        right: var(--walk-edge);
+      }
+
+      &:has(.home-world-sticks:not([hidden])) {
+        .home-world-controls {
+          width: min(34rem, 100% - 2 * (var(--walk-edge) + var(--walk-pad) + 0.55rem));
+          justify-content: center;
+        }
+
+        .home-world-quiet-actions {
+          margin-inline: auto;
+        }
+
+        .home-world-status {
+          padding-block: 0.15rem;
+        }
+
+        @media (max-width: 40rem) {
+          .home-world-status-text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: center;
+            column-gap: 0.65rem;
+          }
+        }
+      }
+    }
+  }
+}
+
 @keyframes home-world-immersive-in {
   from {
     opacity: 0;

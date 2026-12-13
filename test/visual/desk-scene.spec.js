@@ -3199,6 +3199,8 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
   const session = await context.newCDPSession(page);
   const move = await sticks.locator('[data-world-stick="move"]').boundingBox();
   const look = await sticks.locator('[data-world-stick="look"]').boundingBox();
+  const caption = await ui.boundingBox();
+  expect(caption.y - Math.max(move.y + move.height, look.y + look.height)).toBeGreaterThan(20);
   const moveCentre = [move.x + move.width / 2, move.y + move.height / 2],
     lookCentre = [look.x + look.width / 2, look.y + look.height / 2];
   const before = (await evidence(scene)).walk;
@@ -3230,6 +3232,55 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
   expect(during.joysticks).toBe(true);
   expect(Math.hypot(after.position[0] - before.position[0], after.position[2] - before.position[2])).toBeGreaterThan(0.15);
   expect(after.yaw).toBeLessThan(before.yaw - 0.1);
+  // Turn the same phone during Walk. The caption used to cover the lower
+  // part of both pads and the top of the map could leave the screen.
+  for (const width of [480, 568]) {
+    // Rotate the emulated device. Resizing the host window in native
+    // fullscreen is rejected by Chromium on Windows.
+    await session.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 320,
+      screenWidth: width,
+      screenHeight: 320,
+      deviceScaleFactor: 1,
+      mobile: true,
+      screenOrientation: { type: "landscapePrimary", angle: 90 },
+    });
+    await page.clock.runFor(300);
+    expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([width, 320]);
+    const positions = await stage.evaluate((el) => {
+      const box = (selector) => el.querySelector(selector).getBoundingClientRect();
+      const move = box('[data-world-stick="move"]');
+      const look = box('[data-world-stick="look"]');
+      const bar = box("[data-home-world-controls]");
+      const jump = box("[data-world-jump]");
+      const targets = [
+        ...el.querySelectorAll("[data-world-stick], [data-world-walk], [data-world-jump], [data-world-places] > summary, [data-world-view]"),
+      ];
+      const missed = targets.filter((node) => {
+        const r = node.getBoundingClientRect();
+        return r.width < 44 || r.height < 44 || !node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+      return {
+        left: bar.left - move.right,
+        right: look.left - bar.right,
+        above: look.top - jump.bottom,
+        missed: missed.map((node) => node.outerHTML.slice(0, 100)),
+      };
+    });
+    expect(positions.missed).toEqual([]);
+    expect(Math.min(positions.left, positions.right, positions.above)).toBeGreaterThan(0);
+    const menu = ui.locator("[data-world-places]");
+    await menu.locator("summary").tap();
+    await expect(menu.locator("nav")).toBeVisible();
+    await expect(menu.locator("nav")).toBeInViewport({ ratio: 0.99 });
+    const panel = await menu.locator("nav").boundingBox();
+    expect(panel.y).toBeGreaterThanOrEqual((await walkSwitch.boundingBox()).y + (await walkSwitch.boundingBox()).height);
+    await menu.locator("summary").tap();
+    await expect(menu.locator("nav")).toBeHidden();
+    const shot = await session.send("Page.captureScreenshot", { format: "png" });
+    await capture(testInfo, `walk-landscape-${width}`, Buffer.from(shot.data, "base64"));
+  }
   // Orbiting again puts the sticks away.
   await sceneInputFrame(page, view, () => walkSwitch.tap());
   await expect(sticks).toBeHidden();
