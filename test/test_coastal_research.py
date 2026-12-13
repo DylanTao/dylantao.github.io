@@ -368,12 +368,15 @@ class CoastalResearchTests(unittest.TestCase):
         self.assertEqual(receipt["iterations"][0]["usage_as_reported"], [])
 
     def test_no_change_is_distinct_from_candidate(self):
-        _, receipt = self.run_fixture("no-change")
+        _, receipt = self.run_fixture("no-change", max_seconds=30)
         self.assertEqual(receipt["status"], "no-change")
         self.assertEqual(receipt["product_changes"], [])
 
     def test_iteration_limit_is_real_and_preserves_every_attempt(self):
-        directory, receipt = self.run_fixture("continue", max_iterations=2)
+        # The shared deadline includes Git checks between the two synthetic
+        # launches. On a busy Windows host those alone can use up ten seconds.
+        # Exercise the iteration cap here. The timeout tests have their own limits.
+        directory, receipt = self.run_fixture("continue", max_iterations=2, max_seconds=60)
         self.assertEqual(receipt["status"], "iteration-limit")
         self.assertEqual(len(receipt["iterations"]), 2)
         self.assertTrue((directory / "iteration-02-prompt.txt").is_file())
