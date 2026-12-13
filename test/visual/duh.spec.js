@@ -1334,11 +1334,44 @@ test("duh mobile: scrolling and browser-bar resizing preserve position and settl
   expect(settled.viewport.height).toBeCloseTo(await page.evaluate(() => visualViewport.height), 0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.runFor(50);
+  await expect.poll(async () => (await evidence(page)).reduced).toBe(true);
+  // The browser delivers scroll separately from the virtual clock. Start
+  // measuring the quiet interval only once the page has received the event.
+  const scrollCaption = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          window.addEventListener("scroll", () => resolve(true), { once: true });
+          window.scrollBy({ top: 90, behavior: "instant" });
+        })
+    );
   const quiet = await evidence(page);
-  await page.evaluate(() => window.scrollBy({ top: 90, behavior: "instant" }));
+  await page.evaluate(stepWatcher);
+  await scrollCaption();
+  await page.clock.runFor(80);
+  const moving = await evidence(page);
+  expect(moving.navigating).toBe(true);
+  expect(moving.x).toBeCloseTo(quiet.x, 1);
+  expect(moving.y).toBeCloseTo(quiet.y, 1);
+
+  // After the scroll, reduced motion permits a short slide off the caption.
+  // Checking the old coordinates here used to reward obscuring its button.
   await page.clock.runFor(500);
-  expect((await evidence(page)).x).toBeCloseTo(quiet.x, 1);
-  expect((await evidence(page)).y).toBeCloseTo(quiet.y, 1);
+  await settle(page);
+  const clear = await evidence(page);
+  expect(clear).toMatchObject({ visible: true, journey: null, navigating: false, blockers: [] });
+  const seen = await steps(page);
+  expectNoJump(seen, "after scrolling the playground with reduced motion");
+  expect(seen.trips.filter((trip) => trip !== "slide")).toEqual([]);
+
+  // The user's explicit pause still holds the viewport position after a scroll.
+  await pause(page);
+  await scrollCaption();
+  await page.clock.runFor(500);
+  const paused = await evidence(page);
+  expect(paused).toMatchObject({ paused: true, navigating: false, journey: null });
+  expect(paused.x).toBeCloseTo(clear.x, 1);
+  expect(paused.y).toBeCloseTo(clear.y, 1);
   await page.screenshot({ path: testInfo.outputPath("mobile-scroll-settled.png") });
   expect(errors).toEqual([]);
 });
