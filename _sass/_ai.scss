@@ -249,15 +249,6 @@
   text-wrap: balance;
 }
 
-.ai-section > h2::before {
-  margin-right: 0.45rem;
-  color: var(--global-theme-color);
-  content: "##";
-  font-family: var(--font-mono);
-  font-size: 0.64em;
-  letter-spacing: -0.12em;
-}
-
 .ai-facts {
   max-width: 58rem;
   margin: 1.3rem 0 0;

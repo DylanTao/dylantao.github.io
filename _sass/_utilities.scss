@@ -634,13 +634,48 @@ swiper-container {
   }
 }
 
-// Ninja Keys
-// for more options, check https://github.com/ssleptsov/ninja-keys?tab=readme-ov-file#css-variables
+// Let the palette own the backdrop and the browser own the top layer.
+#site-search {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: transparent;
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+html:has(#site-search[open]) {
+  overflow: hidden;
+}
+
+html[data-motion="paused"] #site-search {
+  --search-motion: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #site-search {
+    --search-motion: none;
+  }
+}
+
 ninja-keys {
+  --search-gap: min(12vh, 6rem);
   --ninja-accent-color: var(--global-theme-color);
-  --ninja-actions-height: min(420px, 52vh);
+  --ninja-actions-height: min(26rem, max(3rem, var(--search-height, 100vh) - var(--search-gap) - 9rem - env(safe-area-inset-bottom)));
   --ninja-backdrop-filter: blur(7px);
+  --ninja-font-family: var(--font-sans);
   --ninja-footer-background: var(--global-card-bg-color);
+  --ninja-group-text-color: var(--global-text-color-light);
   --ninja-icon-size: 0px;
   --ninja-modal-background: var(--global-card-bg-color);
   --ninja-modal-shadow: 0 24px 80px rgb(36 23 17 / 18%), 0 4px 18px rgb(36 23 17 / 10%);
@@ -651,7 +686,7 @@ ninja-keys {
   --ninja-selected-text-color: var(--global-text-color);
   --ninja-separate-border: 1px solid var(--global-divider-color);
   --ninja-text-color: var(--global-text-color);
-  --ninja-top: 14%;
+  --ninja-top: calc(var(--search-offset, 0px) + var(--search-gap));
   --ninja-width: min(680px, calc(100vw - 2rem));
   --ninja-z-index: 1031;
 }
@@ -668,11 +703,15 @@ ninja-keys::part(ninja-input-wrapper) {
 }
 
 ninja-keys::part(actions-list) {
+  overscroll-behavior: contain;
   background: var(--global-card-bg-color);
   padding: 0.35rem 0;
 }
 
 ninja-keys::part(ninja-action) {
+  min-height: 44px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   padding: 0.72rem 1rem;
 }
 
@@ -680,11 +719,21 @@ ninja-keys::part(ninja-selected) {
   background: var(--ninja-selected-background);
 }
 
+.search-modal-footer .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
 .search-modal-footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.65rem 1rem;
+  gap: 0.5rem;
+  padding: 0.15rem 0.5rem 0.15rem 1rem;
   border-top: 1px solid var(--global-divider-color);
   background: var(--global-card-bg-color);
   color: var(--global-text-color-light);
@@ -692,23 +741,39 @@ ninja-keys::part(ninja-selected) {
   line-height: 1.35;
 }
 
-.search-modal-shortcut {
+.search-modal-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: var(--type-fine);
-  text-transform: uppercase;
+  padding: 0 0.75rem;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  border-radius: 0.5rem;
+  color: var(--global-text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ninja-selected-background);
+  }
 }
 
-@media (max-width: 575px) {
-  ninja-keys {
-    --ninja-actions-height: min(430px, 62vh);
-    --ninja-top: 4.5rem;
-    --ninja-width: calc(100vw - 1rem);
-  }
+.search-modal-shortcut {
+  padding: 0.1rem 0.35rem;
+  border: var(--ninja-separate-border);
+  border-radius: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: var(--type-fine);
+}
 
-  .search-modal-footer {
-    display: block;
-    padding: 0.6rem 0.85rem;
+@media (max-width: 575px), (max-height: 540px) {
+  ninja-keys {
+    --search-gap: max(1rem, env(safe-area-inset-top));
+    --ninja-width: min(680px, calc(100vw - 1.5rem));
   }
 
   .search-modal-shortcut {

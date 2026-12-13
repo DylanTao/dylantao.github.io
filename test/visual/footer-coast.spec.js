@@ -124,11 +124,15 @@ async function compareLoadingPreview(page, testInfo, { route = "/", selector = "
     await poster.evaluate((image) => image.decode());
     await expect(host).toHaveAttribute("data-state", "still");
     const surface = host.locator(".footer-coast__scene");
-    const before = await surface.screenshot();
+    // A locator screenshot also paints floating page UI. Moving Duh between
+    // frames at 610 px took 2.83% to 5.44% with identical coast framing.
+    // Expose the actual coast underneath for just these two measurements.
+    const coastFrame = () => surface.screenshot({ style: ".duh-companion { visibility: hidden !important; }" });
+    const before = await coastFrame();
     release();
     await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
     await expect(poster).toBeHidden();
-    const after = await surface.screenshot();
+    const after = await coastFrame();
     // Compare actual pixels: a centered thumbnail, shifted landmark, missing
     // panorama or wrong theme cannot pass by merely reporting 'ready'.
     const changed = screenshotDiffRatio(before, after);

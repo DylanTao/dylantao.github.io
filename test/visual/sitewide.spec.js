@@ -64,6 +64,68 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   expect(errors).toEqual([]);
 });
 
+test("search stays above the page, fits a short phone viewport and returns focus", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390" && testInfo.project.name !== "desktop-1440");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/blog/2026/build-your-portfolio-website/"), { waitUntil: "domcontentloaded" });
+  const opener = page.locator("#search-toggle");
+  const dialog = page.getByRole("dialog", { name: "Search site" });
+  const input = dialog.getByRole("textbox", { name: "Search site" });
+  const close = dialog.getByRole("button", { name: "Close", exact: true });
+  const url = page.url();
+  await page.waitForFunction(() => typeof document.querySelector("ninja-keys")?.open === "function");
+  await page.locator("ninja-keys").evaluate((palette) => {
+    const open = palette.open.bind(palette);
+    palette.opens = 0;
+    palette.open = (...args) => {
+      palette.opens++;
+      return open(...args);
+    };
+  });
+  await opener.click();
+  await expect(input).toBeFocused();
+  expect(await dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
+  expect(await dialog.locator("ninja-keys").evaluate((palette) => palette.opens)).toBe(1);
+  await input.fill("cliff");
+  await expect(dialog.locator(".search-modal-footer")).toContainText(/\d+ results/);
+  const title = dialog.locator("ninja-action .ninja-title").first();
+  await expect(title).toHaveText("The House in the Cliff");
+  await input.dispatchEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, isComposing: true, composed: true, bubbles: true });
+  await expect(input).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(dialog.locator(".search-modal-footer")).toContainText("Paper Constellation");
+  if (testInfo.project.name === "mobile-390") {
+    await page.setViewportSize({ width: 390, height: 377 });
+    await expect(close).toBeInViewport({ ratio: 0.99 });
+    await expect(title).toBeInViewport({ ratio: 0.99 });
+    await page.setViewportSize({ width: 320, height: 530 });
+    await input.fill("");
+    await expect(dialog.locator(".search-modal-footer")).toContainText("Try a name or topic");
+    const clipped = await dialog
+      .locator("ninja-action .ninja-title")
+      .evaluateAll((nodes) => nodes.filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.innerText));
+    expect(clipped).toEqual([]);
+  }
+  await input.fill("zzzzxxyyzzzzxxyy");
+  await expect(dialog.locator(".search-modal-footer")).toContainText("No results");
+  await input.fill("cliff");
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(page).toHaveURL(url);
+  await page.keyboard.press("Control+k");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await expect(dialog).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 const POSTS_FOLDER = path.resolve(__dirname, "../../_posts");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -762,6 +824,17 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   expect(structure.headings, `${route.path} should have exactly one rendered h1`).toEqual([true]);
   expect(structure.imagesWithoutAlt, `${route.path} has images without an alt attribute`).toEqual([]);
 
+  // Check the opening before any journey scrolls away from it. In reading
+  // position the chapter count deliberately occupies the name's place.
+  if (testInfo.project.name === "mobile-390") await expectMobileChromeInViewport(page, route.path);
+  if (route.id === "ai-profile") {
+    // Text extraction misses punctuation inserted by a pseudo-element.
+    const headings = page.locator(".ai-section > h2");
+    await expect(headings.first()).toBeVisible();
+    const marks = await headings.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node, "::before").content + node.innerText));
+    for (const heading of marks) expect(heading).not.toContain("##");
+  }
+
   let githubActivityState = null;
   if (route.id === "home") {
     const sections = await page.locator("[data-home-section]").evaluateAll((nodes) => nodes.map((node) => node.dataset.homeSection));
@@ -999,6 +1072,15 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     await summary.press("Enter");
     await expect(disclosure).not.toHaveAttribute("open", "");
     await expect(summary).toBeFocused();
+    if (route.id === "project-la-jolla" && testInfo.project.name === "mobile-390") {
+      const chapters = page.locator("#navbar .chapter-rail-toggle");
+      await expect(chapters).toBeVisible();
+      await expect(page.locator(".site-brand-name")).toBeHidden();
+      await expect(chapters).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator("#navbar .site-brand a").first()).toBeVisible();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expectMobileChromeInViewport(page, route.path);
+    }
   }
 
   if (["project-build-rhythm", "project-paper-constellation"].includes(route.id)) {
@@ -1504,7 +1586,6 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   }
 
   if (testInfo.project.name === "mobile-390") {
-    await expectMobileChromeInViewport(page, route.path);
     if (route.id === "blog-research-skills") {
       const bridge = page.getByRole("link", { name: "section 3", exact: true });
       const heading = page.getByRole("heading", { name: "3. Learn to write research clearly", exact: true });

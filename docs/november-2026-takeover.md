@@ -6,6 +6,10 @@ Sirui's request, in his words: finish the unfinished todos, check the site's own
 
 **December 12, Windows laptop.** Sirui asked us to keep checking earlier requests against the [roadmap](todo.md). Try opening Crafts → Site experiments → the portfolio → the 3D home → Graphics Lab and coming back up one level at a time. On a phone the first project should already be visible. In the house turn the phone sideways while walking and open Rooms. For the calendar, test a hidden plot that becomes visible and changes height without a window resize.
 
+## December 13, Windows laptop
+
+[Search on a small phone](../artwork/concepts/looks/2026-12-13-search/README.md) (F6). Test a name with several words, a search with no matches, then Escape and Tab. The two stray hashes sat just below the fold on the AI profile. The shorter screen and the initial text check both missed them. The check now reads the generated content as well as the title itself. For La Jolla check the name on arrival, the chapter count by the model folder and the name again on returning to the top. The failure on `c7ccef81d` checked for the opening name halfway through this journey. In the separate loading comparison, moving Duh alone could take the coast from 2.83% changed pixels to 5.44%. The two measurement frames now expose the full coast underneath at the same 4.5% limit.
+
 ## December 12, Windows laptop
 
 Sirui asked to “keep iteratively improve” and “just keep pushing”. On the portfolio guide, scrolling up brought the chapter switch back over the words. Its place is now beside the orange while reading. The old outline script and the comparison are in [the reading study](../artwork/concepts/looks/2026-12-12-reading/README.md). Use the same phone widths for the next change to the header.

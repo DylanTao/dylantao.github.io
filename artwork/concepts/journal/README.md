@@ -65,6 +65,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 12       | [Keeping the next project in sight](2026-12-12-crafts-navigation/README.md)                    | Where the first project appears on a phone and where the card lands on the way back.                             |
 | Dec 12       | [A chapter beside the orange](../looks/2026-12-12-reading/README.md)                           | Making the last lines of a diagram readable while scrolling back.                                                |
 | Dec 12       | [The scrub above the entrance](../coastal-home/2026-12-12-clifftop/README.md)                  | The same late afternoon walk before and after the leaf tips break up the outline.                                |
+| Dec 13       | [A search you can leave](../looks/2026-12-13-search/README.md)                                 | Which key gets me back to the sentence I was reading?                                                            |
+| Dec 13       | [Just below the fold](../looks/2026-12-13-headings/README.md)                                  | How a heading on the AI profile escaped two checks.                                                              |
 
 ## What to keep from a job, where it goes, how it is named
 

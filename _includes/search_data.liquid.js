@@ -9,7 +9,7 @@ const ninja = document.querySelector('ninja-keys');
 ninja.data = [
   {
     id: "quick-research",
-    title: "research overview",
+    title: "Research overview",
     description: "Overview of Sirui Tao's research thesis, focus areas, projects, publications, and design judgment work.",
     section: "Start here",
     handler: () => {
