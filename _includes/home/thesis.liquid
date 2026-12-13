@@ -23,7 +23,12 @@
         </p>
       </aside>
       {% if page.thesis.domain_note %}
-        <p class="home-thesis-domain">{{ page.thesis.domain_note }}</p>
+        <p class="home-thesis-domain">
+          {{ page.thesis.domain_note }}
+          {% if page.thesis.example %}
+            <a href="{{ page.thesis.example.url | relative_url }}">{{ page.thesis.example.label | escape }}</a>
+          {% endif %}
+        </p>
       {% endif %}
       {% if page.thesis.origin %}
         <div class="home-thesis-origin">

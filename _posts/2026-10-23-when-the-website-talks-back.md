@@ -46,7 +46,9 @@ That helped with the publication previews. Two looping animations were doing wor
 
 The same approach helped with the small slips beneath my portrait. Their opposite tilts and staggered edges were meant to feel informal. They mostly looked misaligned. Giving them a shared edge did more than another round of shadows would have.
 
-These are modest moves. I am keeping them because the sequence matters: name a question, change something, look at what actually happened, and revise the question. The log leaves room for the version that failed. Often that is the version that explains the next one.
+The next time a page feels busy, I have a place to start. Freeze everything that moves. What gets harder to understand? That’s the motion I’d put back first.
+
+I keep the awkward versions in the log because the finished page hides the lesson. With the slips neatly aligned, it’s easy to forget that the tilt was my idea of making the page feel friendly.
 
 [^schon]: Donald A. Schön, _The Reflective Practitioner: How Professionals Think in Action_ (1983). The [publisher's description](https://www.routledge.com/the-reflective-practitioner-how-professionals-think-in-action/schon/p/book/9781138458284) introduces reflection in action. The studio log borrows its framing; the website examples here are my own.
 

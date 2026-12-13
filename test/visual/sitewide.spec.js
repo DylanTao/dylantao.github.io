@@ -879,6 +879,7 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     const sections = await page.locator("[data-home-section]").evaluateAll((nodes) => nodes.map((node) => node.dataset.homeSection));
     expect(sections).toEqual(["start", "taste", "focus", "publications", "updates", "students", "connect"]);
     await expect(page.locator("#taste")).toHaveCount(1);
+    await expect(page.locator("#taste .home-thesis-domain a")).toHaveAttribute("href", /\/projects\/designweaver\/#dw-scaffold-title$/);
     await expect(page.locator("#focus")).toHaveCount(1);
     await expect(page.locator("#publications")).toHaveCount(1);
     await expect(page.locator("#focus-details, .home-research-summary")).toHaveCount(0);
@@ -1463,6 +1464,13 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       expect(stateBoxes[2].top).toBeGreaterThan(stateBoxes[1].bottom);
     } else {
       expect(Math.max(...stateBoxes.map((box) => box.top)) - Math.min(...stateBoxes.map((box) => box.top))).toBeLessThanOrEqual(2);
+    }
+  }
+
+  if (route.id === "project-designweaver") {
+    await expect(page.locator("[data-dw-scaffold] #dw-scaffold-title")).toBeVisible();
+    for (const tag of ["Lightweight", "Sturdy"]) {
+      await expect(page.locator("[data-dw-scaffold]").getByRole("button", { name: tag, exact: true })).toBeEnabled();
     }
   }
 

@@ -1,0 +1,68 @@
+.home-hero:has(.home-hero-media.is-desk-3d:not(.is-world-immersive) [data-world-places][open]) {
+  --room-tray: clamp(14.5rem, min(40dvh, 100dvh - clamp(22rem, 32vw, 30rem) - 10.5rem), 29rem);
+}
+.home-hero-media.is-desk-3d:not(.is-world-immersive):has([data-world-places][open]) {
+  margin-bottom: calc(var(--room-tray) + 1rem);
+}
+@media (min-width: 992px) {
+  .home-hero:has(.home-hero-media.is-desk-3d:not(.is-world-immersive) [data-world-places][open]) .home-hero-copy {
+    margin-bottom: calc(var(--room-tray) + 1rem);
+  }
+}
+.home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-places-panel {
+  top: calc(100% + 0.55rem);
+  bottom: auto;
+  right: 0;
+  width: var(--map-span, 100%);
+  max-height: var(--room-tray);
+  box-shadow: var(--md-lite-elevation-1);
+  scroll-padding-block: 0.5rem;
+  scroll-margin-block: 0.7rem;
+}
+@media (min-width: 992px) {
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-places-panel {
+    display: grid;
+    grid-template-columns: minmax(36rem, 1.55fr) minmax(0, 1fr);
+    align-content: safe center;
+    row-gap: 0.18rem;
+    column-gap: 1.5rem;
+    padding: 0.65rem 1rem;
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-places-panel > * {
+    grid-column: 2;
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-places-panel > .home-world-map {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    align-self: center;
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-places-panel .home-world-map-caption {
+    min-height: 0;
+  }
+}
+@media (max-width: 620px) {
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-map-levels {
+    display: block;
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-map-level {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-map-level-name {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 620px) and (max-height: 760px) {
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-places-panel {
+    gap: 0.1rem;
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-map {
+    padding-top: 0;
+  }
+  .home-hero-media.is-desk-3d:not(.is-world-immersive) .home-world-map-drawing {
+    width: 50%;
+    height: 2.1rem;
+    left: auto;
+    right: 0;
+    top: -1.75rem;
+  }
+}

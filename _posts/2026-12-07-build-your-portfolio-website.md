@@ -64,7 +64,9 @@ Here is one of my projects, twice.
 
 Read the left one and you learn that a paper exists, who wrote it, and where it appeared. Glance at the right one and you see what it does: a design brief feeds a box of prompt tags, which fills a gallery of product pictures to compare. You did not need to read the title.
 
-That is the whole argument. The rest of this post is how to get the right-hand side for yourself: why it is worth doing, how the pieces fit, and four steps you can take with a free AI agent.
+Try this with a picture from your own project. Cover the title and give a friend five seconds to look. Ask, “What could you do with this?” If they can name the parts but miss how they fit together, you know where to start drawing.
+
+Here’s how to put that picture on a site of your own in four steps with a free AI agent.
 
 ## Why a website
 

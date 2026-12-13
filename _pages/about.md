@@ -64,7 +64,7 @@ profile:
 hero:
   eyebrow: Design judgment + human-centered AI
   title: Making AI tools that sharpen design judgment.
-  lede: "I build and study interfaces for an age of generative abundance: tools that help people explore alternatives, notice consequential differences, explain tradeoffs, and build taste over time."
+  lede: I build and study interfaces that help people learn a craft as they work with AI. I care about what you make today and what you’ll notice the next time you sit down to design.
   affiliation_lines:
     - text: Cognitive Science Ph.D. student at UC San Diego
     - parts:
@@ -119,24 +119,24 @@ thesis:
   eyebrow: Thesis thread
   title: Scaffolding taste in an age of generative abundance.
   lead: >-
-    Scaffolding for Taste asks a simple question: when AI can make ten plausible
-    options in a minute, how do people learn to notice <span class="home-thread-mark">the difference that matters</span>?
-    I study interfaces that support reflective practice: making a move, seeing what
-    changed, comparing alternatives, and building better reasons for choosing one
-    direction over another.
+    Imagine picking chairs for a classroom. I like the clean lines of one.
+    Then I picture a teacher moving thirty of them before a group activity.
+    Suddenly I care how much each chair weighs and whether they stack.
+    To me, taste starts with noticing <span class="home-thread-mark">the difference that matters</span>
+    to the person who will live with a choice.
   origin:
     text: "My work with Steven P. Dow and conversations with Don Norman and many others keep shaping how I think about taste and design judgment."
     link_label: Notes from Don Norman's talk
     url: /blog/2026/don-norman-design-lab-talk/
   principle_label: Design principle
   principle: >-
-    Design help should not just make more artifacts. It should make the next move
-    easier to see, and the next judgment easier to explain.
+    What will I notice on my own next time?
   domain_note: >-
-    I am testing this frame across creative tools, learning environments,
-    mixed reality, everyday robotics, and community or civic design settings:
-    places where tools can help people notice viable options, weigh tradeoffs,
-    and choose the next move.
+    In DesignWeaver, a detail you spot in a picture can become a word you use in your next prompt.
+    I’m interested in what happens when that word becomes part of your own design vocabulary.
+  example:
+    label: Try the chair exercise
+    url: /projects/designweaver/#dw-scaffold-title
 
 why_now:
   title: Why this work matters now
@@ -157,10 +157,10 @@ why_now:
 research_motion:
   eyebrow: Research focus
   title: Design, Evaluate, Situate.
-  intro: "I keep testing the same loop: how to make alternatives comparable, let evidence sharpen the next question, and fit assistance to the situation where judgment happens."
+  intro: "I start with a choice someone has to make. I build an interface around it, watch how people use it, and ask what changes when they take it into their own work."
   exploring:
-    title: Adjacent contexts for the same loop
-    intro: These threads are places I test the same concern with judgment, agency, and evidence in context.
+    title: Where the work takes me
+    intro: What counts as useful help depends on who is making the decision and where they are.
     items:
       - title: Everyday robotics
         lens: Situate

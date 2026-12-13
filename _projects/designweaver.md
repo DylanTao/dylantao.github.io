@@ -71,13 +71,13 @@ cinematic: true
     </div>
     <div class="case-step" data-case-step data-case-lens="20.5 4 38.8 80" data-case-caption="Each tag is a dimension such as style, material, or form. Clicking tags builds a fuller prompt than most novices write on their own.">
       <p class="project-case-kicker">Contribution</p>
-      <p class="case-step-title">DesignWeaver makes comparison explicit by letting designers collect, revise, and reuse visual dimensions during iteration.</p>
-      <p>Dimensions come from the brief, from images people upload, and from what the model generates, so the vocabulary grows with the work.</p>
+      <p class="case-step-title">A detail you like in one image can become a tag in your next prompt.</p>
+      <p>DesignWeaver suggests tags from the brief, uploaded images and generated designs. You can keep, edit or drop a tag as you go.</p>
     </div>
     <div class="case-step" data-case-step data-case-lens="59.5 4 40 80" data-case-caption="Three renders per prompt sit side by side. Info buttons pull new tags out of each image, and favorites hold the strongest directions.">
       <p class="project-case-kicker">Evidence</p>
-      <p class="case-step-title">In a controlled study, participants wrote richer prompts and produced more diverse, expert-aligned chair concepts.</p>
-      <p>52 novice designers took part. With DesignWeaver their prompts were longer and more specific, and experts rated their chairs more novel than the baseline's.</p>
+      <p class="case-step-title">Novices explored a wider range of chair designs with DesignWeaver.</p>
+      <p>In our controlled study of 52 novices, participants using DesignWeaver wrote longer, more specific prompts. Experts rated their chairs as more novel than those made with the baseline tool.</p>
     </div>
   </div>
 </section>
@@ -103,7 +103,7 @@ cinematic: true
   <div class="dw-scaffold__head">
     <p class="project-case-kicker">Try it</p>
     <h3 id="dw-scaffold-title">Build a prompt from dimensions.</h3>
-    <p>Each row is a design dimension. Pick tags and the prompt fills in.</p>
+    <p>Imagine furnishing a classroom where students move the chairs every day. Try dropping “Lightweight” and adding “Sturdy.” Read the prompt again. Would you keep both?</p>
   </div>
   <div class="dw-scaffold__palette">
     {% for dimension in scaffold.dimensions %}

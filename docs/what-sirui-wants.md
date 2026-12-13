@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Learning a craft, December 13
+
+Sirui wants the site to show what someone makes with a tool and what they learn to notice for themselves. Pick a familiar decision from public work. Let the reader try it. Keep a personal ambition distinct from what a study measured.
+
+Use public examples in the writing, illustrations, captions and project notes. Keep private research plans off the site. Check the public record and Sirui’s release instructions before adding questions, methods, results or links.
+
 ## A quieter page, December 13
 
 “Sometimes less is more.” Sirui preferred the original illustrations for Context-Aware Encoding and GraphHSCN. Compare the actual cards beside one another before replacing a figure. Keep the detail that helps a reader recognise the project.

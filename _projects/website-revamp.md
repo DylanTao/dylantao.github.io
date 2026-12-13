@@ -195,7 +195,7 @@ The redesign did not arrive as one reveal. These are the three turns that change
     <div>
       <p class="project-case-kicker">2 · The research question became the front door</p>
       <h3>I made the thesis louder and the interface quieter.</h3>
-      <p>The next direction brought my research claim, affiliation, proof routes, and a small number of actions into one reading order. Paper, desk objects, and motion stayed only when they helped a visitor understand how I design, evaluate, and situate AI tools.</p>
+      <p>I gave myself a test. If you left after the first screen, could you tell a friend what I work on? I put the question I care about above my affiliation, then gave you a direct route to the papers and the things I’ve made.</p>
     </div>
     <figure class="project-case-media site-experiment-evidence-figure">
       <img src="{{ '/assets/img/website-revamp/current-home-desktop.png' | relative_url }}" alt="Historical homepage checkpoint with a research-first introduction, portrait, paper slips, and desk-like proof artifacts" loading="lazy" width="1440" height="1100">
@@ -224,7 +224,7 @@ The redesign did not arrive as one reveal. These are the three turns that change
 <aside class="project-story-note" aria-labelledby="website-evidence-boundary-title">
   <p class="project-case-kicker">What the comparison can say</p>
   <h2 id="website-evidence-boundary-title">It is design history, not an A/B test.</h2>
-  <p>The frames document a shift toward a clearer research claim and closer proof routes. Missing viewport, theme, interaction, browser, and DPR metadata mean they cannot establish better usability on their own.</p>
+  <p>You can see what I chose to put first. The pictures alone can’t tell us whether someone found a paper faster or came away with a clearer idea of my work. I also lack a complete record of the screen size, theme, browser, pixel density and interaction state for these earlier views.</p>
 </aside>
 
 ## One place, before and after

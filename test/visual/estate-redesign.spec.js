@@ -393,16 +393,22 @@ test("visitor circulation: the study joins outdoor living and the living facade 
   await pauseSceneClock(page);
   await useSoftwareSceneCadence(page, { continuousHz: 10, force: true });
   await recordStartup("walking-clock-paused");
-  await inputFrame(page, scene, canvas, () => canvas.press("v"));
+  // Entering Walk can load a room before the first new frame. Use the Walk
+  // readiness interval for both conditions. Keep the real keypress and require
+  // a newer frame even if the room was already cached.
+  const beforeWalk = (await stateOf(scene)).frames;
+  await canvas.press("v");
+  await canvas.scrollIntoViewIfNeeded();
   await expect
     .poll(
       async () => {
         await page.clock.runFor(200);
-        return (await stateOf(scene)).walk?.ready;
+        const state = await stateOf(scene);
+        return { drawn: state.frames > beforeWalk, ready: state.walk?.ready };
       },
       { timeout: 120000 }
     )
-    .toBe(true);
+    .toEqual({ drawn: true, ready: true });
   let lastKnownPose;
   const study = config.rooms.find((room) => room.id === "study"),
     standing = study.walkActor,
@@ -516,12 +522,30 @@ test("visitor circulation: the study joins outdoor living and the living facade 
     for (const target of living.slice(0, -1).reverse()) await walkTo(target, "patio back to living");
     expect((await pose()).room).toBe("lounge");
     if (software && requestedViewport) {
-      await page.setViewportSize(requestedViewport);
+      // Native fullscreen Chromium on Windows rejects Browser.setWindowBounds.
+      // Resize the viewport alone so the visitor stays in the lounge. Exiting
+      // and entering fullscreen again would discard the camera we need to see.
+      if (
+        process.platform === "win32" &&
+        page.context().browser().browserType().name() === "chromium" &&
+        (await page.evaluate(() => !!document.fullscreenElement))
+      ) {
+        const session = await page.context().newCDPSession(page);
+        await session.send("Emulation.setDeviceMetricsOverride", {
+          ...requestedViewport,
+          deviceScaleFactor: await page.evaluate(() => devicePixelRatio),
+          mobile: false,
+        });
+      } else {
+        await page.setViewportSize(requestedViewport);
+      }
       await inputFrame(page, scene, canvas, () => canvas.scrollIntoViewIfNeeded());
       // The GTK software compositor can present the preceding WebGL buffer
       // after allocation. Complete a second real draw before inspecting the
       // still; keep the same full scene, body and strict pixel gate.
       await inputFrame(page, scene, canvas, () => scene.evaluate((element) => element.labScene.requestFrame()));
+      expect((await stateOf(scene)).resolution.css).toEqual([requestedViewport.width, requestedViewport.height]);
+      expect((await pose()).room).toBe("lounge");
     }
     const returnedPixels = await page.screenshot({ path: testInfo.outputPath("living-whole-patio-return.png") });
     expect(visibleSceneFraction(returnedPixels), "the final full-size return retains visible geometry").toBeGreaterThan(0.08);
