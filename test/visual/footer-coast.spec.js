@@ -1189,7 +1189,7 @@ test("coastal view: pointer glide stays bounded and settles without rolling the 
   const host = await openTiltCoast(page);
   // The independent companion travels instead of jumping (December 9); on a phone it often jogs down
   // across the coast to a seat in it. Passing under the resting pointer it takes the hover off the scene,
-  // whose view then glides back. This check is the camera's, so the companion stays out of it.
+  // Let the camera settle first and replay that leave/enter pair below without moving the mouse.
   await page.evaluate(() => document.querySelector(".duh-companion")?.style.setProperty("display", "none"));
   const surface = host.locator(".footer-coast__scene");
   const box = await surface.boundingBox();
@@ -1214,6 +1214,15 @@ test("coastal view: pointer glide stays bounded and settles without rolling the 
   expect(moved.viewMotion.camera[0] - before.viewMotion.camera[0]).toBeLessThan(0.46);
   expect(Math.abs(moved.viewMotion.camera[1] - before.viewMotion.camera[1])).toBeLessThan(0.19);
   expect(screenshotDiffRatio(still, await page.screenshot({ clip }), { threshold: 0.01 })).toBeGreaterThan(0.001);
+  // A moving foreground object can cross a stationary mouse. Chromium sends a
+  // fresh pointerenter when the coast is uncovered, with no new pointermove.
+  const restingMouse = { pointerType: "mouse", clientX: point.x, clientY: point.y, bubbles: false };
+  await surface.dispatchEvent("pointerleave", restingMouse);
+  await expect.poll(async () => Math.abs((await evidence(host)).viewMotion.x)).toBeLessThan(0.02);
+  await surface.dispatchEvent("pointerenter", { ...restingMouse, pointerType: "touch" });
+  expect(Math.abs((await evidence(host)).viewMotion.x)).toBeLessThan(0.02);
+  await surface.dispatchEvent("pointerenter", restingMouse);
+  await expect.poll(async () => (await evidence(host)).viewMotion.x).toBeGreaterThan(0.78);
   await page.mouse.move(box.x + box.width / 2, box.y - 20);
   await expect.poll(async () => Math.abs((await evidence(host)).viewMotion.x)).toBeLessThan(0.02);
   expect(await page.evaluate(() => window.coastPermissionCalls)).toBe(0);

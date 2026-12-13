@@ -928,6 +928,11 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   const clockTimer = window.setInterval(() => {
     if (visible && !disposed && !lost && window.siteTime?.preview == null) syncTheme();
   }, 60000);
+  // Duh can walk out from under a resting mouse. That gives the coast
+  // a new pointerenter even when the mouse hasn't moved a pixel.
+  surface.addEventListener("pointerenter", (event) => {
+    if (!event.buttons && event.pointerType === "mouse") onPointer(event);
+  });
   surface.addEventListener("pointermove", onPointer);
   surface.addEventListener("pointerdown", onDown);
   surface.addEventListener("pointerup", onLeave);
