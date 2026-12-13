@@ -256,6 +256,36 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
     if (/hair/i.test(name)) strandHighlights(m, mesh);
     return bindContactLighting(m, contactLighting);
   }
+  // The same vertex tints describe sage, saltbush and Torrey pine. Preserve them,
+  // lighting the tufts instead of tinting every crown the same shade of green.
+  if (name === "hinterland scrub canopy") {
+    m.roughness = 0.94;
+    m.envMapIntensity = 0.65;
+    m.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        "varying vec3 crownPoint;\n" +
+        shader.vertexShader.replace(
+          "#include <project_vertex>",
+          "#include <project_vertex>\ncrownPoint = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+        );
+      shader.fragmentShader =
+        `varying vec3 crownPoint;\n${surfaceNoise}\n` +
+        shader.fragmentShader.replace(
+          "#include <color_fragment>",
+          `
+        #include <color_fragment>
+        // Broad sprays persist after individual tips fall below the pixel footprint.
+        float crownPixel = max(length(dFdx(crownPoint)), length(dFdy(crownPoint)));
+        float spray = (grainNoise(crownPoint * vec3(6.9, 4.8, 6.9)) - .5) * (1. - smoothstep(.055, .18, crownPixel));
+        float sprig = (grainNoise(crownPoint * vec3(24., 13., 24.)) - .5) * (1. - smoothstep(.012, .051, crownPixel));
+        float exposed = smoothstep(-.31,.31, spray + .86*sprig);
+        diffuseColor.rgb *= mix(vec3(.61,.69,.65), vec3(1.40,1.31,1.20), exposed);
+        `
+        );
+    };
+    m.customProgramCacheKey = () => "coastal-scrub-v1";
+    return bindContactLighting(m, contactLighting);
+  }
   if (/leaf|foliage/i.test(name)) {
     m.side = THREE.DoubleSide;
     m.roughness = 0.56;
@@ -336,13 +366,14 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
                 : 0;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.surfaceOctaves = surfaceOctaves;
+    if (kind === 3) shader.uniforms.coastalSoil = { value: /golden coastal sandstone|La Jolla bluff sandstone/i.test(name) ? 1 : 0 };
     shader.vertexShader = "varying vec3 surfacePoint;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <project_vertex>",
       "#include <project_vertex>\nsurfacePoint = (modelMatrix * vec4(transformed, 1.0)).xyz;"
     );
     shader.fragmentShader =
-      `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
+      `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
@@ -412,10 +443,16 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.06,.96,.84), smoothstep(.5,.85,erosion)*.18);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.08,.93,.78), smoothstep(.55,.8,stain)*.42*steep);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.72,.68,.64), varnish*.45);
-        // The clifftop: dusty topsoil with patches of dry grass between the scrub.
-        float ground = smoothstep(.72, .92, sandUp) * smoothstep(4.5, 5.5, p.y);
-        float grass = smoothstep(.45, .75, stoneNoise(vec3(p.x*.9, 7.7, p.z*.9)) + .25*grainNoise(p*7.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.34,.24,.14)*(.9+.2*detail), vec3(.4,.34,.15), grass*.7), ground*.5);
+      // Wind-combed dry grass breaks up the clifftop. Broad patches survive at
+      // distance, but small shoots and their relief fade to their local average.
+      float ground = smoothstep(.72, .92, sandUp) * smoothstep(4.5, 5.5, p.y) * coastalSoil;
+      float cover = grainNoise(vec3(p.x*.6, 7.7, p.z*.6));
+      float shoots = (grainNoise(vec3(p.x*13. + p.z*5., p.y*8., p.z*6.)) - .5)
+        * (1. - smoothstep(.018, .080, sandFoot));
+      float grass = smoothstep(.36, .68, cover*.56 + erosion*.31 + detail*.13 + .40*shoots);
+      vec3 earth = vec3(.38,.255,.136) * (.76 + .48*detail);
+      vec3 straw = mix(vec3(.205,.205,.086), vec3(.44,.36,.144), smoothstep(.28,.75,detail + .46*shoots));
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(earth, straw, grass) * (1. + .31*shoots), ground*.80);
         // The intertidal zone (mean sea level -7.35 m; La Jolla's tides range about 1.7 m): rock
         // the high tide reaches stays wet, darker and glossier; green-brown algae band the lower
         // rock and pale barnacles speckle the zone above it.
@@ -425,7 +462,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
-        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles;
+        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*.006*shoots;
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
               : kind === 4
@@ -542,7 +579,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v8`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 

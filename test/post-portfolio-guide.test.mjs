@@ -98,6 +98,10 @@ test("the post keeps its hooks, its headings and its promises", () => {
   assert.match(post, /permalink: \/blog\/2026\/build-your-portfolio-website\//);
   assert.match(post, /og_image: \/assets\/img\/share\/build-your-portfolio-website-1200x630\.jpg/);
   assert.match(post, /Nothing is sent anywhere/);
+  // A too-long paste must reach the validator intact, never become a different valid address.
+  assert.doesNotMatch(post, /<input[^>]*maxlength[^>]*data-pg-username/);
+  assert.doesNotMatch(post, /https:\/\/username\.github\.io/);
+  assert.match(post, /#user-data-on-githubcom/);
   assert.match(post, /kept in this browser only/);
   assert.match(post, /December 7, 2026/);
   // Each of the four steps has its picture, and each message to an agent says what success looks like.

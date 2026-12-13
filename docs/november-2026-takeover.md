@@ -8,6 +8,8 @@ Sirui's request, in his words: finish the unfinished todos, check the site's own
 
 ## December 12, Windows laptop
 
+Sirui asked to “keep iteratively improve” and “just keep pushing”. On the portfolio guide, scrolling up brought the chapter switch back over the words. Its place is now beside the orange while reading. The old outline script and the comparison are in [the reading study](../artwork/concepts/looks/2026-12-12-reading/README.md). Use the same phone widths for the next change to the header.
+
 The two unsent pieces from this laptop are preserved on separate laptop branches. The folded eave painting is also on main. Leave the three stashes intact. W19 now has a checked night view, a round standing lantern and summer studies. The stepped roof and scene transforms share work during a frame. See the [measurement notes](performance-notes.md) for the limits of that result and the reading-page measurements.
 
 The [portfolio](/projects/house-in-the-cliff/portfolio/) opens directly from Crafts and the redesign. Its contents live in `_data/coastal_portfolio.yml`. After a change to the floor plan, run `node bin/draw_coastal_plan.mjs` and inspect both sections at the same scale. The opening illustration is a study. Each interior in the chapters comes from the site. Continue from [the current list](todo.md).

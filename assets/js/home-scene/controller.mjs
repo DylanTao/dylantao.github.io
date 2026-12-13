@@ -1573,11 +1573,12 @@ export function createCoastalHome(container, records, artifacts) {
   }
   async function attachHinterland({ surveyBeforeReveal = false } = {}) {
     try {
-      const [gltf, { bindHinterland }] = await Promise.all([
+      const [gltf, { bindHinterland, growCoastalScrub }] = await Promise.all([
         loadModel(new URL(config.hinterland.file, manifestUrl).href),
         import("./hinterland.mjs"),
       ]);
       if (disposed) return release(gltf.scene);
+      growCoastalScrub(gltf.scene);
       const root = prepareModel(gltf.scene, { outdoor: true });
       root.name = "coastal-hinterland";
       // Distant ground, planting and gliders stay out of the static light field.

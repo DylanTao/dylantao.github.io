@@ -283,14 +283,67 @@ test("CV preserves semantic sections, native navigation and printable current te
   }
 });
 
+test("the portfolio guide keeps pasted names intact and the chapter switch clear of the text", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "One reader crosses the phone and tablet breakpoints.");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page);
+  const requests = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto(publicRouteUrl("/blog/2026/build-your-portfolio-website/"), { waitUntil: "domcontentloaded" });
+  const input = page.locator("[data-pg-username]");
+  const name = "Ada" + "z".repeat(36);
+  await input.fill(name + "b");
+  await expect(input).toHaveValue(name + "b");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("[data-pg-name-help]")).toContainText("39");
+  const message = page.locator("[data-pg-prompt]").nth(1);
+  await expect(message).toContainText("https://your-username.github.io");
+  await input.fill(name);
+  await expect(input).toHaveAttribute("aria-invalid", "false");
+  await expect(message).toContainText(`https://${name.toLowerCase()}.github.io`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await input.fill("two--hyphens");
+  await expect(message).toContainText("https://your-username.github.io");
+  expect(requests.some((url) => url.toLowerCase().includes(name.toLowerCase()) || url.includes("/blog-post.js"))).toBe(false);
+
+  const rail = page.locator("[data-chapter-rail]");
+  for (const width of [320, 360, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page
+      .locator("#markdown-content h2")
+      .nth(1)
+      .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    const toggle = rail.locator("button");
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAccessibleName(/How it works/i);
+    const bounds = await toggle.boundingBox();
+    const header = await page.locator("#navbar").boundingBox();
+    expect(header.height).toBeLessThanOrEqual(72);
+    expect(bounds.width).toBeGreaterThanOrEqual(44);
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(header.y + header.height);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual((await page.locator(".navbar-actions").boundingBox()).x);
+    await toggle.click();
+    await page.keyboard.press("End");
+    await expect(rail.locator("a").last()).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(rail.locator("a").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+});
+
 test("project chapter rail stays available while scrolling and returns keyboard focus to the selected section", async ({ page }, testInfo) => {
   const runtimeErrors = collectRuntimeErrors(page);
   await preparePage(page);
   await page.goto(publicRouteUrl("/projects/designweaver/"), { waitUntil: "domcontentloaded" });
   const rail = page.locator(".chapter-rail");
   await expect(rail).toHaveAttribute("data-mode", /^(margin|compact)$/);
-  expect(await rail.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
-  // The pill waits until the reader reaches a section; crossing a body heading brings it.
+  const compact = (await rail.getAttribute("data-mode")) === "compact";
+  const anchor = compact ? page.locator("#navbar") : rail;
+  expect(await anchor.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+  // The compact control waits until the reader reaches a section.
   await page
     .locator(".project-detail article > h2")
     .nth(1)
@@ -300,10 +353,12 @@ test("project chapter rail stays available while scrolling and returns keyboard 
   await expect(rail).toHaveAttribute("data-visible", "true");
   const bounds = await rail.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
-  expect(bounds.y).toBeGreaterThan(60);
+  if (compact) {
+    await expect(page.locator("#navbar .chapter-rail")).toHaveCount(1);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual((await page.locator("#navbar").boundingBox()).height);
+  } else expect(bounds.y).toBeGreaterThan(60);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
   expect(bounds.y + bounds.height).toBeLessThan(page.viewportSize().height);
-  const compact = (await rail.getAttribute("data-mode")) === "compact";
   const toggle = rail.locator(".chapter-rail-toggle");
   if (compact) {
     await toggle.focus();

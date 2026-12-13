@@ -75,8 +75,9 @@ function setupUsername(root) {
   const update = () => {
     const value = input.value.trim();
     const { ok, reason } = checkUsername(value);
+    const address = ok ? value.toLowerCase() : USERNAME_PLACEHOLDER;
     lower.forEach((node) => {
-      node.textContent = addressName(value);
+      node.textContent = address;
     });
     raw.forEach((node) => {
       node.textContent = ok ? value : USERNAME_PLACEHOLDER;

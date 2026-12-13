@@ -1,3 +1,4 @@
+import { BufferAttribute, Vector3 } from "../three.module.min.js";
 import { bindGliders } from "./gliders.mjs";
 import { coastWind } from "./wind-field.mjs";
 import { bindWaterGarden } from "./water-garden.mjs";
@@ -73,6 +74,113 @@ export function bindWindsock(root, entry, wind = coastWind) {
   });
   pose();
   return { node, state, pose };
+}
+
+// The two near tiles use metre coordinates in the house frame. Grow small, three-sided
+// sprays out of the existing crowns before the material and shadow passes see them. No
+// alpha cards, extra draws or per-frame work. The base triangle sits just under the skin.
+export function growCoastalScrub(root) {
+  let added = 0;
+  root.traverse((mesh) => {
+    if (!mesh.isMesh || mesh.material?.name !== "hinterland scrub canopy") return;
+    if (!/^hinterland_flora_(09|10)_09/.test(mesh.name) && !/^hinterland_flora_(09|10)_09/.test(mesh.parent?.name)) return;
+    const g = mesh.geometry;
+    const { position, normal, color } = g.attributes;
+    if (!g.index || !normal || !color || g.userData.scrubSprays || Object.keys(g.attributes).length !== 3) return;
+    if (!position || [position, normal, color].some((a) => a.isInterleavedBufferAttribute)) return;
+
+    // Deterministic placement, independent of load order and the site's other animation.
+    let seed = 721;
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    const a = new Vector3(),
+      b = new Vector3(),
+      c = new Vector3(),
+      n = new Vector3();
+    const axis = new Vector3(),
+      side = new Vector3(),
+      rise = new Vector3(),
+      base = new Vector3(),
+      p = new Vector3();
+    const positions = [],
+      normals = [],
+      colors = [],
+      indices = [];
+    // Three triangles per spray. Keep each tile within its 16-bit index buffer.
+    const limit = Math.min(1800, Math.floor((65535 - position.count) / 4));
+    function vertex(i, tone) {
+      positions.push(p.x, p.y, p.z);
+      normals.push(axis.x, axis.y, axis.z);
+      colors.push(Math.min(1, color.getX(i) * tone), Math.min(1, color.getY(i) * tone), Math.min(1, color.getZ(i) * tone));
+      if (color.itemSize === 4) colors.push(color.getW(i));
+    }
+    for (let k = 0; k < g.index.count && indices.length < limit * 9; k += 3) {
+      const i = g.index.getX(k);
+      a.fromBufferAttribute(position, i);
+      // Stay off the axis of the open stair. The greener pine needles and riparian
+      // leaves have red/green below .8 in coastal_hinterland_props.py.
+      if (a.z < 12 || a.z > 37 || Math.abs(a.x) > 22 || a.y > 15 || color.getX(i) < 0.8 * color.getY(i)) continue;
+      b.fromBufferAttribute(position, g.index.getX(k + 1)).sub(a);
+      c.fromBufferAttribute(position, g.index.getX(k + 2)).sub(a);
+      n.crossVectors(b, c);
+      const area = 0.5 * n.length();
+      if (area < 0.0001 || n.normalize().y < -0.05) continue;
+      side.set(n.z, 0, -n.x);
+      if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+      side.normalize();
+      rise.crossVectors(n, side);
+      const count = Math.min(18, Math.floor(area * 16 + random()));
+      for (let j = 0; j < count && indices.length < limit * 9; j++) {
+        const u = Math.sqrt(random()),
+          v = random();
+        base
+          .copy(a)
+          .addScaledVector(b, u * (1 - v))
+          .addScaledVector(c, u * v)
+          .addScaledVector(n, -0.025);
+        if (Math.abs(base.x) < 2.6) continue;
+        const angle = random() * Math.PI * 2;
+        const h = 0.09 + random() * 0.155;
+        axis.copy(n).addScaledVector(side, 0.85 * random() - 0.425);
+        axis.y += 0.55;
+        axis.normalize();
+        const first = position.count + positions.length / 3;
+        const tint = 0.78 + random() * 0.38;
+        for (let d = 0; d < 3; d++) {
+          const t = angle + (d * Math.PI * 2) / 3;
+          p.copy(base)
+            .addScaledVector(side, h * 0.4 * Math.cos(t))
+            .addScaledVector(rise, h * 0.4 * Math.sin(t));
+          vertex(i, tint * 0.78);
+          indices.push(first + d, first + ((d + 1) % 3), first + 3);
+        }
+        p.copy(base).addScaledVector(axis, h);
+        vertex(i, 1.34 * tint);
+      }
+    }
+    if (!indices.length) return;
+    const extend = (attribute, values) => {
+      const array = new attribute.array.constructor(attribute.array.length + values.length);
+      array.set(attribute.array);
+      const result = new BufferAttribute(array, attribute.itemSize, attribute.normalized);
+      if (!attribute.normalized) array.set(values, attribute.array.length);
+      else
+        for (let k = 0; k < values.length; k++)
+          result.setComponent(attribute.count + Math.floor(k / attribute.itemSize), k % attribute.itemSize, values[k]);
+      return result;
+    };
+    g.setAttribute("position", extend(position, positions));
+    g.setAttribute("normal", extend(normal, normals));
+    g.setAttribute("color", extend(color, colors));
+    g.setIndex(extend(g.index, indices));
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    g.userData.scrubSprays = indices.length / 9;
+    added += g.userData.scrubSprays;
+  });
+  return added;
 }
 
 export function bindHinterland(root, config, clock, wind = coastWind) {

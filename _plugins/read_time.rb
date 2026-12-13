@@ -17,6 +17,11 @@ module SiruiSite
     def visible_text(source)
       text = source.to_s.dup
       text.gsub!(/\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}/m, " ")
+      # Remove whole listings before stripping the delimiters. A longer fence can quote
+      # a shorter one, and a longer closing fence is legal. Keep inline identifiers in prose.
+      text.gsub!(%r{^ {0,3}((`|~)\2{2,}+)[^\n]*\n.*?^ {0,3}\1\2*[ \t]*\r?$}m, " ")
+      text.gsub!(/\{%-?\s*highlight\b.*?%\}.*?\{%-?\s*endhighlight\s*-?%\}/m, " ")
+      text.gsub!(%r{<pre\b[^>]*>.*?</pre\s*>}mi, " ")
       text.gsub!(/\{%-?\s*(?:end)?raw\s*-?%\}/, " ")
       text.gsub!(/\{%.*?%\}/m, " ")
       text.gsub!(/\{\{.*?\}\}/m, " ")

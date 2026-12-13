@@ -8,6 +8,10 @@ It is a distillation. The source is his own words, kept in full and in order in 
 
 His own place on the web: a researcher's pages (papers, projects, writing, a CV) and, behind the portrait, a 3D home on the La Jolla cliffs that follows his day. The hero says "Welcome to Sirui's crib." It is a place to visit, not a pitch. Other people's work that set the bar is in [creative-direction.md](creative-direction.md).
 
+## How to judge another pass, December 12
+
+“Make sure, like, the quality is getting better and better instead of, like, degrading.” Put the same view alongside the last one. What can the visitor see or do now? Check what disappeared, who lost a control and what the change costs on the laptop. Keep the previous view in the journal.
+
 ## The December 11 brief for the house and Crafts
 
 He wants to be able to open “like a really polished printed, like, book” from the redesign. Think of a graduating architecture student's portfolio. Show the approach, exterior, floor plans and interiors, then a second part on graphics, including illumination, materials and fluids. Let him turn a page and see it fill the screen. The art can start from a sketch with the image model or a drawing from code. Clearly distinguish a study from a view that a visitor can reach in the house.

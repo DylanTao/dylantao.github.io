@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as THREE from "../assets/js/three.module.min.js";
+import { growCoastalScrub } from "../assets/js/home-scene/hinterland.mjs";
+import { finishPhysicalMaterial } from "../assets/js/home-scene/realism.mjs";
+
+function clump(x, red = 24000) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute([x, 8, 20, x, 8, 21, x + 1, 8, 20], 3));
+  geometry.computeVertexNormals();
+  geometry.setAttribute("color", new THREE.Uint16BufferAttribute(Array(3).fill([red, 23000, 12000, 65535]).flat(), 4, true));
+  geometry.setIndex([0, 1, 2]);
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ name: "hinterland scrub canopy", vertexColors: true }));
+  mesh.name = "hinterland_flora_10_09_source-bound_cleared_mesh";
+  return mesh;
+}
+
+test("the walk sees the same sprays each time, sharing the shrub's indexed, opaque draw", () => {
+  const mesh = clump(8),
+    g = mesh.geometry,
+    twin = clump(8);
+  const sprays = growCoastalScrub(mesh);
+  assert.ok(sprays > 0);
+  assert.equal(sprays, growCoastalScrub(twin));
+  assert.equal(growCoastalScrub(mesh), 0);
+  assert.equal(mesh.geometry, g);
+  assert.equal(mesh.children.length, 0);
+  assert.deepEqual(g.attributes.position.array, twin.geometry.attributes.position.array);
+  assert.equal(g.index.count, 3 + 9 * sprays);
+  assert.ok(Math.max(...g.index.array) < g.attributes.position.count);
+  assert.ok(g.boundingBox.max.y > 8.04 && g.boundingBox.max.y < 8.31);
+  assert.equal(g.attributes.color.normalized, true);
+  assert.equal(g.attributes.color.array.constructor, Uint16Array);
+  for (let i = 0; i < g.attributes.position.count; i++) {
+    assert.ok(Number.isFinite(g.attributes.position.getY(i)));
+    assert.equal(g.attributes.color.getW(i), 1);
+    assert.ok(g.attributes.color.getX(i) > g.attributes.color.getZ(i));
+    assert.ok(Math.abs(new THREE.Vector3().fromBufferAttribute(g.attributes.normal, i).length() - 1) < 1e-5);
+  }
+});
+
+test("the arrival cut, pines and remote terrain keep their source geometry", () => {
+  const distant = clump(8);
+  distant.name = "hinterland_flora_12_11";
+  for (const mesh of [clump(0), clump(8, 15000), clump(32), distant]) {
+    assert.equal(growCoastalScrub(mesh), 0);
+    assert.equal(mesh.geometry.index.count, 3);
+  }
+});
+
+test("the bluff and the garden share the sandstone program and keep different ground cover", () => {
+  const finish = (name) => {
+    const mesh = clump(8);
+    mesh.material.name = name;
+    const material = finishPhysicalMaterial(mesh.material, mesh);
+    const shader = {
+      uniforms: {},
+      vertexShader: "#include <project_vertex>",
+      fragmentShader: "#include <color_fragment>\n#include <normal_fragment_maps>",
+    };
+    material.onBeforeCompile(shader);
+    assert.equal(material.transparent, false);
+    return { shader, key: material.customProgramCacheKey() };
+  };
+  const coast = finish("golden coastal sandstone"),
+    garden = finish("Entry garden · sandstone");
+  assert.equal(coast.key, garden.key);
+  assert.equal(coast.shader.uniforms.coastalSoil.value, 1);
+  assert.equal(garden.shader.uniforms.coastalSoil.value, 0);
+  const scrub = finish("hinterland scrub canopy").shader;
+  assert.match(scrub.vertexShader, /modelMatrix \* vec4\(transformed/);
+  assert.match(scrub.fragmentShader, /dFdx\(crownPoint\)/);
+  assert.doesNotMatch(scrub.fragmentShader, /discard/);
+});

@@ -63,6 +63,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 12       | [A place to stay beside a heading](../looks/2026-12-12-duh-landing/README.md)                  | Two phone captures and the short walk that ended with an unnecessary hop.                                        |
 | Dec 12       | [Two thumbs, one view of the cliff](../coastal-home/2026-12-12-walk-controls/README.md)        | A portrait pair and two landscape walks show how the controls fit around the view.                               |
 | Dec 12       | [Keeping the next project in sight](2026-12-12-crafts-navigation/README.md)                    | Where the first project appears on a phone and where the card lands on the way back.                             |
+| Dec 12       | [A chapter beside the orange](../looks/2026-12-12-reading/README.md)                           | Making the last lines of a diagram readable while scrolling back.                                                |
+| Dec 12       | [The scrub above the entrance](../coastal-home/2026-12-12-clifftop/README.md)                  | The same late afternoon walk before and after the leaf tips break up the outline.                                |
 
 ## What to keep from a job, where it goes, how it is named
 

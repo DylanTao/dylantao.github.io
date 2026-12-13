@@ -1,8 +1,8 @@
 // The chapter rail (December 8, 2026): a short column of thin dashes in the right margin, one per
 // section, the current one longer and brighter. When the pointer comes near or a link takes focus,
 // the dashes become the section titles (CSS: _sass/_chapter-rail.scss). Where there is no margin
-// (under 1280 px) the same nav is a small pill at the bottom left that names the current section
-// and opens the list.
+// (under 1280 px), the reading page borrows the space beside the orange in the top bar. The book
+// keeps its own compact control, independent of page scroll.
 //
 // It takes a list of sections and something to watch, so other long pages (the portfolio book
 // planned for later) can use it:
@@ -94,7 +94,11 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   nowTitle.className = "chapter-rail-now-title";
   nowTitle.textContent = sections[0].title;
   now.append(nowLabel, nowTitle);
-  toggle.append(marks, now);
+  const position = document.createElement("span");
+  position.className = "chapter-rail-position";
+  position.setAttribute("aria-hidden", "true");
+  position.textContent = `1/${sections.length}`;
+  toggle.append(marks, position, now);
 
   const list = document.createElement("ol");
   list.className = "chapter-rail-list";
@@ -121,6 +125,11 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   if (!mount) watch.parentNode.insertBefore(nav, watch);
 
   const compact = window.matchMedia(compactQuery);
+  // Keep one set of links. On reading pages only, the compact nav shares the name's grid cell.
+  // Leave a marker so widening the window restores the original reading and tab order.
+  const brand = !activeIndex && nav.hasAttribute("data-chapter-rail") && document.querySelector("#navbar .site-brand");
+  const home = document.createComment("chapter rail");
+  if (brand) nav.before(home);
   let current = -1;
   let open = false;
   // The pill tucks away while the reader scrolls down through the text themselves (wheel, touch or a
@@ -129,11 +138,17 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   let tucked = false;
   let lastY = window.scrollY;
   let readerScrolledAt = -Infinity;
-  const SCROLL_KEYS = new Set(["ArrowDown", "PageDown", " ", "Spacebar", "End"]);
+  const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Spacebar", "Home", "End"]);
   const markReaderScroll = () => {
     readerScrolledAt = performance.now();
   };
   const onScrollKey = (event) => {
+    // Tabbing must reach the chapter button even after a downward wheel or Page Down.
+    if (brand && tucked && event.key === "Tab") {
+      tucked = false;
+      lastY = window.scrollY;
+      nav.dataset.tucked = "false";
+    }
     if (SCROLL_KEYS.has(event.key) && !nav.contains(event.target)) markReaderScroll();
   };
 
@@ -142,6 +157,10 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     nav.dataset.open = String(open);
     toggle.setAttribute("aria-expanded", String(open));
     list.hidden = compact.matches && !open;
+    if (open) {
+      const selected = links[Math.max(0, current)];
+      list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2;
+    }
     if (focusToggle) toggle.focus({ preventScroll: true });
   };
 
@@ -156,7 +175,9 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     Array.from(marks.children).forEach((mark, i) => {
       mark.dataset.state = i < index ? "read" : i === index ? "current" : "ahead";
     });
-    nowTitle.textContent = sections[Math.max(0, index)].title;
+    const shown = Math.max(0, index);
+    nowTitle.textContent = sections[shown].title;
+    position.textContent = `${shown + 1}/${sections.length}`;
     nav.dataset.current = String(index);
   };
 
@@ -168,34 +189,38 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     }
     const vh = window.innerHeight;
     const threshold = Math.min(vh * 0.34, 260);
-    const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 4;
+    const y = window.scrollY;
+    const atEnd = y + vh >= document.documentElement.scrollHeight - 4;
     const held = open || nav.matches(":focus-within");
-    const dy = window.scrollY - lastY;
-    lastY = window.scrollY;
-    if (!compact.matches || held || atEnd || dy < -4) tucked = false;
-    else if (dy > 4 && performance.now() - readerScrolledAt < 500) tucked = true;
-    nav.dataset.tucked = String(tucked);
-
-    let index = -1;
-    sections.forEach((section, i) => {
-      if (section.target.getBoundingClientRect().top <= threshold) index = i;
-    });
-    // At the very end of the page the last short sections can never reach the threshold.
-    if (atEnd) {
-      const seen = sections.map((section, i) => (section.target.getBoundingClientRect().top < vh * 0.9 ? i : -1)).filter((i) => i >= 0);
-      if (seen.length) index = seen[seen.length - 1];
-    }
-    setCurrent(index);
-
     const box = watch.getBoundingClientRect();
     const firstTop = sections[0].target.getBoundingClientRect().top;
+    const line = atEnd ? vh * 0.9 : threshold;
+    // Headings are in document order. Stop at the first unread one, before changing the DOM.
+    let index = firstTop <= line ? 0 : -1;
+    while (index >= 0 && index + 1 < sections.length && sections[index + 1].target.getBoundingClientRect().top <= line) index++;
+    setCurrent(index);
+
+    // Accumulate small trackpad movements. A script jump after the reader stops resets the origin.
+    const dy = y - lastY;
+    const recent = performance.now() - readerScrolledAt < 500;
+    if (!compact.matches || held || atEnd || firstTop >= vh * 0.6) {
+      tucked = false;
+      lastY = y;
+    } else if (Math.abs(dy) > 4 || !recent) {
+      if (dy < -4) tucked = false;
+      else if (dy > 4 && recent) tucked = true;
+      lastY = y;
+    }
+    if (nav.dataset.tucked !== String(tucked)) nav.dataset.tucked = String(tucked);
+
     // Both forms wait until the first section comes up the screen, so neither sits beside or over the
     // opening (a project's hero and its sticky figure, a post's title block), and leave with the body.
     // A post's margin rail (data-chapter-early) shows from the top: the margin beside a title block is
     // empty, so the first screen gets its map (December 8, 2026).
     const early = nav.dataset.chapterEarly === "true" && !compact.matches;
     const visible = compact.matches ? firstTop < vh * 0.6 && box.bottom > vh * 0.5 : (early || firstTop < vh * 0.85) && box.bottom > vh * 0.4;
-    nav.dataset.visible = String(visible || open || nav.matches(":focus-within"));
+    const shown = String(visible || held);
+    if (nav.dataset.visible !== shown) nav.dataset.visible = shown;
   };
 
   let queued = false;
@@ -213,6 +238,12 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     if (event.key === "Escape" && open) {
       event.preventDefault();
       setOpen(false, { focusToggle: true });
+    } else if (open && ["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const from = links.indexOf(event.target);
+      const step = event.key === "ArrowUp" ? -1 : 1;
+      const next = from < 0 ? Math.max(0, current) : (from + step + links.length) % links.length;
+      links[event.key === "Home" ? 0 : event.key === "End" ? links.length - 1 : next].focus();
     }
   });
   document.addEventListener("click", (event) => {
@@ -247,8 +278,19 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   });
 
   const onModeChange = () => {
+    const focused = brand && nav.contains(document.activeElement);
     nav.dataset.mode = compact.matches ? "compact" : "margin";
+    if (brand) {
+      if (compact.matches) brand.append(nav);
+      else home.after(nav);
+    }
     setOpen(false);
+    // Moving a nav between parents drops focus. Preserve the reader's place on resize.
+    if (focused) {
+      nav.dataset.visible = "true";
+      nav.dataset.tucked = "false";
+      (compact.matches ? toggle : links[Math.max(0, current)]).focus({ preventScroll: true });
+    }
     request();
   };
   compact.addEventListener("change", onModeChange);
@@ -276,6 +318,10 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
       window.removeEventListener("wheel", markReaderScroll);
       window.removeEventListener("touchmove", markReaderScroll);
       window.removeEventListener("keydown", onScrollKey);
+      if (brand) {
+        home.after(nav);
+        home.remove();
+      }
       nav.replaceChildren();
       nav.hidden = true;
     },

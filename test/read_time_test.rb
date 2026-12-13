@@ -18,6 +18,25 @@ class ReadTimeTest < Minitest::Test
     assert_equal SiruiSite::ReadTime.word_count(plain), SiruiSite::ReadTime.word_count(dressed)
   end
 
+  def test_code_listings_are_not_prose_but_inline_code_still_counts
+    source = <<~MD
+      Use `index.md` here.
+      ````text
+      ```js
+      words inside a nested example
+      ```
+      ````
+        ~~~ruby
+        puts "listing"
+        ~~~~
+      {% highlight html linenos %}<div>some text</div>{% endhighlight %}
+      First<pre class="sample"><code>do not count</code></pre>last.
+    MD
+    assert_equal 5, SiruiSite::ReadTime.word_count(source)
+    assert_equal 5, SiruiSite::ReadTime.word_count(source.gsub("\n", "\r\n"))
+    assert_equal 1, SiruiSite::ReadTime.minutes("Example\n```js\n" + "word " * 500 + "\n```")
+  end
+
   def test_minutes_round_up_at_230_words_and_never_show_zero
     assert_equal 1, SiruiSite::ReadTime.minutes("")
     assert_equal 1, SiruiSite::ReadTime.minutes((["word"] * 230).join(" "))

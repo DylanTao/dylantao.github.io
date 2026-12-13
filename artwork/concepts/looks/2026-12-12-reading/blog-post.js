@@ -1,3 +1,4 @@
+// Retired when the last details.blog-inline-toc was replaced by the chapter rail.
 (() => {
   const inlineToc = document.querySelector("details.blog-inline-toc");
   if (!inlineToc) return;

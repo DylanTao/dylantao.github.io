@@ -85,7 +85,7 @@ Before the steps, the three names you will keep hearing.<span data-pg-name-ask h
 <figure class="pg-machine reading-full" data-pg-machine>
   <div class="pg-name" data-pg-name hidden>
     <label for="pg-username">A GitHub username</label>
-    <input id="pg-username" type="text" placeholder="your-username" maxlength="39" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pg-name-help pg-name-private" data-pg-username>
+    <input id="pg-username" type="text" placeholder="your-username" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pg-name-help pg-name-private" data-pg-username>
     <p class="pg-name-help" id="pg-name-help" aria-live="polite" data-pg-name-help>Letters, numbers and single hyphens, up to 39.</p>
     <p class="pg-name-private" id="pg-name-private">It stays in this page. Nothing is sent anywhere.</p>
   </div>
@@ -195,11 +195,12 @@ Sign up at [github.com](https://github.com/). Choose your username with care, be
 
 <div class="pg-prompt" data-pg-prompt>
   <p class="pg-prompt-who">You, to your agent</p>
-  <div class="pg-prompt-text"><p>Help me choose a GitHub username. It will become my web address, https://username.github.io, so I want something short that I would be happy to put on my CV. My name is <span class="pg-slot" data-pg-slot="your name">your name</span>.</p></div>
+  <div class="pg-prompt-text"><p>Help me choose a GitHub username. It will become my web address, https://<span data-pg-user>your-username</span>.github.io, so I want something short that I would be happy to put on my CV. My name is <span class="pg-slot" data-pg-slot="your name">your name</span>.</p></div>
   <button type="button" class="pg-copy" data-pg-copy hidden>{% include icon.liquid name='copy' %} <span>Copy message</span></button>
 </div>
 
-<p class="pg-worked"><span class="pg-tick" aria-hidden="true"></span><span><b>You will know it worked when</b> <code>github.com/<span data-pg-user>your-username</span></code> opens your profile, still empty.</span></p>
+<!-- Profile URL format under “Public account data” in https://docs.github.com/en/site-policy/other-site-policies/guidelines-for-legal-requests-of-user-data#user-data-on-githubcom -->
+<p class="pg-worked"><span class="pg-tick" aria-hidden="true"></span><span><b>You will know it worked when</b> <code>github.com/<span data-pg-user>your-username</span></code> opens your profile. If you <a href="https://docs.github.com/en/account-and-profile/concepts/username-changes">change your username</a> later, update the profile link on your CV too.</span></p>
 
 ### 3. Put a first page online {#put-a-first-page-online}
 

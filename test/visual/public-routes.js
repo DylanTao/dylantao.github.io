@@ -36,6 +36,12 @@ const ALL_SITEWIDE_ROUTES = [
     contentSelector: ".blog-post #markdown-content",
   },
   {
+    id: "blog-portfolio-guide",
+    path: "/blog/2026/build-your-portfolio-website/",
+    readySelector: ".blog-post .post-title",
+    contentSelector: ".blog-post #markdown-content",
+  },
+  {
     id: "blog-distributed-cognition",
     path: "/blog/2026/specialists-generalists-ai-distributed-cognition/",
     readySelector: ".blog-post .post-title",

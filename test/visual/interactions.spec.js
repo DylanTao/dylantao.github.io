@@ -801,6 +801,20 @@ test("explicit chapter-rail navigation marks one destination while ordinary scro
   await expect(rail).toHaveAttribute("data-tucked", "false");
   await expect(toggle).toBeVisible();
 
+  // Returning to keyboard navigation restores the tucked control. Resizing across
+  // the margin breakpoint keeps focus in the reading aid, without activating a link.
+  await page.mouse.wheel(0, 200);
+  await expect(rail).toHaveAttribute("data-tucked", "true");
+  await page.locator("#navbar .site-brand-home").focus();
+  await page.keyboard.press("Tab");
+  await expect(toggle).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(rail).toHaveAttribute("data-mode", "margin");
+  await expect(rail.locator('[aria-current="location"]')).toBeFocused();
+  await page.setViewportSize({ width: 1279, height: 900 });
+  await expect(toggle).toBeFocused();
+  await expect(page.locator(".site-anchor-arrival")).toHaveCount(0);
+
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector(".chapter-rail[data-mode]", { state: "attached" });
   await page.evaluate(() => {

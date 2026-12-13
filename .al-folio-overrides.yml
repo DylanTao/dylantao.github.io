@@ -244,8 +244,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _includes/scripts.liquid
     upstream_sha256: 6b7146cfc83ab101ba20e4ad6fb1b65aede3f6fc18ec083ad71bed07e20b93ce
-    local_sha256: c3b9a773103b36254e2ce069bdd57b7cc4ca05994d6846a126b89feaa68a07f4
-    acknowledged_at: "2026-12-08"
+    local_sha256: c0d5f969cd90460fa86a8edcc69fb5192b18ae66d88c7972028e53cc96b0234c
+    acknowledged_at: "2026-12-12"
   _includes/selected_papers.liquid:
     owner: al_folio_core
     gem_version: 1.0.10
