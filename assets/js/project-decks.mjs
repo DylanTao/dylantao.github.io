@@ -208,6 +208,23 @@ function boot(stage) {
     container?.querySelectorAll(".card, .lab-card").forEach((card) => card.classList.add("site-visible", "site-revealed"));
   };
 
+  const compactLabels = new Map([
+    ["", "All"],
+    ["website-revamp", "Portfolio"],
+    ["homepage-desk-scene", "3D home"],
+    ["graphics-lab", "Lab"],
+  ]);
+  const labelCrumb = (element, item) => {
+    const full = document.createElement("span");
+    full.className = "project-trail-full";
+    full.textContent = item.label;
+    const compact = document.createElement("span");
+    compact.className = "project-trail-short";
+    compact.textContent = compactLabels.get(item.slug) || item.label;
+    element.title = item.label;
+    element.append(full, compact);
+  };
+
   const renderTrail = (next) => {
     if (!trail || !trailList) return;
     trail.hidden = next.length === 0;
@@ -218,21 +235,18 @@ function boot(stage) {
         if (index === items.length - 1) {
           li.setAttribute("aria-current", "location");
           const span = document.createElement("span");
-          span.textContent = item.label;
+          labelCrumb(span, item);
           li.append(span);
         } else {
           const button = document.createElement("button");
           button.type = "button";
           button.setAttribute("data-project-deck-crumb", item.slug);
-          button.textContent = item.label;
+          labelCrumb(button, item);
           li.append(button);
         }
         return li;
       })
     );
-    // On a phone the trail is one sideways line; show its end, where the reader is. Reading its width
-    // waits for the next frame so a change of level forces no extra layout.
-    if (phone.matches) window.requestAnimationFrame(() => (trailList.scrollLeft = trailList.scrollWidth));
   };
 
   const applyState = (next) => {
@@ -608,8 +622,11 @@ function boot(stage) {
       const dealt = new Set(plan.dealt);
       const dealing = arriving.filter((element) => dealt.has(element));
       const schedule = dealSchedule(dealing.length);
+      // Let the neighbouring cards start folding before the first one comes out.
+      // The banner and scroll still start on the press.
+      const lead = ghosts.length ? Math.min(120, gentle.duration * 0.28) : 0;
       // The cards after the deal appear in their places once it is done.
-      const fadeAt = (schedule.at(-1)?.delay || 0) + layout.duration * 0.5;
+      const fadeAt = lead + (schedule.at(-1)?.delay || 0) + layout.duration * 0.5;
       arriving
         .filter((element) => !dealt.has(element))
         .forEach((element) => current.animations.push(element.animate([{ opacity: 0 }, { opacity: 1 }], timing(220, fadeAt))));
@@ -625,7 +642,7 @@ function boot(stage) {
           ...frame,
           zIndex: String(z),
         }));
-        current.animations.push(element.animate(frames, timing(layout.duration, delay)));
+        current.animations.push(element.animate(frames, timing(layout.duration, lead + delay)));
         const hand = plan.childHands?.get(element);
         const sheets = hand ? element.querySelector(":scope > [data-project-deck-sheets]") : null;
         if (sheets) {
@@ -634,7 +651,7 @@ function boot(stage) {
           const slide = SiteMotion.springSamples(layout, 1, 0, layout.duration, KEYFRAMES).map((k) => ({
             transform: `translate(${(dx * k).toFixed(2)}px, ${(dy * k).toFixed(2)}px)`,
           }));
-          current.animations.push(sheets.animate(slide, timing(layout.duration, delay + layout.duration * 0.45)));
+          current.animations.push(sheets.animate(slide, timing(layout.duration, lead + delay + layout.duration * 0.45)));
         }
       });
     } else {
@@ -689,15 +706,37 @@ function boot(stage) {
   // the new layout before anything moves. The trail is sticky, so its own place is read from the
   // level that follows it.
   const deckRoot = stage.querySelector(":scope > .project-deck-root");
-  const restingTop = () => {
+  const restingTop = (plan) => {
     const navBottom = document.getElementById("navbar")?.getBoundingClientRect().bottom || 0;
     const margin = phone.matches ? 10 : 18;
+    const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    // On the way back the point of interest is the stack that just received the cards.
+    // Its parent can be several screens tall. Keep the same target as keyboard focus.
+    if (plan.direction === "up" && plan.closedDeck && !plan.openedDeck) {
+      const face = surfaceOf(plan.closedDeck);
+      const rect = face.getBoundingClientRect();
+      const sticky =
+        trail && !trail.hidden ? Math.max(navBottom, parseFloat(getComputedStyle(trail).top) || 0) + trail.getBoundingClientRect().height : navBottom;
+      const start = sticky + margin;
+      const end = window.innerHeight - margin;
+      if (rect.top >= start && rect.bottom <= end) return null;
+      const title = face.querySelector(".card-title").getBoundingClientRect();
+      const delta =
+        rect.height <= end - start ? Math.min(rect.top - start, Math.max(0, rect.bottom - end)) : Math.max(rect.top - start, title.bottom - end);
+      return Math.min(limit, Math.max(0, window.scrollY + delta));
+    }
     let top = stage.getBoundingClientRect().top;
     if (path.length && trail && !trail.hidden && deckRoot) {
       top = deckRoot.getBoundingClientRect().top - trail.getBoundingClientRect().height - (parseFloat(getComputedStyle(trail).marginBottom) || 0);
     }
-    if (top >= navBottom + margin && top <= window.innerHeight * 0.6) return null;
-    const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    // Leave the first row in view when it fits beside the banner.
+    const children = plan.openedDeck && childrenOf(plan.openedDeck);
+    if (
+      top >= navBottom + margin &&
+      top <= window.innerHeight * 0.6 &&
+      (!children || children.getBoundingClientRect().top <= window.innerHeight - 150)
+    )
+      return null;
     return Math.min(limit, Math.max(0, window.scrollY + top - navBottom - margin));
   };
 
@@ -742,7 +781,7 @@ function boot(stage) {
     // Where the closed deck's hand lies now, so its cards can go back to it, and the hands of the decks in the new level.
     plan.handAfter = handOf(plan.closedDeck);
     plan.childHands = plan.direction === "down" ? handsIn(plan.openedDeck) : null;
-    plan.scrollTop = scroll ? restingTop() : null;
+    plan.scrollTop = scroll ? restingTop(plan) : null;
     animate(before, after, plan, null);
     if (updateHash && window.history?.replaceState) {
       const url = `${window.location.pathname}${window.location.search}${next.length ? `#deck/${next.at(-1)}` : ""}`;
@@ -808,6 +847,22 @@ function boot(stage) {
   decks.forEach((deck) => {
     const surface = surfaceOf(deck);
     const slug = deck.dataset.projectDeck;
+    // Short screens keep the project story available without putting the entire
+    // deck below it. Without this enhancement the story stays in the document.
+    const story = surface?.querySelector("[data-project-card-story]");
+    if (story) {
+      const notes = document.createElement("button");
+      notes.type = "button";
+      notes.className = "project-deck-notes";
+      story.id ||= `deck-story-${slug}`;
+      notes.setAttribute("aria-controls", story.id);
+      notes.setAttribute("aria-expanded", "false");
+      notes.textContent = "Project notes";
+      notes.addEventListener("click", () => {
+        notes.setAttribute("aria-expanded", String(notes.getAttribute("aria-expanded") !== "true"));
+      });
+      story.before(notes);
+    }
     surface?.querySelector("[data-project-deck-trigger]")?.addEventListener("click", () => {
       const index = path.indexOf(slug);
       if (index >= 0) go(path.slice(0, index), { focus: "auto" });

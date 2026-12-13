@@ -409,7 +409,12 @@
     const navBottom = document.getElementById("navbar")?.getBoundingClientRect().bottom || 0;
     const margin = phoneQuery.matches ? 12 : 24;
     const rect = card.getBoundingClientRect();
-    const top = navBottom + margin;
+    // The sticky trail can still be travelling with the page when the card opens.
+    // Reserve its pinned position, not the space it happens to occupy now.
+    const trail = card.closest("[data-project-deck-stage]")?.querySelector("[data-project-deck-trail]:not([hidden])");
+    const top = trail
+      ? Math.max(navBottom, parseFloat(getComputedStyle(trail).top) || 0) + trail.getBoundingClientRect().height + margin
+      : navBottom + margin;
     const bottom = window.innerHeight - margin;
     let delta = 0;
     if (rect.top < top) delta = rect.top - top;

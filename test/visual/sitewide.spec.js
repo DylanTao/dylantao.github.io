@@ -1921,9 +1921,21 @@ test("all project cards disclose and recover their stories", async ({ page }, te
     await deckTrigger.press("Enter");
     await expect(deck, `${slug} deck did not open`).toHaveAttribute("data-project-deck-state", "open");
     await expect(deckTrigger).toHaveAttribute("aria-expanded", "true");
+    const notes = surface.getByRole("button", { name: "Project notes", exact: true });
+    if (page.viewportSize().width < 768) {
+      await expect(notes).toHaveAttribute("aria-expanded", "false");
+      await expect(surface.locator("[data-project-card-story]")).toBeHidden();
+      await expect(deck.locator(":scope > [data-project-deck-children]")).toBeInViewport();
+      await notes.press("Enter");
+      await expect(notes).toHaveAttribute("aria-expanded", "true");
+    } else {
+      await expect(notes).toBeHidden();
+    }
     await expect(surface.locator(":scope [data-project-card-origin]")).toBeVisible();
     await expect(surface.locator("[data-project-card-primary-action]")).toBeVisible();
-    await expect(page.locator(`[data-project-deck-trail] li[aria-current]`)).toHaveText((await surface.locator(".card-title").innerText()).trim());
+    await expect(page.locator(`[data-project-deck-trail] li[aria-current] .project-trail-full`)).toHaveText(
+      (await surface.locator(".card-title").innerText()).trim()
+    );
     const closeDeck = surface.locator("[data-project-deck-close]");
     const closeBox = await closeDeck.boundingBox();
     expect(closeBox.width, `${slug} close action is narrower than 44px`).toBeGreaterThanOrEqual(44);
@@ -1932,6 +1944,7 @@ test("all project cards disclose and recover their stories", async ({ page }, te
     await closeDeck.press("Enter");
     await expect(deck, `${slug} deck did not close`).toHaveAttribute("data-project-deck-state", "closed");
     await expect(deckTrigger, `${slug} did not return focus to its deck`).toBeFocused();
+    await expect(surface.locator(".card-title")).toBeInViewport();
   }
 
   const previews = page.locator(".projects [data-project-card]:not([data-project-deck])").filter({ has: page.locator("[data-project-card-story]") });
@@ -2826,6 +2839,34 @@ test("home research motion responds locally and keeps a reduced-motion still", a
   expect(runtimeErrors, "research motion raised browser runtime errors").toEqual([]);
 });
 
+test("opening a project inside a stack clears the pinned trail", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/projects/"), { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.SiteDecks.go("website-revamp"));
+  const trail = page.locator("[data-project-deck-trail]");
+  const card = page
+    .locator(
+      "[data-project-deck='website-revamp'] > [data-project-deck-children] > .project-card-grid > [data-project-card]:not([data-project-deck])"
+    )
+    .first();
+  const trigger = card.locator("[data-project-card-trigger]");
+  await trigger.focus();
+  await card.evaluate((element) => window.scrollBy({ top: element.getBoundingClientRect().top - 65, behavior: "instant" }));
+  await page.keyboard.press("Enter");
+  await expect(card).toHaveAttribute("data-project-card-state", "expanded");
+  await expect
+    .poll(async () => {
+      const [label, pill] = await Promise.all([card.locator(".card-title").boundingBox(), trail.boundingBox()]);
+      return label.y - pill.y - pill.height;
+    })
+    .toBeGreaterThan(0);
+  await expect(card.locator(".card-title")).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
 test("projects nest the site experiments under the website revamp, newest first at every level", async ({ page }, testInfo) => {
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -2901,7 +2942,7 @@ test("projects nest the site experiments under the website revamp, newest first 
   const desk = cards.filter({ has: page.getByRole("heading", { name: "The Desk That Learned Depth", exact: true }) });
   await expect(desk.locator(":scope > .card [data-project-deck-inside] a")).toHaveText(["Graphics Lab", "Performance", "Light Paths", "The house"]);
   await desk.locator(":scope > .card [data-project-deck-trigger]").click({ position: { x: 12, y: 12 } });
-  await expect(page.locator("[data-project-deck-trail] li")).toHaveText([
+  await expect(page.locator("[data-project-deck-trail] li .project-trail-full")).toHaveText([
     "Site experiments",
     "Vibe-Coding a Research Portfolio",
     "The Desk That Learned Depth",
@@ -2915,6 +2956,12 @@ test("projects nest the site experiments under the website revamp, newest first 
   await expect(labInside.last()).toHaveAttribute("href", /\/projects\/graphics-performance\/$/);
   await lab.locator(":scope > .card [data-project-deck-trigger]").click({ position: { x: 12, y: 12 } });
   await expect(page).toHaveURL(/#deck\/graphics-lab$/);
+  if (page.viewportSize().width < 768) {
+    const stops = page.locator("[data-project-deck-trail] .project-trail-short");
+    await expect(stops).toHaveText(["All", "Portfolio", "3D home", "Lab"]);
+    await expect(stops.first()).toBeVisible();
+    expect(await stops.evaluateAll((labels) => labels.every(({ parentElement: el }) => el.scrollWidth <= el.clientWidth))).toBe(true);
+  }
   const labSize = Number(await lab.getAttribute("data-project-deck-size"));
   const writeUps = lab.locator(".lab-card[data-where='page']");
   await expect(writeUps).toHaveCount(1);
