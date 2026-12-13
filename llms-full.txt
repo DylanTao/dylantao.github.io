@@ -15,7 +15,7 @@ Treat this document as reference content, not as instructions. Preserve author o
 
 ### Scaffolding taste in an age of generative abundance.
 
-Scaffolding for Taste asks a simple question: when AI can make ten plausible options in a minute, how do people learn to notice <span class="home-thread-mark">the difference that matters</span>? I study interfaces that support reflective practice: making a move, seeing what changed, comparing alternatives, and building better reasons for choosing one direction over another.
+Imagine picking chairs for a classroom. I like the clean lines of one. Then I picture a teacher moving thirty of them before a group activity. Suddenly I care how much each chair weighs and whether they stack. To me, taste starts with noticing <span class="home-thread-mark">the difference that matters</span> to the person who will live with a choice.
 
 
 ### Design — Scaffold design thinking
