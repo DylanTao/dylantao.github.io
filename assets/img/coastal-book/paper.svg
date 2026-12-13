@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1030" width="1000" height="1030">
+<title>Section of the paper shade and its two paths for light</title>
+<g fill="none" stroke="#23413f" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+ <radialGradient id="soft"><stop stop-color="#ffc163" stop-opacity=".94"/><stop offset="1" stop-color="#ffbe58" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cone" x2="0" y2="1"><stop stop-color="#f6aa3d" stop-opacity="0"/><stop offset="1" stop-color="#efa454" stop-opacity=".88"/></linearGradient>
+</defs>
+<ellipse cx="500" cy="550" rx="494" ry="432" fill="url(#soft)" stroke="none"/>
+<path d="M399 245L322 8H678L601 245Z" fill="url(#cone)" stroke="none"/>
+<path d="M399 245A348 320 0 0 0 399 857H601A348 320 0 0 0 601 245Z" fill="#fff8e4" fill-opacity=".33" stroke-width="3"/>
+<path stroke-width="7" d="M399.1 244.8H600.9"/><path stroke-width="2" d="M340.4 266.7H659.6"/><path stroke-width="2" d="M286.9 298H713.1"/><path stroke-width="2" d="M240.60000000000002 337.7H759.4"/><path stroke-width="2" d="M202.8 384.5H797.2"/><path stroke-width="2" d="M174.89999999999998 436.9H825.1"/><path stroke-width="2" d="M157.8 493H842.2"/><path stroke-width="2" d="M152 551H848"/><path stroke-width="2" d="M157.8 609H842.2"/><path stroke-width="2" d="M174.89999999999998 665.1H825.1"/><path stroke-width="2" d="M202.8 717.5H797.2"/><path stroke-width="2" d="M240.60000000000002 764.3H759.4"/><path stroke-width="2" d="M286.9 804H713.1"/><path stroke-width="2" d="M340.4 835.3H659.6"/><path stroke-width="7" d="M399.1 857.2H600.9"/>
+<path d="M398 859v27h204v-27M239 888h522" stroke-width="3"/>
+<circle cx="500" cy="551" r="47" fill="#fffcde" stroke="#e49d43" stroke-width="2"/>
+<g stroke="#b65532" stroke-width="2" stroke-dasharray="6 8">
+<path d="M399 245 500 551 601 245M152 551H848"/>
+</g>
+<path d="M400 235 282 96H70M848 552l75-118h45" stroke-width="1.6"/>
+<text x="70" y="78" fill="#23413f" stroke="none" font-family="Arial,sans-serif" letter-spacing="1.9" font-size="19">OPEN COLLAR</text><text x="879" y="415" fill="#23413f" stroke="none" font-family="Arial,sans-serif" letter-spacing="1.9" font-size="19">PAPER</text>
+<path d="M152 919v40m696-40v40M152 940h696"/>
+<text x="309" y="986" fill="#23413f" stroke="none" font-family="Arial,sans-serif" letter-spacing="1.9" font-size="19">348 mm    /    NOMINAL DIAMETER</text>
+</g></svg>
