@@ -21,6 +21,18 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 
 ## Current And Deferred Experiments
 
+### December 14 · Study one paper lamp in section
+
+- **Hypothesis** — A visible lip and a recessed support ring give the viewer a way to read the opening and the thickness of the shade. If the opening looks sealed even in section, changing exposure will never fix it.
+- **Route** — The house at dusk. Match the current eye-level view, a view from below, a view from above and one cut through the lamp axis. Keep a person or a familiar object in the wide view for scale.
+- **Reference and licensing** — Sirui suggested [Sculta](https://github.com/wrong-nebula/sculta) on December 14. Try its solid modelling and validation offline on the ring and lip. Keep the existing lamp as the control. Review the pinned tool's license before use. Use original geometry only.
+- **Visitor benefit** — A reader can see why the paper glows softly while the open end casts a more concentrated pool of light.
+- **Budget** — Compare the two meshes at the same light level before varying the diffuser in Three. Record triangles, draws, bytes and frame time. Keep tooling out of the page and preserve the low tier.
+- **Status** — [Geometry study](../artwork/concepts/coastal-home/2026-12-14-lamp/README.md) on the delivered upper-library shade. Both ends are closed. Removing the lower cap from a copy opens the axis. No install, dependency or change to the live lamp.
+- **Evidence** — Save the section and four matched pairs. Reject a floating ring, a seam visible through the paper, clipped highlights, new flicker or a cost outside repeat variation. A frame-stepped [HyperFrames](https://github.com/heygen-com/hyperframes) plate could explain the light paths in the book. Measure interaction in the actual viewer.
+- **Sirui's decision** — He asked for diffuse light through the paper and a clearer beam at the opening. The ring is a proposed test.
+- **Revisit trigger** — Compare the open copy with the original from below, then decide whether the bare edge needs a lip. Three brass hoops already exist. Keep their support and check for any back faces lost through the opening.
+
 ### December 7: surfaces and light that read as real
 
 - **Hypothesis:** The 3D home and the desk mug still read as made by a program in places: one roughness over a whole object, light with no clear direction, shadows lifted until nothing is dark. Small-scale variation in each material, a directional key with contact shadows and occlusion, and an exposure that lets shadow be shadow should make the same scene read as a real place without more geometry.

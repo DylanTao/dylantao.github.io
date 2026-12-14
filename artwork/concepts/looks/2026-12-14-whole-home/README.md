@@ -6,6 +6,8 @@ Can the house prepare the transparent roof and tea garden while it opens, so som
 
 ## One laptop pair
 
+**Correction, December 14 after the [desktop review](../../../../docs/evidence/pc-review-2026-12-13/b1-candidate-desktop.md).** Neither laptop URL enabled the lab. The probe clicked the hidden `data-world-room="overview"` button, which starts the lift while the detail files stream. It stopped at a raised roof. The visible Rooms map uses `data-world-destination="overview"` and waits for those files first. The plot below measures the shortcut only. Use the desktop's three paired first visits and three paired returns for the visitor path. The desktop confirmed all nine keys.
+
 ![Seconds from opening to ready and from pressing Whole home to observing the lift finish](wait.svg)
 
 [Four timings and the late program count](pair.csv). Hardware Chromium on Intel Arc, ANGLE D3D11, parallel shader compilation, 1600 × 900, Sunday December 6 at 15:40 Pacific, lounge, same pinned lizard avatar, native frame clock, fresh browser per arm. Candidate first. The click starts each clock. A screenshot between clicks is outside both intervals. The first frame column uses the scene's separate startup clock. The harness polled for the fully raised roof every 100 ms. Frame gaps cover the first 40 callbacks after pressing. GL instrumentation counted links and first use. Other work stayed running. There is no synchronized host-load trace.

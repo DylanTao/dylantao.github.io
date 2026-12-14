@@ -1,12 +1,18 @@
 # What Sirui wants, and how to judge work for him
 
+## Building and inspecting objects, December 14
+
+> you can better build and more efficiently build 3D stuff
+
+Sirui sent [Sculta](https://github.com/wrong-nebula/sculta) and examples of code-driven film tools. The [lamp study](design-experiment-backlog.md#december-14--study-one-paper-lamp-in-section) is one way to test that suggestion. Compare the same object from several angles, including a section that exposes the light path. Judge the result in the running house.
+
 ## Review notes and ordinary test conditions, December 14
 
 > yes, push later review notes the same way.
 
 > normally when we test, there will be some background processes running. Like no one's PC is completely free, right? So knowing what's going on and then testing the website is probably not a bad decision.
 
-[Desktop handoff, section 8](evidence/pc-review-2026-12-13/control-b1-and-c1.md). Fable can add a new review file under `docs/evidence/` on `main`. The laptop owns the shared files. Sirui separately asked the desktop to update the GitHub README and its previews. Measure under ordinary load, record it, and alternate the control and candidate in the same session. Leave other work running.
+[Desktop handoff, section 8](evidence/pc-review-2026-12-13/control-b1-and-c1.md). The desktop reviewer (now Opus) can add a new review file under `docs/evidence/` on `main`. The laptop owns the shared files. Sirui separately asked the desktop to update the GitHub README and its previews. Measure under ordinary load, record it, and alternate the control and candidate in the same session. Leave other work running.
 
 ## Two reviewers, December 13
 

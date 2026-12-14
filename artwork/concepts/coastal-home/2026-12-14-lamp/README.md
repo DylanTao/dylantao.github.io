@@ -1,0 +1,21 @@
+# A way out for the light
+
+## Question
+
+Sirui asked for light passing through paper to look more diffuse than light escaping from the opening. On December 14 he suggested looking at modelling tools. First I checked whether the reading lamp above the library has an opening.
+
+## Section
+
+![Measured shade beside an open-bottom study, showing the axial clearance from the lower end of the source](section.svg)
+
+[Rebuild the drawing and check the ray](section.mjs) with `node artwork/concepts/coastal-home/2026-12-14-lamp/section.mjs` from the repository root. The profile comes from the delivered mesh, rounded to millimetres. The line source comes from the installation in the manifest. The three pairs of dots mark the [authored hoops](../../../../bin/coastal_private_reading.py). Stroke widths and the warm wash are illustrative.
+
+## Finding
+
+The [lathe](../../../../bin/coastal_office.py) caps the first and last rings. Each 50 mm end of the exported paper has 14 triangles across it. A downward ray from the lower end of the source hits paper. In a copy in memory, omitting only the lower cap lets that ray through. The shade drops from 220 to 206 triangles. The original GLB stays intact.
+
+This tests geometric clearance only. The renderer uses a separate analytic source. Opening the surface alone cannot establish how much light reaches the book. Compare the underside and the reading plane at fixed exposure before choosing a lip, a two-sided paper response or a change to the light distribution. Avoid changing the shared lathe default.
+
+## Record
+
+[Scene at bc3fe2760](https://github.com/DylanTao/dylantao.github.io/commit/bc3fe27607194102ba7502539ccd7ac72dd4a849) on main. The figure and its generator live here. The laptop preview is in `.jekyll-cache/visual-qa/c1-dec14/section.png`. [Next comparison](../../../../docs/design-experiment-backlog.md#december-14--study-one-paper-lamp-in-section).

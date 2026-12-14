@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc">
+<title id="title">Reading lamp in section</title>
+<desc id="desc">The upper library shade has a solid paper cap at both ends. Removing fourteen triangles opens a fifty millimetre path below the light source.</desc>
+<defs>
+ <radialGradient id="glow"><stop stop-color="#ffdda2"/><stop offset="1" stop-color="#fff9ed"/></radialGradient>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#ffa340"/><stop offset="1" stop-color="#f8ad4d" stop-opacity="0"/></linearGradient>
+ <style>text{font:16px Arial,sans-serif;fill:#363a32}g text{text-anchor:middle}.key{font:bold 12px Arial,sans-serif;fill:#984320;letter-spacing:2px}.caption{font:24px Georgia,serif}.small{font:14px Arial,sans-serif;fill:#655c4e}</style>
+</defs>
+<rect width="1000" height="700" fill="#f6f3eb"/>
+<text x="52" y="64" style="font:36px Georgia,serif">Reading lamp in section</text>
+<text class="key" x="948" y="60" text-anchor="end">UPPER LIBRARY     /     14 DEC 2026</text>
+<path d="M52 84H948M500 112V608M52 632H948" stroke="#c9c2b3"/>
+<g transform="translate(264 166)">
+   <text y="-48" class="key">01    /    EXPORTED SHADE</text>
+   <path d="M0 -27V0" stroke="#393932" stroke-width="4"/>
+   <path d="M-25 0H25" stroke="#34382f" stroke-width="3"/>
+   <path d="M0 5V372" stroke="#afa898" stroke-dasharray="4 6"/>
+   <path d="M25,320 95,295 150,240 170,160 147,85 90,30 25,0 L-25,0 -90,30 -147,85 -170,160 -150,240 -95,295 -25,320Z" fill="url(#glow)"/>
+   <path d="M-25 320H25" stroke="#bd4e22" stroke-width="6"/>
+   <g stroke="#34382f" stroke-width="3" stroke-linejoin="round" fill="none">
+    <polyline points="-25,320 -95,295 -150,240 -170,160 -147,85 -90,30 -25,0"/><polyline points="25,320 95,295 150,240 170,160 147,85 90,30 25,0"/>
+   </g>
+   <path d="M0 85V245" stroke="#ce6e27" stroke-linecap="round" stroke-width="6"/>
+   <path d="M-61 161H-8" stroke="#a9542b"/>
+   <text x="-91" y="165" text-anchor="end" class="small">source</text>
+   <g fill="#a9542b"><circle cx="-152" cy="240" r="3.8"/><circle cx="152" cy="240" r="3.8"/><circle cx="-172" cy="160" r="3.8"/><circle cx="172" cy="160" r="3.8"/><circle cx="-149" cy="85" r="3.8"/><circle cx="149" cy="85" r="3.8"/></g>
+   <path d="M25 320l31 26h84" stroke="#aa552d" fill="none"/>
+   <text x="100" y="338" class="small">14 triangles</text>
+   <text y="413" class="caption">Both ends closed</text>
+   <text y="438" class="small">220 triangles   /   axis blocked</text>
+ </g><g transform="translate(736 166)">
+   <text y="-48" class="key">02    /    SECTION STUDY</text>
+   <path d="M0 -27V0" stroke="#393932" stroke-width="4"/>
+   <path d="M-25 0H25" stroke="#34382f" stroke-width="3"/>
+   <path d="M0 5V372" stroke="#afa898" stroke-dasharray="4 6"/>
+   <path d="M25,320 95,295 150,240 170,160 147,85 90,30 25,0 L-25,0 -90,30 -147,85 -170,160 -150,240 -95,295 -25,320Z" fill="url(#glow)"/>
+   <path d="M0 245 L-44.333333333333336 378 H44.333333333333336Z" fill="url(#beam)"/>
+   <path d="M-44.333333333333336 378 L0 245 44.333333333333336 378" stroke="#c26630" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+   <g stroke="#34382f" stroke-width="3" stroke-linejoin="round" fill="none">
+    <polyline points="-25,320 -95,295 -150,240 -170,160 -147,85 -90,30 -25,0"/><polyline points="25,320 95,295 150,240 170,160 147,85 90,30 25,0"/>
+   </g>
+   <path d="M0 85V245" stroke="#ce6e27" stroke-linecap="round" stroke-width="6"/>
+   <path d="M-61 161H-8" stroke="#a9542b"/>
+   <text x="-91" y="165" text-anchor="end" class="small">source</text>
+   <g fill="#a9542b"><circle cx="-152" cy="240" r="3.8"/><circle cx="152" cy="240" r="3.8"/><circle cx="-172" cy="160" r="3.8"/><circle cx="172" cy="160" r="3.8"/><circle cx="-149" cy="85" r="3.8"/><circle cx="149" cy="85" r="3.8"/></g>
+   <path d="M25 320l31 26h84" stroke="#aa552d" fill="none"/>
+   <text x="100" y="338" class="small">50 mm clear</text>
+   <text y="413" class="caption">Lower cap removed</text>
+   <text y="438" class="small">206 triangles   /   axis open</text>
+ </g>
+<text x="52" y="669" class="small">Shade   340 × 320 mm     /     Light source   160 mm     /     Dashed lines show clearance only.</text>
+<path d="M848 664h100m-100 -6v12m50 -12v12m50 -12v12" fill="none" stroke="#363a32" stroke-width="2"/>
+<text x="898" y="652" text-anchor="middle" class="small">100 mm</text>
+</svg>
