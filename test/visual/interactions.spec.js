@@ -1227,7 +1227,12 @@ test("home dropped meme record cards resolve into an inspectable 2D fan", async 
   await dropRecordCardsUntil(page, 2);
   await dropRecordCardsUntil(page, 3);
   await dropRecordCardsUntil(page, 4);
-  await page.waitForTimeout(120);
+  // Image decode can delay the fourth landing. Measure the resting fan only
+  // after the drop and the transforms of the three earlier cards have settled.
+  await expect(page.locator("[data-home-record-card].is-dropping")).toHaveCount(0);
+  await expect
+    .poll(() => cards.evaluateAll((items) => items.every((card) => card.getAnimations().every((animation) => animation.playState === "finished"))))
+    .toBe(true);
 
   const fanGeometry = await cards.evaluateAll((cards) => {
     const pile = cards[0]?.closest(".home-record-card-pile")?.getBoundingClientRect();

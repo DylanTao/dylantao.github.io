@@ -296,14 +296,17 @@ class SiteExperimentsTests(unittest.TestCase):
                 self.assertGreaterEqual(len(description), 45)
                 self.assertLessEqual(len(description), 220)
                 self.assertIn('class="project-case-lede"', source)
+                summary = re.search(r'class="((?:[^"]*\s)?project-case-summary(?:\s[^"]*)?)"', source)
                 if slug in EDITORIAL_STORY_SLUGS:
-                    self.assertNotIn('class="project-case-summary"', source)
+                    self.assertIsNone(summary)
                     self.assertIn('class="project-design-question"', source)
                     self.assertIn("sirui-editorial-story", source)
                     self.assertLess(source.index('class="project-case-lede"'), source.index('class="project-design-question"'))
                 else:
-                    self.assertIn('class="project-case-summary"', source)
-                    self.assertLess(source.index('class="project-case-lede"'), source.index('class="project-case-summary"'))
+                    self.assertIsNotNone(summary)
+                    self.assertLess(source.index('class="project-case-lede"'), summary.start())
+                    if slug == "house-in-the-cliff":
+                        self.assertIn("reading-text", summary.group(1).split())
                     self.assertIn("<span>Why</span>", source)
                     self.assertIn("<span>What</span>", source)
                 self.assertIn('class="project-case-actions"', source)
