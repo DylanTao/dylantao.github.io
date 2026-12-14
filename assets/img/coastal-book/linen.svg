@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="810" viewBox="0 0 1000 810">
+  <title>How a sheer panel moves</title>
+  <desc>Six fixed rings carry a panel of linen. The lower edge sweeps to the right with a draught. Dashes trace the resting hem.</desc>
+  <defs>
+    <linearGradient id="flax" x1="0" y1="0" x2="1" y2=".13">
+      <stop stop-color="#a8a797"/>
+      <stop offset=".12" stop-color="#f8f3df"/>
+      <stop offset=".38" stop-color="#e1ddc9"/>
+      <stop offset=".7" stop-color="#fffdf1"/>
+      <stop offset=".95" stop-color="#c9c6b1"/>
+      <stop offset="1" stop-color="#a3a591"/>
+    </linearGradient>
+    <pattern id="weave" width="4" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+      <path d="M0 0V6M0 0H4" stroke="#324947" stroke-width=".6" opacity=".4"/>
+    </pattern>
+    <g id="ring" fill="none" stroke="#934927" stroke-width="3">
+      <ellipse cy="85" rx="7" ry="16"/>
+      <path d="M0 101V121m-5-8h10"/>
+    </g>
+    <path id="wind" fill="none" stroke="#b35937" stroke-width="2.5" d="M0 0q58-25 125-5m-14-13 14 13-18 5"/>
+    <path id="panel" d="M185 118 Q235 130 285 118T385 118Q435 130 485 118T585 118Q635 130 685 118 C684 360 735 458 870 568 Q831 605 768 593 Q719 628 661 620 Q625 651 556 638 Q505 662 448 651 Q403 674 342 658 C213 480 187 331 185 118Z"/>
+    <clipPath id="cloth"><use href="#panel"/></clipPath>
+  </defs>
+  <g stroke="#81928b" fill="none" stroke-width="1.5">
+    <path d="M127 690H919M185 42V690H685V42M285 117V690M385 117V690M485 117V690M585 117V690" stroke-dasharray="6 8"/>
+    <path d="M185 677q50 20 100 0t100 0q50 20 100 0t100 0q50 20 100 0" stroke="#995231" stroke-width="2.5" stroke-dasharray="12 8"/>
+    <path d="M185 47H685m-500-6v12m100-12v12m100-12v12m100-12v12m100-12v12m100-12v12"/>
+  </g>
+  <path d="M126 84H756" fill="none" stroke="#243e3c" stroke-width="9" stroke-linecap="round"/>
+  <use href="#ring" x="185"/>
+  <use href="#ring" x="285"/>
+  <use href="#ring" x="385"/>
+  <use href="#ring" x="485"/>
+  <use href="#ring" x="585"/>
+  <use href="#ring" x="685"/>
+  <g clip-path="url(#cloth)">
+    <use href="#panel" fill="#dddaca"/>
+    <g fill="url(#flax)" stroke="#64756a" stroke-width="1.3" opacity=".95">
+      <path d="M185 110h100C285 340 316 452 448 651l5 28L342 690v-32C216 452 185 340 185 110Z"/>
+      <path d="M285 110h100C385 340 416 452 556 638l5 28L448 683v-32C316 452 285 340 285 110Z"/>
+      <path d="M385 110h100C485 340 516 452 661 620l5 28L556 670v-32C416 452 385 340 385 110Z"/>
+      <path d="M485 110h100C585 340 616 452 768 593l5 28L661 652v-32C516 452 485 340 485 110Z"/>
+      <path d="M585 110h100C685 340 716 452 870 568l5 28L768 625v-32C616 452 585 340 585 110Z"/>
+    </g>
+    <use href="#panel" fill="url(#weave)"/>
+    <use href="#panel" y="-11" fill="none" stroke="#7b887a" stroke-width="1.3"/>
+  </g>
+  <use href="#panel" fill="none" stroke="#344e48" stroke-width="2.3"/>
+  <g fill="none" stroke="#7e6749" stroke-width="1.6">
+    <path d="M695 114H792V97 M778 600L860 644H934M243 685V737H184"/>
+  </g>
+  <use href="#wind" x="48" y="414"/><use href="#wind" x="64" y="455"/><use href="#wind" x="86" y="496"/>
+  <g font-family="Georgia, serif" font-size="28" font-style="italic" fill="#203e3a">
+    <text x="782" y="85">Fixed rings</text>
+    <text x="67" y="542" fill="#984426">Draught</text>
+    <text x="791" y="681">Lifted hem</text>
+    <text x="95" y="771">At rest</text>
+  </g>
+</svg>
