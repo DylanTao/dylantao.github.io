@@ -58,7 +58,7 @@
   </div>
   <div class="home-world-quiet-actions">
     <button type="button" data-world-heat-seat hidden>Sit by the window</button>
-    <details class="home-world-places" data-world-places>
+    <details class="home-world-places" name="world-panels" data-world-places>
       <summary>
         <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M2.5 14V6.5L8 2.5l5.5 4V14zM2.5 9.5h11M8 9.5V14" />
@@ -169,9 +169,12 @@
       <button type="button" data-world-visit-return>Return</button>
     </div>
   </section>
-  <details class="home-world-explore" data-world-lab hidden inert>
+  <details class="home-world-explore" name="world-panels" data-world-lab hidden inert>
     <summary aria-label="Explore the home" title="Explore the home"><span aria-hidden="true">⋯</span></summary>
     <div class="home-world-panel">
+      <label class="home-world-time"
+        >A different hour <input data-world-time type="range" min="0" max="1439" step="1" value="720" aria-label="Preview San Diego time"
+      ></label>
       <div class="home-world-shortcuts">
         <button type="button" data-world-room="overview">Whole home</button>
         <button type="button" data-world-room="outside">Step outside</button>
@@ -191,9 +194,6 @@
           <select data-world-activity aria-label="Preview an activity"></select
         ></label>
       </div>
-      <label class="home-world-time"
-        >A different hour <input data-world-time type="range" min="0" max="1439" step="1" value="720" aria-label="Preview San Diego time"
-      ></label>
       <p class="home-world-note">An imagined daily rhythm, on San Diego time. Explore freely; Now brings you back.</p>
       <details class="home-world-objects">
         <summary>Graphics studies</summary>

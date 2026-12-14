@@ -76,6 +76,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 13       | [A thumb and a song](../looks/2026-12-13-phone/README.md)                                      | Can seven controls fit a small phone and a musician leave a heading legible?                                     |
 | Dec 13       | [Keep the room in sight](../coastal-home/2026-12-13-rooms-trial/README.md)                     | A wider map clears the study. A short phone still has to scroll.                                                 |
 | Dec 13       | [Where do our standards come from?](2026-12-13-chair/README.md)                                | How conversations with other people shape our judgment.                                                          |
+| Dec 13       | [Choosing a room without losing the view](../coastal-home/2026-12-13-room-controls/README.md)  | A shorter scene on a small phone and an hour slider that leaves the room visible.                                |
 
 ## What to keep from a job, where it goes, how it is named
 

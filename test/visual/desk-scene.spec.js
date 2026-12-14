@@ -2050,6 +2050,14 @@ test("coastal home: the lab stays minimal and realistic with obsolete saved styl
   await page.addInitScript(() => sessionStorage.setItem("sirui-scene-style", "illustrated"));
   const { scene, ui } = await openHome(page, { time: "2026-10-01T13:20:00-07:00" });
   await explore(ui);
+  const preview = ui.locator("[data-world-time]");
+  await expect(preview).toBeInViewport({ ratio: 0.99 });
+  await preview.focus();
+  await expect(scene).toBeInViewport({ ratio: 0.99 });
+  const picture = await scene.boundingBox();
+  const header = await page.locator("#navbar").boundingBox();
+  expect(picture.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+  expect((await preview.boundingBox()).y).toBeGreaterThanOrEqual(picture.y + picture.height);
   await ui.locator("[data-world-avatar]").selectOption("ghibli");
   await expect(scene).toHaveAttribute("data-avatar", "ghibli");
   await ui.locator("[data-world-lab]").locator("summary").first().click();
@@ -2605,6 +2613,33 @@ test("coastal home: full screen fills the screen, keeps its controls and returns
   expect(errors).toEqual([]);
 });
 
+async function expectMapBelowPicture(page, places) {
+  await expect(places).toHaveAttribute("data-placement", "below");
+  // On reopening, the previous placement can match before the toggle event
+  // has fitted the panel to the current viewport.
+  await expect
+    .poll(() =>
+      places.evaluate((node) => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const desk = rect("[data-home-desk-scene]");
+        const sheet = node.querySelector("nav").getBoundingClientRect();
+        const copy = rect(".home-hero-copy");
+        const header = rect("#navbar");
+        const bounds = {
+          clearance: desk.top - Math.max(0, header.bottom),
+          gap: sheet.top - Math.max(desk.bottom, copy.bottom),
+          foot: innerHeight - sheet.bottom,
+          right: innerWidth - sheet.right,
+          left: sheet.left,
+        };
+        return Object.entries(bounds).filter(([, gap]) => gap < -1);
+      })
+    )
+    .toEqual([]);
+  await expect(page.locator(".duh-companion")).toBeHidden();
+  await expect(page.locator("#back-to-top")).toBeHidden();
+}
+
 test("coastal home: every Rooms destination receives pointer input above following content", async ({ page }, testInfo) => {
   // Keep the full 2K desktop and every destination on software WebGL too. The
   // original 10-minute CI trace completes 22 selections before its total budget
@@ -2668,9 +2703,16 @@ test("coastal home: every Rooms destination receives pointer input above followi
       rows.push({ mode, ...hit });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
+    const viewport = page.viewportSize();
+    const shortPhone = mode === "embed" && testInfo.project.name === "mobile-390";
+    if (shortPhone) await page.setViewportSize({ width: 320, height: 600 });
     await activate(summary);
+    if (mode === "embed") await expectMapBelowPicture(page, places);
+    else await expect(places).toHaveAttribute("data-placement", "above");
     await capture(testInfo, `rooms-pointer-${mode}`, await page.screenshot());
     await summary.press("Escape");
+    await expect(summary).toBeFocused();
+    if (shortPhone) await page.setViewportSize(viewport);
   }
   await testInfo.attach("rooms-pointer-hits", { body: JSON.stringify({ rows, errors }, null, 2), contentType: "application/json" });
   await page.locator("[data-world-exit]").click();
@@ -2734,12 +2776,7 @@ test("coastal home: public room navigation works in the embed and starts a safe 
     )
   ).toEqual(new Set(destinations));
   await expect(places.locator("[data-world-unmapped]")).toHaveCount(0);
-  await expect.poll(() => places.getAttribute("data-placement")).toMatch(/above|below/);
-  const panel = await places.locator("nav").boundingBox();
-  expect(panel.y).toBeGreaterThanOrEqual(0);
-  expect(panel.y + panel.height).toBeLessThanOrEqual(page.viewportSize().height);
-  const header = await page.locator("#navbar").boundingBox();
-  if (header && header.y <= 1) expect(panel.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await expectMapBelowPicture(page, places);
   // 44 px targets on touch; a mouse gets 36 px map cells, never under 24 px.
   const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
   for (const button of await places.locator("button:visible").all()) {
@@ -3832,6 +3869,9 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
   await explore(ui);
   const look = (name) => ui.locator(`details.home-world-objects [data-world-drawing="${name}"]`);
   await ui.locator("details.home-world-objects:has([data-world-drawing]) > summary").click();
+  // The companion should stay clear of both the controls and the view
+  // throughout the comparison, including the original realistic frame.
+  await expect(page.locator(".duh-companion")).toBeHidden();
   await expect(look("realistic")).toHaveAttribute("aria-pressed", "true");
   // A look not yet prepared is shown only once its programs are ready: at once on software WebGL,
   // after the driver's parallel compile on a GPU, so the first frame after the click can still be

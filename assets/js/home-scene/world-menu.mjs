@@ -7,7 +7,55 @@ const REASONS = {
   "data-world-ladder": "The library ladder is beside you: roll it along the shelves",
 };
 
+function bindPanelPlacement(ui, stage, listen) {
+  const places = ui.querySelector("[data-world-places]");
+  const lab = ui.querySelector("[data-world-lab]");
+  function fitPanel(event) {
+    const panel = places.open ? places : lab;
+    if (!panel.open || (event.type === "toggle" && event.target !== panel)) return;
+    const isMap = panel === places;
+    const sheet = panel.querySelector(isMap ? "nav" : ".home-world-panel");
+    if (stage.classList.contains("is-world-immersive")) {
+      if (!isMap) return;
+      places.dataset.placement = "above";
+      sheet.style.maxHeight = `${Math.max(44, Math.min(window.innerHeight * 0.65, ui.getBoundingClientRect().top - 12))}px`;
+      return;
+    }
+
+    const desk = stage.querySelector("[data-home-desk-scene]").getBoundingClientRect();
+    const header = document.getElementById("navbar")?.getBoundingClientRect();
+    const inset = Math.max(0, header?.bottom || 0) + 6;
+    const bottom = window.innerHeight - 10;
+    if (isMap) {
+      const copy = stage.closest(".home-hero").querySelector(".home-hero-copy").getBoundingClientRect();
+      const bar = ui.getBoundingClientRect();
+      places.dataset.placement = "below";
+      sheet.style.setProperty("--map-span", `${Math.max(bar.width, bar.right - copy.left)}px`);
+      sheet.style.setProperty("--map-gap", `${Math.max(0, copy.bottom - bar.bottom)}px`);
+    } else if (event.type === "toggle") sheet.scrollTop = 0;
+    const top = sheet.getBoundingClientRect().top;
+    const available = Math.max(112, Math.floor(bottom - inset - (top - desk.top)));
+    if (isMap) sheet.style.maxHeight = `min(var(--room-tray), ${available}px)`;
+    else sheet.style.setProperty("--lab-height", `${available}px`);
+
+    // Move only as far as necessary on opening. On short screens the picture
+    // shrinks, so it sometimes needs to come back down from behind the header.
+    if (event.type === "toggle") {
+      const shift = Math.max(Math.min(0, desk.top - inset), sheet.getBoundingClientRect().bottom - bottom);
+      if (shift) window.scrollBy({ top: shift, behavior: "instant" });
+    } else if (panel.contains(document.activeElement)) {
+      const focus = document.activeElement.getBoundingClientRect();
+      if (focus.top < inset || focus.bottom > bottom) document.activeElement.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+
+  listen(places, "toggle", fitPanel);
+  listen(lab, "toggle", fitPanel);
+  listen(window, "resize", fitPanel);
+}
+
 export function bindWorldMenu(ui, { stage, listen, hint }) {
+  bindPanelPlacement(ui, stage, listen);
   const map = ui.querySelector("[data-world-map]");
   const caption = ui.querySelector("[data-world-map-caption]");
   const cells = map ? [...map.querySelectorAll("[data-world-destination]")] : [];

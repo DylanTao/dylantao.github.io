@@ -3390,23 +3390,7 @@ export function createCoastalHome(container, records, artifacts) {
     }
     syncMotionPreference();
     const places = ui.querySelector("[data-world-places]");
-    function fitPlaces() {
-      if (!places.open) return;
-      const bounds = ui.getBoundingClientRect();
-      const navbar = !fullscreen.mode && document.getElementById("navbar");
-      const chrome = navbar && navbar.getBoundingClientRect();
-      const fixedChrome = chrome && chrome.top <= 1 && ["fixed", "sticky"].includes(getComputedStyle(navbar).position);
-      const inset = fixedChrome ? Math.max(12, chrome.bottom + 12) : 12;
-      const above = bounds.top - inset,
-        below = window.innerHeight - bounds.bottom - 12;
-      const upward = fullscreen.mode || above >= below;
-      places.dataset.placement = upward ? "above" : "below";
-      places.querySelector("nav").style.maxHeight = `${Math.max(44, Math.min(window.innerHeight * 0.65, upward ? above : below))}px`;
-    }
-    listen(places, "toggle", fitPlaces);
     worldMenu = bindWorldMenu(ui, { stage, listen, hint: showHint });
-    listen(window, "resize", fitPlaces);
-    listen(window, "scroll", fitPlaces, { passive: true });
     listen(ui, "keydown", (event) => {
       if (event.key === "Escape" && visit && !places.open) {
         event.preventDefault();
@@ -3876,6 +3860,7 @@ export function createCoastalHome(container, records, artifacts) {
   const embedDetailOnly = detailFlags.get("fullscreen-detail") === "embed";
   let detail = null;
   function fullscreenChanged(mode) {
+    ui.querySelector("[data-world-places]").open = false;
     if (!mode) gymDashboard?.close();
     // A full-screen scene is visible even while an IntersectionObserver still
     // carries the embed's old offscreen entry. Do not cancel its resize draw.
