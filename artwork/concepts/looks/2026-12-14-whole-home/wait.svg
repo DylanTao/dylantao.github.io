@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 368" role="img" aria-labelledby="title desc">
+  <title id="title">First visit to Whole home</title>
+  <desc id="desc">During a single Intel Arc comparison, opening took 4.48 seconds longer with preparation. The press to observed lift end took 21.92 seconds less. All four bars use the same seconds scale.</desc>
+  <rect width="800" height="368" fill="#fbf8f2" rx="10"/>
+  <g font-family="Arial, sans-serif" fill="#243435">
+    <text x="32" y="43" font-size="23" font-weight="600">Where the wait moved</text>
+    <text x="768" y="42" text-anchor="end" font-size="14">Intel Arc · one pair · seconds</text>
+    <path d="M152 80V318 M302 80V318 M452 80V318 M602 80V318" stroke="#dbd6cd" stroke-width="1"/>
+    <g font-size="14" text-anchor="middle">
+      <text x="152" y="72">0</text><text x="302" y="72">20</text><text x="452" y="72">40</text><text x="602" y="72">60</text>
+    </g>
+    <g font-size="16" font-weight="600">
+      <text x="32" y="106">Open 3D</text>
+      <text x="32" y="230">Lift the roof</text>
+    </g>
+    <g fill="#596f71">
+      <rect x="152" y="122" width="477.65" height="21"/><rect x="152" y="246" width="186.53" height="21"/>
+    </g>
+    <g fill="#ba562d">
+      <rect x="152" y="157" width="511.25" height="21"/><rect x="152" y="281" width="22.11" height="21"/>
+    </g>
+    <g font-size="16">
+      <text x="32" y="139">Ordinary</text><text x="32" y="174">Prepared</text>
+      <text x="32" y="263">Ordinary</text><text x="32" y="298">Prepared</text>
+      <text x="641" y="139">63.69</text><text x="675" y="174">68.17</text>
+      <text x="350" y="263">24.87</text><text x="186" y="298">2.95</text>
+    </g>
+    <text x="32" y="344" font-size="14">The two clocks start at different clicks. The pause to capture the lounge is excluded.</text>
+  </g>
+</svg>

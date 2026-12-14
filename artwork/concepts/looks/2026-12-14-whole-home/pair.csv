@@ -1,0 +1,3 @@
+warm_whole_home,first_frame_ms,ready_ms,press_to_observed_lift_end_ms,longest_sampled_raf_gap_ms,new_links_used_in_lift
+0,59574,63687,24870,15225,8
+1,65344,68167,2948,1490,0

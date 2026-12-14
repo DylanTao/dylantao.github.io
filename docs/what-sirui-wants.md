@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Review notes and ordinary test conditions, December 14
+
+> yes, push later review notes the same way.
+
+> normally when we test, there will be some background processes running. Like no one's PC is completely free, right? So knowing what's going on and then testing the website is probably not a bad decision.
+
+[Desktop handoff, section 8](evidence/pc-review-2026-12-13/control-b1-and-c1.md). Fable can add a new review file under `docs/evidence/` on `main`. The laptop owns the shared files. Sirui separately asked the desktop to update the GitHub README and its previews. Measure under ordinary load, record it, and alternate the control and candidate in the same session. Leave other work running.
+
 ## Two reviewers, December 13
 
 > And also, ideally, you can set up some self-critique loop where Fable, you 5.2 max, and Codex 6.3 can judge each other's work, give each other inspiration, and be critical with each other's improvement. So we have a steady pace of quality and efficiency improvement, and also not to be too conservative and also only doing incremental changes. Sometimes some of these are nice, but a lot of sometimes these are kind of wasting token and sometimes cause degradation in quality of work. So kind of figure out some loop where you can kind of use two different model family to help each other improve instead of drag each other down.
