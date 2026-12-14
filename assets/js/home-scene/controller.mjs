@@ -88,8 +88,7 @@ import { createSteamDensity } from "./steam-density.mjs";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=retained-material-20261120";
 import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
-import { prepareFramePrograms } from "./program-warmup.mjs";
-import { submitPrograms, waitForPrograms } from "./program-warmup.mjs";
+import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=whole-home-20261214";
 import { createSceneDissolve } from "./scene-dissolve.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
@@ -299,7 +298,8 @@ export function createCoastalHome(container, records, artifacts) {
   const textureLoads = new Set();
   // Realistic is the only active treatment, including the authoring lab.
   const style = "realistic";
-  const labEnabled = new URLSearchParams(location.search).get("scene-lab") === "1";
+  const detailFlags = new URLSearchParams(location.search);
+  const labEnabled = detailFlags.get("scene-lab") === "1";
   // Hardware quality tiers (quality.mjs): standard draws the home as before, measured frames may move
   // a device to high or low, and ?quality=low|standard|high pins one. Automation draws standard and
   // holds it, as it holds the cinematic layer still, unless the URL asks (?quality=auto or a tier).
@@ -491,8 +491,6 @@ export function createCoastalHome(container, records, artifacts) {
   // while the page stays responsive. Drawing a material first and asking for its program log
   // instead blocked the main thread for 0.3-1.8 s per program: 13 s before the first composed
   // view and another 6 s when the remaining rooms streamed in (docs/evidence/coastal-startup-2026-10-04).
-  // One-build B1 comparison. Independent of scene-lab, which preloads every detail.
-  const warmWholeHome = new URLSearchParams(location.search).get("warm-whole-home") === "1";
   let wholeHomeWarmup = null;
   let programProbe = null,
     programQueue = Promise.resolve(),
@@ -1221,6 +1219,9 @@ export function createCoastalHome(container, records, artifacts) {
 
   const detailPending = new Map();
   const detailRoots = new Map();
+  // B8a on an ordinary page. The lab would preload every file before the press.
+  const detailTimings = detailFlags.get("detail-timing") === "1" ? new Map() : null;
+  let overviewTiming = null;
   const detailCarriers = new THREE.Group();
   const detailCamera = new THREE.Vector3();
   const textureSlots = [
@@ -1344,7 +1345,7 @@ export function createCoastalHome(container, records, artifacts) {
   // Once the scene is drawing, a detail joins hidden. Its programs compile on the driver's threads
   // and its textures upload a task at a time, so it never stops the page; then it arrives under
   // a soft dissolve (revealSoftly) instead of popping in. `report` hears "loaded" and "prepared".
-  function loadSceneDetail(entry, report) {
+  function loadSceneDetail(entry, report, direct = false) {
     if (!entry || disposed) return Promise.resolve(null);
     if (detailRoots.has(entry.file)) return Promise.resolve(detailRoots.get(entry.file));
     if (typeof report === "function") {
@@ -1352,8 +1353,11 @@ export function createCoastalHome(container, records, artifacts) {
       detailReports.get(entry.file).add(report);
     }
     if (detailPending.has(entry.file)) return detailPending.get(entry.file);
+    const timing = detailTimings && { requested: performance.now() - startupStart, direct };
+    if (timing) detailTimings.set(entry.file, timing);
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
+        if (timing) timing.parsed = performance.now() - startupStart;
         detailReports.get(entry.file)?.forEach((hear) => hear("loaded"));
         const host = entry.room ? rooms.get(entry.room) : shellRoot;
         if (disposed || !host) {
@@ -1402,16 +1406,22 @@ export function createCoastalHome(container, records, artifacts) {
         }
         root.name = "streamed:" + entry.file;
         if (live) {
+          if (timing) timing.queued = performance.now() - startupStart;
           await compileArrival(root);
           if (disposed) return null;
+          if (timing) timing.programs = performance.now() - startupStart;
           const materials = new Set();
           root.traverse((o) => o.isMesh && [o.material].flat().forEach((material) => material && materials.add(material)));
           await uploadTextures(materials);
+          if (timing) timing.textures = performance.now() - startupStart;
           if (restyled.size) await restyleWhenReady(host, [...restyled]);
           if (disposed) return null;
+          if (timing) timing.prepared = performance.now() - startupStart;
           detailReports.get(entry.file)?.forEach((hear) => hear("prepared"));
-          await revealSoftly(() => (root.visible = true));
+          if (direct) root.visible = true;
+          else await revealSoftly(() => (root.visible = true));
           if (disposed) return null;
+          if (timing) timing.revealed = performance.now() - startupStart;
         }
         warmPracticals.bindModel(root);
         if (entry.room === "onsen") bindOnsenStone(root);
@@ -1420,6 +1430,7 @@ export function createCoastalHome(container, records, artifacts) {
           visitFields.forEach((field) => field.addRoot(root));
         }
         detailRoots.set(entry.file, root);
+        if (timing) timing.attached = performance.now() - startupStart;
         if (entry.room === "sleep") {
           refreshBedSeat();
           syncBedding();
@@ -1442,7 +1453,10 @@ export function createCoastalHome(container, records, artifacts) {
   }
 
   function loadAllDetail() {
-    return Promise.all([...(config?.streamedDetails || []).map(loadSceneDetail), ...Object.keys(config?.streamedBedding || {}).map(loadBedding)]);
+    return Promise.all([
+      ...(config?.streamedDetails || []).map((entry) => loadSceneDetail(entry)),
+      ...Object.keys(config?.streamedBedding || {}).map(loadBedding),
+    ]);
   }
 
   function walkDetailReady() {
@@ -1476,10 +1490,10 @@ export function createCoastalHome(container, records, artifacts) {
     );
   }
 
-  function loadDestinationDetail(destination) {
+  function loadDestinationDetail(destination, direct = false, timing = null) {
     const selected = (config?.streamedDetails || []).filter((entry) => entry.places.includes(destination) || entry.firstFrame?.includes(destination));
     let needsPrograms = selected.some((entry) => !detailRoots.has(entry.file));
-    const needed = selected.map(loadSceneDetail);
+    const needed = selected.map((entry) => loadSceneDetail(entry, undefined, direct));
     if (destination === "sleep" && config?.streamedBedding) {
       const variant = container.dataset.animation === "sleep" ? avatarId : "empty";
       needsPrograms ||= !detailRoots.has(config.streamedBedding[variant]);
@@ -1487,6 +1501,8 @@ export function createCoastalHome(container, records, artifacts) {
     }
     if (!needsPrograms) return null;
     return Promise.all(needed).then(() => {
+      // The public destination also waits for the scene-wide submission queue.
+      if (timing) timing.files = performance.now() - startupStart;
       if (firstFrameMilliseconds !== null) return compilePrograms(null, { wait: false });
     });
   }
@@ -1555,6 +1571,23 @@ export function createCoastalHome(container, records, artifacts) {
     try {
       const gltf = await loadModel(new URL(config.flora, manifestUrl).href);
       if (disposed) return release(gltf.scene);
+      // C1 is a one-round material comparison. The normal coast requests neither
+      // the module nor the tile. A failed study must still leave the plants intact.
+      if (detailFlags.get("iceplant") === "1") {
+        const mesh = gltf.scene.getObjectByName("core_flora_red_iceplant");
+        try {
+          const { shadeIceplant } = await import("./iceplant.mjs");
+          if (disposed) return release(gltf.scene);
+          const tile = await new THREE.TextureLoader().loadAsync(new URL("iceplant.webp", manifestUrl).href);
+          if (!disposed && shadeIceplant(mesh, tile)) {
+            own(tile);
+            await uploadTextures([mesh.material]);
+          } else tile.dispose();
+        } catch {
+          // Keep the authored material when the optional module or tile is unavailable.
+        }
+        if (disposed) return release(gltf.scene);
+      }
       const root = prepareModel(gltf.scene, { outdoor: true });
       root.name = "clifftop-flora";
       // Foliage moves in the breeze, so it stays out of the static light field.
@@ -3434,7 +3467,12 @@ export function createCoastalHome(container, records, artifacts) {
         // Chosen with a pointer, the sheet closes and the scene takes the keys; chosen from the
         // keyboard, the visitor is browsing the map, so it stays open with focus where it was.
         if (!worldMenu?.keyboard(event)) closePlaces();
-        const finishing = loadDestinationDetail(destination);
+        // B8a changes only new files requested by this Rooms press. Never take
+        // over an existing walk, approach load or another destination's reveal.
+        const direct = destination === "overview" && detailFlags.get("overview-reveal") === "direct";
+        const timing = detailTimings && destination === "overview" ? { requested: performance.now() - startupStart } : null;
+        if (timing) overviewTiming = timing;
+        const finishing = loadDestinationDetail(destination, direct, timing);
         setRoomFinishing(Boolean(finishing));
         if (finishing) {
           status.textContent = `Opening ${b.textContent.trim()}…`;
@@ -3442,6 +3480,7 @@ export function createCoastalHome(container, records, artifacts) {
           b.setAttribute("aria-disabled", "true");
           try {
             await finishing;
+            if (timing) timing.submitted = performance.now() - startupStart;
           } catch {
             if (selection === roomSelection) status.textContent = "This view could not finish loading. Try again.";
             return;
@@ -3451,6 +3490,7 @@ export function createCoastalHome(container, records, artifacts) {
           }
           if (selection !== roomSelection || disposed || !visible) return;
         }
+        if (timing) timing.selected = performance.now() - startupStart;
         const place = config.walk?.places?.[destination];
         setRoom(place?.room || (destination === "entrance" ? "outside" : destination));
         walkMode?.chooseDestination(destination === "overview" ? null : destination);
@@ -3866,7 +3906,6 @@ export function createCoastalHome(container, records, artifacts) {
   // filtering. The page embed's values never change; full screen raises them and leaving restores
   // them. ?msaa=0|2|4 pins the samples and ?fullscreen-detail=embed keeps the embed's profile and
   // detail in full screen, for comparisons.
-  const detailFlags = new URLSearchParams(location.search);
   const pinnedSamples = ["0", "2", "4"].includes(detailFlags.get("msaa")) ? Number(detailFlags.get("msaa")) : null;
   const embedDetailOnly = detailFlags.get("fullscreen-detail") === "embed";
   let detail = null;
@@ -5739,7 +5778,9 @@ export function createCoastalHome(container, records, artifacts) {
       // environment, so their programs keep their keys from here on. Their compiles (the cliff's
       // sandstone and the plaster walls are the slowest, 10-25 s each on ANGLE/D3D11) start now,
       // while the rooms download; the warmup before the first frame waits for every program.
-      const lift = warmWholeHome ? roofLift.warmupRoot(shellRoot) : null;
+      // Prepare the lift while the rooms download. On drivers without a parallel
+      // compiler the normal draw path is cheaper than building unused copies.
+      const lift = canPreparePrograms(renderer) ? roofLift.warmupRoot(shellRoot) : null;
       if (lift) wholeHomeWarmup = { copies: lift.children.length, ready: false };
       compilePrograms(null, { wait: false, lift });
       // The avatar has not arrived to set the camera yet. Predict its first room using the
@@ -5756,10 +5797,10 @@ export function createCoastalHome(container, records, artifacts) {
           progress("room", ++furnishedRooms / config.rooms.length);
         }),
         setAvatar(avatarId, "sirui"),
-        ...initialDetail.filter((entry) => !entry.room).map(loadSceneDetail),
+        ...initialDetail.filter((entry) => !entry.room).map((entry) => loadSceneDetail(entry)),
       ]);
       if (disposed) return;
-      await Promise.all(initialDetail.filter((entry) => entry.room).map(loadSceneDetail));
+      await Promise.all(initialDetail.filter((entry) => entry.room).map((entry) => loadSceneDetail(entry)));
       if (disposed) return;
       if (currentRoom === "sleep" || routine?.room === "sleep") await loadBedding(routine?.clip === "sleep" ? avatarId : "empty");
       warmPracticals.bindModel(rooms.get("sleep"));
@@ -6295,7 +6336,12 @@ export function createCoastalHome(container, records, artifacts) {
       wholeHomeWarmup: wholeHomeWarmup && { ...wholeHomeWarmup },
       firstFrameMilliseconds,
       models: modelTimings.map((timing) => ({ ...timing })),
-      streamedDetails: { ready: [...detailRoots.keys()], pending: [...detailPending.keys()] },
+      streamedDetails: {
+        ready: [...detailRoots.keys()],
+        pending: [...detailPending.keys()],
+        ...(detailTimings && { timings: Array.from(detailTimings, ([file, timing]) => ({ file, ...timing })) }),
+        ...(overviewTiming && { overview: { ...overviewTiming } }),
+      },
       progress: { ...progressFill },
       lightCache: { ...lightCache },
     },

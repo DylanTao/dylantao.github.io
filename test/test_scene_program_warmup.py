@@ -22,7 +22,7 @@ class SceneProgramWarmupTests(unittest.TestCase):
 
     def test_first_view_waits_for_programs_before_it_can_draw(self) -> None:
         source = CONTROLLER.read_text(encoding="utf-8")
-        self.assertIn('import { prepareFramePrograms } from "./program-warmup.mjs";', source)
+        self.assertRegex(source, r'import \{ [^}]*\bprepareFramePrograms\b[^}]* \} from "\./program-warmup\.mjs\?v=[\w-]+";')
         initialize = source[source.index("async function initialize()") :]
         compile_at = initialize.index("await compilePrograms(")
         ready_at = initialize.index("compositionReady = true;")

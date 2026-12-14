@@ -290,7 +290,7 @@ const compileSlots = () => Math.max(2, Math.floor((globalThis.navigator?.hardwar
 // parallel. For a change to materials already on screen: submit with the change applied, revert
 // it before anything draws, then apply it again once waitForPrograms resolves.
 export function submitPrograms(renderer, scene, camera, { target, overrides = [], roots }) {
-  if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return null;
+  if (!canPreparePrograms(renderer)) return null;
   const materials = new Set();
   withTarget(renderer, target, () => {
     for (const material of compileRoots(renderer, scene, camera, roots)) materials.add(material);
@@ -308,10 +308,19 @@ export function submitPrograms(renderer, scene, camera, { target, overrides = []
 // program's link resolves in its own task once the driver reports it complete. For programs
 // created outside a frame warmup (a drawn look's passes, prepared by a dry run of its draw).
 export async function waitForPrograms(renderer, materials, { timeout = 12000 } = {}) {
-  if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return false;
+  if (!canPreparePrograms(renderer)) return false;
   const queue = createCompileQueue(renderer, timeout);
   queue.add(materials);
   return queue.drain(0);
+}
+
+// Software rasterizers compile on the same few CPU cores that draw, so they
+// keep the draw-time path and never need the detached roof representatives.
+export function canPreparePrograms(renderer) {
+  if (!renderer.extensions.has("KHR_parallel_shader_compile")) return false;
+  if (!renderer.extensions.has("WEBGL_debug_renderer_info")) return true;
+  const info = renderer.extensions.get("WEBGL_debug_renderer_info");
+  return !/swiftshader|llvmpipe|softpipe|software/i.test(String(renderer.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)));
 }
 
 /**
@@ -329,26 +338,18 @@ export async function waitForPrograms(renderer, materials, { timeout = 12000 } =
  * last of them: an early start for models already loaded, whose slowest programs then compile
  * while later models download. A later call that waits covers those programs too.
  */
-// Software rasterizers (SwiftShader, llvmpipe) compile on the same few CPU cores that draw, so
-// warming every variant up front only adds work there; they keep the draw-time path.
-function softwareRenderer(renderer) {
-  if (!renderer.extensions.has("WEBGL_debug_renderer_info")) return false;
-  const info = renderer.extensions.get("WEBGL_debug_renderer_info");
-  return /swiftshader|llvmpipe|softpipe|software/i.test(String(renderer.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL)));
-}
-
 export async function prepareFramePrograms(
   renderer,
   scene,
   camera,
   { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null, lift = null } = {}
 ) {
-  if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return false;
+  if (!canPreparePrograms(renderer)) return false;
   const queue = createCompileQueue(renderer, timeout),
     slots = compileSlots();
   // Detached lift copies share the scene's lighting and beauty target. They never cast
   // shadows or participate in override passes. Keep the full scene's screen passes too.
-  const beautyRoots = lift ? [lift, scene] : roots;
+  const beautyRoots = lift ? [lift, ...(roots ?? [scene])] : roots;
   await compileSceneInBatches(renderer, scene, camera, target, queue, slots, (done, total) => onProgress?.((0.4 * done) / total), 6, beautyRoots);
   const extra = new Set();
   withTarget(renderer, target, () => {

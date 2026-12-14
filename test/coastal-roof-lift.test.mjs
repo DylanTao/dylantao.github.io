@@ -2,7 +2,23 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "../assets/js/three.module.min.js";
 import { createRoofLift, ROOF_LIFT, roofLiftPose } from "../assets/js/home-scene/roof-lift.mjs";
-import { prepareFramePrograms } from "../assets/js/home-scene/program-warmup.mjs";
+import { canPreparePrograms, prepareFramePrograms } from "../assets/js/home-scene/program-warmup.mjs";
+
+test("the lift follows the same hardware gate as its compiler", async () => {
+  const renderer = (parallel, name) => ({
+    extensions: {
+      has: (key) => (key === "KHR_parallel_shader_compile" ? parallel : !!name),
+      get: () => ({ UNMASKED_RENDERER_WEBGL: 1 }),
+    },
+    getContext: () => ({ getParameter: () => name }),
+  });
+  for (const device of [renderer(false), renderer(true, "ANGLE (SwiftShader)"), renderer(true, "llvmpipe")]) {
+    assert.equal(canPreparePrograms(device), false);
+    assert.equal(await prepareFramePrograms(device), false);
+  }
+  assert.ok(canPreparePrograms(renderer(true, "Intel Arc")));
+  assert.ok(canPreparePrograms(renderer(true)), "unavailable renderer names leave the extension authoritative");
+});
 
 test("Whole home prepares the moving roof keys without drawing, changing the seat or losing them when the garden streams", async () => {
   const scene = new THREE.Scene();
@@ -69,6 +85,10 @@ test("Whole home prepares the moving roof keys without drawing, changing the sea
   assert.ok(await prepareFramePrograms(renderer, scene, camera, { target, lift: root, passes: [{ material: screen, toScreen: true }] }));
   assert.equal(bound, previous);
   assert.ok(seen.has(roof.material) && seen.has(screen) && root.children.every((copy) => seen.has(copy.material)));
+  seen.clear();
+  const late = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+  assert.ok(await prepareFramePrograms(renderer, scene, camera, { target, roots: [late], lift: root }));
+  assert.ok(seen.has(late.material) && !seen.has(roof.material) && root.children.every((copy) => seen.has(copy.material)));
   assert.ok(roof.visible && !roof.material.transparent && roof.material.depthWrite);
   const supports = [{ plant: brass, support: roof }];
   lift.sync([roof], supports, true, { overview: false });
