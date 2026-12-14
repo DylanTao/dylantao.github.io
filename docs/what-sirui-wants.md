@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Two reviewers, December 13
+
+> And also, ideally, you can set up some self-critique loop where Fable, you 5.2 max, and Codex 6.3 can judge each other's work, give each other inspiration, and be critical with each other's improvement. So we have a steady pace of quality and efficiency improvement, and also not to be too conservative and also only doing incremental changes. Sometimes some of these are nice, but a lot of sometimes these are kind of wasting token and sometimes cause degradation in quality of work. So kind of figure out some loop where you can kind of use two different model family to help each other improve instead of drag each other down.
+
+[Sirui’s directions to the desktop reviewer, section 10](evidence/pc-review-2026-12-13/README.md) also ask for a short handoff. Send a path and a revision. Keep the reasoning with the evidence in the repository. Spend the review on what might change a decision. Compare the strongest earlier version as well as the current one. Either reviewer can challenge the premise, propose a larger change or stop a weak one. The [first exchange](evidence/pc-review-2026-12-13/reply-codex.md) proposes a five-decision trial.
+
 ## Reading the house, December 13
 
 “Sometimes, like, the text is wide, sometimes it’s narrow.” Follow a paragraph from the opening through Why, What and How and into the diary. Its left edge and line length should hold. Give a picture room to cross the column when the extra width shows something. Check the original pixels of each comparison before judging the compression.

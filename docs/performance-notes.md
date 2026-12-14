@@ -523,3 +523,38 @@ The script timings tell a different story. Each pair below is the page's total s
 Serve a production build on the loopback address. For example, with the root preview on port 4187, run `node bin/measure_reading_frames.cjs http://127.0.0.1:4187/ .jekyll-cache/visual-qa/reading-frames.json`. Use a fresh output name each time. The probe blocks external traffic, requests the noon theme and checks the article, Duh and panel state before and after each sample. The off condition serves an empty entry module for Duh. The open condition clicks the theme button.
 
 The busy-laptop condition uses a 1440 × 1000 viewport, Chromium's sixfold CPU slowdown and SwiftShader, 10 Mbit/s down, 5 up and 40 ms latency. There is a 4.5 second pause after page setup. The probe divides Chromium's change in `ScriptDuration` by the observed frame count. The local files are `y6-reading.json` and `y6-shadow.json` in `.jekyll-cache/visual-qa/w19-dec11/`. The second set changed only the compiled companion module. Next, profile the portrait draw during a fixed action to separate it from the time spent measuring the page.
+
+## N22 and Y1 on December 13
+
+### Six pages on December 9
+
+[Desktop review, section 7](evidence/pc-review-2026-12-13/README.md) recovers measurements at `5b75519af`. Each triplet gives first paint, largest paint and total blocking time in seconds. The host was 45–100% busy. Treat the entire table as provisional and compare only within it. These are simulated conditions on the desktop. The portfolio post is the article about building a site.
+
+| Page                 | Strong KB / requests | RTX 1440 × 1000    | CPU slowed 6×, software GPU | Phone 390 × 844, CPU slowed 4×, 1.6 Mbit/s |
+| -------------------- | -------------------- | ------------------ | --------------------------- | ------------------------------------------ |
+| Home                 | 1,796 / 156          | 1.05 / 1.05 / 0.20 | 1.16 / 2.15 / 5.74          | 2.50 / 2.70 / 3.25                         |
+| Portfolio post       | 1,197 / 127          | 0.91 / 1.15 / 0.05 | 1.14 / 8.34 / 5.10          | 2.52 / 6.52 / 2.40                         |
+| Publications         | 1,621 / 136          | 1.08 / 1.08 / 0.04 | 1.20 / 2.90 / 5.18          | 2.68 / 5.02 / 1.92                         |
+| CV                   | 1,054 / 118          | 0.86 / 0.86 / 0.05 | 1.13 / 2.35 / 4.24          | 2.65 / 2.82 / 2.52                         |
+| Graphics Performance | 1,574 / 118          | 0.68 / 0.68 / 0.04 | 1.36 / 2.24 / 2.65          | 2.49 / 2.76 / 0.96                         |
+| Blog index           | 2,785 / 124          | 0.76 / 0.76 / 0.04 | 1.16 / 1.79 / 2.96          | 2.77 / 2.90 / 0.67                         |
+
+The December 9 medians from clicking 3D to ready were 24.1 s on the strong machine, 45.5 s with the slower CPU and software GPU, 48.5 s with the slower CPU and real GPU, and 58.7 s on the phone profile. Check whether the 60 s endpoint was a timeout before using the phone median. About 6.3–6.5 MB arrived in 254 requests through ready. The separate 437 KB figure covers downloads before the first frame. The earlier 357 KB estimate covers files outside a size budget. Reconcile by URL and timing before subtracting either number.
+
+**Original order of investigation.** The desktop ranked badge scripts (157–167 KB), immediate search downloads (37 requests), the blog image (1,672 KB), the 3D quality governor and fonts (745 KB at home). The [December 10 measurements](#december-10-2026-the-first-seconds-of-the-pages-macbook) and the current site supersede parts of this ranking. The blog image has changed. Verify the request initiator and what actually arrives before the first interaction before repeating earlier optimizations.
+
+### December 13 control
+
+At `aab95f6bc` the [RTX run](evidence/pc-review-2026-12-13/README.md) found 9.8 fps at the entrance, 102 / 121 ms median / p95 frame time and 3,598 draws. The entry stair reached 33.3 fps. The older upper-floor camera remains unidentified. Whole home paused for 9.5, 10.2 and 10.0 s on first use. The separate open-to-ready median of 22.3 s is provisional under high CPU load. Reusing one profile changed both network and program caches. None of these results establishes a speedup over the unrecorded earlier walks.
+
+At 2560 × 1440 the three exterior views ran at 8.8–9.6 fps. Disabling sea reflections saved about 26 ms in the paired outside sample. This measures removal of the effect. Only a matched test with the reflection visible can establish a usable saving.
+
+### Quality floor for the next comparisons
+
+This is a working standard derived from the site brief. The PC’s original wording stays on that machine.
+
+- On the six routes keep text readable during loading, keyboard and touch navigation available, focus visible and figures legible at phone width. Check the real largest paint element, input stalls and layout movement on each route.
+- Keep the opened stair, planted feet, readable rooms, moving water, glass, lamp glow and shadows. Preserve Pause, reduced motion, the 2D fallback and the ability to leave while 3D loads. A blank or unresponsive frame counts against the result even if the final still matches.
+- Fix the camera, time, seed, pose and actual buffer. Use repeated unchanged frames to set the variation expected in a still. Judge a changed image separately. Exercise a short moving path with motion enabled. Keep first frame, ready, first press, return visit and warm frame times separate.
+
+**Three independent checks.** The laptop can trace the largest paint element on the post and publications in the page harness. The desktop can isolate Whole home program keys with its saved probe. A later exterior run can attribute sea and transmission draws in `bin/measure_coastal_views.cjs`, after checking the shadow control. Keep the measurements separate. The [review reply](evidence/pc-review-2026-12-13/reply-codex.md) gives the first assignment and the decisions on all six proposals.

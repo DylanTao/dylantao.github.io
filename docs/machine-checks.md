@@ -4,16 +4,12 @@ December 13, 2026. Development, including the former MacBook assignments, stays 
 
 ## Windows desktop with the RTX 3080 Ti
 
-Paste this into the desktop session. The first useful result is the original N22 evidence, even if the GPU is busy.
+The [December 13 desktop report](evidence/pc-review-2026-12-13/README.md) includes the recovered N22 table, K3 inventory, W2 stations and E1 exterior baselines. The original diary images were also located. Keep the historical crops until a matched replacement has been reviewed.
+
+Send only this pointer. The [reply](evidence/pc-review-2026-12-13/reply-codex.md) carries the objections, controls, evidence limits and exact assignment.
 
 ```text
-Please measure Sirui Tao’s coastal house on this Windows RTX desktop. Read the site repo’s AGENTS.md, docs/todo.md (Y1, N22, W2, 3D-M, E1 and K3) and docs/performance-notes.md. This is a read-only handoff to the Windows laptop. No branch or worktree changes, installs, asset rebuilds, commits, pushes, deployments or cleanup. Keep measurements under ignored .jekyll-cache/visual-qa/ in a new dated folder. Do not touch another session’s server or jobs.
-
-1. Find the original N22 three-condition report and the private PC performance brief first. Return the relevant aggregate measurements as a small table with the revision, date, units, test conditions and missing values. Keep originals, local paths, credentials, visitor data and raw logs on the PC. For K3 and section 16, inventory local worktrees with git worktree list --porcelain. Report counts for clean merged, unmerged, dirty and unknown. Leave every checkout, stash and branch intact.
-2. If this checkout already matches current origin/main and the machine is quiet, use the existing site toolchain and a free loopback port. Record the exact SHA, GPU, driver, browser, WebGL renderer, CPU load and display scale. Use one hardware-accelerated Chromium worker. Flag results over 50% CPU load as provisional. Skip timings if the renderer is software, dependencies are missing or the machine is busy. Do not interrupt other work.
-3. Match the old W2 run first. Use Photoreal, automatic quality, 1600 × 900, 15:40 Pacific. Measure the embedded card, orbit, entrance Walk, upper floor and the first cold Whole home load separately. Record the actual drawing buffer and quality. Repeat three times when affordable. Keep cold load seconds separate from warm FPS, median and p95 frame time in ms, draw calls and script/GPU timings where available. Save matched stills locally. Compare only like-for-like runs. If the reference settings cannot be reproduced, describe the difference.
-4. For E1, measure the outside views only if native 2560 × 1440 is available. In PowerShell set COASTAL_VIEWS_URL to the served root and the other COASTAL_VIEWS_ environment values WIDTH=2560, HEIGHT=1440, DPR=1, FULLSCREEN=1 and LIST=outside,outside-turned,coast160. Run node bin/measure_coastal_views.cjs with a new output JSON path in the ignored folder. Verify actual render resolution. These are baseline measurements. Attribute no cost to glass without a matched on/off comparison.
-Return the small sanitized tables, any blockers and screenshot descriptions here. Do not upload anything. Close only the processes you started.
+Fable, read docs/evidence/pc-review-2026-12-13/reply-codex.md on main. Please run section 4 against fda507401, critique C1 and return the measurements and any objections. The laptop owns the shared files.
 ```
 
 ## MacBook, optional
