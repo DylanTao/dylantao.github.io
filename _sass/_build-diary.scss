@@ -537,6 +537,102 @@ a.build-diary-stream {
   }
 }
 
+// The House is a long-form diary. Keep the same reading edge from the opening
+// through every note and caption. Only the photographs can cross the margin.
+.project-detail > .reading-flow:has(> [data-diary-stream="house"]) {
+  > .project-case-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.15rem;
+    padding: 0;
+    border: 0;
+
+    > div {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    p {
+      margin-top: 0.15rem;
+    }
+  }
+
+  > h2 {
+    border: 0;
+    padding-top: 0;
+    margin-top: 2.6rem;
+  }
+
+  .build-diary-chapters,
+  .build-diary-body,
+  .build-diary-phase-copy,
+  .build-diary-meta,
+  .build-diary-compare figcaption {
+    width: 100%;
+    max-width: var(--reading-measure);
+    margin-inline: auto;
+  }
+
+  // Text-only entries also inherit the reading grid's narrower list measure.
+  .build-diary-entry {
+    margin-inline: auto;
+  }
+
+  .build-diary-entry,
+  .build-diary-phase-header {
+    position: relative;
+    padding-left: 0;
+  }
+
+  .build-diary-phase-header,
+  .build-diary-item {
+    grid-template-columns: minmax(0, 1fr);
+    > * {
+      grid-column: 1;
+    }
+  }
+  .build-diary-timeline::before,
+  .build-diary-entry::before,
+  .build-diary-stream {
+    display: none;
+  }
+
+  .build-diary-rail,
+  .build-diary-phase-when {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    width: min(100%, var(--reading-measure));
+    margin: 0 auto 0.4rem;
+    color: var(--md-lite-on-surface-variant);
+  }
+
+  .build-diary-note {
+    padding: 0;
+    background: transparent;
+    .build-diary-label {
+      color: var(--md-lite-ink-accent);
+    }
+  }
+
+  .build-diary-frames,
+  .build-diary-control {
+    margin-inline: auto;
+  }
+
+  @media (min-width: 64rem) {
+    .build-diary-rail,
+    .build-diary-phase-when {
+      position: absolute;
+      display: grid;
+      gap: 0;
+      width: var(--diary-rail);
+      right: calc(50% + var(--reading-measure) / 2 + var(--diary-gap));
+      justify-items: end;
+      text-align: right;
+    }
+  }
+}
+
 @keyframes build-diary-reveal {
   from {
     --diary-split: 100%;

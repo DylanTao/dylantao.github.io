@@ -17,12 +17,13 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   const spread = page.locator("#folio .spread:visible");
   await expect(spread).toHaveId("light");
   // The rendered scene plates and the drawings share the same in-place viewer.
-  await expect(page.locator("#folio .inspect")).toHaveCount(26);
+  await expect(page.locator("#folio .inspect")).toHaveCount(34);
   const plate = spread.locator(".inspect").first();
   await plate.click();
   const viewer = page.getByRole("dialog");
   await expect(viewer).toBeVisible();
   await expect(viewer.locator("img")).toHaveAttribute("src", /coastal-book\/paper\.svg$/);
+  await expect(viewer.locator("[data-save][download]")).toHaveAttribute("href", /coastal-book\/paper\.svg$/);
   await viewer.locator("img").click();
   await expect(viewer.locator(".drawing-paper")).toHaveClass(/detail/);
   await viewer.getByRole("button", { name: "Close" }).click();
@@ -30,10 +31,10 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await expect(page).toHaveURL(/#light$/);
   await page.getByRole("button", { name: "Print" }).click();
   // A cold print fetches and decodes the original artwork on every hidden leaf.
-  await expect.poll(() => page.evaluate(() => window.printedPlates), { timeout: 45000 }).toBe(26);
+  await expect.poll(() => page.evaluate(() => window.printedPlates), { timeout: 45000 }).toBe(34);
   await expect(page.locator("[data-print-status]")).toBeEmpty();
   await page.emulateMedia({ media: "print" });
-  await expect(spread).toHaveCount(14);
+  await expect(spread).toHaveCount(18);
   await page.emulateMedia({ media: "screen" });
   await expect(spread).toHaveId("light");
   await page.keyboard.press("ArrowLeft");
@@ -52,6 +53,7 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   const narrow = await page.evaluate(() => matchMedia("(max-width: 850px), (max-height: 620px)").matches);
   await expect(spread.locator(".leaf:visible")).toHaveCount(narrow ? 1 : 2);
   await expect(page.locator(".chapter-rail-link[aria-current]")).toHaveAttribute("href", "#plans");
+  await expect(page.locator("#chapters")).toBeHidden();
   if (narrow) {
     await page.keyboard.press("ArrowRight");
     await expect(page).toHaveURL(/#plans-facing$/);
@@ -60,7 +62,10 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
     await expect(spread.locator(".recto")).toBeHidden();
     await page.keyboard.press("ArrowRight");
   } else {
+    await page.locator(".jump").click();
+    await expect(page.locator('.chapter-rail-link[href="#plans"]')).toBeFocused();
     await page.locator('.chapter-rail-link[href="#section"]').click();
+    await expect(page.locator("#chapters")).toBeHidden();
   }
   await expect(spread).toHaveId("section");
   await expect(spread.locator("figure:visible")).toHaveCount(narrow ? 1 : 2);
@@ -75,7 +80,14 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await page.keyboard.press("Escape");
   await expect(drawing).toBeHidden();
   await expect(spread).toHaveId("section");
+  await page.locator('[data-step="1"]').click();
+  await expect(spread).toHaveId("setback");
+  await expect(spread.locator("figcaption")).toHaveCount(2);
+  await page.locator('[data-step="-1"]').click();
+  await expect(spread).toHaveId("section");
   await page.keyboard.press("End");
+  await expect(spread).toHaveId("twilight");
+  await expect(spread.locator("figure:visible")).toHaveCount(narrow ? 1 : 2);
   await expect(page.locator('[data-step="1"]')).toBeDisabled();
   await page.keyboard.press("Home");
   await expect(spread).toHaveId("contents");
@@ -785,6 +797,33 @@ async function exerciseBuildDiary(page, route) {
   expect(sliderCount).toBeGreaterThan(0);
   await expect(diary.locator('[data-diary-compare="slider"].is-slider')).toHaveCount(sliderCount);
   await expect(diary.locator('[data-diary-compare="pair"].is-slider')).toHaveCount(0);
+
+  if (route.id === "project-house-in-the-cliff") {
+    const misaligned = await page.locator(".reading-flow").evaluate((article) => {
+      const measure = article.querySelector(".project-case-lede").getBoundingClientRect();
+      const paragraphs = article.querySelectorAll(
+        ":scope > p, .project-case-summary p, .build-diary-phase-copy p, .build-diary-body p:not(.build-diary-label, .build-diary-status), .build-diary-compare figcaption"
+      );
+      return [...paragraphs]
+        .filter((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.width && (Math.abs(rect.left - measure.left) > 1 || Math.abs(rect.width - measure.width) > 1);
+        })
+        .map((el) => el.textContent.trim().slice(0, 50));
+    });
+    expect(misaligned).toEqual([]);
+    for (const comparison of await sliders.all()) {
+      await comparison.scrollIntoViewIfNeeded();
+      const frames = comparison.locator("img");
+      await expect
+        .poll(() =>
+          frames.evaluateAll(
+            (imgs) => imgs.filter((img) => img.complete && img.naturalWidth && img.clientWidth <= Number(img.getAttribute("width")) + 1).length
+          )
+        )
+        .toBe(2);
+    }
+  }
 
   const slider = sliders.first();
   await slider.scrollIntoViewIfNeeded();

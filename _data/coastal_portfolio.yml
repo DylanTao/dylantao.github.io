@@ -63,6 +63,38 @@
   caption: West to east · A section through the living room
   note: Above the window
   detail: The floor stops short of the glass. The opening lets daylight pass between the two levels.
+- key: setback
+  section: Architecture
+  name: The pool court
+  title: Who holds up the pool?
+  text: Start at the glass rail in the top right corner. You can see water on both sides. Below this view, a deep beam and three piers carried the terrace above the beach.
+  image: project_pics/homepage-desk-scene/diary/retreat-pool-before.webp
+  alt: A long turquoise pool on the terrace, with the sea visible past the glass rail
+  caption: Before the move · The camera looks along the pool
+  facing: project_pics/homepage-desk-scene/diary/retreat-pool-after.webp
+  facing_alt: After the move a wall of rock projects into the view beyond the pool
+  facing_caption: Eight metres inland · The camera moved with the house
+  note: A narrower horizon
+  detail: Cutting a basin into the sandstone let the beam and piers go. At the far end of the water you can see what that cost. A wedge of cliff now takes a bite out of the ocean view.
+  source: /projects/house-in-the-cliff/#diary-retreat
+  link: October walk-through
+  layout: paired
+- key: window
+  section: Architecture
+  name: The north window
+  title: In the doorway
+  text: Look for the orange chair under the branches. A single olive stood in the way. From the doorway its leaves filled almost the entire view.
+  image: project_pics/homepage-desk-scene/diary/plants-before.webp
+  alt: A freestanding olive fills the foreground in front of the two lounge chairs
+  caption: Olive · Blender study, afternoon
+  facing: project_pics/homepage-desk-scene/diary/plants-after.webp
+  facing_alt: A fan of Strelitzia grows in a low stone bed behind the chair at the north window
+  facing_caption: Strelitzia · Same lens and camera position
+  note: Along the wall
+  detail: Follow the top of the stone planter. It runs along the wall and gives the leaves a place to rise behind the chair. The walk to the glass is clear.
+  source: /projects/house-in-the-cliff/#diary-plants
+  link: Slide between views
+  layout: paired
 - key: threshold
   section: Architecture
   name: Private rooms
@@ -143,11 +175,27 @@
   image: coastal-book/drift.svg
   alt: Fifty-two thin paths from the same line bend and bunch together across a one-metre scale
   caption: Indoor wind field · Plan projection
-  facing: coastal-book/coast.webp
-  facing_frame: dusk
-  facing_alt: The cliffs at dusk with silhouettes of pines over the roof
-  note: Inside the glass
-  detail: Outside, gusts reach the bluff from the Pacific. For the small eddies indoors the model adds six waves. The paths opposite isolate those eddies and the room’s steady drift.
+  facing: coastal-book/laundry.webp
+  facing_sizes: [480, 960]
+  facing_alt: Towels and clothes on the drying line beside the pavilion, before it was removed
+  facing_caption: Terrace · October 28 study
+  note: A line across the view
+  detail: On the terrace the wind caught the edge of a towel. From the gym, the laundry also cut across the horizon. In November the line came down. Where else could the house show a breeze?
+  source: /projects/house-in-the-cliff/#what-the-pool-view-left-out
+  link: View from the gym
+- key: cloth
+  section: Graphics
+  name: Hanging linen
+  title: Six points of support
+  text: At the glass doors, six rings hold the top of each linen panel. Try tracing one pleat from a ring to the floor. The head stays put as the hem drifts out into the room.
+  image: coastal-book/linen.svg
+  alt: Elevation of a pleated curtain hung from six rings, with the resting hem and the lifted hem drawn together
+  caption: Sheer linen · Diagram of one panel
+  facing: project_pics/graphics-lab/onsen-noren.webp
+  facing_alt: Two flax drops hanging from a bronze rail at the bath entrance, in early morning light
+  facing_caption: Bath doorway · 7 am in the browser
+  note: Two short drops
+  detail: The bath uses the same cloth simulation. Here the weave is opaque. Two staggered pieces let a person pass through the middle and cast a solid shadow on the wall behind them.
   source: /projects/graphics-lab/record/
   link: Rendering notes
 - key: line
@@ -174,6 +222,19 @@
   facing_frame: scene
   facing_alt: The tea service in Brushwork with blue ink shadows and warm orange light
   note: Back at the stair
-  detail: Compare the lantern on page 15. The cups and the viewpoint stay put. In the browser’s Brushwork view the light breaks into strokes of yellow and orange against indigo.
+  detail: Think back to the tea tray under the stair. The cups and the viewpoint stay put. In the browser’s Brushwork view the light breaks into strokes of yellow and orange against indigo.
   source: /?look=paint
   link: Try Brushwork
+- key: twilight
+  section: Graphics
+  name: The last light
+  title: Back at the beach
+  text: The cover shows half of this study. In the other half, the windows have taken over from the sun. When does that handover happen in the model?
+  image: coastal-book/coast.webp
+  panorama: true
+  alt: Two painted views of the coast, the sandstone and pines in daylight on the left and warm windows at dusk on the right
+  caption: Day and dusk · AI-assisted concept studies
+  note: A second sunset
+  detail: A light meter watched the cliff from the sea. The rock faded, then brightened again after sunset. With the exposure corrected, the rock keeps getting darker and the rooms come into view.
+  source: https://github.com/DylanTao/dylantao.github.io/tree/main/artwork/concepts/coastal-home/2026-12-07-twilight-measured
+  link: Dusk measurements

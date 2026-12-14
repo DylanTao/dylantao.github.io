@@ -57,8 +57,8 @@ def scaled(image: Image.Image, width: int) -> Image.Image:
     return image.resize((width, height), Image.Resampling.LANCZOS)
 
 
-def write(image: Image.Image, path: Path) -> None:
-    image.save(path, "WEBP", quality=QUALITY, method=6)
+def write(image: Image.Image, path: Path, quality: int) -> None:
+    image.save(path, "WEBP", quality=quality, method=6)
 
 
 def main(argv: list[str]) -> int:
@@ -69,7 +69,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--background", default="white", help="colour behind transparent pixels and padding")
     parser.add_argument("--pad-to", type=int, help="extend the image downward to this height with the background")
     parser.add_argument("--max-width", type=int, default=MAX_WIDTH)
+    parser.add_argument("--quality", type=int, default=QUALITY, help="WebP quality, 0 to 100 (default 82)")
     args = parser.parse_args(argv)
+    if not 0 <= args.quality <= 100:
+        parser.error("--quality must be between 0 and 100")
 
     source = Path(args.source)
     if not source.is_absolute():
@@ -89,11 +92,11 @@ def main(argv: list[str]) -> int:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     written = [OUTPUT_DIR / f"{args.name}.webp"]
-    write(image, written[0])
+    write(image, written[0], args.quality)
     for width in VARIANT_WIDTHS:
         if image.width > width:
             path = OUTPUT_DIR / f"{args.name}-{width}.webp"
-            write(scaled(image, width), path)
+            write(scaled(image, width), path, args.quality)
             written.append(path)
 
     for path in written:

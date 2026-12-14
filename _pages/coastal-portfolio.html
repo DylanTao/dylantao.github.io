@@ -30,7 +30,10 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
         <button type="button" data-step="-1" aria-keyshortcuts="ArrowLeft" aria-label="Previous spread" title="Previous">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
         </button>
-        <span class="pages" aria-hidden="true"></span>
+        <button type="button" class="jump" popovertarget="chapters" title="Jump to a spread" aria-label="Jump to a spread">
+          <span class="pages"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
         <span class="announcement" role="status"></span>
         <button type="button" data-step="1" aria-keyshortcuts="ArrowRight" aria-label="Next spread" title="Next">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
@@ -80,7 +83,9 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
         id="{{ plate.key }}"
         aria-labelledby="chapter-{{ plate.key }}"
       >
-        <div class="leaf recto recto-{{ plate.key }}">
+        <div
+          class="leaf recto recto-{{ plate.key }}{% if plate.panorama %} continuous{% endif %}{% if plate.layout %} {{ plate.layout }}-leaf{% endif %}"
+        >
           <div class="running"><span>{{ plate.section }}</span><span>{{ number | prepend: '0' | slice: -2, 2 }}</span></div>
           <h2 id="chapter-{{ plate.key }}">{{ plate.title }}</h2>
           <p>{{ plate.text }}</p>
@@ -89,9 +94,15 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
             <figcaption>{{ plate.caption }}</figcaption>
           </figure>
         </div>
-        <div class="leaf verso facing-{{ plate.key }}" id="{{ plate.key }}-facing">
+        <div
+          class="leaf verso facing-{{ plate.key }}{% if plate.panorama %} continuous{% endif %}{% if plate.layout %} {{ plate.layout }}-leaf{% endif %}"
+          id="{{ plate.key }}-facing"
+        >
           <div class="running"><span>{{ plate.name }}</span><span>{{ number | plus: 1 | prepend: '0' | slice: -2, 2 }}</span></div>
-          {% if plate.panorama %}
+          {% if plate.layout == 'paired' or plate.panorama %}
+          <h3>{{ plate.note }}</h3>
+          <p>{{ plate.detail }}</p>
+          {% endif %} {% if plate.panorama %}
           <figure aria-hidden="true">
             <img loading="lazy" decoding="async" src="{{ plate.image | prepend: '/assets/img/' | relative_url }}" alt="" />
           </figure>
@@ -101,13 +112,25 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
               loading="lazy"
               decoding="async"
               src="{{ plate.facing | prepend: '/assets/img/' | relative_url }}"
+              {%
+              if
+              plate.facing_sizes
+              %}
+              srcset="{% for w in plate.facing_sizes %}{{ plate.facing | remove: '.webp' | prepend: '/assets/img/' | relative_url }}-{{ w }}.webp {{ w }}w, {% endfor %}{{ plate.facing | prepend: '/assets/img/' | relative_url }} 1440w"
+              sizes="auto, (max-width: 850px) 94vw, 43vw"
+              {%
+              endif
+              %}
               alt="{{ plate.facing_alt | escape }}"
             />
+            {% if plate.facing_caption %}
+            <figcaption>{{ plate.facing_caption }}</figcaption>
+            {% endif %}
           </figure>
-          {% endif %}
+          {% endif %} {% unless plate.layout == 'paired' or plate.panorama %}
           <h3>{{ plate.note }}</h3>
           <p>{{ plate.detail }}</p>
-          {% if plate.source %}<a
+          {% endunless %} {% if plate.source %}<a
             class="source"
             href="{% if plate.source contains '://' %}{{ plate.source }}{% else %}{{ plate.source | relative_url }}{% endif %}"
             >{{ plate.link }} <span aria-hidden="true">↗</span></a
@@ -119,6 +142,9 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
     <dialog id="drawing" aria-labelledby="drawing-title">
       <div class="drawing-tools">
         <span id="drawing-title"></span>
+        <a data-save download title="Save original image" aria-label="Save original image">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
+        </a>
         <button type="button" data-detail>Enlarge</button>
         <button type="button" data-full hidden aria-label="Full screen" aria-pressed="false" title="Full screen">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></svg>
@@ -129,6 +155,6 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
       </div>
       <div class="drawing-paper" tabindex="0" role="region" aria-label="Drawing"></div>
     </dialog>
-    <nav data-thumb-index aria-label="Jump to a spread" hidden></nav>
+    <nav data-thumb-index id="chapters" popover aria-label="Jump to a spread" hidden></nav>
   </body>
 </html>

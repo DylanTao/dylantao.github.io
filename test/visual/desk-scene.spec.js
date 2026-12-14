@@ -4400,7 +4400,10 @@ test("coastal home: composed activities and previews survive clock changes until
   await expect(scene).toHaveAttribute("data-room", "study");
 });
 
-test("coastal home: album focus, playback, discovery, mode sharing, and paper navigation", async ({ page }, testInfo) => {
+test("coastal home: album focus, playback, discovery, mode sharing, and paper navigation", async ({ page, hasTouch }, testInfo) => {
+  // Linux software WebGL can spend the five-minute test window on the
+  // avatar switch and the four drops alone. Keep the individual state deadlines.
+  if (process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1") test.setTimeout(600000);
   const errors = collectRuntimeErrors(page);
   const { scene, canvas, stage, ui } = await openHome(page, { motion: "no-preference" });
   const player = page.locator(".home-record-player"),
@@ -4435,10 +4438,17 @@ test("coastal home: album focus, playback, discovery, mode sharing, and paper na
   await expect(stage.locator("[data-home-record-card]")).toHaveCount(4);
   expect(await player.evaluate((e) => e.inert)).toBe(false);
   await expect(source).toBeHidden();
-  // A click on the record plays it in 2D; a second click pauses it.
-  await page.locator("[data-home-record-open]").click();
+  // Touch has a separate preview gesture before the desk opens.
+  const opener = page.locator("[data-home-record-open]");
+  if (hasTouch) {
+    await opener.tap();
+    await expect(stage).toHaveAttribute("data-record-beat", "preview");
+    await expect(source).toBeHidden();
+    await opener.tap();
+  } else await opener.click();
   await expect(source).toBeVisible();
-  await page.locator("[data-home-record-open]").click();
+  if (hasTouch) await opener.tap();
+  else await opener.click();
   await expect.poll(() => playerScene.evaluate((e) => e.getRecordEvidence().running)).toBe(false);
   await page.locator('[data-home-desk-mode="3d"]').click();
   expect((await evidence(scene)).avatarId).toBe("simpsons");

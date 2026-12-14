@@ -27,7 +27,7 @@ og_image_height: 675
     <p class="project-case-kicker"><a href="{{ '/projects/homepage-desk-scene/' | relative_url }}">The 3D home</a> · The house</p>
     <h1>The House in the Cliff</h1>
     <p class="project-case-lede">
-      The house in my homepage's 3D world began as a room on a rock. It now sits eight metres inside a sandstone cliff above the Pacific, on two floors, with a library, a pool court and separate ways in. Each change below started with a render that looked wrong, to me or to the agents building it.
+      From the beach you can see straight into the living room. Walk along the bluff above it and you might miss the front door. Getting those two views to belong to the same house took a move of eight metres.
     </p>
     <div class="project-case-actions">
       <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the architectural portfolio</a>
@@ -37,25 +37,25 @@ og_image_height: 675
   </div>
 </section>
 
-<section class="project-case-summary" aria-label="The House in the Cliff summary">
-  <div><span>Why</span><p>A room on a pedestal reads as a stage set. I wanted a home you could believe was cut into a La Jolla cliff.</p></div>
-  <div><span>What</span><p>Two floors carved from one continuous cliff, a glass front, a library and a pool court cut into the rock.</p></div>
-  <div><span>How</span><p>Before and after views, measured contacts on the reviewed routes, and another look at the result.</p></div>
+<section class="project-case-summary reading-text" aria-label="The House in the Cliff summary">
+  <div><span>Why</span><p>My first room sat on a rock like a stage set. I wanted to feel the weight of the cliff overhead.</p></div>
+  <div><span>What</span><p>A two-storey home inside my website, with a library, a pool court and a glass front facing the Pacific.</p></div>
+  <div><span>How</span><p>I marked what felt wrong in the model. The diary pairs each note with the change and the views we used to check it.</p></div>
 </section>
 
 ## How the house grew
 
-These are the house's entries from the [build diary]({{ '/projects/homepage-desk-scene/' | relative_url }}#build-diary), with the details and extra views that did not fit there. The house is geometry, not a picture: Blender scripts build the cliff, the rooms, the furniture and the planting, and smaller refresh scripts change one part of the house without rebuilding the rest.
+These entries from the [build diary]({{ '/projects/homepage-desk-scene/' | relative_url }}#build-diary) follow the house from the first room to the pool court. Scripts in Blender build the cliff, rooms and furniture. We could move a plant without rebuilding the house.
 
 {% include build-diary.liquid stream="house" detail=true %}
 
-## What is still open
+## What the pool view left out
 
-The October 24–26 walk-through is still guiding the work. Three problems from the retreat remain open because they need new geometry and another review:
+In the October 24 walk-through I could still see laundry across the pool. Four days later the line moved beside the pavilion.
 
-- **The bedroom is still a long walk from the library**, across a five-metre bridge. A stair beside the library needs its own chamber, new floor openings and fresh checks that people and P can still get through.
-- **The excavated sandstone is angular.** Matching its colour to the cliff does not make it look eroded. Softer cliff transitions mean real new geometry that still holds up the pool and the terrace.
-- **The laundry line still crosses the pool view.** Moving it means moving its posts, its cloth and the wind that moves it together, and it stays where it is until a matched view shows the move is better.
+The view from the gym seat caught the problem. Two garments hung right across the horizon. On November 19 [the line came down](https://github.com/DylanTao/dylantao.github.io/tree/main/artwork/concepts/coastal-home/2026-11-19-laundry-line) when the gym opened onto a garden. The part I liked, the way the cloth moved, stayed in the [curtains]({{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}#cloth).
+
+Two other details stood out on that October walk. Getting from the library to the bedroom meant crossing a five-metre bridge. And the fresh cuts in the sandstone looked angular beside the weathered cliff. A shorter route needs room for a stair. Rounding off the rock means deciding how much stone to leave under the terrace.
 
 <details class="project-story-disclosure">
   <summary>How these comparisons were made</summary>

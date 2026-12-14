@@ -22,10 +22,12 @@
 {%- elsif compare.after.width >= 800 and compare_width_five >= compare_height_six -%}
   {%- assign compare_wide = true -%}
 {%- endif -%}
-{%- if compare_kind == 'slider' -%}
-  {%- assign compare_sizes = '(min-width: 992px) 44rem, 94vw' -%}
+{%- if compare_kind == 'slider' and compare_wide -%}
+  {%- assign compare_sizes = 'auto, (min-width: 992px) 58rem, 94vw' -%}
+{%- elsif compare_kind == 'slider' -%}
+  {%- assign compare_sizes = 'auto, (min-width: 992px) 44rem, 94vw' -%}
 {%- else -%}
-  {%- assign compare_sizes = '(min-width: 992px) 22rem, (min-width: 640px) 46vw, 94vw' -%}
+  {%- assign compare_sizes = 'auto, (min-width: 992px) 29rem, (min-width: 640px) 46vw, 94vw' -%}
 {%- endif %}
 <figure
   class="build-diary-compare build-diary-compare--{{ compare_kind }}{% if compare_wide %} build-diary-compare--wide{% endif %}"

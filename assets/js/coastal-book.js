@@ -16,9 +16,10 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
   const narrow = matchMedia("(max-width: 850px), (max-height: 620px)");
   const pageNumber = (n) => String(n).padStart(2, "0");
   const entries = [...book.querySelectorAll(".entry")];
+  const jump = controls.querySelector(".jump");
   const last = spreads.length - 1;
   // A printed sheet is always a pair. On a phone, visit each half separately,
-  // except the title/contents and the continuous architectural section.
+  // except the title/contents and the continuous drawings.
   const split = (index) => narrow.matches && index > 0 && !spreads[index].classList.contains("panorama");
   let at = 0,
     right = false,
@@ -35,6 +36,17 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     compactQuery: "not all",
     activeIndex: () => at,
   });
+  const indexOpen = () => !!rail.nav.showPopover && rail.nav.matches(":popover-open");
+  if (!rail.nav.showPopover) {
+    jump.disabled = true;
+    rail.nav.hidden = true;
+  }
+  rail.nav.querySelectorAll(".chapter-rail-link").forEach((link, index) => {
+    link.dataset.folio = pageNumber(Math.max(1, index * 2));
+  });
+  rail.nav.addEventListener("toggle", (event) => {
+    if (event.newState === "open") rail.nav.querySelector("[aria-current]")?.focus();
+  });
   if (document.referrer) {
     const from = new URL(document.referrer);
     const label = ["website-revamp", "homepage-desk-scene", "house-in-the-cliff", "graphics-lab"].find((slug) =>
@@ -45,7 +57,9 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
       leave.querySelector("[data-back-label]").textContent = "Project";
     }
   }
+  let pull = null;
   const cancel = () => {
+    pull = null;
     turning?.remove();
     turning = null;
   };
@@ -60,7 +74,8 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
   // Treat the sheet as narrow, joined strips. Their angles follow the spine
   // with a slight delay towards the fore edge. Both sides share each hinge.
   // Precompute the arc once so layout is out of the animation loop.
-  function turn(old, current, forward) {
+  const duration = 680;
+  function turn(old, current, forward, preview = false) {
     if (reduce.matches || !book.animate) return;
     if (narrow.matches) {
       current.animate(
@@ -72,16 +87,19 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
       );
       return;
     }
-    const width = current.getBoundingClientRect().width / 2;
+    const width = book.getBoundingClientRect().width / 2;
     const layer = document.createElement("div");
     layer.className = "turn";
     layer.setAttribute("aria-hidden", "true");
     layer.inert = true;
     layer.append(leaf(old, forward, false));
+    // During a pull the destination is still hidden. Reveal only the page
+    // under the lifted sheet. The address changes when the reader lets go.
+    if (preview) layer.append(leaf(current, !forward, false));
     const count = navigator.deviceMemory <= 4 ? 4 : 8;
     const direction = forward ? 1 : -1;
     const stripWidth = width / count;
-    const options = { duration: 720, easing: "cubic-bezier(.33,.05,.23,1)", fill: "both" };
+    const options = { duration, easing: preview ? "linear" : "cubic-bezier(.33,.05,.23,1)", fill: "both" };
     const frames = Array.from({ length: count }, () => [[], []]);
     for (let frame = 0; frame <= 32; frame++) {
       const t = frame / 32;
@@ -121,7 +139,7 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     layer.append(shadow);
     book.append(layer);
     turning = layer;
-    for (const [strip, keys] of strips) strip.animate(keys, options);
+    const animations = strips.map(([strip, keys]) => strip.animate(keys, options));
     const finish = shadow.animate(
       [
         { opacity: 0, transform: `translateX(${direction * 50}%)` },
@@ -133,10 +151,11 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     finish.onfinish = () => {
       if (turning === layer) cancel();
     };
+    return [...animations, finish];
   }
-  function show(index, facing = false, animate = true) {
+  function show(index, facing = false, animate = true, finishing = false) {
     if (index < 0 || index > last) return;
-    cancel();
+    if (!finishing) cancel();
     const old = spreads[at],
       current = spreads[index];
     const single = split(index);
@@ -158,6 +177,7 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     current.dataset.page = single ? (right ? "right" : "left") : "both";
     const active = single ? current.children[Number(right)] : current;
     const title = active.querySelector("h1,h2,h3");
+    if (indexOpen()) rail.nav.hidePopover();
     for (const img of active.querySelectorAll("img")) img.loading = "eager";
     // Warm just the next leaf. A fast turn should already have something to reveal.
     if (!navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType || "")) {
@@ -171,9 +191,11 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     previous.disabled = firstPage;
     next.disabled = finalPage;
     const number = index * 2 + Number(right);
-    controls.querySelector(".pages").textContent = narrow.matches
-      ? pageNumber(Math.max(1, number)) + " / " + pageNumber(last * 2 + 1)
-      : pageNumber(index + 1) + " / " + pageNumber(spreads.length);
+    const pages = firstPage ? "01" : single ? pageNumber(number) : pageNumber(number) + "–" + pageNumber(number + 1);
+    jump.querySelector(".pages").textContent = pages + " / " + pageNumber(last * 2 + 1);
+    jump.setAttribute("aria-label", "Jump to a spread, page " + pages);
+    previous.title = single && second ? "Previous page" : index > 1 ? entries[index - 2].firstElementChild.textContent : "Contents";
+    next.title = single && !second ? "Next page" : entries[index]?.firstElementChild.textContent || "End of book";
     controls.querySelector(".announcement").textContent =
       (single ? `Page ${number}.` : `Spread ${index + 1} of ${spreads.length}.`) + " " + title.innerText;
     rail.update();
@@ -184,12 +206,58 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
         title.focus({ preventScroll: true });
       }
       window.scrollTo({ top: 0, behavior: "instant" });
-      if (changed) turn(old, current, forward);
+      if (changed && !finishing) turn(old, current, forward);
     }
   }
   function stepBy(delta) {
     if (split(at) && delta > 0 !== right) show(at, !right);
     else show(at + delta, delta < 0);
+  }
+  // Both outside arrows are also handles. Scrub one physical turn with the
+  // pointer, then either settle it or return it to the original page.
+  for (const edge of [previous, next]) {
+    let suppressClick = false;
+    const delta = Number(edge.dataset.step);
+    edge.addEventListener("pointerdown", (event) => {
+      suppressClick = false;
+      if (event.button || !event.isPrimary || narrow.matches || edge.disabled) return;
+      cancel();
+      edge.setPointerCapture(event.pointerId);
+      pull = { edge, x: event.clientX, width: book.clientWidth, progress: 0 };
+    });
+    edge.addEventListener("pointermove", (event) => {
+      if (pull?.edge !== edge || !edge.hasPointerCapture(event.pointerId)) return;
+      const distance = (pull.x - event.clientX) * delta;
+      if (!suppressClick && Math.abs(distance) < 7) return;
+      suppressClick = true;
+      pull.progress = Math.min(0.995, Math.max(0, distance / pull.width));
+      if (!pull.animations && pull.progress > 0 && !reduce.matches && book.animate) {
+        pull.animations = turn(spreads[at], spreads[at + delta], delta > 0, true);
+        for (const animation of pull.animations) animation.pause();
+      }
+      // A hinge travels in an arc. Convert horizontal travel back to an
+      // angle so the edge follows the pointer at both ends of the turn.
+      const time = (Math.acos(1 - 2 * pull.progress) / Math.PI) * duration;
+      for (const animation of pull.animations || []) animation.currentTime = time;
+    });
+    edge.addEventListener("pointerup", () => {
+      if (pull?.edge !== edge) return;
+      const { progress, animations } = pull;
+      pull = null;
+      if (!progress) return cancel();
+      const commit = progress >= 0.18;
+      if (commit) show(at + delta, false, true, !!animations);
+      for (const animation of animations || []) {
+        animation.playbackRate = commit ? 1.35 : -1.6;
+        animation.play();
+      }
+    });
+    edge.addEventListener("lostpointercapture", () => {
+      if (pull?.edge === edge) cancel();
+    });
+    edge.addEventListener("click", (event) => {
+      if (suppressClick && event.detail) event.preventDefault();
+    });
   }
   function openAddress(hash, animate) {
     const index = spreads.findIndex((s) => "#" + s.id === hash || "#" + s.children[1].id === hash);
@@ -209,7 +277,7 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (drawing.open || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (drawing.open || indexOpen() || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     if (e.key === "Escape" && document.fullscreenElement) return;
     if (e.key === "ArrowLeft") stepBy(-1);
     else if (e.key === "ArrowRight") stepBy(1);
@@ -237,7 +305,7 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
     for (const figure of book.querySelectorAll(".chapter figure")) {
       const spread = figure.closest(".spread");
       const source = spread.classList.contains("panorama") ? spread.querySelector("img") : figure.querySelector("img");
-      const title = figure.querySelector("figcaption")?.textContent || figure.closest(".leaf").querySelector("h3").textContent;
+      const title = source.closest("figure").querySelector("figcaption")?.textContent || figure.closest(".leaf").querySelector("h3").textContent;
       const trigger = document.createElement("button");
       trigger.type = "button";
       trigger.className = "inspect";
@@ -249,9 +317,11 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
         cancel();
         opener = trigger;
         const img = source.cloneNode();
+        img.removeAttribute("srcset");
+        img.removeAttribute("sizes");
+        drawing.querySelector("[data-save]").href = source.src;
         img.loading = "eager";
         img.draggable = false;
-        if (figure.matches(".scene,.lamp")) img.classList.add("scene-frame");
         paper.replaceChildren(img);
         drawing.querySelector("#drawing-title").textContent = title;
         drawing.showModal();
@@ -280,7 +350,9 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
       drag = null;
     });
     paper.addEventListener("click", (e) => {
-      if (!moved) size(!paper.classList.contains("detail"), e);
+      if (moved) return;
+      if (e.target === paper && !paper.classList.contains("detail")) drawing.close();
+      else size(!paper.classList.contains("detail"), e);
     });
     drawing.querySelector("[data-dismiss]").addEventListener("click", () => drawing.close());
     drawing.addEventListener("close", () => {
@@ -317,7 +389,11 @@ import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
   function preparePrint() {
     cancel();
     const plates = [...book.querySelectorAll(".spread img")];
-    for (const plate of plates) plate.loading = "eager";
+    for (const plate of plates) {
+      // A hidden page has no useful responsive width. Print the master.
+      plate.removeAttribute("srcset");
+      plate.loading = "eager";
+    }
     return plates;
   }
   print.addEventListener("click", async () => {

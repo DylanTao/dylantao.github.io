@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Reading the house, December 13
+
+“Sometimes, like, the text is wide, sometimes it’s narrow.” Follow a paragraph from the opening through Why, What and How and into the diary. Its left edge and line length should hold. Give a picture room to cross the column when the extra width shows something. Check the original pixels of each comparison before judging the compression.
+
+In the book the edges should turn one sheet at a time. Can you pull a page back, find the chapter you want, see a whole drawing across both pages, save the picture and return to your place? Each pair should make a point that neither page can make by itself.
+
 ## Productivity, learning and craftsmanship, December 13
 
 Keep three concerns distinct. Productivity is what people can accomplish with the time they have. Learning includes how their thinking develops through practice. Craftsmanship involves judgment, care and the standards people bring to the work. Give its social side room. People ask peers questions, offer critique and listen to those who use what they make.
