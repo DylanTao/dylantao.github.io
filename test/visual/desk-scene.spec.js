@@ -1135,7 +1135,14 @@ test("coastal loading: a stalled optional light cache falls back before the firs
 test("coastal loading sketch: pen strokes fill the empty scene until the first frame takes over", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
-  await page.clock.setFixedTime(new Date("2026-10-02T13:20:00-07:00"));
+  // The pre-avatar camera defaults to the study. A Sunday lounge arrival catches a sketch
+  // chosen from that placeholder even if the eventual 3D view is correct.
+  await page.clock.setFixedTime(new Date("2026-12-06T15:40:00-08:00"));
+  const roomsDrawn = [];
+  page.on("request", (request) => {
+    const room = /\/models\/home\/loading-sketch\/([^/]+)\.json/.exec(request.url())?.[1];
+    if (room) roomsDrawn.push(room);
+  });
   let releaseAvatar;
   const avatarGate = new Promise((resolve) => {
     releaseAvatar = resolve;
@@ -1166,6 +1173,8 @@ test("coastal loading sketch: pen strokes fill the empty scene until the first f
     await capture(testInfo, "coastal-loading-sketch", await page.locator(".home-hero-media").screenshot());
     releaseAvatar();
     await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+    expect((await evidence(scene)).currentRoom).toBe("lounge");
+    expect(roomsDrawn).toEqual(["lounge"]);
     // The strokes hand over within their 1.4 s bound plus the fade, leaving the scene's one canvas.
     // The bound is page time: Linux CI's software renderer holds the page for seconds per frame,
     // which delays the hand-over's timers to about 20 s there.

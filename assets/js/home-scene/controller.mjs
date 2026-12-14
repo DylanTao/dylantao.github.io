@@ -491,6 +491,9 @@ export function createCoastalHome(container, records, artifacts) {
   // while the page stays responsive. Drawing a material first and asking for its program log
   // instead blocked the main thread for 0.3-1.8 s per program: 13 s before the first composed
   // view and another 6 s when the remaining rooms streamed in (docs/evidence/coastal-startup-2026-10-04).
+  // One-build B1 comparison. Independent of scene-lab, which preloads every detail.
+  const warmWholeHome = new URLSearchParams(location.search).get("warm-whole-home") === "1";
+  let wholeHomeWarmup = null;
   let programProbe = null,
     programQueue = Promise.resolve(),
     programPending = 0;
@@ -498,7 +501,7 @@ export function createCoastalHome(container, records, artifacts) {
   // at once, and the one that waits covers what is still compiling.
   // `roots` limits the work to late arrivals (a streamed detail, the coast's planting) compiled
   // against the scene's lights while they are still hidden.
-  function compilePrograms(onProgress, { wait = true, roots = null } = {}) {
+  function compilePrograms(onProgress, { wait = true, roots = null, lift = null } = {}) {
     programPending++;
     programQueue = programQueue
       .then(async () => {
@@ -506,7 +509,15 @@ export function createCoastalHome(container, records, artifacts) {
         // The beauty pass draws into a linear, untoned half-float target; programs are keyed by
         // that output state, so they are prepared while an equivalent target is bound.
         programProbe ||= own(new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
-        await prepareFramePrograms(renderer, scene, camera, { target: programProbe, ...finish?.programWarmup, onProgress, wait, roots });
+        const ready = await prepareFramePrograms(renderer, scene, camera, {
+          target: programProbe,
+          ...finish?.programWarmup,
+          onProgress,
+          wait,
+          roots,
+          lift,
+        });
+        if (lift && wait) wholeHomeWarmup.ready = ready;
       })
       .catch(() => {})
       .finally(() => programPending--);
@@ -516,7 +527,7 @@ export function createCoastalHome(container, records, artifacts) {
   // The loading sketch (loading-sketch.mjs) follows the work: it receives each stage with the
   // visitor's opening view once it is known, and every change of the progress bar's fills.
   let loadingSketch = null,
-    startupView = null;
+    sketchRoom = null;
   function loadingStage(stage, message) {
     startupStages.push({ stage, milliseconds: performance.now() - startupStart });
     container.dataset.loadingStage = stage;
@@ -526,7 +537,7 @@ export function createCoastalHome(container, records, artifacts) {
     const places = ui.querySelector("[data-world-places]");
     places.inert = stage !== "ready";
     places.querySelector("summary").setAttribute("aria-disabled", String(stage !== "ready"));
-    loadingSketch?.stage(stage, startupView);
+    loadingSketch?.stage(stage, sketchRoom);
   }
 
   // An honest loading bar: one segment per piece of first-view work, each filled only by what has
@@ -4532,6 +4543,24 @@ export function createCoastalHome(container, records, artifacts) {
     };
   }
 
+  function fitTeaGarden() {
+    // The tea garden as painted (W19): a turned tea set in place of the house file's three cylinders
+    // (tea-set.mjs), a round paper shade, gravel raked around a stone and a potted maple.
+    // The kitchen model carries the garden. Fit the pieces once per model.
+    const kitchenRoom = rooms.get("kitchen");
+    if (kitchenRoom && kitchenRoom !== teaSetRoom) {
+      if (!teaSetRoom) cleanup.push(() => teaSet?.forEach((piece) => piece?.dispose()));
+      teaSet?.forEach((piece) => piece?.dispose());
+      teaSetRoom = kitchenRoom;
+      teaSet = [
+        createTeaSet({ room: kitchenRoom, material }),
+        createTeaLantern({ room: kitchenRoom, material }),
+        createRakedGravel({ room: kitchenRoom, material }),
+        createGardenMaple({ room: kitchenRoom, material }),
+      ];
+    }
+  }
+
   function render(now) {
     frame = 0;
     if (!visible || !inViewport || disposed || document.hidden) return;
@@ -4798,21 +4827,7 @@ export function createCoastalHome(container, records, artifacts) {
     }
     let liftThisFrame = false;
     let panFrame = null;
-    // The tea garden as painted (W19): a turned tea set in place of the house file's three cylinders
-    // (tea-set.mjs), a round paper shade, gravel raked around a stone and a potted maple.
-    // The kitchen model carries the garden. Fit the pieces once per model.
-    const kitchenRoom = rooms.get("kitchen");
-    if (kitchenRoom && kitchenRoom !== teaSetRoom) {
-      if (!teaSetRoom) cleanup.push(() => teaSet?.forEach((piece) => piece?.dispose()));
-      teaSet?.forEach((piece) => piece?.dispose());
-      teaSetRoom = kitchenRoom;
-      teaSet = [
-        createTeaSet({ room: kitchenRoom, material }),
-        createTeaLantern({ room: kitchenRoom, material }),
-        createRakedGravel({ room: kitchenRoom, material }),
-        createGardenMaple({ room: kitchenRoom, material }),
-      ];
-    }
+    fitTeaGarden();
     // The gym's bars, dumbbells and board exist whenever its room is loaded.
     if (!gymProps && config?.equipment?.gym && rooms.get("gym")) {
       gymProps = createGymProps({ room: rooms.get("gym"), world, gym: config.equipment.gym, training: config.training, material, screen: gymScreen });
@@ -5724,10 +5739,14 @@ export function createCoastalHome(container, records, artifacts) {
       // environment, so their programs keep their keys from here on. Their compiles (the cliff's
       // sandstone and the plaster walls are the slowest, 10-25 s each on ANGLE/D3D11) start now,
       // while the rooms download; the warmup before the first frame waits for every program.
-      compilePrograms(null, { wait: false });
-      startupView = currentRoom;
+      const lift = warmWholeHome ? roofLift.warmupRoot(shellRoot) : null;
+      if (lift) wholeHomeWarmup = { copies: lift.children.length, ready: false };
+      compilePrograms(null, { wait: false, lift });
+      // The avatar has not arrived to set the camera yet. Predict its first room using the
+      // same rule as updateRoutine, without changing the initial model download list.
+      sketchRoom = explore.following && followClock ? (routineRoom(config, routine)?.id ?? currentRoom) : currentRoom;
       loadingStage("room", "Furnishing the home.");
-      const initialDetail = (config.streamedDetails || []).filter((entry) => entry.firstFrame?.includes(startupView));
+      const initialDetail = (config.streamedDetails || []).filter((entry) => entry.firstFrame?.includes(currentRoom));
       let furnishedRooms = 0;
       // The cutaway shows adjacent rooms too. Loading only the occupied room left a visibly
       // unfinished house, then populated it and changed the whole light field after the reveal.
@@ -5790,7 +5809,9 @@ export function createCoastalHome(container, records, artifacts) {
       // The mirrors draw the beauty pass's own programs (their hooks are installed above), so the
       // batched warmup prepares them too; each mirror's owned compilation snapshot then finds them
       // ready. Run first, it submitted every program of the house at once, starving the page.
-      await compilePrograms((fraction) => progress("view", 0.9 * fraction));
+      // Gravel and maple otherwise first exist in render(), after the program list is closed.
+      if (lift) fitTeaGarden();
+      await compilePrograms((fraction) => progress("view", 0.9 * fraction), { lift });
       if (disposed) return;
       await interiorReflections.prepare({
         camera,
@@ -6271,6 +6292,7 @@ export function createCoastalHome(container, records, artifacts) {
     frames,
     loading: {
       stages: startupStages.map((stage) => ({ ...stage })),
+      wholeHomeWarmup: wholeHomeWarmup && { ...wholeHomeWarmup },
       firstFrameMilliseconds,
       models: modelTimings.map((timing) => ({ ...timing })),
       streamedDetails: { ready: [...detailRoots.keys()], pending: [...detailPending.keys()] },

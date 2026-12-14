@@ -1,5 +1,5 @@
 {
-  "signature": "18cd52b11fd47396a1adbc8d0ef4b291a521cbdbb6611812a62e505a906d4daa",
+  "signature": "8c028302f3b2bd3f88029e5f3447179e8a9d3d4cd882ff1a3a0216139dcc122b",
   "inputs": {
     "version": 1,
     "manifestSha256": "f27c341deb8ffafcc35c691bae88dde74779b2d51af5b08febf154f67bbf7657",
@@ -10,7 +10,7 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "390e7fcf423a6964e7311d41725e90d44bdc8a9710cbd3b2002c38c1c7bf5308",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "55d88b6b049ae46386a0299a35415755325df70b5280a32253dc3d67c9d80ba7",
+      "assets/js/home-scene/controller.mjs": "13635c548fd4c6b770486c6f796340ea88e64d887c260b94530f137b780bb6cf",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "5a222eba1a633df1ec79715f3d342dd12e16b8758510716edc74f0420d229c20",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",
@@ -23,7 +23,7 @@
       "assets/js/home-scene/model-loader.mjs": "782e53d6c676e6efbbece8d6c09380214ac3b82c8a0766bca5d1fbf5c067960f",
       "assets/js/home-scene/planted-feet.mjs": "59490889f54c4f3ee6f6a68339a1c08c367b927736ee5cd99d5986934a84cb52",
       "assets/js/home-scene/program-lifetime.mjs": "a5a9fa46b99e26b9854926ff69d91300e48221b8a1058f1de5880b73588e7f3b",
-      "assets/js/home-scene/program-warmup.mjs": "cd9b4a09c4a9335365bf94fe21535baa829ad3c296c60f8f25e47a8be61ac04c",
+      "assets/js/home-scene/program-warmup.mjs": "bc1f4c156d95ff6388791cbb3884ef8fa0d120413105910a7f3ce39f406fd084",
       "assets/js/home-scene/realism.mjs": "2a292679910e30c699e9246e7a0089b853c8acdb7f57673c1041c5b264ed1f1c",
       "assets/js/home-scene/room-journey.mjs": "925ffe8efda1f100efd5dbe7375dd26a21730c4db48c4cde02642bf1859f01c8",
       "assets/js/home-scene/seat-surface.mjs": "37b69e69d227e2522edb3563934fc52d52d3af493d8e09ef4a97e36893a6e216",

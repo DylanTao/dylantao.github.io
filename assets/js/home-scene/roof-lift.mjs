@@ -26,6 +26,7 @@ export function createRoofLift(scene) {
   const centre = new THREE.Vector3();
   const progress = [null, null];
   const goals = [0, 0];
+  let warmCopies = null;
   let roofs = [],
     planting = [],
     independent = [],
@@ -71,6 +72,32 @@ export function createRoofLift(scene) {
     copy.forceSinglePass = true;
     entry.materials.set(source, copy);
     return copy;
+  }
+
+  // Detached, colour-pass-only representatives for the first Whole home lift. The garden
+  // stream can rebuild the lift halfway through the transition. Keep these program owners
+  // independent of clear(), without borrowing a visible mesh or fetching the garden early.
+  function warmupRoot(shell) {
+    if (warmCopies) return warmCopies;
+    warmCopies = new THREE.Group();
+    const owner = { materials: new Map() };
+    const section = new Set(["golden coastal sandstone", "chalk limestone", "warm cut stone", "brushed brass"]);
+    // The three clifftop companions in detail-court-garden use the same finishes and RGBA
+    // vertex colours as the shell. An RGB mesh would compile a different shader.
+    const streamed = new Set(["linen", "honed travertine", "honey ash"]);
+    shell.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      const name = mesh.material?.name;
+      if (streamed.has(name)) {
+        if (mesh.geometry.attributes.color?.itemSize !== 4) return;
+        streamed.delete(name);
+      } else {
+        if (!section.has(name) || !(mesh.userData.cutawayOverviewOnly || mesh.userData.cutawayCompanionSupport)) return;
+        section.delete(name);
+      }
+      warmCopies.add(new THREE.Mesh(mesh.geometry, makeMaterial(owner, mesh.material)));
+    });
+    return warmCopies;
   }
 
   function show(entry, member, pose) {
@@ -122,6 +149,7 @@ export function createRoofLift(scene) {
   }
 
   return {
+    warmupRoot,
     sync(next, supports, open, { dt = 0, instant = false, overview = open } = {}) {
       if (
         next.length !== roofs.length ||
@@ -166,6 +194,8 @@ export function createRoofLift(scene) {
     },
     dispose() {
       clear();
+      for (const mesh of warmCopies?.children || []) mesh.material.dispose();
+      warmCopies = null;
       render.removeFromParent();
     },
   };

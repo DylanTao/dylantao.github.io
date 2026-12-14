@@ -2,6 +2,85 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "../assets/js/three.module.min.js";
 import { createRoofLift, ROOF_LIFT, roofLiftPose } from "../assets/js/home-scene/roof-lift.mjs";
+import { prepareFramePrograms } from "../assets/js/home-scene/program-warmup.mjs";
+
+test("Whole home prepares the moving roof keys without drawing, changing the seat or losing them when the garden streams", async () => {
+  const scene = new THREE.Scene();
+  const shell = new THREE.Group();
+  scene.add(shell);
+  function add(name, channels, data = {}) {
+    const geometry = new THREE.BoxGeometry();
+    geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(24 * channels), channels));
+    const material = new THREE.MeshPhysicalMaterial({ name, vertexColors: true, side: THREE.DoubleSide });
+    material.customProgramCacheKey = () => "finish:" + name;
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData = data;
+    shell.add(mesh);
+    return mesh;
+  }
+  add("chalk limestone", 3);
+  add("linen", 3);
+  const roof = add("chalk limestone", 4, { cutawayOverviewOnly: true });
+  const brass = add("brushed brass", 4, { cutawayCompanionSupport: "bay" });
+  const linen = add("linen", 4);
+  const lift = createRoofLift(scene);
+  const root = lift.warmupRoot(shell);
+  assert.equal(root, lift.warmupRoot(shell));
+  assert.equal(root.parent, null);
+  assert.equal(lift.evidence().copies, 0);
+  assert.deepEqual(
+    root.children.map((m) => m.geometry),
+    [roof.geometry, brass.geometry, linen.geometry]
+  );
+  let retired = 0;
+  for (const copy of root.children) {
+    assert.equal(copy.material.customProgramCacheKey(), "finish:" + copy.material.name);
+    assert.equal(copy.material.side, THREE.DoubleSide);
+    assert.ok(copy.material.transparent && copy.material.forceSinglePass && !copy.material.depthWrite);
+    copy.material.addEventListener("dispose", () => retired++);
+  }
+  const target = {},
+    previous = {},
+    screen = new THREE.MeshBasicMaterial(),
+    camera = new THREE.Camera();
+  let bound = previous;
+  const seen = new Set();
+  const renderer = {
+    extensions: { has: (s) => s === "KHR_parallel_shader_compile" },
+    getRenderTarget: () => bound,
+    setRenderTarget: (value) => (bound = value),
+    properties: { get: () => ({}) },
+    shadowMap: { enabled: false },
+    compile(group, view, lights) {
+      const batch = new Set();
+      group.traverse((m) => {
+        if (!m.material) return;
+        assert.equal(bound, m.material === screen ? null : target);
+        if (m.material !== screen) {
+          assert.equal(lights, scene);
+          assert.equal(view, camera);
+        }
+        seen.add(m.material);
+        batch.add(m.material);
+      });
+      return batch;
+    },
+  };
+  assert.ok(await prepareFramePrograms(renderer, scene, camera, { target, lift: root, passes: [{ material: screen, toScreen: true }] }));
+  assert.equal(bound, previous);
+  assert.ok(seen.has(roof.material) && seen.has(screen) && root.children.every((copy) => seen.has(copy.material)));
+  assert.ok(roof.visible && !roof.material.transparent && roof.material.depthWrite);
+  const supports = [{ plant: brass, support: roof }];
+  lift.sync([roof], supports, true, { overview: false });
+  lift.sync([roof], supports, true, { overview: true, dt: 0.13 });
+  const moving = scene.getObjectByName("Moving section roof").children[0];
+  assert.equal(moving.geometry, root.children[0].geometry);
+  assert.equal(moving.material.customProgramCacheKey(), root.children[0].material.customProgramCacheKey());
+  lift.sync([roof], [...supports, { plant: linen, support: roof }], true, { overview: true, dt: 0.03 });
+  assert.equal(retired, 0);
+  lift.dispose();
+  assert.equal(retired, 3);
+});
 
 test("roof opens from back to front, fades after rising, and returns along the same curve", () => {
   assert.equal(ROOF_LIFT.seconds, 0.4);

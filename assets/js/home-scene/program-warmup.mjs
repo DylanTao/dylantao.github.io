@@ -341,12 +341,15 @@ export async function prepareFramePrograms(
   renderer,
   scene,
   camera,
-  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null } = {}
+  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null, lift = null } = {}
 ) {
   if (!renderer.extensions.has("KHR_parallel_shader_compile") || softwareRenderer(renderer)) return false;
   const queue = createCompileQueue(renderer, timeout),
     slots = compileSlots();
-  await compileSceneInBatches(renderer, scene, camera, target, queue, slots, (done, total) => onProgress?.((0.4 * done) / total), 6, roots);
+  // Detached lift copies share the scene's lighting and beauty target. They never cast
+  // shadows or participate in override passes. Keep the full scene's screen passes too.
+  const beautyRoots = lift ? [lift, scene] : roots;
+  await compileSceneInBatches(renderer, scene, camera, target, queue, slots, (done, total) => onProgress?.((0.4 * done) / total), 6, beautyRoots);
   const extra = new Set();
   withTarget(renderer, target, () => {
     for (const { material, accept } of overrides) {
