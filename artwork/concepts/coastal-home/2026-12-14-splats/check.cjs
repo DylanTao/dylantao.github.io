@@ -1,5 +1,6 @@
 // Generate the three default examples outside the site and verify the teaching controls.
 const { chromium } = require("playwright");
+const { PNG } = require("pngjs");
 const { join, resolve } = require("node:path");
 const { mkdirSync, readFileSync } = require("node:fs");
 const { pathToFileURL } = require("node:url");
@@ -32,7 +33,10 @@ function verify(file) {
   );
   assert.equal(bytes.length - start, count * 17 * 4);
   let min = Infinity,
-    max = -Infinity;
+    max = -Infinity,
+    rim = 0,
+    top = 0;
+  const lantern = file === join(destination, "lantern.ply");
   for (let i = 0; i < count; i++) {
     const row = Array.from({ length: 17 }, (_, j) => bytes.readFloatLE(start + (17 * i + j) * 4));
     assert(row.every(Number.isFinite));
@@ -42,7 +46,15 @@ function verify(file) {
     assert(row[9] > 0 && row[9] < 6);
     min = Math.min(min, -row[1]);
     max = Math.max(max, -row[1]);
+    if (lantern) {
+      const y = -row[1],
+        radius = Math.hypot(row[0], row[2]);
+      if (y < -0.155) assert(radius > 0.0249, "A centre blocks the 50 mm opening");
+      if (Math.abs(y + 0.16) < 1e-5 && Math.abs(radius - 0.027) < 1e-5) rim++;
+      if (Math.abs(y - 0.16) < 1e-5 && radius < 0.004) top++;
+    }
   }
+  if (lantern) assert.deepEqual([rim, top], [134, 22]);
   if (count > 1) {
     const containsOrb = file.endsWith("orb.ply");
     const onlyOrb = file === join(destination, "orb.ply");
@@ -60,7 +72,7 @@ function verify(file) {
     page.on("request", (r) => {
       if (!r.url().startsWith("file:") && !r.url().startsWith("blob:")) errors.push(r.url());
     });
-    page.setDefaultTimeout(9500);
+    page.setDefaultTimeout(15000);
     const frame = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
     const snap = async (key) => {
       await frame();
@@ -89,6 +101,50 @@ function verify(file) {
       assert(!image.equals(await pixels()));
       await page.locator("#reset").click();
       assert(image.equals(await pixels()));
+      if (i === 1) {
+        // After a viewport round trip Chromium can snap the four overlaid HTML
+        // labels differently. Compare the complete drawing itself on reset.
+        const drawing = () => canvas.evaluate((c) => c.toDataURL());
+        const outside = await drawing();
+        const at = (name) => page.locator('[data-view="' + name + '"]');
+        const sample = async (y) => {
+          const { width, height, data } = PNG.sync.read(await pixels());
+          const pos = 4 * (Math.floor(y * height) * width + Math.floor(width / 2));
+          return Array.from(data.subarray(pos, pos + 3));
+        };
+        await at("below").click();
+        await snap("below");
+        const marked = await sample(0.645);
+        await page.locator("#inside").uncheck();
+        const plain = await sample(0.645);
+        assert(marked[2] > marked[0] + 60 && plain[0] > plain[2] + 25, "Interior marker is missing or baked in");
+        await at("section").click();
+        await snap("section");
+        const beam = await sample(0.85);
+        await page.locator("#cap").check();
+        const blocked = await sample(0.85);
+        assert(beam[0] > blocked[0] + 25, "Closing the base must stop the direct ray");
+        const [copy] = await Promise.all([page.waitForEvent("download"), page.locator("#export").click()]);
+        assert(readFileSync(await copy.path()).equals(readFileSync(file)), "Section changed the PLY");
+        await copy.delete();
+        for (const [width, height] of [
+          [390, 1000],
+          [768, 1024],
+          [1280, 800],
+          [1440, 1000],
+        ]) {
+          await page.setViewportSize({ width, height });
+          await snap("closed-" + width);
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
+        await page.setViewportSize({ width: 1290, height: 840 });
+        await page.locator("#reset").click();
+        await frame();
+        assert((await drawing()) === outside, "Reset failed to restore the entire outside view");
+        assert.equal(await at("outside").getAttribute("aria-pressed"), "true");
+        assert.equal(await page.locator("#mode").textContent(), "Depth sorted");
+        assert.equal(await page.locator("#pose").textContent(), "0° orbit  ·  -16° tilt");
+      }
       if (i === 2) {
         const [orb] = await Promise.all([page.waitForEvent("download"), page.locator("#orb").click()]);
         const separate = join(destination, "orb.ply");
@@ -111,8 +167,7 @@ function verify(file) {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
     }
-    assert.equal(counts[0], 1);
-    assert(counts[2] > counts[1] && counts[1] > 1000);
+    assert.deepEqual(counts, [1, 8266, 9736]);
     assert.deepEqual(errors, []);
     console.log("Passed controls, PLY records, offline requests and phone width", counts);
   } finally {

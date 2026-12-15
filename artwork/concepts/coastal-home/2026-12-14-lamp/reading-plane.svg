@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 490" role="img" aria-labelledby="title description">
+<title id="title">Light on the card beneath the lantern</title>
+<desc id="description">With the lower cap removed, the centre grows brighter. The curves meet outside the central pool.</desc>
+<rect width="940" height="490" fill="#f8f6ef"/>
+<g font-family="system-ui, sans-serif" font-size="16">
+<text x="90.0" y="42.0" fill="#344644" text-anchor="start">Mean linear luminance  /  relative units</text>
+<text x="890.0" y="467.0" fill="#344644" text-anchor="end">Distance from the centre (mm)</text>
+<rect x="90.0" y="80" width="148.1" height="320" fill="#ebe8de"/>
+<rect x="682.6" y="80" width="148.1" height="320" fill="#ebe8de"/>
+<path d="M90 400H890" stroke="#d3d5ca"/>
+<text x="72.0" y="405.0" fill="#344644" text-anchor="end">0.0</text>
+<path d="M90 320H890" stroke="#d3d5ca"/>
+<text x="72.0" y="325.0" fill="#344644" text-anchor="end">0.1</text>
+<path d="M90 240H890" stroke="#d3d5ca"/>
+<text x="72.0" y="245.0" fill="#344644" text-anchor="end">0.2</text>
+<path d="M90 160H890" stroke="#d3d5ca"/>
+<text x="72.0" y="165.0" fill="#344644" text-anchor="end">0.3</text>
+<path d="M90 80H890" stroke="#d3d5ca"/>
+<text x="72.0" y="85.0" fill="#344644" text-anchor="end">0.4</text>
+<text x="90.0" y="428.0" fill="#344644" text-anchor="middle">0</text>
+<text x="238.1" y="428.0" fill="#344644" text-anchor="middle">40</text>
+<text x="386.3" y="428.0" fill="#344644" text-anchor="middle">80</text>
+<text x="534.4" y="428.0" fill="#344644" text-anchor="middle">120</text>
+<text x="682.6" y="428.0" fill="#344644" text-anchor="middle">160</text>
+<text x="830.7" y="428.0" fill="#344644" text-anchor="middle">200</text>
+<g stroke="#b55226" fill="none" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round">
+<polyline points="104.8,158.2 134.4,157.1 164.1,151.1 193.7,150.8 223.3,155.5 253.0,156.8 282.6,157.7 312.2,165.3 341.9,192.4 371.5,219.7 401.1,242.8 430.7,260.3 460.4,276.1 490.0,289.0 519.6,298.8 549.3,306.5 578.9,313.1 608.5,317.7 638.1,322.1 667.8,324.5 697.4,326.2 727.0,327.3 756.7,328.4 786.3,329.7 815.9,330.1 845.6,332.0 875.2,333.3"/>
+<path d="M523 36h38"/></g>
+<text x="573.0" y="42.0" fill="#b55226" text-anchor="start">Open base</text>
+<g stroke="#18625f" fill="none" stroke-width="3" stroke-dasharray="8 5" stroke-linejoin="round">
+<polyline points="104.8,318.9 134.4,317.0 164.1,309.9 193.7,309.9 223.3,314.2 253.0,314.1 282.6,314.6 312.2,314.3 341.9,315.2 371.5,315.8 401.1,317.5 430.7,317.3 460.4,319.7 490.0,318.5 519.6,319.8 549.3,319.4 578.9,320.9 608.5,322.2 638.1,324.0 667.8,324.9 697.4,326.7 727.0,327.3 756.7,328.5 786.3,329.8 815.9,330.1 845.6,332.0 875.2,333.2"/>
+<path d="M718 36h38"/></g>
+<text x="768.0" y="42.0" fill="#18625f" text-anchor="start">Paper cap</text>
+</g></svg>

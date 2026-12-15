@@ -103,6 +103,10 @@
       canvas:active {
         cursor: grabbing;
       }
+      canvas[data-section] {
+        cursor: default;
+        touch-action: auto;
+      }
       canvas:focus-visible {
         outline-offset: -5px;
         outline-color: #ffbe83;
@@ -202,13 +206,36 @@
         margin: 0 8px 0 0;
         vertical-align: middle;
       }
-      #orderLabel {
+      #views {
+        display: flex;
+        margin-bottom: 10px;
+      }
+      #views button {
+        flex: 1;
+        min-height: 40px;
+        padding-inline: 4px;
+        font-size: 14px;
+        border-radius: 0;
+      }
+      #views button:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      #views button:last-child {
+        border-radius: 0 4px 4px 0;
+      }
+      #views [aria-pressed="true"] {
+        background: #eae3d4;
+        color: var(--ink);
+        border-color: #ab9680;
+      }
+      .toggle {
         display: flex;
         align-items: center;
         padding: 4px 0;
         min-height: 40px;
+        cursor: pointer;
       }
-      #orderLabel[hidden] {
+      .toggle[hidden] {
         display: none;
       }
       .actions {
@@ -304,7 +331,7 @@
             <div class="bar top"><span id="plate"></span><span id="count"></span></div>
             <div class="bar bottom"><span id="pose"></span><span id="mode"></span></div>
           </div>
-          <figcaption>Drag to orbit or use the arrow keys. Press Home to reset the view.</figcaption>
+          <figcaption id="hint">Drag to orbit or use the arrow keys. Press Home to reset the view.</figcaption>
         </figure>
         <section aria-label="Gaussian controls">
           <nav aria-label="Choose a study">
@@ -314,19 +341,26 @@
             <h2 id="heading"></h2>
             <p id="lead"></p>
           </div>
+          <div id="lantern">
+            <div id="views" role="group" aria-label="View of the lantern">
+              <button data-view="outside">Outside</button>
+              <button data-view="below">Below</button>
+              <button data-view="section">Section</button>
+            </div>
+            <label id="insideLabel" class="toggle" hidden><input type="checkbox" id="inside" />Mark the inner paper in blue</label>
+            <label id="capLabel" class="toggle" hidden><input type="checkbox" id="cap" />Close the base as in the house</label>
+          </div>
           <div class="row"><label for="spread">Footprint</label><output id="scaleText" for="spread"></output></div>
           <input type="range" id="spread" min="20" max="160" value="100" step="5" />
           <div id="second">
             <div class="row"><label for="arc">Orb position</label><output id="position" for="arc"></output></div>
             <input type="range" id="arc" min="0" max="180" value="30" />
-            <label id="orderLabel"><input type="checkbox" id="bad" />Draw the orb last</label>
+            <label class="toggle"><input type="checkbox" id="bad" />Draw the orb last</label>
           </div>
           <div class="actions">
             <button id="reset">Reset</button><button id="orb" hidden>Orb only ↓</button><button id="export">Save PLY ↓</button>
           </div>
-          <p id="note">
-            Original procedural splats with fixed colour. Save the current objects and footprint. Camera and sorting stay in this viewer.
-          </p>
+          <p id="note">Save the original colours and current footprint. Views, light paths and cutaways stay in this viewer.</p>
         </section>
       </div>
       <footer>
@@ -348,14 +382,26 @@
         ],
         [
           "A skin of light",
-          "This shade follows the library lamp’s seven measured rings. Reduce the footprint to see individual points. Look up through the bottom to inspect the proposed opening.",
+          "Seven rings trace the library lamp. Reduce the footprint to see the points. Then look up from below. Can you tell whether the shade is open?",
         ],
         [
           "Which comes first?",
           "The blue orb starts behind the shade. Draw it last to see the depth error. Turn that off, then move the orb around the lantern and watch the overlap change.",
         ],
       ];
+      const views = {
+        outside: studies[1],
+        below: [
+          "Through the opening",
+          "Look through the 50\u00a0mm opening. Blue marks the inner face of the paper on the far side. Turn off the mark to see why the glow can make the shade look closed.",
+        ],
+        section: [
+          "Two paths for light",
+          "The fan shows how paper could scatter light. A narrower beam escapes below. Close the base to see which path the paper blocks.",
+        ],
+      };
       let index = 1,
+        angle = "outside",
         yaw = 0,
         tilt = 0,
         drag,
@@ -435,6 +481,7 @@
           );
         }
       }
+      const paperCount = shade.length;
       // Hoops, an open collar, a capped top and a short dark cord.
       for (const [h, r] of profile)
         band((h - 160) / 1000, r / 1000 + 0.002, 134, 0.005, 0.00155, 0.0018, 0, (a) => [118 + 46 * cos(a), 72 + 27 * cos(a), 32], 0.94);
@@ -474,6 +521,139 @@
         schedule();
       }
       const lut = Float32Array.from({ length: 2305 }, (_, i) => exp((-0.5 * i) / 256));
+      // A section through the axis, in mm. The lower end of the installation
+      // line is 75 mm above the base. The rays illustrate paths, not flux.
+      function sectionOverlay(px, closed) {
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.scale(px, px);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        function line(points, color, width) {
+          ctx.beginPath();
+          for (const [x, y] of points) ctx.lineTo(x, y);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+        const ivory = "#ffe7bd",
+          copper = "#f7b270";
+        const source = 85,
+          baseY = 160,
+          radius = 25;
+        const end = 238,
+          reach = (radius * (end - source)) / (baseY - source);
+        const fan = ctx.createLinearGradient(170, 0, 266, 0);
+        fan.addColorStop(0, "#ffd799");
+        fan.addColorStop(1, "#ffd79900");
+        for (let i = -2; i <= 2; i++)
+          line(
+            [
+              [170, 0],
+              [266, i * 40],
+            ],
+            fan,
+            2.1
+          );
+        const beam = ctx.createLinearGradient(0, source, 0, end);
+        beam.addColorStop(0, "#ffe8afcf");
+        beam.addColorStop(1, closed ? "#ffc57862" : "#ffc57800");
+        const x = closed ? radius : reach,
+          y = closed ? baseY : end;
+        ctx.beginPath();
+        ctx.moveTo(0, source);
+        ctx.lineTo(x, y);
+        ctx.lineTo(-x, y);
+        ctx.fillStyle = beam;
+        ctx.fill();
+        for (const side of [-1, 1]) {
+          line(
+            profile.map(([h, r]) => [side * r, 160 - h]),
+            ivory,
+            3
+          );
+          line(
+            [
+              [0, source],
+              [side * x, y],
+            ],
+            beam,
+            2
+          );
+        }
+        ctx.setLineDash([4, 6]);
+        line(
+          [
+            [0, 0],
+            [170, 0],
+          ],
+          ivory,
+          1.6
+        );
+        ctx.setLineDash([]);
+        line(
+          [
+            [-radius, -160],
+            [radius, -160],
+          ],
+          copper,
+          5
+        );
+        if (closed)
+          line(
+            [
+              [-radius, baseY],
+              [radius, baseY],
+            ],
+            copper,
+            6
+          );
+        for (const [h, r] of profile)
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(side * r, 160 - h, 3.8, 0, PI * 2);
+            ctx.fillStyle = copper;
+            ctx.fill();
+          }
+        ctx.save();
+        ctx.shadowColor = "#ffb45e";
+        ctx.shadowBlur = 26 * px;
+        line(
+          [
+            [0, -75],
+            [0, source],
+          ],
+          "#fff4cf",
+          8
+        );
+        ctx.restore();
+        line(
+          [
+            [-25, 173],
+            [-25, 184],
+            [-25, 179],
+            [25, 179],
+            [25, 173],
+            [25, 184],
+          ],
+          ivory,
+          1.25
+        );
+        line(
+          [
+            [25, 179],
+            [78, 199],
+            [94, 199],
+          ],
+          ivory,
+          1.25
+        );
+        ctx.font = (12 * canvas.width) / canvas.clientWidth / px + "px monospace";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = ivory;
+        ctx.fillText("50 mm", 102, 199);
+        ctx.restore();
+      }
       function draw() {
         frame = 0;
         const width = canvas.width,
@@ -482,17 +662,31 @@
         const pair = index === 2,
           wrong = pair && el("bad").checked;
         const distance = pair ? 1.48 : 1.1;
-        const focal = distance * Math.min(width / (pair ? 0.91 : 0.49), height / [0.61, 0.49, 0.79][index]);
+        const cut = angle === "section",
+          mark = angle === "below" && el("inside").checked;
+        const unitScale = cut ? Math.min(width, height) / 0.58 : Math.min(width / (pair ? 0.91 : 0.49), height / [0.61, 0.49, 0.79][index]);
+        const focal = distance * unitScale;
         const image = new ImageData(new Uint8ClampedArray(base.data), width, height);
         const data = image.data;
-        const view = scene.map((s) => {
+        const view = [];
+        for (const [i, s] of scene.entries()) {
           const [x, y, z] = rotate(s.p, yaw * rad, tilt * rad);
-          return { s, x, y, d: distance - z };
-        });
+          if (cut && z > 0) continue;
+          const d = distance - z;
+          let rgb = s.rgb;
+          if (cut) rgb = [rgb[0] * 0.44, rgb[1] * 0.32, rgb[2] * 0.26];
+          else if (mark && i < paperCount) {
+            // The third axis points out of the shade. Mark only the surface
+            // facing away from the eye, leaving the rim, cord and cap alone.
+            const [a, b, c] = rotate(s.axes[2], yaw * rad, tilt * rad);
+            if (c * d < a * x + b * y) rgb = [52, 157, 201];
+          }
+          view.push({ s, x, y, d, rgb });
+        }
         // Compare global centre-depth ordering with painting a whole asset on top.
         view.sort((a, b) => (wrong ? Number(!!a.s.second) - Number(!!b.s.second) : 0) || b.d - a.d);
-        for (const { s, x, y, d } of view) {
-          const f = focal / d,
+        for (const { s, x, y, d, rgb } of view) {
+          const f = cut ? unitScale : focal / d,
             cx = width / 2 + f * x,
             cy = height / 2 - f * y;
           // Project the three scaled axes with the local perspective Jacobian.
@@ -502,8 +696,8 @@
             yy = 0.23;
           for (const axis of s.axes) {
             const [u, v, w] = rotate(axis, yaw * rad, tilt * rad);
-            const dx = spread * f * (u + (x * w) / d),
-              dy = -spread * f * (v + (y * w) / d);
+            const dx = spread * f * (cut ? u : u + (x * w) / d),
+              dy = -spread * f * (cut ? v : v + (y * w) / d);
             xx += dx * dx;
             xy += dx * dy;
             yy += dy * dy;
@@ -524,14 +718,24 @@
               if (r2 > 9) continue;
               const alpha = lut[Math.max(0, Math.round(r2 * 256))] * s.opacity;
               const p = 4 * (j * width + i);
-              for (let k = 0; k < 3; k++) data[p + k] += (s.rgb[k] - data[p + k]) * alpha;
+              for (let k = 0; k < 3; k++) data[p + k] += (rgb[k] - data[p + k]) * alpha;
             }
           }
         }
         ctx.putImageData(image, 0, 0);
+        if (cut) sectionOverlay(unitScale / 1000, el("cap").checked);
         el("scaleText").textContent = spread.toFixed(2) + "×";
         el("pose").textContent = Math.round(yaw) + "° orbit  ·  " + Math.round(tilt) + "° tilt";
-        el("mode").textContent = wrong ? "Orb painted last" : index === 0 ? "Projected axes" : "Depth sorted";
+        if (cut) el("pose").textContent = el("cap").checked ? "Closed base" : "Open base";
+        el("mode").textContent = cut
+          ? "Light path diagram"
+          : mark
+            ? "Interior marked"
+            : wrong
+              ? "Orb painted last"
+              : index === 0
+                ? "Projected axes"
+                : "Depth sorted";
       }
       function schedule() {
         if (!frame) frame = requestAnimationFrame(draw);
@@ -557,14 +761,36 @@
       }
       function resetCamera() {
         yaw = 0;
-        tilt = index === 1 ? -16 : 0;
+        tilt = angle === "below" ? -67 : angle === "outside" && index === 1 ? -16 : 0;
         schedule();
+      }
+      function setView(view) {
+        angle = view;
+        const cut = view === "section";
+        for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", b.dataset.view === view);
+        const [title, lead] = index === 1 ? views[view] : studies[index];
+        el("heading").textContent = title;
+        el("lead").textContent = lead;
+        el("insideLabel").hidden = view !== "below";
+        el("capLabel").hidden = !cut;
+        el("inside").checked = true;
+        el("cap").checked = false;
+        canvas.toggleAttribute("data-section", cut);
+        canvas.tabIndex = cut ? -1 : 0;
+        el("hint").textContent = cut
+          ? "The 160\u00a0mm line represents the light source. The rays illustrate direction only."
+          : "Drag to orbit or use the arrow keys. Press Home to reset the view.";
+        canvas.setAttribute(
+          "aria-label",
+          cut ? "Section through the paper lantern. The light source ends 75 mm above the base." : el("hint").textContent
+        );
+        drag = null;
+        resetCamera();
       }
       function select(k) {
         index = k;
         for (const btn of document.querySelectorAll("[data-id]")) btn.setAttribute("aria-pressed", Number(btn.dataset.id) === index);
-        el("heading").textContent = studies[k][0];
-        el("lead").textContent = studies[k][1];
+        el("lantern").hidden = k !== 1;
         el("plate").textContent = "FIG. 0" + (k + 1) + "   /   03";
         el("second").hidden = k !== 2;
         el("bad").checked = false;
@@ -572,7 +798,7 @@
         el("orb").hidden = k !== 2;
         el("export").textContent = k === 2 ? "Pair PLY ↓" : "Save PLY ↓";
         el("spread").value = 100;
-        resetCamera();
+        setView("outside");
         assemble();
       }
       function orbit(x, y) {
@@ -581,7 +807,7 @@
         schedule();
       }
       canvas.onpointerdown = (e) => {
-        if (e.isPrimary) {
+        if (e.isPrimary && angle !== "section") {
           canvas.setPointerCapture(e.pointerId);
           drag = e;
         }
@@ -594,6 +820,7 @@
       };
       canvas.onlostpointercapture = () => (drag = null);
       canvas.onkeydown = (e) => {
+        if (angle === "section") return;
         const dir = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
         if (dir) {
           orbit(...dir);
@@ -604,6 +831,8 @@
         }
       };
       for (const b of document.querySelectorAll("[data-id]")) b.onclick = () => select(Number(b.dataset.id));
+      for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => setView(b.dataset.view);
+      el("inside").onchange = el("cap").onchange = schedule;
       el("spread").oninput = schedule;
       el("arc").oninput = assemble;
       el("bad").onchange = schedule;
