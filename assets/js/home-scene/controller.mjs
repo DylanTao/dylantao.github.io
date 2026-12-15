@@ -1569,24 +1569,31 @@ export function createCoastalHome(container, records, artifacts) {
   }
   async function attachFlora() {
     try {
-      const gltf = await loadModel(new URL(config.flora, manifestUrl).href);
+      // Start the small relief map alongside the planting. Never stall the
+      // entire coast on a slow optional image or compile it on a weak tier.
+      const model = loadModel(new URL(config.flora, manifestUrl).href);
+      const detail =
+        !navigator.connection?.saveData && quality?.tier !== "low" && canPreparePrograms(renderer)
+          ? Promise.all([import("./iceplant.mjs"), new THREE.ImageLoader().loadAsync(new URL("iceplant.webp", manifestUrl).href)]).catch(() => null)
+          : null;
+      const gltf = await model;
       if (disposed) return release(gltf.scene);
-      // C1 is a one-round material comparison. The normal coast requests neither
-      // the module nor the tile. A failed study must still leave the plants intact.
-      if (detailFlags.get("iceplant") === "1") {
-        const mesh = gltf.scene.getObjectByName("core_flora_red_iceplant");
-        try {
-          const { shadeIceplant } = await import("./iceplant.mjs");
-          if (disposed) return release(gltf.scene);
-          const tile = await new THREE.TextureLoader().loadAsync(new URL("iceplant.webp", manifestUrl).href);
-          if (!disposed && shadeIceplant(mesh, tile)) {
+      if (detail) {
+        let timer;
+        const ready = await Promise.race([detail, new Promise((resolve) => (timer = setTimeout(resolve, 250, null)))]);
+        clearTimeout(timer);
+        if (disposed) return release(gltf.scene);
+        if (ready) {
+          const [{ shadeIceplant }, image] = ready;
+          const mesh = gltf.scene.getObjectByName("core_flora_red_iceplant");
+          const tile = new THREE.Texture(image);
+          if (shadeIceplant(mesh, tile)) {
+            tile.needsUpdate = true;
             own(tile);
             await uploadTextures([mesh.material]);
+            if (disposed) return release(gltf.scene);
           } else tile.dispose();
-        } catch {
-          // Keep the authored material when the optional module or tile is unavailable.
         }
-        if (disposed) return release(gltf.scene);
       }
       const root = prepareModel(gltf.scene, { outdoor: true });
       root.name = "clifftop-flora";
