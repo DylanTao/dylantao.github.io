@@ -1219,7 +1219,7 @@ export function createCoastalHome(container, records, artifacts) {
 
   const detailPending = new Map();
   const detailRoots = new Map();
-  // B8a on an ordinary page. The lab would preload every file before the press.
+  // Measure the visitor path. The lab would preload every file before the press.
   const detailTimings = detailFlags.get("detail-timing") === "1" ? new Map() : null;
   let overviewTiming = null;
   const detailCarriers = new THREE.Group();
@@ -1345,7 +1345,7 @@ export function createCoastalHome(container, records, artifacts) {
   // Once the scene is drawing, a detail joins hidden. Its programs compile on the driver's threads
   // and its textures upload a task at a time, so it never stops the page; then it arrives under
   // a soft dissolve (revealSoftly) instead of popping in. `report` hears "loaded" and "prepared".
-  function loadSceneDetail(entry, report, direct = false) {
+  function loadSceneDetail(entry, report) {
     if (!entry || disposed) return Promise.resolve(null);
     if (detailRoots.has(entry.file)) return Promise.resolve(detailRoots.get(entry.file));
     if (typeof report === "function") {
@@ -1353,7 +1353,7 @@ export function createCoastalHome(container, records, artifacts) {
       detailReports.get(entry.file).add(report);
     }
     if (detailPending.has(entry.file)) return detailPending.get(entry.file);
-    const timing = detailTimings && { requested: performance.now() - startupStart, direct };
+    const timing = detailTimings && { requested: performance.now() - startupStart };
     if (timing) detailTimings.set(entry.file, timing);
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
@@ -1418,8 +1418,7 @@ export function createCoastalHome(container, records, artifacts) {
           if (disposed) return null;
           if (timing) timing.prepared = performance.now() - startupStart;
           detailReports.get(entry.file)?.forEach((hear) => hear("prepared"));
-          if (direct) root.visible = true;
-          else await revealSoftly(() => (root.visible = true));
+          await revealSoftly(() => (root.visible = true));
           if (disposed) return null;
           if (timing) timing.revealed = performance.now() - startupStart;
         }
@@ -1490,10 +1489,10 @@ export function createCoastalHome(container, records, artifacts) {
     );
   }
 
-  function loadDestinationDetail(destination, direct = false, timing = null) {
+  function loadDestinationDetail(destination, timing = null) {
     const selected = (config?.streamedDetails || []).filter((entry) => entry.places.includes(destination) || entry.firstFrame?.includes(destination));
     let needsPrograms = selected.some((entry) => !detailRoots.has(entry.file));
-    const needed = selected.map((entry) => loadSceneDetail(entry, undefined, direct));
+    const needed = selected.map((entry) => loadSceneDetail(entry));
     if (destination === "sleep" && config?.streamedBedding) {
       const variant = container.dataset.animation === "sleep" ? avatarId : "empty";
       needsPrograms ||= !detailRoots.has(config.streamedBedding[variant]);
@@ -3068,7 +3067,7 @@ export function createCoastalHome(container, records, artifacts) {
     setRoom("study");
   }
 
-  function setRoom(id, manual = true) {
+  function setRoom(id, manual = true, { detailRequested = false } = {}) {
     if (!config) return;
     if (freeLook?.thermalView) leaveThermalView();
     if (visit) stopVisit({ focus: false });
@@ -3084,7 +3083,7 @@ export function createCoastalHome(container, records, artifacts) {
       followClock = false;
     }
     currentRoom = id;
-    if (manual && compositionReady) loadDestinationDetail(id)?.catch(() => {});
+    if (manual && compositionReady && !detailRequested) loadDestinationDetail(id)?.catch(() => {});
     updateInstallations(undefined, undefined, { ease: true });
     desiredFov = 38;
     fitSunShadow(true);
@@ -3474,15 +3473,30 @@ export function createCoastalHome(container, records, artifacts) {
         // Chosen with a pointer, the sheet closes and the scene takes the keys; chosen from the
         // keyboard, the visitor is browsing the map, so it stays open with focus where it was.
         if (!worldMenu?.keyboard(event)) closePlaces();
-        // B8a changes only new files requested by this Rooms press. Never take
-        // over an existing walk, approach load or another destination's reveal.
-        const direct = destination === "overview" && detailFlags.get("overview-reveal") === "direct";
         const timing = detailTimings && destination === "overview" ? { requested: performance.now() - startupStart } : null;
         if (timing) overviewTiming = timing;
-        const finishing = loadDestinationDetail(destination, direct, timing);
+        const finishing = loadDestinationDetail(destination, timing);
+        // B9 trial. Only a prepared lift may overlap detail loading. The same
+        // promise owns the request and the completion, even if the visitor leaves.
+        const early = Boolean(
+          destination === "overview" &&
+          finishing &&
+          wholeHomeWarmup?.ready &&
+          !roomFinishing &&
+          !walkMode?.active &&
+          !visit &&
+          !pendingVisit &&
+          detailFlags.get("early-lift") === "1"
+        );
+        if (timing) timing.early = early;
+        if (early) {
+          if (timing) timing.selected = performance.now() - startupStart;
+          setRoom("overview", true, { detailRequested: true });
+          walkMode?.chooseDestination(null);
+        }
         setRoomFinishing(Boolean(finishing));
         if (finishing) {
-          status.textContent = `Opening ${b.textContent.trim()}…`;
+          status.textContent = early ? "Whole home · Loading details…" : `Opening ${b.textContent.trim()}…`;
           // aria-disabled, not disabled: a disabled cell would drop a keyboard visitor's focus to the page.
           b.setAttribute("aria-disabled", "true");
           try {
@@ -3496,6 +3510,11 @@ export function createCoastalHome(container, records, artifacts) {
             if (selection === roomSelection) setRoomFinishing(false);
           }
           if (selection !== roomSelection || disposed || !visible) return;
+          if (early) {
+            // Do not move the camera again if the visitor has already dragged it.
+            syncVisitorNavigation();
+            return;
+          }
         }
         if (timing) timing.selected = performance.now() - startupStart;
         const place = config.walk?.places?.[destination];
