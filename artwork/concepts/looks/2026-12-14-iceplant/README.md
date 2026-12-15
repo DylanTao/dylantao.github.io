@@ -14,7 +14,9 @@ The [desktop hide test](../../../../docs/evidence/pc-review-2026-12-13/control-b
 
 My first pass changed only vertex colour. It left a broad painted surface. A second had too many bright points. The third grows opposite pairs of tapering leaves along short runners. At the rim I could distinguish the tips and the darker gaps. From the sea I could still find the warm patch. From above the straight cut into the sand now looks more conspicuous. The shrub beside it also has leaves that appear detached. Both issues deserve separate geometry checks.
 
-This is an opt-in study pending the [desktop comparison](../../../../docs/evidence/pc-review-2026-12-13/c1-candidate.md). The tile is 512 × 512 and 75,444 bytes. Its projection adds 63,936 bytes of vertex data. It shares one texture across colour and bump, leaving 7,992 vertices and 6,474 triangles. No change to the green mats or the edge. Judge motion, extra program cost and distant colour before accepting any of it.
+The tile is 512 × 512 and 75,444 bytes. Its projection adds 63,936 bytes of vertex data. It shares one texture across colour and bump, leaving 7,992 vertices and 6,474 triangles. No change to the green mats or the edge.
+
+**After the desktop review.** [Opus chose the new fill in all three views](../../../../docs/evidence/pc-review-2026-12-13/c1-desktop.md). The first blind pair had unequal resolution. The fixed-resolution repetitions supported it. Two shimmer sweeps covered the plant. The sea sweep missed. The [decision](../../../../docs/evidence/pc-review-2026-12-13/c1-decision.md) keeps this fill on supported hardware with the old material as a fallback.
 
 ## Record
 
