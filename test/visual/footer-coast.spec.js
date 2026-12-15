@@ -578,12 +578,16 @@ test("coastal scenes: lazy loading, automatic movement, offscreen pause and reve
   expect(fps).toBeGreaterThan(0);
   expect(fps).toBeLessThan(33);
   expect(screenshotDiffRatio(a, await host.locator("canvas").screenshot(), { threshold: 0.03 })).toBeGreaterThan(0.0001);
+  // The poster starts fully drawn even on partial arrival. Reversal is armed
+  // only once a rendered frame sees the whole scene, after any layout shifts.
+  const surface = host.locator(".footer-coast__scene");
+  await surface.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  const atArrival = (await evidence(host)).frames;
+  await expect.poll(() => evidence(host).then((e) => e.frames)).toBeGreaterThan(atArrival);
   const revealed = (await evidence(host)).reveal;
-  // Place the coast at the reveal boundary before measuring its response.
-  // Page-level smooth scrolling has a separate, compositor-dependent duration.
-  await host.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight + 80, behavior: "instant" }));
-  await page.waitForTimeout(1400);
-  expect((await evidence(host)).reveal).toBeLessThan(revealed - 0.2);
+  await surface.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight + 80, behavior: "instant" }));
+  await expect.poll(() => evidence(host).then((e) => e.targetReveal)).toBeLessThan(revealed - 0.2);
+  await expect.poll(() => evidence(host).then((e) => e.reveal)).toBeLessThan(revealed - 0.2);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await expect(host).toHaveAttribute("data-running", "false");
   const still = (await evidence(host)).frames;

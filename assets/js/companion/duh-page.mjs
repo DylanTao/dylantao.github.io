@@ -2029,7 +2029,8 @@ function start() {
         }
       }
     }
-    if (slide) stepSlide(dt);
+    const wasSliding = Boolean(slide);
+    if (wasSliding) stepSlide(dt);
     // Just arrived: a roll wobbles on the spot, a jog's lean back from the skid springs past upright.
     if (arrival) {
       const a = !outing && !hold && pointerId === null && !act && !still() ? duhArrival(arrival.trip, s.time - arrival.at) : null;
@@ -2133,7 +2134,9 @@ function start() {
     lift = actPose ? pose.offset : [0, 0];
     if (actPose) elevation = Math.max(elevation, -lift[1]);
     if (pointerId !== null || outing || slide || ["HELD", "AIRBORNE"].includes(s.state)) peeking = false;
-    if (outing?.kind !== "journey") {
+    // A slide can use the full movement allowance on landing. Start sinking
+    // on the next frame. A slide waiting to rise out of a peek still runs below.
+    if (outing?.kind !== "journey" && !(wasSliding && peeking)) {
       const goal = sinkTarget();
       if (still()) sink = goal > sink ? Math.min(goal, sink + dt / DUH_TRAVEL.sinkRamp) : Math.max(goal, sink - dt / DUH_TRAVEL.sinkRamp);
       else sink += (goal - sink) * (1 - Math.exp(-6 * dt));

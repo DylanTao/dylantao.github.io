@@ -2086,6 +2086,7 @@ function stepWatcher() {
         free = !w.hand && !["AIRBORNE", "HELD", "HANG", "SIT"].includes(e.state),
         p = { x: +(r.left + r.width / 2).toFixed(1), y: +(r.top + r.height / 2).toFixed(1), state: e.state, trip: e.journey };
       if (shown && free && w.last) {
+        if (e.reduced && w.last.trip === "slide" && !p.trip && e.peek) w.peekLanding = Math.max(w.peekLanding ?? 0, e.sink);
         const d = Math.hypot(p.x - w.last.x, p.y - w.last.y);
         if (d > w.max) {
           w.max = +d.toFixed(1);
@@ -2264,7 +2265,11 @@ test("duh never teleports: into a peek, called out of it and back, and out of it
     await page.evaluate(() => document.querySelector("[data-duh-reading-probe]").remove());
     await page.clock.runFor(5000);
     await settle(page);
-    expectNoJump(await steps(page), motion(reduced));
+    const seen = await steps(page);
+    expectNoJump(seen, motion(reduced));
+    // The slide distance depends on the previous seat. Even a short one should
+    // land before the peek starts to sink, so both never spend the same frame.
+    if (seen.peekLanding !== undefined) expect(seen.peekLanding).toBe(0);
     expect(errors).toEqual([]);
   }
 });
