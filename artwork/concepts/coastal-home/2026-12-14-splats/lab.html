@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>A lantern in points · Upper library</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #222e2e;
+        --soft: #54605c;
+        --accent: #964523;
+        --line: #d4d1c8;
+        --paper: #f6f4ed;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1280px, 94%);
+        margin: 0 auto;
+        padding: clamp(18px, 3.2vw, 50px) 0;
+      }
+      header,
+      footer,
+      .bar,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        border-top: 1px solid currentColor;
+        padding-top: 16px;
+        align-items: flex-end;
+        margin-bottom: 26px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(40px, 4.8vw, 72px)/1.08 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: clamp(28px, 2.25vw, 36px);
+      }
+      .kicker {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.155em;
+        font-weight: 650;
+        color: var(--accent);
+      }
+      header p:last-child {
+        max-width: 32ch;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(310px, 27%, 364px);
+        gap: clamp(26px, 3.1vw, 52px);
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .stage {
+        position: relative;
+        flex: 1;
+        min-height: 480px;
+        overflow: hidden;
+        background: #132328;
+        color: #e6eee6;
+        border-radius: 5px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      canvas:focus-visible {
+        outline-offset: -5px;
+        outline-color: #ffbe83;
+      }
+      .bar {
+        position: absolute;
+        left: 23px;
+        right: 23px;
+        pointer-events: none;
+        letter-spacing: 0.03em;
+        font:
+          12px ui-monospace,
+          monospace;
+      }
+      .top {
+        top: 21px;
+      }
+      .bottom {
+        bottom: 20px;
+      }
+      .top span:first-child {
+        color: #ffc697;
+        letter-spacing: 0.16em;
+      }
+      figcaption {
+        font-size: 13px;
+        color: var(--soft);
+        margin-top: 10px;
+      }
+      button,
+      input {
+        font: inherit;
+        cursor: pointer;
+        accent-color: var(--accent);
+      }
+      button {
+        color: inherit;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        min-height: 44px;
+        padding: 8px 12px;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      canvas:focus-visible {
+        outline: 3px solid #bd6e2c;
+        outline-offset: 3px;
+      }
+      nav {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 25px;
+      }
+      nav button {
+        flex: 1;
+        font-size: 14px;
+        padding: 6px;
+      }
+      [aria-pressed="true"],
+      #export {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      #export:hover {
+        background: #354846;
+      }
+      #lead {
+        color: var(--soft);
+        min-height: 5.8em;
+        margin: 10px 0 12px;
+        font-size: 15px;
+      }
+      label,
+      .row {
+        font-size: 14px;
+        font-weight: 550;
+      }
+      output {
+        color: var(--accent);
+        font:
+          14px ui-monospace,
+          monospace;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 2px 0 10px;
+        min-height: 27px;
+      }
+      input[type="checkbox"] {
+        height: 18px;
+        width: 18px;
+        margin: 0 8px 0 0;
+        vertical-align: middle;
+      }
+      #orderLabel {
+        display: flex;
+        align-items: center;
+        padding: 4px 0;
+        min-height: 40px;
+      }
+      #orderLabel[hidden] {
+        display: none;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        margin-top: 15px;
+        padding-top: 18px;
+        font-size: 14px;
+      }
+      #export {
+        flex: 1;
+      }
+      #note,
+      footer {
+        font-size: 13px;
+        color: var(--soft);
+      }
+      #note {
+        margin-top: 10px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 26px;
+        padding-top: 14px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .stage {
+          min-height: clamp(320px, 75vw, 520px);
+        }
+        header p:last-child {
+          display: none;
+        }
+        header {
+          margin-bottom: 16px;
+        }
+        .bar {
+          left: 13px;
+          right: 13px;
+          font-size: 11px;
+        }
+        #lead {
+          min-height: 0;
+        }
+        nav {
+          margin-bottom: 14px;
+        }
+        footer {
+          gap: 5px;
+        }
+      }
+      @media (max-width: 420px) {
+        .bar {
+          font-size: 10px;
+        }
+        .top {
+          top: 14px;
+        }
+        .bottom {
+          bottom: 14px;
+        }
+        .stage {
+          min-height: 330px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="kicker">House on the cliff &nbsp;/&nbsp; Upper library</p>
+          <h1>A lantern in points</h1>
+        </div>
+        <p>Turn the shade, thin out its surface, then bring a second object into view.</p>
+      </header>
+      <div class="layout">
+        <figure>
+          <div class="stage">
+            <canvas
+              tabindex="0"
+              aria-label="Orbit the model by dragging or with the arrow keys. Home resets the view."
+              aria-describedby="lead"
+            ></canvas>
+            <div class="bar top"><span id="plate"></span><span id="count"></span></div>
+            <div class="bar bottom"><span id="pose"></span><span id="mode"></span></div>
+          </div>
+          <figcaption>Drag to orbit or use the arrow keys. Press Home to reset the view.</figcaption>
+        </figure>
+        <section aria-label="Gaussian controls">
+          <nav aria-label="Choose a study">
+            <button data-id="0">Splat</button><button data-id="1">Lantern</button><button data-id="2">Pair</button>
+          </nav>
+          <div aria-live="polite">
+            <h2 id="heading"></h2>
+            <p id="lead"></p>
+          </div>
+          <div class="row"><label for="spread">Footprint</label><output id="scaleText" for="spread"></output></div>
+          <input type="range" id="spread" min="20" max="160" value="100" step="5" />
+          <div id="second">
+            <div class="row"><label for="arc">Orb position</label><output id="position" for="arc"></output></div>
+            <input type="range" id="arc" min="0" max="180" value="30" />
+            <label id="orderLabel"><input type="checkbox" id="bad" />Draw the orb last</label>
+          </div>
+          <div class="actions">
+            <button id="reset">Reset</button><button id="orb" hidden>Orb only ↓</button><button id="export">Save PLY ↓</button>
+          </div>
+          <p id="note">
+            Original procedural splats with fixed colour. Save the current objects and footprint. Camera and sorting stay in this viewer.
+          </p>
+        </section>
+      </div>
+      <footer>
+        <span>Study 3D-C &nbsp; · &nbsp; December 2026</span><span>Offline CPU preview &nbsp; / &nbsp; No network, photos or model weights</span>
+      </footer>
+    </main>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const canvas = document.querySelector("canvas"),
+        ctx = canvas.getContext("2d", { alpha: false });
+      const { sin, cos, exp, sqrt, PI } = Math,
+        rad = PI / 180;
+      const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+      const studies = [
+        [
+          "One soft ellipsoid",
+          "Turn it edge-on. The same point becomes a thin ellipse because its three axes have different lengths. Its edge fades with distance from the centre.",
+        ],
+        [
+          "A skin of light",
+          "This shade follows the library lamp’s seven measured rings. Reduce the footprint to see individual points. Look up through the bottom to inspect the proposed opening.",
+        ],
+        [
+          "Which comes first?",
+          "The blue orb starts behind the shade. Draw it last to see the depth error. Turn that off, then move the orb around the lantern and watch the overlap change.",
+        ],
+      ];
+      let index = 1,
+        yaw = 0,
+        tilt = 0,
+        drag,
+        frame = 0,
+        base,
+        scene = [];
+      const rotate = (v, a, t) => {
+        const [x, y, z] = v,
+          u = x * sin(a) + z * cos(a);
+        return [x * cos(a) - z * sin(a), y * cos(t) - u * sin(t), y * sin(t) + u * cos(t)];
+      };
+      function point(target, p, scale, azimuth, pitch, rgb, opacity) {
+        // R_y(azimuth) R_x(pitch), scalar-first quaternion.
+        const c = cos(azimuth / 2),
+          s = sin(azimuth / 2),
+          d = cos(pitch / 2),
+          b = sin(pitch / 2);
+        const axes = [
+          [cos(azimuth), 0, -sin(azimuth)],
+          [sin(azimuth) * sin(pitch), cos(pitch), cos(azimuth) * sin(pitch)],
+          [sin(azimuth) * cos(pitch), -sin(pitch), cos(azimuth) * cos(pitch)],
+        ];
+        target.push({
+          p,
+          scale,
+          q: [c * d, c * b, s * d, -s * b],
+          axes: axes.map((v, i) => v.map((x) => x * scale[i])),
+          rgb: rgb.map((v) => clamp(v, 0, 255)),
+          opacity,
+        });
+      }
+      const unit = [],
+        shade = [],
+        sphere = [];
+      point(unit, [0, 0, 0], [0.094, 0.052, 0.013], 0.33, 0.2, [255, 169, 87], 0.99);
+      // Millimetres from the companion section, rotated into the viewing frame.
+      const profile = [
+        [0, 25],
+        [25, 95],
+        [80, 150],
+        [160, 170],
+        [235, 147],
+        [290, 90],
+        [320, 25],
+      ];
+      function band(y, r, n, width, height, depth, pitch, color, alpha, target = shade) {
+        for (let i = 0; i < n; i++) {
+          const a = (2 * PI * i) / n;
+          point(target, [r * sin(a), y, r * cos(a)], [width, height, depth], a, pitch, color(a), alpha);
+        }
+      }
+      for (let k = 1; k < profile.length; k++) {
+        const [y0, r0] = profile[k - 1],
+          [y1, r1] = profile[k],
+          dist = Math.hypot(y1 - y0, r1 - r0);
+        const steps = Math.ceil(dist / 7),
+          pitch = Math.atan2(r1 - r0, y1 - y0);
+        for (let j = 0; j < steps; j++) {
+          const f = (j + 0.5) / steps,
+            r = (r0 + (r1 - r0) * f) / 1000,
+            h = y0 + (y1 - y0) * f,
+            y = (h - 160) / 1000;
+          const n = Math.max(16, Math.round((2 * PI * r) / 0.007));
+          band(
+            y,
+            r,
+            n,
+            ((2 * PI * r) / n) * 0.69,
+            (dist / steps) * 0.00069,
+            0.0014,
+            pitch,
+            (a) => {
+              const light = 0.8 + 0.18 * cos(y * 10) + 0.12 * cos(a + 0.9) + 0.016 * cos(32 * a) + 0.016 * sin(8 * h + a);
+              return [285 * light, 217 * light, 143 * light];
+            },
+            0.74
+          );
+        }
+      }
+      // Hoops, an open collar, a capped top and a short dark cord.
+      for (const [h, r] of profile)
+        band((h - 160) / 1000, r / 1000 + 0.002, 134, 0.005, 0.00155, 0.0018, 0, (a) => [118 + 46 * cos(a), 72 + 27 * cos(a), 32], 0.94);
+      for (let j = 0; j < 4; j++) band(0.16, 0.0035 + j * 0.006, 22, 0.005, 0.005, 0.002, PI / 2, () => [97, 66, 41], 0.96);
+      for (let j = 0; j < 55; j++) point(shade, [0, 0.163 + 0.008 * j, 0], [0.002, 0.006, 0.002], 0, 0, [148, 129, 96], 0.94);
+      for (let i = 0; i < 34; i++) {
+        const t = PI * ((i + 0.5) / 34 - 0.5),
+          r = 0.093 * cos(t);
+        band(
+          0.093 * sin(t),
+          r,
+          Math.max(5, Math.round((2 * PI * r) / 0.0086)),
+          0.006,
+          0.006,
+          0.002,
+          -t,
+          (a) => {
+            const x = cos(t) * sin(a),
+              y = sin(t),
+              z = cos(t) * cos(a);
+            const v = Math.max(0.05, -0.6 * x + 0.68 * y + 0.42 * z),
+              glint = 170 * Math.pow(Math.max(0, -0.41 * x + 0.53 * y + 0.742 * z), 66);
+            return [18 + 35 * v + glint, 58 + 95 * v + glint, 77 + 99 * v + glint];
+          },
+          0.92,
+          sphere
+        );
+      }
+
+      function assemble() {
+        const a = Number(el("arc").value) * rad;
+        const offset = [0.32 * sin(a), -0.085, -0.32 * cos(a)];
+        scene =
+          index === 0 ? unit : index === 1 ? shade : shade.concat(sphere.map((s) => ({ ...s, p: s.p.map((x, i) => x + offset[i]), second: true })));
+        el("position").textContent = el("arc").value + "° around";
+        el("count").textContent = scene.length.toLocaleString("en-US") + (scene.length === 1 ? " splat" : " splats");
+        schedule();
+      }
+      const lut = Float32Array.from({ length: 2305 }, (_, i) => exp((-0.5 * i) / 256));
+      function draw() {
+        frame = 0;
+        const width = canvas.width,
+          height = canvas.height,
+          spread = Number(el("spread").value) / 100;
+        const pair = index === 2,
+          wrong = pair && el("bad").checked;
+        const distance = pair ? 1.48 : 1.1;
+        const focal = distance * Math.min(width / (pair ? 0.91 : 0.49), height / [0.61, 0.49, 0.79][index]);
+        const image = new ImageData(new Uint8ClampedArray(base.data), width, height);
+        const data = image.data;
+        const view = scene.map((s) => {
+          const [x, y, z] = rotate(s.p, yaw * rad, tilt * rad);
+          return { s, x, y, d: distance - z };
+        });
+        // Compare global centre-depth ordering with painting a whole asset on top.
+        view.sort((a, b) => (wrong ? Number(!!a.s.second) - Number(!!b.s.second) : 0) || b.d - a.d);
+        for (const { s, x, y, d } of view) {
+          const f = focal / d,
+            cx = width / 2 + f * x,
+            cy = height / 2 - f * y;
+          // Project the three scaled axes with the local perspective Jacobian.
+          // Their outer products give the 2D covariance, plus a subpixel filter.
+          let xx = 0.23,
+            xy = 0,
+            yy = 0.23;
+          for (const axis of s.axes) {
+            const [u, v, w] = rotate(axis, yaw * rad, tilt * rad);
+            const dx = spread * f * (u + (x * w) / d),
+              dy = -spread * f * (v + (y * w) / d);
+            xx += dx * dx;
+            xy += dx * dy;
+            yy += dy * dy;
+          }
+          const det = xx * yy - xy * xy;
+          const ax = yy / det,
+            bx = (-2 * xy) / det,
+            ay = xx / det;
+          const x0 = Math.max(0, Math.floor(cx - 3 * sqrt(xx))),
+            x1 = Math.min(width - 1, Math.ceil(cx + 3 * sqrt(xx)));
+          const y0 = Math.max(0, Math.floor(cy - 3 * sqrt(yy))),
+            y1 = Math.min(height - 1, Math.ceil(cy + 3 * sqrt(yy)));
+          for (let j = y0; j <= y1; j++) {
+            const dy = j + 0.5 - cy;
+            for (let i = x0; i <= x1; i++) {
+              const dx = i + 0.5 - cx;
+              const r2 = (ax * dx + bx * dy) * dx + ay * dy * dy;
+              if (r2 > 9) continue;
+              const alpha = lut[Math.max(0, Math.round(r2 * 256))] * s.opacity;
+              const p = 4 * (j * width + i);
+              for (let k = 0; k < 3; k++) data[p + k] += (s.rgb[k] - data[p + k]) * alpha;
+            }
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        el("scaleText").textContent = spread.toFixed(2) + "×";
+        el("pose").textContent = Math.round(yaw) + "° orbit  ·  " + Math.round(tilt) + "° tilt";
+        el("mode").textContent = wrong ? "Orb painted last" : index === 0 ? "Projected axes" : "Depth sorted";
+      }
+      function schedule() {
+        if (!frame) frame = requestAnimationFrame(draw);
+      }
+      function size() {
+        const box = canvas.getBoundingClientRect();
+        const ratio = Math.min(1.5, devicePixelRatio, 1040 / box.width, 825 / box.height);
+        const w = (canvas.width = Math.max(1, Math.round(box.width * ratio))),
+          h = (canvas.height = Math.max(1, Math.round(box.height * ratio)));
+        const bg = ctx.createRadialGradient(w * 0.44, h * 0.46, 0, w * 0.43, h * 0.45, 0.69 * Math.max(w, h));
+        bg.addColorStop(0, "#354649");
+        bg.addColorStop(1, "#0e1c20");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#cdd8d629";
+        for (let i = -4; i <= 4; i++) {
+          const y = h / 2 + (h * i) / 12;
+          ctx.fillRect(0, y, i === 0 ? 14 : 7, 1);
+          ctx.fillRect(w - (i === 0 ? 14 : 7), y, 14, 1);
+        }
+        base = ctx.getImageData(0, 0, w, h);
+        schedule();
+      }
+      function resetCamera() {
+        yaw = 0;
+        tilt = index === 1 ? -16 : 0;
+        schedule();
+      }
+      function select(k) {
+        index = k;
+        for (const btn of document.querySelectorAll("[data-id]")) btn.setAttribute("aria-pressed", Number(btn.dataset.id) === index);
+        el("heading").textContent = studies[k][0];
+        el("lead").textContent = studies[k][1];
+        el("plate").textContent = "FIG. 0" + (k + 1) + "   /   03";
+        el("second").hidden = k !== 2;
+        el("bad").checked = false;
+        el("arc").value = 34;
+        el("orb").hidden = k !== 2;
+        el("export").textContent = k === 2 ? "Pair PLY ↓" : "Save PLY ↓";
+        el("spread").value = 100;
+        resetCamera();
+        assemble();
+      }
+      function orbit(x, y) {
+        yaw = ((((yaw + x + 540) % 360) + 360) % 360) - 180;
+        tilt = clamp(tilt + y, -85, 85);
+        schedule();
+      }
+      canvas.onpointerdown = (e) => {
+        if (e.isPrimary) {
+          canvas.setPointerCapture(e.pointerId);
+          drag = e;
+        }
+      };
+      canvas.onpointermove = (e) => {
+        if (drag?.pointerId === e.pointerId) {
+          orbit((drag.clientX - e.clientX) * 0.5, (e.clientY - drag.clientY) * 0.45);
+          drag = e;
+        }
+      };
+      canvas.onlostpointercapture = () => (drag = null);
+      canvas.onkeydown = (e) => {
+        const dir = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
+        if (dir) {
+          orbit(...dir);
+          e.preventDefault();
+        } else if (e.key === "Home") {
+          resetCamera();
+          e.preventDefault();
+        }
+      };
+      for (const b of document.querySelectorAll("[data-id]")) b.onclick = () => select(Number(b.dataset.id));
+      el("spread").oninput = schedule;
+      el("arc").oninput = assemble;
+      el("bad").onchange = schedule;
+      el("reset").onclick = () => select(index);
+      // Degree-zero Graphdeco layout. Rotate the viewer's Y-up frame by pi about X
+      // to obtain the conventional PLY frame (+Z forward, -Y up). Rotate each basis too.
+      function encode(points, scale) {
+        const fields = "x y z nx ny nz f_dc_0 f_dc_1 f_dc_2 opacity scale_0 scale_1 scale_2 rot_0 rot_1 rot_2 rot_3".split(" ");
+        const header = [
+          "ply",
+          "format binary_little_endian 1.0",
+          "element vertex " + points.length,
+          ...fields.map((f) => "property float " + f),
+          "end_header",
+          "",
+        ].join("\n");
+        const buf = new ArrayBuffer(points.length * fields.length * 4),
+          view = new DataView(buf);
+        let ptr = 0;
+        for (const s of points) {
+          const [x, y, z] = s.p,
+            [a, b, c, d] = s.q;
+          const row = [
+            x,
+            -y,
+            -z,
+            0,
+            0,
+            0,
+            ...s.rgb.map((v) => (v / 255 - 0.5) / 0.28209479177387814),
+            Math.log(s.opacity / (1 - s.opacity)),
+            ...s.scale.map((v) => Math.log(v * scale)),
+            -b,
+            a,
+            -d,
+            c,
+          ];
+          for (const n of row) {
+            view.setFloat32(ptr, n, true);
+            ptr += 4;
+          }
+        }
+        return new Blob([header, buf], { type: "application/octet-stream" });
+      }
+      function download(points, name) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(encode(points, Number(el("spread").value) / 100));
+        link.download = name + ".ply";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      }
+      el("export").onclick = () => download(scene, ["ellipsoid", "lantern", "lantern-and-orb"][index]);
+      el("orb").onclick = () =>
+        download(
+          scene.filter((s) => s.second),
+          "orb"
+        );
+      size();
+      new ResizeObserver(size).observe(canvas);
+      select(1);
+    </script>
+  </body>
+</html>

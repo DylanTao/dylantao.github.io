@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Learning Gaussian splatting, December 14
+
+> instead of using older version of Blender, the latest version of Blender
+
+Sirui wants a way to learn from one simple object, then several together. Compare reconstruction from generated imagery with authored geometry. Ask which parts can still be edited or lit independently. He also wants the work to be teachable to others. The [offline lantern exercise and reading guide](../artwork/concepts/coastal-home/2026-12-14-splats/README.md) separate a known geometric example from a proposal for trained reconstruction. Speed and realism both need evidence in the house.
+
 ## Building and inspecting objects, December 14
 
 > you can better build and more efficiently build 3D stuff

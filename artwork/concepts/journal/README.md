@@ -81,6 +81,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 13       | [Choosing a room without losing the view](../coastal-home/2026-12-13-room-controls/README.md)  | A shorter scene on a small phone and an hour slider that leaves the room visible.                                |
 | Dec 14       | [Where the wait moved](../looks/2026-12-14-whole-home/README.md)                               | Preparing the roof before a first visit shortens the lift but can delay opening the house.                       |
 | Dec 14       | [Ice plant at three distances](../looks/2026-12-14-iceplant/README.md)                         | One tile supplies colour and relief to three red patches. The straight rim is still visible.                     |
+| Dec 14       | [A lantern in points](../coastal-home/2026-12-14-splats/README.md)                             | The same seven rings in splats. Orbit the shade, add the orb and compare two depth orders.                       |
 
 ## What to keep from a job, where it goes, how it is named
 
