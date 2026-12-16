@@ -49,11 +49,11 @@
     {
       "file": "source/forecast-hourly.json.gz",
       "url": "https://api.weather.gov/gridpoints/SGX/53,20/forecast/hourly",
-      "decodedBytes": 161887,
-      "decodedSha256": "36dcd6db7c5602c72147820f82daaab4fb4ce4ad6a59f16f5e22a652f9c8d89e",
-      "retrieved": "2026-12-15T07:47:52Z",
-      "httpDate": "Tue, 15 Dec 2026 07:47:53 GMT",
-      "lastModified": "Tue, 15 Dec 2026 07:00:00 GMT"
+      "decodedBytes": 162458,
+      "decodedSha256": "d051f3adb6f444596a84e4d0b9acc2720e6e65a45387c857f2b97bdc0fdc1971",
+      "retrieved": "2026-12-16T04:48:23Z",
+      "httpDate": "Wed, 16 Dec 2026 04:48:26 GMT",
+      "lastModified": "Wed, 16 Dec 2026 04:00:00 GMT"
     }
   ],
   "station": {
@@ -295,15 +295,15 @@
   },
   "forecast": {
     "source": "NWS SGX/53,20 hourly",
-    "issued": "2026-12-15T06:26:42+00:00",
-    "generated": "2026-12-15T07:47:52+00:00",
-    "retrieved": "2026-12-15T07:47:52Z",
-    "validFrom": "2026-12-14T23:00:00-08:00",
-    "validThrough": "2026-12-21T11:00:00-08:00",
+    "issued": "2026-12-15T21:18:15+00:00",
+    "generated": "2026-12-16T04:48:26+00:00",
+    "retrieved": "2026-12-16T04:48:23Z",
+    "validFrom": "2026-12-15T20:00:00-08:00",
+    "validThrough": "2026-12-22T08:00:00-08:00",
     "hours": 156,
-    "rainHours": 1,
-    "maximumPrecipitationChance": 0.31
+    "rainHours": 12,
+    "maximumPrecipitationChance": 0.33
   },
-  "runtimeBytes": 13611,
-  "runtimeCanonicalLfSha256": "9cfadcc3d88d2073a9a4ca866d2639f127dc9386f8f6727ca8e53da27ea8cfa2"
+  "runtimeBytes": 13679,
+  "runtimeCanonicalLfSha256": "05c7cab07200c52e2f684e1f0b2fe9857b0bb4abda95f6aa096ddea95795d037"
 }
