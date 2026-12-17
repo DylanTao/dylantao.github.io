@@ -21,8 +21,8 @@
     "httpDate": "Wed, 16 Dec 2026 19:58:41 GMT"
   },
   "forecast-hourly.json.gz": {
-    "retrieved": "2026-12-16T19:58:40Z",
-    "httpDate": "Wed, 16 Dec 2026 19:58:43 GMT",
-    "lastModified": "Wed, 16 Dec 2026 19:00:00 GMT"
+    "retrieved": "2026-12-17T16:44:55Z",
+    "httpDate": "Thu, 17 Dec 2026 16:44:56 GMT",
+    "lastModified": "Thu, 17 Dec 2026 16:00:00 GMT"
   }
 }
