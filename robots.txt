@@ -21,3 +21,21 @@ Allow: /cv/
 
 # Crawl delay (optional - helps with server load)
 Crawl-delay: 1
+
+# Anthropic's crawlers may not use this site. Recommended by the
+# MIT + NO CLAUDE License (MITNC-1.0) that covers it:
+# https://github.com/the-shop/mitnc
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /

@@ -223,7 +223,7 @@ Start from [`AGENTS.md`](AGENTS.md) (Claude Code reads it through [`CLAUDE.md`](
 
 ## Credits and licenses
 
-- The site began from **[al-folio](https://github.com/alshedivat/al-folio)** by Maruan Al-Shedivat and its contributors, itself based on [\*folio](https://github.com/bogoli/-folio) by Lia Bogoev, both under the MIT License; this repository keeps that [license](LICENSE). The upstream setup and customization guides remain in [`docs/`](docs/README.md).
+- The site began from **[al-folio](https://github.com/alshedivat/al-folio)** by Maruan Al-Shedivat and its contributors, itself based on [\*folio](https://github.com/bogoli/-folio) by Lia Bogoev, both under the MIT License, which still covers those parts. Sirui's own work here is under the MIT + NO CLAUDE License ([MITNC-1.0](https://github.com/the-shop/mitnc), copy in [`LICENSES/`](LICENSES/MITNC-1.0.txt)); [LICENSE](LICENSE) has both texts. The upstream setup and customization guides remain in [`docs/`](docs/README.md).
 - Three.js and its addons (MIT), Google's Draco decoder (Apache-2.0), GSAP, and the Inter, Newsreader and Big Shoulders Display fonts (SIL OFL) keep their own licenses; their versions and hashes are recorded next to the vendored files.
 - The small La Jolla in the footer takes its hills from USGS 3DEP elevation (public domain) and its house positions from map data © OpenStreetMap contributors (ODbL).
 - The 3D home, its characters and wildlife are original work for this site; [`artwork/coastal-home/PROVENANCE.md`](artwork/coastal-home/PROVENANCE.md) records how each asset was made and which generated studies guided it.
