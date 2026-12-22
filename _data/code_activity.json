@@ -1,6 +1,6 @@
 {
   "schema": 6,
-  "updated_on": "2026-12-20",
+  "updated_on": "2026-12-21",
   "date_basis": "source_reported_calendar",
   "scope": "code_activity",
   "sources": [
@@ -11,7 +11,7 @@
       "date_basis": "github_profile_author_date",
       "completion_timezone": "America/Los_Angeles",
       "starts_on": "2017-08-31",
-      "complete_through": "2026-12-20"
+      "complete_through": "2026-12-21"
     },
     {
       "id": "intern",
@@ -25,7 +25,7 @@
   ],
   "coverage": {
     "starts_on": "2017-08-31",
-    "complete_through": "2026-12-20",
+    "complete_through": "2026-12-21",
     "status": "complete"
   },
   "points": [
@@ -24146,8 +24146,15 @@
     {
       "date": "2026-12-20",
       "personal": {
-        "commits": 747,
-        "authored_commits": 662
+        "commits": 752,
+        "authored_commits": 665
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "personal": {
+        "commits": 486,
+        "authored_commits": 466
       }
     }
   ]
