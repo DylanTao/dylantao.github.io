@@ -17,12 +17,12 @@
     "lastModified": "Sat, 03 Oct 2026 18:32:01 GMT"
   },
   "points.json.gz": {
-    "retrieved": "2026-12-22T17:47:45Z",
-    "httpDate": "Tue, 22 Dec 2026 17:47:45 GMT"
+    "retrieved": "2026-12-23T17:28:50Z",
+    "httpDate": "Wed, 23 Dec 2026 17:28:50 GMT"
   },
   "forecast-hourly.json.gz": {
-    "retrieved": "2026-12-22T17:47:45Z",
-    "httpDate": "Tue, 22 Dec 2026 17:47:45 GMT",
-    "lastModified": "Tue, 22 Dec 2026 17:00:00 GMT"
+    "retrieved": "2026-12-23T17:28:50Z",
+    "httpDate": "Wed, 23 Dec 2026 17:28:50 GMT",
+    "lastModified": "Wed, 23 Dec 2026 17:00:00 GMT"
   }
 }
