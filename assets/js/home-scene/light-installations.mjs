@@ -226,6 +226,7 @@ export const SCHEDULES = {
   entrance: ({ dark }) => 0.6 + 0.4 * dark.inside,
   downlights: ({ dark, activity, visit }) => (MEALS.includes(activity) || visit === "kitchen" ? Math.max(0.55, dark.inside) : 0.2 * dark.inside),
   shelf: ({ dark, activity, visit }) => (MEALS.includes(activity) || visit === "kitchen" ? Math.max(0.55, dark.inside) : 0.2 * dark.inside),
+  livingHearth: ({ dark }) => dark.inside,
   libraryHearth: ({ dark, visit }) => Math.max(visit === "study" || visit === "library" ? 0.55 : 0, 0.75 * dark.inside),
   listening: ({ dark }) => 0.34 + 0.57 * dark.inside,
   bedsideReading: ({ dark, activity, visit }) => (activity === "sleep" ? 0.035 : visit === "sleep" ? 0.32 + 0.44 * dark.inside : 0.12 * dark.inside),
@@ -531,6 +532,20 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
       for (const at of (interior.entrance.positions || []).slice(0, 2))
         points.push({ id: "entrance", position: new THREE.Vector3(...at), intensity: 1.8, color: LANTERN, cone: null, region: entranceRegion });
     }
+  }
+  // The hanging fire is a separate fixture from the bowl on the terrace.
+  // Keep its direct light within the sunken seating bay, below the gallery.
+  const hearth = config.furniture?.find((entry) => entry.id === "living-fireplace");
+  if (hearth) {
+    const [x, y, z] = hearth.position;
+    points.push({
+      id: "livingHearth",
+      position: new THREE.Vector3(x, y + 0.64, z),
+      intensity: 1.45,
+      color: FIRE,
+      cone: null,
+      region: box([x - 2.35, y - 0.16, z - 2.1], [x + 2.35, y + 2.58, z + 2.5]),
+    });
   }
   if (terrace?.fire) {
     points.push({

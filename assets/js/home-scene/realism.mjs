@@ -749,6 +749,19 @@ export function createFinish(
     gpuTimer = createGpuTimer(renderer.getContext(), profileGPU),
     volumeDepth = createVolumeDepth(renderer, scene),
     temporal = temporalFactory?.(renderer, scene);
+  // The shaded rooms lose the fabric and wood grain at the foot of the
+  // display curve. Scale RGB together, after tone mapping but before sRGB,
+  // and leave black and bright sources alone. Use the existing output pass.
+  output.uniforms.coastalShadowLift = { value: 0 };
+  output.material.fragmentShader =
+    "uniform highp float coastalShadowLift;\n" +
+    output.material.fragmentShader.replace(
+      "// color space",
+      `float roomLuma = dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722));
+    float shade = max(0., 1. - roomLuma * 3.);
+    gl_FragColor.rgb *= 1. + coastalShadowLift * shade * shade / (1. + 14. * roomLuma);
+    // color space`
+    );
   let volume;
   const lighting = {
     contactTexture: { value: contact.blurRenderTarget.texture },
@@ -868,6 +881,7 @@ export function createFinish(
       let completed = false;
       try {
         beauty.camera = contact.camera = activeCamera;
+        output.uniforms.coastalShadowLift.value = exterior ? 0 : 1.18;
         lighting.contactEnabled.value = contact.enabled = !exterior;
         const perspective = activeCamera.isPerspectiveCamera ? 1 : 0;
         if (contact.ssaoMaterial.defines.PERSPECTIVE_CAMERA !== perspective) {

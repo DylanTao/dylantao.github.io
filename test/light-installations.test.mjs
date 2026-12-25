@@ -371,6 +371,26 @@ test("the bedside lamp wakes Sirui, lights the last minutes before sleep, and is
   assert.equal(PRACTICAL_SCHEDULES.study({ activity: "lounge" }), 0.3);
 });
 
+test("the suspended fire lights the sofa after dusk without reaching upstairs or into the kitchen", () => {
+  const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const lights = createLightInstallations(config);
+  const other = createLightInstallations({ ...config, furniture: config.furniture.filter((entry) => entry.id !== "living-fireplace") });
+  const fire = lights.points.find((source) => source.id === "livingHearth");
+  const anchor = config.furniture.find((entry) => entry.id === "living-fireplace").position;
+  assert.deepEqual(fire.position.toArray(), [anchor[0], anchor[1] + 0.64, anchor[2]]);
+  const seat = v(0.1, 0.65, 8.61);
+  const difference = (position, receiver) => lights.irradianceAt(position, null, receiver).sub(other.irradianceAt(position, null, receiver));
+  for (const rig of [lights, other]) rig.update({ minute: 1320, daylight: 0, activity: "lounge" });
+  const glow = difference(seat, "living");
+  assert.ok(glow.r > glow.g && glow.g > glow.b && glow.b > 0);
+  assert.equal(difference(v(0.1, 3, 8.61), "upper").r, 0);
+  assert.equal(difference(v(-3.95, 0.6, 5.26), "living").r, 0);
+  for (const rig of [lights, other]) rig.update({ minute: 720, daylight: 1, activity: "work" });
+  assert.equal(difference(seat, "living").r, 0);
+  lights.dispose();
+  other.dispose();
+});
+
 test("the installations read the terrace from the manifest and report their levels", () => {
   const config = {
     terrace: {

@@ -7,6 +7,7 @@ import {
   easeShot,
   hourShotFor,
   lookAngles,
+  roomArrival,
   sampleShotMove,
   shotShape,
   shotTransition,
@@ -23,6 +24,25 @@ const at = (date, minute) => {
     minutes = String(minute % 60).padStart(2, "0");
   return new Date(`${date}T${hours}:${minutes}:00-08:00`);
 };
+
+test("the bath, library and bedroom have separate visitor orbits, clear of their foreground screens", () => {
+  for (const id of ["onsen", "library", "sleep"]) {
+    if (id !== "onsen") assert.equal(roomArrival(id, id), null);
+    const { target, radius, pitch, yaw, fov } = roomArrival(id, "study");
+    const z = target[2] + radius * Math.cos(pitch) * Math.cos(yaw);
+    if (id === "onsen") assert.ok(z > 9.4 && z < 10, "past the divider, before the bath");
+    if (id === "library") assert.ok(z > 0.4 && z < 1, "look in from the doorway");
+    if (id === "sleep") assert.ok(z > 3.9, "inside the curtains");
+    assert.ok(radius >= 1.6 && fov <= 75);
+  }
+  assert.equal(roomArrival("study", "library"), null);
+  assert.equal(roomArrival("onsen", "onsen"), roomArrival("onsen", "study"));
+  for (const id of ["lounge", "gym"]) {
+    const resident = roomArrival(id, id);
+    assert.ok(resident.radius < manifest.rooms.find((r) => r.id === id).camera.radius);
+    assert.equal(roomArrival(id, "library"), null);
+  }
+});
 
 // He walks the kitchen at breakfast and the gym in training (December 8, F9): a fixed shot lost him
 // there, so those keep their room views (which follow him) and every other slot has a shot.

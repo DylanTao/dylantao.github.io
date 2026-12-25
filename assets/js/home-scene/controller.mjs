@@ -1,7 +1,7 @@
 import * as THREE from "../three.module.min.js";
 import { createModelLoader } from "./model-loader.mjs";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific } from "./environment.mjs?v=dive-20261224-terrain-reflections-20261120";
+import { createPacific } from "./environment.mjs?v=dive-20261224-terrain-reflections-20261225";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
@@ -14,7 +14,7 @@ import { createExplorationState, resolveRoutine, routineRoom, formatMinute, choo
 import { createFootContacts } from "./locomotion.mjs";
 import { createResolutionGovernor, detailFor } from "./resolution.mjs";
 import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY_TIERS, requestedTier, targetMemory } from "./quality.mjs";
-import { setMirrorSize } from "./reflection.mjs?v=sea-mirror-20261120";
+import { setMirrorSize } from "./reflection.mjs?v=sea-mirror-20261225";
 import { createShadowCache } from "./shadow-cache.mjs";
 import { installUniformCache } from "./uniform-cache.mjs";
 import { shadowDrift, steppedShadowExtent } from "./shadow-fit.mjs";
@@ -95,7 +95,15 @@ import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
 import { createWalkMode, WALK } from "./walk-controls.mjs?v=shore-20261224";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
-import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransition, wantsHourShot } from "./hour-shots.mjs?v=onsen-20261224";
+import {
+  SHOT_MOVE_SECONDS,
+  hourShotFor,
+  lookAngles,
+  roomArrival,
+  sampleShotMove,
+  shotTransition,
+  wantsHourShot,
+} from "./hour-shots.mjs?v=arrivals-20261225";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=tea-lantern-20261211";
 import { createFurniture } from "./furniture.mjs";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
@@ -3179,7 +3187,7 @@ export function createCoastalHome(container, records, artifacts) {
       desiredFov = room.camera?.fov ?? 38;
       // An activity's own view frames him where the room's would not (a cardio station, the coffee walk,
       // a whiskey by the library fire): in its room, or in the one it names.
-      const view = activityView(id);
+      const view = activityView(id) ?? roomArrival(id, routine?.room);
       if (view) {
         desiredTarget.fromArray(view.target);
         yaw = view.yaw;
@@ -3747,7 +3755,12 @@ export function createCoastalHome(container, records, artifacts) {
       if (visit) return;
       if (!pointer && !reduced && !paused && e.pointerType !== "touch") {
         const rect = canvas.getBoundingClientRect();
-        characterPerformance?.notice(((e.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2, camera);
+        characterPerformance?.notice(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          1 - ((e.clientY - rect.top) / rect.height) * 2,
+          camera,
+          printLook.look
+        );
       }
       if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
       if (pinch && touches.size === 2) {
@@ -3797,6 +3810,29 @@ export function createCoastalHome(container, records, artifacts) {
       // A flick coasts to rest; reduced motion and pause keep a drag exact.
       if (pointer.moved > 5 && !reduced && !paused && inertia.release(e.timeStamp / 1000, { yaw: 7, pitch: 3, x: 40, z: 40 })) requestFrame();
       if (pointer.moved < 6 && !pointer.pan) {
+        // A thermal reading is a synchronous one-pixel GPU read. Only take it
+        // if a listening sound engine asks, never on pointer moves or a drag.
+        if (e.isTrusted && e.button === 0 && printLook.look === "thermal") {
+          let level;
+          container.dispatchEvent(
+            new CustomEvent("coastal:thermal", {
+              detail: {
+                get level() {
+                  if (level !== undefined) return level;
+                  const meter = printLook.thermalEvidence();
+                  const rect = canvas.getBoundingClientRect();
+                  if (!meter || !rect.width || !rect.height || !(meter.span > 0)) return null;
+                  const x = Math.floor(((e.clientX - rect.left) * canvas.width) / rect.width);
+                  const y = Math.floor(((e.clientY - rect.top) * canvas.height) / rect.height);
+                  if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) return null;
+                  const temperature = meter.temperatureAt(x, y);
+                  level = Number.isFinite(temperature) ? clamp((temperature - meter.level) / meter.span, 0, 1) : null;
+                  return level;
+                },
+              },
+            })
+          );
+        }
         // In the whole-house view, a click on a room visits it.
         const room = !pointer.object && currentRoom === "overview" ? roomAt(e) : null;
         if (room) {
@@ -5244,7 +5280,11 @@ export function createCoastalHome(container, records, artifacts) {
     scene.matrixWorldAutoUpdate = false;
     try {
       withoutContactLighting(finish?.contactLighting, () =>
-        pacific?.reflect(camera, !submerged && style === "realistic" && currentRoom === "outside" && labSettings.reflection)
+        pacific?.reflect(
+          camera,
+          !submerged && style === "realistic" && currentRoom === "outside" && labSettings.reflection,
+          moving && consecutive ? now : undefined
+        )
       );
       interiorReflections?.update(camera, { room: currentRoom, now });
       const exposureRoom = config?.rooms.find((room) => room.id === currentRoom);

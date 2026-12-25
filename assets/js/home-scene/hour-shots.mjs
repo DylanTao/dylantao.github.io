@@ -10,6 +10,24 @@
 // in the status while the shot is up): the whiskey is in the library, not before the Pacific.
 const shot = (eye, target, fov) => ({ eye, target, fov });
 
+// A visitor exploring an unoccupied room needs a line of sight past the bath
+// screen, the raised bed and the study chair. Keep the resident's own framing
+// when he is there. These initial orbits still pass through the collision arm.
+const bath = { target: [3.1, 3.15, 11.15], yaw: 3.59, pitch: 0.49, radius: 2.08, fov: 72 };
+const emptyRooms = new Map([
+  ["onsen", bath],
+  ["sleep", { target: [-6.8, 2.02, 6.92], yaw: 2.7, pitch: 0.32, radius: 2.9, fov: 64 }],
+  ["library", { target: [-10.5, 1, 2.9], yaw: 3.14, pitch: 0.21, radius: 2.3, fov: 64 }],
+]);
+// Fit the moving lifter and both ends of the bar. The lounge angle looks
+// past the hanging chimney, with the flame still at the edge of the shot.
+const occupiedRooms = new Map([
+  ["gym", { target: [8.75, 1.17, 7], yaw: 3, pitch: 0.22, radius: 2.7, fov: 48 }],
+  ["lounge", { target: [0.32, 0.55, 7.96], yaw: 3.29, pitch: 0.24, radius: 3.8, fov: 39 }],
+  ["onsen", bath],
+]);
+export const roomArrival = (room, residentRoom) => (room === residentRoom ? occupiedRooms : emptyRooms).get(room) ?? null;
+
 // At the desk: his profile at the screens, the brass lamp and the shelves of records above (the
 // study is a cave room; its light is the lamp's at every hour).
 const desk = {

@@ -107,7 +107,12 @@ test("the lamp lights the garden and the terrace it opens onto, and costs the fu
   assert.deepEqual(reached, ["exterior", "library"]);
   const packs = createLightInstallations(manifest).evidence().receiverPacks;
   for (const [name, pack] of Object.entries(packs)) assert.ok(pack.points <= MAX_POINTS, `${name}: ${pack.points} points`);
-  // The opened stair hall (December 7) took away the old hall's bodiless entrance light, which reached
-  // the living floor; the lantern still does not reach it.
-  assert.equal(packs.living.points, MAX_POINTS - 1, "the living floor holds nine lights");
+  // The suspended hearth now occupies the last slot on the living floor.
+  // Removing the garden lantern must leave that receiver unchanged.
+  const without = createLightInstallations({ ...manifest, installationPoints: manifest.installationPoints.filter((fixture) => fixture !== lamp) });
+  const unlit = without.evidence().receiverPacks;
+  assert.equal(packs.living.points, MAX_POINTS);
+  assert.equal(unlit.living.points, packs.living.points);
+  assert.equal(unlit.exterior.points + 1, packs.exterior.points);
+  without.dispose();
 });

@@ -71,6 +71,9 @@ async function readLoungeTriangles(page, triangles) {
           };
         `,
       });
+    // The preview can finish a rebuild mid-bake, resetting the page to
+    // the 2D desk. The input signature below still rejects changed sources.
+    await page.route(/\/livereload\.js(?:\?|$)/, (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
     await page.route("**/assets/**", async (route) => {
       const pathname = decodeURIComponent(new URL(route.request().url()).pathname),
         relative = pathname.slice(base.pathname.replace(/\/$/, "").length + 1),
