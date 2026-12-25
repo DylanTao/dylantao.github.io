@@ -182,7 +182,7 @@ function measure(channels, sampleRate, expectedHz) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// --interface: the sounds an ordinary visit makes (the press latch and the object foley in
+// --interface: the listening archive (the retired press and current object foley in
 // gesture-foley.mjs), the instrument lab's interface events, and a homepage recording for reference.
 //
 //   node bin/render_site_sound.cjs <outDir> --interface [--tuning=before] [--only=latch,land-ceramic]
@@ -209,7 +209,7 @@ function interfacePlan() {
     return calls;
   };
   const items = [
-    { name: "latch", note: "any button press", calls: once(["latch"]), seconds: 0.6 },
+    { name: "latch", note: "retired button press (sound lab only)", calls: once(["latch"]), seconds: 0.6 },
     { name: "detent", note: "art-style slider step (strength 0.5)", calls: once(["detent", 0.5]), seconds: 0.6 },
     { name: "pet", note: "touching the companion", calls: once(["pet", 0.5]), seconds: 0.6 },
   ];

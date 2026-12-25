@@ -345,13 +345,6 @@ if (params.get("sound") === "0") {
   };
   for (const type of GESTURES) window.addEventListener(type, unlockEffects, { capture: true, passive: true });
 
-  document.addEventListener("click", (event) => {
-    if (!event.isTrusted || !effectsOn || instrumentLab) return;
-    const target = event.target;
-    if (site?.sound.on) site.press(target);
-    else if (activation) void activation.then((started) => started && effectsOn && site.press(target));
-  });
-
   for (const control of musicControls) {
     control.hidden = false;
     control.addEventListener("click", (event) => {
@@ -406,11 +399,14 @@ if (params.get("sound") === "0") {
       if (!effectsOn) return;
       // Rule 1 (sound/gesture-foley.mjs): only the panel's Art style and Volume sliders rub a rail or
       // click a detent, and while music plays both change it, so they are silent then.
-      if (musicOn && (kind === "rail" || kind === "detent")) return;
+      const slider = kind === "rail" || kind === "detent";
+      if (musicOn && slider) return;
       if (site?.sound.on) site.gesture(kind, strength, pan, material);
       else if (activation && kind !== "rest") {
         const epoch = gestureEpoch;
-        void activation.then((started) => started && effectsOn && epoch === gestureEpoch && site.gesture(kind, strength, pan, material));
+        void activation.then(
+          (started) => started && effectsOn && !(musicOn && slider) && epoch === gestureEpoch && site.gesture(kind, strength, pan, material)
+        );
       }
     },
     setVolume(value) {

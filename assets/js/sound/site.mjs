@@ -6,7 +6,7 @@ import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs";
 
 const PRESSABLE = "a[href], button, summary, [role='button'], [role='option'], [role='tab']";
 // Rule 1 (gesture-foley.mjs): the thing that starts music is silent. An element with
-// data-sound="none", or inside one, makes no press latch, no tap and no open or close cue. The
+// data-sound="none", or inside one, makes no tap and no open or close cue in the instrument lab. The
 // controls below start, stop, pause, seek or change a recording, so they are silent whether or not
 // their markup carries the attribute yet: the music is the answer to the click.
 export const SILENT_CONTROLS = [
@@ -57,8 +57,6 @@ export function createSiteSound({
   };
   let coastal = null;
   let gestures = null;
-  // When the recorded score last answered a click with a motif (rule 4: one gesture, one sound).
-  let cuedAt = -Infinity;
   let syncCoast = null;
   let pointed = null,
     lastPoint = 0,
@@ -221,10 +219,7 @@ export function createSiteSound({
     if (scene) listen(scene, "coastal:record", syncCoast);
     if (reduced?.addEventListener) listen(reduced, "change", syncCoast);
     const cue = (type, selected = look()) => {
-      if (cuesAllowed() && !onRail()) {
-        cuedAt = performance.now();
-        coastal.motif(recordingFor(selected), type);
-      }
+      if (cuesAllowed() && !onRail()) coastal.motif(recordingFor(selected), type);
     };
     const route = "button[data-world-room], button[data-world-destination], button[data-world-view], button[data-world-visit-start]";
     if (stage)
@@ -237,10 +232,7 @@ export function createSiteSound({
           if (!available() || onRail()) return;
           // Use the guest's choice to prepare the first pick while the coast opens.
           if (target.dataset.worldVisitStart === "film") coastal.prepareFilmOpening();
-          else {
-            cuedAt = performance.now();
-            coastal.motif(look(), "select");
-          }
+          else coastal.motif(look(), "select");
         },
         true
       );
@@ -249,7 +241,7 @@ export function createSiteSound({
     let inspectedAt = -Infinity;
     const answer = (name, detail) => {
       if (!cuesAllowed() || onRail()) return;
-      cuedAt = performance.now();
+      const cuedAt = performance.now();
       if (cuedAt - inspectedAt < 360) return;
       if (sound.play(name, detail)) inspectedAt = cuedAt;
     };
@@ -276,6 +268,7 @@ export function createSiteSound({
       listen(calendar, "pointerdown", inspect);
       listen(calendar, "keydown", inspect);
     }
+    // Following links, revealing text and turning a shelf do not add a sound to the music.
     listen(root, "click", (event) => {
       if (!event.isTrusted || event.target.closest?.("[data-home-artifact-stage], [data-theme-control]")) return;
       const paper = event.target.closest?.('[data-constellation-paper][aria-pressed="true"]');
@@ -285,8 +278,6 @@ export function createSiteSound({
         const keys = new Set(Array.from(papers, (item) => item.dataset.publicationKey));
         return answer("paper", { index: [...keys].indexOf(paper.dataset.publicationKey) });
       }
-      const control = event.target.closest?.("details > summary, [aria-expanded], [data-shelf-next], [data-shelf-prev]");
-      if (control?.closest("main, [role='main']")) cue("select", pageLook());
     });
     const markScroll = (event) => {
       if (event.isTrusted) scrollAt = view.performance.now();
@@ -346,20 +337,6 @@ export function createSiteSound({
 
   return {
     sound,
-    press(target) {
-      const button = target.closest?.("button, summary, [role='tab']");
-      if (!effectsAudible() || !button || button.closest(".duh-companion") || isSilentControl(button) || button.matches(":disabled")) return;
-      // Rule 4: the click's other listeners run first. If the score answered it with a motif, the
-      // latch stays quiet.
-      const asked = performance.now();
-      setTimeout(() => {
-        if (cuedAt < asked && effectsAudible()) gestures?.play("latch");
-      }, 0);
-    },
-    // Another sound has answered the click in hand (a motif, a control's own cue): no latch for it.
-    answered() {
-      cuedAt = performance.now();
-    },
     gesture(kind, strength, pan, material) {
       if (effectsAudible()) gestures?.play(kind, strength, pan, material);
     },

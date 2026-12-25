@@ -91,7 +91,8 @@ test("site sound: a failed idle FX download leaves the first real gesture availa
   expect(audioRequests).toEqual([]);
 
   await openPanel(page);
-  await expect.poll(async () => (await evidence(page)).gestures?.cues.latch).toBeGreaterThan(0);
+  await expect.poll(async () => (await evidence(page)).bound).toBe(true);
+  expect((await evidence(page)).gestures.cues).toEqual({});
   expect(leafRequests).toEqual(["fetch", "script"]);
   expect(await contexts(page)).toBe(1);
   expect(await evidence(page)).toMatchObject({ musicOn: false, effectsOn: true, context: "running" });
@@ -145,7 +146,8 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect.poll(() => new Set(pictures).size).toBe(7);
   expect(await picture.evaluate((image) => [image.naturalWidth, image.naturalHeight])).toEqual([736, 216]);
   await expect.poll(async () => (await evidence(page)).context).toBe("running");
-  await expect.poll(async () => (await evidence(page)).gestures?.cues.latch).toBeGreaterThan(0);
+  await expect.poll(async () => (await evidence(page)).bound).toBe(true);
+  expect((await evidence(page)).gestures.cues).toEqual({});
   expect(await contexts(page)).toBe(1);
   expect(recordings).toEqual([]);
 

@@ -42,12 +42,21 @@ test("the mug, pour and drip are quieter than before by the agreed margins", () 
   assert.ok(Math.abs(ratio(TUNING.levels.pour) - ratio(before.levels.pour)) < 0.3);
 });
 
-test("the press latch is quieter and darker", () => {
+test("the retired press is still available in the listening archive", () => {
   assert.ok(dB(TUNING.levels.latch / before.levels.latch) <= -6);
   assert.ok(
     TUNING.materials.latch.modes.every(([hz]) => hz <= 1300),
     "every latch mode under about 1.3 kHz"
   );
+});
+
+test("a Style step sits under 1 kHz and the quieter slider still moves continuously", () => {
+  const { modes, attack } = TUNING.materials.detent;
+  // Even the fastest playback variation at the top end stays under 1 kHz.
+  assert.ok(modes.every(([hz]) => hz * 1.016 * 1.21 < 1000));
+  assert.ok(attack >= 0.005);
+  assert.ok(dB(TUNING.levels.detent / before.levels.detent) < -8);
+  assert.ok(dB(TUNING.levels.rail / before.levels.rail) < -6);
 });
 
 test("the instrument lab's events are over within a quarter second, at the same pitches as before", () => {
