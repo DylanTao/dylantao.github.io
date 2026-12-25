@@ -23,7 +23,7 @@ INCLUDE = REPO_ROOT / "_includes" / "build-diary.liquid"
 COMPARE_INCLUDE = REPO_ROOT / "_includes" / "build-diary-compare.liquid"
 STYLES = REPO_ROOT / "_sass" / "_build-diary.scss"
 SCRIPT = REPO_ROOT / "assets" / "js" / "build-diary.mjs"
-MAIN_STYLESHEET = REPO_ROOT / "assets" / "css" / "main.scss"
+FINISHES = REPO_ROOT / "assets" / "css" / "finishes.scss"
 
 STATUSES = {"done", "in-progress", "open"}
 NOTE_AUTHORS = {"sirui", "review"}
@@ -212,7 +212,7 @@ class HomeWorldDiaryTests(unittest.TestCase):
                 self.assertIn(phrase, compare)
 
         styles = STYLES.read_text(encoding="utf-8")
-        self.assertIn('@use "build-diary";', MAIN_STYLESHEET.read_text(encoding="utf-8"))
+        self.assertIn('@use "build-diary";', FINISHES.read_text(encoding="utf-8"))
         # Motion runs only while the cinematic layer is live, never under Pause motion or reduced motion.
         self.assertIn('html.cinematic-live:not([data-motion="paused"])', styles)
         self.assertIn("@media (prefers-reduced-motion: reduce)", styles)

@@ -117,6 +117,16 @@
 {% endif %}
 {% assign main_css_version = site.time | date: '%Y%m%d%H%M%S' %}
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ main_css_version }}">
+{% if page.layout == 'post' or page.layout == 'distill' %}
+  <link rel="stylesheet" href="{{ '/assets/css/long-post.css' | relative_url }}?v={{ main_css_version }}">
+{% endif %}
+{% if page.publication_lens or page.selected_papers or page.related_publications or page.layout == 'publication' %}
+  <link rel="stylesheet" href="{{ '/assets/css/papers.css' | relative_url }}?v={{ main_css_version }}">
+{% endif %}
+{% if page.home_experience or page.layout == 'home' %}
+  <link rel="stylesheet" href="{{ '/assets/css/house.css' | relative_url }}?v={{ main_css_version }}">
+{% endif %}
+<link rel="stylesheet" href="{{ '/assets/css/finishes.css' | relative_url }}?v={{ main_css_version }}">
 {% unless page.ai_profile or page.home_experience or page.secret_globe %}
   {% comment %}
     Same-origin navigations between two opted-in documents crossfade the page

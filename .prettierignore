@@ -1,7 +1,12 @@
 **/*.map
 **/*.min.css
 **/*.min.js
+# Sass entry points contain Liquid variables.
 assets/css/main.scss
+assets/css/finishes.scss
+assets/css/house.scss
+assets/css/long-post.scss
+assets/css/papers.scss
 assets/js/distillpub/template.v2.js
 assets/js/search/*.js
 assets/plotly/demo.html

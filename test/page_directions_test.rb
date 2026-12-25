@@ -41,6 +41,27 @@ class PageDirectionsTest < Minitest::Test
     end
   end
 
+  def test_pages_load_their_own_styles_before_the_looks
+    sheets = {
+      "/" => %w[main papers house finishes],
+      "/publications/" => %w[main papers finishes],
+      "/publications/designweaver/" => %w[main papers finishes],
+      "/projects/designweaver/" => %w[main papers finishes],
+      "/cv/" => %w[main finishes],
+      "/blog/" => %w[main finishes],
+      "/blog/2026/build-your-portfolio-website/" => %w[main long-post finishes]
+    }
+    sheets.each do |route, expected|
+      styles = html(route).css('link[rel="stylesheet"]').filter_map do |link|
+        URI(link["href"]).path[%r{/assets/css/(main|house|papers|long-post|finishes)\.css$}, 1]
+      end
+      assert_equal expected, styles, route
+    end
+    sheets.values.flatten.uniq.each do |name|
+      assert File.size?(File.join(ROOT, "assets/css/#{name}.css")), name
+    end
+  end
+
   def test_citation_guides_link_to_local_project_stories_and_skip_redirects
     %w[designweaver what-happened-and-why].each do |slug|
       links = html("/publications/#{slug}/").css(".publication-context-footer a").map { |a| a["href"] }

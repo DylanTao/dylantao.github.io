@@ -1,5 +1,5 @@
 ---
-# Only the main Sass file needs front matter (the dashes are enough)
+# Base styles shared by all pages. The links in head.liquid set cascade order.
 ---
 @charset "utf-8";
 
@@ -27,47 +27,12 @@
 @use "footer";
 @use "footer-coast";
 @use "blog";
-@use "post-portfolio-guide";
-@use "publications";
 @use "ai";
 @use "components";
 @use "openai-build-week";
-@use "home";
-@use "home-desk";
-@use "github-activity";
-@use "utilities";
-@use "realignment";
-@use "cinematic";
-@use "coastal-home";
-@use "companion";
-@use "duh";
 
-// Other specialized styles
-@use "distill";
-@use "cv";
-@use "tabs";
-@use "teachings";
-@use "typograms";
-@use "research-studio";
-@use "reading";
-@use "reading-effects";
-@use "design-details";
-@use "trace-paper";
-@use "revamp-device";
-@use "springs";
-@use "spooder-verse";
-@use "designweaver-scaffold";
-@use "sun-arc";
-@use "coastal-media";
-@use "light-lab";
-@use "graphics-lab";
-@use "build-diary";
-@use "glass";
-@use "blog-index";
-// The roadmap (December 11, 2026): the working list as a page, before the looks so they restyle it.
-@use "roadmap";
-@use "look-graphite";
-@use "look-silkscreen";
-// The reading grid and the chapter rail (December 8, 2026) come last: they set the reading pages' tracks.
-@use "reading-grid";
-@use "chapter-rail";
+// Inline references can occur on any page, including one with no bibliography.
+.citation,
+.citation-number {
+  color: var(--global-theme-color);
+}

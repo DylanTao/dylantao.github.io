@@ -728,6 +728,15 @@ html[data-art-style="paint"] {
     linear-gradient(135deg, color-mix(in srgb, var(--world-ink) 6%, transparent) 0%, transparent 36%),
     linear-gradient(28deg, transparent 65%, rgb(186 121 65 / 0.07));
 }
+// This face is fetched only when a heading uses the Field notes look.
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/newsreader/Newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 html[data-art-style="watercolour"],
 html[data-art-style="field-guide"] {
   --world-sheet: #f0dfd4;
@@ -736,7 +745,7 @@ html[data-art-style="field-guide"] {
   --world-lamp: #dac0ed;
   --world-tint-rgb: 201, 188, 204;
   --world-lamp-rgb: 218, 192, 237;
-  --font-display: "Iowan Old Style", Georgia, serif;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
   --global-page-wash:
     radial-gradient(ellipse at 98% 10%, rgb(130 103 154 / 0.1), transparent 33rem),
     radial-gradient(ellipse at 2% 38%, rgb(223 143 98 / 0.1), transparent 27rem);
@@ -766,15 +775,6 @@ html[data-art-style="cosmic"] {
   --md-lite-radius-md: 0.95rem;
   --md-lite-radius-lg: 1.3rem;
   --md-lite-card-border: color-mix(in srgb, var(--global-text-color) 34%, transparent);
-}
-html[data-art-style="field-guide"] {
-  --world-sheet: #e9e5d0;
-  --world-night: #262c2a;
-  --world-ink: #535c36;
-  --world-lamp: #d7d3aa;
-  --world-tint-rgb: 194, 196, 178;
-  --world-lamp-rgb: 215, 211, 170;
-  --global-page-wash: radial-gradient(ellipse at 94% 6%, rgb(132 123 77 / 0.1), transparent 34rem);
 }
 html[data-art-style="thermal"] {
   --world-sheet: #e8daea;
