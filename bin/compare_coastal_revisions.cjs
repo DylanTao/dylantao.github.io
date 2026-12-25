@@ -21,10 +21,12 @@ const ROUTINE = "assets/js/home-scene/routine.mjs";
 const PRINT = "assets/js/home-scene/print-look.mjs";
 const MODULE_BUILD = "assets/js/module-build.json";
 const COAST_ROOTS = ["coastal-hinterland", "clifftop-flora"];
+const CANVAS = "canvas.home-desk-corner-canvas";
 const PUBLIC_LOOKS = ".home-world-places-looks [data-world-drawing]";
 const VIEWS = [
   {
     id: "coast-noon",
+    theme: "noon",
     room: "outside",
     minute: 720,
     target: [3, -0.2, -2.4],
@@ -35,6 +37,7 @@ const VIEWS = [
   },
   {
     id: "section-dusk",
+    theme: "afternoon",
     room: "overview",
     minute: 1006,
     target: [0, 1.65, 8.2],
@@ -45,6 +48,7 @@ const VIEWS = [
   },
   {
     id: "lounge-night",
+    theme: "evening",
     room: "lounge",
     minute: 1260,
     target: [0.55, 0.67, 7.45],
@@ -367,6 +371,24 @@ async function prepareCoastForViews(page, host, evidence, warmup) {
   if (!warmup.rootsAfterReturn || !warmup.motionRestored) throw new Error("Could not restore the complete moving scene after Film preparation");
 }
 
+// Count scene pixels after hiding the controls. Silkscreen has only the sheet
+// and five inks. Requiring eight colours made the controls necessary to pass.
+function frameCoverage(png, look) {
+  const colors = new Map();
+  let samples = 0;
+  for (let y = 12; y < png.height; y += 48) {
+    for (let x = 12; x < png.width; x += 48) {
+      const key = png.data.readUInt32BE((y * png.width + x) * 4);
+      colors.set(key, (colors.get(key) || 0) + 1);
+      samples++;
+    }
+  }
+  const dominant = samples ? Math.max(...colors.values()) / samples : 1;
+  const enough = look === "silkscreen" ? [...colors.values()].filter((n) => n >= samples * 0.02).length >= 3 : colors.size >= 8;
+  if (!enough || dominant > 0.98) throw new Error(`Insufficient picture coverage in ${look} (${colors.size} colours, ${dominant} dominant)`);
+  return { sampledColors: colors.size, dominant };
+}
+
 async function runRevision(entry, pre, output, tools) {
   const shots = path.join(output, entry.role);
   await fs.mkdir(shots);
@@ -464,7 +486,12 @@ async function runRevision(entry, pre, output, tools) {
       throw new Error(`Could not open the specified homepage at ${url.href}`);
     if (!lab) {
       result.homepageSha256 = digest(await response.body());
-      result.publishedLooks = await lookButtons(page.locator(PUBLIC_LOOKS));
+      // The shared slider mounts only after the sheet opens. Read its stops from
+      // the served page without entering 3D or priming the cold load.
+      result.slider = (await page.locator("[data-world-drawn] [data-look-picker]").count()) > 0;
+      result.publishedLooks = result.slider
+        ? await page.evaluate(() => window.siteArt?.worlds.map(({ id, name }) => ({ id, label: name })) ?? [])
+        : await lookButtons(page.locator(PUBLIC_LOOKS));
       if (!result.publishedLooks.some(({ id }) => id === "realistic")) throw new Error("The public Rooms look list is unavailable");
     }
     const host = page.locator(HOST);
@@ -536,7 +563,7 @@ async function runRevision(entry, pre, output, tools) {
       return Boolean(e.fullscreen) && e.canvasWidth === 2560 && e.canvasHeight === 1440;
     }, HOST);
     result.renderer = await host.evaluate((element) => {
-      const gl = element.querySelector("canvas").getContext("webgl2");
+      const gl = element.querySelector("canvas.home-desk-corner-canvas").getContext("webgl2");
       const info = gl?.getExtension("WEBGL_debug_renderer_info");
       return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null;
     });
@@ -551,6 +578,13 @@ async function runRevision(entry, pre, output, tools) {
     if (result.looks.some((look) => !/^[a-z][a-z0-9-]*$/.test(look))) throw new Error("Invalid served look identifier");
 
     const openView = async (preset) => {
+      // The lab clock moves the sun, while Graphite picks chalk or pencil
+      // from the page. Move both and check the paper before changing views.
+      await page
+        .locator(`[data-theme-mode-option="${preset.theme}"]`)
+        .first()
+        .evaluate((button) => button.click());
+      await page.waitForFunction((theme) => document.documentElement.dataset.themeMode === theme, preset.theme);
       const scene = await evidence();
       if (preset.room === "outside" && scene.currentRoom === "outside") {
         await labMenu.locator('[data-world-room="lounge"]').evaluate((button) => button.click());
@@ -584,21 +618,23 @@ async function runRevision(entry, pre, output, tools) {
       throw new Error(`View did not settle (${pending.join(", ")}). See lastView in the report.`);
     };
     const chooseLook = async (look) => {
-      const shelf = result.labLooks.some(({ id }) => id === look) ? labMenu.locator("[data-world-drawing]") : page.locator(PUBLIC_LOOKS);
-      const before = await shelf
-        .and(page.locator(`[data-world-drawing="${look}"]`))
-        .first()
-        .evaluate((button, selector) => {
-          const frame = document.querySelector(selector).getSceneEvidence().frames;
-          button.click();
-          return frame;
-        }, HOST);
+      const before = await host.evaluate((el) => ({ look: el.dataset.drawing, frames: el.getSceneEvidence().frames }));
+      if (before.look === look) return;
+      if (result.slider && result.publishedLooks.some(({ id }) => id === look)) {
+        await page.evaluate((id) => window.siteArt.set(id), look);
+      } else {
+        const shelf = result.labLooks.some(({ id }) => id === look) ? labMenu.locator("[data-world-drawing]") : page.locator(PUBLIC_LOOKS);
+        await shelf
+          .and(page.locator(`[data-world-drawing="${look}"]`))
+          .first()
+          .evaluate((button) => button.click());
+      }
       await page.waitForFunction(
         ({ selector, before, look }) => {
           const el = document.querySelector(selector);
           return el.dataset.drawing === look && el.getSceneEvidence().frames > before;
         },
-        { selector: HOST, before, look }
+        { selector: HOST, before: before.frames, look }
       );
     };
 
@@ -643,22 +679,28 @@ async function runRevision(entry, pre, output, tools) {
           await chooseLook(look);
           // Like compare_coastal_stills, wait for a complete still, not just an updated control.
           await page.waitForFunction((selector) => !document.querySelector(selector).getSceneEvidence().framePending, HOST);
+          await host.locator(".home-world-dissolve").waitFor({ state: "hidden" });
           const name = `${preset.id}-${look}.png`;
           const state = await evidence();
-          const bytes = await host.locator("canvas").screenshot({ path: path.join(shots, name), animations: "allow" });
+          const theme = await page.evaluate(() => document.documentElement.dataset.themeMode);
+          if (theme !== preset.theme) throw new Error(`Page light changed during ${name}`);
+          const bytes = await host.locator(CANVAS).screenshot({
+            path: path.join(shots, name),
+            animations: "allow",
+            style:
+              "[data-home-world-controls],[data-world-immersive-bar],[data-world-media-dock],.home-world-hint,.duh-companion,.home-world-crosshair{visibility:hidden!important}",
+          });
           const png = tools.PNG.sync.read(bytes);
-          const colors = new Set();
-          for (let y = 12; y < png.height; y += 48) {
-            for (let x = 12; x < png.width; x += 48) colors.add(png.data.readUInt32BE((y * png.width + x) * 4));
-          }
-          if (png.width !== WIDTH || png.height !== HEIGHT || state.canvasWidth !== WIDTH || state.canvasHeight !== HEIGHT || colors.size < 8)
+          if (png.width !== WIDTH || png.height !== HEIGHT || state.canvasWidth !== WIDTH || state.canvasHeight !== HEIGHT)
             throw new Error(`Invalid composed native frame ${name}`);
+          const coverage = frameCoverage(png, look);
           result.pngs.push({
             file: `${entry.role}/${name}`,
             view: preset.id,
             look,
             sha256: digest(bytes),
-            sampledColors: colors.size,
+            ...coverage,
+            theme,
             camera: state.camera,
             fov: state.cameraFov,
             projection: state.projection,
@@ -725,6 +767,7 @@ function summarize(main, candidate) {
         if (
           a.projection !== b.projection ||
           a.minute !== b.minute ||
+          a.theme !== b.theme ||
           Math.abs(a.fov - b.fov) > 0.15 ||
           Math.hypot(...a.camera.map((x, i) => x - b.camera[i])) > 0.12
         )
@@ -739,6 +782,43 @@ function summarize(main, candidate) {
     views: matchedViews,
     looks: comparison,
   };
+}
+
+// Inspect only matched views after summarize has validated both cameras. Motion,
+// sampling and sky changes can all move pixels. These numbers flag views for
+// inspection, they do not decide whether a change improved them.
+function imageDifference(a, b) {
+  if (a.width !== b.width || a.height !== b.height || !a.width || !a.height) throw new Error("Frame sizes differ or are empty");
+  const pixels = a.width * a.height;
+  if (a.data.length !== pixels * 4 || b.data.length !== pixels * 4) throw new Error("Incomplete RGBA data");
+  let total = 0,
+    changed = 0;
+  for (let i = 0; i < a.data.length; i += 4) {
+    const red = Math.abs(a.data[i] - b.data[i]);
+    const green = Math.abs(a.data[i + 1] - b.data[i + 1]);
+    const blue = Math.abs(a.data[i + 2] - b.data[i + 2]);
+    total += red + green + blue;
+    if (Math.max(red, green, blue) > 16) changed++;
+  }
+  return { meanAbsoluteRgb: total / (3 * pixels), pixelsAbove16: changed, pixels };
+}
+
+async function pairedFrames(output, sides, paired) {
+  const { PNG } = require("pngjs");
+  const frames = [];
+  for (const view of VIEWS) {
+    for (const look of paired) {
+      const load = async (name) => {
+        const entry = sides[name].pngs.find((p) => p.view === view.id && p.look === look);
+        const bytes = await fs.readFile(path.join(output, name, `${view.id}-${look}.png`));
+        if (digest(bytes) !== entry.sha256) throw new Error(`Changed screenshot for ${name} ${entry.file}`);
+        return PNG.sync.read(bytes);
+      };
+      const [a, b] = await Promise.all([load("main"), load("candidate")]);
+      frames.push({ view: view.id, look, ...imageDifference(a, b) });
+    }
+  }
+  return frames;
 }
 
 async function main() {
@@ -773,6 +853,7 @@ async function main() {
       };
     }
     report.candidateMinusMain = summarize(main, candidate);
+    report.images = await pairedFrames(output, report.results, report.candidateMinusMain.looks.paired);
     report.status = "complete";
     console.table(
       Object.fromEntries(
@@ -805,6 +886,9 @@ module.exports = {
   firstSceneBudget,
   measuredAt2K,
   summarize,
+  imageDifference,
+  pairedFrames,
+  frameCoverage,
 };
 
 if (require.main === module) {

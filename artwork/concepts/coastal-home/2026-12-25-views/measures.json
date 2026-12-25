@@ -1,0 +1,529 @@
+{
+  "notes": "Three independent local runs in observed order. The middle run did not pass the old colour threshold. Its earlier moving measurements are diagnostic only. The fixed-camera differences are from the final run alone.",
+  "viewport": [2560, 1440],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "browser": "145.0.7632.6",
+  "poses": [
+    {
+      "id": "coast-noon",
+      "theme": "noon",
+      "room": "outside",
+      "minute": 720,
+      "target": [3, -0.2, -2.4],
+      "yaw": 3.48,
+      "pitch": 0.37,
+      "radius": 48,
+      "fov": 38
+    },
+    {
+      "id": "section-dusk",
+      "theme": "afternoon",
+      "room": "overview",
+      "minute": 1006,
+      "target": [0, 1.65, 8.2],
+      "yaw": 3.3,
+      "pitch": 0.43,
+      "radius": 18.5,
+      "fov": 38
+    },
+    {
+      "id": "lounge-night",
+      "theme": "evening",
+      "room": "lounge",
+      "minute": 1260,
+      "target": [0.55, 0.67, 7.45],
+      "yaw": 3.18,
+      "pitch": 0.34,
+      "radius": 5.8,
+      "fov": 40
+    }
+  ],
+  "looks": [
+    {
+      "id": "realistic",
+      "label": "Photoreal"
+    },
+    {
+      "id": "cosmic",
+      "label": "Cosmic cel"
+    },
+    {
+      "id": "field-guide",
+      "label": "Field notes"
+    },
+    {
+      "id": "pencil",
+      "label": "Graphite noir"
+    },
+    {
+      "id": "paint",
+      "label": "Brushwork"
+    },
+    {
+      "id": "thermal",
+      "label": "Thermal print"
+    },
+    {
+      "id": "silkscreen",
+      "label": "Silkscreen"
+    }
+  ],
+  "december13": {
+    "manifest": "4a98ac33f209f2d5f71074f474dd36a0e503f96d060454401bdce925161c6103",
+    "modules": "23969b37a8804766357a2c1b1651608c70cd3e6782e91f1de89d3f9ed5e71016",
+    "homepage": "776e3102b056a3f6222ffee772bf4a42481d42acd9a01b7b058f21eb1fe120a3"
+  },
+  "december25": {
+    "manifest": "59337bee37d603d7beb75ec079db6c03d639fbcae0c5aacafd8544c7411bba54",
+    "modules": "2175c786f5029ffa9f093f97627ff0c411567e59a1e6e12efe52e47939dc83f8",
+    "homepage": "56c8de68356f1c90938c787e05004d29dad9f374a517ac980540c57ca6648c7c"
+  },
+  "trials": [
+    {
+      "at": "2026-12-25T08:39:24.279Z",
+      "status": "complete",
+      "december13": {
+        "entryMs": 24284.3,
+        "firstSceneGzip6Bytes": 4101085,
+        "files": 228,
+        "coast-noon": {
+          "samples": 54,
+          "medianMs": 116.7,
+          "p95Ms": 150,
+          "draws": 4360.6,
+          "byPass": {
+            "853x480": 1364.8,
+            "4096x4096": 167.2,
+            "2560x1440": 2816.6,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        },
+        "lounge-night": {
+          "samples": 95,
+          "medianMs": 66.6,
+          "p95Ms": 116.7,
+          "draws": 1228,
+          "byPass": {
+            "922x519": 337,
+            "4096x4096": 151,
+            "2560x1440": 728,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        }
+      },
+      "december25": {
+        "entryMs": 24128.3,
+        "firstSceneGzip6Bytes": 3835754,
+        "files": 216,
+        "coast-noon": {
+          "samples": 68,
+          "medianMs": 100,
+          "p95Ms": 133.3,
+          "draws": 4057.7,
+          "byPass": {
+            "853x480": 1087.9,
+            "4096x4096": 141.3,
+            "2560x1440": 2816.5,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        },
+        "lounge-night": {
+          "samples": 101,
+          "medianMs": 50.1,
+          "p95Ms": 116.7,
+          "draws": 1212.7,
+          "byPass": {
+            "922x519": 337,
+            "4096x4096": 135.7,
+            "2560x1440": 728,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-25T08:44:33.688Z",
+      "status": "incomplete",
+      "december13": {
+        "entryMs": 25261.5,
+        "firstSceneGzip6Bytes": 4101085,
+        "files": 228,
+        "coast-noon": {
+          "samples": 49,
+          "medianMs": 133.4,
+          "p95Ms": 166.7,
+          "draws": 4380.7,
+          "byPass": {
+            "853x480": 1367.1,
+            "4096x4096": 185.6,
+            "2560x1440": 2816,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        },
+        "lounge-night": {
+          "samples": 133,
+          "medianMs": 33.4,
+          "p95Ms": 83.4,
+          "draws": 1242.2,
+          "byPass": {
+            "922x519": 337,
+            "4096x4096": 165.2,
+            "2560x1440": 728,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        }
+      },
+      "december25": {
+        "entryMs": 26014.5,
+        "firstSceneGzip6Bytes": 3835754,
+        "files": 216,
+        "coast-noon": {
+          "samples": 47,
+          "medianMs": 150,
+          "p95Ms": 183.3,
+          "draws": 4434.5,
+          "byPass": {
+            "853x480": 1366.9,
+            "4096x4096": 239.6,
+            "2560x1440": 2816,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        },
+        "lounge-night": {
+          "samples": 126,
+          "medianMs": 49.9,
+          "p95Ms": 66.7,
+          "draws": 1236.8,
+          "byPass": {
+            "922x519": 337,
+            "4096x4096": 159.8,
+            "2560x1440": 728,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-25T08:49:41.217Z",
+      "status": "complete",
+      "december13": {
+        "entryMs": 24430.4,
+        "firstSceneGzip6Bytes": 4101085,
+        "files": 228,
+        "coast-noon": {
+          "samples": 47,
+          "medianMs": 133.4,
+          "p95Ms": 166.7,
+          "draws": 4383.7,
+          "byPass": {
+            "853x480": 1367.2,
+            "4096x4096": 188.5,
+            "2560x1440": 2816,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        },
+        "lounge-night": {
+          "samples": 126,
+          "medianMs": 33.4,
+          "p95Ms": 66.8,
+          "draws": 1230,
+          "byPass": {
+            "922x519": 337,
+            "4096x4096": 153,
+            "2560x1440": 728,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        }
+      },
+      "december25": {
+        "entryMs": 24562.5,
+        "firstSceneGzip6Bytes": 3835754,
+        "files": 216,
+        "coast-noon": {
+          "samples": 52,
+          "medianMs": 133.3,
+          "p95Ms": 150.1,
+          "draws": 4468.3,
+          "byPass": {
+            "853x480": 1366.6,
+            "4096x4096": 273.7,
+            "2560x1440": 2816,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        },
+        "lounge-night": {
+          "samples": 140,
+          "medianMs": 33.4,
+          "p95Ms": 66.6,
+          "draws": 1228.9,
+          "byPass": {
+            "922x519": 337,
+            "4096x4096": 151.9,
+            "2560x1440": 728,
+            "1280x720": 4,
+            "640x360": 2,
+            "320x180": 2,
+            "160x90": 2,
+            "80x45": 2
+          }
+        }
+      }
+    }
+  ],
+  "images": [
+    {
+      "view": "coast-noon",
+      "look": "cosmic",
+      "meanAbsoluteRgb": 0.7478,
+      "pixelsAbove16": 54941,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "field-guide",
+      "meanAbsoluteRgb": 0.4122,
+      "pixelsAbove16": 46626,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "paint",
+      "meanAbsoluteRgb": 7.7635,
+      "pixelsAbove16": 683033,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "pencil",
+      "meanAbsoluteRgb": 0.6842,
+      "pixelsAbove16": 29746,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "print",
+      "meanAbsoluteRgb": 2.2712,
+      "pixelsAbove16": 171956,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "realistic",
+      "meanAbsoluteRgb": 2.4933,
+      "pixelsAbove16": 203376,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "silkscreen",
+      "meanAbsoluteRgb": 0.6169,
+      "pixelsAbove16": 22151,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "thermal",
+      "meanAbsoluteRgb": 0.7459,
+      "pixelsAbove16": 55944,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "toon",
+      "meanAbsoluteRgb": 0.7839,
+      "pixelsAbove16": 44284,
+      "pixels": 3686400
+    },
+    {
+      "view": "coast-noon",
+      "look": "watercolour",
+      "meanAbsoluteRgb": 0.9668,
+      "pixelsAbove16": 61956,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "cosmic",
+      "meanAbsoluteRgb": 0.0074,
+      "pixelsAbove16": 839,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "field-guide",
+      "meanAbsoluteRgb": 0.0008,
+      "pixelsAbove16": 0,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "paint",
+      "meanAbsoluteRgb": 10.3822,
+      "pixelsAbove16": 1297991,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "pencil",
+      "meanAbsoluteRgb": 0.0403,
+      "pixelsAbove16": 1288,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "print",
+      "meanAbsoluteRgb": 0.0109,
+      "pixelsAbove16": 944,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "realistic",
+      "meanAbsoluteRgb": 11.8573,
+      "pixelsAbove16": 2113116,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "silkscreen",
+      "meanAbsoluteRgb": 0.0004,
+      "pixelsAbove16": 18,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "thermal",
+      "meanAbsoluteRgb": 0,
+      "pixelsAbove16": 0,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "toon",
+      "meanAbsoluteRgb": 0.0043,
+      "pixelsAbove16": 662,
+      "pixels": 3686400
+    },
+    {
+      "view": "section-dusk",
+      "look": "watercolour",
+      "meanAbsoluteRgb": 0.0037,
+      "pixelsAbove16": 251,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "cosmic",
+      "meanAbsoluteRgb": 12.768,
+      "pixelsAbove16": 715027,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "field-guide",
+      "meanAbsoluteRgb": 0.4737,
+      "pixelsAbove16": 0,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "paint",
+      "meanAbsoluteRgb": 10.3192,
+      "pixelsAbove16": 961832,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "pencil",
+      "meanAbsoluteRgb": 21.0488,
+      "pixelsAbove16": 1412705,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "print",
+      "meanAbsoluteRgb": 6.6361,
+      "pixelsAbove16": 523530,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "realistic",
+      "meanAbsoluteRgb": 17.935,
+      "pixelsAbove16": 1684067,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "silkscreen",
+      "meanAbsoluteRgb": 3.168,
+      "pixelsAbove16": 129284,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "thermal",
+      "meanAbsoluteRgb": 2.2921,
+      "pixelsAbove16": 116899,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "toon",
+      "meanAbsoluteRgb": 12.2623,
+      "pixelsAbove16": 1279499,
+      "pixels": 3686400
+    },
+    {
+      "view": "lounge-night",
+      "look": "watercolour",
+      "meanAbsoluteRgb": 5.347,
+      "pixelsAbove16": 514189,
+      "pixels": 3686400
+    }
+  ]
+}

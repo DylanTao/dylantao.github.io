@@ -3,9 +3,8 @@
 // brief 8). Analytics' own consent mode and the test-browser switch in _includes/scripts.liquid
 // apply, so nothing is sent without consent or from a browser driven by automation.
 //
-// One listener on the document reads clicks on the controls that matter, so no scene module has to
-// know about analytics. The keyboard shortcuts V (walk) and F (full screen) count too, when the key
-// really started walking or entered full screen.
+// The document hears control clicks and the Rooms slider’s final choice. Keyboard
+// shortcuts V and F count only when they start walking or enter full screen.
 
 export const TRACKED = Object.freeze([
   ['[data-home-desk-mode="3d"]', () => ["scene_enter_3d", {}]],

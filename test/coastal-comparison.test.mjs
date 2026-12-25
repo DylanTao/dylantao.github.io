@@ -89,8 +89,32 @@ test("an additional look is named separately and paired views require actual mat
   const main = side("main", ["realistic"]);
   const candidate = side("candidate", ["realistic", "paint"]);
   assert.deepEqual(comparison.summarize(main, candidate).looks, { paired: ["realistic"], mainOnly: [], candidateOnly: ["paint"] });
+  candidate.pngs[0].theme = "evening";
+  assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon/);
+  delete candidate.pngs[0].theme;
   candidate.pngs[0].camera = [10, 2, 3];
   assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon/);
   candidate.pngs.shift();
   assert.throws(() => comparison.summarize(main, candidate), /Missing realistic \/ coast-noon frame/);
+});
+
+test("paired views report visible channel changes and exclude alpha and small movements from the count", () => {
+  const a = { width: 2, height: 1, data: Buffer.from([10, 20, 30, 255, 100, 90, 80, 255]) };
+  const b = { width: 2, height: 1, data: Buffer.from([26, 20, 30, 0, 100, 73, 77, 255]) };
+  assert.deepEqual(comparison.imageDifference(a, b), { meanAbsoluteRgb: 6, pixelsAbove16: 1, pixels: 2 });
+  assert.throws(() => comparison.imageDifference(a, { ...b, height: 2 }), /sizes differ/);
+  assert.throws(() => comparison.imageDifference(a, { ...b, data: Buffer.alloc(0) }), /Incomplete RGBA/);
+});
+
+test("a six-colour print stands alone without UI overlays, while an empty sheet fails", () => {
+  const width = 480,
+    height = 480;
+  const png = { width, height, data: Buffer.alloc(width * height * 4, 255) };
+  assert.throws(() => comparison.frameCoverage(png, "silkscreen"), /Insufficient picture coverage/);
+  // A few stray marks over blank paper do not make a picture.
+  for (let i = 0; i < 6; i++) png.data.writeUInt32BE(i * 0x1010100 + 255, 4 * (12 * width + 12 + i * 48));
+  assert.throws(() => comparison.frameCoverage(png, "silkscreen"), /Insufficient picture coverage/);
+  for (let i = 0; i < 100; i++) png.data.writeUInt32BE((i % 6) * 0x1010100 + 255, 4 * ((12 + Math.floor(i / 10) * 48) * width + 12 + (i % 10) * 48));
+  assert.deepEqual(comparison.frameCoverage(png, "silkscreen"), { sampledColors: 6, dominant: 0.17 });
+  assert.throws(() => comparison.frameCoverage(png, "realistic"), /Insufficient picture coverage/);
 });
