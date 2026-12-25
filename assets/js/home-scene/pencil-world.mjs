@@ -135,12 +135,19 @@ const fragmentShader = /* glsl */ `
     float glow = smoothstep(chalkTone.x, chalkTone.y, lit);
     glow = max(glow, pool*.8*room);
     glow = max(glow, billet*smoothstep(.25,.6,lit));
+    float waterGlow = glow;
+    // Let the fire's reflected light catch the seat. Keep its chalk strokes
+    // below the white of the flame, and let the room fall back to black paper.
+    float firelight = solid*(1.-smoothstep(2.1,3.4,length(atHearth-vec3(0.,.9,0.))));
+    float reflected = firelight*smoothstep(.08,.56,lit);
+    glow = max(glow, reflected*.78);
     vec2 chalkHatch = hatching(plane, glow);
     // Only the heart of a light is rubbed in, and softly; around it the chalk is hatched, then
     // cross-hatched toward the light, the way the coast's lamp pool is laid.
     float rubbedIn = smoothstep(.78,1.,glow);
     float laid = rubbedIn*.56 + (1.-rubbedIn)*(smoothstep(.06,.42,glow)*chalkHatch.x*.6 + smoothstep(.32,.72,glow)*chalkHatch.y*.32);
     float dust = clamp(laid*mix(.45,1.,solid) + edge*(chalkTone.z + chalkTone.w*glow), 0., 1.);
+    dust = min(1.,dust+reflected*(.29+.24*edge)+.12*firelight*edge);
     dust *= (.9+.1*grain)*(.9+.1*grainBed);
     // The structure layer sees the seabed through water. Intersect the real tide
     // level first, so the same sheet retains its shore, gulls, boat and window frames.
@@ -170,7 +177,7 @@ const fragmentShader = /* glsl */ `
           deposit=mix(deposit,clamp(seaTone,.005,.35)*(.87+.13*grain),smoothstep(.005,.13,under));
           // By night the swell is a few chalk strokes, and only what light lies on the water is laid
           // on them: the moon's path, a window's reflection.
-          float seaChalk=strokes*(.07+.45*glow)*(1.-.6*farWater)+.55*smoothstep(.55,.95,glow)+max(0.,waveEdge)*glow*2.;
+          float seaChalk=strokes*(.07+.45*waterGlow)*(1.-.6*farWater)+.55*smoothstep(.55,.95,waterGlow)+max(0.,waveEdge)*waterGlow*2.;
           dust=mix(dust,clamp(seaChalk,0.,.6)*(.85+.15*grain),smoothstep(.005,.13,under));
         }
       }

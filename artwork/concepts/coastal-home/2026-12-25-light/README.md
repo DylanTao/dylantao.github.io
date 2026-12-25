@@ -24,6 +24,16 @@ The lower row shows two closer camera trials. The lounge keeps the flue off the 
 
 The breakfast walk explains why a view can be from behind. The visitor can see the counter while the figure grinds coffee. None of these four samples clips the head. I kept the wider kitchen view.
 
+## Drawing the same room
+
+![Graphite and Silkscreen in the lounge at 22:05. The original figures on the left disappear into the room. On the right the eyes and hands catch the light.](drawings.webp)
+
+The fire has a reflection on the cushions in Graphite. The same surface strokes as before take a little more chalk where light reaches them. This falls away by 3.4 m from the fire. The sea still uses the original light value. In both 568 × 452 pixel crops of the original screenshots every pixel has equal red, green and blue. The share above grey 60 out of 255 rose from 1.6% to 17.2%. That simple count describes the spread of the chalk.
+
+Silkscreen assigned dark ink to every moving figure. The first trial added a broad yellow stripe down the trousers. The second selected warm colours and missed most of the lizard’s face. The final print uses the brightness falling on the figure. The light ink recedes between 3.5 and 7 m of camera depth. The far silhouette stays intact.
+
+The lab held the arrival choice, clock and camera steady. The fire and the hand continued to move. The pairs are from `fixedBase` and `finalLooks` in the capture folder below, cropped at (808, 188) in a 1440 × 1000 window. `chalk-measure.cjs` counted the source pixels before image compression. The last run switched through all seven looks and returned to Photoreal.
+
 ## What does the tap do?
 
 ![The noon room and the temperature scale on the live home page](thermal.webp)

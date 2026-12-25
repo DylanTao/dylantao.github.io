@@ -92,7 +92,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Paper and ink.** A peach sheet (`#f0dfd4`) with violet ink (`#674681`). After dark a violet lamp lights a dark blue sheet (`#292736`). Check the labels and glass controls in both states.
 - **Type.** [Newsreader](../artwork/concepts/looks/2026-12-24-page-type/README.md) gives the Windows guide heading two lines at 390 px. Iowan Old Style and Georgia are the fallbacks. Check the same heading on a Mac (F32).
 - **The house.** `assets/js/home-scene/field-guide.mjs` draws ink over opaque colour. Compare the roof edge, the plants and the rail in front of the sea from one fixed view. The ink should describe the near objects clearly and leave the distance quiet.
-- **Arrival and sound.** Keep a small field sketch legible as the drawing gives way to the room. Check that Duh and the controls stay readable through that change, including with motion off. “A Pocketful of Sky” also plays for Silkscreen until it has a recording of its own.
+- **Arrival and sound.** Keep a small field sketch legible as the drawing gives way to the room. Check that Duh and the controls stay readable through that change, including with motion off. The guide plays _A Pocketful of Sky_.
 
 ### 3a. Silkscreen: five flat inks on white paper
 
@@ -110,7 +110,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Sound.** _Five Inks at Noon_ pairs fingerpicked guitar with three answers from a whistle.
 - **Loading.** One ink at a time, lightest first, the outline last. As built: the page is bare paper while the first room streams (the study's "the dark is the loading screen", here "the paper is the loading screen"); the loading bar fills as five screens in the hour's inks; the 3D print lays its inks one every 240 ms, lightest first and the dark last, from the first frame the scene can draw (none under reduced motion).
 - **The 3D home.** Built December 8 in `assets/js/home-scene/silkscreen-world.mjs`: each surface's own colour, and whether the key light reaches it, chooses one of the hour's five inks (a shadow is the next ink, never a darker copy); the sky is paper with a low band of the light ink; the far hills one cool shape; the sea the cool ink with paper dashes; rough paper speckle fixed to the sheet, so it never boils; the picture breaks into bare paper at its edges.
-- **Night.** The paper stays white in the window's margin and the inks go to the evening set; the page itself may go to a dark ink with paper-coloured type. To be decided from pictures.
+- **Night.** The window keeps a white paper margin. In the evening inks, a [nearby figure](../artwork/concepts/coastal-home/2026-12-25-light/README.md#drawing-the-same-room) catches the lamp yellow. Farther away the same figure becomes a silhouette.
 - **Illustration.** This look is also how new drawings for the pages are made (a small flat La Jolla band under a section title, an empty state, a project's cover). They are drawn here, of our own subjects. None of the posters he sent is copied.
 
 ### 4. Graphite noir: pencil by day, chalk by night
@@ -128,7 +128,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Duh.** A pencil-shaded ball with a doubled outline and paper eyes, which leaves a smudge that fades when it rolls. Chalk by night.
 - **Sound.** _All the Windows Open_: viola, guitar and violin.
 - **Loading.** The pen drawing the 3D home already loads with is this look's own: here it does not fade out, it becomes the picture.
-- **The 3D home.** Today: a pale grey render with a hard dark rim on the dark page (his screenshot of 3:32 am). Next: full tonal range, hatch that stays on its surface and follows the light, doubled contours, paper showing, the fade to bare paper at the edge, and the night drawing on black paper with lamp pools.
+- **The 3D home.** The hatching follows the surface. On black paper, the desk lamp and the [fire by the sofa](../artwork/concepts/coastal-home/2026-12-25-light/README.md#drawing-the-same-room) lay down chalk. The lines thin toward the edge of the sheet.
 - **Night.** Black paper, chalk, noir light.
 
 ### 5. Brushwork: every stroke left showing

@@ -183,7 +183,12 @@ export function createSilkscreenDrawing(uniforms) {
           if (night > .5) lit = bright > .2;
           chosen = surfaceInk(linear, lit, night);
           if (kind > .5 && kind < 1.5) chosen = LIGHT;
-          if (kind > 1.5 && kind < 2.5) chosen = DARK;
+          if (kind > 1.5 && kind < 2.5) {
+            // In close night views let the same light ink pick out the planes facing a lamp.
+            // Close the plate with distance so a far figure remains one cut silhouette.
+            float lamp = 1. - smoothstep(3.5, 7., shape.w);
+            chosen = night > .5 && bright * lamp > .052 ? LIGHT : DARK;
+          }
           // The sky dome, the far sea and the hills behind are drawn by the scene with no colour of their
           // own (kind 3): what is blue there is the sky, and the sky is paper; the land behind is one flat
           // shape in the cool ink, as a poster lays in a far range of hills.
