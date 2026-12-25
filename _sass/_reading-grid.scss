@@ -16,6 +16,7 @@
  *   --reading-full     a big diagram: the wide page track, less the rail's gutter each side
  *   --page-wide        the wide page track that index pages fill (75rem)
  *
+ * The two paper stories set all three tracks to one measure in _paper-story.scss.
  * The alignment rule: every block is centred on the text column. A wide or full block breaks out
  * by the same amount on both sides, so the title, the date, the tags, the opening paragraph and
  * every line of prose share one left edge, and a picture is always centred under the text.
@@ -170,21 +171,6 @@ $flow: ":is(#markdown-content, #main .post.project-detail > article).reading-flo
   > .project-case-media {
     max-width: var(--reading-wide);
     margin-inline: auto;
-  }
-}
-
-// DesignWeaver's scrolling hero keeps its small sticky figure just right of the text column, as before
-// (its copy and steps on the column, the figure in a 280px track beside them), clear of the rail.
-@media (min-width: 1440px) {
-  #{$flow} > .project-case-hero.case-scroll-hero {
-    grid-template-columns: var(--reading-measure) 280px;
-    // A padding's percentage is the article's width, not the hero's, so measure from the hero's own
-    // track (--reading-full resolves against the article here too): the copy then starts on the text column.
-    padding-left: calc((var(--reading-full) - var(--reading-measure)) / 2);
-    > .project-case-copy,
-    .case-scroll-steps {
-      margin-inline: 0;
-    }
   }
 }
 

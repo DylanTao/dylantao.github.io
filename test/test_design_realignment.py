@@ -164,7 +164,7 @@ class DesignRealignmentContractTests(unittest.TestCase):
         self.assertIn("image/webp", generator)
         self.assertIn('data-paper-static-accent="waves"', (REPO_ROOT / "_projects" / "build-rhythm.md").read_text(encoding="utf-8"))
         self.assertIn(
-            'data-paper-static-accent="static-mesh-gradient"',
+            'accent="static-mesh-gradient"',
             (REPO_ROOT / "_projects" / "designweaver.md").read_text(encoding="utf-8"),
         )
 

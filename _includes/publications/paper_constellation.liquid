@@ -436,8 +436,10 @@
               {% endif %}
             </div>
             <div class="paper-constellation-detail-actions">
-              <a href="{{ paper.links.citation_page_path }}">Citation context</a>
-              {% if paper.related_project %}
+              <a href="{{ paper.links.citation_page_path }}">
+                {%- if paper.related_project == paper.links.citation_page %}Read the paper{% else %}Paper notes{% endif -%}
+              </a>
+              {% if paper.related_project and paper.related_project != paper.links.citation_page %}
                 <a href="{{ paper.related_project }}">Project</a>
               {% endif %}
             </div>

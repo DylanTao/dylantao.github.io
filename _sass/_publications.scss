@@ -1152,119 +1152,17 @@ body.rejection-meme-viewer-open {
   min-width: 0;
 }
 
-.publication-spooder-cta {
-  display: grid;
-  grid-template-columns: minmax(8.25rem, 0.36fr) minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: stretch;
-  max-width: 56rem;
-  margin: 1.25rem auto 0;
-  overflow: hidden;
-  padding: 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--global-theme-color) 24%, var(--global-divider-color));
-  border-radius: 0.7rem;
-  background:
-    linear-gradient(135deg, rgba(var(--global-accent-rgb), 0.08), transparent 46%),
-    color-mix(in srgb, var(--global-card-bg-color) 90%, var(--global-bg-color));
-  box-shadow: 0 0.55rem 1.35rem rgba(var(--global-shadow-rgb), 0.045);
-}
-
-.publication-spooder-cta figure {
-  width: 100%;
-  height: 100%;
-  min-height: 6.8rem;
-  margin: 0;
-  overflow: hidden;
-  border-radius: 0.5rem;
-  background: #10171c;
-}
-
-.publication-spooder-cta img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-}
-
-.publication-spooder-cta figure.random-teaser-title img {
-  padding: clamp(0.35rem, 1.3vw, 0.65rem);
-  background: #10171c;
-  object-fit: contain;
-}
-
-.publication-spooder-cta > div {
-  display: grid;
-  align-content: center;
-  gap: 0.24rem;
-  min-width: 0;
-  padding: 0;
-}
-
-.publication-spooder-cta p {
-  margin: 0;
-  color: var(--global-text-color-light);
-  font-size: var(--type-meta);
-  line-height: 1.34;
-}
-
-.publication-spooder-cta h2 {
-  margin: 0 !important;
-  color: var(--global-text-color);
-  font-size: clamp(1rem, 1.38vw, 1.18rem);
-  line-height: 1.16;
-}
-
-.publication-spooder-cta-kicker {
-  color: var(--global-theme-color) !important;
-  font-family: var(--font-mono);
-  font-size: var(--type-fine) !important;
-  font-weight: 600;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.publication-spooder-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.42rem 0.6rem;
-  align-items: center;
-  margin-top: 0.08rem;
-
-  > span {
-    display: none;
-    color: var(--global-text-color-light);
-    font-size: var(--type-label);
-    line-height: 1.35;
-  }
-}
-
-.publication-spooder-cta a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.34rem;
-  min-height: 2.05rem;
-  padding: 0.42rem 0.68rem;
-  border: 1px solid var(--global-primary-fill-color);
-  border-radius: 999px;
-  background: var(--global-primary-fill-color);
-  color: var(--global-on-primary-fill-color);
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-
-  span {
-    color: inherit;
-  }
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--global-primary-fill-hover-color);
-    background: var(--global-primary-fill-hover-color);
-    color: var(--global-on-primary-fill-color);
-    text-decoration: none;
+.publications-page .publication-spooder-cta {
+  margin-top: 0.65rem;
+  font-size: var(--type-compact);
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    color: var(--global-text-color);
+    text-decoration: underline;
+    text-underline-offset: 0.23em;
   }
 }
 
@@ -1822,12 +1720,18 @@ html[data-theme="dark"] .scholar-lens-card {
         opacity var(--motion-standard),
         filter var(--motion-standard);
 
-      &.publication-lens-dimmed,
+      // Pointer movement alone should leave nearby titles legible.
       &.publication-lens-muted-by-link {
-        opacity: 0.42;
+        opacity: 0.88;
       }
 
-      &.publication-lens-linked {
+      &.publication-lens-dimmed {
+        opacity: 0.48;
+      }
+
+      &.publication-lens-linked,
+      &:focus-within,
+      &:has(details[open], .links [aria-expanded="true"]) {
         opacity: 1;
       }
 
@@ -2012,7 +1916,7 @@ html[data-theme="dark"] .scholar-lens-card {
   &.publication-lens-selected,
   &.publication-lens-linked {
     border-left-color: color-mix(in srgb, var(--global-theme-color) 72%, var(--global-divider-color));
-    background: var(--md-lite-state-muted);
+    background: color-mix(in srgb, var(--global-text-color) 3%, transparent);
   }
 }
 
@@ -2022,6 +1926,14 @@ html[data-theme="dark"] .scholar-lens-card {
 }
 
 .publication-figure {
+  .paper-sketch-ink {
+    display: block;
+    max-width: var(--publication-figure-width);
+    @media (max-width: 575px) {
+      max-width: 12rem;
+    }
+  }
+
   figure {
     width: 100%;
     max-width: var(--publication-figure-width);
@@ -2271,7 +2183,7 @@ a.publication-lens-chip-venue:focus-visible {
 
 .publication-context-page {
   --paper-rule: 1px solid var(--global-divider-color);
-  max-width: 1120px;
+  max-width: var(--paper-width);
   margin-inline: auto;
   padding: clamp(0.25rem, 1.5vw, 1rem) 0 3rem;
   overflow-wrap: anywhere;
@@ -2293,7 +2205,7 @@ a.publication-lens-chip-venue:focus-visible {
 
 .publication-context-hero {
   display: grid;
-  grid-template-columns: minmax(0, 2.08fr) minmax(15rem, 1fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(15rem, 1fr);
   gap: clamp(1.25rem, 4vw, 3.75rem);
   align-items: center;
   padding-bottom: clamp(1.5rem, 3vw, 2.4rem);
@@ -2302,7 +2214,7 @@ a.publication-lens-chip-venue:focus-visible {
   h1 {
     margin: 0.8rem 0 1.05rem;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 3.53vw, 3.2rem);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
     line-height: 1.1;
     text-wrap: balance;
   }
@@ -2346,7 +2258,9 @@ a.publication-lens-chip-venue:focus-visible {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--global-theme-color);
+    color: var(--global-text-color);
+    text-decoration: underline;
+    text-decoration-color: var(--global-divider-color);
     text-underline-offset: 0.2em;
     &:hover {
       text-decoration: underline;
@@ -2358,8 +2272,14 @@ a.publication-lens-chip-venue:focus-visible {
   margin-top: 1rem;
   a:first-child {
     padding: 0.45rem 0.95rem;
-    border-radius: var(--md-lite-radius-sm);
-    background: var(--md-lite-surface-tonal-strong);
+    border-radius: var(--md-lite-radius-pill);
+    background: var(--global-text-color);
+    color: var(--global-bg-color);
+    text-decoration: none;
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
   }
 }
 
@@ -2371,35 +2291,6 @@ a.publication-lens-chip-venue:focus-visible {
   font-size: var(--type-compact);
   font-weight: 600;
   text-underline-offset: 0.22em;
-}
-
-.paper-sketch-ink {
-  width: 100%;
-  max-width: 22rem;
-  height: auto;
-  color: var(--global-text-color);
-
-  .paper-stock {
-    fill: var(--global-bg-color);
-  }
-  .paper-accent,
-  .paper-tint {
-    stroke: var(--global-theme-color);
-  }
-  .paper-shade {
-    stroke: none;
-    fill: currentColor;
-    opacity: 0.09;
-  }
-  .paper-tint {
-    fill: color-mix(in srgb, var(--global-theme-color) 22%, var(--global-bg-color));
-    transition: fill var(--motion-standard);
-  }
-}
-
-a.paper-sketch:hover .paper-tint,
-a.paper-sketch:focus-visible .paper-tint {
-  fill: color-mix(in srgb, var(--global-theme-color) 42%, var(--global-bg-color));
 }
 
 .publication-context-section {
@@ -2414,7 +2305,7 @@ a.paper-sketch:focus-visible .paper-tint {
 
   p,
   li {
-    max-width: 72ch;
+    max-width: 100%;
     font-size: var(--type-reading);
     line-height: 1.64;
     text-wrap: pretty;
@@ -2529,9 +2420,6 @@ a.paper-sketch:focus-visible .paper-tint {
     }
   }
 
-  .paper-sketch-ink {
-    max-width: 13.5rem;
-  }
   .paper-sketch {
     gap: 0.25rem;
   }
@@ -2562,40 +2450,6 @@ a.paper-sketch:focus-visible .paper-tint {
 @media (max-width: 767px) {
   .wall-of-rejection {
     margin-bottom: 0.45rem;
-  }
-
-  .publication-spooder-cta {
-    grid-template-columns: minmax(6.6rem, 0.42fr) minmax(0, 1fr);
-    gap: 0.6rem;
-    max-width: none;
-    margin-top: 1rem;
-    padding: 0.38rem;
-  }
-
-  .publication-spooder-cta figure {
-    width: 100%;
-    min-height: 5.4rem;
-  }
-
-  .publication-spooder-cta > div {
-    padding: 0;
-  }
-
-  .publication-spooder-cta h2 {
-    font-size: clamp(0.94rem, 4.6vw, 1.05rem);
-  }
-
-  .publication-spooder-cta-kicker {
-    display: none;
-  }
-
-  .publication-spooder-cta p:not(.publication-spooder-cta-kicker) {
-    display: none;
-  }
-
-  .publication-spooder-cta a {
-    width: fit-content;
-    min-height: 2rem;
   }
 
   .wall-of-rejection-layout {
@@ -4218,4 +4072,71 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     width: 2.75rem;
     height: 2.75rem;
   }
+}
+
+// Give the paper title and the PDF priority over the metadata and secondary links.
+// These styles apply to the publication index as well as selected papers on Home.
+.publications ol.bibliography li .publication-body {
+  .title a {
+    color: var(--global-text-color);
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+  }
+  .publication-lens-chips {
+    gap: 0.3rem 0.85rem;
+  }
+  .publication-lens-chip {
+    border: 0;
+    padding-inline: 0;
+    background: none;
+    color: var(--global-text-color-light);
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .publication-lens-chip-venue {
+    color: var(--global-text-color);
+    font-weight: 600;
+  }
+  .links a.btn {
+    border-color: transparent;
+    background: none;
+    color: var(--global-text-color);
+    padding-inline: 0.55rem;
+    font-size: var(--type-meta);
+    font-weight: 500;
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .links a.paper-pdf {
+    background: var(--global-text-color);
+    color: var(--global-bg-color);
+    padding-inline: 1rem;
+    font-weight: 600;
+  }
+  .bibtex pre {
+    background: color-mix(in srgb, var(--global-text-color) 4%, var(--global-card-bg-color));
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--global-text-color);
+    code {
+      color: inherit;
+    }
+  }
+}
+
+.publications-page {
+  --global-divider-color: color-mix(in srgb, var(--global-text-color) 16%, transparent);
+}
+html[data-theme-mode="morning"] .publications-page {
+  --global-theme-color: var(--global-text-color);
+  --global-primary-fill-color: var(--global-text-color);
+  --global-on-primary-fill-color: var(--global-bg-color);
+  --global-accent-rgb: 60, 69, 76;
+  --md-lite-surface-tonal: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color));
 }

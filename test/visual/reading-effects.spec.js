@@ -38,31 +38,29 @@ test("blog: changing the audience switches the drawing and opening together with
   expect(errors).toEqual([]);
 });
 
-test("details: the research spread keeps its figure complete and notes readable", async ({ page }, testInfo) => {
+test("details: the interface figure keeps its aspect ratio and the same width as the results", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
   await page.goto(publicRouteUrl("/projects/designweaver/"));
-  const spread = page.locator(".artifact-spread");
+  const spread = page.locator(".paper-interface");
   await spread.scrollIntoViewIfNeeded();
-  await expect(spread.getByRole("heading", { name: "Put the vocabulary next to the image." })).toBeVisible();
-  const geometry = await spread.evaluate((element) => {
+  const geometry = await spread.evaluate(async (element) => {
     const image = element.querySelector("img");
-    const notes = element.querySelector("aside").getBoundingClientRect();
-    const figure = element.querySelector(".artifact-spread__artifact").getBoundingClientRect();
+    await image.decode();
+    const summary = document.querySelector(".paper-results").getBoundingClientRect();
     return {
       loaded: image.complete && image.naturalWidth > 0,
       ratio: image.width / image.height,
       original: image.naturalWidth / image.naturalHeight,
-      beside: notes.left >= figure.right,
-      below: notes.top >= figure.bottom,
+      widthDifference: Math.abs(summary.width - element.getBoundingClientRect().width),
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   });
   expect(geometry.loaded).toBe(true);
   expect(Math.abs(geometry.ratio - geometry.original)).toBeLessThan(0.02);
-  expect(page.viewportSize().width > 850 ? geometry.beside : geometry.below).toBe(true);
+  expect(geometry.widthDifference).toBeLessThan(1);
   expect(geometry.overflow).toBeLessThanOrEqual(1);
-  await spread.screenshot({ path: testInfo.outputPath("artifact-spread.png") });
+  await spread.screenshot({ path: testInfo.outputPath("paper-interface.png") });
   expect(errors).toEqual([]);
 });
 
@@ -266,20 +264,18 @@ test("reading: inspection lens, direct materials, and a responsive explanation",
   const frame = page.locator(".research-lens").first();
   await frame.scrollIntoViewIfNeeded();
   await expect(page.locator(".research-lens + .research-lens__open").first()).toHaveAttribute("href", /tool_design_all_features/);
-  await expect(page.getByRole("link", { name: "Open original figure" })).toHaveAttribute("href", /publication_preview\/designweaver\.png$/);
+  await expect(page.getByRole("link", { name: "Read PDF" })).toHaveAttribute("href", /arxiv\.org\/pdf\/2502.09867$/);
   if (testInfo.project.name !== "mobile-390") {
     await frame.locator("img").hover();
     await expect(frame.locator(".research-lens__glass")).toBeVisible();
     await page.mouse.move(1, 1);
     await expect(frame.locator(".research-lens__glass")).toBeHidden();
   }
-  const folder = page.locator(".resource-folder");
+  const folder = page.locator(".paper-figures").first();
   await folder.locator("summary").click();
-  await expect(folder.getByRole("link")).toHaveCount(3);
+  await expect(folder.getByRole("link")).toHaveCount(4);
   for (const link of await folder.getByRole("link").all()) await expect(link).toBeVisible();
-  await expect(page.locator(".project-case-actions a").first()).toBeVisible();
-  const position = await page.locator(".case-scroll-hero > .project-case-media").evaluate((e) => getComputedStyle(e).position);
-  expect(position).toBe(testInfo.project.name === "desktop-1440" ? "sticky" : "static");
+  await expect(page.locator(".paper-opening .paper-actions").getByRole("link")).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });

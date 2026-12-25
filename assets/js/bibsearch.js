@@ -79,7 +79,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!record) return null;
     const entry = list.querySelector('[data-publication-key="' + CSS.escape(record.key) + '"]');
     if (!entry || entry.closest(".unloaded")) return null;
-    return Array.from(entry.querySelectorAll("a[href]")).find((link) => link.getAttribute("href") === record.href);
+    // A title and its expanded question can now share the same paper URL.
+    // Restore the actual point of departure, including its disclosure and focus.
+    const selector = record.guide ? "details[data-publication-why-cite] a[href]" : "a[href]";
+    return Array.from(entry.querySelectorAll(selector)).find((link) => link.getAttribute("href") === record.href);
   };
 
   const applyHistory = () => {

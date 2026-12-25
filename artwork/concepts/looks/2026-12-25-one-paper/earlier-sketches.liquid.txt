@@ -1,0 +1,106 @@
+{% comment %}Earlier paper sketches, kept for the record. The two CHI drawings changed on December 25.{% endcomment %}
+{% comment %}
+  Five small diagrams for the publication page. The accent is the feature that changes.
+  The drawings use the page's ink and paper so that night and Graphite keep their own contrast.
+{% endcomment %}
+<svg
+  class="paper-sketch-ink"
+  viewBox="0 0 320 186"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  stroke-width="2.1"
+  role="img"
+  {% case include.slug %}
+    {% when 'designweaver' %}
+      aria-label="Three chairs with the same seat and legs, each with a different backrest"
+    {% when 'what-happened-and-why' %}
+      aria-label="A single sequence of actions branches into two possible explanations"
+    {% when 'hotspot' %}
+      aria-label="A closed curve with a point outside it and the shortest distance back to its edge"
+    {% when 'physion-plus-plus' %}
+      aria-label="Two balls drop from the same height and rebound to different heights"
+    {% else %}
+      aria-label="A row of falling dominoes approaches a gap before the last upright piece"
+  {% endcase %}
+>
+  {% case include.slug %}
+    {% when 'designweaver' %}
+      {% for variant in (0..2) %}
+        <g transform="translate({{ variant | times: 97 | plus: 20 }}, 0)">
+          <ellipse cx="42" cy="154" rx="41" ry="7" class="paper-shade"/>
+          <path d="M14 90l-4 55m60-55 4 55m-25-42 4 54M35 84l-3 50" stroke-width="4"/>
+          <path class="paper-stock" d="M10 94v-7l25-6 40 9v7l-25 12z"/>
+          <path d="M10 87l40 14 25-11m-25 11v8"/>
+          <path d="M14 86 9 45m41 50-3-40" stroke-width="4"/>
+          <g class="paper-accent">
+            {% case variant %}
+              {% when 0 %}
+                <path class="paper-tint" d="M4 35q0-6 7-4l37 10q5 2 5 7v17L5 52z"/>
+                <path d="M12 44l32 9"/>
+              {% when 1 %}
+                <path class="paper-tint" d="M6 67V41C6 6 52 18 52 53v27l-8-2V52C44 29 14 22 14 42v27z"/>
+                <path d="M24 32v40m10-36v39" stroke-width="3"/>
+              {% else %}
+                <path class="paper-tint" d="M3 56Q-4 10 36 22q22 7 18 47L51 89 9 76z"/>
+                <path d="M12 60q19-4 34 10"/>
+            {% endcase %}
+          </g>
+        </g>
+      {% endfor %}
+    {% when 'what-happened-and-why' %}
+      <path d="M18 93h133"/>
+      <path d="M151 93c40 0 30-50 80-50m-80 50c40 0 30 50 80 50" stroke-dasharray="4 6"/>
+      <circle class="paper-stock" cx="33" cy="93" r="7"/>
+      <rect class="paper-stock" x="74" y="85" width="16" height="16" rx="3"/>
+      <circle class="paper-tint" cx="142" cy="93" r="26"/>
+      <path class="paper-accent" d="M130 89h15a9 9 0 0 1 0 18h-6m-2-25-7 7 7 7" stroke-width="3"/>
+      {% for i in (0..1) %}
+        <g transform="translate(231 {{ i | times: 96 | plus: 21 }})">
+          <path class="paper-stock" d="M9 0h50q9 0 9 9v26q0 9-9 9H27L14 54l2-10H9q-9 0-9-9V9q0-9 9-9z"/>
+          {% if i == 0 %}
+            <path class="paper-accent" d="M14 28l11-12 8 7 9-9 13 14" stroke-width="3"/>
+          {% else %}
+            <circle class="paper-tint" cx="24" cy="22" r="10"/>
+            <circle class="paper-accent" cx="44" cy="22" r="10"/>
+          {% endif %}
+        </g>
+      {% endfor %}
+    {% when 'hotspot' %}
+      <g transform="translate(141 97) rotate(-18)">
+        {% for scale in (0..5) %}
+          <path transform="scale({{ scale | times: 0.25 | plus: 0.42 }})" vector-effect="non-scaling-stroke"
+            {% if scale == 2 %}class="paper-accent" stroke-width="3.5"{% else %}opacity="{{ scale | times: 0.05 | plus: 0.18 }}"{% endif %}
+            d="M69-12C69 30 24 48-18 43S-90 8-68-24-27-21 1-36 69-54 69-12z"/>
+        {% endfor %}
+        <path d="M63-11h70" stroke-dasharray="4 4"/>
+        <circle cx="63" cy="-11" r="4" class="paper-tint"/>
+        <circle cx="133" cy="-11" r="6" fill="currentColor"/>
+      </g>
+    {% when 'physion-plus-plus' %}
+      <path d="M12 149h296"/>
+      <path d="M37 32h155" opacity=".32" stroke-dasharray="3 6"/>
+      {% for i in (0..1) %}
+        <g transform="translate({{ i | times: 150 | plus: 27 }} 0)">
+          <circle class="paper-stock" cx="14" cy="32" r="12"/>
+          <path d="M14 45v87" stroke-dasharray="3 5"/>
+          <path class="paper-accent" d="M14 132Q36 {% if i == 0 %}-34 95 118{% else %}65 95 132{% endif %}" stroke-dasharray="5 5"/>
+          <ellipse cx="14" cy="142" rx="15" ry="7" class="paper-tint"/>
+          <circle class="paper-tint" cx="95" cy="{% if i == 0 %}118{% else %}132{% endif %}" r="12"/>
+        </g>
+      {% endfor %}
+    {% else %}
+      <path d="M12 146h296"/>
+      {% assign angles = '66,55,42,23,0' | split: ',' %}
+      {% for angle in angles %}
+        <g transform="translate({{ forloop.index0 | times: 37 | plus: 28 }} 145) rotate({{ angle }})">
+          <rect x="-14" y="-85" width="14" height="85" rx="3" class="paper-stock"/>
+          <path d="M-7-76v12" opacity=".55"/>
+        </g>
+      {% endfor %}
+      <path d="M180 60Q255 65 258 139" stroke-dasharray="3 6"/>
+      <rect class="paper-tint" x="272" y="60" width="15" height="85" rx="3"/>
+      <path class="paper-accent" d="M216 29q0-10 10-10a9 9 0 0 1 3 18q-4 1-4 7m0 9h.1" stroke-width="3.6"/>
+  {% endcase %}
+</svg>

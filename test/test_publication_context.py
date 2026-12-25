@@ -243,7 +243,8 @@ class PublicationContextContractTest(unittest.TestCase):
         self.assertIn("publication_context_entry.citation.bibtex", bib_layout)
         for project_path in ("_projects/designweaver.md", "_projects/what-happened-and-why.md"):
             project_text = (REPO_ROOT / project_path).read_text(encoding="utf-8")
-            self.assertIn("site.data.publication_catalog.by_key", project_text)
+            self.assertIn("{% include publications/story_cite.liquid %}", project_text)
+            self.assertIn("{% include publications/story_header.liquid", project_text)
             self.assertNotIn("@article{taohappened", project_text)
 
         ai_template = (REPO_ROOT / "_pages" / "ai.md").read_text(encoding="utf-8")
@@ -271,7 +272,11 @@ class PublicationContextContractTest(unittest.TestCase):
         whw_project = (REPO_ROOT / "_projects" / "what-happened-and-why.md").read_text(encoding="utf-8")
         self.assertIn("status: Published", whw_project)
         self.assertIn("date: 2026-04-15", whw_project)
-        self.assertEqual(whw_project.count("April 15, 2026"), 2)
+        self.assertIn('citation_publication_date: "2026/04/15"', whw_project)
+        shared_citation = (REPO_ROOT / "_includes/publications/story_cite.liquid").read_text(encoding="utf-8")
+        self.assertEqual(shared_citation.count("page.citation_publication_date | date:"), 1)
+        self.assertIn("paper.citation.bibtex | escape", shared_citation)
+        self.assertIn("paper.links.ris_path", shared_citation)
         self.assertNotIn("February 25, 2026", whw_project)
 
     def test_claim_boundaries_and_rendered_identifiers_are_preserved(self) -> None:

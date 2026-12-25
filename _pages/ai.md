@@ -225,7 +225,7 @@ sitemap: true
           <div>
             <dt>Canonical files</dt>
             <dd class="ai-paper-links">
-              <a href="{{ paper.links.citation_page_path }}">Human citation page</a>
+              <a data-paper-page href="{{ paper.links.citation_page_path }}">Paper page</a>
               <a href="{{ paper.links.markdown_path }}">Machine-readable Markdown</a>
               <a href="{{ paper.links.bibtex_path }}">BibTeX</a>
               <a href="{{ paper.links.ris_path }}">RIS</a>

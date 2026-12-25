@@ -15,7 +15,7 @@
     {% when 'designweaver' %}
       aria-label="Three chairs with the same seat and legs, each with a different backrest"
     {% when 'what-happened-and-why' %}
-      aria-label="A single sequence of actions branches into two possible explanations"
+      aria-label="Undoing an edit to a lamp has two possible explanations. Keep the shape or keep the finish."
     {% when 'hotspot' %}
       aria-label="A closed curve with a point outside it and the shortest distance back to its edge"
     {% when 'physion-plus-plus' %}
@@ -32,6 +32,8 @@
           <path d="M14 90l-4 55m60-55 4 55m-25-42 4 54M35 84l-3 50" stroke-width="4"/>
           <path class="paper-stock" d="M10 94v-7l25-6 40 9v7l-25 12z"/>
           <path d="M10 87l40 14 25-11m-25 11v8"/>
+          <path class="paper-shade" d="M10 87l40 14 25-11v7l-25 12-40-15z"/>
+          <path d="M12 122l39 14 21-10" stroke-width="2.6"/>
           <path d="M14 86 9 45m41 50-3-40" stroke-width="4"/>
           <g class="paper-accent">
             {% case variant %}
@@ -41,6 +43,7 @@
               {% when 1 %}
                 <path class="paper-tint" d="M6 67V41C6 6 52 18 52 53v27l-8-2V52C44 29 14 22 14 42v27z"/>
                 <path d="M24 32v40m10-36v39" stroke-width="3"/>
+                <path d="M11 67l37 12" stroke-width="3"/>
               {% else %}
                 <path class="paper-tint" d="M3 56Q-4 10 36 22q22 7 18 47L51 89 9 76z"/>
                 <path d="M12 60q19-4 34 10"/>
@@ -49,21 +52,32 @@
         </g>
       {% endfor %}
     {% when 'what-happened-and-why' %}
-      <path d="M18 93h133"/>
-      <path d="M151 93c40 0 30-50 80-50m-80 50c40 0 30 50 80 50" stroke-dasharray="4 6"/>
-      <circle class="paper-stock" cx="33" cy="93" r="7"/>
-      <rect class="paper-stock" x="74" y="85" width="16" height="16" rx="3"/>
-      <circle class="paper-tint" cx="142" cy="93" r="26"/>
-      <path class="paper-accent" d="M130 89h15a9 9 0 0 1 0 18h-6m-2-25-7 7 7 7" stroke-width="3"/>
-      {% for i in (0..1) %}
-        <g transform="translate(231 {{ i | times: 96 | plus: 21 }})">
-          <path class="paper-stock" d="M9 0h50q9 0 9 9v26q0 9-9 9H27L14 54l2-10H9q-9 0-9-9V9q0-9 9-9z"/>
-          {% if i == 0 %}
-            <path class="paper-accent" d="M14 28l11-12 8 7 9-9 13 14" stroke-width="3"/>
-          {% else %}
-            <circle class="paper-tint" cx="24" cy="22" r="10"/>
-            <circle class="paper-accent" cx="44" cy="22" r="10"/>
-          {% endif %}
+      <path d="M73 93h42"/>
+      <path d="M157 93c36 0 34-47 66-47m-66 47c36 0 34 47 66 47" stroke-dasharray="4 6"/>
+      <path d="M216 39l8 7-8 7m0 80 8 7-8 7"/>
+      <circle class="paper-tint" cx="134" cy="93" r="24"/>
+      <path class="paper-accent" d="M122 89h15a9 9 0 0 1 0 18h-6m-2-25-7 7 7 7" stroke-width="3"/>
+      {% for step in (0..2) %}
+        {% case step %}
+          {% when 0 %}<g transform="translate(3 51)">
+          {% when 1 %}<g transform="translate(231 4)">
+          {% else %}<g transform="translate(231 98)">
+        {% endcase %}
+          <ellipse class="paper-shade" cx="43" cy="77" rx="38" ry="5"/>
+          <path d="M28 72 13 33 48 13l8 9" stroke-width="5.5"/>
+          <path class="paper-stock" d="M11 76q0-7 6-7h24q6 0 6 7z"/>
+          <circle class="paper-stock" cx="13" cy="33" r="5"/>
+          <circle class="paper-stock" cx="48" cy="13" r="4"/>
+          <g transform="rotate(-21 59 33)">
+            <circle cx="59" cy="44" r="6" class="paper-stock"/>
+            {% if step == 1 %}
+              <path d="M37 44Q38 20 59 20T81 44Z" fill="#dc8156"/>
+              <path d="M46 37q1-7 8-10" stroke="#fff" opacity=".68"/>
+            {% else %}
+              <path d="M35 44 50 21h18l15 23Z" fill="{% if step == 0 %}#dc8156{% else %}#82b6a4{% endif %}"/>
+              <path d="M46 37 53 26" stroke="#fff" opacity=".68"/>
+            {% endif %}
+          </g>
         </g>
       {% endfor %}
     {% when 'hotspot' %}

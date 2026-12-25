@@ -2,13 +2,7 @@
 layout: page
 ---
 {% assign paper = page.publication %}
-{% assign project_url = site.data.publication_context.papers[paper.key].related_project %}
-{% assign related_work = site.projects | where: 'url', project_url | first %}
-{% assign has_story = false %}
-{% if related_work and related_work.redirect == null %}{% assign has_story = true %}{% endif %}
-{% assign proposal = false %}
-{% if paper.slug == 'what-happened-and-why' %}{% assign proposal = true %}{% endif %}
-
+{% comment %}Only papers with external project sites need this standalone note.{% endcomment %}
 <div class="publication-context-page" data-publication-context-page="{{ paper.key }}">
   <header class="publication-context-hero">
     <div class="publication-context-hero-copy">
@@ -40,9 +34,7 @@ layout: page
           <a href="{{ paper.links.arxiv }}">arXiv</a>
         {%- endif %}
         {% if paper.links.website -%}
-          {% unless has_story and paper.links.website contains project_url %}
-            <a href="{{ paper.links.website }}">Paper site</a>
-          {% endunless %}
+          <a href="{{ paper.links.website }}">Paper site</a>
         {%- endif %}
         {% if paper.links.code -%}
           <a href="{{ paper.links.code }}">Code</a>
@@ -51,15 +43,7 @@ layout: page
         <a href="#citation-heading">Cite</a>
       </nav>
     </div>
-    {% capture sketch %}{% include publications/concept.liquid slug=paper.slug %}{% endcapture %}
-    {% if has_story %}
-      <a class="paper-sketch" href="{{ related_work.url | relative_url }}">
-        {{ sketch }}
-        <span>Explore the project <span aria-hidden="true">→</span></span>
-      </a>
-    {% else %}
-      <div class="paper-sketch">{{ sketch }}</div>
-    {% endif %}
+    <div class="paper-sketch">{% include publications/concept.liquid slug=paper.slug %}</div>
   </header>
 
   <section class="publication-context-section publication-context-why" aria-labelledby="when-to-cite-heading">
@@ -71,23 +55,17 @@ layout: page
 
   <div class="publication-context-human-grid">
     <section class="publication-context-section" aria-labelledby="contributions-heading">
-      <h2 id="contributions-heading">
-        {% if proposal %}What we propose{% else %}What we found{% endif %}
-      </h2>
+      <h2 id="contributions-heading">What we found</h2>
       <p>{{ paper.human.adds | escape }}</p>
     </section>
     <section class="publication-context-section publication-context-boundary" aria-labelledby="boundaries-heading">
-      <h2 id="boundaries-heading">
-        {% if proposal %}What remains open{% else %}Scope of the evidence{% endif %}
-      </h2>
+      <h2 id="boundaries-heading">Scope of the evidence</h2>
       <p>{{ paper.human.limit | escape }}</p>
     </section>
   </div>
 
   <details class="publication-context-details">
-    <summary>
-      {% if proposal %}Proposal, examples and open questions{% else %}Methods, evidence and limitations{% endif %}
-    </summary>
+    <summary>Methods, evidence and limitations</summary>
     <div class="publication-context-details-body">
       <section class="publication-context-section" aria-labelledby="full-fit-heading">
         <h2 id="full-fit-heading">When to cite this paper</h2>
@@ -108,9 +86,7 @@ layout: page
           </ul>
         </section>
         <section class="publication-context-section" aria-labelledby="evidence-heading">
-          <h2 id="evidence-heading">
-            {% if proposal %}Examples{% else %}What the paper reports{% endif %}
-          </h2>
+          <h2 id="evidence-heading">What the paper reports</h2>
           <ul>
             {% for item in paper.why_cite.evidence %}
               <li>{{ item }}</li>
@@ -154,10 +130,6 @@ layout: page
     </p>
     <p>My role · {{ paper.authorship.role_label | escape }}</p>
     <p>
-      {% if has_story %}
-        <a href="{{ related_work.url | relative_url }}">Explore {{ related_work.title | escape }}</a>
-        <span aria-hidden="true">·</span>
-      {% endif %}
       <a href="{{ '/publications/' | relative_url }}">All publications</a>
       <span aria-hidden="true">·</span>
       <a href="{{ '/ai/' | relative_url }}">AI-friendly profile</a>

@@ -1,5 +1,17 @@
 # What Sirui wants, and how to judge work for him
 
+## One page per paper, December 25
+
+> “Two sites is a bit unnecessary. So could just be one.”
+>
+> “Sometimes it's a bit narrow, sometimes it's a bit wide ... what is most important is a bit unclear.”
+>
+> “Why is it pink, like at the bottom of the research publication page?”
+>
+> “Sometimes I feel like the click and it make a sound is a bit annoying.”
+
+Follow the title, the question and the constellation to the same work. Is there one place to see the example, the evidence, the limits and the citation? Trace the left and right edges from the opening through the figures. Try a morning visit with BibTeX open. Read another row without losing the citation. Can I open questions, try an example and leave without a series of clicks in my ears?
+
 ## Reading a paper, December 25
 
 > “Layout, uniformity across sites ... illustration of the paper concept.”

@@ -1,0 +1,32 @@
+{% assign paper = page.publication %}
+<header class="paper-opening" data-publication-context-page="{{ paper.key }}">
+  <div>
+    <p class="paper-venue">
+      <a href="{{ '/publications/' | relative_url }}">Publications</a> <span aria-hidden="true">/</span> {{ page.venue -}}
+      {%- if paper.note %} · Position paper{% endif %}
+    </p>
+    <h1>{{ page.title | escape }}</h1>
+    <p class="paper-lead">{{ include.lead }}</p>
+  </div>
+  <div
+    class="paper-illustration{% if include.accent %} designweaver-case{% endif %}"
+    {% if include.accent %}
+      data-paper-static-accent="{{ include.accent }}"
+    {% endif %}
+  >
+    {% include publications/concept.liquid slug=paper.slug %}
+  </div>
+  <nav class="paper-actions" aria-label="Paper and resources">
+    {% if paper.slug == 'what-happened-and-why' %}
+      <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}">Read PDF</a>
+      <a href="https://herding-cats-ws.github.io/">Workshop</a>
+    {% else %}
+      <a href="https://arxiv.org/pdf/2502.09867">Read PDF</a>
+      <a href="https://youtu.be/Qs_0yOHOYtI">Talk</a>
+      <a href="{{ '/assets/pdf/slides/[CHI25 Version] DesignWeaver.pdf' | relative_url }}">Slides</a>
+      <a href="{{ paper.links.code }}">Code</a>
+    {% endif %}
+    <a href="#citation-heading">Cite</a>
+  </nav>
+  <p class="paper-byline">{{ include.byline | strip }}</p>
+</header>

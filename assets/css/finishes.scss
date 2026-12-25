@@ -42,4 +42,5 @@
 @use "look-silkscreen";
 // The reading grid and the chapter rail (December 8, 2026) come last: they set the reading pages' tracks.
 @use "reading-grid";
+@use "paper-story";
 @use "chapter-rail";

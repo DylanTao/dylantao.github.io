@@ -1004,25 +1004,51 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     await guides.first().locator("summary").click();
     await expect(guides.first()).toHaveAttribute("open", "");
     await expect(guides.first().locator(".publication-why-cite-limit")).toBeVisible();
-    await expect(guides.first().locator(".publication-why-cite-more")).toHaveAttribute("href", /\/publications\/[^/]+\/$/);
+    for (const [key, slug] of [
+      ["tao2026whw", "what-happened-and-why"],
+      ["tao2024designweaver", "designweaver"],
+    ]) {
+      const row = page.locator("#" + key);
+      const titleLink = row.locator("[data-entry-title] a");
+      await expect(titleLink).toHaveAttribute("href", new RegExp("/projects/" + slug + "/$"));
+      await expect(row.locator(".publication-why-cite-more")).toHaveAttribute("href", await titleLink.getAttribute("href"));
+      await expect(row.locator(".links")).not.toContainText("Website");
+    }
+    expect((await page.locator(".wall-of-rejection").boundingBox()).y).toBeGreaterThan((await guides.last().boundingBox()).y);
     await expect(page.getByText("Source-reviewed guide", { exact: true })).toHaveCount(0);
     await guides.first().locator("summary").click();
   }
 
-  if (route.id === "publication-context-what-happened") {
-    await expect(page.locator("#when-to-cite-heading")).toHaveText(/undoing.+\?$/);
-    await expect(page.getByRole("img", { name: /two possible explanations/i })).toBeVisible();
-    await expect(page.locator("a.paper-sketch")).toHaveAttribute("href", /\/projects\/what-happened-and-why\/$/);
-    await expect(page.locator("#contributions-heading")).toHaveText("What we propose");
-    await expect(page.locator("#boundaries-heading")).toHaveText("What remains open");
+  if (route.id === "project-designweaver" || route.id === "project-what-happened-and-why") {
+    const proposal = route.id === "project-what-happened-and-why";
+    await expect(page.locator("header.paper-opening svg.paper-sketch-ink")).toHaveAccessibleName(
+      proposal ? /two possible explanations/i : /three chairs/i
+    );
+    await expect(page.locator("#boundaries-heading")).toContainText(proposal ? "still need to test" : "no significant difference");
+    await expect(page.locator(".paper-sources time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
+    await expect(page.locator(".project-detail .publications")).toHaveCount(0);
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", new RegExp(route.path + "$"));
+    const blocks = await page.locator(".paper-story .reading-flow > :is(header,h2,section,table,details,p,div)").evaluateAll((nodes) =>
+      nodes
+        .filter((n) => n.offsetHeight)
+        .map((n) => {
+          const { left, width } = n.getBoundingClientRect();
+          return [Math.round(left), Math.round(width)];
+        })
+    );
+    expect(blocks.length).toBeGreaterThan(5);
+    for (const edges of blocks) expect(edges).toEqual(blocks[0]);
+    expect(blocks[0][1]).toBeGreaterThanOrEqual(Math.min(820, page.viewportSize().width * 0.85));
+    for (const format of ["BibTeX", "Markdown", "RIS"]) await expect(page.getByRole("link", { name: format, exact: true })).toBeVisible();
+    await page.locator("#abstract-heading").click();
+    await expect(page.locator("#abstract p")).toBeVisible();
+    await page.locator("#abstract-heading").click();
   }
 
-  if (route.id === "publication-context-designweaver") {
-    await expect(page.locator("#when-to-cite-heading")).toHaveText(/chair.+\?$/);
+  if (route.id === "publication-context-hotspot") {
+    await expect(page.locator("#when-to-cite-heading")).toHaveText(/distance wrong\?$/);
     await expect(page.locator(".publication-context-trust time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
-    await expect(page.getByRole("img", { name: /three chairs/i })).toBeVisible();
-    await expect(page.locator("a.paper-sketch")).toHaveAttribute("href", /\/projects\/designweaver\/$/);
-    await expect(page.locator(".publication-context-boundary p")).toContainText("no significant difference");
+    await expect(page.locator("a.paper-sketch")).toHaveCount(0);
     const details = page.locator(".publication-context-details");
     await expect(details).not.toHaveAttribute("open", "");
     await details.locator("summary").click();
@@ -1569,7 +1595,7 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   }
 
   if (route.id === "project-designweaver") {
-    await expect(page.locator("[data-dw-scaffold] #dw-scaffold-title")).toBeVisible();
+    await expect(page.locator("h2 #dw-scaffold-title")).toBeVisible();
     const scaffold = page.locator("[data-dw-scaffold]");
     await expect(scaffold.locator('[data-dw-tag][aria-pressed="true"]').first()).toBeEnabled();
     await expect(scaffold.locator('[data-dw-tag][aria-pressed="false"]').first()).toBeEnabled();
@@ -2576,9 +2602,9 @@ test("Human and AI formats keep stable, auditable route counterparts", async ({ 
   const routeTargets = [
     { route: "/", hash: "", alternate: true },
     { route: "/publications/", hash: "#publications", alternate: true },
-    { route: "/publications/designweaver/", hash: "#designweaver", alternate: true },
+    { route: "/projects/designweaver/", hash: "#designweaver", alternate: true },
     { route: "/projects/", hash: "#projects", alternate: true },
-    { route: "/projects/designweaver/", hash: "#project-designweaver", alternate: true },
+    { route: "/projects/what-happened-and-why/", hash: "#what-happened-and-why", alternate: true },
     { route: "/projects/house-in-the-cliff/", hash: "#project-house-in-the-cliff", alternate: true },
     { route: "/blog/", hash: "#writing", alternate: true },
     { route: "/blog/2026/research-skills-starter-pack/", hash: "#writing", alternate: true },
@@ -2667,7 +2693,7 @@ test("Human and AI formats keep stable, auditable route counterparts", async ({ 
     { hash: "#project-designweaver", human: "/projects/designweaver/", alternate: true },
     { hash: "#project-house-in-the-cliff", human: "/projects/house-in-the-cliff/", alternate: true },
     { hash: "#publications", human: "/publications/", alternate: true },
-    { hash: "#designweaver", human: "/publications/designweaver/", alternate: true },
+    { hash: "#designweaver", human: "/projects/designweaver/", alternate: true },
     { hash: "#writing", human: "/blog/", alternate: true },
     { hash: "#cv", human: "/cv/", alternate: true },
     { hash: "#routes", human: "/", alternate: false },
@@ -2935,14 +2961,14 @@ test("head alternates are scoped to equivalent machine-readable documents", asyn
     { route: "/ai/", expected: [["text/plain", "/llms-full.txt"]] },
     { route: "/publications/", expected: [["application/json", "/ai/publications.json"]] },
     {
-      route: "/publications/designweaver/",
+      route: "/projects/designweaver/",
       expected: [
         ["text/markdown", "/ai/papers/designweaver.md"],
         ["application/x-bibtex", "/ai/papers/designweaver.bib"],
         ["application/x-research-info-systems", "/ai/papers/designweaver.ris"],
       ],
     },
-    { route: "/projects/designweaver/", expected: [] },
+    { route: "/projects/house-in-the-cliff/", expected: [] },
     { route: "/blog/2026/research-skills-starter-pack/", expected: [] },
     { route: "/cv/", expected: [["application/json", "/assets/json/resume.json"]] },
   ];

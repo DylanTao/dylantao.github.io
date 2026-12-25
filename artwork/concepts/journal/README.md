@@ -114,6 +114,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [The cost of an arrow](../looks/2026-12-25-icon-fonts/README.md)                                      | The same icons from three small font files.                                                                      |
 | Dec 25       | [The number at the end of the wave](../looks/2026-12-25-glass-contrast/README.md)                     | Two places where the drawing showed through the words.                                                           |
 | Dec 25       | [A shorter route](../looks/2026-12-25-two-routes/README.md)                                           | Seven edges or three, a summary or the original entry.                                                           |
+| Dec 25       | [One page per paper](../looks/2026-12-25-one-paper/README.md)                                         | Follow a question into the experiment and find the citation on the same page.                                    |
+| Dec 25       | [Which controls need a sound?](../looks/2026-12-25-quieter-controls/README.md)                        | Seven ordinary clicks and a quick run along the Style slider.                                                    |
 
 ## What to keep from a job, where it goes, how it is named
 

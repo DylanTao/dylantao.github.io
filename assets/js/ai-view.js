@@ -146,13 +146,12 @@
         routes: home,
         sources: home,
       };
-      const publicationBase = formatSwitch.dataset.humanPublications || home;
       const projectBase = formatSwitch.dataset.humanProjects || home;
       const preservePaperTarget = isPaper && activeSection === "publications";
       const preserveProjectTarget = isProject && activeSection === "projects";
       const projectSlug = preserveProjectTarget ? anchor.dataset.projectSlug : "";
       const humanTarget = preservePaperTarget
-        ? `${publicationBase}${hashId}/`
+        ? anchor.querySelector("[data-paper-page]")?.getAttribute("href") || humanTargets.publications
         : preserveProjectTarget
           ? `${projectBase}${projectSlug}/`
           : humanTargets[activeSection] || home;

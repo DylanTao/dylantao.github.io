@@ -451,7 +451,7 @@ test("publication abstracts remain available below the human citation context", 
   await page.goto(publicRouteUrl("/publications/"), { waitUntil: "networkidle" });
   await stabilizeVisuals(page);
 
-  const firstGuide = page.locator("[data-publication-why-cite]").first();
+  const firstGuide = page.locator('[data-publication-why-cite="wang2025hotspot"]');
   await firstGuide.locator("summary").click();
   const contextLink = firstGuide.getByRole("link", { name: /^(?:See the evidence|Read the proposal) for / });
   await expect(contextLink).toBeVisible();
@@ -477,6 +477,37 @@ test("publication abstracts remain available below the human citation context", 
   }
 });
 
+test("publication aliases keep the query and land at the citation on a single paper page", async ({ page }) => {
+  await preparePage(page, "light");
+  for (const slug of ["what-happened-and-why", "designweaver"]) {
+    const suffix = slug + "/?source=paper#citation-heading";
+    await page.goto(publicRouteUrl("/publications/" + suffix), { waitUntil: "commit" });
+    await expect(page).toHaveURL(publicRouteUrl("/projects/" + suffix));
+    await expect(page.locator("#citation-heading")).toBeInViewport();
+    await expect(page.locator("#main h1")).toHaveCount(1);
+    await page.locator("#bibtex summary").click();
+    await expect(page.locator("#bibtex pre")).toContainText("@inproceedings");
+    await expect(page.locator("#bibtex pre")).toBeVisible();
+    await expect(page.locator("#abstract p")).toBeHidden();
+  }
+});
+
+test("publication citations stay in paper ink and remain readable when another row is hovered", async ({ page }) => {
+  await preparePage(page, "morning");
+  await page.goto(publicRouteUrl("/publications/"));
+  const row = page.locator("#tao2024designweaver");
+  const code = row.locator("div.bibtex pre code");
+  await row.locator("a.bibtex").click();
+  await expect(code).toBeVisible();
+  await expect(code).toContainText("@inproceedings");
+  const inks = await row.locator(".title a, a.bibtex, div.bibtex pre code").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).color));
+  expect(inks).toHaveLength(3);
+  expect(new Set(inks).size).toBe(1);
+  await page.locator("#bear2021physion .title a").hover();
+  await expect(row.locator("xpath=ancestor::li[1]")).toHaveCSS("opacity", "1");
+  expect(await code.evaluate((el) => el.parentElement.scrollWidth - el.parentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
 test("publication filter and citation card survive a native return", async ({ page }) => {
   await preparePage(page, "light");
   const index = publicRouteUrl("/publications/");
@@ -494,7 +525,7 @@ test("publication filter and citation card survive a native return", async ({ pa
 
   await guide.locator("summary").click();
   await contextLink.click();
-  await expect(page).toHaveURL(publicRouteUrl("/publications/designweaver/"));
+  await expect(page).toHaveURL(publicRouteUrl("/projects/designweaver/"));
   await page.goBack({ waitUntil: "commit" });
   await expect(filter).toHaveValue("DesignWeaver");
   await expect(rows).toHaveCount(1);
@@ -502,7 +533,7 @@ test("publication filter and citation card survive a native return", async ({ pa
   await expect(contextLink).toBeInViewport({ ratio: 0.8 });
   await expect(page).toHaveURL(index);
   await page.goForward({ waitUntil: "commit" });
-  await expect(page).toHaveURL(publicRouteUrl("/publications/designweaver/"));
+  await expect(page).toHaveURL(publicRouteUrl("/projects/designweaver/"));
 
   for (const [fragment, value, count] of [
     ["filter=DesignWeaver", "DesignWeaver", 1],
@@ -598,7 +629,7 @@ test("AI profile is server-rendered and can copy canonical Markdown", async ({ p
 
 test("publication popover works without bootstrap compat runtime", async ({ page }) => {
   await preparePage(page, "light");
-  await page.goto("/al-folio/publications/", { waitUntil: "networkidle" });
+  await page.goto(publicRouteUrl("/publications/"), { waitUntil: "networkidle" });
   await stabilizeVisuals(page);
 
   const popoverTrigger = page.locator('[data-toggle="popover"]').first();
@@ -704,7 +735,7 @@ test("chapter rail sits in the margin, opens on focus, never covers text, and tu
     },
     {
       path: "projects/designweaver/",
-      protectedSelectors: [".project-case-hero .project-case-copy"],
+      protectedSelectors: [".paper-opening"],
     },
     {
       path: "projects/website-revamp/",

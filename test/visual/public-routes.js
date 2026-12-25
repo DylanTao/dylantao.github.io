@@ -82,16 +82,9 @@ const ALL_SITEWIDE_ROUTES = [
     fullPage: true,
   },
   {
-    id: "publication-context-what-happened",
-    path: "/publications/what-happened-and-why/",
-    readySelector: '[data-publication-context-page="tao2026whw"]',
-    contentSelector: ".publication-context-page",
-    fullPage: true,
-  },
-  {
-    id: "publication-context-designweaver",
-    path: "/publications/designweaver/",
-    readySelector: '[data-publication-context-page="tao2024designweaver"]',
+    id: "publication-context-hotspot",
+    path: "/publications/hotspot/",
+    readySelector: '[data-publication-context-page="wang2025hotspot"]',
     contentSelector: ".publication-context-page",
     fullPage: true,
   },
@@ -145,7 +138,8 @@ const ALL_SITEWIDE_ROUTES = [
   {
     id: "project-designweaver",
     path: "/projects/designweaver/",
-    readySelector: ".project-detail .project-case-hero",
+    readySelector: ".paper-opening",
+    fullPage: true,
     contentSelector: ".project-detail article",
   },
   {
@@ -181,7 +175,8 @@ const ALL_SITEWIDE_ROUTES = [
   {
     id: "project-what-happened-and-why",
     path: "/projects/what-happened-and-why/",
-    readySelector: ".trace-paper-page .trace-hero",
+    readySelector: ".paper-opening",
+    fullPage: true,
     contentSelector: ".project-detail article",
   },
   {
