@@ -1,0 +1,17 @@
+engine,width,id,mode,before,after,screen,icons,dynamic,sameLayout
+chromium,1440,publications,local,180980,6708,0,0,0,true
+chromium,1440,publications,blocked,180980,180980,0,0,0,true
+chromium,1440,project,local,113108,4020,0,,,true
+chromium,1440,home,local,282068,8376,0,,,true
+chromium,1440,projects,local,0,0,3364,,,true
+chromium,1440,post,local,0,0,0,,,true
+chromium,1440,blog,local,0,0,0,,,true
+chromium,1440,cv,local,0,0,0,,,true
+chromium,390,publications,local,180980,6708,0,0,0,true
+chromium,390,publications,blocked,180980,180980,0,0,0,true
+chromium,390,project,local,113108,4020,0,,,true
+chromium,390,home,local,282068,8376,0,,,true
+webkit,390,publications,local,180980,6708,0,0,0,true
+webkit,390,publications,blocked,180980,180980,0,0,0,true
+webkit,390,project,local,113108,4020,0,,,true
+webkit,390,home,local,282068,8376,0,,,true

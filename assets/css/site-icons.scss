@@ -10,3 +10,28 @@
 @use "font-awesome/brands";
 @use "font-awesome/solid";
 @use "font-awesome/regular";
+
+/* Portfolio subsets. The original faces still draw icons outside the selected set. */
+@font-face {
+  font-family: "Portfolio Solid";
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/site-icons/solid.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Portfolio Brands";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/site-icons/brands.woff2") format("woff2");
+}
+
+.fa-solid,
+.fas {
+  --fa-family: "Portfolio Solid", "Font Awesome 7 Free";
+}
+
+.fa-brands,
+.fab {
+  --fa-family: "Portfolio Brands", "Font Awesome 7 Brands";
+}
