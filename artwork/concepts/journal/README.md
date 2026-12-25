@@ -108,6 +108,12 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [A seat by the fire](../coastal-home/2026-12-25-light/README.md)                                      | A reading of the shadows, a fire that lights the room and a test for the viewing angle.                          |
 | Dec 25       | [The sea reflection](../coastal-home/2026-12-25-mirror/README.md)                                     | Reusing a recent reflection helps in the cove. The gate remains expensive.                                       |
 | Dec 25       | [The same three cameras](../coastal-home/2026-12-25-views/README.md)                                  | Two clocks and the colours of the paper change what a comparison shows.                                          |
+| Dec 25       | [A question for each paper](../looks/2026-12-25-reading-a-paper/README.md)                            | Five drawings and two ways into Crafts.                                                                          |
+| Dec 25       | [Two edits you can see](../looks/2026-12-25-paper-drawings/README.md)                                 | Pick a material for a chair or undo a change to a lamp.                                                          |
+| Dec 25       | [Three clicks](../looks/2026-12-25-science-communication/README.md)                                   | One opening for the designer and another for the people building the tool.                                       |
+| Dec 25       | [The cost of an arrow](../looks/2026-12-25-icon-fonts/README.md)                                      | The same icons from three small font files.                                                                      |
+| Dec 25       | [The number at the end of the wave](../looks/2026-12-25-glass-contrast/README.md)                     | Two places where the drawing showed through the words.                                                           |
+| Dec 25       | [A shorter route](../looks/2026-12-25-two-routes/README.md)                                           | Seven edges or three, a summary or the original entry.                                                           |
 
 ## What to keep from a job, where it goes, how it is named
 

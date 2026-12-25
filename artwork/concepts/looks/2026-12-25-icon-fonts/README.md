@@ -2,7 +2,7 @@
 
 December 25, 2026 · `work/perf-1225`, based on `04d5dab20`
 
-The small arrows and badges on DesignWeaver brought in a 113,108-byte solid icon font. Home also needed the brands and academic fonts. Keep the actual drawings and ship the frequently used glyphs first. A browser that needs an extra icon can still load the complete original family. That visit can cost up to 8,376 additional bytes for the three subsets.
+Sirui asked to “keep improve the quality and performance”. The small arrows and badges on DesignWeaver brought in a 113,108-byte solid icon font. Home also needed the brands and academic fonts. Keep the actual drawings and ship the frequently used glyphs first. A browser that needs an extra icon can still load the complete original family. That visit can cost up to 8,376 additional bytes for the three subsets.
 
 ![Three first visits with the original fonts and then with the site subsets. Home falls from 282,068 to 8,376 bytes, Publications from 180,980 to 6,708 and DesignWeaver from 113,108 to 4,020.](bytes.webp)
 
@@ -17,6 +17,8 @@ The top grid tests the 48 CSS names. The lower row adds a frog, Linux, ORCID and
 [Measurements](requests.csv) cover Chromium at 1440 × 1000 and 390 × 1000, and WebKit at 390 × 1000. Each browser used fresh contexts at reduced motion with fixed local time, external requests blocked, and no service worker. The Docker preview supplied the pages. Playwright swapped only the relevant stylesheets and font files and suppressed live reload.
 
 Each of the three affected first screens matched pixel for pixel after the fonts settled. Icon positions and sizes matched and no page exceptions occurred. The desktop controls (blog, post, CV and project index) fetched zero bytes for these families in both runs. The project index differed by 3,364 pixels within the animated Physion thumbnail at the bottom of the viewport (x 66–474, y 955–999). The other controls matched. In the CSV, `screen`, `icons` and `dynamic` count changed pixels. Blank cells indicate an untested grid. The single local visits support a byte comparison only.
+
+The full comparisons are in `C:/dev/site-takeover-worktrees/tools/out/20261225-icon-fonts/`. See `28b4ca075`.
 
 ## Repeat from the repository root
 

@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Reading a paper, December 25
+
+> “Layout, uniformity across sites ... illustration of the paper concept.”
+>
+> “There's also a bit weird wording, and also the font size and style there also feels a bit weird.”
+
+Can I tell what changes in the drawing before reading the abstract? Does the question I opened on the list follow me to the paper? Can I see which claims have evidence and which still need testing? Try the story once with a keyboard and once on a phone. Go back and see whether I keep my place.
+
 ## Light and movement, December 24
 
 > “For the side navigation helper, I feel like the shade there is a bit weird. Like the luminance can be better designed.”
