@@ -8,7 +8,7 @@ import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone
 import { duhLook } from "./duh-looks.mjs";
 import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING } from "./duh-life.mjs";
 import { createDuhPlayer, blendDuhPoses, duhActBounds, makeDuhClimb, DUH_ACTS, DUH_ACTIVITIES, DUH_RESTS, DUH_HOLD_LOOP } from "./duh-acts.mjs";
-import { planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, duhSkidStance, DUH_TRAVEL } from "./duh-travel.mjs";
+import { clearDuhBow, duhTravelClip, planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, duhSkidStance, DUH_TRAVEL } from "./duh-travel.mjs";
 
 const root = document.documentElement;
 const smoothstep = (u) => {
@@ -27,6 +27,7 @@ function start() {
   el.setAttribute("aria-label", "duh, a little company");
   el.innerHTML =
     '<span class="duh-shadow" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="duh-fallback" aria-hidden="true">••</span><button type="button" class="duh-hit" aria-label="Pet duh" aria-describedby="duh-help" aria-keyshortcuts="P R H T ArrowUp ArrowDown ArrowLeft ArrowRight" title="Tap to pet or wake. Drag to play. Hold to let duh sleep. Shift-click to reset."></button><span id="duh-help" class="duh-sr-only">Tap to pet or wake. Drag to play. Hold still for a moment to pause. Shift-click or R resets. P pauses, H greets, T tosses, arrow keys move. Double-tap then tap empty space to move without dragging. Alt Shift D recalls duh anywhere.</span><span class="duh-sr-only duh-status" role="status" aria-live="polite">Here, quietly.</span>';
+  el.dataset.visible = "false";
   document.body.append(el);
   const hit = el.querySelector("button"),
     canvas = el.querySelector("canvas"),
@@ -158,6 +159,8 @@ function start() {
     // Waiting half behind the bottom edge because nothing else on screen was clear (peekPerch): how far
     // it has sunk (0 out, 1 peeking), and until when it stays out because it was called.
     peeking = false,
+    compact = null,
+    picture = null,
     sink = 0,
     calledUntil = 0,
     navigationPlacement = false,
@@ -207,6 +210,8 @@ function start() {
     repairs = 0;
   const animations = new Set();
   const main = document.querySelector("#main") || document.querySelector("main");
+  const desk = document.querySelector("[data-home-desk-scene]");
+  const deskStage = desk?.closest("[data-home-artifact-stage]");
   // Duh stays on the reading surface in both homepage modes. The retained
   // 3D robot must not become a second default companion. P's project controller
   // still owns its own playground; duh never drives P's motor state.
@@ -309,6 +314,7 @@ function start() {
   function applyLook() {
     look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
     obey(life.setLook(root.dataset.artStyle));
+    shadow.hidden = look.shadow === false;
     shadow.style.background = look.colour ? "" : `radial-gradient(ellipse, rgb(${look.chalk ? "6,6,6" : "24,24,24"}) 0%, transparent 70%)`;
   }
   const holdOffset = (h) => (h.edge.fixed ? { x: 0, y: 0 } : { x: scrollX - h.scrollX, y: scrollY - h.scrollY });
@@ -696,6 +702,13 @@ function start() {
     if (displaced.length || pieces.length) restorePieces();
     obstacles = [];
     obstacleLabels = [];
+    // Reserve the whole interactive picture as soon as the switch changes.
+    // A canvas arrives later and may have a different height during loading.
+    picture = deskStage?.dataset.deskMode === "3d" ? desk.getBoundingClientRect() : null;
+    if (picture && picture.width && picture.bottom > 0 && picture.top < innerHeight) {
+      obstacles.push(picture);
+      obstacleLabels.push(desk);
+    }
     // Rules (an <hr>, a heading's underline): Duh may cross them but does not rest on them.
     rules = [...document.querySelectorAll("#main hr")]
       .map((node) => node.getBoundingClientRect())
@@ -967,6 +980,31 @@ function start() {
       }
     return n / 24;
   }
+  // If the bottom edge cuts through the house, a peek would intercept a
+  // camera drag. A small round rest fits between the greeting and the switch,
+  // or in a clear patch of the page when the heading has scrolled away.
+  function pictureSeat(b) {
+    const room = 22;
+    const fits = (x, y) =>
+      x >= b.left &&
+      x <= b.right &&
+      y >= b.top &&
+      y <= b.bottom &&
+      !obstacles.some((r) => x + room > r.left && x - room < r.right && y + room > r.top && y - room < r.bottom);
+    const heading = deskStage.querySelector(".home-world-welcome"),
+      selector = deskStage.querySelector("[data-home-desk-mode-switch]");
+    if (heading && selector) {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const label = range.getBoundingClientRect(),
+        toggle = selector.getBoundingClientRect();
+      const x = (label.right + toggle.left) / 2,
+        y = (toggle.bottom + toggle.top) / 2;
+      if (fits(x, y)) return { x, y, compact: true };
+    }
+    for (let y = b.top; y <= b.bottom; y += 8) for (let x = b.right; x >= b.left; x -= 8) if (fits(x, y)) return { x, y, compact: true };
+    return null;
+  }
   // How far the element sinks for the peek: the eyes stay just above the edge.
   const peekDepth = () => Math.max(0, peekEdge() - PEEK.eyes - s.y);
   function perch({ duringScroll = false } = {}) {
@@ -988,19 +1026,31 @@ function start() {
     const want = life.aside ? { x: asideX(life.aside), y: s.y } : { x: s.x, y: s.y };
     let target = chooseDuhPerch(view, b, want, keep, main?.getBoundingClientRect());
     if (!byHand && !(target && ruleClear(target.x, target.y))) target = sweepPerch(want, b, keep);
-    if (!byHand && !target) target = peekPerch(b);
+    if (!byHand && !target) {
+      target = peekPerch(b);
+      if (
+        picture &&
+        picture.top < peekEdge() &&
+        picture.bottom > peekEdge() - PEEK.show - 2 &&
+        picture.left < target.x + PEEK.half &&
+        picture.right > target.x - PEEK.half
+      )
+        target = pictureSeat(b) || target;
+    }
+    compact = target?.compact ? target : null;
     const atPeek = target?.peek && Math.hypot(s.x - target.x, s.y - target.y) < 2;
     let stayed = false;
     // Half sunk now, and going to another peek: it shuffles along the edge without coming up.
     const sunkNow = peeking && sink > 0.5;
     if (!byHand) peeking = Boolean(target?.peek);
     // A peek is in its plain round form.
-    if (peeking && portrait?.form() !== "dot") {
+    if ((peeking || compact) && portrait && portrait.form() !== "dot") {
       portrait.change("dot", still());
       morphUntil = 0;
     }
     const here =
       atPeek ||
+      (compact && Math.hypot(s.x - compact.x, s.y - compact.y) < 1) ||
       ((byHand ? clearAt(s.x, s.y, keep, 96) : restClear(s.x, s.y, keep)) && s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom);
     if (!arrived) {
       // Its first seat on a page is reached by a short entrance (enter), not a pop; under reduced motion
@@ -1103,6 +1153,8 @@ function start() {
     const unsink = !sunk && sink > 0.02 ? sink : 0;
     const trip = planDuhTrip(start, target, {
       blocked,
+      bow: blocked ? clearDuhBow(start, target, obstacles, model.bounds()) : null,
+      brisk: true,
       sunk,
       enter: entering,
       minPre: unsink ? DUH_TRAVEL.sinkRamp + 0.02 : 0,
@@ -1111,6 +1163,7 @@ function start() {
     outing = {
       kind: "journey",
       trip,
+      elapsed: 0,
       from: start,
       to: { x: target.x, y: target.y },
       at: s.time,
@@ -1165,7 +1218,11 @@ function start() {
     const b = model.bounds(),
       to = trip.to;
     if (to.x < b.left - 1 || to.x > b.right + 1 || to.y < b.top - 1 || to.y > b.bottom + 1) return false;
-    if (trip.peek) return true;
+    if (trip.peek) return !picture || picture.bottom <= peekEdge() - PEEK.show - 2 || picture.top >= peekEdge() || !pictureSeat(restBounds(b));
+    if (compact && to.x === compact.x && to.y === compact.y) {
+      const seat = picture && pictureSeat(restBounds(b));
+      return seat && Math.hypot(to.x - seat.x, to.y - seat.y) < 1;
+    }
     return trip.placed ? clearAt(to.x, to.y, obstacles, 96) : restClear(to.x, to.y, restObstacles());
   }
   // One frame of a trip: where it is, how it carries itself, and what it does on arriving.
@@ -1179,7 +1236,11 @@ function start() {
       slideTo(o.to, { placed: o.placed, peek: o.peek });
       return;
     }
-    const t = s.time - o.at,
+    // Long hops can cross faster at a healthy cadence, but never spend
+    // more than one 22 px step when a busy frame arrives late.
+    const crossing = o.trip.style === "hop" && o.trip.distance > 400;
+    o.elapsed += crossing ? Math.min(dt, DUH_TRAVEL.frameStep / DUH_TRAVEL.crossingSpeed) : dt;
+    const t = o.elapsed,
       trip = o.trip,
       p = sampleDuhTrip(trip, t);
     o.now = p;
@@ -1224,6 +1285,7 @@ function start() {
     if (o.peek) peeking = true;
     if (o.placed) placed = true;
     if (!o.keep) s.state = "REST";
+    if (o.onArrival) queueMicrotask(o.onArrival);
   }
   // Moving between two peeks on the same edge keeps the body below the words.
   function stepSlide(dt) {
@@ -1240,6 +1302,7 @@ function start() {
     slide = null;
     if (done.peek) peeking = true;
     if (done.placed) placed = true;
+    if (done.onArrival) queueMicrotask(done.onArrival);
   }
 
   function pet(x = s.x, y = s.y - 20, throughPointer = false) {
@@ -1404,7 +1467,7 @@ function start() {
     s.time >= seatedUntil &&
     s.time - getUpAt >= 1;
   function autonomous() {
-    if (!canAct() || !quietPage() || life.state !== "rest") return;
+    if (compact || !canAct() || !quietPage() || life.state !== "rest") return;
     // The ordinary quiet period has ended; spontaneous motion owns its pose
     // again, rather than indefinitely treating an old invitation as direct play.
     placementOwned = false;
@@ -1787,7 +1850,7 @@ function start() {
         still: still(),
         hidden: document.hidden,
         // Peeking from the bottom edge it keeps its seat: no walks or pieces over the words above it.
-        busy: !canAct() || peeking,
+        busy: !canAct() || peeking || Boolean(compact),
         quiet: quietPage(),
         near,
         resting: near && s.time - cursor.at > 0.3,
@@ -1939,11 +2002,36 @@ function start() {
       : 0;
   // Where the element sits: Duh's place plus a piece's lift, a little smaller when it keeps aside.
   function placeEl() {
-    const k = 1 - 0.22 * asideSmall;
-    el.style.transform =
-      `translate3d(${s.x + lift[0] - 48}px,${s.y + lift[1] + sink * peekDepth() - 47}px,0)` + (k < 0.999 ? ` scale(${k.toFixed(3)})` : "");
+    const k = compact ? 0.68 : 1 - 0.22 * asideSmall;
+    const x = s.x + lift[0],
+      y = s.y + lift[1] + sink * peekDepth();
+    const offset = compact ? 29 * (1 - k) : 0;
+    el.style.transform = `translate3d(${x - 48}px,${y - offset - 47}px,0)` + (k < 0.999 ? ` scale(${k.toFixed(3)})` : "");
+    // The direct gesture owns Duh. During an automatic trip, type, buttons
+    // and the picture stay in front even if the page reflows under the path.
+    const movement = outing || slide;
+    // A drop is still grabbable at its origin. The departing body is in
+    // front of the card until it starts to move off the visitor's hand.
+    const dropped = movement?.placed && handSpot && Math.hypot(s.x - movement.trip.from.x, s.y - movement.trip.from.y) < 24;
+    const moving = movement || (sink > 0 && sink < 1 && s.time >= calledUntil);
+    const blocks =
+      moving && !dropped ? obstacles : picture && !placementOwned && pointerId === null && !hold && s.state === "REST" ? [picture] : null;
+    el.style.clipPath = blocks ? duhTravelClip(x, y + 29 * (1 - k) - offset, k, blocks, 16) : "";
   }
+  // Give a busy first paint two steady frames before the entrance. The
+  // deadline is independent of asset loading. A still pose needs no runway.
+  const mountedAt = performance.now();
+  let entranceFrame = null,
+    steady = 0;
   function frame(now) {
+    if (!arrived && !still() && performance.now() - mountedAt < 320) {
+      steady = entranceFrame !== null && now - entranceFrame <= 34 ? steady + 1 : 0;
+      entranceFrame = now;
+      if (steady < 2) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+    }
     const frameStart = performance.now();
     phaseAt = frameStart;
     for (const key in phases) phases[key] = 0;
@@ -2089,6 +2177,7 @@ function start() {
       !parked &&
       // A peek is a seat chosen because nothing was clear; only a change of the page moves it.
       !peeking &&
+      !compact &&
       initialized &&
       visible &&
       s.state === "REST" &&
@@ -2181,6 +2270,8 @@ function start() {
       theme: root.dataset.themeMode || "noon",
       blink: s.time < blinkUntil || Boolean(actPose?.blink),
       turn: pose.turn,
+      rolling: outing?.kind === "roll" || outing?.trip?.style === "roll",
+      performing: Boolean(actPose),
       prop: propAt(actPose?.prop),
       front: pose.front,
       still: still(),
@@ -2331,6 +2422,7 @@ function start() {
     greetTarget = null;
     hugUntil = 0;
     pointerId = event.pointerId;
+    compact = null;
     // Picking up a holding duh takes it off its edge; a tap without a move puts it back.
     pressedHold = hold;
     hold = null;
@@ -2696,6 +2788,7 @@ function start() {
     ancestorObserver.observe(node, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
   const contentObserver = new MutationObserver(reflow);
   if (main) contentObserver.observe(main, { childList: true, subtree: true });
+  if (deskStage) contentObserver.observe(deskStage, { attributes: true, attributeFilter: ["data-desk-mode"] });
   document.fonts?.ready.then(reflow);
   document.addEventListener("load", reflow, true);
   window.addEventListener("pagehide", (event) => {
@@ -2718,6 +2811,33 @@ function start() {
     layoutDirty = true;
     request();
   });
+  // An invitation starts at the current pose. The next act belongs to
+  // this trip, so a grab or a newer invitation cancels it automatically.
+  function invite(x, y, onArrival) {
+    if (pointerId !== null) return;
+    navigationUntil = 0;
+    clearGesture();
+    hold = null;
+    stopAct();
+    resetHere();
+    obey(life.placed());
+    placed = parked = navigationPlacement = peeking = false;
+    compact = null;
+    placementOwned = initialized = arrived = visible = true;
+    lastActivity = s.time;
+    nextGreeting = s.time + 1;
+    layoutDirty = true;
+    const b = model.bounds();
+    const to = { x: clamp(x, b.left, b.right), y: clamp(y, b.top, b.bottom) };
+    if (Math.hypot(s.x - to.x, s.y - to.y) < 1 && !sink) {
+      placed = true;
+      onArrival?.();
+    } else {
+      travelTo(to, { placed: true });
+      (slide || outing).onArrival = onArrival;
+    }
+    request();
+  }
   function inviteToPlayground(event) {
     navigationUntil = 0;
     const stage = document.querySelector("[data-duh-playground]")?.getBoundingClientRect();
@@ -2726,19 +2846,15 @@ function start() {
     const top = Math.max(b.top + 10, stage.top + 65);
     const bottom = Math.min(b.bottom - 23, stage.bottom - 100);
     if (bottom < top) return;
-    clearGesture();
-    if (event) obey(life.placed());
-    placed = placementOwned = Boolean(event);
-    parked = navigationPlacement = false;
-    paused = false;
-    syncPauseState();
-    // Its seat on the stage when the page opens is reached by its entrance, like any page's first seat.
-    if (event) arrived = true;
-    // Invited onto the stage it stands on it: a peek it was waiting in ends here (it used to end in a
-    // re-perch during the scroll to the stage, which now waits for the scroll to end).
-    peeking = false;
-    sink = 0;
-    model.reset(stage.left + Math.min(140, stage.width * 0.28), clamp(stage.top + 140, top, bottom));
+    const x = stage.left + Math.min(140, stage.width * 0.28),
+      y = clamp(stage.top + 140, top, bottom);
+    if (event) {
+      paused = false;
+      syncPauseState();
+      return invite(x, y);
+    }
+    // Before the first paint this is an entrance, like any page's first seat.
+    model.reset(x, y);
     lastActivity = s.time;
     nextGreeting = s.time + 1;
     layoutDirty = true;
@@ -2829,6 +2945,7 @@ function start() {
     aside: life.aside,
     small: +asideSmall.toFixed(3),
     peek: peeking,
+    compact: Boolean(compact),
     sink: +sink.toFixed(3),
     // Where its body is drawn on screen (in a peek, below its seat by the depth it has sunk).
     drawn: [+(s.x + lift[0]).toFixed(1), +(s.y + lift[1] + sink * peekDepth()).toFixed(1)],
@@ -2876,22 +2993,7 @@ function start() {
     obey(life.thrown(side));
     return life.aside;
   };
-  el.duhPlace = (x, y) => {
-    clearGesture();
-    hold = null;
-    peeking = false;
-    sink = 0;
-    model.reset(x, y);
-    placed = placementOwned = true;
-    parked = false;
-    initialized = arrived = true;
-    visible = true;
-    lastActivity = s.time;
-    obey(life.placed());
-    layoutDirty = true;
-    request();
-    return life.state;
-  };
+  el.duhPlace = invite;
   // For the lab and tests: change form, as the autonomous morph does.
   el.duhForm = (form) => {
     portrait?.change(form, still());

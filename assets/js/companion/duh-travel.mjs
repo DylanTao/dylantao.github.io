@@ -8,10 +8,12 @@ import { clamp } from "./duh-motion.mjs";
 // to end it; a trip whose straight way crosses words is hopped, a hop for every 170 px or so (longer, lower
 // bounds on a long way, so a hop across a whole screen is not a slow one); a peek
 // moves along the bottom edge half sunk, and rises out of it on arrival. Under reduced motion or a pause
-// it is a short linear slide. Nothing moves the body faster than maxSpeed, so even at the longest frame
-// Duh steps (50 ms) no frame carries it more than 21.5 px.
+// it is a short linear slide. The page caps elapsed time on the longer crossings,
+// so even after a stall the body stays within one 22 px step.
 export const DUH_TRAVEL = Object.freeze({
   maxSpeed: 430,
+  // Only a long hop uses the spare headroom in a 16 ms frame. stepTrip also caps its time after a stall.
+  crossingSpeed: 660,
   // Below rollUnder a trip rolls, at or above it a jog; one shorter than bounceUnder is a little bounce.
   rollUnder: 120,
   bounceUnder: 40,
@@ -95,6 +97,79 @@ function hopAt(trip, u) {
   const i = Math.min(trip.hops - 1, Math.floor(u * trip.hops));
   return { i, w: u * trip.hops - i };
 }
+// Test alternative bows of the *whole* path, once, against the cached line boxes.
+// Keep inside the viewport. An already covered departure or a wall of ink
+// has no clear bow, so that journey passes behind the obstacle.
+export function clearDuhBow(from, to, blockers, bounds) {
+  const dx = to.x - from.x,
+    dy = to.y - from.y;
+  const horizontal = Math.abs(dx) >= Math.abs(dy);
+  const distance = Math.hypot(dx, dy);
+  if (distance < 96 || distance > 900) return null;
+  const near = blockers.filter(
+    (r) =>
+      r.left < Math.max(from.x, to.x) + 204 &&
+      r.right > Math.min(from.x, to.x) - 204 &&
+      r.top < Math.max(from.y, to.y) + 204 &&
+      r.bottom > Math.min(from.y, to.y) - 204
+  );
+  const count = Math.ceil(distance / 10);
+  for (const lift of [48, 72, 96, 120, 152]) {
+    for (const sign of [-1, 1]) {
+      const bow = horizontal ? [0, lift * sign] : [lift * sign, 0];
+      let clear = true;
+      for (let i = 0; i <= count && clear; i++) {
+        const u = i / count,
+          w = 4 * u * (1 - u);
+        const x = from.x + u * dx + bow[0] * w,
+          y = from.y + u * dy + bow[1] * w;
+        clear =
+          x >= bounds.left &&
+          x <= bounds.right &&
+          y >= bounds.top &&
+          y <= bounds.bottom &&
+          !near.some((r) => x + 43 > r.left && x - 43 < r.right && y + 49 > r.top && y - 49 < r.bottom);
+      }
+      if (clear) return bow;
+    }
+  }
+  return null;
+}
+
+// Only when no route completely clears the type, pass *behind* it. Subtract
+// each local obstacle from the remaining visible pieces of the 96 px drawing.
+// A link and its line may overlap. Even-odd holes would reveal the link again.
+// Clip the whole element, including the hit target, without measuring the DOM.
+export function duhTravelClip(x, y, scale, obstacles, pad = 0) {
+  // The canvas reaches past the 96px element for outstretched hands and feet.
+  const edge = 96 + pad;
+  const left = x - 48 * scale,
+    top = y - 47 * scale;
+  let visible = null;
+  for (const r of obstacles) {
+    const l = Math.floor((r.left - left - 1) / scale),
+      t = Math.floor((r.top - top - 1) / scale);
+    const h = Math.ceil((r.right - left + 1) / scale),
+      b = Math.ceil((r.bottom - top + 1) / scale);
+    if (l >= edge || t >= edge || h <= -pad || b <= -pad) continue;
+    const next = [];
+    for (const rect of visible || [[-pad, -pad, edge, edge]]) {
+      const [x0, y0, x1, y1] = rect;
+      if (l >= x1 || t >= y1 || h <= x0 || b <= y0) {
+        next.push(rect);
+        continue;
+      }
+      if (t > y0) next.push([x0, y0, x1, t]);
+      if (b < y1) next.push([x0, b, x1, y1]);
+      if (l > x0) next.push([x0, Math.max(t, y0), l, Math.min(b, y1)]);
+      if (h < x1) next.push([h, Math.max(t, y0), x1, Math.min(b, y1)]);
+    }
+    if (!next.length) return "inset(50%)";
+    visible = next;
+  }
+  return visible ? 'path("' + visible.map(([l, t, h, b]) => "M" + l + " " + t + "H" + h + "V" + b + "H" + l + "Z").join("") + '")' : "";
+}
+
 function place(trip, u) {
   const k = shape(trip.style, u);
   let arc = 0;
@@ -102,6 +177,7 @@ function place(trip, u) {
     const { w } = hopAt(trip, u);
     arc = 4 * trip.arc * w * (1 - w);
   }
+  if (trip.bow) return { x: trip.from.x + trip.dx * k + trip.bow[0] * 4 * u * (1 - u), y: trip.from.y + trip.dy * k + trip.bow[1] * 4 * u * (1 - u) };
   return { x: trip.from.x + trip.dx * k, y: trip.from.y + trip.dy * k - arc };
 }
 // The fastest the body moves through a shape, in px per unit of u, so the move can be made long enough.
@@ -122,7 +198,11 @@ function fastest(trip) {
 //   sunk: it goes along the bottom edge half behind it (a peek to a peek), or rises out of it;
 //   still: reduced motion or a pause;  enter: it comes onto the page from beyond its edge (no wind-up);
 //   minPre: the least time before it sets off (to come up out of a peek first);  style: chosen outright.
-export function planDuhTrip(from, to, { blocked = false, sunk = false, still = false, enter = false, minPre = 0, style = null } = {}) {
+export function planDuhTrip(
+  from,
+  to,
+  { blocked = false, sunk = false, still = false, enter = false, minPre = 0, style = null, bow = null, brisk = false } = {}
+) {
   const dx = to.x - from.x,
     dy = to.y - from.y,
     distance = Math.hypot(dx, dy);
@@ -136,6 +216,7 @@ export function planDuhTrip(from, to, { blocked = false, sunk = false, still = f
   const reach = clamp(distance / 600, 0, 1);
   const trip = {
     style,
+    bow,
     from: { x: from.x, y: from.y },
     to: { x: to.x, y: to.y },
     dx,
@@ -193,11 +274,21 @@ export function planDuhTrip(from, to, { blocked = false, sunk = false, still = f
     trip.move = DUH_TRAVEL.rise;
     trip.landing = 0.6;
   }
+  if (bow) {
+    trip.hops = 1;
+    trip.arc = Math.max(0, -bow[1]);
+  }
   if (enter) trip.lead = trip.windup = trip.crouch = 0;
   if (trip.lead + trip.windup < minPre) trip.lead = minPre - trip.windup;
   // No style moves faster than maxSpeed (the jog's own top speed is below it already; a slide is capped
   // per frame where it is stepped).
-  if (style !== "jog" && style !== "slide" && distance > 0) trip.move = Math.max(trip.move, (fastest(trip) * 1.01) / DUH_TRAVEL.maxSpeed);
+  if (style !== "jog" && style !== "slide" && distance > 0) {
+    const crossing = brisk && style === "hop" && distance > 400;
+    trip.move = Math.max(
+      crossing ? trip.move * 0.8 : trip.move,
+      (fastest(trip) * 1.01) / (crossing ? DUH_TRAVEL.crossingSpeed : DUH_TRAVEL.maxSpeed)
+    );
+  }
   trip.total = trip.lead + trip.windup + trip.move;
   return trip;
 }
@@ -284,6 +375,7 @@ export function sampleDuhTrip(trip, t) {
   }
   out.x = trip.from.x + trip.dx * k;
   out.y = trip.from.y + trip.dy * k - out.elevation;
+  if (trip.bow) Object.assign(out, place(trip, u));
   return out;
 }
 
