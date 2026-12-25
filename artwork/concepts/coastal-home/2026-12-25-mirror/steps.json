@@ -1,0 +1,62 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "room": "outside"
+  },
+  {
+    "wait": 7000
+  },
+  {
+    "eval": "document.querySelector('[data-home-desk-scene]').labScene.stepResolution(1)"
+  },
+  {
+    "wait": 1800
+  },
+  {
+    "eval": "window.sampleMirror=async(id,reuse)=>{\n const scene=document.querySelector('[data-home-desk-scene]');\n if (!window.taggedReflectionPath || !window.mirrorSample) throw Error(\"Probe modules unavailable\");\n window.enableReuse=reuse;\n const state=()=>scene.getSceneEvidence().ecology.water;\n const tick=()=>new Promise(resolve=>{scene.labScene.requestFrame(); requestAnimationFrame(resolve)});\n for(let i=0;i<5;i++) await tick();\n const start=state();\n window.mirrorRows=[];\n const limit=performance.now()+25000;\n while(window.mirrorRows.length<30 && performance.now()<limit) await tick();\n const rows=window.mirrorRows;window.mirrorRows=null;\n const end=state();\n return {id,reuse,seconds:[start.seconds,end.seconds],start:start.reflection,end:end.reflection,rows};\n};void 0"
+  },
+  {
+    "log": "window.sampleMirror(\"coast-A1\",false)"
+  },
+  {
+    "shot": "coast-control"
+  },
+  {
+    "log": "window.sampleMirror(\"coast-B1\",true)"
+  },
+  {
+    "shot": "coast-reuse"
+  },
+  {
+    "log": "window.sampleMirror(\"coast-B2\",true)"
+  },
+  {
+    "log": "window.sampleMirror(\"coast-A2\",false)"
+  },
+  {
+    "dest": "entrance"
+  },
+  {
+    "wait": 4000
+  },
+  {
+    "log": "window.sampleMirror(\"gate-A1\",false)"
+  },
+  {
+    "shot": "gate-control"
+  },
+  {
+    "log": "window.sampleMirror(\"gate-B1\",true)"
+  },
+  {
+    "shot": "gate-reuse"
+  },
+  {
+    "log": "window.sampleMirror(\"gate-B2\",true)"
+  },
+  {
+    "log": "window.sampleMirror(\"gate-A2\",false)"
+  }
+]

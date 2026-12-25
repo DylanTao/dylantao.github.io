@@ -1,0 +1,91 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "walk": true
+  },
+  {
+    "wait": 1250
+  },
+  {
+    "shot": "gate",
+    "ui": true
+  },
+  {
+    "evidence": ["walk"]
+  },
+  {
+    "key": "KeyW",
+    "ms": 2100
+  },
+  {
+    "wait": 340
+  },
+  {
+    "log": "(()=>{const w=document.querySelector('[data-home-desk-scene]').getSceneEvidence().walk;return [w.position,w.yaw,w.pitch,w.grounded,w.room,w.ready,w.provisional]})()"
+  },
+  {
+    "shot": "in-0",
+    "ui": true
+  },
+  {
+    "key": "KeyW",
+    "ms": 2700
+  },
+  {
+    "wait": 340
+  },
+  {
+    "log": "(()=>{const w=document.querySelector('[data-home-desk-scene]').getSceneEvidence().walk;return [w.position,w.yaw,w.pitch,w.grounded,w.room,w.ready,w.provisional]})()"
+  },
+  {
+    "shot": "in-1",
+    "ui": true
+  },
+  {
+    "key": "KeyW",
+    "ms": 4100
+  },
+  {
+    "wait": 340
+  },
+  {
+    "log": "(()=>{const w=document.querySelector('[data-home-desk-scene]').getSceneEvidence().walk;return [w.position,w.yaw,w.pitch,w.grounded,w.room,w.ready,w.provisional]})()"
+  },
+  {
+    "shot": "in-2",
+    "ui": true
+  },
+  {
+    "key": "KeyW",
+    "ms": 5200
+  },
+  {
+    "wait": 340
+  },
+  {
+    "log": "(()=>{const w=document.querySelector('[data-home-desk-scene]').getSceneEvidence().walk;return [w.position,w.yaw,w.pitch,w.grounded,w.room,w.ready,w.provisional]})()"
+  },
+  {
+    "shot": "in-3",
+    "ui": true
+  },
+  {
+    "key": "KeyS",
+    "ms": 11900
+  },
+  {
+    "wait": 450
+  },
+  {
+    "log": "(()=>{const w=document.querySelector('[data-home-desk-scene]').getSceneEvidence().walk;return [w.position,w.yaw,w.pitch,w.grounded,w.room,w.ready,w.provisional]})()"
+  },
+  {
+    "shot": "out",
+    "ui": true
+  },
+  {
+    "evidence": ["walk"]
+  }
+]

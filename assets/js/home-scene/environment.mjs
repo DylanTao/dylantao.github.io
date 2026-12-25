@@ -1144,13 +1144,13 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     invalidateReflection() {
       reflection.invalidate?.();
     },
-    reflect(camera, enabled) {
+    reflect(camera, enabled, frameTime) {
       syncSeaLight();
       atmosphere.setMirror(true);
       const starsShown = starField.points.visible;
       starField.points.visible = false;
       try {
-        reflection.update(camera, enabled);
+        reflection.update(camera, enabled, frameTime);
       } finally {
         atmosphere.setMirror(false);
         starField.points.visible = starsShown;

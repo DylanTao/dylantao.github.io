@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { BODY, createWalkFieldBuilder, isWater, walkKind } from "./colliders.mjs";
+import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
 import { afterPaint, createBusyPill, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
 import { createGamepads } from "./gamepad.mjs";
@@ -133,12 +133,6 @@ export function walkQuaternion(yaw, pitch, out = new THREE.Quaternion()) {
   return out.setFromEuler(lookEuler);
 }
 
-// The main entrance is the first walking arrival, whatever the orbit was looking at. An explicit
-// walk.start wins; otherwise the portal faces the last point on the authored ascending route.
-// Older manifests without an entrance start in a room, a little in front of what the view looks at, on the room's own
-// floor and facing it (the side the current camera is on, so the visitor keeps their bearings); from
-// the coast, on the terrace facing the house; from the whole house, in Sirui's room. A manifest
-// `walk.start` ({ position, yaw }) overrides every first arrival, for an entrance.
 function authoredRoomEntry(room, contact) {
   const entry = room.walkEntry,
     point = entry?.position;
@@ -194,6 +188,32 @@ function authoredRoomEntry(room, contact) {
   return { candidates: [[point[0], point[2]]], floor: entry.floor, look: room.target, room: room.id, strict: true };
 }
 
+// The garden portrait looks across the doorway. Following that bearing down the straight
+// stairs walks into the side wall. For a first Walk, aim through the lower door and keep
+// the capsule plus one nominal cell inside the projected stair edges at the gate. A chosen
+// standing view keeps its own pose. No steering or snapping during the walk.
+function straightArrival(entry, [x, floor, z]) {
+  if (entry?.straightDescent !== true || !Array.isArray(entry.portal) || !Array.isArray(entry.foyer)) return null;
+  const [px, , pz] = entry.portal,
+    [fx, fy, fz] = entry.foyer,
+    length = Math.hypot(fx - px, fz - pz),
+    clearance = entry.stairWidth / 2 - BODY.radius - WALK_CELL;
+  if (![length, clearance, fy].every(Number.isFinite) || length <= 0 || clearance <= 0) return null;
+  const rx = (fz - pz) / length,
+    rz = (px - fx) / length,
+    lateral = (x - px) * rx + (z - pz) * rz,
+    shift = clamp(lateral, -clearance, clearance) - lateral,
+    startX = x + shift * rx,
+    startZ = z + shift * rz;
+  return {
+    candidates: [[startX, startZ]],
+    floor,
+    yaw: Math.atan2(fx - startX, fz - startZ),
+    pitch: Math.atan2(fy - floor, Math.hypot(fx - startX, fz - startZ)),
+    strict: true,
+  };
+}
+
 export function spawnPlan(config, view, { entrance = true, destination } = {}) {
   const rooms = config?.rooms || [];
   const placeId = destination ?? (entrance ? "entrance" : null);
@@ -201,6 +221,8 @@ export function spawnPlan(config, view, { entrance = true, destination } = {}) {
   if (place) {
     const [x, floor, z] = place.position;
     const standing = view?.standing?.destination === placeId ? view.standing : null;
+    const arrival = !destination && !standing && straightArrival(config.entrance, place.position);
+    if (arrival) return arrival;
     return {
       candidates: [[x, z]],
       floor,

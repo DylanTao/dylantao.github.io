@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
 import { createWalkField, walkKind, WATER_BLOCK, BODY } from "../assets/js/home-scene/colliders.mjs";
-import { integrateVelocity, walkFieldBounds } from "../assets/js/home-scene/walk-controls.mjs";
+import { integrateVelocity, spawnPlan, WALK, walkDirection, walkFieldBounds } from "../assets/js/home-scene/walk-controls.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
 
 const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
@@ -56,6 +56,37 @@ test("the public arrival marker leaves a full capsule on the flat native landing
       radius = BODY.radius + 0.13,
       floor = field.floorBelow(x + radius * Math.cos(angle), z + radius * Math.sin(angle), y + 0.2);
     assert.ok(Math.abs(floor - y) < 0.005, `landing support at rim ${k}: ${floor}`);
+  }
+});
+
+test("the default Walk bearing clears both doors and the same unsteered line climbs back to the garden", async () => {
+  const { field } = await delivered(),
+    plan = spawnPlan(config, { room: "study" }),
+    [x, z] = plan.candidates[0],
+    [gateX, , gateZ] = config.walk.places.entrance.position,
+    [fx, fy, fz] = config.entrance.foyer,
+    distance = Math.hypot(fx - x, fz - z),
+    [dx, dz] = walkDirection(plan.yaw, 0, 1);
+  assert.ok(Math.hypot(gateX - x, gateZ - z) < 0.15, "still starts at the garden gate");
+  assert.ok(plan.pitch < 0 && plan.pitch > -0.45, "the steps remain in view");
+  for (const [fps, speed] of [
+    [10, WALK.walkSpeed],
+    [60, WALK.walkSpeed],
+    [30, WALK.runSpeed],
+  ]) {
+    const state = field.findStand(x, z, plan.floor, { reach: 0.45 });
+    assert.ok(state);
+    // W followed by S. No waypoint aiming, floor overrides or resets between the two legs.
+    for (const sign of [1, -1]) {
+      const stride = speed / fps;
+      for (let travelled = 0; travelled < distance; travelled += stride) {
+        const step = Math.min(stride, distance - travelled) * sign;
+        const { blocked } = stepFlight(state, field, { dt: 1 / fps, dx: dx * step, dz: dz * step });
+        assert.ok(!blocked && state.grounded, `supported at ${fps} Hz, ${speed} m/s and ${JSON.stringify(state)}`);
+      }
+      const [tx, ty, tz] = sign > 0 ? [fx, fy, fz] : [x, plan.floor, z];
+      assert.ok(Math.hypot(state.x - tx, state.foot - ty, state.z - tz) < 0.05, `reached ${[tx, ty, tz]}`);
+    }
   }
 });
 

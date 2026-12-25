@@ -159,3 +159,90 @@ test("the distant slope average needs open sky in both the planar and wave-direc
     f.reflection.dispose();
   }
 });
+
+test("stationary animated frames reuse color and depth only until the original capture reaches 90 ms", () => {
+  const { reflection, camera, frames } = fixture();
+  try {
+    for (const ms of [0, 16, 42, 89.9]) reflection.update(camera, true, ms);
+    assert.equal(frames.length, 1);
+    assert.equal(reflection.evidence().reuses, 3);
+    assert.equal(reflection.evidence().active, true);
+    reflection.update(camera, true, 90);
+    assert.equal(frames.length, 2);
+    reflection.update(camera, true, 105);
+    assert.equal(frames.length, 2);
+    reflection.update(camera, true, 104);
+    assert.equal(frames.length, 3, "a reversed clock breaks continuity");
+    reflection.update(camera, true, 104);
+    assert.equal(frames.length, 4, "duplicate timestamps require a fresh draw");
+    for (const ms of [undefined, undefined, NaN, Infinity, -1, 120]) reflection.update(camera, true, ms);
+    assert.equal(frames.length, 10, "untimed photos and invalid clocks never seed a timed frame");
+  } finally {
+    reflection.dispose();
+  }
+});
+
+test("position, rotation, projection, layers, camera identity and target size each require a new mirror", () => {
+  const { reflection, camera, frames } = fixture();
+  try {
+    reflection.update(camera, true, 0);
+    // The camera can move between animation and drawing before a matrix update.
+    camera.position.x += 0.00001;
+    reflection.update(camera, true, 5);
+    camera.rotateY(0.01);
+    reflection.update(camera, true, 10);
+    camera.fov += 1;
+    camera.updateProjectionMatrix();
+    reflection.update(camera, true, 15);
+    camera.layers.enable(1);
+    reflection.update(camera, true, 20);
+    const other = camera.clone();
+    reflection.update(other, true, 25);
+    setMirrorSize(660, 330);
+    reflection.update(other, true, 30);
+    reflection.update(other, true, 35);
+    assert.equal(frames.length, 7);
+    assert.equal(reflection.evidence().width, 660);
+    assert.equal(reflection.evidence().reuses, 1);
+  } finally {
+    setMirrorSize(384, 384);
+    reflection.dispose();
+  }
+});
+
+test("a disabled, invalidated or failed mirror cannot be reused on the next frame", () => {
+  const { reflection, camera, renderer, frames, glass } = fixture();
+  try {
+    const draw = renderer.render;
+    reflection.update(camera, true, 0);
+    reflection.update(camera, false, 1);
+    assert.equal(reflection.evidence().active, false);
+    reflection.update(camera, true, 2);
+    assert.equal(frames.length, 2);
+    glass("late");
+    reflection.invalidate();
+    reflection.update(camera, true, 3);
+    assert.deepEqual(frames[2], ["land"]);
+    renderer.render = () => {
+      throw Error("incomplete capture");
+    };
+    camera.position.x++;
+    assert.throws(() => reflection.update(camera, true, 4), /incomplete capture/);
+    renderer.render = draw;
+    camera.position.x--;
+    reflection.update(camera, true, 5);
+    assert.equal(frames.length, 4, "restoring the original camera still needs a complete target");
+    renderer.render = () => {
+      draw();
+      reflection.invalidate();
+    };
+    reflection.invalidate();
+    reflection.update(camera, true, 6);
+    renderer.render = draw;
+    reflection.update(camera, true, 7);
+    assert.equal(frames.length, 6);
+    assert.equal(reflection.evidence().captures, 6);
+  } finally {
+    reflection.dispose();
+  }
+});
