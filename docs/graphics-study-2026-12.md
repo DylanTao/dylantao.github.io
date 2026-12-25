@@ -28,6 +28,8 @@ The two reconstructions above, the [roof timings](../artwork/concepts/coastal-ho
 
 ### 1. Compare a complete splat object with the real lamp
 
+**December 24 result.** Keep the mesh. [The complete light and orbit comparison](../artwork/concepts/coastal-home/2026-12-24-lantern-roundtrip/README.md) includes both the shade and the orb. The encoded pair took 75,200 bytes in SPZ and the matching geometry took 12,772 bytes compressed. The two splat formats had the same decoded buffer size and sorting cost. The mesh kept a wider opening and responded to the switch. All three met the display limit in the measured orbit. A phone and a cold network remain separate questions.
+
 Start with the [existing teaching fixture](../artwork/concepts/coastal-home/2026-12-14-splats/README.md). Export the lantern and orb both separately and together. Round-trip one pinned [SPZ](https://github.com/nianticlabs/spz) encoder. Reuse the same viewer for both decoded outputs. Check the bottom opening, the cord against the sky and the orb behind the paper as the camera crosses the shade. Then include the geometry control with the same parts and a side light. Check whether the page below still receives the right light.
 
 - [Optimized Minimal 3D Gaussian Splatting, NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/c6048c68a5e34a2bb34f9ad27e0f338b-Abstract-Conference.html) combines a smaller primitive set with sub-vector quantization. The [authors' examples](https://maincold2.github.io/omg/) suggest separating removal of points from changing their precision. Test them independently and together.
