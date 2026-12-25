@@ -1,6 +1,6 @@
 // The hidden listening page (_pages/sound-lab.md): every interface and object sound the site can make,
 // each with a button, a sentence saying when a visitor hears it, and its measured numbers; "before" and
-// "after" side by side for every sound the December 7, 2026 restraint pass changed. The old parameters
+// "after" side by side for every sound the December 2026 restraint passes changed. The old parameters
 // live in sound-lab.mjs and nowhere on an ordinary page.
 //
 // The volume slider at the top is the site's shared level: it reads window.siteSound.evidence().volume
@@ -17,7 +17,13 @@ const RECORD = "../../audio/desk-records/a-tugboat-for-two.mp3";
 
 // name: the measured row in report.json; when: one plain sentence; changed: has a "before".
 const SOUNDS = [
-  { id: "latch", label: "Press", when: "Pressing any button on the site.", changed: true, run: (f) => f.play("latch") },
+  {
+    id: "latch",
+    label: "Press (retired)",
+    when: "The old button sound and its softer December 7 version now play only here.",
+    changed: true,
+    run: (f) => f.play("latch"),
+  },
   {
     id: "land-ceramic-0.3",
     label: "Mug set down",
@@ -34,8 +40,20 @@ const SOUNDS = [
     changed: true,
     record: true,
   },
-  { id: "detent", label: "Style step", when: "Each step of the Art style slider; silent while music plays.", run: (f) => f.play("detent", 0.5) },
-  { id: "rail", label: "Slider rub", when: "Dragging the Art style or Volume slider; silent while music plays.", held: ["rail", 0.5, 0.6] },
+  {
+    id: "detent",
+    label: "Style step",
+    when: "The first step in a run of Style changes. Silent while music plays.",
+    changed: true,
+    run: (f) => f.play("detent", 0.5),
+  },
+  {
+    id: "rail",
+    label: "Slider rub",
+    when: "Dragging the Style or Volume slider. Silent while music plays.",
+    changed: true,
+    held: ["rail", 0.5, 0.6],
+  },
   { id: "pet", label: "Companion touch", when: "Touching the little companion.", run: (f) => f.play("pet", 0.5) },
   { id: "drag", label: "Companion drag", when: "Dragging the companion across the page.", held: ["drag", 0.5, 0.6] },
   { id: "throw", label: "Companion throw", when: "Letting go of the companion mid-swing.", run: (f) => f.play("throw", 0.6) },

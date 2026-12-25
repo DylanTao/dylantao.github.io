@@ -1,4 +1,4 @@
-// The site's interface and object sounds: a press on a button, a lens on a wooden rail, a soft body
+// The site's interface and object sounds: a style slider on a wooden rail, a soft body
 // against paper or glass, and the mug on the homepage desk. Resonances are frequencies in Hz, weights
 // and decay times in seconds. Render each short contact once per context; movement reuses one
 // band-limited friction voice, and poured coffee one looped liquid voice.
@@ -12,17 +12,17 @@
 //      arriving by itself, or for something leaving (the callers decide when to speak).
 //   3. Contact sounds are felt more than heard. They sit well under the music, are short and dark:
 //      most of their energy under 1 kHz, nothing ringing between 2 and 5 kHz (the tuning below).
-//   4. One gesture, one sound. Never two cues for one click (site.mjs press and answered).
+//   4. One gesture, one sound. No general button sound accompanies a gesture.
 //   5. Nothing starts or stops abruptly. Music fades in and out over a fraction of a second
 //      (site-sound.mjs attachMediaElement).
 //
 // The house's measured music runs near -26 dBFS RMS over its loudest ten seconds at full volume; a
-// press sits more than 20 dB under that, and a set-down mug more than 25 dB.
+// style step sits more than 20 dB under that, and a set-down mug more than 25 dB.
 //
 // `tone` darkens a material's grain of noise: the coefficient of a one-pole lowpass, so 0.28 leaves it
 // near 2 kHz and 0.06 near 400 Hz.
 const materials = {
-  // Rule 3: a press is a soft wooden latch, two modes under 1.3 kHz (the 1790 Hz mode is gone).
+  // The retired button sound remains playable in the listening archive.
   latch: {
     modes: [
       [560, 0.62, 0.02],
@@ -34,12 +34,13 @@ const materials = {
   },
   detent: {
     modes: [
-      [830, 0.55, 0.054],
-      [2080, 0.21, 0.024],
-      [350, 0.2, 0.035],
+      [430, 0.56, 0.029],
+      [770, 0.1, 0.011],
+      [260, 0.2, 0.033],
     ],
-    grain: 0.12,
-    attack: 0.003,
+    grain: 0.06,
+    tone: 0.08,
+    attack: 0.006,
   },
   pet: {
     modes: [
@@ -88,7 +89,8 @@ const materials = {
 // follows how much is falling; a drip is one drop.
 const levels = {
   latch: 0.12,
-  detent: 0.245,
+  detent: 0.092,
+  rail: 0.5,
   pet: 0.27,
   land: { base: 0.11, perForce: 0.52 },
   // Rule 3: the mug sits well under the music, about 11 dB under its first voice at every strength.
@@ -264,7 +266,8 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
     filter.frequency.setTargetAtTime((kind === "rail" ? 730 : 400) + 950 * strength, now, 0.03);
     source.playbackRate.setTargetAtTime(0.78 + strength * 0.52, now, 0.025);
     gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(0.018 + strength * 0.12, now, 0.014);
+    const level = (0.018 + strength * 0.12) * (kind === "rail" ? levels.rail : 1);
+    gain.gain.setTargetAtTime(level, now, 0.014);
     gain.gain.setTargetAtTime(0.00001, now + 0.043, 0.023);
     // Replacing a scheduled stop extends the same voice only while the hand moves.
     source.stop(now + 0.18);
@@ -275,9 +278,17 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
     if (context.state !== "running" || !Number.isFinite(strength)) return;
     const now = context.currentTime,
       force = unit(strength);
-    const interval = kind === "rail" || kind === "drag" || kind === "pour" ? 0.024 : kind === "land" ? 0.11 : 0.045;
-    if (now - (history.get(kind) ?? -Infinity) < interval) return;
-    history.set(kind, now);
+    // One step for a run of arrow keys. Every step renews the pause, so a held
+    // key cannot tick on a timer. A thumb already rubbing the rail stays quiet.
+    const last = history.get(kind) ?? -Infinity;
+    if (kind === "detent") {
+      history.set(kind, now);
+      if (now - last < 0.42 || friction?.kind === "rail") return;
+    } else {
+      const interval = kind === "rail" || kind === "drag" || kind === "pour" ? 0.024 : kind === "land" ? 0.11 : 0.045;
+      if (now - last < interval) return;
+      history.set(kind, now);
+    }
     if (kind === "rail" || kind === "drag") {
       if (force > 0.012) rub(kind, force, position);
     } else if (kind === "pour") {

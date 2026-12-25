@@ -1,7 +1,5 @@
-// Rule 1 and rule 4 of the December 7 restraint pass (assets/js/sound/gesture-foley.mjs): a control
-// marked data-sound="none", or inside one, makes no press latch, no tap and no open or close cue; and
-// a click the recorded score answers with a motif makes no latch as well. Runs the real modules in a
-// headless Chromium page served from the working tree, so the DOM and Web Audio are the browser's own.
+// Ordinary controls stay quiet. The explicit instrument lab still answers gestures
+// and respects marked controls. Use Chromium's own DOM and Web Audio graph.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +11,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The unit-test workflow installs no browsers; there these skip, and a skipped run is not proof.
 const skip = fs.existsSync(chromium.executablePath()) ? false : "Chromium is not installed (npx playwright install chromium)";
 const PAGE = `<!doctype html><title>silence</title>
+<a id="link" href="#plain">Follow</a>
+<button id="tab" role="tab">View</button>
 <button id="plain" type="button">Plain</button>
 <button id="marked" type="button">Marked by script</button>
 <div id="group"><span><button id="inside" type="button">Inside a silent group</button></span></div>
@@ -58,32 +58,25 @@ const start = (page, instrumentLab) =>
     window.site = site;
     return site.start();
   }, instrumentLab);
-// A press schedules its latch on the next task, and gesture-foley.mjs drops a second cue of the same
-// kind within 45 ms of audio time. When the PC is busy the audio clock can fall behind the page's,
-// so 30 ms of page time alone let the next press land inside that window and lose a real latch.
-// Settle on both clocks: 30 ms of page time and 60 ms of audio time.
-const settle = (page) =>
-  page.evaluate(async () => {
-    const from = window.audio.currentTime;
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    while (window.audio.state === "running" && window.audio.currentTime - from < 0.06) await new Promise((resolve) => setTimeout(resolve, 5));
-  });
-const latches = (page) => page.evaluate(() => window.site.evidence().gestures?.cues.latch ?? 0);
+const settle = (page) => page.waitForTimeout(70);
 const played = (page) => page.evaluate(() => window.site.evidence().played);
 
-test("a silent control makes no press latch; an ordinary button still does", { skip }, async () => {
+test("opening, closing and navigating never start a generic button sound", { skip }, async () => {
   await withPage(async (page) => {
-    assert.equal(await start(page, false), true);
-    const press = async (id) => {
-      await page.evaluate((id) => window.site.press(document.getElementById(id)), id);
-      await settle(page);
-      return latches(page);
-    };
-    assert.equal(await press("plain"), 1, "an ordinary button latches");
-    assert.equal(await press("marked"), 1, "data-sound=none set by script");
-    assert.equal(await press("inside"), 1, "inside a data-sound=none group");
-    assert.equal(await press("record"), 1, "the vinyl opener is a music control");
-    assert.equal(await press("plain"), 2);
+    await page.evaluate(() => import("/assets/js/site-sound.mjs"));
+    await page.click("#plain");
+    await page.waitForFunction(() => window.siteSound.evidence().bound);
+    for (const selector of ["#tab", "#opener", "#marked", "#inside", "#record", "#card summary", "#link"]) await page.click(selector);
+    await page.press("#plain", "Enter");
+    await settle(page);
+    const e = await page.evaluate(() => window.siteSound.evidence());
+    assert.equal(e.context, "running");
+    assert.equal(e.effectsOn, true);
+    assert.equal(e.musicOn, false);
+    assert.deepEqual(e.gestures.cues, {});
+    assert.equal(e.played, 0);
+    assert.equal(await page.getAttribute("#opener", "aria-expanded"), "true");
+    assert.equal(await page.locator("#card").evaluate((el) => el.open), true);
   });
 });
 
@@ -120,17 +113,31 @@ test("a silent control makes no open or close cue, and an ordinary one makes exa
   });
 });
 
-test("a click the score answers with a motif makes no latch", { skip }, async () => {
+test("Style gives one step per burst, and none while the slider is rubbing", { skip }, async () => {
   await withPage(async (page) => {
-    assert.equal(await start(page, false), true);
-    const count = await page.evaluate(async () => {
-      const button = document.getElementById("plain");
-      // Stands in for the coastal listener that runs after press() within the same click.
-      window.site.press(button);
-      window.site.answered();
-      await new Promise((resolve) => setTimeout(resolve, 30));
-      return window.site.evidence().gestures?.cues.latch ?? 0;
+    const counts = await page.evaluate(async () => {
+      const { createGestureFoley } = await import("/assets/js/sound/gesture-foley.mjs");
+      const context = new AudioContext();
+      await context.resume();
+      // Keep the clock deterministic even when the test host is busy. The
+      // voices are built by Chromium but this test does not send them to speakers.
+      let time = 0;
+      Object.defineProperty(context, "currentTime", { get: () => time });
+      const gestures = createGestureFoley({ context, dry: context.createGain() });
+      const step = (at) => {
+        time = at;
+        gestures.play("detent");
+        return gestures.evidence().cues.detent;
+      };
+      const counts = [0, 0.09, 0.22, 0.43, 0.73, 1.14, 1.57].map(step);
+      time = 2.2;
+      gestures.play("rail");
+      counts.push(step(2.21));
+      gestures.play("rest");
+      counts.push(step(2.7));
+      await context.close();
+      return counts;
     });
-    assert.equal(count, 0);
+    assert.deepEqual(counts, [1, 1, 1, 1, 1, 1, 2, 2, 3]);
   });
 });

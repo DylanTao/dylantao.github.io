@@ -1,5 +1,5 @@
-// The sound lab's memory: the parameters each interface and object sound had before the December 7,
-// 2026 restraint pass, so _pages/sound-lab.md can play "before" beside "after" and
+// The sound lab's memory: the parameters each interface and object sound had before the December
+// 2026 restraint passes, so _pages/sound-lab.md can play "before" beside "after" and
 // bin/render_site_sound.cjs --tuning=before can measure them. Nothing on an ordinary page imports this.
 import { TUNING } from "./gesture-foley.mjs";
 
@@ -15,6 +15,15 @@ const before = Object.freeze({
       grain: 0.17,
       attack: 0.002,
     },
+    detent: {
+      modes: [
+        [830, 0.55, 0.054],
+        [2080, 0.21, 0.024],
+        [350, 0.2, 0.035],
+      ],
+      grain: 0.12,
+      attack: 0.003,
+    },
     ceramic: {
       modes: [
         [236, 0.4, 0.05],
@@ -29,6 +38,8 @@ const before = Object.freeze({
   levels: {
     ...TUNING.levels,
     latch: 0.245,
+    detent: 0.245,
+    rail: 1,
     landCeramic: { base: 0.11, perForce: 0.52 },
     pour: { base: 0.03, perForce: 0.2 },
     drip: { base: 0.035, perForce: 0.11 },
