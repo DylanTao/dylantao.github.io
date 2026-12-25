@@ -2,8 +2,8 @@
 // section, the current one longer and brighter. When the pointer comes near or a link takes focus,
 // the dashes become the section titles (CSS: _sass/_chapter-rail.scss). Where there is no margin
 // (under 1280 px), the reading page borrows the space beside the orange in the top bar. The book
-// keeps its own compact control, independent of page scroll. Short paper stories keep
-// their links together below the opening when there is no space in the margin.
+// keeps its own compact control, independent of page scroll. Paper stories label the sections
+// in the left margin or below the opening when there is no space in the margin.
 //
 // It takes a list of sections and something to watch, so other long pages (the portfolio book
 // planned for later) can use it:
@@ -183,6 +183,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     nowTitle.textContent = sections[shown].title;
     position.textContent = `${shown + 1}/${sections.length}`;
     nav.dataset.current = String(index);
+    if (paperOpening) nav.style.setProperty("--chapter-current", String(shown));
   };
 
   const update = () => {
@@ -201,7 +202,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     const firstTop = sections[0].target.getBoundingClientRect().top;
     const line = atEnd ? vh * 0.9 : threshold;
     // Headings are in document order. Stop at the first unread one, before changing the DOM.
-    let index = firstTop <= line ? 0 : -1;
+    let index = paperOpening || firstTop <= line ? 0 : -1;
     while (index >= 0 && index + 1 < sections.length && sections[index + 1].target.getBoundingClientRect().top <= line) index++;
     setCurrent(index);
 
@@ -220,9 +221,8 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
 
     // Both forms wait until the first section comes up the screen, so neither sits beside or over the
     // opening (a project's hero and its sticky figure, a post's title block), and leave with the body.
-    // A post's margin rail (data-chapter-early) shows from the top: the margin beside a title block is
-    // empty, so the first screen gets its map (December 8, 2026).
-    const early = nav.dataset.chapterEarly === "true" && !compact.matches;
+    // Paper stories and posts with data-chapter-early have room for a map from the first screen.
+    const early = !compact.matches && (paperOpening || nav.dataset.chapterEarly === "true");
     const visible = compact.matches ? firstTop < vh * 0.6 && box.bottom > vh * 0.5 : (early || firstTop < vh * 0.85) && box.bottom > vh * 0.4;
     const shown = String(visible || held);
     if (nav.dataset.visible !== shown) nav.dataset.visible = shown;
@@ -270,8 +270,11 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
       const target = sections[index].target;
       const wasCompact = compact.matches;
       setOpen(false);
-      if (!inline()) setCurrent(index);
-      target.scrollIntoView({ behavior: motionIsStill() ? "auto" : "smooth", block: "start" });
+      // Follow the headings during a smooth jump. Setting the paper marker to the destination
+      // up front would send it back to the starting row on the very next scroll event.
+      if (!paperOpening) setCurrent(index);
+      const still = paperOpening ? "instant" : "auto";
+      target.scrollIntoView({ behavior: motionIsStill() ? still : "smooth", block: "start" });
       if (window.SiteMotion?.markAnchorArrival) window.SiteMotion.markAnchorArrival(target, { focus: true });
       else {
         if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
