@@ -36,6 +36,28 @@ export function cameraAttentionTarget(x, y, camera, origin, headRotation) {
   };
 }
 
+// Pick the gesture once, when a visitor gets the figure's attention. The same
+// camera ray and eye limits apply in every world. Timings are seconds, turns are
+// a share of the requested yaw, and pitch and tilt are in radians.
+function greeting(look) {
+  switch (look) {
+    case "cosmic": // Dip, then look up on the second beat.
+      return { rise: 0.2, release: 0.85, tail: 0.63, turn: 0.53, pitch: 0.055, tilt: 0.043, rate: 11, nod: true };
+    case "field-guide": // Tip the head toward the find.
+      return { rise: 0.5, release: 1.5, tail: 0.97, turn: 0.34, pitch: -0.024, tilt: -0.095, rate: 6 };
+    case "silkscreen": // One level turn, held in register.
+      return { rise: 0.33, release: 1.28, tail: 0.64, turn: 0.56, pitch: 0, tilt: 0, rate: 8 };
+    case "pencil": // A sidelong glance under a lowered chin.
+      return { rise: 0.58, release: 1.1, tail: 1.25, turn: 0.12, pitch: -0.066, tilt: 0.02, rate: 5 };
+    case "paint": // Let the neck follow in a slow arc.
+      return { rise: 0.78, release: 1.45, tail: 1.05, turn: 0.4, pitch: 0.022, tilt: 0.083, rate: 4 };
+    case "thermal": // A quick lift that takes longer to cool.
+      return { rise: 0.26, release: 0.68, tail: 1.85, turn: 0.46, pitch: 0.065, tilt: -0.028, rate: 8 };
+    default:
+      return null;
+  }
+}
+
 // A local authored attention score, not person detection. Eyes acknowledge an
 // invitation before the head; a short hold and habituation protect the routine.
 export function createCharacterMotion(seed = 0) {
@@ -48,13 +70,14 @@ export function createCharacterMotion(seed = 0) {
     eyeX = 0,
     eyeY = 0,
     headX = 0,
-    headY = 0;
+    headY = 0,
+    headZ = 0;
   let pose = { blink: [0, 0], eye: [0, 0], head: [0, 0, 0], breath: 0, phase: "routine", seconds: 0 };
   return {
     canNotice: () => time >= cooldown && !episode,
-    notice(x, y) {
+    notice(x, y, look) {
       if (time < cooldown || episode || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-      episode = { start: time, x: clamp(x, -1, 1) * gazeRange[0], y: clamp(y, -1, 1) * gazeRange[1] };
+      episode = { start: time, x: clamp(x, -1, 1) * gazeRange[0], y: clamp(y, -1, 1) * gazeRange[1], gesture: greeting(look) };
       cooldown = time + 8.5 + (seed % 3) * 0.9;
       // An occasional blink bridges an intentional change of attention.
       if (blinkCount % 2 === 0) nextBlink = Math.min(nextBlink, time + 0.1);
@@ -63,7 +86,7 @@ export function createCharacterMotion(seed = 0) {
     advance(delta, { active = true, clip = "idle" } = {}) {
       if (!active) {
         episode = null;
-        eyeX = eyeY = headX = headY = 0;
+        eyeX = eyeY = headX = headY = headZ = 0;
         blinkStart = -10;
         nextBlink = time + 3.2;
         pose = { blink: clip === "sleep" ? [1, 1] : [0, 0], eye: [0, 0], head: [0, 0, 0], breath: 0, phase: "still", seconds: time };
@@ -83,20 +106,37 @@ export function createCharacterMotion(seed = 0) {
       const headLocked = protectedPose || faceContactClip(clip);
       if (protectedPose) {
         episode = null;
-        eyeX = eyeY = headX = headY = 0;
+        eyeX = eyeY = headX = headY = headZ = 0;
       }
       const ageAttention = episode ? time - episode.start : -1;
-      const hold = ageAttention < 0 ? 0 : ageAttention < 1.35 ? smooth(ageAttention / 0.15) : 1 - smooth((ageAttention - 1.35) / 1.1);
+      const cue = episode?.gesture;
+      const release = cue?.release ?? 1.35;
+      const hold =
+        ageAttention < 0
+          ? 0
+          : ageAttention < release
+            ? smooth(ageAttention / 0.15)
+            : 1 - smooth((ageAttention - release) / (cue ? cue.tail - 0.15 : 1.1));
       const headHold =
-        ageAttention < 0.15 ? 0 : ageAttention < 1.35 ? smooth((ageAttention - 0.15) / 0.48) : 1 - smooth((ageAttention - 1.35) / 1.25);
+        ageAttention < 0.15
+          ? 0
+          : ageAttention < release
+            ? smooth((ageAttention - 0.15) / (cue?.rise ?? 0.48))
+            : 1 - smooth((ageAttention - release) / (cue?.tail ?? 1.25));
       const targetX = protectedPose ? 0 : (episode?.x || 0) * hold;
       const targetY = protectedPose ? 0 : (episode?.y || 0) * hold;
       eyeX += (targetX - eyeX) * (1 - Math.exp(-dt * 22));
       eyeY += (targetY - eyeY) * (1 - Math.exp(-dt * 22));
-      if (headLocked) headX = headY = 0;
+      if (headLocked) headX = headY = headZ = 0;
       else {
-        headX += ((episode?.x || 0) * headHold * 0.42 - headX) * (1 - Math.exp(-dt * 5));
-        headY += ((episode?.y || 0) * headHold * 0.3 - headY) * (1 - Math.exp(-dt * 5));
+        const follow = 1 - Math.exp(-dt * (cue?.rate ?? 5));
+        headX += ((episode?.x || 0) * headHold * (cue?.turn ?? 0.42) - headX) * follow;
+        // Keep enough of the eyes' vertical range in reserve to meet a high or low invitation.
+        const pitch = cue?.nod ? cue.pitch * (2 * smooth((ageAttention - 0.32) / 0.2) - 1) : cue?.pitch;
+        const lift = cue ? clamp(pitch, episode.y * 0.7 - gazeRange[1], episode.y * 0.7 + gazeRange[1]) : 0;
+        headY += ((episode?.y || 0) * headHold * 0.3 + lift * headHold - headY) * follow;
+        const tilt = cue ? cue.tilt * clamp(episode.x / 0.1, -1, 1) : 0;
+        headZ += (tilt * headHold - headZ) * follow;
       }
       if (ageAttention > 2.65) episode = null;
       // Submillimeter breath and a slight neck settle add overlap without
@@ -104,10 +144,10 @@ export function createCharacterMotion(seed = 0) {
       const breath = headLocked ? 0 : Math.sin((time * Math.PI * 2) / 4.7 + seed * 0.31);
       pose = {
         blink: clip === "sleep" ? [1, 1] : [blink, Math.max(blinkCurve(age - 0.012), blinkCount % 4 === 0 ? blinkCurve(age - 0.352) * 0.88 : 0)],
-        eye: [eyeX - headX, eyeY - headY],
-        head: [headX, headY + breath * 0.006, headLocked ? 0 : Math.sin(time * 0.61) * 0.003],
+        eye: [eyeX - headX, clamp(eyeY - headY, -gazeRange[1], gazeRange[1])],
+        head: [headX, headY + breath * 0.006, headLocked ? 0 : headZ + Math.sin(time * 0.61) * 0.003],
         breath: breath * 0.00065,
-        phase: protectedPose ? "routine" : episode ? (ageAttention < 0.25 ? "glance" : ageAttention < 1.35 ? "acknowledge" : "return") : "routine",
+        phase: protectedPose ? "routine" : episode ? (ageAttention < 0.25 ? "glance" : ageAttention < release ? "acknowledge" : "return") : "routine",
         seconds: time,
       };
       return pose;
@@ -144,9 +184,9 @@ export function createCharacterPerformance(actor, avatarId = "") {
     opticalRotation = new THREE.Quaternion(),
     eyePosition = new THREE.Vector3();
   return {
-    notice(x, y, camera) {
+    notice(x, y, camera, look) {
       if (!canAttend || !motion.canNotice()) return false;
-      if (!camera) return motion.notice(x, y);
+      if (!camera) return motion.notice(x, y, look);
       if (!head || !eyes.length) return false;
       actor.updateWorldMatrix(true, true);
       origin.set(0, 0, 0);
@@ -158,7 +198,7 @@ export function createCharacterPerformance(actor, avatarId = "") {
       else opticalRotation.identity();
       opticalRotation.multiply(applied ? head.rotation : head.bone.quaternion);
       attentionTarget = cameraAttentionTarget(x, y, camera, origin, opticalRotation);
-      return attentionTarget ? motion.notice(...attentionTarget.angles.map((v, i) => v / gazeRange[i])) : false;
+      return attentionTarget ? motion.notice(...attentionTarget.angles.map((v, i) => v / gazeRange[i]), look) : false;
     },
     restore() {
       if (!applied) return;
