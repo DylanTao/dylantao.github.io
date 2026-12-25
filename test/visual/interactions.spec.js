@@ -1618,6 +1618,27 @@ test("inline code uses compact normal-weight typography", async ({ page }) => {
   expect(inlineCodeStyle.fontWeight).toBeLessThanOrEqual(400);
 });
 
+test("Crafts keeps a nested project in view on Back", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.goto(publicRouteUrl("/projects/"), { waitUntil: "domcontentloaded" });
+  await page.locator(".craft-skip").click();
+  const shelves = page.getByRole("navigation", { name: "Browse fun projects" });
+  const summary = shelves.locator("summary").filter({ hasText: "Interfaces" });
+  // Wait for the trip down the page before tapping. WebKit cancels a tap during a swipe.
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  await summary.click();
+  const link = shelves.locator('a[href$="/projects/p/"]');
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(publicRouteUrl("/projects/p/"));
+  await page.goBack({ waitUntil: "commit" });
+  await expect(page).toHaveURL(publicRouteUrl("/projects/#fun"));
+  await expect(shelves.locator("details[open]")).toHaveCount(1);
+  await expect(link).toBeInViewport({ ratio: 0.8 });
+  expect(errors).toEqual([]);
+});
+
 test("project cards hover with upward lift animation", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "hover-specific assertion is desktop-only");
 

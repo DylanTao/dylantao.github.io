@@ -598,6 +598,143 @@ html.glass-motion {
  * Decks: a parent project and the cards inside it (assets/js/project-decks.mjs)
  * ------------------------------------------------------------------------- */
 
+// The two illustrated lists are also available with scripts off.
+.projects .project-category-heading:has(.craft-skip) {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.projects .craft-skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--type-compact);
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+}
+
+.projects .project-category-link {
+  scroll-margin-top: 1rem;
+}
+
+.craft-shelves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: 0 clamp(1.6rem, 5vw, 5rem);
+  margin-bottom: 1.8rem;
+}
+
+.craft-shelf {
+  border-bottom: 1px solid var(--global-divider-color);
+  summary {
+    display: grid;
+    grid-template-columns: clamp(4.5rem, 10vw, 7.5rem) 1fr 1.5rem;
+    gap: clamp(0.8rem, 2vw, 1.5rem);
+    align-items: center;
+    padding: 0.8rem 0.45rem 0.9rem 0;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    strong,
+    strong + span {
+      display: block;
+    }
+    strong {
+      font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+      font-weight: 600;
+    }
+    strong + span {
+      font-size: var(--type-compact);
+      color: var(--global-text-color-light);
+    }
+    &:hover strong,
+    &:focus-visible strong {
+      color: var(--global-theme-color);
+    }
+  }
+  :is(summary, a):focus-visible {
+    outline: var(--md-lite-focus-ring);
+    outline-offset: 2px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    color: var(--global-text-color);
+  }
+  .craft-ground {
+    fill: var(--global-bg-color);
+  }
+  .craft-wash {
+    fill: color-mix(in srgb, var(--global-theme-color) 23%, var(--global-bg-color));
+    stroke: var(--global-theme-color);
+  }
+  .craft-tide {
+    stroke: var(--global-theme-color);
+  }
+  .craft-cross {
+    display: grid;
+    place-items: center;
+    color: var(--global-theme-color);
+    &::before,
+    &::after {
+      content: "";
+      grid-area: 1 / 1;
+      background: currentColor;
+      width: 1rem;
+      height: 2px;
+    }
+    &::after {
+      transform: rotate(90deg);
+    }
+  }
+  &[open] .craft-cross::after {
+    transform: none;
+  }
+  ul {
+    padding: 0 0 0.6rem;
+    margin: 0;
+    list-style: none;
+  }
+  li {
+    margin: 0;
+  }
+  li + li {
+    border-top: 1px solid var(--global-divider-color);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    padding: 0.55rem 0.6rem 0.55rem 0;
+    line-height: 1.4;
+    text-underline-offset: 0.22em;
+    &::after {
+      content: "→" / "";
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .craft-cross::after,
+    .craft-pointer,
+    .craft-tide {
+      transition: transform 220ms ease-out;
+    }
+    summary:hover,
+    summary:focus-visible {
+      .craft-pointer {
+        transform: translate(-3px, -3px);
+      }
+      .craft-tide {
+        transform: translate(3px, -2px);
+      }
+    }
+  }
+}
+
 .projects .project-deck {
   // The stack (2026-12-09). Sirui could barely see the cards under a deck, and nothing showed they were a stack
   // when he opened one. Two sheets now sit under the face, each one step down and to the right, with an edge

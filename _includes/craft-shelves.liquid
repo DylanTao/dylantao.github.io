@@ -1,0 +1,63 @@
+{% comment %}
+  The decks show how the site grew. These lists give every piece one direct route, including
+  projects nested inside the lab. Use project.url for custom permalinks such as /projects/p/.
+{% endcomment %}
+{% assign playful = site.projects | where: 'category', 'fun' | sort: 'title' %}
+<nav class="craft-shelves" aria-label="Browse fun projects">
+  {% assign shelves = 'Worlds,Interfaces' | split: ',' %}
+  {% for label in shelves %}
+    {% assign count = 0 %}
+    {% capture links %}
+      {% for item in playful %}
+        {% assign shelf = 'Interfaces' %}
+        {% if page.worlds contains item.slug %}{% assign shelf = 'Worlds' %}{% endif %}
+        {% if shelf == label %}
+          {% assign count = count | plus: 1 %}
+          <li><a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></li>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+    <details class="craft-shelf">
+      <summary>
+        <svg
+          viewBox="0 0 108 82"
+          width="108"
+          height="82"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          {% if label == 'Worlds' %}
+            <circle class="craft-wash" cx="72" cy="27" r="18"/>
+            <path d="M3 54h25m47 0h29M5 61h12m62 0h17M60 68h22M34 75h30" opacity=".55"/>
+            <path class="craft-ground" d="M7 55q7-8 21-11l9-14 17 6 11 5 11 17-17 8-32 1-15-4z"/>
+            <path d="m19 62 13-14 11-2-7 12m25-12 6 11-8 4m-13 9 12-1M80 12l5-2q4 0 6 3l5-4 6-1"/>
+            <path class="craft-ground" d="M29 41V24l18-6 18 7v22L47 42z"/>
+            <path class="craft-wash" d="m20 25 27-13 27 12-9 3-18-7-18 6z"/>
+            <path d="M47 21v21m-11-2v-8l6-1v10m11-10 7 2v6l-7-2z"/>
+            <path class="craft-tide" d="M3 66q15 6 27 4t23-4q12-2 22 0t25-1"/>
+          {% else %}
+            <rect class="craft-wash" x="24" y="8" width="74" height="49" rx="6"/>
+            <rect class="craft-ground" x="10" y="19" width="74" height="48" rx="5"/>
+            <path d="M10 30h74m-65-5h.2m6 0h.2m6 0h.2" stroke-width="2.4"/>
+            <path d="M20 43h52M20 55h35"/>
+            <circle class="craft-wash" cx="34" cy="43" r="5"/>
+            <circle class="craft-wash" cx="50" cy="55" r="5"/>
+            <path class="craft-ground craft-pointer" d="M63 49l31 11-12 4 6 10-6 3-6-10-7 9z"/>
+            <path class="craft-tide" d="m58 46-4-3m12 1 2-4m-7 2-1-5"/>
+          {% endif %}
+        </svg>
+        <span
+          ><strong>{{ label }}</strong><span>{{ count }} projects</span></span
+        >
+        <span class="craft-cross" aria-hidden="true"></span>
+      </summary>
+      <ul>
+        {{ links }}
+      </ul>
+    </details>
+  {% endfor %}
+</nav>

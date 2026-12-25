@@ -916,6 +916,11 @@ html[data-art-style="paint"] {
     repeating-linear-gradient(104deg, color-mix(in srgb, currentColor 3%, transparent) 0 2px, transparent 2px 11px),
     repeating-linear-gradient(97deg, color-mix(in srgb, currentColor 2.5%, transparent) 0 4px, transparent 4px 17px);
   --glass-radius: 0.6rem;
+
+  // The light strip in the loading drawing can cross the song title.
+  &[data-theme="dark"] .theme-menu[popover][data-glass-over="paper"] {
+    --glass-strength: max(var(--glass-clear), 64%);
+  }
 }
 
 // Afterglow: the instrument's screen, a smoked glass in a thin bezel with faint scan lines.

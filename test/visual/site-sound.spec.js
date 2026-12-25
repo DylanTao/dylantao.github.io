@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { PNG } = require("pngjs");
 const { preparePage, collectRuntimeErrors } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock } = require("./scene-clock");
@@ -25,6 +26,48 @@ async function openPanel(page) {
   if (await control.count()) return control.first();
   await page.locator("[data-theme-toggle]:visible").first().click();
   return page.locator("[data-sound-toggle]:visible").first();
+}
+
+for (const hour of ["noon", "evening"]) {
+  test(`Graphite keeps the volume percentage legible over the phone homepage at ${hour}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-390", "A bright button sits under the number at this width.");
+    const errors = collectRuntimeErrors(page);
+    const luminance = ([r, g, b]) => {
+      const linear = (n) => (n <= 10 ? n / 3294.6 : ((n / 255 + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    };
+    // Keep the blur and the page behind the panel. Only hide the glyphs while sampling the glass.
+    await preparePage(page, hour);
+    await page.goto(publicRouteUrl("/?look=pencil"), { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
+    await expect(page.locator("html")).toHaveAttribute("data-theme-mode", hour);
+    await openPanel(page);
+    const menu = page.locator("[data-theme-menu]:visible").first();
+    await expect(menu).toHaveAttribute("data-glass-over", "paper");
+    const number = menu.locator("[data-volume-number]");
+    await expect(number).toHaveText(/\d+%/);
+    const pixels = PNG.sync.read(
+      await number.screenshot({
+        animations: "disabled",
+        style: "[data-volume-number] { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
+      })
+    );
+    const ink = luminance(
+      await number.evaluate((n) =>
+        getComputedStyle(n)
+          .color.match(/[\d.]+/g)
+          .map(Number)
+      )
+    );
+    let lowest = Infinity;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const paper = luminance(pixels.data.subarray(i, i + 3));
+      lowest = Math.min(lowest, (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05));
+    }
+    expect(lowest, hour).toBeGreaterThanOrEqual(4.5);
+    expect(errors).toEqual([]);
+  });
 }
 
 test("site sound: a failed idle FX download leaves the first real gesture available", async ({ page }, testInfo) => {

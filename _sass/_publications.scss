@@ -2397,7 +2397,8 @@ a.publication-lens-chip-venue:focus-visible {
   }
 }
 
-a.paper-sketch:is(:hover, :focus-visible) .paper-tint {
+a.paper-sketch:hover .paper-tint,
+a.paper-sketch:focus-visible .paper-tint {
   fill: color-mix(in srgb, var(--global-theme-color) 42%, var(--global-bg-color));
 }
 

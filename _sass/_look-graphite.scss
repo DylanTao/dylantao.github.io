@@ -793,8 +793,16 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
     --look-edge-control: #{ruled(var(--graphite-edge))};
     --look-chosen-fill: #{hatch($graphite, 0.42)};
   }
+  // A white button can show through the Volume row on a narrow screen.
+  // Keep the solid sheet when reduced transparency or higher contrast is set.
+  &[data-theme="dark"] .theme-menu[popover][data-glass-over="paper"] {
+    --glass-strength: max(var(--glass-clear), 68%);
+  }
   .theme-menu .coastal-volume-value {
     color: var(--graphite-quiet);
+  }
+  .theme-menu[popover] [data-volume-number] {
+    color: var(--glass-ink);
   }
   .theme-menu .theme-option {
     color: var(--graphite-body);

@@ -1807,6 +1807,23 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   await attachScreenshot(page, testInfo, `${route.id}-${theme}-${testInfo.project.name}`, { fullPage: false });
 
   if (route.id === "projects-index") {
+    const shelves = page.getByRole("navigation", { name: "Browse fun projects" });
+    await expect(page.locator(".craft-skip")).toHaveAttribute("href", "#fun");
+    const shortcuts = await shelves.locator("li a").evaluateAll((links) => links.map((link) => link.href));
+    const expected = ALL_SITEWIDE_ROUTES.filter((item) => FUN_PROJECT_ROUTE_IDS.has(item.id)).map((item) => publicRouteUrl(item.path));
+    expect(shortcuts.sort()).toEqual(expected.sort());
+    for (const [name, slug] of [
+      ["Worlds", "la-jolla"],
+      ["Interfaces", "p"],
+    ]) {
+      const summary = shelves.locator("summary").filter({ hasText: name });
+      await summary.press("Enter");
+      const link = shelves.locator('a[href$="/projects/' + slug + '/"]');
+      await expect(link).toBeVisible();
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await summary.press("Space");
+      await expect(link).toBeHidden();
+    }
     const edition = page.locator('.projects a[href$="/projects/house-in-the-cliff/portfolio/"]');
     await expect(edition).toHaveCount(1);
     await expect(page.locator(".project-category-heading").locator(edition)).toHaveCount(0);

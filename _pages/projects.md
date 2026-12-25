@@ -10,6 +10,7 @@ panel_wide: true
 display_categories: [research, fun]
 horizontal: false
 project_cards_interactive: true
+worlds: [la-jolla, house-in-the-cliff, homepage-desk-scene, graphics-lab, graphics-performance, light-paths, not-a-good-driver]
 cinematic: true
 ---
 
@@ -24,12 +25,16 @@ cinematic: true
     <a class="project-category-link" id="{{ category }}" href=".#{{ category }}">
       <h2 class="category">{{ category_label }}</h2>
     </a>
+    {% if category == 'research' and page.display_categories contains 'fun' and page.project_cards_interactive %}
+    <a class="craft-skip" href="#fun">Worlds &amp; interfaces <span aria-hidden="true">&nbsp;↓</span></a>
+    {% endif %}
   </div>
   {% comment %} A project with a parent (Light Paths in the Graphics Lab) is listed on its parent's page, not here. {% endcomment %}
   {% assign categorized_projects = site.projects | where: "category", category | where_exp: "project", "project.parent == nil" %}
   {% assign sorted_projects = categorized_projects | sort: "importance" %}
   <!-- Generate cards for each project -->
   {% if category == 'fun' and page.project_cards_interactive %}
+  {% include craft-shelves.liquid %}
   {% assign site_experiments = categorized_projects | where: "site_experiment", true | sort: "debut_date" | reverse %}
   {% assign other_fun_projects = categorized_projects | where_exp: "project", "project.site_experiment != true" | sort: "importance" %}
   {% comment %}
@@ -55,7 +60,6 @@ cinematic: true
     {% endif %}
   >
     <div class="site-experiment-index-heading">
-      <p class="project-case-kicker">A CHRONOLOGICAL DESIGN RECORD</p>
       <h3 id="site-experiments-title">Site experiments</h3>
       <p>
         My homepage began as a paper desk. Open the website redesign to follow it into the house, the graphics experiments and the things you can play with.
@@ -73,6 +77,17 @@ cinematic: true
       // A shared #deck/<slug> link opens its level before the first paint, and so does the default deck on a wide
       // screen; project-decks.mjs takes over from here.
       (function () {
+        // Restore the lists before the browser restores the scroll position on Back.
+        var shelves = Array.from(document.querySelectorAll('.craft-shelf'));
+        var saved = history.state && history.state.craftShelves;
+        shelves.forEach(function (shelf, index) {
+          if (saved && saved[index]) shelf.open = true;
+          shelf.addEventListener('toggle', function () {
+            var open = shelves.map(function (item) { return item.open; });
+            history.replaceState(Object.assign({}, history.state, { craftShelves: open }), '');
+          });
+        });
+
         var match = /^#deck\/([a-z0-9-]+)$/.exec(window.location.hash);
         var stage = document.querySelector('[data-project-deck-stage]');
         var fallback = stage && stage.getAttribute('data-project-deck-default');
@@ -101,6 +116,7 @@ cinematic: true
         document.documentElement.setAttribute('data-project-deck-scrolled', '');
       })();
     </script>
+
   </section>
   {% if other_fun_projects.size > 0 %}
   <section class="project-subsection" aria-labelledby="other-fun-projects-title">
