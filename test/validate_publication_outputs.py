@@ -5,6 +5,7 @@ from hashlib import sha256
 from datetime import date
 import json
 import re
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -482,6 +483,14 @@ def validate(site_dir: Path) -> None:
             raise AssertionError(f"{slug} citation title or PDF URL drifted from the catalog")
         if slug in LOCAL_PAPERS:
             date_string, width, height = LOCAL_PAPERS[slug]
+            guide = paper["why_cite"]
+            project = next(item for item in projects if item["slug"] == slug)
+            if project.get("publication_key") != paper["key"] or project.get("citation_guide") != paper["links"]["markdown"]:
+                raise AssertionError(f"{slug} craft record must point to its own publication guide")
+            for field in ("example", "locator"):
+                value = guide.get(field)
+                if not value or value not in unescape(ai_html) or value not in llms_full:
+                    raise AssertionError(f"{slug} citation {field} must match across the AI profile, full text and JSON")
             if citation_page_signals.meta.get("citation_publication_date") != [date_string]:
                 raise AssertionError(f"{slug} must retain its precise publication date")
             _, alias = parse_html(site_dir / "publications" / slug / "index.html")

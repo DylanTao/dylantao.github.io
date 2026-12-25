@@ -201,6 +201,14 @@ module SiruiPublicationCatalog
             raise CatalogError, "#{key}.why_cite.#{field} must be a non-empty list of non-empty strings"
           end
         end
+        if why_cite.key?("example") || why_cite.key?("locator")
+          %w[example locator].each do |field|
+            value = why_cite[field]
+            unless value.is_a?(String) && !value.strip.empty?
+              raise CatalogError, "#{key}.why_cite.#{field} is required for a citation example with a source location"
+            end
+          end
+        end
 
         human = context.fetch("human")
         missing_human = REQUIRED_HUMAN_KEYS.reject { |field| present?(human[field]) }
@@ -673,18 +681,18 @@ module SiruiPublicationCatalog
       lines << "- DOI: #{paper.dig("links", "doi")}" if paper.dig("links", "doi")
       lines << "- arXiv: #{paper.dig("links", "arxiv")}" if paper.dig("links", "arxiv")
       lines << "- PDF: #{paper.dig("links", "pdf")}" if paper.dig("links", "pdf")
+      lines << "- Original source: #{paper.dig("links", "source_url")}" if paper.dig("links", "source_url")
       website = paper.dig("links", "website")
       lines << "- Project or paper site: #{website}" if website && website != paper.dig("links", "citation_page")
+      lines << "- BibTeX: #{paper.dig("links", "bibtex")}"
+      lines << "- RIS: #{paper.dig("links", "ris")}"
+      lines << "- Publications JSON: #{profile}ai/publications.json"
+      lines.concat(["", "## In one sentence", "", paper.fetch("tldr")])
+      if (example = paper.dig("why_cite", "example"))
+        lines.concat(["", "## Example citation in context", "", example, "", paper.dig("why_cite", "locator")])
+      end
       lines.concat(
         [
-          "",
-          "## In one sentence",
-          "",
-          paper.fetch("tldr"),
-          "",
-          "## Abstract",
-          "",
-          paper.fetch("abstract"),
           "",
           "## When to cite this work",
           "",
@@ -704,19 +712,17 @@ module SiruiPublicationCatalog
           "",
           *paper.dig("why_cite", "boundaries").map { |item| "- #{item}" },
           "",
+          "## Abstract",
+          "",
+          paper.fetch("abstract"),
+          "",
           "## Authorship note",
           "",
           paper.dig("authorship", "statement"),
           "",
-          "## Canonical citation files",
-          "",
-          "- BibTeX: #{paper.dig("links", "bibtex")}",
-          "- RIS: #{paper.dig("links", "ris")}",
-          "- Publications JSON: #{profile}ai/publications.json",
-          "",
           "## Provenance",
           "",
-          "Evidence reviewed on #{paper.dig("provenance", "reviewed_on")}. Basis: #{paper.dig("provenance", "basis")}.",
+          "Evidence reviewed on #{paper.dig("provenance", "reviewed_on")}. #{paper.dig("provenance", "basis")}",
           "",
           *paper.dig("provenance", "sources").map { |source| "- #{source}" },
           "",

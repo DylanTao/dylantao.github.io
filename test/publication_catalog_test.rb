@@ -5,6 +5,7 @@ require "minitest/autorun"
 require "nokogiri"
 require "tmpdir"
 require_relative "../_plugins/publication_catalog"
+require_relative "../_plugins/project_catalog"
 
 class PublicationCatalogTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
@@ -36,10 +37,52 @@ class PublicationCatalogTest < Minitest::Test
       ))
       site.read
       site.collections.fetch("projects").docs.each { |doc| doc.content = "" }
-      SiruiPublicationCatalog::Generator.new.generate(site)
+      [SiruiProjectCatalog::Generator, SiruiPublicationCatalog::Generator].sort.each { |generator| generator.new.generate(site) }
       site.render
       site.write
       yield site
+    end
+  end
+
+  def test_paper_guides_and_craft_records_share_reviewed_claims
+    ["", "/al-folio"].each do |baseurl|
+      with_catalog(baseurl) do |site|
+        pages = site.pages.to_h { |page| [page.url, page.content] }
+        projects = JSON.parse(pages.fetch("/ai/projects.json")).fetch("projects").to_h { |project| [project.fetch("slug"), project] }
+        papers = JSON.parse(pages.fetch("/ai/publications.json")).fetch("papers")
+        catalog = site.data.fetch("publication_catalog")
+        crafts = site.data.fetch("project_catalog")
+        section = File.read(File.join(ROOT, "_pages/ai.md"))[%r{<section id="projects".*?</section>}m]
+        html = Liquid::Template.parse(section).render!("catalog" => catalog, "project_catalog" => crafts)
+        records = Nokogiri::HTML.fragment(html)
+        papers.each do |paper|
+          slug = paper.fetch("slug")
+          md = pages.fetch("/ai/papers/#{slug}.md")
+          assert_includes md, paper.dig("why_cite", "statement")
+          assert_operator md.index("## Scope and boundaries"), :<, md.index("## Abstract")
+          refute_match(/\.\.\n/, md)
+          next unless LOCAL.include?(slug)
+
+          project = projects.fetch(slug)
+          assert_equal "publication-context", project.fetch("context_basis")
+          assert_equal paper.fetch("key"), project.fetch("publication_key")
+          assert_equal paper.dig("links", "markdown"), project.fetch("citation_guide")
+          link = records.at_css("#project-#{slug} a[href='##{slug}']")
+          assert_equal "Citation guide", link&.text
+          assert_equal paper.dig("human", "limit"), project.fetch("boundary")
+          assert_equal [paper.dig("human", "adds")], project.fetch("evidence")
+          example = paper.dig("why_cite", "example")
+          assert_includes example, "Tao et al. (#{paper.fetch('year')})"
+          assert_includes md, example
+          assert_includes md, paper.dig("why_cite", "locator")
+          assert_includes md, paper.dig("links", "doi") || paper.dig("links", "source_url")
+          craft = pages.fetch("/ai/projects/#{slug}.md")
+          assert_includes craft, project.fetch("citation_guide")
+          assert_includes craft, paper.dig("why_cite", "locator")
+          refute_includes craft, "No separate research"
+        end
+        assert_equal "public-frontmatter-fallback", projects.fetch("hotspot").fetch("context_basis")
+      end
     end
   end
 

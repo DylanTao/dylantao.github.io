@@ -44,7 +44,7 @@ Public example: {{ mode.link_label }} — {{ mode.link_url | absolute_url }}
 {% endfor %}
 ## Crafts
 
-Crafts is the site's section for projects; each entry below is one project. Base project records are derived from public project front matter. Website Revamp and Build Rhythm carry deliberately reviewed question, evidence, boundary, and reproduction fields; other entries declare their conservative fallback basis.
+{{ project_catalog.source_note }}
 
 {% for project in project_catalog.projects %}
 ### {{ project.title }}
@@ -53,6 +53,9 @@ Crafts is the site's section for projects; each entry below is one project. Base
 - Human page: {{ project.human_url }}
 - Machine-readable project context: {{ project.machine_url }}
 - Context basis: {{ project.context_basis }}
+{% if project.citation_guide -%}
+- Paper and citation guide: {{ project.citation_guide }}
+{% endif %}
 
 {{ project.summary }}
 
@@ -70,7 +73,7 @@ Crafts is the site's section for projects; each entry below is one project. Base
 
 {{ project.boundary }}
 
-#### Reproduction
+#### {% if project.citation_guide %}Where to check{% else %}Reproduction{% endif %}
 
 {% for item in project.reproduction -%}
 - {{ item }}
@@ -104,12 +107,23 @@ Bibliographic facts are derived from `_bibliography/papers.bib`. Interpretation 
 {% endif -%}
 {% if paper.links.pdf -%}
 - PDF: {{ paper.links.pdf }}
+{% endif -%}
+{% if paper.links.source_url -%}
+- Original source: {{ paper.links.source_url }}
 {% endif %}
 
 #### In one sentence
 
 {{ paper.tldr }}
 
+{% if paper.why_cite.example -%}
+#### Example citation in context
+
+{{ paper.why_cite.example }}
+
+{{ paper.why_cite.locator }}
+
+{% endif -%}
 #### When to cite this work
 
 {{ paper.why_cite.statement }}

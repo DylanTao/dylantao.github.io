@@ -120,7 +120,7 @@ sitemap: true
   <p class="ai-section-label">03 · Crafts</p>
   <h2>Artifact context and design boundaries</h2>
   <p class="ai-section-lede">
-    Every public project has a stable machine record. Website Revamp and Build Rhythm include deliberately reviewed question, evidence, boundary, and reproduction fields; the others use conservative public-frontmatter fallbacks rather than inferred claims.
+    Each project has a Markdown record. Paper projects link to a citation guide with evidence and limits. Other records use reviewed project notes or public project metadata.
   </p>
 
   <div class="ai-project-list">
@@ -139,7 +139,7 @@ sitemap: true
           </div>
           <div><dt>Boundary</dt><dd>{{ project.boundary }}</dd></div>
           <div>
-            <dt>Reproduction</dt>
+            <dt>{% if project.citation_guide %}Where to check{% else %}Reproduction{% endif %}</dt>
             <dd><ul>{% for item in project.reproduction %}<li>{{ item }}</li>{% endfor %}</ul></dd>
           </div>
           <div>
@@ -147,9 +147,16 @@ sitemap: true
             <dd class="ai-paper-links">
               <a href="{{ project.human_path }}">Human project page</a>
               <a href="{{ project.machine_path }}">Machine-readable Markdown</a>
-              {% for source_url in project.source_urls %}
-                {% unless source_url == project.human_url %}<a href="{{ source_url }}">Source {{ forloop.index }}</a>{% endunless %}
-              {% endfor %}
+              {% if project.citation_guide %}
+                {% assign article = catalog.by_key[project.publication_key] %}
+                <a href="#{{ article.slug }}">Citation guide</a>
+                {% if article.links.arxiv %}<a href="{{ article.links.arxiv }}">arXiv</a>{% elsif article.links.source_url %}<a href="{{ article.links.source_url }}">Original paper</a>{% endif %}
+                {% if article.links.code %}<a href="{{ article.links.code }}">Code</a>{% endif %}
+              {% else %}
+                {% for source_url in project.source_urls %}
+                  {% unless source_url == project.human_url %}<a href="{{ source_url }}">Source {{ forloop.index }}</a>{% endunless %}
+                {% endfor %}
+              {% endif %}
             </dd>
           </div>
         </dl>
@@ -162,7 +169,7 @@ sitemap: true
   <p class="ai-section-label">04 · Publications</p>
   <h2>Precise citation guidance</h2>
   <p class="ai-section-lede">
-    Bibliographic facts below come from the site's BibTeX file. The interpretation records explicit fit, evidence, and scope; it does not replace reading the paper.
+    Each guide pairs the paper’s contribution with the evidence for it and the limits of that evidence. The citation files come from the site’s bibliography.
   </p>
 
   <div class="ai-paper-list">
@@ -180,6 +187,25 @@ sitemap: true
           <div>
             <dt>In one sentence</dt>
             <dd>{{ paper.tldr }}</dd>
+          </div>
+          {% if paper.why_cite.example %}
+            <div>
+              <dt>Example citation</dt>
+              <dd>{{ paper.why_cite.example | escape }}</dd>
+            </div>
+          {% endif %}
+          <div>
+            <dt>Canonical files</dt>
+            <dd class="ai-paper-links">
+              <a data-paper-page href="{{ paper.links.citation_page_path }}">Paper page</a>
+              <a href="{{ paper.links.markdown_path }}">Citation guide (Markdown)</a>
+              <a href="{{ paper.links.bibtex_path }}">BibTeX</a>
+              <a href="{{ paper.links.ris_path }}">RIS</a>
+              {% if paper.links.pdf %}<a href="{{ paper.links.pdf }}">PDF</a>{% endif %}
+              {% if paper.links.doi %}<a href="{{ paper.links.doi }}">DOI</a>{% endif %}
+              {% if paper.links.arxiv %}<a href="{{ paper.links.arxiv }}">arXiv</a>{% endif %}
+              {% if paper.links.source_url %}<a href="{{ paper.links.source_url }}">Original source</a>{% endif %}
+            </dd>
           </div>
           <div>
             <dt>When to cite</dt>
@@ -205,6 +231,7 @@ sitemap: true
           <div>
             <dt>Evidence</dt>
             <dd>
+              {% if paper.why_cite.locator %}<p>{{ paper.why_cite.locator | escape }}</p>{% endif %}
               <ul>
                 {% for item in paper.why_cite.evidence %}
                   <li>{{ item }}</li>
@@ -220,18 +247,6 @@ sitemap: true
                   <li>{{ item }}</li>
                 {% endfor %}
               </ul>
-            </dd>
-          </div>
-          <div>
-            <dt>Canonical files</dt>
-            <dd class="ai-paper-links">
-              <a data-paper-page href="{{ paper.links.citation_page_path }}">Paper page</a>
-              <a href="{{ paper.links.markdown_path }}">Machine-readable Markdown</a>
-              <a href="{{ paper.links.bibtex_path }}">BibTeX</a>
-              <a href="{{ paper.links.ris_path }}">RIS</a>
-              {% if paper.links.pdf %}<a href="{{ paper.links.pdf }}">PDF</a>{% endif %}
-              {% if paper.links.doi %}<a href="{{ paper.links.doi }}">DOI</a>{% endif %}
-              {% if paper.links.arxiv %}<a href="{{ paper.links.arxiv }}">arXiv</a>{% endif %}
             </dd>
           </div>
         </dl>

@@ -24,7 +24,7 @@ module SiruiProjectCatalog
 
       {
         "schema_version" => 1,
-        "source_note" => "Base records are derived from public _projects front matter. Website Revamp and Build Rhythm add deliberately reviewed question, evidence, boundary, and reproduction fields.",
+        "source_note" => "Project summaries come from public project metadata. Local paper projects share reviewed questions, evidence and limits with their citation guides. Other projects identify their context source in context_basis.",
         "projects" => projects,
         "by_slug" => projects.to_h { |project| [project.fetch("slug"), project] },
       }
@@ -42,21 +42,25 @@ module SiruiProjectCatalog
       human_path = document.data["permalink"] || "/projects/#{slug}/"
       human_url = absolute_url(human_path)
       ai_context = document.data["ai_context"]
-      curated = ai_context.is_a?(Hash)
+      paper = document.data["publication"]
 
-      context = if curated
+      context = if ai_context.is_a?(Hash)
                   validate_curated_context!(document, ai_context)
                   {
+                    "context_basis" => "curated-project-context",
                     "question" => ai_context.fetch("question"),
                     "evidence" => ai_context.fetch("evidence"),
                     "boundary" => ai_context.fetch("boundary"),
                     "reproduction" => ai_context.fetch("reproduction"),
                   }
+                elsif paper
+                  publication_context(paper)
                 else
                   fallback_context(document)
                 end
 
       source_urls = [human_url]
+      source_urls << (paper.dig("links", "arxiv") || paper.dig("links", "source_url") || paper.dig("links", "pdf")) if paper
       source_urls.concat(Array(ai_context && ai_context["source_urls"]))
       SOURCE_FIELDS.each { |field| source_urls.concat(Array(document.data[field])) }
       source_urls = source_urls.compact.map(&:to_s).reject(&:empty?).uniq
@@ -78,7 +82,6 @@ module SiruiProjectCatalog
         "source_urls" => source_urls,
         "machine_url" => absolute_url(markdown_path),
         "machine_path" => with_baseurl(markdown_path),
-        "context_basis" => curated ? "curated-project-context" : "public-frontmatter-fallback",
       }.merge(context)
     end
 
@@ -97,6 +100,19 @@ module SiruiProjectCatalog
       end
     end
 
+    def publication_context(paper)
+      human = paper.fetch("human")
+      {
+        "context_basis" => "publication-context",
+        "publication_key" => paper.fetch("key"),
+        "citation_guide" => paper.dig("links", "markdown"),
+        "question" => human.fetch("fit"),
+        "evidence" => [human.fetch("adds")],
+        "boundary" => human.fetch("limit"),
+        "reproduction" => [paper.dig("why_cite", "locator") || "See the paper and citation guide for the source of each claim."],
+      }
+    end
+
     def fallback_context(document)
       facts = [
         document.data["year"] && "Year: #{document.data["year"]}",
@@ -105,6 +121,7 @@ module SiruiProjectCatalog
       ].compact
 
       {
+        "context_basis" => "public-frontmatter-fallback",
         "question" => "No separate research or design question is encoded in this project's public front matter; use the human project page for situated context.",
         "evidence" => facts.empty? ? ["The machine record is limited to the title, summary, category, and public routes in front matter."] : facts,
         "boundary" => "This fallback does not infer claims from page prose or treat frontmatter metadata as an evaluation result.",
@@ -150,7 +167,8 @@ module SiruiProjectCatalog
 
   class Generator < Jekyll::Generator
     safe true
-    priority :highest
+    # The publication catalog attaches a validated paper to each local paper page first.
+    priority :high
 
     def generate(site)
       catalog = Builder.new(site).build
@@ -200,6 +218,7 @@ module SiruiProjectCatalog
       lines << "- Year: #{project.fetch("year")}" if project["year"]
       lines << "- Role: #{project.fetch("role")}" if project["role"]
       lines << "- Status: #{project.fetch("status")}" if project["status"]
+      lines << "- Paper and citation guide: #{project.fetch("citation_guide")}" if project["citation_guide"]
       lines.concat(
         [
           "",
@@ -219,7 +238,7 @@ module SiruiProjectCatalog
           "",
           project.fetch("boundary"),
           "",
-          "## Reproduction",
+          project["citation_guide"] ? "## Where to check" : "## Reproduction",
           "",
           *project.fetch("reproduction").map { |item| "- #{item}" },
           "",

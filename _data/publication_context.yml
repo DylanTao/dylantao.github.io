@@ -6,7 +6,7 @@ papers:
     abstract: >-
       Teams shipping AI workflows in design tools can measure usage yet often struggle to explain why features fail. In creative work, standard metrics are ambiguous: a long session could imply productive exploration or frustrating struggle with stochastic outputs. We argue for trace-guided micro-episodes, a unit of analysis binding interaction logs—what users did—to their intent. Rather than relying on disruptive surveys, we propose a “utility-for-rationale” paradigm: systems offer optional, context-aware controls at likely friction points, capturing user explanations as a byproduct of real-time error recovery. This approach converts ambiguous telemetry into causal evidence without breaking flow. We posit this methodology serves a dual purpose: equipping teams with diagnostic clarity to iterate on vague failure modes (e.g., controllability vs. quality) while generating the grounded alignment data required to train future agents.
     tldr: >-
-      A position paper proposing trace-guided micro-episodes that pair short interaction-trace windows and interface state with optional, in-flow user clarification so teams can interpret ambiguous behavior in creative AI tools.
+      This workshop position paper proposes asking what went wrong after a series of undos and using the answer to guide the next edit.
     human:
       fit: Why might someone keep undoing the same edit?
       cues:
@@ -15,21 +15,25 @@ papers:
       limit: We still need to test whether these explanations help a team understand the sequence, and whether asking interrupts the person at work.
     why_cite:
       statement: >-
-        Cite this position paper when motivating rationale-enriched telemetry: short, trace-guided windows paired with optional in-flow clarification to diagnose ambiguous moments in creative or AI-supported work.
+        Cite this proposal when discussing how to interpret ambiguous activity logs in creative AI tools.
+      example: >-
+        In a workshop position paper, Tao et al. (2026) proposed pairing a short interaction trace with what the user saw and an optional explanation of why they changed course.
+      locator: >-
+        Section 3 describes the proposed interaction. Sections 4.1 and 4.4 discuss causality and the risk of interruption.
       cite_when:
-        - Discussing rationale-enriched interaction logging or post-deployment diagnosis in creative and AI tools.
-        - Designing feedback interventions at likely friction points without moving users into a separate survey flow.
+        - Explaining why a burst of undos can have several causes.
+        - Designing a recovery control that lets users explain an unwanted change as they correct it.
       contributions:
-        - Defines a micro-episode as a bounded trace window joined with interface state and a lightweight user explanation.
-        - Proposes an observation, clarification, and synthesis stack for turning ambiguous traces into product questions.
-        - Introduces a utility-for-rationale pattern in which a useful recovery control creates an opportunity for optional explanation.
+        - A trace-guided micro-episode records the actions around an event, the screen state and any explanation the user gives.
+        - In the proposed utility-for-rationale interaction, the answer helps the user revise the next output.
+        - A team could group episodes to investigate recurring problems with a feature.
       evidence:
-        - This is a four-page CHI 2026 workshop position paper; it proposes a framework and research agenda rather than reporting an empirical evaluation.
-        - Its motivating examples illustrate why the same trace pattern, such as a long session, can indicate productive exploration, verification, or friction.
+        - The four-page CHI 2026 workshop position paper presents a framework and illustrative scenarios. It reports no empirical evaluation.
+        - In one example, a designer undoes a suggestion. The log alone cannot distinguish poor output quality from a change in the designer’s goal.
       boundaries:
-        - The proposed interventions have not yet been validated for insight quality, analysis time, interruption cost, or downstream agent training.
-        - Traces and clarifications do not by themselves establish causality; trigger selection may distract users or bias later behavior.
-        - Friction signals and clarification schemas must be adapted to the domain and the interaction touchpoints available in a particular tool.
+        - Benefits for diagnosis, analysis time and agent training have not yet been validated.
+        - Traces and explanations do not by themselves establish causality.
+        - When and how a tool asks can interrupt users or change their behavior. Each tool needs its own criteria for when to ask.
     authorship:
       role: first-author
       role_label: First and corresponding author
@@ -42,9 +46,10 @@ papers:
       - post-deployment evaluation
     related_project: /projects/what-happened-and-why/
     provenance:
-      reviewed_on: "2026-07-13"
-      basis: Author page and paper reviewed; conceptual claims are labeled as proposed rather than evaluated.
+      reviewed_on: "2026-12-25"
+      basis: The workshop manuscript describes the proposed interaction and its limits.
       sources:
+        - https://herding-cats-ws.github.io/2026/papers/p02.pdf
         - https://dylantao.github.io/projects/what-happened-and-why/
         - https://dylantao.github.io/projects/what-happened-and-why/what-happened-and-why.pdf
         - https://herding-cats-ws.github.io/
@@ -104,31 +109,34 @@ papers:
     abstract: >-
       Generative AI has enabled novice designers to quickly create professional-looking visual representations for product concepts. However, novices have limited domain knowledge that could constrain their ability to write prompts that effectively explore a product design space. To understand how experts explore and communicate about design spaces, we conducted a formative study with 12 experienced product designers and found that experts—and their less-versed clients—often use visual references to guide co-design discussions rather than written descriptions. These insights inspired DesignWeaver, an interface that helps novices generate prompts for a text-to-image model by surfacing key product design dimensions from generated images into a palette for quick selection. In a study with 52 novices, DesignWeaver enabled participants to craft longer prompts with more domain-specific vocabularies, resulting in more diverse, innovative product designs. However, the nuanced prompts heightened participants' expectations beyond what current text-to-image models could deliver. We discuss implications for AI-based product design support tools.
     tldr: >-
-      DesignWeaver turns dimensions derived from design briefs and generated images into a selectable palette that helps novice product designers write richer prompts and explore a broader text-to-image design space.
+      DesignWeaver turns details from a design brief or generated image into tags that novices can reuse in the next text-to-image prompt.
     human:
       fit: How do you describe a chair without the design jargon?
       cues:
         - You might recognize the backrest you want in a generated image long before you know what to call it. DesignWeaver puts features from the image into a palette so you can pick one for the next prompt.
       adds: In a study with 52 novice designers, people using the palette wrote longer prompts with a wider vocabulary. Their chair designs were more diverse, and experts rated them as more novel.
-      limit: The study covered one chair design task. We found no significant difference in satisfaction or in how closely the images matched people’s expectations.
+      limit: In this chair design task, the groups did not differ significantly in satisfaction, how well images matched expectations or how closely designs met the brief.
     why_cite:
       statement: >-
-        Cite DesignWeaver when discussing dimensional scaffolding, novice prompt construction, or interface support for richer and more varied exploration in text-to-image product design.
+        Cite DesignWeaver for evidence about how dimensional scaffolding affects novice designers’ prompts and the images they generate.
+      example: >-
+        Tao et al. (2025) compared DesignWeaver with a text box in a study of 52 novices designing chairs. The DesignWeaver group used more distinct design terms per prompt and received higher novelty ratings from experts.
+      locator: >-
+        In the arXiv version, see Section 6.1 for prompt vocabulary, Section 6.2 for image diversity and expert ratings, and Section 6.3 for satisfaction and expectations.
       cite_when:
-        - Designing interfaces that externalize product-design dimensions instead of relying on a blank prompt box.
-        - Studying how prompt scaffolds change vocabulary, iteration, visual diversity, novelty, and user expectations.
+        - Comparing a tag palette with a text box for text-to-image product design.
+        - Distinguishing visual variety and novelty from satisfaction and fit to a brief.
       contributions:
-        - Reports a formative study with 12 experienced product designers about how experts and clients communicate across a design space.
-        - Introduces a dimension-palette interface that derives and recirculates product attributes from briefs and generated images.
-        - Evaluates the interface with 52 novice designers using prompt, image, log, survey, expert-rating, and interview evidence.
+        - A formative study with 12 experienced product designers explored how they use visual references with clients.
+        - The interface groups tags by design dimension so people can carry a detail from one image into another prompt.
+        - A controlled study compared the two interfaces using prompts, images, logs, expert ratings, surveys and interviews.
       evidence:
-        - Participants wrote longer prompts (48.22 versus 23.73 words) and used more unique terms per prompt (24.48 versus 10.59); both Mann-Whitney comparisons report p < .001.
-        - Generated images were more diverse by CLIP similarity (0.863 versus 0.903, where lower means more diverse; p < .001), and expert-rated novelty was higher (4.09 versus 3.54; p = .002).
-        - Requirement alignment (p = .059), image satisfaction (p = .579), and expectation alignment (p = .1314) were not significantly different, so the paper does not claim benefits on those outcomes.
+        - DesignWeaver prompts averaged 48.22 words and 24.48 distinct design terms. Text box prompts averaged 23.73 words and 10.59 distinct design terms (both p < .001).
+        - DesignWeaver images were more diverse by CLIP similarity (0.863 versus 0.903, lower means more diverse, p < .001). Experts rated final designs higher for novelty (4.09 versus 3.54, p = .002).
+        - The groups did not differ significantly in fit to the brief (p = .059), image satisfaction (p = .579) or alignment with expectations (p = .1314).
       boundaries:
-        - The controlled study involved 52 novices, ages 19–31, completing a chair-design task; experienced-designer, collaborative, and other-domain use remain open questions.
-        - Preset dimensions may constrain creativity as well as scaffold it.
-        - Richer prompts can raise expectations beyond what current text-to-image models deliver reliably.
+        - The comparison involved 52 novices aged 19–31 on one chair design task. It leaves open how experts or teams would use the tool in other domains.
+        - Preset dimensions may narrow exploration. Participants also described difficulty getting the model to honor all their selected details.
     authorship:
       role: first-author
       role_label: First and corresponding author
@@ -141,8 +149,8 @@ papers:
       - novice designers
     related_project: /projects/designweaver/
     provenance:
-      reviewed_on: "2026-07-13"
-      basis: Published CHI paper, arXiv record, project page, and code repository reviewed.
+      reviewed_on: "2026-12-25"
+      basis: The citation identifies the CHI 2025 paper. Study details and results were checked against the arXiv manuscript.
       sources:
         - https://doi.org/10.1145/3706598.3714211
         - https://arxiv.org/abs/2502.09867
