@@ -103,30 +103,33 @@ cinematic: true
   <div class="dw-scaffold__head">
     <p class="project-case-kicker">Try it</p>
     <h3 id="dw-scaffold-title">Build a prompt from dimensions.</h3>
-    <p>Select or remove a tag to see how the wording of the prompt changes.</p>
+    <p>Choose a bamboo seat or add a second color. Every tag edits the prompt. Some also change the sketch.</p>
   </div>
-  <div class="dw-scaffold__palette">
-    {% for dimension in scaffold.dimensions %}
-      <div class="dw-scaffold__row" role="group" aria-labelledby="dw-dimension-{{ forloop.index }}">
-        <span class="dw-scaffold__dimension" id="dw-dimension-{{ forloop.index }}">{{ dimension.name }}</span>
-        <div class="dw-scaffold__tags">
-          {% for tag in dimension.tags %}
-            <button
-              type="button"
-              class="dw-scaffold__tag"
-              data-dw-tag
-              data-dimension="{{ dimension.name }}"
-              data-phrase="{{ tag.phrase }}"
-              data-form="{{ tag.form }}"
-              aria-pressed="{% if tag.selected %}true{% else %}false{% endif %}"
-              disabled
-            >
-              {{ tag.label }}
-            </button>
-          {% endfor %}
+  <div class="dw-scaffold__study">
+    <div class="dw-scaffold__palette">
+      {% for dimension in scaffold.dimensions %}
+        <div class="dw-scaffold__row" role="group" aria-labelledby="dw-dimension-{{ forloop.index }}">
+          <span class="dw-scaffold__dimension" id="dw-dimension-{{ forloop.index }}">{{ dimension.name }}</span>
+          <div class="dw-scaffold__tags">
+            {% for tag in dimension.tags %}
+              <button
+                type="button"
+                class="dw-scaffold__tag"
+                data-dw-tag
+                data-dimension="{{ dimension.name }}"
+                data-phrase="{{ tag.phrase }}"
+                data-form="{{ tag.form }}"
+                aria-pressed="{% if tag.selected %}true{% else %}false{% endif %}"
+                disabled
+              >
+                {{ tag.label }}
+              </button>
+            {% endfor %}
+          </div>
         </div>
-      </div>
-    {% endfor %}
+      {% endfor %}
+    </div>
+    {% include figures/designweaver-chair.liquid %}
   </div>
   <figure class="dw-scaffold__prompt">
     <figcaption data-dw-prompt-label>DesignWeaver’s prompt for this selection</figcaption>
@@ -135,8 +138,8 @@ cinematic: true
     <button type="button" class="dw-scaffold__reset" data-dw-reset hidden>Back to the study session</button>
   </figure>
   <p class="dw-scaffold__note">
-    Tags, selection and starting prompt come from a study session shown in the CHI 2025 talk. DesignWeaver writes each prompt with a language model; once you change a tag, this sketch joins
-    the tags in a fixed sentence. It sends nothing and generates no images.
+    The tags and starting prompt come from a study session in the <a href="{{ '/assets/pdf/slides/[CHI25 Version] DesignWeaver.pdf' | relative_url }}#page=11">CHI 2025 talk</a>.
+    DesignWeaver writes each prompt with a language model. This example uses a fixed sentence and an original illustration. It sends nothing and generates no images.
   </p>
 </section>
 <script type="module" src="{{ '/assets/js/designweaver-scaffold.mjs' | relative_url | bust_file_cache }}"></script>

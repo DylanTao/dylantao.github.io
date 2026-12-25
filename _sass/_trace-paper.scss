@@ -280,3 +280,132 @@
     transition: none;
   }
 }
+
+/* Lamp study. A native radio group lets readers test the proposed question offline. */
+.trace-lamp {
+  margin-block: 1.1rem 0;
+}
+
+.trace-lamp fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trace-lamp legend {
+  float: none;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: var(--type-body);
+}
+
+.trace-lamp__choices {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.trace-lamp__choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding-inline: clamp(0.5rem, 1.5vw, 1rem);
+  border-radius: var(--md-lite-radius-pill);
+  border: 1px solid var(--global-divider-color);
+  cursor: pointer;
+}
+
+.trace-lamp__choices input {
+  margin: 0;
+  accent-color: var(--global-theme-color);
+}
+
+.trace-lamp__choices label:has(:checked) {
+  border-color: var(--global-theme-color);
+  background: var(--md-lite-surface-tonal);
+}
+
+.trace-lamp__choices label:has(:focus-visible) {
+  outline: var(--md-lite-focus-ring);
+  outline-offset: 3px;
+}
+
+.trace-lamp__sheet {
+  --lamp-paper: #faf8f1;
+  --lamp-ink: #233b48;
+
+  margin: 1rem 0;
+  overflow: hidden;
+  background: var(--lamp-paper);
+  color: var(--lamp-ink);
+  border-radius: var(--md-lite-radius-md);
+}
+
+.trace-lamp__sheet svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.trace-lamp__labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  padding-block: 0.2rem 0.8rem;
+}
+
+/* Each span otherwise picks up evening's light page text against the paper. */
+.trace-lamp__labels span {
+  color: var(--lamp-ink);
+}
+
+.trace-lamp__result p {
+  margin: 0 0 0.75rem;
+}
+
+.trace-lamp figcaption {
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  color: var(--global-text-color-light);
+}
+
+.trace-lamp__finish,
+.trace-lamp__skip,
+.trace-lamp:has([value="finish"]:checked) .trace-lamp__shape,
+.trace-lamp:has([value="skip"]:checked) .trace-lamp__next {
+  opacity: 0;
+}
+
+.trace-lamp:has([value="finish"]:checked) .trace-lamp__finish,
+.trace-lamp:has([value="skip"]:checked) .trace-lamp__skip {
+  opacity: 1;
+}
+
+.trace-lamp:not(:has([value="shape"]:checked)) #lamp-shape-result,
+.trace-lamp:not(:has([value="finish"]:checked)) #lamp-finish-result,
+.trace-lamp:not(:has([value="skip"]:checked)) #lamp-skip-result {
+  display: none;
+}
+
+@supports not selector(:has(input:checked)) {
+  .trace-lamp fieldset,
+  .trace-lamp__finish,
+  .trace-lamp__skip {
+    display: none;
+  }
+}
+
+html[data-art-style="pencil"] .trace-lamp__sheet {
+  filter: grayscale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace-lamp__sheet :is(g, use) {
+    transition: opacity var(--motion-standard);
+  }
+}

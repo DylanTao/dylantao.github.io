@@ -1,0 +1,84 @@
+<figure class="dw-chair">
+  <svg viewBox="0 0 352 340" role="img" aria-labelledby="dw-chair-title dw-chair-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="dw-chair-title">One possible chair, drawn from the tag palette</title>
+    <desc id="dw-chair-desc">A perspective sketch of a chair. Guide lines point to the back, seat and frame. Color tags tint the cushion. Bamboo adds slats and industrial metal changes the frame.</desc>
+    <defs>
+      <pattern id="dw-paper" width="16" height="16" patternUnits="userSpaceOnUse">
+        <path d="M16 0H0V16" fill="none" stroke="#68849a" stroke-opacity=".14"/>
+      </pattern>
+      <pattern id="dw-grain" width="9" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-11)">
+        <rect width="9" height="11" fill="#deb679"/>
+        <path d="M0 0v11M2 0v11" fill="none" stroke="#76562e" stroke-width=".9"/>
+      </pattern>
+      <pattern id="dw-stitch" width="7" height="7" patternUnits="userSpaceOnUse">
+        <path d="M0 0l7 7M7 0L0 7" stroke="#463856" stroke-width=".7" opacity=".55"/>
+      </pattern>
+      <path id="dw-back" d="M74 85Q72 69 87 62Q125 45 181 35Q195 33 198 43L204 84Q206 95 195 98Q140 109 99 128Q85 134 82 122Z"/>
+      <path id="dw-seat" d="M98 161Q137 138 191 129Q204 127 215 134L266 165Q277 171 265 178L167 216Q154 221 144 213L95 177Q85 168 98 161Z"/>
+      <clipPath id="dw-seat-clip"><use href="#dw-seat"/></clipPath>
+      <clipPath id="dw-back-clip"><use href="#dw-back"/></clipPath>
+    </defs>
+
+    <rect x="1" y="1" width="350" height="338" rx="10" fill="#faf8f1"/>
+    <rect x="1" y="1" width="350" height="338" rx="10" fill="url(#dw-paper)"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#658292" stroke-dasharray="4 5" opacity=".62" class="dw-chair__construction">
+        <path d="M47 174L299 92M49 139L209 253M128 231L304 166M53 300L267 234M125 331L304 267M58 94L230 36"/>
+        <path d="M68 51L103 199M193 25L209 164M156 172L148 327M257 155L279 292"/>
+      </g>
+      <path d="M63 278L189 235L293 269L151 322Z" fill="#203c46" opacity=".08"/>
+      <g stroke="#243946" stroke-width="2.4">
+        <g fill="var(--dw-frame)">
+          <path d="M186 73L199 68L217 238L207 242Z"/>
+          <path d="M86 109L98 103L113 173L86 274Q84 279 75 274L98 174Z"/>
+          <path d="M240 189L255 183L279 271L269 275Z"/>
+          <path d="M147 220L164 220L153 308Q150 313 141 308Z"/>
+          <path d="M93 173L153 207L265 169L264 188L156 233L94 190Z"/>
+          <path class="dw-chair__brace" d="M84 244L147 281L148 270L89 233ZM154 267L264 227L266 236L153 278Z"/>
+          <path d="M103 152L198 119L201 132L105 166Z" class="dw-chair__support"/>
+        </g>
+        <path d="M200 146L209 237M151 235L145 305M256 196L273 269M97 205L80 270" stroke="#132b33" stroke-opacity=".34" stroke-width="3"/>
+        <use href="#dw-back" x="-5" y="-3" fill="var(--dw-frame)"/>
+        <use href="#dw-back" fill="var(--dw-fabric)"/>
+        <g clip-path="url(#dw-back-clip)" stroke="none">
+          <path d="M71 103Q127 72 209 61V104L71 142Z" fill="var(--dw-band)"/>
+          <path d="M74 119Q127 90 209 79V104L74 142Z" fill="var(--dw-trim)"/>
+          <path d="M73 112Q128 123 209 78V127L84 138Z" fill="#213549" opacity=".12"/>
+          <use href="#dw-back" class="dw-chair__bamboo" fill="url(#dw-grain)"/>
+          <use href="#dw-back" class="dw-chair__cotton" fill="url(#dw-stitch)"/>
+        </g>
+        <use href="#dw-back" fill="none"/>
+        <path class="dw-chair__handle" d="M116 70Q136 62 155 58Q163 57 161 65L121 77Q114 78 116 70Z" fill="#faf8f1" stroke-width="1.8"/>
+        <path class="dw-chair__curve" d="M94 115Q123 93 191 89" stroke-width="1.7" stroke-opacity=".65"/>
+        <path d="M90 169L271 171L270 183Q270 189 260 192L169 229Q151 235 140 225L96 191Q89 186 90 169Z" fill="var(--dw-trim)"/>
+        <path d="M90 169L271 171L270 183Q270 189 260 192L169 229Q151 235 140 225L96 191Q89 186 90 169Z" fill="#142c3e" opacity=".16"/>
+        <use href="#dw-seat" fill="var(--dw-fabric)"/>
+        <g clip-path="url(#dw-seat-clip)" stroke="none">
+          <path d="M123 135L213 210L284 178L211 107Z" fill="var(--dw-band)"/>
+          <path d="M157 126L242 193L280 179L206 115Z" fill="var(--dw-trim)"/>
+          <use href="#dw-seat" class="dw-chair__bamboo" fill="url(#dw-grain)"/>
+          <use href="#dw-seat" class="dw-chair__cotton" fill="url(#dw-stitch)"/>
+          <path d="M101 168Q142 144 198 137L259 170L155 210Z" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 4"/>
+        </g>
+        <use href="#dw-seat" fill="none"/>
+        <g class="dw-chair__tufts" fill="#423847" stroke="none">
+          <circle cx="142" cy="173" r="3"/><circle cx="200" cy="155" r="3"/><circle cx="172" cy="193" r="3"/><circle cx="229" cy="173" r="3"/>
+        </g>
+        <path class="dw-chair__caps" d="M77 266L87 269L85 276L75 274ZM141 301L153 302L152 310L141 309ZM267 267L277 263L279 271L269 275Z" fill="#8c9ca6"/>
+      </g>
+      <g stroke-width="1.35">
+        <path d="M28 44V68L99 89" stroke="#ab531e"/><circle cx="99" cy="89" r="4" fill="#ab531e"/>
+        <path d="M308 77V103L212 165" stroke="#933565"/><circle cx="212" cy="165" r="4" fill="#933565"/>
+        <path d="M24 219V193L99 143" stroke="#376f44"/><circle cx="99" cy="143" r="4" fill="#376f44"/>
+        <path d="M300 286V259L253 207" stroke="#246195"/><circle cx="253" cy="207" r="4" fill="#246195"/>
+      </g>
+    </g>
+    <g fill="#233745" font-size="15" font-weight="600">
+      <text x="16" y="34">Back</text>
+      <text x="332" y="68" text-anchor="end">Color</text>
+      <text x="16" y="237">Support</text>
+      <text x="332" y="305" text-anchor="end">Frame</text>
+    </g>
+  </svg>
+  <figcaption>Try <strong>Industrial Metal</strong> to change the frame.</figcaption>
+</figure>
