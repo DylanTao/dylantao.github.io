@@ -287,6 +287,64 @@ test("duh: deliberate throws are bounded, retreat is temporary, repeated regrabs
   expect(errors).toEqual([]);
 });
 
+test("duh: a single mouse sample turns the eyes, previews a head pat and settles without moving the target", async ({ page, isMobile }) => {
+  test.skip(isMobile, "This check uses a fine pointer.");
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-10-09T08:00:10Z"));
+  const errors = await openStill(page, "/projects/p/", false);
+  const start = await evidence(page);
+  const hit = page.locator(".duh-hit");
+  const box = await hit.boundingBox();
+  const { x, y } = start;
+  const move = async (dx, dy) => {
+    await page.mouse.move(x + dx, y + dy);
+    await page.clock.runFor(350);
+    return evidence(page);
+  };
+  const left = await move(-22, 0);
+  expect(left.body.glance[0]).toBeLessThan(-0.75);
+  expect(left.body.looking).toBe(false);
+  const right = await move(22, 0);
+  expect(right.body.glance[0]).toBeGreaterThan(0.75);
+  expect(right.body.smile).toBeLessThan(0.01);
+  const high = await move(0, -20);
+  expect(high.body.glance[1]).toBeLessThan(-0.7);
+  expect(high.body.smile).toBeGreaterThan(0.6);
+  await page.clock.runFor(3600);
+  expect(await evidence(page)).toMatchObject({ drawn: start.drawn, state: "REST", act: null, greeting: false, grabbable: true });
+  expect(await hit.boundingBox()).toEqual(box);
+  await expect(hit).toHaveAccessibleName("Pet duh");
+  await page.mouse.move(-1, -1);
+  await page.clock.runFor(650);
+  const away = await evidence(page);
+  expect(away.body.glance).toEqual([0, 0]);
+  expect(away.body.smile).toBeLessThan(0.01);
+  expect(away.running).toBe(false);
+  // A remote mouse sweep should not wake the renderer. The next scheduled idle tick is one second away.
+  const remoteX = x > page.viewportSize().width / 2 ? 8 : page.viewportSize().width - 8;
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.move(remoteX, 120 + i);
+    await page.clock.runFor(16);
+  }
+  expect(await evidence(page)).toMatchObject({ frames: away.frames, layoutScans: away.layoutScans });
+  expect(errors).toEqual([]);
+});
+
+test("duh: touch movement and reduced motion leave the face still", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-10-09T08:00:10Z"));
+  const errors = await openStill(page, "/projects/p/", false);
+  const start = await evidence(page);
+  await page.locator(".duh-hit").dispatchEvent("pointermove", { pointerType: "touch", isPrimary: true, clientX: start.x, clientY: start.y - 18 });
+  await page.clock.runFor(320);
+  expect((await evidence(page)).body.glance).toEqual(start.body.glance);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(start.x, start.y - 18);
+  await page.clock.runFor(420);
+  expect(await evidence(page)).toMatchObject({ reduced: true, body: { glance: [0, 0], smile: 0, looking: false } });
+  expect(errors).toEqual([]);
+});
+
 test("duh: reduced motion and keyboard alternatives never launch or scatter", async ({ page }) => {
   const errors = await open(page, "/blog/2024/", true);
   await toss(page);
@@ -329,16 +387,30 @@ test("duh: direct touch drag, cancellation, hold to sleep and tap to wake remain
     await page.clock.runFor(32);
   }
   await reset(page);
-  // A newly mounted interactive footer may require a brief clearance recovery.
-  await page.clock.runFor(600);
-  expect((await evidence(page)).recovering).toBe(false);
+  // The late footer can send Duh on a trip after recall. A fixed 600 ms can find the
+  // nap point still behind a protected caption. Wait for the seat and verify the hit.
+  await page.clock.runFor(100);
+  await settle(page);
   const nap = await evidence(page);
-  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: nap.x, y: nap.y, id: 2 }] });
+  expect(nap).toMatchObject({ state: "REST", journey: null, recovering: false, grabbable: true });
+  const point = await page.locator(".duh-hit").evaluate((hit) => {
+    const rect = hit.getBoundingClientRect();
+    const x = rect.left + rect.width / 2,
+      y = rect.top + rect.height / 2;
+    return document.elementFromPoint(x, y) === hit ? { x, y } : null;
+  });
+  expect(point).not.toBeNull();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...point, id: 2 }] });
   await expect.poll(() => evidence(page).then((e) => e.held)).toBe(true);
   await page.clock.runFor(800);
   await expect.poll(() => evidence(page).then((e) => e.paused)).toBe(true);
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await touch.detach();
+  // Holding may uncover an obstacle at the newly released point. Finish the clearance
+  // slide on the test clock before tapping the sleeping companion a second time.
+  await page.clock.runFor(100);
+  await settle(page);
+  await expect(page.locator(".duh-hit")).toHaveAccessibleName("Wake duh");
   await page.locator(".duh-hit").tap();
   expect((await evidence(page)).paused).toBe(false);
   await reset(page);
@@ -2620,7 +2692,7 @@ test("duh: seven page looks keep distinct bodies, and leave no motion marks in r
   expect(results.quietLine).toBe(0);
   for (const look of ["silkscreen", "field-guide", "paint", "cosmic", "thermal", "realistic"]) {
     await page.evaluate((look) => (document.documentElement.dataset.artStyle = look), look);
-    await expect.poll(() => evidence(page).then((e) => e.look)).toBe(look);
+    await expect.poll(() => evidence(page).then((e) => [e.look, e.life.look])).toEqual([look, look]);
     expect(await page.locator(".duh-shadow").evaluate((el) => el.hidden)).toBe(["silkscreen", "cosmic"].includes(look));
   }
   expect(errors).toEqual([]);

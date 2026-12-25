@@ -37,6 +37,20 @@ export const DUH_LIFE_TIMING = Object.freeze({
 // answers to a pointer, taken in turn; pat: the answer to a pat on the head; rest: the pose it keeps;
 // walk: its pace (px/s) and what its arms do; approach: whether it comes over to a pointer that rests
 // a little way off; halfTime: it moves to every other beat of the music.
+function temperament(id, { tempo, often, activities, attend, pat, speed, approach = false, roll = false, arms = "balance" }) {
+  return Object.freeze({
+    id,
+    tempo,
+    often,
+    activities: Object.freeze(activities),
+    attend: Object.freeze(attend),
+    pat,
+    rest: "tucked",
+    walk: Object.freeze({ speed, arms, roll }),
+    approach,
+    halfTime: false,
+  });
+}
 export const DUH_TEMPERAMENTS = Object.freeze({
   realistic: Object.freeze({
     id: "realistic",
@@ -49,6 +63,55 @@ export const DUH_TEMPERAMENTS = Object.freeze({
     walk: Object.freeze({ speed: 58, arms: "balance", roll: true }),
     approach: true,
     halfTime: false,
+  }),
+  // Quick held cels. The broad wave reads even when the drawing changes only on twos.
+  cosmic: temperament("cosmic", {
+    tempo: 1.15,
+    often: 1,
+    speed: 68,
+    roll: true,
+    approach: true,
+    activities: ["street-dance", "climb", "workout"],
+    attend: ["wave", "step-aside", "lean"],
+    pat: "pat-bounce",
+  }),
+  // Stop to inspect a field specimen, then climb for a better view.
+  "field-guide": temperament("field-guide", {
+    tempo: 0.94,
+    often: 1.15,
+    speed: 51,
+    activities: ["climb", "muse", "cooking"],
+    attend: ["lean", "glance", "wave"],
+    pat: "pat-glance",
+  }),
+  // A print moves into register with a pair of level steps. No bouncing on a pat.
+  silkscreen: temperament("silkscreen", {
+    tempo: 0.9,
+    often: 1.35,
+    speed: 46,
+    arms: "behind",
+    activities: ["ballet", "muse"],
+    attend: ["step-aside", "glance"],
+    pat: "pat-glance",
+  }),
+  // Wet paint lingers on the end of a lean and in the sweep of an arm.
+  paint: temperament("paint", {
+    tempo: 0.82,
+    often: 1.3,
+    speed: 42,
+    activities: ["ballet", "cooking", "muse"],
+    attend: ["lean", "wave"],
+    pat: "pat-glance",
+  }),
+  // A brief burst followed by a longer cooling interval, even on a busy page.
+  thermal: temperament("thermal", {
+    tempo: 1.08,
+    often: 1.45,
+    speed: 63,
+    roll: true,
+    activities: ["workout", "street-dance", "climb"],
+    attend: ["wave", "glance"],
+    pat: "pat-bounce",
   }),
   // Graphite noir: the same Duh in a quieter mood. Slower, less often, a long look at nothing and the
   // ballet rather than the workout or the breaking, a slow walk with its hands behind it, a lean with
@@ -87,6 +150,8 @@ export const DUH_PIECES = Object.freeze({
   paint: { title: "Copper in the Last Light", bpm: 91, meter: 3, hold: "mandolin" },
   // Mandolin and guitar, five beats grouped three and two, 104 bpm. The guitar.
   print: { title: "Five Cuts in Pearwood", bpm: 104, meter: 5, hold: "guitar" },
+  // Silkscreen's guitar and whistle, four beats to the bar.
+  silkscreen: { title: "Five Inks at Noon", bpm: 90, meter: 4, hold: "guitar" },
   // The first desk sleeve: an offbeat guitar bass under banjo and mandolin, 116 bpm in four. The guitar.
   "A Tugboat for Two": { title: "A Tugboat for Two", bpm: 116, meter: 4, hold: "guitar" },
   "All the Windows Open": { title: "All the Windows Open", bpm: 90, meter: 3, hold: "sway" },
@@ -196,6 +261,8 @@ export function createDuhLife({ look = "realistic", random = Math.random, local 
       const next = duhTemperament(id);
       if (next === temper) return [];
       temper = next;
+      attendIndex = 0;
+      dwell = 0;
       return [{ do: "rest", pose: temper.rest }];
     },
     // ctx: { still, hidden, busy, quiet, near, resting, available: [names], phone }

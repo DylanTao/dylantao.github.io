@@ -1426,7 +1426,7 @@ function start() {
   function greet(explicit = false) {
     if (still() || !visible || s.state !== "REST" || outing || inviteArmed) return;
     const p = cursor;
-    if (p?.safe && s.time > nextGreeting && Math.hypot(p.x - s.x, p.y - s.y) < 360) {
+    if (p && !p.overBody && s.time > nextGreeting && Math.hypot(p.x - s.x, p.y - s.y) < 360) {
       const dx = s.x - p.x,
         dy = s.y - p.y,
         distance = Math.hypot(dx, dy) || 1;
@@ -1467,7 +1467,7 @@ function start() {
     s.time >= seatedUntil &&
     s.time - getUpAt >= 1;
   function autonomous() {
-    if (compact || !canAct() || !quietPage() || life.state !== "rest") return;
+    if (compact || cursor?.overBody || !canAct() || !quietPage() || life.state !== "rest") return;
     // The ordinary quiet period has ended; spontaneous motion owns its pose
     // again, rather than indefinitely treating an old invitation as direct play.
     placementOwned = false;
@@ -1509,7 +1509,18 @@ function start() {
 
   // ---- The repertoire on the page.
   const narrow = () => view.width < 600;
-  const pointerGaze = () => (cursor ? [clamp((cursor.x - s.x) / 100, -1.4, 1.4), clamp((cursor.y - s.y) / 100, -1.4, 1.4)] : [0, 0]);
+  // Turn the eyes, never the hit target. A soft centre keeps a pass over the nose continuous.
+  // Beyond arm's reach the eyes drift back to the page, even before the pointer leaves it.
+  const pointerGaze = (rest = [0, 0]) => {
+    if (!cursor) return rest;
+    const dx = cursor.x - s.x,
+      dy = cursor.y - s.y,
+      d = Math.hypot(dx, dy);
+    const fade = smoothstep((d - DUH_LIFE_TIMING.attendRadius) / 150);
+    const strength = (1 - fade) / Math.hypot(16, d);
+    return [dx * strength + rest[0] * fade, dy * strength + rest[1] * fade];
+  };
+  const overHead = (x, y) => y < s.y - 6 && Math.abs(x - s.x) < 30;
   // Room for a piece where Duh is: inside the view, below the top bar, and over nothing anyone reads.
   function roomFor(name, flip = 1) {
     const b = duhActBounds(DUH_ACTS[name], flip);
@@ -1844,7 +1855,7 @@ function start() {
   function live(dt) {
     const lifeDt = Math.max(0, s.time - lifeClock);
     lifeClock = s.time;
-    const near = Boolean(cursor && fine.matches && cursor.safe && Math.hypot(cursor.x - s.x, cursor.y - s.y) < DUH_LIFE_TIMING.attendRadius);
+    const near = Boolean(cursor && fine.matches && Math.hypot(cursor.x - s.x, cursor.y - s.y) < DUH_LIFE_TIMING.attendRadius);
     obey(
       life.step(lifeDt, {
         still: still(),
@@ -1853,7 +1864,8 @@ function start() {
         busy: !canAct() || peeking || Boolean(compact),
         quiet: quietPage(),
         near,
-        resting: near && s.time - cursor.at > 0.3,
+        // A visitor reaching for Duh must be able to take hold without a wave or step aside.
+        resting: near && !cursor.overBody && s.time - cursor.at > 0.3,
         phone: narrow(),
         // Worked out only when an activity is due.
         get available() {
@@ -1928,7 +1940,7 @@ function start() {
     arms: key.a,
     legs: key.l,
     knees: key.k,
-    gaze: key.e && cursor && Math.hypot(cursor.x - s.x, cursor.y - s.y) < 260 ? null : key.e,
+    gaze: key.e,
     mood: key.m,
     show: key.show,
     front: key.front,
@@ -2191,7 +2203,7 @@ function start() {
     // one resting close by gets a small answer from the life machine instead.
     if (
       cursor &&
-      cursor.safe &&
+      !cursor.overBody &&
       fine.matches &&
       !still() &&
       s.state === "REST" &&
@@ -2260,9 +2272,13 @@ function start() {
       }
       return p.at === "body" ? { ...p, x: s.x + lift[0] + p.x, y: s.y + lift[1] + p.y } : { ...p, x: s.x + p.x, y: s.y + p.y };
     };
+    const watching = cursor && !life.aside && !peeking && !compact && canAct();
+    const restingGaze = actPose?.gaze || (s.state === "REST" && !outing ? [0, 0] : gaze);
     portrait?.draw({
       dt,
-      gaze: still() ? [0, 0] : actPose?.gaze || gaze,
+      gaze: still() ? [0, 0] : watching ? pointerGaze(restingGaze) : restingGaze,
+      attention: watching ? life.temperament.tempo : 0,
+      headPat: Boolean(watching && cursor.overBody && overHead(cursor.x, cursor.y)),
       // A sitter's weight settles it a little onto the ledge.
       squash: still() ? 0 : s.squash + (hold?.kind === "sit" ? 0.06 : 0) + (actPose?.body[3] || 0),
       slowBlink: Boolean(hold),
@@ -2497,7 +2513,7 @@ function start() {
       }
       if (s.state === "PLAY") {
         // A tap on the top of its head is a pat, with its own answer; anywhere else is a poke.
-        const head = event.clientY < s.y - 6 && Math.abs(event.clientX - s.x) < 30;
+        const head = overHead(event.clientX, event.clientY);
         pet(event.clientX, event.clientY, true);
         if (head && !inviteArmed) {
           obey(life.pat());
@@ -2571,20 +2587,35 @@ function start() {
     const direction = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[event.key];
     if (direction) nudge(...direction);
   });
+  function forgetPointer() {
+    if (!cursor) return;
+    // A long hover can outlast the idle clock. Let the face settle before Duh wanders
+    // off or changes shape, just as after a pat.
+    if (cursor.overBody) lastActivity = s.time;
+    cursor = null;
+    if (!still()) request();
+  }
+  document.addEventListener("pointerout", (event) => {
+    const next = event.relatedTarget;
+    if (event.pointerType !== "touch" && (!(next instanceof Node) || (cursor?.overBody && !el.contains(next)))) forgetPointer();
+  });
   document.addEventListener(
     "pointermove",
     (event) => {
-      if (pointerId !== null || event.pointerType === "touch") return;
+      if (pointerId !== null || event.pointerType === "touch" || !fine.matches || still()) return;
       obey(life.input("pointer"));
-      gaze = [(event.clientX - s.x) / 100, (event.clientY - s.y) / 100];
-      const safe =
-        !targetIn(event, `${interactive},.duh-companion`) &&
+      const { clientX: x, clientY: y } = event;
+      // Distant motion still postpones idle play. Don't restart the renderer or inspect
+      // document selection for every mouse sample on the other side of a reading page.
+      const nearby = Math.hypot(x - s.x, y - s.y) < 360;
+      if (!nearby && !greetTarget && !hugUntil && !(outing && yields())) return forgetPointer();
+      const overBody = Boolean(targetIn(event, ".duh-companion"));
+      const available =
+        !event.buttons &&
+        (overBody || !targetIn(event, interactive)) &&
         !getSelection()?.toString() &&
         !document.activeElement?.matches("input,textarea,[contenteditable='true']");
-      if (!cursor || Math.hypot(cursor.x - event.clientX, cursor.y - event.clientY) > 4)
-        cursor = { x: event.clientX, y: event.clientY, safe, at: s.time };
-      else cursor.safe = safe;
-      if (!safe && (greetTarget || hugUntil || (outing && outing.kind !== "tidy" && yields()))) {
+      if ((!available || overBody) && (greetTarget || hugUntil || (outing && outing.kind !== "tidy" && yields()))) {
         restorePieces();
         greetTarget = null;
         hugUntil = 0;
@@ -2592,13 +2623,22 @@ function start() {
         tilt = 0;
         model.cancel();
       }
-      if (!still()) request();
+      if (!nearby || !available) return forgetPointer();
+      // Track sub-pixel motion, but only reset the dwell clock outside a small dead band.
+      if (!cursor || cursor.overBody !== overBody || Math.hypot(cursor.anchorX - x, cursor.anchorY - y) > 4)
+        cursor = { x, y, anchorX: x, anchorY: y, overBody, at: s.time };
+      else {
+        cursor.x = x;
+        cursor.y = y;
+      }
+      request();
     },
     { passive: true }
   );
   document.addEventListener(
     "pointerdown",
     (event) => {
+      forgetPointer();
       if (inviteArmed && !targetIn(event, ".duh-companion")) {
         inviteArmed = false;
         cursor = null;
@@ -2670,7 +2710,7 @@ function start() {
         outing = null;
         tilt = 0;
       }
-      cursor = null;
+      forgetPointer();
       greetTarget = null;
       hugUntil = 0;
     }

@@ -64,6 +64,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     heatY = 0;
   const body = createDuhBody();
   const glance = [0, 0];
+  let looking = false;
   const expression = { open: 1, smile: 0, arch: 0 };
   let expressionActive = false;
   let emotion = [0, 0, 0],
@@ -92,6 +93,8 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
   function draw({
     dt = 1 / 60,
     gaze = [0, 0],
+    attention = 0,
+    headPat = false,
     squash = 0,
     mood = "content",
     theme = "noon",
@@ -121,7 +124,16 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     const blend = still ? 1 : 1 - Math.exp(-5 * clamp(dt, 0, 0.05));
     const shell = body.step(dt, { vx: velocity[0], vy: velocity[1], ax: acceleration[0], ay: acceleration[1], held, grounded, still });
     for (const key of DUH_FORMS) texture[key] += ((form === key ? 1 : 0) - texture[key]) * blend;
-    glance.forEach((v, i) => (glance[i] = v + (gaze[i] - v) * (still ? 1 : 1 - Math.exp(-10 * dt))));
+    // A single pointer event can arrive while the frame loop sleeps. Keep painting until
+    // both eyes arrive, including the return to rest. A 0.01 remainder is below 0.04 px.
+    const follow = still ? 1 : 1 - Math.exp(-(attention ? 18 * attention : 10) * dt);
+    looking = false;
+    for (let i = 0; i < 2; i++) {
+      const target = clamp(gaze[i], -1, 1);
+      glance[i] += (target - glance[i]) * follow;
+      if (Math.abs(target - glance[i]) < 0.01) glance[i] = target;
+      else looking = true;
+    }
     let motion = 0;
     for (let i = 0; i < count; i++) {
       const target = radius(form, -Math.PI + (i * Math.PI * 2) / count);
@@ -436,7 +448,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     const cheerful = ["happy", "giggle", "delighted"].includes(mood) || hug;
     const targets = {
       open: blink ? 0.06 : ({ sleepy: 0.08, shy: 0.4, alert: 1.4, curious: 1.2, puffed: 0.55, wistful: 0.62, dreamy: 0.12 }[mood] ?? 1),
-      smile: cheerful ? 1 : mood === "dreamy" ? 0.65 : mood === "sleepy" ? 0.2 : 0,
+      smile: cheerful ? 1 : headPat ? 0.7 : mood === "dreamy" ? 0.65 : mood === "sleepy" ? 0.2 : 0,
       arch: mood === "giggle" || hug || effort > 0.6 ? 1 : 0,
     };
     // A holding duh blinks slowly; elsewhere the eyes stay quick.
@@ -509,9 +521,9 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     change,
     pet,
     draw,
-    active: () => Boolean(heatX || heatY) || morphing || body.active() || expressionActive || emotionActive,
+    active: () => Boolean(heatX || heatY) || looking || morphing || body.active() || expressionActive || emotionActive,
     form: () => form,
     contact: () => ({ ...contact }),
-    evidence: () => ({ ...body.evidence(), contact: { ...contact }, emotion: [...emotion] }),
+    evidence: () => ({ ...body.evidence(), contact: { ...contact }, emotion: [...emotion], glance: [...glance], looking, smile: expression.smile }),
   };
 }
