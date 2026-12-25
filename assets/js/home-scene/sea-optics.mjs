@@ -238,44 +238,8 @@ export function causticUniforms(ripples = CAUSTIC_RIPPLES) {
 const f = (value) => (Number.isInteger(value) ? `${value}.0` : value.toPrecision(9));
 const v3 = (array) => `vec3(${array.map(f).join(",")})`;
 
-// GLSL for the sea's fragment stage. Needs surfaceNoise (stoneNoise, grainNoise), oceanFieldGLSL
-// (oceanTurn) and oceanRipplesGLSL (oceanWindLocal) before it.
-export function seaOpticsGLSL(iops = seawaterIOPs()) {
-  return `
-uniform sampler2D seabedMap;
-uniform vec4 seabedBounds;
-uniform float seabedReady;
-// Seabed at a world point: height (m), rock share, distance to dry land (m), distance from the captured coast (m).
-// An explicit level (the map has no mipmaps): the lookups sit in loops and branches, where implicit
-// derivatives made the driver unroll and re-derive them and doubled the program's compile time.
-vec4 seabedAt(vec2 xz) {
-  vec2 uv = vec2((xz.x - seabedBounds.x) * seabedBounds.z, (seabedBounds.y - xz.y) * seabedBounds.w);
-  return textureLod(seabedMap, clamp(uv, vec2(0.), vec2(1.)), 0.);
-}
-const vec3 seaKappa = ${v3(iops.kappa)};
-const vec3 seaU = ${v3(iops.u)};
-// Unpolarized dielectric Fresnel reflectance of water at an incidence cosine (waterFresnel in JS).
-float seaFresnel(float cosine) {
-  float c = clamp(cosine, 0., 1.), t = sqrt(1. - (1. - c * c) / ${f(WATER_IOR * WATER_IOR)});
-  float s = (c - ${f(WATER_IOR)} * t) / (c + ${f(WATER_IOR)} * t), q = (${f(WATER_IOR)} * c - t) / (${f(WATER_IOR)} * c + t);
-  return .5 * (s * s + q * q);
-}
-// Lee et al. (1998) equation 21 per band, with the upward factors stretched by 1 / cos(view in water).
-// silt adds spectrally flat backscattering (1/m) from sand the surf stirs up.
-vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 light, float silt) {
-  vec3 kappa = seaKappa + silt;
-  vec3 u = (seaU * seaKappa + silt) / kappa;
-  vec3 deep = (.07 + .155 * pow(u, vec3(.752))) * u;
-  float down = 1. / max(cosSun, .05), view = 1. / max(cosView, .05);
-  vec3 column = 1.2 * sqrt(1. + 2. * u) * view;
-  vec3 bottom = 1.1 * sqrt(1. + 4.9 * u) * view;
-  float h = max(depth, 0.);
-  vec3 rrs = deep * (1. - 1.03 * exp(-(down + column) * kappa * h)) + .31 * rho * light * exp(-(down + bottom) * kappa * h);
-  // Lee et al.'s conversion below diverges as r_rs nears 2/3, where focused caustics over bright sand
-  // could push it; r_rs stops at 0.3 (R_rs 0.27), above any unfocused seabed's.
-  rrs = clamp(rrs, vec3(0.), vec3(${f(SHALLOW_RRS_LIMIT)}));
-  return .5 * rrs / (1. - 1.5 * rrs);
-}
+// Shared by the surface and the submerged view. Needs oceanTurn and oceanWindLocal.
+export const seaCausticsGLSL = `
 // A short 2D value noise on an integer hash (lowbias32, as wind-field.mjs uses): four corners where the
 // shared 3D grainNoise takes eight, which keeps the sea's program small.
 uint seaHash(uvec2 q) {
@@ -319,6 +283,47 @@ float seaCaustics(vec2 p, float time, float path, float footprint) {
   float raw = min(${f(CAUSTIC_CEILING)}, 1. / max(abs(det), ${f(CAUSTIC_FLOOR)}));
   return raw * (1. + .3 * pow(s2, 1.75)) / (1. + 1.7 * s2);
 }
+`;
+
+// GLSL for the sea's fragment stage. Needs surfaceNoise (stoneNoise, grainNoise), oceanFieldGLSL
+// (oceanTurn) and oceanRipplesGLSL (oceanWindLocal) before it.
+export function seaOpticsGLSL(iops = seawaterIOPs()) {
+  return `
+uniform sampler2D seabedMap;
+uniform vec4 seabedBounds;
+uniform float seabedReady;
+// Seabed at a world point: height (m), rock share, distance to dry land (m), distance from the captured coast (m).
+// An explicit level (the map has no mipmaps): the lookups sit in loops and branches, where implicit
+// derivatives made the driver unroll and re-derive them and doubled the program's compile time.
+vec4 seabedAt(vec2 xz) {
+  vec2 uv = vec2((xz.x - seabedBounds.x) * seabedBounds.z, (seabedBounds.y - xz.y) * seabedBounds.w);
+  return textureLod(seabedMap, clamp(uv, vec2(0.), vec2(1.)), 0.);
+}
+const vec3 seaKappa = ${v3(iops.kappa)};
+const vec3 seaU = ${v3(iops.u)};
+// Unpolarized dielectric Fresnel reflectance of water at an incidence cosine (waterFresnel in JS).
+float seaFresnel(float cosine) {
+  float c = clamp(cosine, 0., 1.), t = sqrt(1. - (1. - c * c) / ${f(WATER_IOR * WATER_IOR)});
+  float s = (c - ${f(WATER_IOR)} * t) / (c + ${f(WATER_IOR)} * t), q = (${f(WATER_IOR)} * c - t) / (${f(WATER_IOR)} * c + t);
+  return .5 * (s * s + q * q);
+}
+// Lee et al. (1998) equation 21 per band, with the upward factors stretched by 1 / cos(view in water).
+// silt adds spectrally flat backscattering (1/m) from sand the surf stirs up.
+vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 light, float silt) {
+  vec3 kappa = seaKappa + silt;
+  vec3 u = (seaU * seaKappa + silt) / kappa;
+  vec3 deep = (.07 + .155 * pow(u, vec3(.752))) * u;
+  float down = 1. / max(cosSun, .05), view = 1. / max(cosView, .05);
+  vec3 column = 1.2 * sqrt(1. + 2. * u) * view;
+  vec3 bottom = 1.1 * sqrt(1. + 4.9 * u) * view;
+  float h = max(depth, 0.);
+  vec3 rrs = deep * (1. - 1.03 * exp(-(down + column) * kappa * h)) + .31 * rho * light * exp(-(down + bottom) * kappa * h);
+  // Lee et al.'s conversion below diverges as r_rs nears 2/3, where focused caustics over bright sand
+  // could push it; r_rs stops at 0.3 (R_rs 0.27), above any unfocused seabed's.
+  rrs = clamp(rrs, vec3(0.), vec3(${f(SHALLOW_RRS_LIMIT)}));
+  return .5 * rrs / (1. - 1.5 * rrs);
+}
+${seaCausticsGLSL}
 // The seabed's albedo (irradiance reflectance) at a world point: rippled sand, rock with algae, coralline
 // crust and surfgrass in the shallows, and patchy reef with kelp where the seabed continues past the
 // authored coast (reach: metres from it).

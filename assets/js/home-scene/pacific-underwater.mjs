@@ -1,7 +1,8 @@
 import * as THREE from "../three.module.min.js";
 import { DIVE } from "./pacific-diving.mjs";
-import { SEA_LEVEL } from "./sea-optics.mjs";
-import { bindOceanWind, oceanFieldGLSL } from "./ocean-spectrum.mjs";
+import { SEA_LEVEL, causticUniforms, seaCausticsGLSL } from "./sea-optics.mjs";
+import { coastWindGLSL, windGLSLFloat } from "./wind-field.mjs";
+import { bindOceanWind, oceanFieldGLSL, OCEAN_WIND, WATER_IOR } from "./ocean-spectrum.mjs";
 export { createCrossing } from "./undersea/crossing.mjs";
 
 // Original procedural geometry. Habitat notes and source credits are in docs/sea/underwater-runtime.md.
@@ -313,7 +314,38 @@ function fishGeometry(garibaldi) {
   return data.geometry();
 }
 
-function bedMaterial(time, sun) {
+// Follow a ray back to the mean sea plane. The same seven wind-driven ripples focus
+// light on the bed and the moving animals. Filter the footprint before the branch.
+const reefLightGLSL = `
+  uniform float diveTime,diveSun;
+  uniform vec3 diveRay;
+  uniform vec2 oceanWindOrigin;
+  varying vec3 diveWorld;
+  ${coastWindGLSL}
+  ${oceanFieldGLSL}
+  float oceanWindLocal;
+  ${seaCausticsGLSL}
+  float reefFocus() {
+    float path = max(0., ${SEA_LEVEL} - diveWorld.y) / max(diveRay.y, .08);
+    vec2 entry = diveWorld.xz + diveRay.xz * path;
+    // Broad swell bends the small ripple pattern. The offset follows the light ray,
+    // independent of the camera and shared by every submerged surface.
+    vec2 front=entry*.86+vec2(.06,-.09)*diveTime;
+    entry+=.36*(vec2(seaNoise(front),seaNoise(front+17.1))-.5);
+    float footprint = max(length(dFdx(entry)), length(dFdy(entry)));
+    if (path > 14. || footprint >= .3 || diveSun <= .06) return 0.;
+    oceanWindLocal = coastWindState.z * coastWindGust(entry, ${windGLSLFloat(OCEAN_WIND.rippleLag)});
+    float gain = seaCaustics(entry - oceanWindOrigin, diveTime, path, footprint);
+    return (min(gain, 3.6) - 1.) * smoothstep(.06,.64,diveSun) * exp(-.105*path);
+  }
+`;
+function bindReefLight(shader, light) {
+  bindOceanWind(shader);
+  Object.assign(shader.uniforms, light.caustics, { diveTime: light.time, diveSun: light.power, diveRay: light.ray });
+  shader.fragmentShader = reefLightGLSL + shader.fragmentShader;
+}
+
+function bedMaterial(light) {
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.96,
@@ -321,27 +353,25 @@ function bedMaterial(time, sun) {
     envMapIntensity: 0.24,
   });
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.diveTime = time;
-    shader.uniforms.diveSun = sun;
-    shader.vertexShader = "varying vec3 diveBedWorld;\n" + shader.vertexShader;
-    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ndiveBedWorld=position;");
-    shader.fragmentShader = "uniform float diveTime,diveSun; varying vec3 diveBedWorld;\n" + shader.fragmentShader;
+    bindReefLight(shader, light);
+    shader.vertexShader = "varying vec3 diveWorld;\n" + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\ndiveWorld=(modelMatrix*vec4(transformed,1.)).xyz;"
+    );
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `
-      vec2 r=diveBedWorld.xz;
-      float u=sin(r.x*5.1+r.y*2.25+.48*sin(r.y*3.+diveTime*1.08)+diveTime*.77);
-      float v=sin(r.y*5.7-r.x*1.91+.39*cos(r.x*4.2-diveTime*.85)-diveTime*.9);
-      float net=exp(-6.1*abs(u+v*.8))*(.74+.26*cos(r.x*2.-r.y*4.6));
+      vec2 r=diveWorld.xz;
+      float focus=reefFocus();
       vec2 grainCell=floor(r*62.);
       float sandGrain=fract(sin(dot(grainCell,vec2(54.51,70.23)))*43758.5453);
       float fine=(1.-smoothstep(.013,.033,length(fwidth(r))))*(sandGrain-.5);
-      float depth=max(0.,-7.35-diveBedWorld.y);
+      float depth=max(0.,${SEA_LEVEL}-diveWorld.y);
       float shadow=.62+.38*smoothstep(-.18,.65,sin(r.x*.47+r.y*.68)*cos(r.y*.24-r.x*.78));
-      float gain=diveSun*exp(-depth*.16)*shadow;
       outgoingLight=outgoingLight*(vec3(.36,.63,.58)*(shadow+.15))+diffuseColor.rgb*vec3(.07,.175,.16);
       outgoingLight*= (1.+fine*.22)*(.18+.82*diveSun)*exp(-depth*vec3(.29,.075,.049));
-      outgoingLight+=vec3(.24,.48,.35)*net*gain*.38;
+      outgoingLight*=1.+focus*.43*shadow;
       #include <opaque_fragment>
       `
     );
@@ -350,35 +380,70 @@ function bedMaterial(time, sun) {
   return mat;
 }
 
-function growthMaterial(time, sun, fish = false) {
+function growthMaterial(light, fish = false) {
   const mat = new THREE.MeshBasicMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,
   });
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.diveTime = time;
-    shader.uniforms.diveSun = sun;
-    shader.vertexShader = "uniform float diveTime; attribute vec2 diveMotion; varying float diveLight;\n" + shader.vertexShader;
+    bindReefLight(shader, light);
+    shader.vertexShader = "uniform float diveTime; attribute vec2 diveMotion; varying vec3 diveWorld,diveNormal;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
       `
       #include <begin_vertex>
       float h=diveMotion.x, p=diveMotion.y;
-      ${fish ? "transformed.z+=sin(diveTime*7.0+h*11.0)*h*.34;" : "transformed.x+=sin(diveTime*.95+p+h*.65)*h*.064; transformed.z+=cos(diveTime*.63+p+h*.8)*h*.059;"}
+      vec3 n=normal;
+      ${
+        fish
+          ? `
+        // The bend travels toward the tail. Separate the beats within each school.
+        float phase=float(gl_InstanceID)*2.39996;
+        float beat=diveTime*(7.1+.56*sin(phase))+phase-h*11.;
+        transformed.z+=sin(beat)*h*.34;
+        if(h>0.) n.x+=.34*n.z*(sin(beat)-11.*h*cos(beat));
+      `
+          : `
+        transformed.x+=sin(diveTime*.95+p+h*.65)*h*.064;
+        transformed.z+=cos(diveTime*.63+p+h*.8)*h*.059;
+      `
+      }
       vec4 world=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         world=instanceMatrix*world;
+        n=mat3(instanceMatrix)*n;
       #endif
-      diveLight=exp(-max(0.,-7.35-(modelMatrix*world).y)*.29);
+      diveWorld=(modelMatrix*world).xyz;
+      diveNormal=mat3(modelMatrix)*n;
       `
     );
-    shader.fragmentShader = "uniform float diveSun; varying float diveLight;\n" + shader.fragmentShader;
+    shader.fragmentShader = "varying vec3 diveNormal;\n" + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `#include <color_fragment>
-      diffuseColor.rgb*=mix(vec3(.36,.62,.71),vec3(1.,1.,.88),diveLight)*(.18+.82*diveSun);
-      diffuseColor.rgb*=vec3(max(.11,diveLight),.72+.28*diveLight,1.);
-      ${fish ? "diffuseColor.rgb += vec3(.003,.023,.026)*(1.-diveLight);" : ""}`
+      float depth=max(0.,${SEA_LEVEL}-diveWorld.y);
+      float transmission=exp(-depth*.29);
+      vec3 n=normalize(diveNormal)*(gl_FrontFacing?1.:-1.);
+      float facing=dot(n,diveRay);
+      float focus=reefFocus();
+      vec3 eye=normalize(cameraPosition-diveWorld);
+      float edge=pow(1.-clamp(abs(dot(n,eye)),0.,1.),3.);
+      ${
+        fish
+          ? `
+        float sheen=pow(max(0.,dot(n,normalize(eye+diveRay))),23.);
+        diffuseColor.rgb*=.68+.61*max(facing,0.)+.12*n.y;
+        diffuseColor.rgb+=vec3(.19,.24,.21)*sheen+vec3(.054,.092,.082)*edge;
+      `
+          : `
+        // Thin blades transmit a warmer band of light when seen against the sun.
+        diffuseColor.rgb*=.57+.62*abs(facing)+.15*edge;
+        diffuseColor.rgb+=vec3(.078,.048,.006)*max(-facing,0.)*transmission;
+      `
+      }
+      diffuseColor.rgb*=mix(vec3(.36,.62,.71),vec3(1.,1.,.88),transmission)*(.18+.82*diveSun);
+      diffuseColor.rgb*=vec3(max(.11,transmission),.72+.28*transmission,1.);
+      diffuseColor.rgb*=1.+focus*(.12+.33*abs(facing));`
     );
   };
   mat.customProgramCacheKey = () => (fish ? "pacific-dive-fish" : "pacific-dive-kelp");
@@ -409,7 +474,7 @@ function makeShafts(anchors, light, time, compact) {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     uniforms: {
-      diveDirection: light.direction,
+      diveDirection: light.ray,
       diveSun: light.power,
       diveTime: time,
     },
@@ -419,7 +484,7 @@ function makeShafts(anchors, light, time, compact) {
       void main(){
         shaft=diveMotion;
         vec3 p=position;
-        p.xz-=diveDirection.xz*shaft.x*.45;
+        p.xz-=diveDirection.xz*shaft.x/max(.08,diveDirection.y);
         p.x+=sin(diveTime*.72+shaft.y)*(.08+shaft.x*.04);
         shaftEye=cameraPosition-p;
         shaftNormal=normalize(normal);
@@ -433,8 +498,9 @@ function makeShafts(anchors, light, time, compact) {
         float d=length(shaftEye);
         float veil=pow(abs(dot(normalize(shaftEye),normalize(shaftNormal))),2.);
         float fade=smoothstep(.1,.62,shaft.x)*exp(-shaft.x*.55-d*.22)*smoothstep(.25,1.1,d);
-        float shimmering=.79+.21*sin(diveTime*1.7+shaft.y*2.1);
-        gl_FragColor=vec4(.36,.64,.49,veil*fade*diveSun*shimmering*.135);
+        float shimmering=.76+.24*sin(diveTime*1.7+shaft.y*2.1);
+        float endFade=1.-smoothstep(3.4,5.1,shaft.x);
+        gl_FragColor=vec4(.36,.64,.49,veil*fade*endFade*diveSun*shimmering*.135);
       }
     `,
   });
@@ -487,14 +553,16 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   root.add(habitat);
   const time = { value: 0 };
   const light = {
+    time,
+    caustics: causticUniforms(),
+    ray: { value: new THREE.Vector3(0, 1, 0) },
     power: { value: 0 },
     direction: { value: new THREE.Vector3(0, 1, 0) },
   };
   const color = new THREE.Color(0x345f58),
     twilight = new THREE.Color(0x0a2028),
     midday = new THREE.Color(0x345f58);
-  const transform = new THREE.Object3D(),
-    orient = new THREE.Quaternion();
+  const transform = new THREE.Object3D();
   let plants = [],
     fish = null,
     school = null,
@@ -522,15 +590,15 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   function breed() {
     retire();
     plants = holdfasts(bedAt, excluded, compact);
-    const bed = add(new THREE.Mesh(makeBed(bedAt, excluded, compact, plants), bedMaterial(time, light.power)));
+    const bed = add(new THREE.Mesh(makeBed(bedAt, excluded, compact, plants), bedMaterial(light)));
     bed.receiveShadow = true;
     if (plants.length) {
-      add(new THREE.Mesh(kelpGeometry(plants, compact), growthMaterial(time, light.power)));
+      add(new THREE.Mesh(kelpGeometry(plants, compact), growthMaterial(light)));
       add(makeShafts(plants, light, time, compact)).renderOrder = 2;
     }
     const random = rng(87633);
     function stock(orange, count) {
-      const mesh = add(new THREE.InstancedMesh(fishGeometry(orange), growthMaterial(time, light.power, true), count));
+      const mesh = add(new THREE.InstancedMesh(fishGeometry(orange), growthMaterial(light, true), count));
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       const pool = plants.filter(({ depth }) => depth > 2);
@@ -574,9 +642,13 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       const bed = bedAt(x, z);
       const show = bed && !excluded(x, z) && bed.height < SEA_LEVEL - 1.02;
       const y = show ? Math.max(bed.height + 0.23, SEA_LEVEL - a.depth - (deep ? 6.95 : 0) + Math.sin(t * 1.4 + a.phase) * 0.13) : SEA_LEVEL - 18;
-      orient.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, Math.atan2(-Math.cos(t) * 0.83, -Math.sin(t)));
+      // Face the tangent of the moving school, including its drift and rise.
+      const rate = orange ? 0.38 : 0.5;
+      const vx = -Math.sin(t) * a.radius * rate + (orange ? 0 : 1.45 * 0.19 * Math.cos(seconds * 0.19));
+      const vz = Math.cos(t) * a.radius * rate * 0.83 + (orange ? 0 : 1.12 * 0.16 * Math.cos(seconds * 0.16));
+      const vy = show && y > bed.height + 0.23 ? Math.cos(t * 1.4 + a.phase) * 0.13 * 1.4 * rate : 0;
+      transform.rotation.set(0, Math.atan2(-vz, vx), Math.atan2(vy, Math.max(0.22, Math.hypot(vx, vz))), "YZX");
       transform.position.set(x, y, z);
-      transform.quaternion.copy(orient);
       transform.scale.setScalar(show ? a.size : 0.001);
       transform.updateMatrix();
       mesh.setMatrixAt(i, transform.matrix);
@@ -598,6 +670,12 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       if (dirty) breed();
       if (sunDirection) light.direction.value.copy(sunDirection);
       light.power.value = clamp(daylight * (0.46 + light.direction.value.y * 0.72), 0.035, 1);
+      // Air-to-water refraction at the mean surface, pointing back to the sun.
+      const ray = light.ray.value
+        .copy(light.direction.value)
+        .normalize()
+        .multiplyScalar(1 / WATER_IOR);
+      ray.y = Math.sqrt(Math.max(0, 1 - ray.x * ray.x - ray.z * ray.z));
       time.value = seconds;
       if (seconds !== lastClock) {
         swim(fish, seconds);

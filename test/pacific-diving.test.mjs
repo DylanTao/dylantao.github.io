@@ -1,6 +1,8 @@
 import test from "node:test";
 import * as THREE from "../assets/js/three.module.min.js";
 import assert from "node:assert/strict";
+import { seaCausticsGLSL, seaOpticsGLSL } from "../assets/js/home-scene/sea-optics.mjs";
+import { WATER_IOR } from "../assets/js/home-scene/ocean-spectrum.mjs";
 import { createWalkField } from "../assets/js/home-scene/colliders.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
 import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, insideDiveArea } from "../assets/js/home-scene/pacific-diving.mjs";
@@ -99,6 +101,59 @@ test("only connected, measured ocean extends the air sweep past the native field
   const swimmer = { ...start, z: DIVE.bounds.minZ + 0.28 };
   for (let i = 0; i < 60; i++) stepFlight(swimmer, collision, { dt, dz: -0.023, waterAt: () => water });
   assert.ok(swimmer.z >= DIVE.bounds.minZ && swimmer.z < DIVE.bounds.minZ + 0.08);
+});
+
+test("the sea, bed, kelp and both schools share the same ripple calculation and refracted light", () => {
+  const root = new THREE.Group();
+  const reef = createPacificUnderwater(root, {
+    compact: true,
+    bedAt: () => ({ height: -17, rock: 0, reach: 10 }),
+    excluded: () => false,
+  });
+  const column = { submerged: true, depth: 4, floor: -17, surface: -7.35 };
+  const sunDirection = new THREE.Vector3(0.8, 0.6, 0);
+  reef.view(column, { seconds: 3.6, sunDirection });
+  const meshes = root.children[0].children;
+  const shaft = meshes.find((m) => m.material.uniforms?.diveDirection);
+  const ray = shaft.material.uniforms.diveDirection;
+  assert.ok(Math.abs(ray.value.length() - 1) < 1e-6);
+  assert.ok(Math.abs(ray.value.x - 0.8 / WATER_IOR) < 1e-6);
+  assert.ok(ray.value.y > sunDirection.y);
+  assert.ok(seaOpticsGLSL().includes(seaCausticsGLSL));
+  const surfaces = meshes.filter((m) => !m.material.isShaderMaterial);
+  assert.equal(surfaces.length, 4);
+  const uniforms = surfaces.map(({ material }) => {
+    const shader = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "#include <color_fragment>\n#include <opaque_fragment>" };
+    material.onBeforeCompile(shader);
+    assert.ok(shader.fragmentShader.includes(seaCausticsGLSL));
+    assert.equal(shader.uniforms.diveRay, ray);
+    return shader.uniforms;
+  });
+  for (const u of uniforms) {
+    assert.equal(u.diveTime, uniforms[0].diveTime);
+    assert.equal(u.seaCausticWave, uniforms[0].seaCausticWave);
+    assert.equal(u.seaCausticCount.value, 7);
+  }
+  const fish = meshes.filter((m) => m.isInstancedMesh);
+  assert.equal(fish.length, 2);
+  const matrices = fish.map((m) => m.instanceMatrix.array.slice());
+  reef.view(column, { seconds: 3.6, sunDirection: new THREE.Vector3(0, 1, 0) });
+  assert.equal(ray.value.x, 0);
+  fish.forEach((m, i) => assert.deepEqual(m.instanceMatrix.array, matrices[i]));
+  reef.view(column, { seconds: 3.61, sunDirection });
+  fish.forEach((m, i) => {
+    assert.notDeepEqual(m.instanceMatrix.array, matrices[i]);
+    const after = new THREE.Matrix4(),
+      prior = new THREE.Matrix4();
+    for (let j = 0; j < m.count; j++) {
+      m.getMatrixAt(j, after);
+      prior.fromArray(matrices[i], 16 * j);
+      const motion = new THREE.Vector3().setFromMatrixPosition(after).sub(new THREE.Vector3().setFromMatrixPosition(prior));
+      const forward = new THREE.Vector3(1, 0, 0).transformDirection(after);
+      assert.ok(forward.dot(motion) > 0, "a fish faces along its swimming path");
+    }
+  });
+  reef.dispose();
 });
 
 test("refined and compact habitats install lazily and render only while the eye is submerged", () => {
