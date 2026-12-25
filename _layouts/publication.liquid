@@ -40,7 +40,9 @@ layout: page
           <a href="{{ paper.links.arxiv }}">arXiv</a>
         {%- endif %}
         {% if paper.links.website -%}
-          <a href="{{ paper.links.website }}">Paper site</a>
+          {% unless has_story and paper.links.website contains project_url %}
+            <a href="{{ paper.links.website }}">Paper site</a>
+          {% endunless %}
         {%- endif %}
         {% if paper.links.code -%}
           <a href="{{ paper.links.code }}">Code</a>

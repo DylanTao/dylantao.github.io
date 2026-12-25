@@ -12,6 +12,10 @@ My reading of the earlier page was that three headings competed to explain the s
 
 These are new explanatory sketches. None of the examples represents measured participant data. The chair and Undo link into the two local project stories. I kept the sunset mark in the masthead. The small drawings take the colour of the current look.
 
+![Seven evening views of the same paper, from Cosmic cel through Thermal print.](looks.webp)
+
+The drawing and the old Paper site link led to the same story on two pages. Keeping the drawing as the direct link lets all six DesignWeaver resources fit on one 44 px row at 390 px in each of the seven looks. The other three papers still link to their external sites.
+
 ## Finding a project by subject
 
 ![Worlds and Interfaces open side by side. Both have a drawing and a count, with a direct link to each project.](worlds.webp)

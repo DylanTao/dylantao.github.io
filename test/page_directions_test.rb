@@ -66,10 +66,15 @@ class PageDirectionsTest < Minitest::Test
     %w[designweaver what-happened-and-why].each do |slug|
       links = html("/publications/#{slug}/").css(".publication-context-footer a").map { |a| a["href"] }
       assert_includes links, "#{@base}/projects/#{slug}/"
+      hero = html("/publications/#{slug}/").at_css(".publication-context-hero")
+      assert_equal "#{@base}/projects/#{slug}/", hero.at_css("a.paper-sketch")["href"]
+      assert_equal 1, hero.css("a").count { |a| a["href"].end_with?("/projects/#{slug}/") }
     end
-    %w[physion hotspot].each do |slug|
+    %w[physion physion-plus-plus hotspot].each do |slug|
       links = html("/publications/#{slug}/").css(".publication-context-footer a").map { |a| a["href"] }
       refute_includes links, "#{@base}/projects/#{slug}/"
+      resources = html("/publications/#{slug}/").css(".publication-context-actions a")
+      assert resources.any? { |a| a.text.strip == "Paper site" && a["href"].start_with?("https://") }, slug
     end
   end
 end
