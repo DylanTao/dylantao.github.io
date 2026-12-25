@@ -12,6 +12,8 @@ reported to the same property from 127.0.0.1 and were most of the recorded users
 The key file is never in this repository. It is found through GOOGLE_APPLICATION_CREDENTIALS, or
 as the newest luminous-byway-386322-*.json in the Downloads folder. Output goes to a folder outside
 the repository (by default ~/.local/share/site-analytics), because the repository is public.
+The report also counts referring pages, DesignWeaver landings and 3D control clicks. Individual
+rooms require a registered GA4 event dimension named room. No new events are sent by this script.
 
     python bin/site_analytics_report.py                 # the last 28 days against the 28 before
     python bin/site_analytics_report.py --days 90 --out D:/private/site-analytics
@@ -27,7 +29,9 @@ import json
 import os
 import sys
 import time
+from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 PROPERTY = os.environ.get("GA4_PROPERTY_ID", "467687350")
@@ -35,6 +39,8 @@ HOST = os.environ.get("SITE_HOST", "dylantao.github.io")
 KEY_PATTERN = "luminous-byway-386322-*.json"
 SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
 API = "https://analyticsdata.googleapis.com/v1beta/properties/{}:runReport"
+DESIGNWEAVER = "/projects/designweaver/"
+ROOM_DIMENSION = "customEvent:room"
 
 TOTALS = ("activeUsers", "sessions", "screenPageViews", "engagementRate", "averageSessionDuration")
 REPORTS = {
@@ -87,6 +93,111 @@ def collect(run, days: int) -> dict:
     return data
 
 
+def filtered_report(days, field, value, **spec) -> dict:
+    """Narrow a report without dropping the real-host filter."""
+    body = report_body(days, **spec)
+    values = [value] if isinstance(value, str) else list(value)
+    match = {"filter": {"fieldName": field, "inListFilter": {"values": values}}}
+    body["dimensionFilter"] = {"andGroup": {"expressions": [body["dimensionFilter"], match]}}
+    return body
+
+
+def page_routes(response: dict, host: str = HOST) -> dict:
+    """Count referring page pairs, never sessions or inferred multi-page journeys.
+
+    Discard raw referrers before writing anything. Don't keep incoming query strings,
+    fragments or external sites, even in the private report.
+    """
+    paths = Counter()
+    arrivals = Counter()
+    for entry in rows(response):
+        views = int(entry["screenPageViews"])
+        destination = entry["pagePath"].split("?", 1)[0].split("#", 1)[0]
+        if not views or not destination.startswith("/"):
+            continue
+        try:
+            referrer = urlsplit(entry["pageReferrer"])
+            domain = referrer.hostname if referrer.scheme in ("https", "http") else None
+        except ValueError:
+            domain = None
+        if domain == host:
+            origin = referrer.path or "/"
+            if origin != destination:
+                paths[origin, destination] += views
+            else:
+                origin = "Same page"
+        else:
+            origin = "External site" if domain else "No usable referrer"
+        if destination == DESIGNWEAVER:
+            arrivals[origin] += views
+    partial = response.get("rowCount", 0) > len(response.get("rows", [])) or response.get("metadata", {}).get("dataLossFromOtherRow", False)
+    return {
+        "paths": [{"from": a, "to": b, "views": views} for (a, b), views in paths.most_common(3)],
+        "designweaverReferrers": dict(arrivals.most_common()),
+        "partial": partial,
+    }
+
+
+class AnalyticsError(SystemExit):
+    def __init__(self, status, message):
+        self.status = status
+        super().__init__(f"Analytics answered {status}: {message[:200]}")
+
+
+def collect_directions(run, days: int) -> dict:
+    """Keep this separate from the general report so a top-events cutoff can't hide a control."""
+    pages = filtered_report(
+        days, "eventName", "page_view", dimensions=("pageReferrer", "pagePath"),
+        metrics=("screenPageViews",), order="screenPageViews", limit=10000,
+    )
+    data = page_routes(run(pages))
+    # GA4 can omit the trailing slash in landingPage even when pagePath includes it.
+    landing = filtered_report(
+        days, "landingPage", (DESIGNWEAVER, DESIGNWEAVER.rstrip("/")),
+        dimensions=("sessionDefaultChannelGroup",), metrics=("sessions",), order="sessions",
+    )
+    data["designweaverLandings"] = rows(run(landing))
+    data["controls"] = {}
+    for event in ("scene_enter_3d", "room_visit"):
+        body = filtered_report(days, "eventName", event, metrics=("eventCount", "totalUsers"))
+        data["controls"][event] = (rows(run(body)) or [{}])[0]
+    try:
+        rooms = filtered_report(days, "eventName", "room_visit", dimensions=(ROOM_DIMENSION,), metrics=("eventCount",), order="eventCount")
+        data["rooms"] = rows(run(rooms))
+    except AnalyticsError as error:
+        # Sending a parameter does not register a reportable event dimension in GA4.
+        if error.status != 400 or ROOM_DIMENSION not in str(error) or "not a valid dimension" not in str(error):
+            raise
+        data["rooms"] = None
+    return data
+
+
+def direction_summary(data: dict) -> list[str]:
+    def amount(value, unit):
+        return f"{value:.0f} {unit}" + ("" if value == 1 else "s")
+
+    lines = ["", "## 3D controls (clicks, not confirmed loads)"]
+    for name, label in (("scene_enter_3d", "3D switch"), ("room_visit", "Room choices")):
+        event = data["controls"][name]
+        lines.append(f"- {label}: {amount(event.get('eventCount', 0), 'click')} by {amount(event.get('totalUsers', 0), 'user')}")
+    if data["rooms"] is None:
+        lines.append("- Room names unavailable. The property has no reportable customEvent:room dimension.")
+    for room in data["rooms"] or []:
+        lines.append(f"- {room[ROOM_DIMENSION]}: {amount(room['eventCount'], 'click')}")
+    lines += ["", "## Most frequent internal referring pages (page views, excluding same-page visits)"]
+    if data["partial"]:
+        lines.append("Partial results. Some referring pages were omitted or grouped by Analytics.")
+    for pair in data["paths"]:
+        lines.append(f"- {pair['from']} → {pair['to']}: {amount(pair['views'], 'view')}")
+    lines += ["", f"## How readers reach {DESIGNWEAVER} (page views by referrer)"]
+    for source, count in data["designweaverReferrers"].items():
+        lines.append(f"- {source}: {amount(count, 'view')}")
+    lines += ["", "## Visits starting on the DesignWeaver project (sessions by channel)"]
+    for channel in data["designweaverLandings"]:
+        lines.append(f"- {channel['sessionDefaultChannelGroup']}: {amount(channel['sessions'], 'session')}")
+    return lines
+
+
 def change(now: float, before: float) -> str:
     return "new" if not before else f"{(now - before) / before * 100:+.0f}%"
 
@@ -119,6 +230,8 @@ def summarise(data: dict, days: int, host: str = HOST, today: str | None = None)
     lines += ["", "## First page of a visit (visits, engaged)"]
     for page in data.get("landing", [])[:8]:
         lines.append(f"- {page['landingPage']}: {page['sessions']:.0f}, {page['engagementRate']:.0%}")
+    if "directions" in data:
+        lines += direction_summary(data["directions"])
     return "\n".join(lines) + "\n"
 
 
@@ -149,7 +262,7 @@ def runner(key: str):
     def run(body: dict) -> dict:
         response = session.post(API.format(PROPERTY), json=body, timeout=60)
         if response.status_code != 200:
-            raise SystemExit(f"Analytics answered {response.status_code}: {response.json().get('error', {}).get('message', '')[:200]}")
+            raise AnalyticsError(response.status_code, response.json().get("error", {}).get("message", ""))
         return response.json()
 
     return run
@@ -166,7 +279,9 @@ def main(argv=None) -> int:
     if args.if_older_than is not None and latest.is_file() and time.time() - latest.stat().st_mtime < args.if_older_than * 86400:
         sys.stdout.write(latest.read_text(encoding="utf-8"))
         return 0
-    data = collect(runner(key_file()), args.days)
+    run = runner(key_file())
+    data = collect(run, args.days)
+    data["directions"] = collect_directions(run, args.days)
     today = dt.date.today().isoformat()
     summary = summarise(data, args.days, today=today)
     out.mkdir(parents=True, exist_ok=True)

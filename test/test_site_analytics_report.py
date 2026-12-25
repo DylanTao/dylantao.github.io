@@ -44,6 +44,72 @@ class SiteAnalyticsReportTest(unittest.TestCase):
         self.assertTrue(all(body["dimensionFilter"] == report.host_filter() for body in asked))
         self.assertEqual(set(data), {"current", "previous", *report.REPORTS})
 
+    def test_only_same_host_page_pairs_survive_and_referrer_details_are_never_saved(self) -> None:
+        source = "https://example.test/"
+        rows = [
+            (source + "?secret=1", "/projects/designweaver/", 3),
+            (source + "#section", "/projects/designweaver/", 2),
+            (source + "cv/", "/", 4),
+            (source + "cv/", "/cv/", 9),
+            (source + "blog/", "/cv/", 3),
+            (source + "news/", "/blog/", 1),
+            ("https://example.test.invalid/private", "/projects/designweaver/", 6),
+            ("(not set)", "/projects/designweaver/", 2),
+        ]
+        response = {
+            "dimensionHeaders": [{"name": "pageReferrer"}, {"name": "pagePath"}],
+            "metricHeaders": [{"name": "screenPageViews"}],
+            "rows": [
+                {"dimensionValues": [{"value": origin}, {"value": page}], "metricValues": [{"value": str(count)}]}
+                for origin, page, count in rows
+            ],
+            "rowCount": len(rows) + 1,
+        }
+        result = report.page_routes(response, host="example.test")
+        self.assertEqual(result["paths"], [
+            {"from": "/", "to": "/projects/designweaver/", "views": 5},
+            {"from": "/cv/", "to": "/", "views": 4},
+            {"from": "/blog/", "to": "/cv/", "views": 3},
+        ])
+        self.assertEqual(result["designweaverReferrers"], {"/": 5, "External site": 6, "No usable referrer": 2})
+        self.assertTrue(result["partial"])
+        for marker in ("secret", "section", "private", "example.test"):
+            self.assertNotIn(marker, str(result))
+
+    def test_clicks_are_separate_from_visits_and_an_unregistered_room_is_not_zero(self) -> None:
+        asked = []
+
+        def run(body):
+            asked.append(body)
+            if {"name": report.ROOM_DIMENSION} in body["dimensions"]:
+                raise report.AnalyticsError(400, "Field customEvent:room is not a valid dimension.")
+            if {"name": "totalUsers"} in body["metrics"]:
+                return {
+                    "metricHeaders": body["metrics"],
+                    "rows": [{"metricValues": [{"value": "13"}, {"value": "5"}]}],
+                }
+            return {}
+
+        result = report.collect_directions(run, 28)
+        filters = [request["dimensionFilter"]["andGroup"]["expressions"] for request in asked]
+        self.assertTrue(all(report.host_filter() in group for group in filters))
+        self.assertIn(["/projects/designweaver/", "/projects/designweaver"], [pair[1]["filter"]["inListFilter"]["values"] for pair in filters])
+        self.assertIsNone(result["rooms"])
+        summary = report.summarise({"directions": result}, 28)
+        self.assertIn("3D switch: 13 clicks by 5 users", summary)
+        self.assertIn("Room names unavailable", summary)
+        result["rooms"] = [{report.ROOM_DIMENSION: "library", "eventCount": 7}]
+        self.assertIn("- library: 7 clicks", report.summarise({"directions": result}, 28))
+
+    def test_other_analytics_errors_are_not_treated_as_missing_dimensions(self) -> None:
+        def denied(body):
+            if {"name": report.ROOM_DIMENSION} in body["dimensions"]:
+                raise report.AnalyticsError(403, "Insufficient access")
+            return {}
+
+        with self.assertRaisesRegex(report.AnalyticsError, "403"):
+            report.collect_directions(denied, 28)
+
     def test_the_summary_compares_with_the_period_before(self) -> None:
         data = {
             "current": [{"activeUsers": 120.0, "sessions": 150.0, "screenPageViews": 300.0, "engagementRate": 0.4, "averageSessionDuration": 150.0}],
