@@ -38,11 +38,27 @@ const absoluteMute = new URLSearchParams(location.search).get("sound") === "0";
 const svgNS = "http://www.w3.org/2000/svg";
 const reducedMotion = () => window.siteMotion?.paused || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// What a look needs before it is shown. Today nothing heavy, so it resolves at once; font loading for
-// each look belongs here. Hovering or focusing an option for 150 ms asks for it ahead of a choice.
+// A pause at a detent and the final selection share the same work. Ask CSS for the
+// display face so its unicode-range selects the Latin subset. Other looks need no request.
+const displayFaces = new Map([
+  ["field-guide", "Newsreader"],
+  ["silkscreen", "Big Shoulders Display"],
+]);
 const prepared = new Map();
 export function prepareLook(id) {
-  if (!prepared.has(id)) prepared.set(id, Promise.resolve(id));
+  const family = displayFaces.get(id);
+  if (!family || !document.fonts?.load) return Promise.resolve(id);
+  if (!prepared.has(id)) {
+    const ready = Promise.resolve()
+      .then(() => document.fonts.load(`600 1em "${family}"`, "Aa"))
+      .catch(() => [])
+      .then((faces) => {
+        // Missing CSS or an unavailable font leaves the fallback usable. Allow a later retry.
+        if (!faces.length) prepared.delete(id);
+        return id;
+      });
+    prepared.set(id, ready);
+  }
   return prepared.get(id);
 }
 if (art) art.prepareLook = prepareLook;
@@ -51,7 +67,7 @@ if (art) art.prepareLook = prepareLook;
 // allowed (_sass/_coastal-media.scss, html.look-crossfading). The 3D home dissolves between looks on
 // its own once the new look is ready, after this fade: one fade at a time, not two stacked.
 let lookTransition = null;
-function applyLook(id) {
+function applyLook(id, ticket) {
   const root = document.documentElement;
   const live = /[?&]cinematic=live(?:&|$)/.test(location.search);
   if (!document.startViewTransition || reducedMotion() || document.visibilityState === "hidden" || (navigator.webdriver && !live)) {
@@ -61,7 +77,9 @@ function applyLook(id) {
   lookTransition?.skipTransition();
   root.classList.add("look-crossfading");
   try {
-    const transition = document.startViewTransition(() => art.set(id));
+    const transition = document.startViewTransition(() => {
+      if (ticket === choosing) art.set(id);
+    });
     lookTransition = transition;
     const done = () => {
       if (lookTransition !== transition) return;
@@ -77,13 +95,13 @@ function applyLook(id) {
 }
 
 let choosing = 0;
-async function chooseLook(id) {
-  if (!art.worlds.some((world) => world.id === id) || id === art.look) return;
-  const ticket = ++choosing;
+async function chooseLook(id, ticket) {
+  const previous = art.look;
+  if (ticket !== choosing || !art.worlds.some((world) => world.id === id) || id === previous) return;
   // A slow preparation never holds the choice for long.
   await Promise.race([prepareLook(id), new Promise((resolve) => setTimeout(resolve, 400))]);
-  if (ticket !== choosing) return;
-  applyLook(id);
+  if (ticket !== choosing || art.look !== previous) return;
+  applyLook(id, ticket);
 }
 
 function shownLook() {
@@ -210,6 +228,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
   let index = -1,
     drag = null,
     settle = 0,
+    preparing = null,
     intent = 0,
     open = false,
     opened = false,
@@ -277,9 +296,17 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
   }
   const settleOn = (delay) => {
     clearTimeout(settle);
-    settle = setTimeout(() => {
+    // Invalidate the last wait as soon as a key moves, even back to the
+    // current look. The 300 ms keyboard pause belongs to the new choice.
+    const request = ++choosing;
+    settle = setTimeout(async () => {
       settle = 0;
-      chooseLook(stops[index].id);
+      preparing = { request, from: art.look };
+      try {
+        await chooseLook(stops[index].id, request);
+      } finally {
+        if (preparing?.request === request) preparing = null;
+      }
     }, delay);
   };
 
@@ -311,6 +338,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
   let tapped = -Infinity;
   slider.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button > 0) return;
+    ++choosing;
     clearTimeout(settle);
     settle = 0;
     drag = { id: event.pointerId, span: ends(), x: event.clientX, time: event.timeStamp, moved: false, touch: event.pointerType === "touch" };
@@ -396,7 +424,8 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
 
   // ---- From outside: the look changed, or the panel opened or closed ----
   function show(id) {
-    if (drag || settle) return;
+    // A sound or panel update during preparation still reports the old page.
+    if (drag || settle || (preparing?.request === choosing && preparing.from === id)) return;
     const i = Math.max(
       0,
       stops.findIndex((stop) => stop.id === id)
