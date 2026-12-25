@@ -1,0 +1,265 @@
+// A contact sheet cut from the published figure. Keep every example visible
+// while one native radio in each row chooses the passage beside the chairs.
+#main .project-detail .dw-results {
+  --dw-line: var(--paper-line, var(--global-divider-color));
+  --dw-ink: var(--global-theme-color);
+  container-type: inline-size;
+  margin-block: 1.6rem;
+  color: var(--global-text-color);
+  font-size: var(--type-compact);
+  line-height: 1.4;
+
+  .dw-results__intro,
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    align-items: baseline;
+    text-align: left;
+  }
+  .dw-results__intro {
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    span {
+      font-size: var(--type-meta);
+    }
+  }
+
+  .dw-results__group {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 1rem 0;
+    border: 0;
+    border-top: 1px solid var(--dw-line);
+  }
+
+  .dw-results__strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1.95fr) repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0.55rem clamp(0.35rem, 1.2cqi, 0.8rem);
+    position: relative;
+  }
+
+  .dw-results__name {
+    grid-area: 1/1;
+    font-size: 1.08rem;
+    letter-spacing: -0.025em;
+  }
+
+  .dw-results__pick {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+  }
+
+  .dw-results__chair {
+    position: relative;
+    grid-column: var(--dw-place);
+    grid-row: 1/3;
+    display: block;
+    cursor: pointer;
+    margin: 0;
+    border-radius: 0.24rem;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dw-results__crop {
+    display: block;
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--global-card-bg-color);
+    img {
+      // Leave two source pixels inside each edge to avoid neighbouring text.
+      position: absolute;
+      width: calc(100% * 1400 / 234);
+      max-width: none;
+      height: auto;
+      left: calc(-100% * var(--dw-left) / 234);
+      top: calc(-100% * var(--dw-top) / 234);
+      margin: 0;
+      padding: 0;
+      pointer-events: none;
+    }
+  }
+  .dw-results__measure {
+    display: block;
+    block-size: 4px;
+    margin-top: 0.55rem;
+    background: var(--dw-line);
+    &::before {
+      content: "";
+      display: block;
+      height: 100%;
+      width: calc(var(--dw-count) / 75 * 100%);
+      background: currentColor;
+    }
+  }
+  .dw-results__id {
+    font-size: var(--type-meta);
+    font-weight: 600;
+    color: var(--dw-ink);
+    margin-right: 0.25em;
+  }
+  .dw-results__count {
+    display: block;
+    width: fit-content;
+    margin: 0.34rem auto 0;
+    font-size: var(--type-fine);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .dw-results__phrase {
+    grid-area: 2/1;
+    visibility: hidden;
+    padding-inline-end: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .dw-results__pick:checked + label {
+    .dw-results__crop {
+      outline: 2px solid var(--dw-ink);
+      outline-offset: 2px;
+    }
+    .dw-results__count {
+      font-weight: 700;
+    }
+    .dw-results__measure::before {
+      background: var(--dw-ink);
+    }
+    + .dw-results__phrase {
+      visibility: visible;
+    }
+  }
+  // WebKit can move focus between native radios without matching :focus-visible.
+  .dw-results__pick:focus + label {
+    outline: var(--md-lite-focus-ring);
+    outline-offset: 3px;
+  }
+
+  .dw-results__means {
+    width: 100%;
+    table-layout: fixed;
+    margin: 0;
+    border-collapse: collapse;
+    color: inherit;
+    caption {
+      padding: 0.95rem 0 0.4rem;
+      border-top: 1px solid var(--dw-line);
+      caption-side: top;
+      text-align: left;
+      color: inherit;
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    th,
+    td {
+      border: 0;
+      border-bottom: 1px solid var(--dw-line);
+      padding: 0.48rem 0.3rem;
+      text-align: right;
+      vertical-align: bottom;
+      background: none;
+      color: inherit;
+      line-height: 1.34;
+    }
+    th {
+      font-size: var(--type-meta);
+      font-weight: 500;
+    }
+    th:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+    td {
+      font-size: clamp(1.1rem, 2.8cqi, 1.5rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    tbody th {
+      vertical-align: middle;
+    }
+    tbody tr:last-child > * {
+      font-weight: 700;
+    }
+  }
+  figcaption {
+    margin: 0.65rem 0 0;
+    padding: 0;
+    font-size: var(--type-meta);
+    a {
+      text-decoration: underline;
+      text-decoration-color: var(--dw-line);
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @container (max-width: 42rem) {
+    .dw-results__strip {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: auto auto auto;
+      row-gap: 0.65rem;
+    }
+    .dw-results__name {
+      grid-column: 1/-1;
+    }
+    .dw-results__chair {
+      grid-column: calc(var(--dw-place) - 1);
+      grid-row: 2;
+    }
+    .dw-results__phrase {
+      grid-area: 3/1/4/-1;
+      padding: 0;
+    }
+  }
+  @container (max-width: 31rem) {
+    .dw-results__count {
+      font-size: 0.75rem;
+    }
+    .dw-results__means {
+      th,
+      td {
+        padding-inline: 0.16rem;
+      }
+      th {
+        font-size: 0.79rem;
+        overflow-wrap: anywhere;
+      }
+      th:first-child {
+        width: 31%;
+      }
+      td {
+        font-size: 1rem;
+      }
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .dw-results__chair:hover .dw-results__crop img {
+    transform: scale(1.035);
+    transform-origin: calc((var(--dw-left) + 117) * 100% / 1400) calc((var(--dw-top) + 117) * 100% / 1452);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .dw-results__crop img {
+    transition: transform 280ms ease-out;
+  }
+  html:not([data-motion="paused"]) .dw-results__pick:checked + label + .dw-results__phrase {
+    animation: dw-result-reveal 220ms ease-out;
+  }
+}
+@keyframes dw-result-reveal {
+  from {
+    opacity: 0.4;
+    transform: translateY(0.22rem);
+  }
+}
