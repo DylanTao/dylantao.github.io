@@ -1,0 +1,32 @@
+viewport_px,look,hour,pacific_minute,cloud_opacity,name_contrast,changed_sky_px,changed_name_px,changed_water_px
+1440,realistic,Dawn,381,0,14.82,0,0,0
+1440,realistic,Solar noon,708,0,14.77,0,0,0
+1440,realistic,Golden hour,970,0.15,12.62,12,0,0
+1440,realistic,Sunset,1008,0.57,12.62,30,0,0
+1440,realistic,Dusk,1035,0.57,15.39,34,0,0
+1440,realistic,Night,1320,0,15.39,0,0,0
+1280,realistic,Dawn,381,0,14.82,0,0,0
+1280,realistic,Solar noon,708,0,14.74,0,0,0
+1280,realistic,Golden hour,970,0.15,12.62,12,0,0
+1280,realistic,Sunset,1008,0.57,12.62,30,0,0
+1280,realistic,Dusk,1035,0.57,15.39,34,0,0
+1280,realistic,Night,1320,0,15.39,0,0,0
+768,realistic,Dawn,381,0,14.82,0,0,0
+768,realistic,Solar noon,708,0,14.6,0,0,0
+768,realistic,Golden hour,970,0.15,12.62,12,0,0
+768,realistic,Sunset,1008,0.57,12.62,30,0,0
+768,realistic,Dusk,1035,0.57,15.39,34,0,0
+768,realistic,Night,1320,0,15.38,0,0,0
+390,realistic,Dawn,381,0,14.78,0,0,0
+390,realistic,Solar noon,708,0,14.44,0,0,0
+390,realistic,Golden hour,970,0.15,12.44,15,0,0
+390,realistic,Sunset,1008,0.57,12.34,26,0,1
+390,realistic,Dusk,1035,0.57,14.93,31,0,0
+390,realistic,Night,1320,0,15.16,0,0,0
+1440,realistic,Sunset,1008,0.57,12.62,30,0,0
+1440,cosmic,Sunset,1008,0,11.16,0,0,0
+1440,field-guide,Sunset,1008,0.57,11.02,29,0,0
+1440,pencil,Sunset,1008,0.57,11.39,26,0,0
+1440,paint,Sunset,1008,0.57,10.29,29,0,0
+1440,thermal,Sunset,1008,0,11.01,0,0,0
+1440,silkscreen,Sunset,1008,0,13.51,0,0,0

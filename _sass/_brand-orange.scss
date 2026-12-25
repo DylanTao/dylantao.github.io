@@ -84,6 +84,52 @@
   fill: url(#brand-orange-light);
 }
 
+// The arc reaches 92% at the evening turn. The same path back dims the
+// clouds at dusk. Before the arc loads, every theme starts below 90%.
+.brand-clouds {
+  opacity: clamp(0%, (var(--site-sun-x, 50%) - 90%) * 30, 60%);
+}
+
+.brand-cloud-top {
+  stop-color: var(--brand-water-color);
+}
+
+.brand-cloud-base {
+  stop-color: color-mix(in srgb, var(--brand-glint-color), rgb(var(--site-sky)));
+}
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  html[data-art-style="realistic"] .brand-clouds {
+    display: inline;
+    fill: url(#brand-cloud-light);
+  }
+
+  // Two marks in the current ink, without a gradient on the paper.
+  html:is([data-art-style="field-guide"], [data-art-style="paint"], [data-art-style="pencil"]) .brand-clouds {
+    display: inline;
+    fill: var(--graphite-quiet, var(--global-primary-color));
+    fill-opacity: 0.55;
+  }
+}
+
+// One outward drift and return after discovery. The brand's existing
+// paused state freezes both clouds along with the name on a hidden page.
+@media (prefers-reduced-motion: no-preference) {
+  html[data-art-style="realistic"]:is([data-theme-mode="afternoon"], [data-theme-mode="evening"]) .site-brand[data-brand-state] .brand-clouds path {
+    animation: brand-cloud-drift 22s ease-in-out 2 alternate;
+
+    &:last-child {
+      animation-duration: 29s;
+    }
+  }
+}
+
+@keyframes brand-cloud-drift {
+  to {
+    transform: translateX(1.75px);
+  }
+}
+
 .brand-float-stop-light {
   stop-color: var(--brand-orb-light);
 }
