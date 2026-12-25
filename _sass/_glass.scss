@@ -281,6 +281,33 @@ html.glass-motion .projects .project-card:not(.is-expanded):not(.is-open) > .car
  * Buttons on cards
  * ------------------------------------------------------------------------- */
 
+// The stroke retreats into the plus through the copy's reserved right padding.
+.projects .project-card-ink {
+  position: absolute;
+  top: 3.25rem;
+  right: calc(1.95rem - 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 12px;
+  height: min(3rem, 100% - 4.25rem);
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: top center;
+}
+
+.projects .project-card-ink > span {
+  flex: 1;
+  background: var(--glass-ink-accent);
+  clip-path: polygon(38% 0, 65% 1%, 76% 30%, 70% 55%, 24% 100%, 26% 84%, 46% 49%, 49% 31%);
+}
+
+.projects .project-card-ink > span:last-child {
+  flex: 0.7;
+  opacity: 0.7;
+  transform: scaleX(-1) translateX(2px);
+}
+
 // The plus on a closed card: a quiet tonal circle that fills when the card is pointed at.
 .projects .project-card-preview-affordance {
   width: 2rem;

@@ -147,8 +147,7 @@ test("ink close changes semantics immediately and leaves no prose copy over the 
   await page.clock.install({ time: instant });
   // Acquire the pause without a wall-clock deadline that can expire during CI's browser IPC.
   await pauseSceneClock(page);
-  // The afterimage itself: a copy of the story's prose only, inert and hidden from assistive technology,
-  // gone at once when cancelled.
+  // Closing must never create a second copy of the story.
   const afterimage = await card.evaluate((node) => {
     const ink = window.SiteMotion.dissolveCardInk(node);
     const ghost = document.querySelector(".project-card-ink");
@@ -161,16 +160,12 @@ test("ink close changes semantics immediately and leaves no prose copy over the 
     ink?.cancel();
     return { made: Boolean(ink), seen, left: document.querySelectorAll(".project-card-ink").length };
   });
-  expect(afterimage).toEqual({ made: true, seen: { inert: true, hidden: "true", media: 0, prose: true }, left: 0 });
+  expect(afterimage).toEqual({ made: true, seen: { inert: true, hidden: "true", media: 0, prose: false }, left: 0 });
   await card.locator("[data-project-card-close]").focus();
   await card.locator("[data-project-card-close]").evaluate((button) => button.click());
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
-  // The afterimage is drawn only where the story's place is clear once the card has closed. Since an open card
-  // runs its story across the card under its picture and copy (December 9, _sass/_glass.scss), the closed card's
-  // own title and words lie there at every width (below 992 px the links beneath it did already), so closing
-  // leaves no copy over them.
-  await expect(page.locator(".project-card-ink")).toHaveCount(0);
+  // Reopening interrupts any remaining stroke, even before its 240 ms lifetime is over.
   await trigger.evaluate((button) => button.click());
   await expect(page.locator(".project-card-ink")).toHaveCount(0);
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -178,6 +173,46 @@ test("ink close changes semantics immediately and leaves no prose copy over the 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await card.locator("[data-project-card-close]").evaluate((button) => button.click());
   await expect(page.locator(".project-card-ink")).toHaveCount(0);
+});
+
+test("the closing card's ink returns to its plus without crossing the copy or waiting for motion", async ({ page }) => {
+  await preparePage(page, "evening");
+  await page.goto(`${publicRouteUrl("/projects/")}?cinematic=live`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.SiteMotion?.dissolveCardInk);
+  const card = page.locator("[data-project-card]:not([data-project-deck]):has(#project-card-not-a-good-driver-panel)");
+  const trigger = card.locator("[data-project-card-trigger]");
+  const close = card.locator("[data-project-card-close]");
+  await trigger.click();
+  await page.waitForFunction(() => !document.querySelector(".is-reflowing"));
+  await close.focus();
+  // Inspect the first frame in the same task. A busy browser can take longer than the entire gesture
+  // between two separate calls, and WAAPI uses the document timeline even with a paused JS clock.
+  const first = await card.evaluate((node) => {
+    const button = node.querySelector("[data-project-card-close]");
+    const open = node.querySelector("[data-project-card-trigger]");
+    button.click();
+    const stroke = node.querySelector(".project-card-ink");
+    const box = stroke.getBoundingClientRect();
+    const badge = node.querySelector(".project-card-preview-affordance").getBoundingClientRect();
+    const clear = [...node.querySelectorAll("h2,h3,h4,p,a,img")].every((item) => {
+      const rect = item.getBoundingClientRect();
+      return !rect.width || !rect.height || rect.right <= box.left || rect.left >= box.right || rect.bottom <= box.top || rect.top >= box.bottom;
+    });
+    const state = {
+      closed: open.getAttribute("aria-expanded") === "false" && document.activeElement === open,
+      duration: stroke.getAnimations()[0].effect.getTiming().duration,
+      clear,
+      underPlus: box.top >= badge.bottom && box.left >= badge.left && box.right <= badge.right && box.height > 0,
+      transparent: getComputedStyle(stroke).pointerEvents === "none",
+    };
+    open.click();
+    state.interrupted = !node.querySelector(".project-card-ink");
+    window.siteMotion.setPaused(true);
+    button.click();
+    state.paused = !node.querySelector(".project-card-ink");
+    return state;
+  });
+  expect(first).toEqual({ closed: true, duration: 240, clear: true, underPlus: true, transparent: true, interrupted: true, paused: true });
 });
 
 test("sidenotes preserve one copy and native reference links across widths", async ({ page }) => {
