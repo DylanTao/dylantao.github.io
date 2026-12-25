@@ -3,6 +3,54 @@ import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
 import { cameraAttentionTarget, createCharacterMotion, createCharacterPerformance } from "../assets/js/home-scene/character-performance.mjs";
 
+const looks = ["realistic", "cosmic", "field-guide", "silkscreen", "pencil", "paint", "thermal"];
+
+test("the same invitation gets a different answer in each look, with eyes leading the head", () => {
+  const sample = (look) => {
+    const motion = createCharacterMotion(1);
+    assert.ok(motion.notice(1, 0, look));
+    assert.equal(motion.notice(-1, 1, "pencil"), false);
+    const poses = Array.from({ length: 180 }, () => motion.advance(1 / 60, { clip: "typing" }));
+    assert.equal(poses[6].head[0], 0);
+    assert.ok(poses[6].eye[0] > 0.05);
+    const end = poses.at(-1);
+    assert.equal(end.phase, "routine");
+    assert.ok(Math.abs(end.head[0]) < 0.004 && Math.abs(end.head[2]) < 0.006);
+    assert.equal(motion.canNotice(), false);
+    return poses;
+  };
+  const held = Object.fromEntries(looks.map((look) => [look, sample(look)]));
+  assert.deepEqual(held.realistic, sample("unlisted"));
+  assert.ok(held.cosmic[23].head[1] < -0.02 && held.cosmic[43].head[1] > 0.03, "a dip and lift on two beats");
+  assert.ok(held["field-guide"][43].head[2] < -0.06, "tip toward the discovery");
+  assert.ok(held.pencil[60].head[1] < -0.04 && held.pencil[60].head[0] < 0.03, "chin down, eyes aside");
+  assert.ok(held.paint[92].head[2] > 0.07 && held.paint[23].head[2] < 0.012, "the slow arc follows the eyes");
+  assert.ok(held.silkscreen[60].head[0] > 0.1 && Math.abs(held.silkscreen[60].head[2]) < 0.003, "level turn");
+  assert.ok(held.thermal[92].head[1] > 0.03 && held.thermal[92].phase === "return", "lingering warmth");
+});
+
+test("each look respects eye travel, head contacts and an interrupted performance", () => {
+  for (const look of looks)
+    for (const y of [-1, 1]) {
+      const motion = createCharacterMotion(2);
+      motion.notice(-1, y, look);
+      for (let i = 0; i < 48; i++) {
+        const pose = motion.advance(1 / 60);
+        assert.ok(Math.abs(pose.eye[0]) <= 0.2 && Math.abs(pose.eye[1]) <= 0.12, look);
+        assert.ok(Math.abs(pose.head[0]) < 0.115 && Math.abs(pose.head[1]) < 0.11 && Math.abs(pose.head[2]) < 0.1, look);
+      }
+      for (const clip of ["drink", "eat"]) {
+        const contact = motion.advance(1 / 60, { clip });
+        assert.deepEqual(contact.head, [0, 0, 0]);
+        assert.equal(contact.breath, 0);
+      }
+      const paused = motion.advance(10, { active: false });
+      assert.deepEqual(paused.head, [0, 0, 0]);
+      assert.deepEqual(paused.eye, [0, 0]);
+      assert.equal(motion.advance(1 / 60).phase, "routine");
+    }
+});
+
 test("the gaze acknowledges once, eyes lead the head, then returns to the routine", () => {
   const motion = createCharacterMotion(1);
   assert.equal(motion.notice(1, -0.5), true);
@@ -159,10 +207,11 @@ test("camera-aware attention follows the current authored head pose, restores it
   const baseline = head.quaternion.clone(),
     performance = createCharacterPerformance(actor, "ghibli");
   performance.update(0.01, { active: true, clip: "typing" });
-  assert.equal(performance.notice(0.1, 0.1, camera), true);
+  assert.equal(performance.notice(0.1, 0.1, camera, "field-guide"), true);
   performance.restore();
   performance.update(0.7, { active: true, clip: "typing" });
   assert.ok(performance.evidence().eye[0] < 0, "a posed and rotated actor turns toward the actual visitor");
+  assert.ok(performance.evidence().head[2] > 0.02, "the field sketch tilts toward the camera-derived direction");
   const evidence = performance.evidence();
   evidence.attentionTarget.angles[0] = 999;
   assert.ok(performance.evidence().attentionTarget.angles[0] < 0);
