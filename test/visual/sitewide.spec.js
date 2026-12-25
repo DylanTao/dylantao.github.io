@@ -296,6 +296,7 @@ test("CV preserves semantic sections, native navigation and printable current te
     await control.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(control).toHaveAttribute("open", "");
+    await expectTouchTargets(control.locator("nav a"));
     await control.getByRole("link", { name: "Research Experience", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(control).not.toHaveAttribute("open", "");
@@ -371,6 +372,15 @@ test("CV preserves semantic sections, native navigation and printable current te
       await expect(noScriptPage.locator("#academia")).toBeFocused();
     }
     await attachScreenshot(noScriptPage, testInfo, "cv-native-no-script", { fullPage: false });
+    if (testInfo.project.name === "mobile-390") {
+      await noScriptPage.setViewportSize({ width: 320, height: 844 });
+      const links = noScriptPage.locator(".cv .table-cv td > a");
+      await expectTouchTargets(links);
+      const clipped = await links.evaluateAll((nodes) =>
+        nodes.filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.textContent)
+      );
+      expect(clipped, "Contact links should fit their own table column").toEqual([]);
+    }
   } finally {
     await noScriptContext.close();
   }
@@ -634,6 +644,19 @@ async function readSettledCoastalThemeSample(page, surfaceSelector) {
 
 function changedRoleCount(first, second) {
   return Object.keys(first).filter((role) => JSON.stringify(first[role]) !== JSON.stringify(second[role])).length;
+}
+
+// Standalone controls have their own tap area. Links that are part of a sentence
+// keep the surrounding text's line height.
+async function expectTouchTargets(controls) {
+  const sizes = await controls.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { width, height } = node.getBoundingClientRect();
+      return { name: node.getAttribute("aria-label") || node.textContent.trim() || node.className, width, height };
+    })
+  );
+  expect(sizes.length).toBeGreaterThan(0);
+  expect(sizes.filter(({ width, height }) => width < 44 || height < 44)).toEqual([]);
 }
 
 async function expectMobileChromeInViewport(page, routePath) {
@@ -904,7 +927,23 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
 
   // Check the opening before any journey scrolls away from it. In reading
   // position the chapter count deliberately occupies the name's place.
-  if (testInfo.project.name === "mobile-390") await expectMobileChromeInViewport(page, route.path);
+  if (testInfo.project.name === "mobile-390") {
+    await expectMobileChromeInViewport(page, route.path);
+    if (route.id === "home") {
+      await expectTouchTargets(page.locator(".home-btn, .home-text-link, .home-motion-detail-link:visible, .home-motion-credits > summary"));
+      await expectTouchTargets(page.locator(".home-lineage-person a, .home-social .contact-icons a, .coastal-miniature figcaption > a"));
+    }
+    if (route.id === "cv") {
+      await expectTouchTargets(page.locator(".cv-pdf-link, .cv-mobile-sections > summary, .cv-item-title > a, .cv-entry-meta.title > a"));
+    }
+    if (route.id === "publications") {
+      await expectTouchTargets(page.locator(".failure-xp-rules summary, .rejection-wall-note summary, .publication-spooder-cta a"));
+      await expectTouchTargets(page.locator(".scholar-lens-profile-link, .scholar-lens-controls label, a.publication-lens-chip-venue"));
+    }
+    if (route.id === "home" || route.id === "publications") {
+      await expectTouchTargets(page.locator(".publications .links a.btn:visible, .preview-motion-toggle:visible"));
+    }
+  }
   const thesis = { home: "#taste", "ai-profile": "#research", "design-lab": "#thesis" }[route.id];
   if (thesis) {
     await expect(page.locator(thesis)).toContainText(/productivity.*learning.*craftsmanship.*friends and colleagues/is);

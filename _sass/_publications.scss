@@ -1378,7 +1378,7 @@ html[data-theme="dark"] .scholar-lens-card {
   margin: 0.72rem 0 0;
   padding-top: 0.58rem;
   border-top: 1px solid color-mix(in srgb, var(--global-divider-color) 72%, transparent);
-  color: color-mix(in srgb, var(--global-text-color-light) 86%, transparent);
+  color: var(--global-text-color-light);
   font-size: var(--type-fine);
   line-height: 1.42;
 
@@ -1803,7 +1803,7 @@ html[data-theme="dark"] .scholar-lens-card {
   }
 
   h2.bibliography {
-    color: color-mix(in srgb, var(--global-text-color-light) 58%, transparent);
+    color: var(--global-text-color-light);
     border-top: 1px solid var(--global-divider-color);
     padding-top: 1rem;
     margin-top: 2rem;
@@ -2095,10 +2095,6 @@ a.publication-lens-chip-venue:focus-visible {
 a.publication-lens-chip-venue:focus-visible {
   outline: var(--md-lite-focus-ring);
   outline-offset: 2px;
-}
-
-.publication-lens-chip-format {
-  opacity: 0.82;
 }
 
 // At the type floor a full row of five labels still fits one phone line when the pills sit closer.
@@ -4173,5 +4169,37 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
       width: 2.75rem;
       height: 2.75rem;
     }
+  }
+}
+
+// Only linked venues are controls. Keep the neighboring paper metadata at its
+// natural height, and give the shared home and bibliography actions room to tap.
+@media (pointer: coarse), (max-width: 575px) {
+  .publications ol.bibliography li .links a.btn,
+  .publications .publication-body > .title > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .publication-lens-chips {
+    align-items: center;
+  }
+
+  a.publication-lens-chip-venue,
+  .publication-spooder-cta a,
+  .scholar-lens-controls span {
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .failure-xp-rules summary,
+  .scholar-lens-heading .scholar-lens-profile-link,
+  .preview-motion-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }

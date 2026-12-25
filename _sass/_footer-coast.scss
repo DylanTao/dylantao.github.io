@@ -179,6 +179,7 @@ footer.coastal-page-footer {
   overflow: hidden;
   > .container {
     position: absolute;
+    isolation: isolate;
     color: var(--global-text-color);
     bottom: 0.6rem;
     left: 0;
@@ -188,9 +189,6 @@ footer.coastal-page-footer {
     text-align: center;
     padding: 0.35rem 1rem;
     font-size: var(--type-meta);
-    // Reflections, glitter and surf pass behind the credit. Its halo follows the hour on the coast's
-    // clock (footer-coast/sky-look.mjs creditHalo): a faint veil at noon, a warm glow at sunset, rose
-    // in the afterglow, a cool moonlit one at night. Without the scene it falls back to page color.
     // The tight layers are stacked so the first 2-3 px around each letter are nearly solid halo:
     // a surfboard or a lamp streak passing behind the words cannot lift them below 4.5:1.
     text-shadow:
@@ -204,8 +202,33 @@ footer.coastal-page-footer {
     // The solar look already blends the halo. A second tween leaves it incomplete
     // at first paint and overrides the earlier reduced-motion rule.
     pointer-events: none;
+    // Keep the water visible. Ease its contrast just behind the words, even when the
+    // browser suppresses text shadows. The tint follows the coast's clock (creditHalo).
+    &::before {
+      --credit-radius: 7rem;
+      content: "";
+      position: absolute;
+      inset: -1rem 0;
+      z-index: -1;
+      background: radial-gradient(
+        ellipse var(--credit-radius) 1.6rem at center,
+        color-mix(in srgb, var(--coast-halo, var(--global-bg-color)) 50%, transparent) 62%,
+        transparent
+      );
+      @media (max-width: 575px) {
+        // The mobile credit shares this line with Back to top.
+        --credit-radius: 11rem;
+      }
+    }
     a {
       pointer-events: auto;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
     }
   }
   .footer-coast {
@@ -342,11 +365,14 @@ html[data-art-style]:not([data-art-style="realistic"]) footer.coastal-page-foote
     line-height: 1.5;
   }
   figcaption > a {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    min-height: 2.75rem;
     font-weight: 500;
   }
   figcaption small {
     font-size: var(--type-meta);
-    opacity: 0.8;
   }
 }
 .coastal-miniature__atlas {

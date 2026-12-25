@@ -388,7 +388,7 @@ p.location {
     }
 
     summary {
-      min-height: 2.65rem;
+      min-height: 2.75rem;
       padding: 0.62rem 0.82rem;
       color: var(--global-text-color);
       cursor: pointer;
@@ -417,11 +417,43 @@ p.location {
     }
 
     a {
-      display: block;
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
       padding: 0.28rem 0;
       font-size: 0.88rem;
       line-height: 1.3;
     }
+  }
+}
+
+@media screen and (pointer: coarse), screen and (max-width: 767.98px) {
+  .cv-pdf-link {
+    min-height: 2.75rem;
+  }
+
+  // These links occupy their own line. Leave links within sentences inline.
+  .cv .cv-item-title > a,
+  .cv .cv-entry-meta.title > a,
+  .cv .card:first-child .table-cv td > a:only-child {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 2.75rem;
+    vertical-align: middle;
+  }
+
+  .cv .card:first-child .table-cv tr:has(td > a:only-child) {
+    align-items: center;
+  }
+
+  .cv .card:first-child .table-cv td > a:only-child {
+    overflow-wrap: anywhere;
+  }
+
+  .cv .cv-item-title:has(> a),
+  .cv .cv-entry-meta.title:has(> a) {
+    margin-bottom: 0;
   }
 }
 
