@@ -476,6 +476,24 @@ test("a deliberate room destination starts on its floor without changing the ord
   assert.equal(spawnPlan(arrival, { ...view, room: "outside" }, { entrance: false }).searchFrom, 3.4);
 });
 
+test("only the first Walk uses the straight stair instead of the garden portrait", () => {
+  const place = { position: [2, 8, 9], yaw: -2.3, pitch: -0.1 };
+  const house = {
+    entrance: { straightDescent: true, portal: [1, 8, 7], foyer: [1, 0, -14], stairWidth: 2.2 },
+    walk: { places: { entrance: place } },
+  };
+  const first = spawnPlan(house, { room: "study" });
+  assert.ok(first.yaw < -3 && first.candidates[0][0] < 2);
+  const portrait = spawnPlan(house, {}, { destination: "entrance" });
+  assert.deepEqual(portrait, { candidates: [[2, 9]], floor: 8, yaw: place.yaw, pitch: place.pitch, strict: true });
+  const standing = { destination: "entrance", shownYaw: 0.2, shownPitch: -0.17 };
+  assert.deepEqual(spawnPlan(house, { standing }), { ...portrait, yaw: standing.shownYaw, pitch: standing.shownPitch });
+  const incomplete = { ...house, entrance: { ...house.entrance, foyer: {} } };
+  assert.deepEqual(spawnPlan(incomplete, {}), portrait, "incomplete geometry keeps the authored view");
+  house.entrance.straightDescent = false;
+  assert.deepEqual(spawnPlan(house, {}), portrait, "no shortcut across a bend");
+});
+
 test("Walk here keeps a visitor's last look at the selected standing place", () => {
   const place = { position: [2, 0, 3], yaw: -1.3, pitch: -0.1, portrait: { yaw: -0.98 } };
   const house = { walk: { places: { speakeasy: place } } };
