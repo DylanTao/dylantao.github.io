@@ -21,6 +21,9 @@ recordings:
   toon:
     title: The Spare Key
     cover: /assets/img/record-sleeves/toon.svg
+  silkscreen:
+    title: Five Inks at Noon
+    cover: /assets/img/record-sleeves/silkscreen.svg
   the-door-is-open:
     title: The Door Is Open
     cover: /assets/img/record-sleeves/the-door-is-open.svg

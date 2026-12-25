@@ -245,8 +245,46 @@ export function createSiteSound({
         true
       );
     if (scene) listen(scene, "coastal:threshold", ({ detail }) => cue("threshold", detail?.look));
+    // Only a deliberate inspection gets a note. Hover, chart animation and automatic scene changes stay silent.
+    let inspectedAt = -Infinity;
+    const answer = (name, detail) => {
+      if (!cuesAllowed() || onRail()) return;
+      cuedAt = performance.now();
+      if (cuedAt - inspectedAt < 360) return;
+      if (sound.play(name, detail)) inspectedAt = cuedAt;
+    };
+    if (scene)
+      listen(scene, "coastal:thermal", ({ detail }) => {
+        // This lazy reading can require a GPU readback. Skip it entirely for silent or throttled gestures.
+        if (!available() || look() !== "print" || !cuesAllowed() || onRail() || performance.now() - inspectedAt < 360) return;
+        const level = detail?.level;
+        if (Number.isFinite(level)) answer("thermal", { level });
+      });
+    const calendar = root.querySelector('[data-rhythm-inspector="detail"]');
+    if (calendar) {
+      const inspect = (event) => {
+        if (!event.isTrusted || !cuesAllowed() || isSilentControl(calendar)) return;
+        if (event.type === "keydown" && (!event.defaultPrevented || event.repeat)) return;
+        if (event.type === "pointerdown" && (!event.isPrimary || event.button !== 0)) return;
+        const index = Number(calendar.getAttribute("aria-valuenow"));
+        const chart = calendar.closest("[data-rhythm-detail-chart]");
+        if (!chart || chart.dataset.transitioning === "true") return;
+        const slots = chart.querySelectorAll("[data-rhythm-slot]");
+        const beats = [0, 1, 2].map((i) => slots[index + i]?.dataset.evidence === "recorded");
+        if (beats[0]) answer("rhythm", { beats });
+      };
+      listen(calendar, "pointerdown", inspect);
+      listen(calendar, "keydown", inspect);
+    }
     listen(root, "click", (event) => {
       if (!event.isTrusted || event.target.closest?.("[data-home-artifact-stage], [data-theme-control]")) return;
+      const paper = event.target.closest?.('[data-constellation-paper][aria-pressed="true"]');
+      if (paper && !isSilentControl(paper) && cuesAllowed()) {
+        // The desktop and phone views share each paper's key and therefore its note.
+        const papers = root.querySelectorAll("[data-constellation-paper]");
+        const keys = new Set(Array.from(papers, (item) => item.dataset.publicationKey));
+        return answer("paper", { index: [...keys].indexOf(paper.dataset.publicationKey) });
+      }
       const control = event.target.closest?.("details > summary, [aria-expanded], [data-shelf-next], [data-shelf-prev]");
       if (control?.closest("main, [role='main']")) cue("select", pageLook());
     });

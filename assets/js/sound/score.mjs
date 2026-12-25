@@ -69,6 +69,15 @@ function wrap(index, span) {
 export const EVENTS = Object.freeze({
   // A press on a link or a button: a knock an octave above the interface's register. Barely a pitch.
   tap: (mode) => [brief(note(0, step(mode, hourOf(mode).lift + 5), 0.06, 0.22, "wood"), TAP_ROOM)],
+  // In Build Rhythm, each of three consecutive calendar slots gets one beat. Blank slots are rests.
+  rhythm: (mode, { beats = [true] } = {}) =>
+    beats
+      .slice(0, 3)
+      .flatMap((active, i) => (active ? [brief(note(i * 0.068, step(mode, i === 0 ? 1 : 0), 0.055, i === 0 ? 0.15 : 0.1, "wood"), TAP_ROOM)] : [])),
+  paper: (mode, { index = 0 } = {}) => [brief(note(0, step(mode, hourOf(mode).lift + wrap(index, 7)), 0.2, 0.125, "pluck"), PLUCK_ROOM)],
+  thermal: (mode, { level = 0 } = {}) => [
+    brief(note(0, step(mode, hourOf(mode).lift + Math.round(clamp(level) * 5)), 0.18, 0.11, "glass"), SWITCH_ROOM),
+  ],
   // Pointing at the nth item of a row (the navigation's links, left to right): the nth step, placed
   // between the speakers where the item is in its row of `of`.
   point: (mode, { index = 0, of = 5 } = {}) => {
