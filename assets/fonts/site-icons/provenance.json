@@ -1,0 +1,74 @@
+{
+  "solid": {
+    "source": "assets/webfonts/fa-solid-900.woff2",
+    "sourceSha256": "2a84ae47aa8183257edf08360986803a809a2ea0c34c3c7229562c62c15c9ff2",
+    "sha256": "94372083f9a03587873dd997226d7bb648cad007363a594055ffe96144cf2b8a",
+    "family": "Portfolio Solid",
+    "icons": {
+      "arrow-left": 61536,
+      "arrow-right": 61537,
+      "arrow-up-right-from-square": 61582,
+      "backward-step": 61512,
+      "building-columns": 61852,
+      "calendar": 61747,
+      "calendar-alt": 61555,
+      "cart-shopping": 61562,
+      "chevron-down": 61560,
+      "chevron-left": 61523,
+      "chevron-right": 61524,
+      "circle-info": 61530,
+      "circle-xmark": 61527,
+      "envelope": 61664,
+      "expand": 61541,
+      "file-circle-xmark": 58785,
+      "file-lines": 61788,
+      "file-zipper": 61894,
+      "forward-step": 61521,
+      "hashtag": 35,
+      "heart-crack": 63401,
+      "laptop": 61705,
+      "layer-group": 62973,
+      "location-dot": 62405,
+      "pause": 61516,
+      "pen-nib": 62893,
+      "person-walking": 62804,
+      "plane-circle-xmark": 58711,
+      "play": 61515,
+      "rotate-left": 62186,
+      "star": 61445,
+      "star-half-stroke": 62912,
+      "stop": 61517,
+      "table-cells-large": 61449,
+      "tag": 61483,
+      "thumbtack": 61581,
+      "user-graduate": 62721,
+      "volume-low": 61479,
+      "volume-xmark": 63145,
+      "xmark": 61453
+    }
+  },
+  "brands": {
+    "source": "assets/webfonts/fa-brands-400.woff2",
+    "sourceSha256": "a288b58f2364e3b318277c20f4aa96889b875bf2595776ba3a0c1adc800c2d3c",
+    "sha256": "e6df97df909654e34d46c594e74955d0f4adc8a5029a7458749d5144bd6efeb2",
+    "family": "Portfolio Brands",
+    "icons": {
+      "amazon": 62064,
+      "bluesky": 58993,
+      "github": 61595,
+      "goodreads-g": 62377,
+      "linkedin": 61580,
+      "x-twitter": 58907
+    }
+  },
+  "academic": {
+    "source": "assets/fonts/academicons.ttf",
+    "sourceSha256": "8cd0a3d973da5e93fdbdd4563a60419a645bac65e2baafa5025a5118971d82fe",
+    "sha256": "1c10d6497cf2383b1d0d25e85aeecc2ef07ba812c216c392bddeb5c32bc5b879",
+    "family": "Portfolio Academic",
+    "icons": {
+      "cv": 59813,
+      "google-scholar": 59860
+    }
+  }
+}
