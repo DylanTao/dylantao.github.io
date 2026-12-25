@@ -17,13 +17,13 @@
 .chapter-rail {
   --rail-mark: 0.85rem;
   --rail-mark-current: 1.6rem;
-  --rail-row: 1.35rem;
-  --rail-time: 220ms;
+  --rail-row: 2rem;
+  --rail-time: 160ms;
   // Measured against the window (100vw), since these are used on the fixed nav and inside it.
-  // The dashes sit 3.5rem right of the full track; the titles may take the room between the wide
+  // The dashes sit up to 9rem right of the full track; the titles may take the room between the wide
   // track (tables, code and figures are text too) and the dashes, never more.
   --rail-full: min(var(--page-wide), 100vw - 2 * var(--page-gutter));
-  --rail-inset: max(1rem, calc((100vw - var(--rail-full)) / 2 - 3.5rem));
+  --rail-inset: max(1rem, calc((100vw - var(--rail-full)) / 2 - 9rem));
   --rail-room: clamp(8rem, calc((100vw - var(--reading-wide)) / 2 - var(--rail-inset) - 4.5rem), 17rem);
 
   z-index: 20;
@@ -97,47 +97,50 @@
   position: fixed;
   top: 50%;
   right: var(--rail-inset);
-  // A wide hit area around the dashes: the pointer opens the rail when it comes near, not only on a dash.
-  padding: 1rem 0.5rem 1rem 2rem;
+  // Keep the same line breaks, positions and hit targets as titles fade in.
+  // Clip the closed sheet so only the strip around the dashes can take a pointer.
+  width: calc(var(--rail-room) + 4rem);
+  max-height: calc(100dvh - 10rem);
+  padding: 0.625rem 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid transparent;
+  border-radius: var(--look-card-radius);
+  clip-path: inset(0 0 0 calc(100% - 3.5rem));
   transform: translateY(-50%);
+  transition:
+    opacity var(--rail-time) ease,
+    background-color var(--rail-time) ease,
+    border-color var(--rail-time) ease;
 
   .chapter-rail-toggle {
     display: none;
   }
 
-  // The sheet behind the titles: the page's own paper, so a figure under it never shows through the words.
-  &::before {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: calc(var(--rail-room) + 3.25rem);
-    border: 1px solid var(--look-rail-panel-edge);
-    border-radius: var(--look-card-radius);
-    border-image: var(--look-edge-card);
-    background: var(--look-rail-panel);
-    content: "";
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--rail-time) ease;
-  }
-
   .chapter-rail-list {
-    position: relative;
     display: grid;
     gap: 0;
   }
 
   .chapter-rail-link {
-    position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rail-mark-current);
     align-items: center;
-    justify-content: flex-end;
-    width: var(--rail-mark-current);
+    justify-items: end;
+    column-gap: 0.85rem;
     min-height: var(--rail-row);
+    padding-block: 0.38rem;
+    border-radius: 0.32rem;
+    outline-offset: 1px;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--look-rail-current-fill);
+    }
   }
 
   .chapter-rail-mark {
+    grid-area: 1 / 2;
     width: var(--rail-mark);
   }
 
@@ -150,44 +153,30 @@
     background: var(--look-rail-mark-current);
   }
 
-  .chapter-rail-link:hover .chapter-rail-mark {
-    width: var(--rail-mark-current);
+  .chapter-rail-link:hover .chapter-rail-mark,
+  .chapter-rail-link:focus-visible .chapter-rail-mark {
     background: var(--look-rail-mark-current);
   }
 
   .chapter-rail-label {
-    position: absolute;
-    top: 50%;
-    right: calc(100% + 0.85rem);
-    width: max-content;
-    max-width: var(--rail-room);
+    grid-area: 1 / 1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     text-align: right;
-    text-wrap: balance;
+    text-wrap: pretty;
     opacity: 0;
-    pointer-events: none;
-    transform: translate(0.35rem, -50%);
-    transition:
-      opacity var(--rail-time) ease,
-      transform var(--rail-time) ease;
+    transition: opacity var(--rail-time) ease;
   }
 
-  // Open: the pointer is near, or a title has keyboard focus.
-  // Written out, not :is(:hover, :focus-within): PurgeCSS drops pseudo-only :is() groups.
   &:hover,
   &:focus-within {
-    &::before {
-      opacity: 1;
-    }
+    border-color: var(--look-rail-panel-edge);
+    border-image: var(--look-edge-card);
+    background: var(--look-rail-panel-solid);
+    clip-path: none;
 
     .chapter-rail-label {
       opacity: 1;
-      pointer-events: auto;
-      transform: translate(0, -50%);
-    }
-
-    // The row grows to fit a title that wraps, so two titles never overlap.
-    .chapter-rail-link {
-      min-height: max(var(--rail-row), 2.1rem);
     }
   }
 }

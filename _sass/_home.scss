@@ -169,29 +169,14 @@ html[data-theme-mode="evening"] .home-page {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--home-line) 58%, transparent);
   border-radius: 0.78rem;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 46%, transparent),
-    color-mix(in srgb, var(--home-surface) 46%, transparent);
-  box-shadow:
-    0 0.52rem 1.18rem rgba(var(--global-shadow-rgb), 0.055),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: color-mix(in srgb, var(--home-surface) 56%, var(--global-bg-color));
   list-style: none;
   scrollbar-width: none;
   pointer-events: auto;
-  backdrop-filter: blur(18px) saturate(1.03);
 }
 
 .home-story-rail ol::-webkit-scrollbar {
   display: none;
-}
-
-html[data-theme="dark"] .home-story-rail ol {
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.018) 48%, transparent),
-    color-mix(in srgb, var(--home-surface) 52%, transparent);
-  box-shadow:
-    0 0.62rem 1.38rem rgba(var(--global-shadow-rgb), 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .home-story-rail-link {
@@ -214,12 +199,9 @@ html[data-theme="dark"] .home-story-rail ol {
   line-height: 1;
   text-decoration: none;
   text-transform: uppercase;
-  isolation: isolate;
   transition:
-    background-color var(--motion-standard),
-    box-shadow var(--motion-standard),
-    color var(--motion-standard),
-    transform var(--motion-standard);
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
 .home-story-rail:hover .home-story-rail-link,
@@ -263,49 +245,27 @@ html[data-theme="dark"] .home-story-rail ol {
     width var(--motion-standard);
 }
 
-.home-story-rail-link::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--home-accent) 10%, transparent);
-  border-radius: inherit;
-  background:
-    linear-gradient(140deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.055) 40%, transparent 68%),
-    color-mix(in srgb, var(--global-primary-container-color) 14%, transparent);
-  box-shadow:
-    0 0.24rem 0.52rem rgba(var(--global-shadow-rgb), 0.045),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  content: "";
-  opacity: 0;
-  transition:
-    border-color var(--motion-standard),
-    opacity var(--motion-standard);
-}
-
+// A single wash marks the reading position. Hover changes the ink only.
 .home-story-rail-link:hover,
-.home-story-rail-link.is-active {
-  color: color-mix(in srgb, var(--home-accent-strong) 82%, var(--home-ink)) !important;
+.home-story-rail-link:focus-visible {
+  color: var(--home-accent-strong) !important;
   text-decoration: none;
-  transform: translateX(-0.04rem);
 }
 
-.home-story-rail-link:hover::before,
-.home-story-rail-link.is-active::before {
-  background: currentColor;
-  transform: scaleY(1);
+.home-story-rail-link:focus-visible {
+  outline: var(--look-focus-outline);
+  outline-offset: -2px;
+}
+
+.home-story-rail-link.is-active {
+  background-color: color-mix(in srgb, var(--home-accent-strong) 10%, transparent);
+  color: var(--home-ink) !important;
 }
 
 .home-story-rail-link.is-active::before {
   width: 0.22rem;
-}
-
-.home-story-rail-link:hover::after,
-.home-story-rail-link.is-active::after {
-  opacity: 1;
-}
-
-.home-story-rail-link.is-active {
-  border-color: color-mix(in srgb, var(--home-accent) 15%, transparent);
+  background: var(--home-accent-strong);
+  transform: scaleY(1);
 }
 
 @media (min-width: 1760px) and (min-aspect-ratio: 1 / 1) {

@@ -48,8 +48,8 @@
   --look-focus-offset: 2px;
   // The chapter rail (_chapter-rail.scss): its dashes (ahead, read, current), its titles, the sheet
   // behind the open titles and the pill, and the face it is set in.
-  --look-rail-mark: color-mix(in srgb, var(--global-text-color-light) 42%, transparent);
-  --look-rail-mark-read: color-mix(in srgb, var(--global-text-color-light) 70%, transparent);
+  --look-rail-mark: color-mix(in srgb, var(--global-text-color-light) 86%, transparent);
+  --look-rail-mark-read: var(--global-text-color-light);
   --look-rail-mark-current: var(--look-ink);
   --look-rail-label: var(--global-text-color-light);
   --look-rail-label-current: var(--global-text-color);

@@ -729,11 +729,25 @@ test("chapter rail sits in the margin, opens on focus, never covers text, and tu
     const restState = await getContentReadingAidState(page, route.protectedSelectors);
     expect(restState.labelsShown, `${route.path} titles stay closed at rest`).toBe(false);
 
+    const rows = () =>
+      rail.locator(".chapter-rail-link").evaluateAll((links) =>
+        links.map((link) => {
+          const { top, bottom } = link.querySelector(".chapter-rail-label").getBoundingClientRect();
+          const mark = link.querySelector(".chapter-rail-mark").getBoundingClientRect();
+          return { top, bottom, tick: mark.top };
+        })
+      );
+    const resting = await rows();
     // Keyboard focus opens the titles, and the open titles still never reach the text column.
     await rail.locator(".chapter-rail-link").first().focus();
     await page.waitForTimeout(400);
     const focusState = await getContentReadingAidState(page, route.protectedSelectors);
     expect(focusState.labelsShown, `${route.path} focus opens the titles`).toBe(true);
+    const opened = await rows();
+    for (const [index, row] of opened.entries()) {
+      expect(Math.abs(row.tick - resting[index].tick), "opening must leave the dash under the pointer").toBeLessThan(1);
+      if (index) expect(row.top - opened[index - 1].bottom, "wrapped chapters need their own rows").toBeGreaterThan(3);
+    }
     expect(focusState.coversText, `${route.path} open titles cover text`).toBe(false);
     await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
 

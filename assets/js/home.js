@@ -177,8 +177,9 @@
   if (storyRail && homeTitle) {
     let railPlacementRaf = null;
 
+    const railViewport = window.matchMedia("(min-width: 1760px) and (min-aspect-ratio: 1/1)");
     const syncRailPlacement = () => {
-      if (window.matchMedia("(max-width: 767px)").matches) {
+      if (!railViewport.matches) {
         storyRail.style.removeProperty("--home-rail-top");
         storyRail.removeAttribute("data-rail-compact");
         storyRail.removeAttribute("data-rail-obscured");
@@ -189,15 +190,14 @@
       const titleRect = homeTitle.getBoundingClientRect();
       const expandedWidth = Math.min(Math.max(window.innerWidth * 0.07, 89), 116);
       // CSS owns the horizontal position from first paint through font loading.
-      const anchor = storyRail.getBoundingClientRect().left;
+      const { left: anchor, height: railHeight } = storyRail.getBoundingClientRect();
       const hasExpansionGutter = titleRect.left >= anchor + expandedWidth + 24;
-      storyRail.toggleAttribute("data-rail-compact", !hasExpansionGutter);
       const navBottom = document.getElementById("navbar")?.getBoundingClientRect().bottom || 57;
-      const railHeight = storyRail.getBoundingClientRect().height;
       const coastTop = document.querySelector("footer")?.getBoundingClientRect().top ?? innerHeight;
       const preferredTop = Math.min(416, Math.max(128, innerHeight * 0.36));
       const top = Math.min(preferredTop, innerHeight - railHeight - 24, coastTop - railHeight - 24);
       const obscured = top < navBottom + 16;
+      storyRail.toggleAttribute("data-rail-compact", !hasExpansionGutter);
       storyRail.style.setProperty("--home-rail-top", `${Math.max(navBottom + 16, top)}px`);
       storyRail.toggleAttribute("data-rail-obscured", obscured);
       storyRail.toggleAttribute("inert", obscured);
@@ -212,7 +212,13 @@
     };
 
     window.addEventListener("resize", scheduleRailPlacement);
-    window.addEventListener("scroll", scheduleRailPlacement, { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (railViewport.matches) scheduleRailPlacement();
+      },
+      { passive: true }
+    );
     window.addEventListener("orientationchange", scheduleRailPlacement);
     if (document.fonts?.ready) {
       document.fonts.ready.then(scheduleRailPlacement).catch(() => {});
@@ -858,7 +864,7 @@
       if (controller) return Promise.resolve(controller);
       if (!loading) {
         const ticket = generation;
-        loading = import(new URL("home-scene/controller.mjs?v=garden-20261224", homeScriptBase).href)
+        loading = import(new URL("home-scene/controller.mjs?v=light-20261225", homeScriptBase).href)
           .then((module) => {
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.

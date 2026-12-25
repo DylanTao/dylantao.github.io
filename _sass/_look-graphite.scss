@@ -434,11 +434,9 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
     &::before {
       background: var(--graphite-rule);
     }
-    &::after {
-      display: none;
-    }
     &:hover,
     &.is-active {
+      background: none;
       border-color: transparent;
       color: var(--graphite-head) !important;
       transform: none;
