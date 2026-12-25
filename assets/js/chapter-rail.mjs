@@ -2,7 +2,8 @@
 // section, the current one longer and brighter. When the pointer comes near or a link takes focus,
 // the dashes become the section titles (CSS: _sass/_chapter-rail.scss). Where there is no margin
 // (under 1280 px), the reading page borrows the space beside the orange in the top bar. The book
-// keeps its own compact control, independent of page scroll.
+// keeps its own compact control, independent of page scroll. Short paper stories keep
+// their links together below the opening when there is no space in the margin.
 //
 // It takes a list of sections and something to watch, so other long pages (the portfolio book
 // planned for later) can use it:
@@ -124,12 +125,15 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   nav.append(toggle, list);
   if (!mount) watch.parentNode.insertBefore(nav, watch);
 
-  const compact = window.matchMedia(compactQuery);
+  const readingPage = !activeIndex && nav.hasAttribute("data-chapter-rail");
+  const paperOpening = readingPage && watch.matches(".paper-story > article") && watch.querySelector(":scope > .paper-opening");
+  const compact = window.matchMedia(paperOpening ? `${compactQuery}, (max-width: 79.99rem)` : compactQuery);
+  const inline = () => paperOpening && compact.matches;
   // Keep one set of links. On reading pages only, the compact nav shares the name's grid cell.
   // Leave a marker so widening the window restores the original reading and tab order.
-  const brand = !activeIndex && nav.hasAttribute("data-chapter-rail") && document.querySelector("#navbar .site-brand");
+  const brand = readingPage && !paperOpening && document.querySelector("#navbar .site-brand");
   const home = document.createComment("chapter rail");
-  if (brand) nav.before(home);
+  if (brand || paperOpening) nav.before(home);
   let current = -1;
   let open = false;
   // The pill tucks away while the reader scrolls down through the text themselves (wheel, touch or a
@@ -153,10 +157,10 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   };
 
   const setOpen = (value, { focusToggle = false } = {}) => {
-    open = Boolean(value) && compact.matches;
+    open = Boolean(value) && compact.matches && !inline();
     nav.dataset.open = String(open);
     toggle.setAttribute("aria-expanded", String(open));
-    list.hidden = compact.matches && !open;
+    list.hidden = compact.matches && !open && !inline();
     if (open) {
       const selected = links[Math.max(0, current)];
       list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2;
@@ -182,6 +186,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   };
 
   const update = () => {
+    if (inline()) return;
     if (activeIndex) {
       setCurrent(activeIndex());
       nav.dataset.visible = "true";
@@ -225,7 +230,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
 
   let queued = false;
   const request = () => {
-    if (queued) return;
+    if (queued || inline()) return;
     queued = true;
     window.requestAnimationFrame(() => {
       queued = false;
@@ -265,7 +270,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
       const target = sections[index].target;
       const wasCompact = compact.matches;
       setOpen(false);
-      setCurrent(index);
+      if (!inline()) setCurrent(index);
       target.scrollIntoView({ behavior: motionIsStill() ? "auto" : "smooth", block: "start" });
       if (window.SiteMotion?.markAnchorArrival) window.SiteMotion.markAnchorArrival(target, { focus: true });
       else {
@@ -278,18 +283,26 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   });
 
   const onModeChange = () => {
-    const focused = brand && nav.contains(document.activeElement);
-    nav.dataset.mode = compact.matches ? "compact" : "margin";
-    if (brand) {
-      if (compact.matches) brand.append(nav);
-      else home.after(nav);
+    const focused = (brand || paperOpening) && nav.contains(document.activeElement);
+    const focusedLink = links.indexOf(document.activeElement);
+    nav.dataset.mode = inline() ? "inline" : compact.matches ? "compact" : "margin";
+    if (inline()) {
+      paperOpening.after(nav);
+      nav.dataset.visible = "true";
+      nav.dataset.tucked = "false";
+      setCurrent(-1);
+    } else if (brand && compact.matches) {
+      brand.append(nav);
+    } else if (brand || paperOpening) {
+      home.after(nav);
     }
     setOpen(false);
     // Moving a nav between parents drops focus. Preserve the reader's place on resize.
     if (focused) {
       nav.dataset.visible = "true";
       nav.dataset.tucked = "false";
-      (compact.matches ? toggle : links[Math.max(0, current)]).focus({ preventScroll: true });
+      const focusTarget = brand && compact.matches ? toggle : links[focusedLink >= 0 ? focusedLink : Math.max(0, current)];
+      focusTarget.focus({ preventScroll: true });
     }
     request();
   };
@@ -297,9 +310,11 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   if (!activeIndex) {
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request);
-    window.addEventListener("wheel", markReaderScroll, { passive: true });
-    window.addEventListener("touchmove", markReaderScroll, { passive: true });
-    window.addEventListener("keydown", onScrollKey);
+    if (!paperOpening) {
+      window.addEventListener("wheel", markReaderScroll, { passive: true });
+      window.addEventListener("touchmove", markReaderScroll, { passive: true });
+      window.addEventListener("keydown", onScrollKey);
+    }
   }
   onModeChange();
   update();
@@ -318,7 +333,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
       window.removeEventListener("wheel", markReaderScroll);
       window.removeEventListener("touchmove", markReaderScroll);
       window.removeEventListener("keydown", onScrollKey);
-      if (brand) {
+      if (brand || paperOpening) {
         home.after(nav);
         home.remove();
       }
