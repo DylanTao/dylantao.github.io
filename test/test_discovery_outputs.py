@@ -191,6 +191,31 @@ class DiscoveryOutputsTests(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, message):
                     fixture.validate()
 
+    def test_authored_paper_uses_one_scholarly_identity_at_its_project_url(self) -> None:
+        for baseurl in ("", "/al-folio"):
+            with self.subTest(baseurl=baseurl):
+                fixture = self.fixture(baseurl)
+                route = "projects/research/"
+                url = fixture.url(route)
+                fixture.write_json(
+                    fixture.site / "ai" / "publications.json",
+                    {"canonical_profile": fixture.profile, "papers": [{"links": {"citation_page": url}}]},
+                )
+                with self.assertRaisesRegex(AssertionError, "exactly one ScholarlyArticle"):
+                    fixture.validate()
+                article = {"@type": "ScholarlyArticle", "url": url}
+                fixture.pages[route]["schemas"].append(article)
+                fixture.render_page(route)
+                with self.assertRaisesRegex(AssertionError, "duplicate CreativeWork"):
+                    fixture.validate()
+                fixture.pages[route]["schemas"] = [article]
+                fixture.render_page(route)
+                fixture.validate()
+                article["url"] = fixture.url("publications/research/")
+                fixture.render_page(route)
+                with self.assertRaisesRegex(AssertionError, "ScholarlyArticle URL"):
+                    fixture.validate()
+
     def test_human_route_rename_must_keep_the_actual_stable_ai_anchor(self) -> None:
         for baseurl in ("", "/al-folio"):
             with self.subTest(baseurl=baseurl):
