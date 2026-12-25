@@ -140,6 +140,12 @@ layout: page
   <footer class="publication-context-footer">
     <p><strong>Sirui's authorship role:</strong> {{ paper.authorship.statement }}</p>
     <p>
+      {% assign project_url = site.data.publication_context.papers[paper.key].related_project %}
+      {% assign related_work = site.projects | where: 'url', project_url | first %}
+      {% if related_work and related_work.redirect == null %}
+        <a href="{{ related_work.url | relative_url }}">Explore {{ related_work.title | escape }}</a>
+        <span aria-hidden="true">·</span>
+      {% endif %}
       <a href="{{ '/publications/' | relative_url }}">All publications</a>
       <span aria-hidden="true">·</span>
       <a href="{{ '/ai/' | relative_url }}">AI-friendly profile</a>

@@ -1,0 +1,39 @@
+{% comment %} Keep the end of an index in the same place and visual language as post and project navigation. {% endcomment %}
+{% assign direction_key = page.url %}
+{% if page.layout == 'archive' %}
+  {% assign direction_key = 'archive' %}
+{% elsif page.collection == 'news' %}
+  {% assign direction_key = 'update' %}
+{% elsif page.pagination.enabled and page.url contains '/blog/' %}
+  {% assign direction_key = '/blog/' %}
+{% endif %}
+{% assign direction_links = site.data.page_directions.routes[direction_key] %}
+{% assign direction_project = site.data.design_records[page.record].project %}
+{% if direction_links or direction_project %}
+  <nav class="blog-post-navigation page-directions" aria-label="Where to go next">
+    <div class="blog-nav-chronology">
+      {% if direction_project %}
+        <a class="blog-nav-direction" href="{{ direction_project.url | relative_url }}">
+          <span class="blog-nav-direction-label">Back to the project</span>
+          <span class="blog-nav-direction-title">
+            {% include icon.liquid name='arrow-left' class='site-icon--back' %}
+            {{ direction_project.title | escape }}
+          </span>
+        </a>
+      {% endif %}
+      {% for link_key in direction_links %}
+        {% assign destination = site.data.page_directions.links[link_key] %}
+        <a
+          class="blog-nav-direction{% unless forloop.first %} blog-nav-direction-newer{% endunless %}"
+          href="{{ destination.url | relative_url }}"
+        >
+          <span class="blog-nav-direction-label">{{ destination.label | escape }}</span>
+          <span class="blog-nav-direction-title">
+            {{ destination.title | escape }}
+            {% include icon.liquid name='arrow-right' class='site-icon--forward' %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </nav>
+{% endif %}

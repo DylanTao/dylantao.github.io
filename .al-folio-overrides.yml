@@ -314,8 +314,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _layouts/default.liquid
     upstream_sha256: 4b713c35f7383692b99f4f1086123acbc3cb247e775a4cebe39985b5302fb9b2
-    local_sha256: a603d049f1915be45f87f2441fdb3ee9bff0f2cf97e4c88b9f889b937b88c0c4
-    acknowledged_at: "2026-11-01"
+    local_sha256: 2aa43a7c985c5a4d13f2cf289badf2c51fd0f09cb89d89364a571d53ffb9406c
+    acknowledged_at: "2026-12-24"
   _layouts/distill.liquid:
     owner: al_folio_core
     gem_version: 1.0.11
@@ -356,8 +356,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _sass/_blog.scss
     upstream_sha256: 9981a7ce49cb02f7cca1b3d147097e7170524d917a9d3f273927f129262ec3a1
-    local_sha256: "2c6dd4e47799a2af89e038d29046e7af9b42ae7479b229de55385a718cb06908"
-    acknowledged_at: "2026-12-13"
+    local_sha256: a4de577a7b04a3b5fc8d81ae49c5b5a0a58da8a9872e2188c5c1e5dd4c1288e7
+    acknowledged_at: "2026-12-24"
   _sass/_components.scss:
     owner: al_folio_core
     gem_version: 1.0.11

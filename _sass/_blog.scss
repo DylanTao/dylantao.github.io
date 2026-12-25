@@ -1379,6 +1379,16 @@ body.sirui-secret-dialog-open {
   margin-top: 2.5rem;
 }
 
+// Keep the last pair of links as narrow as the reading area, even on the wider indexes.
+.page-directions {
+  max-width: 56rem;
+  margin-inline: auto;
+
+  @media print {
+    display: none;
+  }
+}
+
 // Archive dates stay intact on a phone; complete rows are easy to scan and tap.
 .archive-return {
   display: inline-flex;

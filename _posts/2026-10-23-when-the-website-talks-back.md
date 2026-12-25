@@ -6,6 +6,9 @@ description: A few October design moves, the things that failed, and what they h
 tags: design reflection website
 categories: research
 sidenotes: true
+blog_nav_pool: personal
+blog_nav_next:
+  - /blog/2026/build-your-portfolio-website/
 ---
 
 I have been keeping a studio log while rebuilding this website. The useful entries usually begin with something small going wrong: a mark that looks like a rendering bug, a line that runs too far, a blanket that refuses to behave like cloth. Writing down what I changed is easy. Writing down what the result made me reconsider takes more work.

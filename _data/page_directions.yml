@@ -1,0 +1,52 @@
+# Editorial choices for the end of a page. Use only public, site-relative links.
+# Posts, project stories, citation guides and the portfolio have their own closing links.
+links:
+  papers:
+    label: Publications
+    title: Read the papers
+    url: /publications/
+  crafts:
+    label: Crafts
+    title: See the projects behind the papers
+    url: /projects/
+  notes:
+    label: Blog
+    title: Read my research notes
+    url: /blog/
+  cv:
+    label: CV
+    title: Find my research and teaching experience
+    url: /cv/
+  home:
+    label: About
+    title: See what I’m working on
+    url: /
+  updates:
+    label: News
+    title: Browse all updates
+    url: /news/
+  building:
+    label: Crafts
+    title: How I redesigned this site
+    url: /projects/website-revamp/
+  activity:
+    label: Build Rhythm
+    title: How I counted the work
+    url: /projects/build-rhythm/
+  house:
+    label: The house in the cliff
+    title: Open the architectural portfolio
+    url: /projects/house-in-the-cliff/portfolio/
+
+routes:
+  /: [papers, crafts]
+  /publications/: [crafts, cv]
+  /projects/: [notes, papers]
+  /blog/: [cv, crafts]
+  /cv/: [home, papers]
+  /ai/: [home, papers]
+  /news/: [home, papers]
+  /github-activity/: [activity, building]
+  /roadmap/: [building, house]
+  archive: [notes, crafts]
+  update: [updates, home]
