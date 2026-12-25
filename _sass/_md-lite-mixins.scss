@@ -77,20 +77,20 @@
   transition:
     border-radius var(--spring-morph-duration) var(--spring-morph),
     --glass-press var(--spring-morph-duration) var(--spring-morph),
-    --glass-lift var(--spring-confident-duration) var(--spring-confident),
-    background-color 160ms var(--md-lite-easing-standard),
-    color 160ms var(--md-lite-easing-standard),
+    --glass-lift var(--motion-return),
+    background-color var(--motion-hover),
+    color var(--motion-hover),
     $extra;
 
   &.is-pressed {
-    --glass-press: 0.965;
+    --glass-press: var(--motion-press-scale);
 
     transition:
-      border-radius 110ms var(--md-lite-easing-standard),
-      --glass-press 110ms var(--md-lite-easing-standard),
-      --glass-lift 110ms var(--md-lite-easing-standard),
-      background-color 90ms ease-out,
-      color 90ms ease-out,
+      border-radius var(--motion-press),
+      --glass-press var(--motion-press),
+      --glass-lift var(--motion-press),
+      background-color var(--motion-hover),
+      color var(--motion-hover),
       $extra;
   }
 }

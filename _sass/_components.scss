@@ -154,20 +154,20 @@ ul.task-list input[type="checkbox"] {
 
 .hoverable {
   transition:
-    background-color var(--motion-standard),
-    border-color var(--motion-standard),
-    box-shadow var(--motion-standard),
-    transform var(--motion-standard);
+    background-color var(--motion-hover),
+    border-color var(--motion-hover),
+    box-shadow var(--motion-hover),
+    transform var(--motion-return);
 
   // A hovered card lifts a little and earns the one shadow a content surface may have.
   &:hover {
     box-shadow: var(--surface-lift-shadow, var(--md-lite-elevation-1));
-    transform: translateY(-2px);
+    transform: translateY(var(--motion-lift));
   }
 }
 
 html.site-motion-ready .hoverable.site-visible:hover {
-  transform: translateY(-2px);
+  transform: translateY(var(--motion-lift));
 }
 
 // Profile

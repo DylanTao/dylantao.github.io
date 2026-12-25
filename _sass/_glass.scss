@@ -145,21 +145,21 @@ html.glass-motion .projects .project-card:not(.is-expanded):not(.is-open) > .car
   transform: translate3d(0, var(--glass-lift), 0) scale(var(--glass-press));
   transition:
     --glass-press var(--spring-morph-duration) var(--spring-morph),
-    --glass-lift var(--spring-confident-duration) var(--spring-confident),
+    --glass-lift var(--motion-return),
     background-color var(--motion-standard),
     box-shadow var(--motion-standard),
     opacity var(--motion-standard);
 
   &:hover {
-    --glass-lift: -3px;
+    --glass-lift: var(--motion-lift);
   }
 
   &.is-pressed {
-    --glass-press: 0.985;
+    --glass-press: var(--motion-card-scale);
 
     transition:
-      --glass-press 110ms ease-out,
-      --glass-lift 110ms ease-out,
+      --glass-press var(--motion-press),
+      --glass-lift var(--motion-press),
       background-color var(--motion-standard),
       box-shadow var(--motion-standard),
       opacity var(--motion-standard);
@@ -1384,7 +1384,7 @@ html.glass-motion .project-child-card {
   @include md-press-motion((box-shadow var(--motion-standard)));
 
   &:hover {
-    --glass-lift: -3px;
+    --glass-lift: var(--motion-lift);
   }
 }
 

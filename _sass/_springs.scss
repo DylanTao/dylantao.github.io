@@ -225,26 +225,69 @@
   }
 }
 
+// Shared actions, separate from the character, scene camera and desk toys.
+// docs/motion-grammar.md gives the distances and the equivalent still feedback.
+:root {
+  --motion-arrive: var(--spring-gentle-duration) var(--spring-gentle);
+  --motion-rise: 0.5rem;
+  --motion-hover: var(--md-lite-motion-duration-standard) var(--md-lite-easing-standard);
+  --motion-return: var(--spring-confident-duration) var(--spring-confident);
+  --motion-lift: -2px;
+  --motion-arrow: 0.18em;
+  --motion-press-duration: 100ms;
+  --motion-press: var(--motion-press-duration) var(--md-lite-easing-standard);
+  --motion-press-scale: 0.96;
+  --motion-card-scale: 0.985;
+}
+
+// A cut paper edge stays square and still. Use the same cue in colour.
+:root[data-art-style="silkscreen"] {
+  --motion-press-scale: 1;
+  --motion-card-scale: 1;
+  --motion-lift: 0px;
+  --motion-return: var(--motion-hover);
+  --motion-arrive: var(--md-lite-motion-duration-long) var(--md-lite-easing-standard);
+}
+
+@media (hover: none), (pointer: coarse) {
+  :root {
+    --motion-lift: 0px;
+    --motion-arrow: 0em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root[data-art-style] {
+    --motion-arrive: 0ms linear;
+    --motion-rise: 0px;
+    --motion-hover: var(--md-lite-motion-duration-short) linear;
+    --motion-return: 0ms linear;
+    --motion-lift: 0px;
+    --motion-arrow: 0em;
+    --motion-press-duration: 0ms;
+    --motion-press: 0ms linear;
+    --motion-press-scale: 1;
+    --motion-card-scale: 1;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  // Buttons lift on hover and dip on press; the spring carries the return. Color still eases.
+  // Search and theme press only their state layer in _navbar.scss. Keep the hit target still.
   .home-btn,
-  .revamp-device-toggle,
-  .theme-toggle,
-  #search-toggle .nav-control-link {
+  .revamp-device-toggle {
     transition:
-      background-color 180ms ease,
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      color 180ms ease,
-      transform var(--spring-confident-duration) var(--spring-confident);
+      background-color var(--motion-hover),
+      border-color var(--motion-hover),
+      box-shadow var(--motion-hover),
+      color var(--motion-hover),
+      transform var(--motion-return);
   }
 
   .home-btn:active,
-  .revamp-device-toggle:active,
-  .theme-toggle:active,
-  #search-toggle .nav-control-link:active {
-    transform: translateY(1px) scale(0.96);
-    transition-duration: 180ms, 180ms, 180ms, 180ms, 90ms;
+  .revamp-device-toggle:active {
+    transform: scale(var(--motion-press-scale));
+    transition-duration: var(--motion-press-duration);
   }
 
   // The desk toys get the bouncier spring.
