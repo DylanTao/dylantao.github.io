@@ -468,3 +468,80 @@ html[data-motion="paused"] {
     display: none !important;
   }
 }
+
+/* The paper column is wider than an ordinary project. Keep both the closed
+   marks and their expanded labels in the space to its right. */
+.paper-story > .chapter-rail[data-mode="margin"] {
+  --rail-mark: 0.55rem;
+  --rail-mark-current: 1rem;
+
+  width: min(10rem, (100vw - var(--reading-wide)) / 2 - var(--rail-inset) - 1rem);
+  padding-inline: 0.25rem;
+}
+
+.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link {
+  column-gap: 0.4rem;
+}
+
+/* The same anchors stay in reading order with no menu over the figures. */
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: clamp(0.5rem, 3vw, 1.5rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-toggle,
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-mark {
+  display: none;
+}
+
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--look-rail-label-current);
+  font-size: var(--type-compact);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--paper-line);
+  text-underline-offset: 0.25em;
+}
+
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-link:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+/* Keep the project destinations together at the end of the paper. */
+.paper-story > .project-navigation .blog-nav-chronology {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.5rem 1.5rem;
+}
+
+.paper-story > .project-navigation .blog-nav-direction {
+  max-width: min(100%, 21rem);
+  padding: 0.4rem 0.2rem;
+  text-align: right;
+}
+
+/* When the back-to-top button is fixed, leave its corner free as the links scroll past. */
+@media (min-width: 576px) {
+  .paper-story > .project-navigation .blog-nav-chronology {
+    padding-inline-end: max(0px, 4.25rem - (100vw - 100%) / 2);
+  }
+}
+
+@media (max-width: 767px) {
+  .paper-story > .project-navigation .blog-nav-chronology {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
