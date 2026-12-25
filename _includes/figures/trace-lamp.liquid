@@ -1,0 +1,87 @@
+<figure class="trace-lamp trace-reading-width">
+  <fieldset>
+    <legend>What should the tool change on the next try?</legend>
+    <div class="trace-lamp__choices">
+      <label><input name="lamp-edit" type="radio" value="shape" aria-describedby="lamp-shape-result" checked> Shape</label>
+      <label><input name="lamp-edit" type="radio" value="finish" aria-describedby="lamp-finish-result"> Finish</label>
+      <label><input name="lamp-edit" type="radio" value="skip" aria-describedby="lamp-skip-result"> Skip</label>
+    </div>
+  </fieldset>
+  <div class="trace-lamp__sheet">
+    <svg viewBox="0 0 648 212" role="img" aria-labelledby="lamp-title lamp-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="lamp-title">One Undo, several possible next steps</title>
+      <desc id="lamp-desc">A green dome lamp changes to a flared copper shade. The designer undoes the edit. The selected answer below describes the next sketch.</desc>
+      <defs>
+        <pattern id="lamp-ruling" width="15" height="15" patternUnits="userSpaceOnUse">
+          <path d="M15 0H0V15" fill="none" stroke="#68849a" stroke-opacity=".13"/>
+        </pattern>
+        <g id="lamp-arm" stroke="#233b48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M17 179H187" stroke-opacity=".35" stroke-width="1.6"/>
+          <ellipse cx="99" cy="183" rx="75" ry="6" fill="#263947" stroke="none" opacity=".11"/>
+          <path d="M55 166L29 76Q27 68 35 65L109 29L121 47L114 51L106 39L38 73L64 163Z" fill="#edbf70"/>
+          <path d="M71 165L44 79L112 45" fill="none" stroke-width="1.7"/>
+          <path d="M46 168L50 153L73 150L78 167" fill="#354e5b"/>
+          <circle cx="37" cy="73" r="11" fill="#f5d9a1"/>
+          <circle cx="37" cy="73" r="3" fill="#354e5b"/>
+          <circle cx="107" cy="34" r="6" fill="#f5d9a1"/>
+          <path d="M23 176Q23 163 42 161H86Q101 162 105 176Z" fill="#416171"/>
+          <path d="M23 176H105" stroke-width="5"/>
+          <path d="M31 169H58" stroke="#fff1d6" stroke-width="2" opacity=".67"/>
+          <path d="M92 103L127 176Q157 184 194 176L173 71Z" fill="#efbb54" opacity=".19" stroke="none"/>
+          <g transform="rotate(-22 127 72)">
+            <path d="M117 46V34Q127 28 137 34V46Z" fill="#354e5b"/>
+            <circle cx="127" cy="86" r="15" fill="#fbd06b"/>
+          </g>
+        </g>
+        <g id="lamp-dome" transform="rotate(-22 127 72)" stroke="#233b48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M81 89Q81 43 127 42Q173 43 173 89Z" fill="currentColor"/>
+          <path d="M114 46Q94 55 92 81L104 81Q104 57 114 46" fill="#fff" opacity=".28" stroke="none"/>
+          <path d="M141 46Q159 60 158 88H172Q171 58 141 46" opacity=".14" fill="#283747" stroke="none"/>
+          <path d="M78 86H176V93H78Z" fill="currentColor"/>
+        </g>
+        <g id="lamp-flare" transform="rotate(-22 127 72)" stroke="#233b48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M108 42H146L180 90H74Z" fill="currentColor"/>
+          <path d="M116 43L94 89H111L122 43" fill="#fff" opacity=".30" stroke="none"/>
+          <path d="M136 43L149 89H178L145 43" fill="#283747" opacity=".16" stroke="none"/>
+          <path d="M72 86H182V93H72Z" fill="currentColor"/>
+        </g>
+      </defs>
+      <rect width="648" height="212" fill="#faf8f1"/>
+      <rect width="648" height="212" fill="url(#lamp-ruling)"/>
+      <g stroke="#536f7f" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M216 16V196M432 16V196" opacity=".44" stroke-dasharray="4 5"/>
+        <path d="M194 108H233L223 98M233 108L223 118" stroke-width="3"/>
+        <path d="M443 119Q444 95 414 103L421 90M414 103L426 110" stroke-width="3"/>
+      </g>
+      <g transform="translate(6 0)">
+        <use href="#lamp-arm"/>
+        <use href="#lamp-dome" color="#82b6a4"/>
+      </g>
+      <g transform="translate(221 0)">
+        <use href="#lamp-arm"/>
+        <use href="#lamp-flare" color="#dc8156"/>
+      </g>
+      <g transform="translate(445 0)">
+        <g class="trace-lamp__next">
+          <use href="#lamp-arm"/>
+          <use href="#lamp-dome" class="trace-lamp__shape" color="#dc8156"/>
+          <use href="#lamp-flare" class="trace-lamp__finish" color="#82b6a4"/>
+        </g>
+        <g class="trace-lamp__skip" stroke="#536f7f" stroke-linecap="round" fill="none">
+          <path d="M28 176H173M51 150Q4 77 72 42Q138 13 165 85L137 105" stroke-width="3" stroke-dasharray="5 8"/>
+          <path d="M81 92C81 68 122 69 122 93C122 110 103 108 103 126M103 144V145" stroke-width="9"/>
+        </g>
+      </g>
+    </svg>
+    <div class="trace-lamp__labels" aria-hidden="true"><span>Original</span><span>Undone</span><span>Next sketch</span></div>
+  </div>
+  <div class="trace-lamp__result" role="status">
+    <p id="lamp-shape-result">The designer gets the rounded shade back without losing the new copper finish.</p>
+    <p id="lamp-finish-result">The designer gets the green finish back without losing the new flared shape.</p>
+    <p id="lamp-skip-result">Undo still works. The log alone can’t tell the team whether the shape, the finish, or something else prompted it.</p>
+  </div>
+  <figcaption>
+    Both edits leave the same Undo in the log. This example illustrates the optional question we propose on
+    <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=3">page 3 of the paper</a>.
+  </figcaption>
+</figure>

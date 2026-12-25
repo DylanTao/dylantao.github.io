@@ -108,13 +108,12 @@ citation_pdf_url: "https://dylantao.github.io/projects/what-happened-and-why/wha
     </div>
   </section>
 
-  <section class="trace-section">
-    <h2>Why it matters</h2>
+  <section class="trace-section trace-example">
     <div class="trace-reading-width">
-      <p>
-        This position paper argues that telemetry alone is not enough for understanding creative AI workflows, because the same trace can reflect productive exploration, careful verification, or real friction. It proposes trace-guided micro-episodes as a way to look more locally at moments where users are trying to recover, clarify intent, or repair an output, and pairs those traces with lightweight in-context explanations from the user. The value of that framing is not that it solves the problem outright, but that it gives teams a more concrete way to interpret ambiguous behavior and reason about what kind of support or product change is actually needed.
-      </p>
+      <h2>Why it matters</h2>
+      <p>A designer asks for a variation on a desk lamp. The tool changes both the shape and the finish of the shade. The designer immediately clicks Undo.</p>
     </div>
+    {% include figures/trace-lamp.liquid %}
   </section>
 
   <section class="trace-citation">

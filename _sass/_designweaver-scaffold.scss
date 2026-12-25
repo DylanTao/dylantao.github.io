@@ -201,3 +201,118 @@ html[data-theme-mode="evening"] .dw-scaffold {
     }
   }
 }
+
+/* Chair drawing. The existing tag buttons are the only source of selection state. */
+.dw-scaffold__study {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.dw-scaffold__study .dw-scaffold__palette {
+  margin: 0;
+}
+
+.dw-scaffold__study .dw-scaffold__row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+.dw-chair {
+  --dw-frame: #dba977;
+  --dw-fabric: #eadcc4;
+  --dw-band: var(--dw-fabric);
+  --dw-trim: var(--dw-band);
+
+  width: min(100%, 23rem);
+  margin: 0 auto;
+}
+
+.dw-chair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dw-chair figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--type-meta);
+  line-height: 1.45;
+  color: var(--global-text-color-light);
+}
+
+.dw-chair__construction,
+.dw-chair__support,
+.dw-chair__brace,
+.dw-chair__bamboo,
+.dw-chair__cotton,
+.dw-chair__handle,
+.dw-chair__curve,
+.dw-chair__tufts,
+.dw-chair__caps {
+  opacity: 0;
+}
+
+.dw-scaffold__study:has([data-phrase="clean lines"][aria-pressed="true"]) .dw-chair__construction {
+  opacity: 0.62;
+}
+
+.dw-scaffold__study:has([data-phrase="a bamboo seat and backrest"][aria-pressed="true"]) .dw-chair__bamboo {
+  opacity: 0.72;
+}
+
+.dw-scaffold__study:has([data-phrase="durable"][aria-pressed="true"]) .dw-chair__support,
+.dw-scaffold__study:has([data-phrase="sturdy"][aria-pressed="true"]) .dw-chair__brace,
+.dw-scaffold__study:has([data-phrase="organic cotton upholstery"][aria-pressed="true"]) .dw-chair__cotton,
+.dw-scaffold__study:has([data-phrase="lightweight"][aria-pressed="true"]) .dw-chair__handle,
+.dw-scaffold__study:has([data-phrase="ergonomic"][aria-pressed="true"]) .dw-chair__curve,
+.dw-scaffold__study:has([data-phrase="mid-century modern velvet"][aria-pressed="true"]) .dw-chair__tufts,
+.dw-scaffold__study:has([data-phrase="upcycled metal accents and components"][aria-pressed="true"]) .dw-chair__caps {
+  opacity: 1;
+}
+
+.dw-scaffold__study:has([data-phrase="industrial metal"][aria-pressed="true"]) .dw-chair {
+  --dw-frame: #93aabc;
+}
+
+/* Single colors cover the cushion. Multiple colors share it as bands. */
+.dw-scaffold__study:has([data-phrase="terracotta"][aria-pressed="true"]) .dw-chair {
+  --dw-fabric: #d87c5b;
+  --dw-trim: #d87c5b;
+}
+
+.dw-scaffold__study:has([data-phrase="mustard yellow"][aria-pressed="true"]) .dw-chair {
+  --dw-fabric: #ebbe49;
+  --dw-band: #ebbe49;
+}
+
+.dw-scaffold__study:has([data-phrase="soft lavender"][aria-pressed="true"]) .dw-chair {
+  --dw-fabric: #c2b4e5;
+}
+
+html[data-art-style="pencil"] .dw-chair svg {
+  filter: grayscale(1);
+}
+
+@media (max-width: 700px) {
+  .dw-scaffold__study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .dw-scaffold__tag,
+  .dw-scaffold__reset {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dw-chair :is(path, use, g) {
+    transition:
+      fill var(--motion-standard),
+      opacity var(--motion-standard);
+  }
+}
