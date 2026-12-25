@@ -54,7 +54,7 @@ test("brand mark: the sun stays fixed while waves and the name answer touch and 
   const layout = await navigation();
   expect(box.width).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeGreaterThanOrEqual(44);
-  await expect(home).toHaveAttribute("href", /\/al-folio\/$/);
+  await expect(home).toHaveAttribute("href", new URL(publicRouteUrl("/")).pathname);
   await expect(name).toBeVisible();
   const palettes = [];
   for (const theme of ["morning", "noon", "afternoon", "evening"]) {
@@ -214,7 +214,7 @@ test("brand mark: the sun stays fixed while waves and the name answer touch and 
     )
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await Promise.all([page.waitForURL(/\/al-folio\/$/), brand.locator("[data-brand-orange]").click()]);
+  await Promise.all([page.waitForURL(publicRouteUrl("/")), brand.locator("[data-brand-orange]").click()]);
   await page.waitForLoadState("domcontentloaded");
   await page.waitForTimeout(350);
   expect(await brand.getAttribute("data-brand-state"), "the home icon restores the composed name under a stationary pointer").toBeNull();
@@ -297,7 +297,7 @@ test("brand mark: a 375px touch header keeps the whole name and a reachable home
   const bounds = await brand.locator(".brand-name-story").boundingBox();
   expect(bounds.height).toBeLessThanOrEqual(geometry.name.height);
   await page.locator("#navbar").screenshot({ path: testInfo.outputPath("brand-375-touch-story.png") });
-  await Promise.all([page.waitForURL(/\/al-folio\/$/), home.tap()]);
+  await Promise.all([page.waitForURL(publicRouteUrl("/")), home.tap()]);
   expect(await brand.getAttribute("data-brand-state")).toBeNull();
   expect(errors).toEqual([]);
 });
@@ -327,8 +327,8 @@ test("brand mark: the same home identity remains visible without JavaScript", as
   await page.goto(publicRouteUrl("/blog/"), { waitUntil: "domcontentloaded" });
   const mark = page.locator("#navbar [data-brand-orange] svg");
   await expect(mark).toBeVisible();
-  await expect(page.locator("#navbar .site-brand-home")).toHaveAttribute("href", /\/al-folio\/$/);
-  await expect(page.locator("#navbar [data-brand-discover]")).toHaveAttribute("href", /\/al-folio\/$/);
+  await expect(page.locator("#navbar .site-brand-home")).toHaveAttribute("href", new URL(publicRouteUrl("/")).pathname);
+  await expect(page.locator("#navbar [data-brand-discover]")).toHaveAttribute("href", new URL(publicRouteUrl("/")).pathname);
   await mark.screenshot({ path: testInfo.outputPath("brand-no-javascript.png") });
   await context.close();
 });
@@ -345,8 +345,8 @@ test("brand mark: the recovery specimen varies while the home identity stays fix
     const specimen = page.locator("[data-orange-specimen]");
     await expect(specimen).toHaveAttribute("data-orange-seed", seed);
     const brand = page.locator("#navbar .site-brand");
-    await expect(brand.locator(".site-brand-home")).toHaveAttribute("href", /\/al-folio\/$/);
-    await expect(page.getByRole("link", { name: "Return home", exact: true })).toHaveAttribute("href", /\/al-folio\/$/);
+    await expect(brand.locator(".site-brand-home")).toHaveAttribute("href", new URL(publicRouteUrl("/")).pathname);
+    await expect(page.getByRole("link", { name: "Return home", exact: true })).toHaveAttribute("href", new URL(publicRouteUrl("/")).pathname);
     await page.mouse.move(0, 100);
     visits.push({
       mark: await brand.locator("svg").screenshot({ path: testInfo.outputPath(`recovery-mark-${seed}.png`) }),
