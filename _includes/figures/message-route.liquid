@@ -1,0 +1,50 @@
+<figure class="route-example reading-text">
+  <fieldset>
+    <legend>How many edges from A to B?</legend>
+    <label><input type="radio" name="message" value="original" checked aria-describedby="route-original"> Original graph</label>
+    <label><input type="radio" name="message" value="shortcut" aria-describedby="route-shortcut"> Add virtual nodes</label>
+  </fieldset>
+  <svg
+    viewBox="0 0 512 166"
+    role="img"
+    aria-label="A chain of eight nodes from A on the left to B on the right. Two clusters of four can each connect to a virtual node above."
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    {% assign chain = 'M30 110 87 76 151 115 211 88 301 88 361 115 425 76 482 110' %}
+    <path d="{{ chain }}" opacity=".55"/>
+    <path class="example-trace route-original" pathLength="1" d="{{ chain }}"/>
+    <g class="route-shortcut">
+      <path d="M30 110 131 28 211 88M87 76 131 28 151 115M301 88 381 28 482 110M361 115 381 28 425 76" opacity=".6" stroke-dasharray="4 6"/>
+      <path class="example-trace" pathLength="1" d="M30 110 131 28H381L482 110"/>
+      <path class="example-spot" d="M131 11l17 17-17 17-17-17zM381 11l17 17-17 17-17-17z"/>
+    </g>
+    <g class="example-page">
+      <circle cx="87" cy="76" r="9"/>
+      <circle cx="151" cy="115" r="9"/>
+      <circle cx="211" cy="88" r="9"/>
+      <circle cx="301" cy="88" r="9"/>
+      <circle cx="361" cy="115" r="9"/>
+      <circle cx="425" cy="76" r="9"/>
+    </g>
+    <g class="example-spot">
+      <circle cx="30" cy="110" r="13"/>
+      <circle cx="482" cy="110" r="13"/>
+    </g>
+    <g fill="currentColor" stroke="none" font-weight="600" font-size="23" text-anchor="middle">
+      <text x="30" y="152">A</text>
+      <text x="482" y="152">B</text>
+    </g>
+  </svg>
+  <figcaption>
+    <span class="route-original" id="route-original"
+      ><strong>Seven edges.</strong> In this example the message has to pass through all six nodes between A and B.</span
+    >
+    <span class="route-shortcut" id="route-shortcut"
+      ><strong>Three edges.</strong> The message goes from A to its cluster’s virtual node, across to the other cluster’s virtual node and down to B.</span
+    >
+  </figcaption>
+</figure>

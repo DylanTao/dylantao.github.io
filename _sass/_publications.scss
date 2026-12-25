@@ -2340,7 +2340,7 @@ a.publication-lens-chip-venue:focus-visible {
   gap: 0.3rem 1rem;
   align-items: center;
   font-size: var(--type-compact);
-  font-weight: 550;
+  font-weight: 600;
 
   a {
     display: inline-flex;
@@ -2369,7 +2369,7 @@ a.publication-lens-chip-venue:focus-visible {
   align-content: center;
   gap: 0.65rem;
   font-size: var(--type-compact);
-  font-weight: 550;
+  font-weight: 600;
   text-underline-offset: 0.22em;
 }
 
@@ -2437,7 +2437,7 @@ a.paper-sketch:focus-visible .paper-tint {
     max-width: 48ch;
     font-size: clamp(1.32rem, 1.92vw, 1.75rem);
     text-wrap: balance;
-    font-weight: 550;
+    font-weight: 600;
     line-height: 1.3;
   }
 }

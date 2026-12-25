@@ -1,0 +1,120 @@
+// The two prototype pages share a route drawing and native choices.
+// Keep the explanations available even without :has() or on paper.
+.route-example {
+  margin-block: 1.75rem 2rem;
+  padding-block: 1.1rem;
+  border-block: 1px solid var(--global-divider-color);
+  color: var(--global-text-color);
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    min-width: 0;
+  }
+  legend {
+    float: none;
+    text-wrap: balance;
+    width: 100%;
+    margin-bottom: 0.4rem;
+    font-size: var(--type-reading);
+    line-height: 1.45;
+    font-weight: 600;
+    color: inherit;
+  }
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    min-height: 44px;
+    font-size: var(--type-compact);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--md-lite-ink-accent);
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring);
+      outline-offset: 3px;
+    }
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    margin: 1rem auto;
+  }
+  .example-page {
+    fill: var(--global-bg-color);
+  }
+  .example-trace {
+    stroke: var(--global-theme-color);
+    stroke-width: 5;
+  }
+  .example-spot {
+    fill: var(--global-theme-color);
+    stroke: var(--global-bg-color);
+    stroke-width: 2;
+  }
+  figcaption {
+    margin: 0;
+    font-size: var(--type-reading);
+    color: var(--global-text-color);
+    line-height: 1.55;
+    text-align: left;
+    text-wrap: pretty;
+    > span {
+      display: block;
+    }
+  }
+  &:has([value="summary"]:checked) .summary-page,
+  &:has([value="hours"]:checked) .hours-page,
+  &:has([value="entry"]:checked) .entry-page {
+    fill: color-mix(in srgb, var(--global-theme-color) 22%, var(--global-bg-color));
+    stroke: var(--global-theme-color);
+  }
+}
+
+@media screen {
+  @supports selector(:has(*)) {
+    // Reserve the height of the longest answer so the next paragraph stays put.
+    .route-example figcaption {
+      display: grid;
+      > span {
+        grid-area: 1 / 1;
+      }
+    }
+    @each $choice in original, shortcut, summary, hours, entry {
+      .route-example:has([value="#{$choice}"]:not(:checked)) {
+        svg .route-#{$choice} {
+          display: none;
+        }
+        figcaption .route-#{$choice} {
+          visibility: hidden;
+        }
+      }
+    }
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .route-example:focus-within .example-trace {
+    stroke-dasharray: 1;
+    animation: trace-example 480ms ease-out;
+  }
+}
+@keyframes trace-example {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -319,8 +319,10 @@
 }
 
 .trace-lamp__choices input {
+  width: 1.125rem;
+  height: 1.125rem;
   margin: 0;
-  accent-color: var(--global-theme-color);
+  accent-color: var(--md-lite-ink-accent);
 }
 
 .trace-lamp__choices label:has(:checked) {

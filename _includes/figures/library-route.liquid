@@ -1,0 +1,49 @@
+<figure class="route-example reading-text">
+  <fieldset>
+    <legend>When does this library close on the first Friday?</legend>
+    <label><input type="radio" name="passage" value="summary" checked aria-describedby="route-summary"> Summary</label>
+    <label><input type="radio" name="passage" value="hours" aria-describedby="route-hours"> Hours</label>
+    <label><input type="radio" name="passage" value="entry" aria-describedby="route-entry"> Friday entry</label>
+  </fieldset>
+  <svg
+    viewBox="0 0 512 174"
+    role="img"
+    aria-label="Three levels of a document tree. Follow the top branch from the library summary to opening hours and then to the Friday entry."
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+  >
+    <path d="M95 87h60V43h68M155 87v47h70M281 43h60V21h58M341 43v65h58M281 134h60v19h58" opacity=".48"/>
+    <path class="example-trace route-hours" d="M95 87h60V43h68" pathLength="1"/>
+    <path class="example-trace route-entry" d="M95 87H155V43H341V21H399" pathLength="1"/>
+    <g class="example-page" opacity=".55">
+      <rect x="226" y="111" width="56" height="46" rx="6"/>
+      <path d="M234 145l11-22 9 11 7-6 13 17"/>
+      <rect x="406" y="94" width="54" height="30" rx="4"/>
+      <rect x="406" y="138" width="54" height="30" rx="4"/>
+      <path d="M415 104h34m-34 9h20m-20 35h34m-34 9h24"/>
+    </g>
+    <g class="example-page">
+      <path class="summary-page" d="M18 53q16-10 39 0 23-10 39 0v68q-19-10-39 0-20-10-39 0z"/>
+      <path d="M57 53v68M29 68q8-3 19 0m-19 12q8-3 19 0m-19 12q8-3 19 0m18-24q8-3 19 0m-19 12q8-3 19 0"/>
+      <circle class="hours-page" cx="254" cy="43" r="31"/>
+      <path d="M254 23v20l15 9"/>
+      <rect class="entry-page" x="399" y="8" width="90" height="64" rx="6"/>
+      <path d="M399 23h90m-68-20v11m48-11v11M412 38h6m9 0h6m10 0h6m10 0h6m10 0h3m-66 16h6m9 0h6m10 0h6m10 0h6m10 0h3"/>
+      <circle class="route-entry example-spot" cx="476" cy="38" r="7"/>
+    </g>
+  </svg>
+  <figcaption>
+    <span id="route-summary" class="route-summary"
+      ><strong>Library guide.</strong> This example has two sections, opening hours and directions. Which section would you send to the model?</span
+    >
+    <span id="route-hours" class="route-hours"
+      ><strong>Opening hours.</strong> The library usually closes at 6 pm on Fridays. One Friday each month has a different schedule.</span
+    >
+    <span id="route-entry" class="route-entry"
+      ><strong>Friday entry.</strong> On the first Friday of the month, the library closes at 4 pm for a staff meeting.</span
+    >
+  </figcaption>
+</figure>

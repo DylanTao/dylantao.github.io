@@ -56,6 +56,8 @@ cinematic: true
 
 We used spectral clustering to group nodes. The original edges still connect neighbours. A second kind of edge links each member to its cluster’s virtual node. A third connects the virtual nodes to each other. In [GraphHSCN](https://graphhscn.github.io/) we used a different message-passing layer for each kind of edge.
 
+{% include figures/message-route.liquid %}
+
 ## What gets through
 
-A short path lets a message travel farther in a few steps. How much of the original detail reaches the other end? We tested the model on peptide graphs and a sample of the Cora citation network. The [project report](https://graphhscn.github.io/) gives the comparisons for each task.
+Counting edges tells us how far a message can travel in a few steps. How much of the original detail reaches the other end? We tested the model on peptide graphs and a sample of the Cora citation network. The [project report](https://graphhscn.github.io/) gives the comparisons for each task.

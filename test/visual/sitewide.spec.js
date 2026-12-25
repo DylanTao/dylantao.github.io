@@ -1585,6 +1585,22 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       return [el.naturalWidth / el.naturalHeight, el.clientWidth / el.clientHeight];
     });
     for (const ratio of shape) expect(ratio).toBeCloseTo(16 / 9, 1);
+    const example = page.locator(".route-example");
+    const choices = example.getByRole("radio");
+    const answers = route.id === "project-graphhscn" ? ["Seven edges", "Three edges"] : ["Library guide", "Opening hours", "Friday entry"];
+    await expect(choices).toHaveCount(answers.length);
+    await expect(example.getByRole("img")).toHaveAccessibleName(/.+/);
+    const height = (await example.boundingBox()).height;
+    for (const [index, label] of answers.entries()) {
+      if (index) await choices.nth(index - 1).press("ArrowRight");
+      await expect(choices.nth(index)).toBeChecked();
+      await expect(choices.nth(index)).toHaveAccessibleDescription(new RegExp(label));
+      const explanation = example.locator("figcaption > span:visible");
+      await expect(explanation).toHaveCount(1);
+      await expect(explanation).toContainText(label);
+      expect(Math.abs((await example.boundingBox()).height - height)).toBeLessThan(1);
+    }
+    await choices.first().check();
   }
 
   if (route.id === "project-homepage-desk-scene") {

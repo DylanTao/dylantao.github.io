@@ -54,6 +54,8 @@ cinematic: true
 
 The [prototype](https://github.com/DylanTao/CAC) starts with the question and the top summary. The model can answer or request a closer look. If it asks for the hours section, the next prompt pairs that section with the same question. The directions to the library can stay out of the prompt.
 
+{% include figures/library-route.liquid %}
+
 ## What a summary can hide
 
-Now imagine the library closes early on the first Friday of each month. If the summary says simply “Fridays at 6,” the model has a plausible answer and little reason to ask for the original entry. That is the part of the design I would test first. Does the summary give enough of a clue that an exception is worth checking?
+Try taking the second sentence out of the hours summary. “The library closes at 6 pm on Fridays” now sounds like a complete answer. The model has little reason to ask for the Friday entry, even though the exception is still there. I would test whether a summary can signal when to keep reading.
