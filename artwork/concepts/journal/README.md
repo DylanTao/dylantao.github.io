@@ -99,6 +99,14 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 24       | [Two lines through the switch](../looks/2026-12-24-font-switch/README.md)                             | A heading holds its place during a change of type on a phone.                                                    |
 | Dec 24       | [Past the garden lamp](../coastal-home/2026-12-24-room-views/README.md#the-first-steps-past-the-gate) | Four walks compare the first shadow across the character’s face.                                                 |
 | Dec 24       | [Light on the moving reef](../coastal-home/2026-12-24-dive/README.md#light-on-the-moving-reef)        | A garibaldi and a school of silver fish, close up and at eight metres.                                           |
+| Dec 25       | [The reading position](../looks/2026-12-25-navigation/README.md)                                      | One highlight and seven chapter names that can wrap without crossing.                                            |
+| Dec 25       | [Where the project story goes](../looks/2026-12-25-card-ink/README.md)                                | The last mark slips back into the plus.                                                                          |
+| Dec 25       | [Following a hand](../looks/2026-12-25-duh-pointer/README.md)                                         | Duh looks up and waits for a pat.                                                                                |
+| Dec 25       | [A glance in seven looks](../looks/2026-12-25-figure-response/README.md)                              | The same typing pose answers differently in each drawing.                                                        |
+| Dec 25       | [Five Inks at Noon](../looks/2026-12-25-sound/README.md)                                              | The whistle answers a guitar.                                                                                    |
+| Dec 25       | [The first walk](../coastal-home/2026-12-25-walking/README.md)                                        | The starting direction clears two doorways.                                                                      |
+| Dec 25       | [A seat by the fire](../coastal-home/2026-12-25-light/README.md)                                      | A reading of the shadows, a fire that lights the room and a test for the viewing angle.                          |
+| Dec 25       | [The sea reflection](../coastal-home/2026-12-25-mirror/README.md)                                     | Reusing a recent reflection helps in the cove. The gate remains expensive.                                       |
 
 ## What to keep from a job, where it goes, how it is named
 

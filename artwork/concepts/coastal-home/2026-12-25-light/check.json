@@ -1,0 +1,30 @@
+[
+  {
+    "wait": 1960
+  },
+  {
+    "shot": "whiskey"
+  },
+  {
+    "evidence": ["currentRoom", "framing", "cameraOrbit", "cameraArm"]
+  },
+  {
+    "camera": {
+      "target": [-10.55, 1.3, 2.15],
+      "yaw": -0.15,
+      "pitch": 0.12,
+      "radius": 4.6,
+      "fov": 52,
+      "free": true
+    }
+  },
+  {
+    "wait": 1960
+  },
+  {
+    "shot": "rear-control"
+  },
+  {
+    "evidence": ["currentRoom", "framing", "cameraOrbit", "cameraArm"]
+  }
+]

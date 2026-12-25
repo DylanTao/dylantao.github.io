@@ -107,7 +107,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Picture edge.** A printed window with a paper margin and a slightly uneven edge. The 3D card is a poster: the picture in its window, then "LA JOLLA" and the hour in tall capitals, then what he is doing as the small line.
 - **Motion.** Calm. Shapes slide into register like a second screen being laid down; nothing bounces.
 - **Duh.** One flat shape of the dark ink with two paper eyes (not built; Duh is drawn by his own stream). No shadow.
-- **Sound.** _A Pocketful of Sky_: acoustic guitar and violin.
+- **Sound.** _Five Inks at Noon_ pairs fingerpicked guitar with three answers from a whistle.
 - **Loading.** One ink at a time, lightest first, the outline last. As built: the page is bare paper while the first room streams (the study's "the dark is the loading screen", here "the paper is the loading screen"); the loading bar fills as five screens in the hour's inks; the 3D print lays its inks one every 240 ms, lightest first and the dark last, from the first frame the scene can draw (none under reduced motion).
 - **The 3D home.** Built December 8 in `assets/js/home-scene/silkscreen-world.mjs`: each surface's own colour, and whether the key light reaches it, chooses one of the hour's five inks (a shadow is the next ink, never a darker copy); the sky is paper with a low band of the light ink; the far hills one cool shape; the sea the cool ink with paper dashes; rough paper speckle fixed to the sheet, so it never boils; the picture breaks into bare paper at its edges.
 - **Night.** The paper stays white in the window's margin and the inks go to the evening set; the page itself may go to a dark ink with paper-coloured type. To be decided from pictures.
@@ -162,7 +162,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Picture edge.** A viewfinder with a small scale at its side.
 - **Motion.** Everything eases the way things cool: fast at first, then slowly.
 - **Duh.** A warm body: brightest in the middle, cooler at the edge, leaving a short warm trail.
-- **Sound.** _Five Cuts in Pearwood_: mandolin and guitar.
+- **Sound.** _Five Cuts in Pearwood_ pairs mandolin and guitar. With music and interaction sounds on, a tap plays a note from the current temperature scale.
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
 - **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
 
@@ -201,19 +201,19 @@ He asked for "smoptth when tranisiton". The rules:
 
 ## December 7 snapshot, before the seventh look shipped
 
-| Part                                                                 | State                                                                                                    |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                                                          |
-| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)                                                  |
-| A piece of music per look, and interface sounds made from its notes  | Built in November ([house/world-music.md](house/world-music.md))                                         |
-| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                                                                    |
-| The chooser: a slider, the house as each look draws it, and its name | Built December 7 (`6038dbd1c`); the pictures are each look's own 3D render of the house (todo P8)        |
-| Duh in each look                                                     | Being built for Graphite noir (`work/duh-limbs-20261207`)                                                |
-| A typeface per look                                                  | Candidates fetched to the PC on December 8 with his yes; a specimen sheet for him to choose from is next |
-| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each                                       |
-| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange                                       |
-| The new names                                                        | Not applied yet                                                                                          |
-| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                                                      |
+| Part                                                                 | State                                                                                                                                                                                                                        |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paper, heading face and page wash per look                           | Built in November (`_sass/_coastal-media.scss`)                                                                                                                                                                              |
+| Each look inks its own buttons, chips and chosen tab                 | Built December 7 (`6ece6e9d4` before rebase; on `main`)                                                                                                                                                                      |
+| A piece of music per look, and interface sounds made from its notes  | [Seven recordings](house/world-music.md), including the December 25 Silkscreen whistle                                                                                                                                       |
+| The 3D home dissolves between looks and shows a cue while it changes | Built December 7 (W9)                                                                                                                                                                                                        |
+| The chooser: a slider, the house as each look draws it, and its name | Built December 7 (`6038dbd1c`); the pictures are each look's own 3D render of the house (todo P8)                                                                                                                            |
+| Duh in each look                                                     | Duh now has [a pace and gestures in each look](../artwork/concepts/looks/2026-12-25-duh-pointer/README.md). The [resident’s glance](../artwork/concepts/looks/2026-12-25-figure-response/README.md) follows the same choice. |
+| A typeface per look                                                  | Candidates fetched to the PC on December 8 with his yes; a specimen sheet for him to choose from is next                                                                                                                     |
+| Controls, surfaces, picture edge and motion per look                 | Not started. Graphite noir first, then the others one builder each                                                                                                                                                           |
+| Graphite noir's law (no colour anywhere)                             | Not built. Today the paper is warm and the orange dot stays orange                                                                                                                                                           |
+| The new names                                                        | Not applied yet                                                                                                                                                                                                              |
+| Halftone, Silkscreen and Afterglow in the 3D home                    | Not started. Afterglow's heat field is briefed next                                                                                                                                                                          |
 
 ## Open, for Sirui
 

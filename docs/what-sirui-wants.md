@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Light and movement, December 24
+
+> “For the side navigation helper, I feel like the shade there is a bit weird. Like the luminance can be better designed.”
+>
+> “How dog can better interact and react with mouse movement, improve the sound, music, etc.”
+
+Hold the pointer over a navigation mark as a long title opens. Does the mark move away? Can I tell the section I am reading from the one under the mouse? Check once on evening paper and once in daylight. Follow the same route through the house at each hour. Can I see past the screen into the bath? Can I walk down the stairs on the first try? Does Duh stay put when I reach over to pat him? Count what the machine draws when I move the mouse somewhere else.
+
 ## Finishing a batch, December 24
 
 > We have a to-do list. Did you finish everything, sir? I doubt so. Finish everything properly.

@@ -17,6 +17,14 @@
     "scene-core-1": [
       {
         "file": "duh.spec.js",
+        "title": "duh: a single mouse sample turns the eyes, previews a head pat and settles without moving the target"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh: touch movement and reduced motion leave the face still"
+      },
+      {
+        "file": "duh.spec.js",
         "title": "duh: live article scrolling and idle motion leave ink clear without moving prose"
       },
       {
