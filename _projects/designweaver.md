@@ -99,15 +99,18 @@ doi: "10.1145/3706598.3714211"
   <a href="{{ '/design-lab/case-comparison/' | relative_url }}">Compare the two interfaces</a>
 </div>
 
-<h2 id="contributions-heading" data-chapter-title="Study"><span id="results">Which chairs did novices make?</span></h2>
-<p>We asked 52 novices to design a chair. One group typed prompts into a text box. The other used DesignWeaver. Did the extra vocabulary help them explore a wider range of designs?</p>
+<h2 id="contributions-heading" data-chapter-title="Study"><span id="results">What changed in the prompts?</span></h2>
+<p>We asked 52 novices to design a chair. One group typed prompts into a text box. The other used DesignWeaver. Did the tags help people find more words for what they wanted?</p>
 
+{% include figures/designweaver-words.liquid %}
+
+<h3 class="paper-gallery-title">What did those words produce?</h3>
 {% include figures/designweaver-results.liquid %}
 
 <section class="paper-compare" aria-label="Interpreting the results">
   <div>
     <h3>More variety</h3>
-    <p>Across the study, prompts were about twice as long with DesignWeaver. The chairs looked less alike, reflected in the lower similarity score. Experts rated the designs as more novel.</p>
+    <p>Across the study, chairs made with DesignWeaver looked less alike. You can see that in the lower image similarity score. Experts rated the designs as more novel.</p>
   </div>
   <div id="boundaries-heading">
     <h3 id="conclusion">Closer to the brief?</h3>

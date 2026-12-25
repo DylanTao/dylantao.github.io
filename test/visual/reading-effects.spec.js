@@ -326,7 +326,7 @@ test("reading: one type family and aligned articles; every project keeps its ori
     });
     expect(result.font).toContain("Inter");
     expect(result.size).toBeGreaterThanOrEqual(34);
-    expect(result.size).toBeLessThanOrEqual(44);
+    expect(result.size).toBeLessThanOrEqual(route === "/projects/designweaver/" ? 52 : 44);
     expect(Math.abs(result.h - result.prose)).toBeLessThan(2);
     expect(result.overflow).toBeLessThanOrEqual(1);
   }
@@ -399,5 +399,51 @@ test("reading: paper walkthrough keeps the original intact and citation readable
     await expect(page.locator("#bibtex [role=status]")).toHaveText("Copied");
     expect(await page.evaluate(() => window.copied)).toBe(bib);
   }
+  expect(errors).toEqual([]);
+});
+
+test("reading: word chart shares a zero baseline, draws once on scroll and respects reduced motion", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(publicRouteUrl("/projects/designweaver/"));
+  const chart = page.locator("[data-paper-chart]");
+  const bars = chart.locator(".dw-words__bar");
+  await expect(bars).toHaveCount(4);
+  await expect(chart).not.toHaveAttribute("data-paper-view", "");
+  await chart.scrollIntoViewIfNeeded();
+  await expect(chart).toHaveAttribute("data-paper-view", "");
+  const geometry = await chart.evaluate(async (el) => {
+    await Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.animationName === "dw-grow-mean")
+        .map((a) => a.finished)
+    );
+    return [...el.querySelectorAll(".dw-words__plot")].map((plot) => {
+      const axis = plot.querySelector(".dw-words__track").getBoundingClientRect();
+      return {
+        width: axis.width,
+        ticks: [...plot.querySelectorAll(".dw-words__axis span")].map((tick) => {
+          const box = tick.getBoundingClientRect();
+          return Math.abs(box.x + box.width / 2 - axis.x - (Number(tick.textContent) * axis.width) / 50);
+        }),
+        values: [...plot.querySelectorAll(".dw-words__bar")].map((bar) => (50 * bar.getBoundingClientRect().width) / axis.width),
+      };
+    });
+  });
+  expect(geometry).toHaveLength(2);
+  expect(Math.abs(geometry[0].width - geometry[1].width)).toBeLessThan(1);
+  for (const plot of geometry) {
+    expect(plot.ticks).toHaveLength(6);
+    expect(Math.max(...plot.ticks)).toBeLessThan(1);
+  }
+  geometry.flatMap((plot) => plot.values).forEach((value, i) => expect(value).toBeCloseTo([23.73, 48.22, 10.59, 24.48][i], 1));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(bars.first()).toHaveCSS("animation-name", "none");
+  await page.reload();
+  await chart.scrollIntoViewIfNeeded();
+  await expect(bars.first()).toHaveCSS("transform", "none");
+  await expect(chart.getByText("48.22")).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -1,9 +1,4 @@
 {% assign paper = page.publication %}
-<section class="paper-abstract" id="abstract" aria-labelledby="abstract-heading">
-  <h2 id="abstract-heading" tabindex="-1">Abstract</h2>
-  <p>{{ paper.abstract }}</p>
-</section>
-
 <h2 id="citation-heading" data-chapter-title="Cite" tabindex="-1">Cite this paper</h2>
 <section class="paper-reference" aria-labelledby="citation-heading">
   <p>
@@ -25,9 +20,12 @@
     {%- endif %}
   </div>
   <div id="bibtex">
+    <div class="paper-reference__bar">
+      <h3>BibTeX</h3>
+      <span role="status"></span>
+      <button type="button" data-copy-bibtex hidden>Copy BibTeX</button>
+    </div>
     <pre aria-label="BibTeX">{{ paper.citation.bibtex | escape }}</pre>
-    <button type="button" data-copy-bibtex hidden>Copy BibTeX</button>
-    <span role="status"></span>
   </div>
   <p class="paper-sources">
     Sources reviewed <time datetime="{{ paper.provenance.reviewed_on }}">{{ paper.provenance.reviewed_on | date: '%B %-d, %Y' }}</time>.

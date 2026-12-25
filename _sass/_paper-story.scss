@@ -22,8 +22,7 @@
     max-width: 100%;
     text-wrap: pretty;
   }
-  > h2,
-  .paper-abstract h2 {
+  > h2 {
     margin: clamp(2.5rem, 5vw, 4.25rem) 0 0.9rem;
     font-size: clamp(1.5rem, 2.4vw, 1.9rem);
     letter-spacing: -0.025em;
@@ -39,10 +38,27 @@
     margin-bottom: 0;
     h1 {
       margin: 0.8rem 0 0.5rem;
-      font-size: clamp(2.15rem, 3.5vw, 2.75rem);
-      line-height: 1.1;
-      letter-spacing: -0.045em;
+      display: flex;
+      align-items: center;
+      gap: 0.23em;
+      font-size: clamp(2.15rem, 4.25vw, 3.25rem);
+      line-height: 1.06;
+      letter-spacing: -0.05em;
       text-wrap: balance;
+    }
+    .paper-mark {
+      flex: none;
+      width: 1.18em;
+      height: 1.18em;
+      overflow: visible;
+    }
+    .paper-mark__orange {
+      fill: var(--global-brand-orange-color);
+    }
+    @media (max-width: 375px) {
+      h1 {
+        font-size: clamp(1.7rem, 8.6vw, 2.15rem);
+      }
     }
     p {
       margin: 0;
@@ -235,9 +251,11 @@
     outline: 2px solid var(--global-theme-color);
     outline-offset: 2px;
     @media (prefers-reduced-motion: no-preference) {
-      transition:
-        left 400ms ease,
-        width 400ms ease;
+      html:not([data-motion="paused"]) & {
+        transition:
+          left 400ms ease,
+          width 400ms ease;
+      }
     }
   }
   // The caption is part of the original artwork. Keep the outline above its letters.
@@ -265,6 +283,15 @@
     }
   }
 
+  .paper-gallery-title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .paper-gallery-title + .dw-results {
+    margin-top: 0.9rem;
+  }
   .paper-pair,
   .paper-compare {
     display: grid;
@@ -336,10 +363,66 @@
       margin: 0 0 0.55rem;
     }
     .paper-actions {
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    #bibtex {
+      border-radius: var(--md-lite-radius-md);
+      background: var(--paper-wash);
+      border: 1px solid var(--paper-line);
+    }
+    .paper-reference__bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem 0.85rem;
+      flex-wrap: wrap;
+      padding: 0.25rem 1.2rem;
+      border-bottom: 1px solid var(--paper-line);
+      h3 {
+        margin: 0 auto 0 0;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 2.75;
+      }
+      [role="status"] {
+        font-size: var(--type-compact);
+        &:empty {
+          display: none;
+        }
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        text-decoration: none;
+        cursor: pointer;
+        &[hidden] {
+          display: none;
+        }
+        &::before {
+          content: "";
+          width: 0.72rem;
+          height: 0.86rem;
+          border: 1.5px solid;
+          border-radius: 0.12rem;
+          box-shadow:
+            -0.15rem 0.15rem var(--global-bg-color),
+            -0.21rem 0.21rem currentColor;
+        }
+        &:hover,
+        &:focus-visible {
+          text-decoration: underline;
+        }
+      }
+      @media (max-width: 580px) {
+        [role="status"]:not(:empty) {
+          width: 100%;
+          order: 1;
+          padding-bottom: 0.4rem;
+        }
+      }
     }
     pre {
-      background: var(--paper-wash);
+      background: transparent;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       color: var(--global-text-color);
@@ -347,9 +430,6 @@
       margin-bottom: 0;
       font-size: clamp(0.875rem, 1.05vw, 1rem);
       line-height: 1.6;
-    }
-    [role="status"] {
-      margin-left: 0.5rem;
     }
     .paper-sources {
       margin-top: 1.2rem;

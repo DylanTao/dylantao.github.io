@@ -478,7 +478,8 @@ test("project chapter rail clears the page and returns keyboard focus to the sel
       .evaluate((heading) => heading.scrollIntoView({ behavior: "instant", block: "center" }));
     await expect(rail).toHaveAttribute("data-visible", "true");
     const article = await page.locator(".paper-story article").boundingBox();
-    expect((await rail.boundingBox()).x).toBeGreaterThanOrEqual(article.x + article.width + 12);
+    const bar = await rail.boundingBox();
+    expect(article.x - (bar.x + bar.width)).toBeGreaterThanOrEqual(12);
   }
   const bounds = await rail.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -1040,6 +1041,9 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     expect(blocks[0][1]).toBeGreaterThanOrEqual(Math.min(1000, page.viewportSize().width * 0.85));
     for (const format of ["BibTeX", "Markdown", "RIS"]) await expect(page.getByRole("link", { name: format, exact: true })).toBeVisible();
     await expect(page.locator("#abstract p")).toBeVisible();
+    await expect(page.locator(".paper-opening ~ h2").first()).toHaveText("Abstract");
+    await expect(page.locator(".paper-opening .paper-mark")).toBeVisible();
+    await expect(page.locator(".paper-story article > h2").last()).toHaveText("Cite this paper");
     await expect(page.locator("#bibtex pre")).toBeVisible();
     await expect(page.locator(".paper-reference > p").first()).toContainText("Sirui Tao");
   }

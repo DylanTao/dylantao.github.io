@@ -117,6 +117,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [One page per paper](../looks/2026-12-25-one-paper/README.md)                                         | Follow a question into the experiment and find the citation on the same page.                                    |
 | Dec 25       | [Which controls need a sound?](../looks/2026-12-25-quieter-controls/README.md)                        | Seven ordinary clicks and a quick run along the Style slider.                                                    |
 | Dec 25       | [The paper figures and the explanations](../looks/2026-12-25-paper-tour/README.md)                    | Keep the published overview, then try a chair edit, compare study designs and follow an Undo.                    |
+| Dec 25       | [Reading the prompts](../looks/2026-12-25-reading-prompts/README.md)                                  | Follow each count to the full prompt, then compare the two groups on the same scale.                             |
 
 ## What to keep from a job, where it goes, how it is named
 

@@ -770,7 +770,7 @@ test("chapter rail sits in the margin, opens on focus, never covers text, and tu
       .toBe(true);
     await expect(rail.locator('a[aria-current="location"]')).toHaveCount(1);
     const restState = await getContentReadingAidState(page, route.protectedSelectors);
-    expect(restState.labelsShown, `${route.path} titles stay closed at rest`).toBe(false);
+    expect(restState.labelsShown, `${route.path} shows resting labels on the paper guide`).toBe(route.path === "projects/designweaver/");
 
     const rows = () =>
       rail.locator(".chapter-rail-link").evaluateAll((links) =>

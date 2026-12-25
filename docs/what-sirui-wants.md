@@ -1,5 +1,15 @@
 # What Sirui wants, and how to judge work for him
 
+## A recognizable research site, December 25
+
+> “Right now I think we need to gradually build up Sirui's brand as a researcher, as a website, as a vibe.”
+>
+> “We can go a bit more bold and creative to first establish what we are and experiment with things.”
+>
+> “I can't really see what's the original prompt.”
+
+What stays familiar when I open another paper? Keep the orange, the type and the way I read a figure. Give each project a mark I can recognize on its own. Can I get from a number to the example behind it, keep one choice and inspect another? Try with a mouse, a keyboard and a phone. Put the guide on the left, the abstract near the opening and a readable reference at the end.
+
 ## Keep the paper’s teaser, December 25
 
 > “We already have a nice teaser figure we had before, and also for DesignWeaver.”
@@ -8,7 +18,7 @@
 >
 > “The bibliography text should just be visually accessible.”
 
-Can a reader recognize the paper from its original figure in the list and on the page? After the opening, let them point to something in the explanation, see the consequence and check it against the evidence. What does the example leave out? Keep chapters together on the right and make the references readable on arrival. Check all three with a phone and keyboard.
+Can a reader recognize the paper from its original figure in the list and on the page? After the opening, let them point to something in the explanation, see the consequence and check it against the evidence. What does the example leave out? Keep chapter links together and make the references readable on arrival. Check all three with a phone and keyboard.
 
 ## One page per paper, December 25
 

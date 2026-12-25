@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 25, reading a paper.** [The prompt gallery](../artwork/concepts/looks/2026-12-25-reading-prompts/README.md) now shows the complete prompt from each of the ten study examples. The paper guide follows the CV’s left edge. The original overview leads into the abstract. The citation ends the article. Check the word chart and both prompt rows on desktop and phone when editing this page.
+
 **December 25, paper walkthroughs.** [Evidence and layout](../artwork/concepts/looks/2026-12-25-paper-tour/README.md) supersede the earlier teaser sketches and citation disclosures on both CHI pages. Use the original illustrations at the top and new explanations below. The chapter rail has an inline mode for compact paper pages. Run the four focused paper checks alongside the route checkpoint after changing a drawing or navigation.
 
 **December 25, Windows PC.** [One paper page](../artwork/concepts/looks/2026-12-25-one-paper/README.md) combines the two local CHI project stories with their citations. The publication catalog sets their URLs and keeps the old addresses as aliases. Three papers with external sites keep their local notes. [Quiet controls](../artwork/concepts/looks/2026-12-25-quieter-controls/README.md) records the sound comparison. Keep B3 and N10 open for the remaining Fun projects.

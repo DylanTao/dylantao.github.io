@@ -180,10 +180,10 @@ html[data-motion="paused"] .trace-episode .trace-episode__play {
     .trace-episode__timeline button::before {
       transition: transform 380ms cubic-bezier(0.2, 0.75, 0.2, 1);
     }
-    &[data-step="0"] .te-screen {
+    &[data-paper-view][data-step="0"] .te-screen {
       animation: te-slide 560ms ease-out;
     }
-    &[data-step="0"] .te-undo {
+    &[data-paper-view][data-step="0"] .te-undo {
       transform-origin: 60px 116px;
       animation: te-reverse 580ms 260ms ease-in-out;
     }

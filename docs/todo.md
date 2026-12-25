@@ -6,7 +6,7 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 
 ## Working order, December 25
 
-[The two paper walkthroughs](../artwork/concepts/looks/2026-12-25-paper-tour/README.md) restore the original figures, widen the common page and leave the bibliography open. Try a label on the chair, compare two study prompts, then change the lamp answer and follow the question it raises. Keep the compact chapter links in the page and the desktop rail on the right.
+[The two paper walkthroughs](../artwork/concepts/looks/2026-12-25-paper-tour/README.md) restore the original figures, widen the common page and leave the bibliography open. Try a label on the chair, compare two study prompts, then change the lamp answer and follow the question it raises. [Reading the prompts](../artwork/concepts/looks/2026-12-25-reading-prompts/README.md) adds a visible left guide, an early abstract and project marks. Hover over one of the ten study chairs, then select a prompt to keep it. The chart compares both full groups. Only the gallery shows the selected examples.
 
 [One page per paper](../artwork/concepts/looks/2026-12-25-one-paper/README.md) brings the examples and citations together on the two CHI projects. The old links still work. On the list, open a question, follow it, then go Back. The question stays open. [Everyday controls are quiet](../artwork/concepts/looks/2026-12-25-quieter-controls/README.md). B2 and N7 cover the new paths into Crafts and the third interactive essay. F33 records two text contrast fixes.
 

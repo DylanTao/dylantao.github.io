@@ -1,10 +1,27 @@
+// Mark the first real view of a figure. A chart is always legible without the observer,
+// and a reader's place in a demonstration survives scrolling away and back.
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const motionAllowed = () => !reducedMotion.matches && document.documentElement.dataset.motion !== "paused";
+if ("IntersectionObserver" in window) {
+  const seen = new IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.28) continue;
+        observer.unobserve(entry.target);
+        if (motionAllowed() && !document.hidden) entry.target.dataset.paperView = "";
+      }
+    },
+    { threshold: 0.28 }
+  );
+  document.querySelectorAll("[data-paper-chart], [data-trace-episode]").forEach((figure) => seen.observe(figure));
+}
+
 // Preserve the complete figure and its captions. The guide is an optional layer above it.
 const tour = document.querySelector("[data-paper-tour]");
 if (tour) {
   const play = tour.querySelector("[data-tour-play]");
   const guide = tour.querySelector(".paper-tour__guide");
   const steps = [...tour.querySelectorAll("[data-region]")];
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let timer;
   let current = -1;
   function stop() {
@@ -45,6 +62,15 @@ if (tour) {
       show(current === i ? -1 : i);
       stop();
     });
+    button.addEventListener("keydown", (event) => {
+      const keys = { ArrowLeft: (i + steps.length - 1) % steps.length, ArrowRight: (i + 1) % steps.length, Home: 0, End: steps.length - 1 };
+      if (!Object.hasOwn(keys, event.key)) return;
+      event.preventDefault();
+      const next = keys[event.key];
+      show(next);
+      stop();
+      steps[next].querySelector("button").focus();
+    });
   });
   play.addEventListener("click", () => {
     if (timer) stop();
@@ -52,8 +78,9 @@ if (tour) {
   });
   function syncMotion() {
     stop();
-    play.hidden = reducedMotion.matches;
+    play.hidden = !motionAllowed();
   }
+  new MutationObserver(syncMotion).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
   reducedMotion.addEventListener("change", syncMotion);
   syncMotion();
   document.addEventListener("visibilitychange", () => {
@@ -68,7 +95,7 @@ if (tour) {
 
 const copy = document.querySelector("[data-copy-bibtex]");
 if (copy && navigator.clipboard?.writeText) {
-  const status = copy.nextElementSibling;
+  const status = copy.parentElement.querySelector('[role="status"]');
   const code = document.querySelector("#bibtex pre");
   copy.hidden = false;
   copy.addEventListener("click", async () => {

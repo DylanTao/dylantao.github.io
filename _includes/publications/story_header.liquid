@@ -11,7 +11,10 @@
         <a href="{{ '/publications/' | relative_url }}">Publications</a> <span aria-hidden="true">/</span> {{ page.venue -}}
         {%- if paper.note %} · Position paper{% endif %}
       </p>
-      <h1>{{ page.title | escape }}</h1>
+      <h1>
+        {% include figures/paper-mark.liquid slug=paper.slug %}
+        <span>{{ page.title | escape }}</span>
+      </h1>
       <p class="paper-subtitle">{{ paper.title | remove_first: page.title | remove_first: ': ' | strip | escape }}</p>
       <p class="paper-byline">{{ include.byline | strip }}</p>
     </div>
@@ -66,3 +69,8 @@
   </figure>
 </header>
 <script type="module" src="{{ '/assets/js/paper-story.mjs' | relative_url | bust_file_cache }}"></script>
+
+<h2 id="abstract-heading" data-chapter-title="Abstract" tabindex="-1">Abstract</h2>
+<div class="paper-abstract" id="abstract">
+  <p>{{ paper.abstract }}</p>
+</div>
