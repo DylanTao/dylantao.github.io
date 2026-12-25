@@ -4,6 +4,19 @@ import { EVENTS, HOURS, MODES, VOICES, bedLoops, bedNotes, hourOf, midiToHz, pit
 
 const details = [{}, { index: 0 }, { index: 3 }, { index: 7 }, { index: -2 }, { on: true }, { on: false }, { force: 0 }, { force: 1 }];
 
+test("readings keep empty dates silent, give papers different notes and rise with temperature", () => {
+  for (const mode of MODES) {
+    assert.deepEqual(play("rhythm", mode, { beats: [false, false, false] }), []);
+    assert.deepEqual(
+      play("rhythm", mode, { beats: [true, false, true] }).map(({ at }) => at),
+      [0, 0.136]
+    );
+    assert.equal(new Set([0, 1, 2, 3, 4].map((index) => play("paper", mode, { index })[0].midi)).size, 5);
+    const pitches = [0, 0.4, 1].map((level) => play("thermal", mode, { level })[0].midi);
+    assert.ok(pitches[0] < pitches[1] && pitches[1] < pitches[2]);
+  }
+});
+
 test("the ladder climbs the hour's five notes, octave over octave", () => {
   assert.ok(Math.abs(midiToHz(69) - 440) < 1e-9 && Math.abs(midiToHz(57) - 220) < 1e-9);
   for (const mode of MODES) {

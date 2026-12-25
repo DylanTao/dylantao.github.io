@@ -1,7 +1,10 @@
 // Original house recordings. Audio stays on the site's existing dry bus.
 export const COASTAL_LOOKS = Object.freeze(["realistic", "paint", "watercolour", "print", "toon"]);
 const GRAPHITE = "all-the-windows-open";
-export const isCoastalRecording = (look) => COASTAL_LOOKS.includes(look) || look === GRAPHITE;
+const SILKSCREEN = "silkscreen";
+// Three guitar attacks from the recording itself, in seconds. The whistle stays with the music.
+const SILK_CUES = { select: [0.326, 0.47], arrival: [5.34, 0.8], threshold: [3.523, 0.6] };
+export const isCoastalRecording = (look) => COASTAL_LOOKS.includes(look) || look === GRAPHITE || look === SILKSCREEN;
 const themeFile = (look) => (look === GRAPHITE ? "../desk-records/all-the-windows-open.mp3" : `${look}.mp3`);
 const MOTIFS = ["select", "arrival", "threshold"];
 const DIRECTORY = new URL("../../audio/coastal-score/", import.meta.url);
@@ -9,7 +12,15 @@ const MANIFEST = "score.json";
 const RESPONSES = "responses.mp3";
 // Match the house pieces at the shared output while keeping each
 // performance's rests and phrasing. Measurements are in docs/house/world-music.md.
-export const COASTAL_THEME_LEVELS = Object.freeze({ realistic: 0.38, paint: 0.41, watercolour: 0.46, print: 0.64, toon: 0.7, [GRAPHITE]: 0.38 });
+export const COASTAL_THEME_LEVELS = Object.freeze({
+  realistic: 0.38,
+  paint: 0.41,
+  watercolour: 0.46,
+  print: 0.64,
+  toon: 0.7,
+  [GRAPHITE]: 0.38,
+  [SILKSCREEN]: 0.22,
+});
 const MOTIF_LEVEL = 0.32;
 const FILM_LEVEL = 0.62;
 const FADE = 0.72;
@@ -338,6 +349,7 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       selection = null;
     },
     prepareMotifs() {
+      if (selection?.look === SILKSCREEN) return Promise.resolve();
       const ticket = cueGeneration;
       return getAsset(MANIFEST).then((metadata) => (metadata && ticket === cueGeneration ? getAsset(RESPONSES) : null));
     },
@@ -352,13 +364,23 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       if (film || record || !playing || !isCoastalRecording(look) || !MOTIFS.includes(action) || now() - lastMotif < MOTIF_GAP) return;
       const age = now(),
         ticket = ++cueGeneration;
-      return Promise.all([getAsset(MANIFEST), getAsset(RESPONSES)]).then(([metadata, buffer]) => {
+      // Never download a full piece for a gesture. A late reply would sound disconnected.
+      const silk = look === SILKSCREEN;
+      const recording = silk ? cache.get(themeFile(look)) : getAsset(RESPONSES);
+      return Promise.all([getAsset(MANIFEST), recording]).then(([metadata, buffer]) => {
         if (!playing || ticket !== cueGeneration || now() - age > MOTIF_EXPIRY || context.state !== "running" || now() - lastMotif < MOTIF_GAP)
           return;
-        const range = metadata?.cues[look === GRAPHITE ? "realistic" : look][action];
+        const range = silk ? SILK_CUES[action] : metadata?.cues[look === GRAPHITE ? "realistic" : look][action];
         if (!range || !buffer || range[0] + range[1] > buffer.duration + 0.001) return;
         kill(motifVoice);
-        const voice = createVoice(buffer, range[0], MOTIF_LEVEL, range[1]);
+        const voice = createVoice(buffer, range[0], silk ? 0 : MOTIF_LEVEL, range[1]);
+        if (silk) {
+          // Unlike the premixed responses, these notes start and end inside a phrase.
+          const gain = voice.node.gain;
+          gain.linearRampToValueAtTime(0.12, voice.start + 0.014);
+          gain.linearRampToValueAtTime(0.08, voice.start + range[1] * 0.45);
+          gain.linearRampToValueAtTime(0, voice.start + range[1] - 0.01);
+        }
         motifVoice = voice;
         lastMotif = now();
         motifTotals[action] = (motifTotals[action] || 0) + 1;

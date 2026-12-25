@@ -53,6 +53,7 @@ function fixture({ delay } = {}) {
     decodeAudioData(file) {
       if (file.startsWith("film/")) return { file, duration: metadata.film.cuts[file.slice(5, -4)].seconds };
       if (file.startsWith("../desk-records/")) return { file, duration: 80 };
+      if (file === "silkscreen.mp3") return { file, duration: 34.07 };
       return { file, duration: file === "responses.mp3" ? 17.36 : metadata.themes[file.slice(0, -4)].seconds };
     },
     createGain() {
@@ -170,6 +171,41 @@ test("Graphite plays its own authored desk recording and shares Photoreal's hous
   await next();
   assert.equal(started.at(-1).file, file);
   assert.equal(started.at(-1).args[1], 0);
+});
+
+test("Silkscreen draws its three guitar replies from one opted-in recording, with no extra download", async () => {
+  const { music, requested, started, time } = fixture();
+  const file = "silkscreen.mp3";
+  const bytes = readFileSync(new URL(file, source));
+  assert.ok(bytes.includes("Five Inks at Noon") && bytes.length < 500000);
+  music.select("silkscreen", { explicit: true });
+  await music.prepareMotifs();
+  await next();
+  assert.equal(music.evidence().theme, "silkscreen");
+  for (const [index, name] of ["select", "arrival", "threshold"].entries()) {
+    time(4000 + index * 900);
+    await music.motif("silkscreen", name);
+  }
+  assert.deepEqual(
+    started.map((item) => item.file),
+    [file, file, file, file]
+  );
+  assert.equal(new Set(started.slice(1).map((item) => item.args[1])).size, 3);
+  assert.ok(started.slice(1).every(({ args: [, offset, duration] }) => offset >= 0 && duration < 0.85 && offset + duration < 10));
+  assert.deepEqual(
+    requested.map((item) => item.file),
+    ["score.json", file]
+  );
+  time(7200);
+  music.select("watercolour");
+  await next();
+  assert.deepEqual([music.evidence().theme, music.evidence().fading], ["watercolour", "silkscreen"]);
+  await music.motif("watercolour", "select");
+  assert.equal(started.at(-1).file, "responses.mp3");
+  music.pause({ hard: true });
+  time(8600);
+  await music.motif("silkscreen", "select");
+  assert.equal(started.at(-1).file, "responses.mp3");
 });
 
 test("superseded fetches and muted decodes cannot play late or duplicate", async () => {
