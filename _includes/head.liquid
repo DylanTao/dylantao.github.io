@@ -127,6 +127,9 @@
   <link rel="stylesheet" href="{{ '/assets/css/house.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}
 <link rel="stylesheet" href="{{ '/assets/css/finishes.css' | relative_url }}?v={{ main_css_version }}">
+{% if page.design_story_class == 'paper-story' %}
+  <link rel="stylesheet" href="{{ '/assets/css/paper-pages.css' | relative_url }}?v={{ main_css_version }}">
+{% endif %}
 {% unless page.ai_profile or page.home_experience or page.secret_globe %}
   {% comment %}
     Same-origin navigations between two opted-in documents crossfade the page

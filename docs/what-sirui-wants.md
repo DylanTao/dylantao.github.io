@@ -1,5 +1,15 @@
 # What Sirui wants, and how to judge work for him
 
+## Keep the paper’s teaser, December 25
+
+> “We already have a nice teaser figure we had before, and also for DesignWeaver.”
+>
+> “You can use more, like, conceptual illustration.”
+>
+> “The bibliography text should just be visually accessible.”
+
+Can a reader recognize the paper from its original figure in the list and on the page? After the opening, let them point to something in the explanation, see the consequence and check it against the evidence. What does the example leave out? Keep chapters together on the right and make the references readable on arrival. Check all three with a phone and keyboard.
+
 ## One page per paper, December 25
 
 > “Two sites is a bit unnecessary. So could just be one.”

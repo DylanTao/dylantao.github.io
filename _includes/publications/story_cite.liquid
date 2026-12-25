@@ -1,9 +1,17 @@
 {% assign paper = page.publication %}
-<h2 id="citation-heading" tabindex="-1">Cite this paper</h2>
+<section class="paper-abstract" id="abstract" aria-labelledby="abstract-heading">
+  <h2 id="abstract-heading" tabindex="-1">Abstract</h2>
+  <p>{{ paper.abstract }}</p>
+</section>
+
+<h2 id="citation-heading" data-chapter-title="Cite" tabindex="-1">Cite this paper</h2>
 <section class="paper-reference" aria-labelledby="citation-heading">
   <p>
-    <strong>{{ paper.title | escape }}</strong><br>
-    {{ paper.venue | escape }}, {{ page.citation_publication_date | date: '%B %-d, %Y' }}.
+    {% for author in paper.authors -%}
+      {{ author.name | escape -}}
+      {%- unless forloop.last %}, {% endunless %}
+    {%- endfor -%}
+    . {{ page.citation_publication_date | date: '%B %-d, %Y' }}. <strong>{{ paper.title | escape }}</strong>. <em>{{ paper.venue | escape }}</em>.
   </p>
   <div class="paper-actions">
     <a href="{{ paper.links.bibtex_path }}">BibTeX</a>
@@ -16,35 +24,15 @@
       <a href="{{ paper.links.arxiv }}">arXiv</a>
     {%- endif %}
   </div>
-  <details id="abstract">
-    <summary id="abstract-heading">Abstract</summary>
-    <p>{{ paper.abstract }}</p>
-  </details>
-  <details id="bibtex">
-    <summary>Show BibTeX</summary>
-    <pre><code>{{ paper.citation.bibtex | escape }}</code></pre>
-  </details>
-  <details class="paper-sources">
-    <summary>Sources and citation notes</summary>
-    <h3 id="full-fit-heading">When to cite this paper</h3>
-    <p>{{ paper.why_cite.statement | escape }}</p>
-    <h3 id="evidence-heading">
-      {% if paper.slug == 'what-happened-and-why' %}Examples in the paper{% else %}Study details{% endif %}
-    </h3>
-    <ul>
-      {% for finding in paper.why_cite.evidence %}
-        <li>{{ finding | escape }}</li>
-      {% endfor %}
-    </ul>
-    <p>
-      Sources reviewed <time datetime="{{ paper.provenance.reviewed_on }}">{{ paper.provenance.reviewed_on | date: '%B %-d, %Y' }}</time>.
-      {{ paper.provenance.basis }}
-    </p>
+  <div id="bibtex">
+    <pre aria-label="BibTeX">{{ paper.citation.bibtex | escape }}</pre>
+    <button type="button" data-copy-bibtex hidden>Copy BibTeX</button>
+    <span role="status"></span>
+  </div>
+  <p class="paper-sources">
+    Sources reviewed <time datetime="{{ paper.provenance.reviewed_on }}">{{ paper.provenance.reviewed_on | date: '%B %-d, %Y' }}</time>.
     {% if paper.slug == 'designweaver' %}
-      <p>
-        Illustration background adapted from <a href="https://shaders.paper.design/">Static Mesh Gradient</a> by
-        <a href="https://paper.design/">Paper</a>.
-      </p>
+      Title background adapted from <a href="https://shaders.paper.design/">Static Mesh Gradient</a> by <a href="https://paper.design/">Paper</a>.
     {% endif %}
-  </details>
+  </p>
 </section>

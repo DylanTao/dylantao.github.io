@@ -56,9 +56,7 @@
       {% assign preview_title = entry.title | remove: '{' | remove: '}' | strip %}
       {% capture preview_alt %}Preview figure for {{ preview_title }}{% endcapture %}
       {% assign preview_alt = preview_alt | escape %}
-      {% if shared_paper %}
-        {% include publications/concept.liquid slug=publication_context_entry.slug %}
-      {% elsif entry.preview contains '://' %}
+      {% if entry.preview contains '://' %}
         <img class="preview z-depth-1 rounded" src="{{ entry.preview }}" alt="{{ preview_alt }}" loading="lazy" decoding="async">
       {% else %}
         {% comment %}
@@ -105,10 +103,19 @@
           </div>
           <script type="module" src="{{ '/assets/js/preview-motion.mjs' | relative_url | bust_file_cache }}"></script>
         {% else %}
+          {% assign preview_width = null %}
+          {% assign preview_height = null %}
+          {% if shared_paper %}
+            {% assign preview_project = site.projects | where: 'url', publication_context_entry.related_project | first %}
+            {% assign preview_width = preview_project.og_image_width %}
+            {% assign preview_height = preview_project.og_image_height %}
+          {% endif %}
           {%
             include figure.liquid
             loading="lazy"
             path=entry_path
+            width=preview_width
+            height=preview_height
             sizes="280px"
             class="preview z-depth-1 rounded"
             zoomable=true

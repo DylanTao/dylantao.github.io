@@ -10,6 +10,23 @@ if (root) {
   const label = root.querySelector("[data-dw-prompt-label]");
   const count = root.querySelector("[data-dw-count]");
   const reset = root.querySelector("[data-dw-reset]");
+  // The image and the palette share one selection. The static SVG has its own labels
+  // until the corresponding native buttons are ready.
+  const drawing = root.querySelector(".dw-chair__drawing");
+  const callouts = ["a bamboo seat and backrest", "terracotta", "sturdy", "industrial metal"].map((phrase, index) => {
+    const tag = tags.find((item) => item.dataset.phrase === phrase);
+    const name = drawing.querySelectorAll(".dw-chair__labels text")[index].textContent;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dw-chair__part";
+    button.textContent = name;
+    button.setAttribute("aria-label", name + ", " + tag.textContent.trim());
+    button.title = tag.textContent.trim();
+    button.addEventListener("click", () => tag.click());
+    drawing.append(button);
+    return { tag, button, line: drawing.querySelectorAll(".dw-chair__calls path")[index] };
+  });
+  root.querySelector(".dw-chair figcaption").textContent = "Choose a label on the sketch or a tag in the palette. Both change the same prompt.";
   const sessionPrompt = output.textContent.trim();
   const sessionSelection = tags.map((tag) => tag.getAttribute("aria-pressed") === "true");
   const dimensions = new Set(tags.map((tag) => tag.dataset.dimension)).size;
@@ -69,6 +86,19 @@ if (root) {
     } else {
       output.replaceChildren(...sentence(selected));
       label.textContent = "Your prompt, as a fixed sentence";
+    }
+    for (const { tag, button, line } of callouts) {
+      const pressed = tag.getAttribute("aria-pressed");
+      if (!fromSession && pressed !== button.getAttribute("aria-pressed") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        line.animate(
+          [
+            { strokeDasharray: "125", strokeDashoffset: "125" },
+            { strokeDasharray: "125", strokeDashoffset: "0" },
+          ],
+          { duration: 380, easing: "ease-out" }
+        );
+      }
+      button.setAttribute("aria-pressed", pressed);
     }
     reset.hidden = fromSession;
     describe(selected);

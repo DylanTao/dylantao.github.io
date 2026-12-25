@@ -35,7 +35,8 @@ if (location.pathname.includes("/projects/designweaver/")) {
         display: "block",
         left: `${event.clientX - f.left - 85}px`,
         top: `${event.clientY - f.top - 85}px`,
-        backgroundImage: `url("${link.href}")`,
+        // Reuse the decoded responsive image. Only the explicit link needs the 98 MP source.
+        backgroundImage: `url("${img.currentSrc || img.src}")`,
         backgroundSize: `${r.width * 2}px ${r.height * 2}px`,
         backgroundPosition: `${85 - x * 2}px ${85 - y * 2}px`,
       });

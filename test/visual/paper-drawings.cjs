@@ -54,7 +54,8 @@ async function check(browser, width, theme, reducedMotion) {
     else await button.press("Space");
     assert.equal(await button.getAttribute("aria-pressed"), "true");
   };
-  await press("Industrial Metal");
+  await press("Frame, Industrial Metal");
+  assert.equal(await palette.getByRole("button", { name: "Industrial Metal", exact: true }).getAttribute("aria-pressed"), "true");
   assert.match(await palette.locator("output").textContent(), /industrial metal/);
   const metal = await capture(chair, "metal");
   const frameChange = screenshotDiffRatio(original, metal);
@@ -64,6 +65,7 @@ async function check(browser, width, theme, reducedMotion) {
   const bandChange = screenshotDiffRatio(metal, yellow);
   assert(bandChange > 0.003);
   await press("Bamboo seat and backrest");
+  assert.equal(await palette.getByRole("button", { name: "Back, Bamboo seat and backrest" }).getAttribute("aria-pressed"), "true");
   const bamboo = await capture(chair, "slats");
   const materialChange = screenshotDiffRatio(bamboo, yellow);
   assert(materialChange > 0.003);

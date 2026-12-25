@@ -1926,14 +1926,6 @@ html[data-theme="dark"] .scholar-lens-card {
 }
 
 .publication-figure {
-  .paper-sketch-ink {
-    display: block;
-    max-width: var(--publication-figure-width);
-    @media (max-width: 575px) {
-      max-width: 12rem;
-    }
-  }
-
   figure {
     width: 100%;
     max-width: var(--publication-figure-width);
@@ -2181,7 +2173,38 @@ a.publication-lens-chip-venue:focus-visible {
   font-weight: 600;
 }
 
+.paper-sketch-ink {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  color: var(--global-text-color);
+
+  .paper-stock {
+    fill: var(--global-bg-color);
+  }
+  .paper-accent,
+  .paper-tint {
+    stroke: var(--global-theme-color);
+  }
+  .paper-shade {
+    stroke: none;
+    fill: currentColor;
+    opacity: 0.09;
+  }
+  .paper-tint {
+    fill: color-mix(in srgb, var(--global-theme-color) 22%, var(--global-bg-color));
+    transition: fill var(--motion-standard);
+  }
+}
+
+@media (max-width: 767px) {
+  .paper-sketch .paper-sketch-ink {
+    max-width: 13.5rem;
+  }
+}
+
 .publication-context-page {
+  --paper-width: min(100%, 54rem);
   --paper-rule: 1px solid var(--global-divider-color);
   max-width: var(--paper-width);
   margin-inline: auto;

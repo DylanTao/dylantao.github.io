@@ -457,43 +457,39 @@ test("the portfolio guide keeps pasted names intact and the chapter switch clear
   expect(errors).toEqual([]);
 });
 
-test("project chapter rail stays available while scrolling and returns keyboard focus to the selected section", async ({ page }, testInfo) => {
+test("project chapter rail clears the page and returns keyboard focus to the selected section", async ({ page }, testInfo) => {
   const runtimeErrors = collectRuntimeErrors(page);
   await preparePage(page);
   await page.goto(publicRouteUrl("/projects/designweaver/"), { waitUntil: "domcontentloaded" });
   const rail = page.locator(".chapter-rail");
-  await expect(rail).toHaveAttribute("data-mode", /^(margin|compact)$/);
-  const compact = (await rail.getAttribute("data-mode")) === "compact";
-  const anchor = compact ? page.locator("#navbar") : rail;
-  expect(await anchor.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
-  // The compact control waits until the reader reaches a section.
-  await page
-    .locator(".project-detail article > h2")
-    .nth(1)
-    .evaluate((heading) => {
-      window.scrollTo({ top: window.scrollY + heading.getBoundingClientRect().top - 150, behavior: "instant" });
-    });
-  await expect(rail).toHaveAttribute("data-visible", "true");
+  const inline = page.viewportSize().width < 1280;
+  await expect(rail).toHaveAttribute("data-mode", inline ? "inline" : "margin");
+  await expect(page.locator("#navbar .chapter-rail")).toHaveCount(0);
+  await expect(rail.locator(".chapter-rail-toggle")).toBeHidden();
+  if (inline) {
+    await rail.scrollIntoViewIfNeeded();
+    const opening = await page.locator(".paper-opening").boundingBox();
+    expect((await rail.boundingBox()).y).toBeGreaterThanOrEqual(opening.y + opening.height - 1);
+  } else {
+    expect(await rail.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+    await page
+      .locator(".project-detail article > h2")
+      .nth(1)
+      .evaluate((heading) => heading.scrollIntoView({ behavior: "instant", block: "center" }));
+    await expect(rail).toHaveAttribute("data-visible", "true");
+    const article = await page.locator(".paper-story article").boundingBox();
+    expect((await rail.boundingBox()).x).toBeGreaterThanOrEqual(article.x + article.width + 12);
+  }
   const bounds = await rail.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);
-  if (compact) {
-    await expect(page.locator("#navbar .chapter-rail")).toHaveCount(1);
-    expect(bounds.y + bounds.height).toBeLessThanOrEqual((await page.locator("#navbar").boundingBox()).height);
-  } else expect(bounds.y).toBeGreaterThan(60);
+  expect(bounds.y).toBeGreaterThan(60);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
   expect(bounds.y + bounds.height).toBeLessThan(page.viewportSize().height);
-  const toggle = rail.locator(".chapter-rail-toggle");
-  if (compact) {
-    await toggle.focus();
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  }
   const destination = rail.locator(".chapter-rail-link").nth(1);
   const target = (await destination.getAttribute("href")).slice(1);
   await destination.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(`[id="${target}"]`)).toBeFocused();
-  if (compact) await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(page).toHaveURL(new RegExp(`#${target}$`));
   await attachScreenshot(page, testInfo, "project-chapter-rail", { fullPage: false });
   expect(runtimeErrors).toEqual([]);
@@ -1021,9 +1017,12 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
 
   if (route.id === "project-designweaver" || route.id === "project-what-happened-and-why") {
     const proposal = route.id === "project-what-happened-and-why";
-    await expect(page.locator("header.paper-opening svg.paper-sketch-ink")).toHaveAccessibleName(
-      proposal ? /two possible explanations/i : /three chairs/i
-    );
+    const original = page.locator(proposal ? "header.paper-opening svg.hc-teaser" : "header.paper-opening svg.dw-teaser");
+    await expect(original).toHaveAccessibleName(proposal ? /from friction to rationale/i : /DesignWeaver teaser/i);
+    await expect(original).toBeVisible();
+    await expect(page.locator(".paper-tour__tools a")).toHaveAttribute("href", proposal ? /herding_cats_why_what\.png$/ : /designweaver\.png$/);
+    await expect(page.locator(".paper-tour li")).toHaveCount(3);
+    await expect(page.locator(".paper-story article details")).toHaveCount(0);
     await expect(page.locator("#boundaries-heading")).toContainText(proposal ? "still need to test" : "no significant difference");
     await expect(page.locator(".paper-sources time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
     await expect(page.locator(".project-detail .publications")).toHaveCount(0);
@@ -1038,11 +1037,11 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     );
     expect(blocks.length).toBeGreaterThan(5);
     for (const edges of blocks) expect(edges).toEqual(blocks[0]);
-    expect(blocks[0][1]).toBeGreaterThanOrEqual(Math.min(820, page.viewportSize().width * 0.85));
+    expect(blocks[0][1]).toBeGreaterThanOrEqual(Math.min(1000, page.viewportSize().width * 0.85));
     for (const format of ["BibTeX", "Markdown", "RIS"]) await expect(page.getByRole("link", { name: format, exact: true })).toBeVisible();
-    await page.locator("#abstract-heading").click();
     await expect(page.locator("#abstract p")).toBeVisible();
-    await page.locator("#abstract-heading").click();
+    await expect(page.locator("#bibtex pre")).toBeVisible();
+    await expect(page.locator(".paper-reference > p").first()).toContainText("Sirui Tao");
   }
 
   if (route.id === "publication-context-hotspot") {

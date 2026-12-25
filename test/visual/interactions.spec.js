@@ -485,10 +485,10 @@ test("publication aliases keep the query and land at the citation on a single pa
     await expect(page).toHaveURL(publicRouteUrl("/projects/" + suffix));
     await expect(page.locator("#citation-heading")).toBeInViewport();
     await expect(page.locator("#main h1")).toHaveCount(1);
-    await page.locator("#bibtex summary").click();
+    await expect(page.locator("#bibtex summary")).toHaveCount(0);
     await expect(page.locator("#bibtex pre")).toContainText("@inproceedings");
     await expect(page.locator("#bibtex pre")).toBeVisible();
-    await expect(page.locator("#abstract p")).toBeHidden();
+    await expect(page.locator("#abstract p")).toBeVisible();
   }
 });
 
@@ -802,7 +802,9 @@ test("chapter rail sits in the margin, opens on focus, never covers text, and tu
 
     await page.setViewportSize({ width: 1024, height: 900 });
     await page.waitForTimeout(300);
-    expect((await getContentReadingAidState(page, route.protectedSelectors)).mode, `${route.path} rail is a pill without a margin`).toBe("compact");
+    expect((await getContentReadingAidState(page, route.protectedSelectors)).mode, `${route.path} narrow navigation`).toBe(
+      route.path === "projects/designweaver/" ? "inline" : "compact"
+    );
   }
 });
 
@@ -811,7 +813,9 @@ test("explicit chapter-rail navigation marks one destination while ordinary scro
 
   await preparePage(page, "light");
   await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto(visualRoute("projects/designweaver/"), { waitUntil: "domcontentloaded" });
+  // Exercise the header button on a long article with room to scroll beyond chapter two.
+  // The paper pages keep their links inline at this width.
+  await page.goto(visualRoute("blog/2026/research-skills-starter-pack/"), { waitUntil: "domcontentloaded" });
   await page.waitForSelector('.chapter-rail[data-mode="compact"]', { state: "attached" });
   await stabilizeVisuals(page);
   await scrollFirstReadableHeadingIntoRailZone(page);

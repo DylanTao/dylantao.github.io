@@ -47,7 +47,7 @@ test("details: the interface figure keeps its aspect ratio and the same width as
   const geometry = await spread.evaluate(async (element) => {
     const image = element.querySelector("img");
     await image.decode();
-    const summary = document.querySelector(".paper-results").getBoundingClientRect();
+    const summary = document.querySelector(".dw-results").getBoundingClientRect();
     return {
       loaded: image.complete && image.naturalWidth > 0,
       ratio: image.width / image.height,
@@ -271,10 +271,11 @@ test("reading: inspection lens, direct materials, and a responsive explanation",
     await page.mouse.move(1, 1);
     await expect(frame.locator(".research-lens__glass")).toBeHidden();
   }
-  const folder = page.locator(".paper-figures").first();
-  await folder.locator("summary").click();
-  await expect(folder.getByRole("link")).toHaveCount(4);
-  for (const link of await folder.getByRole("link").all()) await expect(link).toBeVisible();
+  const resources = page.locator(".paper-figures a");
+  await expect(resources).toHaveCount(6);
+  for (const link of await resources.all()) await expect(link).toBeVisible();
+  const originals = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /tool_design_all_features\.jpg/.test(r.name)));
+  expect(originals).toEqual([]);
   await expect(page.locator(".paper-opening .paper-actions").getByRole("link")).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
@@ -343,4 +344,60 @@ test("reading: one type family and aligned articles; every project keeps its ori
   await page.locator("body").click({ position: { x: 1, y: 1 }, force: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(filters).toEqual(["none"]);
+});
+
+test("reading: paper walkthrough keeps the original intact and citation readable without a disclosure", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          if (!window.copyAllowed) throw new DOMException("Clipboard denied", "NotAllowedError");
+          window.copied = text;
+        },
+      },
+    });
+  });
+  for (const slug of ["designweaver", "what-happened-and-why"]) {
+    await page.goto(publicRouteUrl("/projects/" + slug + "/"));
+    const original = page.locator(".paper-tour__art svg");
+    const artwork = await original.evaluate((node) => node.outerHTML);
+    const play = page.locator("[data-tour-play]");
+    const steps = page.locator(".paper-tour ol button");
+    await expect(steps).toHaveCount(3);
+    await expect(page.locator(".paper-story article details")).toHaveCount(0);
+    await expect(page.locator("#abstract p")).toBeVisible();
+    await expect(page.locator("#bibtex pre")).toBeVisible();
+    await play.click();
+    await expect(steps.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(steps.nth(1)).toHaveAttribute("aria-pressed", "true", { timeout: 6500 });
+    await play.click();
+    await expect(play).toHaveText("Resume");
+    await play.click();
+    await expect(steps.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await steps.last().press("Space");
+    await expect(steps.last()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".paper-tour__guide")).toBeVisible();
+    await expect(page.locator('.paper-tour [aria-pressed="true"]')).toHaveCount(1);
+    expect(await original.evaluate((node) => node.outerHTML)).toBe(artwork);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(play).toBeHidden();
+    await steps.last().press("Enter");
+    await expect(page.locator(".paper-tour__guide")).toBeHidden();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const button = page.locator("[data-copy-bibtex]");
+    await button.click();
+    await expect(page.locator("#bibtex [role=status]")).toContainText("Text selected");
+    const bib = await page.locator("#bibtex pre").textContent();
+    expect(await page.evaluate(() => window.getSelection().toString())).toBe(bib);
+    await page.evaluate(() => {
+      window.copyAllowed = true;
+    });
+    await button.click();
+    await expect(page.locator("#bibtex [role=status]")).toHaveText("Copied");
+    expect(await page.evaluate(() => window.copied)).toBe(bib);
+  }
+  expect(errors).toEqual([]);
 });

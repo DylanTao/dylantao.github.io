@@ -1,41 +1,14 @@
-.paper-sketch-ink {
-  width: 100%;
-  max-width: 22rem;
-  height: auto;
-  color: var(--global-text-color);
-
-  .paper-stock {
-    fill: var(--global-bg-color);
-  }
-  .paper-accent,
-  .paper-tint {
-    stroke: var(--global-theme-color);
-  }
-  .paper-shade {
-    stroke: none;
-    fill: currentColor;
-    opacity: 0.09;
-  }
-  .paper-tint {
-    fill: color-mix(in srgb, var(--global-theme-color) 22%, var(--global-bg-color));
-    transition: fill var(--motion-standard);
-  }
-}
-
-// A single page for the project and the paper. Keep all the outer edges fixed,
-// including the results, interactive figures, disclosure rows and end navigation.
-.post.project-detail.paper-story,
-.publication-context-page {
-  --paper-width: min(100%, 54rem);
-}
-
+// Keep a common left and right edge for the opening, the examples and the references.
+// Inside it, let a figure share space with the steps that explain it.
 .post.project-detail.paper-story {
-  --reading-ems: 54;
+  --paper-width: min(100%, 64rem);
+  --reading-ems: 64;
   --reading-measure: var(--paper-width);
   --reading-wide: var(--paper-width);
   --reading-full: var(--paper-width);
   --paper-line: color-mix(in srgb, var(--global-text-color) 18%, transparent);
-
+  --paper-wash: color-mix(in srgb, var(--global-text-color) 4%, var(--global-bg-color));
+  --paper-gutter: clamp(1.2rem, 3vw, 2.5rem);
   max-width: var(--paper-width);
   margin-inline: auto;
 }
@@ -45,62 +18,69 @@
     width: 100%;
     margin-inline: 0;
   }
-
   :is(p, li, dd) {
     max-width: 100%;
     text-wrap: pretty;
   }
-
-  > h2 {
-    margin: clamp(2rem, 4vw, 3rem) 0 0.75rem;
-    font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  > h2,
+  .paper-abstract h2 {
+    margin: clamp(2.5rem, 5vw, 4.25rem) 0 0.9rem;
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
     letter-spacing: -0.025em;
     line-height: 1.22;
+    text-wrap: balance;
   }
-
   [id] {
     scroll-margin-top: 6rem;
   }
 
   .paper-opening {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    column-gap: clamp(1rem, 3vw, 2.75rem);
-    row-gap: 1rem;
-    align-items: center;
     padding: 0;
-
+    margin-bottom: 0;
     h1 {
-      margin: 0.85rem 0 0.75rem;
+      margin: 0.8rem 0 0.5rem;
       font-size: clamp(2.15rem, 3.5vw, 2.75rem);
       line-height: 1.1;
       letter-spacing: -0.045em;
       text-wrap: balance;
     }
-
     p {
       margin: 0;
     }
-  }
-
-  .paper-illustration {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    text-align: center;
-    &::before {
-      filter: grayscale(1);
-      opacity: 0.12;
-      mask-image: radial-gradient(ellipse closest-side, #000, transparent);
+    .paper-lead {
+      font-size: clamp(1.125rem, 1.48vw, 1.35rem);
+      line-height: 1.52;
+      margin-block: 1.4rem 1.9rem;
+      text-wrap: pretty;
+    }
+    .paper-byline {
+      margin-top: 0.65rem;
     }
   }
 
-  .paper-lead {
-    font-size: var(--reading-size);
-    line-height: 1.55;
+  .paper-heading {
+    display: flex;
+    gap: 1rem;
+    align-items: end;
+    justify-content: space-between;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--paper-line);
+    &::before {
+      mask-image: radial-gradient(ellipse closest-side, #000, transparent);
+      filter: grayscale(1);
+      opacity: 0.1;
+      transform: none;
+      transition: none;
+    }
   }
-
+  .paper-subtitle {
+    font-size: var(--reading-size);
+    line-height: 1.38;
+    text-wrap: balance;
+  }
   .paper-byline,
-  .paper-venue {
+  .paper-venue,
+  .paper-sources {
     font-size: var(--type-compact);
     line-height: 1.6;
     color: var(--global-text-color-light);
@@ -114,50 +94,203 @@
       }
     }
   }
-  .paper-byline {
-    grid-column: 1 / -1;
-  }
   .paper-venue span {
     margin-inline: 0.35rem;
   }
 
-  .paper-actions {
+  .paper-actions,
+  .paper-tour__tools {
     display: flex;
-    gap: 0.35rem clamp(0.8rem, 1.5vw, 1.3rem);
+    gap: 0.2rem clamp(0.85rem, 1.5vw, 1.3rem);
     align-items: center;
     flex-wrap: wrap;
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-      color: var(--global-text-color);
-      font-size: var(--type-compact);
-      font-weight: 600;
-      text-underline-offset: 0.25em;
-      text-decoration: underline;
-      text-decoration-color: var(--paper-line);
+  }
+  .paper-actions a,
+  .paper-tour__tools :is(a, button),
+  [data-copy-bibtex] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--global-text-color);
+    font-size: var(--type-compact);
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+    text-decoration: underline;
+    text-decoration-color: var(--paper-line);
+    &:hover,
+    &:focus-visible {
+      text-decoration-color: currentColor;
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
+  .paper-opening .paper-actions {
+    flex: none;
+    a:first-child {
+      background: var(--global-text-color);
+      color: var(--global-bg-color);
+      border-radius: var(--md-lite-radius-pill);
+      padding: 0 1.1rem;
+      text-decoration: none;
       &:hover,
       &:focus-visible {
-        text-decoration-color: currentColor;
+        text-decoration: underline;
       }
     }
   }
 
-  .paper-opening .paper-actions a:first-child {
-    background: var(--global-text-color);
-    color: var(--global-bg-color);
-    border-radius: var(--md-lite-radius-pill);
-    padding: 0 1.1rem;
-    text-decoration: none;
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
+  .paper-tour {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16.5rem;
+    align-items: center;
+    gap: 0.65rem var(--paper-gutter);
+    margin: 0;
+    padding: 0;
+    figcaption {
+      grid-row: 1 / 3;
+      grid-column: 2;
+      margin: 0;
+      padding: 0;
+      text-align: left;
+      font-style: normal;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--global-text-color);
+    }
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: stage;
+    }
+    li {
+      position: relative;
+      counter-increment: stage;
+      margin: 0;
+      padding: 0;
+      border-block-start: 1px solid var(--paper-line);
+      &::before {
+        content: counter(stage, decimal-leading-zero);
+        position: absolute;
+        inset: 0.95rem auto auto 0;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.85rem;
+        color: var(--global-text-color-light);
+        pointer-events: none;
+      }
+      &:not(:has(button)),
+      button {
+        padding: 0.8rem 0 0.8rem 1.85rem;
+      }
+      &:has([aria-pressed="true"]) {
+        border-color: var(--global-theme-color);
+        &::before {
+          color: var(--global-theme-color);
+        }
+      }
+    }
+    strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+    }
+    li button {
+      width: 100%;
+      border: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      text-wrap: pretty;
+      &:hover strong,
+      &:focus-visible strong,
+      &[aria-pressed="true"] strong {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+        text-decoration-color: var(--global-theme-color);
+      }
+    }
+    button {
+      cursor: pointer;
+    }
+  }
+  .paper-tour__art {
+    position: relative;
+    align-self: end;
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+  .paper-tour__guide {
+    position: absolute;
+    inset-block: 0;
+    pointer-events: none;
+    border-radius: 0.4rem;
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        left 400ms ease,
+        width 400ms ease;
+    }
+  }
+  // The caption is part of the original artwork. Keep the outline above its letters.
+  .dw-teaser + .paper-tour__guide {
+    bottom: 16%;
+  }
+  .paper-tour__tools {
+    justify-content: space-between;
+    align-self: start;
+    button[data-playing="true"]::before {
+      width: 0.5rem;
+      height: 0.75rem;
+      border: 0;
+      border-inline: 0.18rem solid currentColor;
+    }
+    button::before {
+      content: "";
+      border-left: 0.55rem solid currentColor;
+      border-block: 0.34rem solid transparent;
+      margin-right: 0.5rem;
+    }
+    a {
+      margin-left: auto;
+      font-weight: 400;
+    }
+  }
+
+  .paper-pair,
+  .paper-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem var(--paper-gutter);
+    p {
+      margin: 0;
+    }
+    strong {
+      font-weight: 600;
+    }
+  }
+  .paper-compare {
+    > div {
+      border-top: 2px solid var(--paper-line);
+      padding-top: 1rem;
+    }
+    h3 {
+      font-size: var(--reading-size);
+      font-weight: 600;
+      margin: 0 0 0.5rem;
     }
   }
 
   .dw-scaffold {
-    margin: 1rem 0;
+    margin: 1.5rem 0 0;
     background: none;
     border-color: var(--paper-line);
     .dw-scaffold__study {
@@ -165,107 +298,100 @@
     }
   }
 
-  .paper-results {
-    width: 100%;
-    margin: 0 0 0.75rem;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(0.88rem, 1.45vw, 1.05rem);
-    line-height: 1.4;
-    caption {
-      caption-side: bottom;
-      text-align: left;
-      font-size: var(--type-meta);
-      color: var(--global-text-color-light);
-      padding: 0.7rem 0 0;
+  .paper-interface {
+    margin-block: 1.5rem 0;
+    figure {
+      margin: 0;
     }
-    th,
-    td {
-      text-align: right;
-      padding: 0.8rem 0 0.8rem 0.75rem;
-      border: 0;
-      border-bottom: 1px solid var(--paper-line);
-      background: transparent;
-      color: var(--global-text-color);
-      &:first-child {
-        text-align: left;
-        padding-left: 0;
-      }
-      &:last-child {
-        font-weight: 600;
-      }
-    }
-    thead th {
-      vertical-align: bottom;
-    }
-    tbody th {
-      font-weight: 400;
+    img {
+      width: 100%;
+      height: auto;
     }
   }
-
-  .paper-interface figure {
-    margin: 0;
-  }
-  .paper-interface img {
-    width: 100%;
-    height: auto;
-  }
-  .paper-figures svg {
-    width: 100%;
-    height: auto;
-  }
-  .paper-reference,
   .paper-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
     font-size: var(--type-compact);
+    margin-top: 0.8rem;
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
+  .paper-abstract p {
+    font-size: max(1rem, var(--type-compact));
+    line-height: 1.65;
+    column-count: 2;
+    column-gap: var(--paper-gutter);
+    orphans: 3;
+    widows: 3;
+  }
+  .paper-reference {
+    font-size: max(1rem, var(--type-compact));
     line-height: 1.6;
     p {
       margin: 0 0 0.55rem;
     }
-  }
-  .paper-reference .paper-actions {
-    margin-bottom: 1.1rem;
-  }
-  .paper-reference pre {
-    background: color-mix(in srgb, var(--global-text-color) 4%, var(--global-card-bg-color));
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    color: var(--global-text-color);
-    code {
-      color: inherit;
+    .paper-actions {
+      margin-bottom: 0.65rem;
     }
-  }
-  .paper-reference details,
-  .paper-figures {
-    border-block-start: 1px solid var(--paper-line);
-    summary {
-      padding-block: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
+    pre {
+      background: var(--paper-wash);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       color: var(--global-text-color);
+      padding: 1.2rem;
+      margin-bottom: 0;
+      font-size: clamp(0.875rem, 1.05vw, 1rem);
+      line-height: 1.6;
+    }
+    [role="status"] {
+      margin-left: 0.5rem;
+    }
+    .paper-sources {
+      margin-top: 1.2rem;
     }
   }
 
-  @media (max-width: 700px) {
-    .paper-opening {
+  @media (max-width: 1023px) {
+    .paper-heading {
+      display: grid;
+    }
+    .paper-tour {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: 0.7rem;
-      padding-top: 0;
+      figcaption {
+        grid-area: auto;
+      }
+      ol {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
     }
-    .paper-illustration {
-      grid-area: auto;
-      order: 1;
+    .paper-tour__tools {
+      grid-row: 2;
     }
-    .paper-sketch-ink {
-      max-width: 15rem;
-    }
+  }
+  @media (max-width: 700px) {
     .paper-actions {
       gap: 0.2rem 0.9rem;
     }
-  }
-}
-
-@media (max-width: 767px) {
-  .paper-sketch .paper-sketch-ink {
-    max-width: 13.5rem;
+    .paper-tour ol,
+    .paper-pair,
+    .paper-compare {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .paper-tour ol {
+      gap: 0;
+    }
+    .paper-abstract p {
+      column-count: 1;
+    }
+    .paper-opening .paper-lead {
+      margin-block: 1.1rem;
+    }
   }
 }

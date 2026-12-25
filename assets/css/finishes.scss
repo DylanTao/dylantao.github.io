@@ -23,12 +23,10 @@
 @use "reading";
 @use "reading-effects";
 @use "design-details";
-@use "trace-paper";
 @use "project-examples";
 @use "revamp-device";
 @use "springs";
 @use "spooder-verse";
-@use "designweaver-scaffold";
 @use "sun-arc";
 @use "coastal-media";
 @use "light-lab";
@@ -42,5 +40,4 @@
 @use "look-silkscreen";
 // The reading grid and the chapter rail (December 8, 2026) come last: they set the reading pages' tracks.
 @use "reading-grid";
-@use "paper-story";
 @use "chapter-rail";

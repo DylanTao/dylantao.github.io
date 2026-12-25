@@ -35,10 +35,13 @@ doi: "10.1145/3706598.3714211"
 ---
 
 {% capture authors %}<a href="{{ '/' | relative_url }}">Sirui Tao</a>, <a href="https://www.linkedin.com/in/ivan-liang-537967155">Ivan Liang</a>, <a href="https://www.linkedin.com/in/cindy-peng-45a6131bb/">Cindy Peng</a>, <a href="https://www.zhiqingwang.me/">Zhiqing Wang</a>, <a href="https://srishtipalani.github.io/">Srishti Palani</a>, <a href="https://spdow.ucsd.edu">Steven P. Dow</a>{% endcapture %}
-{% include publications/story_header.liquid byline=authors accent="static-mesh-gradient" lead="A chair’s shape can be easier to recognize than to name. We turned details from images into tags for the next prompt. Novices who used them explored a wider range of chairs." %}
+{% include publications/story_header.liquid byline=authors accent="static-mesh-gradient" lead="You can point to the curve of a chair long before you know what to call it. What if the image itself could give you the words for your next prompt?" %}
 
-<h2 id="when-to-cite-heading"><span id="dw-scaffold-title">Build a chair prompt</span></h2>
-<p>Try a bamboo seat or a metal frame. Each tag edits the prompt, and some change the sketch.</p>
+<h2 id="when-to-cite-heading" data-chapter-title="Prompt"><span id="dw-scaffold-title">From pointing to prompting</span></h2>
+<div class="paper-pair">
+  <p>In our study with 12 experienced product designers, we asked how they worked with clients. When a client struggled to describe an idea, the two could look at references together and point to a detail worth keeping.</p>
+  <p>We built that exchange into DesignWeaver. Each row below is a <em>dimension</em> of the design. Try adding a bamboo seat or swapping lavender for terracotta. Watch which words and parts of the sketch change.</p>
+</div>
 
 {% assign scaffold = site.data.designweaver_scaffold %}
 
@@ -82,44 +85,39 @@ doi: "10.1145/3706598.3714211"
 </section>
 <script type="module" src="{{ '/assets/js/designweaver-scaffold.mjs' | relative_url | bust_file_cache }}"></script>
 
-<h2 id="contributions-heading"><span id="results">What changed in the study?</span></h2>
-<p>We asked 52 novices to design a chair. One group used DesignWeaver. The other typed prompts in a plain text box. How different were their prompts and the chairs they made?</p>
-<table class="paper-results">
-  <caption>Group averages for the chair design task</caption>
-  <thead><tr><th scope="col">Measure</th><th scope="col">Text box</th><th scope="col">DesignWeaver</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Words per prompt</th><td>23.73</td><td>48.22</td></tr>
-    <tr><th scope="row">Image similarity (CLIP)</th><td>0.903</td><td>0.863</td></tr>
-    <tr><th scope="row">Novelty rated by experts</th><td>3.54</td><td>4.09</td></tr>
-  </tbody>
-</table>
-<p>The prompts were about twice as long with DesignWeaver. The chairs looked less alike, reflected in the lower similarity score, and experts rated them as more novel.</p>
-<p id="boundaries-heading"><strong id="conclusion">Did people get closer to the chair they had in mind?</strong> We found no significant difference in satisfaction, how closely the images matched expectations or how well the designs met the brief.</p>
-<details class="paper-figures">
-  <summary>Study figures and comparison</summary>
-  <ul>
-    <li><a href="{{ '/assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg' | relative_url }}">The five chairs rated most novel in each group</a></li>
-    <li><a href="{{ '/assets/img/project_pics/designweaver/finding_image_similarity_scores_distribution.jpg' | relative_url }}">Distribution of image similarity scores</a></li>
-    <li><a href="{{ '/assets/img/project_pics/designweaver/finding_survey_average_ratings_comparison.jpg' | relative_url }}">Participants’ ratings of the tools</a></li>
-    <li><a href="{{ '/design-lab/case-comparison/' | relative_url }}">Compare the two study interfaces</a></li>
-  </ul>
-</details>
-
-<h2 id="how-it-works">From one image to the next</h2>
-<p>DesignWeaver suggests tags from the brief and moodboard. The designer can edit them, add their own words and compare three images. If one chair has a backrest they like, they can ask for tags from that image and reuse them.</p>
-<div class="paper-interface">
-  {% include figure.liquid loading="lazy" path="assets/img/project_pics/designweaver/tool_design_all_features.jpg" width="10740" height="9142" title="DesignWeaver interface" alt="Design brief at left, editable prompt and tag palette in the middle, generated chairs and saved favorites at right" class="img-fluid rounded" %}
+<h2 id="how-it-works" data-chapter-title="Process">How one image changes the next</h2>
+<div class="paper-pair">
+  <p>A moodboard can suggest the first set of tags. The designer can rename a tag, add one or type directly into the prompt. GPT-4o drafts the description and DALL·E 3 renders three alternatives.</p>
+  <p id="implementation-details">Suppose you like the backrest in just one of them. Use the info button on that image. GPT-4o-mini suggests new tags from what it sees. Keep the backrest in your prompt and try a different material.</p>
 </div>
-<details class="paper-figures">
-  <summary id="implementation-details">Interface and implementation</summary>
-  <p>We used GPT-4o to draft prompts, DALL·E 3 to generate images and GPT-4o-mini to suggest tags from the results.</p>
-  <ul>
-    <li><a href="{{ '/assets/img/publication_preview/designweaver.png' | relative_url }}">Original overview figure</a></li>
-    <li><a href="{{ '/design-lab/case-process/' | relative_url }}">How we designed the interface</a></li>
-    <li><a href="{{ '/assets/img/project_pics/designweaver/tool_design_system_diagram.jpg' | relative_url }}">System diagram</a></li>
-    <li><a href="{{ '/assets/img/project_pics/designweaver/user_study_workflow.jpg' | relative_url }}">Study procedure</a></li>
-    <li><a href="{{ '/assets/img/project_pics/designweaver/user_study_baseline.jpg' | relative_url }}">Baseline interface</a></li>
-  </ul>
-</details>
+<div class="paper-interface">
+  {% include figure.liquid loading="lazy" path="assets/img/project_pics/designweaver/tool_design_all_features.jpg" width="10740" height="9142" sizes="(min-width: 1080px) 1024px, 95vw" title="DesignWeaver interface" alt="Design brief at left, editable prompt and tag palette in the middle, generated chairs and saved favorites at right" class="img-fluid rounded" %}
+</div>
+<div class="paper-figures">
+  <a href="{{ '/design-lab/case-process/' | relative_url }}">Design decisions</a>
+  <a href="{{ '/assets/img/project_pics/designweaver/tool_design_system_diagram.jpg' | relative_url }}">System diagram</a>
+  <a href="{{ '/design-lab/case-comparison/' | relative_url }}">Compare the two interfaces</a>
+</div>
+
+<h2 id="contributions-heading" data-chapter-title="Study"><span id="results">Which chairs did novices make?</span></h2>
+<p>We asked 52 novices to design a chair. One group typed prompts into a text box. The other used DesignWeaver. Did the extra vocabulary help them explore a wider range of designs?</p>
+
+{% include figures/designweaver-results.liquid %}
+
+<section class="paper-compare" aria-label="Interpreting the results">
+  <div>
+    <h3>More variety</h3>
+    <p>Across the study, prompts were about twice as long with DesignWeaver. The chairs looked less alike, reflected in the lower similarity score. Experts rated the designs as more novel.</p>
+  </div>
+  <div id="boundaries-heading">
+    <h3 id="conclusion">Closer to the brief?</h3>
+    <p>P42 asked for “no legs.” The chair has four. Overall, we found no significant difference in how well designs met the brief, how closely images matched expectations or how satisfied participants were.</p>
+  </div>
+</section>
+<div class="paper-figures">
+  <a href="{{ '/assets/img/project_pics/designweaver/user_study_workflow.jpg' | relative_url }}">Study procedure</a>
+  <a href="{{ '/assets/img/project_pics/designweaver/user_study_baseline.jpg' | relative_url }}">Text box interface</a>
+  <a href="{{ '/assets/img/project_pics/designweaver/finding_survey_average_ratings_comparison.jpg' | relative_url }}">Participants’ ratings</a>
+</div>
 
 {% include publications/story_cite.liquid %}

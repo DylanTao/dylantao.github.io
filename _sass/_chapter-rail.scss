@@ -513,7 +513,8 @@ html[data-motion="paused"] {
   text-underline-offset: 0.25em;
 }
 
-.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-link:is(:hover, :focus-visible) {
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-link:hover,
+.paper-story .chapter-rail[data-mode="inline"] .chapter-rail-link:focus-visible {
   text-decoration-color: currentColor;
 }
 

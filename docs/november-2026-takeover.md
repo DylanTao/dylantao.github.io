@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 25, paper walkthroughs.** [Evidence and layout](../artwork/concepts/looks/2026-12-25-paper-tour/README.md) supersede the earlier teaser sketches and citation disclosures on both CHI pages. Use the original illustrations at the top and new explanations below. The chapter rail has an inline mode for compact paper pages. Run the four focused paper checks alongside the route checkpoint after changing a drawing or navigation.
+
 **December 25, Windows PC.** [One paper page](../artwork/concepts/looks/2026-12-25-one-paper/README.md) combines the two local CHI project stories with their citations. The publication catalog sets their URLs and keeps the old addresses as aliases. Three papers with external sites keep their local notes. [Quiet controls](../artwork/concepts/looks/2026-12-25-quieter-controls/README.md) records the sound comparison. Keep B3 and N10 open for the remaining Fun projects.
 
 **December 24, Windows PC, second pass.** [Dive](../artwork/concepts/coastal-home/2026-12-24-dive/README.md) now reaches the deeper stands of kelp. [Duh](../artwork/concepts/looks/2026-12-24-duh-crossing/README.md) can cross a phone screen without masking controls. The [reading pages](../artwork/concepts/looks/2026-12-24-page-type/README.md) load less CSS and have a way onward. The [lamp trial](../artwork/concepts/coastal-home/2026-12-24-lantern-roundtrip/README.md) favoured geometry. The entrance remains expensive. See the [working order](todo.md) for the integrated GPU failure and remaining checks.

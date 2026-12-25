@@ -1,32 +1,68 @@
 {% assign paper = page.publication %}
 <header class="paper-opening" data-publication-context-page="{{ paper.key }}">
-  <div>
-    <p class="paper-venue">
-      <a href="{{ '/publications/' | relative_url }}">Publications</a> <span aria-hidden="true">/</span> {{ page.venue -}}
-      {%- if paper.note %} · Position paper{% endif %}
-    </p>
-    <h1>{{ page.title | escape }}</h1>
-    <p class="paper-lead">{{ include.lead }}</p>
-  </div>
   <div
-    class="paper-illustration{% if include.accent %} designweaver-case{% endif %}"
+    class="paper-heading{% if include.accent %} designweaver-case{% endif %}"
     {% if include.accent %}
       data-paper-static-accent="{{ include.accent }}"
     {% endif %}
   >
-    {% include publications/concept.liquid slug=paper.slug %}
+    <div>
+      <p class="paper-venue">
+        <a href="{{ '/publications/' | relative_url }}">Publications</a> <span aria-hidden="true">/</span> {{ page.venue -}}
+        {%- if paper.note %} · Position paper{% endif %}
+      </p>
+      <h1>{{ page.title | escape }}</h1>
+      <p class="paper-subtitle">{{ paper.title | remove_first: page.title | remove_first: ': ' | strip | escape }}</p>
+      <p class="paper-byline">{{ include.byline | strip }}</p>
+    </div>
+    <nav class="paper-actions" aria-label="Paper and resources">
+      {% if paper.slug == 'what-happened-and-why' %}
+        <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}">Read PDF</a>
+        <a href="https://herding-cats-ws.github.io/">Workshop</a>
+      {% else %}
+        <a href="https://arxiv.org/pdf/2502.09867">Read PDF</a>
+        <a href="https://youtu.be/Qs_0yOHOYtI">Talk</a>
+        <a href="{{ '/assets/pdf/slides/[CHI25 Version] DesignWeaver.pdf' | relative_url }}">Slides</a>
+        <a href="{{ paper.links.code }}">Code</a>
+      {% endif %}
+      <a href="#citation-heading">Cite</a>
+    </nav>
   </div>
-  <nav class="paper-actions" aria-label="Paper and resources">
-    {% if paper.slug == 'what-happened-and-why' %}
-      <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}">Read PDF</a>
-      <a href="https://herding-cats-ws.github.io/">Workshop</a>
-    {% else %}
-      <a href="https://arxiv.org/pdf/2502.09867">Read PDF</a>
-      <a href="https://youtu.be/Qs_0yOHOYtI">Talk</a>
-      <a href="{{ '/assets/pdf/slides/[CHI25 Version] DesignWeaver.pdf' | relative_url }}">Slides</a>
-      <a href="{{ paper.links.code }}">Code</a>
-    {% endif %}
-    <a href="#citation-heading">Cite</a>
-  </nav>
-  <p class="paper-byline">{{ include.byline | strip }}</p>
+  <p class="paper-lead">{{ include.lead }}</p>
+  <figure class="paper-tour" data-paper-tour>
+    <div class="paper-tour__art">
+      {% if paper.slug == 'designweaver' %}
+        {% include figures/designweaver-teaser.svg %}
+      {% else %}
+        {% include figures/what-happened-teaser.svg %}
+      {% endif %}
+      <span class="paper-tour__guide" aria-hidden="true" hidden></span>
+    </div>
+    <figcaption>
+      <ol>
+        {% if paper.slug == 'designweaver' %}
+          <li data-region="0 21"><strong>Start with a brief</strong>DesignWeaver reads the brief and suggests dimensions to explore.</li>
+          <li data-region="21 38.5"><strong>Build a prompt</strong>Pick tags for details like materials or color. Edit the words in place.</li>
+          <li data-region="59.5 40.5">
+            <strong>Borrow a detail</strong>Choose one of three images. Turn details you like into tags for another round.
+          </li>
+        {% else %}
+          <li data-region="0 34.5">
+            <strong>Notice a pattern</strong>Three quick undos in a CAD tool could mean the part looks wrong or behaves wrong.
+          </li>
+          <li data-region="34.5 33.3">
+            <strong>Offer a repair</strong>Let the designer steer the next edit toward appearance or physics, or skip the question.
+          </li>
+          <li data-region="67.8 32.2">
+            <strong>Keep the context</strong>The answer could help a team spot a missing control or teach a model what to preserve.
+          </li>
+        {% endif %}
+      </ol>
+    </figcaption>
+    <div class="paper-tour__tools">
+      <button type="button" data-tour-play hidden>Play steps</button>
+      <a href="{{ page.og_image | remove_first: site.url | relative_url }}">Open original figure ↗</a>
+    </div>
+  </figure>
 </header>
+<script type="module" src="{{ '/assets/js/paper-story.mjs' | relative_url | bust_file_cache }}"></script>
