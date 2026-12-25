@@ -467,7 +467,10 @@ function growthMaterial(light, fish = false) {
   });
   mat.onBeforeCompile = (shader) => {
     bindReefLight(shader, light);
-    shader.vertexShader = "uniform float diveTime; attribute vec2 diveMotion; varying vec3 diveWorld,diveNormal;\n" + shader.vertexShader;
+    shader.vertexShader =
+      (fish ? "attribute float tailPhase;\n" : "") +
+      "uniform float diveTime; attribute vec2 diveMotion; varying vec3 diveWorld,diveNormal;\n" +
+      shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
       `
@@ -478,7 +481,7 @@ function growthMaterial(light, fish = false) {
         fish
           ? `
         // The bend travels toward the tail. Separate the beats within each school.
-        float phase=float(gl_InstanceID)*2.39996;
+        float phase=tailPhase;
         float beat=diveTime*(7.1+.56*sin(phase))+phase-h*11.;
         transformed.z+=sin(beat)*h*.34;
         if(h>0.) n.x+=.34*n.z*(sin(beat)-11.*h*cos(beat));
@@ -702,6 +705,14 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
           size: orange ? mix(0.82, 1.18, random()) : mix(0.43, 0.59, random()),
         };
       });
+      // Keep each beat on its fish when draw order changes. No per-frame uploads.
+      mesh.geometry.setAttribute(
+        "tailPhase",
+        new THREE.InstancedBufferAttribute(
+          Float32Array.from(tracks, (a) => a.phase),
+          1
+        )
+      );
       return { mesh, tracks, orange };
     }
     fish = stock(true, compact ? 6 : 10);

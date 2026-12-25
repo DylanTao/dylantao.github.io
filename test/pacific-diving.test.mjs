@@ -136,6 +136,12 @@ test("the sea, bed, kelp and both schools share the same ripple calculation and 
   }
   const fish = meshes.filter((m) => m.isInstancedMesh);
   assert.equal(fish.length, 2);
+  for (const m of fish) {
+    const phase = m.geometry.getAttribute("tailPhase");
+    assert.ok(phase.isInstancedBufferAttribute);
+    assert.equal(phase.count, m.count);
+    assert.equal(new Set(phase.array).size, m.count);
+  }
   const matrices = fish.map((m) => m.instanceMatrix.array.slice());
   reef.view(column, { seconds: 3.6, sunDirection: new THREE.Vector3(0, 1, 0) });
   assert.equal(ray.value.x, 0);
