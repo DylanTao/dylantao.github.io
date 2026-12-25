@@ -1392,6 +1392,10 @@ export function createDining({
     attach(roomId, root) {
       const whiskeyRoom = config.furniture?.find((a) => a.id === config.activities.lounge?.whiskeyStation)?.room;
       if (disposed || !root || !["kitchen", "lounge", whiskeyRoom].includes(roomId)) return;
+      // Attaching all rooms at startup does not mean anyone is eating. pose() also
+      // requests the index when a later meal starts or a visitor previews one.
+      const arrival = resolveRoutine(config, new Date());
+      if (!settingKey(arrival) || arrival.room !== roomId) return;
       loadIndex()
         .then((data) => {
           if (!data || disposed) return null;

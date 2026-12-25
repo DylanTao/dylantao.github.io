@@ -6149,8 +6149,8 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "7aa36e18e9923023acd705060787365cb1aec59e0c757070bbacc87ae19366fe",
-    "sha256": "7b19b536ee8578b10f324326aa3ff7ecbdeab9c155e29cc98273d4e336ac6da9",
+    "signature": "460be9155343de56284941ece91538043f81ba63eb0758b56d9247f310ae927d",
+    "sha256": "62e9c07b307f9eb89b7468a39d029136ea884359072699c51f1a396b838f736d",
     "loungeSolar": "lounge-solar.json",
     "loungeSolarSha256": "a11e0c42aaf102f39c962c3921e5d12778a0589eaa9b560f3118a38e810634d6",
     "loungeSolarGeometry": "4082069ecd7ded4ecda0ddf33283bffcc48f3f95f40f84486027620c02db3e5e"

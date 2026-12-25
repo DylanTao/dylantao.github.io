@@ -99,13 +99,13 @@ import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransit
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=tea-lantern-20261211";
 import { createFurniture } from "./furniture.mjs";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
-import { createDining } from "./dining.mjs";
+import { createDining } from "./dining.mjs?v=meal-20261224";
 import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze } from "./haze.mjs";
 import { createInfinityPool } from "./infinity-pool.mjs";
 import { createArrivalRill } from "./arrival-rill.mjs?v=garden-20261119";
 import { createInteriorReflections } from "./interior-reflections.mjs";
-import { createWalkPresence } from "./walk-presence.mjs?v=gym-close-20261101";
+import { createWalkPresence } from "./walk-presence.mjs?v=garden-20261224";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
 import { createEstateDoors, nearDoor } from "./estate-doors.mjs";
 import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
@@ -1031,7 +1031,7 @@ export function createCoastalHome(container, records, artifacts) {
     emit: (detail) => document.dispatchEvent(new CustomEvent("coastal:foley", { detail })),
     plantAt: plantBrush.near,
   });
-  function bindReceiver(root, group, { outdoor = false } = {}) {
+  function bindReceiver(root, group, { outdoor = false, temporary = false } = {}) {
     if (!lightInstallations || !root || receiverBindings.get(root) === group) return false;
     lightInstallations.bindModel(root, { group });
     root.traverse((object) => {
@@ -1045,7 +1045,7 @@ export function createCoastalHome(container, records, artifacts) {
         lightWell?.bindMaterial(material);
       }
     });
-    receiverBindings.set(root, group);
+    if (!temporary) receiverBindings.set(root, group);
     return true;
   }
 
@@ -1529,6 +1529,19 @@ export function createCoastalHome(container, records, artifacts) {
       needsPrograms ||= !detailRoots.has(config.streamedBedding[variant]);
       needed.push(loadBedding(variant));
     }
+    // The path crosses into the garden lamp's shadow a couple of steps from the gate.
+    // Submit its clipped body shaders alongside the scenery. Never hold the view for them.
+    if (destination === "entrance" && config?.installationReceivers?.groups?.["entry-garden"]) {
+      const ticket = avatarTicket;
+      walkPresence
+        ?.prepare({
+          scene,
+          camera,
+          bindEntrance: (root) => bindReceiver(root, "entry-garden", { temporary: true }),
+          shouldContinue: () => !disposed && ticket === avatarTicket,
+        })
+        .catch(() => {}); // An optional warmup can fall back to the first draw.
+    }
     const opening = destination === "overview" ? prepareOpening(cutawayRoofs) : null;
     if (!needsPrograms) return opening;
     if (opening) needed.push(opening);
@@ -1718,14 +1731,23 @@ export function createCoastalHome(container, records, artifacts) {
     const ticket = ++avatarTicket;
     ui.setAttribute("aria-busy", "true");
     try {
-      const gltf = await loadModel(new URL(entry.file, manifestUrl).href, step);
+      // Contact data is small and independent of the model download. Still verify both
+      // sources together before allowing a transfer, and keep the normal still on failure.
+      const needsContacts = config.rooms.some((room) => room.bedTransfer);
+      const [gltf, contacts] = await Promise.all([
+        loadModel(new URL(entry.file, manifestUrl).href, step),
+        needsContacts
+          ? fetch(new URL("character-contacts.json", manifestUrl))
+              .then((response) => (response.ok ? response.json() : null))
+              .catch(() => null)
+          : null,
+      ]);
       let contact = null,
         bindingError = null;
-      if (config.rooms.some((room) => room.bedTransfer)) {
+      if (needsContacts) {
         try {
-          const response = await fetch(new URL("character-contacts.json", manifestUrl));
-          if (!response.ok) throw new Error("Character support unavailable");
-          const measured = (await response.json()).avatars[entry.id],
+          if (!contacts) throw new Error("Character support unavailable");
+          const measured = contacts.avatars[entry.id],
             native = config.rooms.find((room) => room.bedTransfer).bedTransfer.footSourceGlbSha256?.[entry.id];
           if (!gltf.coastalSourceSha256 || measured?.lounge.sourceGlbSha256 !== gltf.coastalSourceSha256 || native !== gltf.coastalSourceSha256)
             throw new Error("Character support does not match the delivered model");
@@ -1777,6 +1799,8 @@ export function createCoastalHome(container, records, artifacts) {
       remember("sirui-scene-avatar", avatarId);
       ui.querySelector("[data-world-avatar]").value = avatarId;
       updateRoutine(true);
+      // The wrapper survives avatar changes, but the replacement's materials are new.
+      if (walkPresence) receiverBindings.delete(walkPresence.object);
       walkPresence?.setSource(actor, gltf.animations);
       const prepareWalk = () => walkPresence?.prepare({ scene, camera, shouldContinue: () => !disposed && ticket === avatarTicket });
       // The first composed view never draws the walking body, whose head-cut variants were most

@@ -135,6 +135,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     sourceVisibility = null,
     disposed = false,
     prepared = false,
+    entranceQueued = false,
     version = 0,
     idleTime = 0,
     gaitTime = 0,
@@ -175,6 +176,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     opticalEyeOffset.set(0, 0, 0);
     headFree = { primitives: 0, triangles: 0 };
     prepared = false;
+    entranceQueued = false;
   }
   // three's shadow pass calls onBeforeShadow, not onBeforeRender, and mirrors draw outside
   // withoutHead, so both keep the complete person; only primary-view draws swap the index.
@@ -415,8 +417,9 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     }
   }
 
-  async function prepare({ scene, camera, shouldContinue = () => true } = {}) {
-    if (disposed || prepared || !body || !shouldContinue()) return;
+  async function prepare({ scene, camera, shouldContinue = () => true, bindEntrance = null } = {}) {
+    if (disposed || !body || !shouldContinue()) return;
+    if (bindEntrance ? entranceQueued || active : prepared) return;
     const expectedBody = body;
     const probe = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, stencilBuffer: false });
     probe.texture.colorSpace = THREE.LinearSRGBColorSpace;
@@ -494,6 +497,21 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
       }
     }
     try {
+      if (bindEntrance) {
+        // Bind only for synchronous submission. Restore the room materials (including the
+        // collar) before polling so a room change or a walk can take effect immediately.
+        const saved = new Map();
+        expectedBody.traverse((part) => part.isMesh && saved.set(part, part.material));
+        try {
+          bindEntrance(object);
+          const pending = queueVariant(true);
+          entranceQueued = true;
+          return pending;
+        } finally {
+          for (const [part, material] of saved) part.material = material;
+          refreshMaterials();
+        }
+      }
       if (!(await queueVariant(false))) return;
       if (disposed || body !== expectedBody || !shouldContinue()) return;
       if (!(await queueVariant(true))) return;

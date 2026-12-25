@@ -478,6 +478,65 @@ test("driver polling retains no render target, visibility, clipping or shadow mu
   f.presence.dispose();
 });
 
+test("the entrance submits the clipped garden material once and restores the walking body before the driver finishes", async () => {
+  const f = fixture();
+  const view = { scene: f.scene, camera: f.camera };
+  await f.presence.prepare(view);
+  const garden = f.material.clone();
+  const releases = [];
+  const mesh = f.presence.object.getObjectByProperty("isSkinnedMesh", true);
+  const original = mesh.material;
+  let submissions = 0;
+  f.renderer.onCompile = () => {
+    submissions++;
+    assert.equal(mesh.material, garden);
+    assert.equal(garden.clippingPlanes.length, 1);
+    return deferredProgram(releases);
+  };
+  const options = { ...view, bindEntrance: () => (mesh.material = garden) };
+  const pending = f.presence.prepare(options);
+  assert.equal(mesh.material, original);
+  assert.equal(garden.clippingPlanes, null);
+  assert.equal(f.presence.object.visible, false);
+  assert.equal(f.renderer.localClippingEnabled, false);
+  await f.presence.prepare(options);
+  assert.equal(submissions, 1);
+  releases.shift()();
+  await pending;
+  await f.presence.prepare(options);
+  assert.equal(submissions, 1);
+  assert.equal(f.presence.evidence().prepared, true);
+  f.presence.dispose();
+  garden.dispose();
+});
+
+test("a failed garden binding leaves the original body available for a retry", async () => {
+  const f = fixture();
+  const mesh = f.presence.object.getObjectByProperty("isSkinnedMesh", true);
+  const original = mesh.material;
+  const garden = f.material.clone();
+  const view = { scene: f.scene, camera: f.camera };
+  await assert.rejects(
+    f.presence.prepare({
+      ...view,
+      bindEntrance() {
+        mesh.material = garden;
+        throw new Error("receiver unavailable");
+      },
+    }),
+    /receiver unavailable/
+  );
+  assert.equal(mesh.material, original);
+  assert.equal(f.presence.evidence().prepared, false);
+  await f.presence.prepare({ ...view, bindEntrance: () => (mesh.material = garden) });
+  assert.equal(f.draws.length, 1);
+  assert.equal(f.presence.evidence().prepared, false);
+  await f.presence.prepare(view);
+  assert.equal(f.presence.evidence().prepared, true);
+  f.presence.dispose();
+  garden.dispose();
+});
+
 test("ephemeral held props are excluded and optional first-person geometry cannot write un-clipped volume depth", () => {
   const f = fixture(),
     prop = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());

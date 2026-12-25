@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createDining } from "../assets/js/home-scene/dining.mjs";
 import {
   BREAKFASTS,
   COFFEES,
@@ -17,6 +18,38 @@ import { BEATS, edgeAt, eveningPose, levelAt, mealPose, planMeal, remainingAt, s
 import { COFFEE_TIMELINE, activityPose, coffeeTableClock } from "../assets/js/home-scene/activities.mjs";
 
 const index = JSON.parse(fs.readFileSync(new URL("../assets/models/home/table-setting/index.json", import.meta.url), "utf8"));
+test("only an arrival meal loads the index on attach, and a later meal can request it once", async () => {
+  for (const id of ["breakfast", "work"]) {
+    const calls = [];
+    const schedule = [[0, id]];
+    const dining = createDining({
+      config: {
+        timeZone: "America/Los_Angeles",
+        weekday: schedule,
+        weekend: schedule,
+        activities: { breakfast: { room: "kitchen" }, work: { room: "study" } },
+      },
+      baseUrl: "https://example.test/models/",
+      fetchIndex(url) {
+        calls.push(url);
+        return null;
+      },
+    });
+    dining.attach("lounge", {});
+    await Promise.resolve();
+    assert.equal(calls.length, 0);
+    dining.attach("kitchen", {});
+    await Promise.resolve();
+    assert.equal(calls.length, id === "work" ? 0 : 1);
+    const routine = { id: "breakfast", room: "kitchen", dateKey: "2026-10-24" };
+    dining.pose({ routine });
+    dining.pose({ routine });
+    await Promise.resolve();
+    assert.deepEqual(calls, ["https://example.test/models/table-setting/index.json"]);
+    dining.dispose();
+  }
+});
+
 const day = (n) => new Date(Date.UTC(2026, 9, 24 + n)).toISOString().slice(0, 10);
 
 test("the menu rotates by Pacific date through every dish before repeating", () => {

@@ -193,7 +193,14 @@ class CoastalAssetsTest(unittest.TestCase):
         defaults = sum(transfer_size(ASSETS / "furniture" / name) for name in default_models)
         auxiliary = sum(
             transfer_size(ASSETS / name)
-            for name in ("furniture/index.json", "loading-sketch.json", MANIFEST["staticLightFieldCache"]["url"])
+            # The arrival may be a meal. Count its index even when a study view skips it.
+            for name in (
+                "furniture/index.json",
+                "loading-sketch.json",
+                "character-contacts.json",
+                "table-setting/index.json",
+                MANIFEST["staticLightFieldCache"]["url"],
+            )
         )
         # The loading sketch's index carries the coast view; a load adds only its arrival room's drawing.
         auxiliary += max(transfer_size(path) for path in (ASSETS / "loading-sketch").glob("*.json"))
