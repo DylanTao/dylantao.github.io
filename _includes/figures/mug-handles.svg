@@ -1,0 +1,22 @@
+<svg class="talk-mugs" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 144" role="img" aria-label="Three sketches of the same mug with a round handle, a square handle and a small loop">
+  <defs>
+    <g id="talk-mug">
+      <ellipse cx="80" cy="121" rx="64" ry="6" fill="currentColor" opacity=".1"/>
+      <path d="M17 28 Q20 80 27 109 C30 126 107 126 111 109 Q118 76 121 28Z" fill="var(--mug-glaze)" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M19 43 Q65 61 119 43 L115 77 Q72 93 23 77Z" fill="currentColor" opacity=".15"/>
+      <path d="M26 86 Q66 102 112 86 M28 92 Q66 108 110 92" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/>
+      <path d="M31 46 Q31 62 35 72" fill="none" stroke="var(--mug-paper)" stroke-width="5" stroke-linecap="round" opacity=".86"/>
+      <path d="M100 34 C99 74 96 99 87 118 Q108 116 110 108 Q115 83 120 28Z" fill="currentColor" opacity=".13"/>
+      <ellipse cx="69" cy="28" rx="52" ry="11" fill="var(--mug-paper)" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M28 29 C33 20 104 20 110 29 C102 25 40 25 28 29Z" fill="currentColor" opacity=".75"/>
+    </g>
+  </defs>
+  <g fill="var(--mug-handle)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M116 44 C174 18 184 99 109 104 L110 91 C163 85 153 40 115 58Z"/>
+    <path transform="translate(184)" d="M115 43 H151 Q161 43 161 53 V90 Q161 100 151 100 H109 V87 H147 V56 H115Z"/>
+    <path transform="translate(368)" d="M114 47 C162 17 172 86 112 89 L113 77 C150 73 144 43 114 61Z"/>
+  </g>
+  <use href="#talk-mug"/>
+  <use href="#talk-mug" x="184"/>
+  <use href="#talk-mug" x="368"/>
+</svg>
