@@ -6,6 +6,8 @@ import { SEA_LEVEL } from "./sea-optics.mjs";
 // (resolution.mjs detailFor) through setMirrorSize, applied at the mirror's next update, so the
 // controller needs no handle on the sea's own objects.
 const mirrorSize = { width: 384, height: 384 };
+// Bound the age of the reflected scene, never the animated surface sampling it.
+const MAX_MIRROR_AGE_MS = 90;
 // Keep the beauty viewport and the wave filter away from the mirror's fade at its edge.
 const MIRROR_LENS_SCALE = 1 / 1.18;
 const mirrorLens = new THREE.Matrix4().makeScale(MIRROR_LENS_SCALE, MIRROR_LENS_SCALE, 1);
@@ -28,6 +30,15 @@ export function createSeaReflection(renderer, scene, ocean, material) {
   const clip = new THREE.Vector4(),
     q = new THREE.Vector4();
   const direction = new THREE.Vector3();
+  const capturedWorld = new THREE.Matrix4(),
+    capturedProjection = new THREE.Matrix4();
+  let capturedCamera = null,
+    capturedLayers,
+    capturedAt,
+    previousFrame,
+    generation = 0,
+    captures = 0,
+    reuses = 0;
   // Transmissive meshes (the onsen water, the coffee glass) make Three render a whole extra opaque
   // pass at full canvas size before drawing them. In a 384 px mirror they are a few texels, so the
   // mirror skips them. Model preparation invalidates this list before its next draw; the periodic
@@ -129,17 +140,48 @@ export function createSeaReflection(renderer, scene, ocean, material) {
   return {
     invalidate() {
       transmissiveAge = Infinity;
+      generation++;
+      capturedCamera = null;
     },
-    update(camera, enabled) {
+    update(camera, enabled, frameTime) {
       uniforms.reflectionStrength.value = enabled ? 1 : 0;
-      if (!enabled) return;
-      if (target.width !== mirrorSize.width || target.height !== mirrorSize.height) {
+      if (!enabled) {
+        capturedCamera = null;
+        return;
+      }
+      // getWorldDirection updates matrixWorld even before the main renderer has seen the camera.
+      camera.getWorldDirection(direction);
+      const resize = target.width !== mirrorSize.width || target.height !== mirrorSize.height;
+      const timed = Number.isFinite(frameTime) && frameTime >= 0;
+      ++transmissiveAge;
+      if (
+        timed &&
+        !resize &&
+        camera === capturedCamera &&
+        frameTime > previousFrame &&
+        frameTime - capturedAt < MAX_MIRROR_AGE_MS &&
+        camera.layers.mask === capturedLayers &&
+        capturedWorld.equals(camera.matrixWorld) &&
+        capturedProjection.equals(camera.projectionMatrix)
+      ) {
+        previousFrame = frameTime;
+        reuses++;
+        return;
+      }
+      // Out-of-band renders, failed captures and invalidation during a draw cannot seed reuse.
+      capturedCamera = null;
+      const version = generation;
+      if (resize) {
         target.setSize(mirrorSize.width, mirrorSize.height);
         uniforms.coastalMirrorTexel.value.set(1 / target.width, 1 / target.height);
       }
+      if (timed) {
+        capturedWorld.copy(camera.matrixWorld);
+        capturedProjection.copy(camera.projectionMatrix);
+        capturedLayers = camera.layers.mask;
+      }
       mirror.copy(camera);
       mirror.position.y = 2 * SEA_LEVEL - camera.position.y;
-      camera.getWorldDirection(direction);
       direction.y *= -1;
       mirror.up.set(0, -1, 0);
       mirror.lookAt(direction.add(mirror.position));
@@ -166,7 +208,7 @@ export function createSeaReflection(renderer, scene, ocean, material) {
       const previousShadowUpdate = renderer.shadowMap.autoUpdate;
       const previousToneMapping = renderer.toneMapping,
         previousVisibility = ocean.visible;
-      if (++transmissiveAge > 60) refreshTransmissive();
+      if (transmissiveAge > 60) refreshTransmissive();
       const hidden = transmissive.filter((object) => object.visible);
       try {
         ocean.visible = false;
@@ -183,11 +225,19 @@ export function createSeaReflection(renderer, scene, ocean, material) {
         renderer.shadowMap.autoUpdate = previousShadowUpdate;
         ocean.visible = previousVisibility;
       }
+      captures++;
+      if (timed && version === generation) {
+        capturedCamera = camera;
+        capturedAt = previousFrame = frameTime;
+      }
     },
     dispose() {
+      capturedCamera = null;
       target.dispose();
     },
     evidence: () => ({
+      captures,
+      reuses,
       width: target.width,
       height: target.height,
       linear: true,

@@ -1,0 +1,17 @@
+[
+  {
+    "file": "assets/js/home-scene/controller.mjs",
+    "find": "pacific?.reflect(camera, !submerged && style === \"realistic\" && currentRoom === \"outside\" && labSettings.reflection)",
+    "replace": "(() => {\n  const before = renderer.info.render.calls, begin = performance.now();\n  pacific?.reflect(camera, !submerged && style === \"realistic\" && currentRoom === \"outside\" && labSettings.reflection, moving && consecutive && window.enableReuse ? now : undefined);\n  window.mirrorSample = [renderer.info.render.calls - before, performance.now()-begin];\n})()"
+  },
+  {
+    "file": "assets/js/home-scene/controller.mjs",
+    "find": "frameTimings.push({ interval: delta * 1000, submit });",
+    "replace": "frameTimings.push({ interval: delta * 1000, submit });\nif(window.mirrorRows) window.mirrorRows.push([now,delta*1000,submit,renderer.info.render.calls, ...window.mirrorSample, elapsed, currentRoom, programPending ? 1 : 0]);"
+  },
+  {
+    "file": "assets/js/home-scene/environment.mjs",
+    "find": "reflection.update(camera, enabled, frameTime);",
+    "replace": "window.taggedReflectionPath = true; reflection.update(camera, enabled, frameTime);"
+  }
+]
