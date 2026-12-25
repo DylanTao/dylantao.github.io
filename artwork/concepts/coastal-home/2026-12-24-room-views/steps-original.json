@@ -1,0 +1,12 @@
+[
+  {
+    "file": "assets/js/home-scene/controller.mjs",
+    "find": "avatarId = chooseArrivalAvatar(\n        config.avatars.map((a) => a.id),\n        stored(\"sirui-scene-avatar\", \"\")\n      );",
+    "replace": "avatarId = \"lizard\";"
+  },
+  {
+    "file": "assets/js/home-scene/controller.mjs",
+    "find": "if (destination === \"entrance\" && config?.installationReceivers?.groups?.[\"entry-garden\"])",
+    "replace": "if (false)"
+  }
+]

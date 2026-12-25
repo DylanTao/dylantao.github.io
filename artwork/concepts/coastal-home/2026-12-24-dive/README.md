@@ -46,3 +46,30 @@ On the second run the eye reached 8.89 m below the wave near z = −69, then ros
 ```powershell
 node bin/lab_scene.cjs "$out/swim" --base=http://127.0.0.1:8080/ --w=1440 --h=900 --clock=2026-10-23T13:00:00-07:00 "--actions=@$d/swim.json"
 ```
+
+## Light on the moving reef
+
+![On the left, the original shallow fish and the school at eight metres. On the right, light crosses the fins and kelp. The smaller fish have forked tails.](reef.webp)
+
+The moving lines on the sand used to stop at a fish's outline. Follow the new line from the orange fish’s back across the pectoral fin. The fish, blades and sand sample the same seven ripples as the sea surface. A ray bent at the mean water level points back toward the sun. A shared offset bends the grid of highlights below the waves. The shafts follow that ray too. This is a shading approximation. It does not trace light through the moving water or cast the fish’s shadow on the bottom.
+
+The first trial was too bright and regular. The final pass reduces the contrast, especially at depth. Each fish now follows the tangent of its swimming path, including the drift of the school. A bend travels along the body toward the tail. The two schools still cost one draw each. The rounder garibaldi has 308 triangles and the smaller silver fish has 300.
+
+| Five-second sample at eight metres                       | Frames | Median |   p95 | Worst | Median submission over the final 120 moving frames |
+| -------------------------------------------------------- | -----: | -----: | ----: | ----: | -------------------------------------------------: |
+| Before, 1440 × 900                                       |    313 |  16 ms | 18 ms | 19 ms |                                               4 ms |
+| First lighting pass, 1440 × 900                          |    313 |  16 ms | 19 ms | 22 ms |                                               9 ms |
+| Revised, 1440 × 900                                      |    311 |  16 ms | 18 ms | 28 ms |                                              10 ms |
+| Final, per-fish timing, 1440 × 900                       |    313 |  16 ms | 19 ms | 23 ms |                                               7 ms |
+| Revised, compact, 390 × 884, low, CPU throttled fourfold |    105 |  48 ms | 66 ms | 74 ms |                                              34 ms |
+
+The median frame held here. Submission took longer, and the worst frame grew. These are single samples in Chromium on the RTX desktop. The narrow run forces the compact habitat (80 kelp and 18 fish). It has the same six habitat draws as the full reef (120 kelp and 31 fish). Test a physical phone before judging its cost there. The final 120 frames can include work before the timed interval.
+
+[Camera](reef-camera.json) and [compact camera](reef-compact.json) set the reef clock to 3.6 s for the pictures. The [actions](reef-sample.json) release it before the timed swim. The wave and wind keep their own phase. The close view follows the first garibaldi. For the original on `c574efd2a`, use the same scripts from the new checkout. The pictures and compact run use the geometry at `e2b446339`. In `b21fc0986` each fish carries its phase as a fixed attribute. Changing draw order can no longer change a tail beat. The last desktop run checks that version.
+
+```powershell
+$d = "artwork/concepts/coastal-home/2026-12-24-dive"
+$out = ".jekyll-cache/visual-qa"
+node bin/lab_scene.cjs "$out/reef" --base=http://127.0.0.1:8080/ --w=1440 --h=900 --clock=2026-10-23T13:00:00-07:00 --live --live-paths=assets/js/home-scene "--patch=$d/reef-camera.json" "--actions=@$d/reef-sample.json"
+node bin/lab_scene.cjs "$out/small" --base=http://127.0.0.1:8080/ --w=390 --h=884 --quality=low --throttle=4 --clock=2026-10-23T13:00:00-07:00 --live --live-paths=assets/js/home-scene "--patch=$d/reef-compact.json" "--actions=@$d/reef-sample.json"
+```

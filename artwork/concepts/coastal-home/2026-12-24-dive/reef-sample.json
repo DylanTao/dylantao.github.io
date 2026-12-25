@@ -1,0 +1,64 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "room": "outside"
+  },
+  {
+    "wait": 2800
+  },
+  {
+    "eval": "window.still=3.6;window.under=[-6,-41,1,-.26]"
+  },
+  {
+    "wait": 2500
+  },
+  {
+    "shot": "reef"
+  },
+  {
+    "eval": "window.inspectFish=true"
+  },
+  {
+    "wait": 800
+  },
+  {
+    "log": "[window.fishPose,document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater]"
+  },
+  {
+    "shot": "fish"
+  },
+  {
+    "eval": "window.inspectFish=false;window.under=[-6,-67,8,-.23]"
+  },
+  {
+    "wait": 700
+  },
+  {
+    "shot": "deep"
+  },
+  {
+    "eval": "window.under=[-6,-69,8.7,-.27]"
+  },
+  {
+    "wait": 800
+  },
+  {
+    "shot": "shoal"
+  },
+  {
+    "eval": "delete window.still;window.under=[-6,-67,8,-.23]"
+  },
+  {
+    "wait": 1300
+  },
+  {
+    "frames": {
+      "ms": 5000
+    }
+  },
+  {
+    "evidence": ["underwater", "drawCalls", "triangles", "frameTiming"]
+  }
+]

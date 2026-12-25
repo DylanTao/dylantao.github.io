@@ -1,0 +1,38 @@
+[
+  {
+    "eval": "window.stalls=[];window.lastMark=performance.now(); new PerformanceObserver(entryList=>{for(const s of entryList.getEntries()) if(s.duration>150)stalls.push([Math.round(s.startTime-lastMark),Math.round(s.duration),...Array.from(s.scripts||[],k=>[k.sourceFunctionName,k.sourceURL?.split('/').at(-1),Math.round(k.duration)])])}).observe({type:'long-animation-frame'})"
+  },
+  {
+    "fullscreen": true
+  },
+  {
+    "dest": "entrance"
+  },
+  {
+    "wait": 3300
+  },
+  {
+    "walk": true
+  },
+  {
+    "wait": 1700
+  },
+  {
+    "key": "KeyW",
+    "ms": 1100
+  },
+  {
+    "frames": {
+      "ms": 4600
+    }
+  },
+  {
+    "evidence": ["frameTiming", "drawCalls", "walk", "triangles", "avatarId"]
+  },
+  {
+    "log": "stalls.slice(-6)"
+  },
+  {
+    "log": "performance.getEntriesByType(\"resource\").map(e=>e.name).filter(e=>/table-setting\\/index\\.json|character-contacts\\.json/.test(e)).map(s=>s.split('/models/home/')[1])"
+  }
+]

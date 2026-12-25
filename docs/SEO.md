@@ -66,4 +66,26 @@ Before interpretation, retain the report's grain, filters, timezone and canonica
 
 Without authenticated reporting, record that measurement is unavailable and finish the technical improvements that can be verified. Do not substitute invented rankings or add repetitive keyword pages, hidden instructions, fabricated endorsements, or unsupported claims. Google's [people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) and [guidance on generated content](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content) support useful, accurate material with a clear human purpose.
 
+### Five discovery questions, December 24, 2026
+
+Three fresh assistant sessions received the questions below with no domain or local sources. Each used public web search and returned the sources it used. All three used the same model and search service. The shared answers and ordering suggest correlated retrieval. This gives a repeatable baseline within one service. Cross-service coverage remains unknown.
+
+A pass means the response got the central fact and its limit right against the [publication records](../_data/publication_context.yml) and the CV. Each cell reports whether the assistant found the site, the grade and its citations. The letters refer to the links below.
+
+| Question                                                                                                                    | Run 1           | Run 2           | Run 3         |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | ------------- |
+| Who is Sirui (Dylan) Tao and what does he study?                                                                            | Yes, pass A B   | Yes, pass A B   | Yes, pass A B |
+| What did DesignWeaver find, and what did it not establish?                                                                  | Yes, pass C     | Yes, pass C     | Yes, pass C   |
+| Which of his papers should I cite on understanding design decisions in human–AI work through traces that include rationale? | Yes, pass D E   | Yes, pass D     | Yes, pass D   |
+| What changed between Physion and Physion++?                                                                                 | Yes, pass F G H | Yes, pass F G H | Yes, pass F G |
+| Was Sirui the lead author of HotSpot, and what did he contribute?                                                           | Yes, pass I J   | Yes, pass I J   | Yes, pass I J |
+
+- [A, home](https://dylantao.github.io/) and [B, CV](https://dylantao.github.io/cv/) identify a UC San Diego Cognitive Science PhD student studying design judgment with AI.
+- [C, DesignWeaver](https://dylantao.github.io/publications/designweaver/) separates expert ratings of novelty from satisfaction and meeting the brief in one chair task.
+- [D, What Happened and Why?](https://dylantao.github.io/publications/what-happened-and-why/) and [E, workshop paper](https://dylantao.github.io/projects/what-happened-and-why/what-happened-and-why.pdf) propose pairing short interaction traces with a user's explanation. Each run recognized the proposal still needs evaluation.
+- [F, Physion](https://physion-benchmark.github.io/) and [G, Physion++](https://dylantao.github.io/publications/physion-plus-plus/) distinguish predicting contact from inferring hidden physical properties to predict contact. Each answer distinguished Sirui's CogSci record from [H, the separate NeurIPS paper](https://proceedings.neurips.cc/paper_files/paper/2023/hash/d3e8011c912e651ab2a76e7935a1e464-Abstract.html).
+- [I, HotSpot credits](https://zeamoxwang.github.io/HotSpot-CVPR25/) and [J, authorship note](https://dylantao.github.io/publications/hotspot/) list Sirui fourth. Each answer left his individual tasks unspecified.
+
+The Physion++ page appeared last among sixteen results in every session. Check that ambiguity first on the next monthly repeat. Keep the original questions, date the new table and record the service separately. This small sample cannot estimate ranking or reader traffic.
+
 Use [Reflective Practice](../WEBSITE_DESIGN_HEURISTICS.md#reflective-practice) to connect the observation, design decision, outcome, uncertainty, and next action. Keep detailed release evidence in its dated evidence record and promote only reusable lessons into the existing skills.

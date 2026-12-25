@@ -1,0 +1,32 @@
+[
+  {
+    "eval": "window.stalls=[];window.lastMark=performance.now(); new PerformanceObserver(entryList=>{for(const s of entryList.getEntries()) if(s.duration>150)stalls.push([Math.round(s.startTime-lastMark),Math.round(s.duration),...Array.from(s.scripts||[],k=>[k.sourceFunctionName,k.sourceURL?.split('/').at(-1),Math.round(k.duration)])])}).observe({type:'long-animation-frame'})"
+  },
+  {
+    "fullscreen": true
+  },
+  {
+    "dest": "entrance"
+  },
+  {
+    "walk": true
+  },
+  {
+    "key": "KeyW",
+    "ms": 1380
+  },
+  {
+    "frames": {
+      "ms": 4600
+    }
+  },
+  {
+    "evidence": ["frameTiming", "drawCalls", "walk", "triangles", "avatarId"]
+  },
+  {
+    "shot": "gate-now"
+  },
+  {
+    "log": "stalls.slice(-6)"
+  }
+]

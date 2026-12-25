@@ -4,6 +4,8 @@ const { chromium } = require("playwright"),
   { preparePage, collectRuntimeErrors } = require(process.cwd() + "/test/visual/helpers.js");
 // From the site root with the Docker preview running. Output one JSON line per fresh process.
 const base = process.env.VISUAL_BASE_URL || "http://127.0.0.1:8080";
+const tier = process.env.VISUAL_QUALITY;
+if (tier) assert.match(tier, /^(low|standard|high)$/);
 const luid = process.env.VISUAL_ADAPTER_LUID;
 if (luid) assert.match(luid, /^-?\d+,\d+$/);
 const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "test1", "test2", "original2", "original3", "test3"];
@@ -43,7 +45,7 @@ const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "te
           );
       }
       await p.route(/\/home-scene\/controller\.mjs(\?|$)/, (r) => r.fulfill({ contentType: "text/javascript", body: source }));
-      await p.goto(base + "/?detail-timing=1", { waitUntil: "load" });
+      await p.goto(base + "/?detail-timing=1" + (tier ? "&quality=" + tier : ""), { waitUntil: "load" });
       const scene = p.locator("[data-home-desk-scene]"),
         menu = p.locator("[data-world-places]");
       await p.evaluate(() => {
@@ -110,6 +112,7 @@ const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "te
           g = gaps.at(-1),
           now = performance.now();
         return {
+          tier: e.quality?.tier,
           device: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
           marks: marks.length,
           avatar: e.avatarId,
@@ -126,6 +129,7 @@ const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "te
         };
       });
       assert(result.warm.ready);
+      if (tier) assert.equal(result.tier, tier);
       if (process.env.VISUAL_EXPECT_GPU) assert.ok(result.device?.includes(process.env.VISUAL_EXPECT_GPU), result.device);
       assert.equal(result.marks, 3);
       assert.equal(result.avatar, "lizard");

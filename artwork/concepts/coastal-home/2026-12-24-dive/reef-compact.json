@@ -1,0 +1,22 @@
+[
+  {
+    "file": "assets/js/home-scene/controller.mjs",
+    "find": "const submerged = pacific?.updateUnderwater(camera, walking ||",
+    "replace": "if (window.under) {const [x,z,d,a,f=53]=window.under;const col=pacific.waterAt(x,z);window.column=col;camera.fov=f;camera.updateProjectionMatrix();camera.position.set(x,(col?.y??-7.35)-d,z);camera.lookAt(x,camera.position.y+Math.sin(a),z-Math.cos(a));if(window.inspectFish && window.fishPose){let [a,b,c,angle]=fishPose;camera.position.set(a+Math.sin(angle)*.91,b+.07,c+Math.cos(angle)*.91);camera.lookAt(a,b,c)}camera.updateMatrixWorld();} const submerged = pacific?.updateUnderwater(camera, window.under || walking ||"
+  },
+  {
+    "file": "assets/js/home-scene/pacific-underwater.mjs",
+    "find": "const wet = Boolean(column?.submerged);",
+    "replace": "if(window.still!==undefined)seconds=window.still;const wet = Boolean(column?.submerged);"
+  },
+  {
+    "file": "assets/js/home-scene/pacific-underwater.mjs",
+    "find": "mesh.setMatrixAt(i, transform.matrix);",
+    "replace": "if(i===0 && orange)window.fishPose=[x,y,z,new THREE.Euler().setFromQuaternion(transform.quaternion,'YXZ').y];mesh.setMatrixAt(i, transform.matrix);"
+  },
+  {
+    "file": "assets/js/home-scene/environment.mjs",
+    "find": "const compact =\n    (globalThis.navigator?.hardwareConcurrency",
+    "replace": "const compact = true ||\n    (globalThis.navigator?.hardwareConcurrency"
+  }
+]

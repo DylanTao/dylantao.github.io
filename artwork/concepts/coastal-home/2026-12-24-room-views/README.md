@@ -66,7 +66,44 @@ The first adjacent pair on the Windows desktop's Intel UHD 770 gave a 6.55 s lon
 | Prepared 1                           |      23,241 | 25,485 |             17,195 |  19,703 |       5,497 |
 | Prepared 2, after deferring wildlife |      23,348 | 25,457 |             15,840 |  19,828 |       3,906 |
 | Original 2, after deferring wildlife |             |        | WebGL context lost |         |             |
+| Original, low tier                   |      18,706 | 20,601 |             14,747 |  22,163 |      10,056 |
+| Prepared, low tier                   |      21,124 | 23,058 |             12,345 |  16,138 |       4,173 |
+
+The two low-tier visits used the integrated scene and `VISUAL_QUALITY=low`. Both finished without losing their context. The longest interruption was still over four seconds with the extra preparation. The first view also appeared later. A single pair does not establish stability or justify selecting this tier for every Intel visitor.
 
 All times are milliseconds. The first two columns start with the 3D switch. The last three start at Whole home. During development two intervening attempts failed to finish or lost the evidence callback. The [runner](measure.cjs) now records context loss. To select an adapter in Windows Chromium set VISUAL_ADAPTER_LUID to the two decimal adapter ID words, comma separated, and VISUAL_EXPECT_GPU to an identifying substring such as UHD Graphics 770. Chromium selects the adapter for that run. The runner checks the actual renderer after sampling and makes no system preference changes.
 
 Separately the entrance walk in [these actions](entrance.json) started 818 ms after the Walk command on the desktop. After a 1.1 s forward key press the 1440 × 900 sample gave 33 frames at 141 ms median and 184 ms p95, with 3,384 draws and 4,607,688 triangles at the last sample. Other work was running. The [earlier coverage study](../../../../docs/evidence/pc-review-2026-12-13/b7-coverage-desktop.md) explains why a global switch for the refraction pass would change the spring water. Keep the visible water and measure the hidden surfaces separately.
+
+## The first steps past the gate
+
+About two metres into the walk, the character enters the light of the garden seat. The renderer had prepared the head cut and the indoor material. The garden seat is the only lighting group that adds a point shadow. A trace caught six synchronous calls to `getProgramInfoLog` on the eyelids, the collar, two face materials, the hair and the shirt in the same frame. The clipped eyelid program keys differed at `-point-shadow`. Binding the exterior materials during character setup still gave a 4.33 s gap.
+
+Opening Main entrance now submits the clipped garden variant alongside the scenery. The normal material pointers are back in place before polling the driver, and no part of the route waits on the extra submission. The lamp stays on the same circuit and the picture still has its shadow. A trace of that trial found the shadow variant in the preparation calls and no body program logs over 80 ms during the walk. One 217 ms wait remained for a seal.
+
+The timing runs below omit the driver hooks. Each used a new Chromium process at 1440 × 900 on the RTX 3080 Ti, the same lizard shirt and the same Friday at 1 pm Pacific. Each crossed into the garden after holding W for 1.1 s. Only the extra entrance submission differs between the two arms. The control was first and last. Times are milliseconds. The first two columns start at the 3D and Walk commands respectively. The frame columns cover the last 120 moving frames, including the approach. Draws are for the last frame.
+
+| Run        | Ready | Walk | Distance (m) | Median | p95 | Longest | Draws |
+| ---------- | ----: | ---: | -----------: | -----: | --: | ------: | ----: |
+| Original 1 | 24654 | 1109 |         2.37 |     78 | 208 |    5342 |  3432 |
+| Prepared 1 | 22301 | 1145 |         2.27 |     95 | 164 |     264 |  3415 |
+| Prepared 2 | 24007 |  816 |         2.24 |     68 | 159 |     241 |  3419 |
+| Original 2 | 21246 |  880 |         2.27 |     72 | 199 |    6516 |  3514 |
+
+The two long freezes disappeared. The median moved in both directions, and a quarter second hitch still matters. This is early evidence on a shared desktop. The run includes a 3.3 s pause at the gate and 1.7 s after Walk. Integrated graphics and phones remain separate checks.
+
+One [immediate walk](steps-immediate.json) used the prepared arm with no scripted waits after opening the entrance or entering Walk. A 1.1 s press stopped at z = 32.268 m, just outside the garden boundary at 32.21 m. A 1.38 s press covered 2.89 m and finished at z = 31.551 m, across the boundary. Walk started in 2.20 s. The longest gap over 119 frames was 808 ms with a 104 ms median. This was one separate stress check during a build and test run. Keep the 808 ms hitch open. Y19 still needs fewer draws.
+
+For a repeat run, set `$dir` to this folder, keep the Docker site on 8080 and run from the repository root. [Steps](steps.json) records the action sequence. The [control](steps-original.json) and [warm](steps-warm.json) edits apply in memory to the checkout at `909bf9ce4`. Keep the raw log as well as the returned frame sample. A late browser resource list can overflow and is unsuitable for counting the initial fetches.
+
+```powershell
+$dir = "artwork/concepts/coastal-home/2026-12-24-room-views"
+foreach ($run in "original1", "warm1", "warm2", "original2") {
+  $arm = $run.TrimEnd("1", "2")
+  node bin/lab_scene.cjs ".jekyll-cache/visual-qa/steps-$run" --base=http://127.0.0.1:8080/ --w=1440 --h=900 --clock=2026-10-23T13:00:00-07:00 --live --live-paths=assets/js/home-scene "--patch=$dir/steps-$arm.json" "--actions=@$dir/steps.json"
+}
+```
+
+## The first room’s transfer allowance
+
+The first-scene test now includes the character contact file (6,346 bytes) and the table index (6,367 bytes), both compressed with gzip at level six. Its estimate on `909bf9ce4` is 4,168,742 bytes against 4,194,304. This is the [fixture’s](../../../../test/test_coastal_assets.py) input budget, including the index even when no one is eating. It does not measure all network traffic. Contact data loads alongside the character, whose identity is still checked against both sources. The table index waits for the matching meal or its preview. The test in [dining.test.mjs](../../../../test/dining.test.mjs) covers a later meal and two calls while the request is pending.
