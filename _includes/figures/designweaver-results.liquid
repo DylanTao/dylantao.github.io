@@ -1,81 +1,63 @@
 {% comment %}
-  The paper's novelty figure has two rows of five examples. The offsets below refer
-  to its 1400 × 1452 WebP. Use participant IDs and verbatim fragments from the
-  source. Example lengths count whitespace-separated words in each printed
-  prompt, keeping hyphenated terms together. Both rows use the same 0–75 scale.
-  The two selections are independent and never represent matched pairs.
+  The offsets refer to the 1400 × 1452 WebP of the paper's novelty figure.
+  Count whitespace-separated words in each printed prompt, keeping hyphenated
+  terms together. A line of 15 dots makes the longest prompt exactly five lines.
+  Selections are independent. The images do not represent matched pairs.
 {% endcomment %}
 {% assign dw_sheet = '/assets/img/project_pics/designweaver/finding_novelty_gallery_-1400.webp' | relative_url %}
 {% if site.imagemagick.enabled == false %}
   {% assign dw_sheet = '/assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg' | relative_url %}
 {% endif %}
 {% assign dw_x = '59,320,581,842,1106' | split: ',' %}
-{% assign dw_groups = 'Text box|DesignWeaver' | split: '|' %}
 <figure class="dw-results" aria-label="Images, prompts and group averages from the chair study">
   <div class="dw-results__intro">
     <strong>Five chairs rated most novel in each group</strong>
-    <span>Choose a chair to read part of its prompt.</span>
+    <span>Each dot is one word. Choose a chair to keep its prompt in view.</span>
   </div>
-  {% for dw_group in dw_groups %}
-    {% if forloop.first %}
-      {% assign dw_y = 196 %}
-      {% assign dw_counts = '19,25,16,15,27' | split: ',' %}
-      {% assign dw_ids = '20,21,8,13,47' | split: ',' %}
-      {% assign dw_images = 'Curved wooden back and green seat|Ribbed back with short arms|Warm wooden chair in a dining room|Curved wooden shell on tapered legs|Blue frame with white cushions'
-        | split: '|'
-      %}
-      {% assign dw_words = 'an earthy green fabric and cushioned seat|ribbed cushioned back support, small armrests|wood materials and have warm tone colors|oak dining chair with curved back and cushion|sustainable fabric with one bright blue feature'
-        | split: '|'
-      %}
-    {% else %}
-      {% assign dw_y = 789 %}
-      {% assign dw_counts = '27,56,75,29,73' | split: ',' %}
-      {% assign dw_ids = '42,3,40,44,48' | split: ',' %}
-      {% assign dw_images = 'Round cushions on a chair with four legs|Two-tone wooden back with cutouts|A slatted chair with annotations|Cross-braced back at a table|Padded armchair in warm light'
-        | split: '|'
-      %}
-      {% assign dw_words = 'bold accents with no legs|vintage wood accents, a soft color palette|recycled plastic seats with bamboo legs|clean lines and a modern touch|adjustable height mechanisms, and warm lighting'
-        | split: '|'
-      %}
-    {% endif %}
+  {% for dw_group in site.data.designweaver_prompts %}
     {% assign dw_row = forloop.index %}
     <fieldset class="dw-results__group">
-      <legend class="sr-only">{{ dw_group }} prompt excerpts</legend>
+      <legend class="sr-only">{{ dw_group.tool }} prompts</legend>
       <div class="dw-results__strip">
-        <strong class="dw-results__name">{{ dw_group }}</strong>
-        {% for dw_id in dw_ids %}
+        <strong class="dw-results__name">{{ dw_group.tool }}</strong>
+        {% for dw_chair in dw_group.chairs %}
           {% assign dw_i = forloop.index0 %}
+          {% assign dw_count = dw_chair.prompt | split: ' ' | size %}
           <input
             class="dw-results__pick"
             type="radio"
             name="dw-sample-{{ dw_row }}"
-            id="dw-chair-{{ dw_id }}"
-            aria-describedby="dw-phrase-{{ dw_id }}"
+            id="dw-chair-{{ dw_chair.id }}"
+            aria-describedby="dw-phrase-{{ dw_chair.id }}"
             {% if forloop.first %}
               checked
             {% endif %}
           >
-          <label class="dw-results__chair" for="dw-chair-{{ dw_id }}" style="--dw-place: {{ forloop.index | plus: 1 }}">
+          <label class="dw-results__chair" for="dw-chair-{{ dw_chair.id }}" style="--dw-place: {{ forloop.index }}">
             <span class="dw-results__crop">
               <img
                 src="{{ dw_sheet }}"
                 width="1400"
                 height="1452"
-                alt="{{ dw_images[dw_i] }}"
-                style="--dw-left: {{ dw_x[dw_i] }}; --dw-top: {{ dw_y }}"
+                alt="{{ dw_chair.image | escape }}"
+                style="--dw-left: {{ dw_x[dw_i] }}; --dw-top: {{ dw_group.top }}"
                 loading="lazy"
                 decoding="async"
                 draggable="false"
               >
             </span>
-            <span class="dw-results__measure" style="--dw-count: {{ dw_counts[dw_i] }}" aria-hidden="true"></span>
+            <span
+              class="dw-results__measure"
+              style="--dw-lines: {{ dw_count | divided_by: 15 }}; --dw-tail: {{ dw_count | modulo: 15 }}"
+              aria-hidden="true"
+            ></span>
             <span class="dw-results__count"
-              ><span class="sr-only">P{{ dw_id }}, </span>{{ dw_counts[dw_i] }} words</span
+              ><span class="sr-only">P{{ dw_chair.id }}, </span>{{ dw_count }} words</span
             >
           </label>
-          <span class="dw-results__phrase" id="dw-phrase-{{ dw_id }}">
-            <span class="dw-results__id" aria-hidden="true">P{{ dw_id }}</span>
-            “{{ dw_words[dw_i] }}”
+          <span class="dw-results__phrase" id="dw-phrase-{{ dw_chair.id }}">
+            <span class="dw-results__id" aria-hidden="true">P{{ dw_chair.id }}</span>
+            <q>{{ dw_chair.prompt | escape }}</q>
           </span>
         {% endfor %}
       </div>
@@ -109,9 +91,10 @@
     </tbody>
   </table>
   <figcaption>
-    <a href="{{ '/assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg' | relative_url }}">Chairs with full prompts</a>
+    <a href="{{ '/assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg' | relative_url }}">Original study gallery</a>
     <a href="{{ '/assets/img/project_pics/designweaver/finding_image_similarity_scores_distribution.jpg' | relative_url }}"
       >Image similarity distribution</a
     >
   </figcaption>
 </figure>
+<script type="module" src="{{ '/assets/js/designweaver-results.mjs' | relative_url }}"></script>
