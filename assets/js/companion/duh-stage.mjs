@@ -80,6 +80,7 @@ export function createDuhStageActor(name, { scale = 2, look = "realistic", theme
       theme,
       blink: p.blink,
       turn: p.body[4],
+      performing: loop || time * tempo < act.duration,
       prop,
       front: p.front,
       tilt: p.body[2],
@@ -123,11 +124,13 @@ function drawStage(ctx, name, frame, { k, ox, oy, theme, look, alpha = 1, floor 
       ctx.stroke();
     }
     // The shadow stays on the floor under the body.
-    const lift = Math.max(0, -frame.at[1]);
-    ctx.fillStyle = style.rgba(theme === "evening" ? [0, 0, 0] : [21, 25, 35], (theme === "evening" ? 0.32 : 0.19) * Math.exp(-lift / 65));
-    ctx.beginPath();
-    ctx.ellipse(ox + k * frame.at[0], oy + k * (GROUND - 1), k * 24 * (1 + lift / 180), k * 3.6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (style.shadow !== false) {
+      const lift = Math.max(0, -frame.at[1]);
+      ctx.fillStyle = style.rgba(theme === "evening" ? [0, 0, 0] : [21, 25, 35], (theme === "evening" ? 0.32 : 0.19) * Math.exp(-lift / 65));
+      ctx.beginPath();
+      ctx.ellipse(ox + k * frame.at[0], oy + k * (GROUND - 1), k * 24 * (1 + lift / 180), k * 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
   if (!body) return;

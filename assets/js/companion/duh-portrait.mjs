@@ -1,7 +1,7 @@
 import { createDuhBody, deformDuhContour } from "./duh-body.mjs";
 import { clamp } from "./duh-motion.mjs";
 import { drawDuhLimbs } from "./duh-limbs.mjs";
-import { duhLook } from "./duh-looks.mjs";
+import { duhLook, drawDuhInk, drawDuhWake } from "./duh-looks.mjs";
 import { drawDuhProp } from "./duh-props.mjs";
 
 export const DUH_FORMS = ["dot", "apple", "peach", "watermelon", "square", "triangle"];
@@ -56,6 +56,12 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     speeds = Array(count).fill(0),
     color = [...colors.dot];
   let morphing = false;
+  let pass = 0,
+    brushing = false,
+    celAge = 0,
+    holdingCel = false,
+    heatX = 0,
+    heatY = 0;
   const body = createDuhBody();
   const glance = [0, 0];
   const expression = { open: 1, smile: 0, arch: 0 };
@@ -107,6 +113,8 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     slowBlink = false,
     // A whole-body turn (a spin, a roll) that carries the face with it, a prop, and arms in front.
     turn = 0,
+    rolling = false,
+    performing = false,
     prop = null,
     front = false,
   } = {}) {
@@ -147,22 +155,53 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     emotionActive = emotion.some((v, i) => Math.abs(v - warmth[i]) > 0.03);
     color = color.map((v, i) => v + (colors[form][i] - v) * blend);
     morphing = motion > 0.002 || color.some((v, i) => Math.abs(v - colors[form][i]) > 0.2);
+    // Hold a cel for two film frames. Keep pointer tracking, planted feet, the
+    // physical path and the hit target continuous. Always paint the final pose.
+    const cel = look.id === "cosmic" && !still && !held && (rolling || performing);
+    let expressionStep = dt;
+    if (cel && holdingCel) {
+      celAge += dt;
+      if (celAge + 1e-8 < 1 / 12) return;
+      expressionStep = celAge;
+      celAge = Math.max(0, celAge - 1 / 12);
+    } else celAge = 0;
+    holdingCel = cel;
+    const paint = look.id === "paint" && !still;
+    const moving = paint && (held || performing || Math.hypot(...velocity) > (brushing ? 6 : 42));
+    if (paint && brushing && !moving) pass = (pass + 1) % 3;
+    brushing = moving;
+    if (look.id === "thermal" && !still) {
+      const f = 1 - Math.exp(-dt * 17);
+      const k = Math.min(0.085, 25 / Math.max(1, Math.hypot(...velocity)));
+      heatX += (velocity[0] * k - heatX) * f;
+      heatY += (velocity[1] * k - heatY) * f;
+      if (Math.abs(heatX) + Math.abs(heatY) < 0.15) heatX = heatY = 0;
+    } else heatX = heatY = 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, SIZE, SIZE);
     // Limbs first, behind the body. By day they are the body's colour; on the dark page a dark
     // stroke vanishes, so by night they are solid strokes in the pale rim colour (as chalk is).
     const origin = [at[0] - CX, at[1] - CY];
-    const limbStyle = !look.colour
-      ? { ink: (a) => look.rgba(look.line, a), doubled: true }
-      : theme === "evening"
-        ? { ink: (a) => look.rgba([198, 194, 228], a), width: 2.7 }
-        : {
-            ink: (a) =>
-              look.rgba(
-                color.map((v) => v - 4),
-                a
-              ),
-          };
+    if (heatX || heatY || (cel && rolling && Math.hypot(...velocity) > 36)) {
+      ctx.save();
+      ctx.translate(CX + offset[0], CY + offset[1]);
+      if (look.id === "thermal") drawDuhWake(ctx, look, heatX, heatY);
+      else drawDuhWake(ctx, look, velocity[0] * 0.11, velocity[1] * 0.11);
+      ctx.restore();
+    }
+    const limbStyle = look.ink
+      ? { ink: (a) => look.rgba(look.ink, a), width: look.width }
+      : !look.colour
+        ? { ink: (a) => look.rgba(look.line, a), doubled: true }
+        : theme === "evening"
+          ? { ink: (a) => look.rgba([198, 194, 228], a), width: 2.7 }
+          : {
+              ink: (a) =>
+                look.rgba(
+                  color.map((v) => v - 4),
+                  a
+                ),
+            };
     // Arms in front (folded, on an instrument) are drawn after the body and the face.
     if (limbs && limbs.shown > 0.02) drawDuhLimbs(ctx, limbs, origin, { ...limbStyle, only: front ? (limb) => limb.kind === "leg" : null });
     ctx.save();
@@ -201,149 +240,167 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
       return shape;
     };
     const path = outline();
-    const gradient = ctx.createRadialGradient(-11, -17, 2, 10, 16, 49);
-    // A pencil-drawn ball is lighter where the light falls; chalk keeps the body close to the dark page.
-    const lift = look.colour ? [14, -8] : look.chalk ? [30, 2] : [112, 6];
-    gradient.addColorStop(0, look.rgba(color.map((v, i) => clamp(v + lift[0] + emotion[i], 0, 255))));
-    gradient.addColorStop(1, look.rgba(color.map((v, i) => clamp(v + lift[1] + emotion[i] * 0.35, 0, 255))));
-    ctx.fillStyle = gradient;
-    ctx.fill(path);
-    if (look.colour) {
-      ctx.strokeStyle = theme === "evening" ? look.rgba([164, 162, 181]) : look.rgba([0, 0, 0], 0.16);
-      ctx.lineWidth = theme === "evening" ? 1.4 : 0.7;
-      ctx.stroke(path);
-    }
-    if (look.hatch) {
-      // Hatching that follows the form: arcs around the shadow side by day; by night the chalk
-      // marks the lit side instead.
-      ctx.save();
-      ctx.clip(path);
-      // The strokes lean a little into a roll without carrying the shadow around the body.
-      if (pageLight) ctx.rotate(0.17 * s);
-      const day = !look.chalk;
-      const [ox, oy] = day ? [-13, -15] : [14, 16];
-      const fade = ctx.createLinearGradient(-ox * 2.4, -oy * 2.4, ox * 1.2, oy * 1.2);
-      fade.addColorStop(0, look.rgba(look.line, day ? 0.95 : 0.5));
-      fade.addColorStop(0.5, look.rgba(look.line, day ? 0.55 : 0.12));
-      fade.addColorStop(1, look.rgba(look.line, 0));
-      ctx.strokeStyle = fade;
-      ctx.lineWidth = day ? 0.9 : 0.75;
-      // A hand never draws them evenly: spacing and length wander a little, the same way every frame.
-      for (let r = 22, i = 0; r < 64; r += (day ? 2.5 : 3.1) + (i % 3) * 0.55, i++) {
-        const start = ((i * 0.37) % 0.42) - 0.2,
-          end = Math.PI * (0.62 + ((i * 0.23) % 0.14));
-        ctx.beginPath();
-        ctx.arc(ox, oy, r, day ? start : Math.PI + start, day ? end : Math.PI + end);
-        ctx.stroke();
+    if (look.ink) {
+      drawDuhInk(ctx, path, look, pass);
+      if (texture.watermelon > 0.01 || texture.peach > 0.01) {
+        ctx.save();
+        ctx.clip(path);
+        ctx.strokeStyle = look.rgba(look.eye);
+        ctx.lineWidth = 1.35;
+        ctx.globalAlpha = Math.min(1, texture.watermelon + texture.peach);
+        for (const x of texture.watermelon > texture.peach ? [-22, -15, 15, 22] : [14]) {
+          ctx.beginPath();
+          ctx.moveTo(x, -29);
+          ctx.quadraticCurveTo(x * 0.58, 0, x, 29);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
-    }
-    if (look.doubled) {
-      // A slightly doubled pencil outline: a firm line and a lighter second pass beside it.
-      ctx.strokeStyle = look.rgba(look.line, 0.9);
-      ctx.lineWidth = 1.15;
-      ctx.stroke(path);
-      ctx.save();
-      ctx.translate(0.9, -0.7);
-      ctx.rotate(0.012);
-      ctx.strokeStyle = look.rgba(look.line, 0.42);
-      ctx.lineWidth = 0.7;
-      ctx.stroke(path);
-      ctx.restore();
-    }
-    {
-      // An inflated look without per-pixel normals: a rim band on the side away from the key light,
-      // a soft key highlight that rides with the deformed outline, and a core shadow toward the
-      // contact. All three follow the body's actual bounds, so they squash with it.
-      const light = softLight[theme] || softLight.noon;
-      let minX = Infinity,
-        minY = Infinity,
-        maxX = -Infinity,
-        maxY = -Infinity;
-      for (const [px, py] of points) {
-        minX = Math.min(minX, px);
-        maxX = Math.max(maxX, px);
-        minY = Math.min(minY, py);
-        maxY = Math.max(maxY, py);
-      }
-      const w = maxX - minX,
-        h = maxY - minY;
-      ctx.save();
-      ctx.clip(path);
+    } else {
+      const gradient = ctx.createRadialGradient(-11, -17, 2, 10, 16, 49);
+      // A pencil-drawn ball is lighter where the light falls; chalk keeps the body close to the dark page.
+      const lift = look.colour ? [14, -8] : look.chalk ? [30, 2] : [112, 6];
+      gradient.addColorStop(0, look.rgba(color.map((v, i) => clamp(v + lift[0] + emotion[i], 0, 255))));
+      gradient.addColorStop(1, look.rgba(color.map((v, i) => clamp(v + lift[1] + emotion[i] * 0.35, 0, 255))));
+      ctx.fillStyle = gradient;
+      ctx.fill(path);
       if (look.colour) {
-        const rim = ctx.createLinearGradient(minX, minY, maxX, maxY);
-        rim.addColorStop(0, "rgba(0,0,0,0)");
-        rim.addColorStop(0.55, "rgba(0,0,0,0)");
-        rim.addColorStop(1, look.rgba(light.rim, light.rimAlpha));
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 7;
+        ctx.strokeStyle = theme === "evening" ? look.rgba([164, 162, 181]) : look.rgba([0, 0, 0], 0.16);
+        ctx.lineWidth = theme === "evening" ? 1.4 : 0.7;
         ctx.stroke(path);
       }
-      const keyX = minX + w * 0.32,
-        keyY = minY + h * 0.26;
-      const key = ctx.createRadialGradient(keyX, keyY, 0.5, keyX, keyY, w * 0.32);
-      key.addColorStop(0, look.rgba(light.key, look.colour ? light.keyAlpha : look.chalk ? 0.1 : 0.26));
-      key.addColorStop(1, look.rgba(light.key, 0));
-      ctx.fillStyle = key;
-      ctx.fillRect(minX, minY, w, h);
-      const core = ctx.createRadialGradient(minX + w * 0.55, maxY + h * 0.18, h * 0.2, minX + w * 0.55, maxY, h * 0.75);
-      core.addColorStop(0, look.rgba([0, 0, 0], 0.22));
-      core.addColorStop(1, look.rgba([0, 0, 0], 0));
-      ctx.fillStyle = core;
-      ctx.fillRect(minX, minY, w, h);
-      ctx.restore();
-    }
-    ctx.save();
-    ctx.clip(path);
-    if (pageLight) ctx.rotate(spin);
-    if (texture.watermelon > 0.01) {
-      ctx.globalAlpha = texture.watermelon;
-      ctx.strokeStyle = look.rgba([187, 207, 120], 0.55);
-      ctx.lineWidth = 3.2;
-      for (let x = -30; x <= 30; x += 11) {
+      if (look.hatch) {
+        // Hatching that follows the form: arcs around the shadow side by day; by night the chalk
+        // marks the lit side instead.
+        ctx.save();
+        ctx.clip(path);
+        // The strokes lean a little into a roll without carrying the shadow around the body.
+        if (pageLight) ctx.rotate(0.17 * s);
+        const day = !look.chalk;
+        const [ox, oy] = day ? [-13, -15] : [14, 16];
+        const fade = ctx.createLinearGradient(-ox * 2.4, -oy * 2.4, ox * 1.2, oy * 1.2);
+        fade.addColorStop(0, look.rgba(look.line, day ? 0.95 : 0.5));
+        fade.addColorStop(0.5, look.rgba(look.line, day ? 0.55 : 0.12));
+        fade.addColorStop(1, look.rgba(look.line, 0));
+        ctx.strokeStyle = fade;
+        ctx.lineWidth = day ? 0.9 : 0.75;
+        // A hand never draws them evenly: spacing and length wander a little, the same way every frame.
+        for (let r = 22, i = 0; r < 64; r += (day ? 2.5 : 3.1) + (i % 3) * 0.55, i++) {
+          const start = ((i * 0.37) % 0.42) - 0.2,
+            end = Math.PI * (0.62 + ((i * 0.23) % 0.14));
+          ctx.beginPath();
+          ctx.arc(ox, oy, r, day ? start : Math.PI + start, day ? end : Math.PI + end);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (look.doubled) {
+        // A slightly doubled pencil outline: a firm line and a lighter second pass beside it.
+        ctx.strokeStyle = look.rgba(look.line, 0.9);
+        ctx.lineWidth = 1.15;
+        ctx.stroke(path);
+        ctx.save();
+        ctx.translate(0.9, -0.7);
+        ctx.rotate(0.012);
+        ctx.strokeStyle = look.rgba(look.line, 0.42);
+        ctx.lineWidth = 0.7;
+        ctx.stroke(path);
+        ctx.restore();
+      }
+      {
+        // An inflated look without per-pixel normals: a rim band on the side away from the key light,
+        // a soft key highlight that rides with the deformed outline, and a core shadow toward the
+        // contact. All three follow the body's actual bounds, so they squash with it.
+        const light = softLight[theme] || softLight.noon;
+        let minX = Infinity,
+          minY = Infinity,
+          maxX = -Infinity,
+          maxY = -Infinity;
+        for (const [px, py] of points) {
+          minX = Math.min(minX, px);
+          maxX = Math.max(maxX, px);
+          minY = Math.min(minY, py);
+          maxY = Math.max(maxY, py);
+        }
+        const w = maxX - minX,
+          h = maxY - minY;
+        ctx.save();
+        ctx.clip(path);
+        if (look.colour) {
+          const rim = ctx.createLinearGradient(minX, minY, maxX, maxY);
+          rim.addColorStop(0, "rgba(0,0,0,0)");
+          rim.addColorStop(0.55, "rgba(0,0,0,0)");
+          rim.addColorStop(1, look.rgba(light.rim, light.rimAlpha));
+          ctx.strokeStyle = rim;
+          ctx.lineWidth = 7;
+          ctx.stroke(path);
+        }
+        const keyX = minX + w * 0.32,
+          keyY = minY + h * 0.26;
+        const key = ctx.createRadialGradient(keyX, keyY, 0.5, keyX, keyY, w * 0.32);
+        key.addColorStop(0, look.rgba(light.key, look.colour ? light.keyAlpha : look.chalk ? 0.1 : 0.26));
+        key.addColorStop(1, look.rgba(light.key, 0));
+        ctx.fillStyle = key;
+        ctx.fillRect(minX, minY, w, h);
+        const core = ctx.createRadialGradient(minX + w * 0.55, maxY + h * 0.18, h * 0.2, minX + w * 0.55, maxY, h * 0.75);
+        core.addColorStop(0, look.rgba([0, 0, 0], 0.22));
+        core.addColorStop(1, look.rgba([0, 0, 0], 0));
+        ctx.fillStyle = core;
+        ctx.fillRect(minX, minY, w, h);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.clip(path);
+      if (pageLight) ctx.rotate(spin);
+      if (texture.watermelon > 0.01) {
+        ctx.globalAlpha = texture.watermelon;
+        ctx.strokeStyle = look.rgba([187, 207, 120], 0.55);
+        ctx.lineWidth = 3.2;
+        for (let x = -30; x <= 30; x += 11) {
+          ctx.beginPath();
+          ctx.moveTo(x, -32);
+          ctx.bezierCurveTo(x + 9, -12, x - 8, 10, x + 2, 33);
+          ctx.stroke();
+        }
+      }
+      if (texture.peach > 0.01) {
+        ctx.globalAlpha = texture.peach;
+        const blush = ctx.createRadialGradient(17, 0, 2, 11, 0, 35);
+        blush.addColorStop(0, look.rgba([221, 78, 97], 0.7));
+        blush.addColorStop(1, look.rgba([255, 204, 130], 0));
+        ctx.fillStyle = blush;
+        ctx.fillRect(-40, -40, 80, 80);
+        const velvet = ctx.createRadialGradient(-15, -12, 1, -8, -8, 27);
+        velvet.addColorStop(0, look.rgba([255, 229, 160], 0.32));
+        velvet.addColorStop(1, look.rgba([255, 229, 160], 0));
+        ctx.fillStyle = velvet;
+        ctx.fillRect(-40, -40, 80, 80);
+      }
+      if (texture.apple + texture.peach > 0.01) {
+        ctx.globalAlpha = Math.min(1, texture.apple + texture.peach);
+        // Deterministic static stipple: skin/fuzz, no animated noise texture.
+        for (let i = 0; i < 110; i++) {
+          const x = ((i * 37) % 61) - 30,
+            y = ((i * 53) % 59) - 29;
+          ctx.fillStyle = look.rgba([255, 239, 214], form === "peach" ? 0.2 : 0.14);
+          ctx.fillRect(x, y, 0.8, 0.8);
+        }
+      }
+      if (texture.peach > 0.01) {
+        ctx.globalAlpha = texture.peach;
+        ctx.strokeStyle = look.rgba([173, 75, 76], 0.52);
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(x, -32);
-        ctx.bezierCurveTo(x + 9, -12, x - 8, 10, x + 2, 33);
+        ctx.moveTo(0, -21);
+        ctx.bezierCurveTo(-6, -10, 9, 11, 0, 28);
         ctx.stroke();
       }
+      ctx.restore();
     }
-    if (texture.peach > 0.01) {
-      ctx.globalAlpha = texture.peach;
-      const blush = ctx.createRadialGradient(17, 0, 2, 11, 0, 35);
-      blush.addColorStop(0, look.rgba([221, 78, 97], 0.7));
-      blush.addColorStop(1, look.rgba([255, 204, 130], 0));
-      ctx.fillStyle = blush;
-      ctx.fillRect(-40, -40, 80, 80);
-      const velvet = ctx.createRadialGradient(-15, -12, 1, -8, -8, 27);
-      velvet.addColorStop(0, look.rgba([255, 229, 160], 0.32));
-      velvet.addColorStop(1, look.rgba([255, 229, 160], 0));
-      ctx.fillStyle = velvet;
-      ctx.fillRect(-40, -40, 80, 80);
-    }
-    if (texture.apple + texture.peach > 0.01) {
-      ctx.globalAlpha = Math.min(1, texture.apple + texture.peach);
-      // Deterministic static stipple: skin/fuzz, no animated noise texture.
-      for (let i = 0; i < 110; i++) {
-        const x = ((i * 37) % 61) - 30,
-          y = ((i * 53) % 59) - 29;
-        ctx.fillStyle = look.rgba([255, 239, 214], form === "peach" ? 0.2 : 0.14);
-        ctx.fillRect(x, y, 0.8, 0.8);
-      }
-    }
-    if (texture.peach > 0.01) {
-      ctx.globalAlpha = texture.peach;
-      ctx.strokeStyle = look.rgba([173, 75, 76], 0.52);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, -21);
-      ctx.bezierCurveTo(-6, -10, 9, 11, 0, 28);
-      ctx.stroke();
-    }
-    ctx.restore();
     if (pageLight) ctx.rotate(spin);
     if (texture.apple + texture.peach > 0.01) {
       ctx.globalAlpha = Math.min(1, texture.apple + texture.peach);
-      ctx.strokeStyle = look.rgba([111, 80, 50]);
+      ctx.strokeStyle = look.rgba(look.ink || [111, 80, 50]);
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -353,7 +410,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
       ctx.moveTo(0, -24);
       ctx.quadraticCurveTo(-2, -29, 1, -33);
       ctx.stroke();
-      ctx.fillStyle = look.rgba([102, 132, 81]);
+      ctx.fillStyle = look.rgba(look.ink || [102, 132, 81]);
       ctx.beginPath();
       ctx.moveTo(0, -28);
       ctx.quadraticCurveTo(4, -39, 13, -33);
@@ -366,8 +423,13 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     ctx.translate(shell.x * 0.65, shell.y * 0.65);
     const gx = clamp(glance[0], -1, 1) * 4,
       gy = clamp(glance[1], -1, 1) * 3;
-    const face =
-      color[0] * 0.21 + color[1] * 0.72 + color[2] * 0.07 > 150 ? look.rgba([59, 41, 48]) : look.colour ? "#fffaf1" : look.rgba(look.paper);
+    const face = look.eye
+      ? look.rgba(look.eye)
+      : color[0] * 0.21 + color[1] * 0.72 + color[2] * 0.07 > 150
+        ? look.rgba([59, 41, 48])
+        : look.colour
+          ? "#fffaf1"
+          : look.rgba(look.paper);
     ctx.strokeStyle = ctx.fillStyle = face;
     ctx.lineWidth = 2.6;
     ctx.lineCap = "round";
@@ -378,7 +440,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
       arch: mood === "giggle" || hug || effort > 0.6 ? 1 : 0,
     };
     // A holding duh blinks slowly; elsewhere the eyes stay quick.
-    const faceBlend = still ? 1 : 1 - Math.exp(-(slowBlink ? 13 : 20) * dt);
+    const faceBlend = still ? 1 : 1 - Math.exp(-(slowBlink ? 13 : 20) * expressionStep);
     for (const key of Object.keys(expression)) expression[key] += (targets[key] - expression[key]) * faceBlend;
     expressionActive = Object.keys(expression).some((key) => Math.abs(targets[key] - expression[key]) > 0.005);
     for (const x of [-7, 7]) {
@@ -418,11 +480,11 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
         ...limbStyle,
         only: (limb) => limb.kind === "arm",
         // Over the body an arm in the body's own colour would vanish: a soft pale rim keeps it.
-        rim: (a) => look.rgba(theme === "evening" ? [40, 38, 52] : [246, 242, 236], a * 0.5),
+        rim: (a) => look.rgba(look.eye || (theme === "evening" ? [40, 38, 52] : [246, 242, 236]), look.ink ? a : a * 0.5),
       });
     // The old drawn hug strokes stand in only while the real arms are tucked away.
     if ((hug || effort > 0) && !(limbs && limbs.shown > 0.3)) {
-      ctx.strokeStyle = look.rgba(theme === "evening" ? [183, 178, 227] : [89, 105, 116]);
+      ctx.strokeStyle = look.rgba(look.ink || (theme === "evening" ? [183, 178, 227] : [89, 105, 116]));
       ctx.lineWidth = 1.5;
       ctx.lineCap = "round";
       const distance = Math.hypot(...glance) || 1,
@@ -447,7 +509,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     change,
     pet,
     draw,
-    active: () => morphing || body.active() || expressionActive || emotionActive,
+    active: () => Boolean(heatX || heatY) || morphing || body.active() || expressionActive || emotionActive,
     form: () => form,
     contact: () => ({ ...contact }),
     evidence: () => ({ ...body.evidence(), contact: { ...contact }, emotion: [...emotion] }),

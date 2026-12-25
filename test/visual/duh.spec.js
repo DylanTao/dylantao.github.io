@@ -2537,3 +2537,91 @@ test("duh: an invitation to the stage is a trip, with a slide in reduced motion"
     expect(errors).toEqual([]);
   }
 });
+
+test("duh: seven page looks keep distinct bodies, and leave no motion marks in reduced motion", async ({ page }) => {
+  const errors = await open(page, "/projects/p/", true);
+  const results = await page.evaluate(async () => {
+    const folder = new URL("../../assets/js/companion/", location.href);
+    const { createDuhPortrait } = await import(new URL("duh-portrait.mjs", folder).href);
+    const { duhLook } = await import(new URL("duh-looks.mjs", folder).href);
+    const canvas = document.createElement("canvas");
+    const portrait = createDuhPortrait(canvas);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const scale = canvas.width / 128;
+    const pixel = (x, y) => Array.from(ctx.getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1).data);
+    const stamp = () => canvas.toDataURL();
+    const ids = ["realistic", "cosmic", "field-guide", "pencil", "paint", "thermal", "silkscreen"];
+    const distinct = [];
+    for (const theme of ["noon", "evening"]) {
+      const bodies = new Set();
+      for (const id of ids) {
+        const look = duhLook(id, theme);
+        portrait.draw({ theme, look, still: true });
+        bodies.add(stamp());
+      }
+      distinct.push(bodies.size);
+    }
+    const silk = duhLook("silkscreen");
+    portrait.draw({ look: silk, still: true });
+    const print = [pixel(64, 63), pixel(57, 60), pixel(64, 46)];
+    const heat = duhLook("thermal");
+    portrait.draw({ look: heat, still: true });
+    const core = pixel(64, 63),
+      edge = pixel(64, 84);
+    for (let i = 0; i < 10; i++) portrait.draw({ look: heat, velocity: [480, 0] });
+    const warm = pixel(25, 63)[3];
+    for (let i = 0; i < 45; i++) portrait.draw({ look: heat });
+    const cold = pixel(25, 63)[3];
+    portrait.draw({ look: heat, velocity: [480, 0], still: true });
+    const quiet = pixel(25, 63)[3];
+    const brush = duhLook("paint");
+    portrait.draw({ look: brush, still: true });
+    const first = stamp();
+    portrait.draw({ look: brush, held: true });
+    portrait.draw({ look: brush });
+    portrait.draw({ look: brush, still: true });
+    const second = stamp();
+    portrait.draw({ look: brush, still: true });
+    const brushSettled = second === stamp() && first !== second;
+    const cel = duhLook("cosmic");
+    const frames = [];
+    for (let i = 0; i < 60; i++) {
+      portrait.draw({ look: cel, rolling: true, turn: i * 0.05, velocity: [400, 0], dt: 1 / 60 });
+      frames.push(stamp());
+    }
+    const speedLine = pixel(26, 63)[3];
+    portrait.draw({ look: cel, rolling: true, velocity: [400, 0], still: true });
+    return {
+      distinct,
+      print,
+      hot: core[1] > edge[1] + 80,
+      warm,
+      cold,
+      quiet,
+      brushSettled,
+      steps: new Set(frames).size,
+      speedLine,
+      quietLine: pixel(26, 63)[3],
+    };
+  });
+  expect(results.distinct).toEqual([7, 7]);
+  expect(results.print).toEqual([
+    [29, 43, 54, 255],
+    [243, 238, 227, 255],
+    [29, 43, 54, 255],
+  ]);
+  expect(results.hot).toBe(true);
+  expect(results.warm).toBeGreaterThan(40);
+  expect(results.cold).toBe(0);
+  expect(results.quiet).toBe(0);
+  expect(results.brushSettled).toBe(true);
+  expect(results.steps).toBe(12);
+  expect(results.speedLine).toBeGreaterThan(100);
+  expect(results.quietLine).toBe(0);
+  for (const look of ["silkscreen", "field-guide", "paint", "cosmic", "thermal", "realistic"]) {
+    await page.evaluate((look) => (document.documentElement.dataset.artStyle = look), look);
+    await expect.poll(() => evidence(page).then((e) => e.look)).toBe(look);
+    expect(await page.locator(".duh-shadow").evaluate((el) => el.hidden)).toBe(["silkscreen", "cosmic"].includes(look));
+  }
+  expect(errors).toEqual([]);
+});

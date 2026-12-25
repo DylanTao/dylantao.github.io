@@ -175,7 +175,7 @@ test("look table: pencil has no colour in any form, by day or by night; realisti
   const real = duhLook("realistic", "noon");
   assert.equal(real.rgba([168, 44, 49]), "rgb(168,44,49)");
   // Looks without an entry fall back to the first.
-  assert.equal(duhLook("thermal").id, Object.keys(DUH_LOOKS)[0]);
+  assert.equal(duhLook("future-look").id, Object.keys(DUH_LOOKS)[0]);
   assert.equal(duhLook(undefined).id, "realistic");
 });
 
@@ -233,4 +233,22 @@ test("gait: standing still, a foot left ahead of its place steps back and the fe
   assert.ok(pose.idle, `still stepping after 3 s: ${JSON.stringify(pose.feet.map((f) => f.x))}`);
   assert.ok(landings <= 3, `${landings} steps to stand still`);
   for (const f of pose.feet) assert.ok(Math.abs(f.x - (body + f.side * DUH_LIMB.hip[0])) < 1.5, `foot ${f.side} off its place at ${f.x}`);
+});
+
+test("all seven page looks have their own drawing, with paper and ink reversed at night", () => {
+  const ids = ["realistic", "pencil", "cosmic", "field-guide", "paint", "thermal", "silkscreen"];
+  assert.equal(new Set(ids.map((id) => duhLook(id).shading)).size, 7);
+  for (const id of ids)
+    for (const mode of ["noon", "evening"]) {
+      const look = duhLook(id, mode);
+      assert.equal(look.id, id);
+      if (id === "realistic" || id === "pencil") continue;
+      assert.equal(look.ink.length, 3);
+      assert.equal(look.eye.length, 3);
+    }
+  const byDay = duhLook("silkscreen"),
+    byNight = duhLook("silkscreen", "evening");
+  assert.deepEqual(byDay.eye, byNight.ink);
+  assert.equal(byDay.shadow, false);
+  assert.equal(byNight.shadow, false);
 });

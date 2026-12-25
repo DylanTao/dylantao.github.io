@@ -314,6 +314,7 @@ function start() {
   function applyLook() {
     look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
     obey(life.setLook(root.dataset.artStyle));
+    shadow.hidden = look.shadow === false;
     shadow.style.background = look.colour ? "" : `radial-gradient(ellipse, rgb(${look.chalk ? "6,6,6" : "24,24,24"}) 0%, transparent 70%)`;
   }
   const holdOffset = (h) => (h.edge.fixed ? { x: 0, y: 0 } : { x: scrollX - h.scrollX, y: scrollY - h.scrollY });
@@ -2269,6 +2270,8 @@ function start() {
       theme: root.dataset.themeMode || "noon",
       blink: s.time < blinkUntil || Boolean(actPose?.blink),
       turn: pose.turn,
+      rolling: outing?.kind === "roll" || outing?.trip?.style === "roll",
+      performing: Boolean(actPose),
       prop: propAt(actPose?.prop),
       front: pose.front,
       still: still(),
