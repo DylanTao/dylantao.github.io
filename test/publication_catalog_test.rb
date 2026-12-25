@@ -1,0 +1,96 @@
+# Run with bundle exec ruby test/publication_catalog_test.rb.
+require "fileutils"
+require "jekyll"
+require "minitest/autorun"
+require "nokogiri"
+require "tmpdir"
+require_relative "../_plugins/publication_catalog"
+
+class PublicationCatalogTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+  LOCAL = %w[designweaver what-happened-and-why].freeze
+  EXTERNAL = %w[hotspot physion physion-plus-plus].freeze
+
+  # Exercise Jekyll's real collection URLs, generated destinations and the site's
+  # bibliography without needing a full build, external plugins or network access.
+  def with_catalog(baseurl)
+    Dir.mktmpdir do |source|
+      %w[_bibliography _data _projects _includes _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
+      files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid]
+      files += (LOCAL + %w[hotspot physion]).map { |slug| "_projects/#{slug}.md" }
+      files.each { |file| FileUtils.cp(File.join(ROOT, file), File.join(source, file)) }
+      %w[page publication].each do |layout|
+        File.write(File.join(source, "_layouts/#{layout}.html"), "---\n---\n<head>{% include metadata.liquid %}</head>")
+      end
+      site = Jekyll::Site.new(Jekyll.configuration(
+        "source" => source,
+        "destination" => File.join(source, "_site"),
+        "url" => "https://dylantao.github.io",
+        "baseurl" => baseurl,
+        "serve_og_meta" => true,
+        "serve_schema_org" => true,
+        "permalink" => "/blog/:year/:title/",
+        "safe" => true,
+        "quiet" => true,
+        "collections" => { "projects" => { "output" => true } },
+      ))
+      site.read
+      site.collections.fetch("projects").docs.each { |doc| doc.content = "" }
+      SiruiPublicationCatalog::Generator.new.generate(site)
+      site.render
+      site.write
+      yield site
+    end
+  end
+
+  def test_local_papers_and_external_notes_at_root_and_under_a_prefix
+    ["", "/al-folio"].each do |baseurl|
+      with_catalog(baseurl) do |site|
+        catalog = site.data.fetch("publication_catalog")
+        pages = site.pages.to_h { |page| [page.url, page] }
+        assert_equal EXTERNAL.sort, pages.values.filter_map { |page| page.data.dig("publication", "slug") }.sort
+        assert_equal 5, JSON.parse(pages.fetch("/ai/publications.json").content).fetch("papers").size
+        catalog.fetch("papers").each do |paper|
+          slug = paper.fetch("slug")
+          local = LOCAL.include?(slug)
+          note = pages.fetch("/publications/#{slug}/")
+          path = local ? "/projects/#{slug}/" : "/publications/#{slug}/"
+          canonical = "https://dylantao.github.io#{baseurl}#{path}"
+          assert_equal canonical, paper.dig("links", "citation_page")
+          assert_equal "#{baseurl}#{path}", paper.dig("links", "citation_page_path")
+          assert_equal "#{canonical}#scholarly-article", catalog.dig("schema_org", "articles_by_key", paper.fetch("key"), "@id")
+          md = pages.fetch("/ai/papers/#{slug}.md").content
+          assert_includes md, "- Canonical citation page: #{canonical}"
+          assert_includes md, "- Publications JSON: https://dylantao.github.io#{baseurl}/ai/publications.json"
+          assert_equal paper.dig("citation", "bibtex"), pages.fetch("/ai/papers/#{slug}.bib").content.chomp
+          assert_equal paper.dig("citation", "ris"), pages.fetch("/ai/papers/#{slug}.ris").content.chomp
+          article = local ? site.collections.fetch("projects").docs.find { |doc| doc.url == path } : note
+          assert_equal paper, article.data["publication"]
+          assert_equal paper.fetch("authors").map { |author| author.fetch("bibtex_name") }, article.data["citation_authors"]
+          assert_equal paper.dig("links", "pdf"), article.data["citation_pdf_url"]
+          head = Nokogiri::HTML(File.read(article.destination(site.dest)))
+          assert_equal [canonical], head.css("link[rel=canonical]").map { |element| element["href"] }
+          assert_equal [canonical], head.css('meta[property="og:url"]').map { |element| element["content"] }
+          assert_equal article.data["citation_authors"], head.css('meta[name="citation_author"]').map { |element| element["content"] }
+          schemas = head.css('script[type="application/ld+json"]').map { |element| JSON.parse(element.text) }
+          records = schemas.flat_map { |schema| schema.fetch("@graph", [schema]) }
+                           .select { |item| %w[ScholarlyArticle CreativeWork].include?(item["@type"]) }
+          assert_equal ["ScholarlyArticle"], records.map { |item| item.fetch("@type") }
+          assert_equal canonical, records.first["url"]
+          next unless local
+
+          assert_equal "page", article.data["layout"]
+          assert_match %r{^\d{4}/\d{2}/\d{2}$}, article.data["citation_publication_date"]
+          assert_equal false, note.data["sitemap"]
+          assert_equal false, note.data["search"]
+          assert_nil note.data["layout"]
+          assert_equal File.join(site.dest, "publications", slug, "index.html"), note.destination(site.dest)
+          alias_page = Nokogiri::HTML(File.read(note.destination(site.dest)))
+          assert_equal canonical, alias_page.at_css("link[rel=canonical]")["href"]
+          assert_equal "#{baseurl}#{path}", alias_page.at_css("a")["href"]
+          assert_equal "0; url=#{baseurl}#{path}", alias_page.at_css('noscript meta[http-equiv="refresh"]')["content"]
+        end
+      end
+    end
+  end
+end

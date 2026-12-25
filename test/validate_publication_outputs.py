@@ -26,6 +26,13 @@ EXPECTED_AUTHOR_COUNTS = {
     "physion": 15,
 }
 
+# These two project pages also serve as the scholarly record. The other
+# projects link off-site, so their local paper notes stay under /publications/.
+LOCAL_PAPERS = {
+    "designweaver": ("2025/04/26", "2294", "1298"),
+    "what-happened-and-why": ("2026/04/15", "1376", "590"),
+}
+
 EXPECTED_PROJECT_SLUGS = {
     "build-rhythm",
     "context-aware-encoding",
@@ -224,6 +231,7 @@ def validate_discovery_outputs(site_dir: Path, *, source_dir: Path | None = None
     source_dir = source_dir or Path(__file__).resolve().parents[1]
     publications = json.loads(read(site_dir / "ai" / "publications.json"))
     profile_url = publications["canonical_profile"]
+    paper_urls = {paper["links"]["citation_page"] for paper in publications.get("papers", [])}
     ai_path = site_dir / "ai" / "index.html"
     _, ai = parse_html(ai_path)
     projects = json.loads(read(site_dir / "ai" / "projects.json"))["projects"]
@@ -285,7 +293,14 @@ def validate_discovery_outputs(site_dir: Path, *, source_dir: Path | None = None
             raise AssertionError(f"{label} is not an actual writing entry and must not claim BlogPosting")
 
         creative_nodes = [node for node in nodes if has_schema_type(node, "CreativeWork")]
-        if path in expected_projects:
+        if path in expected_projects and expected_projects[path]["human_url"] in paper_urls:
+            project = expected_projects[path]
+            scholarly = [node for node in nodes if has_schema_type(node, "ScholarlyArticle")]
+            if project["category"] != "research" or len(scholarly) != 1 or creative_nodes:
+                raise AssertionError(f"{label} must be a research project with exactly one ScholarlyArticle and no duplicate CreativeWork")
+            if signals.canonical_urls != [project["human_url"]] or scholarly[0].get("url") != project["human_url"]:
+                raise AssertionError(f"{label} ScholarlyArticle URL must match its project catalog entry")
+        elif path in expected_projects:
             project = expected_projects[path]
             if len(creative_nodes) != 1:
                 raise AssertionError(f"{label} must have exactly one CreativeWork for its project catalog entry")
@@ -449,15 +464,29 @@ def validate(site_dir: Path) -> None:
     if len(articles) != 5 or len(item_lists) != 1 or item_lists[0].get("numberOfItems") != 5:
         raise AssertionError("publication JSON-LD must contain one five-item list and five ScholarlyArticle nodes")
 
+    profile = publications_json["canonical_profile"]
     for paper in papers:
         slug = paper["slug"]
-        citation_page_text, citation_page_signals = parse_html(site_dir / "publications" / slug / "index.html")
+        section = "projects" if slug in LOCAL_PAPERS else "publications"
+        canonical = urljoin(profile, f"{section}/{slug}/")
+        if paper["links"]["citation_page"] != canonical or paper["links"]["citation_page_path"] != urlsplit(canonical).path:
+            raise AssertionError(f"{slug} paper links must resolve to {canonical}")
+        citation_page_text, citation_page_signals = parse_html(site_dir / section / slug / "index.html")
         if citation_page_signals.citation_authors != EXPECTED_AUTHOR_COUNTS[slug]:
             raise AssertionError(f"{slug} citation_author count drifted")
-        if citation_page_signals.canonical_links != 1:
-            raise AssertionError(f"{slug} must render exactly one canonical link")
-        if not any(json.loads(script).get("@type") == "ScholarlyArticle" for script in citation_page_signals.json_ld if script):
-            raise AssertionError(f"{slug} is missing ScholarlyArticle JSON-LD")
+        if citation_page_signals.canonical_urls != [canonical] or citation_page_signals.meta.get("og:url") != [canonical]:
+            raise AssertionError(f"{slug} must render one canonical URL shared by its social card")
+        if citation_page_signals.meta.get("citation_author") != [author["bibtex_name"] for author in paper["authors"]]:
+            raise AssertionError(f"{slug} citation authors drifted from the catalog")
+        if citation_page_signals.meta.get("citation_title") != [paper["title"]] or citation_page_signals.meta.get("citation_pdf_url") != [paper["links"]["pdf"]]:
+            raise AssertionError(f"{slug} citation title or PDF URL drifted from the catalog")
+        if slug in LOCAL_PAPERS:
+            date_string, width, height = LOCAL_PAPERS[slug]
+            if citation_page_signals.meta.get("citation_publication_date") != [date_string]:
+                raise AssertionError(f"{slug} must retain its precise publication date")
+            _, alias = parse_html(site_dir / "publications" / slug / "index.html")
+            if alias.canonical_urls != [canonical] or alias.json_ld or alias.citation_authors or not any("noindex" in tag for tag in alias.meta.get("robots", [])):
+                raise AssertionError(f"{slug} old note must be a noindex alias without a second scholarly record")
 
         if paper.get("preview"):
             # Animated previews share a still first-frame poster on social cards.
@@ -470,7 +499,10 @@ def validate(site_dir: Path) -> None:
                 raise AssertionError(f"{slug} Open Graph image URL is not baseurl-safe")
             if citation_page_signals.meta.get("twitter:image") != [expected_image]:
                 raise AssertionError(f"{slug} Twitter image URL is not baseurl-safe")
-            if citation_page_signals.meta.get("og:image:width") or citation_page_signals.meta.get("og:image:height"):
+            if slug in LOCAL_PAPERS:
+                if citation_page_signals.meta.get("og:image:width") != [width] or citation_page_signals.meta.get("og:image:height") != [height]:
+                    raise AssertionError(f"{slug} project image dimensions drifted")
+            elif citation_page_signals.meta.get("og:image:width") or citation_page_signals.meta.get("og:image:height"):
                 raise AssertionError(f"{slug} must not inherit dimensions from the unrelated site-wide Open Graph image")
 
         expected_meta = {
@@ -482,9 +514,15 @@ def validate(site_dir: Path) -> None:
             if citation_page_signals.meta.get(meta_name) != [expected_value]:
                 raise AssertionError(f"{slug} {meta_name} metadata drifted")
 
-        for extension in ("md", "bib", "ris"):
+        alternates = [link.get("href") for link in citation_page_signals.links if "alternate" in (link.get("rel") or "").split()]
+        for extension, raw_key in (("md", "markdown"), ("bib", "bibtex"), ("ris", "ris")):
             raw_text = read(site_dir / "ai" / "papers" / f"{slug}.{extension}")
             assert_public_text(raw_text, f"{slug}.{extension}")
+            raw_url = urljoin(profile, f"ai/papers/{slug}.{extension}")
+            if paper["links"][raw_key] != raw_url or alternates.count(raw_url) != 1:
+                raise AssertionError(f"{slug} missing or duplicate {extension} alternate")
+            if extension == "md" and (f"- Canonical citation page: {canonical}" not in raw_text or f"- Publications JSON: {profile}ai/publications.json" not in raw_text):
+                raise AssertionError(f"{slug} Markdown links must use the canonical paper and publications catalog URLs")
             if re.search(r"<html\b|<!doctype\b", raw_text, flags=re.IGNORECASE):
                 raise AssertionError(f"{slug}.{extension} must remain a raw file")
 
@@ -496,8 +534,15 @@ def validate(site_dir: Path) -> None:
         if slug == "physion" and "VL  - 1" not in ris_text:
             raise AssertionError("Physion RIS is missing its volume")
 
-        article_schemas = [json.loads(script) for script in citation_page_signals.json_ld if script and json.loads(script).get("@type") == "ScholarlyArticle"]
+        article_schemas = [node for node in top_schema_nodes(schema_documents(citation_page_signals, slug)) if has_schema_type(node, "ScholarlyArticle")]
+        if len(article_schemas) != 1:
+            raise AssertionError(f"{slug} must contain exactly one ScholarlyArticle")
         article_schema = article_schemas[0]
+        article_id = f"{canonical}#scholarly-article"
+        if article_schema.get("@id") != article_id or article_schema.get("url") != canonical or article_schema.get("mainEntityOfPage", {}).get("@id") != canonical:
+            raise AssertionError(f"{slug} scholarly identity drifted from its canonical URL")
+        if [article.get("@id") for article in articles].count(article_id) != 1:
+            raise AssertionError(f"{slug} collection graph must identify the same scholarly record exactly once")
         if paper.get("pages") and article_schema.get("pagination") != paper["pages"]:
             raise AssertionError(f"{slug} JSON-LD pagination drifted")
         if paper.get("publisher") and article_schema.get("publisher", {}).get("name") != paper["publisher"]:
@@ -537,7 +582,7 @@ def validate(site_dir: Path) -> None:
     assert_public_text(designweaver_project_html, "DesignWeaver project")
 
     whw_project_html = read(site_dir / "projects" / "what-happened-and-why" / "index.html")
-    if whw_project_html.count("April 15, 2026") < 2 or "February 25, 2026" in whw_project_html:
+    if "April 15, 2026" not in whw_project_html or "February 25, 2026" in whw_project_html:
         raise AssertionError("What Happened and Why must show the April 15, 2026 publication date consistently")
 
     validate_discovery_outputs(site_dir)

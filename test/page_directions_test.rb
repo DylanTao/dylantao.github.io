@@ -45,8 +45,9 @@ class PageDirectionsTest < Minitest::Test
     sheets = {
       "/" => %w[main papers house finishes],
       "/publications/" => %w[main papers finishes],
-      "/publications/designweaver/" => %w[main papers finishes],
-      "/projects/designweaver/" => %w[main papers finishes],
+      "/publications/hotspot/" => %w[main papers finishes],
+      "/projects/designweaver/" => %w[main finishes],
+      "/projects/what-happened-and-why/" => %w[main finishes],
       "/cv/" => %w[main finishes],
       "/blog/" => %w[main finishes],
       "/blog/2026/build-your-portfolio-website/" => %w[main long-post finishes]
@@ -62,14 +63,24 @@ class PageDirectionsTest < Minitest::Test
     end
   end
 
-  def test_citation_guides_link_to_local_project_stories_and_skip_redirects
+  def test_old_paper_addresses_lead_directly_to_one_indexed_project_page
+    routes = @index.xpath("//*[local-name()='loc']").map { |node| URI(node.text).path.delete_prefix(@base) }
     %w[designweaver what-happened-and-why].each do |slug|
-      links = html("/publications/#{slug}/").css(".publication-context-footer a").map { |a| a["href"] }
-      assert_includes links, "#{@base}/projects/#{slug}/"
-      hero = html("/publications/#{slug}/").at_css(".publication-context-hero")
-      assert_equal "#{@base}/projects/#{slug}/", hero.at_css("a.paper-sketch")["href"]
-      assert_equal 1, hero.css("a").count { |a| a["href"].end_with?("/projects/#{slug}/") }
+      legacy = "/publications/#{slug}/"
+      target = "/projects/#{slug}/"
+      assert_equal 1, routes.count(target), slug
+      refute_includes routes, legacy
+      page = html(legacy)
+      assert_equal ["#{@base}#{target}"], page.css("a[href]").map { |a| a["href"] }
+      assert_equal "0; url=#{@base}#{target}", page.at_css('noscript meta[http-equiv="refresh"]')["content"]
+      assert_includes page.at_css('meta[name="robots"]')["content"], "noindex"
+      assert_equal html(target).at_css("link[rel=canonical]")["href"], page.at_css("link[rel=canonical]")["href"]
+      script = page.at_css("script").text
+      %w[location.replace location.search location.hash].each { |part| assert_includes script, part }
     end
+  end
+
+  def test_external_paper_notes_skip_redirect_projects
     %w[physion physion-plus-plus hotspot].each do |slug|
       links = html("/publications/#{slug}/").css(".publication-context-footer a").map { |a| a["href"] }
       refute_includes links, "#{@base}/projects/#{slug}/"

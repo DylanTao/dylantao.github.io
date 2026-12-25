@@ -1,4 +1,5 @@
 require "bibtex"
+require "cgi"
 require "json"
 
 module SiruiPublicationCatalog
@@ -89,6 +90,14 @@ module SiruiPublicationCatalog
     def initialize(site)
       @site = site
       @site_root = "#{site.config.fetch("url", "")}#{site.config.fetch("baseurl", "")}".sub(%r{/+$}, "")
+      # A project which only forwards to a collaborator's site still needs a local paper note.
+      @projects = site.collections.fetch("projects").docs.reject { |doc| doc.data["redirect"] }.to_h do |doc|
+        [absolute_url(doc.url), doc]
+      end
+    end
+
+    def local_project(paper)
+      @projects[paper.dig("links", "citation_page")]
     end
 
     def build
@@ -246,7 +255,8 @@ module SiruiPublicationCatalog
       authors = people(entry, :author)
       editors = people(entry, :editor)
       year = entry[:year].to_s.to_i
-      citation_path = "/publications/#{slug}/"
+      related_project = absolute_url(context.fetch("related_project"))
+      citation_path = @projects[related_project]&.url || "/publications/#{slug}/"
       markdown_path = "/ai/papers/#{slug}.md"
       bibtex_path = "/ai/papers/#{slug}.bib"
       ris_path = "/ai/papers/#{slug}.ris"
@@ -287,7 +297,7 @@ module SiruiPublicationCatalog
         "why_cite" => context.fetch("why_cite"),
         "authorship" => context.fetch("authorship"),
         "topics" => context.fetch("topics"),
-        "related_project" => absolute_url(context.fetch("related_project")),
+        "related_project" => related_project,
         "provenance" => context.fetch("provenance"),
         "links" => compact_hash(
           "citation_page" => absolute_url(citation_path),
@@ -426,7 +436,7 @@ module SiruiPublicationCatalog
           paper.dig("links", "arxiv"),
           paper.dig("links", "website"),
           paper.dig("links", "source_url"),
-        ].compact.uniq,
+        ].compact.uniq - [paper.dig("links", "citation_page")],
         "encoding" => paper.dig("links", "pdf") && {
           "@type" => "MediaObject",
           "contentUrl" => paper.dig("links", "pdf"),
@@ -520,13 +530,22 @@ module SiruiPublicationCatalog
     priority :highest
 
     def generate(site)
-      catalog = Builder.new(site).build
+      builder = Builder.new(site)
+      catalog = builder.build
       site.data["publication_catalog"] = catalog
 
       catalog.fetch("papers").each do |paper|
-        add_publication_page(site, paper)
+        if (project = builder.local_project(paper))
+          if project.data["publication"]
+            raise CatalogError, "multiple papers claim #{project.url}"
+          end
+          project.data.merge!(publication_metadata(paper, project.data["citation_publication_date"]))
+          add_legacy_redirect(site, paper)
+        else
+          add_publication_page(site, paper)
+        end
         slug = paper.fetch("slug")
-        add_raw_page(site, "/ai/papers/#{slug}.md", markdown_for(paper))
+        add_raw_page(site, "/ai/papers/#{slug}.md", markdown_for(paper, catalog.fetch("canonical_profile")))
         add_raw_page(site, "/ai/papers/#{slug}.bib", "#{paper.dig("citation", "bibtex")}\n")
         add_raw_page(site, "/ai/papers/#{slug}.ris", "#{paper.dig("citation", "ris")}\n")
       end
@@ -539,13 +558,67 @@ module SiruiPublicationCatalog
 
     private
 
+    def publication_metadata(paper, date = nil)
+      {
+        "publication" => paper,
+        "citation_title" => paper.fetch("title"),
+        "citation_authors" => paper.fetch("authors").map { |author| author.fetch("bibtex_name") },
+        "citation_publication_date" => date || paper.fetch("year").to_s,
+        "citation_conference_title" => paper.fetch("venue"),
+        "citation_firstpage" => paper["page_start"],
+        "citation_lastpage" => paper["page_end"],
+        "citation_volume" => paper["volume"],
+        "citation_publisher" => paper["publisher"],
+        "citation_isbn" => paper["isbn"],
+        "citation_pdf_url" => paper.dig("links", "pdf"),
+        "doi" => paper["doi"],
+        "og_image" => paper["preview"] && "/assets/img/publication_preview/#{social_preview(paper.fetch("preview"))}",
+      }
+    end
+
+    # Match _pages/legacy-pip.html. The general redirect layout waits three seconds
+    # and emits page metadata for its own URL. These old addresses are aliases only.
+    def add_legacy_redirect(site, paper)
+      destination = CGI.escapeHTML(paper.dig("links", "citation_page_path"))
+      canonical = CGI.escapeHTML(paper.dig("links", "citation_page"))
+      title = CGI.escapeHTML(paper.fetch("title"))
+      html = <<~HTML
+        <!doctype html>
+        <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="robots" content="noindex, follow">
+            <link rel="canonical" href="#{canonical}">
+            <noscript><meta http-equiv="refresh" content="0; url=#{destination}"></noscript>
+            <title>#{title}</title>
+          </head>
+          <body>
+            <p><a href="#{destination}">#{title}</a></p>
+            <script>window.location.replace(document.querySelector("a").href + window.location.search + window.location.hash);</script>
+          </body>
+        </html>
+      HTML
+      directory = "publications/#{paper.fetch("slug")}"
+      site.pages << GeneratedPage.new(
+        site, directory, "index.html",
+        {
+          "layout" => nil,
+          "permalink" => "/#{directory}/",
+          "render_with_liquid" => false,
+          "sitemap" => false,
+          "search" => false,
+        },
+        html,
+      )
+    end
+
     def add_publication_page(site, paper)
       path = "/publications/#{paper.fetch("slug")}/"
       page = GeneratedPage.new(
         site,
         "publications/#{paper.fetch("slug")}",
         "index.html",
-        {
+        publication_metadata(paper).merge(
           "layout" => "publication",
           "permalink" => path,
           "title" => paper.fetch("title"),
@@ -553,21 +626,8 @@ module SiruiPublicationCatalog
           "hide_title" => true,
           "panel_wide" => true,
           "keywords" => paper.fetch("topics").join(", "),
-          "publication" => paper,
-          "citation_title" => paper.fetch("title"),
-          "citation_authors" => paper.fetch("authors").map { |author| author.fetch("bibtex_name") },
-          "citation_publication_date" => paper.fetch("year").to_s,
-          "citation_conference_title" => paper.fetch("venue"),
-          "citation_firstpage" => paper["page_start"],
-          "citation_lastpage" => paper["page_end"],
-          "citation_volume" => paper["volume"],
-          "citation_publisher" => paper["publisher"],
-          "citation_isbn" => paper["isbn"],
-          "citation_pdf_url" => paper.dig("links", "pdf"),
-          "doi" => paper["doi"],
-          "og_image" => paper["preview"] && "/assets/img/publication_preview/#{social_preview(paper.fetch("preview"))}",
           "sitemap" => true,
-        },
+        ),
       )
       site.pages << page
     end
@@ -596,7 +656,7 @@ module SiruiPublicationCatalog
       site.pages << page
     end
 
-    def markdown_for(paper)
+    def markdown_for(paper, profile)
       lines = [
         "# #{paper.fetch("title")}",
         "",
@@ -613,7 +673,8 @@ module SiruiPublicationCatalog
       lines << "- DOI: #{paper.dig("links", "doi")}" if paper.dig("links", "doi")
       lines << "- arXiv: #{paper.dig("links", "arxiv")}" if paper.dig("links", "arxiv")
       lines << "- PDF: #{paper.dig("links", "pdf")}" if paper.dig("links", "pdf")
-      lines << "- Project or paper site: #{paper.dig("links", "website")}" if paper.dig("links", "website")
+      website = paper.dig("links", "website")
+      lines << "- Project or paper site: #{website}" if website && website != paper.dig("links", "citation_page")
       lines.concat(
         [
           "",
@@ -651,7 +712,7 @@ module SiruiPublicationCatalog
           "",
           "- BibTeX: #{paper.dig("links", "bibtex")}",
           "- RIS: #{paper.dig("links", "ris")}",
-          "- Publications JSON: #{paper.dig("links", "citation_page").sub(%r{/publications/[^/]+/\z}, "/ai/publications.json")}",
+          "- Publications JSON: #{profile}ai/publications.json",
           "",
           "## Provenance",
           "",
