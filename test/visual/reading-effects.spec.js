@@ -2,6 +2,42 @@ const { test, expect } = require("@playwright/test");
 const { preparePage, collectRuntimeErrors, screenshotDiffRatio } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 
+test("blog: changing the audience switches the drawing and opening together without moving the essay", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.goto(publicRouteUrl("/blog/2026/science-communication-is-kindness/"), { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready);
+  const exercise = page.getByRole("group", { name: "Who’s listening?" });
+  const designer = exercise.getByRole("radio", { name: "A designer" });
+  const team = exercise.getByRole("radio", { name: "The tool’s developers" });
+  const drawing = exercise.locator(".talk-mugs");
+  const log = exercise.locator(".talk-log");
+  const source = page.locator("#markdown-content").getByRole("link", { name: "What Happened and Why?" });
+  const sourceTop = () => source.evaluate((link) => link.getBoundingClientRect().top + window.scrollY);
+  await expect(source).toHaveAttribute("href", /\/projects\/what-happened-and-why\/$/);
+  await expect(designer).toBeChecked();
+  await expect(drawing).toBeVisible();
+  await expect(log).toBeHidden();
+  await expect(designer).toHaveAccessibleDescription(/three different handles/);
+  const before = await sourceTop();
+  await designer.press("ArrowRight");
+  await expect(team).toBeChecked();
+  await expect(team).toBeFocused();
+  await expect(team).toHaveAccessibleDescription(/three image requests/);
+  await expect(drawing).toBeHidden();
+  await expect(log).toBeVisible();
+  await expect(log.locator("li")).toHaveText(["Generate", "Generate", "Generate"]);
+  expect(Math.abs((await sourceTop()) - before)).toBeLessThan(1);
+  await exercise.locator("label").first().click();
+  await expect(designer).toBeChecked();
+  await expect(drawing).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(team).toBeHidden();
+  await expect(drawing).toBeVisible();
+  await expect(log).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("details: the research spread keeps its figure complete and notes readable", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
