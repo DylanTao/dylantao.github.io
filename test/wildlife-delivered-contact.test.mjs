@@ -20,6 +20,49 @@ const perches = JSON.parse(fs.readFileSync(new URL("wildlife-perch-support.json"
 const PAWS = ["FrontPawL", "FrontPawR", "HindPawL", "HindPawR"];
 const tick = () => new Promise(setImmediate);
 
+test("one deferred wildlife request serves both the first frame and a waiting exterior visit", async () => {
+  const scene = new THREE.Group();
+  let loads = 0,
+    redraws = 0,
+    retired = 0;
+  const service = {
+    deferModels: true,
+    createModelLoader: () => ({
+      loader: {
+        loadAsync: (url) => {
+          loads++;
+          return loadNativeModel(url.split("/").at(-1), models);
+        },
+      },
+      decoder: {
+        dispose() {
+          retired++;
+        },
+      },
+    }),
+    loadPerchSupport: async () => perches,
+    onReady: () => {
+      redraws++;
+    },
+  };
+  const wildlife = createWildlife(scene, structuredClone(config), service);
+  wildlife.update(3, "afternoon");
+  assert.equal(wildlife.ready, false);
+  assert.equal(loads, 0);
+  const pending = wildlife.load();
+  assert.equal(pending, wildlife.load());
+  await pending;
+  assert.equal(loads, 8);
+  assert.ok(wildlife.ready);
+  assert.equal(redraws, 1);
+  assert.equal(retired, 1);
+  assert.equal(wildlife.targets().length, 28);
+  wildlife.dispose();
+  const cancelled = createWildlife(scene, structuredClone(config), service);
+  cancelled.dispose();
+  await cancelled.load();
+  assert.equal(loads, 8);
+});
 async function loadedWildlife(manifest, grounds) {
   const scene = new THREE.Group(),
     environment = new THREE.Group();

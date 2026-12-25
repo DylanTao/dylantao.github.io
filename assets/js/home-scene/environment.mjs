@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { surfaceNoise } from "./realism.mjs";
 import { createSeaReflection } from "./reflection.mjs?v=sea-mirror-20261120";
-import { createWildlife } from "./wildlife.mjs?v=contact-regions-20261101";
+import { createWildlife } from "./wildlife.mjs?v=defer-models-20261224";
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
@@ -23,8 +23,7 @@ import {
 import { createWindParticles } from "./wind-particles.mjs";
 import { coastWind } from "./wind-field.mjs";
 import { createBathymetry } from "./bathymetry.mjs";
-import { DIVE, insideDiveArea } from "./pacific-diving.mjs";
-import { continuousDiveBed, createDiveSurface, createPacificUnderwater } from "./pacific-underwater.mjs";
+import { DIVE, insideDiveArea, continuousDiveBed } from "./pacific-diving.mjs";
 import { LA_JOLLA_WATER, SEA_LEVEL, SEA_PLANE, SUN_SOLID_ANGLE, causticUniforms, seaOpticsGLSL, seawaterIOPs } from "./sea-optics.mjs";
 
 const SAND_NAME = /beach sand|tideline sand/i;
@@ -92,7 +91,7 @@ import { createFarField } from "./far-field.mjs";
 
 // Geometry, light, and a procedural sky. No photograph or illustration is
 // placed behind the home. Blender supplies the connected coastal headlands.
-export function createPacific(scene, renderer, config, { atmosphere: sharedAtmosphere = null, requestFrame } = {}) {
+export function createPacific(scene, renderer, config, { atmosphere: sharedAtmosphere = null, requestFrame, deferWildlife = false } = {}) {
   const root = new THREE.Group();
   root.name = "Pacific environment";
   scene.add(root);
@@ -101,6 +100,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   // The views drawn lately, so wildlife acts for a shadow only where it can be seen (view-log.mjs).
   const viewLog = renderer ? createViewLog(renderer) : null;
   const wildlife = createWildlife(root, config, {
+    deferModels: deferWildlife,
+    onReady: requestFrame,
     surfaceAt: (x, z, seconds, footprint) => sharedWater?.(x, z, seconds, footprint),
     views: viewLog ? () => viewLog.frusta() : null,
   });
@@ -137,11 +138,16 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   const bathymetry = createBathymetry(renderer);
   const diveBedAt = (x, z) => continuousDiveBed(bathymetry.sample, x, z);
   const isolatedWater = (x, z) => insideCoastalTidePool(x, z, pools);
-  const underwater = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
-  const diveFog = new THREE.Fog(underwater.color, 0.6, 10);
+  let underwater,
+    diveSurface,
+    crossing,
+    pendingDive,
+    retryDiveAt = 0;
+  const diveFog = new THREE.Fog(0x345f58, 0.6, 10);
   let surfacedFog = null,
     surfacedBackground = null,
-    submerged = false;
+    submerged = false,
+    deepWater = false;
   const surf = surfaceEnabled
     ? createCoastalSurf({
         beach,
@@ -533,14 +539,30 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   ocean.userData.noContactOcclusion = true;
   root.add(ocean);
   const reflection = createSeaReflection(renderer, scene, ocean, physicalWater);
-  const diveSurface = createDiveSurface({
-    time,
-    surfaceUniforms: surfMaterials?.uniforms,
-    surfaceShader: surfGLSL,
-    seaLight,
-    origin: ocean.position,
-    tint: underwater.color,
-  });
+  // The ordinary house needs the collision floor but never draws a reef.
+  // Load it on the approach to the water, before the view crosses the waves.
+  function approachSea() {
+    if (pendingDive || disposed || performance.now() < retryDiveAt) return;
+    pendingDive = import("./pacific-underwater.mjs")
+      .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
+        if (disposed) return;
+        underwater = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
+        diveSurface = createDiveSurface({
+          time,
+          surfaceUniforms: surfMaterials?.uniforms,
+          surfaceShader: surfGLSL,
+          seaLight,
+          origin: ocean.position,
+          tint: underwater.color,
+        });
+        crossing = createCrossing(root);
+        requestFrame?.();
+      })
+      .catch(() => {
+        pendingDive = null;
+        retryDiveAt = performance.now() + 5000;
+      });
+  }
   function renderedSpectrum(x, z, seconds, footprint, wind) {
     const deep =
       style === "realistic" ? sampleOcean(x, z, seconds, footprint, wind) : { displacement: [0, 0, 0], tangentX: [1, 0, 0], tangentZ: [0, 0, 1] };
@@ -585,10 +607,10 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   }
   function updateUnderwater(camera, enabled) {
     const { x, y, z } = camera.position;
-    const column =
-      enabled && insideDiveArea(x, z, DIVE.opticalMargin) && y < SEA_LEVEL + rainWaterBound && Number.isFinite(diveBedAt(x, z)?.height)
-        ? classifyWaterAt(x, y, z)
-        : null;
+    const nearby = enabled && insideDiveArea(x, z, DIVE.opticalMargin) && y < SEA_LEVEL + 2.5;
+    if (nearby && !underwater) approachSea();
+    if (!underwater) return false;
+    const column = nearby && y < SEA_LEVEL + 1.3 && Number.isFinite(diveBedAt(x, z)?.height) ? classifyWaterAt(x, y, z) : null;
     const date = daylightNow?.dateKey;
     const month = date ? Number(date.slice(5, 7)) : 10;
     const below = underwater.view(column, {
@@ -597,6 +619,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       sunDirection: seaLight.seaSunDirection.value,
       season: 0.5 + 0.5 * Math.cos(((month - 10) * Math.PI) / 6),
     });
+    crossing.update(column, time.value, camera, daylightNow?.daylight ?? 0.8, seaLight.seaSunDirection.value.y, style);
     camera.userData.pacificSubmerged = below;
     if (!below && !submerged) return false;
     const surfaceMaterial = style === "realistic" ? physicalWater : style === "illustrated" ? printWater : modelWater;
@@ -616,6 +639,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       ocean.material = surfaceMaterial;
     }
     submerged = below;
+    deepWater = below && column.depth > 1.5;
     sky.visible = !below && style === "realistic";
     starField.points.visible = !below && style === "realistic" && starField.awake;
     caps.visible = !below && style !== "realistic";
@@ -968,6 +992,9 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
 
     // The stars twinkle only while the scene moves: a reduced-motion scene, which never steps this
     // clock, keeps them steady, and a paused one holds them as they were.
+    // Keep advancing the sea, but skip the sky particles and the above-water
+    // animal rigs while a deep swimmer cannot see them. Resume near the surface.
+    if (deepWater) return;
     starField.setMotion(delta > 0);
     for (const { population, geometry } of particleSystems) {
       if (population.advance(delta, { fieldTime: elapsed })) {
@@ -987,8 +1014,9 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     shoreTexture.dispose();
     surfMaterials?.dispose();
     sandRoots.clear();
-    underwater.dispose();
-    diveSurface.dispose();
+    underwater?.dispose();
+    crossing?.dispose();
+    diveSurface?.dispose();
     bathymetry.dispose();
     wildlife.dispose();
     viewLog?.dispose();
@@ -1038,7 +1066,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     waterAt,
     classifyWaterAt,
     updateUnderwater,
-    underwaterEvidence: underwater.evidence,
+    underwaterEvidence: () => underwater?.evidence() ?? { submerged: false, depth: 0, draws: 0, ready: false },
     surfEvidence(x, z) {
       return {
         enabled: Boolean(surf),
@@ -1071,6 +1099,10 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       farField.setEye(position.y);
     },
     pick: (raycaster) => wildlife.pick?.(raycaster) || null,
+    loadNeighbours: wildlife.load,
+    get neighboursReady() {
+      return wildlife.ready;
+    },
     neighbours: () => wildlife.targets?.() || [],
     neighbour: (id) => wildlife.target?.(id) || null,
     evidence: () => ({
@@ -1135,7 +1167,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       makeEnvironment();
       wildlife.captureGround([scene]);
       const result = bathymetry.capture(roots);
-      if (result.captured) underwater.refreshBed();
+      if (result.captured) underwater?.refreshBed();
       if (surf && !surf.ready) {
         currentSea();
         surf.rebuild(time.value);
@@ -1148,7 +1180,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       farField.captureNear(roots, true);
       makeEnvironment();
       return bathymetry.captureAsync(roots, () => {
-        underwater.refreshBed();
+        underwater?.refreshBed();
         done?.();
       });
     },

@@ -2,6 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
 import { bindOceanWind, oceanFieldGLSL } from "./ocean-spectrum.mjs";
+export { createCrossing } from "./undersea/crossing.mjs";
 
 // Original procedural geometry. Habitat notes and source credits are in docs/sea/underwater-runtime.md.
 const TAU = 2 * Math.PI;
@@ -20,20 +21,7 @@ function rng(seed) {
   };
 }
 
-// Match the captured cell centres. Avoid half-metre steps in the swimming floor and mesh.
-export function continuousDiveBed(sample, x, z) {
-  const sx = Math.floor(x * 2 - 0.5) * 0.5 + 0.25,
-    sz = Math.floor(z * 2 - 0.5) * 0.5 + 0.25,
-    u = (x - sx) * 2,
-    v = (z - sz) * 2;
-  const a = sample(sx, sz);
-  if (!a) return null;
-  const b = sample(sx + 0.5, sz),
-    c = sample(sx, sz + 0.5),
-    d = sample(sx + 0.5, sz + 0.5);
-  const at = (key) => mix(mix(a[key], b[key], u), mix(c[key], d[key], u), v);
-  return { height: at("height"), rock: at("rock"), reach: at("reach") };
-}
+export { continuousDiveBed } from "./pacific-diving.mjs";
 
 function meshData() {
   const position = [],
@@ -121,7 +109,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
   return data.geometry();
 }
 
-// Four small stands at opposing ends of the cove. Seeded ribbons rise from the
+// Small stands at opposing ends of the cove. Seeded ribbons rise from the
 // rendered seabed. Sparse nearshore plants favour real captured rock; the deeper
 // holdfasts stand in the visitor coast's extrapolated reef habitat.
 function holdfasts(bedAt, excluded, compact) {
@@ -132,6 +120,12 @@ function holdfasts(bedAt, excluded, compact) {
     [-3.4, -41.9, 4.7, 3.7],
     [12.3, -41.6, 4.6, 3.7],
     [20, -37.3, 4.5, 3.6],
+    [-5, -52, 6, 5],
+    [10, -55, 4, 6],
+    [-3, -65, 5, 4],
+    [-6, -72, 5, 3],
+    [-7.5, -60.5, 4, 3],
+    [13, -68, 6, 5],
   ];
   for (const [cx, cz, rx, rz] of patches) {
     const candidates = [];
@@ -142,7 +136,7 @@ function holdfasts(bedAt, excluded, compact) {
         z = cz + Math.sin(a) * r * rz,
         bed = bedAt(x, z);
       const depth = bed ? SEA_LEVEL - bed.height : 0;
-      if (depth < 1.5 || depth > 7.5 || excluded(x, z)) continue;
+      if (depth < 1.5 || depth > 14.1 || excluded(x, z)) continue;
       candidates.push({
         x,
         z,
@@ -168,7 +162,7 @@ function kelpGeometry(anchors, compact) {
     random = rng(3227),
     tint = new THREE.Color();
   for (const { x, y, z, depth } of anchors) {
-    const height = Math.min(6.0, depth - mix(0.34, 0.58, random()));
+    const height = Math.min(10.5, depth - mix(0.34, 0.58, random()));
     const phase = random() * TAU,
       heading = random() * TAU,
       lean = mix(0.12, 0.4, random()),
@@ -201,8 +195,9 @@ function kelpGeometry(anchors, compact) {
         bz = z + across[1] * curve,
         by = y + q * height;
       let previous = null;
-      for (let s = 0; s <= 5; s++) {
-        const t = s / 5,
+      const steps = compact ? 5 : 9;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps,
           w = width * (0.05 + 0.95 * Math.sin(Math.PI * t) ** 0.7) * (1 + 0.22 * Math.sin(t * 12 + i)),
           terminal = Math.min(depth - 0.29, q * height + Math.sin(t * 2.9) * 0.27 - t * t * 0.21);
         const ring = [];
@@ -343,10 +338,10 @@ function bedMaterial(time, sun) {
       float fine=(1.-smoothstep(.013,.033,length(fwidth(r))))*(sandGrain-.5);
       float depth=max(0.,-7.35-diveBedWorld.y);
       float shadow=.62+.38*smoothstep(-.18,.65,sin(r.x*.47+r.y*.68)*cos(r.y*.24-r.x*.78));
-      float gain=diveSun*exp(-depth*.24)*shadow;
-      outgoingLight=outgoingLight*(vec3(.36,.63,.58)*(shadow+.15))+diffuseColor.rgb*vec3(.052,.108,.092);
-      outgoingLight*=1.+fine*.22;
-      outgoingLight+=vec3(.24,.48,.35)*net*gain*.18;
+      float gain=diveSun*exp(-depth*.16)*shadow;
+      outgoingLight=outgoingLight*(vec3(.36,.63,.58)*(shadow+.15))+diffuseColor.rgb*vec3(.07,.175,.16);
+      outgoingLight*= (1.+fine*.22)*(.18+.82*diveSun)*exp(-depth*vec3(.29,.075,.049));
+      outgoingLight+=vec3(.24,.48,.35)*net*gain*.38;
       #include <opaque_fragment>
       `
     );
@@ -381,7 +376,9 @@ function growthMaterial(time, sun, fish = false) {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `#include <color_fragment>
-      diffuseColor.rgb*=mix(vec3(.29,.45,.40),vec3(.93,.99,.84),diveLight*(.27+.73*diveSun));`
+      diffuseColor.rgb*=mix(vec3(.36,.62,.71),vec3(1.,1.,.88),diveLight)*(.18+.82*diveSun);
+      diffuseColor.rgb*=vec3(max(.11,diveLight),.72+.28*diveLight,1.);
+      ${fish ? "diffuseColor.rgb += vec3(.003,.023,.026)*(1.-diveLight);" : ""}`
     );
   };
   mat.customProgramCacheKey = () => (fish ? "pacific-dive-fish" : "pacific-dive-kelp");
@@ -434,13 +431,14 @@ function makeShafts(anchors, light, time, compact) {
       uniform float diveSun; uniform float diveTime;
       void main(){
         float d=length(shaftEye);
-        float veil=smoothstep(.05,.83,abs(dot(normalize(shaftEye),shaftNormal)));
+        float veil=pow(abs(dot(normalize(shaftEye),normalize(shaftNormal))),2.);
         float fade=smoothstep(.1,.62,shaft.x)*exp(-shaft.x*.55-d*.22)*smoothstep(.25,1.1,d);
         float shimmering=.79+.21*sin(diveTime*1.7+shaft.y*2.1);
         gl_FragColor=vec4(.36,.64,.49,veil*fade*diveSun*shimmering*.135);
       }
     `,
   });
+  material.forceSinglePass = true;
   return new THREE.Mesh(data.geometry(), material);
 }
 
@@ -541,6 +539,8 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
         [-1.7, -40.9],
         [14.8, -42.6],
         [13.8, -40.8],
+        [-5.1, -69.8],
+        [-6.8, -70.7],
       ];
       const tracks = Array.from({ length: count }, (_, i) => {
         const a = pool[Math.floor((i * pool.length) / count)];
@@ -550,7 +550,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
           z,
           phase: random() * TAU,
           radius: mix(0.45, 1.32, random()),
-          depth: mix(0.82, 1.78, random()),
+          depth: mix(0.82, 1.78, random()) + (orange && i >= 4 ? Math.max(0, SEA_LEVEL - (bedAt(x, z)?.height ?? SEA_LEVEL) - 2) * 0.87 : 0),
           size: orange ? mix(0.82, 1.18, random()) : mix(0.43, 0.59, random()),
         };
       });
@@ -568,11 +568,12 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     for (let i = 0; i < tracks.length; i++) {
       const a = tracks[i],
         t = seconds * (orange ? 0.38 : 0.5) + (orange ? a.phase : i * 0.115),
-        x = (orange ? a.x : -4.1 + Math.sin(seconds * 0.19) * 1.9) + Math.cos(t) * a.radius,
-        z = (orange ? a.z : -41.3 + Math.sin(seconds * 0.16) * 1.4) + Math.sin(t) * a.radius * 0.83;
+        deep = !orange && i % 3 === 2,
+        x = (orange ? a.x : (deep ? -6.1 : -4.1) + Math.sin(seconds * 0.19) * 1.45) + Math.cos(t) * a.radius,
+        z = (orange ? a.z : (deep ? -69.9 : -41.3) + Math.sin(seconds * 0.16) * 1.12) + Math.sin(t) * a.radius * 0.83;
       const bed = bedAt(x, z);
       const show = bed && !excluded(x, z) && bed.height < SEA_LEVEL - 1.02;
-      const y = show ? Math.max(bed.height + 0.23, SEA_LEVEL - a.depth + Math.sin(t * 1.4 + a.phase) * 0.13) : SEA_LEVEL - 18;
+      const y = show ? Math.max(bed.height + 0.23, SEA_LEVEL - a.depth - (deep ? 6.95 : 0) + Math.sin(t * 1.4 + a.phase) * 0.13) : SEA_LEVEL - 18;
       orient.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, Math.atan2(-Math.cos(t) * 0.83, -Math.sin(t)));
       transform.position.set(x, y, z);
       transform.quaternion.copy(orient);
@@ -605,7 +606,13 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       }
       drift.material.uniforms.diveSurface.value = surface;
       visibility = mix(7.5, 11.8, season) * mix(0.78, 1, daylight);
-      color.copy(twilight).lerp(midday, (0.35 + 0.65 * daylight) * Math.exp(-Math.max(0, depth) * 0.135));
+      // The red end of the spectrum fades fastest. Keep the background and
+      // the last visible metre of fog at precisely the same radiance.
+      const sun = clamp(light.direction.value.y * 1.8, 0, 1);
+      color.copy(twilight).lerp(midday, daylight * (0.19 + 0.81 * sun));
+      color.r *= (1 + 1.4 * (1 - sun) * daylight) * Math.exp(-depth * 0.55);
+      color.g *= Math.exp(-depth * 0.13);
+      color.b *= Math.exp(-depth * 0.069);
       return true;
     },
     visibility: () => visibility,
@@ -646,13 +653,14 @@ export function createDiveSurface({ time, surfaceUniforms, surfaceShader, seaLig
     },
     vertexShader: `
       uniform float pacificTime, diveOpenSwell;
-      varying vec3 divePoint;
+      varying vec3 divePoint, diveNormal;
       ${oceanFieldGLSL}
       ${surfaceShader}
       void main(){
         vec3 displacement, tx, tz; float variance;
         oceanField(position.xz,pacificTime,1.1,displacement,tx,tz,variance);
         displacement*=diveOpenSwell;
+        diveNormal=mix(vec3(0.,1.,0.),normalize(cross(tz,tx)),diveOpenSwell);
         ${surfaceShader ? "float wave; vec4 swash=coastalSurfAt((modelMatrix*vec4(position,1.)).xz,wave); displacement=mix(displacement,vec3(0.,swash.r,0.),wave);" : ""}
         divePoint=(modelMatrix*vec4(position+displacement,1.)).xyz;
         gl_Position=projectionMatrix*viewMatrix*vec4(divePoint,1.);
@@ -661,24 +669,27 @@ export function createDiveSurface({ time, surfaceUniforms, surfaceShader, seaLig
     fragmentShader: `
       uniform float pacificTime;
       uniform vec3 diveTint,diveLight,diveSun;
-      varying vec3 divePoint;
+      varying vec3 divePoint, diveNormal;
       ${surfaceShader}
       void main(){
         ${surfaceShader ? "if (coastalPool(divePoint.xz)) discard; float wave; vec4 swash=coastalSurfAt(divePoint.xz,wave); if(wave>.995 && swash.g<.008) discard;" : ""}
         vec3 ray=normalize(divePoint-cameraPosition);
-        vec3 waveNormal=normalize(cross(dFdx(divePoint),dFdy(divePoint)));
+        vec3 waveNormal=normalize(diveNormal);
         waveNormal*=waveNormal.y<0.?-1.:1.;
         vec2 s=divePoint.xz;
         waveNormal=normalize(waveNormal+vec3(.085*sin(s.x*5.1+s.y*6.8-pacificTime*1.4),0.,.068*cos(s.y*7.-s.x*3.+pacificTime*1.2)));
         float cosine=clamp(dot(ray,waveNormal),0.,1.);
-        float window=smoothstep(.63,.73,cosine);
+        float window=smoothstep(.647,.678,cosine);
         vec3 airRay=refract(ray,-waveNormal,1.333);
         vec3 sky=mix(vec3(.39,.47,.44),vec3(.28,.43,.60),clamp(airRay.y,0.,1.));
         float lightEnergy=clamp(length(diveLight)*.22,.018,1.);
-        float glimmer=exp(-abs(dot(ray,normalize(diveSun))-.97)*45.)*.28*lightEnergy;
+        float glimmer=pow(max(dot(airRay,normalize(diveSun)),0.),150.)*.42*lightEnergy;
         float mottling=.83+.17*sin(s.x*2.6+cos(s.y*3.2+pacificTime*.7))*sin(s.y*4.3+pacificTime*.9);
-        vec3 overhead=mix(diveTint*(1.1+.56*mottling),sky*lightEnergy,window*.77)+glimmer*window;
-        gl_FragColor=vec4(mix(overhead,diveTint,1.-exp(-length(divePoint-cameraPosition)*.094)),1.);
+        float path=length(divePoint-cameraPosition);
+        float sunHeight=smoothstep(.02,.65,diveSun.y);
+        sky*=mix(vec3(1.,.56,.38),vec3(1.),sunHeight)*(.3+.7*sunHeight);
+        vec3 overhead=mix(diveTint*(.78+.57*mottling),sky*lightEnergy,window*.83)+glimmer*window;
+        gl_FragColor=vec4(mix(diveTint,overhead,exp(-path*vec3(.46,.126,.1))),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }

@@ -5,7 +5,7 @@ import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./ca
 import { createGamepads } from "./gamepad.mjs";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
-import { canDive, DIVE, diveDepth, diveHasSurfaced, diveWater, insideDiveArea } from "./pacific-diving.mjs";
+import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
 import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs";
 
 // Walk mode for the full-screen home (Sirui, 2026-10-19: "maybe the navigation in full screen can be a
@@ -399,6 +399,7 @@ export function createWalkMode({
     lockedTap = null,
     tapWalk = null,
     swim = null,
+    tuck = 0,
     diveHintShown = false;
   const touches = new Map();
   const listeners = [];
@@ -608,6 +609,7 @@ export function createWalkMode({
     provisional = !found;
     found ??= { x: next.candidates[0][0], z: next.candidates[0][1], foot: next.floor ?? 0 };
     swim = null;
+    tuck = 0;
     state.x = found.x;
     state.z = found.z;
     state.foot = found.foot;
@@ -785,6 +787,7 @@ export function createWalkMode({
         : null;
     lift?.detach();
     swim = null;
+    tuck = 0;
     active = false;
     keys.clear();
     drag = pinch = null;
@@ -981,7 +984,7 @@ export function createWalkMode({
           diveHintShown = true;
           hint(diveAvailable() ? "Dive below the Pacific" : "Swim farther out to dive", 3800);
         }
-        if (swim?.mode === "surface" && diveHasSurfaced(waterAt(state.x, state.z), state.foot)) {
+        if (swim?.mode === "surface" && diveHasSurfaced(waterAt(state.x, state.z), state.foot - tuck)) {
           swim = null;
           hint("At the surface", 1800);
         }
@@ -1018,7 +1021,8 @@ export function createWalkMode({
       syncDiveControl();
     }
     // The eyes follow the feet over steps.
-    const eyeTarget = state.foot + WALK.eyeHeight;
+    tuck = swim || tuck > 0.001 ? diveTuck(waterAt(state.x, state.z), state.foot, swim, tuck, dt) : 0;
+    const eyeTarget = state.foot + WALK.eyeHeight - tuck;
     if (
       supportedByLift ||
       reduced ||
@@ -1416,6 +1420,7 @@ export function createWalkMode({
       clearTapWalk();
       getCliffLift()?.detach();
       swim = null;
+      tuck = 0;
       Object.assign(state, {
         x: found.x,
         z: found.z,

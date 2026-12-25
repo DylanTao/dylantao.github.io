@@ -2140,7 +2140,12 @@ for (const theme of ["light", "dark"]) {
 
   test(`coastal home: ${theme} composition, connected rooms, actual orbit and zoom`, async ({ page }, testInfo) => {
     const errors = collectRuntimeErrors(page);
+    const idleModels = [];
+    page.on("request", (request) => {
+      if (/\/(?:pip\/pip\.glb|pacific-underwater\.mjs|undersea\/crossing\.mjs)(?:\?|$)/.test(request.url())) idleModels.push(request.url());
+    });
     const { scene, canvas, stage, ui } = await openHome(page, { theme });
+    expect(idleModels, "the ordinary house opens without a spare character or the reef").toEqual([]);
     if (theme === "dark") {
       await explore(ui);
       await ui.locator("[data-world-time]").fill("1380");

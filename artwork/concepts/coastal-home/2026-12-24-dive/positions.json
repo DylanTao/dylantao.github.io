@@ -1,0 +1,7 @@
+[
+  {
+    "file": "assets/js/home-scene/controller.mjs",
+    "find": "const submerged = pacific?.updateUnderwater(camera, walking ||",
+    "replace": "if (window.under) {const [x,z,d,a,f=53]=window.under;const col=pacific.waterAt(x,z);window.column=col;camera.fov=f;camera.updateProjectionMatrix();camera.position.set(x,(col?.y??-7.35)-d,z);camera.lookAt(x,camera.position.y+Math.sin(a),z-Math.cos(a));camera.updateMatrixWorld();} const submerged = pacific?.updateUnderwater(camera, window.under || walking ||"
+  }
+]

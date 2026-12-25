@@ -1,7 +1,7 @@
 import * as THREE from "../three.module.min.js";
 import { createModelLoader } from "./model-loader.mjs";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific } from "./environment.mjs?v=terrain-reflections-20261120";
+import { createPacific } from "./environment.mjs?v=dive-20261224-terrain-reflections-20261120";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
@@ -58,7 +58,6 @@ import { roomRoute, sampleRoute } from "./navigation.mjs";
 import { roomTransfer, createRoomJourney, verifiedRoomTransfer } from "./room-journey.mjs";
 import { createPlantedFeet } from "./planted-feet.mjs";
 import { fitSeatToSurface } from "./seat-surface.mjs";
-import { createWorldCompanion } from "./companion.mjs";
 import { companion, pipProjectUrl } from "../companion/bridge.mjs";
 import { createRecordMotion } from "./record-motion.mjs";
 import { createListeningRecord, listeningPerspective } from "./listening-record.mjs";
@@ -94,7 +93,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
-import { createWalkMode, WALK } from "./walk-controls.mjs?v=garden-approach-20261120";
+import { createWalkMode, WALK } from "./walk-controls.mjs?v=shore-20261224";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransition, wantsHourShot } from "./hour-shots.mjs?v=onsen-20261224";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=tea-lantern-20261211";
@@ -1520,6 +1519,11 @@ export function createCoastalHome(container, records, artifacts) {
     const selected = (config?.streamedDetails || []).filter((entry) => entry.places.includes(destination) || entry.firstFrame?.includes(destination));
     let needsPrograms = selected.some((entry) => !detailRoots.has(entry.file));
     const needed = selected.map((entry) => loadSceneDetail(entry));
+    const exterior = ["entrance", "overview", "outside"].includes(destination) || config?.walk?.places?.[destination]?.room === "outside";
+    if (exterior && pacific && !pacific.neighboursReady) {
+      needed.push(pacific.loadNeighbours());
+      needsPrograms = true;
+    }
     if (destination === "sleep" && config?.streamedBedding) {
       const variant = container.dataset.animation === "sleep" ? avatarId : "empty";
       needsPrograms ||= !detailRoots.has(config.streamedBedding[variant]);
@@ -2666,7 +2670,13 @@ export function createCoastalHome(container, records, artifacts) {
     requestFrame();
   }
 
-  function nextNeighbour() {
+  async function nextNeighbour() {
+    if (pacific && !pacific.neighboursReady) {
+      const selection = roomSelection;
+      const room = currentRoom;
+      await pacific.loadNeighbours();
+      if (disposed || !visible || room !== currentRoom || selection !== roomSelection || walkMode?.active) return;
+    }
     const neighbours = pacific?.neighbours() || [];
     if (!neighbours.length) return;
     const index = neighbours.findIndex((item) => item.id === animalFocus?.id);
@@ -5199,6 +5209,13 @@ export function createCoastalHome(container, records, artifacts) {
     // draw the same pose. Keep three's normal updates for out-of-band renders
     // such as a still photo, shader warm-up, or a newly streamed room.
     const autoUpdate = scene.matrixWorldAutoUpdate;
+    // Once the water has absorbed all the light, geometry beyond it cannot
+    // contribute to this view. Preserve the camera used on land and for photos.
+    const coastFar = camera.far;
+    if (submerged && style === "realistic" && scene.fog?.far > 0) {
+      camera.far = Math.min(coastFar, Math.max(18, scene.fog.far * 1.6));
+      camera.updateProjectionMatrix();
+    }
     if (autoUpdate) scene.updateMatrixWorld();
     scene.matrixWorldAutoUpdate = false;
     try {
@@ -5241,6 +5258,10 @@ export function createCoastalHome(container, records, artifacts) {
       });
     } finally {
       scene.matrixWorldAutoUpdate = autoUpdate;
+      if (camera.far !== coastFar) {
+        camera.far = coastFar;
+        camera.updateProjectionMatrix();
+      }
     }
     // Any change of the camera's pose (a drag, a zoom, a pan, coasting, walking, a view's springs
     // settling) holds adaptive resolution until the view has rested 0.6 s. The first frame's pose
@@ -5621,7 +5642,8 @@ export function createCoastalHome(container, records, artifacts) {
       cameraField?.addRoot(shell.scene);
       visitFields.forEach((field) => field.addRoot(shell.scene));
       loadingStage("coast", "Opening the coast.");
-      pacific = createPacific(scene, renderer, config, { atmosphere, requestFrame });
+      pacific = createPacific(scene, renderer, config, { atmosphere, requestFrame, deferWildlife: true });
+      afterFirstFrame.push(pacific.loadNeighbours);
       infinityPool = createInfinityPool(shellRoot, { waterSky: () => pacific?.waterSky(), requestFrame });
       cleanup.push(() => infinityPool?.dispose());
       arrivalRill = createArrivalRill(shellRoot, config.entrance?.rill, physicalTime);
@@ -5648,16 +5670,22 @@ export function createCoastalHome(container, records, artifacts) {
       coastRoot = coast.scene;
       pacific.captureSeabed([coastRoot]);
       pacific.quietSand(coastRoot);
-      worldCompanion = await createWorldCompanion(scene, config, container, loader).catch(() => null);
-      if (disposed) {
-        worldCompanion?.dispose();
-        return;
+      // Only the retained P page can hand its companion to the house. Duh
+      // stays on the page, so his visits need neither P's rig nor its GLB.
+      if (document.querySelector(".pip-companion")) {
+        worldCompanion = await import("./companion.mjs")
+          .then(({ createWorldCompanion }) => (disposed ? null : createWorldCompanion(scene, config, container, loader)))
+          .catch(() => null);
+        if (disposed) {
+          worldCompanion?.dispose();
+          return;
+        }
+        cleanup.push(() => worldCompanion?.dispose());
+        listen(window, "pip:change", requestFrame);
       }
-      cleanup.push(() => worldCompanion?.dispose());
       scene.traverse((mesh) => {
         if (mesh.isMesh && !mesh.userData.outline) for (const material of [mesh.material].flat()) staticLightField.bindMaterial(material);
       });
-      listen(window, "pip:change", requestFrame);
       makeDeskObjects();
       const lab = ui.querySelector("[data-world-lab]");
       lab.hidden = !labEnabled;
@@ -5852,6 +5880,7 @@ export function createCoastalHome(container, records, artifacts) {
           progress("room", ++furnishedRooms / config.rooms.length);
         }),
         setAvatar(avatarId, "sirui"),
+        ...(sketchRoom === "outside" || sketchRoom === "overview" ? [pacific.loadNeighbours()] : []),
         ...initialDetail.filter((entry) => !entry.room).map((entry) => loadSceneDetail(entry)),
       ]);
       if (disposed) return;

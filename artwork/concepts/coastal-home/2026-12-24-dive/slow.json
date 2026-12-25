@@ -1,0 +1,40 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "room": "outside"
+  },
+  {
+    "wait": 2400
+  },
+  {
+    "eval": "window.under=[-6,-67,8,-.23]"
+  },
+  {
+    "wait": 850
+  },
+  {
+    "eval": "new Promise((resolve,reject)=>{const begin=performance.now(); const check=()=>{if(document.querySelector(\"[data-home-desk-scene]\").getSceneEvidence().underwater.submerged)return resolve(); if(performance.now()-begin>25000)return reject(new Error(\"No underwater view\"));requestAnimationFrame(check)};check()})"
+  },
+  {
+    "wait": 4200
+  },
+  {
+    "log": "[window.column,document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater]"
+  },
+  {
+    "shot": "pose10"
+  },
+  {
+    "frames": {
+      "ms": 5000
+    }
+  },
+  {
+    "evidence": ["frameTiming", "drawCalls"]
+  },
+  {
+    "evidence": ["underwater"]
+  }
+]

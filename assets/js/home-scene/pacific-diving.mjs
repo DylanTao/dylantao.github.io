@@ -2,13 +2,30 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
 
 export const DIVE = Object.freeze({
   eyeHeight: 1.6,
-  minimumWater: 2.2,
+  minimumWater: 1,
   initialDepth: 0.58,
-  maxDepth: 3.25,
+  maxDepth: 9,
   bottomClearance: 0.035,
   opticalMargin: 0.22,
-  bounds: Object.freeze({ minX: -23, maxX: 27, minZ: -45, maxZ: -11 }),
+  bounds: Object.freeze({ minX: -23, maxX: 27, minZ: -69, maxZ: -11 }),
 });
+
+const mix = (a, b, t) => a + (b - a) * t;
+// Match the captured cell centres. Avoid half-metre steps in the swimming floor and mesh.
+export function continuousDiveBed(sample, x, z) {
+  const sx = Math.floor(x * 2 - 0.5) * 0.5 + 0.25,
+    sz = Math.floor(z * 2 - 0.5) * 0.5 + 0.25,
+    u = (x - sx) * 2,
+    v = (z - sz) * 2;
+  const a = sample(sx, sz);
+  if (!a) return null;
+  const b = sample(sx + 0.5, sz),
+    c = sample(sx, sz + 0.5),
+    d = sample(sx + 0.5, sz + 0.5);
+  if (!b || !c || !d) return null;
+  const at = (key) => mix(mix(a[key], b[key], u), mix(c[key], d[key], u), v);
+  return { height: at("height"), rock: at("rock"), reach: at("reach") };
+}
 
 export function diveWater(water) {
   return water?.id === "pacific" && Number.isFinite(water.floor) && Number.isFinite(water.y) && water.floor + 0.035 < water.y;
@@ -24,7 +41,16 @@ export function canDive(water, foot, x, z) {
 }
 
 export function diveDepth(depth, forward, pitch, dt) {
-  return clamp(depth - 0.82 * forward * Math.sin(pitch) * dt, 0.42, DIVE.maxDepth);
+  return clamp(depth - 1.18 * forward * Math.sin(pitch) * dt, 0.42, DIVE.maxDepth);
+}
+
+// In a shallow column the swimmer folds at the hip. The swept capsule stays
+// upright for collisions. Never put the eye through a ledge to reach a target.
+export function diveTuck(water, foot, intent, previous, dt) {
+  const target =
+    intent?.mode === "dive" && diveWater(water) ? clamp(DIVE.eyeHeight + intent.depth - (water.y - water.floor - DIVE.bottomClearance), 0, 1.22) : 0;
+  const tuck = previous + (target - previous) * (1 - Math.exp(-3.4 * dt));
+  return diveWater(water) ? clamp(tuck, 0, Math.max(0, foot + DIVE.eyeHeight - water.floor - 0.28)) : 0;
 }
 
 // Keep the visitor's normal capsule. The camera's intended depth is bounded by the

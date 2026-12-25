@@ -55,3 +55,18 @@ Run `node artwork/concepts/coastal-home/2026-12-24-room-views/measure.cjs` from 
 Append `fallback` to the command for a separate failure test. A simulated exception on submission and a rejected readiness check originally left the camera in the study with two page errors. With the guard in place the roof opened and settled without either error. The check exercises optional preparation while the real WebGL context remains available. Keep it out of the timing sample.
 
 `main`, starting at `83b61018f`. Full-size views and scripts live at `C:/dev/site-takeover-worktrees/tools/out/20261224-house/`. See `soak3.cjs`, `bath-study3`, `bath-final`, `bath-night`, `counts.cjs`, `counter.cjs`, `counter.log` and `detail.log`. Other checks cover 1440, 1280, 768 and 390 widths at 4:15 pm Saturday and 8:05 pm Friday. Phone widths are browser emulation. Night lounge, sleep and physical phone checks are still open.
+
+## Integrated graphics and the entrance, December 24
+
+The first adjacent pair on the Windows desktop's Intel UHD 770 gave a 6.55 s longest gap without the extra finishes and 5.50 s with them. The lift settled in 22.79 and 19.70 s respectively. The next trial timed out, and a later control lost its WebGL context during the lift. The desktop GPU's 197 ms result does not predict this case. A single completed pair and an interrupted run do not establish a speedup on Intel.
+
+| Run                                  | First frame |  Ready |          Selection | Settled | Longest gap |
+| ------------------------------------ | ----------: | -----: | -----------------: | ------: | ----------: |
+| Original 1                           |      24,911 | 26,136 |             14,246 |  22,791 |       6,552 |
+| Prepared 1                           |      23,241 | 25,485 |             17,195 |  19,703 |       5,497 |
+| Prepared 2, after deferring wildlife |      23,348 | 25,457 |             15,840 |  19,828 |       3,906 |
+| Original 2, after deferring wildlife |             |        | WebGL context lost |         |             |
+
+All times are milliseconds. The first two columns start with the 3D switch. The last three start at Whole home. During development two intervening attempts failed to finish or lost the evidence callback. The [runner](measure.cjs) now records context loss. To select an adapter in Windows Chromium set VISUAL_ADAPTER_LUID to the two decimal adapter ID words, comma separated, and VISUAL_EXPECT_GPU to an identifying substring such as UHD Graphics 770. Chromium selects the adapter for that run. The runner checks the actual renderer after sampling and makes no system preference changes.
+
+Separately the entrance walk in [these actions](entrance.json) started 818 ms after the Walk command on the desktop. After a 1.1 s forward key press the 1440 × 900 sample gave 33 frames at 141 ms median and 184 ms p95, with 3,384 draws and 4,607,688 triangles at the last sample. Other work was running. The [earlier coverage study](../../../../docs/evidence/pc-review-2026-12-13/b7-coverage-desktop.md) explains why a global switch for the refraction pass would change the spring water. Keep the visible water and measure the hidden surfaces separately.

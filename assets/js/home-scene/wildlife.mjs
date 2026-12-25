@@ -345,38 +345,49 @@ export function createWildlife(parent, config, services = {}) {
     });
     return master;
   }
-  const { loader, decoder } = (services.createModelLoader || createModelLoader)();
-  const loadMaster = (name) =>
-    loader.loadAsync(new URL(`../../models/home/${name}.glb`, import.meta.url).href).then((master) => {
-      retain(master);
-      if (disposed) {
-        loadedResources.forEach((r) => r.dispose());
-        loadedResources.clear();
-      }
-      return master;
-    });
-  Promise.all([
-    ...SPECIES.map(loadMaster),
-    services.loadPerchSupport
-      ? services.loadPerchSupport()
-      : fetch(new URL("../../models/home/wildlife-perch-support.json", import.meta.url)).then((response) => {
-          if (!response.ok) throw new Error("The coastal perch supports could not load.");
-          return response.json();
-        }),
-  ])
-    .then((loaded) => {
-      if (disposed) return;
-      perchData = loaded.pop();
-      const masters = Object.fromEntries(SPECIES.map((name, i) => [name, loaded[i]]));
-      for (const animal of animals) install(animal, masters[animal.kind]);
-      // Cormorants roost on the rock patches the perch-support export records at the cliff foot.
-      const rocks = perchData.patches.filter((patch) => patch.kind === "rock");
-      cormorants.forEach((bird, i) => (bird.patch = rocks[i % Math.max(1, rocks.length)] || null));
-      modelsReady = true;
-      update(lastTime, lastPalette, { force: true });
-    })
-    .catch(() => {})
-    .finally(() => decoder.dispose());
+  // Build the motion and contact targets immediately. Hold the eight skins
+  // and their perch data until the first interior frame has reached the screen.
+  let pending;
+  function load() {
+    if (disposed) return Promise.resolve();
+    return (pending ??= loadModels());
+  }
+  async function loadModels() {
+    const { loader, decoder } = (services.createModelLoader || createModelLoader)();
+    const loadMaster = (name) =>
+      loader.loadAsync(new URL(`../../models/home/${name}.glb`, import.meta.url).href).then((master) => {
+        retain(master);
+        if (disposed) {
+          loadedResources.forEach((r) => r.dispose());
+          loadedResources.clear();
+        }
+        return master;
+      });
+    return Promise.all([
+      ...SPECIES.map(loadMaster),
+      services.loadPerchSupport
+        ? services.loadPerchSupport()
+        : fetch(new URL("../../models/home/wildlife-perch-support.json", import.meta.url)).then((response) => {
+            if (!response.ok) throw new Error("The coastal perch supports could not load.");
+            return response.json();
+          }),
+    ])
+      .then((loaded) => {
+        if (disposed) return;
+        perchData = loaded.pop();
+        const masters = Object.fromEntries(SPECIES.map((name, i) => [name, loaded[i]]));
+        for (const animal of animals) install(animal, masters[animal.kind]);
+        // Cormorants roost on the rock patches the perch-support export records at the cliff foot.
+        const rocks = perchData.patches.filter((patch) => patch.kind === "rock");
+        cormorants.forEach((bird, i) => (bird.patch = rocks[i % Math.max(1, rocks.length)] || null));
+        modelsReady = true;
+        update(lastTime, lastPalette, { force: true });
+        services.onReady?.();
+      })
+      .catch(() => {})
+      .finally(() => decoder.dispose());
+  }
+  if (!services.deferModels) load();
 
   // ------------------------------------------------------------ shared limb helpers
   function groundOrientation(yaw, gradient) {
@@ -1142,6 +1153,10 @@ export function createWildlife(parent, config, services = {}) {
     }));
   return {
     update,
+    load,
+    get ready() {
+      return modelsReady;
+    },
     // The environment calls this once after both authored shell and coast have loaded.
     // Repeating the same capture is harmless; meshes/triangles are retained only once.
     captureGround(roots) {

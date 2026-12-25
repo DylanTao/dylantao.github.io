@@ -4,10 +4,12 @@ const { chromium } = require("playwright"),
   { preparePage, collectRuntimeErrors } = require(process.cwd() + "/test/visual/helpers.js");
 // From the site root with the Docker preview running. Output one JSON line per fresh process.
 const base = process.env.VISUAL_BASE_URL || "http://127.0.0.1:8080";
+const luid = process.env.VISUAL_ADAPTER_LUID;
+if (luid) assert.match(luid, /^-?\d+,\d+$/);
 const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "test1", "test2", "original2", "original3", "test3"];
 (async () => {
   for (const tag of runs) {
-    const b = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
+    const b = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", ...(luid ? ["--use-adapter-luid=" + luid] : [])] });
     try {
       const p = await b.newPage({
         viewport: { width: 1440, height: 1000 },
@@ -17,6 +19,7 @@ const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "te
         reducedMotion: "no-preference",
       });
       const errors = collectRuntimeErrors(p);
+      await p.addInitScript(() => document.addEventListener("webglcontextlost", () => console.error("WebGL context lost"), true));
       await preparePage(p, "light");
       await p.clock.setFixedTime(new Date("2026-10-23T13:20:00-07:00"));
       let source = fs
@@ -65,26 +68,49 @@ const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "te
         tick();
       });
       await p.locator('[data-home-desk-mode="3d"]').click();
-      await p.waitForSelector("[data-home-desk-scene][data-scene-state=ready]", { timeout: 90000 });
+      await p.waitForSelector("[data-home-desk-scene][data-scene-state=ready]", { timeout: 150000 });
       const ready = await p.evaluate(() => Math.round(performance.now() - marks[0]));
       await menu.locator("summary").click();
       await menu.locator('[data-world-destination="overview"]').click();
-      await p.waitForFunction(
-        () => {
-          const el = document.querySelector("[data-home-desk-scene]");
-          if (el.dataset.room !== "overview") return false;
-          const r = el.getSceneEvidence().roofLift;
-          return r.progress === 1 && r.overviewProgress === 1 && r.moving === 0;
-        },
-        null,
-        { polling: 90, timeout: 50000 }
-      );
+      await p
+        .waitForFunction(
+          () => {
+            const el = document.querySelector("[data-home-desk-scene]");
+            if (el.dataset.sceneState === "failed" || !el.getSceneEvidence) throw new Error("3D scene stopped during the lift");
+            if (el.dataset.room !== "overview") return false;
+            const r = el.getSceneEvidence().roofLift;
+            return r.progress === 1 && r.overviewProgress === 1 && r.moving === 0;
+          },
+          null,
+          { polling: 90, timeout: 120000 }
+        )
+        .catch(async (error) => {
+          console.error(
+            tag,
+            errors,
+            await scene.evaluate((el) => {
+              const e = el.getSceneEvidence?.();
+              if (!e) return { state: el.dataset.sceneState, room: el.dataset.room, text: el.innerText.slice(0, 120) };
+              return {
+                state: el.dataset.sceneState,
+                room: el.dataset.room,
+                lift: e.roofLift,
+                streams: e.loading.streamedDetails,
+                warm: e.loading.wholeHomeWarmup,
+              };
+            })
+          );
+          throw error;
+        });
       const result = await scene.evaluate((el) => {
         const e = el.getSceneEvidence(),
+          gl = el.querySelector("canvas").getContext("webgl2"),
+          info = gl?.getExtension("WEBGL_debug_renderer_info"),
           t = e.loading.streamedDetails.overview,
           g = gaps.at(-1),
           now = performance.now();
         return {
+          device: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
           marks: marks.length,
           avatar: e.avatarId,
           warm: e.loading.wholeHomeWarmup,
@@ -100,6 +126,7 @@ const runs = process.argv.length > 2 ? process.argv.slice(2) : ["original1", "te
         };
       });
       assert(result.warm.ready);
+      if (process.env.VISUAL_EXPECT_GPU) assert.ok(result.device?.includes(process.env.VISUAL_EXPECT_GPU), result.device);
       assert.equal(result.marks, 3);
       assert.equal(result.avatar, "lizard");
       assert.equal(result.details, 11);

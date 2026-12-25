@@ -3,8 +3,8 @@ import * as THREE from "../assets/js/three.module.min.js";
 import assert from "node:assert/strict";
 import { createWalkField } from "../assets/js/home-scene/colliders.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
-import { canDive, DIVE, diveDepth, diveHasSurfaced, insideDiveArea } from "../assets/js/home-scene/pacific-diving.mjs";
-import { continuousDiveBed, createPacificUnderwater } from "../assets/js/home-scene/pacific-underwater.mjs";
+import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, insideDiveArea } from "../assets/js/home-scene/pacific-diving.mjs";
+import { continuousDiveBed, createPacificUnderwater, createCrossing } from "../assets/js/home-scene/pacific-underwater.mjs";
 
 const position = {
   x: 0,
@@ -22,7 +22,8 @@ const depth = (eyes) => water.y - eyes.foot - DIVE.eyeHeight;
 test("only the measured connected Pacific makes Dive available", () => {
   assert.equal(canDive(water, position.foot, position.x, position.z), true);
   assert.equal(canDive({ ...water, id: "infinity" }, position.foot, position.x, position.z), false);
-  assert.equal(canDive({ ...water, floor: -8.4 }, position.foot, position.x, position.z), false);
+  assert.equal(canDive({ ...water, floor: -8.2 }, -8.15, position.x, position.z), false);
+  assert.equal(canDive({ ...water, floor: -8.45 }, -8.4, position.x, position.z), true);
   assert.equal(canDive({ id: "pacific", y: water.y }, position.foot, position.x, position.z), false);
   assert.equal(canDive(water, water.y, position.x, position.z), false);
   assert.equal(canDive(water, position.foot, 90, position.z), false);
@@ -114,9 +115,83 @@ test("refined and compact habitats install lazily and render only while the eye 
     assert.equal(view.view(underwater, light), true);
     assert.equal(view.evidence().draws, 6);
     assert.ok(view.evidence().kelp > 0 && view.evidence().garibaldi > 1);
+    view.view({ ...underwater, depth: 1 }, light);
+    const shallow = view.color.clone();
+    view.view({ ...underwater, depth: 8, floor: -17 }, light);
+    const deep = view.color.clone();
+    assert.ok(shallow.r / shallow.b > (3 * deep.r) / deep.b);
+    const autumn = view.visibility();
+    view.view({ ...underwater, depth: 1 }, { ...light, sunDirection: new THREE.Vector3(1, 0.05, 0), season: 0 });
+    assert.ok(view.color.g < shallow.g * 0.7);
+    assert.ok(view.color.r / view.color.b > shallow.r / shallow.b);
+    assert.ok(view.visibility() < autumn);
     assert.equal(view.view(null, light), false);
     assert.equal(view.evidence().draws, 0);
     view.dispose();
     assert.equal(root.children.length, 0);
   }
+});
+
+test("a waist-deep swimmer lowers their eye without passing through the bottom and uncurls on return", () => {
+  const shore = { ...water, floor: -8.4 };
+  const collision = field();
+  const capsule = { ...position, foot: shore.floor + DIVE.bottomClearance };
+  let tuck = 0;
+  for (const mode of ["dive", "surface"]) {
+    const swim = { mode, depth: DIVE.initialDepth };
+    for (let i = 0; i < 210; i++) {
+      stepFlight(capsule, collision, { dt, swim, waterAt: () => shore });
+      tuck = diveTuck(shore, capsule.foot, swim, tuck, dt);
+      assert.ok(capsule.foot >= shore.floor);
+      assert.ok(capsule.foot + DIVE.eyeHeight - tuck >= shore.floor + 0.28);
+    }
+    assert.equal(diveHasSurfaced(shore, capsule.foot - tuck), mode === "surface");
+    if (mode === "dive") assert.ok(depth(capsule) + tuck > 0.5);
+  }
+  assert.ok(tuck < 0.001);
+});
+
+test("the swimmer can reach eight metres, surface offshore and return to the walk field", () => {
+  const collision = field(),
+    capsule = { ...position };
+  const waterAt = (_, z) => ({ ...water, floor: water.floor + 0.14 * (z + 25) });
+  const swim = { mode: "dive", depth: DIVE.initialDepth };
+  for (let i = 0; i < 1850; i++) {
+    swim.depth = diveDepth(swim.depth, 1, -0.9, dt);
+    stepFlight(capsule, collision, { dt, dz: -1.4 * dt, waterAt, swim });
+    assert.ok(capsule.foot >= waterAt(0, capsule.z).floor);
+  }
+  assert.ok(capsule.z < -67);
+  assert.ok(depth(capsule) > 8);
+  for (let i = 0; i < 420; i++) stepFlight(capsule, collision, { dt, waterAt, swim: { mode: "surface" } });
+  assert.ok(diveHasSurfaced(water, capsule.foot));
+  for (let i = 0; i < 1850; i++) stepFlight(capsule, collision, { dt, dz: 1.4 * dt, waterAt });
+  assert.ok(capsule.z > -26 && capsule.wet);
+});
+
+test("one waterline pass follows the crossing, clears on exit and stays out of other looks", () => {
+  const root = new THREE.Group(),
+    camera = new THREE.PerspectiveCamera(50, 1.6, 0.1, 500);
+  const crossing = createCrossing(root),
+    film = root.children[0];
+  const draw = (depth, t, style = "realistic") =>
+    crossing.update(depth === null ? null : { depth, submerged: depth > 0 }, t, camera, 0.8, 0.4, style);
+  draw(-0.7, 0);
+  assert.ok(!film.visible);
+  for (const d of [-0.18, -0.05, 0, 0.05, 0.18]) {
+    draw(d, d + 1);
+    assert.ok(film.visible);
+  }
+  draw(1, 2);
+  assert.ok(!film.visible);
+  draw(-0.5, 3);
+  assert.ok(film.visible && film.material.uniforms.drops.value === 1);
+  draw(-0.5, 5);
+  assert.ok(!film.visible);
+  draw(-0.03, 6, "illustrated");
+  assert.ok(!film.visible);
+  draw(null, 7);
+  assert.ok(!film.visible);
+  crossing.dispose();
+  assert.equal(root.children.length, 0);
 });

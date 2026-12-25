@@ -4,6 +4,7 @@
 //   [--quality=auto|low|standard|high] [--query=a=1&b=2] [--live] [--visitor] [--public] [--first] [--reduced]
 //   [--base=http://127.0.0.1:4101/al-folio/] --actions='[...]' (or --actions=@list.json)
 //
+// --throttle=4 emulates a slower CPU starting at the first frame measurement.
 // --live-paths=assets/js/home-scene,assets/models serves only those folders from the checkout, when the built
 // site is older than it and the page's own scripts must match the built markup.
 //
@@ -103,9 +104,13 @@ const path = require("path");
       ktx2: "image/ktx2",
       bin: "application/octet-stream",
     };
-    await ctx.route(/\/al-folio\/assets\/(js|models|img)\/.*\.(js|mjs|json|glb|webp|png|jpg|svg|ktx2|bin)(\?.*)?$/, (route) => {
+    const site = new URL(base);
+    const prefix = site.pathname.replace(/\/?$/, "/");
+    await ctx.route(/\/assets\/(js|models|img)\/.*\.(js|mjs|json|glb|webp|png|jpg|svg|ktx2|bin)(\?.*)?$/, (route) => {
       const url = new URL(route.request().url());
-      const file = path.join(root, decodeURIComponent(url.pathname.replace(/^\/al-folio\//, "")));
+      if (url.origin !== site.origin || !url.pathname.startsWith(prefix + "assets/")) return route.continue();
+      const file = path.resolve(root, decodeURIComponent(url.pathname.slice(prefix.length)));
+      if (!file.startsWith(path.resolve(root, "assets") + path.sep)) return route.continue();
       if (!fs.existsSync(file)) return route.continue();
       if (livePaths && !livePaths.some((prefix) => path.relative(root, file).split(path.sep).join("/").startsWith(prefix))) return route.continue();
       const ext = file.split(".").pop().toLowerCase();
@@ -133,6 +138,8 @@ const path = require("path");
     });
   }
   if (opt.css) await ctx.route(/\/assets\/css\/main\.css/, (route) => route.fulfill({ path: opt.css, contentType: "text/css; charset=utf-8" }));
+  // A Docker rebuild must not restart the scene in the middle of a measurement.
+  await ctx.route(/\/livereload\.js(?:\?|$)/, (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => {
@@ -157,6 +164,7 @@ const path = require("path");
   await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.dataset.sceneState === "ready", null, { timeout: 240000 });
   console.log("READY", Date.now() - started, "ms");
   await scene.scrollIntoViewIfNeeded();
+  let throttleSession;
   await page.waitForTimeout(Number(opt.settle || 1500));
   const hide =
     "[data-home-world-controls],[data-world-immersive-bar],.home-world-hint,.duh-companion,.home-world-crosshair{visibility:hidden!important}";
@@ -240,6 +248,11 @@ const path = require("path");
           ).slice(0, 4000)
         );
       else if (a.frames) {
+        if (opt.throttle && !throttleSession) {
+          throttleSession = await ctx.newCDPSession(page);
+          await throttleSession.send("Emulation.setCPUThrottlingRate", { rate: Number(opt.throttle) });
+          await page.waitForTimeout(1500);
+        }
         const result = await page.evaluate(
           (ms) =>
             new Promise((resolve) => {

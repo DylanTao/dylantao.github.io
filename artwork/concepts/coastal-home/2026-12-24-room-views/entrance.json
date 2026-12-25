@@ -1,0 +1,35 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "dest": "entrance"
+  },
+  {
+    "wait": 3300
+  },
+  {
+    "shot": "gate"
+  },
+  {
+    "walk": true
+  },
+  {
+    "wait": 1700
+  },
+  {
+    "key": "KeyW",
+    "ms": 1100
+  },
+  {
+    "frames": {
+      "ms": 4600
+    }
+  },
+  {
+    "evidence": ["frameTiming", "drawCalls", "walk", "triangles"]
+  },
+  {
+    "shot": "steps"
+  }
+]
