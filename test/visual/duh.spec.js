@@ -171,6 +171,7 @@ test("duh: forms, four themes, bounded layout, clear controls and original P coe
   const errors = await open(page);
   await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await settle(page);
   expect(await page.locator("[data-duh-shape],.duh-preview,.duh-dock").count()).toBe(0);
   await page.clock.runFor(6200);
   expect((await evidence(page)).form).toBe("apple");
@@ -233,6 +234,7 @@ test("duh: repeated clicks giggle, canceled drag cannot throw, pause and reset c
   const errors = await open(page);
   await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await settle(page);
 
   for (let i = 0; i < 3; i++) await page.locator(".duh-hit").press("Enter");
   await page.clock.runFor(50);
@@ -349,6 +351,7 @@ test("duh: impact affects only decorative clones and idle tidying restores them"
   const errors = await open(page);
   await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await expect.poll(() => evidence(page).then((e) => e.journey), { timeout: 10000 }).toBeNull();
   const original = await page.locator("#main").innerText();
   const b = await page.locator("[data-duh-heavy]").boundingBox(),
     p = await evidence(page);
@@ -674,6 +677,7 @@ test("duh: greeting is click-through and graphics failure retains accessible con
   const errors = await open(page);
   await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await expect.poll(() => evidence(page).then((e) => e.journey), { timeout: 10000 }).toBeNull();
   if (isMobile) {
     await page.locator(".duh-hit").press("h");
   } else {
@@ -932,6 +936,7 @@ test("duh: a new reading layout cancels an approach before it can resume toward 
   const errors = await open(page);
   await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await expect.poll(() => evidence(page).then((e) => e.journey), { timeout: 10000 }).toBeNull();
   const p = await evidence(page);
   await page.mouse.move(p.x + 125, p.y - 15);
   await expect.poll(() => evidence(page).then((e) => e.greeting)).toBe(true);
@@ -1120,6 +1125,7 @@ test("duh: autonomous movement and grip jiggle are observable and reduced motion
   const errors = await open(page);
   await page.locator("[data-duh-playground]").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await settle(page);
   await page.clock.runFor(9000);
   const autonomous = await evidence(page);
   expect(autonomous.outings).toBeGreaterThan(0);
@@ -1164,6 +1170,7 @@ test("duh: pets and harmless reflow preserve position; shadows follow height and
   await page.evaluate(() => document.fonts.ready);
   await page.locator("[data-duh-playground]").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await settle(page);
   await page.clock.runFor(400);
   const original = await evidence(page);
   for (let i = 0; i < 6; i++) {
@@ -1201,6 +1208,7 @@ test("duh: pets and harmless reflow preserve position; shadows follow height and
   await page.locator(".duh-hit").press("Enter");
   expect((await evidence(page)).paused).toBe(false);
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await settle(page);
   await page.clock.runFor(60);
   await page.locator(".duh-hit").dblclick({ delay: 80 });
   expect((await evidence(page)).inviteArmed).toBe(true);
@@ -1293,6 +1301,7 @@ test("duh mobile: scrolling and browser-bar resizing preserve position and settl
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   await page.clock.runFor(600);
   await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+  await settle(page);
   await page.clock.runFor(100);
   const original = await page.locator("#main").innerText();
   const before = await evidence(page);
@@ -1457,6 +1466,34 @@ test("duh mobile: resting on its own, it keeps off the home headline, its text a
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.clock.runFor(4000);
   await check("in 3D mode at the top");
+  // A dot (and its full hit target) must fit outside the picture itself.
+  // Look again once the ordinary first fruit morph would have started.
+  const pictureClear = async () => {
+    const result = await page.evaluate(() => {
+      const el = document.querySelector(".duh-companion");
+      const scene = document.querySelector("[data-home-desk-scene]").getBoundingClientRect();
+      const hit = el.querySelector(".duh-hit").getBoundingClientRect();
+      const canvas = el.querySelector("canvas"),
+        r = canvas.getBoundingClientRect();
+      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let over = 0,
+        visible = 0;
+      for (let y = 0; y < canvas.height; y++)
+        for (let x = 0; x < canvas.width; x++) {
+          if (pixels[(y * canvas.width + x) * 4 + 3] <= 64) continue;
+          const xx = r.left + ((x + 0.5) * r.width) / canvas.width,
+            yy = r.top + ((y + 0.5) * r.height) / canvas.height;
+          if (xx >= 0 && yy >= 0 && xx < innerWidth && yy < innerHeight) visible++;
+          if (xx > scene.left && xx < scene.right && yy > scene.top && yy < scene.bottom) over++;
+        }
+      return { over, visible, hit: hit.bottom > scene.top && hit.top < scene.bottom && hit.left < scene.right && hit.right > scene.left };
+    });
+    expect(result.visible).toBeGreaterThan(100);
+    expect(result).toMatchObject({ over: 0, hit: false });
+  };
+  await pictureClear();
+  await page.clock.runFor(3400);
+  await pictureClear();
   // A script-made key event whose target is the document itself is ignored, not thrown on.
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true })));
   expect(errors).toEqual([]);
@@ -1703,6 +1740,9 @@ async function openStudio(page, look = "realistic") {
   // The floor comes after the stages of every piece: Duh comes to it when it is in view.
   await page.locator("[data-duh-studio-stage]").scrollIntoViewIfNeeded();
   await page.clock.runFor(1500);
+  await settle(page);
+  // Wait through the landing wobble before checking the resting pose.
+  await page.clock.runFor(800);
   return errors;
 }
 
@@ -1711,6 +1751,8 @@ test("duh: the studio plays every piece by name, to its end, back at rest", asyn
   for (const name of ["street-dance", "ballet", "workout", "cooking", "climb"]) {
     await page.locator(`[data-duh-play="${name}"]`).click();
     await page.clock.runFor(100);
+    for (let i = 0; i < 60 && (await evidence(page)).journey; i++) await page.clock.runFor(100);
+    await page.clock.runFor(60);
     const started = await evidence(page);
     expect(started.act, name).toBe(name);
     expect(started.actLength, name).toBeGreaterThan(5);
@@ -1756,6 +1798,8 @@ test("duh: Graphite noir keeps its own temperament", async ({ page }) => {
   expect(e.pose?.front).toBe(true);
   await page.locator('[data-duh-play="ballet"]').click();
   await page.clock.runFor(100);
+  for (let i = 0; i < 60 && (await evidence(page)).journey; i++) await page.clock.runFor(100);
+  await page.clock.runFor(60);
   // Slower: the same ballet takes longer than in Photoreal.
   expect((await evidence(page)).actLength).toBeGreaterThan(10);
   // The graphite shadow stays below the key light, even halfway through a roll.
@@ -2086,6 +2130,12 @@ test("duh: the studio gives every piece a stage of 240 px, its name, what sets i
   await expect(first.locator("[data-duh-frames]")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(first.locator("[data-duh-frames]")).toHaveAttribute("aria-pressed", "true");
+  await expect(first).not.toHaveAttribute("data-playing", "true");
+  await first.locator("[data-duh-replay]").click();
+  await expect(first).toHaveAttribute("data-playing", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(first).not.toHaveAttribute("data-playing", "true");
+  await expect(first.locator("[data-duh-frames]")).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
 
@@ -2391,6 +2441,99 @@ test("duh never teleports: called back with R or Alt+Shift+D it comes by a trip"
     await page.clock.runFor(3500);
     await settle(page);
     expectNoJump(await steps(page), motion(reduced));
+    expect(errors).toEqual([]);
+  }
+});
+
+test("duh: crossing a full-height control keeps the button and its caption in front on every frame", async ({ page }) => {
+  const errors = await openStudio(page);
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+    await page.clock.runFor(150);
+    await page.evaluate(() => {
+      const stage = document.querySelector("[data-duh-studio-stage]").getBoundingClientRect();
+      const el = document.querySelector(".duh-companion");
+      el.duhPlace(stage.left + 56, stage.bottom - 76);
+    });
+    await page.clock.runFor(150);
+    await settle(page);
+    const planned = await page.evaluate(() => {
+      const stage = document.querySelector("[data-duh-studio-stage]").getBoundingClientRect();
+      const button = document.createElement("button");
+      button.dataset.duhWall = "";
+      button.innerHTML = '<span class="caption">Read</span>';
+      Object.assign(button.style, {
+        position: "fixed",
+        left: stage.left + stage.width / 2 - 26 + "px",
+        top: "0",
+        width: "52px",
+        height: "100vh",
+        margin: "0",
+        padding: "0",
+        zIndex: "900",
+      });
+      document.querySelector("#main").append(button);
+      return { x: stage.right - 56, y: stage.bottom - 76 };
+    });
+    await page.clock.runFor(100);
+    await page.evaluate(stepWatcher);
+    const kind = await page.evaluate(({ x, y }) => {
+      const el = document.querySelector(".duh-companion");
+      const button = document.querySelector("[data-duh-wall]");
+      const frame = (window.__duhWall = { over: 0, blocked: 0 });
+      const watch = () => {
+        const e = el.getDuhEvidence();
+        const rect = button.getBoundingClientRect(),
+          dx = e.drawn[0] - (rect.left + rect.width * 0.5);
+        if (Math.abs(dx) < 20) {
+          frame.over++;
+          if (!button.contains(document.elementFromPoint(...e.drawn))) frame.blocked++;
+        }
+        if (e.journey) requestAnimationFrame(watch);
+      };
+      const style = el.duhTravel(x, y);
+      requestAnimationFrame(watch);
+      return style;
+    }, planned);
+    expect(kind).toBe(reduced ? "slide" : "hop");
+    await page.clock.runFor(4500);
+    await settle(page);
+    const result = await page.evaluate(() => window.__duhWall);
+    expect(result.over).toBeGreaterThan(0);
+    expect(result.blocked).toBe(0);
+    expectNoJump(await steps(page), motion(reduced));
+    const end = await evidence(page);
+    expect(Math.hypot(end.x - planned.x, end.y - planned.y)).toBeLessThan(1);
+    await page.evaluate(() => document.querySelector("[data-duh-wall]").remove());
+  }
+  expect(errors).toEqual([]);
+});
+
+test("duh: an invitation to the stage is a trip, with a slide in reduced motion", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
+  for (const reduced of [false, true]) {
+    const errors = await openStill(page, "/projects/p/", reduced);
+    await page.locator("[data-duh-playground]").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.clock.runFor(2200);
+    await settle(page);
+    await page.evaluate(() => {
+      const stage = document.querySelector("[data-duh-playground]").getBoundingClientRect();
+      document.querySelector(".duh-companion").duhPlace(stage.right - 74, stage.top + 125);
+    });
+    await page.clock.runFor(4500);
+    await settle(page);
+    const before = await evidence(page);
+    await page.evaluate(stepWatcher);
+    await page.clock.runFor(40);
+    await page.getByRole("button", { name: "Invite duh here", exact: true }).click();
+    await page.clock.runFor(4500);
+    await settle(page);
+    const end = await evidence(page);
+    const seen = await steps(page);
+    expectNoJump(seen, motion(reduced));
+    expect(Math.hypot(before.x - end.x, before.y - end.y)).toBeGreaterThan(50);
+    if (reduced) expect(seen.trips).toEqual(["slide"]);
+    else expect(seen.trips.length).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   }
 });

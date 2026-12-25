@@ -64,6 +64,7 @@ function start() {
     }
     const draw = (entry) => {
       entry.stage?.stop();
+      delete entry.card.dataset.playing;
       entry.stage = createDuhStage(entry.canvas, entry.name, options());
       const showFrames = entry.frames || reduced.matches;
       // Only what changed is written: every change in the page sets the page's duh measuring it again.
@@ -98,6 +99,8 @@ function start() {
       attributes: true,
       attributeFilter: ["data-theme-mode", "data-art-style"],
     });
+    // A preference change during a replay stops it on this frame.
+    reduced.addEventListener("change", () => stages.forEach((s) => s.stage && draw(s)));
     gallery.addEventListener("click", (event) => {
       const button = event.target instanceof Element ? event.target.closest("button") : null;
       const entry = button && stages.find((s) => s.card.contains(button));
@@ -113,7 +116,11 @@ function start() {
         }
         entry.frames = false;
         entry.card.querySelector("[data-duh-frames]").setAttribute("aria-pressed", "false");
-        for (const s of stages) if (s !== entry && s.stage?.playing) s.stage.still();
+        for (const s of stages)
+          if (s !== entry && s.stage?.playing) {
+            s.stage.still();
+            delete s.card.dataset.playing;
+          }
         entry.card.dataset.playing = "true";
         say(`${entry.title}.`);
         entry.stage.play(() => delete entry.card.dataset.playing);
@@ -134,9 +141,13 @@ function start() {
     if (name === "climb") return { x: rock.getBoundingClientRect().left - 50, y: ground - 30 };
     return { x: r.left + r.width * 0.36, y: ground - 30 };
   }
-  function place(name) {
-    const p = spot(name);
-    duh()?.duhPlace(p.x, p.y);
+  let invitation = 0;
+  function place(name, onArrival) {
+    const p = spot(name),
+      ticket = invitation;
+    duh()?.duhPlace(p.x, p.y, () => {
+      if (ticket === invitation) onArrival?.();
+    });
   }
   // Getting about (December 9): a short roll, a long jog across the floor to the foot of the rock, and
   // hops over a line of words set down in the way (taken up again by the next button). On a narrow floor
@@ -151,50 +162,58 @@ function start() {
     const near = rock.hidden ? r.right - 40 : rock.getBoundingClientRect().left - 50;
     const from = kind === "roll" ? { x: Math.min(spot("rest").x, near), y } : { x: left, y };
     const to = kind === "roll" ? { x: Math.max(left, from.x - 90), y } : { x: Math.max(from.x + 160, near), y };
-    el.duhPlace(from.x, from.y);
-    if (kind === "hop") {
-      words = document.createElement("p");
-      words.className = "duh-studio-words";
-      words.textContent = "A line of words in the way.";
-      Object.assign(words.style, {
-        position: "absolute",
-        left: `${(from.x + to.x) / 2 - r.left - 70}px`,
-        bottom: "60px",
-        width: "140px",
-        margin: "0",
-        fontSize: "0.8rem",
-        lineHeight: "1.2",
-      });
-      stage.append(words);
-    }
-    // The page measures itself again a frame after a change; then it sets off.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const style = el.duhTravel(to.x, to.y);
-        say(style ? `${title}${style === "slide" ? " (a short slide under reduced motion)" : ""}.` : "duh keeps still.");
-      })
-    );
+    const ticket = invitation;
+    el.duhPlace(from.x, from.y, () => {
+      if (kind === "hop") {
+        words = document.createElement("p");
+        words.className = "duh-studio-words";
+        words.textContent = "A line of words in the way.";
+        Object.assign(words.style, {
+          position: "absolute",
+          left: `${(from.x + to.x) / 2 - r.left - 70}px`,
+          bottom: "60px",
+          width: "140px",
+          margin: "0",
+          fontSize: "0.8rem",
+          lineHeight: "1.2",
+        });
+        stage.append(words);
+      }
+      // The page measures itself again a frame after a change; then it sets off.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (ticket !== invitation) return;
+          const style = el.duhTravel(to.x, to.y);
+          say(style ? `${title}${style === "slide" ? " (a short slide under reduced motion)" : ""}.` : "duh keeps still.");
+        })
+      );
+    });
   }
   studio.querySelector(".duh-studio-controls")?.addEventListener("click", (event) => {
     const button = event.target instanceof Element ? event.target.closest("button") : null;
     const el = duh();
     if (!button || !el?.duhPlay) return;
+    invitation++;
     words?.remove();
     words = null;
     rock.hidden = false;
     if (button.dataset.duhTravel) travel(button.dataset.duhTravel, button.textContent);
     else if (button.dataset.duhPlay) {
       const name = button.dataset.duhPlay;
-      place(name);
-      // The climb needs the rock measured from where duh now stands: one frame later.
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => say(el.duhPlay(name) ? `${button.textContent}.` : "Reduced motion or no room here: duh keeps still."))
+      // The page measures the rock as it comes to the floor.
+      const ticket = invitation;
+      place(name, () =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (ticket === invitation) say(el.duhPlay(name) ? `${button.textContent}.` : "Reduced motion or no room here: duh keeps still.");
+          })
+        )
       );
     } else if ("duhPat" in button.dataset) say(el.duhPat() ? "A pat on the head." : "A pat on the head (held still).");
     else if ("duhPoke" in button.dataset) say(`A poke: ${el.duhPoke()}.`);
     else if ("duhMusic" in button.dataset) {
-      if (button.dataset.duhMusic) place("music");
-      el.duhMusic(button.dataset.duhMusic || null);
+      if (button.dataset.duhMusic) place("music", () => el.duhMusic(button.dataset.duhMusic));
+      else el.duhMusic(null);
       say(button.dataset.duhMusic ? `As if ${button.textContent} were playing (no sound here).` : "The music stops.");
     } else if (button.dataset.duhThrown)
       say(el.duhThrown(button.dataset.duhThrown) ? `duh keeps to the ${button.dataset.duhThrown}.` : "Once more and it learns.");
@@ -207,7 +226,7 @@ function start() {
   let arrived = false;
   const floor = new IntersectionObserver(
     (entries) => {
-      if (arrived || !entries.some((e) => e.intersectionRatio > 0.6)) return;
+      if (arrived || invitation || !entries.some((e) => e.intersectionRatio > 0.6)) return;
       const ready = () => (duh()?.duhPlace ? place("rest") : requestAnimationFrame(ready));
       arrived = true;
       floor.disconnect();

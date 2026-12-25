@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, jogProfile, DUH_TRAVEL } from "../assets/js/companion/duh-travel.mjs";
+import {
+  clearDuhBow,
+  duhTravelClip,
+  planDuhTrip,
+  sampleDuhTrip,
+  duhArrival,
+  duhJogLegs,
+  jogProfile,
+  DUH_TRAVEL,
+} from "../assets/js/companion/duh-travel.mjs";
 
 const from = { x: 400, y: 500 };
 const toward = (d, angle) => ({ x: from.x + d * Math.cos(angle), y: from.y + d * Math.sin(angle) });
@@ -159,6 +168,66 @@ test("trip: the squash and the lean change smoothly, with no pop from one frame 
       assert.ok(Math.abs(p.squash - last.squash) < 0.03, `${trip.style}: squash ${last.squash} -> ${p.squash} at ${t}`);
       assert.ok(Math.abs(p.tilt - last.tilt) < 0.03, `${trip.style}: tilt ${last.tilt} -> ${p.tilt} at ${t}`);
       last = p;
+    }
+  }
+});
+
+test("cross a short caption by a single clear bow and reverse it without clipping a second line", () => {
+  const to = toward(320, 0),
+    bounds = { left: 0, top: 0, right: 1000, bottom: 1000 };
+  const line = { left: 520, right: 600, top: 484, bottom: 516 };
+  const above = { left: 510, right: 610, top: 330, bottom: 456 };
+  for (const walls of [[line], [line, above]]) {
+    const bow = clearDuhBow(from, to, walls, bounds);
+    assert.ok(bow);
+    assert.equal(Math.sign(bow[1]), walls.length === 1 ? -1 : 1);
+    const trip = planDuhTrip(from, to, { blocked: true, bow });
+    for (let t = 0; t < trip.total; t += 0.005) {
+      const p = sampleDuhTrip(trip, t);
+      assert.ok(!walls.some((r) => p.x + 38 > r.left && p.x - 38 < r.right && p.y + 41 > r.top && p.y - 41 < r.bottom));
+    }
+    const end = sampleDuhTrip(trip, trip.total);
+    assert.deepEqual([end.x, end.y], [to.x, to.y]);
+  }
+  assert.equal(clearDuhBow(from, to, [{ ...line, top: 0, bottom: 1000 }], bounds), null);
+});
+
+test("behind a wall of ink, overlapping link and caption rectangles never reopen a hole", () => {
+  const body = { left: 0, top: 0, right: 96, bottom: 96 };
+  const walls = [
+    { left: 20, right: 70, top: 12, bottom: 36 },
+    { left: 32, right: 82, top: 22, bottom: 38 },
+  ];
+  assert.equal(duhTravelClip(48, 47, 1, []), "");
+  assert.equal(duhTravelClip(48, 47, 1, [body]), "inset(50%)");
+  assert.match(duhTravelClip(48, 47, 1, [{ ...body, left: -20, right: -8 }], 16), /M-7 0H112|M-7 -1H112/);
+  for (const k of [0.68, 1]) {
+    const clip = duhTravelClip(48, 47, k, walls);
+    const pieces = [...clip.matchAll(/M(\d+) (\d+)H(\d+)V(\d+)H\d+Z/g)].map((m) => m.slice(1).map(Number));
+    assert.ok(pieces.length);
+    for (let y = 0; y < 96; y++)
+      for (let x = 0; x < 96; x++) {
+        const count = pieces.filter(([l, t, h, b]) => x >= l && x < h && y >= t && y < b).length;
+        assert.ok(count <= 1);
+        const px = 48 + (x - 48) * k,
+          py = 47 + (y - 47) * k;
+        if (walls.some((r) => px >= r.left && px < r.right && py >= r.top && py < r.bottom)) assert.equal(count, 0);
+        if (py > 48) assert.equal(count, 1);
+      }
+  }
+});
+
+test("longer hops arrive sooner at a normal cadence and retain the 22 px ceiling after a stall", () => {
+  for (const angle of [0, 0.74, -0.9]) {
+    const to = toward(985, angle);
+    const trip = planDuhTrip(from, to, { blocked: true, brisk: true });
+    assert.ok(trip.total < 2.3, trip.total);
+    let previous = from;
+    for (let i = 0, t = 0; t < trip.total; i++) {
+      t += Math.min(i % 3 === 0 ? 0.05 : 1 / 60, DUH_TRAVEL.frameStep / DUH_TRAVEL.crossingSpeed);
+      const p = sampleDuhTrip(trip, t);
+      assert.ok(Math.hypot(p.x - previous.x, p.y - previous.y) <= 22);
+      previous = p;
     }
   }
 });
