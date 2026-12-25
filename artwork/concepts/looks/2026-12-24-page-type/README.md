@@ -17,4 +17,14 @@ One Docker preview on the Windows desktop, during integration. This table counts
 
 ![Before, three lines in Georgia. After, two lines in Newsreader on the same 390 px guide.](headings.webp)
 
-Iowan Old Style was missing on the PC. The site already had the variable [Newsreader font](../../../../assets/fonts/newsreader/OFL.txt). The 390 px guide title fits on two lines with it. The paragraph face stays the same. This face loads when used, with a local system fallback during the swap. Its first load costs 214,860 bytes. Check the comparison on a Mac before treating it as a cross-platform result.
+Iowan Old Style was missing on the PC. The site already had the variable [Newsreader font](../../../../assets/fonts/newsreader/OFL.txt). The 390 px guide title fits on two lines with it. The paragraph face stays the same. This face loads when used, with a local system fallback during the swap. The [subset check](../../../../bin/subset_newsreader.py) preserves both variation axes, the metrics and all layout features. Common Latin headings use 166,776 bytes. The full 214,860-byte face remains available for other letters. Check the comparison on a Mac before treating it as a cross-platform result.
+
+## What a cold visit showed
+
+![First seconds in a throttled browser](opening.webp)
+
+One pass during integration on the Windows desktop, Chromium, fourfold CPU slowdown, 10 Mbit/s down, 40 ms latency. Across the six fresh loads, first paint ranged from 1.84 to 2.49 s. The largest shift was 0.025 on Home. The opening still gave 14 to 15 blank samples on each route. Other checks were running and the Docker preview uses development assets. This is a diagnostic for the loading work, with no claim about production speed.
+
+```powershell
+node bin/measure_first_seconds.cjs --base=http://127.0.0.1:8080 --routes=home,post,blog,publications,cv,project --runs=1 --cpu=4 --seconds=3 --tail=5
+```
