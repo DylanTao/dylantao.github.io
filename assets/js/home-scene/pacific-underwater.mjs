@@ -229,87 +229,167 @@ function kelpGeometry(anchors, compact) {
 }
 
 function fishGeometry(garibaldi) {
-  const data = meshData(),
-    dark = new THREE.Color(garibaldi ? 0xa94115 : 0x4a6a65),
-    light = new THREE.Color(garibaldi ? 0xf3963d : 0x9eada0),
-    fin = new THREE.Color(garibaldi ? 0xb54f18 : 0x61786e),
-    eye = new THREE.Color(0x222420),
-    shade = new THREE.Color();
-  const rings = [
-    [-0.195, 0.014, 0.013],
-    [-0.108, 0.072, 0.035],
-    [-0.016, 0.09, 0.047],
-    [0.082, 0.071, 0.045],
-    [0.143, 0.039, 0.033],
-    [0.167, 0.013, 0.019],
-    [0.175, 0.006, 0.012],
+  const data = meshData();
+  const back = new THREE.Color(garibaldi ? 0xca4c0e : 0x285356);
+  const flank = new THREE.Color(garibaldi ? 0xff7716 : 0x89aba9);
+  const belly = new THREE.Color(garibaldi ? 0xffad51 : 0xd3d9c8);
+  const fin = new THREE.Color(garibaldi ? 0xe26312 : 0x527873);
+  const iris = new THREE.Color(garibaldi ? 0xfdb34c : 0xa4bdaf);
+  const pupil = new THREE.Color(0x151e21);
+  const depth = garibaldi ? 1 : 0.57;
+  const girth = garibaldi ? 1 : 0.73;
+  const add = (x, y, z, tint) => data.add(x, y, z, tint, Math.max(0, -x));
+
+  // Section along the spine, from the tail fan through the narrow wrist to the lips.
+  // The two sides share one scalloped trailing edge. The shoal has a deeper fork.
+  const sections = [
+    [-0.211, garibaldi ? 0.051 : 0.043, 0.005, 0],
+    [-0.165, 0.021, 0.013, 0],
+    [-0.11, 0.055, 0.028, 0.002],
+    [-0.04, 0.09, 0.045, 0.006],
+    [0.025, 0.099, 0.05, 0.007],
+    [0.079, 0.084, 0.046, 0.006],
+    [0.122, 0.055, 0.038, 0.004],
+    [0.158, 0.031, 0.025, -0.002],
+    [0.171, 0.009, 0.012, -0.005],
   ];
-  for (let i = 0; i < rings.length; i++) {
-    const [x, height, width] = rings[i];
-    for (let s = 0; s < 10; s++) {
-      const a = (s * TAU) / 10,
-        v = Math.sin(a);
-      shade.copy(dark).lerp(light, (1 - v) * 0.34 + 0.26);
-      data.add(x, v * height, Math.cos(a) * width, shade, Math.max(0, -x), 0);
-      if (i) data.quad((i - 1) * 10 + s, (i - 1) * 10 + ((s + 1) % 10), i * 10 + s, i * 10 + ((s + 1) % 10));
+  const sides = 10;
+  const eyes = new Set();
+  const tint = new THREE.Color();
+  let previous = [];
+  for (let i = 0; i <= sides / 2; i++) {
+    const v = Math.cos((i * TAU) / sides);
+    const x = garibaldi ? -0.244 - 0.026 * v * v : -0.211 - 0.074 * Math.abs(v);
+    previous.push(add(x, v * (garibaldi ? 0.079 : 0.061), 0, tint.copy(fin).lerp(belly, 0.21)));
+  }
+  previous.push(...previous.slice(1, -1).reverse());
+  for (const [k, [x, height, width, rise]] of sections.entries()) {
+    const ring = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i * TAU) / sides,
+        v = Math.cos(a);
+      const gill = k === 5 && Math.abs(v) < 0.85;
+      const eye = k === 6 && (i === 2 || i === 8);
+      tint.copy(flank).lerp(v > 0 ? back : belly, Math.abs(v) ** 1.4);
+      if (!k) tint.lerp(fin, 0.8);
+      if (gill) tint.multiplyScalar(0.62);
+      const index = add(x - (gill ? 0.013 * (1 - v * v) : 0), (rise + v * height) * (k ? depth : 1), Math.sin(a) * width * girth, eye ? pupil : tint);
+      if (eye) eyes.add(index);
+      ring.push(index);
+    }
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      // Mirror the diagonals on the two flanks. At the tips run the diagonal
+      // to the thicker part of the fan so neither face lies in the centre plane.
+      const reverse = i >= sides / 2 !== (k === 0 && (i === 0 || j === 0));
+      if (reverse) data.quad(previous[j], previous[i], ring[j], ring[i]);
+      else data.quad(previous[i], ring[i], previous[j], ring[j]);
+    }
+    previous = ring;
+  }
+  const lip = add(0.177, -0.005 * depth, 0, back);
+  for (let i = 0; i < sides; i++) data.indices.push(lip, previous[i], previous[(i + 1) % sides]);
+
+  // Split the incident triangles at each eye. The iris follows the actual cheek,
+  // so the far eye disappears behind the head even at grazing angles.
+  const rays = new Map();
+  function eyeRay(center, end) {
+    if (rays.has(end)) return rays.get(end);
+    const [x, y, z] = data.position.slice(center * 3, center * 3 + 3);
+    const dx = data.position[end * 3] - x,
+      dy = data.position[end * 3 + 1] - y,
+      dz = data.position[end * 3 + 2] - z;
+    const scale = (garibaldi ? 0.012 : 0.008) / Math.hypot(dx, dy);
+    const point = (r, lift, color) => add(x + dx * r * scale, y + dy * r * scale, z + dz * r * scale + Math.sign(z) * lift, color);
+    const ray = [point(0.54, 0.0016, pupil), point(0.82, 0.0009, iris), point(1, 0, flank), end];
+    rays.set(end, ray);
+    return ray;
+  }
+  const body = data.indices.splice(0);
+  for (let i = 0; i < body.length; i += 3) {
+    const face = body.slice(i, i + 3);
+    const k = face.findIndex((index) => eyes.has(index));
+    if (k < 0) {
+      data.indices.push(...face);
+      continue;
+    }
+    const center = face[k],
+      a = eyeRay(center, face[(k + 1) % 3]),
+      b = eyeRay(center, face[(k + 2) % 3]);
+    data.indices.push(center, a[0], b[0]);
+    for (let j = 1; j < a.length; j++) data.quad(a[j - 1], b[j - 1], a[j], b[j]);
+  }
+
+  for (const index of eyes) data.position[3 * index + 2] += Math.sign(data.position[3 * index + 2]) * 0.002;
+
+  // Each fin has two gently raised faces meeting at a common fine edge.
+  function vane(outline, center, side = 0) {
+    const z = (x) => side * girth * (0.061 - 0.34 * x);
+    const rim = outline.map(([x, y]) => add(x, y * depth, z(x), fin));
+    const [x, y] = center;
+    const crown = (lift) => add(x, y * depth, z(x) + lift * girth, flank);
+    const left = crown(-0.006),
+      right = crown(0.006);
+    for (let i = 0; i < rim.length; i++) {
+      const a = rim[i],
+        b = rim[(i + 1) % rim.length];
+      data.indices.push(right, a, b, left, b, a);
     }
   }
-  function triangle(points, tint) {
-    const vertices = points.map(([x, y, z]) => data.add(x, y, z, tint, Math.max(0, -x), 0));
-    data.indices.push(...vertices);
-  }
-  triangle(
-    [
-      [-0.17, 0.018, 0],
-      [-0.283, 0.062, 0],
-      [-0.17, -0.018, 0],
-    ],
-    fin
-  );
-  triangle(
-    [
-      [-0.17, -0.018, 0],
-      [-0.283, -0.057, 0],
-      [-0.246, 0.002, 0],
-    ],
-    fin
-  );
-  triangle(
-    [
-      [-0.118, 0.059, 0],
-      [-0.041, 0.116, 0],
-      [0.065, 0.073, 0],
-    ],
-    fin
-  );
-  triangle(
-    [
-      [-0.166, -0.018, 0],
-      [-0.076, -0.105, 0],
-      [0.021, -0.081, 0],
-    ],
-    fin
-  );
-  for (const side of [-1, 1]) {
-    triangle(
+  if (garibaldi) {
+    vane(
       [
-        [0.05, 0.01, side * 0.041],
-        [-0.075, -0.044, side * 0.068],
-        [-0.036, -0.014, side * 0.083],
+        [0.075, 0.08],
+        [0.033, 0.117],
+        [-0.025, 0.125],
+        [-0.091, 0.108],
+        [-0.13, 0.075],
+        [-0.145, 0.05],
+        [-0.057, 0.052],
       ],
-      fin
+      [-0.044, 0.091]
     );
-    const center = data.add(0.109, 0.022, 0.042 * side, eye);
-    for (let i = 0; i < 8; i++) {
-      const a = (i * TAU) / 8,
-        b = ((i + 1) * TAU) / 8;
-      data.indices.push(
-        center,
-        data.add(0.109 + Math.cos(a) * 0.008, 0.022 + Math.sin(a) * 0.009, 0.0405 * side, eye),
-        data.add(0.109 + Math.cos(b) * 0.008, 0.022 + Math.sin(b) * 0.009, 0.0405 * side, eye)
-      );
-    }
+    vane(
+      [
+        [-0.15, -0.04],
+        [-0.092, -0.097],
+        [-0.046, -0.103],
+        [0.006, -0.073],
+      ],
+      [-0.07, -0.08]
+    );
+  } else {
+    vane(
+      [
+        [0.052, 0.076],
+        [-0.033, 0.15],
+        [-0.051, 0.101],
+        [-0.107, 0.055],
+      ],
+      [-0.03, 0.095]
+    );
+    vane(
+      [
+        [-0.144, -0.058],
+        [-0.089, -0.118],
+        [-0.041, -0.066],
+      ],
+      [-0.09, -0.079]
+    );
   }
+  for (const side of [-1, 1])
+    vane(
+      [
+        [0.058, 0.011],
+        [-0.017, -0.004],
+        [-0.059, -0.041],
+        [-0.022, -0.048],
+        [0.018, -0.038],
+        [0.051, -0.017],
+      ],
+      [0.012, -0.02],
+      side
+    );
   return data.geometry();
 }
 
