@@ -1,0 +1,110 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "dest": "entrance"
+  },
+  {
+    "wait": 1800
+  },
+  {
+    "walk": true
+  },
+  {
+    "wait": 1200
+  },
+  {
+    "stand": {
+      "position": [-6, null, -16],
+      "yaw": 3.141592653589793,
+      "pitch": -0.35
+    }
+  },
+  {
+    "wait": 900
+  },
+  {
+    "eval": "document.querySelector('[data-home-desk-scene] canvas').focus()"
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "key": "KeyW",
+    "ms": 11800
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "shot": "shore",
+    "ui": true
+  },
+  {
+    "key": "KeyC",
+    "ms": 100
+  },
+  {
+    "wait": 2200
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "key": "KeyW",
+    "ms": 14300
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "shot": "middle"
+  },
+  {
+    "key": "KeyW",
+    "ms": 21000
+  },
+  {
+    "wait": 2200
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "shot": "deep",
+    "ui": true
+  },
+  {
+    "key": "KeyC",
+    "ms": 100
+  },
+  {
+    "wait": 7100
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "shot": "surface",
+    "ui": true
+  },
+  {
+    "key": "KeyS",
+    "ms": 48500
+  },
+  {
+    "wait": 900
+  },
+  {
+    "key": "KeyS",
+    "ms": 15200
+  },
+  {
+    "log": "(()=>{const e=document.querySelector('[data-home-desk-scene]').getSceneEvidence();return {position:e.walk.position,wet:e.walk.wet,swim:e.walk.swim,eye:e.walk.eye,under:e.underwater.submerged,depth:e.underwater.depth,floor:e.underwater.floor,dive:!document.querySelector('[data-world-dive]').hidden}})()"
+  },
+  {
+    "shot": "return",
+    "ui": true
+  }
+]

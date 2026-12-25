@@ -33,4 +33,16 @@ node bin/lab_scene.cjs "$out/slow" --base=http://127.0.0.1:8080/ --w=1440 --h=90
 node --test test/pacific-diving.test.mjs
 ```
 
-The moving rim belongs to the realistic look. The swimmer’s own figure, underwater treatments for the drawn looks, a continuous visitor trip from shore and light transport through the surface remain open.
+The moving rim belongs to the realistic look. The swimmer’s own figure, underwater treatments for the drawn looks, and light transport through the surface remain open.
+
+## Walking back onto dry land
+
+![The deep-water prompt, a fish at the bottom of the dive, the surface offshore and the beach on the return](swim.webp)
+
+[This trip](swim.json) uses the lab for one initial placement in the shallows at x = −6 and z = −16. From there the keys are the visitor’s own. W carries the walker out, C starts a dive and the downward gaze takes the swimmer deeper. The next C surfaces offshore. S backs onto the beach. There is no camera or water patch in this check.
+
+On the second run the eye reached 8.89 m below the wave near z = −69, then rose to 42 cm above it before the return. At z = −9.61 both the wet and submerged flags were false. The first run stopped in the shallows after a shorter return. The time of the key presses is approximate because the step clock depends on frame pacing.
+
+```powershell
+node bin/lab_scene.cjs "$out/swim" --base=http://127.0.0.1:8080/ --w=1440 --h=900 --clock=2026-10-23T13:00:00-07:00 "--actions=@$d/swim.json"
+```
