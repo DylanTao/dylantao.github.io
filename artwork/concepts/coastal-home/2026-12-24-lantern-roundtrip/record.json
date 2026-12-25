@@ -1,0 +1,1026 @@
+{
+  "report": {
+    "meta": {
+      "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "meshProgramMs": 7.3,
+      "splatProgramMs": 25.1,
+      "antialias": true,
+      "timer": true,
+      "chromium": "145.0.7632.6",
+      "before": "NVIDIA GeForce RTX 3080 Ti, 621.47, 13 %, 4700 MiB",
+      "after": "NVIDIA GeForce RTX 3080 Ti, 621.47, 33 %, 4294 MiB"
+    },
+    "decoded": {
+      "lantern": {
+        "count": 8266,
+        "referenceMaxAbs": 1.1920929e-7,
+        "positionMM": {
+          "n": 8266,
+          "median": 0.12112975,
+          "p95": 0.16636158,
+          "max": 0.20510273
+        },
+        "angleDegrees": {
+          "n": 8266,
+          "median": 0.078304606,
+          "p95": 0.11988918,
+          "max": 0.18892356
+        },
+        "scalePercent": {
+          "n": 8266,
+          "median": 2.6645356,
+          "p95": 3.1249546,
+          "max": 3.1249546
+        },
+        "colour255": {
+          "n": 8266,
+          "median": 0.70603251,
+          "p95": 0.92590392,
+          "max": 0.94029754
+        },
+        "opacity": {
+          "n": 8266,
+          "median": 0.0011764765,
+          "p95": 0.0011764765,
+          "max": 0.0011764765
+        }
+      },
+      "orb": {
+        "count": 1470,
+        "referenceMaxAbs": 1.1920929e-7,
+        "positionMM": {
+          "n": 1470,
+          "median": 0.12177562,
+          "p95": 0.17048098,
+          "max": 0.2077269
+        },
+        "angleDegrees": {
+          "n": 1470,
+          "median": 0.078405653,
+          "p95": 0.12401124,
+          "max": 0.16302443
+        },
+        "scalePercent": {
+          "n": 1470,
+          "median": 2.7478907,
+          "p95": 2.7478907,
+          "max": 2.7478907
+        },
+        "colour255": {
+          "n": 1470,
+          "median": 0.5254814,
+          "p95": 0.90299875,
+          "max": 0.94027095
+        },
+        "opacity": {
+          "n": 1470,
+          "median": 0.0015686154,
+          "p95": 0.0015686154,
+          "max": 0.0015686154
+        }
+      },
+      "lantern-and-orb": {
+        "count": 9736,
+        "referenceMaxAbs": 1.1920929e-7,
+        "positionMM": {
+          "n": 9736,
+          "median": 0.12132323,
+          "p95": 0.16727755,
+          "max": 0.2077269
+        },
+        "angleDegrees": {
+          "n": 9736,
+          "median": 0.078304606,
+          "p95": 0.12027433,
+          "max": 0.18892356
+        },
+        "scalePercent": {
+          "n": 9736,
+          "median": 2.6645356,
+          "p95": 3.1249546,
+          "max": 3.1249546
+        },
+        "colour255": {
+          "n": 9736,
+          "median": 0.68379611,
+          "p95": 0.92386723,
+          "max": 0.94029754
+        },
+        "opacity": {
+          "n": 9736,
+          "median": 0.0011764765,
+          "p95": 0.0015686154,
+          "max": 0.0015686154
+        }
+      }
+    },
+    "preparation": {
+      "mesh": {
+        "wire": 12772,
+        "decoded": 89184,
+        "gpuInput": 89184,
+        "firstDecodeMs": 5.4,
+        "firstWithReadMs": 14.3,
+        "warmDecodeMs": {
+          "n": 21,
+          "median": 0.9,
+          "p95": 1.2,
+          "max": 1.7
+        }
+      },
+      "ply": {
+        "wire": 243981,
+        "decoded": 623104,
+        "gpuInput": 677920,
+        "firstDecodeMs": 10,
+        "firstWithReadMs": 24.1,
+        "warmDecodeMs": {
+          "n": 21,
+          "median": 4.6,
+          "p95": 6.9,
+          "max": 9.4
+        }
+      },
+      "spz": {
+        "wire": 75200,
+        "decoded": 623104,
+        "gpuInput": 677920,
+        "firstDecodeMs": 5.1,
+        "firstWithReadMs": 12,
+        "warmDecodeMs": {
+          "n": 21,
+          "median": 2.6,
+          "p95": 3.9,
+          "max": 4.4
+        }
+      }
+    },
+    "poses": [
+      {
+        "name": "rim",
+        "yaw": 0,
+        "tilt": -87,
+        "width": 0.42,
+        "single": {
+          "mean": 0.36040115,
+          "changed": 31,
+          "peak": 11
+        },
+        "pair": {
+          "mean": 0.36921565,
+          "changed": 32,
+          "peak": 11
+        },
+        "changedByOrb": {
+          "mesh": 2389,
+          "ply": 3278,
+          "spz": 3294
+        }
+      },
+      {
+        "name": "cord",
+        "yaw": 29,
+        "tilt": 1,
+        "width": 0.68,
+        "single": {
+          "mean": 0.15969721,
+          "changed": 272,
+          "peak": 22
+        },
+        "pair": {
+          "mean": 0.19573339,
+          "changed": 317,
+          "peak": 22
+        },
+        "changedByOrb": {
+          "mesh": 12748,
+          "ply": 14159,
+          "spz": 14195
+        }
+      },
+      {
+        "name": "behind",
+        "yaw": -34,
+        "tilt": 15,
+        "width": 0.51,
+        "single": {
+          "mean": 0.3042717,
+          "changed": 434,
+          "peak": 38
+        },
+        "pair": {
+          "mean": 0.30356344,
+          "changed": 434,
+          "peak": 38
+        },
+        "changedByOrb": {
+          "mesh": 0,
+          "ply": 0,
+          "spz": 0
+        }
+      },
+      {
+        "name": "edge",
+        "yaw": -9,
+        "tilt": 8,
+        "width": 0.55,
+        "single": {
+          "mean": 0.2664299,
+          "changed": 620,
+          "peak": 37
+        },
+        "pair": {
+          "mean": 0.2782313,
+          "changed": 683,
+          "peak": 37
+        },
+        "changedByOrb": {
+          "mesh": 2045,
+          "ply": 2389,
+          "spz": 2398
+        }
+      },
+      {
+        "name": "beside",
+        "yaw": 30,
+        "tilt": -10,
+        "width": 0.84,
+        "single": {
+          "mean": 0.10872904,
+          "changed": 183,
+          "peak": 28
+        },
+        "pair": {
+          "mean": 0.13716761,
+          "changed": 222,
+          "peak": 28
+        },
+        "changedByOrb": {
+          "mesh": 8705,
+          "ply": 9778,
+          "spz": 9800
+        }
+      },
+      {
+        "name": "front",
+        "yaw": 146,
+        "tilt": -15,
+        "width": 0.55,
+        "single": {
+          "mean": 0.24804433,
+          "changed": 976,
+          "peak": 41
+        },
+        "pair": {
+          "mean": 0.26541265,
+          "changed": 1089,
+          "peak": 31
+        },
+        "changedByOrb": {
+          "mesh": 42726,
+          "ply": 48294,
+          "spz": 48413
+        }
+      },
+      {
+        "name": "back",
+        "yaw": 123,
+        "tilt": -31,
+        "width": 0.64,
+        "single": {
+          "mean": 0.17529933,
+          "changed": 479,
+          "peak": 34
+        },
+        "pair": {
+          "mean": 0.25781504,
+          "changed": 625,
+          "peak": 34
+        },
+        "changedByOrb": {
+          "mesh": 29725,
+          "ply": 33560,
+          "spz": 33663
+        }
+      },
+      {
+        "name": "high",
+        "yaw": 41,
+        "tilt": 29,
+        "width": 0.64,
+        "single": {
+          "mean": 0.18282318,
+          "changed": 301,
+          "peak": 23
+        },
+        "pair": {
+          "mean": 0.21137365,
+          "changed": 336,
+          "peak": 23
+        },
+        "changedByOrb": {
+          "mesh": 11276,
+          "ply": 12436,
+          "spz": 12466
+        }
+      }
+    ],
+    "timing": {
+      "mesh": [
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 0,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.007168,
+            "p95": 0.028672,
+            "max": 0.028672
+          },
+          "over25ms": 0
+        },
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.9
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 0,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.006144,
+            "p95": 0.009216,
+            "max": 0.009216
+          },
+          "over25ms": 0
+        },
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 0,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.036864,
+            "p95": 0.047104,
+            "max": 0.047104
+          },
+          "over25ms": 0
+        }
+      ],
+      "ply": [
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 1.6,
+            "p95": 2.1,
+            "max": 2.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 1.5,
+            "p95": 2,
+            "max": 2.1
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.05632,
+            "p95": 0.06144,
+            "max": 0.06144
+          },
+          "over25ms": 0
+        },
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.9
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 1.6,
+            "p95": 2.1,
+            "max": 2.5
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 1.5,
+            "p95": 2,
+            "max": 2.4
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.176128,
+            "p95": 0.208896,
+            "max": 0.208896
+          },
+          "over25ms": 0
+        },
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 1.6,
+            "p95": 2,
+            "max": 2.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 1.5,
+            "p95": 1.9,
+            "max": 2
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.21504,
+            "p95": 0.242688,
+            "max": 0.242688
+          },
+          "over25ms": 0
+        }
+      ],
+      "spz": [
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.9
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 1.6,
+            "p95": 2,
+            "max": 2.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 1.5,
+            "p95": 2,
+            "max": 2.1
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.16896,
+            "p95": 0.200704,
+            "max": 0.200704
+          },
+          "over25ms": 0
+        },
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.9
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 1.6,
+            "p95": 2.1,
+            "max": 2.3
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 1.5,
+            "p95": 2,
+            "max": 2.1
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.05632,
+            "p95": 0.06144,
+            "max": 0.06144
+          },
+          "over25ms": 0
+        },
+        {
+          "intervalMs": {
+            "n": 90,
+            "median": 16.7,
+            "p95": 16.8,
+            "max": 16.8
+          },
+          "cpuWithSortMs": {
+            "n": 90,
+            "median": 1.6,
+            "p95": 2,
+            "max": 2.2
+          },
+          "sortMs": {
+            "n": 90,
+            "median": 1.5,
+            "p95": 2,
+            "max": 2
+          },
+          "gpuMs": {
+            "n": 15,
+            "median": 0.152576,
+            "p95": 0.18432,
+            "max": 0.18432
+          },
+          "over25ms": 0
+        }
+      ]
+    },
+    "orb": {
+      "mean": 0.028444926,
+      "changed": 39,
+      "peak": 13
+    },
+    "clearance": {
+      "mesh": {
+        "skyPixels": 68,
+        "cordGapsIn80Rows": 0
+      },
+      "ply": {
+        "skyPixels": 49,
+        "cordGapsIn80Rows": 0
+      },
+      "spz": {
+        "skyPixels": 49,
+        "cordGapsIn80Rows": 0
+      }
+    },
+    "motion": [
+      {
+        "yaw": -55,
+        "mean": 0.11895879,
+        "changed": 213,
+        "peak": 35
+      },
+      {
+        "yaw": -50,
+        "mean": 0.11923599,
+        "changed": 208,
+        "peak": 29
+      },
+      {
+        "yaw": -45,
+        "mean": 0.12040202,
+        "changed": 222,
+        "peak": 37
+      },
+      {
+        "yaw": -40,
+        "mean": 0.11917369,
+        "changed": 215,
+        "peak": 39
+      },
+      {
+        "yaw": -35,
+        "mean": 0.1182696,
+        "changed": 208,
+        "peak": 38
+      },
+      {
+        "yaw": -30,
+        "mean": 0.1165568,
+        "changed": 201,
+        "peak": 36
+      },
+      {
+        "yaw": -25,
+        "mean": 0.1143837,
+        "changed": 168,
+        "peak": 27
+      },
+      {
+        "yaw": -20,
+        "mean": 0.1154569,
+        "changed": 207,
+        "peak": 29
+      },
+      {
+        "yaw": -15,
+        "mean": 0.11329397,
+        "changed": 192,
+        "peak": 31
+      },
+      {
+        "yaw": -10,
+        "mean": 0.12002818,
+        "changed": 229,
+        "peak": 54
+      },
+      {
+        "yaw": -5,
+        "mean": 0.11760712,
+        "changed": 160,
+        "peak": 28
+      },
+      {
+        "yaw": 0,
+        "mean": 0.12226105,
+        "changed": 190,
+        "peak": 48
+      },
+      {
+        "yaw": 5,
+        "mean": 0.12153498,
+        "changed": 149,
+        "peak": 29
+      },
+      {
+        "yaw": 10,
+        "mean": 0.12709427,
+        "changed": 177,
+        "peak": 30
+      },
+      {
+        "yaw": 15,
+        "mean": 0.12668228,
+        "changed": 187,
+        "peak": 26
+      },
+      {
+        "yaw": 20,
+        "mean": 0.13168081,
+        "changed": 198,
+        "peak": 32
+      },
+      {
+        "yaw": 25,
+        "mean": 0.12979507,
+        "changed": 173,
+        "peak": 27
+      },
+      {
+        "yaw": 30,
+        "mean": 0.132459,
+        "changed": 178,
+        "peak": 20
+      },
+      {
+        "yaw": 35,
+        "mean": 0.13303375,
+        "changed": 212,
+        "peak": 21
+      },
+      {
+        "yaw": 40,
+        "mean": 0.13401794,
+        "changed": 216,
+        "peak": 25
+      },
+      {
+        "yaw": 45,
+        "mean": 0.13474401,
+        "changed": 233,
+        "peak": 27
+      },
+      {
+        "yaw": 50,
+        "mean": 0.13531621,
+        "changed": 214,
+        "peak": 34
+      },
+      {
+        "yaw": 55,
+        "mean": 0.13550949,
+        "changed": 194,
+        "peak": 42
+      },
+      {
+        "yaw": 60,
+        "mean": 0.13471731,
+        "changed": 185,
+        "peak": 34
+      },
+      {
+        "yaw": 65,
+        "mean": 0.1336937,
+        "changed": 183,
+        "peak": 22
+      },
+      {
+        "yaw": 70,
+        "mean": 0.13705826,
+        "changed": 207,
+        "peak": 34
+      },
+      {
+        "yaw": 75,
+        "mean": 0.13929876,
+        "changed": 216,
+        "peak": 21
+      },
+      {
+        "yaw": 80,
+        "mean": 0.14213435,
+        "changed": 212,
+        "peak": 37
+      },
+      {
+        "yaw": 85,
+        "mean": 0.14773051,
+        "changed": 283,
+        "peak": 31
+      },
+      {
+        "yaw": 90,
+        "mean": 0.14759954,
+        "changed": 246,
+        "peak": 23
+      },
+      {
+        "yaw": 95,
+        "mean": 0.15509796,
+        "changed": 282,
+        "peak": 30
+      },
+      {
+        "yaw": 100,
+        "mean": 0.15728251,
+        "changed": 321,
+        "peak": 31
+      },
+      {
+        "yaw": 105,
+        "mean": 0.16011175,
+        "changed": 399,
+        "peak": 33
+      },
+      {
+        "yaw": 110,
+        "mean": 0.15416718,
+        "changed": 315,
+        "peak": 26
+      },
+      {
+        "yaw": 115,
+        "mean": 0.15517553,
+        "changed": 396,
+        "peak": 31
+      },
+      {
+        "yaw": 120,
+        "mean": 0.14670817,
+        "changed": 307,
+        "peak": 53
+      },
+      {
+        "yaw": 125,
+        "mean": 0.14158758,
+        "changed": 328,
+        "peak": 28
+      },
+      {
+        "yaw": 130,
+        "mean": 0.13592275,
+        "changed": 353,
+        "peak": 33
+      },
+      {
+        "yaw": 135,
+        "mean": 0.1294047,
+        "changed": 382,
+        "peak": 29
+      },
+      {
+        "yaw": 140,
+        "mean": 0.1182518,
+        "changed": 340,
+        "peak": 25
+      },
+      {
+        "yaw": 145,
+        "mean": 0.12008667,
+        "changed": 487,
+        "peak": 36
+      },
+      {
+        "yaw": 150,
+        "mean": 0.12161001,
+        "changed": 454,
+        "peak": 32
+      },
+      {
+        "yaw": 155,
+        "mean": 0.12963231,
+        "changed": 430,
+        "peak": 39
+      },
+      {
+        "yaw": 160,
+        "mean": 0.13869476,
+        "changed": 470,
+        "peak": 37
+      },
+      {
+        "yaw": 165,
+        "mean": 0.14260864,
+        "changed": 384,
+        "peak": 31
+      },
+      {
+        "yaw": 170,
+        "mean": 0.15369415,
+        "changed": 458,
+        "peak": 40
+      },
+      {
+        "yaw": 175,
+        "mean": 0.15795135,
+        "changed": 472,
+        "peak": 39
+      },
+      {
+        "yaw": 180,
+        "mean": 0.15997569,
+        "changed": 465,
+        "peak": 35
+      },
+      {
+        "yaw": 185,
+        "mean": 0.16129557,
+        "changed": 394,
+        "peak": 43
+      }
+    ],
+    "bytes": {
+      "lantern": [562502, 210644, 62766],
+      "orb": [100374, 32999, 12958],
+      "lantern-and-orb": [662462, 243981, 75200]
+    }
+  },
+  "light": {
+    "blender": "5.3.1",
+    "seed": 13,
+    "triangles": {
+      "delivered": 572,
+      "matched": 898,
+      "orb": 960
+    },
+    "results": {
+      "delivered": {
+        "card0": [0, 0],
+        "card3": [0.11098603, 0.089627188],
+        "sideDelta": 0.135159
+      },
+      "matched": {
+        "card0": [0, 0],
+        "card3": [0.30354083, 0.085418909],
+        "sideDelta": 0.13470356
+      },
+      "ply": {
+        "card0": [0.046366602, 0.040552498],
+        "card3": [0.24343973, 0.049783888],
+        "sideDelta": 0
+      },
+      "spz": {
+        "card0": [0.046293058, 0.0407104],
+        "card3": [0.24340452, 0.049513828],
+        "sideDelta": 0
+      }
+    }
+  },
+  "secondLight": {
+    "blender": "5.3.1",
+    "seed": 37,
+    "triangles": {
+      "delivered": 572,
+      "matched": 898,
+      "orb": 960
+    },
+    "results": {
+      "delivered": {
+        "card0": [0, 0],
+        "card3": [0.11015342, 0.089661387],
+        "sideDelta": 0.13491469
+      },
+      "matched": {
+        "card0": [0, 0],
+        "card3": [0.30262126, 0.085324984],
+        "sideDelta": 0.13431534
+      },
+      "ply": {
+        "card0": [0.046340105, 0.040581365],
+        "card3": [0.24342997, 0.049725387],
+        "sideDelta": 0
+      },
+      "spz": {
+        "card0": [0.046323568, 0.040590528],
+        "card3": [0.24340063, 0.049300808],
+        "sideDelta": 0
+      }
+    }
+  },
+  "repeat": {
+    "sweepMaxPixelCountChange": 2,
+    "sweepMaxMeanChange": 0.000025431315,
+    "orbMaxPixelCountChange": 0
+  },
+  "receipt": {
+    "lantern.ply": {
+      "bytes": 562502,
+      "gzip": 210644,
+      "sha256": "e683d0cc792aeab97f5611cf48137c720a6425d184f79ce968e2bc0aaad64528"
+    },
+    "lantern.spz": {
+      "bytes": 62766,
+      "sha256": "b4f9c32c8d2dd698e62e7817e3ff62991282fc8c5f9716603854c5b3a0aa3da4"
+    },
+    "orb.ply": {
+      "bytes": 100374,
+      "gzip": 32999,
+      "sha256": "3c85d87d3cf451fa5ea7c4fa296bc19bf39417dac77a0c76e18d3c9166424683"
+    },
+    "orb.spz": {
+      "bytes": 12958,
+      "sha256": "9ab7b5dfe228583d09dcb034c01b76ac2b08b056d525a969ae4ce26fe1aece96"
+    },
+    "lantern-and-orb.ply": {
+      "bytes": 662462,
+      "gzip": 243981,
+      "sha256": "da825a8e41c77a21dab42c2e28441686d6f58d0cccb34b66fb5294167dacc4fd"
+    },
+    "lantern-and-orb.spz": {
+      "bytes": 75200,
+      "sha256": "f374271726cda1cdb1917126fd700fd853f8373f0b85a8fd0cac1ac75e253229"
+    },
+    "matched.bin": {
+      "bytes": 43104,
+      "gzip": 5771,
+      "sha256": "64dedf068a44bf332e0fb1f9f1181662c4f584b640f6f234f6ed3a9e6abe01dc"
+    },
+    "orb.bin": {
+      "bytes": 46080,
+      "gzip": 6803,
+      "sha256": "3cc87953abe63c3899d8bb6fa09be3aecce06b8c677000b5757e9ea31106efb5"
+    },
+    "delivered.bin": {
+      "bytes": 27456,
+      "gzip": 3764,
+      "sha256": "9d6b0df711fa10efe80348c509900161c1a92449ac487d5755acbc1c1d428cf4"
+    },
+    "decode.js": {
+      "bytes": 2866,
+      "gzip": 1306,
+      "sha256": "48dc85a57c42e1fd0780ff6e66a4cbaa551ac529539d2cb6d48ad3379a1be563"
+    },
+    "viewer.js": {
+      "bytes": 7698,
+      "gzip": 3093,
+      "sha256": "5b1b354c3bbdd89e1d0bc10d275b15bac5df359fde17bae61ae08facb236b97b"
+    },
+    "room-library-upper.glb": {
+      "bytes": 28744,
+      "gzip": 11513,
+      "sha256": "91534441cda1fc3823623a61f979bb5ad9478b222df7de03f26a62202cbdfaaa"
+    }
+  }
+}
