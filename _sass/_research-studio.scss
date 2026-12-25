@@ -418,6 +418,40 @@
   color: var(--global-text-color-light);
 }
 
+@media (pointer: coarse), (max-width: 575px) {
+  .home-btn,
+  .home-text-link,
+  .home-motion-detail-link,
+  .home-motion-credits > summary,
+  .rejection-wall-note summary {
+    min-height: 2.75rem;
+  }
+
+  .home-lineage-people {
+    row-gap: 0;
+  }
+  .home-lineage-person a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .home-connect-copy .home-social .contact-icons {
+    // Seven links fit across a 360px phone. Allow wrapping on smaller screens.
+    column-gap: 0;
+
+    a {
+      display: inline-flex;
+      flex: 1 0 2.75rem;
+      justify-content: center;
+      align-items: center;
+      min-width: 2.75rem;
+      max-width: 3.75rem;
+      min-height: 2.75rem;
+    }
+  }
+}
+
 // The AI surface keeps its compact, semantic document typography.
 .ai-view-page,
 .ai-page,
