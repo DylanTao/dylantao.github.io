@@ -54,6 +54,12 @@ export function installSiteEvents(doc, win) {
     },
     { capture: true, passive: true }
   );
+  // The Rooms slider announces only the choice it applied. A drag can cross
+  // several stops, and a pending choice can be superseded by the next key.
+  doc.addEventListener("world:look", (event) => {
+    const look = event.detail?.look;
+    if (win.siteArt?.worlds?.some((world) => world.id === look) && win.siteArt.look === look) send(["look_change", { look }]);
+  });
   // The orange on the Page not found page has rolled off and landed in the footer's sea.
   doc.addEventListener("orange:landed", () => send(["orange_roll", {}]));
   return send;

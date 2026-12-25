@@ -4043,6 +4043,13 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
   await rooms.locator("[data-world-drawn-toggle]").click();
   const slider = rooms.locator('[data-world-drawn] [role="slider"]');
   await expect(slider).toHaveAccessibleName("Drawn as");
+  // Keep the probe local. A slider gesture can cross several detents.
+  await page.evaluate(() => {
+    window.roomChanges = [];
+    window.gtag = (kind, name, data) => {
+      if (kind === "event" && name === "look_change") window.roomChanges.push(data);
+    };
+  });
   // Seven looks since Silkscreen (December 8), so the last detent is 6.
   await expect(slider).toHaveAttribute("aria-valuemax", "6");
   expect(await page.evaluate(() => window.siteArt.worlds.map((world) => world.id))).toEqual([
@@ -4089,6 +4096,7 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
     expect(screenshotMetrics(frame).uniqueColors).toBeGreaterThan(40);
     prior = frame;
   }
+  expect(await page.evaluate(() => window.roomChanges)).toEqual(["field-guide", "pencil", "paint", "thermal"].map((look) => ({ look })));
 
   const seat = ui.locator("[data-world-heat-seat]");
   await expect(seat).toBeEnabled();

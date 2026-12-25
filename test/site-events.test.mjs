@@ -51,6 +51,21 @@ test("a click on a control the home is judged by stands for one event, with no p
   }
 });
 
+test("the Rooms slider reports only an applied public look and sends its id alone", () => {
+  const listeners = {},
+    sent = [];
+  const win = { siteArt: { look: "pencil", worlds: [{ id: "pencil" }, { id: "paint" }] } };
+  installSiteEvents({ addEventListener: (type, listener) => (listeners[type] = listener) }, win);
+  const change = (look) => listeners["world:look"]({ detail: { look, extra: "ignored" } });
+  change("pencil");
+  win.gtag = (...args) => sent.push(args);
+  change("paint");
+  change("pencil");
+  win.siteArt.look = "unlisted";
+  change("unlisted");
+  assert.deepEqual(sent, [["event", "look_change", { look: "pencil" }]]);
+});
+
 test("events go to Analytics only when its tag is on the page, and the orange's landing counts", () => {
   const listeners = {},
     doc = { addEventListener: (type, listener, options) => (listeners[type] = { listener, options }) };

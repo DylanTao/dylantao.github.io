@@ -67,19 +67,24 @@ if (art) art.prepareLook = prepareLook;
 // allowed (_sass/_coastal-media.scss, html.look-crossfading). The 3D home dissolves between looks on
 // its own once the new look is ready, after this fade: one fade at a time, not two stacked.
 let lookTransition = null;
-function applyLook(id, ticket) {
+function applyLook(id, ticket, panel) {
+  const commit = () => {
+    if (ticket !== choosing || art.look === id) return;
+    art.set(id);
+    if (panel.hasAttribute("data-world-drawn")) {
+      panel.dispatchEvent(new CustomEvent("world:look", { bubbles: true, detail: { look: id } }));
+    }
+  };
   const root = document.documentElement;
   const live = /[?&]cinematic=live(?:&|$)/.test(location.search);
   if (!document.startViewTransition || reducedMotion() || document.visibilityState === "hidden" || (navigator.webdriver && !live)) {
-    art.set(id);
+    commit();
     return;
   }
   lookTransition?.skipTransition();
   root.classList.add("look-crossfading");
   try {
-    const transition = document.startViewTransition(() => {
-      if (ticket === choosing) art.set(id);
-    });
+    const transition = document.startViewTransition(commit);
     lookTransition = transition;
     const done = () => {
       if (lookTransition !== transition) return;
@@ -90,18 +95,18 @@ function applyLook(id, ticket) {
     transition.finished.then(done, done);
   } catch {
     root.classList.remove("look-crossfading");
-    art.set(id);
+    commit();
   }
 }
 
 let choosing = 0;
-async function chooseLook(id, ticket) {
+async function chooseLook(id, ticket, panel) {
   const previous = art.look;
   if (ticket !== choosing || !art.worlds.some((world) => world.id === id) || id === previous) return;
   // A slow preparation never holds the choice for long.
   await Promise.race([prepareLook(id), new Promise((resolve) => setTimeout(resolve, 400))]);
   if (ticket !== choosing || art.look !== previous) return;
-  applyLook(id, ticket);
+  applyLook(id, ticket, panel);
 }
 
 function shownLook() {
@@ -303,7 +308,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
       settle = 0;
       preparing = { request, from: art.look };
       try {
-        await chooseLook(stops[index].id, request);
+        await chooseLook(stops[index].id, request, panel);
       } finally {
         if (preparing?.request === request) preparing = null;
       }
