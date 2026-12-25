@@ -60,7 +60,18 @@ When you read a paper, try to answer:
 - What would I need to believe for this paper to be convincing?
 - What would I do differently if I were designing the study or system?
 
-Reading well is not passive. You are reconstructing the research.
+Try it with [our DesignWeaver study]({{ '/projects/designweaver/#impact' | relative_url }}).
+Suppose a labmate says, “People designed better chairs with DesignWeaver.”
+What would you want to see before you agreed?
+
+<details class="project-story-disclosure">
+  <summary>How I’d check the word “better”</summary>
+  <div class="project-story-disclosure-body">
+    <p>I’d ask, “Better in whose eyes?” Figure 7 shows the five chairs experts rated most novel in each group. Before picking a winner from that gallery, I’d look at the ratings across the whole study.</p>
+    <p>Experts gave higher novelty ratings to the chairs made with DesignWeaver. When we asked the 52 novice designers how satisfied they were with their images, we found no statistically significant difference between groups.</p>
+    <p>So I’d write, “Experts rated the chair designs made with DesignWeaver as more novel.”</p>
+  </div>
+</details>
 
 ## 2. Learn to define and refine a research direction
 

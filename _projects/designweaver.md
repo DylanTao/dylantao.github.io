@@ -187,8 +187,7 @@ cinematic: true
    - Lets users toggle tags (e.g., "minimalist," "sustainable") to build prompts
 
 2. **Interactive Prompt Box**
-   - Merges user text with activated tags
-   - Completes and reformats prompts via GPT-4
+   - Turns the selected tags and the designer’s notes into a complete prompt
 
 3. **Image Gallery & Feedback**
    - Generates three DALL-E 3 images per prompt
@@ -221,11 +220,9 @@ cinematic: true
 
 ## Results
 
-A user study involving 52 novice designers revealed that DesignWeaver:
+We asked 52 novices to design a chair. One group used DesignWeaver. The other used a text-to-image interface without the palette of design dimensions (Figure 4).
 
-- **Prompt Quality:** Encouraged longer and more nuanced text prompts.
-- **Design Diversity:** Led to the creation of more diverse and innovative images.
-- **Creative Exploration:** Rated higher on creative exploration and continuous improvement of design ideas
+With the palette, participants wrote longer prompts, averaging 48.22 words compared with 23.73 in the baseline group. They also used a wider vocabulary. Did that change the chairs they explored?
 
 <div class="row">
     <div class="col-sm mt-3 mt-md-0">
@@ -238,11 +235,9 @@ A user study involving 52 novice designers revealed that DesignWeaver:
 
 ## Impact
 
-DesignWeaver bridges the gap between novice and expert design approaches by:
+The chairs varied more with DesignWeaver. Look at the histogram in Figure 6. The orange bars cluster farther to the left, where a lower score means the images were less alike. The average CLIP similarity was 0.863 with DesignWeaver and 0.903 with the baseline.
 
-- Providing structured guidance in prompt engineering.
-- Enabling a deeper exploration of design spaces through iterative feedback.
-- Enhancing the overall quality and novelty of design outputs.
+We also asked experts to rate the chairs for novelty. Their ratings averaged 4.09 for DesignWeaver and 3.54 for the baseline.
 
 <div class="row justify-content-sm-center">
     <div class="col-sm-8 mt-3 mt-md-0">
@@ -255,7 +250,7 @@ DesignWeaver bridges the gap between novice and expert design approaches by:
     </div>
 </div>
 <div class="caption">
-    Figure 6: Participants rated DesignWeaver higher than the Baseline on ease of idea-to-prompt conversion, design space exploration, prompt generation, concept refinement, and iterative design improvement (Left). <br> DesignWeaver participants created semantically more diverse images than the Baseline (Right).
+    Figure 6. The bar chart shows how participants rated each tool for turning ideas into prompts, exploring alternatives and refining a design. The histogram shows the distribution of image similarity scores for each group.
 </div>
 
 <div class="row">
@@ -270,7 +265,7 @@ DesignWeaver bridges the gap between novice and expert design approaches by:
 
 ## Conclusion
 
-DesignWeaver's **dimensional scaffolding** bridges novice‑expert gaps by making domain vocabulary explicit and enabling rapid, structured exploration of design spaces—ultimately fostering more innovative, user‑aligned product concepts.
+The palette helped novices explore a wider range of chairs. Did they get closer to the chair they had in mind? We found no statistically significant difference between groups in how well the images matched participants’ expectations, how satisfied they were with the images, or how well the designs met the brief.
 
 <details class="resource-folder">
   <summary>Research materials</summary>
