@@ -131,8 +131,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 1rem;
-  margin: 1.5rem 0;
+  gap: 0.75rem;
+  margin: 1rem 0;
 
   details {
     border: 1px solid var(--global-divider-color);
@@ -141,7 +141,7 @@
   summary {
     position: relative;
     list-style: none;
-    padding: 1rem 2.5rem 1rem 1.1rem;
+    padding: 0.85rem 2.25rem 0.85rem 1rem;
     cursor: pointer;
   }
   summary::-webkit-details-marker {
@@ -150,17 +150,19 @@
   summary::after {
     content: "+";
     position: absolute;
-    top: 1.4rem;
-    right: 1rem;
+    top: 50%;
+    right: 0.85rem;
+    transform: translateY(-50%);
+    color: var(--global-theme-color);
   }
   details[open] summary::after {
     content: "−";
   }
   summary span {
     display: block;
-    font-size: var(--type-compact);
+    font-size: var(--type-fine);
     color: var(--global-text-color-light);
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.22rem;
   }
   summary strong {
     display: block;
@@ -170,6 +172,7 @@
   }
   details[open] {
     border-color: var(--global-theme-color);
+    background: color-mix(in srgb, var(--global-theme-color) 4%, var(--global-bg-color));
   }
   ol {
     margin: 0;
@@ -186,7 +189,7 @@
 }
 
 .reading-starts__body {
-  padding: 0 1.1rem 1.1rem;
+  padding: 0 1rem 1rem;
   font-size: var(--type-compact);
   line-height: 1.6;
 }

@@ -25,13 +25,13 @@ og_image_height: 756
     <p class="project-case-kicker">Site experiment · Rendering and simulation</p>
     <h1>Graphics Lab</h1>
     <p class="project-case-lede">
-      The 3D coastal home on my homepage is where I try graphics and simulation papers: sunlight down a drilled light well, waves that grow with the sea breeze, steam carried by its own heat, curtains that billow at an open door. Other experiments begin with the house itself, like a carved creek feeding a koi pond. This page keeps them in one place, with what each does now and the papers that could take it further. The technical record behind it holds each one's code, sources and limits, and a separate page shows how I keep the house fast.
+      How far does sunlight reach down a narrow shaft? At noon in late August, a beam cuts through the steam in the onsen and lands on the water. I use the house on my homepage to try ideas from graphics papers, from the way steam rises to the way a sea breeze shapes a wave. Each experiment below pairs a view of the house with the method I tried and where it falls short.
     </p>
     <div class="project-case-actions">
-      <a href="{{ '/projects/graphics-lab/record/' | relative_url }}">Read the technical record</a>
-      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}#light">Open the graphics portfolio</a>
-      <a href="{{ '/projects/graphics-performance/' | relative_url }}">How I made it fast</a>
-      <a href="{{ '/' | relative_url }}">Open the 3D home</a>
+      <a href="{{ '/' | relative_url }}#home-3d">Open the 3D home</a>
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}#light">Light studies</a>
+      <a href="{{ '/projects/graphics-lab/record/' | relative_url }}">Technical record</a>
+      <a href="{{ '/projects/graphics-performance/' | relative_url }}">Performance</a>
     </div>
   </div>
 </section>

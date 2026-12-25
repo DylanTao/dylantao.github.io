@@ -8,7 +8,7 @@ import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeD
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
-import { createRoofLift } from "./roof-lift.mjs";
+import { createRoofLift } from "./roof-lift.mjs?v=upper-roofs-20261224";
 import { createExplorationState, resolveRoutine, routineRoom, formatMinute, chooseArrivalAvatar, pacificClock } from "./routine.mjs";
 
 import { createFootContacts } from "./locomotion.mjs";
@@ -88,7 +88,7 @@ import { createSteamDensity } from "./steam-density.mjs";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=retained-material-20261120";
 import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
-import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=whole-home-20261214";
+import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=rooms-20261224";
 import { createSceneDissolve } from "./scene-dissolve.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
@@ -96,7 +96,7 @@ import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
 import { createWalkMode, WALK } from "./walk-controls.mjs?v=garden-approach-20261120";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
-import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransition, wantsHourShot } from "./hour-shots.mjs";
+import { SHOT_MOVE_SECONDS, hourShotFor, lookAngles, sampleShotMove, shotTransition, wantsHourShot } from "./hour-shots.mjs?v=onsen-20261224";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=tea-lantern-20261211";
 import { createFurniture } from "./furniture.mjs";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
@@ -114,7 +114,7 @@ import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { bindCliffLift } from "./cliff-lift.mjs";
-import { bindWorldMenu } from "./world-menu.mjs";
+import { bindWorldMenu } from "./world-menu.mjs?v=rooms-20261224";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
 manifestUrl.searchParams.set("v", new URL(import.meta.url).searchParams.get("v") || "diffuse-20261103");
@@ -1295,6 +1295,23 @@ export function createCoastalHome(container, records, artifacts) {
     arrivalBatch.roots.push(root);
     return arrivalBatch.promise;
   }
+
+  // The extra transparent programs used to link synchronously in the first
+  // moving frame. Submit them alongside the detail downloads, without adding
+  // work to the initial view or borrowing materials from the visible roof.
+  function prepareOpening(roots) {
+    if (!wholeHomeWarmup || !programProbe || disposed) return null;
+    const group = roofLift.openingVariants(roots);
+    if (!group) return null;
+    // Both submission and the driver's later readiness check are optional.
+    // Leave compilation to the first draw if either fails, so the room still opens.
+    try {
+      const materials = submitPrograms(renderer, scene, camera, { target: programProbe, roots: [group] });
+      return materials && waitForPrograms(renderer, materials).catch(() => false);
+    } catch {
+      return null;
+    }
+  }
   // Textures upload on their first draw, one main-thread copy each. Uploading them a task apiece
   // before a model appears keeps its first frame from paying for all of them at once.
   async function uploadTextures(materials) {
@@ -1372,7 +1389,9 @@ export function createCoastalHome(container, records, artifacts) {
         const members = entry.members && new Set(entry.members.map((name) => THREE.PropertyBinding.sanitizeNodeName(name)));
         root.traverse((o) => {
           if (!o.isMesh) return;
-          for (const material of [o.material].flat()) if (finishes.has(material.name)) donors.set(material.name, material);
+          if (finishes.size) {
+            for (const material of [o.material].flat()) if (finishes.has(material.name)) donors.set(material.name, material);
+          }
           if (!members) return;
           for (let p = o; p && p !== root; p = p.parent) if (members.has(p.name)) return;
           carriers.push(o);
@@ -1387,17 +1406,21 @@ export function createCoastalHome(container, records, artifacts) {
         // never attached to the rendered world or any collision/light collector.
         for (const mesh of carriers) detailCarriers.add(mesh);
         const restyled = new Map();
-        host.traverse((o) => {
-          if (!o.isMesh) return;
-          for (const material of [o.material].flat()) {
-            const donor = donors.get(material.name);
-            if (!donor) continue;
-            if (live) restyled.set(material, donor);
-            else applyDonor(material, donor);
-          }
-        });
+        // Most details add geometry only. Only a finish can change the host's existing meshes.
+        if (donors.size) {
+          host.traverse((o) => {
+            if (!o.isMesh) return;
+            for (const material of [o.material].flat()) {
+              const donor = donors.get(material.name);
+              if (!donor) continue;
+              if (live) restyled.set(material, donor);
+              else applyDonor(material, donor);
+            }
+          });
+        }
         if (live) root.visible = false;
         host.add(root);
+        const supportsBefore = cutawayPlantSupports.length;
         try {
           prepareModel(root, { group: entry.room ? receiverForRoom(entry.room) : null, plantSupport: host });
         } catch (error) {
@@ -1407,7 +1430,11 @@ export function createCoastalHome(container, records, artifacts) {
         root.name = "streamed:" + entry.file;
         if (live) {
           if (timing) timing.queued = performance.now() - startupStart;
-          await compileArrival(root);
+          const arrival = compileArrival(root);
+          if (cutawayPlantSupports.length > supportsBefore) {
+            const plants = cutawayPlantSupports.slice(supportsBefore).map(({ plant }) => plant);
+            await Promise.all([arrival, prepareOpening(plants)]);
+          } else await arrival;
           if (disposed) return null;
           if (timing) timing.programs = performance.now() - startupStart;
           const materials = new Set();
@@ -1498,7 +1525,9 @@ export function createCoastalHome(container, records, artifacts) {
       needsPrograms ||= !detailRoots.has(config.streamedBedding[variant]);
       needed.push(loadBedding(variant));
     }
-    if (!needsPrograms) return null;
+    const opening = destination === "overview" ? prepareOpening(cutawayRoofs) : null;
+    if (!needsPrograms) return opening;
+    if (opening) needed.push(opening);
     return Promise.all(needed).then(() => {
       // The public destination also waits for the scene-wide submission queue.
       if (timing) timing.files = performance.now() - startupStart;

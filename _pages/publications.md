@@ -37,7 +37,7 @@ design_story_class: publications-page
 
   <div class="publication-list-column">
     <div class="publication-list-tools">
-<div class="publication-view-switcher" data-publication-view-switcher hidden>
+<div class="publication-view-switcher" id="paper-constellation" data-publication-view-switcher hidden>
   <div role="group" aria-label="Choose publication view">
     <button
       class="publication-view-button publication-view-button-active"

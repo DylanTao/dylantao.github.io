@@ -858,7 +858,7 @@
       if (controller) return Promise.resolve(controller);
       if (!loading) {
         const ticket = generation;
-        loading = import(new URL("home-scene/controller.mjs?v=lift-trial-20261214", homeScriptBase).href)
+        loading = import(new URL("home-scene/controller.mjs?v=rooms-20261224", homeScriptBase).href)
           .then((module) => {
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.
@@ -1387,6 +1387,9 @@
       if (mode !== "3d") {
         const lockedUntil = Number(deskSceneElement?.getAttribute("data-desk-mode-lock-until") || 0);
         if (lockedUntil && Date.now() < lockedUntil) return;
+        if (window.location.hash === "#home-3d") {
+          history.replaceState(history.state, "", window.location.pathname + window.location.search);
+        }
       }
       if (userInitiated) {
         cancelPendingRecordAdvance();
@@ -2159,7 +2162,11 @@
       deskScene.dispose();
       if (returnFocus) stage.querySelector('[data-home-desk-mode="3d"]')?.focus({ preventScroll: true });
     });
-    setDeskMode(initialDeskMode);
+    // A project link can open the house directly without changing the default for later visits.
+    setDeskMode(window.location.hash === "#home-3d" ? "3d" : initialDeskMode);
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#home-3d") setDeskMode("3d");
+    });
     // Keep a canceled mode press from becoming an outside-player dismissal.
     // A subsequent pointer gesture always starts with its own origin.
     document.addEventListener(

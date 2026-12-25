@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 24, Windows PC.** The [room views and timings](../artwork/concepts/coastal-home/2026-12-24-room-views/README.md) cover the phone map, the soak and the remaining wait on Whole home. The graphics and house projects now open the 3D view directly and the constellation project opens its map. Ordinary visits retain the desk and publication list. [Two small representation tests](graphics-study-2026-12.md) and [a lighting test for Duh](../artwork/concepts/looks/2026-12-24-graphite-roll/README.md) record the tradeoffs. Continue from [the working order](todo.md).
+
 Claude (Fable 5.2) picked the site up from Codex on November 13, 2026, after Codex ran out of tokens mid-batch. This file is the running todo list and notebook for that takeover. The [October handoff](october-2026-handoff.md) stays the history; this file says what is open now, what was tried, and what the next model should do first.
 
 Sirui's request, in his words: finish the unfinished todos, check the site's own open-problem lists, critique and improve the design with the lessons from [YC's Design Review with Marvin Schwaibold](https://youtu.be/eojywvxqoLc), try the Graphics Lab's research queue for real, make the 3D scene better and faster, "be fun and record todos and notes as you go along."

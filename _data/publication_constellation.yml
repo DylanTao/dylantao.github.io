@@ -2,7 +2,7 @@ schema_version: 1
 
 metadata:
   title: Paper Constellation
-  summary: Follow the research threads that connect the published work, then look ahead without turning work in progress into a publication claim.
+  summary: Choose a question to see how two papers connect, or start with a paper on the map.
   future_note: Larger question marks hint at nearer-term work. Smaller marks hold space for earlier-stage directions.
   inspiration:
     label: Royal Constellations
@@ -15,14 +15,14 @@ metadata:
 
 reading_starts:
   - id: design-to-evidence
-    title: From a design choice to its explanation
+    title: How do designers explain a choice?
     relation: A thematic bridge
     note: DesignWeaver makes dimensions available during creation. What Happened and Why? asks how interaction evidence can help explain design decisions. These are connected questions, not a direct system extension.
     papers:
       - tao2024designweaver
       - tao2026whw
   - id: physical-events
-    title: From seeing an event to testing its physics
+    title: What can we predict from a collision?
     relation: A benchmark extension
     note: Start with Physion's physical prediction benchmark, then follow Physion++ into experiments with latent physical properties.
     papers:

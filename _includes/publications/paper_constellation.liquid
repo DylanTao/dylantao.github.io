@@ -17,10 +17,18 @@
       {% for route in constellation.reading_starts %}
         <details name="paper-reading-starts" data-reading-start="{{ route.id }}" data-reading-keys="{{ route.papers | join: '|' }}">
           <summary>
-            <span>{{ route.relation }}</span><strong>{{ route.title }}</strong>
+            <span>
+              {% for paper_key in route.papers -%}
+                {% unless forloop.first %} · {% endunless -%}
+                {{- constellation.papers[paper_key].display_label }}
+              {%- endfor %}
+            </span>
+            <strong>{{ route.title }}</strong>
           </summary>
           <div class="reading-starts__body">
-            <p>{{ route.note }}</p>
+            <p>
+              <strong>{{ route.relation }}.</strong> {{ route.note }}
+            </p>
             <ol>
               {% for paper_key in route.papers %}
                 {% assign paper = publication_catalog[paper_key] %}
@@ -258,26 +266,25 @@
           {% endfor %}
         </svg>
 
-        <div class="paper-constellation-mobile-rail-key" aria-label="Research thread rails">
-          {% for thread_pair in constellation.threads %}
-            {% assign thread_id = thread_pair[0] %}
-            {% assign thread = thread_pair[1] %}
-            <span
-              class="paper-constellation-mobile-rail-label paper-constellation-tone-{{ thread_id }}"
-              style="--thread-x: {{ thread.position.x }}%;"
-              data-constellation-mobile-rail-start="{{ thread_id }}"
-            >
-              <i aria-hidden="true"></i>
-              {{ thread.label }}
-            </span>
-          {% endfor %}
-        </div>
-
         <section class="paper-constellation-mobile-future-field" aria-labelledby="paper-constellation-mobile-future-title">
           <header>
             <p class="paper-constellation-kicker" id="paper-constellation-mobile-future-title">In progress</p>
-            <p>Larger marks are nearer-term; every node stays anonymous until the work is public.</p>
+            <p>{{ constellation.metadata.future_note }}</p>
           </header>
+          <div class="paper-constellation-mobile-rail-key" aria-label="Research thread rails">
+            {% for thread_pair in constellation.threads %}
+              {% assign thread_id = thread_pair[0] %}
+              {% assign thread = thread_pair[1] %}
+              <span
+                class="paper-constellation-mobile-rail-label paper-constellation-tone-{{ thread_id }}"
+                style="--thread-x: {{ thread.position.x }}%;"
+                data-constellation-mobile-rail-start="{{ thread_id }}"
+              >
+                <i aria-hidden="true"></i>
+                {{ thread.label }}
+              </span>
+            {% endfor %}
+          </div>
           <ol aria-label="Seven anonymous future-work nodes">
             {% for future_pair in constellation.future %}
               {% assign future_id = future_pair[0] %}
@@ -314,7 +321,7 @@
             {% assign future_record = future_pair[1] %}
             {% if future_record.rejection_records %}
               <aside class="paper-constellation-mobile-rejection-callout" aria-label="Public rejection receipts">
-                <p>One anonymous line carries two public rejection receipts.</p>
+                <p>Two submissions along this path were rejected.</p>
                 <div>
                   {% for rejection_id in future_record.rejection_records %}
                     {% for badge in rejection_wall.badges %}

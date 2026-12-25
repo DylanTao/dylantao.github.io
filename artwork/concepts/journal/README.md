@@ -82,6 +82,9 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 14       | [Where the wait moved](../looks/2026-12-14-whole-home/README.md)                               | Preparing the roof before a first visit shortens the lift but can delay opening the house.                       |
 | Dec 14       | [Ice plant at three distances](../looks/2026-12-14-iceplant/README.md)                         | One tile supplies colour and relief to three red patches. The straight rim is still visible.                     |
 | Dec 14       | [A lantern in points](../coastal-home/2026-12-14-splats/README.md)                             | Look inside the shade. Compare its response to a side light with the light cast on a reading card.               |
+| Dec 24       | [Past the slats](../coastal-home/2026-12-24-room-views/README.md)                              | Two room names, one clear view of the bath and six measurements of the wait for Whole home.                      |
+| Dec 24       | [A ring and a leaf](../coastal-home/2026-12-24-lantern-precision/README.md)                    | Sixteen bits preserve the opening. A short Fourier series rounds off the maple tips.                             |
+| Dec 24       | [The light stays up](../looks/2026-12-24-graphite-roll/README.md)                              | Duh rolls in pencil and chalk. The key light stays above the paper eyes.                                         |
 
 ## What to keep from a job, where it goes, how it is named
 

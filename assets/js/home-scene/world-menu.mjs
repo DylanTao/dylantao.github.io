@@ -61,6 +61,10 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
   const cells = map ? [...map.querySelectorAll("[data-world-destination]")] : [];
   const cellOf = new Map(cells.map((cell) => [cell.dataset.worldDestination, cell]));
   const boxes = map ? new Map([...map.querySelectorAll("[data-map-box]")].map((box) => [box.dataset.mapBox, box])) : new Map();
+  const locations = map?.querySelector("[data-world-locations]");
+  const viewedName = locations?.querySelector("[data-map-view]");
+  const occupiedName = locations?.querySelector("[data-map-occupied]");
+  const viewLabel = locations?.querySelector("[data-map-view-label]");
   const dot = document.createElement("span");
   dot.className = "home-world-map-sirui";
   dot.setAttribute("aria-hidden", "true");
@@ -101,7 +105,16 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
       }
       event.preventDefault();
       event.stopPropagation();
-      if (next && next !== from) next.focus({ preventScroll: true });
+      if (next && next !== from) {
+        next.focus({ preventScroll: true });
+        // Arrow keys follow the house across levels, even when the list is taller than the sheet.
+        const sheet = map.closest("nav");
+        const bounds = sheet.getBoundingClientRect();
+        const top = Math.max(bounds.top, locations?.getBoundingClientRect().bottom || 0);
+        const rect = next.getBoundingClientRect();
+        if (rect.top < top + 4) sheet.scrollTop += rect.top - top - 4;
+        else if (rect.bottom > bounds.bottom - 4) sheet.scrollTop += rect.bottom - bounds.bottom + 4;
+      }
     });
   }
 
@@ -165,10 +178,22 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
     sync({ viewed: nextViewed, room, activity }) {
       if (!map) return;
       const siruiCell = cellOf.get(room === "terrace" ? "outside" : room) || null;
+      if (locations && (siruiCell !== sirui || nextViewed !== viewed)) {
+        const place = cellOf.get(nextViewed);
+        const together = place && place === siruiCell;
+        viewLabel.textContent = together ? "With Sirui" : "Viewing";
+        viewedName.textContent = place ? nameOf(place) : "";
+        occupiedName.textContent = siruiCell ? nameOf(siruiCell) : "";
+        occupiedName.parentElement.hidden = !siruiCell || together;
+        viewedName.parentElement.hidden = !place;
+      }
       if (siruiCell !== sirui) {
+        sirui?.removeAttribute("aria-label");
         sirui = siruiCell;
-        if (sirui) sirui.append(dot);
-        else dot.remove();
+        if (sirui) {
+          sirui.setAttribute("aria-label", `${nameOf(sirui)}, Sirui is here`);
+          sirui.append(dot);
+        } else dot.remove();
         for (const [id, box] of boxes) box.classList.toggle("is-sirui", id === sirui?.dataset.worldDestination);
       }
       if (nextViewed !== viewed) {

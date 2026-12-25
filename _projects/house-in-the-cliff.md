@@ -30,9 +30,10 @@ og_image_height: 675
       From the beach you can see straight into the living room. Walk along the bluff above it and you might miss the front door. Getting those two views to belong to the same house took a move of eight metres.
     </p>
     <div class="project-case-actions">
-      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the architectural portfolio</a>
-      <a href="{{ '/projects/homepage-desk-scene/' | relative_url }}#build-diary">Back to the build diary</a>
-      <a href="{{ '/projects/homepage-desk-scene/record/' | relative_url }}#authoring">Read how it is built</a>
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the portfolio</a>
+      <a href="{{ '/' | relative_url }}#home-3d">Open the 3D home</a>
+      <a href="{{ '/projects/homepage-desk-scene/' | relative_url }}#build-diary">Build diary</a>
+      <a href="{{ '/projects/homepage-desk-scene/record/' | relative_url }}#authoring">How it’s built</a>
     </div>
   </div>
 </section>

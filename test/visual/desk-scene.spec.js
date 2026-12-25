@@ -393,6 +393,30 @@ test("a new homepage visit restores the portrait and photoreal palette with the 
   await expect(page.locator("html")).toHaveAttribute("data-art-style", "realistic");
   expect(await page.locator("[data-home-record-audio]").evaluate((element) => [element.paused, element.getAttribute("src")])).toEqual([true, null]);
   expect(songs).toEqual([]);
+
+  // Project links explicitly ask for 3D, even with a saved 2D preference. Hold
+  // the controller here so the check also covers leaving while it is loading.
+  await page.goto(publicRouteUrl("/projects/graphics-lab/"), { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => sessionStorage.setItem("sirui-scene-mode", "2d"));
+  const link = page.getByRole("link", { name: "Open the 3D home", exact: true });
+  await expect(link).toHaveAttribute("href", /\/#home-3d$/);
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route("**/home-scene/controller.mjs*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await link.click();
+    const button = page.locator("#home-3d");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toBeInViewport();
+    await page.locator('[data-home-desk-mode="2d"]').click();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(new URL(page.url()).hash).toBe("");
+  } finally {
+    release();
+  }
 });
 
 test("record audio: native playback, cue replacement and keyboard seek use the original recordings", async ({ page }, testInfo) => {
@@ -2786,6 +2810,21 @@ test("coastal home: public room navigation works in the embed and starts a safe 
   ).toEqual(new Set(destinations));
   await expect(places.locator("[data-world-unmapped]")).toHaveCount(0);
   await expectMapBelowPicture(page, places);
+  const locator = places.locator("[data-world-locations]");
+  const study = places.locator('[data-world-destination="study"]');
+  await expect(study).toHaveAccessibleName("Cave study, Sirui is here");
+  if (testInfo.project.name === "mobile-390") {
+    await expect(locator.locator("[data-map-view-label]")).toHaveText("With Sirui");
+    await expect(locator.locator("[data-map-view]")).toBeInViewport();
+    await expect(locator.locator("[data-map-occupied]")).toBeHidden();
+    await study.focus();
+    await study.press("ArrowUp");
+    const next = places.locator('[data-world-destination="supper-gallery"]');
+    await expect(next).toBeFocused();
+    await expect(next).toBeInViewport({ ratio: 0.99 });
+    const header = await locator.boundingBox();
+    expect((await next.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
+  }
   // 44 px targets on touch; a mouse gets 36 px map cells, never under 24 px.
   const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
   for (const button of await places.locator("button:visible").all()) {
@@ -2828,6 +2867,13 @@ test("coastal home: public room navigation works in the embed and starts a safe 
     await expect(canvas).toBeFocused();
   }
   await summary.click();
+  if (testInfo.project.name === "mobile-390") {
+    await expect(locator.locator("[data-map-view]")).toHaveText("Onsen");
+    await expect(locator.locator("[data-map-occupied]")).toHaveText("Cave study");
+    await study.evaluate((node) => node.scrollIntoView({ block: "nearest", behavior: "instant" }));
+    await expect(locator.locator("[data-map-occupied]")).toBeInViewport({ ratio: 0.99 });
+    await expect(places.locator('[data-world-destination="onsen"]')).toHaveAttribute("aria-pressed", "true");
+  }
   await summary.press("Escape");
   await expect(stage).toHaveClass(/is-world-immersive/);
   await expect(places).not.toHaveAttribute("open");

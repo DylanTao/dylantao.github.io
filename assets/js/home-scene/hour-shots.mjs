@@ -32,11 +32,12 @@ export const HOUR_SHOTS = {
   reading: desk,
   lunch: table,
   dinner: table,
-  // In the tub, by the lantern and the plants, from the bath's open side.
+  // Just inside the timber screen. Frame the lantern and the pool together
+  // on a wide screen. On a phone, look past the spout toward his face.
   soak: {
     room: "onsen",
-    wide: shot([1.3, 4.1, 9.6], [3.2, 2.85, 11.1], 52),
-    tall: shot([1.5, 4.15, 9.6], [3.25, 2.9, 11.1], 62),
+    wide: shot([2.16, 3.79, 9.82], [2.88, 3.12, 11.02], 62),
+    tall: shot([2.65, 3.88, 9.79], [3.03, 3.08, 10.99], 69),
   },
   // From the sea side of the sunken lounge, where the view he is watching would be: his face, the hanging fire, the stair behind.
   lounge: {

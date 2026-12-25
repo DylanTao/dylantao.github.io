@@ -1758,6 +1758,40 @@ test("duh: Graphite noir keeps its own temperament", async ({ page }) => {
   await page.clock.runFor(100);
   // Slower: the same ballet takes longer than in Photoreal.
   expect((await evidence(page)).actLength).toBeGreaterThan(10);
+  // The graphite shadow stays below the key light, even halfway through a roll.
+  const samples = await page.evaluate(async () => {
+    const folder = new URL("../../assets/js/companion/", location.href);
+    const { createDuhPortrait } = await import(new URL("duh-portrait.mjs", folder).href);
+    const { duhLook } = await import(new URL("duh-looks.mjs", folder).href);
+    const canvas = document.createElement("canvas");
+    const portrait = createDuhPortrait(canvas);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const scale = canvas.width / 128;
+    const results = [];
+    for (const theme of ["noon", "evening"]) {
+      const look = duhLook("pencil", theme);
+      for (let i = 0; i < 8; i++) {
+        portrait.draw({ theme, look, turn: (i * Math.PI) / 4, still: true, grounded: false });
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let top = 0,
+          bottom = 0,
+          chroma = 0;
+        for (let j = 0; j < pixels.length; j += 4) {
+          const x = (((j / 4) % canvas.width) + 0.5) / scale - 64;
+          const y = (Math.floor(j / 4 / canvas.width) + 0.5) / scale - 63;
+          chroma = Math.max(chroma, Math.abs(pixels[j] - pixels[j + 1]), Math.abs(pixels[j] - pixels[j + 2]));
+          // Exclude the eyes and the outline.
+          const r = Math.hypot(x, y);
+          if (r < 17 || r > 25) continue;
+          if (y < 0) top += pixels[j];
+          else bottom += pixels[j];
+        }
+        results.push({ brighterAbove: top > bottom, chroma });
+      }
+    }
+    return results;
+  });
+  for (const sample of samples) expect(sample).toEqual({ brighterAbove: true, chroma: 0 });
   expect(errors).toEqual([]);
 });
 
@@ -2201,6 +2235,18 @@ test("duh never teleports: a scroll that brings words under it is waited out, th
   await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
   for (const reduced of [false, true]) {
     const errors = await openStill(page, WORDS, reduced);
+    // No hand placement or activity. The resting companion dims during a
+    // scroll without remeasuring the entire article for each event.
+    const idle = await evidence(page);
+    expect(idle.state).toBe("REST");
+    for (let step = 0; step < 6; step++) {
+      await page.evaluate(() => scrollBy({ top: 35, behavior: "instant" }));
+      await page.clock.runFor(40);
+    }
+    const moving = await evidence(page);
+    expect(moving).toMatchObject({ navigating: true, grabbable: false, layoutScans: idle.layoutScans });
+    await page.clock.runFor(400);
+    expect((await evidence(page)).layoutScans).toBeGreaterThan(idle.layoutScans);
     await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
     await page.clock.runFor(4000);
     await settle(page);
@@ -2256,20 +2302,43 @@ test("duh never teleports: into a peek, called out of it and back, and out of it
     await page.clock.runFor(4000);
     await settle(page);
     expect((await evidence(page)).peek, `it peeks ${motion(reduced)}`).toBe(true);
+    // A slide from a full seat lands before sinking. A later move between
+    // peeks starts and ends below the edge instead.
+    const { peekLanding } = await steps(page);
+    if (peekLanding !== undefined) expect(peekLanding).toBe(0);
     await page.locator(".duh-hit").focus();
     await page.clock.runFor(1500);
     expect((await evidence(page)).sink).toBe(0);
     await page.locator(".duh-hit").blur();
     await page.clock.runFor(10000);
     expect((await evidence(page)).sink).toBe(1);
+    if (reduced) {
+      // A new control takes this bit of the bottom edge. A shift along
+      // the edge should never bring the whole body up through the text.
+      const before = await evidence(page);
+      await page.evaluate((x) => {
+        const button = document.createElement("button");
+        button.textContent = "Try it";
+        Object.assign(button.style, { position: "fixed", bottom: "0", left: Math.max(0, x - 50) + "px", height: "45px", width: "90px" });
+        document.querySelector("[data-duh-reading-probe]").append(button);
+        const host = document.querySelector(".duh-companion");
+        const top = host.getBoundingClientRect().top;
+        window.peekRise = 0;
+        function measure() {
+          window.peekRise = Math.max(window.peekRise, top - host.getBoundingClientRect().top);
+          if (button.isConnected) requestAnimationFrame(measure);
+        }
+        requestAnimationFrame(measure);
+      }, before.x);
+      await page.clock.runFor(2800);
+      expect(Math.abs((await evidence(page)).x - before.x)).toBeGreaterThan(30);
+      expect(await page.evaluate(() => window.peekRise)).toBeLessThan(1);
+    }
     await page.evaluate(() => document.querySelector("[data-duh-reading-probe]").remove());
     await page.clock.runFor(5000);
     await settle(page);
     const seen = await steps(page);
     expectNoJump(seen, motion(reduced));
-    // The slide distance depends on the previous seat. Even a short one should
-    // land before the peek starts to sink, so both never spend the same frame.
-    if (seen.peekLanding !== undefined) expect(seen.peekLanding).toBe(0);
     expect(errors).toEqual([]);
   }
 });

@@ -3042,7 +3042,7 @@ a.publication-lens-chip-venue:focus-visible {
     min-width: 0;
   }
 
-  h2 {
+  h2#paper-constellation-title {
     margin: 0;
     color: var(--global-text-color);
     font-size: clamp(1.25rem, 2vw, 1.65rem);

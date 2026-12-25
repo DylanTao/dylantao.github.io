@@ -21,6 +21,19 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 
 ## Current And Deferred Experiments
 
+### December 24 · Compare the opening of a lamp and the outline of a leaf
+
+- **Hypothesis** — Small geometric features expose changes that a whole-image average hides. They can rule out an expensive replacement early.
+- **Route** — Offline Graphics Lab fixtures first. Keep existing meshes in the house.
+- **Reference** — [Research notes and experiments in order](graphics-study-2026-12.md) link the papers, implementation constraints and comparisons for the two GPU APIs, representation, motion and presentation.
+- **Licensing** — Existing site geometry and original scripts. Review code, weights and asset redistribution before adding any third-party implementation.
+- **Visitor benefit** — Keep thin rims, shadow shapes and the silhouette of the tree clear on close inspection.
+- **Budget** — No downloaded runtime code or weights for these experiments. Check relighting, fallback, measured device cost and initial transfer before a live trial.
+- **Status** — Prototype. Position precision and a planar Fourier fit tested. Full encoded assets, sorting, neural stylization and native kernels remain open.
+- **Evidence** — [Four lamp views on both GPU paths and 108 silhouette comparisons](../artwork/concepts/coastal-home/2026-12-24-lantern-precision/README.md). [Graphite during a roll](../artwork/concepts/looks/2026-12-24-graphite-roll/README.md) applies a separate lighting idea.
+- **Sirui decision** — Sirui requested experiments and a research list. The recommendation to continue with sixteen-bit positions is the builder's.
+- **Revisit trigger** — A complete encoded lamp can be compared against the same parts in geometry, or a more complex shape warrants a contour representation.
+
 ### December 14 · Study one paper lamp in section
 
 - **Hypothesis** — A visible lip and a recessed support ring give the viewer a way to read the opening and the thickness of the shade. If the opening looks sealed even in section, changing exposure will never fix it.

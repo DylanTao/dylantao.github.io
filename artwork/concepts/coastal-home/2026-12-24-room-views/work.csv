@@ -1,0 +1,7 @@
+arm,order,first_frame_ms,start_root_calls,start_empty,detail_wait_ms,submission_tail_ms,selection_ms,additional_root_calls,additional_empty,additional_material_occurrences
+control,1,23061,482,239,5596,891,6487,499,414,451
+change,2,22786,245,2,5238,425,5663,84,0,451
+change,3,21634,245,2,5326,416,5742,85,0,451
+control,4,20094,482,239,4698,368,5066,499,414,451
+control,5,20484,482,239,4904,370,5274,499,415,451
+change,6,20691,245,2,4573,737,5310,84,0,451

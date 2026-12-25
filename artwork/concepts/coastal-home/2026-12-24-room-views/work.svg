@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="354" viewBox="0 0 1030 354">
+  <title>Preparing Whole home. Six individual visits in order.</title>
+  <desc>The number of targeted compile calls drops consistently. The times to selection overlap.</desc>
+  <rect width="1030" height="354" fill="#faf8f1" rx="14"/>
+  <g fill="#21393a" font-family="Arial, sans-serif" font-size="16">
+    <text x="32" y="41" font-weight="bold" font-size="22">Opening Whole home</text>
+    <text x="180" y="84">Additional compile calls</text>
+    <text x="585" y="84">Press to selection, seconds</text>
+    <g transform="translate(0 111)">
+      <text x="32" y="5">1    Original</text>
+      <rect x="180" y="-10" width="294.4" height="18" fill="#925934" rx="2"/>
+      <text x="535" y="5" text-anchor="end">499</text>
+      <rect x="585" y="-10" width="324.4" height="18" fill="#925934" rx="2"/>
+      <text x="991" y="5" text-anchor="end">6.487</text>
+    </g>
+    <g transform="translate(0 145)">
+      <text x="32" y="5">2    Changed</text>
+      <rect x="180" y="-10" width="49.6" height="18" fill="#216f68" rx="2"/>
+      <text x="535" y="5" text-anchor="end">84</text>
+      <rect x="585" y="-10" width="283.2" height="18" fill="#216f68" rx="2"/>
+      <text x="991" y="5" text-anchor="end">5.663</text>
+    </g>
+    <g transform="translate(0 179)">
+      <text x="32" y="5">3    Changed</text>
+      <rect x="180" y="-10" width="50.1" height="18" fill="#216f68" rx="2"/>
+      <text x="535" y="5" text-anchor="end">85</text>
+      <rect x="585" y="-10" width="287.1" height="18" fill="#216f68" rx="2"/>
+      <text x="991" y="5" text-anchor="end">5.742</text>
+    </g>
+    <g transform="translate(0 213)">
+      <text x="32" y="5">4    Original</text>
+      <rect x="180" y="-10" width="294.4" height="18" fill="#925934" rx="2"/>
+      <text x="535" y="5" text-anchor="end">499</text>
+      <rect x="585" y="-10" width="253.3" height="18" fill="#925934" rx="2"/>
+      <text x="991" y="5" text-anchor="end">5.066</text>
+    </g>
+    <g transform="translate(0 247)">
+      <text x="32" y="5">5    Original</text>
+      <rect x="180" y="-10" width="294.4" height="18" fill="#925934" rx="2"/>
+      <text x="535" y="5" text-anchor="end">499</text>
+      <rect x="585" y="-10" width="263.7" height="18" fill="#925934" rx="2"/>
+      <text x="991" y="5" text-anchor="end">5.274</text>
+    </g>
+    <g transform="translate(0 281)">
+      <text x="32" y="5">6    Changed</text>
+      <rect x="180" y="-10" width="49.6" height="18" fill="#216f68" rx="2"/>
+      <text x="535" y="5" text-anchor="end">84</text>
+      <rect x="585" y="-10" width="265.5" height="18" fill="#216f68" rx="2"/>
+      <text x="991" y="5" text-anchor="end">5.310</text>
+    </g>
+    <text x="32" y="331" font-size="14">Study to Whole home · 1440 × 1000 · RTX 3080 Ti · fresh Chromium process per visit · same clock, varying host load</text>
+  </g>
+</svg>

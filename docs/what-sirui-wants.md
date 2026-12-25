@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Treating the site as a small study, December 24
+
+> we can treat, like, our website, even as a mini study
+
+Sirui asked for recent graphics and animation research, including other ways to draw the scene, compress models and give moving things a consistent style. [The first two comparisons](graphics-study-2026-12.md) use a lamp and a leaf. Which detail should survive? What changes on a slower device? Can someone see the difference at the size they actually read or play?
+
 ## Learning Gaussian splatting, December 14
 
 > instead of using older version of Blender, the latest version of Blender

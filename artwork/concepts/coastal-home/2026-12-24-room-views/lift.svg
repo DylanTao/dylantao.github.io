@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="398" viewBox="0 0 1080 398">
+  <title>The longest frame gap while opening the roof falls sharply after the upper materials are prepared</title>
+  <rect width="1080" height="398" fill="#faf8f1" rx="12"/>
+  <g font-family="Arial, sans-serif" fill="#273a39" font-size="16">
+    <text x="36" y="44" font-weight="bold" font-size="22">A shorter pause while the roof moves</text>
+    <text x="36" y="72">Six separate visits in order · RTX 3080 Ti · clock and avatar held fixed · seconds</text>
+    <text x="202" y="118" font-weight="bold">Press to settled roof</text>
+    <text x="690" y="118" font-weight="bold">Longest frame gap</text>
+    <g transform="translate(0 148)">
+      <text x="36" y="6">1   Original</text>
+      <rect x="202" y="-10" width="312.97" height="18" rx="2" fill="#95531c"/>
+      <line x1="363.11" x2="363.11" y1="-14" y2="12" stroke="#101d1c" stroke-width="2"/>
+      <text x="636" y="6" text-anchor="end">8.942</text>
+      <rect x="690" y="-10" width="203.42" height="18" rx="2" fill="#95531c"/>
+      <text x="1042" y="6" text-anchor="end">3.767</text>
+    </g>
+    <g transform="translate(0 183)">
+      <text x="36" y="6">2   Prepared</text>
+      <rect x="202" y="-10" width="224.28" height="18" rx="2" fill="#236858"/>
+      <line x1="401.68" x2="401.68" y1="-14" y2="12" stroke="#101d1c" stroke-width="2"/>
+      <text x="636" y="6" text-anchor="end">6.408</text>
+      <rect x="690" y="-10" width="10.64" height="18" rx="2" fill="#236858"/>
+      <text x="1042" y="6" text-anchor="end">0.197</text>
+    </g>
+    <g transform="translate(0 218)">
+      <text x="36" y="6">3   Prepared</text>
+      <rect x="202" y="-10" width="213.01" height="18" rx="2" fill="#236858"/>
+      <line x1="382.25" x2="382.25" y1="-14" y2="12" stroke="#101d1c" stroke-width="2"/>
+      <text x="636" y="6" text-anchor="end">6.086</text>
+      <rect x="690" y="-10" width="9.18" height="18" rx="2" fill="#236858"/>
+      <text x="1042" y="6" text-anchor="end">0.170</text>
+    </g>
+    <g transform="translate(0 253)">
+      <text x="36" y="6">4   Original</text>
+      <rect x="202" y="-10" width="371.04" height="18" rx="2" fill="#95531c"/>
+      <line x1="388.24" x2="388.24" y1="-14" y2="12" stroke="#101d1c" stroke-width="2"/>
+      <text x="636" y="6" text-anchor="end">10.601</text>
+      <rect x="690" y="-10" width="259.63" height="18" rx="2" fill="#95531c"/>
+      <text x="1042" y="6" text-anchor="end">4.808</text>
+    </g>
+    <g transform="translate(0 288)">
+      <text x="36" y="6">5   Original</text>
+      <rect x="202" y="-10" width="329.74" height="18" rx="2" fill="#95531c"/>
+      <line x1="362.06" x2="362.06" y1="-14" y2="12" stroke="#101d1c" stroke-width="2"/>
+      <text x="636" y="6" text-anchor="end">9.421</text>
+      <rect x="690" y="-10" width="224.75" height="18" rx="2" fill="#95531c"/>
+      <text x="1042" y="6" text-anchor="end">4.162</text>
+    </g>
+    <g transform="translate(0 323)">
+      <text x="36" y="6">6   Prepared</text>
+      <rect x="202" y="-10" width="298.20" height="18" rx="2" fill="#236858"/>
+      <line x1="466.56" x2="466.56" y1="-14" y2="12" stroke="#101d1c" stroke-width="2"/>
+      <text x="636" y="6" text-anchor="end">8.520</text>
+      <rect x="690" y="-10" width="15.77" height="18" rx="2" fill="#236858"/>
+      <text x="1042" y="6" text-anchor="end">0.292</text>
+    </g>
+    <text x="36" y="372" font-size="15">Black ticks mark room selection. The left bar continues until the roof stops. Both axes start at zero and use different scales.</text>
+  </g>
+</svg>

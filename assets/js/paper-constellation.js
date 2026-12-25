@@ -352,8 +352,28 @@
     button.addEventListener("click", () => pinPaper(key, button));
   });
 
+  // Anchor the switcher so the way back to the list stays in view on phones.
+  const mapHash = `#${switcher.id}`;
+  const syncView = () => {
+    const view = window.location.hash === mapHash ? "constellation" : "list";
+    if (currentView === view) return;
+    setView(view);
+    // A bibliography target can be hidden at the time the browser tries to scroll.
+    if (view === "list" && window.location.hash) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target?.closest('[data-publication-view-panel="list"]')) target.scrollIntoView();
+    }
+  };
+  window.addEventListener("hashchange", syncView);
   viewButtons.forEach((button) => {
-    button.addEventListener("click", () => setView(button.dataset.publicationViewButton));
+    button.addEventListener("click", () => {
+      const view = button.dataset.publicationViewButton;
+      if (currentView === view) return;
+      const url = new URL(window.location.href);
+      url.hash = view === "constellation" ? mapHash : "";
+      window.history.pushState(window.history.state, "", url);
+      setView(view);
+    });
   });
 
   readingStarts.forEach((route) => {
@@ -417,6 +437,7 @@
   document.fonts?.ready.then(scheduleMobileGeometry);
 
   switcher.hidden = false;
+  syncView();
   applyFilter(currentFilterKeys());
   scheduleMobileGeometry();
 })();

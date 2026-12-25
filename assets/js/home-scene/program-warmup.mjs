@@ -165,6 +165,13 @@ function compileTransmissionBackfaces(renderer, scene, camera, roots = null) {
   return materials;
 }
 
+// Even an empty compile asks Three to gather the whole scene's lights. Check the
+// masked tree, including any descendants that arrived since the previous batch.
+function hasBatchMaterial(object) {
+  const material = object.material;
+  return (Array.isArray(material) ? material.length > 0 : Boolean(material)) || object.children.some(hasBatchMaterial);
+}
+
 // Creating a program is synchronous JavaScript (assembling and preprocessing its source): for this
 // scene's first view, 0.1-1.6 s in a single task, which froze scrolling and the loading bar. Batches
 // of a few materials with a task boundary between them keep the page responsive. Each batch is an
@@ -197,7 +204,8 @@ async function compileSceneInBatches(renderer, scene, camera, target, queue, slo
           const material = current[i];
           object.material = Array.isArray(material) ? material.filter((entry) => batch.has(entry)) : batch.has(material) ? material : null;
         });
-        for (const material of compileRoots(renderer, scene, camera, roots)) compiled.push(material);
+        const active = roots?.length > 1 ? roots.filter((root) => root === scene || hasBatchMaterial(root)) : roots;
+        for (const material of compileRoots(renderer, scene, camera, active)) compiled.push(material);
       } finally {
         holders.forEach((object, i) => (object.material = current[i]));
       }

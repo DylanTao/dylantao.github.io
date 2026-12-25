@@ -27,6 +27,13 @@ export function createRoofLift(scene) {
   const progress = [null, null];
   const goals = [0, 0];
   let warmCopies = null;
+  const movingFinishes = { materials: new Map() };
+  const remaining = new Map([
+    ["golden coastal sandstone", 4],
+    ["chalk limestone", 3],
+    ["facade low-iron glass", 0],
+    ["dry coastal grass leaf", 4],
+  ]);
   let roofs = [],
     planting = [],
     independent = [],
@@ -100,6 +107,24 @@ export function createRoofLift(scene) {
     return warmCopies;
   }
 
+  // A first opening from an enclosed room raises the upper roofs too. Their RGB
+  // and RGBA finishes use different programs from the section above. Keep these
+  // copies off the first-frame path and independent of a rebuild as plants arrive.
+  function openingVariants(roots) {
+    if (!warmCopies || !remaining.size) return null;
+    const group = new THREE.Group();
+    for (const root of roots) {
+      root.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const name = mesh.material?.name;
+        if (remaining.get(name) !== (mesh.geometry.attributes.color?.itemSize ?? 0)) return;
+        remaining.delete(name);
+        group.add(new THREE.Mesh(mesh.geometry, makeMaterial(movingFinishes, mesh.material)));
+      });
+    }
+    return group.children.length ? group : null;
+  }
+
   function show(entry, member, pose) {
     member.updateWorldMatrix(true, true);
     // The parent roof controls its full native subtree. Preserve the visibility
@@ -150,6 +175,7 @@ export function createRoofLift(scene) {
 
   return {
     warmupRoot,
+    openingVariants,
     sync(next, supports, open, { dt = 0, instant = false, overview = open } = {}) {
       if (
         next.length !== roofs.length ||
@@ -195,6 +221,8 @@ export function createRoofLift(scene) {
     dispose() {
       clear();
       for (const mesh of warmCopies?.children || []) mesh.material.dispose();
+      for (const material of movingFinishes.materials.values()) material.dispose();
+      movingFinishes.materials.clear();
       warmCopies = null;
       render.removeFromParent();
     },

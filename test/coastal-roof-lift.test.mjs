@@ -102,6 +102,105 @@ test("Whole home prepares the moving roof keys without drawing, changing the sea
   assert.equal(retired, 3);
 });
 
+test("upper roofs and late planting prepare each missing moving finish once, with its vertex colour width", () => {
+  const lift = createRoofLift(new THREE.Scene());
+  const roofs = new THREE.Group();
+  const mesh = (name, channels) => {
+    const geometry = new THREE.BufferGeometry();
+    if (channels) geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(channels), channels));
+    const material = new THREE.MeshStandardMaterial({ name, vertexColors: !!channels, side: THREE.DoubleSide });
+    material.customProgramCacheKey = () => "surface:" + name;
+    return new THREE.Mesh(geometry, material);
+  };
+  const stone = mesh("golden coastal sandstone", 4);
+  const chalk = mesh("chalk limestone", 3);
+  const pane = mesh("facade low-iron glass", 0);
+  const grass = mesh("dry coastal grass leaf", 4);
+  roofs.add(mesh(stone.material.name, 3), mesh(chalk.material.name, 4), stone, chalk, pane);
+  assert.equal(lift.openingVariants([roofs]), null, "software rendering has no warm-up root");
+  const first = lift.warmupRoot(roofs);
+  assert.equal(first.children.length, 0);
+  const upper = lift.openingVariants([roofs]);
+  const garden = lift.openingVariants([grass]);
+  assert.equal(first.children.length, 0, "no additional first-frame programs");
+  assert.equal(lift.openingVariants([roofs, grass]), null);
+  const copies = upper.children.concat(garden.children);
+  const sources = [stone, chalk, pane, grass];
+  assert.equal(copies.length, sources.length);
+  let disposed = 0;
+  for (const [i, copy] of copies.entries()) {
+    const source = sources[i];
+    assert.equal(copy.geometry, source.geometry);
+    assert.notEqual(copy.material, source.material);
+    assert.equal(copy.material.customProgramCacheKey(), source.material.customProgramCacheKey());
+    assert.ok(copy.material.transparent && copy.material.forceSinglePass && !copy.material.depthWrite);
+    assert.ok(!source.material.transparent && source.material.depthWrite);
+    copy.material.addEventListener("dispose", () => disposed++);
+  }
+  lift.sync([roofs], [], false);
+  lift.sync([roofs], [{ plant: grass, support: roofs }], true, { dt: 0.1 });
+  assert.equal(disposed, 0);
+  lift.dispose();
+  assert.equal(disposed, copies.length);
+});
+
+test("a material batch skips empty trees but keeps shared materials, live attachments and the render target", async () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.Camera();
+  const target = {};
+  const previous = {};
+  const materials = Array.from({ length: 13 }, () => new THREE.MeshBasicMaterial());
+  const first = new THREE.Group();
+  const second = new THREE.Group();
+  const lift = new THREE.Group();
+  const shared = [materials[0], materials[6]];
+  first.add(...materials.slice(0, 6).map((m) => new THREE.Mesh(undefined, m)));
+  second.add(new THREE.Mesh(undefined, shared), ...materials.slice(7, 12).map((m) => new THREE.Mesh(undefined, m)));
+  lift.add(new THREE.Mesh(undefined, materials[12]));
+  const roots = [first, second, lift];
+  let bound = previous;
+  const calls = [];
+  const renderer = {
+    extensions: { has: (name) => name === "KHR_parallel_shader_compile" },
+    getRenderTarget: () => bound,
+    setRenderTarget: (next) => (bound = next),
+    properties: { get: () => ({}) },
+    shadowMap: { enabled: false },
+    compile(root, view, lights) {
+      assert.equal(bound, target);
+      assert.equal(view, camera);
+      assert.equal(lights, scene);
+      const batch = new Set();
+      root.traverse((object) => {
+        for (const m of [object.material].flat()) if (m) batch.add(m);
+      });
+      calls.push([roots.indexOf(root), [...batch].map((m) => materials.indexOf(m))]);
+      return batch;
+    },
+  };
+  const late = new THREE.Mesh(undefined, materials[12]);
+  const onProgress = (fraction) => {
+    assert.equal(bound, previous);
+    assert.equal(second.children[0].material, shared);
+    if (fraction > 0.2 && !late.parent) first.add(late);
+  };
+  assert.ok(await prepareFramePrograms(renderer, scene, camera, { roots, target, onProgress }));
+  assert.deepEqual(calls, [
+    [0, [0, 1, 2, 3, 4, 5]],
+    [1, [0]],
+    [1, [6, 7, 8, 9, 10, 11]],
+    [0, [12]],
+    [2, [12]],
+  ]);
+  renderer.compile = () => {
+    throw new Error("compile interrupted");
+  };
+  await assert.rejects(prepareFramePrograms(renderer, scene, camera, { roots, target }), /compile interrupted/);
+  assert.equal(bound, previous);
+  assert.equal(second.children[0].material, shared);
+  assert.equal(lift.children[0].material, materials[12]);
+});
+
 test("roof opens from back to front, fades after rising, and returns along the same curve", () => {
   assert.equal(ROOF_LIFT.seconds, 0.4);
   assert.equal(roofLiftPose(0, 0).onSeat, true);

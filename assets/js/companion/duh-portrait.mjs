@@ -169,13 +169,27 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     ctx.translate(CX + offset[0], CY + offset[1] + tuck * 12);
     ctx.scale(1 - tuck * 0.38, 1 - tuck * 0.48);
     const spin = tilt + turn;
-    ctx.rotate(spin);
     const points = deformDuhContour(radii, dents, shell, squash, contactAngle);
     const n = points.length;
-    contact = {
-      bottom: tuck * 12 + (1 - tuck * 0.48) * Math.max(...points.map(([x, y]) => x * Math.sin(spin) + y * Math.cos(spin))),
-      halfWidth: (1 - tuck * 0.38) * Math.max(...points.map(([x, y]) => Math.abs(x * Math.cos(spin) - y * Math.sin(spin)))),
-    };
+    // Graphite light and shadow belong to the page. Reuse the turned silhouette we need
+    // for floor contact, then turn the fruit markings, stems and eyes with the body.
+    const pageLight = look.hatch && spin !== 0;
+    if (!pageLight) ctx.rotate(spin);
+    const c = Math.cos(spin);
+    const s = Math.sin(spin);
+    let bottom = -Infinity;
+    let halfWidth = 0;
+    for (const point of points) {
+      const x = point[0] * c - point[1] * s;
+      const y = point[0] * s + point[1] * c;
+      bottom = Math.max(bottom, y);
+      halfWidth = Math.max(halfWidth, Math.abs(x));
+      if (pageLight) {
+        point[0] = x;
+        point[1] = y;
+      }
+    }
+    contact = { bottom: tuck * 12 + (1 - tuck * 0.48) * bottom, halfWidth: (1 - tuck * 0.38) * halfWidth };
     const outline = (offsetX = 0, offsetY = 0) => {
       const shape = new Path2D();
       shape.moveTo((points[n - 1][0] + points[0][0]) / 2 + offsetX, (points[n - 1][1] + points[0][1]) / 2 + offsetY);
@@ -204,6 +218,8 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
       // marks the lit side instead.
       ctx.save();
       ctx.clip(path);
+      // The strokes lean a little into a roll without carrying the shadow around the body.
+      if (pageLight) ctx.rotate(0.17 * s);
       const day = !look.chalk;
       const [ox, oy] = day ? [-13, -15] : [14, 16];
       const fade = ctx.createLinearGradient(-ox * 2.4, -oy * 2.4, ox * 1.2, oy * 1.2);
@@ -279,6 +295,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     }
     ctx.save();
     ctx.clip(path);
+    if (pageLight) ctx.rotate(spin);
     if (texture.watermelon > 0.01) {
       ctx.globalAlpha = texture.watermelon;
       ctx.strokeStyle = look.rgba([187, 207, 120], 0.55);
@@ -323,6 +340,7 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
       ctx.stroke();
     }
     ctx.restore();
+    if (pageLight) ctx.rotate(spin);
     if (texture.apple + texture.peach > 0.01) {
       ctx.globalAlpha = Math.min(1, texture.apple + texture.peach);
       ctx.strokeStyle = look.rgba([111, 80, 50]);

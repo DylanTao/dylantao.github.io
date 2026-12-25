@@ -4,11 +4,45 @@ const { publicRouteUrl } = require("./public-routes");
 
 const PUBLICATIONS_URL = publicRouteUrl("/publications/");
 
+test("the project opens the map directly and history restores each publication view", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page);
+  await page.goto(publicRouteUrl("/projects/paper-constellation/"));
+  await page.getByRole("link", { name: "Explore the constellation" }).click();
+  const map = page.locator("#paper-constellation-view");
+  const list = page.locator("#publication-list-view");
+  const toggle = page.locator('[data-publication-view-button="list"]');
+  await expect(page).toHaveURL(PUBLICATIONS_URL + "#paper-constellation");
+  await expect(map).toBeVisible();
+  await expect(toggle).toBeInViewport();
+  await toggle.click();
+  await expect(page).toHaveURL(PUBLICATIONS_URL);
+  await expect(list).toBeVisible();
+  await page.goBack();
+  await expect(map).toBeVisible();
+  await page.goForward();
+  await expect(list).toBeVisible();
+  await page.locator('[data-publication-view-button="constellation"]').click();
+  await page.reload();
+  await expect(map).toBeVisible();
+  await page.evaluate(() => (location.hash = "publication-list-view"));
+  await expect(list).toBeVisible();
+  await expect(map).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("reading starts: two sourced pairs highlight the graph and retain direct links", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await openConstellation(page);
   const starts = page.locator("[data-reading-start]");
   await expect(starts).toHaveCount(2);
+  await expect(starts.first().locator("summary span")).toHaveText("DesignWeaver · What Happened and Why?");
+  await expect(starts.nth(1).locator("summary span")).toHaveText("Physion · Physion++");
+  const mobileKey = page.locator(".paper-constellation-mobile-rail-key");
+  if (await mobileKey.isVisible()) {
+    const note = await page.locator(".paper-constellation-mobile-future-field > header").boundingBox();
+    expect((await mobileKey.boundingBox()).y).toBeGreaterThanOrEqual(note.y + note.height - 1);
+  }
   await starts.first().locator("summary").click();
   await expect(starts.first().locator("li a")).toHaveText(["DesignWeaver", "What Happened and Why?"]);
   await expect(starts.first()).toContainText("not a direct system extension");

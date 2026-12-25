@@ -1025,7 +1025,8 @@ function start() {
       const inside = s.x >= b.left && s.x <= b.right && s.y >= b.top && s.y <= b.bottom;
       const scrolled = Math.abs(scrollY - perchScrollY) > 1;
       if (target && (!paused || byHand || !inside || !scrolled)) {
-        slideTo(target, { placed: byHand, peek: Boolean(target.peek) });
+        const sunk = sunkNow && sink === 1 && target.peek && target.y === s.y;
+        slideTo(target, { placed: byHand, peek: Boolean(target.peek), sunk });
         parked = false;
       } else {
         peeking = false;
@@ -1139,10 +1140,17 @@ function start() {
     return true;
   }
   // Reduced motion or a pause: a short linear slide (out of a peek first), never more than 22 px a frame.
-  function slideTo(target, { placed: byHand = false, peek = false } = {}) {
+  function slideTo(target, { placed: byHand = false, peek = false, sunk = false } = {}) {
     outing = null;
     arrival = null;
-    slide = { trip: planDuhTrip({ x: s.x, y: s.y }, target, { style: "slide" }), covered: 0, to: { x: target.x, y: target.y }, placed: byHand, peek };
+    slide = {
+      trip: planDuhTrip({ x: s.x, y: s.y }, target, { style: "slide" }),
+      covered: 0,
+      to: { x: target.x, y: target.y },
+      placed: byHand,
+      peek,
+      sunk,
+    };
     request();
     return true;
   }
@@ -1217,9 +1225,9 @@ function start() {
     if (o.placed) placed = true;
     if (!o.keep) s.state = "REST";
   }
-  // One frame of a slide: after any sink has come up, along the way at most 22 px a frame.
+  // Moving between two peeks on the same edge keeps the body below the words.
   function stepSlide(dt) {
-    if (sink > 0.001) return;
+    if (sink > 0.001 && !slide.sunk) return;
     const tr = slide.trip,
       d = tr.distance;
     slide.covered = Math.min(d, slide.covered + Math.min(DUH_TRAVEL.frameStep, (d / tr.move) * dt));
@@ -1945,7 +1953,7 @@ function start() {
     const previousState = s.state;
     // A piece under way is not stopped mid-step to measure the page again (a full measure of a long page
     // is a frame of 100 ms and more on a slow phone, December 8): a change elsewhere on the page waits for
-    // the piece to end, for at most 4 s. A scroll is measured at once, as always.
+    // the piece to end, for at most 4 s. An idle scroll is measured once it settles.
     if ((layoutDirty || edgesDirty) && !navigating()) {
       if (act && !still() && (dirtySince === null || s.time - dirtySince < 4)) dirtySince ??= s.time;
       else {
@@ -2136,7 +2144,7 @@ function start() {
     if (pointerId !== null || outing || slide || ["HELD", "AIRBORNE"].includes(s.state)) peeking = false;
     // A slide can use the full movement allowance on landing. Start sinking
     // on the next frame. A slide waiting to rise out of a peek still runs below.
-    if (outing?.kind !== "journey" && !(wasSliding && peeking)) {
+    if (outing?.kind !== "journey" && !slide?.sunk && !(wasSliding && peeking)) {
       const goal = sinkTarget();
       if (still()) sink = goal > sink ? Math.min(goal, sink + dt / DUH_TRAVEL.sinkRamp) : Math.max(goal, sink - dt / DUH_TRAVEL.sinkRamp);
       else sink += (goal - sink) * (1 - Math.exp(-6 * dt));
@@ -2633,9 +2641,10 @@ function start() {
       placed = parked = false;
       navigationUntil = performance.now() + 180;
       if (scrolled && !navigationPlacement) {
-        // Scrolling changes every ink rectangle. The idle delay only prevents
-        // invitations; it must not leave the old fixed pose over live prose.
-        scan({ duringScroll: true });
+        // A resting companion stays fixed and dimmed until navigation ends. Keep
+        // layoutDirty for that frame. Moving bodies still need live contacts.
+        const resting = arrived && s.state === "REST" && !outing && !slide && !act && !pieces.length && !displaced.length;
+        if (!resting) scan({ duringScroll: true });
         el.dataset.visible = String(visible);
         placeEl();
         updatePointerPolicy();

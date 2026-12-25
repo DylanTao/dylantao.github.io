@@ -144,12 +144,7 @@ ninja.data = [
         button.click();
         return;
       }
-      try {
-        sessionStorage.setItem("sirui-scene-mode", "3d");
-      } catch {
-        /* Without storage the homepage opens in 2D. */
-      }
-      window.location.href = "{{ '/#start' | relative_url }}";
+      window.location.href = "{{ '/' | relative_url }}#home-3d";
     },
   },
   {

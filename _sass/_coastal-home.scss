@@ -650,16 +650,6 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
   }
   @media (max-width: 620px) and (max-height: 880px) {
     gap: 0.1rem;
-    .home-world-map {
-      padding-top: 0;
-    }
-    .home-world-map-drawing {
-      width: 50%;
-      height: 2.1rem;
-      left: auto;
-      right: 0;
-      top: -1.75rem;
-    }
   }
 }
 
@@ -675,6 +665,13 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
   --u: 0.82px;
   position: relative;
   height: calc(224 * var(--u));
+}
+.home-world-locator {
+  display: contents;
+
+  > p {
+    display: none;
+  }
 }
 @media (pointer: coarse) {
   .home-world-map {
@@ -918,14 +915,68 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
 // fullest level stops holding its longest word at 12 px: measured in the browser at 554 px ("bathroom"
 // in Guest bathroom, December 7), so the map needs 35rem of sheet and is a list below that.
 @container places (max-width: 35rem) {
+  .home-world-places-title {
+    display: none;
+  }
   .home-world-map {
-    --u: 0.42px;
     height: auto;
-    padding-top: calc(224 * var(--u));
+  }
+  // Keep the two names in sight even when their buttons are several levels apart.
+  .home-world-locator {
+    position: sticky;
+    top: -0.7rem;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28% minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: -0.7rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--sheet-line);
+    background: var(--home-paper);
+
+    &:has(> p[hidden]) {
+      grid-template-columns: 1fr 48%;
+    }
+    > p:not([hidden]) {
+      display: grid;
+      gap: 0.1rem;
+      margin: 0;
+      line-height: 1.2;
+      font-size: var(--type-compact);
+
+      &:last-child {
+        text-align: right;
+      }
+      span {
+        font-size: var(--type-fine);
+        color: var(--home-muted);
+      }
+      span::before {
+        content: "";
+        display: inline-block;
+        width: 0.58em;
+        height: 0.58em;
+        margin-right: 0.4em;
+        vertical-align: 0.09em;
+        border-radius: 50%;
+        background: var(--home-ink);
+      }
+      [data-map-view-label]::before {
+        width: 0.85em;
+        border-radius: 0.12em;
+        background: var(--cell-accent);
+      }
+      strong {
+        color: var(--home-ink);
+        font-weight: 600;
+      }
+    }
   }
   .home-world-map-drawing {
-    bottom: auto;
-    height: calc(224 * var(--u));
+    position: static;
+    height: auto;
+    max-height: 2.4rem;
   }
   .home-world-map-box {
     display: inline;
@@ -948,7 +999,7 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     gap: 0.35rem 0.75rem;
-    margin-top: 0.5rem;
+    margin-top: 0.3rem;
   }
   .home-world-map-level {
     display: grid;
@@ -975,6 +1026,7 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
     width: auto;
     height: auto;
     min-height: 44px;
+    scroll-margin-block: 4rem 0.25rem;
     padding: 0 0.6rem;
     border: 0;
     border-bottom: 1px solid var(--sheet-line);
@@ -1003,6 +1055,7 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
   }
   .home-world-map-sirui {
     position: static;
+    flex-shrink: 0;
     margin-left: 0.5rem;
   }
 }

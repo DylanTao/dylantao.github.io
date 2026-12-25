@@ -61,11 +61,11 @@ A building crew keeps a site diary: dated photos, the client's notes, and what c
 
 The room now has a study, kitchen, gym, onsen, ocean terrace, and sleeping alcove. An authored San Diego routine moves me between them: breakfast comes late, coding continues into the night, and the onsen faces the Pacific. It is a little imagined day, not a live location feed.
 
-I kept 2D as the first view on every screen. In 3D, the occupied room follows the routine; Look around takes you out to the coast. I am refining the Realistic treatment, with stone, warm wood, and moving water. Architectural and Illustrated are deferred experiments in the authoring lab. The cliff and ocean remain actual parts of the world when you look around.
+The homepage opens on the portrait. [Open the 3D home]({{ '/' | relative_url }}#home-3d) to join me wherever the routine has taken me. Choose Rooms to visit another part of the house, or Look around to see the cliff from the water.
 
 The first character pass did not look enough like me. Reviewing it against my portrait led to an exposed forehead, swept-back long hair, wire glasses, and a broader Lizard jaw. Likeness and the small gestures remain things to judge in the rendered scene, not just in a concept board.
 
-A small floating companion, [P]({{ '/projects/p/' | relative_url }}), now wanders between the room and the reading page. P means Prototype, with a nod to ProtoLab. Its project page has a motion playground and credits for the robot references that shaped it.
+In September, a little robot floated between the room and the page. I called it P for Prototype, with a nod to ProtoLab. Today, duh keeps you company as you read. [Meet them both]({{ '/projects/p/' | relative_url }}) and watch how P’s antennae catch up after a nod.
 
 ## Why the desk has two views
 

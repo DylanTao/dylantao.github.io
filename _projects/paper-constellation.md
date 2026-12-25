@@ -21,7 +21,7 @@ hide_title: true
     <p class="project-case-kicker">Site experiment · Publication orientation</p>
     <h1>Paper Constellation</h1>
     <p class="project-case-lede">
-      Paper Constellation is a second way to browse my publications. It connects five accepted papers through three questions I keep returning to—Design, Evaluate, and Situate—while future projects stay anonymous. On desktop it is an atlas; on a phone it becomes a chronological trail.
+      Paper Constellation is a second way to browse my publications. I wanted to show how one question leads to another. How do designers explore alternatives, for instance, and what can a record of their actions tell us about the choices they made?
     </p>
     <div class="project-case-facts">
       <span>5 accepted papers</span>
@@ -30,7 +30,7 @@ hide_title: true
       <span>9 reviewed connections</span>
     </div>
     <div class="project-case-actions">
-      <a href="{{ '/publications/' | relative_url }}">Explore the constellation</a>
+      <a href="{{ '/publications/' | relative_url }}#paper-constellation">Explore the constellation</a>
       <a href="{{ '/assets/downloads/site-experiments/paper-constellation-reproduction.md' | relative_url }}" download>Download the reproduction guide</a>
     </div>
   </div>

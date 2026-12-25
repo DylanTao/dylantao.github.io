@@ -391,8 +391,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _sass/_publications.scss
     upstream_sha256: 646fec8d5d650160708cae15eaff9f4dee1dc9f7214fef50b898ef574b243fc8
-    local_sha256: "81ca93b228f5f9933cd934c78da654689acf2ab8e988bb72bdc03bd70051609c"
-    acknowledged_at: "2026-12-13"
+    local_sha256: "c109c22294c6d6488d236d5fec0b61e69bc08869bf6cb4538cff0474bf18d75a"
+    acknowledged_at: "2026-12-24"
   _sass/_tabs.scss:
     owner: al_folio_core
     gem_version: 1.0.10
