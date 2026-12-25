@@ -225,6 +225,42 @@ test("brand mark: the sun stays fixed while waves and the name answer touch and 
   expect(errors).toEqual([]);
 });
 
+test("brand mark: sunset clouds follow the sun arc and wait for discovery", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "afternoon");
+  // La Jolla sunset on this date. Use the same preview minute a visitor leaves on the arc.
+  await page.clock.setFixedTime(new Date("2026-12-24T16:48:00-08:00"));
+  await page.addInitScript(() => sessionStorage.setItem("site-time", "1008"));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(publicRouteUrl("/blog/"), { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.siteTime?.minute === 1008);
+  const clouds = page.locator("#navbar .brand-clouds");
+  const wisp = clouds.locator("path").first();
+  await expect(clouds).toBeVisible();
+  const opacity = await clouds.evaluate((g) => Number(getComputedStyle(g).opacity));
+  expect(opacity).toBeGreaterThan(0.35);
+  expect(opacity).toBeLessThan(0.7);
+  await expect(wisp).toHaveCSS("animation-name", "none");
+  await page.locator("#navbar [data-brand-discover]").click();
+  await expect(wisp).toHaveCSS("animation-name", "brand-cloud-drift");
+  await page.evaluate(() => window.siteMotion.setPaused(true));
+  await expect(wisp).toHaveCSS("animation-play-state", "paused");
+  await page.evaluate(() => window.siteMotion.setPaused(false));
+  await expect(wisp).toHaveCSS("animation-play-state", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(wisp).toHaveCSS("animation-name", "none");
+  await expect(clouds).toBeVisible();
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(clouds).toBeHidden();
+  await page.emulateMedia({ forcedColors: "none" });
+  for (const mode of ["noon", "evening"]) {
+    await page.evaluate((next) => setThemeSetting(next), mode);
+    await expect(clouds).toHaveCSS("opacity", "0");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("brand mark: a 375px touch header keeps the whole name and a reachable home reset", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.use.hasTouch);
   const errors = collectRuntimeErrors(page);
