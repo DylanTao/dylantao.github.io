@@ -154,7 +154,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25rem;
-    transition: color 160ms var(--md-lite-easing-standard);
+    transition: color var(--motion-hover);
 
     &::before {
       position: absolute;
@@ -164,8 +164,8 @@
       background-color: transparent;
       content: "";
       transition:
-        background-color 160ms var(--md-lite-easing-standard),
-        transform var(--spring-morph-duration) var(--spring-morph);
+        background-color var(--motion-hover),
+        transform var(--motion-return);
     }
 
     &::after {
@@ -181,8 +181,11 @@
     }
 
     &:active::before {
-      transform: scale(0.94);
-      transition-duration: 160ms, 90ms;
+      background-color: color-mix(in srgb, var(--md-lite-on-surface) var(--md-lite-state-press-opacity), transparent);
+      transform: scale(var(--motion-press-scale));
+      transition:
+        background-color var(--motion-hover),
+        transform var(--motion-press);
     }
 
     &:focus-visible {
@@ -343,8 +346,8 @@
     background-color: transparent;
     content: "";
     transition:
-      background-color 160ms var(--md-lite-easing-standard),
-      transform var(--spring-morph-duration) var(--spring-morph);
+      background-color var(--motion-hover),
+      transform var(--motion-return);
   }
 
   &:hover {
@@ -357,8 +360,11 @@
   }
 
   &:active::before {
-    transform: scale(0.9);
-    transition-duration: 160ms, 90ms;
+    background-color: color-mix(in srgb, var(--md-lite-on-surface) var(--md-lite-state-press-opacity), transparent);
+    transform: scale(var(--motion-press-scale));
+    transition:
+      background-color var(--motion-hover),
+      transform var(--motion-press);
   }
 
   &:focus-visible {
@@ -449,8 +455,8 @@
   line-height: 1.2;
   text-align: left;
   transition:
-    background-color 160ms var(--md-lite-easing-standard),
-    color 160ms var(--md-lite-easing-standard);
+    background-color var(--motion-hover),
+    color var(--motion-hover);
 
   i,
   .theme-mode-icon {
@@ -583,7 +589,7 @@
       border-radius: inherit;
       background-color: transparent;
       content: "";
-      transition: background-color 160ms var(--md-lite-easing-standard);
+      transition: background-color var(--motion-hover);
     }
 
     &:hover::before {
@@ -706,12 +712,13 @@
   .navbar.navbar-light .navbar-nav .nav-item .nav-link::before,
   .theme-toggle::before,
   #search-toggle .nav-control-link::before {
-    transition: background-color 120ms linear;
+    transition: background-color var(--motion-hover);
   }
 
   .navbar.navbar-light .navbar-nav .nav-item .nav-link:active::before,
   .theme-toggle:active::before,
   #search-toggle .nav-control-link:active::before {
     transform: none;
+    transition: background-color var(--motion-hover);
   }
 }

@@ -1,0 +1,15 @@
+# Motion on reading pages and controls
+
+A reader keeps control of scrolling. Ink is legible before anything moves. The common timings live in [the spring stylesheet](../_sass/_springs.scss), with [the same springs in JavaScript](../assets/js/site-motion.mjs). The standard ease is `cubic-bezier(0.2, 0, 0, 1)`.
+
+| Action                     | Timing and distance                                                                                                                                                                  | Reduced motion                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Scroll or follow an anchor | Native scroll. The browser chooses the time and distance of a smooth anchor jump.                                                                                                    | Native scroll and immediate anchor jumps.                                                      |
+| Bring an entry into view   | `--motion-arrive` uses the 760 ms gentle spring. Rise 0.5 rem once. A group starts 55 ms apart, capped at five intervals. Entries already in view start in place.                    | In place immediately, full content throughout.                                                 |
+| Hover or focus             | `--motion-hover` changes colour over 180 ms on the standard ease. Cards lift 2 px and directional arrows travel 0.18 em on the 480 ms confident spring. Touch has no hover distance. | Colour changes linearly over 120 ms. No displacement. Keyboard focus rings appear immediately. |
+| Press                      | `--motion-press` takes 100 ms on the standard ease. A control or its highlight goes to 96%, a project card to 98.5%. Search and theme keep their 44 px hit areas still.              | Colour only. The highlight stays full size.                                                    |
+| Release                    | `--motion-return` takes 480 ms on the confident spring. Shaped controls and project cards recover their corners or scale on the 410 ms morph spring.                                 | No spring or travel.                                                                           |
+
+These actions serve all seven looks. Silkscreen keeps its square edges still and eases an entry into register over 420 ms. The desk toys, camera and character keep their own physical timing. A navigation or a page reveal never waits for a performance.
+
+The [December 7 motion references](../WEBSITE_DESIGN_HEURISTICS.md#tools-for-things-that-move) include tools for filmed explainers. The shared controls use CSS and the existing observer. No extra library is required. The [press study](../artwork/concepts/looks/2026-12-24-motion-grammar/README.md) records how to check a change at a tenth of its speed.

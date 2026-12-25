@@ -185,17 +185,17 @@ html[data-theme-mode="evening"] {
 // Direction arrows lean the way their link goes when it is pointed at or focused.
 .site-icon--forward,
 .site-icon--back {
-  transition: transform var(--spring-confident-duration) var(--spring-confident);
+  transition: transform var(--motion-return);
 }
 
 a:hover .site-icon--forward,
 a:focus-visible .site-icon--forward {
-  transform: translateX(0.18em);
+  transform: translateX(var(--motion-arrow));
 }
 
 a:hover .site-icon--back,
 a:focus-visible .site-icon--back {
-  transform: translateX(-0.18em);
+  transform: translateX(calc(-1 * var(--motion-arrow)));
 }
 
 // A CV entry's place: a small pin in the theme colour.
