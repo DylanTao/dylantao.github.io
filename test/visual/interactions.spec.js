@@ -453,17 +453,28 @@ test("publication abstracts remain available below the human citation context", 
 
   const firstGuide = page.locator("[data-publication-why-cite]").first();
   await firstGuide.locator("summary").click();
-  const contextLink = firstGuide.getByRole("link", { name: "Read the full evidence and citation context" });
+  const contextLink = firstGuide.getByRole("link", { name: /^(?:See the evidence|Read the proposal) for / });
   await expect(contextLink).toBeVisible();
   await contextLink.click();
 
   await expect(page.locator("[data-publication-context-page]")).toBeVisible();
-  await expect(page.locator(".publication-context-trust")).toContainText("I checked this against the paper on");
+  await expect(page.locator(".publication-context-trust")).toContainText("Sources reviewed");
+  await expect(page.locator(".publication-context-trust time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
   await expect(page.locator(".publication-context-details")).toBeVisible();
-  await expect(page.locator(".publication-context-abstract")).toContainText("The authors' summary");
+  await expect(page.locator(".publication-context-abstract h2")).toHaveText("Abstract");
+  await expect(page.locator(".publication-context-abstract p")).not.toBeEmpty();
   await expect(page.getByRole("link", { name: "Markdown", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "BibTeX", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "RIS", exact: true })).toBeVisible();
+  const actions = page.getByRole("navigation", { name: "Paper and resources" });
+  for (const [name, target] of [
+    ["Abstract", "#abstract-heading"],
+    ["Cite", "#citation-heading"],
+  ]) {
+    await actions.getByRole("link", { name, exact: true }).click();
+    await expect(page.locator(target)).toBeInViewport();
+    await expect(page.locator(target)).toBeFocused();
+  }
 });
 
 test("publication filter and citation card survive a native return", async ({ page }) => {
@@ -475,7 +486,7 @@ test("publication filter and citation card survive a native return", async ({ pa
   const rows = page.locator("#publication-list-view .bibliography > li:visible");
   const status = page.locator("#bibsearch-status");
   const guide = page.locator('[data-publication-why-cite="tao2024designweaver"]');
-  const contextLink = guide.getByRole("link", { name: "Read the full evidence and citation context" });
+  const contextLink = guide.getByRole("link", { name: /^(?:See the evidence|Read the proposal) for / });
   await filter.fill("DesignWeaver");
   await expect(status).toHaveText("1 paper shown");
   await expect(rows).toHaveCount(1);
@@ -526,11 +537,12 @@ test("publication why-cite guides are shared and keyboard-native", async ({ page
   const firstGuide = guides.first();
   const summary = firstGuide.locator("summary");
   await expect(firstGuide).not.toHaveAttribute("open", "");
+  await expect(summary).toHaveAccessibleName(/\?$/);
   await summary.focus();
   await summary.press("Enter");
   await expect(firstGuide).toHaveAttribute("open", "");
   await expect(firstGuide.locator(".publication-why-cite-body")).toBeVisible();
-  await expect(firstGuide.getByRole("link", { name: "Read the full evidence and citation context" })).toBeVisible();
+  await expect(firstGuide.getByRole("link", { name: /^(?:See the evidence|Read the proposal) for / })).toBeVisible();
   if ((page.viewportSize()?.width ?? 0) <= 767) {
     await expect(page.locator("#back-to-top")).toBeHidden();
   }

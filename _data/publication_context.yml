@@ -8,12 +8,11 @@ papers:
     tldr: >-
       A position paper proposing trace-guided micro-episodes that pair short interaction-trace windows and interface state with optional, in-flow user clarification so teams can interpret ambiguous behavior in creative AI tools.
     human:
-      fit: This paper helps when you can see what someone did in an AI tool but still cannot tell what that action meant to them.
+      fit: Why might someone keep undoing the same edit?
       cues:
-        - You are designing lightweight feedback at the moment a creative workflow becomes ambiguous.
-        - You need a unit of analysis that joins a short trace, interface state, and a user's optional explanation.
-      adds: A proposal for trace-guided micro-episodes and a utility-for-rationale pattern that turns useful recovery controls into chances to learn why something happened.
-      limit: It is a position paper and research agenda, not an empirical validation of the interventions or their downstream effects.
+        - A designer might be comparing alternatives, or trying to get back to a version they liked. An undo count looks the same in both cases.
+      adds: We propose pairing a short sequence of actions with what was on screen and an optional explanation from the person doing the work.
+      limit: We still need to test whether these explanations help a team understand the sequence, and whether asking interrupts the person at work.
     why_cite:
       statement: >-
         Cite this position paper when motivating rationale-enriched telemetry: short, trace-guided windows paired with optional in-flow clarification to diagnose ambiguous moments in creative or AI-supported work.
@@ -57,12 +56,11 @@ papers:
     tldr: >-
       HotSpot uses a screened-Poisson heat loss as an asymptotically sufficient condition for neural signed-distance-function optimization, improving stability while naturally penalizing excess surface area.
     human:
-      fit: This paper helps when an implicit-surface argument needs more than the usual eikonal condition—especially around convergence, stability, topology, or surface area.
+      fit: When does a surface model get the distance wrong?
       cues:
-        - You are comparing objectives for reconstructing signed distance functions from unoriented points.
-        - You need theoretical and experimental evidence about a screened-Poisson alternative.
-      adds: A heat-loss objective with convergence and stability analysis, plus 2D and 3D reconstruction evidence and a natural surface-area penalty.
-      limit: The reported gains belong to the evaluated reconstruction settings; sparse boundaries and parameter choices can still produce failure modes.
+        - Pick a point outside the outline. How far is it to the nearest edge? A model can pass a common check on the local slope and still give the wrong distance.
+      adds: HotSpot uses a heat equation to learn distances from points on a surface. The paper analyzes why the method converges and tests it on 2D shapes and 3D objects.
+      limit: Sparse samples near a boundary can still lead to errors. On the ShapeNet subset, another method scored better on two measures of distance error.
     why_cite:
       statement: >-
         Cite HotSpot for neural implicit surface reconstruction from unoriented points when the argument concerns sufficient SDF constraints, optimization stability, topology, or surface-area regularization.
@@ -108,12 +106,11 @@ papers:
     tldr: >-
       DesignWeaver turns dimensions derived from design briefs and generated images into a selectable palette that helps novice product designers write richer prompts and explore a broader text-to-image design space.
     human:
-      fit: This paper helps when a blank prompt box is asking novices to supply design vocabulary they have not had a chance to learn.
+      fit: How do you describe a chair without the design jargon?
       cues:
-        - You are designing dimensional scaffolds for text-to-image exploration.
-        - You want evidence about prompt language, visual diversity, novelty, and rising expectations.
-      adds: A palette that externalizes product-design dimensions, grounded in expert practice and evaluated with 52 novice designers.
-      limit: The study used one chair-design task with novices, and richer prompts did not reliably improve satisfaction or expectation alignment.
+        - You might recognize the backrest you want in a generated image long before you know what to call it. DesignWeaver puts features from the image into a palette so you can pick one for the next prompt.
+      adds: In a study with 52 novice designers, people using the palette wrote longer prompts with a wider vocabulary. Their chair designs were more diverse, and experts rated them as more novel.
+      limit: The study covered one chair design task. We found no significant difference in satisfaction or in how closely the images matched people’s expectations.
     why_cite:
       statement: >-
         Cite DesignWeaver when discussing dimensional scaffolding, novice prompt construction, or interface support for richer and more varied exploration in text-to-image product design.
@@ -159,12 +156,11 @@ papers:
     tldr: >-
       Physion++ evaluates physical prediction when mass, friction, elasticity, and deformability must be inferred online from how objects move and interact.
     human:
-      fit: This paper helps when physical prediction depends on inferring hidden material properties from motion rather than receiving those properties directly.
+      fit: Can a model tell how springy an object is by watching it move?
       cues:
-        - You are comparing human and model adaptation to mass, friction, elasticity, or deformability.
-        - You need the exact CogSci record for Physion++ rather than the separate NeurIPS technical paper.
-      adds: A benchmark framing for latent-property inference and matched human–model prediction under changing mechanical properties.
-      limit: The public CogSci record supports qualitative claims from the abstract, not detailed quantitative claims from the companion paper.
+        - A bounce gives a clue about elasticity. The question is whether a person or a model can use that clue to predict what happens next.
+      adds: Physion++ tests predictions that depend on mass, friction, elasticity or deformability. Most models’ predictions tracked human judgments poorly.
+      limit: This note covers the CogSci abstract. The separate NeurIPS paper reports a different author list and more detailed results.
     why_cite:
       statement: >-
         Cite this CogSci Physion++ record when motivating benchmarks for latent physical-property inference or human–model gaps in physical scene prediction.
@@ -209,12 +205,11 @@ papers:
     tldr: >-
       Physion provides eight simulated scenario families and a model-agnostic object-contact prediction task for directly comparing human and model physical prediction.
     human:
-      fit: This paper helps when you need a reproducible benchmark for asking whether a model predicts physical outcomes in human-like ways.
+      fit: Will these two objects touch?
       cues:
-        - You are comparing object-centric and non-object-centric visual models with human judgments.
-        - You need a common contact-prediction task across several simulated physical scenarios.
-      adds: Eight scenario families, matched human and model evaluation, and released data and code for systematic comparison.
-      limit: Synthetic scenes and binary contact prediction do not establish broad real-world physical understanding.
+        - Watch the start of a simulated scene, then predict whether two objects will make contact. People and models get the same question.
+      adds: Physion compares predictions across eight kinds of scenes, from falling dominoes to draping cloth. People were more accurate than the vision models in the study.
+      limit: The task asks a yes-or-no question about contact in a simulation. It leaves open how well a model can predict other events in the physical world.
     why_cite:
       statement: >-
         Cite Physion for human-aligned intuitive-physics benchmarking, object-centric physical prediction, or generalization across diverse simulated scenario families.

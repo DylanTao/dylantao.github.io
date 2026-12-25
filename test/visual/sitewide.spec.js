@@ -993,18 +993,36 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   if (route.id === "publications") {
     const guides = page.locator("[data-publication-why-cite]");
     await expect(guides).toHaveCount(5);
-    await expect(guides.first().locator(".publication-why-cite-title")).toHaveText("When this paper helps.");
-    await expect(guides.first().locator("summary")).toHaveAccessibleName(/When .* helps/);
+    const questions = await guides.locator(".publication-why-cite-title").allTextContents();
+    expect(new Set(questions).size).toBe(5);
+    for (const guide of await guides.all()) {
+      await expect(guide.locator("summary")).toHaveAccessibleName(/\?$/);
+      const label = guide.locator(".publication-why-cite-title");
+      await expect(label).toBeVisible();
+      expect(await label.evaluate((node) => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+    }
     await guides.first().locator("summary").click();
     await expect(guides.first()).toHaveAttribute("open", "");
-    await expect(guides.first().locator(".publication-why-cite-provenance")).toContainText("I checked this against the paper");
+    await expect(guides.first().locator(".publication-why-cite-limit")).toBeVisible();
+    await expect(guides.first().locator(".publication-why-cite-more")).toHaveAttribute("href", /\/publications\/[^/]+\/$/);
     await expect(page.getByText("Source-reviewed guide", { exact: true })).toHaveCount(0);
     await guides.first().locator("summary").click();
   }
 
+  if (route.id === "publication-context-what-happened") {
+    await expect(page.locator("#when-to-cite-heading")).toHaveText(/undoing.+\?$/);
+    await expect(page.getByRole("img", { name: /two possible explanations/i })).toBeVisible();
+    await expect(page.locator("a.paper-sketch")).toHaveAttribute("href", /\/projects\/what-happened-and-why\/$/);
+    await expect(page.locator("#contributions-heading")).toHaveText("What we propose");
+    await expect(page.locator("#boundaries-heading")).toHaveText("What remains open");
+  }
+
   if (route.id === "publication-context-designweaver") {
-    await expect(page.getByText("When this paper helps", { exact: false }).first()).toBeVisible();
-    await expect(page.getByText(/I checked this against the paper on/)).toBeVisible();
+    await expect(page.locator("#when-to-cite-heading")).toHaveText(/chair.+\?$/);
+    await expect(page.locator(".publication-context-trust time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
+    await expect(page.getByRole("img", { name: /three chairs/i })).toBeVisible();
+    await expect(page.locator("a.paper-sketch")).toHaveAttribute("href", /\/projects\/designweaver\/$/);
+    await expect(page.locator(".publication-context-boundary p")).toContainText("no significant difference");
     const details = page.locator(".publication-context-details");
     await expect(details).not.toHaveAttribute("open", "");
     await details.locator("summary").click();

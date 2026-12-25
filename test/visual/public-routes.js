@@ -30,6 +30,12 @@ const ALL_SITEWIDE_ROUTES = [
     fullPage: true,
   },
   {
+    id: "blog-science-communication",
+    path: "/blog/2026/science-communication-is-kindness/",
+    readySelector: ".blog-post .post-title",
+    contentSelector: ".blog-post #markdown-content",
+  },
+  {
     id: "blog-research-skills",
     path: "/blog/2026/research-skills-starter-pack/",
     readySelector: ".blog-post .post-title",
@@ -73,6 +79,13 @@ const ALL_SITEWIDE_ROUTES = [
     path: "/ai/",
     readySelector: "[data-ai-view] .ai-profile-header",
     contentSelector: "[data-ai-view]",
+    fullPage: true,
+  },
+  {
+    id: "publication-context-what-happened",
+    path: "/publications/what-happened-and-why/",
+    readySelector: '[data-publication-context-page="tao2026whw"]',
+    contentSelector: ".publication-context-page",
     fullPage: true,
   },
   {

@@ -308,39 +308,15 @@
     {% if publication_context_entry %}
       <details class="publication-why-cite" data-publication-why-cite="{{ entry.key }}">
         <summary>
-          <span class="sr-only">{{ entry.title | escape }}:</span>
-          <span class="publication-why-cite-title">When this paper helps.</span>
-          {% comment %} The one-line preview drops the fit's own "This paper helps when" so the summary does not say it twice. {% endcomment %}
-          {% assign why_preview = publication_context_entry.human.fit | remove_first: 'This paper helps when ' %}
-          <span class="publication-why-cite-meta">
-            {{- why_preview | slice: 0 | upcase -}}
-            {{- why_preview | slice: 1, 1000 -}}
-          </span>
+          <span class="publication-why-cite-title">{{ publication_context_entry.human.fit | escape }}</span>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </summary>
         <div class="publication-why-cite-body">
-          <p>{{ publication_context_entry.human.fit }}</p>
-          <div class="publication-why-cite-grid">
-            <div>
-              <span>Look for</span>
-              <ul>
-                {% for item in publication_context_entry.human.cues %}
-                  <li>{{ item }}</li>
-                {% endfor %}
-              </ul>
-            </div>
-            <div>
-              <span>It adds</span>
-              <p>{{ publication_context_entry.human.adds }}</p>
-              <span>Its limit</span>
-              <p>{{ publication_context_entry.human.limit }}</p>
-            </div>
-          </div>
-          <p class="publication-why-cite-provenance">
-            I checked this against the paper and its official record on {{ publication_context_entry.provenance.reviewed_on }}.
-          </p>
+          <p>{{ publication_context_entry.human.adds | escape }}</p>
+          <p class="publication-why-cite-limit">{{ publication_context_entry.human.limit | escape }}</p>
           <a class="publication-why-cite-more" href="{{ publication_context_entry.links.citation_page_path }}">
-            Read the full evidence and citation context
+            {% if publication_context_entry.slug == 'what-happened-and-why' %}Read the proposal{% else %}See the evidence{% endif %}
+            <span class="sr-only"> for {{ entry.title | escape }}</span>
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </a>
         </div>

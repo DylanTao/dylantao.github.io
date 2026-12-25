@@ -497,90 +497,6 @@ html[data-theme-mode="evening"] :where(.designweaver-case, .build-rhythm-story-p
   font-size: var(--type-compact);
 }
 
-// Publication discovery stays light on the index and unfolds only when a
-// reader asks for evidence.
-.publication-why-cite {
-  max-width: 68ch;
-  margin-top: 0.75rem;
-  border: 0;
-  border-block: 1px solid var(--global-divider-color);
-  border-radius: 0;
-  background: transparent;
-}
-
-.publication-why-cite summary {
-  min-height: 2.75rem;
-  padding-inline: 0;
-  background: transparent;
-}
-
-.publication-why-cite-meta {
-  overflow: hidden;
-  font-family: var(--font-family);
-  font-size: var(--type-compact);
-  font-weight: 400;
-  text-align: left;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-.publication-why-cite-body {
-  padding: 0.2rem 0 1rem;
-}
-
-.publication-why-cite-grid p,
-.publication-why-cite-provenance {
-  color: var(--global-text-color-light);
-  font-size: var(--type-compact);
-  line-height: 1.6;
-}
-
-.publication-context-hero {
-  border-bottom: 1px solid var(--global-divider-color);
-}
-
-.publication-context-trust {
-  padding: 1rem 0 1rem 1.1rem;
-  border: 0;
-  border-left: 2px solid color-mix(in srgb, var(--global-theme-color) 48%, var(--global-divider-color));
-  border-radius: 0;
-  background: transparent;
-}
-
-.publication-context-human-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-bottom: 1px solid var(--global-divider-color);
-}
-
-.publication-context-human-grid > :last-child {
-  padding-left: clamp(1rem, 3vw, 2rem);
-  border-left: 1px solid var(--global-divider-color);
-}
-
-.publication-context-details {
-  margin-top: clamp(1.5rem, 4vw, 3rem);
-  border-block: 1px solid var(--global-divider-color);
-}
-
-.publication-context-details > summary {
-  min-height: 2.75rem;
-  padding: 0.9rem 0;
-  color: var(--global-text-color);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.publication-context-details > summary:focus-visible {
-  outline: var(--md-lite-focus-ring);
-  outline-offset: 3px;
-}
-
-.publication-context-details-body {
-  padding-bottom: 1rem;
-}
-
 // Keep the origin glint easy to touch without turning it into another mode
 // control. It is a quiet route to the object's story, not part of 2D/3D state.
 .home-desk-mode-switch .home-desk-origin-link {
@@ -647,16 +563,6 @@ html[data-theme-mode="evening"] :where(.designweaver-case, .build-rhythm-story-p
 
   .build-rhythm-questions > li {
     grid-template-columns: 1fr;
-  }
-
-  .publication-context-human-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .publication-context-human-grid > :last-child {
-    padding-left: 0;
-    border-top: 1px solid var(--global-divider-color);
-    border-left: 0;
   }
 
   .ai-research-modes article,

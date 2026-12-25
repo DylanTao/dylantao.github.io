@@ -134,8 +134,16 @@ class PublicationContextContractTest(unittest.TestCase):
 
         bib_layout = (REPO_ROOT / "_layouts" / "bib.liquid").read_text(encoding="utf-8")
         publication_layout = (REPO_ROOT / "_layouts" / "publication.liquid").read_text(encoding="utf-8")
-        self.assertIn("When this paper helps.", bib_layout)
-        self.assertIn("I checked this against the paper", publication_layout)
+        questions = [record["human"]["fit"] for record in self.context.values()]
+        self.assertEqual(len(set(questions)), len(questions))
+        for question in questions:
+            self.assertTrue(question.endswith("?"))
+            self.assertLessEqual(len(question), 88)
+        self.assertNotIn("When this paper helps", bib_layout + publication_layout)
+        self.assertIn("publication_context_entry.human.fit", bib_layout)
+        self.assertIn("paper.human.fit", publication_layout)
+        self.assertIn("paper.provenance.reviewed_on", publication_layout)
+        self.assertIn("paper.provenance.basis", publication_layout)
         self.assertIn("paper.why_cite.evidence", publication_layout)
         self.assertNotIn("Source-reviewed citation guide", bib_layout + publication_layout)
 
