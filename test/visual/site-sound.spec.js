@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const { preparePage, collectRuntimeErrors } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
+const { pauseSceneClock } = require("./scene-clock");
 
 // The ordinary graph unlocks on interaction, and recordings wait for Play. The instrument
 // lab preserves the synthesized gestures, offline level measurements and bed.
@@ -283,5 +284,103 @@ test("site sound: every sound it can make is quiet, and the bed quieter still", 
       expect(peak, name).toBeGreaterThan(-32);
     }
   }
+  expect(errors).toEqual([]);
+});
+
+test("Style fonts: intent warms only the selected display face and a reversal cancels the pending switch", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  const errors = collectRuntimeErrors(page),
+    requests = [];
+  await preparePage(page, "noon");
+  await page.clock.install();
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  page.on("request", (r) => {
+    const p = new URL(r.url()).pathname;
+    if (/\/fonts\/(newsreader|big-shoulders-display)\//.test(p)) requests.push(p.split("/").pop());
+  });
+  await page.route("**/assets/fonts/newsreader/Newsreader-Latin.woff2", async (r) => {
+    await gate;
+    await r.continue();
+  });
+  await page.goto(publicRouteUrl("/blog/2026/build-your-portfolio-website/"), { waitUntil: "load" });
+  await openPanel(page);
+  const style = page.locator("#theme-menu").getByRole("slider", { name: "Style" });
+  await style.focus();
+  await pauseSceneClock(page);
+  await page.evaluate(() => {
+    window.selections = [];
+    window.addEventListener("siteArtChange", () => window.selections.push(window.siteArt.look));
+  });
+  const selectField = async () => {
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+  };
+  const latin = "Newsreader-Latin.woff2";
+  expect(requests).toEqual([]);
+  try {
+    await selectField();
+    await page.clock.runFor(149);
+    expect(requests).toEqual([]);
+    await page.clock.runFor(1);
+    await expect.poll(() => requests).toEqual([latin]);
+    await page.clock.runFor(160);
+    await page.evaluate(() => window.dispatchEvent(new Event("siteSoundChange")));
+    await expect(style).toHaveAttribute("aria-valuetext", "Field notes");
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", "realistic");
+    await page.keyboard.press("Home");
+  } finally {
+    release();
+  }
+  await page.evaluate(() => window.siteArt.prepareLook("field-guide"));
+  await page.clock.runFor(500);
+  expect(await page.evaluate(() => window.selections)).toEqual([]);
+  await expect(style).toHaveAttribute("aria-valuetext", "Photoreal");
+  await selectField();
+  await page.clock.runFor(310);
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "field-guide");
+  expect(await page.evaluate(() => document.fonts.check('600 1em "Newsreader"', "Aa"))).toBe(true);
+  expect(requests).toEqual([latin]);
+  await page.keyboard.press("End");
+  await page.clock.runFor(160);
+  await expect.poll(() => requests).toEqual([latin, "BigShouldersDisplay.woff2"]);
+  await page.evaluate(() => window.siteArt.prepareLook("silkscreen"));
+  await page.clock.runFor(150);
+  expect(await page.evaluate(() => window.selections)).toEqual(["field-guide", "silkscreen"]);
+  await expect(style).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("Style fonts: an unavailable font can be retried and a hung load cannot hold the look past 400 ms", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto(publicRouteUrl("/cv/"), { waitUntil: "load" });
+  await openPanel(page);
+  const style = page.locator("#theme-menu").getByRole("slider", { name: "Style" });
+  await style.focus();
+  await pauseSceneClock(page);
+  const attempts = await page.evaluate(async () => {
+    let calls = 0;
+    document.fonts.load = () => {
+      calls++;
+      return Promise.reject(new Error("unavailable"));
+    };
+    await window.siteArt.prepareLook("field-guide");
+    await window.siteArt.prepareLook("field-guide");
+    document.fonts.load = () => new Promise(() => {});
+    return calls;
+  });
+  expect(attempts).toBe(2);
+  await page.keyboard.press("End");
+  await page.clock.runFor(699);
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "realistic");
+  await page.clock.runFor(1);
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "silkscreen");
+  await expect(style).toBeFocused();
   expect(errors).toEqual([]);
 });
