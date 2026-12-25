@@ -475,7 +475,6 @@
       grid.classList.toggle("has-expanded-project-card", Boolean(activeCard));
     });
     document.body.classList.toggle("project-card-preview-open", Boolean(activeCard));
-    ink?.keepIfClear();
     if (activeCard) {
       announceCardState(activeCard, true);
     } else if (previousCard) {
