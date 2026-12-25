@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 24, Windows PC, second pass.** [Dive](../artwork/concepts/coastal-home/2026-12-24-dive/README.md) now reaches the deeper stands of kelp. [Duh](../artwork/concepts/looks/2026-12-24-duh-crossing/README.md) can cross a phone screen without masking controls. The [reading pages](../artwork/concepts/looks/2026-12-24-page-type/README.md) load less CSS and have a way onward. The [lamp trial](../artwork/concepts/coastal-home/2026-12-24-lantern-roundtrip/README.md) favoured geometry. The entrance remains expensive. See the [working order](todo.md) for the integrated GPU failure and remaining checks.
+
 **December 24, Windows PC.** The [room views and timings](../artwork/concepts/coastal-home/2026-12-24-room-views/README.md) cover the phone map, the soak and the remaining wait on Whole home. The graphics and house projects now open the 3D view directly and the constellation project opens its map. Ordinary visits retain the desk and publication list. [Two small representation tests](graphics-study-2026-12.md) and [a lighting test for Duh](../artwork/concepts/looks/2026-12-24-graphite-roll/README.md) record the tradeoffs. Continue from [the working order](todo.md).
 
 Claude (Fable 5.2) picked the site up from Codex on November 13, 2026, after Codex ran out of tokens mid-batch. This file is the running todo list and notebook for that takeover. The [October handoff](october-2026-handoff.md) stays the history; this file says what is open now, what was tried, and what the next model should do first.
@@ -564,8 +566,8 @@ The record pages listed these as open; the code says otherwise.
 
 - [x] "Minify the ES modules" (Graphics Lab `next-performance`, website-revamp `page-weight`): removed on November 13. Done since `_plugins/site_module_assets.rb`; the live `controller.mjs` is 105,698 bytes against 218,320 in source.
 - [x] `sidenotes` was listed as blocked: removed on November 13; the backlog says they are implemented.
-- [ ] `temporal-antialiasing` is listed as blocked; `temporal-aa.mjs` exists and the backlog says its opt-in study met its gate on October 23. Read the study before changing the row.
-- [ ] `spectral-ocean` asks for a prototype; `fft-ocean.mjs` is one. Same: read it first.
+- [x] `temporal-antialiasing` now describes the [moving-frame study](../assets/js/home-scene/TEMPORAL-AA.md) and the separate still-photo tool. Follow a moving silhouette over water next.
+- [x] `spectral-ocean` now describes the [64 × 64 transform](../assets/js/home-scene/FFT-OCEAN.md). The question is where the patch repeats and how feet and wakes hold up under motion.
 
 ### G. CI
 

@@ -1004,11 +1004,11 @@ systems:
           - test/coast-wave-motion.test.mjs
         sources: [finch2004gerstner, bruneton2010ocean, arcblanc2025]
         limits:
-          - A sparse authored spectrum on a finite 400 m surface, with no FFT, measured spectrum, cascades or weather.
+          - The public waves use a sparse authored spectrum on a finite 400 m surface. The lab has a separate periodic FFT field.
           - The roughness widening is a scalar isotropic fit, not the paper's anisotropic slope statistics.
         next:
-          - move: A spectral FFT ocean after Tessendorf, kept consistent with the CPU sampler that floats objects and aims arrival rays.
-            readiness: needs-research
+          - move: Compare the lab’s existing 64 × 64 FFT field with the public waves at the waterline and in the distance.
+            readiness: needs-measurement
       - id: sea-optics
         name: Seawater optics over the seabed
         status: shipped
@@ -3108,14 +3108,14 @@ open_problems:
     title: A spectral ocean
     system: water-atmosphere
     why_hard: >-
-      The Pacific is ten authored Gerstner components. A spectral FFT ocean would give realistic wave statistics, but
-      WebGL2 has no compute shaders, so the transform needs several ping-pong passes, cascades to hide tiling, and a CPU
-      sampler that agrees with it, because floating objects and arrival rays read the same wave heights.
+      The lab already runs a 64 × 64 inverse FFT on the CPU. Its 128 m patch repeats, with a fixed wind.
+      The sea lions and birds read the same heights as the water shader. A wider sea has to hide the repeat
+      without losing those contacts. The public view still uses the analytic waves.
     candidate_moves:
-      - Prototype a 128² FFT height field on a separate page and compare it with the authored spectrum from the same camera.
-      - Keep the authored components for CPU sampling and use the FFT only for normal detail, so contacts stay exact.
+      - Compare the existing field with the public sea on the same camera path, from the sand to the far headland.
+      - Try a second scale only if the repeat is visible. Check feet, wakes and frame time on integrated graphics.
     sources: [tessendorf2004ocean, arcblanc2025, bruneton2010ocean]
-    readiness: needs-research
+    readiness: needs-measurement
   - id: pool-caustics
     title: Caustics on the onsen vault, and beyond one sheet
     system: light-lab
@@ -3153,15 +3153,15 @@ open_problems:
     title: Temporal antialiasing
     system: rendering-light
     why_hard: >-
-      Without per-object motion vectors, temporal antialiasing would trade a little shimmer for ghosting on the characters,
-      animals, plants and waves, which move on almost every frame. 8× multisampling cost about 3 ms of GPU time for no
-      visible gain.
+      The lab can combine moving frames. It tracks the camera and the previous pose of a skinned figure.
+      It rejects earlier colour on water, glass and leaves moved by a shader. Those surfaces can still shimmer.
+      The public view keeps spatial antialiasing.
     candidate_moves:
-      - Motion vectors for skinned and wind-deformed meshes.
-      - A still photo mode where a temporal filter can accumulate.
-      - Revisit under WebGPURenderer's temporal reprojection node once the graphics record's WebGPU conditions hold.
+      - Follow a diving bird across the horizon. Compare its outline and the water behind it with the spatial view.
+      - Check the frame cost and look for a trailing edge on a moving sleeve before extending the filter to more surfaces.
+      - Use the separate still-photo tool for a frozen view. It cannot show what happens during a turn.
     sources: []
-    readiness: blocked
+    readiness: needs-measurement
   - id: dynamic-light-field
     title: Light that sees people and plants
     system: rendering-light

@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Finishing a batch, December 24
+
+> We have a to-do list. Did you finish everything, sir? I doubt so. Finish everything properly.
+
+Check the working list after the first improvement. Which visitor problem is still visible? Which other requests can proceed independently? Keep the preview available, verify the integrated changes and leave unfinished work in the list with its evidence and next check.
+
 ## Treating the site as a small study, December 24
 
 > we can treat, like, our website, even as a mini study
