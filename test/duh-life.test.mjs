@@ -215,6 +215,15 @@ test("the piece decides what Duh takes up", () => {
   assert.equal(duhPieceFor({ musicOn: true, coastal: { theme: "realistic" } }).hold, "sway");
   assert.equal(duhPieceFor({ musicOn: true, coastal: { theme: "toon" } }).hold, "banjo");
   assert.equal(duhPieceFor({ musicOn: true, coastal: { theme: "paint" } }).hold, "mandolin");
+  assert.deepEqual(duhPieceFor({ musicOn: true, coastal: { theme: "silkscreen" } }), {
+    key: "silkscreen",
+    title: "Five Inks at Noon",
+    bpm: 90,
+    meter: 4,
+    hold: "guitar",
+  });
+  assert.equal(duhPieceFor({ musicOn: true, coastal: { selected: "silkscreen" } }).hold, "guitar");
+  assert.equal(duhPieceFor({ musicOn: true, coastal: { theme: "print" } }).meter, 5);
   assert.equal(duhPieceFor({ musicOn: true, recordTitle: "Meme record" }).hold, "deck");
   for (const piece of Object.values(DUH_PIECES)) assert.ok(DUH_HOLD_LOOP[piece.hold], piece.title);
 });
@@ -222,7 +231,7 @@ test("the piece decides what Duh takes up", () => {
 test("temperament: Graphite noir is slower, quieter and leaves the workout and the breaking out", () => {
   const noir = duhTemperament("pencil"),
     real = duhTemperament("realistic");
-  assert.equal(duhTemperament("thermal"), real);
+  assert.equal(duhTemperament("unknown"), real);
   assert.ok(noir.tempo < real.tempo && noir.often > real.often && noir.walk.speed < real.walk.speed);
   assert.ok(!noir.activities.includes("workout") && !noir.activities.includes("street-dance"));
   for (const t of Object.values(DUH_TEMPERAMENTS)) {
@@ -239,4 +248,36 @@ test("temperament: Graphite noir is slower, quieter and leaves the workout and t
   assert.equal(first(createDuhLife({ look: "pencil" }).pat(), "gesture").name, "pat-glance");
   assert.equal(first(createDuhLife().pat(), "gesture").name, "pat-bounce");
   assert.deepEqual(createDuhLife().setLook("pencil"), [{ do: "rest", pose: "folded" }]);
+});
+
+test("each look has its own pace and responses, with no extra approaches on the quieter pages", () => {
+  const expected = {
+    realistic: ["wave", "pat-bounce", 58],
+    cosmic: ["wave", "pat-bounce", 68],
+    "field-guide": ["lean", "pat-glance", 51],
+    silkscreen: ["step-aside", "pat-glance", 46],
+    pencil: ["glance", "pat-glance", 36],
+    paint: ["lean", "pat-glance", 42],
+    thermal: ["wave", "pat-bounce", 63],
+  };
+  for (const [look, [answer, pat, speed]] of Object.entries(expected)) {
+    const life = createDuhLife({ look });
+    assert.equal(life.allowApproach(), ["realistic", "cosmic"].includes(look));
+    const hover = first(run(life, 1, { near: true, resting: true }), "gesture");
+    assert.equal(hover.name, answer);
+    assert.equal(hover.tempo, duhTemperament(look).tempo);
+    life.finished();
+    assert.equal(first(life.pat(), "gesture").name, pat);
+    assert.equal(first(run(createDuhLife({ look }), 10), "walk").speed, speed);
+  }
+});
+
+test("changing looks begins a new gesture sequence without skipping the existing cooldown", () => {
+  const life = createDuhLife();
+  const hover = { near: true, resting: true };
+  assert.equal(first(run(life, 1, hover), "gesture").name, "wave");
+  life.finished();
+  life.setLook("pencil");
+  assert.deepEqual(run(life, T.attendCooldown - 1, hover), []);
+  assert.equal(first(run(life, 2, hover), "gesture").name, "glance");
 });
