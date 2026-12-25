@@ -1,0 +1,51 @@
+# Participant IDs, image descriptions and prompt transcripts in gallery order.
+# Source: assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg
+# Preserve the original wording, punctuation and the break before “must” in P47.
+- tool: Text box
+  top: 196
+  chairs:
+    - id: 20
+      image: Curved wooden back and green seat
+      prompt: |-
+        A curved back dining chair with oak wooden legs and trim with an earthy green fabric and cushioned seat.
+    - id: 21
+      image: Ribbed back with short arms
+      prompt: |-
+        A modern minimalist oak dining chair with ribbed cushioned back support, small armrests, curved cushioned backrest, and floor protection on legs that doesn't ruin aesthetics.
+    - id: 8
+      image: Warm wooden chair in a dining room
+      prompt: |-
+        A dining chair that reflects on modern design using wood materials and have warm tone colors.
+    - id: 13
+      image: Curved wooden shell on tapered legs
+      prompt: |-
+        Timeless, eco friendly, modern-style, oak dining chair with curved back and cushion designed for millennials.
+    - id: 47
+      image: Blue frame with white cushions
+      prompt: |-
+        Comfy, modern minimalistic chair designed of white wood and sustainable fabric with one bright blue feature
+        must have a cushioned seat and curved backrest for back support.
+
+- tool: DesignWeaver
+  top: 789
+  chairs:
+    - id: 42
+      image: Round cushions on a chair with four legs
+      prompt: |-
+        This design features a minimalist and neutral aesthetic with wooden and spherical elements. Additionally, it is lightweight, cushioned, scratch-resistant, durable, and includes bold accents with no legs.
+    - id: 3
+      image: Two-tone wooden back with cutouts
+      prompt: |-
+        The design features lightweight materials and sturdy surfaces. Additionally, it offers a cozy atmosphere, warmth in aesthetic, a supportive backrest, eco-friendly elements, vintage wood accents, a soft color palette, contemporary silhouette, versatile use, scratch-resistant surfaces, retro inspiration, organic shapes, and warm minimalism. Furthermore, it encompasses a bohemian eclectic touch and adheres to a contemporary design ethos.
+    - id: 40
+      image: A slatted chair with annotations
+      prompt: |-
+        This design is eco-friendly and durable, featuring a lightweight build with scratch-resistant properties for enhanced durability and adjustable lumbar support for added comfort. It incorporates solid oak elements, adding a touch of natural elegance. Lightweight chairs for easy mobility and foldable dining chairs provide versatile seating options with clean lines and a neutral aesthetic. Additionally, recycled plastic seats with bamboo legs and chairs made from handwoven natural fibers contribute to the sustainability of this design.
+    - id: 44
+      image: Cross-braced back at a table
+      prompt: |-
+        The design features a beautiful minimalist aesthetic with natural tones, characterized by clean lines and a modern touch. It is also perfect for a dinner party, eco-friendly, and comfortable.
+    - id: 48
+      image: Padded armchair in warm light
+      prompt: |-
+        The design embraces a minimalist aesthetic with neutral tones, coastal farmhouse charm, mid-century modern elements, bold accents, warm tones, and contemporary features. It incorporates eco-friendly materials, a durable build, scratch-resistant surfaces, a cushioned backrest, soft touch fabrics, lightweight construction, adjustable height mechanisms, and warm lighting. The use of natural materials further enhances the overall appeal, complemented by multi-purpose design elements. Textured elements are thoughtfully integrated to add depth and warmth to the space.

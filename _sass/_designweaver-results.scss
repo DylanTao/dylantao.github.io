@@ -1,5 +1,5 @@
 // A contact sheet cut from the published figure. Keep every example visible
-// while one native radio in each row chooses the passage beside the chairs.
+// while one native radio in each row chooses the passage below the chairs.
 #main .project-detail .dw-results {
   --dw-line: var(--paper-line, var(--global-divider-color));
   --dw-ink: var(--global-theme-color);
@@ -35,15 +35,15 @@
 
   .dw-results__strip {
     display: grid;
-    grid-template-columns: minmax(0, 1.95fr) repeat(5, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
     align-items: start;
-    gap: 0.55rem clamp(0.35rem, 1.2cqi, 0.8rem);
+    gap: 0.8rem clamp(0.35rem, 1.2cqi, 0.8rem);
     position: relative;
   }
 
   .dw-results__name {
-    grid-area: 1/1;
+    grid-area: 1/1/2/-1;
     font-size: 1.08rem;
     letter-spacing: -0.025em;
   }
@@ -59,7 +59,7 @@
   .dw-results__chair {
     position: relative;
     grid-column: var(--dw-place);
-    grid-row: 1/3;
+    grid-row: 2;
     display: block;
     cursor: pointer;
     margin: 0;
@@ -88,51 +88,78 @@
       pointer-events: none;
     }
   }
+  // Each dot is a word. Crop the ink layer at the last occupied cell
+  // of the same 15 by 5 grid, without adding an element per word.
   .dw-results__measure {
+    --dw-dots: radial-gradient(circle, currentColor 34%, transparent 48%) 0 0 / calc(100% / 15) 20%;
+    --dw-height: calc(var(--dw-lines) * 20%);
+    --dw-width: calc(var(--dw-tail) * 100% / 15);
     display: block;
-    block-size: 4px;
-    margin-top: 0.55rem;
-    background: var(--dw-line);
+    width: min(100%, 6.7rem);
+    aspect-ratio: 3;
+    margin: 0.6rem auto 0;
+    background: var(--dw-dots);
+    color: var(--dw-line);
     &::before {
       content: "";
       display: block;
       height: 100%;
-      width: calc(var(--dw-count) / 75 * 100%);
-      background: currentColor;
+      background: var(--dw-dots);
+      color: var(--dw-fill, var(--global-text-color));
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% var(--dw-height),
+        var(--dw-width) var(--dw-height),
+        var(--dw-width) calc(var(--dw-height) + 20%),
+        0 calc(var(--dw-height) + 20%)
+      );
     }
   }
   .dw-results__id {
     font-size: var(--type-meta);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--dw-ink);
-    margin-right: 0.25em;
   }
   .dw-results__count {
     display: block;
     width: fit-content;
-    margin: 0.34rem auto 0;
-    font-size: var(--type-fine);
+    margin: 0.2rem auto 0;
+    font-size: var(--type-meta);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   .dw-results__phrase {
-    grid-area: 2/1;
+    grid-area: 3/1/4/-1;
+    width: min(100%, 81ch);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 0.7rem;
     visibility: hidden;
-    padding-inline-end: 0.5rem;
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: 1.05rem;
+    line-height: 1.5;
     text-wrap: pretty;
+    q {
+      white-space: pre-line;
+    }
   }
-  .dw-results__pick:checked + label {
-    .dw-results__crop {
-      outline: 2px solid var(--dw-ink);
-      outline-offset: 2px;
-    }
+  .dw-results__pick:checked + label .dw-results__crop {
+    outline: 2px solid var(--dw-ink);
+    outline-offset: 2px;
+  }
+  .dw-results__pick[data-preview] + label .dw-results__crop {
+    outline: 2px dashed var(--dw-ink);
+    outline-offset: 2px;
+  }
+  .dw-results__strip:not([data-preview]) .dw-results__pick:checked + label,
+  .dw-results__pick[data-preview] + label {
+    --dw-fill: var(--dw-ink);
     .dw-results__count {
+      color: var(--dw-ink);
       font-weight: 700;
-    }
-    .dw-results__measure::before {
-      background: var(--dw-ink);
     }
     + .dw-results__phrase {
       visibility: visible;
@@ -203,25 +230,41 @@
     }
   }
 
-  @container (max-width: 42rem) {
-    .dw-results__strip {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      grid-template-rows: auto auto auto;
-      row-gap: 0.65rem;
-    }
-    .dw-results__name {
-      grid-column: 1/-1;
-    }
+  @container (min-width: 54rem) {
     .dw-results__chair {
-      grid-column: calc(var(--dw-place) - 1);
-      grid-row: 2;
-    }
-    .dw-results__phrase {
-      grid-area: 3/1/4/-1;
-      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem 0.5rem;
+      align-items: center;
+      .dw-results__crop {
+        width: 100%;
+      }
+      .dw-results__measure {
+        width: 51%;
+        margin: 0;
+      }
+      .dw-results__count {
+        margin: 0;
+      }
     }
   }
+  @container (max-width: 42rem) {
+    .dw-results__phrase {
+      font-size: 1rem;
+      gap: 0.45rem;
+    }
+  }
+  // Keep the two rows still during pointer previews. At phone widths
+  // the longest prompt would otherwise leave over a dozen blank lines.
   @container (max-width: 31rem) {
+    .dw-results__phrase {
+      display: none;
+    }
+    .dw-results__strip:not([data-preview]) .dw-results__pick:checked + label + .dw-results__phrase,
+    .dw-results__pick[data-preview] + label + .dw-results__phrase {
+      display: grid;
+    }
     .dw-results__count {
       font-size: 0.75rem;
     }
@@ -252,14 +295,5 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="paused"]) .dw-results__crop img {
     transition: transform 280ms ease-out;
-  }
-  html:not([data-motion="paused"]) .dw-results__pick:checked + label + .dw-results__phrase {
-    animation: dw-result-reveal 220ms ease-out;
-  }
-}
-@keyframes dw-result-reveal {
-  from {
-    opacity: 0.4;
-    transform: translateY(0.22rem);
   }
 }
