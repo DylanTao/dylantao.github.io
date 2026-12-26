@@ -150,6 +150,31 @@ test("all six public drawn looks can be opened before the first frame and switch
   drawing.dispose();
 });
 
+test("Field notes follows a wave across the eye and clears its reef wash on leaving the water", async () => {
+  const drawing = createPrintLook({ look: "field-guide" });
+  await drawing.loadDrawing("field-guide");
+  const camera = new THREE.PerspectiveCamera(53, 1, 0.05, 300);
+  const scene = new THREE.Scene();
+  const { printSubmerged, printSea } = drawing.material.uniforms;
+  camera.position.y = -7.31;
+  camera.updateMatrixWorld();
+  const prepare = (still = false) => drawing.prepare(camera, { scene, sea: -7.35, seconds: 3, still });
+  prepare();
+  assert.equal(printSubmerged.value, false);
+  assert.equal(printSea.value.y, 3);
+  camera.userData.pacificSubmerged = true;
+  prepare(true);
+  assert.equal(printSubmerged.value, true, "the eye can be above mean sea level under a crest");
+  assert.equal(printSea.value.y, 0, "pause holds the short strokes still");
+  drawing.tap.render(null, null, { width: 128, height: 128 });
+  assert.equal(drawing.evidence().textureReads, 5);
+  assert.equal(drawing.evidence().structure, null, "a dive needs no second scene draw");
+  camera.userData.pacificSubmerged = false;
+  prepare();
+  assert.equal(printSubmerged.value, false);
+  drawing.dispose();
+});
+
 test("a look with its own code is ready only once that code is here; the coats and the render always are", async () => {
   const drawing = createPrintLook({ look: "realistic" });
   for (const look of ["realistic", "toon", "cosmic", "thermal"]) assert.equal(drawing.ready(look), true, look);
