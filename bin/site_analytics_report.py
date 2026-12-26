@@ -12,10 +12,12 @@ reported to the same property from 127.0.0.1 and were most of the recorded users
 The key file is never in this repository. It is found through GOOGLE_APPLICATION_CREDENTIALS, or
 as the newest luminous-byway-386322-*.json in the Downloads folder. Output goes to a folder outside
 the repository (by default ~/.local/share/site-analytics), because the repository is public.
-The report also counts referring pages, DesignWeaver landings and 3D control clicks. Individual
-rooms require a registered GA4 event dimension named room. No new events are sent by this script.
+The report also counts referring pages, DesignWeaver landings, 3D control clicks and sitewide look
+changes. Room and look names each require a registered GA4 event dimension (room or look).
+No new events are sent by this script.
 
     python bin/site_analytics_report.py                 # the last 28 days against the 28 before
+    uv run --with google-auth --with requests python bin/site_analytics_report.py  # isolated dependencies
     python bin/site_analytics_report.py --days 90 --out D:/private/site-analytics
     python bin/site_analytics_report.py --if-older-than 7   # at the start of a session, on any machine
 """
@@ -41,6 +43,7 @@ SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
 API = "https://analyticsdata.googleapis.com/v1beta/properties/{}:runReport"
 DESIGNWEAVER = "/projects/designweaver/"
 ROOM_DIMENSION = "customEvent:room"
+LOOK_DIMENSION = "customEvent:look"
 
 TOTALS = ("activeUsers", "sessions", "screenPageViews", "engagementRate", "averageSessionDuration")
 REPORTS = {
@@ -158,17 +161,18 @@ def collect_directions(run, days: int) -> dict:
     )
     data["designweaverLandings"] = rows(run(landing))
     data["controls"] = {}
-    for event in ("scene_enter_3d", "room_visit"):
+    for event in ("scene_enter_3d", "room_visit", "look_change"):
         body = filtered_report(days, "eventName", event, metrics=("eventCount", "totalUsers"))
         data["controls"][event] = (rows(run(body)) or [{}])[0]
-    try:
-        rooms = filtered_report(days, "eventName", "room_visit", dimensions=(ROOM_DIMENSION,), metrics=("eventCount",), order="eventCount")
-        data["rooms"] = rows(run(rooms))
-    except AnalyticsError as error:
-        # Sending a parameter does not register a reportable event dimension in GA4.
-        if error.status != 400 or ROOM_DIMENSION not in str(error) or "not a valid dimension" not in str(error):
-            raise
-        data["rooms"] = None
+    for key, event, dimension in (("rooms", "room_visit", ROOM_DIMENSION), ("looks", "look_change", LOOK_DIMENSION)):
+        body = filtered_report(days, "eventName", event, dimensions=(dimension,), metrics=("eventCount",), order="eventCount")
+        try:
+            data[key] = rows(run(body))
+        except AnalyticsError as error:
+            # GA4 registers each event dimension separately. Totals still work without it.
+            if error.status != 400 or dimension not in str(error) or "not a valid dimension" not in str(error):
+                raise
+            data[key] = None
     return data
 
 
@@ -176,7 +180,7 @@ def direction_summary(data: dict) -> list[str]:
     def amount(value, unit):
         return f"{value:.0f} {unit}" + ("" if value == 1 else "s")
 
-    lines = ["", "## 3D controls (clicks, not confirmed loads)"]
+    lines = ["", "## Clicks on 3D controls", "- A click records an attempt. The room may still be loading."]
     for name, label in (("scene_enter_3d", "3D switch"), ("room_visit", "Room choices")):
         event = data["controls"][name]
         lines.append(f"- {label}: {amount(event.get('eventCount', 0), 'click')} by {amount(event.get('totalUsers', 0), 'user')}")
@@ -184,6 +188,15 @@ def direction_summary(data: dict) -> list[str]:
         lines.append("- Room names unavailable. The property has no reportable customEvent:room dimension.")
     for room in data["rooms"] or []:
         lines.append(f"- {room[ROOM_DIMENSION]}: {amount(room['eventCount'], 'click')}")
+    if "look_change" in data["controls"]:
+        event = data["controls"]["look_change"]
+        lines += ["", "## Sitewide look selections"]
+        lines.append(f"- {amount(event.get('eventCount', 0), 'selection')} by {amount(event.get('totalUsers', 0), 'user')}")
+        lines.append("- These events include look button clicks and applied slider choices across the site.")
+        if data["looks"] is None:
+            lines.append("- Look names unavailable. The property has no reportable customEvent:look dimension.")
+        for look in data["looks"] or []:
+            lines.append(f"- {look[LOOK_DIMENSION]}: {amount(look['eventCount'], 'selection')}")
     lines += ["", "## Most frequent internal referring pages (page views, excluding same-page visits)"]
     if data["partial"]:
         lines.append("Partial results. Some referring pages were omitted or grouped by Analytics.")

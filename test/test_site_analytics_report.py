@@ -83,10 +83,21 @@ class SiteAnalyticsReportTest(unittest.TestCase):
             asked.append(body)
             if {"name": report.ROOM_DIMENSION} in body["dimensions"]:
                 raise report.AnalyticsError(400, "Field customEvent:room is not a valid dimension.")
+            if body["dimensions"] == [{"name": "customEvent:look"}]:
+                return {
+                    "dimensionHeaders": body["dimensions"],
+                    "metricHeaders": body["metrics"],
+                    "rows": [
+                        {"dimensionValues": [{"value": "realistic"}], "metricValues": [{"value": "2"}]},
+                        {"dimensionValues": [{"value": "(not set)"}], "metricValues": [{"value": "1"}]},
+                    ],
+                }
             if {"name": "totalUsers"} in body["metrics"]:
+                values = body["dimensionFilter"]["andGroup"]["expressions"][1]["filter"]["inListFilter"]["values"]
+                count, users = ("3", "1") if values == ["look_change"] else ("13", "5")
                 return {
                     "metricHeaders": body["metrics"],
-                    "rows": [{"metricValues": [{"value": "13"}, {"value": "5"}]}],
+                    "rows": [{"metricValues": [{"value": count}, {"value": users}]}],
                 }
             return {}
 
@@ -94,12 +105,53 @@ class SiteAnalyticsReportTest(unittest.TestCase):
         filters = [request["dimensionFilter"]["andGroup"]["expressions"] for request in asked]
         self.assertTrue(all(report.host_filter() in group for group in filters))
         self.assertIn(["/projects/designweaver/", "/projects/designweaver"], [pair[1]["filter"]["inListFilter"]["values"] for pair in filters])
+        look_filter = {"fieldName": "eventName", "inListFilter": {"values": ["look_change"]}}
+        looks = [body for body, group in zip(asked, filters) if group[1]["filter"] == look_filter]
+        self.assertEqual([body["dimensions"] for body in looks], [[], [{"name": "customEvent:look"}]])
+        self.assertEqual([body["metrics"] for body in looks], [
+            [{"name": "eventCount"}, {"name": "totalUsers"}], [{"name": "eventCount"}],
+        ])
         self.assertIsNone(result["rooms"])
         summary = report.summarise({"directions": result}, 28)
         self.assertIn("3D switch: 13 clicks by 5 users", summary)
         self.assertIn("Room names unavailable", summary)
-        result["rooms"] = [{report.ROOM_DIMENSION: "library", "eventCount": 7}]
-        self.assertIn("- library: 7 clicks", report.summarise({"directions": result}, 28))
+        self.assertIn("## Sitewide look selections\n- 3 selections by 1 user", summary)
+        self.assertIn("- realistic: 2 selections", summary)
+        self.assertIn("- (not set): 1 selection", summary)
+
+    def test_unregistered_look_preserves_look_totals_and_room_names(self) -> None:
+        def run(body):
+            if {"name": "customEvent:look"} in body["dimensions"]:
+                raise report.AnalyticsError(400, "Field customEvent:look is not a valid dimension.")
+            if {"name": report.ROOM_DIMENSION} in body["dimensions"]:
+                return {
+                    "dimensionHeaders": body["dimensions"],
+                    "metricHeaders": body["metrics"],
+                    "rows": [{"dimensionValues": [{"value": "library"}], "metricValues": [{"value": "7"}]}],
+                }
+            if {"name": "totalUsers"} in body["metrics"]:
+                return {
+                    "metricHeaders": body["metrics"],
+                    "rows": [{"metricValues": [{"value": "7"}, {"value": "2"}]}],
+                }
+            return {}
+
+        result = report.collect_directions(run, 28)
+        self.assertIsNone(result["looks"])
+        summary = report.summarise({"directions": result}, 28)
+        self.assertIn("- library: 7 clicks", summary)
+        self.assertIn("## Sitewide look selections\n- 7 selections by 2 users", summary)
+        self.assertIn("Look names unavailable", summary)
+
+    def test_reports_that_predate_look_counts_do_not_imply_zero_changes(self) -> None:
+        result = report.collect_directions(lambda body: {}, 28)
+        summary = report.summarise({"directions": result}, 28)
+        self.assertIn("## Sitewide look selections\n- 0 selections by 0 users", summary)
+        self.assertNotIn("Look names unavailable", summary)
+        del result["controls"]["look_change"], result["looks"]
+        summary = report.summarise({"directions": result}, 28)
+        self.assertIn("3D switch", summary)
+        self.assertNotIn("Sitewide look selections", summary)
 
     def test_other_analytics_errors_are_not_treated_as_missing_dimensions(self) -> None:
         def denied(body):
@@ -109,6 +161,14 @@ class SiteAnalyticsReportTest(unittest.TestCase):
 
         with self.assertRaisesRegex(report.AnalyticsError, "403"):
             report.collect_directions(denied, 28)
+
+        def unrelated(body):
+            if {"name": "customEvent:look"} in body["dimensions"]:
+                raise report.AnalyticsError(400, "Field customEvent:room is not a valid dimension.")
+            return {}
+
+        with self.assertRaisesRegex(report.AnalyticsError, "400"):
+            report.collect_directions(unrelated, 28)
 
     def test_the_summary_compares_with_the_period_before(self) -> None:
         data = {
