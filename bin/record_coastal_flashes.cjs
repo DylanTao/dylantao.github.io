@@ -4,7 +4,7 @@
 //   step   the change of mean brightness from the frame before (0-255);
 //   flip   the share of pixels (per mille) that changed by more than 12 and changed back;
 //   diff   the mean absolute change per pixel;
-// and the worst frames are saved as PNG triples beside a JSON log of the room, the light levels,
+// and the worst frames and room crossings are saved as PNG triples beside a JSON log of the room, the light levels,
 // the quality tier and the drawing buffer at about two samples a second.
 //
 // Under automation the scene pins its quality tier; pass --query=quality=auto to see what a
@@ -58,10 +58,11 @@ const ROOT = path.resolve(__dirname, "..");
       window.sessionStorage.setItem("theme", "light");
       window.sessionStorage.setItem("theme-manual", "true");
       window.localStorage.setItem("theme", "light");
-      const cap = (window.__flash = { frames: [], times: [], recording: false, canvas: null, ctx: null });
+      const cap = (window.__flash = { frames: [], times: [], poses: [], recording: false, canvas: null, ctx: null });
       const raf = window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame = (cb) =>
         raf((now) => {
+          if (!cap.recording) return cb(now);
           // Only the callback that drew the frame can read it: a WebGL canvas read from any other
           // task has already gone to the compositor and reads as empty.
           const drawnBefore = document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.().frames;
@@ -75,7 +76,8 @@ const ROOT = path.resolve(__dirname, "..");
             cap.canvas.height = H;
             cap.ctx = cap.canvas.getContext("2d", { willReadFrequently: true });
           }
-          if (document.querySelector("[data-home-desk-scene]").getSceneEvidence?.().frames === drawnBefore) return; // this callback drew nothing
+          const evidence = document.querySelector("[data-home-desk-scene]").getSceneEvidence?.();
+          if (!evidence || evidence.frames === drawnBefore) return; // this callback drew nothing
           // The page shows through a cleared (transparent) canvas, so draw each frame over white:
           // without this a blank frame would leave the previous copy in place and go unseen.
           cap.ctx.fillStyle = "#fff";
@@ -86,6 +88,12 @@ const ROOT = path.resolve(__dirname, "..");
           for (let i = 0; i < W * H; i++) luma[i] = (d[i * 4] * 54 + d[i * 4 + 1] * 183 + d[i * 4 + 2] * 19) >> 8;
           cap.frames.push(luma);
           cap.times.push(now);
+          cap.drive?.(evidence.walk);
+          cap.poses.push({
+            room: evidence.currentRoom,
+            yaw: evidence.walk?.yaw,
+            rebuilds: evidence.shadowCache?.rebuilds,
+          });
         });
     },
     { W, H }
@@ -144,6 +152,7 @@ const ROOT = path.resolve(__dirname, "..");
       const c = window.__flash;
       c.frames = [];
       c.times = [];
+      c.poses = [];
       c.recording = true;
     });
   const box = await canvas.boundingBox();
@@ -205,41 +214,65 @@ const ROOT = path.resolve(__dirname, "..");
       await page.waitForTimeout(1000);
     }
     await page.locator("[data-world-walk]").first().click();
+    await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]").getSceneEvidence().walk?.active, null, { timeout: 60000 });
     await page.waitForTimeout(1500);
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/models/home/manifest.json"), "utf8"));
-    const route = manifest.entrance.route.slice().reverse();
+    const route = manifest.walk.mainEntryRoute;
     const first = await sample("walk start");
-    console.error("walk keys:", Object.keys(first.walk || {}).join(","));
+    const stopAt = Math.min(route.length, opt.stopAt ? Number(opt.stopAt) : route.length);
+    if (!first.walk?.active || !Number.isInteger(stopAt) || stopAt < 0) throw new Error("Walk must be active with a valid stopping point");
     await start();
-    const held = new Set();
-    const hold = async (code, on) => {
-      if (on && !held.has(code)) {
-        held.add(code);
-        await page.keyboard.down(code);
-      } else if (!on && held.has(code)) {
-        held.delete(code);
-        await page.keyboard.up(code);
-      }
-    };
+    // A round trip to Playwright can span several stair treads. Issue keyboard
+    // events after each drawn frame, without changing the eye or the capsule.
+    await canvas.evaluate(
+      (canvas, { route, pose }) => {
+        const cap = window.__flash,
+          held = new Set();
+        const hold = (code, on) => {
+          if (held.has(code) === on) return;
+          if (on) held.add(code);
+          else held.delete(code);
+          canvas.dispatchEvent(
+            new KeyboardEvent(on ? "keydown" : "keyup", { code, key: code === "KeyW" ? "w" : code, bubbles: true, cancelable: true })
+          );
+        };
+        cap.finish = () => {
+          cap.drive = null;
+          for (const key of held) hold(key, false);
+          return cap.index;
+        };
+        cap.index = 0;
+        cap.drive = ({ position, yaw }) => {
+          const distance = (point) => Math.hypot(point[0] - position[0], point[2] - position[2]);
+          while (cap.index < route.length && distance(route[cap.index]) < 0.4) cap.index++;
+          if (cap.index === route.length) return cap.finish();
+          // Reach the portal on its approach heading. On the straight flight,
+          // aim ahead so small offsets don't cause a turn at every tread.
+          let aim = cap.index;
+          while (aim > 0 && aim + 1 < route.length && distance(route[aim]) < 2.0) {
+            const [a, b, c] = [route[aim - 1], route[aim], route[aim + 1]];
+            const bearing = (p, q) => Math.atan2(q[0] - p[0], q[2] - p[2]);
+            if (Math.cos(bearing(a, b) - bearing(b, c)) < 0.999) break;
+            aim++;
+          }
+          const want = Math.atan2(route[aim][0] - position[0], route[aim][2] - position[2]);
+          const error = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
+          hold("ArrowLeft", error > 0.1);
+          hold("ArrowRight", error < -0.1);
+          hold("KeyW", Math.abs(error) < 0.7);
+        };
+        cap.drive(pose);
+      },
+      { route: route.slice(0, stopAt), pose: first.walk }
+    );
     const until = Date.now() + seconds * 1000;
-    let index = 0,
-      k = 0;
-    const stopAt = opt.stopAt ? Number(opt.stopAt) : route.length;
-    while (Date.now() < until && index < Math.min(route.length, stopAt)) {
-      const e = await ev();
-      const p = e.walk.position,
-        yaw = e.walk.yaw ?? e.walk.heading ?? 0;
-      while (index < route.length && Math.hypot(route[index][0] - p[0], route[index][2] - p[2]) < 0.4) index++;
-      if (index >= route.length) break;
-      const want = Math.atan2(route[index][0] - p[0], route[index][2] - p[2]);
-      const error = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
-      await hold("ArrowLeft", error > 0.1);
-      await hold("ArrowRight", error < -0.1);
-      await hold("KeyW", Math.abs(error) < 0.7);
-      if (k++ % 2 === 0) await sample(`waypoint ${index}`);
-      await page.waitForTimeout(60);
+    while (Date.now() < until) {
+      const at = await page.evaluate(() => window.__flash.index);
+      if (at === stopAt) break;
+      await sample(`waypoint ${at}`);
+      await page.waitForTimeout(400);
     }
-    for (const code of [...held]) await hold(code, false);
+    const index = await page.evaluate(() => window.__flash.finish());
     await sample(`walk end at waypoint ${index} of ${route.length}`);
     if (opt.stand) {
       // Stand still, look up at the ceiling, and record only the standing frames.
@@ -283,8 +316,15 @@ const ROOT = path.resolve(__dirname, "..");
           if (Math.abs(u) > 12 && Math.abs(v) > 12 && u * v < 0) flip++;
           if (Math.abs(u) > 40) big++;
         }
+        const before = c.poses[t - 1],
+          after = c.poses[t];
+        const turn = after.yaw - before.yaw;
         rows.push({
           t,
+          from: before.room,
+          to: after.room,
+          turnDegrees: Number.isFinite(turn) ? +((Math.atan2(Math.sin(turn), Math.cos(turn)) * 180) / Math.PI).toFixed(1) : null,
+          shadowRebuilds: after.rebuilds - before.rebuilds,
           at: Math.round(c.times[t]),
           interval: Math.round(c.times[t] - c.times[t - 1]),
           mean: +mean[t].toFixed(2),
@@ -318,7 +358,8 @@ const ROOT = path.resolve(__dirname, "..");
         .slice()
         .sort((p, q) => Math.abs(q.step) - Math.abs(p.step))
         .slice(0, 6);
-      const picks = [...new Set([...byFlip.slice(0, 3), ...byStep.slice(0, 3)].map((r) => r.t))];
+      const crossings = rows.filter((r) => r.from !== r.to);
+      const picks = [...new Set([...byFlip.slice(0, 3), ...byStep.slice(0, 3), ...crossings].map((r) => r.t))];
       return {
         frames: n,
         seconds: n ? +((c.times[n - 1] - c.times[0]) / 1000).toFixed(1) : 0,
@@ -327,6 +368,7 @@ const ROOT = path.resolve(__dirname, "..");
         diffMedian,
         byFlip,
         byStep,
+        crossings,
         images: picks.map((t) => ({ t, pngs: [t - 1, t, t + 1].map((k) => png(c.frames[k])) })),
       };
     },
