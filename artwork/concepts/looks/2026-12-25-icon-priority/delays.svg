@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420" role="img" aria-labelledby="title desc">
+<title id="title">Time to first content with lower icon priority</title>
+<desc id="desc">One dot per cold-load pair, left if lowering priority made content appear sooner. Each vertical bar is the median change.</desc>
+<rect width="920" height="420" fill="#fffdf8"/>
+<g font-family="system-ui, sans-serif" fill="#253644" font-size="15">
+<text x="28" y="38" font-weight="650" font-size="22">When did the first text or image appear?</text>
+<text x="28" y="66">Each dot compares two visits to the same page. The short bar marks the median difference.</text>
+<text x="28" y="160">Crafts</text>
+<text x="28" y="200">Publications</text>
+<text x="28" y="240">CV</text>
+<text x="28" y="280">Blog</text>
+<text x="28" y="320">Article</text>
+<text x="28" y="360">Home</text>
+<g text-anchor="middle"><text x="318" y="105" font-weight="650">390 px wide</text>
+<path d="M164 137v235" stroke="#e3e3db"/>
+<text x="164" y="129" font-size="13">-200 ms</text>
+<path d="M318 137v235" stroke="#86969a"/>
+<text x="318" y="129" font-size="13">0 ms</text>
+<path d="M472 137v235" stroke="#e3e3db"/>
+<text x="472" y="129" font-size="13">+200 ms</text>
+<path d="M164 155h308" stroke="#e3e3db"/>
+<circle cx="457" cy="146" r="4.2" fill="#b74419"><title>180 ms</title></circle>
+<circle cx="349" cy="152" r="4.2" fill="#b74419"><title>40 ms</title></circle>
+<circle cx="309" cy="158" r="4.2" fill="#007676"><title>-12 ms</title></circle>
+<circle cx="330" cy="164" r="4.2" fill="#b74419"><title>16 ms</title></circle>
+<path d="M340 141v28" stroke="#253644" stroke-width="3"/>
+<path d="M164 195h308" stroke="#e3e3db"/>
+<circle cx="340" cy="186" r="4.2" fill="#b74419"><title>28 ms</title></circle>
+<circle cx="407" cy="192" r="4.2" fill="#b74419"><title>116 ms</title></circle>
+<circle cx="321" cy="198" r="4.2" fill="#b74419"><title>4 ms</title></circle>
+<circle cx="395" cy="204" r="4.2" fill="#b74419"><title>100 ms</title></circle>
+<path d="M367 181v28" stroke="#253644" stroke-width="3"/>
+<path d="M164 235h308" stroke="#e3e3db"/>
+<circle cx="296" cy="226" r="4.2" fill="#007676"><title>-28 ms</title></circle>
+<circle cx="380" cy="232" r="4.2" fill="#b74419"><title>80 ms</title></circle>
+<circle cx="318" cy="238" r="4.2" fill="#596970"><title>0 ms</title></circle>
+<circle cx="300" cy="244" r="4.2" fill="#007676"><title>-24 ms</title></circle>
+<path d="M309 221v28" stroke="#253644" stroke-width="3"/>
+<path d="M164 275h308" stroke="#e3e3db"/>
+<circle cx="204" cy="266" r="4.2" fill="#007676"><title>-148 ms</title></circle>
+<circle cx="340" cy="272" r="4.2" fill="#b74419"><title>28 ms</title></circle>
+<circle cx="306" cy="278" r="4.2" fill="#007676"><title>-16 ms</title></circle>
+<circle cx="346" cy="284" r="4.2" fill="#b74419"><title>36 ms</title></circle>
+<path d="M323 261v28" stroke="#253644" stroke-width="3"/>
+<path d="M164 315h308" stroke="#e3e3db"/>
+<circle cx="266" cy="306" r="4.2" fill="#007676"><title>-68 ms</title></circle>
+<circle cx="315" cy="312" r="4.2" fill="#007676"><title>-4 ms</title></circle>
+<circle cx="204" cy="318" r="4.2" fill="#007676"><title>-148 ms</title></circle>
+<circle cx="312" cy="324" r="4.2" fill="#007676"><title>-8 ms</title></circle>
+<path d="M289 301v28" stroke="#253644" stroke-width="3"/>
+<path d="M164 355h308" stroke="#e3e3db"/>
+<circle cx="383" cy="346" r="4.2" fill="#b74419"><title>84 ms</title></circle>
+<circle cx="340" cy="352" r="4.2" fill="#b74419"><title>28 ms</title></circle>
+<circle cx="346" cy="358" r="4.2" fill="#b74419"><title>36 ms</title></circle>
+<circle cx="333" cy="364" r="4.2" fill="#b74419"><title>20 ms</title></circle>
+<path d="M343 341v28" stroke="#253644" stroke-width="3"/>
+<text x="233" y="399" fill="#007676">Earlier</text><text x="403" y="399" fill="#b74419">Later</text></g>
+<g text-anchor="middle"><text x="707" y="105" font-weight="650">1280 px wide</text>
+<path d="M553 137v235" stroke="#e3e3db"/>
+<text x="553" y="129" font-size="13">-200 ms</text>
+<path d="M707 137v235" stroke="#86969a"/>
+<text x="707" y="129" font-size="13">0 ms</text>
+<path d="M861 137v235" stroke="#e3e3db"/>
+<text x="861" y="129" font-size="13">+200 ms</text>
+<path d="M553 155h308" stroke="#e3e3db"/>
+<circle cx="713" cy="146" r="4.2" fill="#b74419"><title>8 ms</title></circle>
+<circle cx="695" cy="152" r="4.2" fill="#007676"><title>-16 ms</title></circle>
+<circle cx="738" cy="158" r="4.2" fill="#b74419"><title>40 ms</title></circle>
+<circle cx="701" cy="164" r="4.2" fill="#007676"><title>-8 ms</title></circle>
+<path d="M707 141v28" stroke="#253644" stroke-width="3"/>
+<path d="M553 195h308" stroke="#e3e3db"/>
+<circle cx="759" cy="186" r="4.2" fill="#b74419"><title>68 ms</title></circle>
+<circle cx="784" cy="192" r="4.2" fill="#b74419"><title>100 ms</title></circle>
+<circle cx="815" cy="198" r="4.2" fill="#b74419"><title>140 ms</title></circle>
+<circle cx="738" cy="204" r="4.2" fill="#b74419"><title>40 ms</title></circle>
+<path d="M772 181v28" stroke="#253644" stroke-width="3"/>
+<path d="M553 235h308" stroke="#e3e3db"/>
+<circle cx="759" cy="226" r="4.2" fill="#b74419"><title>68 ms</title></circle>
+<circle cx="682" cy="232" r="4.2" fill="#007676"><title>-32 ms</title></circle>
+<circle cx="759" cy="238" r="4.2" fill="#b74419"><title>68 ms</title></circle>
+<circle cx="639" cy="244" r="4.2" fill="#007676"><title>-88 ms</title></circle>
+<path d="M721 221v28" stroke="#253644" stroke-width="3"/>
+<path d="M553 275h308" stroke="#e3e3db"/>
+<circle cx="750" cy="266" r="4.2" fill="#b74419"><title>56 ms</title></circle>
+<circle cx="695" cy="272" r="4.2" fill="#007676"><title>-16 ms</title></circle>
+<circle cx="778" cy="278" r="4.2" fill="#b74419"><title>92 ms</title></circle>
+<circle cx="682" cy="284" r="4.2" fill="#007676"><title>-32 ms</title></circle>
+<path d="M722 261v28" stroke="#253644" stroke-width="3"/>
+<path d="M553 315h308" stroke="#e3e3db"/>
+<circle cx="571" cy="306" r="4.2" fill="#007676"><title>-176 ms</title></circle>
+<circle cx="710" cy="312" r="4.2" fill="#b74419"><title>4 ms</title></circle>
+<circle cx="676" cy="318" r="4.2" fill="#007676"><title>-40 ms</title></circle>
+<circle cx="719" cy="324" r="4.2" fill="#b74419"><title>16 ms</title></circle>
+<path d="M693 301v28" stroke="#253644" stroke-width="3"/>
+<path d="M553 355h308" stroke="#e3e3db"/>
+<circle cx="756" cy="346" r="4.2" fill="#b74419"><title>64 ms</title></circle>
+<circle cx="778" cy="352" r="4.2" fill="#b74419"><title>92 ms</title></circle>
+<circle cx="766" cy="358" r="4.2" fill="#b74419"><title>76 ms</title></circle>
+<circle cx="661" cy="364" r="4.2" fill="#007676"><title>-60 ms</title></circle>
+<path d="M761 341v28" stroke="#253644" stroke-width="3"/>
+<text x="622" y="399" fill="#007676">Earlier</text><text x="792" y="399" fill="#b74419">Later</text></g>
+</g></svg>
