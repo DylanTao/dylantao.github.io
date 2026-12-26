@@ -181,18 +181,38 @@ function hasBatchMaterial(object) {
 // 35 s of D3D11 compiler time. Submitting every batch at once kept the test machine's 22 logical
 // cores busy, and the page's own thread then waited up to 1.5 s for a turn while doing 3-7 ms of
 // work. Each batch waits until no more than `slots` programs are compiling.
-async function compileSceneInBatches(renderer, scene, camera, target, queue, slots, onBatch, size = 6, roots = null) {
+async function compileSceneInBatches(renderer, scene, camera, target, queue, slots, onBatch, roots, collectArrivals) {
   const holders = [],
-    pending = new Set();
-  for (const root of roots || [scene])
-    root.traverse((object) => {
-      if (!object.material) return;
+    seen = new Set(),
+    all = [],
+    size = 6;
+  function enqueue(material) {
+    if (!material || seen.has(material)) return;
+    seen.add(material);
+    all.push(material);
+  }
+  function scan(collect) {
+    holders.length = 0;
+    const visit = (object) => {
+      const material = object.material;
+      if (!material) return;
       holders.push(object);
-      for (const material of [object.material].flat()) if (material) pending.add(material);
-    });
-  const all = [...pending];
-  let lastYield = performance.now();
+      if (!collect) return;
+      if (Array.isArray(material)) material.forEach(enqueue);
+      else enqueue(material);
+    };
+    for (const root of roots || [scene]) root.traverse(visit);
+  }
+  scan(true);
+  const initial = all.length;
+  let lastYield = performance.now(),
+    submitted = 0;
   for (let start = 0; start < all.length; start += size) {
+    // The opening pass yields while rooms attach. Three traverses the live tree, so
+    // every new holder must be masked too or it joins ALL subsequent batches.
+    // Queue newcomers only during the original sweep. The final full pass catches
+    // later changes without letting a stream of replacements extend this pass forever.
+    if (collectArrivals && start) scan(start < initial);
     const batch = new Set(all.slice(start, start + size)),
       compiled = [];
     // Materials are read at each batch, not at the start: a warmup spans tasks while models load,
@@ -211,7 +231,9 @@ async function compileSceneInBatches(renderer, scene, camera, target, queue, slo
       }
     });
     queue.add(compiled);
-    onBatch?.(Math.min(all.length, start + size), all.length);
+    // Discovery can grow the denominator while the visitor is watching.
+    submitted = Math.max(submitted, Math.min(1, (start + size) / all.length));
+    onBatch?.(submitted);
     // Cached materials submit in microseconds. Share one short task among them so a coast
     // visit does not wait for hundreds of separate turns behind the running scene.
     if (performance.now() - lastYield >= 5 || start + size >= all.length) {
@@ -299,8 +321,14 @@ function createCompileQueue(renderer, timeout) {
   };
 }
 
-// Half the logical cores, so the page, the compositor and the GPU process's own thread keep theirs.
-const compileSlots = () => Math.max(2, Math.floor((globalThis.navigator?.hardwareConcurrency || 4) / 2));
+// Normally reserve half the logical cores for the page, compositor and GPU process.
+// With streamed rooms now inside the batches, 14 outstanding programs worked better
+// in the 20-core opening trial. Keep the smaller machines and final pass unchanged.
+function compileSlots(collectArrivals) {
+  const cores = globalThis.navigator?.hardwareConcurrency || 4;
+  const normal = Math.max(2, Math.floor(cores / 2));
+  return collectArrivals && cores >= 20 ? Math.max(normal, 14) : normal;
+}
 
 // Create, in this task, the programs `roots` will draw with under the frame's state (target, lights,
 // overrides, shadow casters), and return their materials; null when the driver cannot compile in
@@ -359,15 +387,25 @@ export async function prepareFramePrograms(
   renderer,
   scene,
   camera,
-  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null, lift = null } = {}
+  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null, lift = null, collectArrivals = false } = {}
 ) {
   if (!canPreparePrograms(renderer)) return false;
   const queue = createCompileQueue(renderer, timeout),
-    slots = compileSlots();
+    slots = compileSlots(collectArrivals);
   // Detached lift copies share the scene's lighting and beauty target. They never cast
   // shadows or participate in override passes. Keep the full scene's screen passes too.
   const beautyRoots = lift ? [lift, ...(roots ?? [scene])] : roots;
-  await compileSceneInBatches(renderer, scene, camera, target, queue, slots, (done, total) => onProgress?.((0.4 * done) / total), 6, beautyRoots);
+  await compileSceneInBatches(
+    renderer,
+    scene,
+    camera,
+    target,
+    queue,
+    slots,
+    (fraction) => onProgress?.(0.4 * fraction),
+    beautyRoots,
+    collectArrivals
+  );
   const extra = new Set();
   withTarget(renderer, target, () => {
     for (const { material, accept } of overrides) {

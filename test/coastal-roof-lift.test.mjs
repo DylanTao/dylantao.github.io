@@ -199,6 +199,69 @@ test("upper roofs and late planting prepare each missing moving finish once, wit
   assert.equal(disposed, copies.length);
 });
 
+test("a room arriving during the opening pass joins the six-material batches only once", async () => {
+  const scene = new THREE.Scene(),
+    camera = new THREE.Camera(),
+    previous = {},
+    target = {},
+    materials = Array.from({ length: 32 }, () => new THREE.MeshBasicMaterial()),
+    shared = [materials[6], materials[14]],
+    late = new THREE.Mesh(undefined, shared),
+    last = new THREE.Mesh(),
+    batches = [],
+    progress = [];
+  scene.add(...materials.slice(0, 14).map((m) => new THREE.Mesh(undefined, m)));
+  let bound = previous;
+  const renderer = {
+    extensions: { has: (name) => name === "KHR_parallel_shader_compile" },
+    getRenderTarget: () => bound,
+    setRenderTarget: (next) => (bound = next),
+    properties: { get: () => ({}) },
+    shadowMap: { enabled: false },
+    compile(root, view, lights) {
+      assert.equal(lights, scene);
+      assert.equal(bound, target);
+      assert.equal(view, camera);
+      const batch = new Set();
+      root.traverse(({ material }) => {
+        for (const m of [material].flat()) if (m) batch.add(m);
+      });
+      batches.push([...batch]);
+      return batch;
+    },
+  };
+  const onProgress = (fraction) => {
+    progress.push(fraction);
+    assert.equal(bound, previous);
+    assert.equal(late.material, shared);
+    if (!late.parent) scene.add(late, ...materials.slice(15).map((m) => new THREE.Mesh(undefined, m)));
+    // A later arrival during the extension must wait for the final sweep.
+    if (batches.length === 3) scene.add(last);
+  };
+  assert.equal(await prepareFramePrograms(renderer, scene, camera, { target, wait: false, collectArrivals: true, onProgress }), false);
+  assert.ok(
+    batches.every((batch) => batch.length <= 6),
+    batches.map((b) => b.length).join(", ")
+  );
+  assert.deepEqual(
+    batches.flat().map((m) => m.id),
+    materials.map((m) => m.id)
+  );
+  assert.equal(late.material, shared);
+  assert.equal(bound, previous);
+  assert.deepEqual(
+    progress,
+    [...progress].sort((a, b) => a - b)
+  );
+  assert.equal(progress.at(-1), 0.4);
+  batches.length = 0;
+  assert.ok(await prepareFramePrograms(renderer, scene, camera, { target }));
+  assert.deepEqual(
+    batches.flat().map((m) => m.id),
+    [...materials, last.material].map((m) => m.id)
+  );
+});
+
 test("a material batch skips empty trees but keeps shared materials, live attachments and the render target", async () => {
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();

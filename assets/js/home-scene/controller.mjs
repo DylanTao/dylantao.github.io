@@ -89,7 +89,7 @@ import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
-import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=entrance-20261225";
+import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=room-batches-20261226";
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=one-turn-20261225";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
@@ -525,6 +525,7 @@ export function createCoastalHome(container, records, artifacts) {
           wait,
           roots,
           lift,
+          collectArrivals: !compositionReady && !wait && !roots,
         });
         if (lift && wait) wholeHomeWarmup.ready = ready;
       })

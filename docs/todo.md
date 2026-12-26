@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                                                 | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Checked steam, the first picture and the cost of playing back the plants (W2, 3D-D, 3D-J). | December 26 | December 26    |
+| Who   | Machine    | Working on                                                             | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked room loading, the sea pattern and the visitor report (W2, W6). | December 26 | December 26    |
 
 ## Decided without him (December 11)
 
@@ -169,6 +169,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 - The brief given to the worker: a small pill at the bottom of the view with one plain line and a thin progress line fed by real work, started one frame before the heavy work and animated only with `transform` and `opacity` so it keeps moving through a stall; nothing shown when entry takes under about 150 ms; programs compiled asynchronously and work split across frames; walk detail warmed while idle.
 
 ### W2. Speed
+
+**December 26, PC.** [Six materials at a time](../artwork/concepts/coastal-home/2026-12-26-compiler/README.md) now includes furniture that arrives during loading. The largest batch in the study fell from 435 to six. Its first pass submitted 910 materials once each. Five paired visits opened 21 to 531 ms sooner on this desktop. One pause grew by 24 ms. The first picture still took 16 to 18 seconds. Check the remaining shader wait and measure on Intel.
 
 **December 26, PC.** [The air over the bath](../artwork/concepts/coastal-home/2026-12-26-first-picture/README.md) took 1.50 ms per live step in a replay, down from 2.30 ms. The bath matched pixel for pixel at both widths. The room opened later in three of four pairs. Next measure the shader and reflection work after lighting. Moving steam to a worker did little for that wait.
 
@@ -292,7 +294,7 @@ Claude on the PC ran out of tokens before building this. Nothing in the house fi
 
 - How interiors are lit: `static-light-field.mjs` holds up to 16 regions of 8 probes with sky light and up to three diffuse bounces, baked by `bin/bake_coastal_static_light.cjs` (about 220 s; 746,286 of 750,000 triangles and about 713 of 800 KB used, so there is almost no room to add cages). Outside a cage a surface takes unoccluded sky. Lamps are analytic and unshadowed (`light-installations.mjs`: at most 18 lines and 10 points per receiver; "upper" and "architecture" are full), on schedules that are mostly a multiple of darkness, so by day nearly every lamp is off. Exposure adapts up to 1.8 times (`interior-exposure.mjs`). The design record is `docs/static-light-field.md`; rejected cage trials are in `artwork/coastal-home/reviews/interior-lighting-2026-10-31/README.md`.
 - What makes rooms dark by day, in order of suspicion: no bounce from direct sun; cages that do not cover the room; lamps off by day; dark timber.
-- The sea pattern, inferred from the code and not yet seen in isolation: `sheer-fabric.mjs` writes an ordered 3 by 3 dither into the sun's shadow map, and `haze.mjs` (`hazeShadow`) samples that map with a hard step in a pass at a half to a quarter of the resolution, nearest-filtered and jittered per pixel, with nothing to resolve it over time. Isolate with `?light-air=0`, `?haze=0` and `?sheer=coverage`.
+- **December 26, PC.** [Six views of the same horizon](../artwork/concepts/coastal-home/2026-12-26-compiler/README.md#the-pattern-over-the-sea) isolate a diagonal pattern in the air over the sea. Changing curtain coverage gave the same pixels at both angles. Bypassing the shadow lookup kept the pattern. Sampling the middle of each interval removed it and exposed horizontal bands. Keep the shafts and fog. Next compare better sampling against these two faults and confirm the result on foot behind the arch.
 
 ### W7. Where full screen takes you
 
@@ -1046,7 +1048,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
   - Outbound clicks, 90 days: nearly all from the homepage (the lab sites, GitHub, and 22 downloads of the CV PDF counting the CV page). DesignWeaver's Paper, Code and Talk links drew two clicks each, so people who land there mostly leave without taking anything. Leads to test: how fast the cinematic page shows something, whether its first screen says what DesignWeaver is for a newcomer, and whether search and AI-assistant visitors expect the ACM paper.
   - [x] DesignWeaver's first paint, November 17: on a throttled phone its largest paint came at about ten seconds (other pages: about two), because the hero's faint mesh background was a 170 kB image that arrived last, behind fonts and full-size figures loading early further down. The mesh is now 32 kB and the figures below the fold load lazily. Measured on the live site the same night: the largest paint now comes at 2.35 s (from about ten), on the hero figure, level with the other pages. Compare the page's engagement in a few weeks.
   - [x] What someone arriving straight at a project page finds on its first screen (November 17, Claude, on the local build at 1440 by 1000 and 390 by 844). DesignWeaver already leads with Paper (the arXiv PDF), Talk, Code and Slides above its figure, on desktop and phone, so what lost its visitors was most likely the ten-second first paint on phones, fixed the same night. Every one of the 23 project pages leads with its main action before its first section: the paper and BibTeX for the research, "Open", "Try" or "Watch" for the builds, and a reproduction guide. One small trap: DesignWeaver's credits carry a second link named "Paper" (to the Paper Shaders library), so read outbound "Paper" clicks by their address. Compare DesignWeaver's engagement in a few weeks with the 3D events below.
-  - [ ] After two to four weeks, read the 3D events: how many enter 3D, which looks and rooms.
+  - [x] December 26, PC. Read the 3D control clicks and sitewide look selections in the private report. Each has its own query, so the top 25 events can no longer hide a control. Clicks measure attempts. A look can change on any page. No visitor counts are saved here.
+  - [ ] Which looks and rooms do visitors choose? The December 26 read found neither name available as a reporting dimension. Check again if the property registers `customEvent:look` and `customEvent:room`. The report handles each independently. A successful 3D opening still cannot be inferred from a click.
   - [x] Count the keys and the sound switch (November 17: V and F as `walk_start` and `scene_fullscreen` with `by: key`; the sound switch as `sound_change`).
 - **Fit.** Astra for the pages and the writing; Sol for the schedule. **Machine:** the laptop, with its own key.
 - **Size.** 0.3 to 0.6; a week, then ongoing. **Detail:** brief 8.
