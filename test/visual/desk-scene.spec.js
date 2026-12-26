@@ -3298,6 +3298,10 @@ test("coastal home: public entrance reaches the living floor and returns to the 
     progress = [],
     journeyStartedAt = Date.now();
   const recordProgress = (target, step, pose, reached = false) => {
+    if (pose.position[2] > 14 && pose.position[2] < 28) {
+      expect(pose.arrivalHall, "the walk stays in the stairwell between floors").toBe(true);
+      expect(pose.room).toBe("lounge");
+    }
     progress.push({ elapsedSeconds: (Date.now() - journeyStartedAt) / 1000, target, step, pose, reached });
     fs.writeFileSync(testInfo.outputPath("main-entrance-progress.json"), JSON.stringify({ turns, samples, progress, errors }, null, 2));
   };
@@ -3348,6 +3352,7 @@ test("coastal home: public entrance reaches the living floor and returns to the 
   const returned = await pose();
   expect(returned.position[1]).toBeCloseTo(points[0][1], 1);
   expect(returned.room).toBe("outside");
+  expect(progress.filter((p) => p.pose.arrivalHall).length).toBeGreaterThan(1);
   await capture(testInfo, "main-entrance-clifftop-return", await page.screenshot());
   fs.writeFileSync(testInfo.outputPath("main-entrance-keyboard.json"), JSON.stringify({ turns, samples, living, returned, errors }, null, 2));
   expect(errors).toEqual([]);

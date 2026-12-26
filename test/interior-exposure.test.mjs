@@ -1,10 +1,48 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
 import { createStaticLightField } from "../assets/js/home-scene/static-light-field.mjs";
-import { createInteriorExposure, exposureMeterPoint, interiorExposureGain } from "../assets/js/home-scene/interior-exposure.mjs";
+import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint, interiorExposureGain } from "../assets/js/home-scene/interior-exposure.mjs";
 
 const ambient = { ready: true, coverage: 1, luminance: 0.1, unoccludedLuminance: 1 };
+
+test("the approach adapts continuously and the lower stair bridges the gap between measured volumes in either direction", () => {
+  const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
+  // Deliberately make the foyer brighter. The span between the two lit
+  // regions has no support. The floor above it must not affect the meter.
+  const field = {
+    ambientAt([, y, z]) {
+      if (z >= 16.4 && z <= 23) return ambient;
+      if (z <= 11) return { ...ambient, luminance: 0.64 };
+      if (z < 16.4 && y > 2.55) throw Error("meter sampled the upper floor");
+      return { ...ambient, coverage: 0 };
+    },
+  };
+  const at = (z) => arrivalExposureGain(field, [0.195, 2.8, z], config, 1.6);
+  assert.equal(at(25.5), 1);
+  assert.equal(at(24.25), 1.4);
+  assert.equal(at(23), 1.8);
+  assert.equal(at(16.4), 1.8);
+  assert.equal(at(10.99), 1.25);
+  // The two long landings have waypoints only at their ends. Sample the
+  // intervening floor too, at most one tread (28 cm) apart.
+  const points = [];
+  for (const [, , z] of config.walk.mainEntryRoute) {
+    while (points.at(-1) - z > 0.28) points.push(points.at(-1) - 0.28);
+    points.push(z);
+  }
+  const levels = points.map(at);
+  assert.deepEqual([...points].reverse().map(at).reverse(), levels);
+  for (let i = 1; i < levels.length; i++) assert.ok(Math.abs(levels[i] - levels[i - 1]) < 0.15, "no single tread resets the exposure");
+  assert.equal(arrivalExposureGain(null, [0, 2, 15], config, 1.6), 1);
+  assert.equal(arrivalExposureGain(field, [0, 2, 15], {}, 1.6), 1);
+  const exposure = createInteriorExposure();
+  assert.equal(exposure.update(null, 0, { instant: true, arrivalGain: at(23) }), 1.8);
+  const eased = exposure.update(null, 0.1, { arrivalGain: at(10.99) });
+  assert.ok(eased > 1.25 && eased < 1.8);
+  assert.equal(exposure.update(null, 0, { instant: true }), 1);
+});
 
 test("a bedroom cutaway meters its room subject while first-person and coast views retain eye metering", () => {
   const camera = Object.freeze([-5.83415039943576, 3.7093929506421617, 2.682904788223815]),

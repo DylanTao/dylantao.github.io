@@ -771,6 +771,23 @@ export function cutawayFootprint(boxes) {
   return Number.isFinite(min[0]) ? { min, max } : null;
 }
 
+// A focus point can be inside a volume (the bath steam). If an inward zoom
+// ends before the ray reaches open air, the arm reports zero. Keep the last
+// clear side of that boundary instead of collapsing the eye onto its target.
+export function inwardRadius(armAt, from, to) {
+  if (to >= from || armAt(to) > 0) return to;
+  let clear = from,
+    blocked = to;
+  for (let i = 0; i < 8; i++) {
+    const mid = (blocked + clear) / 2;
+    if (armAt(mid) > 0) clear = mid;
+    else blocked = mid;
+  }
+  // A repeated wheel event at the stop must not creep by a fraction of
+  // the previous search interval.
+  return from - clear < 0.002 ? from : clear;
+}
+
 // Input steering: an orbit change that would press the camera closer than `minArm` to its target
 // slides along the obstacle (yaw alone, then pitch alone) or stops short of it. A change that
 // improves an already cramped view is always allowed, so nothing can trap the camera.

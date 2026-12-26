@@ -208,6 +208,7 @@ export function patchSheerShader(shader, uniforms) {
     `#include <common>
 ${weaveGLSL}
 uniform vec4 sheerBands; // slub contrast, hem height, tape height, fabric top
+uniform float sheerDoorway;
 uniform vec4 sheerStripe; // period, width, offset, strength (0: none)
 uniform vec4 sheerStripeColor; // linear rgb, axis (0: along u, 1: along v)
 varying vec3 vSheerTangent;
@@ -322,7 +323,14 @@ vec3 sheerThrough = sheerBehind * RECIPROCAL_PI;
   fragment = replaceOnce(
     fragment,
     "#include <opaque_fragment>",
-    `// Coverage: blended alpha in the transparent pass; or (the October 16 path) alpha-to-coverage under
+    `// Only the doorway curtains can pass through the eye. Clear the innermost
+// 30 cm and feather out to 80 cm across the folded stack. Keep the light
+// scattered by the yarn and the shadow depth pass independent of the eye.
+if ( sheerDoorway > 0.5 ) {
+  float visibleCloth = smoothstep( 0.09, 0.64, dot( vViewPosition, vViewPosition ) );
+  sheerCover *= visibleCloth;
+}
+// Coverage: blended alpha in the transparent pass; or (the October 16 path) alpha-to-coverage under
 // multisampling dithered by a quarter sample, with a hashed discard where the target has no samples.
 #if defined( SHEER_BLEND )
   diffuseColor.a = clamp( sheerCover, 0.0, 1.0 );
@@ -333,7 +341,7 @@ vec3 sheerThrough = sheerBehind * RECIPROCAL_PI;
     if ( sheerNoise( gl_FragCoord.xy ) >= sheerCover ) discard;
     diffuseColor.a = 1.0;
   } else {
-    diffuseColor.a = clamp( sheerCover + ( sheerNoise( gl_FragCoord.xy ) - 0.5 ) * 0.25, 0.0, 1.0 );
+    diffuseColor.a = sheerCover > 0.0 ? clamp( sheerCover + ( sheerNoise( gl_FragCoord.xy ) - 0.5 ) * 0.25, 0.0, 1.0 ) : 0.0;
   }
 #endif
 #include <opaque_fragment>`,
@@ -407,6 +415,7 @@ export function createSheerFabric(options = {}) {
     sheerAnisotropy: { value: o.anisotropy },
     sheerShadowLeak: { value: o.shadowLeak },
     sheerHashed: { value: 0 },
+    sheerDoorway: { value: o.doorway ? 1 : 0 },
     sheerBands: { value: new THREE.Vector4(o.slub, o.hemHeight, o.tapeHeight, o.fabricTop) },
     sheerStripe: { value: new THREE.Vector4(stripe?.period ?? 1, stripe?.width ?? 0, stripe?.offset ?? 0, stripe ? (stripe.strength ?? 1) : 0) },
     sheerStripeColor: { value: new THREE.Vector4(stripeColor.r, stripeColor.g, stripeColor.b, stripe?.axis === "v" ? 1 : 0) },

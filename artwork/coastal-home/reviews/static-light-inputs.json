@@ -1,5 +1,5 @@
 {
-  "signature": "a6adf4ca185540738d8d0dce0293db599443988b2d17bb1c94113115bc9261b7",
+  "signature": "79fdf8ccfda0bc7647703463f691d64282a77f2ecab6a3fa2e2ec5aadd5004e0",
   "inputs": {
     "version": 1,
     "manifestSha256": "f27c341deb8ffafcc35c691bae88dde74779b2d51af5b08febf154f67bbf7657",
@@ -10,12 +10,12 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "bd0baed9f8e76fc0ae03081b20e3845bdbb00ac3f1abada5374df3a39a25d641",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "3c7be8495df845093de8d1f60b0a20700095db392dcd8a96a61c09da436fe4a7",
+      "assets/js/home-scene/controller.mjs": "11a368707bb1d7f2731309478933330299bd0b2b51079b8ec8cd8bb779269051",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "214cce4bf1319b1f9405c8e7666b7fe39232230fdad7180904a8a348b725d7d8",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",
       "assets/js/home-scene/gym-props.mjs": "3ed58a605f769c72210ef695a4f1d2a4ac9d00116a41f564fb497bc772abedca",
-      "assets/js/home-scene/interior-exposure.mjs": "ebcade3636e753488802fcb755ed3bbe652a878f71f88fda59a44ff15f2a012b",
+      "assets/js/home-scene/interior-exposure.mjs": "7bd2a24b361cbdf32f7e4bd5539b7bdba5e7017e127e8ff184a7418c55b20041",
       "assets/js/home-scene/interior-reflections.mjs": "acb049575c604df7e7c960d87cd58b6817a8b30801d4530a88f38664c77ef14d",
       "assets/js/home-scene/light-installations.mjs": "e4507cdda1301d9c45a723bbbcdd6f1d6eff03dd91c9f4e81fe31064fb0d59a6",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",

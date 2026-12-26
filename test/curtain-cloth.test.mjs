@@ -508,6 +508,26 @@ test("weave openness is the cover factor head-on and closes toward grazing angle
   assert.ok(Math.abs(sum / 20000 - 1) < 0.02 && low > 0.8 && high < 1.2, `slub density ${sum / 20000} in ${low}..${high}`);
 });
 
+test("only the doorway fabric clears the lens and the shadow materials keep the full weave", () => {
+  const curtain = createSheerFabric({ doorway: true });
+  const ordinary = createSheerFabric();
+  assert.equal(curtain.uniforms.sheerDoorway.value, 1);
+  assert.equal(ordinary.uniforms.sheerDoorway.value, 0);
+  assert.equal(curtain.material.customProgramCacheKey(), ordinary.material.customProgramCacheKey(), "the panels share the same program");
+  for (const [material, source, visible] of [
+    [curtain.material, ShaderLib.physical, true],
+    [curtain.depthMaterial, ShaderLib.depth, false],
+    [curtain.distanceMaterial, ShaderLib.distanceRGBA, false],
+  ]) {
+    const shader = { vertexShader: source.vertexShader, fragmentShader: source.fragmentShader, uniforms: {} };
+    material.onBeforeCompile(shader);
+    assert.equal(shader.fragmentShader.includes("sheerDoorway"), visible);
+    if (visible) assert.match(shader.fragmentShader, /smoothstep\( 0\.09, 0\.64, dot\( vViewPosition, vViewPosition \) \)/);
+  }
+  curtain.dispose();
+  ordinary.dispose();
+});
+
 test("the linen patches keep the scene's include markers, blend by default, and route clear of name-based finishing", () => {
   assert.ok(
     !/leaf|linen|textile|cotton|woven|wood|oak|ash|walnut|water|turquoise|hair|skin|stone|sand|plaster|foliage|glass/i.test(SHEER_FABRIC_NAME)

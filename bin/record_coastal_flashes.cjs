@@ -91,6 +91,11 @@ const ROOT = path.resolve(__dirname, "..");
           cap.drive?.(evidence.walk);
           cap.poses.push({
             room: evidence.currentRoom,
+            position: evidence.walk?.active ? evidence.walk.position.slice() : undefined,
+            pitch: evidence.walk?.pitch,
+            arrivalHall: evidence.walk?.arrivalHall,
+            gain: evidence.simulation?.interiorExposure?.gain,
+            target: evidence.simulation?.interiorExposure?.target,
             yaw: evidence.walk?.yaw,
             rebuilds: evidence.shadowCache?.rebuilds,
           });
@@ -369,6 +374,7 @@ const ROOT = path.resolve(__dirname, "..");
         byFlip,
         byStep,
         crossings,
+        walkFrames: c.poses[0]?.position ? rows.map((row) => ({ ...row, ...c.poses[row.t] })) : undefined,
         images: picks.map((t) => ({ t, pngs: [t - 1, t, t + 1].map((k) => png(c.frames[k])) })),
       };
     },

@@ -7,7 +7,7 @@ import { BODY, createWalkField, walkKind, WATER_BLOCK } from "../assets/js/home-
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
 import { createCliffLift } from "../assets/js/home-scene/cliff-lift.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
-import { roomAt, spawnPlan } from "../assets/js/home-scene/walk-controls.mjs";
+import { onArrivalStair, roomAt, spawnPlan } from "../assets/js/home-scene/walk-controls.mjs";
 
 const modelBase = process.env.COASTAL_MODELS_ROOT
   ? pathToFileURL(`${resolve(process.env.COASTAL_MODELS_ROOT)}/`)
@@ -44,13 +44,14 @@ async function deliveredField() {
 
 // Follow only by horizontal motion. The expected authored Y is an assertion, never an override:
 // every actual foot elevation comes from native delivered triangles through the runtime solver.
-function traverse(field, route, { floorTolerance = 0.2 } = {}) {
+function traverse(field, route, { floorTolerance = 0.2, observe } = {}) {
   const first = route[0],
     start = field.findStand(first[0], first[2], first[1], {
       reach: 0.15,
       tolerance: 0.08,
     });
   assert.ok(start, `native arrival support at ${JSON.stringify(first)}`);
+  observe?.(start);
   let state = start,
     travelled = 0,
     maximumRise = 0;
@@ -69,6 +70,7 @@ function traverse(field, route, { floorTolerance = 0.2 } = {}) {
       maximumRise = Math.max(maximumRise, Math.abs(next.foot - before.foot));
       travelled += next.moved;
       state = next;
+      observe?.(state);
       assert.ok(next.moved > 1e-5, `native route blocked before ${JSON.stringify(target)} at ${JSON.stringify(state)}`);
       remaining = Math.hypot(target[0] - state.x, target[2] - state.z);
     }
@@ -125,6 +127,18 @@ function roofJourney(field, from, to) {
   throw Error(`No genuine rooftop capsule journey to ${JSON.stringify(to)} after ${queue.length} native states`);
 }
 
+function walkRooms(field, route) {
+  const rooms = [];
+  const walk = traverse(field, route, {
+    observe({ x, z, foot }) {
+      const last = rooms.at(-1);
+      const room = roomAt(manifest, x, z, foot, last);
+      if (room !== last) rooms.push(room);
+    },
+  });
+  return { ...walk, rooms };
+}
+
 test("the delivered main entrance continuously descends into the living floor and climbs back outside", async (t) => {
   assert.equal(manifest.entrance.floor, 0, "the main door enters the shared living floor");
   const route = manifest.walk.mainEntryRoute;
@@ -137,8 +151,10 @@ test("the delivered main entrance continuously descends into the living floor an
     forwardDot = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / Math.hypot(dx, dz);
   assert.ok(forwardDot > 0.99, `Walk arrival faces down its public descent: forward dot ${forwardDot}`);
   const field = await deliveredField(),
-    inward = traverse(field, route),
-    outward = traverse(field, [...route].reverse());
+    inward = walkRooms(field, route),
+    outward = walkRooms(field, [...route].reverse());
+  assert.deepEqual(inward.rooms, ["outside", "lounge"]);
+  assert.deepEqual(outward.rooms, ["lounge", "outside"]);
   const planLength = route.slice(1).reduce((sum, point, i) => sum + Math.hypot(point[0] - route[i][0], point[2] - route[i][2]), 0);
   assert.ok(
     Math.abs(inward.travelled - planLength) < 0.3 && Math.abs(outward.travelled - planLength) < 0.3,
@@ -202,8 +218,15 @@ test("the stair hall's landing door joins the upper floor in both directions", a
   assert.equal(manifest.privateEntrance, undefined, "the private onsen spiral is retired");
   assert.equal(route.at(-1)[1], 2.6, "the house stair ends on the upper floor");
   const field = await deliveredField();
-  const inward = traverse(field, route),
-    outward = traverse(field, [...route].reverse());
+  const inward = walkRooms(field, route),
+    outward = walkRooms(field, [...route].reverse());
+  assert.deepEqual(inward.rooms, ["lounge", "library-upper"]);
+  assert.deepEqual(outward.rooms.slice(-2), ["library-upper", "lounge"], "the side route leaves the upper aisle and returns to the stair");
+  assert.ok(!outward.rooms.includes("bath-living"));
+  assert.equal(onArrivalStair(manifest, 0.195, 19.38, 2.6), true);
+  assert.equal(onArrivalStair(manifest, 2.65, 19.38, 2.6), false);
+  assert.equal(onArrivalStair(manifest, 0.195, 14.1, 2.6), false, "living floor above the stair");
+  assert.equal(onArrivalStair(manifest, 0.195, 14.1, 0), true, "lower passage");
   t.diagnostic(JSON.stringify({ inward, outward }));
 });
 

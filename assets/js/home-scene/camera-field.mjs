@@ -12,6 +12,46 @@ import { collisionBounds, createCollisionGrid, cutawayFootprint, ORBIT_DIRECTION
 // the page clock, and the slices must still finish).
 const SLICE = 5000;
 
+// The bookcase pivots and the ladder rolls, so neither belongs in the
+// static voxel field. Refit their two small boxes only after motion.
+export function createStudyArm(doors = [], ladder = []) {
+  const groups = [doors.filter((o) => o.userData.estateDoor === "study-bookcase"), ladder]
+    .filter((parts) => parts.length)
+    .map((parts) => ({ parts, box: new THREE.Box3() }));
+  const origin = new THREE.Vector3(),
+    direction = new THREE.Vector3(),
+    at = new THREE.Vector3();
+  let dirty = true;
+  return {
+    moved() {
+      dirty = true;
+    },
+    limit(target, yaw, pitch, radius) {
+      origin.fromArray(target);
+      direction.fromArray(ORBIT_DIRECTION(yaw, pitch));
+      let limit = radius;
+      for (const { parts, box } of groups) {
+        if (dirty) {
+          box.makeEmpty();
+          for (const part of parts) if (part.visible) box.expandByObject(part);
+        }
+        if (box.isEmpty()) continue;
+        // A single centre ray snaps between full travel and a hit at a post's
+        // edge. Sample the distance along the arm instead. Allow progressively
+        // more travel as it passes beside the obstruction. The 8 cm spacing is
+        // smaller than the lateral clearance, even on a diagonal.
+        for (let t = box.distanceToPoint(origin); t < limit + 0.28; t += 0.08) {
+          at.copy(origin).addScaledVector(direction, t);
+          const side = Math.max(0, box.distanceToPoint(at) - 0.1);
+          limit = Math.min(limit, t - 0.28 + 3 * side);
+        }
+      }
+      dirty = false;
+      return Math.min(radius, Math.max(1.15, limit));
+    },
+  };
+}
+
 // Glass, the cut-away roof, sliding doors, props, desk objects and refitted bedding never hold the
 // camera back; the made bed does.
 export function collidable(object, world) {

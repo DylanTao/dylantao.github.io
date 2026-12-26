@@ -29,6 +29,7 @@ import {
   cameraTerrainHeight,
   cameraArm,
   hardArm,
+  inwardRadius,
   steerOrbit,
   cushion,
   farView,
@@ -40,7 +41,7 @@ import {
   BLOCKING,
   INSIDE,
 } from "./camera.mjs";
-import { createCameraField } from "./camera-field.mjs";
+import { createCameraField, createStudyArm } from "./camera-field.mjs";
 import { activityPose, createHandContacts } from "./activities.mjs";
 import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs?v=chalk-air-20261225";
@@ -86,7 +87,7 @@ import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs
 import { createSteamDensity } from "./steam-density.mjs?v=chalk-air-20261225";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
-import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
+import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=entrance-20261225";
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=one-turn-20261225";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
@@ -284,6 +285,7 @@ export function createCoastalHome(container, records, artifacts) {
     walkPresence = null,
     estateDoors = null,
     libraryLadder = null,
+    studyArm = null,
     cliffLift = null,
     shellRoot = null;
   let frame = 0,
@@ -2857,11 +2859,17 @@ export function createCoastalHome(container, records, artifacts) {
   const armActive = () => !freeLook && !labFreeCamera && (Boolean(animalFocus) || currentRoom !== "outside") && Boolean(config) && !walkMode?.active;
   const armReady = () => (currentRoom === "overview" ? Boolean(config?.cameraCollision) : Boolean(cameraField?.ready));
   const targetPoint = [0, 0, 0];
-  function armFor(at, orbitYaw, orbitPitch, length) {
-    return cameraArm(cameraField?.grid, config.cameraCollision, at, orbitYaw, orbitPitch, length, {
-      footprint: cameraField?.footprint,
-      stand: currentRoom === "overview",
-    });
+  function studyLimit(at, orbitYaw, orbitPitch, length) {
+    return studyArm && currentRoom === "study" && !animalFocus ? studyArm.limit(at, orbitYaw, orbitPitch, length) : length;
+  }
+  function armFor(at, orbitYaw, orbitPitch, length, limit = studyLimit(at, orbitYaw, orbitPitch, length)) {
+    return Math.min(
+      limit,
+      cameraArm(cameraField?.grid, config.cameraCollision, at, orbitYaw, orbitPitch, length, {
+        footprint: cameraField?.footprint,
+        stand: currentRoom === "overview",
+      })
+    );
   }
   // The shortest arm a visitor can steer into: a view pressed closer than this to its target
   // (behind a screen, against the back wall, wedged behind the kitchen island) stops the orbit
@@ -2970,9 +2978,15 @@ export function createCoastalHome(container, records, artifacts) {
     }
     if (focused) clearFocus();
     const [near, envelopeFar] = cameraEnvelope()?.radius || [0, Infinity];
+    const beforeZoom = desiredRadius;
     let far = envelopeFar;
+    let enclosed = false;
     if (armActive() && armReady() && Number.isFinite(envelopeFar)) {
       desiredTarget.toArray(targetPoint);
+      if (factor < 1 && currentRoom !== "overview" && cameraField?.ready) {
+        const flags = cameraField.grid.flagAt(...targetPoint);
+        enclosed = flags > 0 && Boolean(flags & (BLOCKING | INSIDE));
+      }
       far = Math.max(near, Math.min(envelopeFar, armFor(targetPoint, yaw, pitch, envelopeFar)));
       // Zooming in starts from where the arm holds the camera, not from an unreachable request.
       if (factor < 1) desiredRadius = Math.min(desiredRadius, far);
@@ -2983,6 +2997,7 @@ export function createCoastalHome(container, records, artifacts) {
     if (!atLimit) {
       zoomPush = 0;
       desiredRadius *= factor;
+      if (enclosed) desiredRadius = inwardRadius((r) => armFor(targetPoint, yaw, pitch, r), beforeZoom, Math.max(near, desiredRadius));
       // A request past the arm's reach would only be a dead zone before zooming back in.
       if (factor > 1) desiredRadius = Math.min(desiredRadius, far);
     } else {
@@ -4875,6 +4890,10 @@ export function createCoastalHome(container, records, artifacts) {
     const yawDelta = Math.atan2(Math.sin(yaw - cameraYaw), Math.cos(yaw - cameraYaw));
     cameraYaw = cameraMotion.step("yaw", cameraYaw, cameraYaw + yawDelta, frameDelta, stillCamera, 20);
     cameraPitch = cameraMotion.step("pitch", cameraPitch, pitch, frameDelta, stillCamera, 20);
+    // Roll first so even a reduced-motion jump cannot put a rail through the
+    // lens for one frame. In Walk the ladder waits for the visitor's new pose.
+    const rollBeforeOrbit = currentRoom === "study" && armActive();
+    if (rollBeforeOrbit && libraryLadder?.update(frameDelta, { walk: null, reduced, paused })) studyArm?.moved();
     const safeOrbit = constrainOrbit({ yaw: cameraYaw, pitch: cameraPitch, radius }, cameraEnvelope(cameraYaw, cameraPitch));
     if (safeOrbit.yaw !== cameraYaw) cameraMotion.stop("yaw");
     if (safeOrbit.pitch !== cameraPitch) cameraMotion.stop("pitch");
@@ -4887,7 +4906,8 @@ export function createCoastalHome(container, records, artifacts) {
     // plane stays out of every blocking surface even mid-motion.
     if (armActive()) {
       target.toArray(targetPoint);
-      armWanted = armFor(targetPoint, cameraYaw, cameraPitch, radius);
+      const liveLimit = studyLimit(targetPoint, cameraYaw, cameraPitch, radius);
+      armWanted = armFor(targetPoint, cameraYaw, cameraPitch, radius, liveLimit);
       const hard = hardArm(
         cameraField?.grid,
         config.cameraCollision,
@@ -4905,7 +4925,7 @@ export function createCoastalHome(container, records, artifacts) {
         armDeficit = wanted;
         cameraMotion.stop("arm");
       } else armDeficit = cameraMotion.step("arm", armDeficit, wanted, frameDelta, false, wanted > armDeficit ? 24 : 9);
-      armShown = Math.max(0, Math.min(radius - Math.max(0, armDeficit), hard));
+      armShown = Math.max(0, Math.min(radius - Math.max(0, armDeficit), hard, liveLimit + 0.1));
     } else {
       armDeficit = 0;
       armShown = armWanted = null;
@@ -4966,7 +4986,7 @@ export function createCoastalHome(container, records, artifacts) {
     }
     syncCliffLiftControl();
     const walkPose = walking ? walkMode.pose() : null;
-    const place = walkPose?.active ? namedWalkingPlace(walkPose.position) : null;
+    const place = walkPose?.active ? (walkPose.arrivalHall ? "arrival-hall" : namedWalkingPlace(walkPose.position)) : null;
     if (walkPlace !== place) {
       walkPlace = place;
       syncVisitorNavigation();
@@ -5260,12 +5280,16 @@ export function createCoastalHome(container, records, artifacts) {
     if (railDoorPose.active) placeRailFoot(railDoorPose, tourPose.eye);
     else approachingRailDoor.active = false;
     stepFacadeDoors(frameDelta, moving, walkPose, doorVisitors);
-    estateDoors?.update(Math.max(0, frameDelta - arrivalDoorSeconds), {
+    const doorMoved = estateDoors?.update(Math.max(0, frameDelta - arrivalDoorSeconds), {
       walk: walkPose,
       visitors: doorVisitors,
       reduced: reduced || paused || (railDoorPose.active && visit.player.state.paused),
     });
-    libraryLadder?.update(frameDelta, { walk: walkPose, reduced, paused });
+    const ladderMoved = !rollBeforeOrbit && libraryLadder?.update(frameDelta, { walk: walkPose, reduced, paused });
+    if (doorMoved || ladderMoved || arrivalDoorSeconds > 0) {
+      studyArm?.moved();
+      if (currentRoom === "study" && armActive()) requestFrame();
+    }
     if (tourPose && visit) {
       refreshVisitBlocks();
       if (visitClearance()(tourPose.eye, tourPose.kind, true)) stopVisit({ focus: false });
@@ -5364,8 +5388,10 @@ export function createCoastalHome(container, records, artifacts) {
         firstPerson: Boolean(walkMode?.active || freeLook),
         outside: currentRoom === "outside",
       });
-      const exposureGain = interiorExposure.update(staticLightField?.ambientAt(exposureMeter), frameDelta, {
+      const arrivalGain = walkPose?.arrivalHall ? arrivalExposureGain(staticLightField, exposureMeter, config, WALK.eyeHeight) : undefined;
+      const exposureGain = interiorExposure.update(arrivalGain === undefined ? staticLightField?.ambientAt(exposureMeter) : null, frameDelta, {
         instant: reduced || paused || style !== "realistic",
+        arrivalGain,
       });
       renderer.toneMappingExposure = (style === "realistic" ? 1.05 * exposureGain : 1.18) * TONE_EXPOSURE[look.tone];
       // The drawn looks cut their cast shadows from the key light's own shadow map.
@@ -6044,6 +6070,7 @@ export function createCoastalHome(container, records, artifacts) {
         picks.push(...libraryLadder.objects);
         cleanup.push(() => libraryLadder?.dispose());
       }
+      studyArm = createStudyArm(estateDoors?.objects, libraryLadder?.objects);
       setStyle();
       resize();
       loadingStage("lighting", "Warming the light.");
@@ -6710,7 +6737,10 @@ export function createCoastalHome(container, records, artifacts) {
       lightField: staticLightField ? { ...staticLightField.evidence(), error: lightBakeError } : null,
       interiorExposure: {
         ...interiorExposure.evidence(),
-        meter: { mode: exposureMeter === exposurePoint ? "eye" : "room-subject", point: [...exposureMeter] },
+        meter: {
+          mode: walkPlace === "arrival-hall" ? "arrival-hall" : exposureMeter === exposurePoint ? "eye" : "room-subject",
+          point: [...exposureMeter],
+        },
       },
       steam: steamVolume
         ? { ready: steamReady, setupMilliseconds: steamSetupMilliseconds, visible: steamVolume.object.visible, ...steamVolume.evidence() }

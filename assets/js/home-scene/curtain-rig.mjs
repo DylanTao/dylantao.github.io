@@ -110,7 +110,7 @@ export function createCurtainRig({
   apply(plan, "immediate");
   const coverageMode =
     coverage ?? (typeof location !== "undefined" && new URLSearchParams(location.search).get("sheer") === "coverage" ? "coverage" : "blend");
-  const fabric = createSheerFabric({ coverage: coverageMode, tapeHeight: 0.08, fabricTop: cloth.panels[0].fabricSize[1] });
+  const fabric = createSheerFabric({ coverage: coverageMode, doorway: true, tapeHeight: 0.08, fabricTop: cloth.panels[0].fabricSize[1] });
   bindMaterial(fabric.material);
   const meshes = createCurtainMeshes(cloth, fabric);
   for (const mesh of meshes.meshes) group.add(mesh);

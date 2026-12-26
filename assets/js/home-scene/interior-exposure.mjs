@@ -28,13 +28,41 @@ export function interiorExposureGain(ambient, maximumGain = 1.8) {
   return 1 + (roomGain - 1) * clamp(ambient.coverage, 0, 1);
 }
 
+// The inclined probe volume ends above the last flight. Its 25 cm falloff
+// can pass in a single step, and the room above can briefly catch the eye.
+// Meter between supported points along the descent. This only sets camera
+// exposure, never the lighting of a room or the visitor's head direction.
+export function arrivalExposureGain(field, eye, config, eyeHeight) {
+  const hall = config.lightTransportRegions?.find((r) => r.id === "arrival-hall");
+  const foyer = config.entrance?.foyer;
+  if (!field || !hall?.frame || !foyer || hall.frame.along[1] !== 1 || hall.frame.origin[2] <= foyer[2])
+    return interiorExposureGain(field?.ambientAt(eye));
+  const { origin, slope } = hall.frame;
+  const [x, , z] = eye;
+  const bottom = origin[2],
+    top = bottom + hall.max[2];
+  const blend = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
+  const at = (y, depth) => interiorExposureGain(field.ambientAt([x, y + eyeHeight, depth]));
+  if (z > top) {
+    // From the bright court to shelter, over a little more than a second at a walk.
+    if (z >= top + 2.5) return 1;
+    return blend(at(origin[1] + slope * hall.max[2], top), 1, (z - top) / 2.5);
+  }
+  if (z < bottom) {
+    const end = at(foyer[1], foyer[2]);
+    if (z <= foyer[2]) return end;
+    return blend(end, at(origin[1], bottom), (z - foyer[2]) / (bottom - foyer[2]));
+  }
+  return interiorExposureGain(field.ambientAt(eye));
+}
+
 export function createInteriorExposure() {
   let gain = 1,
     target = 1,
     initialized = false;
   return {
-    update(ambient, delta, { instant = false } = {}) {
-      target = interiorExposureGain(ambient);
+    update(ambient, delta, { instant = false, arrivalGain } = {}) {
+      target = Number.isFinite(arrivalGain) ? clamp(arrivalGain, 1, 1.8) : interiorExposureGain(ambient);
       if (instant || !initialized) gain = target;
       else {
         const seconds = Number.isFinite(delta) ? clamp(delta, 0, 1) : 0;

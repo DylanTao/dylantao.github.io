@@ -21,6 +21,7 @@ import {
   standDistance,
   cameraArm,
   hardArm,
+  inwardRadius,
   steerOrbit,
   cushion,
   farView,
@@ -223,6 +224,25 @@ function room() {
   grid.finish();
   return grid;
 }
+
+test("inward zoom from a focus inside the steam stops in clear air, including a single large wheel step", () => {
+  const grid = createCollisionGrid({ min: [-4, -4, -4], max: [4, 4, 4], cell: 0.12 });
+  grid.addSolid([-1, -0.2, -1], [1, 0.6, 1]);
+  grid.finish();
+  const at = [0, 0, 0];
+  const arm = (r) => cameraArm(grid, null, at, Math.PI / 4, 0, r);
+  assert.equal(arm(1.6), 0);
+  assert.equal(arm(2.08), 2.08);
+  const zoomed = inwardRadius(arm, 2.08, 1.6);
+  assert.ok(zoomed > 1.6 && zoomed < 2.08);
+  assert.equal(arm(zoomed), zoomed);
+  assert.equal(arm(zoomed - 0.003), 0);
+  assert.equal(inwardRadius(arm, zoomed, 1.6), zoomed);
+  assert.equal(
+    inwardRadius((r) => cameraArm(grid, null, at, 0, 1.2, r), 2.08, 1.6),
+    1.6
+  );
+});
 
 test("the collision field blocks walls, floors and solid furniture, never a lone rail", () => {
   const grid = room();
