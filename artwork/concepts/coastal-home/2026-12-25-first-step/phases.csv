@@ -1,0 +1,6 @@
+visit,walk_request_ms,batch_start_ms,batch_done_ms,field_start_ms,field_fed_ms,field_ready_ms,step_ms,walk_to_active_ms,max_frame_ms,whole_scene_submissions,links,repeated,reflection_width,reflection_height,errors
+phases-A,1047,1806,5646,9688,9713,9910,10102,8864,339,2,32,0,640,360,0
+fast-A,1631,1759,5751,6792,6812,7705,9582,7776,372,2,38,0,640,360,0
+stone-A,1653,1917,6442,13067,13106,13696,13866,12044,377,0,32,0,640,360,0
+stone-B,1033,1448,5748,9729,9750,9971,10130,8971,267,0,32,0,640,360,0
+phases-B,1014,1510,5144,8659,8683,8859,8900,7847,419,2,32,0,640,360,0

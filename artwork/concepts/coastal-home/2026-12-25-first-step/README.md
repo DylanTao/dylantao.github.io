@@ -28,7 +28,25 @@ These [visits](walks.json) used fresh browser processes in the order shown. Each
 
 The counter begins after the first embedded view. A link is a call to resolve a ready program in the queue. Repeat counts cover only links seen within that window. The revised queue can also reuse links from the embedded view. A call to compile a root can find every program it needs in the driver's cache.
 
-From the request to open full screen to the first forward input, the two revised visits were roughly one second quicker. Part of that interval is the browser finding and opening the controls. Walking still took over eight seconds from the Walk request. The slowest frames were longer in the revised pair. The sample covers the last 120 moving frames and includes the transition. It gives no evidence for a higher frame rate. The next check should time the remaining wait for the eleven streamed details separately from building the walk field.
+From the request to open full screen to the first forward input, the two revised visits were roughly one second quicker. Part of that interval is the browser finding and opening the controls. Walking still took over eight seconds from the Walk request. The slowest frames were longer in the revised pair. The sample covers the last 120 moving frames and includes the transition. It gives no evidence for a higher frame rate.
+
+## What the Walk button waits for
+
+I repeated the route after the lighting bake on `e7bfee36a`. The [five traces](phases.csv) mark the first batch of eleven arrivals, the start of collision work, the return from sending the geometry to the worker and the first field ready around the visitor. The batch overlaps the wait for the rooms. Adding those columns would count part of the visit twice.
+
+| Visit             | Walk request to field start | Eleven arrivals in the shader queue | Field start to ready | Walk request to active |
+| ----------------- | --------------------------: | ----------------------------------: | -------------------: | ---------------------: |
+| Current A         |                     8.641 s |                             3.840 s |               222 ms |                8.864 s |
+| Group quick links |                     5.161 s |                             3.992 s |               913 ms |                7.776 s |
+| Skip two passes A |                    11.414 s |                             4.525 s |               629 ms |               12.044 s |
+| Skip two passes B |                     8.696 s |                             4.300 s |               242 ms |                8.971 s |
+| Current B         |                     7.645 s |                             3.634 s |               200 ms |                7.847 s |
+
+The current version spent 24 to 25 ms sending geometry. Most of the wait came before the field builder started. The next useful measurement is the time spent waiting for the driver and uploading textures on the last two arrivals.
+
+Two experiments stayed in the browser harness. One grouped up to four ready links within a 3 ms budget. That single visit resolved 38 links and paused for a further 1.7 seconds between the first ready field and active walking. The other moved the hot spring’s stone shader ahead of the first material preparation and skipped whole-scene submissions at the entrance and outside when the neighbours were ready. It saved two submissions and still resolved 32 links in each run. Both visits took longer than the current pair. All five reached the garden with a live 640 × 360 reflection and no page or console errors.
+
+The CSV timestamps use the browser clock from just before full screen. The Walk duration uses the host clock from the button request until the walking class is visible. The step comes after that check. The original probes, captures and event logs are in `C:/dev/site-takeover-worktrees/tools/out/2026-12-25-first-step/walk/`. Use `phases.cjs` for the current and quick-link runs and `stone.cjs` for the two skipped-pass runs, with the CSV visit name as the argument.
 
 ## Did the rooms change?
 

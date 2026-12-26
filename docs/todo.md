@@ -149,7 +149,7 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
-**December 25, PC.** In [four walks](../artwork/concepts/coastal-home/2026-12-25-first-step/README.md), the two revised visits reached the first step about a second earlier from full screen. Shader preparation for each furniture swap now follows the new pieces alone. The slowest frames took longer, and the Walk button still took over eight seconds. Separate the detail downloads from collision preparation next.
+**December 25, PC.** In [four walks](../artwork/concepts/coastal-home/2026-12-25-first-step/README.md), the two revised visits reached the first step about a second earlier from full screen. Shader preparation for each furniture swap now follows the new pieces alone. The slowest frames took longer. Two follow-up walks spent 7.6 to 8.6 seconds waiting for the rooms before the collision field took 200 to 222 ms. Skipping two whole-scene preparation passes made both trials slower. Time the driver waits and texture uploads for the last arriving rooms next.
 
 **December 25, PC.** [The wave at the edge of the sand](../artwork/concepts/coastal-home/2026-12-25-surf-work/README.md) took 18% less time to simulate on the full grid and 14% less on the compact grid in an eight-second replay. All four channels matched through a pause and a six-second gap. These clocks cover the beach solver alone. The first walk still needs a separate trace.
 
