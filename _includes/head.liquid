@@ -133,6 +133,17 @@
 {% if page.design_story_class == 'paper-story' %}
   <link rel="stylesheet" href="{{ '/assets/css/paper-pages.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}
+{% if page.layout == 'cv' and site.plugins contains 'al_folio_cv' and site.al_folio.features.cv.enabled != false %}
+  <link rel="stylesheet" href="{{ '/assets/css/al-folio-cv.css' | relative_url | bust_file_cache }}">
+{% endif %}
+{% if site.enable_darkmode %}
+  {% comment %}
+    Let the browser request the theme and the CV sheet alongside the other styles.
+    An inline script here would wait for those styles before the parser could find theme.js.
+    Call initTheme below, after both code highlighting links exist.
+  {% endcomment %}
+  <script src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}
 {% unless page.ai_profile or page.home_experience or page.secret_globe %}
   {% comment %}
     Same-origin navigations between two opted-in documents crossfade the page
@@ -242,9 +253,6 @@
     })();
   </script>
 {% endunless %}
-{% if page.layout == 'cv' and site.plugins contains 'al_folio_cv' and site.al_folio.features.cv.enabled != false %}
-  <link rel="stylesheet" href="{{ '/assets/css/al-folio-cv.css' | relative_url | bust_file_cache }}">
-{% endif %}
 {% if page.ai_profile %}
   <link rel="alternate" type="text/plain" href="{{ '/llms-full.txt' | absolute_url }}" title="Sirui Tao full AI-readable profile">
 {% elsif page.permalink == '/' %}
@@ -260,8 +268,6 @@
 {% endif %}
 
 {% if site.enable_darkmode %}
-  <!-- Dark Mode -->
-  <script src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
   <link
     defer
     rel="stylesheet"

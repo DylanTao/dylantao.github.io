@@ -71,6 +71,23 @@ class PageDirectionsTest < Minitest::Test
     end
   end
 
+  def test_theme_download_precedes_the_inline_page_entry_hook
+    %w[/projects/ /publications/ /cv/ /blog/ /projects/designweaver/].each do |route|
+      head = html(route).css("head > *").to_a
+      theme = head.index { |node| node["src"].to_s.include?("/assets/js/theme.js") }
+      entry = head.index { |node| node.name == "script" && node.text.include?("pagereveal") }
+      init = head.index { |node| node.name == "script" && node.text.include?("initTheme();") }
+      assert_operator theme, :<, entry, route
+      assert_operator entry, :<, init, route
+      %w[highlight_theme_light highlight_theme_dark].each do |id|
+        assert_operator head.index { |node| node["id"] == id }, :<, init, route
+      end
+      next unless route == "/cv/"
+
+      assert_operator head.index { |node| node["href"].to_s.include?("/assets/css/al-folio-cv.css") }, :<, theme
+    end
+  end
+
   def test_old_paper_addresses_lead_directly_to_one_indexed_project_page
     routes = @index.xpath("//*[local-name()='loc']").map { |node| URI(node.text).path.delete_prefix(@base) }
     %w[designweaver what-happened-and-why].each do |slug|
