@@ -840,7 +840,7 @@
     };
   };
 
-  const homeControllerURL = new URL("home-scene/controller.mjs?v=glass-air-20261226", homeScriptBase);
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=bath-faces-20261226", homeScriptBase);
 
   // Follow intent only after load and an idle turn. The browser owns navigation hints.
   // A sustained interest in 3D fetches just its manifest. No module, model or canvas.

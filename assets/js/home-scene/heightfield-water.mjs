@@ -133,6 +133,13 @@ export function createHeightfieldWater({
   }
   setObstacle(obstacle, true);
 
+  // On the staggered grid, the other velocity component is always sampled
+  // halfway between four faces. openU and openV exclude the outer edge.
+  // Keep the same two interpolation stages as the general backtrace below.
+  function crossSpeed(field, k, stride) {
+    return (field[k] * 0.5 + field[k + 1] * 0.5) * 0.5 + (field[k + stride] * 0.5 + field[k + stride + 1] * 0.5) * 0.5;
+  }
+
   // A limited first-order backtrace replaces the paper's corrected MacCormack
   // advection. Convex interpolation cannot invent a new velocity extremum.
   function sample(field, columns, rows, gx, gz) {
@@ -232,7 +239,7 @@ export function createHeightfieldWater({
           nextU[k] = fluxU[k] = 0;
           continue;
         }
-        const cross = sample(v, nx, nz + 1, i - 0.5, j + 0.5),
+        const cross = crossSpeed(v, j * nx + i - 1, nx),
           advected = sample(u, nx + 1, nz, i - (u[k] * dt) / dx, j - (cross * dt) / dz),
           pressure = (-gravity * (h[j * nx + i] - h[j * nx + i - 1]) * dt) / dx;
         const speed = coupledSpeed((advected + pressure) * drag, contactRateU[k], contactTargetU[k], dt);
@@ -247,7 +254,7 @@ export function createHeightfieldWater({
           nextV[k] = fluxV[k] = 0;
           continue;
         }
-        const cross = sample(u, nx + 1, nz, i + 0.5, j - 0.5),
+        const cross = crossSpeed(u, (j - 1) * (nx + 1) + i, nx + 1),
           advected = sample(v, nx, nz + 1, i - (cross * dt) / dx, j - (v[k] * dt) / dz),
           pressure = (-gravity * (h[j * nx + i] - h[(j - 1) * nx + i]) * dt) / dz;
         const speed = coupledSpeed((advected + pressure) * drag, contactRateV[k], contactTargetV[k], dt);
@@ -307,8 +314,8 @@ export function createHeightfieldWater({
         maxU = contactBoundU,
         maxV = contactBoundV;
       for (let k = 0; k < count; k++) maxH = Math.max(maxH, h[k]);
-      for (const speed of u) maxU = Math.max(maxU, Math.abs(speed));
-      for (const speed of v) maxV = Math.max(maxV, Math.abs(speed));
+      for (let k = 0; k < u.length; k++) maxU = Math.max(maxU, Math.abs(u[k]));
+      for (let k = 0; k < v.length; k++) maxV = Math.max(maxV, Math.abs(v[k]));
       const waveSpeed = Math.sqrt(gravity * maxH),
         rate = (maxU + waveSpeed) / dx + (maxV + waveSpeed) / dz,
         substeps = Math.max(1, Math.ceil((tick * rate) / cfl)),

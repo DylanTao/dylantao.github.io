@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { createHeightfieldWater } from "./heightfield-water.mjs";
+import { createHeightfieldWater } from "./heightfield-water.mjs?v=bath-faces-20261226";
 
 // Nearest-filter float storage plus manual bilinear interpolation requires no
 // float-linear filtering extension. RGB = elevation and world X/Z derivatives;

@@ -74,7 +74,7 @@ import { bindContactLighting, withoutContactLighting } from "./contact-occlusion
 import { createCharacterPerformance } from "./character-performance.mjs";
 import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
-import { createOnsenWater } from "./onsen-water.mjs";
+import { createOnsenWater } from "./onsen-water.mjs?v=bath-faces-20261226";
 import { measurePoolGeometry } from "./pool-geometry.mjs";
 import { createPoolStroke } from "./pool-stroke.mjs";
 import { createPoolActivity, poolActivityRoom } from "./pool-activity.mjs";
