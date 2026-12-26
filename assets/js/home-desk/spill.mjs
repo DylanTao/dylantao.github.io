@@ -437,23 +437,6 @@ export function createSpill({
         if (qx[k]) qx[k] = 0.6 * qx[k] + 0.1 * (qx[k - 1] + qx[k + 1] + qx[k - nx] + qx[k + nx]);
         if (qz[k]) qz[k] = 0.6 * qz[k] + 0.1 * (qz[k - 1] + qz[k + 1] + qz[k - nx] + qz[k + nx]);
       }
-    // No cell gives more than it holds: scale its outgoing faces down if it would (applied below, as
-    // the liquid moves).
-    const iA = Math.max(0, i0 - 1),
-      iB = Math.min(nx - 1, i1 + 1),
-      jA = Math.max(0, j0 - 1),
-      jB = Math.min(nz - 1, j1 + 1);
-    for (let j = jA; j <= jB; j++)
-      for (let i = iA, k = j * nx + iA; i <= iB; i++, k++) {
-        let out = 0;
-        if (i < nx - 1 && qx[k] > 0) out += qx[k];
-        if (i > 0 && qx[k - 1] < 0) out -= qx[k - 1];
-        if (j < nz - 1 && qz[k] > 0) out += qz[k];
-        if (j > 0 && qz[k - nx] < 0) out -= qz[k - nx];
-        out *= dt;
-        const have = h[k] * area;
-        scale[k] = out > have ? have / out : 1;
-      }
     // Dewetting: on the desk (not paper, which drinks it), a thin fringe at the edge of the liquid pulls
     // back into its thickest wet neighbour, so a thrown film gathers into beads and lobes.
     for (let j = j0; j <= j1; j++)
@@ -494,6 +477,23 @@ export function createSpill({
         const moved = Math.min(hk, hk * pull * dt);
         h[k] -= moved;
         h[best] += moved;
+      }
+    // Limit outgoing flow to what remains after the fringe has pulled back. Using the earlier
+    // height would let a cell send the same liquid to its neighbour and out through a face.
+    const iA = Math.max(0, i0 - 1),
+      iB = Math.min(nx - 1, i1 + 1),
+      jA = Math.max(0, j0 - 1),
+      jB = Math.min(nz - 1, j1 + 1);
+    for (let j = jA; j <= jB; j++)
+      for (let i = iA, k = j * nx + iA; i <= iB; i++, k++) {
+        let out = 0;
+        if (i < nx - 1 && qx[k] > 0) out += qx[k];
+        if (i > 0 && qx[k - 1] < 0) out -= qx[k - 1];
+        if (j < nz - 1 && qz[k] > 0) out += qz[k];
+        if (j > 0 && qz[k - nx] < 0) out -= qz[k - nx];
+        out *= dt;
+        const have = h[k] * area;
+        scale[k] = out > have ? have / out : 1;
       }
     let top = 0;
     for (let j = jA; j <= jB; j++)
