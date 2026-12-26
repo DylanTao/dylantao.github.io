@@ -382,7 +382,7 @@ export function createWildlife(parent, config, services = {}) {
         cormorants.forEach((bird, i) => (bird.patch = rocks[i % Math.max(1, rocks.length)] || null));
         modelsReady = true;
         update(lastTime, lastPalette, { force: true });
-        services.onReady?.();
+        services.onReady?.(root);
       })
       .catch(() => {})
       .finally(() => decoder.dispose());

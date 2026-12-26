@@ -1,0 +1,322 @@
+{
+  "profile-base": {
+    "readyMs": 22531,
+    "walkMs": 1921,
+    "distance": 2.886,
+    "z": 31.552,
+    "draws": 3404,
+    "triangles": 4665968,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 5,
+      "dest": 349,
+      "walk": 3231,
+      "step": 5261,
+      "rest": 6890,
+      "end": 11626
+    },
+    "rafLongestMs": 844,
+    "rafLongestFrom": 828,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 94,
+      "p95FrameMs": 305,
+      "maximumFrameMs": 717,
+      "medianSubmitMs": 82,
+      "p95SubmitMs": 217,
+      "maximumSubmitMs": 626
+    },
+    "stageMs": {
+      "camera": {
+        "median": 0.0,
+        "max": 8
+      },
+      "actors": {
+        "median": 0.0,
+        "max": 7
+      },
+      "world": {
+        "median": 25.0,
+        "max": 121
+      },
+      "matrices": {
+        "median": 1.0,
+        "max": 4
+      },
+      "mirrors": {
+        "median": 13.0,
+        "max": 422
+      },
+      "beforeDraw": {
+        "median": 0.0,
+        "max": 1
+      },
+      "draw": {
+        "median": 50.0,
+        "max": 161
+      },
+      "end": {
+        "median": 0.0,
+        "max": 1
+      }
+    },
+    "glOver30Ms": [
+      [
+        1139,
+        "getProgramInfoLog",
+        283,
+        {
+          "mesh": "CaliforniaSeaLion_skin_1",
+          "material": "California sea lion coat",
+          "pass": 384
+        }
+      ],
+      [
+        4945,
+        "getProgramInfoLog",
+        61,
+        {
+          "mesh": "Mesh",
+          "material": "OutputShader",
+          "pass": 0
+        }
+      ],
+      [
+        6559,
+        "getProgramInfoLog",
+        34,
+        {
+          "mesh": "primary-native-collar-liner",
+          "material": "skin",
+          "pass": 1440
+        }
+      ]
+    ],
+    "inclusiveCpuSamples": {
+      "all": 7189,
+      "threeRender": 3901,
+      "wildlife": 1060,
+      "uniformCache": 527
+    }
+  },
+  "profile-warm": {
+    "readyMs": 23611,
+    "walkMs": 1749,
+    "distance": 2.916,
+    "z": 31.524,
+    "draws": 2823,
+    "triangles": 3705143,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 2,
+      "dest": 280,
+      "walk": 2789,
+      "step": 4545,
+      "rest": 5952,
+      "end": 10617
+    },
+    "rafLongestMs": 555,
+    "rafLongestFrom": 644,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 81,
+      "p95FrameMs": 278,
+      "maximumFrameMs": 394,
+      "medianSubmitMs": 69,
+      "p95SubmitMs": 213,
+      "maximumSubmitMs": 301
+    },
+    "stageMs": {
+      "camera": {
+        "median": 0.0,
+        "max": 29
+      },
+      "actors": {
+        "median": 0.0,
+        "max": 4
+      },
+      "world": {
+        "median": 23.0,
+        "max": 83
+      },
+      "matrices": {
+        "median": 1.0,
+        "max": 6
+      },
+      "mirrors": {
+        "median": 11.0,
+        "max": 131
+      },
+      "beforeDraw": {
+        "median": 0.0,
+        "max": 1
+      },
+      "draw": {
+        "median": 46.0,
+        "max": 184
+      },
+      "end": {
+        "median": 0.0,
+        "max": 1
+      }
+    },
+    "glOver30Ms": [
+      [
+        4225,
+        "getProgramInfoLog",
+        41,
+        {
+          "mesh": "Mesh",
+          "material": "OutputShader",
+          "pass": 0
+        }
+      ],
+      [
+        5731,
+        "getProgramInfoLog",
+        33,
+        {
+          "mesh": "primary-native-collar-liner",
+          "material": "skin",
+          "pass": 1440
+        }
+      ]
+    ],
+    "inclusiveCpuSamples": {
+      "all": 6536,
+      "threeRender": 3456,
+      "wildlife": 1022,
+      "uniformCache": 507
+    }
+  },
+  "base1": {
+    "readyMs": 26117,
+    "walkMs": 3048,
+    "distance": 2.986,
+    "z": 31.457,
+    "draws": 3396,
+    "triangles": 4658729,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 34,
+      "dest": 403,
+      "walk": 3784,
+      "step": 7012,
+      "rest": 8465,
+      "end": 13126
+    },
+    "rafLongestMs": 839,
+    "rafLongestFrom": 1348,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 96,
+      "p95FrameMs": 327,
+      "maximumFrameMs": 817,
+      "medianSubmitMs": 86,
+      "p95SubmitMs": 255,
+      "maximumSubmitMs": 781
+    }
+  },
+  "warm1": {
+    "readyMs": 26823,
+    "walkMs": 2231,
+    "distance": 2.99,
+    "z": 31.453,
+    "draws": 3394,
+    "triangles": 4651699,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 69,
+      "dest": 593,
+      "walk": 4137,
+      "step": 6523,
+      "rest": 7986,
+      "end": 12621
+    },
+    "rafLongestMs": 452,
+    "rafLongestFrom": 3405,
+    "controller": {
+      "samples": 115,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 102,
+      "p95FrameMs": 283,
+      "maximumFrameMs": 674,
+      "medianSubmitMs": 87,
+      "p95SubmitMs": 234,
+      "maximumSubmitMs": 441
+    }
+  },
+  "warm2": {
+    "readyMs": 25609,
+    "walkMs": 1967,
+    "distance": 2.846,
+    "z": 31.591,
+    "draws": 3405,
+    "triangles": 4663832,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 27,
+      "dest": 334,
+      "walk": 3948,
+      "step": 6120,
+      "rest": 7642,
+      "end": 12337
+    },
+    "rafLongestMs": 414,
+    "rafLongestFrom": 3010,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 85,
+      "p95FrameMs": 282,
+      "maximumFrameMs": 390,
+      "medianSubmitMs": 77,
+      "p95SubmitMs": 213,
+      "maximumSubmitMs": 339
+    }
+  },
+  "base2": {
+    "readyMs": 25756,
+    "walkMs": 2454,
+    "distance": 2.678,
+    "z": 31.75,
+    "draws": 3066,
+    "triangles": 3370578,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 4,
+      "dest": 312,
+      "walk": 4077,
+      "step": 6537,
+      "rest": 8289,
+      "end": 12920
+    },
+    "rafLongestMs": 892,
+    "rafLongestFrom": 864,
+    "controller": {
+      "samples": 101,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 152,
+      "p95FrameMs": 310,
+      "maximumFrameMs": 713,
+      "medianSubmitMs": 132,
+      "p95SubmitMs": 217,
+      "maximumSubmitMs": 637
+    }
+  }
+}

@@ -22,6 +22,7 @@ const tick = () => new Promise(setImmediate);
 
 test("one deferred wildlife request serves both the first frame and a waiting exterior visit", async () => {
   const scene = new THREE.Group();
+  let neighbours;
   let loads = 0,
     redraws = 0,
     retired = 0;
@@ -41,7 +42,8 @@ test("one deferred wildlife request serves both the first frame and a waiting ex
       },
     }),
     loadPerchSupport: async () => perches,
-    onReady: () => {
+    onReady: (root) => {
+      neighbours = root;
       redraws++;
     },
   };
@@ -55,6 +57,8 @@ test("one deferred wildlife request serves both the first frame and a waiting ex
   assert.equal(loads, 8);
   assert.ok(wildlife.ready);
   assert.equal(redraws, 1);
+  assert.equal(neighbours.parent, scene);
+  assert.ok(neighbours.getObjectByName("CaliforniaSeaLion_skin_1")?.isSkinnedMesh);
   assert.equal(retired, 1);
   assert.equal(wildlife.targets().length, 28);
   wildlife.dispose();

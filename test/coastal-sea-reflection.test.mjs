@@ -44,6 +44,56 @@ function fixture() {
   return { scene, camera, ocean, renderer, reflection, material, glass, frames };
 }
 
+test("preparing the first wildlife draw uses the actual mirror and skips synchronous compilers", () => {
+  const { scene, camera, renderer, reflection, frames } = fixture();
+  const animals = new THREE.Group();
+  scene.add(animals);
+  const saved = renderer.getRenderTarget(),
+    tone = renderer.toneMapping;
+  let parallel = false,
+    target,
+    view,
+    calls = 0;
+  renderer.extensions = { has: (name) => name === "KHR_parallel_shader_compile" && parallel };
+  renderer.compile = (root, mirror, lights) => {
+    calls++;
+    assert.equal(root, animals);
+    assert.equal(lights, scene);
+    assert.equal(renderer.toneMapping, THREE.NoToneMapping);
+    target = renderer.getRenderTarget();
+    assert.equal(target.texture.type, THREE.HalfFloatType);
+    view = mirror;
+  };
+  try {
+    reflection.prepare(animals);
+    assert.equal(calls, 0);
+    parallel = true;
+    reflection.prepare(animals);
+    assert.equal(calls, 1);
+    assert.equal(frames.length, 0);
+    assert.equal(renderer.getRenderTarget(), saved);
+    assert.equal(renderer.toneMapping, tone);
+    renderer.render = (world, mirror) => {
+      assert.equal(world, scene);
+      assert.equal(renderer.getRenderTarget(), target);
+      assert.equal(mirror, view);
+    };
+    reflection.update(camera, true, 10);
+    assert.equal(reflection.evidence().captures, 1);
+    renderer.compile = () => {
+      throw new Error("compiler failed");
+    };
+    assert.throws(() => reflection.prepare(animals), /compiler failed/);
+    assert.equal(renderer.getRenderTarget(), saved);
+    assert.equal(renderer.toneMapping, tone);
+    assert.equal(renderer.shadowMap.autoUpdate, true);
+    reflection.update(camera, true, 20);
+    assert.equal(reflection.evidence().reuses, 1);
+  } finally {
+    reflection.dispose();
+  }
+});
+
 test("late model invalidation suppresses its transmission on the next mirror draw and preserves main visibility", () => {
   const f = fixture(),
     first = f.glass("first");
