@@ -864,7 +864,7 @@
       if (controller) return Promise.resolve(controller);
       if (!loading) {
         const ticket = generation;
-        loading = import(new URL("home-scene/controller.mjs?v=walk-tide-20261225", homeScriptBase).href)
+        loading = import(new URL("home-scene/controller.mjs?v=rooms-return-20261225", homeScriptBase).href)
           .then((module) => {
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.

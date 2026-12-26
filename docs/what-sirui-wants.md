@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## What stayed good when the list got shorter? December 25
+
+> “Finish them one by one, from, like, easiest to hardest.”
+>
+> “Make sure we're not degrading quality as we move on to finish more things.”
+
+Start with a small change a visitor can notice or a question a measurement can settle. Keep a comparable view from before the change. Can someone still find the paper’s point, read the evidence and get to the next section just as easily? If the trial made the experience worse, keep the evidence and leave the working version in place.
+
 ## What changes when the cup moves? December 25
 
 > “There’s weird kind of lighting scene, the coffee mug, like refraction, while hovers on the 2D view.”

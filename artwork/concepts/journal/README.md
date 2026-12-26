@@ -139,6 +139,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [The first drop on the desk](../looks/2026-12-25-first-drop/README.md)                                | Compare the grid and texture work on the frame where the coffee lands.                                           |
 | Dec 25       | [A pencil line through the wave](../looks/2026-12-25-pencil-dive/README.md)                           | Follow the kelp down to eight metres in graphite by day and chalk after dark.                                    |
 | Dec 25       | [The first walk from the gate](../coastal-home/2026-12-25-first-step/README.md)                       | Count how often the browser revisits a shader and which objects a new piece of furniture prepares.               |
+| Dec 25       | [Where the next key lands](../looks/2026-12-25-rooms-contrast/README.md)                              | Follow the phone map, the camera’s return and a song that lost its performer.                                    |
 
 ## What to keep from a job, where it goes, how it is named
 

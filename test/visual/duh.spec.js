@@ -1847,14 +1847,20 @@ test("duh: a pat on the head is answered apart from a poke, and music brings an 
   await page.locator("[data-duh-poke]").click();
   await page.clock.runFor(100);
   expect((await evidence(page)).act).toBeNull();
-  // The music buttons sit below the stage; on a phone a click would first scroll the stage (and Duh's
-  // seat on it) away. The press is what is under test here, not the scroll.
-  await page.locator('[data-duh-music="paint"]').dispatchEvent("click");
-  await page.clock.runFor(1500);
+  // On a phone, reaching a song puts the floor above the viewport. The real
+  // button must bring the performer back and let the music start after the scroll.
+  const perform = async (name) => {
+    const button = page.locator(`[data-duh-music="${name}"]`);
+    if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) await button.tap();
+    else await button.click();
+  };
+  await perform("paint");
+  await page.clock.runFor(2300);
+  await expect(page.locator("[data-duh-studio-stage]")).toBeInViewport();
   const playing = await evidence(page);
   expect(playing.life.state).toBe("music");
   expect(playing.pose.prop).toBe("mandolin");
-  await page.locator('[data-duh-music=""]').dispatchEvent("click");
+  await perform("");
   await page.clock.runFor(300);
   expect((await evidence(page)).act).toBe("music-out");
   await page.clock.runFor(2500);

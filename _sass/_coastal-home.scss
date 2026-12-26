@@ -637,17 +637,6 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
     }
   }
 
-  @media (max-width: 620px) {
-    .home-world-map-levels {
-      display: block;
-    }
-    .home-world-map-level {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .home-world-map-level-name {
-      grid-column: 1 / -1;
-    }
-  }
   @media (max-width: 620px) and (max-height: 880px) {
     gap: 0.1rem;
   }
@@ -1011,12 +1000,28 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
     height: auto;
     overflow: visible;
     clip-path: none;
-    margin: 0.2rem 0 0.1rem;
+    margin: 0.25rem 0 0.375rem;
     color: var(--home-ink);
     font-size: var(--type-fine);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+  // On phones the same two rooms sit side by side in the card and full screen.
+  // Keep the next floor clear of the last room's keyboard outline.
+  @media (max-width: 620px) {
+    .home-world-map-levels {
+      --room-order: rows;
+
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+    }
+    .home-world-map-level {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .home-world-map-level-name {
+      grid-column: 1 / -1;
+    }
   }
   .home-world-map .home-world-map-cell {
     position: relative;

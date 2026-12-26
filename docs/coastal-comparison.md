@@ -12,6 +12,16 @@ The public list comes from the stops on the Rooms slider. Its pictures load only
 
 The console shows each build's main numbers and candidate-minus-main deltas. `comparison.json` keeps the homepage, manifest and compiled module receipt hashes, a per-file cold scene ledger and its digest, the actual GPU and browser, the published Rooms and lab look lists, and the PNG names and hashes. Each side saves the manifest the cold browser loaded. Hashes identify delivered content. The server or deployment receipt provides its source commit.
 
+## Independent review before keeping a graphics change
+
+For a change to a scene or its controls, give the same baseline, candidate, route, input sequence and target device to three separate reviewers. Ask for independent findings before sharing the others’ conclusions. For a small change, reuse the relevant captures and traces. Each reviewer should identify one way the change could fail and a check that would reveal it.
+
+- **Visual review.** Follow the action at actual size. Check silhouette, light, occlusion and reading order across the transition. Name the first frame or width where the action gets hard to follow.
+- **Visitor review.** Reach the same destination by pointer, keyboard and touch. Check the return trip, focus position and the controls a newcomer would use. Include the smallest supported layout.
+- **Rendering review.** Check the work the renderer did, the quality settings and the conditions behind the numbers. Compare like-for-like frames. Separate an idle timing run from a screenshot run.
+
+Record the three findings, the check that decided each and the change kept or rejected in the design journal. A missing device or an inconclusive measurement stays visible in the result. The [Rooms review](../artwork/concepts/looks/2026-12-25-rooms-contrast/README.md) shows how one panel led to an input correction and a wider set of samples.
+
 ## What the command measures
 
 - **Ready and bytes.** A cold browser context enters 3D using the homepage button and records click to the first composed ready frame. The `?cinematic=live` test switch keeps the normal loading sketch visible in automation. The ledger counts one copy of each successful scene response initiated by that point at that side's origin and base path. Sizes are the exact served bodies normalized to gzip level 6, without the source compiler credit. The 4 MiB reference is the same as the first-scene gate. This observed cohort does not cover the static gate's worst-case avatar, bedding and detail combinations. Aborted requests are listed separately.

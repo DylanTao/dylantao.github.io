@@ -208,9 +208,24 @@ function start() {
     } else if ("duhPat" in button.dataset) say(el.duhPat() ? "A pat on the head." : "A pat on the head (held still).");
     else if ("duhPoke" in button.dataset) say(`A poke: ${el.duhPoke()}.`);
     else if ("duhMusic" in button.dataset) {
-      if (button.dataset.duhMusic) place("music", () => el.duhMusic(button.dataset.duhMusic));
-      else el.duhMusic(null);
-      say(button.dataset.duhMusic ? `As if ${button.textContent} were playing (no sound here).` : "The music stops.");
+      const key = button.dataset.duhMusic;
+      say(key ? `As if ${button.textContent} were playing (no sound here).` : "The music stops.");
+      if (!key) {
+        el.duhMusic(null);
+        return;
+      }
+      // A phone may have scrolled the floor out of sight to reach the song.
+      // Leave the buttons in reach and let the scroll finish before placing Duh.
+      const ticket = invitation;
+      const play = () => {
+        if (ticket === invitation) place("music", () => el.duhMusic(key));
+      };
+      const seat = spot("music").y;
+      const top = Math.max(0, document.getElementById("navbar")?.getBoundingClientRect().bottom || 0);
+      if (seat < top + 64 || seat > window.innerHeight - 64) {
+        window.scrollBy({ top: seat - top - 80, behavior: "instant" });
+        requestAnimationFrame(() => requestAnimationFrame(play));
+      } else play();
     } else if (button.dataset.duhThrown)
       say(el.duhThrown(button.dataset.duhThrown) ? `duh keeps to the ${button.dataset.duhThrown}.` : "Once more and it learns.");
     else if ("duhPlace" in button.dataset) {

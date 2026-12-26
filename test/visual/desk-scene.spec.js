@@ -2763,6 +2763,16 @@ test("coastal home: every Rooms destination receives pointer input above followi
       // row, off the bottom of a full-screen phone) on the first opening in full screen. Two frames let
       // that handler run; a sheet that still covers or misplaces a row fails as before.
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      if (touch && id === "overview") {
+        const gaps = await places.locator(".home-world-map-level").evaluateAll((levels) =>
+          levels.slice(1).map((level) => {
+            const title = level.querySelector(".home-world-map-level-name");
+            return title.getBoundingClientRect().top - level.previousElementSibling.getBoundingClientRect().bottom;
+          })
+        );
+        expect(gaps.length).toBeGreaterThan(0);
+        expect(Math.min(...gaps), `${mode}: each floor clears the preceding focus ring`).toBeGreaterThanOrEqual(8);
+      }
       const button = places.locator(`[data-world-destination="${id}"]`);
       // The trusted click/tap below already waits for a stable target. Scroll
       // first without a second pair of driver RAF waits per destination, then
@@ -2871,11 +2881,17 @@ test("coastal home: public room navigation works in the embed and starts a safe 
     await expect(locator.locator("[data-map-occupied]")).toBeHidden();
     await study.focus();
     await study.press("ArrowUp");
-    const next = places.locator('[data-world-destination="supper-gallery"]');
+    const next = places.locator('[data-world-destination="bath-living"]');
     await expect(next).toBeFocused();
     await expect(next).toBeInViewport({ ratio: 0.99 });
     const header = await locator.boundingBox();
     expect((await next.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
+    await next.press("ArrowRight");
+    const garden = places.locator('[data-world-destination="tea-garden"]');
+    await expect(garden).toBeFocused();
+    await garden.press("ArrowLeft");
+    await next.press("ArrowDown");
+    await expect(study).toBeFocused();
   }
   // 44 px targets on touch; a mouse gets 36 px map cells, never under 24 px.
   const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
@@ -3024,11 +3040,19 @@ test("coastal home: full screen opens on the hour's shot of Sirui, and keeps a v
   expect(desk.currentRoom).toBe("study");
   await expect(status).toHaveText("At the desk");
   await capture(testInfo, "hour-shot-desk", await stage.screenshot());
-  // Leaving returns the card to its own framing of the same room.
+  // Return with motion on. This leg follows the card's orbit and has no named shot.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("[data-world-pause]")).toBeEnabled();
+  await page.clock.runFor(100);
   await page.locator("[data-world-exit]").click();
   await expect(stage).not.toHaveClass(/is-world-immersive/);
-  await page.clock.runFor(300);
+  await page.clock.runFor(100);
+  expect((await evidence(scene)).hourShot.moving).toBe(true);
+  await page.clock.runFor(2000);
   const card = await evidence(scene);
+  expect(card.hourShot.moving).toBe(false);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("[data-world-pause]")).toBeDisabled();
   expect(card.freeLook).toBeNull();
   expect(card.currentRoom).toBe("study");
   // A room of the visitor's choosing is kept in full screen; Back to Sirui then brings the shot.

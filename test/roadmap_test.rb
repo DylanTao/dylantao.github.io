@@ -219,6 +219,17 @@ class RoadmapTest < Minitest::Test
     items = roadmap["groups"].flat_map { |group| group["items"] }
     ids = items.map { |item| item["id"] }
     assert_equal ids.uniq, ids, "every counted task should have one row"
+    # An estimate stays with its task when that task closes. New work still needs a range.
+    effort = source.split(/^### Effort per item,.*$/, 2).last.split(/^## /, 2).first
+    estimates = effort.lines.grep(/^\| [^|]+\|\s*\d/).flat_map do |row|
+      _, tokens, duration, keys = Roadmap.cells(row)
+      assert_match(/\A\d+(?:\.\d+)?–\d+(?:\.\d+)?\z/, tokens)
+      assert_match(/hours?|day|week/, duration)
+      keys.split(/,\s*/)
+    end
+    assert_equal estimates.uniq, estimates, "give each task one estimate"
+    assert_empty estimates - ids, "estimate without a task"
+    assert_empty items.select { |item| item["remaining"] }.map { |item| item["id"] } - estimates, "remaining tasks without an estimate"
     assert_empty (1..47).map { |n| "F#{n}" } - ids
     items.select { |item| item["status"] == "backlog" }.each { |item| refute_empty item["detail"] }
     assert_equal ids.size, roadmap["filters"]["all"]

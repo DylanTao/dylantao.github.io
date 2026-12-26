@@ -7,6 +7,33 @@ const REASONS = {
   "data-world-ladder": "The library ladder is beside you: roll it along the shelves",
 };
 
+// The phone lays rooms out in pairs. Read the visible rows only on a key press,
+// so hidden rooms, uneven last rows and a change in orientation all count.
+function rowNeighbour(cells, from, direction) {
+  const origin = from.getBoundingClientRect();
+  const vertical = direction === "up" || direction === "down";
+  const sign = direction === "up" || direction === "left" ? -1 : 1;
+  let next = null,
+    distance = Infinity,
+    offset = Infinity;
+  for (const cell of cells) {
+    if (cell === from || cell.hidden || cell.disabled) continue;
+    const box = cell.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    const x = box.left - origin.left,
+      y = box.top - origin.top;
+    const ahead = sign * (vertical ? y : x);
+    const across = Math.abs(vertical ? x : y);
+    if (ahead < 1 || (!vertical && across >= 1)) continue;
+    if (ahead < distance || (ahead === distance && across < offset)) {
+      next = cell;
+      distance = ahead;
+      offset = across;
+    }
+  }
+  return next;
+}
+
 function bindPanelPlacement(ui, stage, listen) {
   const places = ui.querySelector("[data-world-places]");
   const lab = ui.querySelector("[data-world-lab]");
@@ -98,10 +125,14 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
       const from = event.target.closest?.("[data-world-destination]");
       if (!direction || !from || event.altKey || event.ctrlKey || event.metaKey) return;
       let next = from;
-      for (let guard = 0; guard < cells.length; guard++) {
-        const id = next.dataset[`map${direction[0].toUpperCase()}${direction.slice(1)}`];
-        next = id && cellOf.get(id);
-        if (!next || (!next.hidden && !next.disabled)) break;
+      if (getComputedStyle(from).getPropertyValue("--room-order").trim() === "rows") {
+        next = rowNeighbour(cells, from, direction);
+      } else {
+        for (let guard = 0; guard < cells.length; guard++) {
+          const id = next.dataset[`map${direction[0].toUpperCase()}${direction.slice(1)}`];
+          next = id && cellOf.get(id);
+          if (!next || (!next.hidden && !next.disabled)) break;
+        }
       }
       event.preventDefault();
       event.stopPropagation();

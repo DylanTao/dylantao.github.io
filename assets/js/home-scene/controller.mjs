@@ -120,7 +120,7 @@ import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { bindCliffLift } from "./cliff-lift.mjs";
-import { bindWorldMenu } from "./world-menu.mjs?v=rooms-20261224";
+import { bindWorldMenu } from "./world-menu.mjs?v=room-grid-20261225";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
 manifestUrl.searchParams.set("v", new URL(import.meta.url).searchParams.get("v") || "diffuse-20261103");
@@ -4214,7 +4214,8 @@ export function createCoastalHome(container, records, artifacts) {
     const t = Math.min(1, (performance.now() - shotMove.start) / shotMove.duration);
     // The screen can still be settling into its full size: aim for the shot of its present shape.
     const fresh = shotMove.shot && hourShotFor(routine, aspect);
-    if (fresh?.id === shotMove.shot.id && fresh.shape !== shotMove.shot.shape) {
+    // On the return to the card there is no named shot. The destination follows the orbit below.
+    if (fresh && fresh.id === shotMove.shot.id && fresh.shape !== shotMove.shot.shape) {
       shotMove.shot = fresh;
       shotMove.to = { eye: fresh.eye, target: fresh.target, fov: fresh.fov };
       hourShotEvidence.shape = fresh.shape;
