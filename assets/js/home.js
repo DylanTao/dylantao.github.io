@@ -857,32 +857,53 @@
         (!network.type || network.type === "wifi" || network.type === "ethernet")
       );
     };
-    if (!window.requestIdleCallback || homeControllerURL.origin !== location.origin) return;
-    const start = () =>
-      window.requestIdleCallback(() => {
+    if (!window.requestIdleCallback || !navigator.connection || homeControllerURL.origin !== location.origin) return;
+    const start = () => {
+      let ready = false,
+        pending = false,
+        attempted = false,
+        rules,
+        delay,
+        idle;
+      const cancel = () => {
+        clearTimeout(delay);
+        if (idle !== undefined) window.cancelIdleCallback(idle);
+        delay = idle = undefined;
+      };
+      const activate = () => {
+        pending = false;
         if (!eligible()) return;
+        ready = true;
         if (window.HTMLScriptElement?.supports?.("speculationrules")) {
           const publications = new URL("../../publications/", homeScriptBase);
-          const rules = document.createElement("script");
+          rules = document.createElement("script");
           rules.type = "speculationrules";
           rules.textContent = JSON.stringify({
             prefetch: [{ source: "document", where: { href_matches: publications.href }, eagerness: "moderate" }],
           });
           document.head.append(rules);
-          navigator.connection.addEventListener?.("change", () => {
-            if (!eligible()) rules.remove();
-          });
         }
-        if (!button || button.getAttribute("aria-pressed") !== "false") return;
-        let delay,
-          idle,
-          attempted = false;
-        const cancel = () => {
-          clearTimeout(delay);
-          if (idle !== undefined) window.cancelIdleCallback(idle);
-        };
+      };
+      // A return to this tab can restore the browser's rule, never a past hover.
+      const sync = () => {
+        if (!eligible()) {
+          ready = false;
+          cancel();
+          rules?.remove();
+          rules = undefined;
+        } else if (!ready && !pending) {
+          pending = true;
+          window.requestIdleCallback(activate);
+        }
+      };
+      document.addEventListener("visibilitychange", sync);
+      navigator.connection.addEventListener?.("change", sync);
+      window.addEventListener("offline", sync);
+      window.addEventListener("online", sync);
+      sync();
+      if (button && button.getAttribute("aria-pressed") === "false") {
         const approach = (event) => {
-          if (attempted || event.pointerType === "touch") return;
+          if (!ready || attempted || event.pointerType === "touch") return;
           cancel();
           delay = setTimeout(() => {
             idle = window.requestIdleCallback(() => {
@@ -900,7 +921,8 @@
         button.addEventListener("pointerenter", approach);
         button.addEventListener("focus", approach);
         for (const type of ["pointerleave", "blur", "click"]) button.addEventListener(type, cancel);
-      });
+      }
+    };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
   };

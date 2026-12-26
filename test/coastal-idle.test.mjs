@@ -22,6 +22,7 @@ function visit(overrides = {}) {
   const document = {
     readyState: "loading",
     visibilityState: overrides.hidden ? "hidden" : "visible",
+    addEventListener: (key, fn) => events.set(key, fn),
     head: { append: (node) => scripts.push(node) },
     createElement: () => ({
       remove() {
@@ -61,7 +62,7 @@ function visit(overrides = {}) {
     queued.clear();
     items.forEach((callback) => callback());
   };
-  return { document, state, connection, controller, fetches, scripts, fire, tick };
+  return { document, navigator: context.navigator, state, connection, controller, fetches, scripts, fire, tick };
 }
 
 test("only a deliberate approach after load and idle requests the versioned manifest", async () => {
@@ -140,12 +141,64 @@ test("keyboard intent can warm the manifest independently of speculation rules",
   assert.equal(v.fetches.length, 1);
 });
 
-test("a later metered connection retires the native link hint", () => {
-  const v = visit();
+test("link hints follow tab and network eligibility without replaying a cancelled approach", () => {
+  for (const transition of ["visibility", "connectivity", "metering"]) {
+    const v = visit();
+    const setEligible = (eligible) => {
+      if (transition === "visibility") {
+        v.document.visibilityState = eligible ? "visible" : "hidden";
+        v.fire("visibilitychange");
+      } else if (transition === "connectivity") {
+        v.navigator.onLine = eligible;
+        v.fire(eligible ? "online" : "offline");
+      } else {
+        v.connection.metered = !eligible;
+        v.fire("change");
+      }
+    };
+    v.fire("load");
+    v.tick();
+    assert.equal(v.scripts.length, 1);
+    for (const afterDelay of [false, true]) {
+      v.fire("pointerenter", { pointerType: "mouse" });
+      if (afterDelay) v.tick();
+      setEligible(false);
+      assert.equal(v.scripts.length, 0, transition);
+      setEligible(true);
+      setEligible(true);
+      assert.equal(v.scripts.length, 0, "the restored tab waits for idle");
+      v.tick();
+      v.tick();
+      assert.equal(v.scripts.length, 1, "only one rule after repeated notifications");
+      assert.deepEqual(v.fetches, [], "returning to a tab is not fresh intent");
+    }
+    v.fire("focus");
+    v.tick();
+    v.tick();
+    assert.equal(v.fetches.length, 1);
+    setEligible(false);
+    setEligible(true);
+    v.tick();
+    v.fire("focus");
+    v.tick();
+    v.tick();
+    assert.equal(v.fetches.length, 1, "a visit spends at most one manifest hint");
+  }
+});
+
+test("a background load can offer hints later, only if still eligible at idle", () => {
+  const v = visit({ hidden: true });
   v.fire("load");
   v.tick();
+  v.document.visibilityState = "visible";
+  v.fire("visibilitychange");
+  v.navigator.onLine = false;
+  v.fire("offline");
+  v.tick();
+  assert.deepEqual(v.scripts, []);
+  v.navigator.onLine = true;
+  v.fire("online");
+  v.tick();
   assert.equal(v.scripts.length, 1);
-  v.connection.metered = true;
-  v.fire("change");
-  assert.equal(v.scripts.length, 0);
+  assert.deepEqual(v.fetches, []);
 });
