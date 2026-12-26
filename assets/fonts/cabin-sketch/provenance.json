@@ -1,0 +1,27 @@
+{
+  "family": "Graphite Sketch",
+  "sourceFamily": "Cabin Sketch",
+  "authors": "Impallari Type (Pablo Impallari), The Cabin Project Authors",
+  "license": "SIL OFL 1.1",
+  "look": "pencil (Graphite noir)",
+  "role": "display headings, 20 px and up",
+  "weights": [400],
+  "style": "normal",
+  "conversion": "FontTools subset to the characters the site prints (Basic Latin, Latin-1, curly quotes, dashes, ellipsis, the arrows and minus the interface uses, five Latin Extended-A letters in names); layout features kern; hinting dropped; WOFF2",
+  "chosen": "2026-12-08, by Sirui (\"Use your picks\") from the director's specimen (tools/out/font-specimen/overview.png on the PC)",
+  "source": "https://github.com/google/fonts/tree/main/ofl/cabinsketch (fetched 2026-12-08 with Sirui's yes; tools/fonts-candidates/MANIFEST.md)",
+  "made": "2026-12-09 by tools/out/font-wiring/scripts/make_fonts.py",
+  "assets": [
+    {
+      "file": "GraphiteSketch.woff2",
+      "unicodeRange": "U+0020-0021, U+0026-0029, U+002B-003C, U+003E-003F, U+0041-005B, U+005D, U+0061-007A, U+00A0, U+00B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026",
+      "sourceFile": "CabinSketch-Regular.ttf",
+      "sourceSha256": "a6f989fcc910ca321e06cd6a20dbcab20f9e41bce084911432857cfe286355e7",
+      "sha256": "a892fc373342b87a12f61e2946a3dbbbca7da05979bec11f184d5534aa839e00",
+      "bytes": 42600,
+      "glyphs": 91
+    }
+  ],
+  "renamed": "Reserved Font Names \"Cabin\" and \"Cabin Sketch\" (see OFL.txt): this cut is a Modified Version, so its font name is \"Graphite Sketch\". The design is Cabin Sketch by Impallari Type; only the name inside the files differs.",
+  "coverage": "Core only. Less common characters fall back to the reading face."
+}

@@ -1,0 +1,25 @@
+{
+  "family": "B612 Mono",
+  "sourceFamily": "B612 Mono",
+  "authors": "Nicolas Chauveau, Thomas Paillot, Jonathan Favre-Lamarine, Jean-Luc Vinot (Intactile Design for Airbus); The B612 Project Authors",
+  "license": "SIL OFL 1.1",
+  "look": "thermal (Afterglow)",
+  "role": "labels and readouts",
+  "weights": [400],
+  "style": "normal",
+  "conversion": "FontTools subset to the characters the site prints (Basic Latin, Latin-1, curly quotes, dashes, ellipsis, the arrows and minus the interface uses, five Latin Extended-A letters in names); layout features kern; hinting kept; WOFF2",
+  "chosen": "2026-12-08, by Sirui (\"Use your picks\") from the director's specimen (tools/out/font-specimen/overview.png on the PC)",
+  "source": "https://github.com/google/fonts/tree/main/ofl/b612mono (fetched 2026-12-08 with Sirui's yes; tools/fonts-candidates/MANIFEST.md)",
+  "made": "2026-12-09 by tools/out/font-wiring/scripts/make_fonts.py",
+  "assets": [
+    {
+      "file": "B612Mono.woff2",
+      "unicodeRange": "U+0020-007E, U+00A0-00FF, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2190-2193, U+2197, U+2212",
+      "sourceFile": "B612Mono-Regular.ttf",
+      "sourceSha256": "b98cb96cc8a6206dae08c063d60902df7e6d40f86139ebdb97256704253c9c69",
+      "sha256": "1fd5d0bca82fb1f13ee7c5f9e6945aa429713d76a5545613fea08a93809cf500",
+      "bytes": 18464,
+      "glyphs": 207
+    }
+  ]
+}

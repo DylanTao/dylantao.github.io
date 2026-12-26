@@ -1,0 +1,25 @@
+{
+  "family": "Barlow Condensed",
+  "sourceFamily": "Barlow Condensed",
+  "authors": "Jeremy Tribby, The Barlow Project Authors",
+  "license": "SIL OFL 1.1",
+  "look": "cosmic (Halftone)",
+  "role": "display headings, 20 px and up",
+  "weights": [800],
+  "style": "italic",
+  "conversion": "FontTools subset to the characters the site prints (Basic Latin, Latin-1, curly quotes, dashes, ellipsis, the arrows and minus the interface uses, five Latin Extended-A letters in names); layout features kern, liga; hinting dropped; WOFF2",
+  "chosen": "2026-12-08, by Sirui (\"Use your picks\") from the director's specimen (tools/out/font-specimen/overview.png on the PC)",
+  "source": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed (fetched 2026-12-08 with Sirui's yes; tools/fonts-candidates/MANIFEST.md)",
+  "made": "2026-12-09 by tools/out/font-wiring/scripts/make_fonts.py",
+  "assets": [
+    {
+      "file": "BarlowCondensed-ExtraBoldItalic.woff2",
+      "unicodeRange": "U+0020-007E, U+00A0-00FF, U+011F, U+0131, U+0142, U+0159, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212",
+      "sourceFile": "BarlowCondensed-ExtraBoldItalic.ttf",
+      "sourceSha256": "331783dae9ec0c398f4d32c9fd5a56d4c602caa0c1628c2b9cbfe93f48eb68c9",
+      "sha256": "c2f542147a7b4f200b1aabf2debfdcbe2c8fdb57d3a89a9109beec989451815f",
+      "bytes": 12624,
+      "glyphs": 231
+    }
+  ]
+}

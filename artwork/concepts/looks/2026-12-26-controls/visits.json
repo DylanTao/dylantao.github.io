@@ -1,0 +1,222 @@
+{
+  "link-base": [
+    {
+      "fp": 556,
+      "fcp": 556,
+      "load": 1924,
+      "page": 720,
+      "prefetch": 0
+    },
+    {
+      "fp": 2256,
+      "fcp": 2256,
+      "load": 3049,
+      "page": 612,
+      "prefetch": 0
+    },
+    {
+      "fp": 528,
+      "fcp": 528,
+      "load": 1894,
+      "page": 694,
+      "prefetch": 0
+    },
+    {
+      "fp": 544,
+      "fcp": 544,
+      "load": 1960,
+      "page": 631,
+      "prefetch": 0
+    },
+    {
+      "fp": 552,
+      "fcp": 552,
+      "load": 2027,
+      "page": 689,
+      "prefetch": 0
+    },
+    {
+      "fp": 716,
+      "fcp": 716,
+      "load": 2045,
+      "page": 692,
+      "prefetch": 0
+    },
+    {
+      "fp": 532,
+      "fcp": 532,
+      "load": 1960,
+      "page": 698,
+      "prefetch": 0
+    },
+    {
+      "fp": 564,
+      "fcp": 564,
+      "load": 1955,
+      "page": 637,
+      "prefetch": 0
+    },
+    {
+      "fp": 504,
+      "fcp": 504,
+      "load": 1919,
+      "page": 606,
+      "prefetch": 0
+    },
+    {
+      "fp": 568,
+      "fcp": 568,
+      "load": 1993,
+      "page": 724,
+      "prefetch": 0
+    }
+  ],
+  "link-hint": [
+    {
+      "fp": 536,
+      "fcp": 536,
+      "load": 1913,
+      "page": 640,
+      "prefetch": 1
+    },
+    {
+      "fp": 532,
+      "fcp": 532,
+      "load": 1950,
+      "page": 590,
+      "prefetch": 1
+    },
+    {
+      "fp": 520,
+      "fcp": 520,
+      "load": 1935,
+      "page": 668,
+      "prefetch": 1
+    },
+    {
+      "fp": 564,
+      "fcp": 564,
+      "load": 1943,
+      "page": 625,
+      "prefetch": 1
+    },
+    {
+      "fp": 552,
+      "fcp": 552,
+      "load": 2063,
+      "page": 566,
+      "prefetch": 1
+    },
+    {
+      "fp": 496,
+      "fcp": 496,
+      "load": 1911,
+      "page": 644,
+      "prefetch": 1
+    },
+    {
+      "fp": 532,
+      "fcp": 532,
+      "load": 2004,
+      "page": 578,
+      "prefetch": 1
+    },
+    {
+      "fp": 552,
+      "fcp": 552,
+      "load": 1967,
+      "page": 613,
+      "prefetch": 1
+    },
+    {
+      "fp": 560,
+      "fcp": 560,
+      "load": 1968,
+      "page": 651,
+      "prefetch": 1
+    },
+    {
+      "fp": 544,
+      "fcp": 544,
+      "load": 1966,
+      "page": 645,
+      "prefetch": 1
+    }
+  ],
+  "open-base": [
+    {
+      "fp": 836,
+      "fcp": 836,
+      "load": 1948,
+      "ready": 20490,
+      "first": 18276,
+      "shell": 2232,
+      "manifest": 110
+    },
+    {
+      "fp": 744,
+      "fcp": 744,
+      "load": 2058,
+      "ready": 19862,
+      "first": 17726,
+      "shell": 2191,
+      "manifest": 140
+    },
+    {
+      "fp": 704,
+      "fcp": 704,
+      "load": 1908,
+      "ready": 19422,
+      "first": 17268,
+      "shell": 2193,
+      "manifest": 123
+    },
+    {
+      "fp": 704,
+      "fcp": 704,
+      "load": 1990,
+      "ready": 19783,
+      "first": 17647,
+      "shell": 2181,
+      "manifest": 125
+    }
+  ],
+  "open-hint": [
+    {
+      "fp": 696,
+      "fcp": 696,
+      "load": 1999,
+      "ready": 20035,
+      "first": 17817,
+      "shell": 2162,
+      "manifest": 1
+    },
+    {
+      "fp": 676,
+      "fcp": 676,
+      "load": 1992,
+      "ready": 19382,
+      "first": 17198,
+      "shell": 2127,
+      "manifest": 1
+    },
+    {
+      "fp": 724,
+      "fcp": 724,
+      "load": 1994,
+      "ready": 19974,
+      "first": 17814,
+      "shell": 2101,
+      "manifest": 1
+    },
+    {
+      "fp": 692,
+      "fcp": 692,
+      "load": 1932,
+      "ready": 20146,
+      "first": 18050,
+      "shell": 2040,
+      "manifest": 1
+    }
+  ]
+}

@@ -38,23 +38,27 @@ const absoluteMute = new URLSearchParams(location.search).get("sound") === "0";
 const svgNS = "http://www.w3.org/2000/svg";
 const reducedMotion = () => window.siteMotion?.paused || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// A pause at a detent and the final selection share the same work. Ask CSS for the
-// display face so its unicode-range selects the Latin subset. Other looks need no request.
-const displayFaces = new Map([
-  ["field-guide", "Newsreader"],
-  ["silkscreen", "Big Shoulders Display"],
+// A pause at a detent and the final selection share the same requests. Prepare
+// both title and label before the fade. CSS chooses the Latin subset for "Aa".
+const lookFaces = new Map([
+  ["field-guide", ['600 1em "Newsreader"']],
+  ["silkscreen", ['400 1em "Big Shoulders Display"']],
+  ["pencil", ['400 1em "Graphite Sketch"', '400 1em "Architects Daughter"']],
+  ["cosmic", ['italic 800 1em "Barlow Condensed"', '600 1em "Shantell Sans"']],
+  ["paint", ['600 1em "Fraunces"']],
+  ["thermal", ['400 1em "B612 Mono"']],
 ]);
 const prepared = new Map();
 export function prepareLook(id) {
-  const family = displayFaces.get(id);
-  if (!family || !document.fonts?.load) return Promise.resolve(id);
+  const fonts = lookFaces.get(id);
+  if (!fonts || !document.fonts?.load) return Promise.resolve(id);
   if (!prepared.has(id)) {
     const ready = Promise.resolve()
-      .then(() => document.fonts.load(`600 1em "${family}"`, "Aa"))
+      .then(() => Promise.all(fonts.map((font) => document.fonts.load(font, "Aa"))))
       .catch(() => [])
       .then((faces) => {
         // Missing CSS or an unavailable font leaves the fallback usable. Allow a later retry.
-        if (!faces.length) prepared.delete(id);
+        if (!faces.length || faces.some((group) => !group.length)) prepared.delete(id);
         return id;
       });
     prepared.set(id, ready);

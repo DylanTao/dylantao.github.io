@@ -1,0 +1,25 @@
+{
+  "family": "Shantell Sans",
+  "sourceFamily": "Shantell Sans",
+  "authors": "Shantell Martin, Arrow Type (Stephen Nixon), Anya Danilova",
+  "license": "SIL OFL 1.1",
+  "look": "cosmic (Halftone)",
+  "role": "labels and captions",
+  "weights": [600],
+  "style": "normal",
+  "conversion": "FontTools instanced at wght 600, BNCE 0, INFM 0, SPAC 0; subset to the characters the site prints (Basic Latin, Latin-1, curly quotes, dashes, ellipsis, the arrows and minus the interface uses, five Latin Extended-A letters in names); layout features kern, liga, calt; hinting dropped; WOFF2",
+  "chosen": "2026-12-08, by Sirui (\"Use your picks\") from the director's specimen (tools/out/font-specimen/overview.png on the PC)",
+  "source": "https://github.com/google/fonts/tree/main/ofl/shantellsans (fetched 2026-12-08 with Sirui's yes; tools/fonts-candidates/MANIFEST.md)",
+  "made": "2026-12-09 by tools/out/font-wiring/scripts/make_fonts.py",
+  "assets": [
+    {
+      "file": "ShantellSans.woff2",
+      "unicodeRange": "U+0020-007E, U+00A0-00FF, U+011F, U+0131, U+0142, U+0159, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2190-2193, U+2197, U+2212",
+      "sourceFile": "ShantellSans[BNCE,INFM,SPAC,wght].ttf",
+      "sourceSha256": "d98a7913853f78d71aa0b86daf66b5eddb5a3266c07bfd51ef70632b88c41084",
+      "sha256": "b4be1db9a61cb7825606940d24f03b84c21ab15e1635547d9b82b447b3b04c91",
+      "bytes": 28760,
+      "glyphs": 286
+    }
+  ]
+}

@@ -398,6 +398,78 @@ test("Style fonts: intent warms only the selected display face and a reversal ca
   expect(errors).toEqual([]);
 });
 
+test("Style fonts: paired headings and labels arrive together without moving the introduction", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  const requests = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (/\/fonts\/(cabin-sketch|architects-daughter|barlow-condensed|shantell-sans|fraunces|b612-mono)\//.test(url.pathname)) {
+      requests.push(url.pathname.split("/").pop());
+    }
+  });
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  const read = () =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+      const title = document.querySelector(".home-title");
+      const intro = document.querySelector(".home-lede");
+      const action = document.querySelector(".home-actions .home-btn");
+      const box = (el) => el.getBoundingClientRect();
+      return {
+        title: getComputedStyle(title).fontFamily.split(",")[0].replaceAll('"', ""),
+        label: getComputedStyle(action).fontFamily.split(",")[0].replaceAll('"', ""),
+        body: getComputedStyle(intro).fontFamily,
+        titleHeight: box(title).height,
+        offset: box(intro).top - box(title).top,
+        actionHeight: box(action).height,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  const original = await read();
+  expect(requests).toEqual([]);
+  const expected = [];
+  for (const [id, title, label, files] of [
+    ["cosmic", "Barlow Condensed", "Shantell Sans", ["BarlowCondensed-ExtraBoldItalic.woff2", "ShantellSans.woff2"]],
+    ["pencil", "Graphite Sketch", "Architects Daughter", ["GraphiteSketch.woff2", "ArchitectsDaughter.woff2"]],
+    ["paint", "Fraunces", original.label, ["Fraunces.woff2"]],
+    ["thermal", original.title, "B612 Mono", ["B612Mono.woff2"]],
+    ["realistic", original.title, original.label, []],
+  ]) {
+    await page.evaluate((value) => Promise.all([siteArt.prepareLook(value), siteArt.prepareLook(value)]), id);
+    expected.push(...files);
+    expect([...requests].sort(), id).toEqual([...expected].sort());
+    await page.evaluate((value) => siteArt.set(value), id);
+    const next = await read();
+    expect(next.title, id).toBe(title);
+    expect(next.label, id).toBe(label);
+    expect(next.body, id).toBe(original.body);
+    expect(Math.abs(next.titleHeight - original.titleHeight), id).toBeLessThan(2);
+    expect(Math.abs(next.offset - original.offset), id).toBeLessThan(2);
+    expect(next.actionHeight, id).toBeGreaterThanOrEqual(44);
+    expect(next.overflow, id).toBeLessThanOrEqual(1);
+    if (id === "cosmic") {
+      // The actions sit flush with both edges of the clipped column on phones.
+      const action = page.locator(".home-actions .home-btn-primary");
+      await page.keyboard.press("Tab");
+      await action.focus();
+      const ring = await action.evaluate((el) => {
+        const column = el.closest(".home-page");
+        const clip = getComputedStyle(column);
+        const ink = getComputedStyle(el);
+        const reach = parseFloat(ink.outlineWidth) + parseFloat(ink.outlineOffset);
+        const clearance = el.getBoundingClientRect().left - column.getBoundingClientRect().left;
+        const margin = clip.overflow === "clip" ? parseFloat(clip.overflowClipMargin) : 0;
+        return el.matches(":focus-visible") && parseFloat(ink.outlineWidth) > 0 && clearance + margin >= reach;
+      });
+      expect(ring, "the entire left edge of the keyboard outline fits").toBe(true);
+    }
+    expect([...requests].sort(), id).toEqual([...expected].sort());
+  }
+  expect(errors).toEqual([]);
+});
+
 test("Style fonts: an unavailable font can be retried and a hung load cannot hold the look past 400 ms", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440");
   const errors = collectRuntimeErrors(page);

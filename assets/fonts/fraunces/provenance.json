@@ -1,0 +1,25 @@
+{
+  "family": "Fraunces",
+  "sourceFamily": "Fraunces",
+  "authors": "Undercase Type (Phaedra Charles, Flavia Zimbardi), The Fraunces Project Authors",
+  "license": "SIL OFL 1.1",
+  "look": "paint (Brushwork)",
+  "role": "headings",
+  "weights": [600],
+  "style": "normal",
+  "conversion": "FontTools instanced at wght 600, SOFT 100, WONK 1, opsz 16-72; subset to the characters the site prints (Basic Latin, Latin-1, curly quotes, dashes, ellipsis, the arrows and minus the interface uses, five Latin Extended-A letters in names); layout features kern, liga; hinting dropped; WOFF2",
+  "chosen": "2026-12-08, by Sirui (\"Use your picks\") from the director's specimen (tools/out/font-specimen/overview.png on the PC)",
+  "source": "https://github.com/google/fonts/tree/main/ofl/fraunces (fetched 2026-12-08 with Sirui's yes; tools/fonts-candidates/MANIFEST.md)",
+  "made": "2026-12-09 by tools/out/font-wiring/scripts/make_fonts.py",
+  "assets": [
+    {
+      "file": "Fraunces.woff2",
+      "unicodeRange": "U+0020-007E, U+00A0-00FF, U+011F, U+0131, U+0142, U+0159, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212",
+      "sourceFile": "Fraunces[SOFT,WONK,opsz,wght].ttf",
+      "sourceSha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+      "sha256": "cef023809f9b92dc684cff7ffa40b26168c5c25979313f19e660d96efcb9e6b5",
+      "bytes": 27708,
+      "glyphs": 232
+    }
+  ]
+}

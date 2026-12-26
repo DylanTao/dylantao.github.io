@@ -1,0 +1,284 @@
+// The selected faces come from the December 8 specimens. The family folders contain
+// their individual licences, source hashes, subset coverage and variation settings.
+// Match Inter's line metrics. Scale stand-ins by the relative advances of the
+// home and guide titles and the short labels in the specimens.
+@use "sass:math";
+
+@mixin lettering(
+  $name,
+  $path,
+  $weight,
+  $scale,
+  $style: normal,
+  $range: (U+0020-007E, U+00A0-00FF, U+011F, U+0131, U+0142, U+0159, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212),
+  $fit: 1
+) {
+  @font-face {
+    font-family: $name;
+    src: url("../fonts/#{$path}.woff2") format("woff2");
+    font-weight: $weight;
+    font-style: $style;
+    font-display: swap;
+    unicode-range: $range;
+    size-adjust: math.percentage($fit);
+    ascent-override: math.div(96.88%, $fit);
+    descent-override: math.div(24.12%, $fit);
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: "#{$name} fallback";
+    @if $name == "B612 Mono" {
+      // Constant advances on both sides of the swap (0.65 em versus 0.60).
+      src: local("Courier New"), local("Liberation Mono");
+    } @else if $name == "Barlow Condensed" {
+      // The narrow title column can wrap twice before Inter arrives. Prefer
+      // a local cut with a measured 480 px advance for the 34 px guide title.
+      src:
+        local("Arial Bold Italic"),
+        local("Arial-BoldItalicMT"),
+        local("Liberation Sans Bold Italic"),
+        url("../fonts/inter/Inter-Latin.woff2") format("woff2");
+    } @else {
+      src: url("../fonts/inter/Inter-Latin.woff2") format("woff2");
+    }
+    font-weight: $weight;
+    font-style: $style;
+    font-display: swap;
+    unicode-range: $range;
+    size-adjust: math.percentage($scale);
+    ascent-override: math.div(96.88%, $scale);
+    descent-override: math.div(24.12%, $scale);
+    line-gap-override: 0%;
+  }
+}
+
+// The subset of Cabin Sketch carries its own name under the original OFL.
+@include lettering(
+  "Graphite Sketch",
+  "cabin-sketch/GraphiteSketch",
+  400,
+  1.0423,
+  normal,
+  (
+    U+0020-0021,
+    U+0026-0029,
+    U+002B-003C,
+    U+003E-003F,
+    U+0041-005B,
+    U+005D,
+    U+0061-007A,
+    U+00A0,
+    U+00B7,
+    U+2013-2014,
+    U+2018-2019,
+    U+201C-201D,
+    U+2022,
+    U+2026
+  )
+);
+// Its handwritten 1 resembles a capital I. Let Inter set all the digits in labels.
+@include lettering(
+  "Architects Daughter",
+  "architects-daughter/ArchitectsDaughter",
+  400,
+  1.0533,
+  normal,
+  (
+    U+0020-002F,
+    U+003A-007E,
+    U+00A0-00AC,
+    U+00AE-00FF,
+    U+011F,
+    U+0131,
+    U+0142,
+    U+0159,
+    U+0161,
+    U+2013-2014,
+    U+2018-2019,
+    U+201C-201D,
+    U+2022,
+    U+2026,
+    U+2212
+  ),
+  1.075
+);
+@include lettering("Barlow Condensed", "barlow-condensed/BarlowCondensed-ExtraBoldItalic", 800, 0.748, italic);
+@include lettering(
+  "Shantell Sans",
+  "shantell-sans/ShantellSans",
+  600,
+  1.073,
+  normal,
+  (
+    U+0020-007E,
+    U+00A0-00FF,
+    U+011F,
+    U+0131,
+    U+0142,
+    U+0159,
+    U+0161,
+    U+2013-2014,
+    U+2018-2019,
+    U+201C-201D,
+    U+2022,
+    U+2026,
+    U+2190-2193,
+    U+2197,
+    U+2212
+  )
+);
+@include lettering("Fraunces", "fraunces/Fraunces", 600, 0.985, $fit: 0.92);
+@include lettering(
+  "B612 Mono",
+  "b612-mono/B612Mono",
+  400,
+  1.0833,
+  normal,
+  (U+0020-007E, U+00A0-00FF, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2190-2193, U+2197, U+2212)
+);
+
+html[data-art-style="pencil"] {
+  --letter-title: "Graphite Sketch", "Graphite Sketch fallback", var(--font-ui);
+  --letter-title-weight: 400;
+  --letter-label: "Architects Daughter", "Architects Daughter fallback", var(--font-ui);
+}
+
+html[data-art-style="cosmic"] {
+  --letter-title: "Barlow Condensed", "Barlow Condensed fallback", var(--font-ui);
+  --letter-title-weight: 800;
+  --letter-title-style: italic;
+  --letter-label: "Shantell Sans", "Shantell Sans fallback", var(--font-ui);
+  --letter-label-weight: 600;
+}
+
+html[data-art-style="paint"] {
+  --letter-title: "Fraunces", "Fraunces fallback", var(--font-ui);
+  --letter-title-weight: 600;
+}
+
+html[data-art-style="thermal"] {
+  --letter-label: "B612 Mono", "B612 Mono fallback", monospace;
+}
+
+// Choose by role. The small headings inside charts, figures and cards stay in their
+// reading face. The two paper walkthroughs retain their own heading hierarchy.
+html:is([data-art-style="pencil"], [data-art-style="cosmic"], [data-art-style="paint"])
+  #main
+  :is(h1, .home-section-heading h2, .reading-flow > h2, .blog-post .reading-flow > h3):not(.paper-story *) {
+  font-family: var(--letter-title);
+  font-style: var(--letter-title-style, normal);
+  font-weight: var(--letter-title-weight);
+  letter-spacing: var(--title-spacing, normal);
+  font-synthesis: none;
+}
+
+// Keep paragraphs, long captions and menus in the reading face.
+html:is([data-art-style="pencil"], [data-art-style="cosmic"], [data-art-style="thermal"])
+  #main
+  :is(
+    .home-kicker,
+    .home-btn,
+    .home-news-item time,
+    .post-meta,
+    .post-filed-label,
+    .blog-section-label,
+    .blog-card-meta,
+    .project-card-meta,
+    .ai-section-label,
+    .scholar-lens-kicker
+  ):not(.paper-story *) {
+  font-family: var(--letter-label);
+  font-weight: var(--letter-label-weight, 400);
+  font-synthesis: none;
+  letter-spacing: var(--label-spacing, normal);
+}
+
+// Keep the lines of the condensed titles close to the Inter measure. Otherwise
+// the next paragraph jumps by a whole line as the visitor turns the slider.
+html[data-art-style="cosmic"] #main :is(.home-title, .blog-post h1.post-title) {
+  width: 83.5%;
+}
+html[data-art-style="pencil"] #main .blog-post h1.post-title {
+  --title-spacing: -0.019em;
+}
+html[data-art-style="pencil"] #main .home-kicker {
+  --label-spacing: 0.045em;
+}
+html[data-art-style="paint"] #main .blog-post h1.post-title {
+  --title-spacing: -0.015em;
+}
+html:is([data-art-style="cosmic"], [data-art-style="thermal"]) #main .home-kicker {
+  --label-spacing: -0.03em;
+}
+html[data-art-style="thermal"] #main .blog-post .post-meta {
+  --label-spacing: -0.03em;
+}
+// On the smallest phones the monospaced date crowds the reading time and topic.
+@media (max-width: 21rem) {
+  html[data-art-style="thermal"] #main .blog-post .post-meta {
+    --letter-label: var(--font-ui);
+    --label-spacing: normal;
+  }
+}
+
+// Use the same material as the style chooser on the three main actions. The
+// outline stays outside each edge. None of the press states resize a target.
+html[data-art-style="cosmic"] #main .home-actions .home-btn {
+  border: 1px solid var(--global-primary-color);
+  border-radius: 0.15rem;
+  box-shadow: 2px 2px var(--global-primary-color);
+  transition-timing-function: steps(2, end);
+  &:focus-visible {
+    outline: 2px solid var(--global-primary-color);
+    outline-offset: 4px;
+  }
+  &:active {
+    box-shadow: none;
+  }
+}
+
+html[data-art-style="paint"] #main .home-actions .home-btn {
+  border-radius: 0.65rem 0.25rem 0.8rem 0.3rem / 43% 31% 37% 23%;
+  box-shadow: none;
+  // Dry bristles run out at different lengths along the lower edge.
+  background-image:
+    linear-gradient(93deg, transparent 3%, currentColor 14% 75%, transparent 95%),
+    linear-gradient(87deg, transparent 8%, currentColor 31% 65%, transparent 99%);
+  background-repeat: no-repeat;
+  background-size:
+    96% 1px,
+    84% 1px;
+  background-position:
+    5% calc(100% - 2px),
+    85% 100%;
+  &:active {
+    background-position:
+      80% calc(100% - 2px),
+      0 100%;
+  }
+}
+
+html[data-art-style="thermal"] #main .home-actions .home-btn {
+  border-radius: 0.35rem;
+  border-color: color-mix(in srgb, var(--global-primary-color) 60%, transparent);
+  box-shadow: inset 0 0 0 2px var(--global-bg-color);
+  &:active {
+    box-shadow:
+      inset 0 0 0 2px var(--global-bg-color),
+      inset 0 0 8px 4px color-mix(in srgb, var(--global-primary-color) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-art-style="cosmic"]:not([data-motion="paused"]) #main .home-actions .home-btn:active {
+    transform: translate(2px, 2px);
+  }
+  html[data-art-style="thermal"]:not([data-motion="paused"]) #main .home-actions .home-btn {
+    transition:
+      box-shadow 1.8s cubic-bezier(0.09, 0.69, 0.23, 1),
+      transform var(--motion-standard);
+    &:active {
+      transition-duration: 50ms;
+    }
+  }
+}

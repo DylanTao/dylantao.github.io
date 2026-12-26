@@ -170,21 +170,21 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
 - **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
 
-## Typeface choices and candidates, December 12
+## Typeface choices, December 26
 
-He asked for a “distinct fitting font” for each look. The December 8 specimens on the PC include their licences. Silkscreen has shipped. Keep the reading size steady as the headings and labels change.
+On December 8 Sirui chose the faces from the specimens on the PC. [The comparison](../artwork/concepts/looks/2026-12-26-controls/README.md) shows the same home introduction and guide before and after each change. The names in the first column are the ones a visitor sees today.
 
-| Look          | What changes                                                                           | Candidates                                                                                               | Why                                                                              |
-| ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Photoreal     | Inter                                                                                  | Already in use                                                                                           | Reference size for the other looks                                               |
-| Halftone      | A heavy condensed italic for headings; a comic letterer's hand for labels and captions | Barlow Condensed ExtraBold Italic, Anton or Bangers for headings; Shantell Sans or Comic Neue for labels | Comic title lettering is tall, heavy and leaning; captions are lettered by hand  |
-| Field notes   | Old-style serif for headings                                                           | Newsreader, then Iowan Old Style and Georgia                                                             | Check the Mac and small capitals at phone size (F32)                             |
-| Silkscreen    | Tall, widely spaced capitals                                                           | Big Shoulders Display 400, shipped                                                                       | Keeps the open space between the letters in the posters                          |
-| Graphite noir | A drawn or chalked display face; an architect's lettering hand for labels              | Fredericka the Great or Cabin Sketch for headings; Architects Daughter for labels                        | Drawings are titled and dimensioned by hand; at night the same letters are chalk |
-| Brushwork     | A brushed or soft old-style face for headings                                          | Yuji Boku, Fraunces or Caveat Brush                                                                      | The letter should show the tool, as the picture does                             |
-| Afterglow     | A fixed-width instrument face for labels and numbers; headings stay plain              | B612 Mono or JetBrains Mono                                                                              | B612 was drawn for aircraft displays: it is what an instrument reads like        |
+| Look          | Headings                                | Short labels and controls                                             |
+| ------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| Photoreal     | Inter                                   | Inter                                                                 |
+| Cosmic cel    | Barlow Condensed ExtraBold Italic       | Shantell Sans, with a firm offset edge on the main actions            |
+| Field notes   | Newsreader                              | Site labels on a fine ruled sheet. The Mac comparison belongs to F32. |
+| Silkscreen    | Big Shoulders Display 400               | Spaced lettering and flat ink                                         |
+| Graphite noir | Cabin Sketch, subset as Graphite Sketch | Architects Daughter with digits in Inter, on ruled boxes              |
+| Brushwork     | Fraunces 600                            | Site labels, a dry stroke beneath the main actions                    |
+| Thermal print | Inter                                   | B612 Mono, with a thin bezel that cools after a press                 |
 
-How one is chosen: fetch the candidates into a folder on the PC, set the real home headline and a row of real labels in each, at the real sizes, on that look's paper by day and by night, and choose from the sheet. The chosen face is then cut down to the Latin characters the site uses, kept under about 60 KB a look, self-hosted beside Inter with its licence and a provenance file (`assets/fonts/`), fitted to the default's size and line height so nothing jumps when the look changes, and loaded only when its look is chosen.
+Use display lettering on the page title, section headings and guide subheadings. Reserve the label faces for short text such as a date, a section label or an action. Keep full captions and paragraphs in the reading face. The two paper walkthroughs keep their established typography. Each family lives under `assets/fonts/` with its OFL and provenance. The picker uses the same 150 ms pause for headings and labels, then waits at most 400 ms at selection. A missing file leaves the text readable.
 
 ## Changing from one look to another
 
@@ -225,4 +225,4 @@ He asked for "smoptth when tranisiton". The rules:
 2. Silkscreen in place of Field notes: answered on December 7 at 11:32 PM ("there's maybe now 7 themes"). It is a seventh look and Field notes stays.
 3. Which look a first-time visitor meets. Today it is Photoreal. If Silkscreen or Brushwork is "the one that is mine", it could be the first thing people see.
 4. Afterglow's page dark at every hour.
-5. He approved downloading the fonts on December 8. Keep the Silkscreen choice and compare specimens for the remaining looks.
+5. Typeface choices were settled on December 8 and checked on the site on December 26.

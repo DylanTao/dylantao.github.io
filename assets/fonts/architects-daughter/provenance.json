@@ -1,0 +1,25 @@
+{
+  "family": "Architects Daughter",
+  "sourceFamily": "Architects Daughter",
+  "authors": "Kimberly Geswein",
+  "license": "SIL OFL 1.1",
+  "look": "pencil (Graphite noir)",
+  "role": "labels and readouts; no digits (its 1 reads as I), so figures fall back to Inter",
+  "weights": [400],
+  "style": "normal",
+  "conversion": "FontTools subset to the characters the site prints (Basic Latin, Latin-1, curly quotes, dashes, ellipsis, the arrows and minus the interface uses, five Latin Extended-A letters in names); digits left out; layout features kern; hinting dropped; WOFF2",
+  "chosen": "2026-12-08, by Sirui (\"Use your picks\") from the director's specimen (tools/out/font-specimen/overview.png on the PC)",
+  "source": "https://github.com/google/fonts/tree/main/ofl/architectsdaughter (fetched 2026-12-08 with Sirui's yes; tools/fonts-candidates/MANIFEST.md)",
+  "made": "2026-12-09 by tools/out/font-wiring/scripts/make_fonts.py",
+  "assets": [
+    {
+      "file": "ArchitectsDaughter.woff2",
+      "unicodeRange": "U+0020-002F, U+003A-007E, U+00A0-00AC, U+00AE-00FF, U+011F, U+0131, U+0142, U+0159, U+0161, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212",
+      "sourceFile": "ArchitectsDaughter-Regular.ttf",
+      "sourceSha256": "6159718a08898e34bc1cb7354086141a5f9a70b73e54dbec27ead0d59a697359",
+      "sha256": "daaa41e6742de74ca4852f50e433b090beada783154ace69fc87a453c95ec8e4",
+      "bytes": 13548,
+      "glyphs": 203
+    }
+  ]
+}

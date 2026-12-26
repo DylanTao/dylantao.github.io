@@ -40,6 +40,19 @@
   padding-bottom: 0.75rem;
   color: var(--home-ink);
   overflow-x: clip;
+
+  // The first and last action sit flush with this column. Leave their focus
+  // rings and hard ink shadows visible without widening the scrollable page.
+  @supports (overflow-clip-margin: 8px) {
+    overflow: clip;
+    overflow-clip-margin: 8px;
+  }
+  @supports not (overflow-clip-margin: 8px) {
+    .home-actions .home-btn:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -5px;
+    }
+  }
 }
 
 .home-page *,

@@ -11,10 +11,25 @@ const port = Number(process.env.VISUAL_PORT || 4149);
 const host = "127.0.0.1";
 const base = "http://" + host + ":" + port;
 const origin = process.env.VISUAL_BASE_URL || "http://127.0.0.1:8080";
-const directory = path.resolve(".jekyll-cache/visual-qa/idle");
+const matched = process.env.IDLE_MATCHED === "1";
+const directory = path.resolve(".jekyll-cache/visual-qa", matched ? "idle-matched" : "idle");
 const read = (name) => fs.readFileSync(name, "utf8").replaceAll("\r\n", "\n");
-const control = execFileSync("git", ["show", "703933734:assets/js/home.js"], { encoding: "utf8" });
-const candidate = read("assets/js/home.js");
+let control, candidate;
+async function loadPair() {
+  if (!matched) {
+    control = execFileSync("git", ["show", "703933734:assets/js/home.js"], { encoding: "utf8" });
+    candidate = read("assets/js/home.js");
+    return;
+  }
+  // Match the current compiled homepage byte for byte, except for the hint guard.
+  // Keeping all the code in the control isolates the effect of turning hints on.
+  const response = await fetch(origin + "/assets/js/home.js");
+  assert(response.ok);
+  candidate = await response.text();
+  const guard = /if\(\s*!window\.requestIdleCallback\s*\|\|\s*!navigator\.connection\s*\|\|/g;
+  assert.equal(candidate.match(guard)?.length, 1, "Locate the idle hint guard again after minification changes");
+  control = candidate.replace(guard, (value) => value.replace("if(", "if(true||"));
+}
 const cache = new Map();
 let source, ledger;
 async function prepare(url, body) {
@@ -205,6 +220,7 @@ async function visit(name) {
 }
 (async () => {
   fs.mkdirSync(directory, { recursive: true });
+  await loadPair();
   server.listen(port, host);
   try {
     for (const name of process.argv.slice(2)) await visit(name);
