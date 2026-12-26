@@ -42,6 +42,48 @@ const shader = () => ({
   fragmentShader: "#include <common>\n#include <lights_physical_pars_fragment>\n#include <aomap_fragment>",
 });
 
+test("the cab light and both bounds travel in each receiving shader while the shaft lamps stay fixed", () => {
+  const house = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const id = "cliff-door-lantern";
+  const fixture = house.installationPoints.find((p) => p.id === id);
+  assert.equal(fixture.transport, false);
+  const lights = createLightInstallations(house);
+  const lamp = lights.points.find((p) => p.source === id);
+  const top = fixture.position[1];
+  const travel = house.cliffLift.stops.beach.height - house.cliffLift.stops.top.height;
+  const positions = () => lights.points.filter((p) => p !== lamp).map((p) => p.position.toArray());
+  const fixed = positions();
+  const materials = [];
+  try {
+    lights.update({ minute: 1012, daylight: 0.1, activity: "reading" });
+    const powers = lights.indirectPowers();
+    const receivers = ["speakeasy", "cliff-lift"].map((group) => {
+      const pack = lights.evidence().receiverPacks[group];
+      const index = pack.sources.slice(pack.lines).indexOf(id);
+      assert.ok(index >= 0);
+      const material = lights.bindMaterial(new THREE.MeshStandardMaterial(), group);
+      materials.push(material);
+      const compiled = shader();
+      material.onBeforeCompile(compiled, {});
+      return { slot: index * 3 + 1, uniforms: compiled.uniforms };
+    });
+    for (const offset of [travel / 2, travel, 0]) {
+      lights.setCliffLiftOffset(offset);
+      assert.equal(lamp.position.y, top + offset);
+      for (const { slot, uniforms } of receivers) {
+        assert.equal(uniforms.installPointPosition.value[slot], Math.fround(top + offset));
+        assert.equal(uniforms.installPointMin.value[slot], Math.fround(fixture.region.min[1] + offset));
+        assert.equal(uniforms.installPointMax.value[slot], Math.fround(fixture.region.max[1] + offset));
+      }
+      assert.deepEqual(positions(), fixed);
+      assert.deepEqual(lights.indirectPowers(), powers);
+    }
+  } finally {
+    for (const material of materials) material.dispose();
+    lights.dispose();
+  }
+});
+
 test("the settee lamp lights the tabletop through its opening and the sofa through its parchment", () => {
   const house = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
   const lamp = house.installationPoints.find((point) => point.id === "listening-banquette-lamp");

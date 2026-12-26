@@ -312,7 +312,7 @@ export function createCliffLift(plan, { paint = () => {}, requestFrame = () => {
 
 // The native exporter carries the owning part on each mesh node. Work in parent space, so
 // glTF's transforms and authored material batches survive both the vertical run and the gate slides.
-export function bindCliffLift(root, plan, requestFrame) {
+export function bindCliffLift(root, plan, requestFrame, setCliffLiftOffset) {
   if (!root || !plan) return null;
   root.updateWorldMatrix(true, true);
   const nodes = [];
@@ -343,9 +343,11 @@ export function bindCliffLift(root, plan, requestFrame) {
   const lift = createCliffLift(plan, {
     requestFrame,
     paint({ height, stop, door }) {
+      const offset = height - plan.stops.top.height;
+      setCliffLiftOffset?.(offset);
       for (const { object, part, rest, slideAxis, yAxis } of groups) {
         object.position.copy(rest);
-        if (part.startsWith("cab")) object.position.addScaledVector(yAxis, height - plan.stops.top.height);
+        if (part.startsWith("cab")) object.position.addScaledVector(yAxis, offset);
         if (LEAVES[part] === stop) object.position.addScaledVector(slideAxis, door * object.userData.cliffLiftSlide);
         object.updateMatrix();
         object.updateMatrixWorld(true);

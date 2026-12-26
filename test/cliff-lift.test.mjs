@@ -183,9 +183,20 @@ test("all native gate batches remain separate from the static walk field and mov
     parent.add(parts[part]);
   }
   const before = new Map(Object.entries(parts).map(([part, object]) => [part, object.getWorldPosition(new THREE.Vector3())]));
-  const lift = bindCliffLift(parent, plan);
+  let lampOffset;
+  const lift = bindCliffLift(parent, plan, undefined, (offset) => {
+    lampOffset = offset;
+  });
+  const checkLamp = () => near(lampOffset, parts.cab.getWorldPosition(new THREE.Vector3()).y - before.get("cab").y);
   assert.ok(lift);
   assert.equal(lift.gateObjects.length, 2);
+  checkLamp();
+  for (const progress of [0.5, 1, 0.25]) {
+    assert.ok(lift.stageFilm(progress));
+    checkLamp();
+  }
+  lift.releaseFilm();
+  near(lampOffset, 0);
   assert.ok(Object.values(parts).every((object) => object.userData.dynamic && walkKind(object, parent) === null));
   near(parts.topGate.getWorldPosition(new THREE.Vector3()).x - before.get("topGate").x, -0.54);
   near(parts.beachGate.getWorldPosition(new THREE.Vector3()).x - before.get("beachGate").x, 0);
@@ -194,7 +205,10 @@ test("all native gate batches remain separate from the static walk field and mov
   assert.ok(lift.requestRide(rider, stand));
   lift.detach();
   assert.equal(lift.boarded, false);
-  for (let frame = 0; frame < 205; frame++) lift.update(0.04);
+  for (let frame = 0; frame < 205; frame++) {
+    lift.update(0.04);
+    checkLamp();
+  }
   near(parts.cab.getWorldPosition(new THREE.Vector3()).y - before.get("cab").y, -6.451);
   near(parts.cabDoorBeach.getWorldPosition(new THREE.Vector3()).x - before.get("cabDoorBeach").x, 0.54);
   near(parts.topGate.getWorldPosition(new THREE.Vector3()).x - before.get("topGate").x, 0);
