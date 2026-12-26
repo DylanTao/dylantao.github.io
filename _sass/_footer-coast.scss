@@ -328,6 +328,27 @@ body:has(.coastal-page-footer) #back-to-top:not(.hidden) {
 html[data-art-style]:not([data-art-style="realistic"]) footer.coastal-page-footer .footer-coast__scene {
   mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
 }
+// These drawings leave the sky transparent. The waves themselves make room for
+// the letters. Keep the original halo on the photographic still and on context loss.
+html[data-art-style] footer.coastal-page-footer .footer-coast[data-state="ready"][data-plate] {
+  .footer-coast__scene {
+    mask-image: none;
+  }
+  ~ .container {
+    text-shadow: none;
+    &::before {
+      content: none;
+    }
+  }
+  &[data-plate="thermal"] ~ .container,
+  &[data-plate="paint"] ~ .container,
+  &[data-plate="cosmic"] ~ .container {
+    color: #fff3cd;
+  }
+  &[data-plate="silkscreen"] ~ .container {
+    color: var(--silk-paper);
+  }
+}
 .coastal-miniature {
   // Rise beside Connect's heading: the model's top meets the kicker (Sirui, 2026-10-24).
   margin: -3.5rem 0 0;

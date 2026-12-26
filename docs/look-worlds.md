@@ -69,6 +69,8 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Picture edge.** The 3D card dissolves into the page's own background at that hour over 30 px or more. No rim.
 - **The 3D home.** The open list is the December 6 walk-through in [todo.md](todo.md) (W1 to W18).
 
+The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/README.md) now draw all six alternatives to Photoreal from the same scene. Keep the sky transparent in the five new drawings. Give the footer credit an uninterrupted patch of water, and check it again at phone width when Back to top joins the line.
+
 ### 2. Halftone: ink, dots and colours off register
 
 - **Idea.** A printed comic that moves. He asked for it to be "more like Spider-Verse like", "expressive artistic style". What we take is the craft those films made famous, as their makers have described it in public (to be read again before any of it is quoted on the site): mid-tones carried by printed dots, darks by hatching, colour plates that sit slightly off register where a lens would blur, ink lines of varying weight, poses held on twos, and bold complementary colour. No character, frame or logo of any film is drawn.

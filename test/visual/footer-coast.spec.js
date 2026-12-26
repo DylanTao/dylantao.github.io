@@ -106,6 +106,40 @@ async function open(page, theme = "noon") {
   return host;
 }
 
+test("the coast changes plates in place and returns to the original lighting", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  const layers = [];
+  page.on("request", (request) => {
+    if (/footer-coast\/(plates|graphite)\.mjs/.test(request.url())) layers.push(request.url().split("?")[0]);
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const host = await open(page);
+  const scene = host.locator("canvas");
+  expect(layers).toEqual([]);
+  const first = await scene.screenshot();
+  const select = async (look) => {
+    await page.evaluate((id) => window.siteArt.set(id), look);
+    await expect.poll(async () => (await evidence(host)).drawing?.look || "realistic").toBe(look);
+  };
+  // The second choice wins even when the first import is still resolving.
+  await page.evaluate(() => {
+    window.siteArt.set("cosmic");
+  });
+  await select("silkscreen");
+  let last = first;
+  for (const look of ["silkscreen", "field-guide", "paint", "thermal", "cosmic", "pencil", "realistic"]) {
+    await select(look);
+    const frame = await scene.screenshot();
+    expect(screenshotMetrics(frame).luminanceVariance, look).toBeGreaterThan(80);
+    expect(screenshotDiffRatio(last, frame), look).toBeGreaterThan(0.06);
+    last = frame;
+  }
+  expect(new Set(layers).size).toBe(2);
+  expect(await host.getAttribute("data-plate")).toBeNull();
+  expect(await host.locator("canvas").count()).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 async function compareLoadingPreview(page, testInfo, { route = "/", selector = "footer [data-footer-coast]", theme = "noon", name }) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await preparePage(page, theme);

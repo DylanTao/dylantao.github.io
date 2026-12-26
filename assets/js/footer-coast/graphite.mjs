@@ -3,8 +3,8 @@ import { FullScreenQuad } from "../vendor/three-r164/postprocessing/Pass.js";
 
 // Graphite noir for the coast at the foot of the page and the small La Jolla beside Connect
 // (Sirui, December 7, 2026: "not applying a color filter should kind of more be something more
-// substantial ... a bit more moody and emo in like graph noir"). Loaded only when that look is
-// chosen (scene.mjs); Photoreal never fetches or compiles any of it.
+// substantial ... a bit more moody and emo in like graph noir"). The plates in plates.mjs
+// reuse these two targets. Photoreal never fetches or compiles any of it.
 //
 // The coast is drawn again, not filtered. Each frame the scene is drawn twice:
 //
@@ -292,6 +292,8 @@ const structureFragment = /* glsl */ `
 const objectId = (id) => ((Math.imul((id * 31 + 1) | 0, 2654435761) >>> 0) % 2047) + 1;
 
 export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
+  let plate = null;
+  const groups = new WeakMap();
   const beauty = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   const structure = new THREE.WebGLRenderTarget(1, 1, {
     type: THREE.HalfFloatType,
@@ -311,8 +313,16 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
   });
   structureMaterial.onBeforeRender = (_r, _s, _c, _g, object) => {
     const source = object.material;
-    structureMaterial.uniforms.uId.value =
-      seaMaterial && source === seaMaterial ? -1 : object.name === "SourceDepthRelief" ? -2 : objectId(object.id);
+    let id = objectId(object.id);
+    if (seaMaterial && source === seaMaterial) id = -1;
+    else if (object.name === "SourceDepthRelief") id = -2;
+    else if (plate) {
+      // A half float represents these integers exactly. Keep seven bits for the separate
+      // objects within each family, so two buildings drawn in the same ink still meet.
+      if (!groups.has(source)) groups.set(source, plate.group(source.name || object.name || ""));
+      id = groups.get(source) * 128 + (id % 127) + 1;
+    }
+    structureMaterial.uniforms.uId.value = id;
     structureMaterial.uniformsNeedUpdate = true;
   };
   const lamps = Array.from({ length: LAMPS }, () => new THREE.Vector4());
@@ -336,6 +346,8 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
       uRain: { value: 0 },
       uTone: { value: new THREE.Vector4(0.56, 0.95, 0.4, 0.82) },
       uKey: { value: new THREE.Vector3(0, 1, 0) },
+      uInk: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
+      uStored: { value: new THREE.Vector3() },
       uNightLine: { value: 0.2 },
       uQuiet: { value: new THREE.Vector4() },
     },
@@ -415,7 +427,25 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
 
   return {
     // `lamps`: up to four lights the night drawing is lit by, { x, y, z, power }.
-    set({ key = null, nightLine = 0.2, dark = 0, mist = [0, 40, 70], lamps: nextLamps = [], rain = 0, rainRadius = 90 } = {}) {
+    set({
+      key = null,
+      nightLine = 0.2,
+      dark = 0,
+      mist = [0, 40, 70],
+      lamps: nextLamps = [],
+      rain = 0,
+      rainRadius = 90,
+      plate: nextPlate = null,
+    } = {}) {
+      if (plate?.look !== nextPlate?.look) {
+        material.fragmentShader = nextPlate?.shader ?? fragmentShader;
+        material.name = nextPlate ? nextPlate.look + " coast" : "Graphite noir coast";
+        material.needsUpdate = true;
+        quietAge = Infinity;
+      }
+      plate = nextPlate;
+      if (plate) plate.inks.forEach((rgb, i) => u.uInk.value[i].fromArray(rgb));
+      if (plate?.stored) u.uStored.value.fromArray(plate.stored);
       if (key) u.uKey.value.fromArray(key).normalize();
       u.uDark.value = dark;
       u.uNightLine.value = nightLine;
@@ -465,7 +495,7 @@ export function createGraphite(renderer, scene, { seaMaterial = null } = {}) {
     },
     evidence() {
       return {
-        look: "pencil",
+        look: plate?.look ?? "pencil",
         dark: u.uDark.value,
         mist: u.uMist.value.x,
         rain: u.uRain.value,

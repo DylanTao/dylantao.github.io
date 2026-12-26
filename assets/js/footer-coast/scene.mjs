@@ -181,10 +181,13 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   const dropLight = new THREE.Color(),
     dropSky = new THREE.Color();
   const finish = createFinish(renderer, scene, camera, { transparentOutput: true });
-  // Graphite noir draws the coast itself (graphite.mjs), fetched the first time that look is
-  // chosen. Until it has arrived, and in every other look, the finish above draws as always.
+  // Drawn looks share one set of depth, surface and light targets. The page can change
+  // its mind during either import, so always resample the current choice when it resolves.
   let graphite = null,
     graphiteLoad = null,
+    plates = null,
+    platesLoad = null,
+    printed = false,
     noir = false,
     leaned = false;
   let model, manifest;
@@ -470,18 +473,34 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   function syncTheme() {
     const root = document.documentElement;
     const wantNoir = root.dataset.artStyle === "pencil";
-    if (wantNoir && !graphite && !graphiteLoad && !disposed) {
-      graphiteLoad = import("./graphite.mjs?v=graphite-coast-20261208")
+    const print = ["cosmic", "silkscreen", "field-guide", "paint", "thermal"].includes(root.dataset.artStyle);
+    if (print && !platesLoad && !disposed) {
+      platesLoad = import("./plates.mjs?v=press-20261225")
+        .then(({ coastPlate }) => {
+          if (disposed) return;
+          plates = coastPlate;
+          syncTheme();
+        })
+        .catch(() => {
+          platesLoad = null;
+        });
+    }
+    if ((wantNoir || print) && !graphite && !graphiteLoad && !disposed) {
+      graphiteLoad = import("./graphite.mjs?v=press-20261225")
         .then(({ createGraphite }) => {
           if (disposed) return;
           graphite = createGraphite(renderer, scene, { seaMaterial: water.material });
           syncTheme();
         })
         .catch(() => {
+          graphiteLoad = null;
           // The finish keeps drawing the coast as before.
         });
     }
     noir = wantNoir && Boolean(graphite);
+    printed = print && Boolean(graphite && plates);
+    if (printed) host.dataset.plate = root.dataset.artStyle;
+    else delete host.dataset.plate;
     const selected = root.dataset.themeMode || (root.dataset.theme === "dark" ? "evening" : "noon");
     const time = window.siteTime;
     let manual = false;
@@ -493,9 +512,8 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     // One clock: the minute the sun arc shows, chosen or the visitor's clock read as La Jolla's, lit
     // by La Jolla's sun. A theme chosen without the arc, and a page without it (the still renderer),
     // shows that theme's anchor look.
-    const preview = time?.preview;
-    if (preview != null) ({ look: theme, state: sunNow } = themeAtMinute(preview));
-    else if (time && !manual) ({ look: theme, state: sunNow } = themeAtMinute(minuteNow()));
+    const minute = time?.preview ?? (time && !manual ? minuteNow() : null);
+    if (minute != null) ({ look: theme, state: sunNow } = themeAtMinute(minute));
     else {
       theme = anchorLook(selected);
       sunNow = null;
@@ -588,7 +606,12 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     if (graphite) {
       const pageLight = pageColor.getHSL({}).l;
       const lit = [];
-      if (noir && theme.night > 0.35) {
+      if (printed) {
+        const fire = people?.fire?.();
+        if (fire) lit.push({ x: fire.x, y: fire.y + 0.19, z: fire.z, power: 1 });
+        if (lightOn) lit.push({ ...officePosition, power: 0.39 });
+        if (lamps && lampsOn > 0.01) for (const lamp of lamps.lights.slice(0, 2)) lit.push({ ...lamp, power: 0.22 * lampsOn });
+      } else if (noir && theme.night > 0.35) {
         const strength = clamp((theme.night - 0.35) / 0.45);
         // One street lamp: the pier's first, nearest the beach, and its pool.
         if (lamps) lit.push({ ...lamps.lights[0], power: strength, radius: 70 });
@@ -606,6 +629,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
       }
       const reach = cameraBase.distanceTo(target);
       graphite.set({
+        plate: printed ? plates(root.dataset.artStyle, root, selected, minute, sunNow?.day) : null,
         key: keyDir,
         // The small La Jolla has no street lamp: its chalk outline carries it at night.
         nightLine: miniature ? 0.36 : 0.2,
@@ -753,7 +777,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     }
     marine?.update(camera, elapsed);
     if (mounted) water.update(scene, camera, { size: renderer.getDrawingBufferSize(bufferSize), live: running });
-    if (noir) graphite.render(camera, elapsed);
+    if (noir || printed) graphite.render(camera, elapsed);
     else finish.render(camera, false);
     updatePlaceMarker();
     host.dataset.frames = String(++frameCount);
@@ -1093,7 +1117,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     splash: splash?.evidence() ?? null,
     sky: sky?.evidence() ?? null,
     marineLayer: marine?.evidence() ?? null,
-    drawing: noir ? graphite.evidence() : null,
+    drawing: noir || printed ? graphite.evidence() : null,
     sun: sunNow ? { altitude: +sunNow.altitude.toFixed(2), azimuth: +sunNow.azimuth.toFixed(1), rising: sunNow.rising } : null,
     resources: renderer.info.memory,
     framing: { width: cameraWidth, height: camera.top - camera.bottom, center: target.toArray() },
