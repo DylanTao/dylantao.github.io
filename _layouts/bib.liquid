@@ -68,6 +68,7 @@
           visitors see until they press play. Without JavaScript the GIF is a plain link.
         {% endcomment %}
         {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
+        {% assign preview_size = site.data.publication_preview_sizes[entry.preview] %}
         {% assign preview_ext = entry.preview | split: '.' | last | downcase %}
         {% if preview_ext == 'gif' %}
           {% assign poster_path = entry_path | replace: '.gif', '-poster.png' %}
@@ -77,6 +78,8 @@
               include figure.liquid
               loading="lazy"
               path=poster_path
+              width=preview_size.width
+              height=preview_size.height
               sizes="280px"
               class="preview z-depth-1 rounded"
               zoomable=true
@@ -103,19 +106,12 @@
           </div>
           <script type="module" src="{{ '/assets/js/preview-motion.mjs' | relative_url | bust_file_cache }}"></script>
         {% else %}
-          {% assign preview_width = null %}
-          {% assign preview_height = null %}
-          {% if shared_paper %}
-            {% assign preview_project = site.projects | where: 'url', publication_context_entry.related_project | first %}
-            {% assign preview_width = preview_project.og_image_width %}
-            {% assign preview_height = preview_project.og_image_height %}
-          {% endif %}
           {%
             include figure.liquid
             loading="lazy"
             path=entry_path
-            width=preview_width
-            height=preview_height
+            width=preview_size.width
+            height=preview_size.height
             sizes="280px"
             class="preview z-depth-1 rounded"
             zoomable=true

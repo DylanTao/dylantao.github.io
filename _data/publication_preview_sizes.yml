@@ -1,0 +1,7 @@
+# Intrinsic dimensions of the stills in assets/img/publication_preview.
+# GIF entries use the first-frame PNG poster displayed before playback.
+herding_cats_why_what.png: { width: 1376, height: 590 }
+hotspot.png: { width: 1373, height: 308 }
+designweaver.png: { width: 2294, height: 1298 }
+physion++.gif: { width: 600, height: 338 }
+physion.gif: { width: 1280, height: 646 }

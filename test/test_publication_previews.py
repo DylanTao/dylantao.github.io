@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import re
+import struct
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+
+import yaml
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +51,21 @@ class PublicationPreviewTests(unittest.TestCase):
         self.assertNotIn("alt=entry.preview", source)
         self.assertIn("Preview figure for", source)
         self.assertGreaterEqual(source.count("zoom_src=entry_path"), 2)
+
+    def test_listing_sizes_match_the_local_stills(self) -> None:
+        sizes = yaml.safe_load((REPO_ROOT / "_data" / "publication_preview_sizes.yml").read_text(encoding="utf-8"))
+        names = {name for name in preview_names() if "://" not in name}
+        self.assertEqual(set(sizes), names)
+        for name in names:
+            with self.subTest(name=name):
+                path = PREVIEW_DIR / name
+                if path.suffix.lower() == ".gif":
+                    path = path.with_name(f"{path.stem}-poster.png")
+                with path.open("rb") as image:
+                    header = image.read(24)
+                self.assertEqual(header[12:16], b"IHDR", f"expected a PNG preview for {name}")
+                width, height = struct.unpack(">II", header[16:24])
+                self.assertEqual(sizes[name], {"width": width, "height": height})
 
     def test_animated_previews_play_as_muted_looping_videos(self) -> None:
         source = BIB_LAYOUT.read_text(encoding="utf-8")
