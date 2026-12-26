@@ -12,7 +12,7 @@ import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } fro
 const LOOK_CODE = Object.freeze({
   paint: () => import("./paint-strokes.mjs"),
   watercolour: () => import("./watercolour-world.mjs"),
-  "field-guide": () => import("./field-guide.mjs"),
+  "field-guide": () => import("./field-guide.mjs?v=reef-20261225"),
   silkscreen: () => import("./silkscreen-world.mjs?v=lamplight-20261225"),
   pencil: () => import("./pencil-world.mjs?v=chalk-night-20261225"),
 });
@@ -1779,6 +1779,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printOver: { value: new THREE.Vector2() },
     printWorld: { value: new THREE.Matrix4() },
     printSea: { value: new THREE.Vector4(0, 0, 0, 0) },
+    printSubmerged: { value: false },
     printSeaShallow: { value: new THREE.Vector4() },
     printSeaDeep: { value: new THREE.Vector3() },
     printDay: { value: new THREE.Vector4(1, 0, -0.4, 0) },
@@ -1882,6 +1883,10 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     lastRead = null,
     dry = false;
 
+  // Below the displaced surface Field notes inks the lit reef directly. Keep
+  // the targets for resurfacing, but skip the extra scene draw while diving.
+  const drawingReef = () => look === "field-guide" && uniforms.printSubmerged.value && Boolean(lookCode[look]);
+
   // Sits straight after the beauty pass, whose target owns the scene's depth for the whole frame.
   // A look that draws from structure has the scene drawn once more here, with the camera exactly
   // as the beauty pass used it.
@@ -1890,7 +1895,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   tap.render = (renderer, _writeBuffer, readBuffer) => {
     lastRead = readBuffer;
     sceneDepth = readBuffer.depthTexture;
-    const wanted = pass.enabled && dials.structure > 0 && world && eye;
+    const wanted = pass.enabled && dials.structure > 0 && world && eye && !drawingReef();
     if (wanted) {
       structure ||= createStructure();
       structure.resize(readBuffer.width, readBuffer.height);
@@ -2070,7 +2075,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     const code = lookCode[look];
     if (uniforms.printStructure.value.x > 0.5 && look !== "paint" && LOOK_CODE[look] && !code) loadCode(look).catch(() => {});
     const paper =
-      uniforms.printStructure.value.x > 0.5 &&
+      (uniforms.printStructure.value.x > 0.5 || drawingReef()) &&
       {
         watercolour: () => code && (watercolour ||= code.createWatercolourWash(uniforms)),
         pencil: () => code && (pencil ||= code.createPencilDrawing(uniforms, pencilHearth)),
@@ -2377,6 +2382,8 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       seaLevel = sea;
       outdoors = Boolean(nextOutdoors);
       if (camera.matrixWorld) uniforms.printWorld.value.copy(camera.matrixWorld);
+      // Use the displaced surface and the same dry-land exclusions as the swimmer.
+      uniforms.printSubmerged.value = Boolean(camera.userData?.pacificSubmerged);
       // The sea is designed for a view with perspective that stands above it.
       uniforms.printSea.value.set(
         Number(sea) || 0,
@@ -2427,8 +2434,8 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // Per pixel of the last pass. The woodblock reads the frame 13 times and its depth 10.
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
-        // Field ink uses seven reads. Graphite also reads the lit side of a wave where the sheet meets the sea.
-        textureReads: structured ? ({ thermal: 23, pencil: 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40)) : 23,
+        // Field ink uses up to seven reads on land, five on a dive.
+        textureReads: drawingReef() ? 5 : structured ? ({ thermal: 23, pencil: 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40)) : 23,
         // The structure's two targets and its map from above; then the meter's.
         renderTargets: own ? 3 : structured ? 2 : 0,
         structure: structured ? structure.evidence() : null,
