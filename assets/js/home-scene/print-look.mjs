@@ -14,7 +14,7 @@ const LOOK_CODE = Object.freeze({
   watercolour: () => import("./watercolour-world.mjs"),
   "field-guide": () => import("./field-guide.mjs?v=reef-20261225"),
   silkscreen: () => import("./silkscreen-world.mjs?v=lamplight-20261225"),
-  pencil: () => import("./pencil-world.mjs?v=chalk-night-20261225"),
+  pencil: () => import("./pencil-world.mjs?v=pencil-tide-20261225"),
 });
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
@@ -1780,6 +1780,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printWorld: { value: new THREE.Matrix4() },
     printSea: { value: new THREE.Vector4(0, 0, 0, 0) },
     printSubmerged: { value: false },
+    printWave: { value: 0 },
     printSeaShallow: { value: new THREE.Vector4() },
     printSeaDeep: { value: new THREE.Vector3() },
     printDay: { value: new THREE.Vector4(1, 0, -0.4, 0) },
@@ -1883,9 +1884,10 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     lastRead = null,
     dry = false;
 
-  // Below the displaced surface Field notes inks the lit reef directly. Keep
-  // the targets for resurfacing, but skip the extra scene draw while diving.
-  const drawingReef = () => look === "field-guide" && uniforms.printSubmerged.value && Boolean(lookCode[look]);
+  // Field notes and Graphite noir draw the lit reef directly. Keep the targets
+  // for resurfacing, but skip the extra scene draw once the wave fills the eye.
+  const drawingReef = () =>
+    ((look === "field-guide" && uniforms.printSubmerged.value) || (look === "pencil" && uniforms.printWave.value === 1)) && Boolean(lookCode[look]);
 
   // Sits straight after the beauty pass, whose target owns the scene's depth for the whole frame.
   // A look that draws from structure has the scene drawn once more here, with the camera exactly
@@ -2384,6 +2386,14 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       if (camera.matrixWorld) uniforms.printWorld.value.copy(camera.matrixWorld);
       // Use the displaced surface and the same dry-land exclusions as the swimmer.
       uniforms.printSubmerged.value = Boolean(camera.userData?.pacificSubmerged);
+      // Graphite starts drawing the lit meniscus inside the 30 cm crossing band.
+      // A dry camera beneath the bed must not pick up a wave from overhead.
+      const depth = camera.userData?.pacificDepth;
+      uniforms.printWave.value = uniforms.printSubmerged.value
+        ? 1
+        : Number.isFinite(depth) && depth <= 0
+          ? THREE.MathUtils.smoothstep(depth, -0.25, -0.06)
+          : 0;
       // The sea is designed for a view with perspective that stands above it.
       uniforms.printSea.value.set(
         Number(sea) || 0,
@@ -2434,8 +2444,13 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // Per pixel of the last pass. The woodblock reads the frame 13 times and its depth 10.
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
-        // Field ink uses up to seven reads on land, five on a dive.
-        textureReads: drawingReef() ? 5 : structured ? ({ thermal: 23, pencil: 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40)) : 23,
+        // Both reef drawings use five taps. Each pencil stroke in the narrow
+        // transition band can read four more neighbours than on the open sea.
+        textureReads: drawingReef()
+          ? 5
+          : structured
+            ? ({ thermal: 23, pencil: uniforms.printWave.value > 0 ? 12 : 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40))
+            : 23,
         // The structure's two targets and its map from above; then the meter's.
         renderTargets: own ? 3 : structured ? 2 : 0,
         structure: structured ? structure.evidence() : null,
