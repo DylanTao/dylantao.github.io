@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const source = fs.readFileSync(new URL("../assets/js/home.js", import.meta.url), "utf8");
 const start = source.indexOf("  const homeControllerURL = ");
-const end = source.indexOf("  const createDeskCornerSceneController = ", start);
+const end = source.indexOf("  const portrait = ", start);
 assert.ok(start > 0 && end > start);
 
 function visit(overrides = {}) {
@@ -46,6 +46,7 @@ function visit(overrides = {}) {
     document,
     location,
     URL,
+    AbortController,
     homeScriptBase: new URL("assets/js/home.js", location).href,
     navigator: { onLine: !overrides.offline, connection },
     setTimeout: queue,
@@ -55,7 +56,11 @@ function visit(overrides = {}) {
       throw new Error("optional hint failed");
     },
   };
-  const controller = vm.runInNewContext(source.slice(start, end) + "\nofferHomeHints(button);homeControllerURL;", { ...context, button });
+  const container = { closest: () => ({ querySelector: () => ({}) }) };
+  const controller = vm.runInNewContext(
+    source.slice(start, end) + "\nofferHomeHints(button, createDeskCornerSceneController(container, [], []));homeControllerURL;",
+    { ...context, button, container }
+  );
   const fire = (key, detail = {}) => events.get(key)?.(detail);
   const tick = () => {
     const items = [...queued];

@@ -153,7 +153,7 @@ const TONE_EXPOSURE = { aces: 1, agx: 1.08, neutral: 1.24 };
 const canvasLabel = (roomCount) =>
   `Sirui’s coastal home. Drag or use arrow keys to look around; Shift-drag, right-drag or Shift+arrows move the view; plus and minus or Page Up and Page Down zoom, and zooming out past a room shows the whole house, then the coast. Home recentres the view. In the whole house, click a room or press 1 to ${Math.min(roomCount, 9)} to visit it. N visits a coastal neighbour, D discovers a record, Escape returns inside. F opens full screen; Escape leaves it. In full screen, V walks: W A S D or the arrow keys move, Shift runs, Page Up and Page Down look up and down, and dragging or a click to capture the mouse looks around; V again returns to orbiting.`;
 
-export function createCoastalHome(container, records, artifacts) {
+export function createCoastalHome(container, records, artifacts, opening = null) {
   const stage = container.closest("[data-home-artifact-stage]");
   const ui = stage.querySelector("[data-home-world-controls]");
   const cliffLiftButton = stage.querySelector("[data-world-cliff-lift]");
@@ -5561,6 +5561,17 @@ export function createCoastalHome(container, records, artifacts) {
     container.dispatchEvent(new CustomEvent("home-scene-unavailable", { bubbles: true }));
   }
 
+  // The index can outlast a short visit. Hold the transition to the much
+  // larger model requests until the visitor returns, or the page disposes.
+  let resumeOpening = null;
+  const waitForReturn = () =>
+    new Promise((resolve) => {
+      resumeOpening = () => {
+        resumeOpening = null;
+        resolve();
+      };
+    });
+
   async function initialize() {
     if (initPromise) return initPromise;
     initPromise = (async () => {
@@ -5578,9 +5589,18 @@ export function createCoastalHome(container, records, artifacts) {
         cleanup.push(() => loadingSketch?.dispose());
       }
       loadingStage("home", "Opening the little home.");
-      const response = await fetch(manifestUrl);
-      if (!response.ok) throw new Error("Scene manifest unavailable");
-      config = await response.json();
+      // Failed hints and standalone entry points still get the ordinary request.
+      config = await opening?.data;
+      opening = null;
+      if (!visible && !disposed) await waitForReturn();
+      if (disposed) return;
+      if (!config) {
+        const response = await fetch(manifestUrl);
+        if (!response.ok) throw new Error("Scene manifest unavailable");
+        config = await response.json();
+        if (!visible && !disposed) await waitForReturn();
+        if (disposed) return;
+      }
       printLook.setPencilHearth(config.furniture?.find((entry) => entry.id === "living-fireplace")?.position);
       poolVisit = config.infinityPool?.activity?.path ? createPoolActivity(config.infinityPool.activity) : null;
       // The arrival avatar is still chosen later, so seeded captures draw it at the same point.
@@ -6650,6 +6670,7 @@ export function createCoastalHome(container, records, artifacts) {
     actorCount: actor ? 1 : 0,
     frames,
     loading: {
+      waitingForReturn: Boolean(resumeOpening),
       coastPreview: coastPreview?.geometry.index.count / 3 || 0,
       stages: startupStages.map((stage) => ({ ...stage })),
       wholeHomeWarmup: wholeHomeWarmup && { ...wholeHomeWarmup },
@@ -6876,6 +6897,7 @@ export function createCoastalHome(container, records, artifacts) {
       ui.inert = !value;
       if (!value) fullscreen.exit();
       if (value) {
+        resumeOpening?.();
         try {
           await initialize();
           if (disposed) return;
@@ -6933,6 +6955,8 @@ export function createCoastalHome(container, records, artifacts) {
     },
     dispose() {
       disposed = true;
+      resumeOpening?.();
+      opening?.cancel();
       avatarTicket++;
       cancelFrame();
       clearInterval(clockTimer);

@@ -840,11 +840,11 @@
     };
   };
 
-  const homeControllerURL = new URL("home-scene/controller.mjs?v=bath-faces-20261226", homeScriptBase);
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=opening-index-20261226", homeScriptBase);
 
   // Follow intent only after load and an idle turn. The browser owns navigation hints.
   // A sustained interest in 3D fetches just its manifest. No module, model or canvas.
-  const offerHomeHints = (button) => {
+  const offerHomeHints = (button, scene) => {
     const eligible = () => {
       const network = navigator.connection;
       return (
@@ -889,6 +889,7 @@
         if (!eligible()) {
           ready = false;
           cancel();
+          scene.cancelPreload();
           rules?.remove();
           rules = undefined;
         } else if (!ready && !pending) {
@@ -909,12 +910,7 @@
             idle = window.requestIdleCallback(() => {
               if (attempted || !eligible() || button.getAttribute("aria-pressed") !== "false" || !button.matches(":hover,:focus-visible")) return;
               attempted = true;
-              // Match the controller's cache key. A failed hint must never block the normal request.
-              const manifest = new URL("../../models/home/manifest.json", homeControllerURL);
-              manifest.searchParams.set("v", homeControllerURL.searchParams.get("v"));
-              fetch(manifest, { priority: "low" })
-                .then((response) => response.arrayBuffer())
-                .catch(() => {});
+              scene.preload();
             });
           }, 200);
         };
@@ -931,9 +927,26 @@
   const createDeskCornerSceneController = (container, records, artifacts) => {
     let controller = null;
     let loading = null;
+    let opening = null;
     let generation = 0;
     const ui = container.closest("[data-home-artifact-stage]").querySelector("[data-home-world-controls]");
     const state = { visible: false, index: 0, spinning: false, dropped: [], callbacks: {} };
+    // The manifest can travel with the import. Only the mounted controller may
+    // start models, and only one opening can take this mutable configuration.
+    const requestManifest = (priority) => {
+      if (opening) return;
+      const url = new URL("../../models/home/manifest.json", homeControllerURL);
+      url.searchParams.set("v", homeControllerURL.searchParams.get("v"));
+      const abort = new AbortController();
+      const data = fetch(url, { priority, signal: abort.signal })
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null);
+      opening = { data, cancel: () => abort.abort() };
+    };
+    const cancelOpening = () => {
+      opening?.cancel();
+      opening = null;
+    };
     // Committed sun-arc changes move the home's routine; "Now" returns it to San Diego time.
     window.addEventListener("siteTimeChange", (event) => {
       if (!controller || !event.detail?.committed) return;
@@ -949,6 +962,7 @@
     };
     const get = () => {
       if (controller) return Promise.resolve(controller);
+      requestManifest("auto");
       if (!loading) {
         const ticket = generation;
         loading = import(homeControllerURL.href)
@@ -956,7 +970,8 @@
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.
             if (ticket !== generation || !state.visible) return null;
-            controller = module.createCoastalHome(container, records, artifacts);
+            controller = module.createCoastalHome(container, records, artifacts, opening);
+            opening = null;
             controller.setCallbacks(state.callbacks);
             controller.setActiveRecord(state.index);
             controller.setSpinning(state.spinning);
@@ -967,6 +982,7 @@
           })
           .catch(() => {
             if (ticket !== generation || !state.visible) return null;
+            cancelOpening();
             container.dataset.sceneState = "failed";
             container.dataset.loadingStage = "failed";
             container.removeAttribute("aria-busy");
@@ -981,7 +997,12 @@
       return loading;
     };
     return {
-      preload() {},
+      preload() {
+        if (!controller && !state.visible) requestManifest("low");
+      },
+      cancelPreload() {
+        if (!state.visible) cancelOpening();
+      },
       setVisible(value) {
         state.visible = value;
         if (controller) {
@@ -989,6 +1010,7 @@
           return;
         }
         setPendingVisibility(value);
+        if (!value) cancelOpening();
         if (value) {
           container.dataset.sceneState = "loading";
           container.dataset.loadingStage = "modules";
@@ -1023,6 +1045,7 @@
       dispose() {
         generation++;
         state.visible = false;
+        cancelOpening();
         controller?.dispose();
         controller = null;
         loading = null;
@@ -2257,7 +2280,10 @@
       deskScene.dispose();
       if (returnFocus) stage.querySelector('[data-home-desk-mode="3d"]')?.focus({ preventScroll: true });
     });
-    offerHomeHints(deskModeButtons.find((button) => button.dataset.homeDeskMode === "3d"));
+    offerHomeHints(
+      deskModeButtons.find((button) => button.dataset.homeDeskMode === "3d"),
+      deskScene
+    );
     // A project link can open the house directly without changing the default for later visits.
     setDeskMode(window.location.hash === "#home-3d" ? "3d" : initialDeskMode);
     window.addEventListener("hashchange", () => {

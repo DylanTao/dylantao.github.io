@@ -3,6 +3,9 @@
 // stages, programs linked before ready, long tasks and a few seconds of idle frame intervals.
 // Phone emulation runs on this host's GPU; WebKit on Windows compiles shaders serially through
 // Direct3D and is not a proxy for an iPhone (docs/performance-notes.md, October 24).
+// For a native HTTP cache comparison use Chromium without --avatar or OVERRIDES.
+// wallMs includes automation overhead. clickToReadyMs runs from the actual click
+// to the scene's ready attribute in the page. Neither clock measures presentation.
 //
 // PowerShell:
 //   node bin/measure_coastal_startup.cjs --url http://127.0.0.1:4170/ [--engine chromium|webkit]
@@ -82,6 +85,7 @@ async function instrument(context) {
       });
     }, fixedTime);
   await context.addInitScript(() => {
+    performance.setResourceTimingBufferSize(1200);
     const data = (window.__perf = { links: [], longTasks: [], raf: [] });
     for (const proto of [window.WebGL2RenderingContext?.prototype, window.WebGLRenderingContext?.prototype].filter(Boolean)) {
       const link = proto.linkProgram;
@@ -107,11 +111,23 @@ async function instrument(context) {
   });
 }
 
-async function routes(page) {
-  await page.route(/https:\/\/(?:plausible\.io|www\.google-analytics\.com|www\.googletagmanager\.com)\//, (route) =>
-    route.fulfill({ status: 200, body: "" })
-  );
-  for (const pair of (process.env.OVERRIDES || "").split(";").filter(Boolean)) {
+async function routes(page, context) {
+  // Even one Playwright route disables the HTTP cache for the whole page.
+  const overrides = (process.env.OVERRIDES || "").split(";").filter(Boolean);
+  if (engine === "chromium") {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.setBlockedURLs", {
+      urls: ["*://plausible.io/*", "*://www.google-analytics.com/*", "*://www.googletagmanager.com/*", "*://*:35729/livereload.js*"],
+    });
+    if (throttle > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+    if (!overrides.length && !pinnedAvatar) return "native";
+  } else {
+    await page.route(/https:\/\/(?:plausible\.io|www\.google-analytics\.com|www\.googletagmanager\.com)\//, (route) =>
+      route.fulfill({ status: 200, body: "" })
+    );
+  }
+  for (const pair of overrides) {
     const [name, file] = pair.split("=");
     const body = fs.readFileSync(file);
     await page.route(
@@ -130,17 +146,14 @@ async function routes(page) {
         contentType: "text/javascript; charset=utf-8",
       });
     });
+  return "routing";
 }
 
 async function loadOnce(context, { measureIdle }) {
   const page = context.pages()[0] || (await context.newPage());
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await routes(page);
-  if (engine === "chromium" && throttle > 1) {
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
-  }
+  const httpCache = await routes(page, context);
   const target = new URL(url);
   if (lab) target.searchParams.set("scene-lab", "1");
   const navStart = Date.now();
@@ -161,9 +174,26 @@ async function loadOnce(context, { measureIdle }) {
       cores: navigator.hardwareConcurrency,
     };
   });
-  const clickAt = await page.evaluate(() => performance.now());
+  const button = page.locator('[data-home-desk-mode="3d"]');
+  await button.evaluate((element) => {
+    const host = document.querySelector("[data-home-desk-scene]");
+    element.addEventListener(
+      "click",
+      () => {
+        const data = window.__perf;
+        data.clickAt = performance.now();
+        const observer = new MutationObserver(() => {
+          if (host.dataset.sceneState !== "ready") return;
+          data.readyAt = performance.now();
+          observer.disconnect();
+        });
+        observer.observe(host, { attributes: true, attributeFilter: ["data-scene-state"] });
+      },
+      { capture: true, once: true }
+    );
+  });
   const t0 = Date.now();
-  await page.locator('[data-home-desk-mode="3d"]').click();
+  await button.click();
   // A restored scroll position or a late font/layout change can leave the
   // selected scene outside the viewport. Its rendering intentionally sleeps.
   await page.locator("[data-home-desk-scene]").scrollIntoViewIfNeeded();
@@ -172,7 +202,22 @@ async function loadOnce(context, { measureIdle }) {
     polling: 250,
   });
   const wallMs = Date.now() - t0;
-  const readyAt = await page.evaluate(() => performance.now());
+  const { clickAt, readyAt, requests } = await page.evaluate(() => {
+    const { clickAt, readyAt } = window.__perf;
+    const requests = performance
+      .getEntriesByType("resource")
+      .filter((e) => /\/(controller\.mjs|manifest\.json|home-shell\.glb)(\?|$)/.test(e.name))
+      .map((e) => ({
+        path: new URL(e.name).pathname,
+        startMs: Math.round(e.startTime - clickAt),
+        endMs: Math.round(e.responseEnd - clickAt),
+        transferSize: e.transferSize,
+        encodedBodySize: e.encodedBodySize,
+      }));
+    return { clickAt, readyAt, requests };
+  });
+  if (!(readyAt >= clickAt)) throw new Error("Missing a 3D click or its ready transition");
+  const clickToReadyMs = Math.round(readyAt - clickAt);
   const evidence = await page.locator("[data-home-desk-scene]").evaluate((e) => {
     const s = e.getSceneEvidence();
     return {
@@ -216,7 +261,7 @@ async function loadOnce(context, { measureIdle }) {
     },
     { clickAt, readyAt }
   );
-  return { loadMs, wallMs, env, evidence, perf, idle, errors };
+  return { loadMs, wallMs, clickToReadyMs, httpCache, requests, env, evidence, perf, idle, errors };
 }
 
 (async () => {
@@ -226,7 +271,7 @@ async function loadOnce(context, { measureIdle }) {
   let phase = warm ? "prime" : "measure";
   try {
     if (warm) {
-      // Prime the HTTP and GPU program caches in one session, then measure a fresh session on them.
+      // Reopen the profile in a fresh session. Check httpCache and transfer sizes for actual reuse.
       active = await openContext(userDataDir);
       await instrument(active.context);
       result.prime = await loadOnce(active.context, { measureIdle: false });
@@ -287,6 +332,8 @@ async function loadOnce(context, { measureIdle }) {
   const summary = {
     label,
     firstFrameMs: Math.round(result.evidence?.loading?.firstFrameMilliseconds ?? NaN),
+    clickToReadyMs: result.clickToReadyMs,
+    httpCache: result.httpCache,
     wallMs: result.wallMs,
     stages,
     lightCache: result.evidence?.loading?.lightCache?.state,
@@ -294,7 +341,11 @@ async function loadOnce(context, { measureIdle }) {
     idle: result.idle && { p50: result.idle.p50, p95: result.idle.p95, frames: result.idle.frames },
     canvas: result.evidence?.canvas,
     env: result.env,
-    prime: result.prime && { firstFrameMs: Math.round(result.prime.evidence?.loading?.firstFrameMilliseconds ?? NaN), wallMs: result.prime.wallMs },
+    prime: result.prime && {
+      firstFrameMs: Math.round(result.prime.evidence?.loading?.firstFrameMilliseconds ?? NaN),
+      clickToReadyMs: result.prime.clickToReadyMs,
+      wallMs: result.prime.wallMs,
+    },
     errors: result.errors,
     failure: result.failure,
     cleanupWarning: result.cleanupWarning,

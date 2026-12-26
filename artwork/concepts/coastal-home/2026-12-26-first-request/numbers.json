@@ -1,0 +1,142 @@
+{
+  "opening": {
+    "base": [20081, 19280, 19532, 19232],
+    "ahead": [19944, 19170, 19259, 19129]
+  },
+  "home": {
+    "base": [2128, 2090, 2050, 2021],
+    "ahead": [2087, 2135, 2180, 2144]
+  },
+  "shell": {
+    "base": [2265, 2220, 2178, 2149],
+    "ahead": [2088, 2137, 2181, 2145]
+  },
+  "first": {
+    "base": [592, 640, 560, 548, 544, 584, 544, 564, 560, 656],
+    "ahead": [560, 548, 752, 560, 540, 640, 544, 552, 588, 664]
+  },
+  "load": {
+    "base": [1937, 1978, 1944, 1982, 1886, 2005, 1847, 2051, 1890, 1983],
+    "ahead": [2038, 2018, 1967, 1937, 1996, 1919, 1938, 1990, 2045, 1991]
+  },
+  "cached": [
+    {
+      "wallMs": 16256,
+      "clickToReadyMs": 16123,
+      "httpCache": "native",
+      "requests": [
+        {
+          "path": "/assets/models/home/manifest.json",
+          "startMs": 1,
+          "endMs": 18,
+          "transferSize": 77331,
+          "encodedBodySize": 77031
+        },
+        {
+          "path": "/assets/js/home-scene/controller.mjs",
+          "startMs": 1,
+          "endMs": 10,
+          "transferSize": 93952,
+          "encodedBodySize": 93652
+        },
+        {
+          "path": "/assets/models/home/home-shell.glb",
+          "startMs": 410,
+          "endMs": 526,
+          "transferSize": 814344,
+          "encodedBodySize": 814044
+        }
+      ]
+    },
+    {
+      "wallMs": 8801,
+      "clickToReadyMs": 8640,
+      "httpCache": "native",
+      "requests": [
+        {
+          "path": "/assets/models/home/manifest.json",
+          "startMs": 1,
+          "endMs": 3,
+          "transferSize": 0,
+          "encodedBodySize": 77031
+        },
+        {
+          "path": "/assets/js/home-scene/controller.mjs",
+          "startMs": 1,
+          "endMs": 3,
+          "transferSize": 0,
+          "encodedBodySize": 93652
+        },
+        {
+          "path": "/assets/models/home/home-shell.glb",
+          "startMs": 134,
+          "endMs": 144,
+          "transferSize": 0,
+          "encodedBodySize": 814044
+        }
+      ]
+    }
+  ],
+  "hover": [
+    [
+      {
+        "url": "/assets/models/home/manifest.json",
+        "start": -718,
+        "end": -589,
+        "duration": 129,
+        "transferred": 77331,
+        "body": 77031
+      },
+      {
+        "url": "/assets/js/home-scene/controller.mjs",
+        "start": 1,
+        "end": 142,
+        "duration": 142,
+        "transferred": 93877,
+        "body": 93577
+      },
+      {
+        "url": "/assets/models/home/manifest.json",
+        "start": 2093,
+        "end": 2094,
+        "duration": 1,
+        "transferred": 0,
+        "body": 77031
+      },
+      {
+        "url": "/assets/models/home/home-shell.glb",
+        "start": 2117,
+        "end": 3819,
+        "duration": 1701,
+        "transferred": 814344,
+        "body": 814044
+      }
+    ],
+    [
+      {
+        "url": "/assets/models/home/manifest.json",
+        "start": -735,
+        "end": -602,
+        "duration": 133,
+        "transferred": 77331,
+        "body": 77031
+      },
+      {
+        "url": "/assets/js/home-scene/controller.mjs",
+        "start": 1,
+        "end": 148,
+        "duration": 148,
+        "transferred": 93952,
+        "body": 93652
+      },
+      {
+        "url": "/assets/models/home/home-shell.glb",
+        "start": 2055,
+        "end": 3754,
+        "duration": 1698,
+        "transferred": 814344,
+        "body": 814044
+      }
+    ]
+  ]
+}

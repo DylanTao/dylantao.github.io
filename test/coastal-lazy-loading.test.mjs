@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const source = fs.readFileSync(new URL("../assets/js/home.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const start = source.indexOf("  const createDeskCornerSceneController = ");
+const start = source.indexOf("  const homeControllerURL = ");
 const end = source.indexOf("\n  const portrait = ", start);
 assert.ok(start >= 0 && end > start, "exercise the real lazy scene controller");
 const importExpression = /import\(homeControllerURL\.href\)/g;
@@ -25,6 +25,7 @@ function deferred() {
 // boundaries. No WebGL, renderer, browser, fake RAF or readiness timing is used.
 function probe() {
   const requests = [];
+  const manifests = [];
   const instances = [];
   const events = [];
   const listeners = new Map();
@@ -53,6 +54,15 @@ function probe() {
   };
   const create = vm.runInNewContext(`${factorySource}\ncreateDeskCornerSceneController;`, {
     window,
+    URL,
+    AbortController,
+    homeScriptBase: "https://example.org/al-folio/assets/js/home.js",
+    fetch(url, { signal, priority }) {
+      const request = deferred();
+      manifests.push({ ...request, url, signal, priority });
+      signal.addEventListener("abort", () => request.reject(signal.reason));
+      return request.promise;
+    },
     loadModule() {
       const request = deferred();
       requests.push(request);
@@ -68,7 +78,7 @@ function probe() {
     artifacts = [{ id: "paper" }];
   const scene = create(container, records, artifacts);
   const module = {
-    createCoastalHome(actualContainer, actualRecords, actualArtifacts) {
+    createCoastalHome(actualContainer, actualRecords, actualArtifacts, opening) {
       assert.equal(actualContainer, container);
       assert.equal(actualRecords, records);
       assert.equal(actualArtifacts, artifacts);
@@ -86,11 +96,11 @@ function probe() {
           "dispose",
         ].map((name) => [name, (...args) => calls.push({ name, args })])
       );
-      instances.push({ instance, calls });
+      instances.push({ instance, calls, opening });
       return instance;
     },
   };
-  return { scene, container, status, view, ui, attributes, classes, requests, instances, events, module, window, listeners };
+  return { scene, container, status, view, ui, attributes, classes, requests, manifests, instances, events, module, window, listeners };
 }
 
 test("sun-arc previews survive loading and committed changes retain the Now recovery", async () => {
@@ -117,13 +127,51 @@ test("sun-arc previews survive loading and committed changes retain the Now reco
 
 test("2D and state updates do not request scene code", () => {
   const p = probe();
-  p.scene.preload();
   p.scene.setActiveRecord(3);
   p.scene.setSpinning(true);
   p.scene.setDroppedRecords([0]);
   p.scene.setVisible(false);
   assert.equal(p.requests.length, 0);
+  assert.equal(p.manifests.length, 0);
   assert.equal(p.instances.length, 0);
+});
+
+test("a pending or completed hint belongs to exactly one opening", async () => {
+  for (const early of [true, false]) {
+    const p = probe();
+    p.scene.preload();
+    assert.equal(p.requests.length, 0);
+    assert.equal(p.manifests.length, 1);
+    assert.equal(p.manifests[0].priority, "low");
+    assert.equal(p.manifests[0].url.pathname, "/al-folio/assets/models/home/manifest.json");
+    const reply = () => p.manifests[0].resolve({ ok: true, json: async () => ({ shell: "one.glb" }) });
+    if (early) reply();
+    await settle();
+    p.scene.setVisible(true);
+    p.scene.cancelPreload();
+    assert.equal(p.manifests[0].signal.aborted, false);
+    p.requests[0].resolve(p.module);
+    await settle();
+    if (!early) reply();
+    assert.equal((await p.instances[0].opening.data).shell, "one.glb");
+    assert.equal(p.manifests.length, 1);
+    p.scene.dispose();
+    p.scene.setVisible(true);
+    assert.equal(p.manifests.length, 2);
+    p.scene.dispose();
+  }
+});
+
+test("only an unclaimed hint is cancelled on loss of eligibility", async () => {
+  const p = probe();
+  p.scene.preload();
+  p.scene.cancelPreload();
+  assert.equal(p.manifests[0].signal.aborted, true);
+  p.scene.setVisible(true);
+  assert.equal(p.manifests.length, 2);
+  p.requests[0].reject(new Error("unavailable module"));
+  await settle();
+  assert.equal(p.manifests[1].signal.aborted, true);
 });
 
 test("module loading immediately exposes truthful, non-animated feedback and keeps ready controls disabled", () => {
@@ -170,9 +218,14 @@ test("rapid 3D/2D/3D entry shares the pending import and replays latest album st
   p.scene.setCallbacks(callbacks);
   p.scene.setVisible(true);
   assert.equal(p.requests.length, 1);
+  assert.equal(p.manifests.length, 2);
+  assert.equal(p.manifests[0].signal.aborted, true);
+  assert.equal(p.manifests[1].signal.aborted, false);
+  p.manifests[1].resolve({ ok: true, json: async () => ({ shell: "latest.glb" }) });
   p.requests[0].resolve(p.module);
   await settle();
   assert.equal(p.instances.length, 1);
+  assert.equal((await p.instances[0].opening.data).shell, "latest.glb");
   const calls = p.instances[0].calls;
   assert.equal(calls.find((call) => call.name === "setCallbacks").args[0], callbacks);
   assert.equal(calls.find((call) => call.name === "setActiveRecord").args[0], 2);

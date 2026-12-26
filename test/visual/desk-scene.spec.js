@@ -1035,7 +1035,9 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
   let heldModuleRequests = 0;
   const gate = new Promise((resolve) => (releaseModule = resolve));
   const modelRequests = [];
+  const manifests = [];
   page.on("request", (request) => {
+    if (/\/assets\/models\/home\/manifest\.json(?:\?|$)/.test(request.url())) manifests.push(request.url());
     if (/\/assets\/models\/home\/.*\.glb(?:\?|$)/.test(request.url())) modelRequests.push(request.url());
   });
   await page.route(/\/home-scene\/controller\.mjs(?:\?.*)?$/, async (route) => {
@@ -1046,10 +1048,17 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
   });
   try {
     await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
+    expect(manifests).toEqual([]);
     await page.locator('[data-home-desk-mode="3d"]').click();
     const scene = page.locator("[data-home-desk-scene]");
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveAttribute("data-loading-stage", "modules");
+    await expect.poll(() => manifests.length).toBe(1);
+    await expect.poll(() => heldModuleRequests).toBe(1);
+    const version = new URL(heldModuleUrl).searchParams.get("v");
+    expect(version).toBeTruthy();
+    expect(new URL(manifests[0]).searchParams.get("v")).toBe(version);
+    expect(modelRequests).toEqual([]);
     await expect(scene).toHaveAttribute("aria-busy", "true");
     await expect(page.locator("[data-world-status]")).toBeVisible();
     await expect(page.locator("[data-world-status]")).toHaveText("Opening the 3D scene.");
@@ -1073,6 +1082,10 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
     const ready = await evidence(scene);
+    // Playwright routing disables HTTP caching. Each activation gets one index,
+    // even when the import and the controller both see the same opening.
+    expect(manifests).toEqual([manifests[0], manifests[0]]);
+    expect(modelRequests.filter((url) => /\/home-shell\.glb(?:\?|$)/.test(url))).toHaveLength(1);
     expect(ready.actorCount).toBe(1);
     expect(ready.roomCount).toBe(homeManifest().rooms.length);
     expect(ready.frames).toBeGreaterThan(0);
@@ -1087,11 +1100,61 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
   }
 });
 
+test("coastal loading: returning to 2D during the index request holds all models until re-entry", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2026-10-02T13:20:00-07:00"));
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const models = [];
+  let indexes = 0;
+  page.on("request", (request) => {
+    if (/\/assets\/models\/home\/.*\.glb(?:\?|$)/.test(request.url())) models.push(request.url());
+  });
+  await page.route("**/assets/models/home/manifest.json*", async (route) => {
+    indexes++;
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
+    const scene = page.locator("[data-home-desk-scene]");
+    const enter = page.locator('[data-home-desk-mode="3d"]');
+    await enter.click();
+    await expect(scene).toHaveAttribute("data-loading-stage", "home", { timeout: SCENE_READY_TIMEOUT });
+    await page.locator('[data-home-desk-mode="2d"]').click();
+    release();
+    await expect.poll(async () => (await evidence(scene)).loading.waitingForReturn).toBe(true);
+    expect(models).toEqual([]);
+    await expect(scene.locator(SCENE_CANVAS)).toHaveCount(0);
+    await enter.click();
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+    const ready = await evidence(scene);
+    expect(ready.loading.waitingForReturn).toBe(false);
+    expect(indexes).toBe(1);
+    expect(models.filter((url) => /\/home-shell\.glb(?:\?|$)/.test(url))).toHaveLength(1);
+    expect(ready.actorCount).toBe(1);
+    expect(ready.roomCount).toBe(homeManifest().rooms.length);
+    expect(errors).toEqual([]);
+  } finally {
+    release();
+  }
+});
+
 test("coastal loading: the occupied room and avatar precede the first ready frame", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.setFixedTime(new Date("2026-10-02T13:20:00-07:00"));
+  // A truncated early response must leave the normal loading path available.
+  const indexes = [];
+  await page.route("**/assets/models/home/manifest.json*", async (route) => {
+    indexes.push(route.request().url());
+    if (indexes.length === 1) return route.fulfill({ contentType: "application/json", body: '{"shell":' });
+    await route.continue();
+  });
   let releaseAvatar;
   const avatarGate = new Promise((resolve) => {
     releaseAvatar = resolve;
@@ -1105,6 +1168,8 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     await page.locator('[data-home-desk-mode="3d"]').click();
     const scene = page.locator("[data-home-desk-scene]");
     await expect(scene).toHaveAttribute("data-loading-stage", "room", { timeout: SCENE_READY_TIMEOUT });
+    expect(indexes).toHaveLength(2);
+    expect(indexes[1]).toBe(indexes[0]);
     await expect(scene).toHaveAttribute("data-scene-state", "loading");
     await expect(scene).toHaveAttribute("aria-busy", "true");
     await expect(page.locator("[data-world-status]")).toHaveText("Furnishing the home.");
