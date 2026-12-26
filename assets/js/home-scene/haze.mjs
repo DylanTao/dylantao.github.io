@@ -76,11 +76,40 @@ uniform float hazeShadowEnabled, hazeDust;
 uniform vec4 atmoHaze;
 #include <packing>
 ${mediaGLSL}
+// Visible interval of the indoor air along this ray. A parallel ray
+// contributes no bound on its axis unless it misses that slab entirely.
+vec2 dustInterval(vec3 eye, vec3 d, float dist) {
+  bvec3 moving = notEqual(d, vec3(0.0));
+  vec3 delta = 1.0 / mix(vec3(1.0), d, moving);
+  vec3 a = (hazeInteriorMin - eye) * delta, b = (hazeInteriorMax - eye) * delta;
+  vec3 nearT = mix(vec3(0.0), min(a, b), moving);
+  vec3 farT = mix(vec3(dist), max(a, b), moving);
+  vec3 outside = eye - clamp(eye, hazeInteriorMin, hazeInteriorMax);
+  if (any(notEqual(mix(outside, vec3(0.0), moving), vec3(0.0)))) return vec2(0.0);
+  return vec2(max(max(nearT.x, nearT.y), max(nearT.z, 0.0)), min(min(farT.x, farT.y), min(farT.z, dist)));
+}
 float hazeShadow(vec3 p) {
   if (hazeShadowEnabled < 0.5) return 1.0;
   vec3 c = (hazeShadowMatrix * vec4(p, 1.0)).xyz;
   if (c.x <= 0.0 || c.y <= 0.0 || c.x >= 1.0 || c.y >= 1.0 || c.z >= 1.0) return 1.0;
   return step(c.z - 0.0015, unpackRGBAToDepth(texture2D(hazeShadowMap, c.xy)));
+}
+// Dust is confined to the room. March that short interval in equal
+// segments, independently of the distance to the sea or sky.
+float dustScattering(vec3 eye, vec3 d, vec2 interval, int steps) {
+  float lengthM = interval.y - interval.x;
+  if (lengthM <= 0.0) return 0.0;
+  if (hazeShadowEnabled < 0.5) return 1.0 - exp(-hazeDust * lengthM);
+  // For each lit segment, accumulate its exact opacity times the light transmitted so far.
+  float dt = lengthM / float(steps), stepT = exp(-hazeDust * dt);
+  float dustSun = 0.0, transmission = 1.0;
+  for (int j = 0; j < 48; j++) {
+    if (j >= steps) break;
+    float t = interval.x + (float(j) + 0.5) * dt;
+    dustSun += transmission * hazeShadow(eye + d * t);
+    transmission *= stepT;
+  }
+  return (1.0 - stepT) * dustSun;
 }
 // The marine layer: a bank over the water whose top billows (two octaves of a periodic noise volume
 // drifting with the breeze), thinning over the warm land and kept out of the house.
@@ -103,7 +132,13 @@ void main() {
   // Interleaved gradient noise (Jimenez 2014) staggers the samples between neighbouring pixels.
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   int steps = int(hazeMarch.y);
-  float tauHaze = 0.0, tauFog = 0.0, tauDust = 0.0, lit = 0.0, weight = 0.0, fogSun = 0.0, dustSun = 0.0;
+  vec2 dust = hazeDust > 0.0 ? dustInterval(eye, d, dist) : vec2(0.0);
+  float dustSun = dustScattering(eye, d, dust, steps);
+  if (dust.x == 0.0 && dust.y >= dist) {
+    gl_FragColor = vec4(1.0, 1.0, 0.0, dustSun);
+    return;
+  }
+  float tauHaze = 0.0, tauFog = 0.0, lit = 0.0, weight = 0.0, fogSun = 0.0;
   float lightY = max(hazeLight.y, 0.12);
   for (int i = 0; i < 48; i++) {
     if (i >= steps) break;
@@ -114,7 +149,6 @@ void main() {
     float height = max(0.0, p.y - ${SEA_LEVEL.toFixed(2)});
     float sigmaHaze = (1.0 - inside) * atmoHaze.x * exp(-height / atmoHaze.y);
     float top = 0.0, sigmaFog = hazeFog.x > 0.0 ? (1.0 - inside) * hazeFogDensity(p, top) : 0.0;
-    float sigmaDust = inside * hazeDust;
     float visible = hazeShadow(p);
     float hazeT = exp(-tauHaze);
     lit += sigmaHaze * hazeT * visible * dt;
@@ -122,10 +156,8 @@ void main() {
     // The fog's own shade: light reaching a point inside the bank has crossed the bank above it.
     float selfShade = exp(-hazeFog.z * 0.45 * max(0.0, top - p.y) / lightY);
     fogSun += sigmaFog * exp(-tauFog - tauHaze) * visible * selfShade * dt;
-    dustSun += sigmaDust * exp(-tauDust) * visible * dt;
     tauHaze += sigmaHaze * dt;
     tauFog += sigmaFog * dt;
-    tauDust += sigmaDust * dt;
   }
   gl_FragColor = vec4(weight > 1e-7 ? lit / weight : 1.0, exp(-tauFog), fogSun, dustSun);
 }`;

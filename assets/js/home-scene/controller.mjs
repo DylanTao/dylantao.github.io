@@ -111,7 +111,7 @@ import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=meal-20261224";
 import { createAtmosphere } from "./atmosphere.mjs";
-import { createHaze } from "./haze.mjs";
+import { createHaze } from "./haze.mjs?v=glass-air-20261226";
 import { createInfinityPool } from "./infinity-pool.mjs";
 import { createArrivalRill } from "./arrival-rill.mjs?v=garden-20261119";
 import { createInteriorReflections } from "./interior-reflections.mjs";

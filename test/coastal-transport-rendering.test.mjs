@@ -65,6 +65,79 @@ async function fixturePage() {
   return { page, errors };
 }
 
+test("indoor dust stops at the glass or nearer geometry and integrates shadowed segments", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const cases = await page.evaluate(async (origin) => {
+      const THREE = window.transportThree,
+        { createHaze, INDOOR_DUST } = await import(`${origin}/assets/js/home-scene/haze.mjs`),
+        renderer = window.transportRenderer(16),
+        target = window.transportTarget(16),
+        scene = new THREE.Scene(),
+        camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4),
+        haze = createHaze({ uniforms: { atmoHaze: { value: new THREE.Vector4(1 / 1400, 30, 0, 0) } } }, scene, new THREE.DirectionalLight()),
+        material = haze.programWarmup[1].material,
+        uniforms = material.uniforms,
+        mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material),
+        depth = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1),
+        shadow = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+      camera.position.z = 1;
+      scene.add(mesh);
+      uniforms.hazeResolution.value.set(16, 16);
+      uniforms.hazeDust.value = INDOOR_DUST;
+      uniforms.tDepth.value = depth;
+      uniforms.hazeShadowMap.value = shadow;
+      shadow.needsUpdate = true;
+      // Every pixel looks down the same -Z ray with a different screen-space sample offset.
+      // The synthetic projection lets a finite depth terminate at an exact metric distance.
+      function sample(name, eye, distance, { stop, steps = 18, shade = false, disabled = false } = {}) {
+        uniforms.hazeDust.value = disabled ? 0 : INDOOR_DUST;
+        uniforms.hazeCameraWorld.value.makeTranslation(...eye);
+        uniforms.hazeProjectionInverse.value.makeScale(0, 0, 0).setPosition(0, 0, -(stop ?? 1));
+        uniforms.hazeMarch.value.set(285, steps, 0, 0);
+        depth.image.data[0] = stop ? 128 : 255;
+        depth.needsUpdate = true;
+        uniforms.hazeShadowEnabled.value = shade ? 1 : 0;
+        // A black shadow map blocks every sample in its frustum. In the split case
+        // only the far half of the eight-metre path projects inside its x extent.
+        const matrix = uniforms.hazeShadowMatrix.value.makeScale(0, 0, 0).setPosition(shade === "split" ? 0 : 0.5, 0.5, 0.5);
+        if (shade === "split") matrix.elements[8] = -0.2;
+        const rgba = window.transportRead(renderer, target, scene, camera);
+        const alpha = rgba.filter((_, i) => i % 4 === 3);
+        return { name, min: Math.min(...alpha), max: Math.max(...alpha), expected: Math.round(255 * (1 - Math.exp(-INDOOR_DUST * distance))) };
+      }
+      try {
+        return [
+          sample("horizon", [0, 4, 3.68], 8.16),
+          sample("compact tier", [0, 4, 3.68], 8.16, { steps: 9 }),
+          sample("through both faces", [0, 4, 14], 12.48),
+          sample("near wall", [0, 4, 3.68], 2.7, { stop: 2.7 }),
+          sample("before entry", [0, 4, 14], 0, { stop: 3 }),
+          sample("parallel outside", [-6, 4, 3.68], 0),
+          sample("facing away", [0, 4, -8], 0),
+          sample("full shadow", [0, 4, 3.68], 0, { shade: true }),
+          sample("four metres in sunlight", [0, 4, 4], 4, { stop: 8, shade: "split" }),
+          sample("dust disabled", [0, 4, 3.68], 0, { disabled: true }),
+        ];
+      } finally {
+        depth.dispose();
+        shadow.dispose();
+        mesh.geometry.dispose();
+        haze.dispose();
+        target.dispose();
+        renderer.dispose();
+      }
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    for (const { name, min, max, expected } of cases) {
+      assert.equal(min, max, `${name}: identical rays must agree across the whole image`);
+      assert.ok(Math.abs(min - expected) <= 1, `${name}: got ${min}, expected ${expected} within one RGBA8 level`);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("native curl-field GLSL matches metric CPU wind samples after RGBA8 quantization", { skip: !baseURL, timeout: 45000 }, async (t) => {
   const { page, errors } = await fixturePage();
   try {
