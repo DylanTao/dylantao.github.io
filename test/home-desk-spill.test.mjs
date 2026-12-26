@@ -114,3 +114,24 @@ test("nothing is simulated on a dry desk", () => {
   assert.deepEqual(Float32Array.from(spill.h), before);
   assert.equal(spill.measure().damp, 0);
 });
+
+test("the first drop sees the same paper and walls as a desk laid out after a resize", () => {
+  const desk = {
+    slips: [{ x: -65, z: -30, w: 94, d: 56, angle: 0.24 }],
+    walls: [{ left: -54, right: 70, front: -5 }],
+  };
+  const options = { left: -90, right: 90, front: 60, back: -60, seed: 460 };
+  const first = createSpill({ ...options, ...desk });
+  const resized = createSpill(options);
+  resized.setDesk(desk);
+  assert.deepEqual(first.paper, resized.paper);
+  assert.ok(first.isPaper(-18, -2));
+  for (const s of [first, resized]) {
+    s.land(9, -8, 2800, 135, 110);
+    for (let i = 0; i < 60; i++) s.step(1 / 60);
+  }
+  for (const field of ["h", "damp", "ring", "stain"]) assert.deepEqual(first[field], resized[field]);
+  assert.deepEqual(first.measure(), resized.measure());
+  first.setDesk({});
+  assert.ok(!first.paper.some(Boolean));
+});

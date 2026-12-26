@@ -92,37 +92,57 @@ function valueNoise(nx, nz, scale, random) {
   ]) {
     const gx = Math.ceil(nx / period) + 2,
       gz = Math.ceil(nz / period) + 2,
-      lattice = new Float32Array(gx * gz).map(() => random());
-    for (let j = 0; j < nz; j++)
+      lattice = new Float32Array(gx * gz);
+    for (let k = 0; k < lattice.length; k++) lattice[k] = random();
+
+    // Every row has the same horizontal coordinates. Keep the unrounded interpolation
+    // weights and the order of the four terms so a seed still gives the same surface.
+    const columns = new Int32Array(nx),
+      weights = new Float64Array(nx);
+    for (let i = 0; i < nx; i++) {
+      const fx = i / period,
+        x0 = Math.floor(fx),
+        tx = fx - x0;
+      columns[i] = x0;
+      weights[i] = tx * tx * (3 - 2 * tx);
+    }
+    for (let j = 0; j < nz; j++) {
+      const fz = j / period,
+        z0 = Math.floor(fz),
+        tz = fz - z0,
+        sz = tz * tz * (3 - 2 * tz);
       for (let i = 0; i < nx; i++) {
-        const fx = i / period,
-          fz = j / period,
-          x0 = Math.floor(fx),
-          z0 = Math.floor(fz),
-          tx = fx - x0,
-          tz = fz - z0,
-          sx = tx * tx * (3 - 2 * tx),
-          sz = tz * tz * (3 - 2 * tz);
-        const a = lattice[z0 * gx + x0],
-          b = lattice[z0 * gx + x0 + 1],
-          c = lattice[(z0 + 1) * gx + x0],
-          d = lattice[(z0 + 1) * gx + x0 + 1];
+        const k = z0 * gx + columns[i],
+          sx = weights[i],
+          a = lattice[k],
+          b = lattice[k + 1],
+          c = lattice[k + gx],
+          d = lattice[k + gx + 1];
         out[j * nx + i] += weight * (a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz);
       }
+    }
   }
   return out;
 }
 
 // Paper slips are rectangles on the desk: {x, z, w, d, angle}, x and z their top-left corner before a
 // small turn about their centre (radians).
-export function insideSlip(slip, x, z) {
-  const cx = slip.x + slip.w / 2,
-    cz = slip.z + slip.d / 2,
+function slipTest(slip) {
+  const halfW = slip.w / 2,
+    halfD = slip.d / 2,
+    cx = slip.x + halfW,
+    cz = slip.z + halfD,
     c = Math.cos(-(slip.angle || 0)),
-    s = Math.sin(-(slip.angle || 0)),
-    dx = x - cx,
-    dz = z - cz;
-  return Math.abs(dx * c - dz * s) <= slip.w / 2 && Math.abs(dx * s + dz * c) <= slip.d / 2;
+    s = Math.sin(-(slip.angle || 0));
+  return (x, z) => {
+    const dx = x - cx,
+      dz = z - cz;
+    return Math.abs(dx * c - dz * s) <= halfW && Math.abs(dx * s + dz * c) <= halfD;
+  };
+}
+
+export function insideSlip(slip, x, z) {
+  return slipTest(slip)(x, z);
 }
 
 // bounds: the part of the desk the grid covers. edges: which of its sides are the desk's own edge
@@ -136,6 +156,8 @@ export function createSpill({
   edges = { front: true },
   seed = 0x5eed,
   maxDrops = 14,
+  slips = [],
+  walls = [],
 } = {}) {
   const nx = Math.max(8, Math.round((right - left) / cell)),
     nz = Math.max(8, Math.round((front - back) / cell));
@@ -176,8 +198,6 @@ export function createSpill({
   let sites = [],
     sinceDrop = 9;
   let deskFade = 1;
-  let slips = [];
-  let walls = [];
   const totals = { poured: 0, soaked: 0, fallen: 0, evaporated: 0, drops: 0 };
   // Only the part of the grid that has anything in it is visited: a box round it, a cell wider.
   const box = { i0: nx, i1: -1, j0: nz, j1: -1 };
@@ -229,29 +249,37 @@ export function createSpill({
     centreZ = (j) => back + (j + 0.5) * cz;
 
   function layout() {
+    // The turns, half widths and centres are fixed until the desk moves.
+    const covers = slips.map(slipTest);
     for (let j = 0; j < nz; j++)
       for (let i = 0; i < nx; i++) {
         const k = j * nx + i,
           x = centreX(i),
           z = centreZ(j);
-        paper[k] = slips.some((slip) => insideSlip(slip, x, z)) ? 1 : 0;
+        paper[k] = 0;
+        for (let n = 0; n < covers.length; n++) {
+          if (!covers[n](x, z)) continue;
+          paper[k] = 1;
+          break;
+        }
         // Distance to the nearest thing that stops the liquid; inside one, or at the very edge of the
         // picture, nothing goes at all.
+        const reach = 9 + 24 * patch[k];
         let near = Infinity;
-        for (const w of walls) {
+        for (let n = 0; n < walls.length; n++) {
+          const w = walls[n];
           const r = 6,
             qx0 = Math.max(w.left + r - x, x - (w.right - r), 0),
             qz0 = Math.max((w.back ?? -1e6) + r - z, z - (w.front - r), 0);
+          // Neither collision nor pinning can reach this far from the rounded corner.
+          if (qx0 > reach + r || qz0 > reach + r) continue;
           const d = Math.hypot(qx0, qz0) - r;
           near = Math.min(near, d);
         }
         // The sides of the grid hold the liquid in (it runs off only over the front lip).
-        const sides = [x - left, right - x, z - back];
-        if (!edges.front) sides.push(front - z);
-        const border = Math.min(...sides);
+        const border = Math.min(x - left, right - x, z - back, edges.front ? Infinity : front - z);
         solid[k] = near <= 0 || border < 2 * Math.max(cx, cz) ? 1 : 0;
-        const reach = 9 + 24 * patch[k],
-          sideReach = 14 + 44 * lobe[k] * lobe[k] + 14 * patch[k],
+        const sideReach = 14 + 44 * lobe[k] * lobe[k] + 14 * patch[k],
           toSide = border - 2 * Math.max(cx, cz);
         let boost = near < reach ? FILM.keepOff * (1 - near / reach) ** 2 : 0,
           notch = 1;
