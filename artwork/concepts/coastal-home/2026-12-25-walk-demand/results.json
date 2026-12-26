@@ -1,0 +1,408 @@
+{
+  "gzip8": {
+    "before": {
+      "colliders.mjs": 6341,
+      "controller.mjs": 52101,
+      "gamepad.mjs": 607,
+      "virtual-joysticks.mjs": 1019,
+      "walk-controls.mjs": 10818,
+      "walk-destination.mjs": 1286,
+      "walk-flight.mjs": 1040
+    },
+    "after": {
+      "colliders.mjs": 6341,
+      "controller.mjs": 52099,
+      "gamepad.mjs": 607,
+      "virtual-joysticks.mjs": 1019,
+      "walk-controls.mjs": 10341,
+      "walk-destination.mjs": 1286,
+      "walk-entry.mjs": 1789,
+      "walk-flight.mjs": 1040
+    }
+  },
+  "runs": [
+    {
+      "variant": "before",
+      "kind": "desktop",
+      "size": [1440, 1000],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 21835,
+        "js": 164,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [544, 460],
+        "destination": null
+      },
+      "files": [
+        "controller.mjs",
+        "walk-controls.mjs",
+        "colliders.mjs",
+        "gamepad.mjs",
+        "virtual-joysticks.mjs",
+        "walk-flight.mjs",
+        "walk-destination.mjs"
+      ],
+      "gzip": 73212,
+      "motion": {
+        "drag": 0.6465,
+        "zoom": 0.3982
+      },
+      "walk": {
+        "room": "outside",
+        "entry": [0.9550000000000002, 8.173358917236328, 34.3],
+        "joysticks": false,
+        "meters": 1.1668000000000163,
+        "turn": 0,
+        "activeRequests": [
+          "controller.mjs",
+          "walk-controls.mjs",
+          "colliders.mjs",
+          "gamepad.mjs",
+          "virtual-joysticks.mjs",
+          "walk-flight.mjs",
+          "walk-destination.mjs",
+          "colliders.mjs"
+        ]
+      },
+      "reenteredAndExited": true,
+      "passed": true,
+      "arrivalSha256": "cee8ff5ed15c4b860714d56c9901ba8667e6657a2a1dc66f8439a4e7be49fc76"
+    },
+    {
+      "variant": "after",
+      "kind": "desktop",
+      "size": [1440, 1000],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 26330,
+        "js": 160,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [544, 460],
+        "destination": null
+      },
+      "files": ["controller.mjs", "walk-entry.mjs", "gamepad.mjs"],
+      "gzip": 54495,
+      "motion": {
+        "drag": 0.6465,
+        "zoom": 0.3982
+      },
+      "walk": {
+        "room": "outside",
+        "entry": [0.9550000000000002, 8.173358917236328, 34.3],
+        "joysticks": false,
+        "meters": 0.9332000000001417,
+        "turn": 0,
+        "activeRequests": [
+          "controller.mjs",
+          "walk-entry.mjs",
+          "gamepad.mjs",
+          "walk-controls.mjs",
+          "colliders.mjs",
+          "virtual-joysticks.mjs",
+          "walk-flight.mjs",
+          "walk-destination.mjs",
+          "colliders.mjs"
+        ]
+      },
+      "reenteredAndExited": true,
+      "passed": true,
+      "arrivalSha256": "cee8ff5ed15c4b860714d56c9901ba8667e6657a2a1dc66f8439a4e7be49fc76"
+    },
+    {
+      "variant": "before",
+      "kind": "laptop",
+      "size": [1280, 800],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 25778,
+        "js": 164,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [496, 409],
+        "destination": null
+      },
+      "files": [
+        "controller.mjs",
+        "walk-controls.mjs",
+        "colliders.mjs",
+        "gamepad.mjs",
+        "virtual-joysticks.mjs",
+        "walk-flight.mjs",
+        "walk-destination.mjs"
+      ],
+      "gzip": 73212,
+      "passed": true,
+      "arrivalSha256": "797c09b6b41655a08bbc82e9a0a93f7717d665454325bfdb0f89e33ae4392b96"
+    },
+    {
+      "variant": "after",
+      "kind": "laptop",
+      "size": [1280, 800],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 28010,
+        "js": 160,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [496, 409],
+        "destination": null
+      },
+      "files": ["controller.mjs", "walk-entry.mjs", "gamepad.mjs"],
+      "gzip": 54495,
+      "passed": true,
+      "arrivalSha256": "797c09b6b41655a08bbc82e9a0a93f7717d665454325bfdb0f89e33ae4392b96"
+    },
+    {
+      "variant": "before",
+      "kind": "tablet",
+      "size": [768, 1024],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 23999,
+        "js": 164,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [672, 416],
+        "destination": null
+      },
+      "files": [
+        "controller.mjs",
+        "walk-controls.mjs",
+        "colliders.mjs",
+        "gamepad.mjs",
+        "virtual-joysticks.mjs",
+        "walk-flight.mjs",
+        "walk-destination.mjs"
+      ],
+      "gzip": 73212,
+      "passed": true,
+      "arrivalSha256": "7a5e9ba7a9bc07dcdb31504005e32861a7563bab14f9c04fe2a9f0172da66d2c"
+    },
+    {
+      "variant": "after",
+      "kind": "tablet",
+      "size": [768, 1024],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 22081,
+        "js": 160,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [672, 416],
+        "destination": null
+      },
+      "files": ["controller.mjs", "walk-entry.mjs", "gamepad.mjs"],
+      "gzip": 54495,
+      "passed": true,
+      "arrivalSha256": "7a5e9ba7a9bc07dcdb31504005e32861a7563bab14f9c04fe2a9f0172da66d2c"
+    },
+    {
+      "variant": "before",
+      "kind": "touch",
+      "size": [390, 1000],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 23528,
+        "js": 164,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [350, 352],
+        "destination": null
+      },
+      "files": [
+        "controller.mjs",
+        "walk-controls.mjs",
+        "colliders.mjs",
+        "gamepad.mjs",
+        "virtual-joysticks.mjs",
+        "walk-flight.mjs",
+        "walk-destination.mjs"
+      ],
+      "gzip": 73212,
+      "walk": {
+        "room": "outside",
+        "entry": [0.9550000000000002, 8.173358917236328, 34.3],
+        "joysticks": true,
+        "meters": 0.9665999999999084,
+        "turn": -0.2528473757425118,
+        "activeRequests": [
+          "controller.mjs",
+          "walk-controls.mjs",
+          "colliders.mjs",
+          "gamepad.mjs",
+          "virtual-joysticks.mjs",
+          "walk-flight.mjs",
+          "walk-destination.mjs",
+          "colliders.mjs"
+        ]
+      },
+      "reenteredAndExited": true,
+      "passed": true,
+      "arrivalSha256": "56a6e78d9be543cabc61bb4d51416afa10e61c6e1314fa6286e8a2fa43ecb0d9"
+    },
+    {
+      "variant": "after",
+      "kind": "touch",
+      "size": [390, 1000],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 23357,
+        "js": 160,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [350, 352],
+        "destination": null
+      },
+      "files": ["controller.mjs", "walk-entry.mjs", "gamepad.mjs"],
+      "gzip": 54495,
+      "waiting": {
+        "active": false,
+        "ready": false,
+        "placed": false,
+        "destination": null,
+        "inputSuspended": false,
+        "pendingEntry": true,
+        "field": null
+      },
+      "walk": {
+        "room": "outside",
+        "entry": [0.9550000000000002, 8.173358917236328, 34.3],
+        "joysticks": true,
+        "meters": 1.3997999999999422,
+        "turn": -0.36616569063145343,
+        "activeRequests": [
+          "controller.mjs",
+          "walk-entry.mjs",
+          "gamepad.mjs",
+          "walk-controls.mjs",
+          "colliders.mjs",
+          "virtual-joysticks.mjs",
+          "walk-flight.mjs",
+          "walk-destination.mjs",
+          "colliders.mjs"
+        ]
+      },
+      "reenteredAndExited": true,
+      "passed": true,
+      "arrivalSha256": "56a6e78d9be543cabc61bb4d51416afa10e61c6e1314fa6286e8a2fa43ecb0d9"
+    },
+    {
+      "variant": "after",
+      "kind": "delayed",
+      "size": [1440, 1000],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 25718,
+        "js": 160,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [544, 460],
+        "destination": null
+      },
+      "files": ["controller.mjs", "walk-entry.mjs", "gamepad.mjs"],
+      "gzip": 54495,
+      "motion": {
+        "drag": 0.6465,
+        "zoom": 0.3982
+      },
+      "waiting": {
+        "active": false,
+        "ready": false,
+        "placed": false,
+        "destination": null,
+        "inputSuspended": false,
+        "pendingEntry": true,
+        "field": null
+      },
+      "walk": {
+        "room": "outside",
+        "entry": [0.9550000000000002, 8.173358917236328, 34.3],
+        "joysticks": false,
+        "meters": 1.266800000000129,
+        "turn": 0,
+        "activeRequests": [
+          "controller.mjs",
+          "walk-entry.mjs",
+          "gamepad.mjs",
+          "walk-controls.mjs",
+          "colliders.mjs",
+          "virtual-joysticks.mjs",
+          "walk-flight.mjs",
+          "walk-destination.mjs",
+          "colliders.mjs"
+        ]
+      },
+      "reenteredAndExited": true,
+      "passed": true,
+      "arrivalSha256": "cee8ff5ed15c4b860714d56c9901ba8667e6657a2a1dc66f8439a4e7be49fc76"
+    },
+    {
+      "variant": "after",
+      "kind": "room",
+      "size": [1440, 1000],
+      "errors": [],
+      "before3d": [],
+      "first": {
+        "ready": 25693,
+        "js": 160,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "room": "study",
+        "avatar": "lizard",
+        "dimensions": [544, 460],
+        "destination": null
+      },
+      "files": ["controller.mjs", "walk-entry.mjs", "gamepad.mjs"],
+      "gzip": 54495,
+      "waiting": {
+        "active": false,
+        "ready": false,
+        "placed": false,
+        "destination": "sleep",
+        "inputSuspended": false,
+        "pendingEntry": true,
+        "field": null
+      },
+      "walk": {
+        "room": "sleep",
+        "entry": [-7.24, 1.500102162361145, 5.04],
+        "joysticks": false,
+        "meters": 0.7000000000000051,
+        "turn": 0,
+        "activeRequests": [
+          "controller.mjs",
+          "walk-entry.mjs",
+          "gamepad.mjs",
+          "walk-controls.mjs",
+          "colliders.mjs",
+          "virtual-joysticks.mjs",
+          "walk-flight.mjs",
+          "walk-destination.mjs",
+          "colliders.mjs"
+        ]
+      },
+      "reenteredAndExited": true,
+      "passed": true,
+      "arrivalSha256": "cee8ff5ed15c4b860714d56c9901ba8667e6657a2a1dc66f8439a4e7be49fc76"
+    }
+  ]
+}

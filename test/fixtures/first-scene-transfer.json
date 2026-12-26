@@ -1,15 +1,15 @@
 {
-  "compiledSceneModuleCreditBytes": 305800,
+  "compiledSceneModuleCreditBytes": 305000,
   "measured": {
-    "date": "2026-12-09",
-    "modules": 155,
-    "sourceGzip6Bytes": 848074,
-    "compiledGzip6Bytes": 542261,
-    "savingBytes": 305813,
+    "date": "2026-12-25",
+    "modules": 156,
+    "sourceGzip6Bytes": 844781,
+    "compiledGzip6Bytes": 539682,
+    "savingBytes": 305099,
     "compiler": "_plugins/site_module_assets.rb"
   },
   "laterSceneModules": {
-    "note": "Scene modules in assets/js/home-scene/ that the first picture does not fetch, so the first-scene budget and its compiler credit leave them out. test_coastal_assets.py fails if any of them is in the static import closure of controller.mjs. Proof: the request log of a default-look visit at 1440x1000 and 390x844 (December 8, 2026), where none is requested before the first rendered frame.",
+    "note": "The first-picture budget and compiler credit exclude these modules. test_coastal_assets.py checks the static import graph of controller.mjs. See the December 8 default-look request log and artwork/concepts/coastal-home/2026-12-25-walk-demand for the later Walk split.",
     "modules": {
       "coffee-chair.mjs": "research: used only by bin/produce_coastal_coffee_chair.mjs and its tests, never by the page",
       "coffee-chair-motion.mjs": "research: used only by tests, never by the page",
@@ -21,6 +21,11 @@
       "hinterland.mjs": "coast: imported when the hinterland is first needed, after the first frame",
       "gliders.mjs": "coast: imported by hinterland.mjs",
       "water-garden.mjs": "coast: imported by hinterland.mjs",
+      "walk-controls.mjs": "walk: first full screen loads the controls behind walk-entry.mjs",
+      "virtual-joysticks.mjs": "walk: first full screen creates the touch sticks",
+      "colliders.mjs": "walk: collision field for the visitor capsule",
+      "walk-destination.mjs": "walk: paths from taps on the floor",
+      "walk-flight.mjs": "walk: jumping and swimming motion",
       "walk-field-worker.mjs": "walk: the worker that builds the walk field when a visitor first walks",
       "paint-strokes.mjs": "looks: the Painted look's strokes (print-look.mjs LOOK_CODE), fetched in the background after the first frame, or before it when the visit opens in that look",
       "watercolour-world.mjs": "looks: the lab's Watercolour study paper, fetched when that look is first wanted",
