@@ -80,7 +80,8 @@ const SOUNDS = [
 
 const root = document.querySelector("[data-sound-lab]");
 const measured = JSON.parse(document.getElementById("sound-lab-measurements")?.textContent || "{}");
-let audio = null;
+let context = null;
+let preview = null;
 let record = null;
 
 function storedVolume() {
@@ -96,32 +97,36 @@ function storedVolume() {
 }
 
 function applyVolume(volume) {
-  if (audio) audio.graph.master.gain.setTargetAtTime(MASTER.gain * volume ** 1.5, audio.context.currentTime, 0.018);
+  preview?.graph?.master.gain.setTargetAtTime(MASTER.gain * volume ** 1.5, context.currentTime, 0.018);
 }
 
-async function ready() {
-  if (!audio) {
-    const Context = window.AudioContext || window.webkitAudioContext;
-    const context = new Context({ latencyHint: "interactive" });
-    const graph = buildGraph(context);
-    graph.master.gain.value = MASTER.gain * storedVolume() ** 1.5;
-    audio = {
-      context,
-      graph,
-      foley: { before: createGestureFoley(graph, { tuning: TUNINGS.before }), after: createGestureFoley(graph, { tuning: TUNINGS.after }) },
-    };
-  }
-  if (audio.context.state !== "running") await audio.context.resume();
-  return audio;
+function stopPreview() {
+  const last = preview;
+  preview = null;
+  if (!last) return;
+  last.notice.textContent = "";
+  clearInterval(last.timer);
+  if (!last.graph) return;
+  // Fade the whole comparison, including the room's tail. A record's own
+  // 350/220 ms envelope remains untouched when it plays to completion.
+  const { master } = last.graph;
+  const now = context.currentTime;
+  const level = master.gain.value;
+  master.gain.cancelScheduledValues(now);
+  master.gain.setValueAtTime(level, now);
+  master.gain.linearRampToValueAtTime(0, now + 0.015);
+  last.source?.stop(now + 0.015);
+  setTimeout(() => master.disconnect(), 80);
 }
 
-async function playRecord(which) {
-  const { context, graph } = await ready();
-  record ??= fetch(new URL(RECORD, import.meta.url))
-    .then((response) => response.arrayBuffer())
-    .then((bytes) => context.decodeAudioData(bytes));
-  const buffer = await record,
-    source = context.createBufferSource(),
+async function loadRecord() {
+  const response = await fetch(new URL(RECORD, import.meta.url));
+  if (!response.ok) throw new Error("Record unavailable");
+  return context.decodeAudioData(await response.arrayBuffer());
+}
+
+function playRecord(graph, buffer, which) {
+  const source = context.createBufferSource(),
     gain = context.createGain(),
     now = context.currentTime + 0.02,
     length = 2.5;
@@ -136,27 +141,51 @@ async function playRecord(which) {
   }
   source.start(now, 14);
   source.stop(now + length);
+  return source;
 }
 
-async function play(sound, which) {
-  if (sound.record) return playRecord(which);
-  const { graph, foley } = await ready();
-  if (sound.event) {
-    const [event, detail] = sound.event;
-    const mode = document.documentElement.dataset.themeMode || "noon";
-    return schedule(graph, engineNotes(event, scoreOf(event, mode, detail), which));
+async function play(sound, which, notice) {
+  stopPreview();
+  const next = { notice };
+  preview = next;
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    context ??= new Context({ latencyHint: "interactive" });
+    if (context.state !== "running") await context.resume();
+    if (preview !== next) return;
+    // Share a pending download, but only the latest press may start a source.
+    if (sound.record)
+      record ??= loadRecord().catch((error) => {
+        record = null;
+        throw error;
+      });
+    const buffer = sound.record ? await record : null;
+    if (preview !== next) return;
+
+    // Keep one context. Each audition gets a fresh limiter and room so the
+    // previous sound cannot compress the opening of the next one.
+    const graph = buildGraph(context);
+    next.graph = graph;
+    graph.master.gain.value = MASTER.gain * storedVolume() ** 1.5;
+    if (sound.record) {
+      next.source = playRecord(graph, buffer, which);
+    } else if (sound.event) {
+      const [event, detail] = sound.event;
+      const mode = document.documentElement.dataset.themeMode || "noon";
+      schedule(graph, engineNotes(event, scoreOf(event, mode, detail), which));
+    } else {
+      const voice = createGestureFoley(graph, { tuning: TUNINGS[which] });
+      if (!sound.held) return sound.run(voice);
+      const [kind, strength, seconds] = sound.held,
+        until = performance.now() + seconds * 1000;
+      next.timer = setInterval(() => {
+        if (performance.now() > until) return clearInterval(next.timer);
+        voice.play(kind, strength, 0.2);
+      }, 1000 / 60);
+    }
+  } catch {
+    if (preview === next) notice.textContent = " The preview couldn’t play. Try again.";
   }
-  const voice = foley[which];
-  if (sound.held) {
-    const [kind, strength, seconds] = sound.held,
-      until = performance.now() + seconds * 1000;
-    const timer = setInterval(() => {
-      if (performance.now() > until) return clearInterval(timer);
-      voice.play(kind, strength, 0.2);
-    }, 1000 / 60);
-    return;
-  }
-  sound.run(voice);
 }
 
 // Peak and RMS in dBFS, centroid, share above 2 kHz, time to fall 40 dB, attack.
@@ -165,14 +194,14 @@ const numbers = (row) =>
     ? `${row.peakDb} peak · ${row.rmsDb} RMS · ${row.centroidHz} Hz · ${row.above2kPct}% > 2 kHz · ${row.fall40Ms} ms fall · ${row.attackMs} ms rise`
     : "";
 
-function button(text, sound, which) {
+function button(text, sound, which, notice) {
   const element = document.createElement("button");
   element.type = "button";
   element.className = "sound-lab-play";
   element.dataset.which = which;
   element.textContent = text;
   element.setAttribute("aria-label", `${text}: ${sound.label}`);
-  element.addEventListener("click", () => void play(sound, which));
+  element.addEventListener("click", () => void play(sound, which, notice));
   return element;
 }
 
@@ -199,10 +228,13 @@ function render() {
         text.append(before);
       }
     }
+    const notice = document.createElement("span");
+    notice.setAttribute("role", "status");
+    text.append(notice);
     const buttons = document.createElement("div");
     buttons.className = "sound-lab-buttons";
-    if (sound.changed) buttons.append(button("Before", sound, "before"), button("After", sound, "after"));
-    else buttons.append(button("Play", sound, "after"));
+    if (sound.changed) buttons.append(button("Before", sound, "before", notice), button("After", sound, "after", notice));
+    else buttons.append(button("Play", sound, "after", notice));
     item.append(text, buttons);
     list.append(item);
   }
@@ -241,4 +273,8 @@ function bindVolume() {
 if (root) {
   render();
   bindVolume();
+  window.addEventListener("pagehide", stopPreview);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopPreview();
+  });
 }
