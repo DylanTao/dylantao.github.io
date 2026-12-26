@@ -1,8 +1,11 @@
 import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
-import { afterPaint, createBusyPill, setBusy } from "./scene-busy.mjs";
+import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { createGamepads } from "./gamepad.mjs";
+import { WALK, keyCode, PREPARING } from "./walk-entry.mjs";
+export { WALK, keyCode };
+// A cached controller from before the split still imports this name from here.
+export { createWalkMode } from "./walk-entry.mjs";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
 import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -27,24 +30,6 @@ import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-d
 // the actual basin steps lead back out. Its collision field is built from loaded meshes when full
 // screen opens. There is no head bob; reduced motion removes every
 // ease (velocity, steps, the arrival glide) but keeps every control.
-export const WALK = Object.freeze({
-  eyeHeight: DIVE.eyeHeight,
-  walkSpeed: 2,
-  runSpeed: 4.2,
-  // Velocity ease (seconds); none under reduced motion.
-  accelTau: 0.11,
-  mouseSensitivity: 0.0024,
-  turnRate: 1.9,
-  pitchRate: 1.3,
-  pitchLimit: 1.4,
-  fov: 62,
-  minFov: 24,
-  maxFov: 75,
-  transition: 0.65,
-  // The eyes rise over a step (critically damped, per second).
-  eyeFrequency: 16,
-});
-
 const MOVE_KEYS = new Set([
   "KeyW",
   "KeyA",
@@ -60,9 +45,6 @@ const MOVE_KEYS = new Set([
   "PageDown",
   "Space",
 ]);
-// Some on-screen keyboards report no physical code; their characters stand in.
-const KEY_CODES = { w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", c: "KeyC", v: "KeyV", shift: "ShiftLeft", " ": "Space" };
-export const keyCode = (event) => event.code || KEY_CODES[String(event.key || "").toLowerCase()] || event.key || "";
 // Orbit shortcuts that walking keeps to itself (D strafes; N, digits and Enter do nothing).
 const SWALLOWED = /^(KeyN|Digit[0-9]|Enter|NumpadEnter|Equal|Minus|NumpadAdd|NumpadSubtract|Home|KeyV)$/;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -358,7 +340,9 @@ export function walkFieldBounds(config, roots = []) {
   };
 }
 
-export function createWalkMode({
+export function createWalkControls({
+  gamepads,
+  loading,
   camera,
   canvas,
   stage,
@@ -410,10 +394,8 @@ export function createWalkMode({
     touchSeen = false,
     moved = false,
     hintTimer = 0,
-    orbitHints = 0,
     blockedFrames = 0,
     lastBlocked = null,
-    gamepadPoller = 0,
     distance = 0,
     jumpQueued = false,
     inputSuspended = false,
@@ -440,7 +422,6 @@ export function createWalkMode({
       requestFrame();
     },
   });
-  const gamepads = createGamepads();
   let pad = { move: [0, 0], look: [0, 0], run: false, toggled: false, active: false, connected: 0 };
   const position = new THREE.Vector3(),
     quaternion = new THREE.Quaternion(),
@@ -509,8 +490,6 @@ export function createWalkMode({
   // a pill over the scene follows the work; the house keeps drawing behind it. Pressing V, the
   // switch or Esc again cancels. While the visitor is in full screen the same work starts in idle
   // time (prewarm), so a later press is usually instant and shows nothing.
-  const loading = createBusyPill(container);
-  const PREPARING = "Loading the house to walk through";
   let preparing = false,
     prepareTicket = 0,
     geometryShare = 0,
@@ -1092,25 +1071,7 @@ export function createWalkMode({
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
       if (inputSuspended) return;
       const code = keyCode(event);
-      if (!active) {
-        if (!isFullscreen()) return;
-        if (code === "KeyV") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          toggle();
-        } else if (/^Key[WAS]$/.test(code) && orbitHints < 2) {
-          // A keyboard visitor reaching for WASD in the orbit view learns the switch.
-          orbitHints++;
-          hint("Press V to walk", 2200);
-        }
-        return;
-      }
-      if (code === "KeyV") {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        exit();
-        return;
-      }
+      if (!active) return;
       if (code === "KeyC" && (event.repeat ? swim : toggleDive())) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -1329,17 +1290,6 @@ export function createWalkMode({
     } else hint("Click to look with the mouse", 2000);
   });
 
-  if (button) {
-    // Reaching for Walk starts its preparation at once.
-    on(button, "pointerenter", () => prewarm({ now: true }));
-    on(button, "focus", () => prewarm({ now: true }));
-  }
-  if (button)
-    on(button, "click", () => {
-      toggle();
-      // Keys go to the scene, not the switch.
-      canvas.focus({ preventScroll: true });
-    });
   if (jumpButton)
     on(jumpButton, "click", () => {
       if (active) {
@@ -1355,24 +1305,6 @@ export function createWalkMode({
       if (toggleDive()) canvas.focus({ preventScroll: true });
     });
 
-  // A controller's Y switches to walking even while the orbit view is idle and draws no frames.
-  function pollToggle() {
-    // While walking, the frame loop reads the controller (and its Y) itself.
-    if (!isFullscreen() || active || inputSuspended) return;
-    const read = gamepads.poll();
-    if (read.toggled) toggle();
-    else if (read.active) requestFrame();
-  }
-  on(win, "gamepadconnected", () => {
-    if (!gamepadPoller) gamepadPoller = win.setInterval(pollToggle, 150);
-    if (isFullscreen()) hint(active ? "Left stick to walk · right stick to look · Y to orbit" : "Controller ready · Y to walk", 2600);
-  });
-  on(win, "gamepaddisconnected", () => {
-    if (gamepads.poll().connected) return;
-    win.clearInterval(gamepadPoller);
-    gamepadPoller = 0;
-  });
-
   return {
     prepare,
     prewarm,
@@ -1387,6 +1319,7 @@ export function createWalkMode({
       releaseAll();
       padNeedsNeutral = true;
       if (inputSuspended) {
+        stopPreparing();
         sticks.hide();
         if (doc.pointerLockElement === canvas) doc.exitPointerLock?.();
       }
@@ -1394,16 +1327,10 @@ export function createWalkMode({
     },
     chooseDestination(id) {
       if (active) return false;
-      const config = getConfig();
-      if (id && !config.walk?.places?.[id] && !["entrance", "outside", ...config.rooms.map((r) => r.id)].includes(id)) return false;
       destination = id;
       resume = null;
       stopPreparing();
       pendingEntry = false;
-      if (button) {
-        button.querySelector("span").textContent = id && id !== "entrance" ? "Walk here" : "Walk";
-        button.title = id && id !== "entrance" ? "Walk from this view (V)" : "Walk from the entrance (V)";
-      }
       return true;
     },
     frame,
@@ -1514,11 +1441,9 @@ export function createWalkMode({
     dispose() {
       exit({ restore: false });
       listeners.splice(0).forEach((off) => off());
-      win.clearInterval(gamepadPoller);
       win.clearTimeout(hintTimer);
       sticks.dispose();
       crosshair.remove();
-      loading.dispose();
       builder?.dispose();
     },
   };
