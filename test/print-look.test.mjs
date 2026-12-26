@@ -175,6 +175,33 @@ test("Field notes follows a wave across the eye and clears its reef wash on leav
   drawing.dispose();
 });
 
+test("Graphite follows the displaced waterline before a dive and reopens the shore drawing on return", async () => {
+  const drawing = createPrintLook({ look: "pencil" });
+  await drawing.loadDrawing("pencil");
+  const camera = new THREE.PerspectiveCamera(53, 1, 0.05, 300);
+  const scene = new THREE.Scene();
+  const at = (depth, submerged = false) => {
+    camera.userData.pacificDepth = depth;
+    camera.userData.pacificSubmerged = submerged;
+    drawing.prepare(camera, { scene, sea: -7.35 });
+    return drawing.material.uniforms.printWave.value;
+  };
+  assert.equal(at(null), 0);
+  assert.equal(at(-0.3), 0);
+  const approach = [-0.21, -0.147, -0.09].map((depth) => at(depth));
+  assert.ok(0 < approach[0] && approach[0] < approach[1] && approach[1] < approach[2] && approach[2] < 1);
+  assert.equal(at(-0.03), 1, "the same strokes continue through the film on either side of the wave");
+  assert.equal(at(0.03, true), 1);
+  assert.equal(at(8, true), 1);
+  drawing.tap.render(null, null, { width: 128, height: 128 });
+  assert.equal(drawing.evidence().textureReads, 5);
+  assert.equal(drawing.evidence().structure, null);
+  assert.equal(at(-0.147), approach[1]);
+  assert.equal(at(3), 0, "solid ground under a wave remains dry");
+  assert.equal(at(null), 0);
+  drawing.dispose();
+});
+
 test("a look with its own code is ready only once that code is here; the coats and the render always are", async () => {
   const drawing = createPrintLook({ look: "realistic" });
   for (const look of ["realistic", "toon", "cosmic", "thermal"]) assert.equal(drawing.ready(look), true, look);

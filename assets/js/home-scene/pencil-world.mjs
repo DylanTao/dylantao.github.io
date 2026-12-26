@@ -16,7 +16,8 @@ const fragmentShader = /* glsl */ `
   uniform vec4 printCamera;
   uniform mat4 printWorld;
   uniform vec3 hearthFoot;
-  uniform vec4 printSea, printSunDir, taskLamp;
+  uniform vec4 printSea, printSunDir, printDay, taskLamp;
+  uniform float printWave;
   uniform float sheetMargin;
   // 0 graphite on white paper, 1 chalk on black paper (the page's own night paper), in between only
   // while the sheet turns with the page at dusk and dawn.
@@ -61,12 +62,44 @@ const fragmentShader = /* glsl */ `
     float line=1.-smoothstep(.035,.035+width,abs(local.y-.28-.27*seed));
     return line*lengthMask*smoothstep(.28,.72,seed)*(1.-smoothstep(.26,.71,width));
   }
-  void main() {
+  // The translucent film at the eye and the moving kelp are missing from the
+  // solid-surface pass. Follow the light on the reef instead. Colour changes
+  // between equally bright leaves and water still leave a fine pencil edge.
+  vec3 pigment(vec3 light, float exposure) {
+    return sqrt(light/(light+exposure));
+  }
+  vec2 reef(vec2 stepPx, vec3 hdr, float grain) {
+    float exposure = mix(.012,.115,clamp(printDay.x,0.,1.));
+    vec3 centre = pigment(hdr,exposure);
+    vec3 rim = vec3(0.);
+    vec2 taps[4] = vec2[4](vec2(1,0),vec2(0,1),vec2(-1,0),vec2(0,-1));
+    for(int i=0; i<4; i++){
+      vec3 beside = max(texture2D(tDiffuse,sheet+taps[i]*stepPx).rgb,vec3(0));
+      rim += .25*pigment(beside,exposure);
+    }
+    float light = dot(mix(centre,rim,.18),luminance);
+    float edge = smoothstep(.009,.092,length(centre-rim));
+    float leaf = smoothstep(.025,.15,centre.g-centre.b);
+    float glow = smoothstep(.24,.85,light);
+    // Break the cross-hatch in open water and press harder at fronds and rims.
+    // The lens gives the nib its spacing even when looking straight up. Light
+    // and the wave bend the strokes without folding them around the zenith.
+    vec3 gaze = normalize(mat3(printWorld)*vec3((sheet-.5)*printResolution*printCamera.w,-1.));
+    vec2 bearing = (sheet-.5)*printResolution/printResolution.y;
+    bearing.y += .056*gaze.y + .009*sin(13.*gaze.x+4.*gaze.y) + .03*light;
+    vec2 marks = hatching(bearing,mix(1.-glow,glow,chalkNight));
+    float cut = min(1.,.17+.53*leaf+.55*edge);
+    marks *= vec2(cut,cut*cut);
+    float shade = 1.-glow;
+    float lead = .035 + shade*(.63+.34*marks.x+.17*marks.y*shade) + .10*leaf;
+    float chalk = glow*(.32*glow+.36*marks.x+.19*marks.y*glow);
+    vec2 contour = vec2(.41,.44)*edge;
+    return clamp((vec2(lead,chalk)+contour)*(.84+.16*grain),0.,1.);
+  }
+  vec2 aboveWater(vec2 stepPx,vec3 hdr,float grain) {
     vec4 s = texture2D(tStructure,sheet);
     vec4 material = texture2D(tAlbedo,sheet);
-    vec3 hdr = max(texture2D(tDiffuse,sheet).rgb,vec3(0));
     float lit = dot(sqrt(hdr/(hdr+vec3(.34))),luminance);
-    vec2 stepPx = 1./printResolution;
     vec3 normal = normalize(mat3(printWorld)*vec3(s.xy,sqrt(max(0.,1.-dot(s.xy,s.xy)))));
     vec2 ray = (sheet-.5)*printResolution*printCamera.w;
     vec3 p = (printWorld*vec4(ray*(printCamera.z>.5 ? s.w : 1.),-s.w,1.)).xyz;
@@ -120,7 +153,6 @@ const fragmentShader = /* glsl */ `
     // Reserved paper is the largest value. Cast shade and the dark mouth of the fire
     // bring the harder pencil and its cross-hatch out, only where each is called for.
     float body=1.-smoothstep(.11,.73,value);
-    float grain=tooth(floor(gl_FragCoord.xy));
     float grainBed=.5+.5*sin(plane.y*93.+5.*sin(5.*plane.x))*sin(plane.x*63.+2.*sin(2.*plane.y));
     float ground = (.40*body*body + .27*cross + .30*deepest)*(.87 + .13*grainBed);
     float stroke = broad*hatch.x*.56 + cross*hatch.y*.22;
@@ -182,6 +214,16 @@ const fragmentShader = /* glsl */ `
         }
       }
     }
+    return vec2(deposit,dust);
+  }
+  void main(){
+    vec2 stepPx = 1./printResolution;
+    vec3 hdr = max(texture2D(tDiffuse,sheet).rgb,vec3(0));
+    float grain = tooth(floor(gl_FragCoord.xy));
+    vec2 marks = vec2(0.);
+    if (printWave < 1.) marks = aboveWater(stepPx,hdr,grain);
+    if (printWave > 0.) marks = mix(marks,reef(stepPx,hdr,grain),printWave);
+    float deposit = marks.x, dust = marks.y;
     // The edge of the sheet (Graphite noir's picture edge, docs/look-worlds.md section 4): toward the
     // border the drawing gives out, its lines lighter and then broken into the paper's tooth, and the
     // last band is bare paper. Off in full screen, where the screen's edge is the sheet's edge.

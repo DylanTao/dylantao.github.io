@@ -630,6 +630,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     });
     crossing.update(column, time.value, camera, daylightNow?.daylight ?? 0.8, seaLight.seaSunDirection.value.y, style);
     camera.userData.pacificSubmerged = below;
+    // Signed depth at the displaced surface, including the approach from air.
+    camera.userData.pacificDepth = column?.depth ?? null;
     if (!below && !submerged) return false;
     const surfaceMaterial = style === "realistic" ? physicalWater : style === "illustrated" ? printWater : modelWater;
     if (below) {
