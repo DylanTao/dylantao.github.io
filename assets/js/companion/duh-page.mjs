@@ -6,8 +6,18 @@ import { companion } from "./bridge.mjs";
 import { createDuhRig, createDuhPendulum, createDuhGait, walkProfile, DUH_LIMB } from "./duh-limbs.mjs";
 import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone, DUH_HOLD } from "./duh-edges.mjs";
 import { duhLook } from "./duh-looks.mjs";
-import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING } from "./duh-life.mjs";
-import { createDuhPlayer, blendDuhPoses, duhActBounds, makeDuhClimb, DUH_ACTS, DUH_ACTIVITIES, DUH_RESTS, DUH_HOLD_LOOP } from "./duh-acts.mjs";
+import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING, glassVisit } from "./duh-life.mjs?v=glass-20261225";
+import {
+  createDuhPlayer,
+  blendDuhPoses,
+  duhActBounds,
+  makeDuhClimb,
+  DUH_ACTS,
+  DUH_ACTIVITIES,
+  DUH_RESTS,
+  DUH_HOLD_LOOP,
+  GLASS_HELLO,
+} from "./duh-acts.mjs?v=glass-20261225";
 import { clearDuhBow, duhTravelClip, planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, duhSkidStance, DUH_TRAVEL } from "./duh-travel.mjs";
 
 const root = document.documentElement;
@@ -279,6 +289,7 @@ function start() {
     tidyUntil = 0;
   }
   function clearGesture({ keepTrip = false } = {}) {
+    if (paw) leaveGlass();
     if (pointerId !== null) gestureSound("rest");
     audibleFlightUntil = 0;
     const id = pointerId;
@@ -1451,9 +1462,8 @@ function start() {
     !document.activeElement?.matches("input,textarea,[contenteditable='true']") &&
     s.time - lastActivity >= 3;
   // Free to start something: on the ground, at rest, nothing in hand or under way.
-  const canAct = () =>
+  const atRest = () =>
     visible &&
-    !still() &&
     !navigating() &&
     s.state === "REST" &&
     !outing &&
@@ -1466,6 +1476,141 @@ function start() {
     !walkSettling &&
     s.time >= seatedUntil &&
     s.time - getUpAt >= 1;
+  const canAct = () => !still() && atRest();
+
+  // A private, occasional visit. No separate asset fetch, tracking event or animation clock.
+  // Spend one clearance check on a quiet page. A crowded page leaves the turn for another.
+  let glassDue = null,
+    paw = null,
+    glassQuiet = 0;
+  const glassEvents = new AbortController();
+  function leaveGlass() {
+    if (act?.name === GLASS_HELLO.name) {
+      stopAct();
+      life.finished();
+    }
+    paw?.node.remove();
+    paw = null;
+    glassEvents.abort();
+  }
+  function interruptGlass() {
+    glassQuiet = s.time;
+    if (paw) {
+      leaveGlass();
+      request();
+    }
+  }
+  if (portrait && !navigator.webdriver && !/bot\b|crawl|spider|headless|lighthouse/i.test(navigator.userAgent) && !matchMedia("print").matches) {
+    glassDue = glassVisit(storage("localStorage"), Math.floor(Date.now() / 86400000));
+    if (glassDue) {
+      for (const type of [
+        "pointermove",
+        "pointerdown",
+        "keydown",
+        "focusin",
+        "scroll",
+        "resize",
+        "siteMotionChange",
+        "beforeprint",
+        "visibilitychange",
+      ])
+        window.addEventListener(type, interruptGlass, { passive: true, capture: true, signal: glassEvents.signal });
+    }
+  }
+  function offerGlass(near) {
+    if (
+      s.time - glassQuiet < 8 ||
+      !arrived ||
+      !atRest() ||
+      !quietPage() ||
+      near ||
+      document.hidden ||
+      paused ||
+      window.siteMotion?.paused ||
+      peeking ||
+      sink ||
+      compact ||
+      life.state !== "rest" ||
+      life.aside ||
+      musicPiece ||
+      morphUntil ||
+      layoutDirty ||
+      edgesDirty
+    )
+      return;
+    const claim = glassDue;
+    glassDue = null;
+    const avoid = restObstacles().concat(rules);
+    const flip = [1, -1].find((side) => {
+      // Include the two reaching poses, the paw and room for the ordinary resting body.
+      const x = s.x + side * 53;
+      const box = { left: Math.min(s.x - 32, x - 22), right: Math.max(s.x + 32, x + 22), top: s.y - 45, bottom: s.y + 33 };
+      if (
+        box.left < view.left + view.insetLeft ||
+        box.right > view.left + view.width - view.insetRight ||
+        box.top < Math.max(view.top + view.insetTop, edgeStats.barBottom) ||
+        box.bottom > peekEdge()
+      )
+        return false;
+      return !avoid.some((r) => r.right > box.left && r.left < box.right && r.top < box.bottom && r.bottom > box.top) && !inkUnder(document, box, el);
+    });
+    if (!flip || !claim()) return leaveGlass();
+    const node = document.createElement("span");
+    node.setAttribute("aria-hidden", "true");
+    node.className = "duh-glass";
+    node.style.cssText = `position:absolute;pointer-events:none;left:${28 + flip * 53}px;top:7px;width:40px;height:44px;transform:scaleX(${flip})`;
+    // The toes flatten against the pane before the little heel. Just the imprint in reduced motion.
+    const ink = root.dataset.theme === "dark" || root.dataset.themeMode === "evening" ? "#ffbd86" : "#984623";
+    node.innerHTML = `<svg viewBox="0 0 40 44" width="40" height="44" fill="${ink}" focusable="false">
+      <g>
+        <defs><linearGradient id="duh-fur" x2="0" y2="1">
+          <stop stop-color="#726059"/><stop offset=".59" stop-color="#453d41"/><stop offset="1" stop-color="#42363c" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path fill="url(#duh-fur)" d="M9 42Q13 36 6 29C0 24 -1 14 6 14Q6 4 14 7Q20 -1 25 8Q33 6 33 16Q40 21 34 27Q32 33 35 42Z"/>
+        <path fill="none" stroke="#f8e0cb" stroke-linecap="round" stroke-width="1.2" d="M3 24Q-1 15 6 14Q6 6 12 7M15 6Q21 0 24 7M27 9Q32 9 32 15"/>
+      </g>
+      <g transform="rotate(-13 20 22)">
+        <ellipse cx="8.8" cy="17" rx="3" ry="4.5" transform="rotate(-25 9 17)"/>
+        <ellipse cx="16.1" cy="11.8" rx="3.3" ry="5"/>
+        <ellipse cx="24.5" cy="12.3" rx="3.3" ry="5" transform="rotate(12 24 12)"/>
+        <ellipse cx="31" cy="18" rx="2.8" ry="4.3" transform="rotate(27 31 18)"/>
+        <path d="M10 28C10 25 13 25 15 21C17 17 23 18 25 22C28 25 31 26 29 30C27 34 23 31 20 32C15 33 9 33 10 28Z"/>
+      </g>
+      <path fill="none" stroke="#f9e9cb" stroke-linecap="round" d="M8 14L10 11M14 12L18 7M16 25L21 19M19 26L21 24M27 12L29 10"/>
+      </svg>`;
+    const [fur, pads, sheen] = node.firstChild.children;
+    paw = { node, fur, pads, sheen, since: s.time, print: reduced.matches };
+    if (paw.print) {
+      fur.remove();
+      sheen.remove();
+      node.style.opacity = "0.66";
+    } else {
+      pads.setAttribute("fill", "#efa980");
+      obey(life.asked("gesture"));
+      playAct(GLASS_HELLO.name, "gesture", { built: GLASS_HELLO, flip });
+    }
+    el.prepend(node);
+  }
+  function drawGlass() {
+    if (paw.print) {
+      if (s.time - paw.since >= 3 || !atRest()) leaveGlass();
+      return;
+    }
+    if (act?.name !== GLASS_HELLO.name) return leaveGlass();
+    const t = player.time;
+    const press = smoothstep((t - 0.09) / 0.32) * smoothstep((2.68 - t) / 0.4);
+    const tap = smoothstep(1 - Math.min(Math.abs(t - 1.46), Math.abs(t - 2.06)) / 0.17);
+    // The reflection stays on the pane while the paw rolls onto it, leaving a fading print.
+    const mark = smoothstep((t - 0.21) / 0.18) * smoothstep((2.87 - t) / 0.46);
+    paw.fur.setAttribute("opacity", String(0.84 * press));
+    paw.fur.setAttribute("transform", `rotate(${(press - 1) * 17 + tap * 4} 20 30) translate(0 ${(1 - press) * 7})`);
+    paw.pads.setAttribute("opacity", String((0.89 + 0.11 * tap) * mark));
+    paw.pads.setAttribute(
+      "transform",
+      `rotate(-13 20 22) translate(20 22) scale(${0.82 + 0.15 * press + 0.11 * tap} ${0.9 + 0.08 * press - 0.04 * tap}) translate(-20 -22)`
+    );
+    paw.sheen.setAttribute("opacity", String((0.24 + 0.66 * tap) * press));
+  }
   function autonomous() {
     if (compact || cursor?.overBody || !canAct() || !quietPage() || life.state !== "rest") return;
     // The ordinary quiet period has ended; spontaneous motion owns its pose
@@ -1856,6 +2001,7 @@ function start() {
     const lifeDt = Math.max(0, s.time - lifeClock);
     lifeClock = s.time;
     const near = Boolean(cursor && fine.matches && Math.hypot(cursor.x - s.x, cursor.y - s.y) < DUH_LIFE_TIMING.attendRadius);
+    if (glassDue) offerGlass(near);
     obey(
       life.step(lifeDt, {
         still: still(),
@@ -1914,6 +2060,7 @@ function start() {
     // At rest, the temperament's own pose: Graphite noir keeps its arms folded.
     if (!actPose && restPose.show > 0 && life.state !== "music" && !act && musicReady() && !walkSettling && !arrival && s.time >= seatedUntil)
       actPose = restAsPose(restPose);
+    if (paw) drawGlass();
     lastPose = actPose;
   }
   const PEEK_POSE = Object.freeze({
@@ -2815,6 +2962,7 @@ function start() {
   });
   themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme-mode", "data-theme", "data-art-style"] });
   const reflow = () => {
+    if (paw) leaveGlass();
     layoutDirty = true;
     request();
   };

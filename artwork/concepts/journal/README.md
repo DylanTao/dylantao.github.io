@@ -146,6 +146,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [From the listening seat to the beach](../coastal-home/2026-12-25-drawings/README.md)                 | Compare the eye height, the stair landing and the cab on the cliff.                                              |
 | Dec 25       | [When the icons wait](../looks/2026-12-25-icon-priority/README.md)                                    | Six pages, two widths and a change in priority that left the text waiting.                                       |
 | Dec 25       | [Following the lift](../coastal-home/2026-12-25-drawings/lift/README.md)                              | The light travels with the cab from the listening room to the beach.                                             |
+| Dec 25       | [On the other side of the glass](../looks/2026-12-25-other-side/README.md)                            | A cat presses a paw against the pane. Duh taps back.                                                             |
 
 ## What to keep from a job, where it goes, how it is named
 

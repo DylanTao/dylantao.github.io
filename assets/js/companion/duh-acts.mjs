@@ -1250,6 +1250,35 @@ function make({ name, label, keys, ends = null, beats = 0 }, kind) {
 // A climb measured on the page is built on demand; it plays like any other piece.
 export const makeDuhClimb = (H, W) => make(climbAct(H, W), "activity");
 
+// A contact on the other side of the glass. Stay rooted at the reading position.
+// Look before reaching. The paw gives a little on each contact (1.44 and 2.04).
+const reachGlass = (x, y) => [
+  [-24, 8, 0],
+  [x, y, 0],
+];
+export const GLASS_HELLO = make(
+  {
+    name: "glass-hello",
+    keys: [
+      { t: 0, ...SIT, e: [0, 0] },
+      { t: 0.27, e: [0.4, -0.1] },
+      { t: 0.44, b: [0, 0, -0.18, -0.1, 0], e: [1, -0.42], m: "alert", ease: "out" },
+      { t: 0.67, b: [0, 0, -0.09, 0.05, 0] },
+      { t: 1.05, b: [0, 0, 0.16, 0, 0], e: [1, -0.3], m: "curious" },
+      { t: 1.28, show: 1, a: reachGlass(31, -2) },
+      { t: 1.44, a: reachGlass(43, -17), b: [0, 0, 0.2, 0.04, 0], ease: "out" },
+      { t: 1.59 },
+      { t: 1.86, a: reachGlass(33, -6), b: [0, 0, 0.06, 0, 0], m: "happy" },
+      { t: 2.04, a: reachGlass(43, -17), b: [0, 0, 0.19, 0.04, 0], ease: "out" },
+      { t: 2.2 },
+      { t: 2.48, a: reachGlass(30, 1), b: [0, 0, 0.09, 0, 0], e: [0.9, -0.12] },
+      { t: 2.7, ...SIT, blink: true },
+      { t: 2.94, ...SIT, e: [0, 0], blink: false, m: "content" },
+    ],
+  },
+  "gesture"
+);
+
 export const DUH_ACTS = Object.freeze({
   "street-dance": make(streetDance(), "activity"),
   ballet: make(ballet(), "activity"),

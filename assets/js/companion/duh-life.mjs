@@ -190,6 +190,28 @@ const write = (store, key, value) => {
 };
 export const DUH_LIFE_KEYS = Object.freeze({ aside: "duh-life-aside", throws: "duh-life-throws", seen: "duh-life-seen" });
 
+// Count days, not pages. A short hop between papers or a second tab is still one visit.
+// Keep just the last day and a capped count, entirely in this browser. A promising day
+// can wait for a page with enough empty space. Check again before taking the turn.
+export function glassVisit(store, day, random = Math.random) {
+  const key = "duh-glass";
+  let ticket = read(store, key, null);
+  if (!Number.isInteger(ticket?.day) || !Number.isInteger(ticket.count) || ticket.count < 1 || ticket.count > 6) ticket = null;
+  if (!ticket || day > ticket.day) {
+    const count = Math.min(6, (ticket?.count || 0) + 1);
+    ticket = { day, count, waiting: count > 1 && random() < (count - 1) * 0.05 };
+    write(store, key, ticket);
+  }
+  if (ticket.day !== day || ticket.count < 2 || ticket.waiting !== true) return null;
+  return () => {
+    const latest = read(store, key, null);
+    if (latest?.day !== day || latest.waiting !== true) return false;
+    write(store, key, { ...ticket, waiting: false });
+    const saved = read(store, key, null);
+    return saved?.day === day && saved.waiting === false;
+  };
+}
+
 export function createDuhLife({ look = "realistic", random = Math.random, local = memory(), session = memory(), timing = DUH_LIFE_TIMING } = {}) {
   const T = timing;
   let temper = duhTemperament(look);
