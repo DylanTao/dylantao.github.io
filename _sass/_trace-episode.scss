@@ -75,7 +75,9 @@ body:has(.trace-lamp [value="skip"]:checked) .trace-episode :is(.te-shape, .te-f
   z-index: 1;
   color: var(--global-text-color-light);
   border: 0;
-  padding: 1.65rem 0 0.45rem;
+  padding: 1.65rem 0.2rem 0.45rem;
+  text-wrap: balance;
+  align-self: start;
   cursor: pointer;
 }
 

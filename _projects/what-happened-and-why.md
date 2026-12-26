@@ -29,30 +29,30 @@ citation_pdf_url: "https://dylantao.github.io/projects/what-happened-and-why/wha
 ---
 
 {% capture authors %}<a href="{{ '/' | relative_url }}">Sirui Tao</a>, <a href="https://wpmccarthy.com/">William P. McCarthy</a>, <a href="https://spdow.ucsd.edu/">Steven P. Dow</a>{% endcapture %}
-{% include publications/story_header.liquid byline=authors lead="An activity log records three quick undos. Did the part move the wrong way, or did it just look wrong? We propose asking at the moment when the answer could help someone fix the edit." %}
+{% include publications/story_header.liquid byline=authors lead="Someone undoes three edits in a row. Are they trying to fix a mistake or comparing versions? We propose asking only when the answer could also help them make their next edit." %}
 
-<h2 id="when-to-cite-heading" data-chapter-title="Lamp">One Undo, two explanations</h2>
+<h2 id="when-to-cite-heading" data-chapter-title="Lamp">One Undo, two possible reasons</h2>
 <div class="paper-pair">
-  <p>Imagine a designer trying a variation on a desk lamp. The tool changes a green dome into a flared copper shade. The designer clicks Undo. Which part of that variation was worth keeping?</p>
-  <p>Try each answer below. In the paper we call this <em>utility for rationale</em>. The designer gets a useful next edit by telling the tool what went wrong. They can also skip the question.</p>
+  <p>You’re sketching a desk lamp. You ask the design tool for another version. It changes two things at once. The round green shade becomes a flared copper one.</p>
+  <p>You press Undo. The tool can put everything back. But what if you liked the copper? Try answering one question to keep the part you liked.</p>
 </div>
 <section class="trace-example" aria-label="Try the lamp example">
   {% include figures/trace-lamp.liquid %}
 </section>
 
-<h2 id="contributions-heading" data-chapter-title="Proposal">What can a team learn from one Undo?</h2>
-<p>A <em>trace-guided micro-episode</em> keeps the short sequence of actions, what was on screen and the designer’s answer together. Follow your choice from the lamp through the three steps below.</p>
+<h2 id="contributions-heading" data-chapter-title="Proposal">What could the people building the tool learn?</h2>
+<p>Imagine you’re on the team that made the tool. You can see the few actions around Undo, the sketches on screen and the designer’s answer, if they gave one. We call this short record a <em>trace-guided micro-episode</em>. Here’s how it could point to a change worth testing.</p>
 
 {% include figures/trace-episode.liquid %}
 
 <section class="paper-compare" aria-label="How to test the proposal">
   <div>
-    <h3>Could a team tell what went wrong?</h3>
-    <p>Give one team the log alone and another the same log with the designer’s explanation. Compare their diagnoses with the designer’s own account. A long session, for instance, could mean someone was happily exploring.</p>
+    <h3>Would the answer help the team?</h3>
+    <p>We could give one team the log and sketches, and another the same material plus the answer. Which team comes closer to the designer’s own account in a follow-up interview? How long does each team take?</p>
   </div>
   <div id="boundaries-heading">
     <h3>Is a question worth the interruption?</h3>
-    <p>This is a proposal. We still need to test how often a question helps someone recover, how often it breaks their flow and whose preferences go missing when people skip it.</p>
+    <p>This workshop paper proposes the idea. We still need to test how often a question helps someone recover, how often it breaks their flow and whose preferences go missing when people skip it.</p>
   </div>
 </section>
 
