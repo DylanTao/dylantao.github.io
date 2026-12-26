@@ -18,7 +18,7 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 
 The [stair walkthrough](../artwork/concepts/coastal-home/2026-12-25-walking/README.md) reaches the living room by walking straight. The [navigation comparison](../artwork/concepts/looks/2026-12-25-navigation/README.md) shows the long chapter titles open in place. Reusing the [sea reflection](../artwork/concepts/coastal-home/2026-12-25-mirror/README.md) saved draws in the cove. It did not change the gate result.
 
-1. Check the lost context on Intel, the remaining 674 ms gap on an immediate walk and the high draw count at the gate (W2, Y19). The [measurements](../artwork/concepts/coastal-home/2026-12-24-room-views/README.md) are separate for the two GPUs.
+1. Check the lost context on Intel, the remaining 762 ms gap on an immediate walk and the high draw count at the gate (W2, Y19). The [measurements](../artwork/concepts/coastal-home/2026-12-24-room-views/README.md) are separate for the two GPUs.
 2. Check the reef on a phone and improve the swimmer and the drawn looks (U1). The browser swim from shore and back now passes (W11). Recheck Duh’s entrance and the room controls on a physical phone (F42, W8).
 3. Keep the mesh lantern and the maple outline. Compare grazing light on walls, paper and cliff and continue the planting study (W19, 3D-I, Y20). The [graphics notes](graphics-study-2026-12.md) link the trials.
 4. Check the first paint and fonts on other machines (Y15). The historical visitor report has no room names. Future room breakdowns require a registered dimension (Y10).
@@ -145,7 +145,7 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
-**December 25, PC.** [The first reflection](../artwork/concepts/coastal-home/2026-12-25-gate/README.md) waited on a sea lion shader. Preparing wildlife programs when the models arrive cut the highest measured render submission from 781 and 637 ms to 441 and 339 ms. One walk still had a 674 ms gap. Trace the controller and the driver together before changing the room or the wildlife again. Keep the Intel and phone checks open.
+**December 25, PC.** [The first reflection](../artwork/concepts/coastal-home/2026-12-25-gate/README.md) waited on a sea lion shader. The full HD repeat used a verified 640 × 360 reflection on every visit. Preparing wildlife programs when the models arrive cut the longest submissions from 521 and 620 ms to 407 and 325 ms. One walk still had a 762 ms gap. Trace the controller and the driver together before changing the room or the wildlife again. Keep the Intel and phone checks open.
 
 **December 24, PC.** Skipping empty compile calls alone gave no clear speed gain. A separate comparison prepared four missing finishes for the moving roof. Median press to settled roof fell from 9.421 s to 6.408 s, including a longer wait before selection. [Counts and timings](../artwork/concepts/coastal-home/2026-12-24-room-views/README.md) keep the two experiments separate. Keep the fades.
 

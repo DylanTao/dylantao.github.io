@@ -1,7 +1,7 @@
 import * as THREE from "../three.module.min.js";
 import { createModelLoader } from "./model-loader.mjs";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific } from "./environment.mjs?v=dive-20261224-terrain-reflections-20261225";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=sea-coat-20261225";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
@@ -14,7 +14,6 @@ import { createExplorationState, resolveRoutine, routineRoom, formatMinute, choo
 import { createFootContacts } from "./locomotion.mjs";
 import { createResolutionGovernor, detailFor } from "./resolution.mjs";
 import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY_TIERS, requestedTier, targetMemory } from "./quality.mjs";
-import { setMirrorSize } from "./reflection.mjs?v=sea-mirror-20261225";
 import { createShadowCache } from "./shadow-cache.mjs";
 import { installUniformCache } from "./uniform-cache.mjs";
 import { shadowDrift, steppedShadowExtent } from "./shadow-fit.mjs";
@@ -39,7 +38,7 @@ import {
   ORBIT_DIRECTION,
   BLOCKING,
   INSIDE,
-} from "./camera.mjs?v=exterior-waterline-20261101";
+} from "./camera.mjs";
 import { createCameraField } from "./camera-field.mjs";
 import { activityPose, createHandContacts } from "./activities.mjs";
 import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
@@ -80,7 +79,7 @@ import { createCoastalWind } from "./coastal-wind.mjs?v=olive-twigs-20261119";
 import { coastWind, livePacificMinute, COAST_SHELTER } from "./wind-field.mjs";
 import { syncOceanWind } from "./ocean-spectrum.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
-import { createCurtainRig } from "./curtain-rig.mjs?v=onsen-noren-20261119";
+import { createCurtainRig } from "./curtain-rig.mjs";
 import { createBedroomCurtains } from "./bedroom-curtains.mjs";
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=ambience-20261102";
 import { createSteamDensity } from "./steam-density.mjs";

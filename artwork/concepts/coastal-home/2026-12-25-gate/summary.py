@@ -24,6 +24,7 @@ def analyze(tag):
         "draws": sample["drawCalls"],
         "triangles": sample["triangles"],
         "renderer": sample["gpu"],
+        "mirror": sample.get("mirror"),
         "avatar": sample["avatarId"],
         "errors": sample["errors"],
         "markersMs": events,

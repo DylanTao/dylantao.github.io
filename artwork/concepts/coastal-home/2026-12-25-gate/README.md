@@ -6,7 +6,30 @@ Opening Main entrance can ask the sea mirror to draw the animals before the driv
 
 The delayed wildlife load now queues the animals’ programs against the mirror’s actual target, camera, lights and tone mapping. It does this when all eight models are installed and only with `KHR_parallel_shader_compile`. It issues no draw and does not wait for compilation to finish. It restores the previous target and tone mapping even on failure. The ordinary synchronous path stays unchanged on other drivers.
 
-## Four walks
+## Does the mirror use the requested resolution?
+
+An integration check found that the controller and the ocean had requested different versioned URLs for the same module. Each copy held a separate mirror size. The controller now gets the setter from the same environment module that creates the mirror. The three other repeated imports in the controller graph (camera, curtain rig and animal motion) use their existing shared URLs. [A graph test](../../../../test/coastal-module-custody.test.mjs) checks all reachable local module imports for conflicting URLs.
+
+At 1440 × 900 the standard tier asked for the default square target. A separate [1920 × 1080 repeat](full-hd.json) exercised the wider target. All four visits drew at the requested 640 × 360 with the reflection active and reached the garden. This repeat checked the shared setter before cleaning up the three unrelated duplicate imports. The first column below is the order of the visits. Times are milliseconds.
+
+| Visit      | End z, m | Draws | Largest submission | Longest frame | Longest animation callback interval |
+| ---------- | -------: | ----: | -----------------: | ------------: | ----------------------------------: |
+| Control 1  |   31.474 | 3,410 |                521 |           582 |                                 694 |
+| Prepared 1 |   31.545 | 3,416 |                407 |           762 |                                 632 |
+| Prepared 2 |   31.648 | 3,421 |                325 |           389 |                                 537 |
+| Control 2  |   31.535 | 3,415 |                620 |           688 |                                 830 |
+
+The longest submissions fell on both prepared visits. The controller still saw a 762 ms interval on one. Frame pacing is unresolved. The controller keeps a rolling sample that starts before the animation callback trace, so their maxima need not match.
+
+## Checking the delivered scene
+
+[The gate at dusk](gate-at-dusk.png) was captured at 1920 × 1080 after the import cleanup and lighting bake. In the root Docker preview, open the realistic scene, enter full screen and choose Main entrance. This check used the served scripts without intercepting the module requests. In the observed request log each of 166 scene module paths had one URL. The requested and drawn mirror both measured 640 × 360, with 16 captures by the sample. No page error was reported. A separate four-width check found no page overflow. Drag and zoom changed 63.6% and 38.8% of the captured pixels at the desktop size.
+
+At 6:02 pm the stair light reads from the landing but the upper leaves and canopy edges merge into silhouettes. Use this view for the next grazing light study. Preserve the warm descent and check the opening in daylight as well.
+
+## Original 1440 × 900 walks
+
+This first experiment preceded the shared setter repair. It did not record mirror dimensions. Use the full HD repeat above to judge the result at a verified target size.
 
 Each row is a fresh Chromium process on the same Windows PC with an RTX 3080 Ti through ANGLE/D3D11. In order, two visits use the old modules and two use the new ones. The outer two visits are the controls. The times in the last four columns come from the controller’s most recent moving frames, up to 120 per visit. All times are milliseconds. Walk starts at the command and ends when the scene reports walking.
 
@@ -27,7 +50,7 @@ Two more visits used CPU sampling, timers around the controller’s phases, and 
 
 In both samples, roughly half the CPU samples included Three’s renderer. About 15% included a wildlife update. These percentages include idle time in the denominator and nested calls can overlap. A CPU sample around a GL call can include driver waits. The traces do not measure GPU execution. The first trace of the candidate preceded the final import version labels and the guard for non-deferred loaders. Both variants here used the deferred loader.
 
-The preparation can allocate the mirror target early, even if the visitor stays indoors. At its initial 384 × 384, half-float color and 32-bit depth take about 1.69 MiB before driver overhead. The work is off the critical path to the first picture but can still compete with later work. The three compiled modules together grew from 28,079 to 28,169 bytes at gzip level six.
+The preparation can allocate the mirror target early, even if the visitor stays indoors. At its initial 384 × 384, half-float color and 32-bit depth take about 1.69 MiB before driver overhead. The work is off the critical path to the first picture but can still compete with later work. In the first experiment the three compiled modules together grew from 28,079 to 28,169 bytes at gzip level six.
 
 ## Repeating the check
 
@@ -36,16 +59,17 @@ The [probe](probe.cjs) uses the existing Docker site with the local scene module
 ```powershell
 $job = "artwork/concepts/coastal-home/2026-12-25-gate"
 $env:VISUAL_BASE_URL = "http://127.0.0.1:8080"
-foreach ($name in "profile-base","profile-warm","base1","warm1","warm2","base2","screens") {
+foreach ($name in "profile-base","profile-warm","base1","warm1","warm2","base2","wide-base1","wide-warm1","wide-warm2","wide-base2","screens") {
   node "$job/probe.cjs" $name
 }
 python "$job/summary.py"
+python "$job/summary.py" wide-base1 wide-warm1 wide-warm2 wide-base2
 $env:COASTAL_STILLS_URL = "$env:VISUAL_BASE_URL/"
 $env:COASTAL_STILLS_AB = "d1d166710"
 node bin/compare_coastal_stills.cjs ".jekyll-cache/visual-qa/gate/stills"
 ```
 
-The [summary](summary.py) reads the JSON and CPU profiles under `.jekyll-cache/visual-qa/gate/`. Files marked `base` use the three scene modules from `d1d166710`. The [responsive check](screens.cjs) uses a separate reduced-motion visit.
+The [summary](summary.py) reads the JSON and CPU profiles under `.jekyll-cache/visual-qa/gate/`. Files marked `base` use the controller and three scene modules from `d1d166710`. The [responsive check](screens.cjs) uses a separate reduced-motion visit.
 
 The four still captures reported no page errors. The study and the coast at 160 m matched exactly in both pairs. In the outside view one pair and the two prepared repeats differed by one channel level at a single pixel. Every pixelmatch comparison passed with zero differences. The desktop browser rendered a nonblank canvas without horizontal overflow at 1440 × 1000, 1280 × 800, 768 × 1024 and 390 × 1000. In the largest viewport, dragging changed 63.6% of the pixels and keyboard zoom changed 38.8%, counting an absolute RGB difference above 36. The responsive check reported no page errors.
 

@@ -16,7 +16,7 @@ import {
   shorebirdMotion,
   gullMotion,
   balconyGullActing,
-} from "./wildlife-neighbor-motion.mjs?v=contact-regions-20261101";
+} from "./wildlife-neighbor-motion.mjs";
 import { pelicanMotion, cormorantMotion, seaSurface } from "./wildlife-seabird-motion.mjs";
 import { solvePerchLanding, samplePerchActing, perchSurface, perchContactWeight } from "./wildlife-perch-contact.mjs";
 import { createGroundPatch, footSole, fitFootSole, groundFootQuaternion } from "./wildlife-ground-contact.mjs?v=contact-regions-20261101";

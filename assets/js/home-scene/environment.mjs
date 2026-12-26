@@ -3,7 +3,7 @@ import { createRainSurface, rainSurfaceGLSL } from "./rain-surface.mjs";
 import * as THREE from "../three.module.min.js";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { surfaceNoise } from "./realism.mjs";
-import { createSeaReflection } from "./reflection.mjs?v=coastal-skins-20261225";
+import { createSeaReflection, setMirrorSize } from "./reflection.mjs?v=coastal-skins-20261225";
 import { createWildlife } from "./wildlife.mjs?v=coastal-skins-20261225";
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
@@ -88,6 +88,10 @@ vec2 seaWakes(vec2 p, inout float foam) {
 import { AMBIENT_FILL, createAtmosphere } from "./atmosphere.mjs";
 import { createStarField } from "./stars.mjs";
 import { createFarField } from "./far-field.mjs";
+
+// Keep resolution changes and mirror drawing on the same module instance.
+// A second versioned import in the controller would own a separate size.
+export { setMirrorSize };
 
 // Geometry, light, and a procedural sky. No photograph or illustration is
 // placed behind the home. Blender supplies the connected coastal headlands.

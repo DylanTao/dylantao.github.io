@@ -8,7 +8,7 @@ const file = process.argv[2] || "profile";
 const profile = file.startsWith("profile");
 const controls = new Map();
 if (file.includes("base"))
-  for (const name of ["wildlife.mjs", "environment.mjs", "reflection.mjs"]) {
+  for (const name of ["controller.mjs", "wildlife.mjs", "environment.mjs", "reflection.mjs"]) {
     controls.set(name, require("node:child_process").execFileSync("git", ["show", "d1d166710:assets/js/home-scene/" + name], { encoding: "utf8" }));
   }
 const read = (name) => controls.get(name) || fs.readFileSync("assets/js/home-scene/" + name, "utf8").replaceAll("\r\n", "\n");
@@ -40,7 +40,10 @@ async function run() {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] });
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({
+      viewport: file.startsWith("wide") ? { width: 1920, height: 1080 } : { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+    });
     if (file === "screens") await page.emulateMedia({ reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (e) => {
@@ -164,12 +167,16 @@ async function run() {
       fs.writeFileSync(path.join(output, file + ".cpuprofile"), JSON.stringify(p));
     }
     const sample = await scene.evaluate((e) => {
-      const { drawCalls, triangles, walk, frameTiming, avatarId } = e.getSceneEvidence();
-      return { drawCalls, triangles, distance: walk.distance, position: walk.position, avatarId, frameTiming, ...window.gate };
+      const { drawCalls, triangles, walk, frameTiming, avatarId, ecology, detail } = e.getSceneEvidence();
+      const { width, height, captures, active } = ecology.water.reflection;
+      const mirror = { width, height, captures, active, requested: detail.reflection };
+      return { mirror, drawCalls, triangles, distance: walk.distance, position: walk.position, avatarId, frameTiming, ...window.gate };
     });
     fs.writeFileSync(path.join(output, file + ".json"), JSON.stringify({ gpu, ready, walk, errors, ...sample }));
-    console.log(gpu, sample.events, sample.drawCalls, sample.position, sample.frameTiming, errors);
+    console.log(gpu, sample.mirror, sample.events, sample.drawCalls, sample.position, sample.frameTiming, errors);
     assert(errors.length === 0);
+    assert(sample.mirror.active && sample.mirror.captures > 0);
+    assert.deepEqual([sample.mirror.width, sample.mirror.height], sample.mirror.requested);
   } finally {
     await browser.close();
   }

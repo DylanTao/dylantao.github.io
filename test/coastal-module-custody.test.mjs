@@ -46,3 +46,26 @@ test("served minified modules require current source, recipe, lockfile and exact
   assert.equal((await sourceRecord(source, relative, output, { compiledRoot })).match, "MISMATCH");
   await assert.rejects(() => sourceRecord(source, "../escape.mjs", output, { compiledRoot }), /escapes root/);
 });
+
+// Different search strings make browsers instantiate the same module twice.
+// That can disconnect state, as when setMirrorSize and createSeaReflection
+// wrote and read two independent mirrors.
+test("the scene controller requests one URL per local ES module", async () => {
+  const base = new URL("../assets/js/home-scene/", import.meta.url);
+  const files = new Map();
+  async function visit(url) {
+    const prior = files.get(url.pathname);
+    if (prior) {
+      assert.equal(url.href, prior, "conflicting scene imports for " + path.basename(url.pathname));
+      return;
+    }
+    files.set(url.pathname, url.href);
+    const source = await fs.readFile(url, "utf8");
+    for (const [, specifier] of source.matchAll(/\b(?:from\s*|import\s*(?:\(\s*)?)["'](\.\.?\/[^"']+\.mjs(?:\?[^"']*)?)["']/g)) {
+      const next = new URL(specifier, url);
+      if (next.pathname.startsWith(base.pathname)) await visit(next);
+    }
+  }
+  await visit(new URL("controller.mjs", base));
+  assert(files.has(new URL("reflection.mjs", base).pathname));
+});

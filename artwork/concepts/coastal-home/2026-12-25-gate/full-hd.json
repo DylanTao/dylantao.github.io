@@ -1,0 +1,154 @@
+{
+  "wide-base1": {
+    "readyMs": 23066,
+    "walkMs": 1547,
+    "distance": 2.968,
+    "z": 31.474,
+    "draws": 3410,
+    "triangles": 4666859,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mirror": {
+      "width": 640,
+      "height": 360,
+      "captures": 76,
+      "active": true,
+      "requested": [640, 360]
+    },
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 4,
+      "dest": 249,
+      "walk": 3111,
+      "step": 4887,
+      "rest": 6429,
+      "end": 11088
+    },
+    "rafLongestMs": 694,
+    "rafLongestFrom": 718,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 80,
+      "p95FrameMs": 261,
+      "maximumFrameMs": 582,
+      "medianSubmitMs": 73,
+      "p95SubmitMs": 185,
+      "maximumSubmitMs": 521
+    }
+  },
+  "wide-warm1": {
+    "readyMs": 23037,
+    "walkMs": 2875,
+    "distance": 2.894,
+    "z": 31.545,
+    "draws": 3416,
+    "triangles": 4672066,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mirror": {
+      "width": 640,
+      "height": 360,
+      "captures": 63,
+      "active": true,
+      "requested": [640, 360]
+    },
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 3,
+      "dest": 325,
+      "walk": 2936,
+      "step": 5987,
+      "rest": 7518,
+      "end": 12145
+    },
+    "rafLongestMs": 632,
+    "rafLongestFrom": 815,
+    "controller": {
+      "samples": 112,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 95,
+      "p95FrameMs": 338,
+      "maximumFrameMs": 762,
+      "medianSubmitMs": 82,
+      "p95SubmitMs": 222,
+      "maximumSubmitMs": 407
+    }
+  },
+  "wide-warm2": {
+    "readyMs": 23999,
+    "walkMs": 2054,
+    "distance": 2.786,
+    "z": 31.648,
+    "draws": 3421,
+    "triangles": 4670410,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mirror": {
+      "width": 640,
+      "height": 360,
+      "captures": 72,
+      "active": true,
+      "requested": [640, 360]
+    },
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 2,
+      "dest": 230,
+      "walk": 2997,
+      "step": 5131,
+      "rest": 6719,
+      "end": 11340
+    },
+    "rafLongestMs": 537,
+    "rafLongestFrom": 820,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 81,
+      "p95FrameMs": 264,
+      "maximumFrameMs": 389,
+      "medianSubmitMs": 73,
+      "p95SubmitMs": 213,
+      "maximumSubmitMs": 325
+    }
+  },
+  "wide-base2": {
+    "readyMs": 23541,
+    "walkMs": 2649,
+    "distance": 2.904,
+    "z": 31.535,
+    "draws": 3415,
+    "triangles": 4670226,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mirror": {
+      "width": 640,
+      "height": 360,
+      "captures": 70,
+      "active": true,
+      "requested": [640, 360]
+    },
+    "avatar": "lizard",
+    "errors": [],
+    "markersMs": {
+      "full": 20,
+      "dest": 252,
+      "walk": 3337,
+      "step": 5995,
+      "rest": 7426,
+      "end": 12090
+    },
+    "rafLongestMs": 830,
+    "rafLongestFrom": 648,
+    "controller": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 82,
+      "p95FrameMs": 292,
+      "maximumFrameMs": 688,
+      "medianSubmitMs": 76,
+      "p95SubmitMs": 243,
+      "maximumSubmitMs": 620
+    }
+  }
+}
