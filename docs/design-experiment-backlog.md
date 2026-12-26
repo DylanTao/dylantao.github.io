@@ -21,6 +21,21 @@ Use this alongside [`WEBSITE_DESIGN_HEURISTICS.md`](../WEBSITE_DESIGN_HEURISTICS
 
 ## Current And Deferred Experiments
 
+### December 25 · Find a paper, a result or an example from memory
+
+| Field           | Record                                                                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hypothesis      | A local model could rank existing links when a question shares few words with a title, a measure or a remembered prompt.                                                                                                         |
+| Route           | Site search, beginning with the DesignWeaver page and its study sections.                                                                                                                                                        |
+| Reference       | [Browser availability and model sizes](../artwork/concepts/looks/2026-12-25-local-search/README.md#check-the-cost-first). WebGPU support alone tells us little about what is ready to use.                                       |
+| Licensing       | Only our existing search and paper data ship. Check the license and redistribution terms for any future model.                                                                                                                   |
+| Visitor benefit | Find the relevant experiment, tell fit to the brief from novelty and recover a specific chair prompt.                                                                                                                            |
+| Budget          | No new model download, remote query, query logs or generated statistics. Keep direct links, keyboard use and the existing fallback.                                                                                              |
+| Status          | Section links implemented locally. On-device ranking deferred.                                                                                                                                                                   |
+| Evidence        | [Two engines and three tasks](../artwork/concepts/looks/2026-12-25-local-search/README.md). A separate check of the actual site search found the intended first result on 10 of 10 authored queries after the change, up from 3. |
+| Sirui decision  | Pending.                                                                                                                                                                                                                         |
+| Revisit trigger | A model is already available on a visitor device. Compare held-out questions with the current palette, including wrong destinations and latency.                                                                                 |
+
 ### December 24 · Compare the opening of a lamp and the outline of a leaf
 
 - **Hypothesis** — Small geometric features expose changes that a whole-image average hides. They can rule out an expensive replacement early.

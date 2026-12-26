@@ -1,0 +1,322 @@
+{
+  "words": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_length.png",
+    "sha256": "a082f3eb7906f4f022d9fe1ce0b4d3585e9e92ef54c26a31404728d4838bdc80",
+    "axis_px": [15, 73, 130, 188, 246, 304, 361, 419, 477],
+    "axis_values": [80, 70, 60, 50, 40, 30, 20, 10, 0],
+    "axis_slope": -0.17320962275681986,
+    "axis_intercept": 82.59032168453803,
+    "axis_fit_max_residual_px": 0.42186297151649127,
+    "nominal_axis_resolution_2px": 0.34641924551363973,
+    "baseline": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [65.5, 454.5],
+      "detected_rows": 386,
+      "data_extent_approx": [3.866548141563399, 71.24509139396632],
+      "peak_at_approx": 13.999311072837358,
+      "peak_source_px": 155.0,
+      "retained_samples": 12,
+      "max_abs_y_residual_viewbox": 0.5162415439968369,
+      "rms_y_residual_viewbox": 0.18354055848963188
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.0,
+      "cap_centers_y": [42.0, 338.0],
+      "detected_rows": 293,
+      "data_extent_approx": [24.04546919273291, 75.3155175287516],
+      "peak_at_approx": 42.92531807322628,
+      "peak_source_px": 155.0,
+      "retained_samples": 8,
+      "max_abs_y_residual_viewbox": 0.6549801993096169,
+      "rms_y_residual_viewbox": 0.2594268536805517
+    }
+  },
+  "terms": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_avg_unique_design_terms.png",
+    "sha256": "60d93dc58d75ae6bc82c0c105f72270d3d01cbca77865577b2e615167001a40c",
+    "axis_px": [15, 73, 130, 188, 246, 304, 361, 419, 477],
+    "axis_values": [40, 35, 30, 25, 20, 15, 10, 5, 0],
+    "axis_slope": -0.08660481137840993,
+    "axis_intercept": 41.29516084226901,
+    "axis_fit_max_residual_px": 0.42186297151649127,
+    "nominal_axis_resolution_2px": 0.17320962275681986,
+    "baseline": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [162.0, 452.0],
+      "detected_rows": 287,
+      "data_extent_approx": [2.1497860992277253, 27.265181398966604],
+      "peak_at_approx": 6.826445913661857,
+      "peak_source_px": 155.0,
+      "retained_samples": 11,
+      "max_abs_y_residual_viewbox": 0.6380350631121807,
+      "rms_y_residual_viewbox": 0.22734932502084115
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [38.0, 343.5],
+      "detected_rows": 303,
+      "data_extent_approx": [11.546408133785203, 38.004178009889436],
+      "peak_at_approx": 24.753641868992716,
+      "peak_source_px": 155.0,
+      "retained_samples": 9,
+      "max_abs_y_residual_viewbox": 0.6367203902486449,
+      "rms_y_residual_viewbox": 0.24627439250189562
+    }
+  },
+  "total": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_total_unique_design_terms.png",
+    "sha256": "a1dfc0183e7de0277bc4f8ea9b3256c6098b92aa20ba124d0ceb30107e2d1697",
+    "axis_px": [15, 73, 130, 188, 246, 304, 361, 419, 477],
+    "axis_values": [80, 70, 60, 50, 40, 30, 20, 10, 0],
+    "axis_slope": -0.17320962275681986,
+    "axis_intercept": 82.59032168453803,
+    "axis_fit_max_residual_px": 0.42186297151649127,
+    "nominal_axis_resolution_2px": 0.34641924551363973,
+    "baseline": {
+      "center_drift_max_px": 0.0,
+      "cap_centers_y": [269.0, 425.0],
+      "detected_rows": 153,
+      "data_extent_approx": [8.976232012889582, 35.99693316295348],
+      "peak_at_approx": 21.447324851380614,
+      "peak_source_px": 155.0,
+      "retained_samples": 9,
+      "max_abs_y_residual_viewbox": 0.5178479200774717,
+      "rms_y_residual_viewbox": 0.23129908379767433
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.0,
+      "cap_centers_y": [72.5, 355.5],
+      "detected_rows": 281,
+      "data_extent_approx": [21.014300794488562, 70.03262403466859],
+      "peak_at_approx": 44.310995055280834,
+      "peak_source_px": 155.0,
+      "retained_samples": 10,
+      "max_abs_y_residual_viewbox": 0.5309921705532368,
+      "rms_y_residual_viewbox": 0.24633179883232154
+    }
+  },
+  "beyond": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_design_term_violin_plots_unique.png",
+    "sha256": "8c6452d3b253a7008fd6d6ccca067df39df1ec8c84130329ec502cbff10c3847",
+    "axis_px": [75, 168, 261, 354, 447, 540],
+    "axis_values": [50, 40, 30, 20, 10, 0],
+    "axis_slope": -0.10752688172043004,
+    "axis_intercept": 58.06451612903224,
+    "axis_fit_max_residual_px": 1.9824142327706807e-13,
+    "nominal_axis_resolution_2px": 0.21505376344086008,
+    "baseline": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [270.5, 484.5],
+      "detected_rows": 212,
+      "data_extent_approx": [5.967741935483886, 28.978494623655916],
+      "peak_at_approx": 16.881720430107535,
+      "peak_source_px": 180.75,
+      "retained_samples": 10,
+      "max_abs_y_residual_viewbox": 0.6894251777805711,
+      "rms_y_residual_viewbox": 0.27650538021113674
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.5,
+      "cap_centers_y": [28.5, 382.0],
+      "detected_rows": 351,
+      "data_extent_approx": [16.989247311827967, 54.999999999999986],
+      "peak_at_approx": 33.97849462365591,
+      "peak_source_px": 180.5,
+      "retained_samples": 7,
+      "max_abs_y_residual_viewbox": 0.6580641258348159,
+      "rms_y_residual_viewbox": 0.33428807412062683
+    }
+  },
+  "common": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_design_term_violin_plots_common.png",
+    "sha256": "80be99962f477401f7f0af9e7bb6d1de119213c700154f95505555c2fa43a6dc",
+    "axis_px": [17, 82, 148, 213, 278, 344, 409, 475, 540],
+    "axis_values": [16, 14, 12, 10, 8, 6, 4, 2, 0],
+    "axis_slope": -0.030580965608969595,
+    "axis_intercept": 16.515099979564205,
+    "axis_fit_max_residual_px": 0.4444444444446141,
+    "nominal_axis_resolution_2px": 0.06116193121793919,
+    "baseline": {
+      "center_drift_max_px": 0.5,
+      "cap_centers_y": [180.5, 507.5],
+      "detected_rows": 325,
+      "data_extent_approx": [0.9952599330121359, 10.995235687145193],
+      "peak_at_approx": 3.8239992518418227,
+      "peak_source_px": 180.75,
+      "retained_samples": 8,
+      "max_abs_y_residual_viewbox": 0.6524860991812851,
+      "rms_y_residual_viewbox": 0.3139983631529634
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [82.0, 475.0],
+      "detected_rows": 390,
+      "data_extent_approx": [1.9891413153036481, 14.0074607996287],
+      "peak_at_approx": 9.879030442417804,
+      "peak_source_px": 180.5,
+      "retained_samples": 9,
+      "max_abs_y_residual_viewbox": 0.6617930215699204,
+      "rms_y_residual_viewbox": 0.2925622764493587
+    }
+  },
+  "novelty": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_expert_ratings.png",
+    "sha256": "4087519e155f3fae186597766f93072dc9b065504a3223dc60ec1d980b5cfaa8",
+    "axis_px": [47, 121, 195, 269, 343, 418, 492],
+    "axis_values": [7, 6, 5, 4, 3, 2, 1],
+    "axis_slope": -0.013480935311167687,
+    "axis_intercept": 7.6302232945072985,
+    "axis_fit_max_residual_px": 0.46454364124081027,
+    "nominal_axis_resolution_2px": 0.026961870622335373,
+    "baseline": {
+      "center_drift_max_px": 0.5,
+      "cap_centers_y": [47.0, 491.5],
+      "detected_rows": 442,
+      "data_extent_approx": [1.0043435890683803, 6.996619334882418],
+      "peak_at_approx": 2.6827200353087575,
+      "peak_source_px": 189.5,
+      "retained_samples": 9,
+      "max_abs_y_residual_viewbox": 0.6597476945573355,
+      "rms_y_residual_viewbox": 0.2565688681545204
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [46.0, 491.5],
+      "detected_rows": 442,
+      "data_extent_approx": [1.0043435890683803, 7.010100270193585],
+      "peak_at_approx": 4.637455655428072,
+      "peak_source_px": 189.75,
+      "retained_samples": 11,
+      "max_abs_y_residual_viewbox": 0.6569454665005594,
+      "rms_y_residual_viewbox": 0.24235378045133443
+    }
+  },
+  "brief": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_expert_ratings.png",
+    "sha256": "4087519e155f3fae186597766f93072dc9b065504a3223dc60ec1d980b5cfaa8",
+    "axis_px": [47, 121, 195, 269, 343, 418, 492],
+    "axis_values": [7, 6, 5, 4, 3, 2, 1],
+    "axis_slope": -0.013480935311167687,
+    "axis_intercept": 7.6302232945072985,
+    "axis_fit_max_residual_px": 0.46454364124081027,
+    "nominal_axis_resolution_2px": 0.026961870622335373,
+    "baseline": {
+      "center_drift_max_px": 0.25,
+      "cap_centers_y": [47.0, 491.5],
+      "detected_rows": 442,
+      "data_extent_approx": [1.0043435890683803, 6.996619334882418],
+      "peak_at_approx": 5.351945226919959,
+      "peak_source_px": 189.75,
+      "retained_samples": 16,
+      "max_abs_y_residual_viewbox": 0.5733258215653088,
+      "rms_y_residual_viewbox": 0.2091327826541101
+    },
+    "designweaver": {
+      "center_drift_max_px": 0.5,
+      "cap_centers_y": [47.0, 491.3333333333333],
+      "detected_rows": 442,
+      "data_extent_approx": [1.006590411620242, 6.996619334882418],
+      "peak_at_approx": 5.311502420986456,
+      "peak_source_px": 189.5,
+      "retained_samples": 13,
+      "max_abs_y_residual_viewbox": 0.527307829637472,
+      "rms_y_residual_viewbox": 0.22423881272178256
+    }
+  },
+  "image": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_image_similarity_scores_distribution.png",
+    "sha256": "a35e991d74c5f2f9c52a5f10799aeb3400d51e2463e440ff43cc5bee3ea3e306",
+    "axis_px": [150.5, 257, 364, 471, 578, 685.5, 791.5, 898.5],
+    "axis_values": [0.8, 0.82, 0.84, 0.86, 0.88, 0.9, 0.92, 0.94],
+    "axis_slope": 0.0001870821640698082,
+    "axis_intercept": 0.7718754049453855,
+    "axis_fit_max_residual_px": 0.6426503340756904,
+    "nominal_axis_resolution_2px": 0.0003741643281396164,
+    "baseline": {
+      "missing_columns_at_crossing": 1,
+      "largest_gap_px": 1,
+      "source_zero_y": 533,
+      "data_extent_approx": [0.8317416974477242, 0.9473584748428656],
+      "peak_at_approx": 0.9013362624816929,
+      "peak_source_px": 225.0,
+      "retained_samples": 10,
+      "max_abs_y_residual_viewbox": 0.5401986168818835,
+      "rms_y_residual_viewbox": 0.21640596424410274
+    },
+    "designweaver": {
+      "missing_columns_at_crossing": 0,
+      "largest_gap_px": 0,
+      "source_zero_y": 533,
+      "data_extent_approx": [0.7905836213523664, 0.9262181903029774],
+      "peak_at_approx": 0.8618619258629633,
+      "peak_source_px": 261.5,
+      "retained_samples": 13,
+      "max_abs_y_residual_viewbox": 0.43981797367705155,
+      "rms_y_residual_viewbox": 0.16775465502761946
+    }
+  },
+  "prompt": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_prompt_similarity_scores_distribution.png",
+    "sha256": "33c1b7f814bb2ca90477162d6698a6368749bb79a8dc9e7a5e4efff88b832eb6",
+    "axis_px": [169.5, 366, 562.5, 759.5, 956],
+    "axis_values": [0.8, 0.85, 0.9, 0.95, 1],
+    "axis_slope": 0.00025425878618290685,
+    "axis_intercept": 0.7569285810148775,
+    "axis_fit_max_residual_px": 0.2000000000032288,
+    "nominal_axis_resolution_2px": 0.0005085175723658137,
+    "baseline": {
+      "missing_columns_at_crossing": 2,
+      "largest_gap_px": 2,
+      "source_zero_y": 533,
+      "data_extent_approx": [0.7805746481298879, 0.973811325628897],
+      "peak_at_approx": 0.935418248915278,
+      "peak_source_px": 306.5,
+      "retained_samples": 9,
+      "max_abs_y_residual_viewbox": 0.6415388927194776,
+      "rms_y_residual_viewbox": 0.2378585864686638
+    },
+    "designweaver": {
+      "missing_columns_at_crossing": 0,
+      "largest_gap_px": 0,
+      "source_zero_y": 533,
+      "data_extent_approx": [0.8906687025470865, 0.9951690636682612],
+      "peak_at_approx": 0.9705059614085192,
+      "peak_source_px": 447.5,
+      "retained_samples": 10,
+      "max_abs_y_residual_viewbox": 0.6316052331783961,
+      "rms_y_residual_viewbox": 0.28036853750792595
+    }
+  },
+  "edit": {
+    "source": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_levenshtein_distances_distribution.png",
+    "sha256": "da3f020fe5bcd7b1fce330e48d3381499ee7cf57e8e9c60a46a1405750cb15d6",
+    "axis_px": [177, 302, 427, 551.5, 676.5, 803, 928],
+    "axis_values": [50, 100, 150, 200, 250, 300, 350],
+    "axis_slope": 0.3994848865364565,
+    "axis_intercept": -20.57272663762899,
+    "axis_fit_max_residual_px": 0.8040376658576341,
+    "nominal_axis_resolution_2px": 0.798969773072913,
+    "baseline": {
+      "missing_columns_at_crossing": 2,
+      "largest_gap_px": 2,
+      "source_zero_y": 533,
+      "data_extent_approx": [19.375762016016658, 191.5537481132294],
+      "peak_at_approx": 37.752066796693654,
+      "peak_source_px": 276.5,
+      "retained_samples": 9,
+      "max_abs_y_residual_viewbox": 0.5680858922611662,
+      "rms_y_residual_viewbox": 0.2251163600529654
+    },
+    "designweaver": {
+      "missing_columns_at_crossing": 0,
+      "largest_gap_px": 0,
+      "source_zero_y": 533,
+      "data_extent_approx": [71.70828215229245, 354.1440969335672],
+      "peak_at_approx": 180.76765617674508,
+      "peak_source_px": 248.5,
+      "retained_samples": 10,
+      "max_abs_y_residual_viewbox": 0.6082179392634282,
+      "rms_y_residual_viewbox": 0.184880907738632
+    }
+  }
+}

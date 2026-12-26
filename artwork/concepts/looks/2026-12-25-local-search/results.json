@@ -1,0 +1,87 @@
+{
+  "chromium": {
+    "version": "145.0.7632.6",
+    "availability": {
+      "secure": true,
+      "webGPU": true,
+      "languageModel": "API absent"
+    },
+    "correct": 4,
+    "total": 9
+  },
+  "fixtures": [
+    {
+      "type": "paper",
+      "question": "How do I describe a chair without the design jargon?",
+      "expected": "designweaver",
+      "result": "designweaver",
+      "reason": "unique"
+    },
+    {
+      "type": "paper",
+      "question": "How do I say what furniture I mean if I lack the vocabulary?",
+      "expected": "designweaver",
+      "result": "what-happened-and-why",
+      "reason": "unique"
+    },
+    {
+      "type": "paper",
+      "question": "They undid the edit. Can we learn the reason?",
+      "expected": "what-happened-and-why",
+      "result": "what-happened-and-why",
+      "reason": "unique"
+    },
+    {
+      "type": "measure",
+      "question": "Novelty",
+      "expected": "novelty",
+      "result": "novelty",
+      "reason": "unique"
+    },
+    {
+      "type": "measure",
+      "question": "Did the chairs meet the requirements?",
+      "expected": "brief",
+      "result": null,
+      "reason": "no match"
+    },
+    {
+      "type": "measure",
+      "question": "Did people like what they got?",
+      "expected": "satisfaction",
+      "result": null,
+      "reason": "no match"
+    },
+    {
+      "type": "prompt",
+      "question": "Recycled plastic seats",
+      "expected": "40",
+      "result": "40",
+      "reason": "unique"
+    },
+    {
+      "type": "prompt",
+      "question": "The one with an azure detail",
+      "expected": "47",
+      "result": null,
+      "reason": "tie"
+    },
+    {
+      "type": "prompt",
+      "question": "Which request rules out legs entirely?",
+      "expected": "42",
+      "result": null,
+      "reason": "tie"
+    }
+  ],
+  "webkit": {
+    "version": "26.0",
+    "availability": {
+      "secure": true,
+      "webGPU": false,
+      "languageModel": "API absent"
+    },
+    "correct": 4,
+    "total": 9
+  }
+}

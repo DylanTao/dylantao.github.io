@@ -1,0 +1,146 @@
+{
+  "fig4.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/user_study/user_study_participant_experience.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/user_study/user_study_participant_experience.png",
+    "utc": "2026-12-26T00:24:27.606640+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 49465,
+    "sha256": "054484836a13057a0d42e430beba877dd7e29e0a08f81e34aae9dc3b10490638"
+  },
+  "fig7.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_length.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_length.png",
+    "utc": "2026-12-26T00:24:27.604199+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 51276,
+    "sha256": "a082f3eb7906f4f022d9fe1ce0b4d3585e9e92ef54c26a31404728d4838bdc80"
+  },
+  "fig8.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_length_over_time.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_length_over_time.png",
+    "utc": "2026-12-26T00:24:28.372382+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 94354,
+    "sha256": "2108833e185f1b1790015d33f69327b8383892f32d2835cc754154e362d2d402"
+  },
+  "fig9.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_avg_unique_design_terms.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_avg_unique_design_terms.png",
+    "utc": "2026-12-26T00:24:28.341304+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 52659,
+    "sha256": "60d93dc58d75ae6bc82c0c105f72270d3d01cbca77865577b2e615167001a40c"
+  },
+  "fig10.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_total_unique_design_terms.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_total_unique_design_terms.png",
+    "utc": "2026-12-26T00:24:29.232163+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 47584,
+    "sha256": "a1dfc0183e7de0277bc4f8ea9b3256c6098b92aa20ba124d0ceb30107e2d1697"
+  },
+  "fig11.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_design_term_violin_plots_unique.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_design_term_violin_plots_unique.png",
+    "utc": "2026-12-26T00:24:29.220879+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 54456,
+    "sha256": "8c6452d3b253a7008fd6d6ccca067df39df1ec8c84130329ec502cbff10c3847"
+  },
+  "fig12.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_design_term_violin_plots_common.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_prompt_design_term_violin_plots_common.png",
+    "utc": "2026-12-26T00:24:29.989281+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 58229,
+    "sha256": "80be99962f477401f7f0af9e7bb6d1de119213c700154f95505555c2fa43a6dc"
+  },
+  "fig13.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_survey_average_ratings_comparison.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_survey_average_ratings_comparison.png",
+    "utc": "2026-12-26T00:24:30.020239+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 71041,
+    "sha256": "201767b2589717c1ca24c24037fd8f8b67f5297f86f109c04ba72fc333a21c51"
+  },
+  "fig14.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_image_similarity_scores_distribution.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_image_similarity_scores_distribution.png",
+    "utc": "2026-12-26T00:24:30.796388+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 45743,
+    "sha256": "a35e991d74c5f2f9c52a5f10799aeb3400d51e2463e440ff43cc5bee3ea3e306"
+  },
+  "fig15.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_prompt_similarity_scores_distribution.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_prompt_similarity_scores_distribution.png",
+    "utc": "2026-12-26T00:24:30.855486+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 46021,
+    "sha256": "33c1b7f814bb2ca90477162d6698a6368749bb79a8dc9e7a5e4efff88b832eb6"
+  },
+  "fig16.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_levenshtein_distances_distribution.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_levenshtein_distances_distribution.png",
+    "utc": "2026-12-26T00:24:31.601136+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 41672,
+    "sha256": "da3f020fe5bcd7b1fce330e48d3381499ee7cf57e8e9c60a46a1405750cb15d6"
+  },
+  "fig17.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_expert_ratings.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/findings_expert_ratings.png",
+    "utc": "2026-12-26T00:24:31.729031+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 97122,
+    "sha256": "4087519e155f3fae186597766f93072dc9b065504a3223dc60ec1d980b5cfaa8"
+  },
+  "fig18.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/finding_novelty_gallery.png",
+    "final": "https://arxiv.org/html/2502.09867v2/finding_novelty_gallery.png",
+    "utc": "2026-12-26T00:24:32.546175+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 1461415,
+    "sha256": "6d52a756ed0e206fb62e737d248e338b1779dbda93d1a1ccf9b8a8f94e6f336d"
+  },
+  "fig20.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_image_side_by_side_heatmaps.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_image_side_by_side_heatmaps.png",
+    "utc": "2026-12-26T00:24:32.544794+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 125079,
+    "sha256": "6fa52bd15670a198db024728364b6b32a1b3dcda786038c14f2b55eebd58efac"
+  },
+  "fig21.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_prompt_side_by_side_heatmaps.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/findings/finding_prompt_side_by_side_heatmaps.png",
+    "utc": "2026-12-26T00:24:33.273539+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 98894,
+    "sha256": "6b125f72c6af261744d2bb2a817312ad0e502db46921de17dd425b302e906c0e"
+  },
+  "fig22.png": {
+    "requested": "https://arxiv.org/html/2502.09867v2/figures/appendix/design_dimensions_frequency.png",
+    "final": "https://arxiv.org/html/2502.09867v2/figures/appendix/design_dimensions_frequency.png",
+    "utc": "2026-12-26T00:24:33.285531+00:00",
+    "status": 200,
+    "type": "image/png",
+    "size": 106615,
+    "sha256": "f5ed7eadf6b69b7d39a6c3fee1365fe3ce2c1959d9db34e641bf491a87246eab"
+  }
+}

@@ -1,5 +1,15 @@
 # What Sirui wants, and how to judge work for him
 
+## Can I see the evidence in the paper? December 25
+
+> “I thought we have more findings.”
+>
+> “If you can show statistical significance.”
+>
+> “What about the 10 fancy plots we have in the paper?”
+
+Open the source archive before designing an explainer. Show which comparison supports each finding, where the groups overlap and what the study leaves unanswered. Keep the source figure one click away. Distinguish a number the authors report from a curve read off a picture. Check the plots with the legend scrolled out of sight on a phone.
+
 ## Can someone explain the paper after trying it? December 25
 
 > “It should be kind in the middle, both vertically and horizontally, in the left empty space.”

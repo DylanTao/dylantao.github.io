@@ -119,6 +119,13 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [The paper figures and the explanations](../looks/2026-12-25-paper-tour/README.md)                    | Keep the published overview, then try a chair edit, compare study designs and follow an Undo.                    |
 | Dec 25       | [Reading the prompts](../looks/2026-12-25-reading-prompts/README.md)                                  | Follow each count to the full prompt, then compare the two groups on the same scale.                             |
 | Dec 25       | [Reading and citing the papers](../looks/2026-12-25-paper-evidence/README.md)                         | Trace one prompt and one Undo to the claims each paper supports.                                                 |
+| Dec 25       | [When to load Walk](../coastal-home/2026-12-25-walk-demand/README.md)                                 | Compare four identical arrivals and the first touch after entering full screen.                                  |
+| Dec 25       | [What the log misses](../looks/2026-12-25-what-the-log-misses/README.md)                              | Replay one edit, change the answer and see a different desk lamp.                                                |
+| Dec 25       | [Reading the plots](../looks/2026-12-25-study-plots/README.md)                                        | An interactive timeline, 20 distribution curves, seven survey comparisons and a joint that needs a second edit.  |
+| Dec 25       | [Which pages need these styles?](../looks/2026-12-25-finish-transfer/README.md)                       | Reduce the shared CSS without changing the height of the lab and diary headings.                                 |
+| Dec 25       | [What moves in the bedroom?](../coastal-home/2026-12-25-duvet-profile/README.md)                      | Measure where the fitted cover spends time and when the updates stop.                                            |
+| Dec 25       | [Lighting the folds](../coastal-home/2026-12-25-duvet-normals/README.md)                              | The same folds and light, with 59% less time per cover update on this desktop.                                   |
+| Dec 25       | [Finding a result](../looks/2026-12-25-local-search/README.md)                                        | Try a remembered chair, a study measure and a question about a paper in local search.                            |
 
 ## What to keep from a job, where it goes, how it is named
 
