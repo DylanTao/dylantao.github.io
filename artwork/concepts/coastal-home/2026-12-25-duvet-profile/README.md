@@ -30,7 +30,7 @@ Timers measure elapsed milliseconds around synchronous JavaScript. The cover inc
 
 ## Repeat
 
-With the site preview running on port 8080, run the following from the repository root. The probe fails if the compiled call sites have changed. Compare the [frame records](frames.csv) and the summaries under `.jekyll-cache/visual-qa/duvet/`. Frame intervals use the controller’s time delta. The [summary script](summarize.cjs) groups them at 20 and 40 ms and reports nearest-rank percentiles.
+For this baseline, serve the compiled site at revision `30376baa4` on port 8080 and run the following from the repository root. The probe fails if the compiled call sites have changed. The [follow-up comparison](../2026-12-25-duvet-normals/README.md) runs against the optimized module. Compare the [frame records](frames.csv) and the summaries under `.jekyll-cache/visual-qa/duvet/`. Frame intervals use the controller’s time delta. The [summary script](summarize.cjs) groups them at 20 and 40 ms and reports nearest-rank percentiles.
 
 ```powershell
 $job = "artwork/concepts/coastal-home/2026-12-25-duvet-profile"

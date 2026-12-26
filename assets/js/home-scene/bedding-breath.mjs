@@ -73,6 +73,66 @@ export function createBreathingCover(mesh) {
   };
 }
 
+function packedXYZ(attribute) {
+  return attribute?.isBufferAttribute && attribute.itemSize === 3 && !attribute.normalized && attribute.array instanceof Float32Array;
+}
+
+// The fitted covers share vertices across triangles. Keep Three's face order,
+// area weighting and Float32 accumulation. Read the packed arrays directly in the hot loop.
+export function updateDuvetNormals(geometry) {
+  const { position, normal } = geometry.attributes;
+  const index = geometry.index;
+  if (
+    !packedXYZ(position) ||
+    !packedXYZ(normal) ||
+    normal.count !== position.count ||
+    !index?.isBufferAttribute ||
+    index.itemSize !== 1 ||
+    index.normalized ||
+    index.count % 3 ||
+    !(index.array instanceof Uint16Array || index.array instanceof Uint32Array)
+  )
+    return geometry.computeVertexNormals();
+
+  const p = position.array,
+    n = normal.array,
+    indices = index.array;
+  n.fill(0);
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i] * 3,
+      b = indices[i + 1] * 3,
+      c = indices[i + 2] * 3;
+    const cx = p[c] - p[b],
+      cy = p[c + 1] - p[b + 1],
+      cz = p[c + 2] - p[b + 2];
+    const ax = p[a] - p[b],
+      ay = p[a + 1] - p[b + 1],
+      az = p[a + 2] - p[b + 2];
+    const x = cy * az - cz * ay,
+      y = cz * ax - cx * az,
+      z = cx * ay - cy * ax;
+    n[a] += x;
+    n[a + 1] += y;
+    n[a + 2] += z;
+    n[b] += x;
+    n[b + 1] += y;
+    n[b + 2] += z;
+    n[c] += x;
+    n[c + 1] += y;
+    n[c + 2] += z;
+  }
+  for (let i = 0; i < n.length; i += 3) {
+    const x = n[i],
+      y = n[i + 1],
+      z = n[i + 2];
+    const inverseLength = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    n[i] = x * inverseLength;
+    n[i + 1] = y * inverseLength;
+    n[i + 2] = z * inverseLength;
+  }
+  normal.needsUpdate = true;
+}
+
 // Real dynamic cloth is the normal path. The original analytic breath remains a complete fallback
 // for malformed/no-topology assets, while reduced motion still restores the exact authored drape.
 export function createDynamicCover(mesh) {
@@ -101,7 +161,7 @@ export function createDynamicCover(mesh) {
         if (!solver.advance(delta, chest, breath)) return false;
         solver.write(position.array);
         position.needsUpdate = true;
-        mesh.geometry.computeVertexNormals();
+        updateDuvetNormals(mesh.geometry);
         active = true;
         evidence.steps = solver.steps;
         evidence.updateMs = performance.now() - start;
@@ -113,7 +173,7 @@ export function createDynamicCover(mesh) {
         solver.reset();
         position.array.set(rest);
         position.needsUpdate = true;
-        mesh.geometry.computeVertexNormals();
+        updateDuvetNormals(mesh.geometry);
         active = false;
       },
     };

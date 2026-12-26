@@ -1,0 +1,298 @@
+{
+  "errors": [],
+  "transfer": {
+    "served": 1077,
+    "candidate": 1446
+  },
+  "environment": {
+    "currentRoom": "sleep",
+    "avatarId": "lizard",
+    "activity": "sleep",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "render": {
+    "width": 544,
+    "height": 460,
+    "changed": 0
+  },
+  "reset": {
+    "calls": 2,
+    "max": 0,
+    "vertices": 4930,
+    "index": "Uint32Array",
+    "triangles": 9856
+  },
+  "passed": true,
+  "windows": [
+    {
+      "mode": "stock",
+      "warm": true,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 2528.1,
+      "updates": 86,
+      "cover": {
+        "mean": 1.59,
+        "median": 1.5,
+        "p95": 2.4,
+        "max": 2.5
+      },
+      "normal": {
+        "mean": 1.058,
+        "median": 0.9,
+        "p95": 1.6,
+        "max": 1.8
+      }
+    },
+    {
+      "mode": "packed",
+      "warm": true,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 2527.2,
+      "updates": 106,
+      "cover": {
+        "mean": 0.599,
+        "median": 0.6,
+        "p95": 0.9,
+        "max": 2.1
+      },
+      "normal": {
+        "mean": 0.173,
+        "median": 0.1,
+        "p95": 0.3,
+        "max": 1.8
+      }
+    },
+    {
+      "mode": "stock",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4016.7,
+      "updates": 206,
+      "cover": {
+        "mean": 1.215,
+        "median": 1.1,
+        "p95": 1.6,
+        "max": 2.3
+      },
+      "normal": {
+        "mean": 0.873,
+        "median": 0.8,
+        "p95": 1.2,
+        "max": 2
+      }
+    },
+    {
+      "mode": "packed",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4025.2,
+      "updates": 178,
+      "cover": {
+        "mean": 0.54,
+        "median": 0.5,
+        "p95": 0.9,
+        "max": 1.2
+      },
+      "normal": {
+        "mean": 0.152,
+        "median": 0.2,
+        "p95": 0.3,
+        "max": 0.3
+      }
+    },
+    {
+      "mode": "packed",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4040.6,
+      "updates": 159,
+      "cover": {
+        "mean": 0.604,
+        "median": 0.6,
+        "p95": 1,
+        "max": 1.5
+      },
+      "normal": {
+        "mean": 0.152,
+        "median": 0.1,
+        "p95": 0.3,
+        "max": 0.7
+      }
+    },
+    {
+      "mode": "stock",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4023.8,
+      "updates": 159,
+      "cover": {
+        "mean": 1.436,
+        "median": 1.4,
+        "p95": 2,
+        "max": 2.7
+      },
+      "normal": {
+        "mean": 0.985,
+        "median": 0.9,
+        "p95": 1.4,
+        "max": 1.9
+      }
+    },
+    {
+      "mode": "packed",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4017.5,
+      "updates": 174,
+      "cover": {
+        "mean": 0.539,
+        "median": 0.5,
+        "p95": 0.9,
+        "max": 0.9
+      },
+      "normal": {
+        "mean": 0.143,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.3
+      }
+    },
+    {
+      "mode": "stock",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4033.4,
+      "updates": 173,
+      "cover": {
+        "mean": 1.361,
+        "median": 1.3,
+        "p95": 2,
+        "max": 2.2
+      },
+      "normal": {
+        "mean": 0.965,
+        "median": 0.9,
+        "p95": 1.4,
+        "max": 1.7
+      }
+    },
+    {
+      "mode": "stock",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4015.4,
+      "updates": 169,
+      "cover": {
+        "mean": 1.381,
+        "median": 1.3,
+        "p95": 1.9,
+        "max": 2.9
+      },
+      "normal": {
+        "mean": 0.978,
+        "median": 0.9,
+        "p95": 1.3,
+        "max": 2
+      }
+    },
+    {
+      "mode": "packed",
+      "warm": false,
+      "parity": {
+        "max": 0,
+        "vertices": 4930,
+        "index": "Uint32Array",
+        "triangles": 9856
+      },
+      "ms": 4017,
+      "updates": 192,
+      "cover": {
+        "mean": 0.499,
+        "median": 0.5,
+        "p95": 0.7,
+        "max": 1.1
+      },
+      "normal": {
+        "mean": 0.142,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.4
+      }
+    }
+  ],
+  "stock": {
+    "updates": 707,
+    "cover": {
+      "mean": 1.34,
+      "median": 1.3,
+      "p95": 1.9,
+      "max": 2.9
+    },
+    "normal": {
+      "mean": 0.946,
+      "median": 0.9,
+      "p95": 1.3,
+      "max": 2
+    }
+  },
+  "packed": {
+    "updates": 703,
+    "cover": {
+      "mean": 0.543,
+      "median": 0.5,
+      "p95": 0.9,
+      "max": 1.5
+    },
+    "normal": {
+      "mean": 0.147,
+      "median": 0.1,
+      "p95": 0.3,
+      "max": 0.7
+    }
+  }
+}
