@@ -1,6 +1,6 @@
 // Draws the loading sketch off the main thread, so model parsing and the first upload never stall
 // the pen, and fetches and decodes the drawings here too. Messages come from loading-sketch.mjs.
-import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=packed-20261031";
+import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=pens-20261225";
 
 let engine = null,
   canvas = null,

@@ -18,6 +18,18 @@ const PI = Math.PI;
 // once the first frame is drawn, completes whatever is left within `settle` seconds.
 export const PEN = { whole: 9, catchUp: 0.5, lift: 0.7, handover: 0.12, dive: 1.1, settle: 0.45 };
 
+// Seconds. Follow each medium's hand while keeping the same measured work
+// allowance. Cel holds a pose for two film frames; the poster changes on the
+// 240 ms pulls of silkscreen-world.mjs. Photoreal keeps the original pen.
+const PACES = {
+  cosmic: { catchUp: 0.32, dive: 0.67, beat: 1 / 12 },
+  "field-guide": { catchUp: 0.62, dive: 0.88 },
+  pencil: { catchUp: 0.54, dive: 1.22 },
+  paint: { catchUp: 0.34, dive: 0.96 },
+  thermal: { catchUp: 0.4, dive: 0.72 },
+  silkscreen: { catchUp: 0.58, dive: 0.96, beat: 0.24 },
+};
+
 // Line weight and ink by the generator's weight class: 3 for the structure's outlines, 2 for other
 // outlines and silhouettes, 1 for creases, 0 for fine detail.
 const WIDTH = [0.6, 0.8, 1.05, 1.4],
@@ -270,7 +282,7 @@ export function createSketchEngine(context, options = {}) {
     if (!drawing) return null;
     const { w, h } = pixels(),
       layer = makeLayer(w, h);
-    return { id, drawing, layer, context: layer.getContext("2d"), drawn: 0, index: 0, started: now, shortest: minimum(), budget: 0 };
+    return { id, drawing, layer, context: layer.getContext("2d"), drawn: 0, index: 0, started: now, shortest: minimum(), beat: -1 };
   }
 
   // The share of a drawing that finished work allows.
@@ -357,15 +369,20 @@ export function createSketchEngine(context, options = {}) {
     if (!room || !drawings.has(room) || (current && current.id === room)) return;
     const late = stageName === "lighting" || stageName === "first-frame" || stageName === "ready" || finishing !== null,
       ready = late || shareOf(drawings.get(room)) >= PEN.handover;
-    if (!ready || !current || current.id !== "outside") {
+    if (!ready || !current) {
       if (!current) current = open(room, now);
       return;
     }
-    // The coast drawing leaves with everything its finished work allows, never more.
-    current.drawn = Math.max(current.drawn, allowance() * current.drawing.ink);
-    commit(current);
-    outgoing = reduced ? null : { view: current, at: now, focus: focus[room] || { u: 0, v: 0 } };
+    // A revised destination can arrive while the room is being drawn. Dissolve
+    // the old room in place. Only the coast owns a room locator and a sun.
+    const coast = current.id === "outside";
+    if (coast && !reduced) {
+      current.drawn = Math.max(current.drawn, allowance() * current.drawing.ink);
+      commit(current);
+    }
+    outgoing = reduced ? null : { view: current, at: now, focus: coast ? focus[room] || { u: 0, v: 0 } : null };
     current = open(room, now);
+    settledAt = Infinity;
     wake(now);
     dirty = true;
   }
@@ -379,9 +396,20 @@ export function createSketchEngine(context, options = {}) {
     const before = current.drawn;
     if (reduced) current.drawn = Math.max(current.drawn, limit);
     else if (current.drawn < limit) {
+      const pace = PACES[medium] || PEN;
+      // Hold only the drawn mark. Do not quantize progress or postpone the first frame.
+      if (pace.beat && finishing === null) {
+        const beat = Math.floor((now - current.started) / pace.beat);
+        if (beat === current.beat) return false;
+        current.beat = beat;
+        dt = pace.beat;
+      }
       const deficit = limit - current.drawn,
-        hurry = finishing !== null ? deficit / Math.max(0.05, PEN.settle - (now - finishing)) : 0;
-      current.drawn = Math.min(limit, current.drawn + Math.max(total / PEN.whole, deficit / PEN.catchUp, hurry) * dt);
+        left = finishing === null ? Infinity : PEN.settle - (now - finishing),
+        // Block in with a loaded brush, then slow down at the seams.
+        detail = medium === "paint" && current.drawing.strokes[current.index]?.weight < 2,
+        catchUp = detail ? 0.66 : pace.catchUp;
+      current.drawn = left <= dt ? limit : Math.min(limit, current.drawn + Math.max(total / PEN.whole, deficit / catchUp, deficit / left) * dt);
     }
     if (current.drawn > before) {
       lastInkAt = now;
@@ -404,7 +432,7 @@ export function createSketchEngine(context, options = {}) {
     const span = width / height,
       r = 0.085 * half;
     context.strokeStyle = accent;
-    context.globalAlpha = 0.85;
+    context.globalAlpha *= 0.85;
     context.lineWidth = Math.max(1, 1.3 * ratio);
     context.lineCap = "round";
     context.beginPath();
@@ -445,19 +473,23 @@ export function createSketchEngine(context, options = {}) {
       context.globalAlpha = 1;
     }
     if (outgoing) {
-      const t = Math.min(1, (now - outgoing.at) / PEN.dive),
+      const pace = PACES[medium] || PEN,
+        elapsed = now - outgoing.at,
+        held = medium === "cosmic" ? Math.floor(elapsed / pace.beat) * pace.beat : elapsed,
+        t = Math.min(1, held / pace.dive),
         ease = t * t * (3 - 2 * t),
-        zoom = 1 + 1.6 * ease,
-        fx = middle + outgoing.focus.u * half,
-        fy = half + outgoing.focus.v * half;
+        zoom = outgoing.focus ? 1 + 1.6 * ease : 1,
+        fx = middle + (outgoing.focus?.u || 0) * half,
+        fy = half + (outgoing.focus?.v || 0) * half;
       if (t < 1) {
-        context.globalAlpha = 1 - ease;
+        // Clear the coast as the first room contours arrive, before two sets
+        // of strong outlines can compete on the same sheet.
+        context.globalAlpha = (1 - ease) ** 2;
         context.setTransform(zoom, 0, 0, zoom, fx * (1 - zoom), fy * (1 - zoom));
         context.drawImage(outgoing.view.layer, 0, 0);
-        context.globalAlpha = 1 - ease;
-        opening(now, middle, half);
+        if (outgoing.focus) opening(now, middle, half);
         context.setTransform(1, 0, 0, 1, 0, 0);
-        context.globalAlpha = 1;
+        context.globalAlpha = Math.min(1, 0.14 + 1.6 * ease);
       } else outgoing = null;
     }
     const scale = 1 + breath;
@@ -469,6 +501,7 @@ export function createSketchEngine(context, options = {}) {
       return;
     }
     context.drawImage(current.layer, 0, 0);
+    context.globalAlpha = 1;
     // The stroke under the pen, and the pen's warm nib while it draws.
     const stroke = current.drawing.strokes[current.index];
     if (stroke && current.drawn > stroke.start && current.drawn < stroke.start + stroke.length) {
@@ -535,6 +568,7 @@ export function createSketchEngine(context, options = {}) {
       accent = nextAccent || accent;
       medium = nextMedium;
       redraw(current);
+      if (outgoing) redraw(outgoing.view);
       dirty = true;
     },
     get settled() {
@@ -569,7 +603,9 @@ export function createSketchEngine(context, options = {}) {
         lastDrawn = now;
         dirty = false;
       }
-      return !reduced || dirty;
+      // Keep the completed lines still as the first frame comes through.
+      // No worker or page frames are needed for the CSS fade.
+      return dirty || (!reduced && (outgoing !== null || now < settledAt));
     },
   };
 }

@@ -241,6 +241,76 @@ test("the pen follows finished work, never runs ahead and holds through a stall"
   assert.equal(engine.state().drawn, 1, "a jump to complete work is drawn within a few seconds");
 });
 
+test("each hand has its own pace, holds at its allowance and stops drawing under the live scene", () => {
+  const paces = new Set();
+  for (const medium of ["realistic", "cosmic", "field-guide", "pencil", "paint", "thermal", "silkscreen"]) {
+    const { engine } = engineWith([["outside", "house:a coast:b room:c"]], { medium });
+    engine.progress({ house: 1, coast: 0.5 });
+    let previous = 0;
+    for (let time = 0; time < 3000; time += 10) {
+      engine.tick(time);
+      const { drawn, allowed } = engine.state();
+      assert.ok(drawn >= previous && drawn <= allowed, medium);
+      if (time === 180) paces.add(drawn);
+      previous = drawn;
+    }
+    assert.equal(previous, 0.5, medium);
+    engine.finish();
+    let more = true;
+    for (let time = 3000; time <= 3500 && more; time += 10) more = engine.tick(time);
+    assert.equal(engine.state().drawn, 1, medium);
+    assert.ok(engine.settled && !more, medium);
+  }
+  assert.equal(paces.size, 7);
+});
+
+test("cel holds on twos and Silkscreen advances on a 240 ms pull, even when more work completes between beats", () => {
+  for (const [medium, interval] of [
+    ["cosmic", 1000 / 12],
+    ["silkscreen", 240],
+  ]) {
+    const { engine } = engineWith([["outside", "house:a coast:b room:c"]], { medium });
+    engine.progress({ house: 1 });
+    engine.tick(0);
+    const first = engine.state().drawn;
+    engine.progress({ coast: 1 });
+    engine.tick(interval - 1);
+    assert.equal(engine.state().drawn, first, medium);
+    engine.tick(interval + 1);
+    assert.ok(engine.state().drawn > first, medium);
+    const { engine: still } = engineWith([["outside", "house:a coast:b room:c"]], { medium, reduced: true });
+    still.stage("ready");
+    assert.equal(still.tick(0), false);
+    assert.equal(still.state().drawn, 1);
+  }
+});
+
+test("the sun fades with its coast and a revised destination replaces a room already on the sheet", () => {
+  const { engine, context } = engineWith(
+    [
+      ["outside", "house:a coast:b room:c"],
+      ["study", "room:a,b view:c"],
+      ["kitchen", "room:a,b view:c"],
+    ],
+    { daylight: 0.45 }
+  );
+  engine.stage("room");
+  const clock = run(engine, 1.3);
+  engine.stage("lighting", "study");
+  context.strokes.length = 0;
+  run(engine, 0.9, clock);
+  const sun = context.strokes.filter((s) => !s.points.length);
+  assert.ok(sun.length > 1 && sun[0].alpha > 0.8 && sun.at(-1).alpha < 0.1);
+  assert.equal(engine.state().drawing, "study");
+  engine.stage("first-frame", "kitchen");
+  run(engine, 0.3, clock);
+  assert.equal(engine.state().drawing, "kitchen");
+  assert.ok(engine.state().drawn <= engine.state().allowed);
+  engine.finish();
+  run(engine, 1.5, clock);
+  assert.equal(engine.state().drawn, 1);
+});
+
 test("without measured progress only completed stages count, and the room drawing takes over", () => {
   const { engine } = engineWith([
     ["outside", "house:a coast:b room:c"],

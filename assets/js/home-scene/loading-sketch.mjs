@@ -5,21 +5,29 @@
 // the pen draws only what that finished work allows. The drawings come from loading-sketch.json
 // (an index with the coast view) and one file per room, of which a load fetches only the room it
 // arrives in; bin/build_loading_sketch.cjs traces them from the scene's own views.
-import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=packed-20261031";
+import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=pens-20261225";
 
 const SKETCHES = new URL("../../models/home/loading-sketch.json?v=garden-arrival-20261120", import.meta.url);
 const STAGES = new Set(["home", "coast", "room", "lighting", "first-frame", "ready"]);
-// The render arrives beneath the drawing, then the drawing goes; never more than 1.4 s in all.
-const REVEAL_DELAY = 240,
-  FADE_DELAY = 820,
-  FADE = 560;
-// Graphite noir (docs/look-worlds.md section 4, Loading): the pen drawing is this look's own, so it
-// does not leave before the picture is there. It stays on the paper while the drawing's tone rises
-// beneath it, and its lines are absorbed into the
-// picture's own lines over a longer, gentler fade. The scene takes input from the start
-// (.home-world-sketch has no pointer events), so the longer hand-off delays nothing.
-const PENCIL_FADE_DELAY = 1500,
-  PENCIL_FADE = 1700;
+// The scene already takes input when these transitions start. The delay and
+// fade (ms) belong to the drawing, the reveal to the live canvas underneath.
+const spring = "var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease) 240ms";
+const handoffs = {
+  realistic: { reveal: spring, delay: 820, fade: 560 },
+  // Stamp in the colour and lift the lines on twos, at twelve changes a second.
+  cosmic: { reveal: "500ms steps(6, end) 80ms", delay: 500, fade: 250, ease: "steps(3, end)" },
+  "field-guide": { reveal: "480ms ease-out 140ms", delay: 640, fade: 680 },
+  pencil: { reveal: spring, delay: 1500, fade: 1700 },
+  paint: { reveal: "920ms ease-out 60ms", delay: 520, fade: 830 },
+  thermal: { reveal: "640ms ease-in 100ms", delay: 620, fade: 350 },
+  // The room has its own five pulls. Show the first immediately and release
+  // the underdrawing in time with the first three inks, one every 240 ms.
+  silkscreen: { reveal: "0ms", delay: 0, fade: 720, ease: "steps(3, end)" },
+};
+// The breakfast camera follows the walk to the counter, while the kitchen
+// drawing looks into the nook. A long graphite overprint doubles the sink and
+// table. Give the two views complementary opacity on this moving shot.
+const breakfast = { reveal: "480ms ease-in-out 120ms", delay: 120, fade: 480, ease: "ease-in-out" };
 
 // Where the sun stands in the opening mark: the share of today's daylight already gone, or null
 // at night for a crescent moon.
@@ -60,6 +68,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
     disposed = false,
     ended = false,
     cover = null,
+    priorTransition = "",
     roomCalls = 0;
 
   function makeCanvas() {
@@ -149,7 +158,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
   if ("transferControlToOffscreen" in first && typeof Worker === "function") {
     try {
       let module = false;
-      worker = new Worker(new URL("./loading-sketch-worker.mjs?v=packed-20261031", import.meta.url), {
+      worker = new Worker(new URL("./loading-sketch-worker.mjs?v=pens-20261225", import.meta.url), {
         get type() {
           module = true;
           return "module";
@@ -198,7 +207,10 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
     worker = null;
     engine = null;
     canvas.remove();
-    if (cover) cover.style.opacity = "";
+    if (cover) {
+      cover.style.transition = priorTransition;
+      cover.style.opacity = "";
+    }
   }
 
   return {
@@ -226,11 +238,11 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
     // The render stays transparent under the sketch until the hand-off.
     cover(element) {
       cover = element;
+      priorTransition = element.style.transition;
       element.style.opacity = "0";
     },
-    // The first frame is drawn: the pen completes the drawing while the render arrives beneath
-    // it on the site's gentle spring (_sass/_springs.scss), then the drawing fades. The timing is
-    // CSS transitions, so a paused page clock cannot hold the scene behind the drawing.
+    // The pen finishes over the first live frame. CSS runs each medium's
+    // transition so a paused page clock cannot hold the scene behind it.
     finish() {
       if (disposed || ended) return;
       if (reduced) {
@@ -240,17 +252,17 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
       ended = true;
       said.finished = true;
       send({ type: "finish" });
+      const medium = window.siteArt?.look || options.medium;
+      const walking = medium === "pencil" && container.dataset.activity === "breakfast";
+      const { reveal, delay, fade, ease = "var(--md-lite-easing-standard, ease)" } = walking ? breakfast : handoffs[medium] || handoffs.realistic;
       if (cover) {
-        cover.style.transition = `opacity var(--spring-gentle-duration, 760ms) var(--spring-gentle, ease) ${REVEAL_DELAY}ms`;
+        cover.style.transition = `opacity ${reveal}`;
         cover.style.opacity = "1";
       }
-      const pencil = (window.siteArt?.look || options.medium) === "pencil",
-        delay = pencil ? PENCIL_FADE_DELAY : FADE_DELAY,
-        fade = pencil ? PENCIL_FADE : FADE;
       // Graphite on the white sheet is laid into it; chalk by night stays as it is, and the rising
       // paper takes the chalk lines in.
-      if (pencil && !options.dark) canvas.style.mixBlendMode = "multiply";
-      canvas.style.transition = `opacity ${fade}ms var(--md-lite-easing-standard, ease) ${delay}ms`;
+      if (medium === "pencil" && !options.dark && !walking) canvas.style.mixBlendMode = "multiply";
+      canvas.style.transition = `opacity ${fade}ms ${ease} ${delay}ms`;
       canvas.style.opacity = "0";
       canvas.addEventListener("transitionend", dispose, { once: true });
       setTimeout(dispose, delay + fade + 400);
