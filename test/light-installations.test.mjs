@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
+import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs";
 import {
   createLightInstallations,
   darkness,
@@ -422,7 +423,17 @@ test("the installations read the terrace from the manifest and report their leve
   const evening = lights.update({ minute: 21 * 60, daylight: 0.02, activity: "lounge" });
   assert.equal(evening.festoon, 1);
   assert.equal(lights.uniforms.installActive.value, 1);
+  const sent = [];
+  const gl = { uniform3fv: (_, values) => sent.push(Array.from(values)) };
+  const lamp = {};
+  installUniformCache(gl);
+  gl.uniform3fv(lamp, lights.uniforms.installLineColor.value);
+  gl.uniform3fv(lamp, lights.uniforms.installLineColor.value);
   const noon = lights.update({ minute: 12 * 60, daylight: 0.95, activity: "reading" });
+  gl.uniform3fv(lamp, lights.uniforms.installLineColor.value);
+  assert.equal(sent.length, 2);
+  assert.ok(sent[0].some((x) => x > 0));
+  assert.ok(sent[1].every((x) => x === 0));
   assert.ok(Object.values(noon).every((level) => level === 0));
   assert.equal(lights.uniforms.installActive.value, 0);
   lights.dispose();

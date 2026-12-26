@@ -1,0 +1,217 @@
+{
+  "profile1": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "endZ": 31.541,
+    "cpuSamples": 7761,
+    "uniformSelf": 451,
+    "uniformSharePercent": 5.81,
+    "completeFrames": 93,
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "captures": 76,
+      "active": true,
+      "requested": [384, 384]
+    },
+    "renderBufferDirectCalls": {
+      "384/MeshBasicMaterial/regular": 15,
+      "384/MeshStandardMaterial/regular": 4972,
+      "384/MeshPhysicalMaterial/regular": 2595,
+      "384/ShaderMaterial/regular": 30,
+      "2048/MeshDepthMaterial/regular": 286,
+      "1440/MeshBasicMaterial/regular": 30,
+      "1440/MeshStandardMaterial/regular": 25140,
+      "1440/MeshPhysicalMaterial/regular": 12195,
+      "1440/ShaderMaterial/regular": 105,
+      "1440/MeshPhysicalMaterial/glass": 375,
+      "720/ShaderMaterial/regular": 60,
+      "360/ShaderMaterial/regular": 30,
+      "180/ShaderMaterial/regular": 30,
+      "90/ShaderMaterial/regular": 30,
+      "45/ShaderMaterial/regular": 30,
+      "0/RawShaderMaterial/regular": 15
+    },
+    "frameTiming": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 90,
+      "p95FrameMs": 305,
+      "maximumFrameMs": 411,
+      "medianSubmitMs": 78,
+      "p95SubmitMs": 229,
+      "maximumSubmitMs": 333
+    }
+  },
+  "profile2": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "endZ": 31.547,
+    "cpuSamples": 7075,
+    "uniformSelf": 218,
+    "uniformSharePercent": 3.08,
+    "completeFrames": 86,
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "captures": 73,
+      "active": true,
+      "requested": [384, 384]
+    },
+    "renderBufferDirectCalls": {
+      "384/MeshBasicMaterial/regular": 15,
+      "384/MeshStandardMaterial/regular": 4990,
+      "384/MeshPhysicalMaterial/regular": 2596,
+      "384/ShaderMaterial/regular": 30,
+      "2048/MeshDepthMaterial/regular": 210,
+      "1440/MeshBasicMaterial/regular": 30,
+      "1440/MeshStandardMaterial/regular": 25141,
+      "1440/MeshPhysicalMaterial/regular": 12195,
+      "1440/ShaderMaterial/regular": 105,
+      "1440/MeshPhysicalMaterial/glass": 375,
+      "720/ShaderMaterial/regular": 60,
+      "360/ShaderMaterial/regular": 30,
+      "180/ShaderMaterial/regular": 30,
+      "90/ShaderMaterial/regular": 30,
+      "45/ShaderMaterial/regular": 30,
+      "0/RawShaderMaterial/regular": 15
+    },
+    "frameTiming": {
+      "samples": 120,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 90,
+      "p95FrameMs": 283,
+      "maximumFrameMs": 374,
+      "medianSubmitMs": 82,
+      "p95SubmitMs": 203,
+      "maximumSubmitMs": 250
+    }
+  },
+  "profile-base2": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "endZ": 31.76,
+    "cpuSamples": 7138,
+    "uniformSelf": 437,
+    "uniformSharePercent": 6.12,
+    "completeFrames": 81,
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "captures": 66,
+      "active": true,
+      "requested": [384, 384]
+    },
+    "renderBufferDirectCalls": {
+      "384/MeshBasicMaterial/regular": 15,
+      "384/MeshStandardMaterial/regular": 5042,
+      "384/MeshPhysicalMaterial/regular": 2685,
+      "384/ShaderMaterial/regular": 30,
+      "2048/MeshDepthMaterial/regular": 354,
+      "1440/MeshBasicMaterial/regular": 30,
+      "1440/MeshStandardMaterial/regular": 25140,
+      "1440/MeshPhysicalMaterial/regular": 12195,
+      "1440/ShaderMaterial/regular": 105,
+      "1440/MeshPhysicalMaterial/glass": 375,
+      "720/ShaderMaterial/regular": 60,
+      "360/ShaderMaterial/regular": 30,
+      "180/ShaderMaterial/regular": 30,
+      "90/ShaderMaterial/regular": 30,
+      "45/ShaderMaterial/regular": 30,
+      "0/RawShaderMaterial/regular": 15
+    },
+    "frameTiming": {
+      "samples": 114,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 104,
+      "p95FrameMs": 295,
+      "maximumFrameMs": 688,
+      "medianSubmitMs": 90,
+      "p95SubmitMs": 229,
+      "maximumSubmitMs": 348
+    }
+  },
+  "profile3": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "endZ": 31.472,
+    "cpuSamples": 6228,
+    "uniformSelf": 183,
+    "uniformSharePercent": 2.94,
+    "completeFrames": 74,
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "captures": 59,
+      "active": true,
+      "requested": [384, 384]
+    },
+    "renderBufferDirectCalls": {
+      "384/MeshBasicMaterial/regular": 15,
+      "384/MeshStandardMaterial/regular": 4875,
+      "384/MeshPhysicalMaterial/regular": 2580,
+      "384/ShaderMaterial/regular": 30,
+      "2048/MeshDepthMaterial/regular": 300,
+      "1440/MeshBasicMaterial/regular": 30,
+      "1440/MeshStandardMaterial/regular": 25140,
+      "1440/MeshPhysicalMaterial/regular": 12195,
+      "1440/ShaderMaterial/regular": 105,
+      "1440/MeshPhysicalMaterial/glass": 375,
+      "720/ShaderMaterial/regular": 60,
+      "360/ShaderMaterial/regular": 30,
+      "180/ShaderMaterial/regular": 30,
+      "90/ShaderMaterial/regular": 30,
+      "45/ShaderMaterial/regular": 30,
+      "0/RawShaderMaterial/regular": 15
+    },
+    "frameTiming": {
+      "samples": 113,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 166,
+      "p95FrameMs": 620,
+      "maximumFrameMs": 1112,
+      "medianSubmitMs": 126,
+      "p95SubmitMs": 537,
+      "maximumSubmitMs": 1017
+    }
+  },
+  "profile-base3": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "endZ": 31.471,
+    "cpuSamples": 6080,
+    "uniformSelf": 372,
+    "uniformSharePercent": 6.12,
+    "completeFrames": 76,
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "captures": 59,
+      "active": true,
+      "requested": [384, 384]
+    },
+    "renderBufferDirectCalls": {
+      "384/MeshBasicMaterial/regular": 15,
+      "384/MeshStandardMaterial/regular": 4876,
+      "384/MeshPhysicalMaterial/regular": 2580,
+      "384/ShaderMaterial/regular": 30,
+      "2048/MeshDepthMaterial/regular": 292,
+      "1440/MeshBasicMaterial/regular": 30,
+      "1440/MeshStandardMaterial/regular": 25140,
+      "1440/MeshPhysicalMaterial/regular": 12195,
+      "1440/ShaderMaterial/regular": 105,
+      "1440/MeshPhysicalMaterial/glass": 375,
+      "720/ShaderMaterial/regular": 60,
+      "360/ShaderMaterial/regular": 30,
+      "180/ShaderMaterial/regular": 30,
+      "90/ShaderMaterial/regular": 30,
+      "45/ShaderMaterial/regular": 30,
+      "0/RawShaderMaterial/regular": 15
+    },
+    "frameTiming": {
+      "samples": 105,
+      "scope": "Consecutive moving frames, including intervals >=500ms; reset after visibility/pause changes.",
+      "medianFrameMs": 138,
+      "p95FrameMs": 463,
+      "maximumFrameMs": 1286,
+      "medianSubmitMs": 117,
+      "p95SubmitMs": 326,
+      "maximumSubmitMs": 646
+    }
+  }
+}

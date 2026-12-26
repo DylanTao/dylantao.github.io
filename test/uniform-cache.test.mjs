@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs";
+import { installUniformCache, markLightUniforms } from "../assets/js/home-scene/uniform-cache.mjs";
 
 function fakeContext() {
   const calls = [];
@@ -33,6 +33,34 @@ test("identical uniform-array uploads reach the context once per location", () =
   gl.uniform3fv(a, [1, 2, 3, 4, 7, 6.001]);
   assert.equal(calls.length, 4);
   assert.deepEqual(stats, { sent: 4, skipped: 3 });
+});
+
+test("lighting revisions track in-place writes, pack changes, other materials and independent locations", () => {
+  const { gl, calls } = fakeContext();
+  const stats = installUniformCache(gl);
+  const line = new Float32Array([1, 2, 3]);
+  const point = new Float32Array([1, 2, 4]);
+  const pack = { line: { value: line }, point: { value: point }, active: { value: 1 } };
+  const a = {},
+    b = {};
+  markLightUniforms(pack);
+  gl.uniform3fv(a, line);
+  gl.uniform3fv(a, line);
+  gl.uniform3fv(b, line);
+  gl.uniform3fv(a, point);
+  line[2] = 5;
+  markLightUniforms(pack);
+  gl.uniform3fv(a, line);
+  gl.uniform3fv(b, line);
+  gl.uniform3fv(b, [1, 2, 3]);
+  gl.uniform3fv(b, line);
+  markLightUniforms(pack);
+  gl.uniform3fv(b, line);
+  assert.deepEqual(
+    calls.map((call) => call[2][2]),
+    [3, 3, 4, 5, 5, 3, 5]
+  );
+  assert.deepEqual(stats, { sent: 7, skipped: 2 });
 });
 
 test("uploads with offsets, a different length or a null location always pass through", () => {
