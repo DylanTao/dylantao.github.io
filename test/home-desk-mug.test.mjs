@@ -14,6 +14,30 @@ import {
   wallRadius,
 } from "../assets/js/home-desk/mug-physics.mjs";
 import { FILM, createSpill } from "../assets/js/home-desk/spill.mjs";
+import { mugElevation, SHAPE } from "../assets/js/home-desk/mug.mjs";
+
+test("the shark looks out over the desk and the handle fits through a full lift", () => {
+  for (const [radius, height, origin] of [
+    [54, 480, 0.45],
+    [54, 420, 0.42],
+    [46, 420, 0.42],
+    [42, 420, 0.42],
+  ]) {
+    for (const desk of [0.8, 1.05, 1.25]) {
+      const room = height * origin;
+      const rest = mugElevation(desk, radius, 0, room);
+      assert.ok(rest <= (59 * Math.PI) / 180, "the face is visible even on a nearly flat desk");
+      let last = rest;
+      for (let lift = 0; lift <= 150; lift++) {
+        const angle = mugElevation(desk, radius, lift, room);
+        assert.ok(angle >= last && angle - last < 0.01, "the camera follows without a jump");
+        const top = ((Math.cos(angle) * (SHAPE.centre * radius + lift) + 1.8 * radius) * Math.sin(desk)) / Math.sin(angle);
+        assert.ok(top <= room - 3.99, "the turning handle clears the canvas");
+        last = angle;
+      }
+    }
+  }
+});
 
 test("the mug is poured in the morning, topped up after lunch and empty at night", () => {
   assert.equal(coffeeLevel(3 * 60), 0);

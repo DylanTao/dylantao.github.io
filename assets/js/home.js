@@ -864,7 +864,7 @@
       if (controller) return Promise.resolve(controller);
       if (!loading) {
         const ticket = generation;
-        loading = import(new URL("home-scene/controller.mjs?v=sea-coat-20261225", homeScriptBase).href)
+        loading = import(new URL("home-scene/controller.mjs?v=reef-20261225", homeScriptBase).href)
           .then((module) => {
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.
@@ -1097,7 +1097,9 @@
     const setRecordPlayerOpen = (open, { restoreFocus = false, dismissHover = false } = {}) => {
       if (open && !recordDeskVisible()) return;
       if (!open) {
-        if (dismissHover) dismissRecordHover = isPointerOverRecordPlayer;
+        // The returning portrait can pass under a stationary mouse as the desk closes.
+        // Ignore layout-driven leave/enter pairs until the visitor moves the pointer again.
+        if (dismissHover) dismissRecordHover = true;
         // Move focus before hiding the controls, preserving the native focus ring.
         if (restoreFocus) {
           restoringRecordFocus = true;
@@ -2254,7 +2256,8 @@
       if (event.pointerType !== "mouse" || !recordConsole.hidden || activePointerId !== null) return;
       const aim = pointerOnDisc(event);
       if (isDiscPreview) discLean.aim(aim.x, aim.y);
-      else if (hoverIntentTimer) {
+      else if (hoverIntentTimer || dismissRecordHover) {
+        dismissRecordHover = false;
         window.clearTimeout(hoverIntentTimer);
         hoverIntentTimer = window.setTimeout(() => showDisc(pointerOnDisc(event)), HOVER_INTENT_MS);
       }
@@ -2262,7 +2265,6 @@
     recordOpener.addEventListener("pointerleave", (event) => {
       if (event.pointerType !== "mouse") return;
       isPointerOverRecordPlayer = false;
-      dismissRecordHover = false;
       window.clearTimeout(hoverIntentTimer);
       hoverIntentTimer = 0;
       if (!recordConsole.hidden) return;
@@ -2384,7 +2386,10 @@
         deskControls?.querySelector('[data-home-desk-control="reset"]')?.focus({ preventScroll: true });
       } else if (!recordConsole.hidden) {
         event.preventDefault();
-        closeRecordDesk({ restoreFocus: recordPlayer.contains(document.activeElement), dismissHover: true });
+        closeRecordDesk({
+          restoreFocus: recordPlayer.contains(document.activeElement) || document.activeElement?.matches("[data-home-desk-mug]"),
+          dismissHover: true,
+        });
       } else if (isDiscPreview) {
         hideDisc();
       }

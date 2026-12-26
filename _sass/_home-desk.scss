@@ -314,7 +314,7 @@
 .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::before,
 .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::after {
   top: -4.7rem;
-  right: -0.9rem;
+  right: max(-0.9rem, calc(105px - 21%));
 }
 
 // The mug: a button over a canvas, both there only while the desk is open. The canvas is drawn in the
@@ -327,7 +327,7 @@
   // The ring's own box (_home.scss, .home-artifact-stack.has-coffee-stain::before) and its drift,
   // moved down onto the top slip's empty end so the mug stands clear of the portrait.
   top: -4.7rem;
-  right: -0.9rem;
+  right: max(-0.9rem, calc(105px - 21%));
   width: min(13.4rem, 42%);
   aspect-ratio: 1;
   pointer-events: none;
@@ -558,7 +558,7 @@
   // A narrower column keeps the sleeve its room by laying the record a little further back.
   @media (max-width: 1339.98px) {
     .home-hero-media.has-desk {
-      --desk-record-scale: 0.74;
+      --desk-record-scale: 0.635;
     }
   }
 
@@ -671,8 +671,60 @@
   .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::before,
   .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::after {
     top: auto;
-    right: -1rem;
-    bottom: -2.3rem;
+    // Clear the clipped page edge with the handle and the random drift of the stain.
+    // The ring's centre is half its width (21% of the stack) from this inset.
+    right: max(-1rem, calc(85px - 21%));
+    bottom: -3.6rem;
+  }
+}
+
+// Leave room for the sleeve when the two columns nearly fill the page.
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .home-hero-media.has-desk {
+    --desk-record-scale: 0.5;
+    --desk-mug-radius: 46px;
+    --home-desk-ring-fit: 0.64;
+  }
+
+  .home-desk-mug-spot,
+  .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::before,
+  .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::after {
+    right: max(-0.9rem, calc(92px - 21%));
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1079.98px) {
+  .home-hero-media.has-desk {
+    --desk-record-scale: 0.41;
+  }
+}
+
+// Reserve the end of the slip for the cup only while the desk is open.
+@media (max-width: 991.98px) {
+  .home-hero-media.has-desk.is-desk-open .home-artifact-card-2 {
+    grid-template-columns: 1.85rem minmax(0, 1fr);
+    padding-inline-end: clamp(126px, 30%, 158px);
+
+    .home-artifact-mark {
+      width: 1.85rem;
+    }
+
+    .home-artifact-route {
+      position: absolute;
+      bottom: 0.35rem;
+      inset-inline-start: 0.45rem;
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .home-hero-media.has-desk.is-desk-open .home-artifact-card-2 {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-end: 130px;
+
+    :is(.home-artifact-mark, .home-artifact-route) {
+      display: none;
+    }
   }
 }
 

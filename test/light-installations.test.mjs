@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
-import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs";
+import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs?v=light-20261225";
 import {
   createLightInstallations,
   darkness,

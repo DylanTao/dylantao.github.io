@@ -43,3 +43,5 @@ $env:COASTAL_STILLS_URL = "$env:VISUAL_BASE_URL/"
 $env:COASTAL_STILLS_AB = "70b197adc"
 node bin/compare_coastal_stills.cjs ".jekyll-cache/visual-qa/gate-draw/stills"
 ```
+
+Raw profile and comparison files are in `C:/dev/site-takeover-worktrees/tools/out/2026-12-25-coffee-light/gate-draw-1225/visual-qa/`.

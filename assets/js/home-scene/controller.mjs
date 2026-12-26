@@ -4,7 +4,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=sea-coat-20261225";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=reef-20261225";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -15,7 +15,7 @@ import { createFootContacts } from "./locomotion.mjs";
 import { createResolutionGovernor, detailFor } from "./resolution.mjs";
 import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY_TIERS, requestedTier, targetMemory } from "./quality.mjs";
 import { createShadowCache } from "./shadow-cache.mjs";
-import { installUniformCache } from "./uniform-cache.mjs";
+import { installUniformCache } from "./uniform-cache.mjs?v=light-20261225";
 import { shadowDrift, steppedShadowExtent } from "./shadow-fit.mjs";
 import { sortOpaqueByProgram } from "./draw-order.mjs";
 import {
@@ -84,7 +84,7 @@ import { createBedroomCurtains } from "./bedroom-curtains.mjs";
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=ambience-20261102";
 import { createSteamDensity } from "./steam-density.mjs";
 import { createSteamVolume } from "./steam-volume.mjs";
-import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=retained-material-20261120";
+import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=rooms-20261224";
 import { createSceneDissolve } from "./scene-dissolve.mjs";
@@ -103,7 +103,7 @@ import {
   shotTransition,
   wantsHourShot,
 } from "./hour-shots.mjs?v=arrivals-20261225";
-import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=tea-lantern-20261211";
+import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=light-20261225";
 import { createFurniture } from "./furniture.mjs";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=meal-20261224";

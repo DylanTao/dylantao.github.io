@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { markLightUniforms } from "./uniform-cache.mjs";
+import { markLightUniforms } from "./uniform-cache.mjs?v=light-20261225";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { DIMMER, dimmerStep } from "./dimmer.mjs";
 

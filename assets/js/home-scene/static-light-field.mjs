@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { markLightUniforms } from "./uniform-cache.mjs";
+import { markLightUniforms } from "./uniform-cache.mjs?v=light-20261225";
 import { decodeStaticLightArrays } from "./static-light-cache-codec.mjs";
 import { traceAdditionalDiffuse } from "./diffuse-paths.mjs";
 import {

@@ -22,3 +22,7 @@ In both pours all 2,041 updates matched byte for byte in liquid height, moisture
 The comparison checks for change. In the scattered case both versions reported 8,558.77 cubic pixels evaporated from 8,550 poured. That small pre-existing mass discrepancy remains.
 
 Short experiments with sign clamping and a separate rectangle for paper gave inconsistent results. The retained change only skips work whose result the current bounds already imply.
+
+## After the replay
+
+The [separate fix for the receding edge](../2026-12-25-coffee-light/README.md) in `c8f140ba2` changes the simulation. To reproduce the exact comparison above, use `aca595934`. The archived controls stay in `C:/dev/site-takeover-worktrees/tools/out/2026-12-25-coffee-light/roadmap-1225/visual-qa/`.

@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## What changes when the cup moves? December 25
+
+> “There’s weird kind of lighting scene, the coffee mug, like refraction, while hovers on the 2D view.”
+>
+> “Right now you still take some shortcut with when we are rendering different styles.”
+
+Open the record and approach the cup. Can you read the face at page size? Does the same light reach the coffee, the glaze and the desk as the mug rises? Follow a mark on the clay as it turns. Take a drawn look below the waves and check that the reef still has depth. Show the work the renderer saved alongside the pictures.
+
 ## Can I move from the result to a closer look? December 25
 
 > “Don’t reinvent the wheel. If we already have some nice-looking figure, you can improve and put a version into our website.”

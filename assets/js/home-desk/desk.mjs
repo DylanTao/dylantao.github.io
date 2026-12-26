@@ -350,7 +350,10 @@ function start() {
   function ensureMug() {
     if (mug) return Promise.resolve(mug);
     if (!loading) {
-      loading = Promise.all([import(new URL("../three.module.min.js", import.meta.url).href), import(new URL("./mug.mjs", import.meta.url).href)])
+      loading = Promise.all([
+        import(new URL("../three.module.min.js", import.meta.url).href),
+        import(new URL("./mug.mjs?light=2", import.meta.url).href),
+      ])
         .then(([THREE, { createDeskMug }]) => {
           sizeCanvas();
           mug = createDeskMug({

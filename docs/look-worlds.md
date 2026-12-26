@@ -89,6 +89,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 
 ### 3. Field notes
 
+- **At sea.** Follow [depth marks along the shallows](../artwork/concepts/looks/2026-12-25-drawn-material/README.md). Underwater, ink follows the lit reef, fish and kelp. The extra draw of the house resumes on surfacing.
 - **Paper and ink.** A peach sheet (`#f0dfd4`) with violet ink (`#674681`). After dark a violet lamp lights a dark blue sheet (`#292736`). Check the labels and glass controls in both states.
 - **Type.** [Newsreader](../artwork/concepts/looks/2026-12-24-page-type/README.md) gives the Windows guide heading two lines at 390 px. Iowan Old Style, Times New Roman and Georgia are the fallbacks. [A slow font check](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) explains their order. Check the same heading on a Mac (F32).
 - **The house.** `assets/js/home-scene/field-guide.mjs` draws ink over opaque colour. Compare the roof edge, the plants and the rail in front of the sea from one fixed view. The ink should describe the near objects clearly and leave the distance quiet.
@@ -115,6 +116,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 
 ### 4. Graphite noir: pencil by day, chalk by night
 
+- **The desk.** [Pencil and chalk on the mug](../artwork/concepts/looks/2026-12-25-coffee-light/README.md) follow its ceramic surface through the turn. Check the highlight in the eye and the hatch at the lip in both lights.
 - **Idea.** By day an architect's pencil drawing of the house and of the page: ruled lines that overshoot their corners, hatching, hand lettering, soft graphite shading. By night the paper turns black and the drawing is chalk and white pencil, lit like a film noir: pools of lamp light, blinds, deep shadow. He asked for "black and white pencil pen drawing, but also with kind of some uh I guess gradient of gray".
 - **Law.** No colour. "the whole page, like the whole website, also like the 2D elements, La Jolla 3D thing, all of them are only black and white with like shade of gray". Every pixel on the screen has equal red, green and blue (within 2 for anti-aliasing): photographs, his portrait, Duh in every form, the 3D home, the orange identity mark, the focus ring, charts, the footer coast, the mug. This overrules the "one orange" idea in the backlog for this look.
 - **How the law is kept.** One greyscale filter on the root element is the guarantee, so nothing can leak. It is the floor, not the design: every element below is still drawn for this look.

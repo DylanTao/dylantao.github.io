@@ -1,0 +1,137 @@
+// Kept for the record. These excerpts drew the earlier pane reflections on the glaze and the drink (70b197adc).
+
+function glintTexture(THREE) {
+  // The window lying on the coffee: two soft panes across the far left of the surface. Transparent
+  // all round, so it can slide with the slosh.
+  const size = 256,
+    c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  g.filter = "blur(16px)";
+  g.fillStyle = "rgba(255, 244, 228, 0.1)";
+  g.beginPath();
+  g.ellipse(96, 84, 80, 46, -0.45, 0, TAU);
+  g.fill();
+  g.filter = "blur(9px)";
+  g.fillStyle = "rgba(255, 248, 236, 0.16)";
+  g.beginPath();
+  g.roundRect(48, 42, 34, 58, 14);
+  g.fill();
+  g.beginPath();
+  g.roundRect(90, 36, 26, 52, 12);
+  g.fill();
+  g.filter = "none";
+  const texture = canvasTexture(THREE, c);
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+  return texture;
+}
+
+
+function glazeWindow(material, strength, look) {
+  material.userData.window = { value: strength };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.windowStrength = material.userData.window;
+    shader.uniforms.windowTint = look.window;
+    shader.uniforms.edgeTint = look.edge;
+    shader.uniforms.bounce = look.bounce;
+    shader.uniforms.upright = look.upright;
+    shader.uniforms.glazeR = look.radius;
+    shader.vertexShader =
+      "varying vec3 vLocalNormal, vLocalPos;\n" +
+      shader.vertexShader.replace(
+        "#include <beginnormal_vertex>",
+        "#include <beginnormal_vertex>\nvLocalNormal = objectNormal;\nvLocalPos = position;"
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float windowStrength, upright, glazeR;\nuniform vec3 windowTint, edgeTint, bounce;\nvarying vec3 vLocalNormal, vLocalPos;\n" +
+          glazeDefines() +
+          GLAZE_COMMON
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        vec3 coatP = vLocalPos / glazeR;
+        float coatT = glazeThickness(coatP);
+        float glazed = step(GLAZE_FOOT, coatP.y);
+        float coatThick = smoothstep(0.5, 1.0, coatT) * glazed, coatThin = smoothstep(0.5, 0.05, coatT) * glazed;
+        // Pooled: deeper, the blue more so than the white; thin: paler, the body's cream showing.
+        float coatBlue = clamp((diffuseColor.b - diffuseColor.r) * 3.0, 0.0, 1.0);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.74, 0.82, 0.93), coatThick * mix(0.35, 1.0, coatBlue));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.6 + vec3(0.3, 0.29, 0.26), 0.45 * coatThin);
+        float coatRough = mix(1.0, 0.75, coatThick) * mix(1.0, 1.3, coatThin);
+        // The surface: the runs' undulation and a fine peel, in pixels.
+        float coatH = glazed * (1.0 - glazeOnEyes(coatP)) * ((coatT - 0.5) * 2.0 + 0.12 * (glazeNoise(coatP * 14.0) - 0.5));
+        float coatAO = glazeOcclusion(coatP, normalize(vLocalNormal));`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * coatRough, 0.0, 1.0);"
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        "#include <normal_fragment_maps>\nvec3 coatFlat = normal;\nnormal = glazeBump(-vViewPosition, normal, coatH, faceDirection);"
+      )
+      .replace(
+        "#include <clearcoat_normal_fragment_maps>",
+        "#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal = glazeBump(-vViewPosition, clearcoatNormal, 0.5 * coatH, faceDirection);\n#endif"
+      )
+      .replace(
+        "#include <lights_physical_fragment>",
+        "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoatRoughness = clamp(material.clearcoatRoughness * coatRough, 0.0525, 1.0);\n#endif"
+      )
+      .replace(
+        "#include <aomap_fragment>",
+        `#include <aomap_fragment>
+        reflectedLight.indirectDiffuse *= coatAO;
+        reflectedLight.indirectSpecular *= mix(1.0, coatAO, 0.8);
+        reflectedLight.directDiffuse *= mix(1.0, coatAO, 0.6);
+        reflectedLight.directSpecular *= mix(1.0, coatAO, 0.6);
+        #ifdef USE_CLEARCOAT
+        clearcoatSpecularIndirect *= mix(1.0, coatAO, 0.8);
+        clearcoatSpecularDirect *= mix(1.0, coatAO, 0.6);
+        #endif`
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `{
+          // The painted pane follows the coat only a little: its sharp edge would alias on the fine peel.
+          vec3 wn = normalize(mix(coatFlat, normal, 0.35));
+          vec3 below = inverseTransformDirection(wn, viewMatrix);
+          outgoingLight += diffuseColor.rgb * bounce * smoothstep(0.2, -0.75, below.y);
+          outgoingLight *= mix(edgeTint, vec3(1.0), smoothstep(0.0, 0.34, wn.z));
+          vec3 local = normalize(vLocalNormal);
+          float rise = local.y;
+          vec2 a = vec2((abs(wn.x) - 0.47) / 0.19, (rise - 0.6) / 0.14);
+          float corner = pow(pow(abs(a.x), 4.0) + pow(abs(a.y), 4.0), 0.25);
+          float pane = (1.0 - smoothstep(0.88, 1.0, corner)) * (0.7 + 0.3 * clamp(a.y, -1.0, 1.0)) * (wn.x < 0.0 ? 1.0 : 0.85) * step(0.0, wn.z) * smoothstep(-0.1, 0.25, local.z);
+          outgoingLight += windowTint * pane * windowStrength * smoothstep(0.8, 0.97, upright);
+        }
+        #include <opaque_fragment>`
+      );
+  };
+}
+
+
+  // The window's reflection on the coffee, which slides as it sloshes.
+  const glintMap = glintTexture(THREE);
+  const glint = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 64),
+    new THREE.MeshBasicMaterial({
+      map: glintMap,
+      transparent: true,
+      depthWrite: false,
+      clippingPlanes: [rimPlane, floorPlane],
+      side: THREE.DoubleSide,
+    })
+  );
+  insideWall(glint.material, wall);
+  glint.matrixAutoUpdate = false;
+  glint.onBeforeRender = toWall;
+  scene.add(glint);
+
+        glint.matrix.copy(matrix);
+        glint.matrix.setPosition(point.clone().addScaledVector(normal, 0.35));
+        glintMap.offset.set(-coffee.lean[0] * 0.9, coffee.lean[1] * 0.9);
+        glint.material.opacity = smooth(0.82, 0.97, axis.y);

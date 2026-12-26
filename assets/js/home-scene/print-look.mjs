@@ -1986,7 +1986,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     thermalSeconds = 0,
     lastRenderer = null;
   function loadThermal() {
-    thermalLoad ||= import("./deferred/thermal-field.mjs").then((module) => (thermalModule = module));
+    thermalLoad ||= import("./deferred/thermal-field.mjs?v=light-20261225").then((module) => (thermalModule = module));
     return thermalLoad;
   }
   function setThermalView() {

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
-import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs";
+import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs?v=light-20261225";
 import { createLightInstallations } from "../assets/js/home-scene/light-installations.mjs";
 import { createLightWell } from "../assets/js/home-scene/light-well.mjs";
 import { retireCompiledMaterials } from "../assets/js/home-scene/program-lifetime.mjs";

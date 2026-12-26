@@ -130,6 +130,11 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [The first sea reflection](../coastal-home/2026-12-25-gate/README.md)                                 | Locate a wildlife shader wait on the walk to the gate.                                                           |
 | Dec 25       | [When can the browser ask for the theme?](../looks/2026-12-25-first-paint/README.md)                  | Compare the order of the first requests on 40 paired visits.                                                     |
 | Dec 25       | [Holding the paper list still](../looks/2026-12-25-publication-loading/README.md)                     | Reserve space while the list and preview images arrive.                                                          |
+| Dec 25       | [Remaining on the roadmap](../looks/2026-12-25-roadmap-remaining/README.md)                           | Read active work together and reach paired tasks with the keyboard.                                              |
+| Dec 25       | [Lighting arrays at the gate](../coastal-home/2026-12-25-gate-draw/README.md)                         | Compare the CPU profiles and twelve pairs of stills.                                                             |
+| Dec 25       | [Field notes under the waves](../looks/2026-12-25-drawn-material/README.md)                           | Trace the shallows and carry the colour of the reef through a dive.                                              |
+| Dec 25       | [The edge of the spill](../looks/2026-12-25-spill-cpu/README.md)                                      | Check 5,447 simulation updates before changing the physics.                                                      |
+| Dec 25       | [Light on the shark mug](../looks/2026-12-25-coffee-light/README.md)                                  | Follow the glaze, the liquid and the cost of a moving edge.                                                      |
 
 ## What to keep from a job, where it goes, how it is named
 

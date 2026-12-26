@@ -846,6 +846,27 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   await expect(stage).toHaveClass(/has-desk-mug/);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("siteTimeChange", { detail: { minute: 450, preview: 450 } })));
   await expect(stage).toHaveAttribute("data-mug-coffee", "0.900");
+  // Read the mug before CSS compositing. A page-wide greyscale filter alone cannot pass.
+  const glaze = await page.evaluate(async () => {
+    const controller = await window.homeDesk.ensureMug();
+    const root = document.documentElement,
+      original = root.dataset.artStyle;
+    const canvas = document.querySelector("[data-home-desk-mug-canvas]");
+    const gl = canvas.getContext("webgl2");
+    const rgba = new Uint8Array(canvas.width * canvas.height * 4);
+    const blue = (style, minute) => {
+      root.dataset.artStyle = style;
+      controller.setMinute(minute);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+      let count = 0;
+      for (let i = 0; i < rgba.length; i += 4) if (rgba[i + 3] > 240 && rgba[i + 2] - rgba[i] > 20) count++;
+      return count;
+    };
+    return [blue("realistic", 460), blue("pencil", 460), blue(original, 450)];
+  });
+  expect(glaze[0]).toBeGreaterThan(500);
+  expect(glaze[1]).toBeLessThan(glaze[0] / 10);
+  expect(glaze[2]).toBeGreaterThan(500);
   await mug.focus();
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "true");
@@ -867,7 +888,14 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   await expect(stage).not.toHaveClass(/is-desk-open/);
   await expect(page.locator("[data-home-record-audio]")).toHaveJSProperty("paused", true);
   await expect(mug).toBeHidden();
+  await expect(opener).toBeFocused();
   await expect(portrait).toHaveAttribute("data-record-visual", "portrait");
+  if (!testInfo.project.use.isMobile) {
+    // Closing can slide the portrait under a stationary pointer. A deliberate new hover still works.
+    await page.mouse.move(4, 4);
+    await opener.hover();
+    await expect(portrait).toHaveAttribute("data-record-visual", "disc");
+  }
   expect(errors).toEqual([]);
 });
 

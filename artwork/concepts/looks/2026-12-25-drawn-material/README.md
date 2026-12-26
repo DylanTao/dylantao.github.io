@@ -6,11 +6,11 @@ On December 25 Sirui asked to take fewer shortcuts when drawing the different st
 
 The two frames below show the same view from one metre below the wave. The camera, clock, weather and scene stay fixed as the lab switches between the old Field notes shader and the new one.
 
-![Field notes previously left the submerged view on blank paper](shallow-before.png)
-![The new drawing follows individual kelp fronds, their shadows and the caustics on the sand](shallow-after.png)
+![Field notes previously left the submerged view on blank paper](shallow-before.webp)
+![The new drawing follows individual kelp fronds, their shadows and the caustics on the sand](shallow-after.webp)
 
-![The darker water at eight metres, with the small fish at the edge of the kelp](deep-after.png)
-![Ink and two bands of shallow water wind around the beach and the seals](shore-after.png)
+![The darker water at eight metres, with the small fish at the edge of the kelp](deep-after.webp)
+![Ink and two bands of shallow water wind around the beach and the seals](shore-after.webp)
 
 ## What changed
 
