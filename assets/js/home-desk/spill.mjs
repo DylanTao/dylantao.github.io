@@ -200,6 +200,9 @@ export function createSpill({
           if (i > i1) i1 = i;
           if (j < j0) j0 = j;
           if (j > j1) j1 = j;
+          // This row is already represented. Only cells beyond the rightmost one seen
+          // so far can still enlarge the box.
+          if (i < i1) i = i1;
         }
       }
     box.i0 = nx;
@@ -508,7 +511,8 @@ export function createSpill({
         if (j > 0) net += qz[k - nx];
         if (net) {
           h[k] = Math.max(0, h[k] + (net * dt) / area);
-          if (h[k] > 0) include(i, j);
+          // The box already has a one-cell margin around every interior cell.
+          if ((i <= i0 || i >= i1 || j <= j0 || j >= j1) && h[k] > 0) include(i, j);
         }
         if (h[k] > top) top = h[k];
         const f = Math.abs(qx[k]) + Math.abs(qz[k]);
@@ -579,7 +583,9 @@ export function createSpill({
             damp[b] += moved;
             stain[a] -= carried;
             stain[b] += carried;
-            include(b % nx, Math.floor(b / nx));
+            // A step moves the damp front to a direct neighbour. Only the two
+            // outer rows and columns can put that neighbour in or beyond the margin.
+            if (i <= i0 + 1 || i >= i1 - 1 || j <= j0 + 1 || j >= j1 - 1) include(b % nx, Math.floor(b / nx));
           }
         }
       // Evaporation. A wet cell at the edge of the liquid takes the coffee it loses there with it.
