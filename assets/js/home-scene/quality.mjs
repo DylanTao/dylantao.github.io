@@ -128,6 +128,11 @@ export function createQualityGovernor({
 } = {}) {
   const intervals = [],
     submits = [];
+  // Traversing more occluders costs script time too. Only pay for the
+  // wider search after repeated slow submissions. Unlike switching tiers,
+  // skipping hidden draws is safe while walking and doesn't change pixels.
+  let pressure = 0,
+    reduceSubmissions = false;
   let current = tier,
     demoted = false,
     trial = null,
@@ -141,6 +146,8 @@ export function createQualityGovernor({
   };
   const clear = () => {
     intervals.length = submits.length = 0;
+    pressure = 0;
+    reduceSubmissions = false;
   };
   const change = (next, reason, evidence) => {
     history.push({ from: current, to: next, reason, at: Math.round(now()), ...evidence });
@@ -155,8 +162,15 @@ export function createQualityGovernor({
     get tier() {
       return current;
     },
+    get reduceSubmissions() {
+      return reduceSubmissions;
+    },
     observe(intervalMs, gpuMs = null, { holding = false, submitMs = null } = {}) {
       if (pinned || !(intervalMs > 0)) return null;
+      const costly = intervalMs > demoteIntervalMs && Number.isFinite(submitMs) && submitMs >= scriptBound * intervalMs;
+      pressure = Math.max(0, Math.min(8, pressure + (costly ? 1 : -1)));
+      if (pressure === 8) reduceSubmissions = true;
+      else if (pressure === 0) reduceSubmissions = false;
       // Frames during interaction count toward the evidence, but nothing switches mid-motion.
       intervals.push(intervalMs);
       submits.push(Number.isFinite(submitMs) ? submitMs : 0);
@@ -216,6 +230,7 @@ export function createQualityGovernor({
     evidence() {
       return {
         tier: current,
+        reduceSubmissions,
         pinned,
         demoted,
         canPromote,

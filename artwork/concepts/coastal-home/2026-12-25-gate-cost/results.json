@@ -1,0 +1,784 @@
+{
+  "matched2": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "data": [
+      {
+        "place": "gate",
+        "mirror": {
+          "width": 384,
+          "height": 384,
+          "active": true,
+          "captures": 105
+        },
+        "summary": {
+          "A": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 0.0,
+            "medianDraws": 3180.5,
+            "medianSubmitMs": 49.0,
+            "medianIntervalMs": 62.0,
+            "meanIntervalMs": 57.72,
+            "p95IntervalMs": 66
+          },
+          "B": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 227.0,
+            "medianDraws": 2726.5,
+            "medianSubmitMs": 46.0,
+            "medianIntervalMs": 51.5,
+            "meanIntervalMs": 55.23,
+            "p95IntervalMs": 65
+          },
+          "C": {
+            "frames": 64,
+            "extended": 64,
+            "medianHidden": 287.0,
+            "medianDraws": 2606.5,
+            "medianSubmitMs": 45.0,
+            "medianIntervalMs": 49.0,
+            "meanIntervalMs": 54.12,
+            "p95IntervalMs": 65
+          }
+        },
+        "shadows": {
+          "texels": 0,
+          "of": 4194304,
+          "staticCasters": 1251,
+          "dynamicCasters": 123
+        }
+      },
+      {
+        "place": "garden",
+        "mirror": {
+          "width": 384,
+          "height": 384,
+          "active": true,
+          "captures": 268
+        },
+        "summary": {
+          "A": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 0.0,
+            "medianDraws": 3045.5,
+            "medianSubmitMs": 48.0,
+            "medianIntervalMs": 62.0,
+            "meanIntervalMs": 57.27,
+            "p95IntervalMs": 66
+          },
+          "B": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 224.0,
+            "medianDraws": 2598.0,
+            "medianSubmitMs": 44.5,
+            "medianIntervalMs": 49.0,
+            "meanIntervalMs": 52.84,
+            "p95IntervalMs": 65
+          },
+          "C": {
+            "frames": 64,
+            "extended": 64,
+            "medianHidden": 317.0,
+            "medianDraws": 2412.0,
+            "medianSubmitMs": 43.0,
+            "medianIntervalMs": 48.0,
+            "meanIntervalMs": 51.69,
+            "p95IntervalMs": 65
+          }
+        },
+        "shadows": {
+          "texels": 0,
+          "of": 4194304,
+          "staticCasters": 1251,
+          "dynamicCasters": 123
+        }
+      },
+      {
+        "place": "steps",
+        "mirror": {
+          "width": 384,
+          "height": 384,
+          "active": false,
+          "captures": 380
+        },
+        "summary": {
+          "A": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 0.0,
+            "medianDraws": 4070.5,
+            "medianSubmitMs": 48.0,
+            "medianIntervalMs": 64.0,
+            "meanIntervalMs": 61.19,
+            "p95IntervalMs": 65
+          },
+          "B": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 300.0,
+            "medianDraws": 3469.5,
+            "medianSubmitMs": 45.0,
+            "medianIntervalMs": 51.0,
+            "meanIntervalMs": 55.48,
+            "p95IntervalMs": 66
+          },
+          "C": {
+            "frames": 64,
+            "extended": 64,
+            "medianHidden": 433.0,
+            "medianDraws": 3203.0,
+            "medianSubmitMs": 43.0,
+            "medianIntervalMs": 48.0,
+            "meanIntervalMs": 49.28,
+            "p95IntervalMs": 61
+          }
+        },
+        "shadows": {
+          "texels": 0,
+          "of": 4194304,
+          "staticCasters": 1251,
+          "dynamicCasters": 123
+        }
+      }
+    ]
+  },
+  "matched3": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "data": [
+      {
+        "place": "gate",
+        "mirror": {
+          "width": 384,
+          "height": 384,
+          "active": true,
+          "captures": 107
+        },
+        "summary": {
+          "A": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 0.0,
+            "medianDraws": 3180.5,
+            "medianSubmitMs": 54.0,
+            "medianIntervalMs": 64.0,
+            "meanIntervalMs": 63.25,
+            "p95IntervalMs": 81
+          },
+          "B": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 227.0,
+            "medianDraws": 3098.0,
+            "medianSubmitMs": 54.0,
+            "medianIntervalMs": 64.0,
+            "meanIntervalMs": 66.77,
+            "p95IntervalMs": 96
+          },
+          "C": {
+            "frames": 64,
+            "extended": 64,
+            "medianHidden": 287.0,
+            "medianDraws": 2977.0,
+            "medianSubmitMs": 53.5,
+            "medianIntervalMs": 64.0,
+            "meanIntervalMs": 64.03,
+            "p95IntervalMs": 80
+          }
+        },
+        "shadows": [
+          {
+            "enabled": false,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": true,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": true,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": false,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          }
+        ]
+      },
+      {
+        "place": "garden",
+        "mirror": {
+          "width": 384,
+          "height": 384,
+          "active": true,
+          "captures": 273
+        },
+        "summary": {
+          "A": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 0.0,
+            "medianDraws": 3317.0,
+            "medianSubmitMs": 49.0,
+            "medianIntervalMs": 63.0,
+            "meanIntervalMs": 61.77,
+            "p95IntervalMs": 81
+          },
+          "B": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 224.0,
+            "medianDraws": 2598.5,
+            "medianSubmitMs": 46.0,
+            "medianIntervalMs": 50.0,
+            "meanIntervalMs": 55.19,
+            "p95IntervalMs": 65
+          },
+          "C": {
+            "frames": 64,
+            "extended": 64,
+            "medianHidden": 317.0,
+            "medianDraws": 2413.0,
+            "medianSubmitMs": 45.0,
+            "medianIntervalMs": 49.0,
+            "meanIntervalMs": 53.31,
+            "p95IntervalMs": 65
+          }
+        },
+        "shadows": [
+          {
+            "enabled": false,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": true,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": true,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": false,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          }
+        ]
+      },
+      {
+        "place": "steps",
+        "mirror": {
+          "width": 384,
+          "height": 384,
+          "active": false,
+          "captures": 388
+        },
+        "summary": {
+          "A": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 0.0,
+            "medianDraws": 4066.5,
+            "medianSubmitMs": 50.0,
+            "medianIntervalMs": 64.0,
+            "meanIntervalMs": 63.25,
+            "p95IntervalMs": 65
+          },
+          "B": {
+            "frames": 64,
+            "extended": 0,
+            "medianHidden": 300.0,
+            "medianDraws": 3468.0,
+            "medianSubmitMs": 48.0,
+            "medianIntervalMs": 63.0,
+            "meanIntervalMs": 58.98,
+            "p95IntervalMs": 65
+          },
+          "C": {
+            "frames": 64,
+            "extended": 64,
+            "medianHidden": 433.0,
+            "medianDraws": 3202.0,
+            "medianSubmitMs": 46.0,
+            "medianIntervalMs": 50.0,
+            "meanIntervalMs": 54.5,
+            "p95IntervalMs": 65
+          }
+        },
+        "shadows": [
+          {
+            "enabled": false,
+            "check": {
+              "texels": 1,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": true,
+            "check": {
+              "texels": 2,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": true,
+            "check": {
+              "texels": 0,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          },
+          {
+            "enabled": false,
+            "check": {
+              "texels": 1,
+              "of": 4194304,
+              "staticCasters": 1251,
+              "dynamicCasters": 123
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "still-desktop": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "data": [
+      {
+        "place": "gate",
+        "pixels": [1440, 900],
+        "eye": [1.017158714742163, 9.773348426818847, 34.16671600142006],
+        "calls": [3642, 3068, 3068, 3642],
+        "hidden": 287,
+        "differences": [
+          {
+            "peak": 1,
+            "count": 34,
+            "total": 34
+          },
+          {
+            "peak": 1,
+            "count": 34,
+            "total": 34
+          },
+          {
+            "peak": 1,
+            "count": 34,
+            "total": 34
+          }
+        ]
+      },
+      {
+        "place": "garden",
+        "pixels": [1440, 900],
+        "eye": [0.18999999999999997, 9.900089836120605, 31.45],
+        "calls": [3350, 2716, 2790, 3319],
+        "hidden": 317,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 1,
+            "count": 16,
+            "total": 16
+          },
+          {
+            "peak": 1,
+            "count": 2,
+            "total": 2
+          }
+        ]
+      },
+      {
+        "place": "steps",
+        "pixels": [1440, 900],
+        "eye": [0.19499999999999998, 9.03494987487793, 28.98],
+        "calls": [4066, 3200, 3200, 4066],
+        "hidden": 433,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "west",
+        "pixels": [1440, 900],
+        "eye": [0.10898760390720036, 8.862510776519775, 28.729537935387867],
+        "calls": [3522, 2724, 2724, 3522],
+        "hidden": 399,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "east",
+        "pixels": [1440, 900],
+        "eye": [0.29128726228575635, 8.17077407836914, 27.618369477411978],
+        "calls": [1938, 1614, 1614, 1938],
+        "hidden": 162,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "side",
+        "pixels": [1440, 900],
+        "eye": [0.1547530782720438, 7.306597805023193, 26.185909786742567],
+        "calls": [3536, 2934, 2934, 3536],
+        "hidden": 301,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "below",
+        "pixels": [1440, 900],
+        "eye": [0.19499999999999998, 5.057957029342651, 20.86],
+        "calls": [3874, 3874, 3874, 3874],
+        "hidden": 0,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "back",
+        "pixels": [1440, 900],
+        "eye": [1.06, 9.773348426818847, 34.44],
+        "calls": [305, 305, 305, 305],
+        "hidden": 0,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      }
+    ]
+  },
+  "still-phone": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "data": [
+      {
+        "place": "gate",
+        "pixels": [390, 1000],
+        "eye": [1.017158714742163, 9.773348426818847, 34.16671600142006],
+        "calls": [3423, 2921, 2921, 3423],
+        "hidden": 251,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 1,
+            "count": 3,
+            "total": 3
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "garden",
+        "pixels": [390, 1000],
+        "eye": [0.18999999999999997, 9.900089836120605, 31.45],
+        "calls": [3749, 3129, 3203, 3718],
+        "hidden": 310,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "steps",
+        "pixels": [390, 1000],
+        "eye": [0.19499999999999998, 9.03494987487793, 28.98],
+        "calls": [3563, 2787, 2787, 3563],
+        "hidden": 388,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "west",
+        "pixels": [390, 1000],
+        "eye": [0.10898760390720036, 8.862510776519775, 28.729537935387867],
+        "calls": [2285, 1797, 1797, 2285],
+        "hidden": 244,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "east",
+        "pixels": [390, 1000],
+        "eye": [0.29128726228575635, 8.17077407836914, 27.618369477411978],
+        "calls": [838, 762, 762, 838],
+        "hidden": 38,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "side",
+        "pixels": [390, 1000],
+        "eye": [0.1547530782720438, 7.306597805023193, 26.185909786742567],
+        "calls": [3026, 2386, 2386, 3026],
+        "hidden": 320,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "below",
+        "pixels": [390, 1000],
+        "eye": [0.19499999999999998, 5.057957029342651, 20.86],
+        "calls": [2349, 2349, 2349, 2349],
+        "hidden": 0,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      },
+      {
+        "place": "back",
+        "pixels": [390, 1000],
+        "eye": [1.06, 9.773348426818847, 34.44],
+        "calls": [254, 254, 254, 338],
+        "hidden": 0,
+        "differences": [
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          },
+          {
+            "peak": 0,
+            "count": 0,
+            "total": 0
+          }
+        ]
+      }
+    ]
+  }
+}

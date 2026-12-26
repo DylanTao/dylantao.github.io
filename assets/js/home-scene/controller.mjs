@@ -18,6 +18,7 @@ import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY
 import { createShadowCache } from "./shadow-cache.mjs";
 import { installUniformCache } from "./uniform-cache.mjs?v=light-20261225";
 import { shadowDrift, steppedShadowExtent } from "./shadow-fit.mjs";
+import { createEntranceCull } from "./entrance-cull.mjs";
 import { sortOpaqueByProgram } from "./draw-order.mjs";
 import {
   envelopeFor,
@@ -278,6 +279,7 @@ export function createCoastalHome(container, records, artifacts) {
   // The drawing buffer's pixel budget and adaptive density (resolution.mjs) and the cached static sun
   // shadow (shadow-cache.mjs).
   let resolution = null,
+    entranceCull = null,
     shadowCache = null;
   const compactTouch = matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) < 768;
   // Walking in full screen (walk-controls.mjs), and the house model its collision field is sized to.
@@ -1061,6 +1063,7 @@ export function createCoastalHome(container, records, artifacts) {
 
   function prepareModel(root, { outdoor = false, group = null, plantSupport = root } = {}) {
     root.traverse((o) => {
+      entranceCull?.register(o);
       terraceHearth.bind(o);
       if (o.isMesh) {
         o.castShadow = o.receiveShadow = true;
@@ -5409,6 +5412,10 @@ export function createCoastalHome(container, records, artifacts) {
         thermalSeat: heatChair ? { seat: heatChair, sample: seatHeat.sample() } : null,
         thermal: printLook.look === "thermal" ? heatContext() : null,
       });
+      entranceCull?.begin(
+        printLook.look === "realistic" && (currentRoom === "outside" || walkPose?.arrivalHall) ? camera : null,
+        quality?.reduceSubmissions
+      );
       walkPresence?.withoutHead(() => {
         if (style === "realistic" && finish)
           finish.render(
@@ -5419,6 +5426,7 @@ export function createCoastalHome(container, records, artifacts) {
         else renderer.render(scene, camera);
       });
     } finally {
+      entranceCull?.end();
       scene.matrixWorldAutoUpdate = autoUpdate;
       if (camera.far !== coastFar) {
         camera.far = coastFar;
@@ -5678,6 +5686,10 @@ export function createCoastalHome(container, records, artifacts) {
       // Full screen opened while the scene was still loading.
       if (fullscreen.mode && !embedDetailOnly) resolution.setProfile("fullscreen");
       shadowCache = createShadowCache(renderer, sun, { enabled: flags.get("shadow-cache") !== "0" });
+      if (!labEnabled || flags.get("entrance-cull") !== "0") {
+        entranceCull = createEntranceCull(renderer, scene);
+        cleanup.push(() => entranceCull.dispose());
+      }
       if (flags.get("draw-order") !== "material") sortOpaqueByProgram(renderer);
       cleanup.push(() => shadowCache?.dispose());
       surfaceLook.sheen = look.sheen;
@@ -6805,6 +6817,7 @@ export function createCoastalHome(container, records, artifacts) {
     detail: detail ? { ...detail, shadowMap: sun.shadow.mapSize.x } : null,
     walk: walkMode?.evidence() ?? null,
     walkPresence: walkPresence?.evidence() ?? null,
+    entranceCull: entranceCull?.evidence(),
     shadowCache: shadowCache?.evidence() ?? null,
     furniture: furniture?.evidence() ?? null,
     terraceHearth: terraceHearth.evidence(),

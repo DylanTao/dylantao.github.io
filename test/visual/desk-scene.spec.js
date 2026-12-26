@@ -3283,6 +3283,10 @@ test("coastal home: public entrance reaches the living floor and returns to the 
   await sceneInputFrame(page, view, () => canvas.press("v"));
   await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
   await page.clock.runFor(300);
+  const gate = (await evidence(scene)).entranceCull;
+  expect(gate.faces, "the gate has opaque stair faces in front of the eye").toBeGreaterThan(0);
+  expect(gate.hidden, "at least one mesh sits wholly behind stone").toBeGreaterThan(0);
+  expect(gate.hidden).toBeLessThan(gate.examined);
   const pose = () => scene.evaluate((element) => element.getSceneEvidence().walk),
     wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle)),
     // A full-speed arrow turn is quantized to one frame at this functional cadence. Accept half
@@ -3338,6 +3342,7 @@ test("coastal home: public entrance reaches the living floor and returns to the 
   const living = await pose();
   expect(living.position[1]).toBeCloseTo(0, 1);
   expect(living.room).toBe("lounge");
+  expect((await evidence(scene)).entranceCull.hidden, "no gate culling on the living floor").toBe(0);
   const roofs = await scene.evaluate((element) => {
     const visible = [];
     element.labScene.scene.traverse((object) => {
@@ -3354,7 +3359,7 @@ test("coastal home: public entrance reaches the living floor and returns to the 
   expect(returned.room).toBe("outside");
   expect(progress.filter((p) => p.pose.arrivalHall).length).toBeGreaterThan(1);
   await capture(testInfo, "main-entrance-clifftop-return", await page.screenshot());
-  fs.writeFileSync(testInfo.outputPath("main-entrance-keyboard.json"), JSON.stringify({ turns, samples, living, returned, errors }, null, 2));
+  fs.writeFileSync(testInfo.outputPath("main-entrance-keyboard.json"), JSON.stringify({ gate, turns, samples, living, returned, errors }, null, 2));
   expect(errors).toEqual([]);
 });
 

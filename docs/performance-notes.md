@@ -398,9 +398,9 @@ Each build ran twice. At the four stations and the night (21:30) full-screen orb
 
 ### What remains
 
-- **Draw submission at the entrance.** About 3,500 draws over three full-scene passes. An offline merge or material sharing at re-export is the lever, and should be weighed against the October 29 ABBA regression.
+- **Draw submission at the entrance, revisited December 25.** [Behind the stair walls](../artwork/concepts/coastal-home/2026-12-25-gate-cost/README.md) compares the full list with two and five stone meshes as occluders. The primary opaque list now skips fully covered objects after drawing the shadows. On the RTX the saving reached 866 draws per frame on the upper flight. The two gate repeats disagreed on overall frame time. The first step and other devices still need work.
 - For the results of sharing the frame's matrices and keeping a list of the cutaway parts, see [December 11](#december-11-what-the-house-repeats-each-frame).
-- **The quality governor** (`quality.mjs`) refuses to demote script-bound frames. A CPU lever is needed there, such as the sea mirror interval on lower tiers.
+- **The quality governor** (`quality.mjs`) now asks for three additional occluders when frame submission repeatedly occupies at least 60% of a frame longer than 40 ms. It takes eight such frames to fill the counter. Each cheaper frame moves the counter one step back, and the extra tests stay on until it empties. Tier changes still require their own GPU evidence.
 - **A terrain-aware shadow bound** would let more animals drop to the twelfth-frame rate.
 - **Unexplained: entrance wildlife timing.** At the entrance, the new build's wildlife update read 28–39 ms against 16 ms in one paired run, with one stall of about 1.5 s. With no animal skipped there, the code path should be identical, and the paired suite samples (27.9/26.6 against 26.3/21.7 ms) did not show the gap. This needs a quiet-machine A/B.
 

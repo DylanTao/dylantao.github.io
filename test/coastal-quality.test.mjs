@@ -214,3 +214,26 @@ test("a pinned tier never changes, and a reset starts a clean window", () => {
   assert.equal(frames(governor, clock, 89, 60), null, "the window refills after a reset");
   assert.equal(frames(governor, clock, 1, 60), "low");
 });
+test("slow script submissions can widen the hidden draw search without reducing visual quality", () => {
+  const g = createQualityGovernor({ tier: "high" });
+  const observe = (ms, cost) => g.observe(ms, null, { holding: true, submitMs: cost });
+  for (let i = 0; i < 20; i++) observe(100, 5);
+  assert.equal(g.reduceSubmissions, false);
+  for (let i = 0; i < 7; i++) observe(50, 39);
+  assert.equal(g.reduceSubmissions, false);
+  observe(50, 39);
+  assert.equal(g.reduceSubmissions, true);
+  observe(16, 8);
+  assert.equal(g.reduceSubmissions, true);
+  for (let i = 0; i < 7; i++) observe(16, 8);
+  assert.equal(g.reduceSubmissions, false);
+  for (let i = 0; i < 8; i++) observe(50, 39);
+  assert.equal(g.reduceSubmissions, true);
+  g.reset();
+  assert.equal(g.reduceSubmissions, false);
+  assert.equal(g.tier, "high");
+  assert.deepEqual(g.evidence().history, []);
+  const pinned = createQualityGovernor({ pinned: true });
+  for (let i = 0; i < 16; i++) pinned.observe(60, null, { submitMs: 54 });
+  assert.equal(pinned.reduceSubmissions, false);
+});
