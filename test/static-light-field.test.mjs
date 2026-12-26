@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
+import { installUniformCache } from "../assets/js/home-scene/uniform-cache.mjs";
 import { createLightInstallations } from "../assets/js/home-scene/light-installations.mjs";
 import { createLightWell } from "../assets/js/home-scene/light-well.mjs";
 import { retireCompiledMaterials } from "../assets/js/home-scene/program-lifetime.mjs";
@@ -675,6 +676,29 @@ test("static triangles follow native draw ranges and single versus grouped mater
     geometry.dispose();
     material.dispose();
   }
+});
+
+test("the same material sees new sky coefficients across a relight", () => {
+  const field = createStaticLightField({ regions });
+  const material = new THREE.MeshStandardMaterial();
+  const detach = field.bindMaterial(material);
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  material.onBeforeCompile(shader, {});
+  const calls = [];
+  const gl = { uniform3fv: (_, values) => calls.push(Array.from(values)) };
+  installUniformCache(gl);
+  const loc = {};
+  for (const sky of [lighting, { ...lighting, zenith: [0.2, 0.25, 0.4] }, lighting]) {
+    field.setLighting(sky);
+    gl.uniform3fv(loc, shader.uniforms.slfFallback.value);
+    gl.uniform3fv(loc, shader.uniforms.slfFallback.value);
+  }
+  assert.equal(calls.length, 3);
+  assert.notDeepEqual(calls[0], calls[1]);
+  assert.deepEqual(calls[0], calls[2]);
+  detach();
+  material.dispose();
+  field.dispose();
 });
 
 test("PBR adapter replaces diffuse environment once and restores pre-existing shader ownership", async () => {

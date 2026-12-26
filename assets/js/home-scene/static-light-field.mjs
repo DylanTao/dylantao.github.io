@@ -1,4 +1,5 @@
 import * as THREE from "../three.module.min.js";
+import { markLightUniforms } from "./uniform-cache.mjs";
 import { decodeStaticLightArrays } from "./static-light-cache-codec.mjs";
 import { traceAdditionalDiffuse } from "./diffuse-paths.mjs";
 import {
@@ -725,6 +726,7 @@ export function createStaticLightField({
     deringL1(fallback);
     fallbackCoefficients = fallback;
     uniforms.slfFallback.value.set(fallback);
+    markLightUniforms(uniforms);
     if (!transport) return true;
     regionMeanLuminance.fill(0);
     const validByRegion = new Uint16Array(regions.length);

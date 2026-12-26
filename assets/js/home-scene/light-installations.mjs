@@ -1,4 +1,5 @@
 import * as THREE from "../three.module.min.js";
+import { markLightUniforms } from "./uniform-cache.mjs";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { DIMMER, dimmerStep } from "./dimmer.mjs";
 
@@ -787,6 +788,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
           .multiplyScalar(point.intensity * level)
           .toArray(uniforms.installPointColor.value, i * 3);
       });
+      markLightUniforms(uniforms);
       uniforms.installActive.value = [...pack.lines, ...pack.points].some((source) => levels[source.id] > 0) ? 1 : 0;
     }
     soffitMaterial.emissiveIntensity = 2.4 * levels.soffit;

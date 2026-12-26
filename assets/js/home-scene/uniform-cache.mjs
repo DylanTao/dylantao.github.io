@@ -13,6 +13,15 @@
 // sent to a location is the value the program holds, and an identical upload can be dropped without
 // changing a pixel. The comparison is exact (Float32 to Float32 after the same conversion the GL call
 // does), and only the plain two-argument form is cached.
+// Scene-owned lighting arrays are read by many materials between writes. A unique revision
+// identifies one array at one write, including when the same location alternates lighting packs.
+// Unregistered arrays (including Three's shared scratch buffers) always compare every element.
+const revisions = new WeakMap();
+let revision = 0;
+export function markLightUniforms(uniforms) {
+  for (const { value } of Object.values(uniforms)) if (value instanceof Float32Array) revisions.set(value, ++revision);
+}
+
 export function installUniformCache(gl) {
   if (!gl || gl.__uniformCache) return gl?.__uniformCache || null;
   const values = new WeakMap();
@@ -25,7 +34,13 @@ export function installUniformCache(gl) {
       // uniformMatrix*fv(location, transpose, data) and uniform*fv(location, data); offsets bypass.
       if (location && data && data.length !== undefined && (valueIndex === 1 ? b === undefined : c === undefined)) {
         let held = values.get(location);
+        const current = revisions.get(data);
+        if (current !== undefined && held?.revision === current) {
+          stats.skipped++;
+          return;
+        }
         if (held && held.length === data.length) {
+          held.revision = current;
           let same = true;
           for (let i = 0; i < data.length; i++)
             if (held[i] !== Math.fround(data[i])) {
@@ -37,7 +52,11 @@ export function installUniformCache(gl) {
             return;
           }
           held.set(data);
-        } else values.set(location, (held = Float32Array.from(data)));
+        } else {
+          held = Float32Array.from(data);
+          held.revision = current;
+          values.set(location, held);
+        }
         stats.sent++;
       }
       return send.call(gl, location, a, b, c);
