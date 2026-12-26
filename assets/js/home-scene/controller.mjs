@@ -103,7 +103,7 @@ import {
   shotTransition,
   wantsHourShot,
 } from "./hour-shots.mjs?v=arrivals-20261225";
-import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=light-20261225";
+import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=lamp-ride-20261225";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=meal-20261224";
@@ -119,7 +119,7 @@ import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
 import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
-import { bindCliffLift } from "./cliff-lift.mjs";
+import { bindCliffLift } from "./cliff-lift.mjs?v=lamp-ride-20261225";
 import { bindWorldMenu } from "./world-menu.mjs?v=room-grid-20261225";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -5704,7 +5704,7 @@ export function createCoastalHome(container, records, artifacts) {
       world.add(prepareModel(shell.scene));
       shellRoot = shell.scene;
       bindBarRecords(shellRoot);
-      cliffLift = bindCliffLift(shellRoot, config.cliffLift, requestFrame);
+      cliffLift = bindCliffLift(shellRoot, config.cliffLift, requestFrame, lightInstallations.setCliffLiftOffset);
       estateDoors = createEstateDoors(shellRoot, config.estateDoors || []);
       cleanup.push(() => estateDoors?.dispose());
       cameraField?.addRoot(shell.scene);
