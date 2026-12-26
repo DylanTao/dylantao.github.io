@@ -150,6 +150,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [One light at a time](../coastal-home/2026-12-25-equal-light/README.md)                               | Hold exposure constant to see which light changes.                                                               |
 | Dec 25       | [Five drawings of La Jolla](../looks/2026-12-25-coast-press/README.md)                                | Ink, paint, a hot window and the wave behind the credit.                                                         |
 | Dec 25       | [A glance and a roll](../looks/2026-12-25-cel-timing/README.md)                                       | Sirui looks up from typing. The tilt arrives a drawing after the turn.                                           |
+| Dec 25       | [Land behind the house](../coastal-home/2026-12-25-edge/README.md)                                    | The dry canyons and the southern point arrive before the trees.                                                  |
+| Dec 25       | [The first step and the bar](../coastal-home/2026-12-25-edge/walk.md)                                 | The last finish in the listening room held up a walk from the front door.                                        |
 
 ## What to keep from a job, where it goes, how it is named
 

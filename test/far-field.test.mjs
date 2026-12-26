@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { Mesh, Group } from "../assets/js/three.module.min.js";
 import {
   FAR_MAP,
   FAR_NEAR,
   FAR_SEA_LEVEL,
   buildFarMap,
   coastLine,
+  coastPreviewGeometry,
+  coastFloorProbe,
   farFieldGLSL,
   farMapCoordinate,
   hinterlandBaseHeight,
@@ -95,4 +98,74 @@ test("the march keeps a uniform loop bound and the capture covers the hinterland
   const atmosphere = fs.readFileSync(new URL("../assets/js/home-scene/atmosphere.mjs", import.meta.url), "utf8");
   assert.match(atmosphere, /atmoNightHorizon \* \(1\.0 - view\.a\)/, "the far sea takes the night's glow at the horizon");
   assert.match(atmosphere, /gl_Position\.z = gl_Position\.w;/, "the dome is drawn on the far plane, after the opaque scene");
+});
+
+test("the temporary coast joins three mainland edges and keeps the house and open water clear", () => {
+  const { hinterland } = JSON.parse(fs.readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
+  const grid = hinterland.cameraGrid;
+  assert.equal(coastPreviewGeometry(null), null);
+  assert.equal(coastPreviewGeometry({ ...grid, step: 0 }), null);
+  assert.equal(coastPreviewGeometry({ ...grid, elevations: [] }), null);
+  const geometry = coastPreviewGeometry(grid);
+  const { position, normal, color } = geometry.attributes;
+  assert.ok(geometry.index.count > 0 && geometry.index.count < 15000 * 3);
+  assert.equal(color.count, position.count);
+  for (const attr of [position, normal]) assert.ok(attr.array.every(Number.isFinite));
+  const seen = new Set();
+  for (let t = 0; t < geometry.index.count; t += 3) {
+    const tri = geometry.index.array.subarray(t, t + 3);
+    let x = 0,
+      z = 0,
+      highest = -Infinity;
+    for (const k of tri) {
+      const u = position.getX(k),
+        v = position.getZ(k),
+        h = position.getY(k);
+      x += u / 3;
+      z += v / 3;
+      highest = Math.max(highest, h);
+      if (((u === -36 || u === 76) && v >= -2 && v <= 32) || (v === 32 && u >= -36 && u <= 76)) {
+        assert.ok(h > 0, "dry land along the entire join");
+        seen.add([u, v].join());
+      }
+    }
+    assert.ok(x < -36 || x > 76 || z > 32);
+    assert.ok(highest >= FAR_SEA_LEVEL);
+  }
+  for (const x of [-36, 76]) for (let z = -2; z <= 32; z += 2) assert.ok(seen.has([x, z].join()));
+  for (let x = -36; x <= 76; x += 4) assert.ok(seen.has([x, 32].join()));
+  for (const [x, lip] of [
+    [-36, -4.9],
+    [76, -5.9],
+  ]) {
+    const profile = [];
+    for (let k = 0; k < position.count; k++) if (position.getX(k) === x && position.getZ(k) < -2) profile.push([position.getY(k), position.getZ(k)]);
+    assert.ok(profile.some(([y, z]) => y >= 7 && Math.abs(z - lip) < 0.001));
+    assert.ok(profile.some(([y, z]) => y === -5 && z < lip - 1));
+  }
+  geometry.dispose();
+});
+
+test("the low orbit finds both hills beyond the survey and leaves open water alone", () => {
+  const { hinterland } = JSON.parse(fs.readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
+  const surface = new Mesh(coastPreviewGeometry(hinterland.cameraGrid));
+  surface.raycast = () => assert.fail("no pointer raycast on the temporary mesh");
+  const floor = coastFloorProbe(surface);
+  assert.ok(floor(3, 117.6) > 10);
+  assert.ok(floor(3, 134.81) > 10);
+  assert.ok(floor(76.1, -2.4) > 6);
+  assert.equal(floor(3, -140), FAR_SEA_LEVEL);
+  const root = new Group();
+  const ground = new Group();
+  ground.name = "hinterland_ground_10";
+  ground.add(surface);
+  const canopy = new Mesh(surface.geometry, surface.material);
+  canopy.name = "hinterland_flora_00";
+  canopy.position.y = 23;
+  root.add(ground, canopy);
+  const loaded = coastFloorProbe(root);
+  assert.equal(loaded(3, 117.6), floor(3, 117.6));
+  assert.equal(loaded(3, -140), FAR_SEA_LEVEL);
+  surface.geometry.dispose();
+  surface.material.dispose();
 });

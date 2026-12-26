@@ -138,6 +138,165 @@ export function regionalCover(x, z, h) {
   return { scrub: h > FAR_SEA_LEVEL ? scrub * (1 - bluff) : 0, rock: bluff };
 }
 
+// Profile at either end of the house, sampled from cliff_surface and
+// top_height in bin/coastal_landscape.py. The eight rows the collision grid
+// spends on beach and open water carry the undercut, shelving foot and lip.
+// Each pair is [height, inland position] in metres.
+const southSeam = [
+  [-7.6, -13],
+  [-6.8, -6.4],
+  [-5, -6.2],
+  [-3, -5.4],
+  [-1, -4.7],
+  [1, -5],
+  [4, -4.9],
+  [7.1, -4.9],
+];
+const northSeam = [
+  [-7.6, -16],
+  [-6.8, -7.6],
+  [-5, -7.5],
+  [-3, -6.2],
+  [-1, -6.6],
+  [1, -6.3],
+  [4, -6.4],
+  [7.3, -5.9],
+];
+
+// While the first coastal download is in flight, the manifest already has
+// the top of the cliff every two metres. Join it to the mainland without
+// covering the house. Keep the two southern points from coastal_hinterland.py
+// outside that survey, where the regional map alone would cut off the cape.
+export function coastPreviewGeometry(grid) {
+  if (grid?.step !== 2 || !grid.origin || grid.elevations?.length !== grid.width * grid.height) return null;
+  const {
+    origin: [west, sea],
+    step,
+    width,
+    height,
+    elevations,
+  } = grid;
+  const east = west + step * (width - 1),
+    inland = sea + step * (height - 1);
+  // Only the aligned grid can meet all three seams. A future survey with
+  // different bounds should load normally until it has its own edge samples.
+  if (west !== -130 || east !== 178 || sea !== -44 || inland !== 108) return null;
+  const xs = [-644, -480, -402, -373, -346, -316, -288, -228, -196, -166, -152, -142, -136];
+  const zs = [-96, -80, -62, -52, -48];
+  for (let x = west; x <= east; x += step) {
+    const nearCliff = (x >= -86 && x <= -36) || (x >= 76 && x <= 120);
+    if (nearCliff || x % 4 === 0 || x === west || x === east) xs.push(x);
+  }
+  for (let z = sea; z <= inland; z += step) if ((z >= -18 && z <= 32) || !(z % 4)) zs.push(z);
+  xs.push(196, 216, 240, 272, 312, 360, 428, 512, 644);
+  zs.push(124, 144, 176, 196, 212, 240, 280, 340, 400, 480, 568, 644);
+  // Both sides of the survey are sampled independently. Close the cut
+  // from the lip down against the retained rock, including the rear edge.
+  const south = xs.indexOf(-36),
+    north = xs.indexOf(76),
+    back = zs.indexOf(32),
+    lip = zs.indexOf(-4);
+  const rim = [];
+  for (let j = lip; j <= back; j++) rim.push(j * xs.length + north);
+  for (let i = north - 1; i > south; i--) rim.push(back * xs.length + i);
+  for (let j = back; j >= lip; j--) rim.push(j * xs.length + south);
+  const vertices = new Float32Array((xs.length * zs.length + rim.length * 2) * 3);
+  const indices = [];
+  for (let i = 0; i < xs.length; i++) {
+    const x = xs[i];
+    const seam = x <= -36 ? southSeam : northSeam;
+    const distance = Math.min(Math.abs(x + 36), Math.abs(x - 76));
+    const join = 1 - smooth(8, 21, distance);
+    const point = Math.max(0, 49 - 0.037 * (x + 126) ** 2, 79 - 0.02 * (x + 346) ** 2);
+    const shore = -Math.max(point, -coastLine(x));
+    // Sample the broad mesa once per column and interpolate up its inland
+    // slope. The fine survey carries both canyons and the beach profile.
+    const near = hinterlandBaseHeight(x, -inland);
+    const outer = x < west || x > east ? hinterlandBaseHeight(x, 0) : near;
+    const hill = hinterlandBaseHeight(x, -200);
+    const ridge = hinterlandBaseHeight(x, -400);
+    for (let j = 0; j < zs.length; j++) {
+      const z = zs[j],
+        k = j * xs.length + i;
+      let h,
+        depth = z;
+      if (x >= west && x <= east && z >= sea && z <= inland) {
+        // At the north boundary the collision raster labels the retained
+        // column as water. Use the first complete land column alongside it.
+        const u = (x === 76 && z <= 32 ? x + step : x) - west;
+        h = elevations[((z - sea) / step) * width + u / step];
+        if (h < -7.29) h = FAR_SEA_LEVEL - 1;
+        if (join && z >= -18 && z <= -4 && (x <= -36 || x >= 76)) {
+          const [y, edge] = seam[(z + 18) / 2];
+          const weather = Math.min(1, distance / 3);
+          depth += (edge - z + weather * (0.47 * Math.sin(x * 0.79 + y * 0.24) + 0.25 * Math.sin(x * 1.7 - y * 0.48))) * join;
+          h += (y - h + weather * 0.42 * Math.sin(x * 0.34 - edge * 0.21)) * join;
+        }
+        // Ease the inland edge into the mesa before the spacing widens.
+        h += (near - h) * smooth(80, inland, z);
+      } else {
+        const level = outer + (near - outer) * smooth(0, inland, z) + (hill - near) * smooth(144, 240, z) + (ridge - hill) * smooth(260, 410, z);
+        h = -9 + (level + 9) * smooth(shore - 3, shore + 4, z);
+      }
+      vertices[k * 3] = x;
+      vertices[k * 3 + 1] = h;
+      vertices[k * 3 + 2] = depth;
+      if (!i || !j || (x > -36 && x <= 76 && z <= 32)) continue;
+      const a = k - xs.length - 1;
+      const diagonal = Math.max(h, vertices[a * 3 + 1]);
+      if (Math.max(diagonal, vertices[(k - 1) * 3 + 1]) >= FAR_SEA_LEVEL) indices.push(a, k - 1, k);
+      if (Math.max(diagonal, vertices[(a + 1) * 3 + 1]) >= FAR_SEA_LEVEL) indices.push(a, k, a + 1);
+    }
+  }
+  // Duplicate the top edge to keep the cliff normal off the meadow.
+  for (let i = 0; i < rim.length; i++) {
+    const k = xs.length * zs.length + i * 2;
+    const at = rim[i] * 3;
+    const x = vertices[at],
+      y = vertices[at + 1],
+      z = vertices[at + 2];
+    vertices.set([x, y, z, x + (x === 76 ? 0.04 : x === -36 ? -0.04 : 0), y - 2.5, z + (z === 32 ? 0.04 : 0)], 3 * k);
+    if (i) indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+  }
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+  mesh.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(vertices.length).fill(255), 3, true));
+  mesh.setIndex(indices);
+  mesh.computeVertexNormals();
+  return mesh;
+}
+
+// The survey assumed a positive minimum pitch. A low orbit can now pass
+// its bounds. Sample only the exposed terrain there, never a glider or a
+// canopy. The preview and the full land have separate lifetimes and caches.
+export function coastFloorProbe(root) {
+  const terrain = [],
+    hits = [];
+  const probe = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  root.updateWorldMatrix(true, true);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const land = /^hinterland_(ground|cliff|beach|talus)_/;
+    if (o === root || land.test(o.name) || land.test(o.parent?.name)) terrain.push(o);
+  });
+  let lastX, lastZ, level;
+  return (x, z) => {
+    if (x === lastX && z === lastZ) return level;
+    lastX = x;
+    lastZ = z;
+    level = FAR_SEA_LEVEL;
+    probe.ray.origin.set(x, 200, z);
+    for (const mesh of terrain) {
+      // The preview opts out of pointer interaction. Only this vertical
+      // probe should see its surface.
+      THREE.Mesh.prototype.raycast.call(mesh, probe, hits);
+    }
+    for (const hit of hits) level = Math.max(level, hit.point.y);
+    hits.length = 0;
+    return level;
+  };
+}
+
 // Original imagined settlement pattern, not a GIS inventory of real buildings or lighting.
 // Sparse along the coastal terraces; the reserve's north bluff stays dark. Never put lamps at sea.
 export function regionalLights(x, z, h) {

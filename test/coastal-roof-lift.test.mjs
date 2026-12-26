@@ -39,6 +39,26 @@ test("a room can reuse a resolved link but never a failed, timed-out or replaced
   assert.equal(polls, 4, "a new handle on the old wrapper still has to link");
 });
 
+test("a room and its finishes can wait together on one driver link", async () => {
+  let ready = false;
+  const events = [];
+  const program = {
+    program: {},
+    isReady: () => ready,
+    getUniforms: () => events.push("uniforms"),
+    getAttributes: () => events.push("attributes"),
+  };
+  const renderer = {
+    extensions: { has: (name) => name === "KHR_parallel_shader_compile" },
+    properties: { get: () => ({ programs: new Map([["beauty", program]]) }) },
+  };
+  const room = waitForPrograms(renderer, [{}]);
+  const finishes = waitForPrograms(renderer, [{}]);
+  ready = true;
+  assert.deepEqual(await Promise.all([room, finishes]), [true, true]);
+  assert.deepEqual(events, ["uniforms", "attributes"]);
+});
+
 test("the lift follows the same hardware gate as its compiler", async () => {
   const renderer = (parallel, name) => ({
     extensions: {

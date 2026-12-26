@@ -1,4 +1,5 @@
 import * as THREE from "../three.module.min.js";
+import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader } from "./model-loader.mjs";
 import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=tide-20261225";
@@ -1334,35 +1335,34 @@ export function createCoastalHome(container, records, artifacts) {
   // Materials already on screen that take a streamed finish: each one's new programs are created
   // with the finish applied, the material returns to what is drawn now while the driver compiles,
   // and the finish is applied for good once those programs are ready.
-  async function restyleWhenReady(host, changes) {
-    const meshesOf = (material) => {
-      const meshes = [];
-      host.traverse((o) => o.isMesh && [o.material].flat().includes(material) && meshes.push(o));
-      return meshes;
-    };
+  async function prepareFinishes(changes) {
     const ready = new Set();
-    for (const [material, donor] of changes) {
+    let lastYield = performance.now();
+    for (const [material, { donor, meshes }] of changes) {
       const restore = holdFinish(material);
-      applyDonor(material, donor);
-      let submitted = null;
+      let submitted;
       try {
+        applyDonor(material, donor);
         submitted = submitPrograms(renderer, scene, camera, {
           target: programProbe,
           overrides: finish?.programWarmup?.overrides,
-          roots: meshesOf(material),
+          roots: [...meshes],
         });
       } finally {
-        if (submitted) restore();
+        restore();
       }
-      // Without parallel compilation the finish simply stays applied, as it always did.
       if (!submitted) continue;
       for (const entry of submitted) ready.add(entry);
-      await nextTask();
-      if (disposed) return;
+      // Cached variants are cheap. Yield for actual work instead of waiting
+      // an entire frame behind the running scene after each piece of joinery.
+      if (performance.now() - lastYield >= 4) {
+        await nextTask();
+        if (disposed) return;
+        lastYield = performance.now();
+      }
     }
-    await uploadTextures(changes.map(([, donor]) => donor));
-    await waitForPrograms(renderer, ready);
-    if (!disposed) for (const [material, donor] of changes) applyDonor(material, donor);
+    await uploadTextures(Array.from(changes.values(), ({ donor }) => donor));
+    if (!disposed) await waitForPrograms(renderer, ready);
   }
 
   // Once the scene is drawing, a detail joins hidden. Its programs compile on the driver's threads
@@ -1419,8 +1419,14 @@ export function createCoastalHome(container, records, artifacts) {
             for (const material of [o.material].flat()) {
               const donor = donors.get(material.name);
               if (!donor) continue;
-              if (live) restyled.set(material, donor);
-              else applyDonor(material, donor);
+              if (live) {
+                let change = restyled.get(material);
+                if (!change) {
+                  change = { donor, meshes: new Set() };
+                  restyled.set(material, change);
+                }
+                change.meshes.add(o);
+              } else applyDonor(material, donor);
             }
           });
         }
@@ -1436,22 +1442,30 @@ export function createCoastalHome(container, records, artifacts) {
         root.name = "streamed:" + entry.file;
         if (live) {
           if (timing) timing.queued = performance.now() - startupStart;
+          // Prepare finishes while the new geometry joins its batch. No donor
+          // is left on a visible mesh until its room is ready.
           const arrival = compileArrival(root);
+          const finishing = restyled.size && canPreparePrograms(renderer) ? prepareFinishes(restyled) : null;
+          const ready = finishing ? Promise.all([arrival, finishing]) : arrival;
           if (cutawayPlantSupports.length > supportsBefore) {
             const plants = cutawayPlantSupports.slice(supportsBefore).map(({ plant }) => plant);
-            await Promise.all([arrival, prepareOpening(plants)]);
-          } else await arrival;
+            await Promise.all([ready, prepareOpening(plants)]);
+          } else await ready;
           if (disposed) return null;
           if (timing) timing.programs = performance.now() - startupStart;
           const materials = new Set();
           root.traverse((o) => o.isMesh && [o.material].flat().forEach((material) => material && materials.add(material)));
           await uploadTextures(materials);
           if (timing) timing.textures = performance.now() - startupStart;
-          if (restyled.size) await restyleWhenReady(host, [...restyled]);
+          // Software and synchronous renderers only need the texture upload.
+          if (restyled.size && !finishing) await uploadTextures(Array.from(restyled.values(), ({ donor }) => donor));
           if (disposed) return null;
           if (timing) timing.prepared = performance.now() - startupStart;
           detailReports.get(entry.file)?.forEach((hear) => hear("prepared"));
-          await revealSoftly(() => (root.visible = true));
+          await revealSoftly(() => {
+            for (const [material, { donor }] of restyled) applyDonor(material, donor);
+            root.visible = true;
+          });
           if (disposed) return null;
           if (timing) timing.revealed = performance.now() - startupStart;
         }
@@ -1680,12 +1694,51 @@ export function createCoastalHome(container, records, artifacts) {
       // The near coast still supplies the water depth if the distant survey is unavailable.
     }
   }
+  // Borrow the cliff's live sandstone program and the scene's existing light.
+  // The temporary surface owns only its geometry. A failed request keeps it
+  // for the next visit, a successful one swaps it under the same dissolve.
+  let coastPreview = null,
+    coastFloor = null;
+  function showCoastPreview() {
+    if (coastPreview || !coastRoot) return;
+    let rock;
+    coastRoot.traverse((o) => {
+      if (!rock && o.isMesh && o.material?.name === "golden coastal sandstone") rock = o.material;
+    });
+    if (!rock) return;
+    const geometry = coastPreviewGeometry(config.hinterland.cameraGrid);
+    if (!geometry) return;
+    coastPreview = new THREE.Mesh(geometry, rock);
+    coastPreview.name = "coast-preview";
+    coastPreview.raycast = () => {};
+    coastPreview.receiveShadow = true;
+    Object.assign(coastPreview.userData, {
+      fixedMaterial: true,
+      dynamic: true,
+      noOcclusion: true,
+      noContactOcclusion: true,
+      noVolumeDepth: true,
+      walk: "through",
+    });
+    world.add(coastPreview);
+    coastFloor = coastFloorProbe(coastPreview);
+  }
+  function retireCoastPreview() {
+    if (!coastPreview) return;
+    coastPreview.removeFromParent();
+    coastPreview.geometry.dispose();
+    coastPreview = null;
+    pacific?.invalidateReflection?.();
+  }
+  cleanup.push(() => {
+    retireCoastPreview();
+    coastFloor = null;
+  });
   async function attachHinterland({ surveyBeforeReveal = false } = {}) {
     try {
-      const [gltf, { bindHinterland, growCoastalScrub }] = await Promise.all([
-        loadModel(new URL(config.hinterland.file, manifestUrl).href),
-        import("./hinterland.mjs"),
-      ]);
+      const coast = Promise.all([loadModel(new URL(config.hinterland.file, manifestUrl).href), import("./hinterland.mjs")]);
+      if (!surveyBeforeReveal) showCoastPreview();
+      const [gltf, { bindHinterland, growCoastalScrub }] = await coast;
       if (disposed) return release(gltf.scene);
       growCoastalScrub(gltf.scene);
       const root = prepareModel(gltf.scene, { outdoor: true });
@@ -1702,6 +1755,8 @@ export function createCoastalHome(container, records, artifacts) {
       return Object.assign(
         () => {
           root.visible = true;
+          retireCoastPreview();
+          coastFloor = coastFloorProbe(root);
           if (!surveyBeforeReveal) surveyCoves(root);
         },
         { root }
@@ -4865,7 +4920,20 @@ export function createCoastalHome(container, records, artifacts) {
       // Keep the eye above the physical coast while retaining the selected
       // architectural focus. Lifting the aim with the eye sends a low orbit
       // into empty sky when the hillside raises the camera by many metres.
-      const ground = cameraTerrainHeight(camera.position.x, camera.position.z, config.cameraCollision, SEA_LEVEL);
+      // Before the full survey is bound, the mainland still has priority
+      // inside its footprint. A low orbit beyond it must clear the new hills
+      // as soon as they are drawn, even with the download stalled.
+      const { x, z } = camera.position;
+      let floor = SEA_LEVEL;
+      if (coastFloor && (x < -36 || x >= 74 || z >= 32)) {
+        const grid = config.hinterland.cameraGrid;
+        // The final mainland column was exported as water. Keep the camera
+        // over the adjacent surveyed rock as it crosses the join.
+        const seam = x >= 74 && x <= 78 && z <= 32;
+        floor = cameraTerrainHeight(seam ? 78 : x, z, grid, SEA_LEVEL);
+        if (seam || x <= -128 || x >= 176 || z >= 106 || z <= -42) floor = Math.max(floor, coastFloor(x, z));
+      }
+      const ground = cameraTerrainHeight(x, z, config.cameraCollision, floor);
       outsideLift = Math.max(0, ground + outsideClearance(radius, config.cameraCollision?.clearance) - camera.position.y);
       camera.position.y += outsideLift;
       groundClearance = camera.position.y - ground;
@@ -6542,6 +6610,7 @@ export function createCoastalHome(container, records, artifacts) {
     actorCount: actor ? 1 : 0,
     frames,
     loading: {
+      coastPreview: coastPreview?.geometry.index.count / 3 || 0,
       stages: startupStages.map((stage) => ({ ...stage })),
       wholeHomeWarmup: wholeHomeWarmup && { ...wholeHomeWarmup },
       firstFrameMilliseconds,

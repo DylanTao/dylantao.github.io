@@ -275,11 +275,14 @@ function createCompileQueue(renderer, timeout) {
     async drain(limit, onResolved) {
       while (compiling.size > limit && waited <= timeout) {
         for (const program of compiling) {
-          if (programAlive(program)) continue;
+          // Another queue (e.g. a finish arriving with its room) can resolve
+          // this exact handle between polls. A replacement still needs a link.
+          if (programAlive(program) && linkedHandles.get(program) !== program.program) continue;
           compiling.delete(program);
           resolved++;
           onResolved?.();
         }
+        if (compiling.size <= limit) break;
         const ready = [...compiling].find((program) => program.isReady());
         if (ready) {
           compiling.delete(ready);
