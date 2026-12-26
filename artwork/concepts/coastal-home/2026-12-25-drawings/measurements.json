@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-25T15:12:00-08:00",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reducedMotion": true,
+  "quality": "standard",
+  "sources": {
+    "controller.mjs": "c83933e6c013697bd2d6093b86b84a1d5c634f8647baaab81cc4d2b7f16b97ed",
+    "cliff-lift.mjs": "65f1b5a5242ffe3503a7adb1c010fe8b9241cc3b00440e03917636d0a628b1d8",
+    "manifest.json": "fcdd5dcdd1cf7de4774985bb37bb9a7e0b99f0b23830383c7ec9d0caa3562a85",
+    "home-shell.glb": "4154e1820b0297b0db1c97f0103589a9be776bfb2482be21d2c1e782066ab46e",
+    "detail-listening-bar.glb": "0374dbfee04d1920995bcfd28af8a84830e7235e389ecc1f9679b24a73ef040e"
+  },
+  "shots": {
+    "standing": {
+      "eye": [-9.785, 1.60102436, -9.15],
+      "minute": 912,
+      "fov": 74,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 13,
+      "rays": {
+        "stone": {
+          "aim": [-12.028, 1.73, -7.48],
+          "first": "core_speakeasy_stone_medallion__listening_room_sedimentary_ston",
+          "distance": 2.777
+        }
+      },
+      "travel": 0,
+      "target": [-10.758985593064079, 1.4912460591628252, -8.9517557335787],
+      "fileSha256": "51346844bbedda4b99c93f99211271de2814b22868406774234806de724e0e60"
+    },
+    "lowered": {
+      "eye": [-9.785, 1.20102436, -9.15],
+      "minute": 912,
+      "fov": 74,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 19,
+      "rays": {
+        "stone": {
+          "aim": [-12.028, 1.73, -7.48],
+          "first": "core_speakeasy_stone_medallion__listening_room_sedimentary_ston",
+          "distance": 2.823
+        }
+      },
+      "travel": 0,
+      "target": [-10.758985593064079, 1.091246059162825, -8.9517557335787],
+      "fileSha256": "768ff0edca25156e1358c255e94a67d6e1e376831e69b0a8bb0a1f7ebbc10155"
+    },
+    "bench": {
+      "eye": [-9, 1.21, -8.18],
+      "minute": 912,
+      "fov": 74,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 24,
+      "rays": {
+        "stone": {
+          "aim": [-12.028, 1.73, -7.48],
+          "first": "core_speakeasy_stone_medallion__listening_room_sedimentary_ston",
+          "distance": 3.134
+        }
+      },
+      "travel": 0,
+      "target": [-12.17, 1.55, -7.49],
+      "fileSha256": "cf3ced352ba725daaf45129f4ddd34defcde605a3cd5c4cd44540af20af2c7f4"
+    },
+    "stair": {
+      "eye": [-7.73, 1.601, -4.6899999999999995],
+      "minute": 912,
+      "fov": 76,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 29,
+      "rays": {
+        "stone": {
+          "aim": [-12.028, 1.73, -7.48],
+          "first": "core_speakeasy_walls__bar_umber_lime_plaster",
+          "distance": 2.466
+        },
+        "inlandTable": {
+          "aim": [-10.91, 3.768, -7.3],
+          "first": "core_listening_gallery_deck__Loggia_·_shell_limestone",
+          "distance": 2.939
+        },
+        "seaTable": {
+          "aim": [-10.91, 3.768, -8.43],
+          "first": "core_speakeasy_gable__bar_umber_lime_plaster001",
+          "distance": 1.927
+        }
+      },
+      "travel": 0,
+      "target": [-9.3, 2.5, -8.5],
+      "fileSha256": "f58ea86cfd0181d8228d78cddd7b8703f65563d7918573212f6f9e01f02d1f78"
+    },
+    "table": {
+      "eye": [-9.09, 4.662, -10.38],
+      "minute": 912,
+      "fov": 68,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 34,
+      "rays": {
+        "inlandTable": {
+          "aim": [-10.91, 3.768, -7.3],
+          "first": "core_listening_gallery_table__listening_room_quarter-cut_walnut",
+          "distance": 3.584
+        },
+        "seaTable": {
+          "aim": [-10.91, 3.768, -8.43],
+          "first": "core_listening_gallery_table__listening_room_quarter-cut_walnut",
+          "distance": 2.734
+        }
+      },
+      "travel": 0,
+      "target": [-9.715651677996142, 4.5621665833531715, -9.606311906036268],
+      "fileSha256": "5b9ddffaf9ee0857db1b884266c5b8e97cb93f2e4f074f1facc2da8ef90e1ddc"
+    },
+    "cab": {
+      "eye": [-13.51, -1.6744999999999999, -9.32],
+      "minute": 912,
+      "fov": 74,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 39,
+      "rays": {},
+      "travel": -3.2255000000000003,
+      "target": [-13.51, -1.8744999999999998, -12.32],
+      "fileSha256": "af80dd79eed64852c539aceae1ab2162f340ab6715f4d65a4760b8e935aa92d5"
+    },
+    "top": {
+      "eye": [-13.5, -5.549300000000001, -18.13519],
+      "minute": 1012,
+      "fov": 76,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 83,
+      "rays": {
+        "cab": {
+          "aim": [-13.51, 1.001, -9.32],
+          "first": "core_cliff_lift_ocean_window_glass__facade_low-iron_glass",
+          "distance": 9.214
+        }
+      },
+      "travel": 0,
+      "target": [-13.05, -3.18, -12.75],
+      "fileSha256": "ad2e30024b319484f365ccc2ab472f587938d0ea05642aba79762e5944e0453c"
+    },
+    "middle": {
+      "eye": [-13.5, -5.549300000000001, -18.13519],
+      "minute": 1012,
+      "fov": 76,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 88,
+      "rays": {
+        "cab": {
+          "aim": [-13.51, -2.2245, -9.32],
+          "first": "core_cliff_lift_ocean_window_glass__facade_low-iron_glass",
+          "distance": 7.904
+        }
+      },
+      "travel": -3.2255000000000003,
+      "target": [-13.05, -3.18, -12.75],
+      "fileSha256": "8e57422d23741a11708eaeb209edf63b7fef7c1c1055287d1bb9ee9e602a4978"
+    },
+    "bottom": {
+      "eye": [-13.5, -5.549300000000001, -18.13519],
+      "minute": 1012,
+      "fov": 76,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 93,
+      "rays": {
+        "cab": {
+          "aim": [-13.51, -5.449999999999999, -9.32],
+          "first": null,
+          "distance": null
+        }
+      },
+      "travel": -6.4510000000000005,
+      "target": [-13.05, -3.18, -12.75],
+      "fileSha256": "cedcb6eac5edfc95ada8b99bb371de81cd87aad2fa77c0a73a681d86f5694e90"
+    },
+    "repeat": {
+      "eye": [-13.5, -5.549300000000001, -18.13519],
+      "minute": 1012,
+      "fov": 76,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 98,
+      "rays": {
+        "cab": {
+          "aim": [-13.51, 1.001, -9.32],
+          "first": "core_cliff_lift_ocean_window_glass__facade_low-iron_glass",
+          "distance": 9.214
+        }
+      },
+      "travel": 0,
+      "target": [-13.05, -3.18, -12.75],
+      "fileSha256": "ad2e30024b319484f365ccc2ab472f587938d0ea05642aba79762e5944e0453c"
+    },
+    "approach": {
+      "eye": [-11.5, -5.553100000000001, -17.030175],
+      "minute": 1012,
+      "fov": 76,
+      "canvas": [1440, 900],
+      "look": "realistic",
+      "frames": 102,
+      "rays": {
+        "cab": {
+          "aim": [-13.51, -5.449999999999999, -9.32],
+          "first": "core_cliff_lift_beachGate_right_0__facade_low-iron_glass",
+          "distance": 6.947
+        }
+      },
+      "travel": -6.4510000000000005,
+      "target": [-13.05, -3.18, -12.75],
+      "fileSha256": "9033f7f3a68c51c5119aa068d96dcbbcbb4f22ec165733d84d1c9dec81aa453b"
+    }
+  },
+  "topComparisons": {
+    "middle": {
+      "changed": 17368,
+      "bounds": [713, 230, 822, 550]
+    },
+    "bottom": {
+      "changed": 10948,
+      "bounds": [712, 230, 831, 656]
+    },
+    "repeat": {
+      "changed": 0,
+      "bounds": null
+    }
+  },
+  "errors": [],
+  "browser": "145.0.7632.6",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}
