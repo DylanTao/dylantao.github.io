@@ -1740,6 +1740,7 @@ html[data-theme="dark"] .scholar-lens-card {
       .preview {
         display: block;
         width: 100%;
+        height: auto;
         max-width: var(--publication-figure-width, 15rem);
         border: 1px solid var(--md-lite-outline-variant, color-mix(in srgb, var(--global-divider-color) 82%, transparent));
         border-radius: var(--md-lite-radius-md);
@@ -2795,6 +2796,12 @@ a.publication-lens-chip-venue:focus-visible {
     grid-template-areas:
       "list"
       "lens";
+
+    // The snapshot comes first in the HTML but last on phones. Reserve the first row
+    // while the list streams in, then let it shrink freely (including empty searches).
+    &:not(:has(#paper-constellation-view)) {
+      grid-template-rows: minmax(100svh, auto) auto;
+    }
   }
 }
 
