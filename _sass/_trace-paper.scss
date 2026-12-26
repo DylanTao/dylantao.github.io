@@ -28,7 +28,10 @@
   align-items: center;
   gap: 0.45rem;
   min-height: 2.75rem;
+  font-size: 1rem;
+  line-height: 1.3;
   margin: 0;
+  padding-block: 0.5rem;
   padding-inline: clamp(0.5rem, 1.5vw, 1rem);
   border-radius: var(--md-lite-radius-pill);
   border: 1px solid var(--global-divider-color);
@@ -39,6 +42,7 @@
   width: 1.125rem;
   height: 1.125rem;
   margin: 0;
+  flex: none;
   accent-color: var(--md-lite-ink-accent);
 }
 
@@ -50,6 +54,15 @@
 .trace-lamp__choices label:has(:focus-visible) {
   outline: var(--md-lite-focus-ring);
   outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .trace-lamp__choices {
+    display: grid;
+  }
+  .trace-lamp__choices label {
+    padding-inline: 1rem;
+  }
 }
 
 .trace-lamp__sheet {
@@ -73,7 +86,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   text-align: center;
-  font-size: var(--type-meta);
+  font-size: clamp(0.8rem, 2vw, 1.05rem);
   font-weight: 600;
   padding-block: 0.2rem 0.8rem;
 }
@@ -96,7 +109,7 @@
 .trace-lamp__finish,
 .trace-lamp__skip,
 .trace-lamp:has([value="finish"]:checked) .trace-lamp__shape,
-.trace-lamp:has([value="skip"]:checked) .trace-lamp__next {
+.trace-lamp:has([value="skip"]:checked) .trace-lamp__shape {
   opacity: 0;
 }
 
@@ -124,7 +137,7 @@ html[data-art-style="pencil"] .trace-lamp__sheet {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .trace-lamp__sheet :is(g, use) {
+  html:not([data-motion="paused"]) .trace-lamp__sheet :is(.trace-lamp__shape, .trace-lamp__finish, .trace-lamp__skip) {
     transition: opacity var(--motion-standard);
   }
 }

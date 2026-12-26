@@ -24,16 +24,16 @@ async function check(browser, width, mode, reducedMotion) {
   await steps.first().focus();
   await checkStep(0, /on screen/);
   await page.keyboard.press("ArrowRight");
-  await checkStep(1, /chose Shape/);
+  await checkStep(1, /I wanted the round shade/);
   assert(await steps.nth(1).evaluate((el) => el === document.activeElement));
   await page.keyboard.press("End");
-  await checkStep(2, /shape lock/);
+  await checkStep(2, /hold the shape steady/);
   await page.keyboard.press("Home");
   await checkStep(0, /on screen/);
   for (const [value, answer, test] of [
-    ["finish", /chose Finish/, /finish lock/],
-    ["skip", /skipped/, /guess/],
-    ["shape", /chose Shape/, /shape lock/],
+    ["finish", /I wanted to keep the green/, /hold the color steady/],
+    ["skip", /skipped/, /missing reason as unknown/],
+    ["shape", /I wanted the round shade/, /hold the shape steady/],
   ]) {
     await page.locator('.trace-lamp input[value="' + value + '"]').check();
     await checkStep(1, answer);
@@ -55,7 +55,7 @@ async function check(browser, width, mode, reducedMotion) {
       await play.locator("circle").evaluate((el) => el.getAnimations()[0].finish());
       await page.waitForFunction((step) => document.querySelector("[data-trace-episode]").dataset.step === String(step), index);
     }
-    await checkStep(2, /shape lock/);
+    await checkStep(2, /hold the shape steady/);
     assert.equal(await play.getAttribute("aria-label"), "Replay the three steps");
     await play.click();
     await page.evaluate(() => (document.documentElement.dataset.motion = "paused"));
@@ -67,11 +67,32 @@ async function check(browser, width, mode, reducedMotion) {
   console.log("Trace episode passed", width, mode, reducedMotion);
 }
 
+async function checkWithoutScripts(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 1000 }, javaScriptEnabled: false, hasTouch: true });
+  await page.goto(publicRouteUrl("/projects/what-happened-and-why/"), { waitUntil: "domcontentloaded" });
+  const lamp = page.locator(".trace-lamp");
+  const figure = page.locator("[data-trace-episode]");
+  assert(await figure.locator(".trace-episode__timeline").isHidden());
+  assert(await figure.locator(".trace-episode__play").isHidden());
+  for (const [answer, result, question] of [
+    ["I wanted the round shade", "Round and copper", "hold the shape steady"],
+    ["I wanted to keep the green", "Flared and green", "hold the color steady"],
+    ["Skip the question", "Round and green", "asking too often"],
+  ]) {
+    await lamp.getByText(answer, { exact: true }).tap();
+    assert((await lamp.getByRole("status").innerText()).startsWith(result));
+    assert((await figure.locator(".trace-episode__notes").innerText()).includes(question));
+  }
+  await page.close();
+  console.log("Lamp choices and episode notes passed without scripts");
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     await check(browser, 1440, "noon", "no-preference");
     await check(browser, 360, "evening", "reduce");
+    await checkWithoutScripts(browser);
   } finally {
     await browser.close();
   }

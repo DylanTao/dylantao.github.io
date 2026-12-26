@@ -102,9 +102,9 @@
     </g>
   </svg>
   <div class="trace-episode__timeline" role="group" aria-label="Follow the edit" hidden>
-    <button type="button" aria-pressed="true">The trace</button>
-    <button type="button" aria-pressed="false">The answer</button>
-    <button type="button" aria-pressed="false">A test</button>
+    <button type="button" aria-pressed="true">What happened</button>
+    <button type="button" aria-pressed="false">What we heard</button>
+    <button type="button" aria-pressed="false">What to test</button>
   </div>
   <figcaption class="trace-episode__caption">
     <button type="button" class="trace-episode__play" aria-label="Play the three steps" hidden>
@@ -117,35 +117,34 @@
     </button>
     <div class="trace-episode__notes" aria-live="polite" aria-atomic="true">
       <div>
-        <strong>What was on screen?</strong> The log records a request and an Undo. The sketches show two possible reasons for going back. Both the
-        outline and the finish changed.
+        <strong>The log says “Undo.”</strong> The two sketches on screen show that both the shape and color changed. Which change mattered to the
+        designer?
       </div>
       <div>
         <span class="te-shape"
-          ><strong>The designer chose Shape.</strong> One click restores the curve and keeps the copper. It also tells the team which part of this
-          edit the designer wanted to change.</span
+          ><strong>“I wanted the round shade.”</strong> The designer gets a copper dome. Now the team knows the designer wanted to keep the curve in
+          this edit.</span
         >
         <span class="te-finish"
-          ><strong>The designer chose Finish.</strong> One click restores the green and keeps the flare. It also tells the team which part of this
-          edit the designer wanted to change.</span
+          ><strong>“I wanted to keep the green.”</strong> The designer gets a green flared shade. Now the team knows the designer wanted to keep the
+          color in this edit.</span
         >
         <span class="te-skip"
-          ><strong>The designer skipped the question.</strong> The tool can still undo the edit. The team has two sketches and an action, with no
-          explanation for it.</span
+          ><strong>The designer skipped the question.</strong> The original lamp is back. The team can see the edit, but the reason is still open.</span
         >
       </div>
       <div>
         <span class="te-shape"
-          ><strong>Could a shape lock help?</strong> If this pattern recurs, a team could let designers pin the outline. Would they need fewer
-          retries? Could the model keep the curve across different finishes?</span
+          ><strong>Could we hold the shape steady?</strong> If many designers give this answer, try letting them lock the outline. Do they need fewer
+          attempts to explore different colors?</span
         >
         <span class="te-finish"
-          ><strong>Could a finish lock help?</strong> If this pattern recurs, a team could let designers pin the material. Would they need fewer
-          retries? Could the model keep the green across different shapes?</span
+          ><strong>Could we hold the color steady?</strong> If many designers give this answer, try letting them lock the color. Do they need fewer
+          attempts to explore different shapes?</span
         >
         <span class="te-skip"
-          ><strong>What if most people skip?</strong> A team could test when to offer the question. Counting every Undo as a complaint about shape
-          would turn a guess into a training label.</span
+          ><strong>Are we asking too often?</strong> Treat the missing reason as unknown. Try asking only after several quick undos and check whether
+          designers find that less distracting.</span
         >
       </div>
     </div>

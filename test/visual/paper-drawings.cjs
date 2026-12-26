@@ -90,16 +90,28 @@ async function check(browser, width, theme, reducedMotion) {
     .evaluate((el) => getComputedStyle(el).color);
   assert.equal(labelInk, await lamp.locator(".trace-lamp__sheet").evaluate((el) => getComputedStyle(el).color));
   const steps = [];
-  for (const name of ["Shape", "Finish", "Skip"]) {
-    const radio = lamp.getByRole("radio", { name });
-    if (width < 500) await lamp.locator("label").filter({ hasText: name }).tap();
+  for (const [name, answer, outcome, shade] of [
+    ["Shape", "I wanted the round shade", "Round and copper", "#lamp-dome"],
+    ["Finish", "I wanted to keep the green", "Flared and green", "#lamp-flare"],
+    ["Skip", "Skip the question", "Round and green", "#lamp-dome"],
+  ]) {
+    const radio = lamp.getByRole("radio", { name: answer, exact: true });
+    if (width < 500) await lamp.locator("label").filter({ hasText: answer }).tap();
     else if (name === "Shape") await radio.focus();
     else await page.keyboard.press("ArrowRight");
     assert(await radio.isChecked());
     const result = lamp.locator('[role="status"] p:visible');
     assert.equal(await result.count(), 1);
     assert.equal(await radio.getAttribute("aria-describedby"), await result.getAttribute("id"));
+    assert((await result.innerText()).startsWith(outcome));
+    const current = lamp.locator(".trace-lamp__" + name.toLowerCase());
+    assert.equal(await current.getAttribute("href"), shade);
+    if (name === "Skip") {
+      const original = lamp.locator('use[href="#lamp-dome"]').first();
+      assert.equal(await current.getAttribute("color"), await original.getAttribute("color"));
+    }
     steps.push(await capture(scene, name));
+    assert.equal(await current.evaluate((el) => getComputedStyle(el).opacity), "1");
     await capture(lamp, "lamp-" + name);
   }
   const finishChange = screenshotDiffRatio(steps[0], steps[1]);
