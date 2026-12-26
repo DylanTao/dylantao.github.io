@@ -2,7 +2,7 @@
 
 December 25, 2026 · [A11 in the work list](todo.md#what-the-audit-of-december-7-found) · [New local views and measurements](../artwork/concepts/coastal-home/2026-12-25-drawings/README.md)
 
-**Start with the light on the lift.** In the [approved pair](../artwork/concepts/coastal-home/2026-11-19/speakeasy-01.png) you can follow the car by its light. From the beach in the [December 25 build](../artwork/concepts/coastal-home/2026-12-25-drawings/beach.webp) the glow almost disappears halfway down. The first experiment is a warm edge that travels with the cab.
+**Follow the lift light.** In the [approved pair](../artwork/concepts/coastal-home/2026-11-19/speakeasy-01.png) a warm glow tells you where the car is. The [first view from shore](../artwork/concepts/coastal-home/2026-12-25-drawings/beach.webp) lost that glow halfway down. The [matched comparison](../artwork/concepts/coastal-home/2026-12-25-drawings/lift/README.md) shows it moving with the cab.
 
 I checked the listening room, supper stair and lift in the local scene lab. The other views come from the archive at `703933734`. The house shell and bar models have changed since the [stone measurements](../artwork/concepts/coastal-home/2026-11-19/listening-stone-sightlines-25.json) and [stool contact checks](../artwork/concepts/coastal-home/2026-11-19/listening-stool-contacts-20.json). Repeat those full checks [before altering the house](todo.md#before-changing-the-houses-geometry).
 
@@ -14,7 +14,7 @@ I checked the listening room, supper stair and lift in the local scene lab. The 
 
 **Listening counter · Partial · W12.** In the [three new views](../artwork/concepts/coastal-home/2026-12-25-drawings/counter.webp) the stone stays clear between the horns. Lowering the eye 40 cm shows the record spines and more of the stools, but the lamp overlaps the left horn. Try a small shift of the lamp toward the aisle. Keep the disc clear and check the leather against the wood again [at night](../artwork/concepts/coastal-home/2026-11-19/listening-room-lamplight-and-joinery-20.webp).
 
-**Lift exterior · Partial · W12.** Across the [three heights from shore](../artwork/concepts/coastal-home/2026-12-25-drawings/beach.webp), the car travels 6.451 m. Its dark underside is easier to follow than its light. The [second angle](../artwork/concepts/coastal-home/2026-12-25-drawings/threshold.webp) reveals the lower doorway behind the foreground rock. Test the moving light from both spots. Keep the fixed arch distinct.
+**Lift exterior · Light fixed locally · W12.** The [ceiling light](../artwork/concepts/coastal-home/2026-12-25-drawings/lift/beach.webp) travels with the cab over 6.451 m. From the [second angle](../artwork/concepts/coastal-home/2026-12-25-drawings/threshold.webp) the foreground rock still hides part of the threshold. Check the final approach on foot before moving any stone.
 
 ## The terrace, lift interior and garden
 

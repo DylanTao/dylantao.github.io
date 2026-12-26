@@ -371,6 +371,36 @@ function installationUniforms() {
   };
 }
 
+// The point lies 13 cm below the cab ceiling strip in refine_coastal_cliff_passage.py.
+// Only its direct light and receiver bounds travel. The shaft and landing lamps stay fixed.
+function bindCliffLiftLamp(points, packs) {
+  const lamp = points.find((p) => p.source === "cliff-door-lantern");
+  if (!lamp) return;
+  const { position, region } = lamp;
+  const rest = position.y,
+    low = region.min.y,
+    high = region.max.y;
+  const targets = [];
+  for (const pack of packs.values()) {
+    const index = pack.points.indexOf(lamp);
+    if (index < 0) continue;
+    const { installPointPosition, installPointMin, installPointMax } = pack.uniforms;
+    targets.push({ slot: 3 * index + 1, fields: [installPointPosition, installPointMin, installPointMax] });
+  }
+  return (offset) => {
+    if (position.y === rest + offset) return;
+    position.y = rest + offset;
+    region.min.y = low + offset;
+    region.max.y = high + offset;
+    for (const { slot, fields } of targets) {
+      fields[0].value[slot] = position.y;
+      fields[1].value[slot] = region.min.y;
+      fields[2].value[slot] = region.max.y;
+      markLightUniforms(fields);
+    }
+  };
+}
+
 // A shaded lamp has a visible width in a varnished bell or a leather seat.
 // Find the point on its spherical diffuser nearest the reflected eye ray.
 // Broaden the lobe by its apparent size, conserving its energy at close range.
@@ -919,6 +949,7 @@ ${reflectedLamps}
       transportSources.map((source) => source.intensity * (source.position ? 1 : source.a.distanceTo(source.b)) * levels[source.id]),
     bindModel,
     setPool,
+    setCliffLiftOffset: bindCliffLiftLamp(points, packs),
     // minute after midnight, daylight 0..1, the routine's activity id. With `ease`, the fixtures
     // keep what they show and settle() carries them to the new levels; without it they arrive at once.
     update({ minute, daylight, activity, visit = null, ease = false }) {
