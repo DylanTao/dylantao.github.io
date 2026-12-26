@@ -1,82 +1,84 @@
-<figure class="trace-lamp trace-reading-width">
-  <fieldset>
-    <legend>Why did you press Undo?</legend>
-    <div class="trace-lamp__choices">
-      <label><input name="lamp-edit" type="radio" value="shape" aria-describedby="lamp-shape-result" checked> I wanted the round shade</label>
-      <label><input name="lamp-edit" type="radio" value="finish" aria-describedby="lamp-finish-result"> I wanted to keep the green</label>
-      <label><input name="lamp-edit" type="radio" value="skip" aria-describedby="lamp-skip-result"> Skip the question</label>
-    </div>
-  </fieldset>
-  <div class="trace-lamp__sheet">
-    <svg viewBox="0 0 648 212" role="img" aria-labelledby="lamp-title lamp-desc" xmlns="http://www.w3.org/2000/svg">
-      <title id="lamp-title">One Undo, several possible next steps</title>
-      <desc id="lamp-desc">The tool proposes a flared copper shade for a round green lamp. You undo the proposal. The description below gives the result of your choice.</desc>
-      <defs>
-        <pattern id="lamp-ruling" width="15" height="15" patternUnits="userSpaceOnUse">
-          <path d="M15 0H0V15" fill="none" stroke="#68849a" stroke-opacity=".13"/>
-        </pattern>
-        <g id="lamp-arm" stroke="#233b48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M17 179H187" stroke-opacity=".35" stroke-width="1.6"/>
-          <ellipse cx="99" cy="183" rx="75" ry="6" fill="#263947" stroke="none" opacity=".11"/>
-          <path d="M55 166L29 76Q27 68 35 65L109 29L121 47L114 51L106 39L38 73L64 163Z" fill="#edbf70"/>
-          <path d="M71 165L44 79L112 45" fill="none" stroke-width="1.7"/>
-          <path d="M46 168L50 153L73 150L78 167" fill="#354e5b"/>
-          <circle cx="37" cy="73" r="11" fill="#f5d9a1"/>
-          <circle cx="37" cy="73" r="3" fill="#354e5b"/>
-          <circle cx="107" cy="34" r="6" fill="#f5d9a1"/>
-          <path d="M23 176Q23 163 42 161H86Q101 162 105 176Z" fill="#416171"/>
-          <path d="M23 176H105" stroke-width="5"/>
-          <path d="M31 169H58" stroke="#fff1d6" stroke-width="2" opacity=".67"/>
-          <path d="M92 103L127 176Q157 184 194 176L173 71Z" fill="#efbb54" opacity=".19" stroke="none"/>
-          <g transform="rotate(-22 127 72)">
-            <path d="M117 46V34Q127 28 137 34V46Z" fill="#354e5b"/>
-            <circle cx="127" cy="86" r="15" fill="#fbd06b"/>
-          </g>
-        </g>
-        <g id="lamp-dome" transform="rotate(-22 127 72)" stroke="#233b48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M81 89Q81 43 127 42Q173 43 173 89Z" fill="currentColor"/>
-          <path d="M114 46Q94 55 92 81L104 81Q104 57 114 46" fill="#fff" opacity=".28" stroke="none"/>
-          <path d="M141 46Q159 60 158 88H172Q171 58 141 46" opacity=".14" fill="#283747" stroke="none"/>
-          <path d="M78 86H176V93H78Z" fill="currentColor"/>
-        </g>
-        <g id="lamp-flare" transform="rotate(-22 127 72)" stroke="#233b48" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M108 42H146L180 90H74Z" fill="currentColor"/>
-          <path d="M116 43L94 89H111L122 43" fill="#fff" opacity=".30" stroke="none"/>
-          <path d="M136 43L149 89H178L145 43" fill="#283747" opacity=".16" stroke="none"/>
-          <path d="M72 86H182V93H72Z" fill="currentColor"/>
-        </g>
-      </defs>
-      <rect width="648" height="212" fill="#faf8f1"/>
-      <rect width="648" height="212" fill="url(#lamp-ruling)"/>
-      <g stroke="#536f7f" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <path d="M216 16V196M432 16V196" opacity=".44" stroke-dasharray="4 5"/>
-        <path d="M194 108H233L223 98M233 108L223 118" stroke-width="3"/>
-        <path d="M411 108H450L440 98M450 108L440 118" stroke-width="3"/>
+<figure class="trace-lamp">
+  <svg
+    viewBox="0 0 450 307"
+    aria-labelledby="lamp-title lamp-descr"
+    role="img"
+    fill="none"
+    stroke="var(--tr-ink)"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  >
+    <title id="lamp-title">The desk lamp after your edit</title>
+    <desc id="lamp-descr">A hinged lamp lights a sketchbook. The original shade is round and green. A variation makes it flared and copper. Your answer changes the shade in this drawing and the description below it.</desc>
+    <defs>
+      <linearGradient id="lamp-beam" x2="0" y2="1">
+        <stop stop-color="#ffd778" stop-opacity=".62"/>
+        <stop offset="1" stop-color="#ffca53" stop-opacity=".06"/>
+      </linearGradient>
+      <pattern id="lamp-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <path d="M0 0V5" stroke-width="1.8" stroke-opacity=".35"/>
+      </pattern>
+      <g id="trace-dome" stroke="var(--tr-ink)" stroke-width="3.2" stroke-linejoin="round">
+        <path d="M-66 50C-66 6-42-24 0-24S66 6 66 50Z"/>
+        <path d="M-15-19Q-47-8-55 35L-42 36Q-39 4-15-19" stroke="none" fill="#fff" opacity=".32"/>
+        <path d="M19-20Q45 0 45 47H65Q63-8 19-20" stroke="none" fill="url(#lamp-hatch)"/>
+        <path d="M-65 42H65A4 4 0 0 1 65 51H-65A4 4 0 0 1-65 42Z"/>
+        <ellipse cy="51" rx="67" ry="7" fill="#ffe4a2"/>
       </g>
-      <g transform="translate(6 0)">
-        <use href="#lamp-arm"/>
-        <use href="#lamp-dome" color="#82b6a4"/>
+      <g id="trace-flare" stroke="var(--tr-ink)" stroke-width="3.2" stroke-linejoin="round">
+        <path d="M-74 50L-23-23Q0-27 23-23L74 50Z"/>
+        <path d="M-21-19L-57 36H-40L-12-19" stroke="none" fill="#fff" opacity=".32"/>
+        <path d="M16-22L41 44H69L22-22Z" stroke="none" fill="url(#lamp-hatch)"/>
+        <path d="M-73 42H73A4 4 0 0 1 73 51H-73A4 4 0 0 1-73 42Z"/>
+        <ellipse cy="51" rx="75" ry="7" fill="#ffe4a2"/>
       </g>
-      <g transform="translate(221 0)">
-        <use href="#lamp-arm"/>
-        <use href="#lamp-flare" color="#dc8156"/>
-      </g>
-      <g transform="translate(445 0)">
-        <use href="#lamp-arm"/>
-        <use href="#lamp-dome" class="trace-lamp__shape" color="#dc8156"/>
-        <use href="#lamp-flare" class="trace-lamp__finish" color="#82b6a4"/>
-        <use href="#lamp-dome" class="trace-lamp__skip" color="#82b6a4"/>
-      </g>
-    </svg>
-    <div class="trace-lamp__labels" aria-hidden="true"><span>Your lamp</span><span>You undid this</span><span>Your result</span></div>
-  </div>
-  <div class="trace-lamp__result" role="status">
-    <p id="lamp-shape-result"><strong>Round and copper.</strong> You get the curve back and keep the new color.</p>
-    <p id="lamp-finish-result"><strong>Flared and green.</strong> You get the green back and keep the new shape.</p>
-    <p id="lamp-skip-result"><strong>Round and green.</strong> Undo restores your original lamp. The team gets no explanation.</p>
-  </div>
+    </defs>
+    <path d="M19 260H431M63 281H374" stroke-opacity=".28" stroke-width="1.3"/>
+    <ellipse cx="151" cy="265" rx="86" ry="10" fill="var(--tr-ink)" stroke="none" opacity=".1"/>
+    <ellipse cx="325" cy="254" rx="97" ry="20" fill="#ffc560" stroke="none" opacity=".18"/>
+    <g class="trace-lamp__book" stroke-width="2.1">
+      <path d="M230 266L322 242L408 264L308 291L230 273Z" fill="var(--tr-ink)"/>
+      <path d="M230 265L322 236L406 257V264L308 288L230 272Z" fill="#f4e8d5"/>
+      <path d="M230 265L319 238L406 257L308 281Z" fill="#fffaf0"/>
+      <path d="M308 281V287M253 265L335 241M291 271L324 262M328 261L340 258M293 256L321 248M280 263L309 255" stroke-width="1.5" stroke-opacity=".48"/>
+      <path d="M270 280L346 251L362 248L350 257L273 287Z" fill="#ffae4e"/>
+      <path d="M346 251L350 257L362 248Z" fill="#ffead7"/>
+      <path d="M275 278L278 285" stroke-width="3"/>
+    </g>
+    <path d="M200 146L249 260Q335 272 414 248L327 99Z" fill="url(#lamp-beam)" stroke="none"/>
+    <g class="trace-lamp__stand">
+      <path d="M95 251Q83 252 65 248C14 237 44 273 18 272" stroke-width="3.4"/>
+      <path d="M141 227L77 114Q76 109 81 105L220 37" stroke-width="19"/>
+      <path d="M141 227L77 114Q76 109 81 105L220 37" stroke-width="13" stroke="#e9b56e"/>
+      <path d="M87 113L217 51M151 222L95 123" stroke-width="3.7"/>
+      <path d="M117 231L126 206L149 201L161 231Z" fill="#455560"/>
+      <circle cx="83" cy="111" r="19" fill="#f4cd8b"/>
+      <circle cx="83" cy="111" r="9" fill="#fff7e6"/>
+      <path d="M78 114L88 108M134 216L140 213" stroke-width="3.7"/>
+      <path d="M75 250Q75 231 114 226Q142 222 173 226Q211 230 211 250V257Q138 271 75 257Z" fill="#405767" stroke-width="3.5"/>
+      <path d="M75 250Q141 262 211 250" stroke-width="2"/>
+      <path d="M87 241Q93 234 118 232M87 244L99 244" stroke="#fff" stroke-opacity=".62" stroke-width="2.2"/>
+      <path d="M174 229V224H188V232Z" fill="#ff9356"/>
+      <path d="M217 38L235 54" stroke-width="14"/>
+      <path d="M217 38L235 54" stroke="#e9b56e" stroke-width="8"/>
+      <circle cx="218" cy="38" r="11" fill="#f4cd8b"/>
+      <path d="M214 40L222 36" stroke-width="3"/>
+    </g>
+    <g transform="translate(250 88) rotate(-22)">
+      <path d="M-15-21V-40Q0-48 15-40V-21Z" fill="#465a64"/>
+      <use class="tr-shape" href="#trace-dome" fill="var(--tr-copper)"/>
+      <use class="tr-finish" href="#trace-flare" fill="var(--tr-green)"/>
+      <use class="tr-skip" href="#trace-dome" fill="var(--tr-green)"/>
+      <use class="tr-variation" href="#trace-flare" fill="var(--tr-copper)"/>
+      <path d="M-17 52Q-16 72 0 72T17 52" fill="#ffdc78" stroke-width="2.5"/>
+      <path d="M-8 78L-11 86M0 80V93M8 78L11 86" stroke-width="2.6" stroke="#d98526"/>
+    </g>
+  </svg>
   <figcaption>
-    If you answer, the same click steers your next sketch and explains your Undo. We call this exchange
-    <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=3">utility for rationale</a>.
+    <span class="tr-replay" hidden></span>
+    <span class="tr-shape" id="lamp-shape-result"><strong>Round and copper.</strong> Keep the new color and bring back the curve.</span>
+    <span class="tr-finish" id="lamp-finish-result"><strong>Flared and green.</strong> Keep the new shape and bring back the green.</span>
+    <span class="tr-skip" id="lamp-skip-result"><strong>Round and green.</strong> Undo restores your original lamp.</span>
   </figcaption>
 </figure>

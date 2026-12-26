@@ -1,236 +1,208 @@
-.trace-episode {
-  --te-green: #82b6a4;
-  --te-copper: #dc8156;
-  --te-line: color-mix(in srgb, var(--global-text-color) 23%, transparent);
-  --te-active: var(--global-theme-color);
-  margin: 1rem 0 1.75rem;
+// One fixed action sequence. Only the answer, the repaired lamp and the design question change.
+.trace-example .trace-episode__history {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  align-self: end;
+  border-bottom: 1px solid var(--paper-line);
+  padding-bottom: 1rem;
+  > p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  ol {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    margin: 0.6rem 0 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    color: var(--global-text-color-light);
+    svg {
+      width: 3.5rem;
+      height: auto;
+    }
+    &:not(:last-child)::before,
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: calc(100% - 0.95rem);
+      top: 1.2rem;
+      width: 1.9rem;
+      height: 1px;
+      background: currentColor;
+    }
+    &:not(:last-child)::after {
+      left: calc(100% + 0.48rem);
+      width: 0.45rem;
+      height: 0.45rem;
+      margin-top: -0.2rem;
+      border-top: 1px solid currentColor;
+      border-right: 1px solid currentColor;
+      transform: rotate(45deg);
+      background: none;
+    }
+  }
+}
+.trace-episode__replay {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.1rem;
+  border: 0;
+  background: none;
   color: var(--global-text-color);
+  font-size: 0.94rem;
+  cursor: pointer;
+  &:hover span,
+  &:focus-visible span {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
-
-.trace-episode__drawing {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-html[data-art-style="pencil"] .trace-episode__drawing {
-  filter: grayscale(1);
-}
-
-/* The lamp's radio state also drives the still version when scripting is off. */
-body:not(:has(.trace-lamp [value="finish"]:checked, .trace-lamp [value="skip"]:checked)) .trace-episode :is(.te-finish, .te-skip),
-body:has(.trace-lamp [value="finish"]:checked) .trace-episode :is(.te-shape, .te-skip),
-body:has(.trace-lamp [value="skip"]:checked) .trace-episode :is(.te-shape, .te-finish, .te-lock, .te-cursor, .te-trials) {
+.trace-episode__replay[hidden],
+.trace-example:not([data-frame]) .trace-episode__replay path + path,
+.trace-example[data-frame] .trace-episode__replay path:first-child,
+html[data-motion="paused"] .trace-episode__replay {
   display: none;
 }
-
-.trace-episode .te-flow {
-  stroke-width: 2;
-  color: var(--global-text-color-light);
-}
-
-.trace-episode[data-step="0"] :is(.te-choice, .te-test, .te-flow),
-.trace-episode[data-step="1"] :is(.te-test, .te-choice + .te-flow) {
-  opacity: 0.4;
-}
-
-.trace-episode__timeline:not([hidden]) {
-  display: grid;
-  position: relative;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.trace-episode__timeline::before,
-.trace-episode__timeline::after {
-  content: "";
-  height: 2px;
-  position: absolute;
-  inset: 0.65rem auto auto 16.6667%;
-  width: 66.6667%;
-  pointer-events: none;
-  background: var(--te-line);
-}
-
-.trace-episode__timeline::after {
-  transform-origin: left;
-  transform: scaleX(0);
-  background: var(--te-active);
-}
-
-.trace-episode[data-step="1"] .trace-episode__timeline::after {
-  transform: scaleX(0.5);
-}
-
-.trace-episode[data-step="2"] .trace-episode__timeline::after {
-  transform: scaleX(1);
-}
-
-.trace-episode__timeline button {
-  background: transparent;
-  font: inherit;
-  font-size: clamp(0.875rem, 2vw, 1.05rem);
-  line-height: 1.35;
-  font-weight: 600;
-  position: relative;
-  z-index: 1;
-  color: var(--global-text-color-light);
-  border: 0;
-  padding: 1.65rem 0.2rem 0.45rem;
-  text-wrap: balance;
-  align-self: start;
-  cursor: pointer;
-}
-
-.trace-episode__timeline button::before {
-  content: "";
-  position: absolute;
-  top: calc(0.65rem + 1px);
-  left: 50%;
-  width: 0.8rem;
-  height: 0.8rem;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--global-bg-color);
-  border: 2px solid currentColor;
-  box-shadow: 0 0 0 4px var(--global-bg-color);
-}
-
-.trace-episode__timeline button[aria-pressed="true"] {
+.trace-example[data-frame="original"] li:first-child,
+.trace-example[data-frame="variation"] li:nth-child(2),
+.trace-example[data-frame="undo"] li:last-child {
   color: var(--global-text-color);
+  text-decoration: underline;
+  text-decoration-color: var(--tr-accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.28em;
 }
-
-.trace-episode__timeline button[aria-pressed="true"]::before {
-  background: var(--te-active);
-  border-color: var(--te-active);
-  transform: translate(-50%, -50%) scale(1.35);
+.trace-episode fieldset {
+  align-self: start;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
 }
-
-.trace-episode button:focus-visible {
+.trace-episode legend {
+  float: none;
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.18rem, 1.95vw, 1.52rem);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+}
+.trace-episode label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.62rem 0.85rem;
+  min-height: 3.05rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--paper-line);
+  margin: 0.5rem 0 0;
+  cursor: pointer;
+  font-size: clamp(1rem, 1.35vw, 1.1rem);
+  line-height: 1.4;
+}
+.trace-episode label:hover {
+  border-color: currentColor;
+}
+.trace-episode label:has(:checked) {
+  background: var(--tr-paper);
+  border-color: var(--tr-accent);
+}
+.trace-episode input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--global-text-color);
+}
+.trace-episode label:has(:focus-visible),
+.trace-episode__replay:focus-visible {
   outline: var(--md-lite-focus-ring);
   outline-offset: 3px;
 }
-
-.trace-episode button:hover {
-  color: var(--te-active);
-}
-
-.trace-episode .trace-episode__caption {
-  display: flex;
-  align-items: start;
-  gap: clamp(0.65rem, 2.1vw, 1.25rem);
-  margin: 1.1rem 0 0;
-  text-align: left;
-  font-size: var(--type-body);
-  line-height: 1.55;
-  color: var(--global-text-color);
-  text-wrap: pretty;
-}
-
-.trace-episode__notes {
+.trace-example .trace-episode__record {
+  grid-column: 1 / -1;
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+  align-items: baseline;
+  gap: 0.6rem 1.6rem;
+  margin-top: 0.45rem;
+  padding-block: 1.2rem;
+  border-block: 1px solid var(--paper-line);
+  h3,
+  p {
+    font-size: var(--reading-size);
+    line-height: 1.45;
+    margin: 0;
+  }
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  strong {
+    text-decoration: underline;
+    text-decoration-color: var(--tr-accent);
+    text-underline-offset: 0.2em;
+  }
 }
-
-.trace-episode[data-step] .trace-episode__notes > div {
-  grid-area: 1/1;
+@media (max-width: 760px) {
+  .trace-example .trace-episode {
+    gap: 0.85rem;
+  }
+  .trace-example .trace-episode__history {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .trace-episode legend {
+    margin-bottom: 0.3rem;
+  }
+  .trace-episode label {
+    min-height: 2.75rem;
+  }
+  .trace-example .trace-episode__record {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-
-.trace-episode__notes [aria-hidden="true"] {
-  visibility: hidden;
-}
-
-.trace-episode__play:not([hidden]) {
-  display: grid;
-  position: relative;
-  place-items: center;
-  flex: 0 0 2.75rem;
-  height: 2.75rem;
-  color: var(--global-text-color);
-  background: transparent;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--te-line);
-  cursor: pointer;
-}
-
-.trace-episode__clock {
-  position: absolute;
-  transform: rotate(-90deg);
-  width: 100%;
-  height: 100%;
-  color: var(--te-active);
-}
-
-.trace-episode:not([data-playing]) .trace-episode__play path + path,
-.trace-episode[data-playing] .trace-episode__play path:first-child,
-html[data-motion="paused"] .trace-episode .trace-episode__play {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .trace-episode .trace-episode__play {
+  .trace-episode__replay {
     display: none;
   }
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="paused"]) .trace-episode {
-    :is(.te-scene, .te-flow) {
-      transition: opacity 360ms ease;
+  html:not([data-motion="paused"]) .trace-example {
+    label {
+      transition:
+        background var(--motion-standard),
+        border-color var(--motion-standard);
     }
-    .trace-episode__timeline::after,
-    .trace-episode__timeline button::before {
-      transition: transform 380ms cubic-bezier(0.2, 0.75, 0.2, 1);
-    }
-    &[data-paper-view][data-step="0"] .te-screen {
-      animation: te-slide 560ms ease-out;
-    }
-    &[data-paper-view][data-step="0"] .te-undo {
-      transform-origin: 60px 116px;
-      animation: te-reverse 580ms 260ms ease-in-out;
-    }
-    &[data-step="1"] .te-retry {
-      animation: te-restore 760ms ease-out;
-    }
-    &[data-step="1"] .te-cursor {
-      animation: te-click 780ms ease-in-out;
-    }
-    &[data-step="2"] .te-lens {
-      animation: te-inspect 1100ms cubic-bezier(0.3, 0, 0.2, 1);
+    &[data-paper-view] .trace-episode__history li {
+      animation: trace-event 380ms ease-out backwards;
+      &:nth-child(2) {
+        animation-delay: 200ms;
+      }
+      &:last-child {
+        animation-delay: 400ms;
+      }
     }
   }
 }
-
-@keyframes te-slide {
+@keyframes trace-event {
   from {
-    transform: translate(-22px, -13px);
-  }
-}
-@keyframes te-reverse {
-  45% {
-    transform: rotate(-40deg);
-  }
-}
-@keyframes te-restore {
-  0%,
-  35% {
-    transform: translateY(15px);
-    opacity: 0;
-  }
-}
-@keyframes te-click {
-  from {
-    transform: translate(21px, 15px);
-  }
-  40% {
-    transform: translate(-5px, -4px);
-  }
-}
-@keyframes te-inspect {
-  0% {
-    transform: translate(-51px, -26px);
-  }
-  55% {
-    transform: translate(50px, -18px);
+    transform: translateX(-5px);
+    opacity: 0.5;
   }
 }

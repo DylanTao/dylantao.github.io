@@ -82,33 +82,32 @@ async function check(browser, width, theme, reducedMotion) {
   assert.deepEqual(await chairState(), sessionState);
   await capture(palette, "session");
 
-  const lamp = await open("what-happened-and-why", ".trace-example", ".trace-lamp__shape");
-  const scene = lamp.locator("svg");
-  const labelInk = await lamp
-    .locator(".trace-lamp__labels span")
-    .first()
-    .evaluate((el) => getComputedStyle(el).color);
-  assert.equal(labelInk, await lamp.locator(".trace-lamp__sheet").evaluate((el) => getComputedStyle(el).color));
+  const lamp = await open("what-happened-and-why", ".trace-example", ".trace-lamp .tr-shape");
+  const scene = lamp.locator(".trace-lamp > svg");
+  const labelInk = await lamp.locator(".trace-lamp figcaption").evaluate((el) => getComputedStyle(el).color);
+  assert.equal(labelInk, await lamp.evaluate((el) => getComputedStyle(el).color));
   const steps = [];
   for (const [name, answer, outcome, shade] of [
-    ["Shape", "I wanted the round shade", "Round and copper", "#lamp-dome"],
-    ["Finish", "I wanted to keep the green", "Flared and green", "#lamp-flare"],
-    ["Skip", "Skip the question", "Round and green", "#lamp-dome"],
+    ["Shape", "I wanted the round shade.", "Round and copper", "#trace-dome"],
+    ["Finish", "I wanted to keep the green.", "Flared and green", "#trace-flare"],
+    ["Skip", "Undo without answering", "Round and green", "#trace-dome"],
   ]) {
     const radio = lamp.getByRole("radio", { name: answer, exact: true });
     if (width < 500) await lamp.locator("label").filter({ hasText: answer }).tap();
     else if (name === "Shape") await radio.focus();
     else await page.keyboard.press("ArrowRight");
     assert(await radio.isChecked());
-    const result = lamp.locator('[role="status"] p:visible');
+    const result = lamp.locator(".trace-lamp figcaption > span:visible");
     assert.equal(await result.count(), 1);
     assert.equal(await radio.getAttribute("aria-describedby"), await result.getAttribute("id"));
     assert((await result.innerText()).startsWith(outcome));
-    const current = lamp.locator(".trace-lamp__" + name.toLowerCase());
+    const current = scene.locator("use.tr-" + name.toLowerCase());
     assert.equal(await current.getAttribute("href"), shade);
+    assert.equal(await scene.locator("use:visible").count(), 1);
     if (name === "Skip") {
-      const original = lamp.locator('use[href="#lamp-dome"]').first();
-      assert.equal(await current.getAttribute("color"), await original.getAttribute("color"));
+      const original = lamp.locator('.trace-episode__history use[href="#trace-dome"]');
+      const ink = (el) => getComputedStyle(el).fill;
+      assert.equal(await current.evaluate(ink), await original.evaluate(ink));
     }
     steps.push(await capture(scene, name));
     assert.equal(await current.evaluate((el) => getComputedStyle(el).opacity), "1");

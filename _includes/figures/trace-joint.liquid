@@ -1,0 +1,37 @@
+<figure class="trace-joint">
+  <svg
+    viewBox="0 0 394 239"
+    role="img"
+    aria-labelledby="joint-title joint-desc"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <title id="joint-title">Two misaligned holes in a proposed joint</title>
+    <desc id="joint-desc">An exploded view of two plates. The orange line through the upper hole misses the center of the lower one. A short arrow shows the adjustment that would line them up.</desc>
+    <defs>
+      <pattern id="joint-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <path d="M0 0V6" stroke-width="1.5" opacity=".45"/>
+      </pattern>
+      <g id="joint-plate">
+        <path fill="var(--global-bg-color)" d="M-122 0V20L21 67L122 24V4L-21-43Z"/>
+        <path fill="url(#joint-hatch)" d="M21 47V67L122 24V4Z"/>
+        <path fill="currentColor" opacity=".09" stroke="none" d="M-121 0L21 47V67L-121 20Z"/>
+        <path d="M21 47V67M-122 0L21 47L122 4"/>
+        <path d="M-113-4L23 41L114 1" stroke-width="1.25" opacity=".48"/>
+        <ellipse rx="32" ry="13" fill="url(#joint-hatch)"/>
+        <path d="M-31 3Q0-10 31 3" stroke-width="1.4"/>
+      </g>
+    </defs>
+    <path d="M44 57V160M288 61V164M86 163L318 66M126 62L352 137" opacity=".35" stroke-dasharray="3 6" stroke-width="1.5"/>
+    <use href="#joint-plate" x="227" y="156"/>
+    <path d="M227 109V191" stroke-dasharray="3 5" stroke-width="1.8"/>
+    <circle cx="227" cy="156" r="3" fill="currentColor"/>
+    <use href="#joint-plate" x="166" y="57"/>
+    <path d="M166 9V176" class="trace-joint__axis" stroke-width="3" stroke-dasharray="8 6"/>
+    <ellipse class="trace-joint__axis" cx="166" cy="57" rx="31" ry="12" stroke-width="3"/>
+    <path d="M217 178H170L180 170M170 178L180 186" stroke-width="2.6"/>
+  </svg>
+</figure>

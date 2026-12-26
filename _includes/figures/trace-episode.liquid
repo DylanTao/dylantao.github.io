@@ -1,153 +1,74 @@
-<figure class="trace-episode" aria-label="From one Undo to a question a team can test" data-trace-episode>
-  <svg
-    class="trace-episode__drawing"
-    viewBox="0 0 630 160"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.5"
-    stroke-linejoin="round"
-    stroke-linecap="round"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <defs>
-      <pattern id="episode-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-        <path d="M0 0V5" stroke-width="1.4" opacity=".45"/>
-      </pattern>
-      <g id="episode-round">
-        <path d="M-40 9Q-40-26 0-28Q40-26 40 9Z"/>
-        <ellipse cy="9" rx="40" ry="7"/>
-        <path d="M-39 9Q-36-10-21-22Q-28-10-26 4Z" fill="white" stroke="none" opacity=".32"/>
-      </g>
-      <g id="episode-flare">
-        <path d="M-43 9L-19-25Q0-31 19-25L43 9Z"/>
-        <ellipse cy="9" rx="43" ry="7"/>
-        <path d="M-36 7L-16-25H-8L-20 4Z" fill="white" stroke="none" opacity=".32"/>
-      </g>
-      <g id="episode-study">
-        <rect x="-25" y="-23" width="50" height="46" rx="4" fill="var(--global-bg-color)"/>
-        <path d="M-18 15H-6M0 15H8" opacity=".5" stroke-width="1.5"/>
-      </g>
-    </defs>
-    <g class="te-scene te-log">
-      <g transform="translate(1 -8) rotate(-10 96 86)">
-        <rect x="31" y="28" width="114" height="88" rx="6" fill="var(--global-bg-color)"/>
-        <path d="M31 42H145M39 35H40M47 35H48"/>
-        <use href="#episode-round" x="76" y="74" fill="var(--te-green)"/>
-      </g>
-      <g class="te-screen">
-        <rect x="63" y="43" width="115" height="87" rx="6" fill="var(--global-bg-color)"/>
-        <path d="M63 58H178M72 51H73M80 51H81M87 51H88"/>
-        <use href="#episode-flare" x="120" y="99" fill="var(--te-copper)"/>
-      </g>
-      <g class="te-undo">
-        <circle cx="60" cy="116" r="24" fill="var(--global-bg-color)"/>
-        <path d="M49 114Q54 101 67 108Q78 117 66 126H56M48 104L48 115L59 114" stroke-width="3"/>
-      </g>
-    </g>
-    <g class="te-flow">
-      <path d="M187 82Q212 71 236 82M228 73L237 82L225 86"/>
-    </g>
-    <g class="te-scene te-choice">
-      <g stroke-width="1.6" opacity=".67">
-        <path d="M249 42V26H265M365 26H381V42M249 111V127H265M366 127H381V111"/>
-        <path d="M254 90H376M315 19V134" stroke-dasharray="2 5"/>
-      </g>
-      <use href="#episode-flare" x="315" y="86" stroke-dasharray="4 4" fill="url(#episode-hatch)" opacity=".55"/>
-      <g class="te-retry">
-        <use href="#episode-round" x="315" y="71" class="te-shape" fill="var(--te-copper)"/>
-        <use href="#episode-flare" x="315" y="71" class="te-finish" fill="var(--te-green)"/>
-      </g>
-      <g class="te-cursor">
-        <path d="M342 86L370 105L359 107L368 123L359 128L350 112L342 121Z" fill="var(--global-bg-color)"/>
-        <path d="M337 83L330 78M344 80L345 73M335 91L329 94" stroke-width="2"/>
-      </g>
-      <g class="te-skip">
-        <path d="M286 87Q314 99 344 87" stroke-dasharray="3 5"/>
-      </g>
-    </g>
-    <g class="te-flow">
-      <path d="M394 82Q420 94 443 82M430 79L444 82L435 93"/>
-    </g>
-    <g class="te-scene te-test">
-      <path d="M467 94H584M470 106H579" stroke-dasharray="2 6" opacity=".45"/>
-      <g class="te-trials">
-        <g transform="translate(470 59) rotate(-8)">
-          <use href="#episode-study"/>
-          <use class="te-shape" href="#episode-round" transform="scale(.43)" stroke-width="4" fill="var(--te-green)"/>
-          <use class="te-finish" href="#episode-flare" transform="scale(.43)" stroke-width="4" fill="var(--te-green)"/>
-        </g>
-        <g transform="translate(526 51)">
-          <use href="#episode-study"/>
-          <use class="te-shape" href="#episode-round" transform="scale(.43)" stroke-width="4" fill="var(--te-copper)"/>
-          <use class="te-finish" href="#episode-round" transform="scale(.43)" stroke-width="4" fill="var(--te-green)"/>
-        </g>
-        <g transform="translate(582 59) rotate(8)">
-          <use href="#episode-study"/>
-          <use class="te-shape" href="#episode-round" transform="scale(.43)" stroke-width="4" fill="#edbf70"/>
-          <path class="te-finish" d="M-13-12Q0-16 13-12V5Q0 10-13 5ZM-13 5Q0 1 13 5" stroke-width="1.8" fill="var(--te-green)"/>
-        </g>
-      </g>
-      <g class="te-lens">
-        <path d="M550 113L576 137L568 144L542 120" fill="url(#episode-hatch)"/>
-        <circle cx="524" cy="93" r="36" fill="var(--global-bg-color)"/>
-        <circle cx="524" cy="93" r="30" stroke-width="1.5" opacity=".48"/>
-        <g class="te-lock">
-          <rect x="510" y="89" width="28" height="21" rx="3" fill="var(--te-copper)" class="te-shape"/>
-          <rect x="510" y="89" width="28" height="21" rx="3" fill="var(--te-green)" class="te-finish"/>
-          <path d="M515 88V83A9 9 0 0 1 533 83V88M524 97V102" stroke-width="3.5"/>
-        </g>
-        <path class="te-skip" d="M514 85C514 72 535 72 535 85C535 94 524 92 524 100M524 109V110" stroke-width="4"/>
-      </g>
-    </g>
-  </svg>
-  <div class="trace-episode__timeline" role="group" aria-label="Follow the edit" hidden>
-    <button type="button" aria-pressed="true">What happened</button>
-    <button type="button" aria-pressed="false">What we heard</button>
-    <button type="button" aria-pressed="false">What to test</button>
-  </div>
-  <figcaption class="trace-episode__caption">
-    <button type="button" class="trace-episode__play" aria-label="Play the three steps" hidden>
-      <svg class="trace-episode__clock" viewBox="0 0 44 44" aria-hidden="true">
-        <circle cx="22" cy="22" r="20" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="currentColor" stroke-width="2" fill="none"/>
-      </svg>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-        <path d="M6 3L21 12L6 21Z"/><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/>
-      </svg>
-    </button>
-    <div class="trace-episode__notes" aria-live="polite" aria-atomic="true">
-      <div>
-        <strong>The log says “Undo.”</strong> The two sketches on screen show that both the shape and color changed. Which change mattered to the
-        designer?
-      </div>
-      <div>
-        <span class="te-shape"
-          ><strong>“I wanted the round shade.”</strong> The designer gets a copper dome. Now the team knows the designer wanted to keep the curve in
-          this edit.</span
+<section class="trace-example" aria-labelledby="when-to-cite-heading" data-trace-episode>
+  <div class="trace-episode">
+    <div class="trace-episode__history">
+      <p>What the log shows</p>
+      <button class="trace-episode__replay" type="button" hidden>
+        <svg
+          viewBox="0 0 20 20"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
         >
-        <span class="te-finish"
-          ><strong>“I wanted to keep the green.”</strong> The designer gets a green flared shade. Now the team knows the designer wanted to keep the
-          color in this edit.</span
-        >
-        <span class="te-skip"
-          ><strong>The designer skipped the question.</strong> The original lamp is back. The team can see the edit, but the reason is still open.</span
-        >
-      </div>
-      <div>
-        <span class="te-shape"
-          ><strong>Could we hold the shape steady?</strong> If many designers give this answer, try letting them lock the outline. Do they need fewer
-          attempts to explore different colors?</span
-        >
-        <span class="te-finish"
-          ><strong>Could we hold the color steady?</strong> If many designers give this answer, try letting them lock the color. Do they need fewer
-          attempts to explore different shapes?</span
-        >
-        <span class="te-skip"
-          ><strong>Are we asking too often?</strong> Treat the missing reason as unknown. Try asking only after several quick undos and check whether
-          designers find that less distracting.</span
-        >
+          <path d="M4 7A7 7 0 1 1 4 13M4 2V7H9"/>
+          <path d="M4 4H16V16H4Z" fill="currentColor"/>
+        </svg>
+        <span>Replay edit</span>
+      </button>
+      <ol aria-label="The same actions in each case">
+        <li>
+          <svg viewBox="0 0 60 40" aria-hidden="true">
+            <use href="#trace-dome" transform="translate(30 13) scale(.34)" fill="var(--tr-green)"/>
+          </svg>
+          Original
+        </li>
+        <li>
+          <svg viewBox="0 0 60 40" aria-hidden="true">
+            <use href="#trace-flare" transform="translate(30 13) scale(.34)" fill="var(--tr-copper)"/>
+          </svg>
+          Variation
+        </li>
+        <li>
+          <svg
+            viewBox="0 0 60 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M16 15H33A9 9 0 1 1 33 33H28M23 7L15 15L23 23"/>
+          </svg>
+          Undo
+        </li>
+      </ol>
+    </div>
+    <fieldset>
+      <legend>Why did you press Undo?</legend>
+      <label><input type="radio" name="lamp-edit" value="shape" aria-describedby="lamp-shape-result" checked> I wanted the round shade.</label>
+      <label><input type="radio" name="lamp-edit" value="finish" aria-describedby="lamp-finish-result"> I wanted to keep the green.</label>
+      <label><input type="radio" name="lamp-edit" value="skip" aria-describedby="lamp-skip-result"> Undo without answering</label>
+    </fieldset>
+    {% include figures/trace-lamp.liquid %}
+    <div class="trace-episode__record">
+      <h3>What the team could test</h3>
+      <div role="status" aria-atomic="true">
+        <p class="tr-shape">
+          If people often want the original curve, would <strong>locking the shape</strong> help them try more colors in fewer edits?
+        </p>
+        <p class="tr-finish">
+          If people often want the original green, would <strong>locking the color</strong> help them try more shapes in fewer edits?
+        </p>
+        <p class="tr-skip">
+          <strong>The reason is unknown.</strong> If many people skip, would asking only after several quick undos interrupt them less?
+        </p>
       </div>
     </div>
-  </figcaption>
-</figure>
-<script type="module" src="{{ '/assets/js/trace-episode.mjs' | relative_url }}"></script>
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/trace-episode.mjs' | relative_url | bust_file_cache }}"></script>

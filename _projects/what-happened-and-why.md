@@ -29,30 +29,36 @@ citation_pdf_url: "https://dylantao.github.io/projects/what-happened-and-why/wha
 ---
 
 {% capture authors %}<a href="{{ '/' | relative_url }}">Sirui Tao</a>, <a href="https://wpmccarthy.com/">William P. McCarthy</a>, <a href="https://spdow.ucsd.edu/">Steven P. Dow</a>{% endcapture %}
-{% include publications/story_header.liquid byline=authors lead="Someone undoes three edits in a row. Are they trying to fix a mistake or comparing versions? We propose asking only when the answer could also help them make their next edit." %}
+{% include publications/story_header.liquid byline=authors lead="A designer accepts a tool’s suggestion to join two parts. That looks like a success in the log. What if they spend the next few minutes fixing the joint?" %}
 
-<h2 id="when-to-cite-heading" data-chapter-title="Lamp">One Undo, two possible reasons</h2>
-<div class="paper-pair">
-  <p>You’re sketching a desk lamp. You ask the design tool for another version. It changes two things at once. The round green shade becomes a flared copper one.</p>
-  <p>You press Undo. The tool can put everything back. But what if you liked the copper? Try answering one question to keep the part you liked.</p>
-</div>
-<section class="trace-example" aria-label="Try the lamp example">
-  {% include figures/trace-lamp.liquid %}
-</section>
-
-<h2 id="contributions-heading" data-chapter-title="Proposal">What could the people building the tool learn?</h2>
-<p>Imagine you’re on the team that made the tool. You can see the few actions around Undo, the sketches on screen and the designer’s answer, if they gave one. We call this short record a <em>trace-guided micro-episode</em>. Here’s how it could point to a change worth testing.</p>
+<h2 id="when-to-cite-heading" data-chapter-title="Undo">The same Undo can mean two different things</h2>
+<p>You ask for a variation on a round green desk lamp. The tool gives you a flared copper shade. You press Undo. Try giving two different reasons and watch what happens to the next sketch.</p>
 
 {% include figures/trace-episode.liquid %}
 
+<h2 id="contributions-heading" data-chapter-title="Evidence">What an acceptance rate misses</h2>
+<section class="trace-connection" aria-labelledby="contributions-heading">
+  {% include figures/trace-joint.liquid %}
+  <div>
+    <p>Back to the <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=2">joint in the design tool</a>. A designer accepts the automatic connection and then adjusts it several times. Are they trying different fits or repairing a mistake?</p>
+    <p>Suppose the two holes on screen are out of line. An offer to line them up could help the designer fix the joint and tell the team what went wrong. We call that exchange <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=3">utility for rationale</a>.</p>
+  </div>
+</section>
+<p>We call this short record a <em>trace-guided micro-episode</em>. It pairs the actions around an edit with what the designer saw and, if they answered, the reason they gave.</p>
+
+<h2 id="evaluation-heading" data-chapter-title="Tests">When is it worth asking?</h2>
+<div class="paper-pair trace-tests">
+  <p>We’d look for moments like several quick undos or repeated switches between versions. We’d ask only if the answer could help with the next edit.</p>
+  <p>Across many episodes, repeated answers might suggest a missing control. Engineers could also try the edits on a new model to see if it preserves the details people wanted to keep.</p>
+</div>
 <section class="paper-compare" aria-label="How to test the proposal">
   <div>
-    <h3>Would the answer help the team?</h3>
-    <p>We could give one team the log and sketches, and another the same material plus the answer. Which team comes closer to the designer’s own account in a follow-up interview? How long does each team take?</p>
+    <h3>Does the explanation help?</h3>
+    <p>One possible test would give two teams the same edits and sketches. Only one team sees the designers’ answers. Whose interpretation comes closer to what the designers tell us in a later interview?</p>
   </div>
   <div id="boundaries-heading">
-    <h3>Is a question worth the interruption?</h3>
-    <p>This workshop paper proposes the idea. We still need to test how often a question helps someone recover, how often it breaks their flow and whose preferences go missing when people skip it.</p>
+    <h3>What does it cost the designer?</h3>
+    <p>This workshop paper proposes a method. We still need to test whether it helps people recover, interrupts them or changes what they do. A designer’s explanation alone cannot establish cause and effect.</p>
   </div>
 </section>
 

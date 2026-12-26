@@ -1,143 +1,147 @@
-/* Interactive example for the workshop paper. */
-.trace-lamp {
-  margin-block: 1.1rem 0;
+// The editing desk and the record beneath it use one radio group, including without JS.
+.trace-example {
+  --tr-ink: #273438;
+  --tr-green: #83b9a3;
+  --tr-copper: #ed925c;
+  --tr-paper: color-mix(in srgb, var(--global-brand-orange-color) 5%, var(--global-bg-color));
+  --tr-accent: var(--global-brand-orange-color);
+  margin-block: 1.6rem 0;
+  color: var(--global-text-color);
 }
-
-.trace-lamp fieldset {
+.trace-example .trace-episode {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 1.1rem var(--paper-gutter);
+}
+.trace-example .trace-lamp {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.trace-lamp legend {
-  float: none;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-  font-size: var(--type-body);
-}
-
-.trace-lamp__choices {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.trace-lamp__choices label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  font-size: 1rem;
-  line-height: 1.3;
-  margin: 0;
-  padding-block: 0.5rem;
-  padding-inline: clamp(0.5rem, 1.5vw, 1rem);
-  border-radius: var(--md-lite-radius-pill);
-  border: 1px solid var(--global-divider-color);
-  cursor: pointer;
-}
-
-.trace-lamp__choices input {
-  width: 1.125rem;
-  height: 1.125rem;
-  margin: 0;
-  flex: none;
-  accent-color: var(--md-lite-ink-accent);
-}
-
-.trace-lamp__choices label:has(:checked) {
-  border-color: var(--global-theme-color);
-  background: var(--md-lite-surface-tonal);
-}
-
-.trace-lamp__choices label:has(:focus-visible) {
-  outline: var(--md-lite-focus-ring);
-  outline-offset: 3px;
-}
-
-@media (max-width: 800px) {
-  .trace-lamp__choices {
-    display: grid;
-  }
-  .trace-lamp__choices label {
-    padding-inline: 1rem;
-  }
-}
-
-.trace-lamp__sheet {
-  --lamp-paper: #faf8f1;
-  --lamp-ink: #233b48;
-
-  margin: 1rem 0;
-  overflow: hidden;
-  background: var(--lamp-paper);
-  color: var(--lamp-ink);
+  background: var(--tr-paper);
   border-radius: var(--md-lite-radius-md);
+  overflow: hidden;
 }
-
-.trace-lamp__sheet svg {
+.trace-lamp > svg {
   display: block;
   width: 100%;
   height: auto;
+  background: radial-gradient(circle, color-mix(in srgb, var(--global-text-color) 14%, transparent) 1px, transparent 1.25px) center / 16px 16px;
 }
-
-.trace-lamp__labels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  text-align: center;
-  font-size: clamp(0.8rem, 2vw, 1.05rem);
-  font-weight: 600;
-  padding-block: 0.2rem 0.8rem;
-}
-
-/* Each span otherwise picks up evening's light page text against the paper. */
-.trace-lamp__labels span {
-  color: var(--lamp-ink);
-}
-
-.trace-lamp__result p {
-  margin: 0 0 0.75rem;
-}
-
 .trace-lamp figcaption {
-  font-size: var(--type-meta);
-  line-height: 1.5;
-  color: var(--global-text-color-light);
+  display: grid;
+  align-items: center;
+  margin: 0;
+  padding: 1.05rem clamp(1rem, 2vw, 1.5rem);
+  font-size: 1rem;
+  line-height: 1.45;
+  font-style: normal;
+  text-align: left;
+  color: var(--global-text-color);
+  text-wrap: pretty;
+  background: var(--paper-wash);
+  min-height: 5.1em;
 }
-
-.trace-lamp__finish,
-.trace-lamp__skip,
-.trace-lamp:has([value="finish"]:checked) .trace-lamp__shape,
-.trace-lamp:has([value="skip"]:checked) .trace-lamp__shape {
-  opacity: 0;
+.trace-example strong {
+  font-weight: 600;
 }
-
-.trace-lamp:has([value="finish"]:checked) .trace-lamp__finish,
-.trace-lamp:has([value="skip"]:checked) .trace-lamp__skip {
-  opacity: 1;
+html[data-theme="dark"] .trace-lamp > svg {
+  --tr-ink: #171e20;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 13%) 1px, transparent 1.25px) center / 16px 16px,
+    #303e43;
+  .trace-lamp__stand path:first-child {
+    stroke: #98a9af;
+  }
 }
-
-.trace-lamp:not(:has([value="shape"]:checked)) #lamp-shape-result,
-.trace-lamp:not(:has([value="finish"]:checked)) #lamp-finish-result,
-.trace-lamp:not(:has([value="skip"]:checked)) #lamp-skip-result {
+html[data-art-style="pencil"] .trace-example svg {
+  filter: grayscale(1);
+}
+.trace-example .tr-variation,
+.trace-example .tr-shape,
+.trace-example .tr-finish,
+.trace-example:has([value="finish"]:checked, [value="shape"]:checked) .tr-skip {
   display: none;
 }
-
+.trace-example:has([value="shape"]:checked) .tr-shape,
+.trace-example:has([value="finish"]:checked) .tr-finish {
+  display: inline;
+}
+.trace-example[data-frame] .trace-episode .trace-lamp :is(.tr-skip, .tr-shape, .tr-finish) {
+  display: none;
+}
+.trace-example:is([data-frame="original"], [data-frame="undo"]) .trace-episode .trace-lamp > svg .tr-skip,
+.trace-example[data-frame="variation"] .trace-episode .trace-lamp > svg .tr-variation {
+  display: inline;
+}
+@media (max-width: 760px) {
+  .trace-example .trace-episode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trace-example .trace-lamp {
+    grid-area: 2 / 1;
+    scroll-margin-block: 5.5rem 0;
+  }
+  .trace-lamp > svg {
+    max-height: min(17rem, 30svh);
+  }
+  .trace-lamp figcaption {
+    padding-block: 0.7rem;
+    min-height: 4.35em;
+  }
+}
 @supports not selector(:has(input:checked)) {
-  .trace-lamp fieldset,
-  .trace-lamp__finish,
-  .trace-lamp__skip {
+  .trace-example fieldset {
     display: none;
   }
 }
-
-html[data-art-style="pencil"] .trace-lamp__sheet {
-  filter: grayscale(1);
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .trace-example .trace-lamp > svg use {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: trace-resolve 310ms cubic-bezier(0.15, 0.75, 0.25, 1);
+  }
+}
+@keyframes trace-resolve {
+  from {
+    transform: translateY(-5px) scale(0.975);
+    opacity: 0.35;
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="paused"]) .trace-lamp__sheet :is(.trace-lamp__shape, .trace-lamp__finish, .trace-lamp__skip) {
-    transition: opacity var(--motion-standard);
+.trace-connection {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  gap: 0.25rem var(--paper-gutter);
+  align-items: center;
+  margin: 0 0 1.4rem;
+  p:last-child {
+    margin-bottom: 0;
   }
+  .trace-joint {
+    margin: 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .trace-joint__axis {
+    stroke: var(--global-brand-orange-color);
+  }
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+    svg {
+      max-height: 12rem;
+    }
+  }
+}
+
+.trace-tests {
+  margin-bottom: 1.8rem;
 }

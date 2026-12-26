@@ -1,89 +1,62 @@
-// The lamp is the only source of the designer's choice. The timeline just changes the point of view.
-function mountEpisode(figure) {
-  const timeline = figure.querySelector(".trace-episode__timeline");
-  const steps = [...timeline.querySelectorAll("button")];
-  const play = figure.querySelector(".trace-episode__play");
-  const clock = play.querySelector("circle");
-  const notes = [...figure.querySelector(".trace-episode__notes").children];
+// The action history is the same for each answer. Replay it once without changing the selected repair.
+function mountReplay(example) {
+  const button = example.querySelector(".trace-episode__replay");
+  const label = button.querySelector("span");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let current = 0;
-  let progress;
+  const caption = example.querySelector(".tr-replay");
+  const drawing = example.querySelector(".trace-lamp");
+  const answers = example.querySelector("fieldset");
+  const frames = [
+    ["original", "You start with a round green lamp."],
+    ["variation", "The tool changes both the shape and the color."],
+    ["undo", "Undo restores the original. The reason is still unknown."],
+  ];
+  let timer;
 
   function stop() {
-    progress?.cancel();
-    progress = undefined;
-    delete figure.dataset.playing;
-    play.setAttribute("aria-label", current === steps.length - 1 ? "Replay the three steps" : "Play the three steps");
+    clearTimeout(timer);
+    delete example.dataset.frame;
+    caption.hidden = true;
+    label.textContent = "Replay edit";
   }
 
   function show(index) {
-    current = index;
-    figure.dataset.step = index;
-    steps.forEach((button, i) => {
-      button.setAttribute("aria-pressed", String(i === index));
-      notes[i].setAttribute("aria-hidden", String(i !== index));
-    });
+    if (index === frames.length || reduced.matches || document.hidden || document.documentElement.dataset.motion === "paused") return stop();
+    const [frame, text] = frames[index];
+    example.dataset.frame = frame;
+    caption.textContent = text;
+    caption.hidden = false;
+    timer = setTimeout(() => show(index + 1), 1550);
   }
 
-  function run() {
-    figure.dataset.playing = "";
-    play.setAttribute("aria-label", "Pause the steps");
-    if (progress?.playState === "paused") return progress.play();
-    progress = clock.animate({ strokeDashoffset: [1, 0] }, 8000);
-    progress.onfinish = () => {
-      if (!progress || document.hidden || reduced.matches || document.documentElement.dataset.motion === "paused") return stop();
-      show(current + 1);
-      if (current === steps.length - 1) stop();
-      else run();
-    };
-  }
-
-  function select(index) {
-    show(index);
+  button.addEventListener("click", () => {
+    if (example.dataset.frame) return stop();
+    label.textContent = "Stop replay";
+    show(0);
+  });
+  answers.addEventListener("click", stop);
+  example.addEventListener("change", () => {
     stop();
-  }
-
-  steps.forEach((button, index) => {
-    button.addEventListener("click", () => select(index));
-    button.addEventListener("keydown", (event) => {
-      const last = steps.length - 1;
-      const destinations = {
-        Home: 0,
-        End: last,
-        ArrowLeft: index ? index - 1 : last,
-        ArrowRight: index === last ? 0 : index + 1,
-      };
-      if (!Object.hasOwn(destinations, event.key)) return;
-      event.preventDefault();
-      const next = destinations[event.key];
-      select(next);
-      steps[next].focus();
-    });
-  });
-
-  play.addEventListener("click", () => {
-    if (progress?.playState === "running") {
-      progress.pause();
-      delete figure.dataset.playing;
-      play.setAttribute("aria-label", "Resume the steps");
-      return;
+    if (!matchMedia("(max-width: 760px)").matches) return;
+    // If the reader scrolled past the drawing, reveal it without pushing any choice off screen.
+    const top = drawing.getBoundingClientRect().top;
+    const margin = parseFloat(getComputedStyle(drawing).scrollMarginTop);
+    if (top < margin && answers.getBoundingClientRect().bottom - top + margin <= innerHeight) {
+      drawing.scrollIntoView({ block: "start", behavior: "instant" });
     }
-    if (current === steps.length - 1) show(0);
-    run();
   });
-
-  for (const input of document.querySelectorAll('.trace-lamp input[name="lamp-edit"]')) {
-    input.addEventListener("change", () => select(1));
-  }
+  example.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") stop();
+  });
   reduced.addEventListener("change", stop);
   document.addEventListener("visibilitychange", stop);
   new MutationObserver(stop).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stop();
-  }).observe(figure);
-
-  show(0);
-  timeline.hidden = play.hidden = false;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop();
+    }).observe(example);
+  }
+  button.hidden = false;
 }
 
-document.querySelectorAll("[data-trace-episode]").forEach(mountEpisode);
+document.querySelectorAll("[data-trace-episode]").forEach(mountReplay);

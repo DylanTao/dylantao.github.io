@@ -1,100 +1,121 @@
 // Run against an existing preview with NO_WEBSERVER=1 and VISUAL_BASE_URL set.
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 const { preparePage, collectRuntimeErrors } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 
-async function check(browser, width, mode, reducedMotion) {
-  const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion });
-  page.setDefaultTimeout(6000);
+async function check(browser, width, mode, reducedMotion, javaScriptEnabled = true) {
+  const phone = width < 760;
+  const page = await browser.newPage({
+    viewport: { width, height: phone ? 740 : 1000 },
+    reducedMotion,
+    hasTouch: phone,
+    javaScriptEnabled,
+  });
+  page.setDefaultTimeout(6500);
   await preparePage(page, mode);
   const errors = collectRuntimeErrors(page);
   await page.goto(publicRouteUrl("/projects/what-happened-and-why/"), { waitUntil: "domcontentloaded" });
   await page.evaluate(() => document.fonts.ready);
-  const figure = page.locator("[data-trace-episode]");
-  const steps = figure.locator(".trace-episode__timeline button");
-  const play = figure.locator(".trace-episode__play");
-  const checkStep = async (index, phrase) => {
-    assert.equal(await figure.getAttribute("data-step"), String(index));
-    assert.equal(await steps.nth(index).getAttribute("aria-pressed"), "true");
-    assert.match(await figure.locator('.trace-episode__notes [aria-hidden="false"]').innerText(), phrase);
-    assert(await figure.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
-  };
 
-  await steps.first().focus();
-  await checkStep(0, /on screen/);
-  await page.keyboard.press("ArrowRight");
-  await checkStep(1, /I wanted the round shade/);
-  assert(await steps.nth(1).evaluate((el) => el === document.activeElement));
-  await page.keyboard.press("End");
-  await checkStep(2, /hold the shape steady/);
-  await page.keyboard.press("Home");
-  await checkStep(0, /on screen/);
-  for (const [value, answer, test] of [
-    ["finish", /I wanted to keep the green/, /hold the color steady/],
-    ["skip", /skipped/, /missing reason as unknown/],
-    ["shape", /I wanted the round shade/, /hold the shape steady/],
+  const example = page.locator("[data-trace-episode]");
+  const history = example.locator(".trace-episode__history ol");
+  const lamp = example.locator(".trace-lamp");
+  const notes = example.getByRole("status");
+  const replay = example.locator(".trace-episode__replay");
+  const controls = example.locator("fieldset");
+  const historyText = await history.innerText();
+  assert.deepEqual(await history.locator("li").allInnerTexts(), ["Original", "Variation", "Undo"]);
+  assert(
+    await page
+      .locator(".trace-joint")
+      .getByRole("img", { name: /misaligned holes/ })
+      .isVisible()
+  );
+  await controls.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+
+  for (const [value, result, question] of [
+    ["finish", "Flared and green", "locking the color"],
+    ["skip", "Round and green", "reason is unknown"],
+    ["shape", "Round and copper", "locking the shape"],
   ]) {
-    await page.locator('.trace-lamp input[value="' + value + '"]').check();
-    await checkStep(1, answer);
-    await steps.last().click();
-    await checkStep(2, test);
-    assert.equal(await figure.locator(".te-lock").isVisible(), value !== "skip");
+    const input = controls.locator('input[value="' + value + '"]');
+    if (phone) await input.tap();
+    else await input.check();
+    assert(await input.isChecked());
+    assert.equal(await history.innerText(), historyText);
+    assert.equal(await lamp.locator("svg use:visible").count(), 1);
+    assert.equal(await lamp.locator("figcaption span:visible").count(), 1);
+    assert((await lamp.locator("figcaption").innerText()).startsWith(result));
+    assert((await notes.innerText()).includes(question));
+    assert(await example.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
+    if (phone && javaScriptEnabled) {
+      const drawing = await lamp.boundingBox();
+      const fields = await controls.boundingBox();
+      assert(drawing.y > 60 && fields.y + fields.height <= page.viewportSize().height + 1, "lamp and choices stay visible after tapping");
+    }
   }
 
-  if (reducedMotion === "reduce") {
-    assert(await play.isHidden());
-    assert.equal(await figure.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+  if (reducedMotion === "reduce" || !javaScriptEnabled) {
+    assert(await replay.isHidden());
+    if (reducedMotion === "reduce") assert.equal(await example.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
   } else {
-    await play.click();
-    await checkStep(0, /on screen/);
-    await play.click();
-    assert.equal(await play.getAttribute("aria-label"), "Resume the steps");
-    await play.click();
-    for (const index of [1, 2]) {
-      await play.locator("circle").evaluate((el) => el.getAnimations()[0].finish());
-      await page.waitForFunction((step) => document.querySelector("[data-trace-episode]").dataset.step === String(step), index);
+    const start = async () => {
+      await replay.click();
+      assert.equal(await replay.innerText(), "Stop replay");
+      assert.equal(await example.getAttribute("data-frame"), "original");
+    };
+    const checkRestored = async () => {
+      assert.equal(await replay.locator("span").textContent(), "Replay edit");
+      assert.equal(await example.getAttribute("data-frame"), null);
+      assert.equal(await lamp.locator("svg use:visible").count(), 1);
+    };
+    await start();
+    await page.keyboard.press("Escape");
+    await checkRestored();
+    await start();
+    await replay.click();
+    await checkRestored();
+    await start();
+    await controls.locator('[value="finish"]').check();
+    await checkRestored();
+    assert((await notes.innerText()).includes("locking the color"));
+    await start();
+    for (const [step, shade, words] of [
+      ["original", "skip", "round green lamp"],
+      ["variation", "variation", "both the shape and the color"],
+      ["undo", "skip", "unknown"],
+    ]) {
+      await page.locator('[data-trace-episode][data-frame="' + step + '"]').waitFor();
+      assert.equal(await lamp.locator("svg use:visible").count(), 1);
+      assert(await lamp.locator("svg .tr-" + shade).isVisible());
+      assert((await lamp.locator("figcaption").innerText()).includes(words));
     }
-    await checkStep(2, /hold the shape steady/);
-    assert.equal(await play.getAttribute("aria-label"), "Replay the three steps");
-    await play.click();
+    await page.locator("[data-trace-episode][data-frame]").waitFor({ state: "detached" });
+    await checkRestored();
+    assert(await lamp.locator("svg .tr-finish").isVisible());
+    await start();
     await page.evaluate(() => (document.documentElement.dataset.motion = "paused"));
-    assert(await play.isHidden());
-    assert.equal(await figure.getAttribute("data-playing"), null);
+    assert(await replay.isHidden());
+    await checkRestored();
   }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log("Trace episode passed", width, mode, reducedMotion);
-}
-
-async function checkWithoutScripts(browser) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 1000 }, javaScriptEnabled: false, hasTouch: true });
-  await page.goto(publicRouteUrl("/projects/what-happened-and-why/"), { waitUntil: "domcontentloaded" });
-  const lamp = page.locator(".trace-lamp");
-  const figure = page.locator("[data-trace-episode]");
-  assert(await figure.locator(".trace-episode__timeline").isHidden());
-  assert(await figure.locator(".trace-episode__play").isHidden());
-  for (const [answer, result, question] of [
-    ["I wanted the round shade", "Round and copper", "hold the shape steady"],
-    ["I wanted to keep the green", "Flared and green", "hold the color steady"],
-    ["Skip the question", "Round and green", "asking too often"],
-  ]) {
-    await lamp.getByText(answer, { exact: true }).tap();
-    assert((await lamp.getByRole("status").innerText()).startsWith(result));
-    assert((await figure.locator(".trace-episode__notes").innerText()).includes(question));
-  }
-  await page.close();
-  console.log("Lamp choices and episode notes passed without scripts");
+  console.log("Trace episode passed", width, mode, reducedMotion, { javaScriptEnabled });
 }
 
 (async () => {
-  const browser = await chromium.launch();
-  try {
-    await check(browser, 1440, "noon", "no-preference");
-    await check(browser, 360, "evening", "reduce");
-    await checkWithoutScripts(browser);
-  } finally {
-    await browser.close();
+  for (const engine of [chromium, webkit]) {
+    const browser = await engine.launch();
+    try {
+      if (engine === chromium) {
+        await check(browser, 1440, "noon", "no-preference");
+        await check(browser, 390, "evening", "reduce", false);
+      }
+      await check(browser, 360, "evening", "reduce");
+    } finally {
+      await browser.close();
+    }
   }
 })().catch((error) => {
   console.error(error);
