@@ -147,6 +147,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
+**December 25, PC.** [The wave at the edge of the sand](../artwork/concepts/coastal-home/2026-12-25-surf-work/README.md) took 18% less time to simulate on the full grid and 14% less on the compact grid in an eight-second replay. All four channels matched through a pause and a six-second gap. These clocks cover the beach solver alone. The first walk still needs a separate trace.
+
 **December 25, PC.** [The first reflection](../artwork/concepts/coastal-home/2026-12-25-gate/README.md) waited on a sea lion shader. The full HD repeat used a verified 640 × 360 reflection on every visit. Preparing wildlife programs when the models arrive cut the longest submissions from 521 and 620 ms to 407 and 325 ms. One walk still had a 762 ms gap. Trace the controller and the driver together before changing the room or the wildlife again. Keep the Intel and phone checks open.
 
 **December 24, PC.** Skipping empty compile calls alone gave no clear speed gain. A separate comparison prepared four missing finishes for the moving roof. Median press to settled roof fell from 9.421 s to 6.408 s, including a longer wait before selection. [Counts and timings](../artwork/concepts/coastal-home/2026-12-24-room-views/README.md) keep the two experiments separate. Keep the fades.

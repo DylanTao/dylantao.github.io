@@ -157,6 +157,26 @@ export function waterFresnel(cosine, ior = WATER_IOR) {
   return (s * s + p * p) / 2;
 }
 
+// The surf boundary only reads vertical displacement, always at the same footprint.
+// Keep the order of the wave sum identical to sampleOcean as the wind turns.
+export function createOceanHeightSampler(footprint) {
+  if (fft) return (x, z, seconds, wind) => sampleOcean(x, z, seconds, footprint, wind).displacement[1];
+  const filters = OCEAN_WAVES.map((w) => Math.exp(-0.5 * (w.k * footprint) ** 2));
+  return (x, z, seconds, wind) => {
+    let y = 0;
+    for (let i = 0; i < OCEAN_WAVES.length; i++) {
+      const w = OCEAN_WAVES[i];
+      const turned = wind && w.windSea;
+      const dx = turned ? w.dx * wind.turn[0] + w.dz * wind.turn[1] : w.dx;
+      const dz = turned ? w.dz * wind.turn[0] - w.dx * wind.turn[1] : w.dz;
+      const height = turned ? w.amplitude * wind.scale[i] : w.amplitude;
+      const phase = w.k * (dx * x + dz * z) - w.omega * seconds + w.phase;
+      y += height * filters[i] * Math.sin(phase);
+    }
+    return y;
+  };
+}
+
 // `wind` is an oceanWindState ({ turn, scale }); without it the authored spectrum is sampled.
 export function sampleOcean(x, z, seconds, footprint = 0, wind = null) {
   if (fft) {

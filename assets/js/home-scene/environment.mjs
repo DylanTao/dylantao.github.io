@@ -12,6 +12,7 @@ import { coastalSurfAppearanceGLSL, coastalSurfGLSL, createSurfMaterials, shoreG
 import {
   OCEAN_WAVES,
   bindOceanWind,
+  createOceanHeightSampler,
   oceanFieldGLSL,
   oceanRipplesGLSL,
   sampleOcean,
@@ -155,6 +156,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     surfacedBackground = null,
     submerged = false,
     deepWater = false;
+  const swellHeight = surfaceEnabled ? createOceanHeightSampler(1.1) : null;
   const surf = surfaceEnabled
     ? createCoastalSurf({
         beach,
@@ -164,7 +166,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
         lanes: compact ? 34 : COASTAL_SURF.lanes,
         cells: compact ? 52 : COASTAL_SURF.cells,
         // The offshore boundary is the same onshore swell the open-water material draws.
-        incoming: (x, z, seconds) => sampleOcean(x - SEA_PLANE.center[0], z - SEA_PLANE.center[1], seconds, 1.1, visitorSea).displacement[1],
+        incoming: (x, z, seconds) => swellHeight(x - SEA_PLANE.center[0], z - SEA_PLANE.center[1], seconds, visitorSea),
       })
     : null;
   const surfMaterials = surf ? createSurfMaterials(surf, pools) : null;

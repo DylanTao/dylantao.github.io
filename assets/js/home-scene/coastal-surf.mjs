@@ -64,6 +64,10 @@ export function createCoastalSurf({
   const bounds = { minX: rows[0][0], maxX: rows.at(-1)[0], minS: COASTAL_SURF.offshore, maxS: COASTAL_SURF.inland };
   const ds = (bounds.maxS - bounds.minS) / (cells - 1);
   const dt = Math.min(COASTAL_SURF.step, ds * 0.068);
+  // The time step stays fixed for the grid, including during a catch-up.
+  const wetDecay = Math.exp(-dt / 1.5);
+  const dryDecay = Math.exp(-dt / 3.35);
+  const sandDecay = Math.exp(-dt / 7.8);
   const lines = new Float32Array(lanes);
   const depth = new Float32Array(lanes * cells);
   const discharge = new Float32Array(depth.length);
@@ -117,15 +121,21 @@ export function createCoastalSurf({
         if (j + 1 < cells) interfaceFlux(grades[i], depth[i], speed[j], grades[i + 1], depth[i + 1], speed[j + 1], flux);
         else interfaceFlux(grades[i], depth[i], speed[j], grades[i], depth[i], -speed[j], flux);
         const h = Math.max(0, depth[i] - (dt / ds) * (flux[0] - leftMass));
-        const flow = discharge[i] - (dt / ds) * (flux[1] - leftMomentum);
-        const friction = 1 + (dt * 0.025 * Math.abs(speed[j])) / Math.max(0.025, h) ** 1.35;
         nextHeight[j] = closed[i] ? 0 : h;
-        nextFlow[j] = h > DRY && !closed[i] ? clamp(flow / friction, -4.4 * h, 4.4 * h) : 0;
+        if (h > DRY && !closed[i]) {
+          const flow = discharge[i] - (dt / ds) * (flux[1] - leftMomentum);
+          const friction = 1 + (dt * 0.025 * Math.abs(speed[j])) / Math.max(0.025, h) ** 1.35;
+          nextFlow[j] = clamp(flow / friction, -4.4 * h, 4.4 * h);
+        } else nextFlow[j] = 0;
         leftMass = flux[0];
         leftMomentum = flux[2];
       }
       for (let j = 0; j < cells; j++) {
         const i = offset + j;
+        if (closed[i]) {
+          nextFoam[j] = moisture[i] = 0;
+          continue;
+        }
         const h = nextHeight[j];
         const source = clamp(j - (speed[j] * dt) / ds, 0, cells - 1);
         const a = Math.min(cells - 2, Math.floor(source));
@@ -137,9 +147,8 @@ export function createCoastalSurf({
         const breakStrength = smooth(0.14, 0.86, compression) * smooth(0.035, 0.19, bore) * (1 - smooth(0.72, 1.6, h));
         const washFront = smooth(0.01, 0.055, h) * (1 - smooth(0.075, 0.265, h)) * smooth(0.32, 1.05, speed[j]);
         const bubbles = Math.max(breakStrength, 0.54 * washFront);
-        const life = h > DRY ? 1.5 : 3.35;
-        nextFoam[j] = closed[i] ? 0 : clamp(transported * Math.exp(-dt / life) + dt * 5.2 * bubbles, 0, 1);
-        moisture[i] = closed[i] ? 0 : Math.max(smooth(0.001, 0.035, h), moisture[i] * Math.exp(-dt / 7.8));
+        nextFoam[j] = clamp(transported * (h > DRY ? wetDecay : dryDecay) + dt * 5.2 * bubbles, 0, 1);
+        moisture[i] = Math.max(smooth(0.001, 0.035, h), moisture[i] * sandDecay);
       }
       depth.set(nextHeight, offset);
       discharge.set(nextFlow, offset);

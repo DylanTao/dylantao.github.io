@@ -31,6 +31,7 @@ import {
   OCEAN_WAVES,
   OCEAN_WIND,
   bindOceanWind,
+  createOceanHeightSampler,
   oceanLocalWind,
   oceanRipplesGLSL,
   oceanWindState,
@@ -265,6 +266,21 @@ test("ocean ripples, clifftop plants and room plants bind one wind and read one 
       fromSea = oceanLocalWind(spot[0], spot[2], wind, t - stemLag + OCEAN_WIND.rippleLag) / U;
     close(fromGrass, fromSea, 1e-9, `t ${t}: grass ${fromGrass} vs sea ${fromSea}`);
     close(floraSwayPush(bluff, grass, { wind, seconds: t + 30 / c }), floraSwayPush(spot, grass, { wind, seconds: t }), 1e-12);
+  }
+});
+
+test("surf forcing matches full ocean displacement as the same wind buffer turns and calms", () => {
+  const wind = oceanWindState(0, 0);
+  for (const footprint of [0, 1.1]) {
+    const height = createOceanHeightSampler(footprint);
+    for (let i = 0; i < 60; i++) {
+      const field = i === 0 ? null : oceanWindState((i % 8) * 0.85, Math.sin(i) * 1.2, wind);
+      for (const x of [-36, -4.85, 0, 11, 22.5]) {
+        const z = 6.5 + x / 9;
+        const t = i * 0.33 - 4.5;
+        assert.equal(height(x, z, t, field), sampleOcean(x, z, t, footprint, field).displacement[1]);
+      }
+    }
   }
 });
 

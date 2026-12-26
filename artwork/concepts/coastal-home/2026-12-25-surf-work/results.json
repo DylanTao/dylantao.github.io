@@ -1,0 +1,99 @@
+{
+  "browser": "145.0.7632.6",
+  "results": [
+    {
+      "lanes": 58,
+      "cells": 60,
+      "wordsChecked": 5025120,
+      "timed": [
+        {
+          "version": "before",
+          "warm": 97.7,
+          "eightSeconds": 189.2
+        },
+        {
+          "version": "after",
+          "warm": 80.4,
+          "eightSeconds": 138.1
+        },
+        {
+          "version": "after",
+          "warm": 76.8,
+          "eightSeconds": 141.2
+        },
+        {
+          "version": "before",
+          "warm": 93,
+          "eightSeconds": 165.8
+        },
+        {
+          "version": "after",
+          "warm": 76.6,
+          "eightSeconds": 139.3
+        },
+        {
+          "version": "before",
+          "warm": 94.6,
+          "eightSeconds": 173.9
+        },
+        {
+          "version": "before",
+          "warm": 100.1,
+          "eightSeconds": 167
+        },
+        {
+          "version": "after",
+          "warm": 76.8,
+          "eightSeconds": 140.4
+        }
+      ]
+    },
+    {
+      "lanes": 34,
+      "cells": 52,
+      "wordsChecked": 2552992,
+      "timed": [
+        {
+          "version": "before",
+          "warm": 53,
+          "eightSeconds": 95.2
+        },
+        {
+          "version": "after",
+          "warm": 47.1,
+          "eightSeconds": 88.3
+        },
+        {
+          "version": "after",
+          "warm": 48.7,
+          "eightSeconds": 88.5
+        },
+        {
+          "version": "before",
+          "warm": 55,
+          "eightSeconds": 102
+        },
+        {
+          "version": "after",
+          "warm": 50.1,
+          "eightSeconds": 90.8
+        },
+        {
+          "version": "before",
+          "warm": 54.6,
+          "eightSeconds": 105.9
+        },
+        {
+          "version": "before",
+          "warm": 58.8,
+          "eightSeconds": 108.3
+        },
+        {
+          "version": "after",
+          "warm": 54.4,
+          "eightSeconds": 106.2
+        }
+      ]
+    }
+  ]
+}

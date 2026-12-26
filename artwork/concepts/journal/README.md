@@ -135,6 +135,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [Field notes under the waves](../looks/2026-12-25-drawn-material/README.md)                           | Trace the shallows and carry the colour of the reef through a dive.                                              |
 | Dec 25       | [The edge of the spill](../looks/2026-12-25-spill-cpu/README.md)                                      | Check 5,447 simulation updates before changing the physics.                                                      |
 | Dec 25       | [Light on the shark mug](../looks/2026-12-25-coffee-light/README.md)                                  | Follow the glaze, the liquid and the cost of a moving edge.                                                      |
+| Dec 25       | [The wave at the edge of the sand](../coastal-home/2026-12-25-surf-work/README.md)                    | Follow the same breaking waves over two grids and check the wet sand as they retreat.                            |
 
 ## What to keep from a job, where it goes, how it is named
 
