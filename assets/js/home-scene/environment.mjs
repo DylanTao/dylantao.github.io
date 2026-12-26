@@ -3,8 +3,8 @@ import { createRainSurface, rainSurfaceGLSL } from "./rain-surface.mjs";
 import * as THREE from "../three.module.min.js";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { surfaceNoise } from "./realism.mjs";
-import { createSeaReflection } from "./reflection.mjs?v=sea-mirror-20261225";
-import { createWildlife } from "./wildlife.mjs?v=defer-models-20261224";
+import { createSeaReflection } from "./reflection.mjs?v=coastal-skins-20261225";
+import { createWildlife } from "./wildlife.mjs?v=coastal-skins-20261225";
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
@@ -101,7 +101,10 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   const viewLog = renderer ? createViewLog(renderer) : null;
   const wildlife = createWildlife(root, config, {
     deferModels: deferWildlife,
-    onReady: requestFrame,
+    onReady(neighbours) {
+      requestFrame?.();
+      if (deferWildlife) reflection.prepare(neighbours);
+    },
     surfaceAt: (x, z, seconds, footprint) => sharedWater?.(x, z, seconds, footprint),
     views: viewLog ? () => viewLog.frusta() : null,
   });

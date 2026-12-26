@@ -138,6 +138,21 @@ export function createSeaReflection(renderer, scene, ocean, material) {
     );
   };
   return {
+    // Wildlife streams in after the first room has drawn. Submit its skin programs
+    // on the driver queue before the first look across the water can block on them.
+    prepare(root) {
+      if (!renderer.extensions.has("KHR_parallel_shader_compile")) return;
+      const previous = renderer.getRenderTarget();
+      const tone = renderer.toneMapping;
+      try {
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.setRenderTarget(target);
+        renderer.compile(root, mirror, scene);
+      } finally {
+        renderer.setRenderTarget(previous);
+        renderer.toneMapping = tone;
+      }
+    },
     invalidate() {
       transmissiveAge = Infinity;
       generation++;
