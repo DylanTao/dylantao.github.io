@@ -15,7 +15,7 @@
 // desk opens (view 1).
 
 import { CUP, FORM, coffeeLevel, createCoffee, follow, stepCoffee, surfaceCentre, wallRadius } from "./mug-physics.mjs";
-import { FILM, createSpill } from "./spill.mjs?v=edge-20261225";
+import { FILM, createSpill } from "./spill.mjs?v=landing-20261225";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1896,9 +1896,10 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       cell,
       seed: pourSeed(),
       maxDrops: cells < 15000 ? 8 : 14,
+      slips: desk?.slips,
+      walls: desk?.walls,
       edges: { front: desk?.front != null && desk.front < canvasFront, left: desk?.left > canvasLeft, right: desk?.right < canvasRight },
     });
-    if (desk) spill.setDesk(desk);
     written = coverage = null;
     spillData = new Uint8Array(spill.nx * spill.nz * 4);
     spillTexture = new THREE.DataTexture(spillData, spill.nx, spill.nz, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -1980,10 +1981,10 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       j1 = box.i1 < 0 ? -1 : Math.min(nz - 1, box.j1 + m);
     coverFilm(box, nx, nz);
     const now = [i0, i1, j0, j1];
-    // The first time, everything (a spill settled at once, without motion, may already have dried and
-    // left only a stain on the paper, which no box holds).
-    if (!written || still) [i0, i1, j0, j1] = [0, nx - 1, 0, nz - 1];
-    else {
+    // A new texture starts clear. The first moving drop needs only its footprint and blur halo.
+    // Still mode may already have dried to a paper stain, which the active box no longer holds.
+    if (still || (!written && i1 < 0)) [i0, i1, j0, j1] = [0, nx - 1, 0, nz - 1];
+    else if (written) {
       i0 = Math.min(i0, written[0]);
       i1 = Math.max(i1, written[1]);
       j0 = Math.min(j0, written[2]);
