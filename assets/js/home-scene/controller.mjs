@@ -85,7 +85,7 @@ import { SEA_LEVEL } from "./sea-optics.mjs";
 import { createCurtainRig } from "./curtain-rig.mjs?v=chalk-air-20261225";
 import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=shared-cloth-20261225";
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=ambience-20261102";
-import { createSteamDensity } from "./steam-density.mjs?v=chalk-air-20261225";
+import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";

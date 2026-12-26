@@ -64,8 +64,16 @@ export function createSteamDensity({
     advectedDensity = new Float32Array(count),
     advectedTemperature = new Float32Array(count),
     velocity = Array.from({ length: 3 }, () => new Float32Array(count)),
-    emitter = new Float32Array(count),
-    boundaryLoss = new Float32Array(count),
+    // These three coefficients depend on the grid and fixed step, never on
+    // live wind, warmth or occupancy. Keep the original f32 source and loss
+    // rounding before the exponential, then retain the full result.
+    injection = new Float64Array(count),
+    // Only three wall exposures (interior, near wall, wall) at each
+    // height. The largest grid needs 120 entries, so each cell can
+    // point to both decay factors with one byte.
+    decayIndex = new Uint8Array(count),
+    densityDecay = new Float64Array(ny * 3),
+    heatDecay = new Float64Array(ny * 3),
     coordinates = grid.map((n, axis) => Float64Array.from({ length: n }, (_, i) => min[axis] + (i + 0.5) * cell[axis])),
     // Six analytic modes use separability of sin(k.x+phase): only O(6N)
     // transcendental evaluations per axis, rather than six sin() per voxel.
@@ -118,6 +126,14 @@ export function createSteamDensity({
         modeAxes[mode][axis].sin[i] = Math.sin(angle);
         modeAxes[mode][axis].cos[i] = Math.cos(angle);
       }
+  for (let j = 0; j < ny; j++) {
+    const top = smooth((j / (ny - 1) - 0.62) / 0.38);
+    for (let wall = 0; wall < 3; wall++) {
+      const loss = Math.fround(escape * Math.max(wall / 2, top));
+      densityDecay[j * 3 + wall] = Math.exp(-(dissipation + loss) * step);
+      heatDecay[j * 3 + wall] = Math.exp(-(cooling + loss) * step);
+    }
+  }
   for (let k = 0; k < nz; k++)
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++) {
@@ -132,14 +148,20 @@ export function createSteamDensity({
           // A fixed, bounded wet-surface variation enters as SOURCE, not a
           // scrolling/noise opacity texture. The evolving volume is advected.
           patch = 0.73 + 0.27 * Math.cos((x - center[0]) * 8.1) * Math.cos((z - center[1]) * 6.3),
-          side = Math.max(1 - i / 2, 1 - (nx - 1 - i) / 2, 1 - k / 2, 1 - (nz - 1 - k) / 2, 0),
-          top = smooth((j / (ny - 1) - 0.62) / 0.38);
-        emitter[p] = edge * sourceHeight * patch;
-        boundaryLoss[p] = escape * Math.max(side, top);
+          wall = Math.max(0, 2 - Math.min(i, nx - 1 - i, k, nz - 1 - k)),
+          source = Math.fround(edge * sourceHeight * patch);
+        injection[p] = 1 - Math.exp(-sourceRate * source * step);
+        decayIndex[p] = j * 3 + wall;
       }
 
-  function sample(array, x, y, z, outsideZero = true) {
-    if (outsideZero && (x < min[0] || x > max[0] || y < min[1] || y > max[1] || z < min[2] || z > max[2])) return 0;
+  // All three components of the wind share a midpoint. Both scalars
+  // share its departure point. Locate each cell once and interpolate in
+  // the same order, without rounding the intermediate values to f32.
+  // The result is scratch space. Consume all components before the next sample.
+  const scalars = [state.density, state.temperature],
+    sampleValues = new Float64Array(3);
+  function sample(fields, x, y, z, outsideZero = true) {
+    if (outsideZero && (x < min[0] || x > max[0] || y < min[1] || y > max[1] || z < min[2] || z > max[2])) return sampleValues.fill(0);
     const gx = Math.max(0, Math.min(nx - 1, (x - min[0]) / cell[0] - 0.5)),
       gy = Math.max(0, Math.min(ny - 1, (y - min[1]) / cell[1] - 0.5)),
       gz = Math.max(0, Math.min(nz - 1, (z - min[2]) / cell[2] - 0.5)),
@@ -152,11 +174,19 @@ export function createSteamDensity({
       fx = gx - i,
       fy = gy - j,
       fz = gz - k,
-      a = lerp(array[index(i, j, k)], array[index(hi, j, k)], fx),
-      b = lerp(array[index(i, hj, k)], array[index(hi, hj, k)], fx),
-      c = lerp(array[index(i, j, hk)], array[index(hi, j, hk)], fx),
-      d = lerp(array[index(i, hj, hk)], array[index(hi, hj, hk)], fx);
-    return lerp(lerp(a, b, fy), lerp(c, d, fy), fz);
+      p = index(i, j, k),
+      dx = hi - i,
+      dy = (hj - j) * nx,
+      dz = (hk - k) * nx * ny;
+    for (let channel = 0; channel < fields.length; channel++) {
+      const field = fields[channel],
+        a = lerp(field[p], field[p + dx], fx),
+        b = lerp(field[p + dy], field[p + dy + dx], fx),
+        c = lerp(field[p + dz], field[p + dz + dx], fx),
+        d = lerp(field[p + dz + dy], field[p + dz + dy + dx], fx);
+      sampleValues[channel] = lerp(lerp(a, b, fy), lerp(c, d, fy), fz);
+    }
+    return sampleValues;
   }
 
   // In the drawn house only the height carried by the warm air changes.
@@ -204,25 +234,30 @@ export function createSteamDensity({
             mx = x - velocity[0][p] * step * 0.5,
             my = y - velocity[1][p] * step * 0.5,
             mz = z - velocity[2][p] * step * 0.5,
-            bx = x - sample(velocity[0], mx, my, mz, false) * step,
-            by = y - sample(velocity[1], mx, my, mz, false) * step,
-            bz = z - sample(velocity[2], mx, my, mz, false) * step;
-          advectedDensity[p] = sample(state.density, bx, by, bz);
-          advectedTemperature[p] = sample(state.temperature, bx, by, bz);
+            midpoint = sample(velocity, mx, my, mz, false),
+            bx = x - midpoint[0] * step,
+            by = y - midpoint[1] * step,
+            bz = z - midpoint[2] * step,
+            transported = sample(scalars, bx, by, bz);
+          advectedDensity[p] = transported[0];
+          advectedTemperature[p] = transported[1];
         }
-    const neighbor = (array, i, j, k) => (i < 0 || i >= nx || j < 0 || j >= ny || k < 0 || k >= nz ? 0 : array[index(i, j, k)]),
+    // Adjacent cells are one element, row or plane apart. Test only
+    // the boundary on that axis. Air outside still carries zero.
+    const plane = nx * ny,
       diffuse = (array, p, i, j, k) =>
         array[p] * (1 - weightSum) +
-        weights[0] * (neighbor(array, i - 1, j, k) + neighbor(array, i + 1, j, k)) +
-        weights[1] * (neighbor(array, i, j - 1, k) + neighbor(array, i, j + 1, k)) +
-        weights[2] * (neighbor(array, i, j, k - 1) + neighbor(array, i, j, k + 1));
+        weights[0] * ((i ? array[p - 1] : 0) + (i + 1 < nx ? array[p + 1] : 0)) +
+        weights[1] * ((j ? array[p - nx] : 0) + (j + 1 < ny ? array[p + nx] : 0)) +
+        weights[2] * ((k ? array[p - plane] : 0) + (k + 1 < nz ? array[p + plane] : 0));
     for (let k = 0; k < nz; k++)
       for (let j = 0; j < ny; j++)
         for (let i = 0; i < nx; i++) {
           const p = index(i, j, k),
-            source = sourceEnabled ? 1 - Math.exp(-sourceRate * emitter[p] * step) : 0,
-            rho = diffuse(advectedDensity, p, i, j, k) * Math.exp(-(dissipation + boundaryLoss[p]) * step),
-            heat = diffuse(advectedTemperature, p, i, j, k) * Math.exp(-(cooling + boundaryLoss[p]) * step);
+            decay = decayIndex[p],
+            source = sourceEnabled ? injection[p] : 0,
+            rho = diffuse(advectedDensity, p, i, j, k) * densityDecay[decay],
+            heat = diffuse(advectedTemperature, p, i, j, k) * heatDecay[decay];
           state.density[p] = Math.max(0, Math.min(maximumDensity, rho + (maximumDensity - rho) * source));
           state.temperature[p] = Math.max(0, Math.min(sourceTemperature, heat + (sourceTemperature - heat) * source));
         }
@@ -312,7 +347,8 @@ export function createSteamDensity({
     },
     writeAtlas,
     sample(point) {
-      return { density: sample(state.density, ...point), temperature: sample(state.temperature, ...point) };
+      const values = sample(scalars, ...point);
+      return { density: values[0], temperature: values[1] };
     },
     evidence() {
       let total = 0,
@@ -362,7 +398,16 @@ export function createSteamDensity({
         maximumSpeed,
         diffusionWeight: weightSum,
         storageBytes:
-          9 * count * 4 + (modeAxes.length * 2 + 1) * grid.reduce((a, b) => a + b, 0) * 8 + phaseSin.byteLength + phaseCos.byteLength + atlas.length,
+          7 * count * 4 +
+          injection.byteLength +
+          decayIndex.byteLength +
+          densityDecay.byteLength +
+          heatDecay.byteLength +
+          (modeAxes.length * 2 + 1) * grid.reduce((a, b) => a + b, 0) * 8 +
+          phaseSin.byteLength +
+          phaseCos.byteLength +
+          atlas.length +
+          sampleValues.byteLength,
         conservedMass: false,
         ownedFrameLoops: 0,
       };

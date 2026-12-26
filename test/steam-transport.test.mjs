@@ -62,6 +62,47 @@ test("constant prescribed velocity translates a concentration pulse at the expec
   assert.equal(after.conservedMass, false);
 });
 
+test("a single sample reads both channels on an asymmetric grid without leaking the last cell", () => {
+  const field = createSteamDensity({ ...passive, grid: [4, 8, 16] });
+  for (let k = 0; k < 16; k++)
+    for (let j = 0; j < 8; j++)
+      for (let i = 0; i < 4; i++) {
+        const p = (k * 8 + j) * 4 + i;
+        field.state.density[p] = (i + 2 * j + 3 * k) / 64;
+        field.state.temperature[p] = 2 * i + j / 2 + k / 4;
+      }
+  // Interpolate the two different linear fields at grid coordinates (1.25, 3.5, 8.75).
+  const inside = field.sample([-0.125, 1, 0.15625]);
+  assert.deepEqual(inside, { density: 34.5 / 64, temperature: 6.4375 });
+  assert.deepEqual(field.sample([1, 2, 1]), { density: 62 / 64, temperature: 13.25 });
+  assert.deepEqual(field.sample([1.01, 2, 1]), { density: 0, temperature: 0 });
+  assert.deepEqual(field.sample([-0.125, 1, 0.15625]), inside);
+});
+
+test("a uniform bath loses heat and density at the correct open faces through all 40 layers", () => {
+  const grid = [5, 40, 7],
+    [nx, ny, nz] = grid,
+    step = 1 / 30,
+    field = createSteamDensity({ ...passive, grid, diffusion: 0.004, cooling: 0.27, dissipation: 0.41, escape: 2.6, step });
+  field.state.density.fill(0.5);
+  field.state.temperature.fill(8);
+  field.advance(step, { sourceEnabled: false });
+  for (let k = 0; k < nz; k++)
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        const p = (k * ny + j) * nx + i,
+          t = Math.min(1, Math.max(0, (j / (ny - 1) - 0.62) / 0.38)),
+          side = Math.max(1 - i / 2, 1 - (nx - 1 - i) / 2, 1 - k / 2, 1 - (nz - 1 - k) / 2, 0),
+          loss = Math.fround(2.6 * Math.max(side, t * t * (3 - 2 * t))),
+          retained = [i, j, k].reduce((amount, x, axis) => {
+            if (x > 0 && x < grid[axis] - 1) return amount;
+            return amount - (0.004 * step) / field.domain.cell[axis] ** 2;
+          }, 1);
+        assert.equal(field.state.density[p], Math.fround(0.5 * retained * Math.exp(-(0.41 + loss) * step)));
+        assert.equal(field.state.temperature[p], Math.fround(8 * retained * Math.exp(-(0.27 + loss) * step)));
+      }
+});
+
 test("positive scalar diffusion spreads a pulse while cooling and dissipation reduce its peak", () => {
   const field = createSteamDensity({ ...passive, diffusion: 0.004, cooling: 0.3, dissipation: 0.4 });
   gaussian(field, [0, 1, 0], 0.1, 10);

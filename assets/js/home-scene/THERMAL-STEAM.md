@@ -122,16 +122,22 @@ fixed tick of remainder. `field.revision` makes skipped uploads constant-time.
 RGBA8 density/temperature tiles require ordinary byte-texture bilinear filtering
 in XY and explicit interpolation between two Z slices. They do not require
 floating-point linear filtering. Quantization error is at most 0.5/255 of the
-configured scalar range at grid centers. The 18³ field occupies about 242 KB
-including CPU scratch and a 90×72 atlas; the 24³ alternative about 563 KB with
+configured scalar range at grid centers. The 18³ field occupies about 248 KB
+including CPU scratch and a 90×72 atlas; the 24³ alternative about 578 KB with
 a 120×120 atlas. There are six density texture taps per ray step, up to two
 segment draws plus Three's background recapture. Depth-pass cost and rendered
 GPU behavior require native scene acceptance by the coordinator.
 
-One local Node measurement under concurrent CPU test load found median/p95
-ticks of 2.83/4.07 ms for 18³ and 7.61/9.87 ms for 24³. Six-second prewarm totals
-were 608/1786 ms respectively, spread across caller-owned slices in production.
-These measurements are CPU evidence rather than browser frame-time promises.
+The midpoint samples three velocity channels on one interpolation stencil.
+The departure point uses a second stencil for both scalars. Injection is fixed
+per cell. Each height has three wall exposures, so one byte per cell selects
+both decay factors. These factors preserve the previous Float32 rounding of
+the source and boundary loss. Wind, temperature and visitor motion stay live.
+
+In [eight paired Node replays](../../../artwork/concepts/coastal-home/2026-12-26-first-picture/README.md),
+the 18³ median fell from 2.30 to 1.50 ms per step and from 411 to 268 ms for
+all 180 prewarm ticks together. The browser yields between ticks. Its full
+room opening time varied independently of this CPU measurement.
 
 `node --test test/steam-transport.test.mjs` checks empty/passive controls,
 translation speed, thermal rise, positive diffusion/cooling, source escape,
