@@ -99,7 +99,7 @@
 
 .roadmap-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
   gap: 0.25rem;
   margin: var(--md-lite-space-7) 0 var(--md-lite-space-3);
   padding: 0.3rem;
@@ -242,6 +242,18 @@
 }
 
 .roadmap-filter-scope {
+  &:has(#roadmap-show-remaining:checked) {
+    .roadmap-row:not([data-remaining]),
+    .roadmap-list:not(:has(.roadmap-row[data-remaining])) {
+      display: none;
+    }
+
+    .roadmap-row:nth-child(1 of [data-remaining]) {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+
   @each $status in (doing, waiting, open, done, backlog, noted, parked) {
     &:has(#roadmap-show-#{$status}:checked) {
       .roadmap-row:not([data-status="#{$status}"]),
@@ -273,16 +285,27 @@
   }
 }
 
+@media (max-width: 899.98px) {
+  .roadmap-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--md-lite-space-5);
+  }
+
+  .roadmap-tile:has(#roadmap-show-remaining) {
+    grid-column: 1 / -1;
+
+    label {
+      flex-direction: row;
+      gap: 0.5rem;
+    }
+  }
+}
+
 @media (max-width: 767.98px) {
   .roadmap-hero,
   .roadmap-list {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--md-lite-space-4);
-  }
-
-  .roadmap-tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--md-lite-space-5);
   }
 
   .roadmap-now-card {

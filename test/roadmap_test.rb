@@ -154,6 +154,17 @@ class RoadmapTest < Minitest::Test
     end
   end
 
+  def test_references_link_only_explicit_pairs_with_known_targets
+    entry = lambda do |state|
+      Roadmap.parse(FIXTURE.sub("Not started", state), titles: { "L3" => "A third look" })["lists"].first["items"][2]
+    end
+    assert_equal({ "id" => "L6", "anchor" => "l6-a-fire-that-burns", "name" => "A fire that burns", "note" => " (details pending)" },
+                 entry.call("In progress, with L6 (details pending)")["related"])
+    assert_equal "L6", entry.call("In progress with L6").dig("related", "id")
+    assert_nil entry.call("In progress with L9")["related"]
+    assert_nil entry.call("Not started (was: takeover L6)")["related"]
+  end
+
   def test_fenced_code_is_not_read_as_the_list
     refute(parsed["lists"].any? { |list| list["items"].any? { |item| item["id"] == "L9" } })
     refute(parsed["lists"].any? { |list| list["title"] == "Not a heading" })
@@ -188,6 +199,8 @@ class RoadmapTest < Minitest::Test
     assert_equal 2, totals["all"]["doing"]
     assert_equal 3, totals["all"]["open"]
     assert_equal 1, totals["all"]["backlog"]
+    assert_equal 7, parsed["filters"]["remaining"]
+    assert_equal %w[L2 L3 L4 Y2 Y3 Y4 Y5], parsed["groups"].flat_map { |g| g["items"] }.filter_map { |i| i["id"] if i["remaining"] }
     assert_equal 11, parsed["filters"]["all"]
     assert_equal 11, parsed["groups"].sum { |g| g["items"].length }
     assert_equal 1, totals["questions"]
@@ -209,7 +222,7 @@ class RoadmapTest < Minitest::Test
     assert_empty (1..47).map { |n| "F#{n}" } - ids
     items.select { |item| item["status"] == "backlog" }.each { |item| refute_empty item["detail"] }
     assert_equal ids.size, roadmap["filters"]["all"]
-    assert_equal items.map { |item| item["status"] }.tally, roadmap["filters"].except("all")
+    assert_equal items.map { |item| item["status"] }.tally, roadmap["filters"].except("all", "remaining")
     assert_operator roadmap["lists"].length, :>=, 5
     refute_empty roadmap["streams"]
     # Since December 11 the models decide small questions themselves, so the list may hold none for him.

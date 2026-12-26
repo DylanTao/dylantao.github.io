@@ -80,14 +80,32 @@
             </div>
             <ul class="roadmap-rows">
               {% for item in list.items %}
-                <li class="roadmap-row" data-status="{{ item.status }}">
+                <li
+                  class="roadmap-row"
+                  data-status="{{ item.status }}"
+                  {% if item.remaining %}
+                    data-remaining
+                  {% endif %}
+                >
                   <span class="roadmap-id">{{ item.id }}</span>
                   <span class="roadmap-row-name">{{ item.name | default: item.title | escape }}</span>
                   <span class="roadmap-chip">
                     <span class="roadmap-unit" data-status="{{ item.status }}" aria-hidden="true"></span>
                     {{ item.label }}
                   </span>
-                  {% if item.detail -%}
+                  {% if item.related -%}
+                    <span class="roadmap-row-detail">
+                      With
+                      <a
+                        href="{{ source }}#{{ item.related.anchor }}"
+                        title="{{ item.related.name | escape }}"
+                        aria-label="{{ item.related.id }} {{ item.related.name | escape }}"
+                      >
+                        {{- item.related.id -}}
+                      </a>
+                      {{- item.related.note | escape }}
+                    </span>
+                  {% elsif item.detail -%}
                     <span class="roadmap-row-detail">{{ item.detail | escape }}</span>
                   {%- endif %}
                 </li>

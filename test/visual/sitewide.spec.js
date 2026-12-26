@@ -1077,7 +1077,10 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     await expect(options.first()).toBeChecked();
     expect(statuses).toContain("done");
     expect(statuses.at(-1)).toBe("all");
-    const total = await rows.count();
+    const allStates = await rows.evaluateAll((nodes) => nodes.map((node) => node.dataset.status));
+    const remaining = allStates.filter((status) => ["doing", "open", "waiting", "backlog"].includes(status));
+    if (remaining.length) expect(statuses[0]).toBe("remaining");
+    const total = allStates.length;
     let sum = 0;
     for (const [index, status] of statuses.entries()) {
       const button = page.locator(`label[for="roadmap-show-${status}"]`);
@@ -1093,6 +1096,8 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       if (status === "all") {
         expect(visible.length).toBe(total);
         expect(sum).toBe(total);
+      } else if (status === "remaining") {
+        expect(visible).toEqual(remaining);
       } else {
         expect([...new Set(visible)]).toEqual([status]);
         sum += visible.length;

@@ -62,6 +62,8 @@ module SiruiSite
       "done" => "Done",
     }.freeze
     STATUSES = STATUS_LABELS.keys.freeze
+    # Parked work and notes without a clear state stay available under their own filters.
+    REMAINING = %w[doing open waiting backlog].freeze
     # The same states inside a count: "9 done · 4 in progress · 1 for Sirui".
     COUNT_WORDS = STATUS_LABELS.to_h { |status, label| [status, status == "waiting" ? label.sub(/\AFor/, "for") : label.downcase] }.freeze
 
@@ -241,14 +243,29 @@ module SiruiSite
       result["lists"].reject! { |list| list["items"].empty? }
       # One filter and one denominator for the original lists, audit findings and ladder.
       result["groups"] = result["lists"] + Array(result.dig("ladder", "rungs"))
+      by_id = result["groups"].flat_map { |group| group["items"] }.to_h { |item| [item["id"], item] }
       result["groups"].each do |group|
+        group["items"].each do |item|
+          item["remaining"] = REMAINING.include?(item["status"])
+          # Only explicit pairs refer to another task. IDs in older takeover notes can mean something else.
+          pair = item["detail"]&.match(/\A(?:In progress|Done),? with (\S+)(.*)\z/i)
+          next unless pair && (other = by_id[pair[1]]) && other["anchor"]
+
+          item["related"] = {
+            "id" => other["id"], "anchor" => other["anchor"],
+            "name" => other["name"] || other["title"], "note" => pair[2],
+          }
+        end
         group["counts"] = counts(group["items"].map { |item| item["status"] })
         group["heading"] = titles.dig("groups", group["anchor"]) || group["title"] || "Rung #{group['number']} · #{group['name'].capitalize}"
       end
       result["totals"] = totals(result)
-      result["filters"] = result["totals"]["all"].reject { |_, count| count.zero? }
+      states = result["totals"]["all"]
+      remaining = states.values_at(*REMAINING).sum
+      result["filters"] = { "remaining" => remaining }.merge(states).reject { |_, count| count.zero? }
       result["filters"]["all"] = result["totals"]["all"].values.sum
       result["labels"] = STATUS_LABELS.dup
+      result["labels"]["remaining"] = "Remaining"
       result["labels"]["all"] = "All"
       result["count_words"] = COUNT_WORDS.dup
       result
