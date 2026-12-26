@@ -469,34 +469,24 @@ html[data-motion="paused"] {
   }
 }
 
-/* Paper sections follow the CV's left margin. Leave room for a focus ring
-   on either side and at least 1rem between the guide and the paper. */
+/* Center the visible labels and dashes in the left margin, even on wide displays.
+   The fixed containing block excludes a classic scrollbar, unlike 100vw. */
 .paper-story > .chapter-rail[data-mode="margin"] {
-  --rail-row: 2.5rem;
-  // The fixed containing block excludes a classic scrollbar; 100vw includes it.
+  --rail-row: 2.75rem;
+  --rail-mark: 0.625rem;
+  --rail-mark-current: clamp(1rem, 6vw - 3.8rem, 1.6rem);
   --paper-margin: calc((100% - var(--reading-wide)) / 2);
 
-  top: 6.25rem;
   right: auto;
-  left: max(0.75rem, var(--paper-margin) - 9.5rem);
-  width: min(8rem, var(--paper-margin) - 1.75rem);
-  max-height: calc(100dvh - 7.25rem);
+  left: calc(var(--paper-margin) / 2);
+  width: max-content;
+  max-width: calc(var(--paper-margin) - 1.5rem);
   padding: 0.25rem;
   border: 0;
   border-image: none;
   background: transparent;
   clip-path: none;
-  transform: none;
-}
-
-.paper-story > .chapter-rail[data-mode="margin"]::before {
-  content: "Sections";
-  display: block;
-  margin: 0 0 0.65rem 0.875rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  transform: translate(-50%, -50%);
 }
 
 /* A single marker moves between equal-height rows, including when labels wrap.
@@ -510,20 +500,19 @@ html[data-motion="paused"] {
   content: "";
   position: absolute;
   top: 0;
-  left: 0.15625rem;
-  width: 0.1875rem;
+  left: 0;
+  width: var(--rail-mark-current);
   height: calc(100% / var(--chapter-count));
-  border-radius: 1rem;
-  background: var(--global-theme-color);
-  transform: translateY(calc(100% * var(--chapter-current, 0))) scaleY(0.55);
+  background: linear-gradient(var(--global-theme-color) 0 0) left center / 100% 3px no-repeat;
+  transform: translateY(calc(100% * var(--chapter-current, 0)));
   transition: transform var(--motion-standard);
   pointer-events: none;
 }
 
 .paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link {
-  grid-template-columns: 0.5rem minmax(0, 1fr);
+  grid-template-columns: var(--rail-mark-current) minmax(0, 1fr);
   justify-items: start;
-  column-gap: 0.375rem;
+  column-gap: 0.5rem;
   height: 100%;
   padding: 0;
 }
@@ -536,15 +525,11 @@ html[data-motion="paused"] {
 
 .paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-item .chapter-rail-mark {
   grid-area: 1 / 1;
-  justify-self: center;
-  width: 1px;
-  height: 100%;
-  border-radius: 0;
-  background: var(--paper-line);
 }
 
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-item[data-state="read"] .chapter-rail-mark {
-  background: color-mix(in srgb, var(--global-theme-color) 50%, transparent);
+.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link:hover .chapter-rail-mark,
+.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link:focus-visible .chapter-rail-mark {
+  width: var(--rail-mark-current);
 }
 
 #main .paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link[aria-current="location"] .chapter-rail-label {

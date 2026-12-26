@@ -41,31 +41,33 @@
       {% endif %}
       <span class="paper-tour__guide" aria-hidden="true" hidden></span>
     </div>
-    <figcaption>
-      <ol>
-        {% if paper.slug == 'designweaver' %}
-          <li data-region="0 21"><strong>Start with a brief</strong>DesignWeaver reads the brief and suggests dimensions to explore.</li>
-          <li data-region="21 38.5"><strong>Build a prompt</strong>Pick tags for details like materials or color. Edit the words in place.</li>
-          <li data-region="59.5 40.5">
-            <strong>Borrow a detail</strong>Choose one of three images. Turn details you like into tags for another round.
-          </li>
-        {% else %}
-          <li data-region="0 34.5">
-            <strong>Notice a pattern</strong>Three quick undos in a CAD tool could mean the part looks wrong or behaves wrong.
-          </li>
-          <li data-region="34.5 33.3">
-            <strong>Offer a repair</strong>Let the designer steer the next edit toward appearance or physics, or skip the question.
-          </li>
-          <li data-region="67.8 32.2">
-            <strong>Keep the context</strong>The answer could help a team spot a missing control or teach a model what to preserve.
-          </li>
-        {% endif %}
-      </ol>
-    </figcaption>
     <div class="paper-tour__tools">
       <button type="button" data-tour-play hidden>Play steps</button>
       <a href="{{ page.og_image | remove_first: site.url | relative_url }}">Open original figure ↗</a>
     </div>
+    <figcaption>
+      <ol>
+        {% if paper.slug == 'designweaver' %}
+          <li data-region="0 21">
+            <strong>Start with a brief</strong>What should a dining chair look like? DesignWeaver suggests features to explore.
+          </li>
+          <li data-region="21 38.5"><strong>Build a prompt</strong>Pick tags for the seat, frame or color. Edit the resulting sentence in place.</li>
+          <li data-region="59.5 40.5">
+            <strong>Borrow a detail</strong>See a backrest you like? Ask for tags from that image and use them in the next prompt.
+          </li>
+        {% else %}
+          <li data-region="0 34.5">
+            <strong>Notice three undos</strong>The log tells us the designer kept going back. What were they trying to fix?
+          </li>
+          <li data-region="34.5 33.3">
+            <strong>Ask while it helps</strong>Did the part move the wrong way or look wrong? The answer can guide the next edit.
+          </li>
+          <li data-region="67.8 32.2">
+            <strong>Keep the answer with the edit</strong>A team could use that example to decide which control to improve.
+          </li>
+        {% endif %}
+      </ol>
+    </figcaption>
   </figure>
 </header>
 <script type="module" src="{{ '/assets/js/paper-story.mjs' | relative_url | bust_file_cache }}"></script>

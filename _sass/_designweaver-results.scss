@@ -215,9 +215,18 @@
     tbody th {
       vertical-align: middle;
     }
-    tbody tr:last-child > * {
-      font-weight: 700;
+    th:first-child {
+      width: 40%;
     }
+    td:last-child {
+      font-weight: 600;
+    }
+  }
+  .dw-results__key {
+    margin-block: 0.85rem 0;
+    color: var(--global-text-color-light);
+    font-size: var(--type-compact);
+    line-height: 1.5;
   }
   figcaption {
     margin: 0.65rem 0 0;
@@ -278,7 +287,7 @@
         overflow-wrap: anywhere;
       }
       th:first-child {
-        width: 31%;
+        width: 34%;
       }
       td {
         font-size: 1rem;

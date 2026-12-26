@@ -39,8 +39,8 @@ doi: "10.1145/3706598.3714211"
 
 <h2 id="when-to-cite-heading" data-chapter-title="Prompt"><span id="dw-scaffold-title">From pointing to prompting</span></h2>
 <div class="paper-pair">
-  <p>In our study with 12 experienced product designers, we asked how they worked with clients. When a client struggled to describe an idea, the two could look at references together and point to a detail worth keeping.</p>
-  <p>We built that exchange into DesignWeaver. Each row below is a <em>dimension</em> of the design. Try adding a bamboo seat or swapping lavender for terracotta. Watch which words and parts of the sketch change.</p>
+  <p>We asked 12 experienced product designers how they worked with clients. When the words were hard to find, they could lay out a few images. A client could point to the back of one chair and the seat of another.</p>
+  <p>How could someone working alone do that in a prompt box? We gave each aspect of the design a row of its own. We call that row a <em>dimension</em>. Try changing the color to terracotta while keeping the rest of the chair the same.</p>
 </div>
 
 {% assign scaffold = site.data.designweaver_scaffold %}
@@ -87,8 +87,8 @@ doi: "10.1145/3706598.3714211"
 
 <h2 id="how-it-works" data-chapter-title="Process">How one image changes the next</h2>
 <div class="paper-pair">
-  <p>A moodboard can suggest the first set of tags. The designer can rename a tag, add one or type directly into the prompt. GPT-4o drafts the description and DALL·E 3 renders three alternatives.</p>
-  <p id="implementation-details">Suppose you like the backrest in just one of them. Use the info button on that image. GPT-4o-mini suggests new tags from what it sees. Keep the backrest in your prompt and try a different material.</p>
+  <p>Suppose the second chair has just the curve you wanted. In DesignWeaver, the info button on that image suggests names for details in it. Pick the one that describes the curve and it becomes a tag you can reuse with a different material.</p>
+  <p id="implementation-details">In the study system, GPT-4o wrote a prompt from the selected tags and DALL·E 3 rendered three alternatives. GPT-4o-mini read an image back into tags. At any point, the designer could rename a tag or type directly into the prompt.</p>
 </div>
 <div class="paper-interface">
   {% include figure.liquid loading="lazy" path="assets/img/project_pics/designweaver/tool_design_all_features.jpg" width="10740" height="9142" sizes="(min-width: 1080px) 1024px, 95vw" title="DesignWeaver interface" alt="Design brief at left, editable prompt and tag palette in the middle, generated chairs and saved favorites at right" class="img-fluid rounded" %}
@@ -99,8 +99,17 @@ doi: "10.1145/3706598.3714211"
   <a href="{{ '/design-lab/case-comparison/' | relative_url }}">Compare the two interfaces</a>
 </div>
 
-<h2 id="contributions-heading" data-chapter-title="Study"><span id="results">What changed in the prompts?</span></h2>
-<p>We asked 52 novices to design a chair. One group typed prompts into a text box. The other used DesignWeaver. Did the tags help people find more words for what they wanted?</p>
+<h2 id="contributions-heading" data-chapter-title="Study">When did people reach for the keyboard?</h2>
+<p>We asked 52 novices to design a dining chair. Of those, 25 worked in a text box and 27 used DesignWeaver. All 27 started with a prompt generated from tags. What happened when they wanted something more specific?</p>
+
+{% include figures/designweaver-edits.liquid %}
+
+<div class="paper-pair">
+  <p><strong>People mixed strategies.</strong> Twelve of the 27 edited the prompt by hand. Six asked for tags from an image. Ten switched between strategies, as P24 did. The same person could count in more than one group.</p>
+  <p><strong>More choices had a cost.</strong> <a href="https://arxiv.org/html/2502.09867v1#S6.SS3.SSS3">Five of the 27</a> described getting confused when they selected too many tags. As the prompt grows, how could the tool help someone decide which words are still worth keeping?</p>
+</div>
+
+<h3 class="paper-gallery-title" id="results">What changed in the prompts?</h3>
 
 {% include figures/designweaver-words.liquid %}
 
@@ -109,15 +118,16 @@ doi: "10.1145/3706598.3714211"
 
 <section class="paper-compare" aria-label="Interpreting the results">
   <div>
-    <h3>More variety</h3>
-    <p>Across the study, chairs made with DesignWeaver looked less alike. You can see that in the lower image similarity score. Experts rated the designs as more novel.</p>
+    <h3>Similar prompts, more varied chairs</h3>
+    <p>Across rounds, the prompts in DesignWeaver were closer in meaning to one another, yet the images varied more. Experts also rated the designs as more novel. We can’t tell from this comparison whether adding words alone would have the same effect.</p>
   </div>
   <div id="boundaries-heading">
     <h3 id="conclusion">Closer to the brief?</h3>
-    <p>P42 asked for “no legs.” The chair has four. Overall, we found no significant difference in how well designs met the brief, how closely images matched expectations or how satisfied participants were.</p>
+    <p>Look at P42’s chair, the first in the DesignWeaver row. The prompt specifies “no legs.” The chair has four. Overall, we found no significant difference in how well designs met the brief, how closely images matched expectations or how satisfied participants were.</p>
   </div>
 </section>
 <div class="paper-figures">
+  <a href="https://arxiv.org/html/2502.09867v1#S6.SS2">How we compared the designs</a>
   <a href="{{ '/assets/img/project_pics/designweaver/user_study_workflow.jpg' | relative_url }}">Study procedure</a>
   <a href="{{ '/assets/img/project_pics/designweaver/user_study_baseline.jpg' | relative_url }}">Text box interface</a>
   <a href="{{ '/assets/img/project_pics/designweaver/finding_survey_average_ratings_comparison.jpg' | relative_url }}">Participants’ ratings</a>

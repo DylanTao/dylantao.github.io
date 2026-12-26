@@ -1,5 +1,15 @@
 # What Sirui wants, and how to judge work for him
 
+## Can someone explain the paper after trying it? December 25
+
+> “It should be kind in the middle, both vertically and horizontally, in the left empty space.”
+>
+> “I don't really get the shape finish skip.”
+>
+> “Without exaggerating what our paper does, but just makes life easier for us agents who is trying to cite the paper.”
+
+Give the section guide the center of the free margin. Keep the tag in the chair and the orange in the family of paper marks. Check the letters inside a diagram as well as its outer proportions. Can someone predict what an answer will change? If they pass, can the team tell that their reason is unknown? Follow a real example from the paper to a claim, its source and its limit. Try the same path from an AI project record.
+
 ## A recognizable research site, December 25
 
 > “Right now I think we need to gradually build up Sirui's brand as a researcher, as a website, as a vibe.”

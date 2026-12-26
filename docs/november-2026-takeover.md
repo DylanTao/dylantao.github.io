@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 25, reading and citing.** [Two examples and a font test](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) record the centered chapter guide, the reasons behind Undo and a sequence of prompt edits. For both CHI pages, follow the citation example into the Markdown guide and check the sections cited. Keep the workshop proposal distinct from the chair experiment. Y15 tracks the remaining cold-load work.
+
 **December 25, reading a paper.** [The prompt gallery](../artwork/concepts/looks/2026-12-25-reading-prompts/README.md) now shows the complete prompt from each of the ten study examples. The paper guide follows the CV’s left edge. The original overview leads into the abstract. The citation ends the article. Check the word chart and both prompt rows on desktop and phone when editing this page.
 
 **December 25, paper walkthroughs.** [Evidence and layout](../artwork/concepts/looks/2026-12-25-paper-tour/README.md) supersede the earlier teaser sketches and citation disclosures on both CHI pages. Use the original illustrations at the top and new explanations below. The chapter rail has an inline mode for compact paper pages. Run the four focused paper checks alongside the route checkpoint after changing a drawing or navigation.

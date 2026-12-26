@@ -110,3 +110,112 @@
     transform: scaleX(1);
   }
 }
+
+// Each drawing shows where the next words in P24's description came from.
+#main .paper-story .reading-flow .dw-edits {
+  margin: 1.75rem 0;
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--paper-line);
+  font-size: 1rem;
+  line-height: 1.55;
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    color: inherit;
+    text-align: left;
+    font-size: var(--reading-size);
+    margin: 0;
+    padding: 0;
+    a {
+      font-size: var(--type-compact);
+    }
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--paper-gutter);
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  li,
+  p {
+    margin: 0;
+    padding: 0;
+  }
+  strong {
+    font-weight: 600;
+  }
+  p {
+    margin-top: 0.3rem;
+  }
+  svg {
+    display: block;
+    margin: 0 auto 1rem;
+    width: min(100%, 15rem);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    text {
+      font: 600 17px var(--font-ui);
+      text-anchor: middle;
+      stroke: none;
+      fill: currentColor;
+    }
+  }
+  .orange {
+    fill: var(--global-brand-orange-color);
+  }
+  .highlight {
+    stroke: var(--global-brand-orange-color);
+    stroke-width: 11;
+  }
+  .wash {
+    fill: color-mix(in srgb, var(--global-brand-orange-color) 18%, var(--global-bg-color));
+  }
+  .paper {
+    fill: var(--global-bg-color);
+  }
+  @media (max-width: 700px) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+    li {
+      display: grid;
+      grid-template-columns: clamp(6rem, 26vw, 9rem) 1fr;
+      column-gap: 0.75rem;
+    }
+    svg {
+      grid-row: span 2;
+      margin-top: 0.3rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="paused"]) &[data-paper-view] {
+      li:nth-child(2) {
+        --delay: 240ms;
+      }
+      li:nth-child(3) {
+        --delay: 480ms;
+      }
+      .draw {
+        stroke-dasharray: 1;
+        animation: dw-add-detail 520ms ease-out var(--delay, 0ms) both;
+      }
+    }
+  }
+}
+
+@keyframes dw-add-detail {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -20,7 +20,7 @@ og_image_height: 630
 heuristics_preview: true
 ---
 
-I say this a lot, to the students I TA and to my research mentee. My mentor [Scott Klemmer](https://d.ucsd.edu/srk/) has a rule for advice you catch yourself repeating: write it up once, where people can find it without you and where your best version of it can keep improving.[^klemmer] So this is that write-up, and it starts with the proof.
+I often tell the students I TA and my research mentee to build a website. My mentor [Scott Klemmer](https://d.ucsd.edu/srk/) has a rule for advice you catch yourself repeating. Write it down once so people can find it without you. Then keep improving it.[^klemmer]
 
 Here is one of my projects, twice.
 

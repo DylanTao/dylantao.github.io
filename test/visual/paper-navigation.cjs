@@ -10,7 +10,7 @@ async function checkPaper(page, slug) {
   await page.evaluate(() => document.fonts.ready);
   const rail = page.locator(".chapter-rail");
   const links = rail.getByRole("link");
-  for (const width of [1440, 1280, 1024, 768, 320, 390]) {
+  for (const width of [1920, 1440, 1280, 1024, 768, 320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     const margin = width >= 1280;
     await page.locator(margin ? '.chapter-rail[data-mode="margin"]' : '.chapter-rail[data-mode="inline"]').waitFor();
@@ -29,6 +29,8 @@ async function checkPaper(page, slug) {
       const end = destinations.at(-1).getBoundingClientRect();
       return {
         gap: body.left - bar.right,
+        marginCenterError: Math.abs((bar.left + bar.right) / 2 - body.left / 2),
+        viewportCenterError: Math.abs((bar.top + bar.bottom) / 2 - innerHeight / 2),
         leftAligned: Math.abs(chapters[0].getBoundingClientRect().left - body.left) < 1,
         labels: chapters.map((a) => a.textContent),
         visible:
@@ -53,6 +55,7 @@ async function checkPaper(page, slug) {
     if (width >= 576) assert(state.cornerGap >= 66);
     if (margin) {
       assert(state.gap >= 12);
+      assert(state.marginCenterError <= 1 && state.viewportCenterError <= 1, JSON.stringify(state));
       assert.deepEqual(state.current, ["#abstract-heading"]);
       assert.equal(state.markerDuration, "0s");
       const second = await links.nth(1).getAttribute("href");
@@ -75,7 +78,7 @@ async function checkPaper(page, slug) {
     })
   );
   assert(await page.locator(".site-brand-name").isVisible());
-  console.log(slug, "left section guide, active marker, six widths, keyboard jump and desktop clearance passed");
+  console.log(slug, "centered section guide, active marker, seven widths, keyboard jump and desktop clearance passed");
 }
 
 (async () => {

@@ -38,7 +38,7 @@ async function checkResults(page) {
   assert.deepEqual(layout.words, [19, 25, 16, 15, 27, 27, 56, 75, 29, 73]);
   assert.deepEqual(layout.labels, layout.words);
   assert.deepEqual(layout.dots, layout.words);
-  assert.deepEqual(layout.means, ["23.73", "0.903", "3.54", "48.22", "0.863", "4.09"]);
+  assert.deepEqual(layout.means, ["0.916", "0.964", "0.903", "0.863", "3.54", "4.09"]);
   const labels = figure.locator("label");
   const prompts = figure.locator(".dw-results__phrase:visible q");
   assert.equal(await prompts.count(), 2);

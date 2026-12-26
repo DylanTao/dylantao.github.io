@@ -6,6 +6,8 @@ Everything open on Sirui's site, in priority order, for any model on any machine
 
 ## Working order, December 25
 
+[Reading and citing the two papers](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) follows one participant’s edits and the reason for undoing a lamp design. Both pages put the guide in the middle of the left margin. The AI records carry the citation example and the sections that support it. The font check continues under Y15.
+
 [The two paper walkthroughs](../artwork/concepts/looks/2026-12-25-paper-tour/README.md) restore the original figures, widen the common page and leave the bibliography open. Try a label on the chair, compare two study prompts, then change the lamp answer and follow the question it raises. [Reading the prompts](../artwork/concepts/looks/2026-12-25-reading-prompts/README.md) adds a visible left guide, an early abstract and project marks. Hover over one of the ten study chairs, then select a prompt to keep it. The chart compares both full groups. Only the gallery shows the selected examples.
 
 [One page per paper](../artwork/concepts/looks/2026-12-25-one-paper/README.md) brings the examples and citations together on the two CHI projects. The old links still work. On the list, open a question, follow it, then go Back. The question stays open. [Everyday controls are quiet](../artwork/concepts/looks/2026-12-25-quieter-controls/README.md). B2 and N7 cover the new paths into Crafts and the third interactive essay. F33 records two text contrast fixes.
@@ -50,9 +52,9 @@ The [stair walkthrough](../artwork/concepts/coastal-home/2026-12-25-walking/READ
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                                                             | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------------------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Verified the swim and the reading pages. Tracking the Intel context loss and entrance frame time (W2). | December 24 | December 24    |
+| Who   | Machine    | Working on                                                                                      | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked both paper walkthroughs, citation guides and title reflow during slow font loads (Y15). | December 25 | December 25    |
 
 ## Decided without him (December 11)
 
@@ -823,6 +825,7 @@ Each needs a measured reason from rung 1, a design decision and the visual check
 - [ ] **Y13. Start before the click.** His "optimistic". When the page is idle and the connection is neither metered nor slow, fetch what the likely next step needs: the 3D home's first scene while the visitor reads the hero, and the next page on the commonest paths (speculation rules, which a browser that does not know them ignores). Never before the page itself is usable. Proof: click-to-ready time from `bin/measure_coastal_startup.cjs`, with the first screen's own timings unchanged.
 - [x] **Y14. Directions on every page.** [The closing links](../artwork/concepts/journal/2026-12-24-directions/README.md) cover 62 pages. The other pages keep their own continuation. Checked all 101 HTML entries in the sitemap and the roadmap.
 - [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3. [The December 24 captures](../artwork/concepts/looks/2026-12-24-page-type/README.md#what-a-cold-visit-showed) still show a blank interval on six routes.
+  - **December 25, partly.** [The delayed font check](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) covers two CHI pages and the portfolio guide. The Field notes and Silkscreen headings now keep their line count through cold visits and changes that exceed the 400 ms wait on Windows. The blank interval before first paint and other machines still need work.
   - **December 24, partly. A phone heading stayed at two lines as the look changed.** [Delayed font test](../artwork/concepts/looks/2026-12-24-font-switch/README.md). The chooser prepares Field notes and Silkscreen on demand. The initial cold page and waits longer than 400 ms still need a check.
 - [x] **Y16. One motion grammar.** The [timing table](motion-grammar.md) records hover, press and reading transitions and their reduced forms. The [press study](../artwork/concepts/looks/2026-12-24-motion-grammar/README.md) covers seven looks under both motion settings at desktop and phone sizes.
 - [ ] **Y17. Bake the cloth the site already simulates.** `cloth-solver.mjs` is deterministic and runs under Node. Where no visitor can touch a curtain and the air is calm, play back a loop computed ahead, and keep the live solver for cloth a visitor can move (3D-D). First measure what the live curtains, noren and duvet cost per frame in their rooms. Without that number this is not worth starting.

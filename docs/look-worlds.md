@@ -90,7 +90,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 ### 3. Field notes
 
 - **Paper and ink.** A peach sheet (`#f0dfd4`) with violet ink (`#674681`). After dark a violet lamp lights a dark blue sheet (`#292736`). Check the labels and glass controls in both states.
-- **Type.** [Newsreader](../artwork/concepts/looks/2026-12-24-page-type/README.md) gives the Windows guide heading two lines at 390 px. Iowan Old Style and Georgia are the fallbacks. Check the same heading on a Mac (F32).
+- **Type.** [Newsreader](../artwork/concepts/looks/2026-12-24-page-type/README.md) gives the Windows guide heading two lines at 390 px. Iowan Old Style, Times New Roman and Georgia are the fallbacks. [A slow font check](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) explains their order. Check the same heading on a Mac (F32).
 - **The house.** `assets/js/home-scene/field-guide.mjs` draws ink over opaque colour. Compare the roof edge, the plants and the rail in front of the sea from one fixed view. The ink should describe the near objects clearly and leave the distance quiet.
 - **Arrival and sound.** Keep a small field sketch legible as the drawing gives way to the room. Check that Duh and the controls stay readable through that change, including with motion off. The guide plays _A Pocketful of Sky_.
 

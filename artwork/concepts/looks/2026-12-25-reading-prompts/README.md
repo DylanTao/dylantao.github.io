@@ -6,7 +6,7 @@ December 25, 2026. The previous [paper walkthroughs](../2026-12-25-paper-tour/RE
 
 ![The word and design term means plotted on the same scale](words.webp)
 
-The averages describe the study groups. The gallery is a selection of the five chairs rated most novel in each group. Its dot counts come from the original prompts in the [published gallery](../../../../assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg). A hyphenated word counts once. Each line holds fifteen dots. A single responsive image supplies all ten crops.
+The averages describe the study groups. The [gallery](../../../../assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg) shows five examples from each group. The earlier capture called them the top five. The [paper](https://arxiv.org/html/2502.09867v1#S6.SS2) only identifies a top three, so the revised caption leaves out the ranking. The dots count words in the printed prompts. A hyphenated word counts once. Each line holds fifteen dots. A single responsive image supplies all ten crops.
 
 ![The two selected prompts remain visible together](chairs.webp)
 

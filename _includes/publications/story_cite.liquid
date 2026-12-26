@@ -1,6 +1,19 @@
 {% assign paper = page.publication %}
 <h2 id="citation-heading" data-chapter-title="Cite" tabindex="-1">Cite this paper</h2>
 <section class="paper-reference" aria-labelledby="citation-heading">
+  {% if paper.why_cite.example %}
+    <div class="paper-usage" id="citation-guide">
+      <div>
+        <h3>Example in context</h3>
+        <p>{{ paper.why_cite.example | escape }}</p>
+      </div>
+      <div>
+        <h3>Scope</h3>
+        <p>{{ paper.human.limit | escape }}</p>
+        <a type="text/markdown" href="{{ paper.links.markdown_path }}">Citation guide (Markdown)</a>
+      </div>
+    </div>
+  {% endif %}
   <p>
     {% for author in paper.authors -%}
       {{ author.name | escape -}}
@@ -11,7 +24,6 @@
   <div class="paper-actions">
     <a href="{{ paper.links.bibtex_path }}">BibTeX</a>
     <a href="{{ paper.links.ris_path }}">RIS</a>
-    <a href="{{ paper.links.markdown_path }}">Markdown</a>
     {% if paper.links.doi -%}
       <a href="{{ paper.links.doi }}">DOI</a>
     {%- endif %}

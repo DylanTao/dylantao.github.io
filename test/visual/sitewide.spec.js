@@ -1039,7 +1039,12 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     expect(blocks.length).toBeGreaterThan(5);
     for (const edges of blocks) expect(edges).toEqual(blocks[0]);
     expect(blocks[0][1]).toBeGreaterThanOrEqual(Math.min(1000, page.viewportSize().width * 0.85));
-    for (const format of ["BibTeX", "Markdown", "RIS"]) await expect(page.getByRole("link", { name: format, exact: true })).toBeVisible();
+    for (const format of ["BibTeX", "Citation guide (Markdown)", "RIS"]) {
+      await expect(page.getByRole("link", { name: format, exact: true })).toBeVisible();
+    }
+    const guide = page.locator("#citation-guide");
+    await expect(guide).toContainText(proposal ? "Tao et al. (2026)" : "Tao et al. (2025)");
+    await expect(guide.locator("a")).toHaveAttribute("href", new RegExp("/ai/papers/" + route.path.split("/")[2] + "\\.md$"));
     await expect(page.locator("#abstract p")).toBeVisible();
     await expect(page.locator(".paper-opening ~ h2").first()).toHaveText("Abstract");
     await expect(page.locator(".paper-opening .paper-mark")).toBeVisible();

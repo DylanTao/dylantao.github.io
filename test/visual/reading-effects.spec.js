@@ -364,6 +364,28 @@ test("reading: paper walkthrough keeps the original intact and citation readable
     await page.goto(publicRouteUrl("/projects/" + slug + "/"));
     const original = page.locator(".paper-tour__art svg");
     const artwork = await original.evaluate((node) => node.outerHTML);
+    const layout = await original.evaluate(async (node) => {
+      await document.fonts.ready;
+      const box = node.getBoundingClientRect();
+      const view = node.viewBox.baseVal;
+      const article = node.closest("article").getBoundingClientRect();
+      const distortion = [...node.querySelectorAll("text[textLength]")].map((label) => {
+        const natural = label.cloneNode(true);
+        natural.removeAttribute("textLength");
+        label.after(natural);
+        const ratio = label.textLength.baseVal.value / natural.getComputedTextLength();
+        natural.remove();
+        return Math.abs(1 - ratio);
+      });
+      return {
+        widthError: Math.abs(box.width - article.width),
+        heightError: Math.abs(box.height - (box.width * view.height) / view.width),
+        stretch: Math.max(...distortion),
+      };
+    });
+    expect(layout.widthError).toBeLessThan(1);
+    expect(layout.heightError).toBeLessThan(1);
+    expect(layout.stretch).toBeLessThan(0.075);
     const play = page.locator("[data-tour-play]");
     const steps = page.locator(".paper-tour ol button");
     await expect(steps).toHaveCount(3);
@@ -407,7 +429,12 @@ test("reading: word chart shares a zero baseline, draws once on scroll and respe
   await preparePage(page, "noon");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(publicRouteUrl("/projects/designweaver/"));
-  const chart = page.locator("[data-paper-chart]");
+  const edits = page.locator(".dw-edits");
+  await expect(edits.locator("ol li")).toHaveCount(3);
+  await expect(edits.locator("q")).toContainText("18 inches");
+  await edits.scrollIntoViewIfNeeded();
+  await expect(edits).toHaveAttribute("data-paper-view", "");
+  const chart = page.locator(".dw-words[data-paper-chart]");
   const bars = chart.locator(".dw-words__bar");
   await expect(bars).toHaveCount(4);
   await expect(chart).not.toHaveAttribute("data-paper-view", "");
@@ -440,6 +467,7 @@ test("reading: word chart shares a zero baseline, draws once on scroll and respe
   }
   geometry.flatMap((plot) => plot.values).forEach((value, i) => expect(value).toBeCloseTo([23.73, 48.22, 10.59, 24.48][i], 1));
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(edits.locator(".draw").first()).toHaveCSS("animation-name", "none");
   await expect(bars.first()).toHaveCSS("animation-name", "none");
   await page.reload();
   await chart.scrollIntoViewIfNeeded();

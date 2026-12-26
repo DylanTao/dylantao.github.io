@@ -38,6 +38,15 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
   line-gap-override: 0%;
 }
 
+// Keep wide titles on the same line count during a cold Windows font load.
+// Only the title borrows the condensed width. Control labels retain their size.
+@font-face {
+  font-family: "Silkscreen title fallback";
+  src: local("Bahnschrift");
+  font-variation-settings: "wdth" 75;
+  size-adjust: 85%;
+}
+
 #{$s} {
   // The top bar (below) is 6 px taller in this look, with its larger letters and 2 px rule, so the page
   // starts 6 px lower (_layout.scss).
@@ -68,9 +77,8 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
   --silk-ground: var(--silk-paper);
   --silk-type: var(--silk-dark);
   // The face is one property; behind it, condensed faces already on people's machines.
-  --silk-face:
-    "Big Shoulders Display", "Bahnschrift SemiLight Condensed", "Bahnschrift Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow",
-    sans-serif;
+  --silk-system: "Bahnschrift SemiLight Condensed", "Bahnschrift Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --silk-face: "Big Shoulders Display", var(--silk-system);
 
   // ---- The page is paper; every colour below is the paper or one of the five inks -------------
   --world-sheet: var(--silk-paper);
@@ -229,6 +237,9 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
   }
 
   // ---- Type: titles are tall thin capitals, labels small capitals spaced wide -------------------
+  #main h1 {
+    font-family: "Big Shoulders Display", "Silkscreen title fallback", var(--silk-system);
+  }
   :is(main, [role="main"]) :is(h1, .home-title, .post-title) {
     font-weight: 400;
     text-transform: uppercase;
