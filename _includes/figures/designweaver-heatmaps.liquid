@@ -1,0 +1,79 @@
+<figure class="dw-map" id="heatmaps" aria-labelledby="dw-map-title">
+  <figcaption>
+    <strong id="dw-map-title">Across a session</strong>
+    <div class="dw-map__switch" role="group" aria-label="Pin a session heatmap" hidden>
+      <button type="button" data-map="image" aria-pressed="false">Images</button>
+      <button type="button" data-map="prompt" aria-pressed="false">Prompts</button>
+      <button type="button" data-map="edit" aria-pressed="false">Text edits</button>
+    </div>
+    <span class="dw-map__status" aria-live="polite"></span>
+  </figcaption>
+  <div class="dw-map__stage">
+    {% assign metrics = 'image,prompt,edit' | split: ',' %}
+    {% for metric in metrics %}
+      {% case metric %}
+        {% when 'image' %}
+          {% assign kind = 'Image similarity' %}
+          {% assign file = 'fig20' %}
+          {% assign width = 1916 %}
+          {% assign caption = 'Figure 20' %}
+          {% assign reading = 'Red shows pairs of rounds where the text box produced more similar images. The DesignWeaver chairs varied more.' %}
+        {% when 'prompt' %}
+          {% assign kind = 'Prompt similarity' %}
+          {% assign file = 'fig21' %}
+          {% assign width = 1924 %}
+          {% assign caption = 'Figure 21' %}
+          {% assign reading = 'Blue shows where DesignWeaver prompts stayed closer in meaning, even as people revised the wording.' %}
+        {% when 'edit' %}
+          {% assign kind = 'Text edit distance' %}
+          {% assign file = 'edit-distance' %}
+          {% assign width = 1921 %}
+          {% assign caption = 'Edit map' %}
+          {% assign reading = 'Blue shows where DesignWeaver prompts differed by more edits. The dark diagonal compares each prompt with itself.' %}
+      {% endcase %}
+      {% assign original = '/assets/figures/designweaver/' | append: file | append: '.png' | relative_url %}
+      <div class="dw-map__row" id="map-{{ metric }}" role="group" aria-labelledby="dw-map-{{ metric }}">
+        <div class="dw-map__text">
+          <strong id="dw-map-{{ metric }}">{{ kind }}</strong>
+          <p>{{ reading }}</p>
+          <a href="{{ original }}" aria-label="Open {{ kind | downcase }} heatmaps. {{ caption }}">{{ caption }}</a> ·
+          {% if metric == 'edit' %}
+            <a href="https://arxiv.org/src/2502.09867v2">Source archive</a> only
+          {% else %}
+            <a href="https://arxiv.org/html/2502.09867v2#A4.SS2">Appendix D.2</a>
+          {% endif %}
+        </div>
+        <div class="dw-map__panels">
+          {% assign labels = 'Text box|DesignWeaver|Difference' | split: '|' %}
+          {% assign offsets = '10,598,1266' | split: ',' %}
+          {% for label in labels %}
+            <div>
+              <span>{{ label }}</span>
+              <div class="dw-map__window" aria-hidden="true" style="--left:{{ offsets[forloop.index0] }};--width:{{ width }}">
+                <img src="{{ original }}" width="{{ width }}" height="589" loading="lazy" decoding="async" alt="" draggable="false">
+                <i class="dw-map__pointer"></i>
+              </div>
+            </div>
+          {% endfor %}
+          <div class="dw-map__legend">
+            {% if metric == 'edit' %}Fewer{% else %}0.80{% endif %}
+            <span aria-hidden="true"></span>
+            {% if metric == 'edit' %}More edits{% else %}1.00 · closer{% endif %}
+          </div>
+          <div class="dw-map__difference">
+            {% if metric == 'image' %}Red · positive{% else %}Blue · negative{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="dw-map__foot">
+    <p>Read time from left to right and top to bottom. Difference = text box − DesignWeaver.</p>
+    <div class="dw-map__controls" role="group" aria-label="Compare two moments on the maps" hidden>
+      <button type="button" data-x="82" data-y="18" aria-pressed="false">Early and late</button>
+      <button type="button" data-x="92" data-y="65" aria-pressed="false">Two late moments</button>
+      <button type="button" data-x="50" data-y="50" aria-pressed="false">Same moment</button>
+    </div>
+  </div>
+</figure>
+<script type="module" src="{{ '/assets/js/designweaver-maps.mjs' | relative_url | bust_file_cache }}"></script>

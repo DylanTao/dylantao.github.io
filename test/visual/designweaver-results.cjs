@@ -40,7 +40,7 @@ async function checkResults(page) {
   const means = await page
     .locator("#dw-prompt .dw-plot__mean, #dw-image .dw-plot__mean, #dw-novelty .dw-plot__mean")
     .evaluateAll((nodes) => nodes.map((el) => el.querySelector(".sr-only").nextSibling.textContent.trim()));
-  assert.deepEqual(means, ["0.916", "0.964", "0.903", "0.863", "3.54", "4.09"]);
+  assert.deepEqual(means, ["0.903", "0.863", "0.916", "0.964", "3.54", "4.09"]);
   const labels = figure.locator("label");
   const prompts = figure.locator(".dw-results__phrase:visible q");
   assert.equal(await prompts.count(), 2);

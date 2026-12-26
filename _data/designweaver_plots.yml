@@ -1,0 +1,56 @@
+# Original PNG dimensions, then plotting bounds [left, top, width, height] in source pixels.
+# Tick positions are measured from the image origin, including the axis margins.
+# Cutouts remove the old in-plot keys and repeated p-values from the shared plate only.
+words:
+  size: [848, 518]
+  frame: [64, 15, 775, 462]
+  y: [[0, 477], [40, 246], [80, 15]]
+  alt: The text box distribution clusters below 30 words. DesignWeaver prompts cluster closer to 45.
+terms:
+  size: [848, 518]
+  frame: [64, 15, 775, 462]
+  y: [[0, 477], [20, 246], [40, 15]]
+  alt: The median number of distinct terms per prompt is higher with DesignWeaver.
+total:
+  size: [848, 518]
+  frame: [64, 15, 775, 462]
+  y: [[0, 477], [40, 246], [80, 15]]
+  alt: Most DesignWeaver sessions include a wider vocabulary than most text box sessions.
+beyond:
+  size: [978, 578]
+  frame: [65, 10, 903, 530]
+  y: [[0, 540], [20, 354], [50, 75]]
+  alt: The biggest gap in vocabulary comes from terms outside the brief.
+common:
+  size: [978, 578]
+  frame: [65, 17, 903, 523]
+  y: [[0, 540], [8, 278], [16, 17]]
+  alt: DesignWeaver prompts also reuse more terms from the brief.
+image:
+  size: [989, 590]
+  frame: [59, 10, 921, 524]
+  y: [[0, 534], [6, 284], [12, 36]]
+  x: [[".80", 150.5], [".84", 364], [".88", 578], [".92", 791.5]]
+  alt: DesignWeaver images cluster around lower similarity scores, indicating more visual variety.
+prompt:
+  size: [989, 590]
+  frame: [51, 10, 929, 524]
+  y: [[0, 534], [4, 306], [8, 90]]
+  x: [[".80", 169.5], [".85", 366], [".90", 562.5], [".95", 759.5], ["1", 956]]
+  alt: The DesignWeaver prompts cluster at the high end of the similarity scale.
+edit:
+  size: [989, 590]
+  frame: [59, 10, 921, 524]
+  y: [[0, 534], [6, 284], [12, 36]]
+  x: [[50, 177], [150, 427], [250, 676.5], [350, 928]]
+  alt: Text box edits cluster at small distances. The DesignWeaver edits extend past 300.
+novelty:
+  size: [1990, 590]
+  frame: [51, 10, 948, 520]
+  y: [[1, 492], [4, 269], [7, 47]]
+  alt: The DesignWeaver chairs received more high novelty ratings.
+brief:
+  size: [1990, 590]
+  frame: [1032, 10, 948, 520]
+  y: [[1, 492], [4, 269], [7, 47]]
+  alt: Ratings for fit to the brief span all seven points for both groups.

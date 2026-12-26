@@ -22,6 +22,7 @@ test("reading: site search goes straight to a paper result without diverting a t
     ["significance", "Study plots"],
     ["ergonomics", "Design dimensions"],
     ["image similarity", "Changes across rounds"],
+    ["heatmaps", "Session heatmaps"],
     ["novelty", "Novelty and fit"],
     ["fit to the brief", "Novelty and fit"],
   ]) {
@@ -32,6 +33,7 @@ test("reading: site search goes straight to a paper result without diverting a t
   await expect(page).toHaveURL(/\/projects\/designweaver\/#ratings$/);
   await expect(page.locator("#ratings")).toBeInViewport();
   for (const [query, title, anchor] of [
+    ["heatmaps", "Session heatmaps", "heatmaps"],
     ["ergonomics", "Design dimensions", "dw-dimensions-title"],
     ["image similarity", "Changes across rounds", "iterations"],
     ["p-value", "Study plots", "results"],
@@ -469,7 +471,7 @@ test("reading: paper walkthrough keeps the original intact and citation readable
   expect(errors).toEqual([]);
 });
 
-test("reading: word chart uses the traced medians, draws once and supports keyboard comparisons", async ({ page }) => {
+test("reading: word chart keeps the original unbroken through motion and keyboard comparisons", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -479,19 +481,24 @@ test("reading: word chart uses the traced medians, draws once and supports keybo
   await expect(edits.locator("q")).toContainText("18 inches");
   await edits.scrollIntoViewIfNeeded();
   await expect(edits).toHaveAttribute("data-paper-view", "");
-  const chart = page.locator(".dw-time[data-paper-chart]");
-  const lines = chart.locator("polyline");
-  await expect(lines).toHaveCount(2);
-  await expect(chart).not.toHaveAttribute("data-paper-view", "");
+  const chart = page.locator(".dw-time");
+  const artwork = chart.locator(".dw-time__art img");
   await chart.scrollIntoViewIfNeeded();
-  await expect(chart).toHaveAttribute("data-paper-view", "");
-  await expect(lines.first()).toHaveCSS("animation-name", "dw-trace");
-  const points = await lines.evaluateAll((nodes) => nodes.map((line) => Array.from(line.points, (p) => [p.x, 80 - p.y])));
-  for (const series of points) {
-    expect(series).toHaveLength(33);
-    expect(series[0]).toEqual([0, 0]);
-    expect(series[32][0]).toEqual(32);
-  }
+  await artwork.evaluate((img) => img.decode());
+  await expect(artwork).toHaveAttribute("src", /fig8\.png$/);
+  await expect(artwork).toHaveCSS("animation-name", "none");
+  await expect(chart.locator("polyline")).toHaveCount(0);
+  const axis = await chart.evaluate((el) => {
+    const image = el.querySelector("img").getBoundingClientRect();
+    const plot = el.querySelector(".dw-time__plot").getBoundingClientRect();
+    return [
+      ((plot.left - image.left) * 865) / image.width,
+      ((plot.right - image.left) * 865) / image.width,
+      ((plot.top - image.top) * 538) / image.height,
+      ((plot.bottom - image.top) * 538) / image.height,
+    ];
+  });
+  axis.forEach((value, i) => expect(value).toBeCloseTo([72, 847, 15, 477][i], 0));
   const slider = chart.getByRole("slider");
   await slider.focus();
   await slider.press("Home");
@@ -504,16 +511,16 @@ test("reading: word chart uses the traced medians, draws once and supports keybo
     const plot = el.querySelector(".dw-time__plot").getBoundingClientRect();
     return [...el.querySelectorAll(".dw-time__cursor i")].map((marker) => {
       const b = marker.getBoundingClientRect();
-      return [(b.x + b.width / 2 - plot.x) / plot.width, 80 * (1 - (b.y + b.height / 2 - plot.y) / plot.height)];
+      return [(b.x + b.width / 2 - plot.x) / plot.width, 100 * (1 - (b.y + b.height / 2 - plot.y) / plot.height)];
     });
   });
   offset.forEach(([time, words], i) => {
     expect(time).toBeCloseTo(31 / 32, 1);
-    expect(words).toBeCloseTo(points[i][31][1], 0);
+    expect(words).toBeCloseTo([16, 68][i], 0);
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(edits.locator(".draw").first()).toHaveCSS("animation-name", "none");
-  await expect(lines.first()).toHaveCSS("animation-name", "none");
+  await expect(artwork).toHaveCSS("animation-name", "none");
   await page.reload();
   await chart.scrollIntoViewIfNeeded();
   await expect(slider).toHaveAttribute("aria-valuetext", /10 minutes, about 16 words .* 66 with DesignWeaver/);
@@ -535,6 +542,8 @@ test.describe("paper handouts", () => {
     await expect(stats).toHaveCount(15);
     await page.emulateMedia({ media: "print" });
     await expect(stats).toHaveCount(49);
+    await expect(page.locator(".dw-map__window img:visible")).toHaveCount(9);
+    await expect(page.locator(".dw-map__controls")).toBeHidden();
     await expect(prompts).toHaveCount(10);
     const runs = await prompts.evaluateAll((nodes) =>
       nodes.map((node) => {
@@ -560,12 +569,12 @@ test.describe("paper handouts", () => {
   });
 });
 
-test("reading: study charts keep the published numbers, notches and CSV in agreement", async ({ page }) => {
+test("reading: study charts keep the published numbers, brackets and CSV in agreement", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "evening");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(publicRouteUrl("/projects/designweaver/"));
-  for (const id of ["dw-language", "chairs", "iterations", "ratings"]) {
+  for (const id of ["dw-language", "chairs", "iterations", "heatmaps", "ratings"]) {
     const link = page.locator(`#results + .paper-pair a[href="#${id}"]`);
     await link.press("Enter");
     const target = page.locator("#" + id);
@@ -576,8 +585,45 @@ test("reading: study charts keep the published numbers, notches and CSV in agree
   await expect(charts).toHaveCount(4);
   const rows = charts.locator(".dw-plot__row");
   await expect(rows).toHaveCount(17);
-  await expect(charts.locator("path")).toHaveCount(20);
+  const originals = charts.locator("[data-original]");
+  expect(await originals.evaluateAll((links) => links.map((link) => Number(link.dataset.original)))).toEqual([7, 9, 10, 11, 12, 14, 15, 16, 17, 17]);
+  const geometry = await originals.evaluateAll(async (links) =>
+    Promise.all(
+      links.map(async (link) => {
+        const img = link.querySelector("img");
+        img.loading = "eager";
+        await img.decode();
+        const window = img.parentElement.getBoundingClientRect();
+        const image = img.getBoundingClientRect();
+        return [
+          img.currentSrc.endsWith("fig" + link.dataset.original + ".png"),
+          window.width,
+          window.height,
+          Math.abs(image.width / image.height - img.naturalWidth / img.naturalHeight),
+        ];
+      })
+    )
+  );
+  for (const [same, w, h, error] of geometry) {
+    expect(same).toBe(true);
+    expect(w).toBeGreaterThan(100);
+    expect(h).toBeGreaterThan(55);
+    expect(error).toBeLessThan(0.01);
+  }
   await expect(charts.locator("em")).toHaveCount(3);
+  const tests = page.locator(".dw-plot:not(.dw-plot--survey) .dw-plot__test");
+  await expect(tests).toHaveCount(10);
+  expect(await tests.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node, "::before").borderBottomStyle))).toEqual([
+    ...Array(9).fill("solid"),
+    "dashed",
+  ]);
+  const gap = await page
+    .locator("#chairs")
+    .evaluate((el) => el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(32);
+  const heading = await page.locator("#chairs").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(heading).toBeLessThanOrEqual(20);
+  await expect(page.locator(".dw-plate__window").first()).toHaveCSS("mix-blend-mode", "screen");
   for (const [id, p] of [
     ["novelty", ".002"],
     ["brief", ".059"],
@@ -602,31 +648,131 @@ test("reading: study charts keep the published numbers, notches and CSV in agree
   await expect(rows.locator("small:visible")).toHaveCount(49);
   const plotted = await rows.evaluateAll((nodes) =>
     nodes.map((row) => {
-      const track = row.querySelector(".dw-plot__track").getBoundingClientRect();
-      const [low, high] = Array.from(row.querySelectorAll(".dw-plot__scale > span"), (n) => Number(n.textContent));
+      const track = row.querySelector(".dw-plot__track")?.getBoundingClientRect();
       const markers = Array.from(row.querySelectorAll(".dw-plot__track i"), (el) => el.getBoundingClientRect());
-      const values = markers.map((marker) => low + ((marker.x + marker.width / 2 - track.x) / track.width) * (high - low));
+      const values = markers.map((marker) => 1 + 6 * ((marker.x + marker.width / 2 - track.x) / track.width));
       const [a, b] = markers;
       return {
+        label: row.querySelector(".dw-plot__label strong").textContent.trim(),
+        means: [...row.querySelectorAll(".dw-plot__mean")].map((node) => node.querySelector(".sr-only").nextSibling.textContent.trim()),
         values,
-        separate: Math.abs(a.x - b.x) >= a.width - 1 || Math.abs(a.y - b.y) >= a.height - 1,
+        separate: !track || Math.abs(a.x - b.x) >= a.width - 1 || Math.abs(a.y - b.y) >= a.height - 1,
         overflow: row.scrollWidth - row.clientWidth,
-        test: row.querySelector(".dw-plot__test").innerText,
+        test: row.querySelector(".dw-plot__test").textContent,
         stats: [...row.querySelectorAll("small")].map((node) => node.innerText),
       };
     })
   );
-  plotted.forEach(({ values, separate, overflow, test: result, stats }, i) => {
-    const [, , , , a, sdA, b, sdB, u, op, p, source] = data[i];
+  plotted.forEach(({ label, means, values, separate, overflow, test: result, stats }) => {
+    const [, , , , a, sdA, b, sdB, u, op, p, source] = data.find((row) => row[0] === '"' + label + '"');
+    expect(means).toEqual([a, b]);
     expect(source).toMatch(/^https:\/\/arxiv.org\/html\/2502\.09867v2#S6/);
-    expect(values[0]).toBeCloseTo(Number(a), 1);
-    expect(values[1]).toBeCloseTo(Number(b), 1);
+    values.forEach((value, i) => expect(value).toBeCloseTo(Number(means[i]), 1));
     expect(result.replace(/\s/g, "")).toContain("p" + (op === "lt" ? "<" : "=") + p.slice(1));
     expect(stats).toEqual(["SD " + sdA, "SD " + sdB, ...(u ? ["U " + u] : [])]);
     expect(overflow).toBeLessThanOrEqual(1);
-    expect(separate, "means remain distinguishable for " + data[i][0]).toBeTruthy();
+    expect(separate, "means remain distinguishable for " + label).toBeTruthy();
   });
   const counts = await page.locator(".dw-dimensions__row").evaluateAll((nodes) => nodes.map((node) => node.querySelectorAll("circle").length));
   expect(counts).toEqual([22, 12, 6, 4, 4]);
+  expect(errors).toEqual([]);
+});
+
+test("reading: appendix maps keep the two sessions in register and the published pixels intact", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "evening");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/projects/designweaver/#heatmaps"));
+  const figure = page.locator(".dw-map");
+  const panels = figure.locator(".dw-map__window");
+  await expect(panels).toHaveCount(9);
+  await expect(figure).toHaveAttribute("data-current", "image");
+  if (page.viewportSize().width === 390) {
+    const summary = await page.locator(".dw-plot--iterations").boundingBox();
+    expect(summary.height).toBeLessThan(800);
+  }
+  const heights = [await figure.evaluate((el) => el.offsetHeight)];
+  const image = page.locator("#dw-image button");
+  const prompt = page.locator("#dw-prompt button");
+  const edit = page.locator("#dw-edit button");
+  await prompt.hover();
+  await expect(figure).toHaveAttribute("data-current", "prompt");
+  await expect(figure.locator("#map-prompt")).toBeVisible();
+  await expect(figure.locator("#map-edit")).toBeHidden();
+  await prompt.click();
+  await image.hover();
+  await expect(figure).toHaveAttribute("data-current", "prompt");
+  await expect(prompt).toHaveAttribute("aria-pressed", "true");
+  heights.push(await figure.evaluate((el) => el.offsetHeight));
+  await edit.press("Space");
+  await expect(figure).toHaveAttribute("data-current", "edit");
+  await expect(figure.locator("#map-edit")).toContainText("Source archive");
+  await expect(figure.locator("#map-edit .dw-map__original")).toHaveAttribute("href", /fig16.png$/);
+  await expect(edit).toHaveAttribute("aria-pressed", "true");
+  heights.push(await figure.evaluate((el) => el.offsetHeight));
+  expect(new Set(heights).size).toBe(1);
+  await edit.press("Escape");
+  await expect(edit).toHaveAttribute("aria-pressed", "false");
+  await figure.getByRole("button", { name: "Images", exact: true }).press("Enter");
+  await expect(figure).toHaveAttribute("data-current", "image");
+  await expect(figure.locator(".dw-map__window:visible")).toHaveCount(3);
+  const bounds = await panels.evaluateAll(async (nodes) =>
+    Promise.all(
+      nodes.map(async (panel) => {
+        const image = panel.querySelector("img");
+        image.loading = "eager";
+        await image.decode();
+        const art = image.getBoundingClientRect(),
+          box = panel.getBoundingClientRect();
+        const dx = image.naturalWidth / art.width,
+          dy = image.naturalHeight / art.height;
+        return [
+          image.getAttribute("src"),
+          (box.left - art.left) * dx,
+          (box.top - art.top) * dy,
+          box.width * dx,
+          box.height * dy,
+          getComputedStyle(image).filter,
+        ];
+      })
+    )
+  );
+  bounds.forEach(([url, x, y, w, h, filter], i) => {
+    expect(url).toContain(["fig20.png", "fig21.png", "edit-distance.png"][Math.floor(i / 3)]);
+    for (const [v, t] of [
+      [x, [10, 598, 1266][i % 3]],
+      [y, 32],
+      [w, 524],
+      [h, 523],
+    ])
+      expect(Math.abs(v - t)).toBeLessThan(1);
+    expect(filter).toBe("none");
+  });
+  const crosshairs = async (x, y) => {
+    const positions = await figure.locator(".dw-map__window:visible").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { width, height, left, top } = node.getBoundingClientRect();
+        const dot = node.querySelector("i").getBoundingClientRect();
+        return [(dot.x + dot.width / 2 - left) / width, (dot.y + dot.height / 2 - top) / height];
+      })
+    );
+    for (const [a, b] of positions) {
+      expect(a).toBeCloseTo(x, 2);
+      expect(b).toBeCloseTo(y, 2);
+    }
+  };
+  const early = figure.getByRole("button", { name: "Early and late" });
+  await early.press("Enter");
+  await expect(early).toHaveAttribute("aria-pressed", "true");
+  await crosshairs(0.82, 0.18);
+  const same = figure.getByRole("button", { name: "Same moment" });
+  await same.press("Space");
+  await crosshairs(0.5, 0.5);
+  await expect(early).toHaveAttribute("aria-pressed", "false");
+  await same.press("Escape");
+  await expect(figure).not.toHaveAttribute("data-highlight", "");
+  await page.emulateMedia({ media: "print" });
+  await expect(figure.locator(".dw-map__window:visible")).toHaveCount(9);
+  await expect(figure.locator(".dw-map__switch")).toBeHidden();
   expect(errors).toEqual([]);
 });

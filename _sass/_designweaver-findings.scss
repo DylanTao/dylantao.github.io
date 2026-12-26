@@ -1,12 +1,6 @@
 // The paper uses blue for the text box and orange for DesignWeaver.
 // Use different marks as well so the comparison survives a monochrome print.
 #main .post.paper-story > article.reading-flow {
-  :is(.dw-scaffold, .paper-figures, .dw-results) + .paper-gallery-title {
-    margin-top: 2.5rem;
-  }
-  .paper-gallery-title:has(+ :is(.paper-pair, p)) {
-    margin-bottom: 0.8rem;
-  }
   .dw-dimensions,
   .dw-time,
   .dw-plot {
@@ -37,20 +31,20 @@
       --series: var(--dw-orange);
     }
   }
-  .dw-time__key :is(.dw-plain, .dw-weave),
+  :is(.dw-plate__key, .dw-time__key) :is(.dw-plain, .dw-weave),
   .dw-plot__head :is(.dw-plain, .dw-weave) {
     display: inline-flex;
     align-items: center;
     gap: 0.42em;
   }
-  :is(.dw-time__key, .dw-plot__head) :is(.dw-plain, .dw-weave)::before,
+  :is(.dw-plate__key, .dw-time__key, .dw-plot__head) :is(.dw-plain, .dw-weave)::before,
   .dw-plot__mean::before {
     content: "";
     background: var(--series);
     width: 0.65em;
     height: 0.65em;
   }
-  :is(.dw-time__key, .dw-plot__head, .dw-plot__row) .dw-plain::before {
+  :is(.dw-plate__key, .dw-time__key, .dw-plot__head, .dw-plot__row) .dw-plain::before {
     border-radius: 50%;
   }
   .dw-plot__mean::before {
@@ -91,109 +85,80 @@
       font-weight: 600;
     }
   }
+  // The numerical scales in the supplied Figure 8 run from pixel 72 to 847
+  // and row 477 to 15. Keep the image independent of the range input and motion.
   .dw-time {
     display: grid;
-    grid-template-columns: 1fr 1.7fr;
-    gap: 1.4rem var(--paper-gutter);
+    grid-template-columns: 1fr 1.72fr;
+    gap: 1rem var(--paper-gutter);
     align-items: center;
-    padding-block: 1.45rem 1.7rem;
+    padding-block: 1.6rem;
     border-block: 1px solid var(--paper-line);
-    figcaption {
-      strong,
-      > span {
-        display: block;
+    figcaption p {
+      margin: 0.75rem 0;
+      color: var(--global-text-color);
+      font-size: calc((var(--type-reading) + var(--type-compact)) / 2);
+      line-height: 1.55;
+    }
+    figcaption [data-dw-invite] {
+      font-size: 1em;
+      color: inherit;
+    }
+    .dw-time__key:not([hidden]) {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.25rem 0.7rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+      span:last-child {
+        color: var(--global-text-color-light);
       }
-      p {
-        margin: 0.9rem 0;
-        font-size: 1.04rem;
-        color: var(--global-text-color);
-        line-height: 1.55;
-      }
     }
-  }
-  .dw-time__graph {
-    min-width: 0;
-  }
-  .dw-time__key {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5em 1.1em;
-    flex-wrap: wrap;
-    margin-bottom: 1.3rem;
-    b {
-      min-width: 3.5ch;
-      font-weight: 600;
+    .dw-time__art {
+      position: relative;
     }
-    > :last-child {
-      margin-left: auto;
-      color: var(--global-text-color-light);
-    }
-  }
-  .dw-time__plot {
-    position: relative;
-    height: clamp(10rem, 15vw, 14rem);
-    margin-inline: 2.25rem 0.75rem;
-    font-size: 0.83rem;
-    color: var(--global-text-color-light);
-    svg,
-    input {
+    .dw-time__art img {
+      display: block;
       width: 100%;
-      height: 100%;
+      height: auto;
+    }
+    .dw-time__plot {
       position: absolute;
-      inset: 0;
-      margin: 0;
+      inset: 2.7881% 2.081% 11.3383% 8.3237%;
+      input {
+        margin: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        touch-action: pan-y;
+        cursor: crosshair;
+      }
+      &:has(input:focus-visible) {
+        outline: var(--md-lite-focus-ring);
+        outline-offset: 3px;
+      }
     }
-    input {
-      opacity: 0;
-      cursor: crosshair;
-      touch-action: pan-y;
-    }
-    &:has(input:focus-visible) {
-      outline: 2px solid var(--global-theme-color);
-      outline-offset: 0.25rem;
-    }
-    polyline {
-      fill: none;
-      stroke: var(--series);
-      stroke-width: 2.6;
-      stroke-linejoin: round;
-      vector-effect: non-scaling-stroke;
+    .dw-time__cursor {
+      position: absolute;
+      inset-block: 0;
+      width: 1px;
+      background: color-mix(in srgb, var(--global-text-color) 45%, transparent);
+      pointer-events: none;
+      i {
+        position: absolute;
+        width: 0.76rem;
+        height: 0.76rem;
+        border: 2px solid var(--series);
+        box-shadow: 0 0 0 1px var(--global-bg-color);
+        transform: translate(-50%, -50%);
+        &.dw-plain {
+          border-radius: 50%;
+        }
+      }
     }
   }
-  .dw-time__grid {
-    position: absolute;
-    left: -2.25rem;
-    width: calc(100% + 2.25rem);
-    transform: translateY(50%);
-    display: grid;
-    grid-template-columns: 1.65rem auto;
-    align-items: center;
-    text-align: right;
-    gap: 0.6rem;
-    &::after {
-      content: "";
-      height: 1px;
-      background: var(--paper-line);
-    }
-  }
-  .dw-time__tick {
-    position: absolute;
-    top: calc(100% + 0.45rem);
-    transform: translateX(-50%);
-  }
-  .dw-time__unit {
-    display: block;
-    font-size: 0.83rem;
-    color: var(--global-text-color-light);
-    text-align: center;
-    padding: 1.8rem 0 0 1.5rem;
-  }
-  .dw-time__cursor {
-    position: absolute;
-    inset-block: 0;
-    border-left: 1px dashed currentColor;
-  }
-  .dw-time__cursor i,
   .dw-plot__track i {
     position: absolute;
     width: 0.8rem;
@@ -206,13 +171,13 @@
     }
   }
   .dw-reading-key {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem var(--paper-gutter);
-    p {
-      font-size: 1rem;
-      line-height: 1.55;
-      margin: 0;
+    margin-block: 1.5rem 2.5rem;
+    font-size: var(--type-compact);
+    line-height: 1.55;
+    color: var(--global-text-color-light);
+    a {
+      display: inline-block;
+      margin-top: 0.5rem;
     }
   }
   .dw-plot {
@@ -336,25 +301,9 @@
     i.dw-weave {
       left: var(--weave);
     }
-    svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-    path {
-      stroke: var(--series);
-      stroke-width: 1.35;
-      stroke-linejoin: round;
-      vector-effect: non-scaling-stroke;
-      fill: color-mix(in srgb, var(--series) 25%, transparent);
-    }
   }
-  .dw-plot--experts .dw-plot__track,
   .dw-plot--survey .dw-plot__track {
     background-size: calc(100% / 6) 100%;
-  }
-  .dw-plot__scale--dots .dw-plot__track {
     height: 1.75rem;
     &::after {
       content: "";
@@ -432,34 +381,309 @@
       white-space: normal;
     }
   }
+
+  .dw-plot:not(.dw-plot--survey) {
+    .dw-plate__summary {
+      max-width: 70ch;
+      margin: 0.2rem 0 1.3rem;
+      font-size: calc((var(--type-reading) + var(--type-compact)) / 2);
+      text-wrap: pretty;
+    }
+    .dw-plate__key {
+      border-top: 1px solid var(--paper-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 1.25rem;
+      padding: 0.85rem 0 1.35rem;
+      > :last-child:not(.dw-weave) {
+        margin-left: auto;
+        color: var(--global-text-color-light);
+      }
+    }
+    .dw-plate {
+      display: grid;
+      grid-template-columns: repeat(var(--panels, 2), minmax(0, 1fr));
+      gap: 1.5rem 1rem;
+    }
+    .dw-plot__row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto auto auto;
+
+      align-content: start;
+      gap: 0;
+      padding: 0;
+      text-align: center;
+      border: none;
+    }
+    .dw-plot__label {
+      grid-column: 1/-1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 0.7rem;
+    }
+    .dw-plate__original {
+      display: block;
+      grid-column: 1/-1;
+      margin: 0.55rem 0 1rem 1.55rem;
+      color: var(--global-text-color-light);
+      cursor: zoom-in;
+      text-decoration: none;
+      font-size: var(--type-fine);
+      &:focus-visible {
+        outline: var(--md-lite-focus-ring);
+        outline-offset: 0.55rem;
+      }
+      &:hover .dw-plate__axis {
+        outline: 1px solid var(--global-theme-color);
+      }
+    }
+    .dw-plate__axis,
+    .dw-plate__window {
+      display: block;
+      position: relative;
+    }
+    .dw-plate__y,
+    .dw-plate__x {
+      position: absolute;
+      font-size: inherit;
+      line-height: 1;
+    }
+    .dw-plate__y {
+      right: calc(100% + 0.32rem);
+      transform: translateY(-50%);
+    }
+    .dw-plate__x {
+      top: calc(100% + 0.4rem);
+      transform: translateX(-50%);
+    }
+    .dw-plate__axis {
+      background: var(--global-bg-color);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 0 1px var(--paper-line);
+        pointer-events: none;
+      }
+    }
+    .dw-plate__window {
+      overflow: hidden;
+      aspect-ratio: var(--w) / var(--h);
+      img {
+        display: block;
+        position: absolute;
+        max-width: none;
+        height: auto;
+        width: calc(var(--width) * 100% / var(--w));
+        left: calc(var(--x) * -100% / var(--w));
+        top: calc(var(--y) * -100% / var(--h));
+      }
+    }
+    // Mask the printed keys and annotations only. Blend each clipped window
+    // into its background, then draw a continuous frame outside the mask.
+    &.dw-plot--language .dw-plate__window {
+      clip-path: polygon(0.9% 1.8%, 37% 1.8%, 37% 8.4%, 63% 8.4%, 63% 1.8%, 99.1% 1.8%, 99.1% 99%, 0.9% 99%);
+    }
+    &.dw-plot--experts .dw-plate__window {
+      clip-path: polygon(0.9% 1.8%, 40% 1.8%, 40% 13%, 60% 13%, 60% 1.8%, 99.1% 1.8%, 99.1% 99%, 0.9% 99%);
+    }
+    &.dw-plot--iterations {
+      .dw-plate__original {
+        // Leave the final three-digit tick inside the frame at phone widths.
+        margin-inline-end: 0.32rem;
+        margin-bottom: 2rem;
+      }
+      #dw-image .dw-plate__window {
+        clip-path: polygon(0.8% 1.7%, 57% 1.7%, 57% 11.5%, 99.2% 11.5%, 99.2% 100%, 0.8% 100%);
+      }
+      #dw-prompt .dw-plate__window {
+        clip-path: polygon(0.8% 11.5%, 17% 11.5%, 17% 1.7%, 44% 1.7%, 44% 11.5%, 66% 11.5%, 66% 1.7%, 99.2% 1.7%, 99.2% 100%, 0.8% 100%);
+      }
+      #dw-edit .dw-plate__window {
+        clip-path: polygon(0.8% 1.7%, 21% 1.7%, 21% 11.5%, 43% 11.5%, 43% 1.7%, 82% 1.7%, 82% 11.5%, 99.2% 11.5%, 99.2% 100%, 0.8% 100%);
+      }
+    }
+    .dw-plot__label strong {
+      font-size: 0.94rem;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+    .dw-plot__mean {
+      font-size: calc((var(--type-reading) + var(--type-compact)) / 2);
+      font-weight: 500;
+    }
+    .dw-plot__mean::before {
+      display: inline-block;
+      margin-right: 0.38em;
+      font-size: 0.8em;
+      vertical-align: 0.08em;
+    }
+    .dw-plot__test {
+      grid-column: 1/-1;
+      font-size: var(--type-compact);
+      color: var(--global-text-color-light);
+      margin-top: 0.4rem;
+      &::before {
+        content: "";
+        display: block;
+        width: 50%;
+        height: 0.32rem;
+        margin: 0 auto 0.2rem;
+        border: 1px solid var(--paper-line);
+        border-top: 0;
+      }
+      &.dw-plot__test--inconclusive::before {
+        border-style: dashed;
+      }
+    }
+    .dw-plate__note {
+      font-size: var(--type-compact);
+      color: var(--global-text-color-light);
+      margin: 1rem 0 0;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--paper-line);
+    }
+    &.dw-plot--language {
+      --panels: 5;
+      .dw-plate__original {
+        aspect-ratio: 775/462;
+      }
+      .dw-plot__label {
+        min-height: 3em;
+      }
+      .dw-plot__label strong {
+        max-width: 15ch;
+        line-height: 1.35;
+        text-wrap: balance;
+      }
+    }
+    &.dw-plot--iterations {
+      --panels: 3;
+    }
+    &.dw-plot--experts {
+      .dw-plot__test {
+        margin-top: 0.6rem;
+      }
+    }
+    @container (max-width:54rem) {
+      &.dw-plot--language .dw-plate {
+        column-gap: 0.75rem;
+      }
+      &.dw-plot--language .dw-plot__label strong {
+        font-size: var(--type-compact);
+      }
+      .dw-plot__mean {
+        font-size: 1rem;
+      }
+    }
+    @container (max-width:42rem) {
+      .dw-plate {
+        --panels: 1;
+      }
+    }
+    @container (max-width:45rem) {
+      &.dw-plot--language .dw-plate {
+        --panels: 2;
+      }
+      &.dw-plot--language .dw-plot__row:first-child {
+        grid-column: 1/-1;
+        width: min(100%, 18rem);
+        justify-self: center;
+      }
+      &.dw-plot--language .dw-plot__label {
+        min-height: 2.65rem;
+      }
+      &.dw-plot--language .dw-plot__label strong {
+        font-size: 0.94rem;
+      }
+      .dw-plate__key > :last-child:not(.dw-weave) {
+        margin-left: 0;
+      }
+    }
+  }
+  // On a phone keep the corresponding heatmap within reach of the first plot.
+  @media screen {
+    @container (min-width:21rem) and (max-width:42rem) {
+      .dw-plot:not(.dw-plot--survey).dw-plot--iterations {
+        .dw-plate {
+          row-gap: 1.4rem;
+        }
+        .dw-plot__row {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) 58%;
+          grid-template-rows: 1fr auto 1fr;
+          align-items: center;
+        }
+        .dw-plot__label {
+          grid-column: 1/3;
+          grid-row: 1;
+          align-self: end;
+          margin-bottom: 0.55rem;
+        }
+        .dw-plot__label strong {
+          font-size: var(--type-compact);
+        }
+        .dw-plate__original {
+          grid-column: 3;
+          grid-row: 1/-1;
+          margin-block: 0.45rem 1.8rem;
+        }
+        .dw-plot__test {
+          grid-column: 1/3;
+          grid-row: 3;
+          align-self: start;
+        }
+        .dw-plot__mean {
+          font-size: var(--type-compact);
+        }
+        .dw-plot__mean small {
+          white-space: normal;
+          font-size: var(--type-fine);
+        }
+      }
+    }
+  }
+  @container (max-width: 21rem) {
+    .dw-plot:not(.dw-plot--survey).dw-plot--language .dw-plate {
+      --panels: 1;
+    }
+    .dw-plot:not(.dw-plot--survey).dw-plot--language .dw-plot__label {
+      min-height: 0;
+    }
+    .dw-plot:not(.dw-plot--survey).dw-plot--language .dw-plot__label strong {
+      max-width: none;
+    }
+  }
   @media (max-width: 760px) {
-    .dw-time,
     .dw-dimensions,
-    .dw-reading-key {
+    .dw-time {
       grid-template-columns: 1fr;
     }
-    .dw-time__key {
-      font-size: 0.84rem;
-      column-gap: 0.5em;
+    .dw-time .dw-time__key {
+      font-size: var(--type-compact);
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion="paused"]) & .dw-time[data-paper-view] polyline {
-      stroke-dasharray: 1;
-      animation: dw-trace 900ms ease-out both;
-    }
-    html:not([data-motion="paused"]) & .dw-plot[data-paper-view] svg {
-      animation: dw-expand 520ms ease-out both;
-    }
+  .dw-plate__window,
+  .dw-time__art img {
+    mix-blend-mode: multiply;
   }
-}
-@keyframes dw-trace {
-  from {
-    stroke-dashoffset: 1;
+  .dw-plate__original,
+  .dw-time__art {
+    background: var(--global-bg-color);
   }
-}
-@keyframes dw-expand {
-  from {
-    transform: scaleY(0.08);
+  html[data-theme="dark"] & {
+    .dw-plate__original img {
+      filter: invert(1) hue-rotate(180deg) brightness(1.35);
+    }
+    .dw-time__art img {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    .dw-plate__window,
+    .dw-time__art img {
+      mix-blend-mode: screen;
+    }
   }
 }

@@ -1,0 +1,71 @@
+{% assign rows = site.data.designweaver_findings | where: 'group', include.group %}
+<figure class="dw-plot dw-plot--{{ include.group }}" data-paper-chart aria-labelledby="dw-{{ include.group }}">
+  <figcaption>
+    <strong id="dw-{{ include.group }}">{{ include.heading }}</strong>
+    <label
+      ><input type="checkbox"> Show SD and U<span class="sr-only"> for {{ include.heading | downcase }}</span></label
+    >
+  </figcaption>
+  <div class="dw-plot__head" aria-hidden="true">
+    <span>{{ include.unit }}</span>
+    <span class="dw-plain">Text box</span>
+    <span class="dw-weave">DesignWeaver</span>
+    <span><i>p</i>-value</span>
+  </div>
+  {% for row in rows %}
+    {% assign shape = site.data.designweaver_curves[row.id] %}
+    {% assign low = shape.domain.first | default: 1 %}
+    {% assign high = shape.domain.last | default: 7 %}
+    {% assign span = high | minus: low %}
+    {% assign p_value = row.p | plus: 0 %}
+    {% assign paper = 'https://arxiv.org/html/2502.09867v2#' %}
+    <div class="dw-plot__row" role="group" aria-labelledby="dw-{{ row.id }}-label" id="dw-{{ row.id }}">
+      <div class="dw-plot__label">
+        <strong id="dw-{{ row.id }}-label">{{ row.label }}</strong>
+        {% if row.group == 'language' or row.group == 'iterations' %}
+          <a href="{{ paper }}S6.F{{ row.figure }}"
+            >Fig. {{ row.figure -}}
+            <span class="sr-only">, {{ row.label | downcase }}</span></a
+          >
+        {% endif %}
+      </div>
+      <div
+        class="dw-plot__scale{% unless shape %} dw-plot__scale--dots{% endunless %}"
+        aria-hidden="true"
+        style="--plain: {{ row.baseline_mean | minus: low | times: 100.0 | divided_by: span | round: 3 }}%; --weave: {{ row.designweaver_mean | minus: low | times: 100.0 | divided_by: span | round: 3 }}%"
+      >
+        <span>{{ low }}</span>
+        {% assign separation = row.designweaver_mean | minus: row.baseline_mean | abs | divided_by: span %}
+        <div class="dw-plot__track{% if separation < 0.065 %} dw-plot__track--close{% endif %}">
+          {% if shape %}
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+              <path class="dw-plain" d="{{ shape.baseline }}" />
+              <path class="dw-weave" transform="translate(0 120) scale(1 -1)" d="{{ shape.designweaver }}" />
+            </svg>
+          {% endif %}
+          <i class="dw-plain"></i><i class="dw-weave"></i>
+        </div>
+        <span>{{ high }}</span>
+      </div>
+      <span class="dw-plot__mean dw-plain">
+        <span class="sr-only">Text box mean </span>{{ row.baseline_mean }}
+        <small>SD {{ row.baseline_sd }}</small>
+      </span>
+      <span class="dw-plot__mean dw-weave">
+        <span class="sr-only">DesignWeaver mean </span>{{ row.designweaver_mean }}
+        <small>SD {{ row.designweaver_sd }}</small>
+      </span>
+      <span class="dw-plot__test">
+        <i>p</i>
+        {% if row.comparison == 'lt' %}&lt;{% else %}={% endif %}
+        {{ row.p | remove_first: '0' }}
+        {% if p_value >= 0.05 -%}
+          <em>Not significant</em>
+        {%- endif %}
+        {% if row.u -%}
+          <small>U {{ row.u }}</small>
+        {%- endif %}
+      </span>
+    </div>
+  {% endfor %}
+</figure>

@@ -146,7 +146,7 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _includes/head.liquid
     upstream_sha256: f4e1a5a93ba324f05760652013eb0d44769ec932477a5a0afa70c271153b8278
-    local_sha256: d87c12e7fbbee247891f96ba0f78de9d8146476b9455c0f16ec933d5e9f1f95e
+    local_sha256: 2d5b806fcd4b735a4e42d343fe08d868c643f9d7ae1482cb91b460f38f4dab23
     acknowledged_at: "2026-12-25"
   _includes/header.liquid:
     owner: al_folio_core
@@ -279,7 +279,7 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _layouts/bib.liquid
     upstream_sha256: 430311d9b94adf6fb1c2fab7609f6e726efc98e2b50e7b1c4cde0ad654c04506
-    local_sha256: baf866418a812bb6cee75bf5b8b1ad441d856a898e45f2cf2c7c4c5d7e6a1ddb
+    local_sha256: 016692adb7d103c88f6ce00f17f4416dfc51877097c5b82f7b437a9b978c27bb
     acknowledged_at: "2026-12-25"
   _layouts/book-review.liquid:
     owner: al_folio_core
@@ -391,7 +391,7 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _sass/_publications.scss
     upstream_sha256: 646fec8d5d650160708cae15eaff9f4dee1dc9f7214fef50b898ef574b243fc8
-    local_sha256: "7040cfbe8d6cc4471bf45c9a51a9a5167c767e638fcfbe09a52f6a93737ddb68"
+    local_sha256: 3870fc5f2b59a6a42e4a9799ada218b610666a790a5e01cb48a926a75cb16c68
     acknowledged_at: "2026-12-25"
   _sass/_tabs.scss:
     owner: al_folio_core

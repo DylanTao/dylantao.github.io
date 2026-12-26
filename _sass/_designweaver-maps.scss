@@ -1,0 +1,243 @@
+// Three matrices from one original PNG. Each source uses a common 524 × 523
+// window. Swap the visible row in place so previewing never moves the article.
+#main .post.paper-story > article.reading-flow {
+  .dw-plot.dw-plot--iterations:not(.dw-plot--survey) {
+    margin-bottom: 0.45rem;
+    .dw-plate__note {
+      border-top: 0;
+      padding-top: 0;
+      margin: 0.8rem 0 1rem;
+    }
+    button.dw-plate__original {
+      display: block;
+      padding: 0;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      overflow: visible;
+      text-align: left;
+      &[data-current] .dw-plate__axis::after {
+        box-shadow: inset 0 0 0 1px var(--global-theme-color);
+      }
+      &[aria-pressed="true"] .dw-plate__axis::after {
+        box-shadow: inset 0 0 0 2px var(--global-theme-color);
+      }
+    }
+  }
+  .dw-map {
+    margin: 0 0 2.5rem;
+    padding: 0.5rem 0 0.8rem;
+    border-block: 1px solid var(--paper-line);
+    font-size: var(--type-compact);
+    line-height: 1.45;
+    container-type: inline-size;
+    scroll-margin-top: 6rem;
+    figcaption,
+    .dw-map__switch:not([hidden]),
+    .dw-map__controls:not([hidden]) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0 1.15rem;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      margin: 0;
+      padding: 0;
+    }
+    figcaption strong {
+      font-size: calc((var(--type-reading) + var(--type-compact)) / 2);
+      font-weight: 600;
+      margin-right: 0.65rem;
+    }
+    .dw-map__status {
+      margin-left: auto;
+      color: var(--global-text-color-light);
+    }
+    button {
+      padding: 0;
+      color: var(--global-theme-color);
+      border: none;
+      min-height: 2.75rem;
+      background: none;
+      font: inherit;
+      text-underline-offset: 0.4em;
+      cursor: pointer;
+      &:hover,
+      &[data-current],
+      &[aria-pressed="true"] {
+        text-decoration: underline;
+      }
+      &[data-current],
+      &[aria-pressed="true"] {
+        color: var(--global-text-color);
+        text-decoration-thickness: 2px;
+      }
+      &:focus-visible {
+        outline: var(--md-lite-focus-ring);
+        outline-offset: 0.25rem;
+      }
+    }
+    .dw-map__stage {
+      display: grid;
+    }
+    .dw-map__row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
+      gap: 0.9rem 2.5rem;
+      align-items: center;
+      padding-block: 0.55rem 0.9rem;
+    }
+    @media screen {
+      &[data-current] .dw-map__row {
+        grid-area: 1/1;
+      }
+      .dw-map__row[inert] {
+        visibility: hidden;
+      }
+    }
+    .dw-map__text {
+      color: var(--global-text-color-light);
+      strong,
+      p {
+        color: var(--global-text-color);
+        font-size: 1rem;
+      }
+      strong {
+        font-weight: 600;
+      }
+      p {
+        line-height: 1.5;
+        margin: 0.45rem 0 0.8rem;
+        text-wrap: pretty;
+      }
+    }
+    .dw-map__panels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem 0.85rem;
+      text-align: center;
+      font-size: var(--type-compact);
+      line-height: 1.3;
+    }
+    .dw-map__legend {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      span {
+        flex: 1;
+        height: 0.48rem;
+        background: linear-gradient(to right, #440154, #3b528b, #21918c, #5ec962, #fde725);
+        print-color-adjust: exact;
+      }
+    }
+    .dw-map__foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0 1.5rem;
+      color: var(--global-text-color-light);
+      p {
+        font-size: inherit;
+        line-height: 1.45;
+        margin: 0;
+        max-width: 65ch;
+      }
+    }
+    .dw-map__controls {
+      flex-shrink: 0;
+    }
+    @container (max-width:57rem) {
+      .dw-map__foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.1rem;
+      }
+      .dw-map__foot p {
+        max-width: none;
+      }
+      .dw-map__row {
+        column-gap: 1.25rem;
+      }
+    }
+    @container (max-width:43rem) {
+      .dw-map__row {
+        grid-template-columns: 1fr;
+        align-content: start;
+      }
+      .dw-map__text p {
+        margin: 0.15rem 0 0.35rem;
+      }
+      .dw-map__switch {
+        order: 1;
+        flex-basis: 100%;
+      }
+      .dw-map__panels {
+        font-size: clamp(var(--type-fine), 3.75cqi, var(--type-compact));
+        column-gap: 0.5rem;
+      }
+      .dw-map__controls:not([hidden]) {
+        gap: 0 0.9rem;
+        font-size: var(--type-compact);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-current] .dw-map__row:not([inert]) .dw-map__panels {
+        animation: dw-map-in 160ms ease-out;
+      }
+    }
+    .dw-map__window {
+      margin-top: 0.48rem;
+      position: relative;
+      aspect-ratio: 524/523;
+      overflow: hidden;
+      cursor: crosshair;
+      img {
+        position: absolute;
+        width: calc(var(--width) * 100% / 524);
+        max-width: none;
+        height: auto;
+        top: calc(-3200% / 523);
+        left: calc(var(--left) * -100% / 524);
+        pointer-events: none;
+      }
+    }
+    &[data-highlight] .dw-map__pointer {
+      position: absolute;
+      pointer-events: none;
+      top: var(--y);
+      left: var(--x);
+      width: 0.95rem;
+      height: 0.95rem;
+      transform: translate(-50%, -50%);
+      border: 2px solid white;
+      box-shadow:
+        0 0 0 1px #131c26,
+        inset 0 0 0 1px #131c26;
+      border-radius: 50%;
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: 200cqi;
+        height: 1px;
+        background: #fff9;
+        transform: translate(-50%, -50%);
+      }
+      &::after {
+        width: 1px;
+        height: 200cqi;
+      }
+    }
+  }
+}
+@keyframes dw-map-in {
+  from {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 1;
+  }
+}

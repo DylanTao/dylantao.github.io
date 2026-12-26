@@ -77,15 +77,18 @@
     .paper-abstract p {
       column-count: 1;
     }
+    // The chair gallery fills one sheet. Keep the two vocabulary plots
+    // together on the preceding sheet when there is enough room.
+    #results + .paper-pair:has(+ .dw-time),
+    .dw-time {
+      break-after: avoid;
+    }
     .dw-time {
       padding-block: 1rem;
     }
     @media (min-width: 600px) {
       .dw-time {
         grid-template-columns: 1fr 1.5fr;
-      }
-      .dw-reading-key {
-        grid-template-columns: 1fr 1fr;
       }
     }
     .dw-plot,
@@ -99,13 +102,26 @@
     .dw-plot__label strong {
       font-size: 10pt;
     }
-    .dw-plot__scale--dots .dw-plot__track {
+    .dw-plot--survey .dw-plot__track {
       height: 1.55rem;
     }
-    .dw-plot svg,
-    .dw-time polyline {
-      animation: none !important;
-      stroke-dasharray: none !important;
+    .dw-plate__window,
+    .dw-plate__original img,
+    .dw-time__art img {
+      filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+    .dw-map__row {
+      break-inside: avoid;
+      grid-template-columns: 1fr 1.38fr;
+      align-items: center;
+    }
+    .dw-map__switch,
+    .dw-map__status,
+    .dw-map__pointer,
+    [data-dw-hint],
+    .dw-map__controls {
+      display: none !important;
     }
 
     // On screen all five quotations share one slot. On paper each needs a row.

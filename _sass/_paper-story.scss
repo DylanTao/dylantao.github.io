@@ -309,16 +309,15 @@
   }
 
   .paper-gallery-title {
-    margin: 0;
-    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    margin-block: clamp(2.25rem, 4vw, 3.25rem) 0.85rem;
+    font-size: min(var(--type-reading), 1.2rem);
+    line-height: 1.35;
     font-weight: 600;
-    letter-spacing: -0.025em;
-  }
-  .paper-pair + .paper-gallery-title {
-    margin-top: 2.5rem;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   .paper-gallery-title + .dw-results {
-    margin-top: 0.9rem;
+    margin-top: 1.25rem;
   }
   .paper-pair,
   .paper-compare,

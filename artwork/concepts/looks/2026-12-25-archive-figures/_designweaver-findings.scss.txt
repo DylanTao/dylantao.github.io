@@ -1,0 +1,465 @@
+// The paper uses blue for the text box and orange for DesignWeaver.
+// Use different marks as well so the comparison survives a monochrome print.
+#main .post.paper-story > article.reading-flow {
+  :is(.dw-scaffold, .paper-figures, .dw-results) + .paper-gallery-title {
+    margin-top: 2.5rem;
+  }
+  .paper-gallery-title:has(+ :is(.paper-pair, p)) {
+    margin-bottom: 0.8rem;
+  }
+  .dw-dimensions,
+  .dw-time,
+  .dw-plot {
+    --dw-blue: color-mix(in srgb, #2479ae 77%, var(--global-text-color));
+    --dw-orange: color-mix(in srgb, var(--global-brand-orange-color) 72%, var(--global-text-color));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+    font-size: var(--type-compact);
+    margin-block: 1.65rem 2.25rem;
+    strong {
+      font-weight: 600;
+    }
+    figcaption {
+      margin: 0;
+      padding: 0;
+      font-size: inherit;
+      text-align: left;
+      color: var(--global-text-color-light);
+      strong {
+        color: var(--global-text-color);
+        font-size: var(--reading-size);
+      }
+    }
+    .dw-plain {
+      --series: var(--dw-blue);
+    }
+    .dw-weave {
+      --series: var(--dw-orange);
+    }
+  }
+  .dw-time__key :is(.dw-plain, .dw-weave),
+  .dw-plot__head :is(.dw-plain, .dw-weave) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42em;
+  }
+  :is(.dw-time__key, .dw-plot__head) :is(.dw-plain, .dw-weave)::before,
+  .dw-plot__mean::before {
+    content: "";
+    background: var(--series);
+    width: 0.65em;
+    height: 0.65em;
+  }
+  :is(.dw-time__key, .dw-plot__head, .dw-plot__row) .dw-plain::before {
+    border-radius: 50%;
+  }
+  .dw-plot__mean::before {
+    display: none;
+  }
+  .dw-dimensions {
+    display: grid;
+    gap: 1.5rem var(--paper-gutter);
+    grid-template-columns: 1fr 1fr;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--paper-line);
+    align-items: center;
+    figcaption p {
+      margin: 0.7rem 0;
+      color: var(--global-text-color);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    svg {
+      width: 100%;
+      max-width: 19rem;
+      fill: var(--dw-orange);
+    }
+    span {
+      display: block;
+      margin-top: 0.7rem;
+      color: var(--global-text-color-light);
+    }
+  }
+  .dw-dimensions__row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 2ch;
+    align-items: center;
+    gap: 0.7rem;
+    line-height: 1.85;
+    b {
+      text-align: right;
+      font-weight: 600;
+    }
+  }
+  .dw-time {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 1.4rem var(--paper-gutter);
+    align-items: center;
+    padding-block: 1.45rem 1.7rem;
+    border-block: 1px solid var(--paper-line);
+    figcaption {
+      strong,
+      > span {
+        display: block;
+      }
+      p {
+        margin: 0.9rem 0;
+        font-size: 1.04rem;
+        color: var(--global-text-color);
+        line-height: 1.55;
+      }
+    }
+  }
+  .dw-time__graph {
+    min-width: 0;
+  }
+  .dw-time__key {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em 1.1em;
+    flex-wrap: wrap;
+    margin-bottom: 1.3rem;
+    b {
+      min-width: 3.5ch;
+      font-weight: 600;
+    }
+    > :last-child {
+      margin-left: auto;
+      color: var(--global-text-color-light);
+    }
+  }
+  .dw-time__plot {
+    position: relative;
+    height: clamp(10rem, 15vw, 14rem);
+    margin-inline: 2.25rem 0.75rem;
+    font-size: 0.83rem;
+    color: var(--global-text-color-light);
+    svg,
+    input {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+    input {
+      opacity: 0;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 0.25rem;
+    }
+    polyline {
+      fill: none;
+      stroke: var(--series);
+      stroke-width: 2.6;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+  .dw-time__grid {
+    position: absolute;
+    left: -2.25rem;
+    width: calc(100% + 2.25rem);
+    transform: translateY(50%);
+    display: grid;
+    grid-template-columns: 1.65rem auto;
+    align-items: center;
+    text-align: right;
+    gap: 0.6rem;
+    &::after {
+      content: "";
+      height: 1px;
+      background: var(--paper-line);
+    }
+  }
+  .dw-time__tick {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    transform: translateX(-50%);
+  }
+  .dw-time__unit {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--global-text-color-light);
+    text-align: center;
+    padding: 1.8rem 0 0 1.5rem;
+  }
+  .dw-time__cursor {
+    position: absolute;
+    inset-block: 0;
+    border-left: 1px dashed currentColor;
+  }
+  .dw-time__cursor i,
+  .dw-plot__track i {
+    position: absolute;
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--series);
+    border: 2px solid var(--global-bg-color);
+    transform: translate(-50%, -50%);
+    &.dw-plain {
+      border-radius: 50%;
+    }
+  }
+  .dw-reading-key {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem var(--paper-gutter);
+    p {
+      font-size: 1rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+  }
+  .dw-plot {
+    container-type: inline-size;
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      margin-bottom: 0.55rem;
+      label {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        gap: 0.5rem;
+        min-height: 44px;
+        font-size: var(--type-compact);
+        margin: 0;
+        font-weight: 400;
+        color: var(--global-text-color);
+      }
+      input {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--global-theme-color);
+      }
+    }
+    small {
+      display: none;
+    }
+    &:has(input:checked) small {
+      display: block;
+    }
+    small,
+    em {
+      font-size: var(--type-meta);
+      color: var(--global-text-color-light);
+      font-style: normal;
+      font-weight: 400;
+    }
+    em {
+      display: block;
+    }
+  }
+  .dw-plot__head,
+  .dw-plot__row {
+    display: grid;
+    grid-template-columns: minmax(11rem, 1fr) minmax(0, 1.52fr) 5.7rem 8.35rem 7.2rem;
+    gap: 0.48rem 1.3cqi;
+    align-items: center;
+    text-align: right;
+    border-bottom: 1px solid var(--paper-line);
+    > :first-child {
+      text-align: left;
+    }
+  }
+  .dw-plot__head {
+    padding-block: 0.6rem;
+    color: var(--global-text-color-light);
+    border-top: 1px solid var(--paper-line);
+    > :first-child {
+      grid-column: span 2;
+    }
+    > span {
+      justify-content: flex-end;
+    }
+  }
+  .dw-plot__row {
+    padding-block: 0.75rem;
+  }
+  .dw-plot__label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.16rem;
+    strong {
+      font-size: 1rem;
+    }
+    a {
+      white-space: nowrap;
+      font-size: var(--type-meta);
+    }
+  }
+  .dw-plot__mean {
+    font-size: 1.12rem;
+    font-weight: 600;
+  }
+  .dw-plot__test {
+    white-space: nowrap;
+  }
+  .dw-plot__scale {
+    display: grid;
+    grid-template-columns: 4ch 1fr 3ch;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+    > :last-child {
+      text-align: left;
+    }
+  }
+  .dw-plot__track {
+    position: relative;
+    height: 4.35rem;
+    background: linear-gradient(to right, var(--paper-line) 1px, transparent 1px) 0 center / 25% 100%;
+    box-shadow: 1px 0 var(--paper-line);
+    &::before {
+      position: absolute;
+      content: "";
+      inset: 50% 0 auto;
+      height: 1px;
+      background: var(--paper-line);
+    }
+    i {
+      top: 50%;
+    }
+    i.dw-plain {
+      left: var(--plain);
+    }
+    i.dw-weave {
+      left: var(--weave);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    path {
+      stroke: var(--series);
+      stroke-width: 1.35;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      fill: color-mix(in srgb, var(--series) 25%, transparent);
+    }
+  }
+  .dw-plot--experts .dw-plot__track,
+  .dw-plot--survey .dw-plot__track {
+    background-size: calc(100% / 6) 100%;
+  }
+  .dw-plot__scale--dots .dw-plot__track {
+    height: 1.75rem;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 1px) calc(100% - max(var(--plain), var(--weave))) auto min(var(--plain), var(--weave));
+      height: 2px;
+      background: var(--global-text-color-light);
+    }
+    i {
+      z-index: 1;
+    }
+  }
+  // Separate nearly equal ratings vertically without shifting either x value.
+  .dw-plot__track--close {
+    i.dw-plain {
+      top: calc(50% - 0.42rem);
+    }
+    i.dw-weave {
+      top: calc(50% + 0.42rem);
+    }
+  }
+  @container (max-width:54rem) {
+    .dw-plot__head,
+    .dw-plot__row {
+      grid-template-columns: 1fr 5.7rem 8.35rem 7.2rem;
+    }
+    .dw-plot__head > :first-child {
+      grid-column: span 1;
+    }
+    .dw-plot__label {
+      grid-column: 1/-1;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 1rem;
+    }
+    .dw-plot__track {
+      height: 3.65rem;
+    }
+  }
+  @container (max-width:36rem) {
+    .dw-plot__head,
+    .dw-plot__row {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 1fr);
+      text-align: center;
+      font-size: clamp(0.78rem, 3.85cqi, 0.94rem);
+      column-gap: 0.15rem;
+    }
+    .dw-plot__head {
+      > :first-child {
+        display: none;
+      }
+      > span {
+        justify-content: center;
+      }
+    }
+    .dw-plot__scale {
+      grid-column: 1/-1;
+    }
+    .dw-plot__label {
+      justify-content: space-between;
+      gap: 0.24rem;
+    }
+    .dw-plot__mean {
+      font-size: 1rem;
+      &::before {
+        display: inline-block;
+        font-size: 0.85em;
+        margin-right: 0.3em;
+        vertical-align: 0.07em;
+      }
+    }
+    .dw-plot__row :is(small, em) {
+      font-size: 0.77rem;
+      white-space: normal;
+    }
+  }
+  @media (max-width: 760px) {
+    .dw-time,
+    .dw-dimensions,
+    .dw-reading-key {
+      grid-template-columns: 1fr;
+    }
+    .dw-time__key {
+      font-size: 0.84rem;
+      column-gap: 0.5em;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="paused"]) & .dw-time[data-paper-view] polyline {
+      stroke-dasharray: 1;
+      animation: dw-trace 900ms ease-out both;
+    }
+    html:not([data-motion="paused"]) & .dw-plot[data-paper-view] svg {
+      animation: dw-expand 520ms ease-out both;
+    }
+  }
+}
+@keyframes dw-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes dw-expand {
+  from {
+    transform: scaleY(0.08);
+  }
+}

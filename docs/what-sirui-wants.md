@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Can I move from the result to a closer look? December 25
+
+> “Don’t reinvent the wheel. If we already have some nice-looking figure, you can improve and put a version into our website.”
+>
+> “Hover and click to make it persistent.”
+
+Keep the original graph intact, including the lines at rest and the observations inside each distribution. Group related comparisons and place the significance test next to the means it compares. Can I inspect one result in detail without losing the overview? Does the next heading have breathing room? Read the handoff to the next section in dark mode as well as in daylight. A methods note should never compete with the finding.
+
 ## Can I see the evidence in the paper? December 25
 
 > “I thought we have more findings.”

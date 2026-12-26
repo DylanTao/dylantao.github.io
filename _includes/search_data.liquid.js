@@ -298,6 +298,13 @@ ninja.data = [
     handler: () => { window.location.href = "{{ dw_page }}#iterations"; },
   },
   {
+    id: "dw-heatmaps",
+    title: "Session heatmaps",
+    description: "DesignWeaver images, prompts and text edits across a session. Figures 20 and 21 and a map from the source archive.",
+    section: "DesignWeaver",
+    handler: () => { window.location.href = "{{ dw_page }}#heatmaps"; },
+  },
+  {
     id: "dw-chair-prompts",
     title: "Chair prompts",
     description: "DesignWeaver gallery of ten chairs, including P42’s request for no legs.",

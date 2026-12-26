@@ -126,6 +126,10 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [What moves in the bedroom?](../coastal-home/2026-12-25-duvet-profile/README.md)                      | Measure where the fitted cover spends time and when the updates stop.                                            |
 | Dec 25       | [Lighting the folds](../coastal-home/2026-12-25-duvet-normals/README.md)                              | The same folds and light, with 59% less time per cover update on this desktop.                                   |
 | Dec 25       | [Finding a result](../looks/2026-12-25-local-search/README.md)                                        | Try a remembered chair, a study measure and a question about a paper in local search.                            |
+| Dec 25       | [Reading the original figures](../looks/2026-12-25-archive-figures/README.md)                         | Follow a pair of rounds from three histograms into their source heatmaps.                                        |
+| Dec 25       | [The first sea reflection](../coastal-home/2026-12-25-gate/README.md)                                 | Locate a wildlife shader wait on the walk to the gate.                                                           |
+| Dec 25       | [When can the browser ask for the theme?](../looks/2026-12-25-first-paint/README.md)                  | Compare the order of the first requests on 40 paired visits.                                                     |
+| Dec 25       | [Holding the paper list still](../looks/2026-12-25-publication-loading/README.md)                     | Reserve space while the list and preview images arrive.                                                          |
 
 ## What to keep from a job, where it goes, how it is named
 

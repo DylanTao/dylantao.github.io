@@ -1,6 +1,7 @@
-"""Keep values reported in §6 separate from artwork reconstructed from Figures 7–17."""
+"""Keep values reported in §6 separate from the original figures and their calibrated axes."""
+import hashlib
 import json
-import re
+import struct
 import unittest
 from pathlib import Path
 
@@ -48,23 +49,39 @@ class DesignWeaverFindings(unittest.TestCase):
                 self.assertEqual(" ".join(values), expected[key])
                 self.assertRegex(row["section"], r"^S6\.SS[123](\.SSS[123])?\.p[1-4]$")
 
-    def test_curve_domains_and_provenance(self):
-        curves = json.loads((DATA / "designweaver_curves.json").read_text(encoding="utf-8"))
-        audit = json.loads((STUDY / "quality.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(curves), {k for k, v in self.rows.items() if v["group"] != "survey"})
-        self.assertEqual(curves.keys(), audit.keys())
-        for key, item in curves.items():
-            self.assertEqual(item["figure"], self.rows[key]["figure"])
-            low, high = item["domain"]
-            for group in ["baseline", "designweaver"]:
-                mean = float(self.rows[key][group + "_mean"])
-                self.assertTrue(low < mean < high)
-                self.assertLess(audit[key][group]["max_abs_y_residual_viewbox"], 1)
-                points = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", item[group])]
-                self.assertEqual(len(points), 6 * audit[key][group]["retained_samples"])
-                self.assertLess(len(item[group]), 900)
-                self.assertTrue(all(-0.5 <= x <= 400.5 for x in points[::2]))
-                self.assertTrue(all(0 <= y <= 60 for y in points[1::2]))
+    def test_untouched_figures(self):
+        manifest = json.loads((STUDY / "figures.json").read_text(encoding="utf-8"))
+        for n in [7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 20, 21]:
+            name = f"fig{n}.png"
+            contents = (ROOT / "assets/figures/designweaver" / name).read_bytes()
+            self.assertEqual(hashlib.sha256(contents).hexdigest(), manifest[name]["sha256"], name)
+
+    def test_archive_map(self):
+        # In the public v2 source only. Do not label this as a numbered figure.
+        data = (ROOT / "assets/figures/designweaver/edit-distance.png").read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), "57a80810213bef42adc00d67d2a4ff70b33a7888fab3354fbc2fd3b5fb730857")
+        self.assertEqual(struct.unpack(">II", data[16:24]), (1921, 589))
+
+    def test_panel_axes_follow_the_paper(self):
+        plots = yaml.safe_load((DATA / "designweaver_plots.yml").read_text(encoding="utf-8"))
+        axes = json.loads((STUDY / "quality.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(plots), {k for k, v in self.rows.items() if v["group"] != "survey"})
+        for key, panel in plots.items():
+            with self.subTest(key=key):
+                name = f"fig{self.rows[key]['figure']}.png"
+                contents = (ROOT / "assets/figures/designweaver" / name).read_bytes()
+                self.assertEqual(hashlib.sha256(contents).hexdigest(), axes[key]["sha256"])
+                width, height = struct.unpack(">II", contents[16:24])
+                self.assertEqual(panel["size"], [width, height])
+                x, y, w, h = panel["frame"]
+                self.assertTrue(0 <= x < x + w <= width and 0 <= y < y + h <= height)
+                scale = axes[key]
+                for label, position in panel.get("x", panel["y"]):
+                    i = scale["axis_values"].index(float(label))
+                    self.assertAlmostEqual(position, scale["axis_px"][i])
+                for direction, start, span in [("x", x, w), ("y", y, h)]:
+                    for _, position in panel.get(direction, []):
+                        self.assertTrue(start <= position <= start + span)
 
     def test_time_series(self):
         measures = yaml.safe_load((DATA / "designweaver_time.yml").read_text(encoding="utf-8"))

@@ -111,38 +111,33 @@ doi: "10.1145/3706598.3714211"
 
 <h2 id="results" data-chapter-title="Results">What changed in the prompts and the chairs?</h2>
 <div class="paper-pair">
-  <p>DesignWeaver prompts averaged 48 words, about twice as many as prompts in the text box. Even after we set aside terms from the brief, the group used more than twice as many <a href="#dw-language">distinct design terms</a> over a session. We counted a phrase like <em>oak wood</em> as one term.</p>
-  <p>Look at <a href="#chairs">ten chairs and their prompts</a>. Across the full study, the images <a href="#iterations">varied more from round to round</a> with DesignWeaver. Experts <a href="#ratings">rated the final chairs higher for novelty</a>. Whether they fit the brief better was less clear.</p>
+  <p>Prompts averaged 48 words with DesignWeaver and 24 in the text box. Did people just repeat more of the brief, or did they bring in <a href="#dw-language">new design terms</a>? We counted a phrase like <em>oak wood</em> as one term.</p>
+  <p>In <a href="#chairs">ten examples</a>, you can read each prompt alongside its chair. The <a href="#iterations">distributions</a> and <a href="#heatmaps">heatmaps</a> show how the designs changed across rounds. Six experts <a href="#ratings">rated the final chairs higher for novelty</a> with DesignWeaver.</p>
 </div>
 {% include figures/designweaver-words.liquid %}
 
-<div class="dw-reading-key">
-  <p><strong>How to read the comparisons</strong><br>The circle and square mark the means. Follow each curve to see where values clustered. We traced these shapes from the paper and scaled each to its own peak.</p>
-  <p>We mark results with <i>p</i> ≥ .05 as statistically inconclusive. SD is the standard deviation within each group. U is the Mann–Whitney test statistic. <a href="{{ '/assets/data/designweaver-findings.csv' | relative_url }}" download>Download all 17 comparisons (CSV)</a></p>
-</div>
-{% include figures/designweaver-comparison.liquid group="language" heading="Vocabulary in a prompt and across a session" unit="Group means" %}
+{% include figures/designweaver-comparison.liquid group="language" heading="People added terms beyond the brief" summary="Over a session, people used an average of 34.6 distinct terms outside the brief with DesignWeaver, compared with 16.2 in the text box." source="Figures 7 and 9–12" note="Wider areas show where observations cluster. Each plot has its own scale. The numbers below are group means." %}
 
-<h3 class="paper-gallery-title" id="chairs">What did those words produce?</h3>
+<h3 class="paper-gallery-title" id="chairs">From prompts to chairs</h3>
 {% include figures/designweaver-results.liquid %}
 
 <h3 class="paper-gallery-title" id="iterations">More edits, similar ideas, different chairs</h3>
-<div class="paper-pair">
-  <p>Imagine swapping “wood” for “solid oak with a natural finish.” Several words have changed, yet the idea is still close to where you started. We saw a pattern like that across rounds.</p>
-  <p>We measured text edits with Levenshtein distance. We used CLIP to compare prompts with other prompts and images with other images. A higher similarity score means a closer match within that set.</p>
-</div>
-{% include figures/designweaver-comparison.liquid group="iterations" heading="What changed across rounds?" unit="Group means" %}
-<p>DesignWeaver prompts changed more in wording and stayed closer in meaning. Yet the images varied more. Would longer prompts alone explain that difference? This study leaves that question open.</p>
-<div class="paper-figures">
-  <a href="https://arxiv.org/html/2502.09867v2#A4.F21">Prompt similarity over time</a>
-  <a href="https://arxiv.org/html/2502.09867v2#A4.F20">Image similarity over time</a>
-</div>
+<p>Changing “wood” to “solid oak with a natural finish” adds several words while keeping the idea close. We saw something similar with DesignWeaver. People edited more of the text, yet the prompts stayed closer in meaning and the chairs varied more.</p>
+
+{% include figures/designweaver-comparison.liquid group="iterations" heading="Changes across rounds" source="Figures 14–16" note="Bars show frequency. The means compare CLIP similarity for images and prompts, and Levenshtein distance for edits." %}
+{% include figures/designweaver-heatmaps.liquid %}
 
 <h3 class="paper-gallery-title" id="ratings">Did the chairs meet the brief?</h3>
 <p>Each participant picked a final chair. Six design experts rated those choices on two seven-point scales. The experts <a href="https://arxiv.org/html/2502.09867v2#S6.F17">rated DesignWeaver chairs higher for novelty</a>. The evidence for a closer fit to the brief was inconclusive.</p>
-{% include figures/designweaver-comparison.liquid group="experts" heading="What six experts saw in the final chairs" unit="Mean rating, 1 to 7" %}
+{% include figures/designweaver-comparison.liquid group="experts" heading="What six experts saw in the final chairs" source="Figure 17" note="Each dot represents a rating. The numbers below the plots are mean ratings on a seven-point scale." %}
 
 <p>The largest gap in <a href="https://arxiv.org/html/2502.09867v2#S6.F13">participants’ ratings of the tools</a> was about getting started. DesignWeaver helped people write a first prompt. But the groups gave nearly identical <a href="https://arxiv.org/html/2502.09867v2#S6.SS3.SSS3.p3">ratings for image satisfaction</a>, from 1 (very dissatisfied) to 7 (very satisfied).</p>
 {% include figures/designweaver-comparison.liquid group="survey" heading="How participants rated the experience" unit="Mean rating, 1 to 7" %}
+
+<div class="dw-reading-key">
+  Each bracket compares the two groups. We use a dashed bracket for an inconclusive difference (<i>p</i> ≥ .05). SD measures the spread within each group. U is the Mann–Whitney test statistic.<br>
+  <a href="{{ '/assets/data/designweaver-findings.csv' | relative_url }}" download>Download all 17 comparisons (CSV)</a>
+</div>
 
 <section class="paper-compare" aria-label="Interpreting the results">
   <div>
