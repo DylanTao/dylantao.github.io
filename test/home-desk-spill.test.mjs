@@ -39,6 +39,21 @@ test("a puddle on the varnished desk settles about three millimetres deep", () =
   assert.ok(Math.abs(m.liquid / m.wetArea - depth) < 1.2, `volume over area ${(m.liquid / m.wetArea).toFixed(2)}`);
 });
 
+test("a receding fringe cannot send the same coffee out twice", () => {
+  // With no paper or open edge, every drop is either on the desk or in the air.
+  for (const dt of [1 / 60, 1 / 30, 0.064]) {
+    const spill = createSpill({ edges: {} });
+    spill.land(0, 0, 3000);
+    for (let frame = 1; frame <= 8; frame++) {
+      spill.step(dt);
+      const { poured, liquid, evaporated } = spill.measure();
+      const error = liquid + evaporated - poured;
+      // Allow one part per million for Float32 storage during the initial spread.
+      assert.ok(Math.abs(error) <= 1e-6 * poured, `volume error ${error} after frame ${frame} at dt=${dt}`);
+    }
+  }
+});
+
 // A puddle standing on a large sheet of paper. The fronts are read from areas, as the radius of a disc of
 // the same area beyond the puddle's own (fixed once it has landed), so no single row of fibres decides.
 function onPaper(seconds) {
