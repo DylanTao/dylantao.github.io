@@ -4,7 +4,7 @@ import { FullScreenQuad } from "../vendor/three-r164/postprocessing/Pass.js";
 export function createFieldGuideDrawing(uniforms) {
   const material = new THREE.ShaderMaterial({
     name: "Field guide · ink and opaque colour",
-    uniforms,
+    uniforms: { ...uniforms, dusk: { value: 0 } },
     vertexShader: /* glsl */ `
       varying vec2 sheet;
       void main() { sheet = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }
@@ -14,6 +14,7 @@ export function createFieldGuideDrawing(uniforms) {
       uniform vec2 printResolution;
       uniform vec4 printCamera, printSea, printDay;
       uniform bool printSubmerged;
+      uniform float dusk;
       uniform mat4 printWorld;
       varying vec2 sheet;
 
@@ -58,6 +59,10 @@ export function createFieldGuideDrawing(uniforms) {
           gl_FragColor = vec4(reef(px,ground)*tooth,1.);
           return;
         }
+        // The open sheet follows the page's night blue (#292736). Use actual
+        // daylight here. The key alone also goes away in daytime shade.
+        vec3 nightPaper = vec3(41.,39.,54.)/255.;
+        ground = mix(ground,nightPaper,dusk);
         vec4 shape = texture2D(tStructure,sheet);
         vec3 here = (printWorld * vec4(placed(sheet,shape.w),1.)).xyz;
         vec3 ray = normalize(mat3(printWorld)*placed(sheet,1.));
@@ -76,7 +81,10 @@ export function createFieldGuideDrawing(uniforms) {
           float key = mod(bits,32.) / 31.;
           vec3 localColour = kind > 2.5 ? pow(hdr/(hdr+.23),vec3(.46)) : coat.rgb;
           float grey = dot(localColour,vec3(.26,.61,.13));
-          float green = smoothstep(.045,.19,localColour.g - .5*(localColour.r+localColour.b));
+          // A warm cheek also has more green than the mean of red and
+          // blue. Keep the plant stipple off ochre skin and timber.
+          float green = smoothstep(.045,.19,localColour.g - .5*(localColour.r+localColour.b))
+                      * smoothstep(-.045,.035,localColour.g-localColour.r);
           vec3 localDust = mix(vec3(grey),localColour,.86);
           vec3 pigment = mix(ground,localDust,.76);
           pigment = mix(pigment,mix(vec3(.27,.335,.19),vec3(.55,.61,.31),grey),green*.70);
@@ -85,6 +93,16 @@ export function createFieldGuideDrawing(uniforms) {
           float room = exposed > .5 ? cut : smoothstep(.065,.17,light);
           float shade = .24 + mix(.15,.30,sun) * (1.-room);
           colour = mix(pigment, pigment*vec3(.64,.72,.72),shade);
+          // Two washes of blue-violet for unlit forms. Let the actual lamp
+          // pool lift the material's colour and place a warm paper highlight
+          // on the desk, independent of the distant window and shelves.
+          float pool = smoothstep(.045,.58,light);
+          vec3 shadow = nightPaper * .62 + localDust * vec3(.28,.31,.42);
+          shadow *= .79 + .21 * smoothstep(.001,.085,light);
+          vec3 lightWash = mix(localDust,vec3(.985,.805,.67),.38);
+          vec3 evening = mix(shadow,lightWash,pool);
+          evening = mix(evening,vec3(1.,.895,.74),.67*smoothstep(.7,2.1,light));
+          colour = mix(colour,evening,dusk);
           if (kind > .5 && kind < 1.5) colour = mix(colour,vec3(1.,.78,.37),.80);
 
           vec3 n = face(shape);
@@ -99,7 +117,9 @@ export function createFieldGuideDrawing(uniforms) {
             line = max(line,max(depth,max(.32*fold,seam)));
           }
           float weight = mix(.66,.35,smoothstep(7.,42.,shape.w));
-          colour = mix(colour,vec3(.105,.12,.095),line * weight);
+          // A lavender pen on dark paper changes to deep ink in the light.
+          vec3 pen = mix(vec3(.54,.49,.64),vec3(.145,.10,.19),smoothstep(.03,.31,light));
+          colour = mix(colour,mix(vec3(.105,.12,.095),pen,dusk),line * weight);
           // Isolated ruled stems and stipple describe plant form in close views.
           vec2 p = vec2(here.x+here.z*.71,here.y-here.z*.21);
           float span = .054;
@@ -136,6 +156,9 @@ export function createFieldGuideDrawing(uniforms) {
           colour = mix(colour,vec3(.19,.34,.38),wetInk*.5*(1.-smoothstep(7.,17.,t)));
           colour = mix(colour,ground,.78*smoothstep(.83,1.63,light));
           colour = mix(colour,ground,smoothstep(27.,280.,t)*.76);
+          vec3 cove = mix(vec3(.105,.15,.225),vec3(.245,.36,.43),shelf);
+          cove += vec3(.26,.23,.31) * (lit + .5*wetInk*(1.-smoothstep(5.,16.,t)));
+          colour = mix(colour,mix(cove,nightPaper,smoothstep(35.,220.,t)),dusk);
         }
         gl_FragColor = vec4(colour*tooth,1.);
       }
@@ -146,7 +169,10 @@ export function createFieldGuideDrawing(uniforms) {
   });
   const quad = new FullScreenQuad(material);
   return {
-    render: (renderer) => quad.render(renderer),
+    render(renderer, daylight = 1) {
+      material.uniforms.dusk.value = 1 - THREE.MathUtils.smoothstep(daylight, 0.01, 0.65);
+      quad.render(renderer);
+    },
     dispose() {
       material.dispose();
       quad.dispose();

@@ -12,9 +12,9 @@ import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } fro
 const LOOK_CODE = Object.freeze({
   paint: () => import("./paint-strokes.mjs"),
   watercolour: () => import("./watercolour-world.mjs"),
-  "field-guide": () => import("./field-guide.mjs?v=reef-20261225"),
+  "field-guide": () => import("./field-guide.mjs?v=after-dark-20261225"),
   silkscreen: () => import("./silkscreen-world.mjs?v=lamplight-20261225"),
-  pencil: () => import("./pencil-world.mjs?v=pencil-tide-20261225"),
+  pencil: () => import("./pencil-world.mjs?v=after-dark-20261225"),
 });
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
@@ -1988,7 +1988,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     thermalSeconds = 0,
     lastRenderer = null;
   function loadThermal() {
-    thermalLoad ||= import("./deferred/thermal-field.mjs?v=light-20261225").then((module) => (thermalModule = module));
+    thermalLoad ||= import("./deferred/thermal-field.mjs?v=ink-range-20261225").then((module) => (thermalModule = module));
     return thermalLoad;
   }
   function setThermalView() {
@@ -2090,6 +2090,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       if (look === "pencil") paper.setLamp(drawingLamp);
       if (look === "silkscreen") paper.setHour(minute, stillFrame);
       if (look === "thermal") paper.draw(renderer, { still: stillFrame, dry });
+      else if (look === "field-guide") paper.render(renderer, day);
       else paper.render(renderer);
       drawHearth(renderer, readBuffer);
       draws++;

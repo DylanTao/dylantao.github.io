@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { createCurtainCloth, createFacadeDraft, facadeCurtainPanels, CURTAIN_HARDWARE } from "./curtain-cloth.mjs";
+import { createCurtainCloth, createFacadeDraft, facadeCurtainPanels, CURTAIN_HARDWARE } from "./curtain-cloth.mjs?v=chalk-air-20261225";
 import { createCurtainHardware } from "./curtain-rig.mjs";
 import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs";
 
@@ -287,7 +287,7 @@ export function createBedroomCurtains({ scene, room, floor, coast, reduced = fal
     group,
     cloth,
     layout,
-    step({ delta, moving, reduced: still, time, routine: next, camera, canvasHeight }) {
+    step({ delta, moving, reduced: still, weight = 1, time, routine: next, camera, canvasHeight }) {
       if (disposed) return;
       cloth.setReducedMotion(still);
       inView = false;
@@ -312,7 +312,7 @@ export function createBedroomCurtains({ scene, room, floor, coast, reduced = fal
         for (const panel of cloth.panels) cloth.setOpenFraction(panel.id, target, { compose: !moving || still || !inView });
       }
       if (cloth.pending && !(moving && inView)) cloth.settlePending(1);
-      if (moving && inView) cloth.update(Math.min(delta, 0.1), time);
+      if (moving && inView) cloth.update(Math.min(delta, 0.1), time, weight);
       refresh();
     },
     evidence() {

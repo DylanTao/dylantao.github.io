@@ -140,6 +140,10 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [A pencil line through the wave](../looks/2026-12-25-pencil-dive/README.md)                           | Follow the kelp down to eight metres in graphite by day and chalk after dark.                                    |
 | Dec 25       | [The first walk from the gate](../coastal-home/2026-12-25-first-step/README.md)                       | Count how often the browser revisits a shader and which objects a new piece of furniture prepares.               |
 | Dec 25       | [Where the next key lands](../looks/2026-12-25-rooms-contrast/README.md)                              | Follow the phone map, the camera’s return and a song that lost its performer.                                    |
+| Dec 25       | [One change of look](../looks/2026-12-25-one-turn/README.md)                                          | Two night drawings, a held picture and the path of a hem after a gust.                                           |
+| Dec 25       | [Seven loading pens](../looks/2026-12-25-pens/README.md)                                              | Watch the kitchen sketch give way to a moving breakfast view.                                                    |
+| Dec 25       | [Before a click](../coastal-home/2026-12-25-idle/README.md)                                           | Which requests help someone about to enter the house or read a paper?                                            |
+| Dec 25       | [From the listening seat to the beach](../coastal-home/2026-12-25-drawings/README.md)                 | Compare the eye height, the stair landing and the cab on the cliff.                                              |
 
 ## What to keep from a job, where it goes, how it is named
 

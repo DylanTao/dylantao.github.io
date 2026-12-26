@@ -14,7 +14,9 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
   let overlay = null,
     context = null,
     animation = null,
-    fadingUntil = 0;
+    fadingUntil = 0,
+    heldFrame = 0,
+    releaseOnDraw = null;
   const queue = [],
     // Changes waiting for the next drawn frame (after).
     waiting = [];
@@ -45,6 +47,9 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
     } catch {
       return false;
     }
+    animation?.cancel();
+    animation = null;
+    heldFrame++;
     target.style.display = "block";
     return true;
   }
@@ -67,10 +72,29 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
   // The held frame stays fully on until the scene has drawn `settle` frames after the change, so
   // a new look's first frames (an exposure not yet metered, a driver still finishing its programs)
   // happen under it and the fade only ever shows settled pictures.
-  function fadeAfterFrames(milliseconds, settle, onFade) {
+  function fadeAfterFrames(milliseconds, settle, onFade, handoff) {
+    const frame = heldFrame;
     const begin = () => {
-      fade(milliseconds);
-      onFade?.();
+      if (frame !== heldFrame) return onFade?.();
+      if (!handoff) {
+        fade(milliseconds);
+        onFade?.();
+        return;
+      }
+      // The browser captures the held picture with the old page. Release it in the
+      // transition update, before the browser captures the new page and house.
+      const uncover = () => {
+        if (frame !== heldFrame) return;
+        overlay.style.display = "none";
+        fadingUntil = 0;
+      };
+      onFade((restoring = false) => {
+        if (frame !== heldFrame) return;
+        // A reversal has just restored the old drawing settings. Its pixels
+        // won't be back in the WebGL canvas until the next actual draw.
+        if (restoring) releaseOnDraw = uncover;
+        else uncover();
+      });
     };
     if (settle <= 0) return begin();
     fadingUntil = performance.now() + 1500 + milliseconds;
@@ -92,7 +116,7 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
   // canvas, and the hold fades over `milliseconds`. Without a drawn frame within about a quarter
   // second (the scene is off screen or holding still), the change is made at once. `onFade` runs
   // as the fade begins (at once when there is none).
-  function after(change, { milliseconds = 420, settle = 0, onFade = null } = {}) {
+  function after(change, { milliseconds = 420, settle = 0, onFade = null, handoff = false } = {}) {
     if (isReduced()) {
       change();
       onFade?.();
@@ -100,7 +124,7 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
       return Promise.resolve(false);
     }
     return new Promise((resolve) => {
-      const entry = { change, milliseconds, settle, onFade, resolve };
+      const entry = { change, milliseconds, settle, onFade, handoff, resolve };
       waiting.push(entry);
       requestFrame();
       // Without a drawn frame for about a quarter second, the change is made at once.
@@ -125,12 +149,16 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
   // Called by the scene in the same task as each frame it draws to the canvas, while that frame
   // is still in the drawing buffer (a later callback may find it already shown and cleared).
   function frameDrawn() {
+    if (releaseOnDraw) {
+      releaseOnDraw();
+      releaseOnDraw = null;
+    }
     if (!waiting.length) return;
     const list = waiting.splice(0);
     const held = hold();
-    for (const { change, milliseconds, settle, onFade, resolve } of list) {
+    for (const { change, milliseconds, settle, onFade, handoff, resolve } of list) {
       change();
-      if (held) fadeAfterFrames(milliseconds, settle, onFade);
+      if (held) fadeAfterFrames(milliseconds, settle, onFade, handoff);
       else onFade?.();
       resolve(held);
     }
@@ -215,10 +243,15 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
       return performance.now() < fadingUntil;
     },
     dispose() {
+      heldFrame++;
+      releaseOnDraw = null;
       animation?.cancel();
       overlay?.remove();
       queue.length = 0;
-      waiting.length = 0;
+      for (const entry of waiting.splice(0)) {
+        if (entry.handoff) entry.onFade();
+        entry.resolve(false);
+      }
     },
   };
 }

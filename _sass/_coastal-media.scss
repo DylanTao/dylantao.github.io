@@ -382,6 +382,26 @@
   outline-offset: 3px;
 }
 
+// A slow first drawing leaves three quiet ink dots inside the thumb. The
+// visitor can still choose another look, with or without motion enabled.
+.coastal-look-slider[aria-busy="true"] {
+  cursor: progress;
+
+  .coastal-look-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--global-text-color);
+    box-shadow:
+      -5px 0 var(--global-text-color),
+      5px 0 var(--global-text-color);
+  }
+}
+
 .coastal-look-slider:active .coastal-look-thumb {
   transform: scale(0.92);
 }
@@ -670,11 +690,8 @@ html[data-motion="paused"] :is(.coastal-volume-wave, .coastal-volume-handle, .co
   }
 }
 
-// Choosing a look (assets/js/site-media.mjs) cross-fades the page once, about 260 ms, with no rise. The
-// navbar fades with it instead of holding still as it does between pages. The 3D home stays part of
-// the page here: its own dissolve between looks begins once the new look's materials are ready, after
-// this fade has ended, so the two never stack. (Lifting the canvas out with its own transition name
-// drew it above the open panel for the length of the fade.)
+// A single root cross-fade includes the settled 3D picture and the open glass
+// panel above it. A separate transition name would lift the canvas over the controls.
 html.look-crossfading {
   // The hour indicator glides on its own name when the hour changes; for a look it fades with the page.
   .theme-stop-indicator {

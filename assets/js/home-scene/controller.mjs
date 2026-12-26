@@ -4,7 +4,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=tide-20261225";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=tide-20261225";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=after-dark-20261225";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -65,7 +65,7 @@ import { compileVisitorRail, createFilmScoreCue, createVisitorClearance, createV
 import { FILM_STAIR_EYE, visitorRailRegions, visitorRailShots } from "./visitor-rail-shots.mjs";
 import { bindVisitorRailUi } from "./visitor-rail-ui.mjs";
 import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
-import { createLoadingSketch } from "./loading-sketch.mjs?v=garden-arrival-20261120";
+import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-timing-20261225";
 import { createLightWell } from "./light-well.mjs";
 import { bindContactLighting, withoutContactLighting } from "./contact-occlusion.mjs";
 import { createCharacterPerformance } from "./character-performance.mjs";
@@ -79,15 +79,15 @@ import { createCoastalWind } from "./coastal-wind.mjs?v=olive-twigs-20261119";
 import { coastWind, livePacificMinute, COAST_SHELTER } from "./wind-field.mjs";
 import { syncOceanWind } from "./ocean-spectrum.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
-import { createCurtainRig } from "./curtain-rig.mjs";
-import { createBedroomCurtains } from "./bedroom-curtains.mjs";
+import { createCurtainRig } from "./curtain-rig.mjs?v=chalk-air-20261225";
+import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=chalk-air-20261225";
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=ambience-20261102";
-import { createSteamDensity } from "./steam-density.mjs";
+import { createSteamDensity } from "./steam-density.mjs?v=chalk-air-20261225";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=entrance-20261225";
-import { createSceneDissolve } from "./scene-dissolve.mjs";
+import { createSceneDissolve } from "./scene-dissolve.mjs?v=one-turn-20261225";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
@@ -5214,7 +5214,11 @@ export function createCoastalHome(container, records, artifacts) {
         if (blocked) showHint("Step clear of the ladder to roll it.", 1800);
       }
     }
+    // In Graphite noir linen hangs in a lighter hand and vapour lingers.
+    // The wind, door schedule, character and film still share real time.
+    const weight = printLook.look === "pencil" ? 0.65 : 1;
     curtainRig?.step({
+      weight,
       delta,
       moving,
       reduced,
@@ -5226,7 +5230,7 @@ export function createCoastalHome(container, records, artifacts) {
       camera,
       canvasHeight: renderer.domElement.height,
     });
-    bedroomCurtains?.step({ delta, moving, reduced, time: elapsed, routine, camera, canvasHeight: renderer.domElement.height });
+    bedroomCurtains?.step({ weight, delta, moving, reduced, time: elapsed, routine, camera, canvasHeight: renderer.domElement.height });
     lightInstallations?.tick(elapsed, moving);
     terraceHearth.update(camera, elapsed, frameDelta, routine?.minute ?? 720, daylight?.daylight ?? 1, reduced || paused, printLook.look);
     if (settleInstallations(moving ? Math.min(delta, 0.1) : Infinity)) requestFrame();
@@ -5252,7 +5256,7 @@ export function createCoastalHome(container, records, artifacts) {
         // by the alcove's cedar screens.
         const pool = onsenWater.uniforms.poolCenter.value;
         steamVolume.field.setWind(coastWind.indoorDrift(pool.x, pool.y, 0.5));
-        steamVolume.field.advance(delta, { fieldTime: elapsed });
+        steamVolume.field.advance(delta, { fieldTime: elapsed, rise: weight });
       }
       steamVolume.sync();
     }
@@ -6108,7 +6112,68 @@ export function createCoastalHome(container, records, artifacts) {
   // `page` changes the page's own look (theme.js siteArt) in the same frame as the scene's, so the
   // page and the picture turn together; the chosen button's busy cue covers the wait.
   let pageFollows = false;
+  function publishDrawing() {
+    const chosen = printLook.look;
+    if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
+    writeDrawnLook(chosen, lookStorage);
+    showLook();
+    requestFrame();
+  }
+
+  // The Style and Drawn as sliders share one view transition. Render the new
+  // look under the previous frame first. Waiting for animation frames in a
+  // view transition update would stall on browsers that suspend painting.
+  let undoPreview = null;
+  container.stagePageLook = async (next, current) => {
+    undoPreview?.();
+    const showing = () => compositionReady && sceneDissolve && visible && inViewport && !document.hidden && !stillMotion();
+    if (!showing() || next === printLook.look) return;
+    const ticket = ++lookTicket;
+    const owns = () => ticket === lookTicket && !disposed;
+    await prepareLook(next).catch(() => {});
+    if (!owns() || !current() || !printLook.ready(next)) return false;
+    if (!showing()) return;
+    let staged = false;
+    const release = await new Promise((resolve) => {
+      sceneDissolve.after(
+        () => {
+          if (!owns() || !current()) return;
+          const previous = printLook.look;
+          const tour = visit;
+          const override = tour?.lookOverride;
+          if (tour) tour.lookOverride = true;
+          undoPreview = () => {
+            undoPreview = null;
+            if (tour && visit === tour) tour.lookOverride = override;
+            printLook.setLook(previous);
+            requestFrame();
+          };
+          printLook.setLook(next);
+          staged = true;
+        },
+        { settle: 3, handoff: true, onFade: resolve }
+      );
+    });
+    // Only this choice may publish its camera, controls and saved preference.
+    // A reversal while preparing or capturing leaves the prior look intact.
+    return (commit) => {
+      let accepted = false;
+      try {
+        if (!owns() || !staged) return;
+        if (!current()) return undoPreview?.();
+        undoPreview = null;
+        publishDrawing();
+        accepted = true;
+        pageFollows = true;
+        commit();
+      } finally {
+        pageFollows = false;
+        release?.(staged && !accepted);
+      }
+    };
+  };
   const chooseDrawing = (next, page = null) => {
+    undoPreview?.();
     if (visit) visit.lookOverride = true;
     const ticket = ++lookTicket;
     const turnPage = () => {
@@ -6121,11 +6186,8 @@ export function createCoastalHome(container, records, artifacts) {
       }
     };
     const show = () => {
-      const chosen = printLook.setLook(next);
-      if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
-      writeDrawnLook(chosen, lookStorage);
-      showLook();
-      requestFrame();
+      printLook.setLook(next);
+      publishDrawing();
     };
     const chosenButton = lookButtons.find((entry) => entry.dataset.worldDrawing === next);
     // The places panel closes on a choice during a visit, so its Rooms toggle carries the cue too.
@@ -6786,6 +6848,7 @@ export function createCoastalHome(container, records, artifacts) {
       decoder.dispose();
       renderer?.dispose();
       renderer?.domElement.remove();
+      delete container.stagePageLook;
       delete container.getSceneEvidence;
       delete container.getFilmPlayback;
       delete container.getListeningPlayback;

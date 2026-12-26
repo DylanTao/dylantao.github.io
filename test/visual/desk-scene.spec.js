@@ -1376,6 +1376,7 @@ async function openHome(
     time = "2026-09-11T17:45:00-07:00",
     nativeFrames = false,
     nativeStartup = false,
+    cinematic = false,
     retainedP = false,
     lab = true,
     look = null,
@@ -1388,6 +1389,7 @@ async function openHome(
   else await page.clock.install({ time: new Date(time) });
   const url = new URL(publicRouteUrl("/"));
   if (lab) url.searchParams.set("scene-lab", "1");
+  if (cinematic) url.searchParams.set("cinematic", "live");
   if (look) url.searchParams.set("look", look);
   await page.goto(url.href, { waitUntil: "domcontentloaded" });
   const stage = page.locator("[data-home-artifact-stage]");
@@ -4099,6 +4101,83 @@ test("coastal home: the woodblock print redraws the live frame and hands the rea
   expect((await evidence(scene)).rendering.print.enabled).toBe(false);
   expect(await page.evaluate(() => sessionStorage.getItem("scene-print"))).toBe(null);
   expect(screenshotDiffRatio(await canvas.screenshot(), realistic)).toBeLessThan(0.001);
+  expect(errors).toEqual([]);
+});
+
+test("coastal home: the page and a settled drawing share one fade, including a reversed choice", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "One native compositor trace. The existing drawing tests cover reduced motion and touch.");
+  const errors = collectRuntimeErrors(page);
+  // Cancel a real code download after the keyboard pause. It may fill the
+  // cache, but should neither publish the abandoned look nor send an event.
+  let resume;
+  const gate = new Promise((resolve) => {
+    resume = resolve;
+  });
+  await page.route(/\/pencil-world\.mjs/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const request = page.waitForRequest(/\/pencil-world\.mjs/, { timeout: SCENE_READY_TIMEOUT });
+  const { scene, ui } = await openHome(page, { motion: "no-preference", nativeStartup: true, lab: false, cinematic: true });
+  await settleAvatarLoad(ui);
+  const rooms = ui.locator("[data-world-places]");
+  await rooms.locator("summary").click();
+  await rooms.locator("[data-world-drawn-toggle]").click();
+  const slider = rooms.locator('[data-world-drawn] [role="slider"]');
+  await slider.focus();
+  await scene.evaluate((host) => {
+    const start = document.startViewTransition.bind(document);
+    window.changes = [];
+    window.gtag = (kind, name, data) => {
+      if (kind === "event" && name === "look_change") window.changes.push(data.look);
+    };
+    window.pictures = [];
+    const sample = () => [window.siteArt.look, host.dataset.drawing, host.querySelector(".home-world-dissolve")?.style.display];
+    document.startViewTransition = (update) => {
+      const before = sample();
+      const transition = start(() => {
+        update();
+        window.pictures.push([before, sample()]);
+      });
+      return transition;
+    };
+  });
+  try {
+    for (let i = 0; i < 3; i++) await slider.press("ArrowRight");
+    await request;
+    await expect(slider).toHaveAttribute("aria-busy", "true");
+    await slider.press("Home");
+  } finally {
+    resume();
+  }
+  await expect(slider).toHaveAttribute("aria-valuetext", "Photoreal");
+  await expect(slider).not.toHaveAttribute("aria-busy", "true");
+  await slider.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-drawing", "cosmic", { timeout: SCENE_READY_TIMEOUT });
+  await expect(page.locator("html")).not.toHaveClass(/look-crossfading/);
+  expect(await page.evaluate(() => window.pictures)).toEqual([
+    [
+      ["realistic", "realistic", "block"],
+      ["cosmic", "cosmic", "none"],
+    ],
+  ]);
+  expect(await page.evaluate(() => window.changes)).toEqual(["cosmic"]);
+  expect(await page.evaluate(() => sessionStorage.getItem("scene-print"))).toBe("cosmic");
+  // Cancel after the preview has actually drawn, while its cover is up.
+  // Restoring the old uniforms cannot expose the abandoned pixels.
+  const reversal = await scene.evaluate(async (host) => {
+    let current = true;
+    const release = await host.stagePageLook("realistic", () => current);
+    const layer = host.querySelector(".home-world-dissolve");
+    current = false;
+    release(() => {
+      throw new Error("published a canceled preview");
+    });
+    return [layer.style.display, host.dataset.drawing, sessionStorage.getItem("scene-print")];
+  });
+  expect(reversal).toEqual(["block", "cosmic", "cosmic"]);
+  await expect(scene.locator(".home-world-dissolve")).toBeHidden();
+  expect(await page.evaluate(() => window.changes)).toEqual(["cosmic"]);
   expect(errors).toEqual([]);
 });
 

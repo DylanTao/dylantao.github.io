@@ -280,7 +280,7 @@ export function createPencilDrawing(uniforms, hearthFoot) {
       chalkInk: { value: new THREE.Vector3(0.86, 0.86, 0.86) },
       // Where chalk begins and where it is laid full on the light, and the contour's weight where no
       // light falls and where it does.
-      chalkTone: { value: new THREE.Vector4(0.46, 0.95, 0.24, 0.5) },
+      chalkTone: { value: new THREE.Vector4(0.39, 0.95, 0.31, 0.43) },
     },
     vertexShader,
     fragmentShader,

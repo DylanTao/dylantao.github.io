@@ -497,7 +497,7 @@ export function createClothIsland(model, options = {}) {
   const {
     fixedStep = 1 / 30,
     substeps = 6,
-    gravity = GRAVITY,
+    gravity: baseGravity = GRAVITY,
     airDensity = AIR_DENSITY,
     wind = null,
     colliders = {},
@@ -511,6 +511,7 @@ export function createClothIsland(model, options = {}) {
     id = "cloth",
     windScale = 1,
   } = options;
+  let loadScale = 1;
   const h = fixedStep / substeps,
     inverseH = 1 / h,
     N = model.count,
@@ -794,7 +795,9 @@ export function createClothIsland(model, options = {}) {
   // Per-triangle air force from the wind relative to the triangle's mean velocity, a third to each corner.
   function aerodynamics() {
     force.fill(0);
-    const k0 = 0.5 * airDensity,
+    // Ease the wind load with gravity. Keeping full pressure on lighter
+    // cloth would stretch the first folds of the hem in a doorway gust.
+    const k0 = 0.5 * airDensity * loadScale,
       third = 1 / 3;
     for (let t = 0; t < TR; t++) {
       const p3 = 3 * triPiece[t],
@@ -843,7 +846,7 @@ export function createClothIsland(model, options = {}) {
   }
 
   function substep(s, settling) {
-    const gh = gravity * h,
+    const gh = baseGravity * loadScale * h,
       settle = settling ? Math.exp(-8 * h) : 1;
     for (let i = 0, i3 = 0; i < N; i++, i3 += 3) {
       prev[i3] = pos[i3];
@@ -995,7 +998,12 @@ export function createClothIsland(model, options = {}) {
     }
   }
 
-  function step(time, settling = false) {
+  function step(time, settling = false, weight = 1) {
+    // A drawing can lighten the free fabric without slowing the rings,
+    // changing the wind clock or moving the anchors. Ease the acceleration
+    // over fixed steps so a look change never resets the cloth's velocity.
+    const target = Number.isFinite(weight) ? Math.max(0.5, Math.min(1, weight)) : 1;
+    loadScale = settling || Math.abs(target - loadScale) <= fixedStep ? target : loadScale + Math.sign(target - loadScale) * fixedStep;
     clock[0] = time;
     if (!settling) {
       targetA.set(targetB);
@@ -1235,7 +1243,7 @@ export function createClothIsland(model, options = {}) {
       bend = 0;
     for (let i = 0, i3 = 0; i < N; i++, i3 += 3) {
       kinetic += 0.5 * mass[i] * (vel[i3] ** 2 + vel[i3 + 1] ** 2 + vel[i3 + 2] ** 2);
-      potential += mass[i] * gravity * pos[i3 + 1];
+      potential += mass[i] * baseGravity * loadScale * pos[i3 + 1];
     }
     for (let k = 0; k < B; k++) {
       let cx = 0,
@@ -1261,6 +1269,9 @@ export function createClothIsland(model, options = {}) {
     substeps,
     positions: pos,
     velocities: vel,
+    get gravity() {
+      return baseGravity * loadScale;
+    },
     targets: targetB,
     rest,
     triangles: triIndex,

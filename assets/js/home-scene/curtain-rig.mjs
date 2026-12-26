@@ -1,8 +1,8 @@
 import * as THREE from "../three.module.min.js";
 import { coastWind } from "./wind-field.mjs";
-import { CURTAIN_FACADE, CURTAIN_HARDWARE, CURTAIN_TRACKS, createFacadeCurtains, curtainSchedule } from "./curtain-cloth.mjs";
+import { CURTAIN_FACADE, CURTAIN_HARDWARE, CURTAIN_TRACKS, createFacadeCurtains, curtainSchedule } from "./curtain-cloth.mjs?v=chalk-air-20261225";
 import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs";
-import { createNorenRig } from "./onsen-noren.mjs";
+import { createNorenRig } from "./onsen-noren.mjs?v=chalk-air-20261225";
 import { localSceneOffset, localSceneWind } from "./local-scene-frame.mjs";
 
 // The linen curtains in the live scene (Sirui, 2026-10-16; rebuilt 2026-10-18): the four panels of
@@ -158,7 +158,7 @@ export function createCurtainRig({
       return doors;
     },
     // `doors` are the controller's facade doors ({ id, offset, slideX }); `time` the scene's clock.
-    step({ delta, moving, reduced: still, time, doors: facadeDoors = [], daylight, routine, visit, camera, canvasHeight }) {
+    step({ delta, moving, reduced: still, weight = 1, time, doors: facadeDoors = [], daylight, routine, visit, camera, canvasHeight }) {
       const started = performance.now();
       let open = 0;
       for (const door of facadeDoors) {
@@ -176,7 +176,7 @@ export function createCurtainRig({
       apply({ routine, daylight, visit }, moving ? "live" : "compose");
       stepping = moving && inView;
       const solving = performance.now();
-      if (stepping) cloth.update(Math.min(delta, 0.1), time);
+      if (stepping) cloth.update(Math.min(delta, 0.1), time, weight);
       const drawing = performance.now();
       meshes.update(readRevisions());
       // The rings move only while a panel is drawn or gathered.
@@ -197,7 +197,7 @@ export function createCurtainRig({
           drawTimings.shift();
         }
       }
-      noren?.step({ delta, moving, reduced: still, time, camera, canvasHeight });
+      noren?.step({ delta, moving, reduced: still, weight, time, camera, canvasHeight });
     },
     evidence() {
       const sorted = [...timings].sort((a, b) => a - b),

@@ -92,7 +92,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **At sea.** Follow [depth marks along the shallows](../artwork/concepts/looks/2026-12-25-drawn-material/README.md). Underwater, ink follows the lit reef, fish and kelp. The extra draw of the house resumes on surfacing.
 - **Paper and ink.** A peach sheet (`#f0dfd4`) with violet ink (`#674681`). After dark a violet lamp lights a dark blue sheet (`#292736`). Check the labels and glass controls in both states.
 - **Type.** [Newsreader](../artwork/concepts/looks/2026-12-24-page-type/README.md) gives the Windows guide heading two lines at 390 px. Iowan Old Style, Times New Roman and Georgia are the fallbacks. [A slow font check](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) explains their order. Check the same heading on a Mac (F32).
-- **The house.** `assets/js/home-scene/field-guide.mjs` draws ink over opaque colour. Compare the roof edge, the plants and the rail in front of the sea from one fixed view. The ink should describe the near objects clearly and leave the distance quiet.
+- **The house.** `assets/js/home-scene/field-guide.mjs` draws ink over opaque colour. [After dark](../artwork/concepts/looks/2026-12-25-one-turn/README.md#the-study-at-night), the ink turns lavender in the shade. A warm wash follows the desk lamp across the wood. Compare the roof edge, the plants and the rail in front of the sea from one fixed view. The ink should describe the near objects clearly and leave the distance quiet.
 - **Arrival and sound.** Keep a small field sketch legible as the drawing gives way to the room. Check that Duh and the controls stay readable through that change, including with motion off. The guide plays _A Pocketful of Sky_.
 
 ### 3a. Silkscreen: five flat inks on white paper
@@ -126,7 +126,7 @@ Sirui kept Field notes and added Silkscreen on December 7. Halftone and Afterglo
 - **Controls.** Hand-ruled boxes. A filled button is inked solid with paper letters (built on December 7); a pressed or chosen state is hatched; a switch is a drawn toggle. Focus: a doubled pencil line.
 - **Surfaces.** Drawing paper with tooth by day, black paper by night. Dividers are ruled lines with tick marks.
 - **Picture edge.** The drawing thins out into bare paper: fewer lines, then construction lines, then nothing.
-- **Motion.** Lines draw themselves. A hover redraws an underline. A change of page is a hatch that wipes across.
+- **Motion.** [Linen hangs a beat longer](../artwork/concepts/looks/2026-12-25-one-turn/README.md#a-gust-through-the-curtains) and mist drifts close to the bath. The visitor, breeze and rings on the rod keep time with the other looks. Lines draw themselves. A hover redraws an underline. A change of page is a hatch that wipes across.
 - **Duh.** A pencil-shaded ball with a doubled outline and paper eyes, which leaves a smudge that fades when it rolls. Chalk by night.
 - **Sound.** _All the Windows Open_: viola, guitar and violin.
 - **Loading.** The pen drawing the 3D home already loads with is this look's own: here it does not fade out, it becomes the picture.

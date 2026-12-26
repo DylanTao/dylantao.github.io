@@ -63,21 +63,24 @@ export function prepareLook(id) {
 }
 if (art) art.prepareLook = prepareLook;
 
-// Choosing a look cross-fades the page once (about 260 ms) where view transitions exist and motion is
-// allowed (_sass/_coastal-media.scss, html.look-crossfading). The 3D home dissolves between looks on
-// its own once the new look is ready, after this fade: one fade at a time, not two stacked.
+// Keep the old page visible while a live house prepares its next settled picture.
+// Both pictures belong to the root transition, including the glass above the house.
 let lookTransition = null;
-function applyLook(id, ticket, panel) {
-  const commit = () => {
-    if (ticket !== choosing || art.look === id) return;
+function canCrossfade() {
+  const live = /[?&]cinematic=live(?:&|$)/.test(location.search);
+  return document.startViewTransition && !reducedMotion() && !document.hidden && (!navigator.webdriver || live);
+}
+function applyLook(id, current, panel, reveal) {
+  const publish = () => {
+    if (!current()) return;
     art.set(id);
     if (panel.hasAttribute("data-world-drawn")) {
       panel.dispatchEvent(new CustomEvent("world:look", { bubbles: true, detail: { look: id } }));
     }
   };
+  const commit = () => (reveal ? reveal(publish) : publish());
   const root = document.documentElement;
-  const live = /[?&]cinematic=live(?:&|$)/.test(location.search);
-  if (!document.startViewTransition || reducedMotion() || document.visibilityState === "hidden" || (navigator.webdriver && !live)) {
+  if (!current() || !canCrossfade()) {
     commit();
     return;
   }
@@ -93,6 +96,7 @@ function applyLook(id, ticket, panel) {
     };
     transition.ready.catch(() => {});
     transition.finished.then(done, done);
+    return transition.updateCallbackDone;
   } catch {
     root.classList.remove("look-crossfading");
     commit();
@@ -102,11 +106,14 @@ function applyLook(id, ticket, panel) {
 let choosing = 0;
 async function chooseLook(id, ticket, panel) {
   const previous = art.look;
-  if (ticket !== choosing || !art.worlds.some((world) => world.id === id) || id === previous) return;
+  if (ticket !== choosing || !art.worlds.some((world) => world.id === id) || (id === previous && id === shownLook().look)) return;
   // A slow preparation never holds the choice for long.
   await Promise.race([prepareLook(id), new Promise((resolve) => setTimeout(resolve, 400))]);
-  if (ticket !== choosing || art.look !== previous) return;
-  applyLook(id, ticket, panel);
+  const current = () => ticket === choosing && art.look === previous;
+  if (!current()) return;
+  const reveal = canCrossfade() ? await scene?.stagePageLook?.(id, current) : null;
+  if (reveal === false) return;
+  return applyLook(id, current, panel, reveal);
 }
 
 function shownLook() {
@@ -303,14 +310,24 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     clearTimeout(settle);
     // Invalidate the last wait as soon as a key moves, even back to the
     // current look. The 300 ms keyboard pause belongs to the new choice.
+    slider.removeAttribute("aria-busy");
     const request = ++choosing;
     settle = setTimeout(async () => {
       settle = 0;
       preparing = { request, from: art.look };
+      // A cached choice should never blink a loading indicator.
+      const wait = setTimeout(() => {
+        if (request === choosing) slider.setAttribute("aria-busy", "true");
+      }, 200);
       try {
         await chooseLook(stops[index].id, request, panel);
       } finally {
-        if (preparing?.request === request) preparing = null;
+        clearTimeout(wait);
+        if (preparing?.request === request) {
+          preparing = null;
+          slider.removeAttribute("aria-busy");
+          if (request === choosing) show(shownLook().look);
+        }
       }
     }, delay);
   };
@@ -344,6 +361,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
   slider.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button > 0) return;
     ++choosing;
+    slider.removeAttribute("aria-busy");
     clearTimeout(settle);
     settle = 0;
     drag = { id: event.pointerId, span: ends(), x: event.clientX, time: event.timeStamp, moved: false, touch: event.pointerType === "touch" };

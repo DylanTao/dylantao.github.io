@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { TOWEL_LINEN, clothBuilder, createClothIsland } from "./cloth-solver.mjs";
+import { TOWEL_LINEN, clothBuilder, createClothIsland } from "./cloth-solver.mjs?v=chalk-air-20261225";
 import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs";
 
 const COLUMNS = 11;
@@ -288,7 +288,7 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
 
   return {
     group,
-    step({ delta, moving, reduced, time, camera, canvasHeight }) {
+    step({ delta, moving, reduced, weight = 1, time, camera, canvasHeight }) {
       const start = performance.now();
       inView = false;
       if (camera) {
@@ -313,7 +313,7 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
         accumulator = Math.min(accumulator + delta, 3 * STEP);
         const frames = Math.min(2, Math.floor(accumulator / STEP));
         for (let k = 0; k < frames; k++) {
-          island.step(time - (frames - 1 - k) * STEP);
+          island.step(time - (frames - 1 - k) * STEP, false, weight);
           steps++;
         }
         accumulator -= frames * STEP;

@@ -161,6 +161,11 @@ export function createThermalDrawing(uniforms) {
       ${TEMPERATURE_GLSL}
       varying vec2 sheet;
       vec3 ink(float heat) {
+        // The hottest eighth of the palette belongs to lamps and flame.
+        // Compress the bright tail smoothly so the monitor, face and hair
+        // can share a small frame. The meter and isotherms keep their scale.
+        float hot = max(heat - .70, 0.);
+        heat = min(heat,.70) + .30 * hot / (.30 + hot);
         vec3 c = mix(vec3(.031,.035,.155), vec3(.145,.087,.420), smoothstep(.00,.22,heat));
         c = mix(c, vec3(.360,.115,.520), smoothstep(.17,.41,heat));
         c = mix(c, vec3(.790,.140,.340), smoothstep(.36,.60,heat));
@@ -193,6 +198,10 @@ export function createThermalDrawing(uniforms) {
         colour = mix(colour, ink(filtered + .16), .42 * isotherm * (1. - edge) * step(.02, filtered));
         float shifted = (temperature(sheet + px * vec2(1.35, -.65), shade) - c) * thermalSpan.y;
         colour += edge * vec3(.34*max(shifted,0.), .09*abs(shifted), .48*max(-shifted,0.));
+        // Register a darker line only along a measured change between hot
+        // surfaces. The same four neighbours already set the dot coverage.
+        float ridge = edge * smoothstep(.72,1.,filtered);
+        colour = mix(colour,vec3(.64,.135,.22),.52*ridge);
         float scan = .014 * cos(gl_FragCoord.y * 3.14159);
         float vignette = 1. - .27 * pow(min(length((sheet - .5) * vec2(1.25,1.4)), 1.), 2.);
         gl_FragColor = vec4(max(colour * (vignette + scan), 0.), 1.);

@@ -159,7 +159,10 @@ export function createSteamDensity({
     return lerp(lerp(a, b, fy), lerp(c, d, fy), fz);
   }
 
-  function tick(time, sourceEnabled) {
+  // In the drawn house only the height carried by the warm air changes.
+  // Keep the coastal draft, cooling, source and diffusion on the same clock.
+  function tick(time, sourceEnabled, rise = 1) {
+    const lift = Number.isFinite(rise) ? Math.max(0.5, Math.min(1, rise)) : 1;
     for (let mode = 0; mode < WIND_MODES.length; mode++) {
       const phase = wrapWindPhase(WIND_MODES[mode].phase + WIND_MODES[mode].rate * time * windRate);
       phaseSin[mode] = Math.sin(phase);
@@ -185,7 +188,7 @@ export function createSteamDensity({
             vz += v[2] * s;
           }
           velocity[0][p] = vx * windScale;
-          velocity[1][p] = vy * windScale + baseRise + thermalRise * state.temperature[p];
+          velocity[1][p] = vy * windScale + (baseRise + thermalRise * state.temperature[p]) * lift;
           velocity[2][p] = vz * windScale;
           maximumSpeed = Math.max(maximumSpeed, Math.hypot(velocity[0][p], velocity[1][p], velocity[2][p]));
         }
@@ -247,7 +250,7 @@ export function createSteamDensity({
         }
     return out;
   }
-  function advance(delta, { active = true, reduced = false, fieldTime, sourceEnabled = true } = {}) {
+  function advance(delta, { active = true, reduced = false, fieldTime, sourceEnabled = true, rise = 1 } = {}) {
     if (prewarming || !active || reduced || !Number.isFinite(delta) || delta <= 0) return 0;
     const accepted = Math.min(delta, maxFrame);
     droppedTime += delta - accepted;
@@ -255,7 +258,7 @@ export function createSteamDensity({
     fieldEndTime = Number.isFinite(fieldTime) ? fieldTime : fieldEndTime + accepted;
     let advanced = 0;
     while (pending + 1e-10 >= step) {
-      tick(fieldEndTime - pending + step * 0.5, sourceEnabled);
+      tick(fieldEndTime - pending + step * 0.5, sourceEnabled, rise);
       pending = Math.max(0, pending - step);
       simulationTime += step;
       advanced++;

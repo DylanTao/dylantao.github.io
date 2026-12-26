@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## What can keep moving? December 25
+
+> “Why do you keep stopping?”
+
+After a check passes, keep the comparison and move to the next open item. If a check needs a physical phone or another computer, say exactly what remains and pick up work that can move here. Can Sirui see the evidence and the remaining work without having to start the process again?
+
 ## What stayed good when the list got shorter? December 25
 
 > “Finish them one by one, from, like, easiest to hardest.”

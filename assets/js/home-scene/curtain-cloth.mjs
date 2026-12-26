@@ -1,5 +1,5 @@
 import { DEFAULT_WIND, WIND_MODES, sampleWind } from "./wind-field.mjs";
-import { SHEER_LINEN, clothBuilder, createClothIsland, mulberry32 } from "./cloth-solver.mjs";
+import { SHEER_LINEN, clothBuilder, createClothIsland, mulberry32 } from "./cloth-solver.mjs?v=chalk-air-20261225";
 
 // Linen curtains for the glass front (Sirui, 2026-10-15; rebuilt 2026-10-18 after "the current
 // curtain feel a bit weird"). Sheer linen panels hang from rings on a bronze rod inside the two
@@ -778,7 +778,7 @@ export function createCurtainCloth({
   // `time` (optional, seconds) is the scene's clock at the end of this frame. With it the steps sample
   // the wind at the scene's own instants, so a gust reaches the cloth when it reaches everything else
   // even after dropped backlog or frames the caller skipped; without it the solver keeps its own clock.
-  function update(dt, time) {
+  function update(dt, time, weight = 1) {
     if (!(dt > 0)) return api;
     if (reduced) {
       for (const P of panels) if (!P.island.state.settled || P.open !== P.target) settle(P);
@@ -801,7 +801,7 @@ export function createCurtainCloth({
       for (let k = 0; k < panels.length; k++) {
         const P = panels[k];
         if (!P.active) continue;
-        if (P.island.step(lastTime)) revision++;
+        if (P.island.step(lastTime, false, weight)) revision++;
       }
       steps++;
       taken++;
@@ -971,6 +971,7 @@ export function createCurtainCloth({
           kineticEnergy: e.kinetic,
           potentialEnergy: e.potential,
           bendingEnergy: e.bend,
+          gravity: P.island.gravity,
           steps: P.island.state.steps,
         };
       });
