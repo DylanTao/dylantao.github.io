@@ -41,8 +41,8 @@ export function cameraAttentionTarget(x, y, camera, origin, headRotation) {
 // a share of the requested yaw, and pitch and tilt are in radians.
 function greeting(look) {
   switch (look) {
-    case "cosmic": // Dip, then look up on the second beat.
-      return { rise: 0.2, release: 0.85, tail: 0.63, turn: 0.53, pitch: 0.055, tilt: 0.043, rate: 11, nod: true };
+    case "cosmic":
+      return { cels: true, release: returnFrame / 12 };
     case "field-guide": // Tip the head toward the find.
       return { rise: 0.5, release: 1.5, tail: 0.97, turn: 0.34, pitch: -0.024, tilt: -0.095, rate: 6 };
     case "silkscreen": // One level turn, held in register.
@@ -57,6 +57,31 @@ function greeting(look) {
       return null;
   }
 }
+
+// The mixer holds a drawing for two film frames. Give the additive joints their
+// own exposure sheet relative to the invitation, so a dropped frame skips to
+// the right pose. Eyes lead, the chin dips, then the tilt catches the turn.
+// [gaze, share of yaw, chin lift in radians, roll in radians]
+const glanceCels = [
+  [0, 0, 0, 0],
+  [0.53, 0, 0, 0],
+  [1, 0.09, -0.022, 0],
+  [1, 0.23, -0.059, -0.009],
+  [1, 0.36, -0.059, -0.009],
+  [1, 0.48, -0.032, 0.008],
+  [1, 0.56, 0.071, 0.032],
+  [1, 0.51, 0.05, 0.062],
+  [1, 0.51, 0.05, 0.046],
+];
+const returnFrame = 11;
+const glanceReturn = [
+  [0.91, 0.51, 0.05, 0.046],
+  [0.62, 0.44, 0.043, 0.041],
+  [0.27, 0.27, 0.016, 0.034],
+  [0.08, 0.09, -0.008, 0.017],
+  [0, 0, -0.007, 0.005],
+  [0, 0, 0, 0],
+];
 
 // A local authored attention score, not person detection. Eyes acknowledge an
 // invitation before the head; a short hold and habituation protect the routine.
@@ -95,13 +120,11 @@ export function createCharacterMotion(seed = 0) {
       const dt = Math.max(0, Number.isFinite(delta) ? delta : 0);
       time += dt;
       if (time >= nextBlink) {
-        blinkStart = time;
+        blinkStart = episode?.gesture?.cels ? nextBlink : time;
         blinkCount++;
         const intervals = [4.1, 5.8, 3.7, 6.3, 4.9];
         nextBlink = time + intervals[(blinkCount + seed) % intervals.length];
       }
-      const age = time - blinkStart;
-      const blink = Math.max(blinkCurve(age), blinkCount % 4 === 0 ? blinkCurve(age - 0.34) * 0.88 : 0);
       const protectedPose = protectedClip(clip);
       const headLocked = protectedPose || faceContactClip(clip);
       if (protectedPose) {
@@ -111,41 +134,56 @@ export function createCharacterMotion(seed = 0) {
       const ageAttention = episode ? time - episode.start : -1;
       const cue = episode?.gesture;
       const release = cue?.release ?? 1.35;
-      const hold =
-        ageAttention < 0
-          ? 0
-          : ageAttention < release
-            ? smooth(ageAttention / 0.15)
-            : 1 - smooth((ageAttention - release) / (cue ? cue.tail - 0.15 : 1.1));
-      const headHold =
-        ageAttention < 0.15
-          ? 0
-          : ageAttention < release
-            ? smooth((ageAttention - 0.15) / (cue?.rise ?? 0.48))
-            : 1 - smooth((ageAttention - release) / (cue?.tail ?? 1.25));
-      const targetX = protectedPose ? 0 : (episode?.x || 0) * hold;
-      const targetY = protectedPose ? 0 : (episode?.y || 0) * hold;
-      eyeX += (targetX - eyeX) * (1 - Math.exp(-dt * 22));
-      eyeY += (targetY - eyeY) * (1 - Math.exp(-dt * 22));
-      if (headLocked) headX = headY = headZ = 0;
-      else {
-        const follow = 1 - Math.exp(-dt * (cue?.rate ?? 5));
-        headX += ((episode?.x || 0) * headHold * (cue?.turn ?? 0.42) - headX) * follow;
-        // Keep enough of the eyes' vertical range in reserve to meet a high or low invitation.
-        const pitch = cue?.nod ? cue.pitch * (2 * smooth((ageAttention - 0.32) / 0.2) - 1) : cue?.pitch;
-        const lift = cue ? clamp(pitch, episode.y * 0.7 - gazeRange[1], episode.y * 0.7 + gazeRange[1]) : 0;
-        headY += ((episode?.y || 0) * headHold * 0.3 + lift * headHold - headY) * follow;
-        const tilt = cue ? cue.tilt * clamp(episode.x / 0.1, -1, 1) : 0;
-        headZ += (tilt * headHold - headZ) * follow;
+      const frame = cue?.cels ? Math.floor(ageAttention * 12 + 1e-8) : -1;
+      const cel = frame < 0 ? null : frame < returnFrame ? glanceCels[Math.min(frame, glanceCels.length - 1)] : glanceReturn[frame - returnFrame];
+      const age = (cel ? episode.start + frame / 12 : time) - blinkStart;
+      const blink = Math.max(blinkCurve(age), blinkCount % 4 === 0 ? blinkCurve(age - 0.34) * 0.88 : 0);
+      if (cel) {
+        const [gaze, turn, lift, tilt] = cel;
+        eyeX = episode.x * gaze;
+        eyeY = episode.y * gaze;
+        headX = headLocked ? 0 : episode.x * turn;
+        headY = headLocked ? 0 : clamp(episode.y * turn * 0.55 + lift, eyeY - gazeRange[1], eyeY + gazeRange[1]);
+        headZ = headLocked ? 0 : tilt * clamp(episode.x / 0.1, -1, 1);
+      } else if (frame >= 0) {
+        eyeX = eyeY = headX = headY = headZ = 0;
+        episode = null;
+      } else {
+        const hold =
+          ageAttention < 0
+            ? 0
+            : ageAttention < release
+              ? smooth(ageAttention / 0.15)
+              : 1 - smooth((ageAttention - release) / (cue ? cue.tail - 0.15 : 1.1));
+        const headHold =
+          ageAttention < 0.15
+            ? 0
+            : ageAttention < release
+              ? smooth((ageAttention - 0.15) / (cue?.rise ?? 0.48))
+              : 1 - smooth((ageAttention - release) / (cue?.tail ?? 1.25));
+        const targetX = protectedPose ? 0 : (episode?.x || 0) * hold;
+        const targetY = protectedPose ? 0 : (episode?.y || 0) * hold;
+        eyeX += (targetX - eyeX) * (1 - Math.exp(-dt * 22));
+        eyeY += (targetY - eyeY) * (1 - Math.exp(-dt * 22));
+        if (headLocked) headX = headY = headZ = 0;
+        else {
+          const follow = 1 - Math.exp(-dt * (cue?.rate ?? 5));
+          headX += ((episode?.x || 0) * headHold * (cue?.turn ?? 0.42) - headX) * follow;
+          // Keep enough of the eyes' vertical range in reserve to meet a high or low invitation.
+          const lift = cue ? clamp(cue.pitch, episode.y * 0.7 - gazeRange[1], episode.y * 0.7 + gazeRange[1]) : 0;
+          headY += ((episode?.y || 0) * headHold * 0.3 + lift * headHold - headY) * follow;
+          const tilt = cue ? cue.tilt * clamp(episode.x / 0.1, -1, 1) : 0;
+          headZ += (tilt * headHold - headZ) * follow;
+        }
+        if (ageAttention > 2.65) episode = null;
       }
-      if (ageAttention > 2.65) episode = null;
       // Submillimeter breath and a slight neck settle add overlap without
       // touching Spine, Root or the fitted wrists, fingers and feet.
-      const breath = headLocked ? 0 : Math.sin((time * Math.PI * 2) / 4.7 + seed * 0.31);
+      const breath = headLocked || cel ? 0 : Math.sin((time * Math.PI * 2) / 4.7 + seed * 0.31);
       pose = {
         blink: clip === "sleep" ? [1, 1] : [blink, Math.max(blinkCurve(age - 0.012), blinkCount % 4 === 0 ? blinkCurve(age - 0.352) * 0.88 : 0)],
         eye: [eyeX - headX, clamp(eyeY - headY, -gazeRange[1], gazeRange[1])],
-        head: [headX, headY + breath * 0.006, headLocked ? 0 : headZ + Math.sin(time * 0.61) * 0.003],
+        head: [headX, headY + breath * 0.006, headLocked || cel ? headZ : headZ + Math.sin(time * 0.61) * 0.003],
         breath: breath * 0.00065,
         phase: protectedPose ? "routine" : episode ? (ageAttention < 0.25 ? "glance" : ageAttention < release ? "acknowledge" : "return") : "routine",
         seconds: time,

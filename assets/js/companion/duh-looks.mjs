@@ -193,17 +193,20 @@ export function drawDuhInk(ctx, path, look, pass) {
 }
 
 // These marks lie along the direction of travel in page space, even when the face turns upside down.
-export function drawDuhWake(ctx, look, x, y) {
+export function drawDuhWake(ctx, look, x, y, spread = 0) {
   ctx.save();
   const strength = Math.min(1, Math.hypot(x, y) / 22);
   ctx.rotate(Math.atan2(y, x));
   if (look.id === "cosmic") {
     ctx.fillStyle = look.night ? "#ffcd44" : "#e33474";
+    // Let the two outside strokes clear the stretched ink without lengthening
+    // the wake beyond its canvas. The narrow middle stroke meets the tip.
     for (const [i, l] of [16, 26, 12].entries()) {
-      const row = (i - 1) * 10;
+      const row = (i - 1) * (10 + 5 * spread);
+      const tail = l * strength + (i === 1 ? 0 : 7 * spread);
       ctx.beginPath();
       ctx.moveTo(-31, row - 1.5);
-      ctx.lineTo(-31 - l * strength, row);
+      ctx.lineTo(-31 - tail, row);
       ctx.lineTo(-31, row + 1.5);
       ctx.fill();
     }

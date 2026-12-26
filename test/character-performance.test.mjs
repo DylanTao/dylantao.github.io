@@ -5,6 +5,31 @@ import { cameraAttentionTarget, createCharacterMotion, createCharacterPerformanc
 
 const looks = ["realistic", "cosmic", "field-guide", "silkscreen", "pencil", "paint", "thermal"];
 
+test("Cosmic cel holds the whole glance on twos and recovers the same pose after a missed frame", () => {
+  const motion = createCharacterMotion(1);
+  motion.notice(1, 0, "cosmic");
+  const sample = (m, dt) => {
+    const { head, eye, blink, breath } = m.advance(dt, { clip: "typing" });
+    return { head, eye, blink, breath };
+  };
+  const frames = [];
+  for (let i = 0; i < 17; i++) {
+    const cel = sample(motion, i ? 1 / 60 : 0);
+    for (let f = 1; f < 5; f++) assert.deepEqual(sample(motion, 1 / 60), cel);
+    const jump = createCharacterMotion(1);
+    jump.notice(1, 0, "cosmic");
+    assert.deepEqual(sample(jump, i / 12), cel);
+    frames.push(cel);
+  }
+  assert.ok(frames[1].eye[0] > 0 && frames[1].head[0] === 0);
+  assert.ok(frames[3].head[1] < 0 && frames[6].head[1] > frames[7].head[1]);
+  assert.ok(frames[6].head[0] > frames[7].head[0] && frames[7].head[2] > frames[6].head[2]);
+  assert.deepEqual(frames[8], frames[10]);
+  assert.ok(frames[11].eye[0] < frames[10].eye[0] && frames[11].head[0] === frames[10].head[0]);
+  assert.deepEqual(frames[16].head, [0, 0, 0]);
+  assert.equal(motion.advance(1 / 60).phase, "routine");
+});
+
 test("the same invitation gets a different answer in each look, with eyes leading the head", () => {
   const sample = (look) => {
     const motion = createCharacterMotion(1);

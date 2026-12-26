@@ -149,6 +149,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [On the other side of the glass](../looks/2026-12-25-other-side/README.md)                            | A cat presses a paw against the pane. Duh taps back.                                                             |
 | Dec 25       | [One light at a time](../coastal-home/2026-12-25-equal-light/README.md)                               | Hold exposure constant to see which light changes.                                                               |
 | Dec 25       | [Five drawings of La Jolla](../looks/2026-12-25-coast-press/README.md)                                | Ink, paint, a hot window and the wave behind the credit.                                                         |
+| Dec 25       | [A glance and a roll](../looks/2026-12-25-cel-timing/README.md)                                       | Sirui looks up from typing. The tilt arrives a drawing after the turn.                                           |
 
 ## What to keep from a job, where it goes, how it is named
 

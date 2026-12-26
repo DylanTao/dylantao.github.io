@@ -194,11 +194,13 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     // Limbs first, behind the body. By day they are the body's colour; on the dark page a dark
     // stroke vanishes, so by night they are solid strokes in the pale rim colour (as chalk is).
     const origin = [at[0] - CX, at[1] - CY];
-    if (heatX || heatY || (cel && rolling && Math.hypot(...velocity) > 36)) {
+    const rollSpeed = cel && rolling ? Math.hypot(...velocity) : 0;
+    const smear = clamp((rollSpeed - 156) / 119, 0, 1);
+    if (heatX || heatY || rollSpeed > 36) {
       ctx.save();
       ctx.translate(CX + offset[0], CY + offset[1]);
       if (look.id === "thermal") drawDuhWake(ctx, look, heatX, heatY);
-      else drawDuhWake(ctx, look, velocity[0] * 0.11, velocity[1] * 0.11);
+      else drawDuhWake(ctx, look, velocity[0] * 0.11, velocity[1] * 0.11, smear);
       ctx.restore();
     }
     const limbStyle = look.ink
@@ -241,6 +243,22 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
       }
     }
     contact = { bottom: tuck * 12 + (1 - tuck * 0.48) * bottom, halfWidth: (1 - tuck * 0.38) * halfWidth };
+    // At speed a single exposure covers close to half a body. Pull the trailing
+    // edge of this drawing along that path, leaving the face, contact and grip
+    // where they were. The axis is the page velocity in the spinning local frame.
+    if (smear) {
+      const [vx, vy] = velocity;
+      const dx = (vx * c + vy * s) / rollSpeed;
+      const dy = (vy * c - vx * s) / rollSpeed;
+      const length = 17 * smear;
+      for (const point of points) {
+        const behind = -(point[0] * dx + point[1] * dy);
+        if (behind <= 0) continue;
+        const pull = length * Math.min(1, behind / 28) ** 3;
+        point[0] -= pull * dx;
+        point[1] -= pull * dy;
+      }
+    }
     const outline = (offsetX = 0, offsetY = 0) => {
       const shape = new Path2D();
       shape.moveTo((points[n - 1][0] + points[0][0]) / 2 + offsetX, (points[n - 1][1] + points[0][1]) / 2 + offsetY);
