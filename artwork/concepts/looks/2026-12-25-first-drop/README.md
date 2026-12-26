@@ -27,4 +27,14 @@ After the Chrome check, I moved the repeated horizontal interpolation calculatio
 
 [Compare](compare.mjs) checks the final version against the baseline in Node. The five maps matched on six grid sizes. Across 4,743 updates, the solver's liquid, damp, paper, stain and ring arrays and the full RGBA bytes prepared for the GPU matched exactly. So did the bounds, state, bead and drop events, and final totals. The cases cover a morning pour on wood, paper and walls, a coarse grid, scattered splashes with a desk change and a fully dried still picture.
 
-Run `node artwork/concepts/looks/2026-12-25-first-drop/compare.mjs` from the repository root. With the local Docker site at port 8080, run `node artwork/concepts/looks/2026-12-25-first-drop/first.cjs beforeA` for the baseline or choose a label starting with `after` for the current working files. Use the `OUT` environment variable for a separate capture folder. The original four screenshots and timing traces were collected in `.jekyll-cache/visual-qa/first-drop/` under `C:/dev/site-takeover-worktrees/first-drop-1225`.
+## Where the button goes
+
+The rectangle in the first picture reached across the player. The mug had risen, but its button still reached down to the stain. I used the same camera as the cup to project its barrel, fin and curved handle. The button stays put during a slight hover and follows the ceramic during pickup. A keyboard visitor can still see the focus outline while the record controls stay clear.
+
+![The focus outline follows the lifted mug and leaves the record controls above it](held.png)
+
+Four more [first-frame samples](landing.csv) include the faster noise calculation. Before the change the first wet frame took 37.7 and 39.3 ms of CPU time. With the full change it took 26.2 and 33.6 ms. A production build was running on the same desktop. Both revised samples still exceeded a 16.7 ms frame. The interaction check and picture came afterwards. Original captures are in `C:/dev/site-takeover-worktrees/tools/out/2026-12-25-first-step/mug/`.
+
+## Repeating the check
+
+Run `node artwork/concepts/looks/2026-12-25-first-drop/compare.mjs` from the repository root. With the local Docker site at port 8080, run `node artwork/concepts/looks/2026-12-25-first-drop/first.cjs beforeA` for the baseline or choose a label starting with `after` for the current working files. Use the `OUT` environment variable for a separate capture folder. The original four screenshots and timing traces are archived at `C:/dev/site-takeover-worktrees/tools/out/2026-12-25-first-step/first-drop/`.

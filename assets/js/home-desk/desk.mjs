@@ -178,13 +178,16 @@ function start() {
     setStyle(stage, "--desk-mug-dy", pose.dy.toFixed(2) + "px");
     setStyle(stage, "--desk-mug-turn", pose.turn.toFixed(2) + "deg");
     setStyle(stage, "--desk-mug-opacity", mug ? pose.opacity.toFixed(3) : "0");
-    // The button covers the mug as drawn (seen from the front and above, a little lower once the desk
-    // is open), reaching up to it while it is off the desk, so its focus ring stays around it.
-    const up = r * (HIT.up + 0.12 * view) + Math.max(0, lastEvidence?.lift || 0);
-    setStyle(button, "transform", `translate(${(x - r * HIT.left).toFixed(2)}px, ${(y - up + pose.dy).toFixed(2)}px)${turn}`);
+    // Keep a stationary target on hover. Once picked up, follow the projected mug
+    // without stretching its button over the record controls or the puddle below it.
+    const held = mugUp && mug ? mug.screenBounds() : null;
+    const up = r * (HIT.up + 0.12 * view);
+    const left = held ? held.left - 4 : -r * HIT.left;
+    const top = held ? held.top - 4 : -up;
+    setStyle(button, "transform", `translate(${(x + left).toFixed(2)}px, ${(y + top + pose.dy).toFixed(2)}px)${turn}`);
     setStyle(button, "opacity", pose.opacity.toFixed(3));
-    setStyle(button, "width", (r * (HIT.left + HIT.right)).toFixed(1) + "px");
-    setStyle(button, "height", (up + r * HIT.below).toFixed(1) + "px");
+    setStyle(button, "width", (held ? held.width + 8 : r * (HIT.left + HIT.right)).toFixed(1) + "px");
+    setStyle(button, "height", (held ? held.height + 8 : up + r * HIT.below).toFixed(1) + "px");
     mug?.setView(view, true);
     // Once the desk is fully open, what it looks like on screen is measured for the spill.
     if (view > 0.98 && !measuredOpen) {
@@ -352,7 +355,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?light=2", import.meta.url).href),
+        import(new URL("./mug.mjs?light=3", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug }]) => {
           sizeCanvas();

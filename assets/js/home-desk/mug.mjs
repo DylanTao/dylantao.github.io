@@ -2195,6 +2195,35 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     aim(deskCamera, lerp(Math.PI / 2, openElevation, pose.view.value));
   }
 
+  // Touch and keyboard focus follow the ceramic, without including the steam, shadow
+  // or stream. The orthographic camera projects each horizontal ring of the barrel
+  // to an ellipse. Its extent on either screen axis is r times the length of the
+  // corresponding x/z pair in the view matrix.
+  const viewBody = new THREE.Matrix4();
+  function screenBounds() {
+    const m = viewBody.multiplyMatrices(camera.matrixWorldInverse, body.matrixWorld).elements;
+    const rx = Math.hypot(m[0], m[8]),
+      ry = Math.hypot(m[1], m[9]);
+    let left = Infinity,
+      right = -Infinity,
+      low = Infinity,
+      high = -Infinity;
+    function include(x, y, w, h) {
+      left = Math.min(left, x - w);
+      right = Math.max(right, x + w);
+      low = Math.min(low, y - h);
+      high = Math.max(high, y + h);
+    }
+    for (const [r, y] of OUTLINE) include(m[4] * y, m[5] * y, rx * r, ry * r);
+    for (const [x, y] of HANDLE) include(m[0] * x + m[4] * y, m[1] * x + m[5] * y, HANDLE_TUBE, HANDLE_TUBE);
+    if (FIN.show) {
+      const [z, y] = FIN.tip;
+      include(m[4] * y - m[8] * z, m[5] * y - m[9] * z, FIN.end, FIN.end);
+    }
+    const sy = height / (camera.top - camera.bottom);
+    return { left: m[12] + left * R, top: -(m[13] + high * R) * sy, width: (right - left) * R, height: (high - low) * R * sy };
+  }
+
   // Coffee arriving on the desk at (x, z), travelling (vx, vz); volume is a share of a full mug. Off
   // the front of the desk it keeps falling.
   let beyond = 0;
@@ -2888,6 +2917,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   const controller = {
     resize,
     setDesk,
+    screenBounds,
     // Kept for callers of the earlier puddle; the spill now finds the turntable itself (setDesk walls).
     setClear() {},
     evidence,

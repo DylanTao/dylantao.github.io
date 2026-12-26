@@ -243,6 +243,10 @@ function programsOf(renderer, materials) {
 const later = (callback, delay) =>
   globalThis.scheduler?.postTask ? globalThis.scheduler.postTask(callback, { delay }).catch(() => {}) : setTimeout(callback, delay);
 
+// Later rooms often share the programs linked for the first view. Remember a successful
+// resolution only for that exact GL handle. A replacement or restored context must link again.
+const linkedHandles = new WeakMap();
+
 // A finished program still needs a main-thread link resolution on first use (about 0.1 s each for
 // this scene's largest programs on ANGLE/D3D11). Resolve each one in its own task as soon as the
 // driver reports it complete, so the first frame does not pay for all of them at once.
@@ -262,7 +266,8 @@ function createCompileQueue(renderer, timeout) {
       for (const program of programsOf(renderer, materials)) {
         if (seen.has(program)) continue;
         seen.add(program);
-        compiling.add(program);
+        if (programAlive(program) && linkedHandles.get(program) === program.program) resolved++;
+        else compiling.add(program);
       }
     },
     // Resolves to whether no more than `limit` programs are still compiling; false once the
@@ -280,6 +285,7 @@ function createCompileQueue(renderer, timeout) {
           compiling.delete(ready);
           ready.getUniforms();
           ready.getAttributes();
+          linkedHandles.set(ready, ready.program);
           resolved++;
           onResolved?.();
         } else waited += 16;

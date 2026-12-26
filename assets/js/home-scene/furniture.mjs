@@ -332,12 +332,14 @@ export function createFurniture({
     return true;
   }
 
-  // Programs for hidden copies: one compile at a time, covering every copy waiting when it starts.
+  // Only the hidden copies need new programs. Keep this array live through the queue so
+  // releasing a level while another room prepares also removes it from later batches.
   function compilePending() {
     if (compiling || !pendingShow.size || disposed) return;
     const batch = [...pendingShow];
     pendingShow.clear();
-    compiling = Promise.resolve(compile())
+    compiling = batch;
+    Promise.resolve(compile(batch))
       .catch(() => {})
       .then(() => {
         compiling = null;
@@ -357,6 +359,8 @@ export function createFurniture({
       if (p.shown === entry.level) show(p, 0);
       object.removeFromParent();
       pendingShow.delete(object);
+      const queued = compiling?.indexOf(object) ?? -1;
+      if (queued >= 0) compiling.splice(queued, 1);
       p.instances.delete(entry.level);
     }
     if (entry.state === "loading") entry.state = "released";
@@ -587,6 +591,7 @@ export function createFurniture({
       models.clear();
       listeners.clear();
       pendingShow.clear();
+      if (compiling) compiling.length = 0;
     },
   };
 }

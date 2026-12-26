@@ -2,7 +2,42 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "../assets/js/three.module.min.js";
 import { createRoofLift, ROOF_LIFT, roofLiftPose } from "../assets/js/home-scene/roof-lift.mjs";
-import { canPreparePrograms, prepareFramePrograms } from "../assets/js/home-scene/program-warmup.mjs";
+import { canPreparePrograms, prepareFramePrograms, waitForPrograms } from "../assets/js/home-scene/program-warmup.mjs";
+
+test("a room can reuse a resolved link but never a failed, timed-out or replaced one", async () => {
+  let polls = 0;
+  let available = false;
+  let fail = true;
+  const program = {
+    program: {},
+    isReady() {
+      polls++;
+      return available;
+    },
+    getUniforms() {},
+    getAttributes() {
+      if (fail) throw new Error("link interrupted");
+    },
+  };
+  const renderer = {
+    extensions: { has: (name) => name === "KHR_parallel_shader_compile" },
+    properties: { get: () => ({ programs: new Map([["beauty", program]]) }) },
+  };
+  const visit = () => waitForPrograms(renderer, [{}], { timeout: 0 });
+  assert.equal(await visit(), false);
+  available = true;
+  await assert.rejects(visit(), /link interrupted/);
+  fail = false;
+  assert.equal(await visit(), true);
+  assert.equal(await visit(), true);
+  assert.equal(polls, 3);
+  program.program = undefined;
+  assert.equal(await visit(), true);
+  assert.equal(polls, 3, "never poll a destroyed handle");
+  program.program = {};
+  assert.equal(await visit(), true);
+  assert.equal(polls, 4, "a new handle on the old wrapper still has to link");
+});
 
 test("the lift follows the same hardware gate as its compiler", async () => {
   const renderer = (parallel, name) => ({

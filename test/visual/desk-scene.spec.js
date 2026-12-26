@@ -874,6 +874,21 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   expect(held.tip).toBeGreaterThan(1.8);
   expect(held.spilled).toBeGreaterThan(0.8);
   expect(held.volume).toBeLessThan(0.02);
+  // The lifted mug follows its projected outline. Its old hit area stretched
+  // back to the desk, intercepting the record controls above the handle.
+  await expect.poll(() => mug.evaluate((el) => el.offsetHeight / el.offsetWidth)).toBeLessThan(1.15);
+  const nextRecord = page.locator("[data-home-record-next]");
+  if (await nextRecord.isVisible()) {
+    await expect
+      .poll(() =>
+        nextRecord.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !top?.closest("[data-home-desk-mug]");
+        })
+      )
+      .toBe(true);
+  }
   await capture(testInfo, "desk-mug-held", await stage.screenshot());
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "false");
@@ -889,11 +904,15 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   await expect(page.locator("[data-home-record-audio]")).toHaveJSProperty("paused", true);
   await expect(mug).toBeHidden();
   await expect(opener).toBeFocused();
+  await expect.poll(async () => (await desk()).tilt).toBeLessThan(0.01);
   await expect(portrait).toHaveAttribute("data-record-visual", "portrait");
   if (!testInfo.project.use.isMobile) {
     // Closing can slide the portrait under a stationary pointer. A deliberate new hover still works.
+    // Move to the visible centre directly. Locator.hover() can start a smooth scroll
+    // that takes the portrait away before the hover-intent timer expires on tablets.
     await page.mouse.move(4, 4);
-    await opener.hover();
+    const box = await opener.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(portrait).toHaveAttribute("data-record-visual", "disc");
   }
   expect(errors).toEqual([]);

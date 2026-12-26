@@ -84,7 +84,7 @@ test("level suffixes are stripped from material names", () => {
 });
 
 // A fake house: one room root with a placeholder, a camera, and models that resolve on demand.
-function house({ anchors, index = undefined, failing = [], modelGate = null } = {}) {
+function house({ anchors, index = undefined, failing = [], modelGate = null, compile, now } = {}) {
   const room = new THREE.Group();
   room.name = "room-lounge";
   const placeholder = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 1.5), new THREE.MeshStandardMaterial());
@@ -117,8 +117,10 @@ function house({ anchors, index = undefined, failing = [], modelGate = null } = 
       scene.add(mesh);
       return { scene };
     },
-    compile: async () => {
+    now,
+    compile: async (roots) => {
       compiles++;
+      await compile?.(roots);
     },
     roomRoot: (id) => (id === "lounge" ? room : null),
   });
@@ -219,6 +221,44 @@ test("coming close loads the fine level, swaps after its programs, and going awa
   h.furniture.update({ camera: h.camera });
   assert.equal(state().wanted, 0);
   assert.equal(h.furniture.evidence().fineBytes, 440000, "the fine level lingers before it is released");
+});
+
+test("a pending furniture compile sees only new copies and forgets a level released while waiting", async () => {
+  let time = 0;
+  let finish;
+  const batches = [];
+  const h = house({
+    anchors: [anchor],
+    now: () => time,
+    compile: (roots) => {
+      batches.push(roots);
+      return new Promise((resolve) => (finish = resolve));
+    },
+  });
+  await h.furniture.attach("lounge", h.room, h.furniture.load("lounge"));
+  const look = (distance) => {
+    h.camera.position.set(3.7, 0.8, -2.35 + distance);
+    h.camera.lookAt(3.7, 0.4, -2.35);
+    h.furniture.update({ camera: h.camera });
+  };
+  look(1);
+  await flush();
+  look(1);
+  assert.equal(batches.length, 1);
+  assert.equal(batches[0].length, 1);
+  const [fine] = batches[0];
+  assert.equal(fine.userData.furnitureLevel, 1);
+  assert.equal(fine.visible, false);
+  assert.equal(h.furniture.evidence().placed[0].shown, 0);
+  time += DETAIL.linger + 1;
+  look(6);
+  assert.equal(fine.parent, null);
+  assert.deepEqual(batches[0], []);
+  finish();
+  await flush();
+  assert.equal(fine.userData.ready, false);
+  assert.equal(h.furniture.evidence().placed[0].shown, 0);
+  h.furniture.dispose();
 });
 
 test("collision keeps the native proxy through a timed-out default load and a later fine-level swap", async () => {

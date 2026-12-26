@@ -1,0 +1,5 @@
+visit,physics_ms,submission_ms,area_fraction,layout_ms,upload_ms,total_ms
+before-check1,26.6000,11.1000,0.0474,23.2000,2.3000,37.7
+after-check1,17.5000,8.7000,0.0474,13.4000,0.7000,26.2
+after-check2,20.8000,12.8000,0.0467,15.7000,0.5000,33.6
+before-check2,27.1000,12.2000,0.0474,23.1000,2.4000,39.3

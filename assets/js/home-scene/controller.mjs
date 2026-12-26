@@ -1,10 +1,10 @@
 import * as THREE from "../three.module.min.js";
 import { createModelLoader } from "./model-loader.mjs";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=sea-coat-20261225";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=tide-20261225";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=reef-20261225";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=tide-20261225";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -86,7 +86,7 @@ import { createSteamDensity } from "./steam-density.mjs";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
-import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=rooms-20261224";
+import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=entrance-20261225";
 import { createSceneDissolve } from "./scene-dissolve.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
@@ -104,7 +104,7 @@ import {
   wantsHourShot,
 } from "./hour-shots.mjs?v=arrivals-20261225";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=light-20261225";
-import { createFurniture } from "./furniture.mjs";
+import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=meal-20261224";
 import { createAtmosphere } from "./atmosphere.mjs";
@@ -5488,7 +5488,7 @@ export function createCoastalHome(container, records, artifacts) {
         loadModel,
         loader,
         prepare: (root) => prepareModel(root),
-        compile: () => compilePrograms(),
+        compile: (roots) => compilePrograms(null, { roots }),
         requestFrame: () => requestFrame(),
         roomRoot: (id) => rooms.get(id),
         anisotropy: () => detail?.anisotropy ?? 1,
