@@ -126,6 +126,9 @@
 {% if page.home_experience or page.layout == 'home' %}
   <link rel="stylesheet" href="{{ '/assets/css/house.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}
+{% if page.layout == 'cv' or page.github_activity or page.light_lab or page.url == '/roadmap/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/page-tools.css' | relative_url }}?v={{ main_css_version }}">
+{% endif %}
 <link rel="stylesheet" href="{{ '/assets/css/finishes.css' | relative_url }}?v={{ main_css_version }}">
 {% if page.design_story_class == 'paper-story' %}
   <link rel="stylesheet" href="{{ '/assets/css/paper-pages.css' | relative_url }}?v={{ main_css_version }}">

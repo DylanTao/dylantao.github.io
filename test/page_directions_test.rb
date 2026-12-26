@@ -48,13 +48,21 @@ class PageDirectionsTest < Minitest::Test
       "/publications/hotspot/" => %w[main papers finishes],
       "/projects/designweaver/" => %w[main finishes paper-pages],
       "/projects/what-happened-and-why/" => %w[main finishes paper-pages],
-      "/cv/" => %w[main finishes],
+      "/cv/" => %w[main page-tools finishes],
+      "/github-activity/" => %w[main page-tools finishes],
+      "/roadmap/" => %w[main page-tools finishes],
+      "/projects/" => %w[main finishes],
+      "/projects/graphics-lab/" => %w[main finishes],
+      "/projects/graphics-performance/" => %w[main finishes],
+      "/projects/light-paths/" => %w[main page-tools finishes],
+      "/projects/homepage-desk-scene/" => %w[main finishes],
+      "/projects/house-in-the-cliff/" => %w[main finishes],
       "/blog/" => %w[main finishes],
       "/blog/2026/build-your-portfolio-website/" => %w[main long-post finishes]
     }
     sheets.each do |route, expected|
       styles = html(route).css('link[rel="stylesheet"]').filter_map do |link|
-        URI(link["href"]).path[%r{/assets/css/(main|house|papers|long-post|finishes|paper-pages)\.css$}, 1]
+        URI(link["href"]).path[%r{/assets/css/(main|house|papers|long-post|page-tools|finishes|paper-pages)\.css$}, 1]
       end
       assert_equal expected, styles, route
     end
