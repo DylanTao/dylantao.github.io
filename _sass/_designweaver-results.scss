@@ -46,6 +46,15 @@
     grid-area: 1/1/2/-1;
     font-size: 1.08rem;
     letter-spacing: -0.025em;
+    display: flex;
+    gap: 0.4rem 1.25rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    span {
+      color: var(--global-text-color-light);
+      letter-spacing: normal;
+      font-size: var(--type-compact);
+    }
   }
 
   .dw-results__pick {
@@ -171,63 +180,6 @@
     outline-offset: 3px;
   }
 
-  .dw-results__means {
-    width: 100%;
-    table-layout: fixed;
-    margin: 0;
-    border-collapse: collapse;
-    color: inherit;
-    caption {
-      padding: 0.95rem 0 0.4rem;
-      border-top: 1px solid var(--dw-line);
-      caption-side: top;
-      text-align: left;
-      color: inherit;
-      font-size: 1.08rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-    th,
-    td {
-      border: 0;
-      border-bottom: 1px solid var(--dw-line);
-      padding: 0.48rem 0.3rem;
-      text-align: right;
-      vertical-align: bottom;
-      background: none;
-      color: inherit;
-      line-height: 1.34;
-    }
-    th {
-      font-size: var(--type-meta);
-      font-weight: 500;
-    }
-    th:first-child {
-      text-align: left;
-      padding-left: 0;
-    }
-    td {
-      font-size: clamp(1.1rem, 2.8cqi, 1.5rem);
-      font-weight: 500;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-    }
-    tbody th {
-      vertical-align: middle;
-    }
-    th:first-child {
-      width: 40%;
-    }
-    td:last-child {
-      font-weight: 600;
-    }
-  }
-  .dw-results__key {
-    margin-block: 0.85rem 0;
-    color: var(--global-text-color-light);
-    font-size: var(--type-compact);
-    line-height: 1.5;
-  }
   figcaption {
     margin: 0.65rem 0 0;
     padding: 0;
@@ -276,22 +228,6 @@
     }
     .dw-results__count {
       font-size: 0.75rem;
-    }
-    .dw-results__means {
-      th,
-      td {
-        padding-inline: 0.16rem;
-      }
-      th {
-        font-size: 0.79rem;
-        overflow-wrap: anywhere;
-      }
-      th:first-child {
-        width: 34%;
-      }
-      td {
-        font-size: 1rem;
-      }
     }
   }
 }

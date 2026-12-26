@@ -9,7 +9,7 @@
   {% assign dw_sheet = '/assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg' | relative_url %}
 {% endif %}
 {% assign dw_x = '59,320,581,842,1106' | split: ',' %}
-<figure class="dw-results" aria-label="Images, prompts and group averages from the chair study">
+<figure class="dw-results" aria-label="Images and prompts from the chair study">
   <div class="dw-results__intro">
     <strong>Five examples from each group</strong>
     <span>Each dot is one word. Hover to preview a prompt. Click or tap to keep it.</span>
@@ -19,7 +19,12 @@
     <fieldset class="dw-results__group">
       <legend class="sr-only">{{ dw_group.tool }} prompts</legend>
       <div class="dw-results__strip">
-        <strong class="dw-results__name">{{ dw_group.tool }}</strong>
+        <div class="dw-results__name">
+          <strong>{{ dw_group.tool }}</strong>
+          {% if dw_row == 2 -%}
+            <span> P42 asked for “no legs.” How did the first chair turn out?</span>
+          {%- endif %}
+        </div>
         {% for dw_chair in dw_group.chairs %}
           {% assign dw_i = forloop.index0 %}
           {% assign dw_count = dw_chair.prompt | split: ' ' | size %}
@@ -63,44 +68,8 @@
       </div>
     </fieldset>
   {% endfor %}
-  <table class="dw-results__means">
-    <caption>
-      Group averages across all 52 participants
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col">Measure</th>
-        <th scope="col">Text box</th>
-        <th scope="col">DesignWeaver</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row">Prompt similarity</th>
-        <td>0.916</td>
-        <td>0.964</td>
-      </tr>
-      <tr>
-        <th scope="row">Image similarity</th>
-        <td>0.903</td>
-        <td>0.863</td>
-      </tr>
-      <tr>
-        <th scope="row">Novelty rated by experts</th>
-        <td>3.54</td>
-        <td>4.09</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="dw-results__key">
-    We used CLIP to compare prompts with other prompts and images with other images across rounds. A higher score means a closer match within each
-    set.
-  </p>
   <figcaption>
     <a href="{{ '/assets/img/project_pics/designweaver/finding_novelty_gallery_.jpg' | relative_url }}">Original study gallery</a>
-    <a href="{{ '/assets/img/project_pics/designweaver/finding_image_similarity_scores_distribution.jpg' | relative_url }}"
-      >Image similarity distribution</a
-    >
   </figcaption>
 </figure>
 <script type="module" src="{{ '/assets/js/designweaver-results.mjs' | relative_url }}"></script>

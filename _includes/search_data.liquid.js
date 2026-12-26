@@ -274,6 +274,43 @@ ninja.data = [
       },
     {%- endif -%}
   {%- endfor -%}
+  {%- comment -%} Jump to the evidence on the paper page even when a reader remembers only a measure or an example. {%- endcomment -%}
+  {%- assign dw_page = '/projects/designweaver/' | relative_url -%}
+  {
+    id: "dw-study-plots",
+    title: "Study plots",
+    description: "DesignWeaver findings, p-values, statistical significance, word count, prompt vocabulary and CSV.",
+    section: "DesignWeaver",
+    handler: () => { window.location.href = "{{ dw_page }}#results"; },
+  },
+  {
+    id: "dw-dimensions",
+    title: "Design dimensions",
+    description: "DesignWeaver chair features beyond the brief, including comfort, material, durability, ergonomics and versatility.",
+    section: "DesignWeaver",
+    handler: () => { window.location.href = "{{ dw_page }}#dw-dimensions-title"; },
+  },
+  {
+    id: "dw-changes",
+    title: "Changes across rounds",
+    description: "DesignWeaver prompt edits, Levenshtein distance, CLIP and image similarity.",
+    section: "DesignWeaver",
+    handler: () => { window.location.href = "{{ dw_page }}#iterations"; },
+  },
+  {
+    id: "dw-chair-prompts",
+    title: "Chair prompts",
+    description: "DesignWeaver gallery of ten chairs, including P42’s request for no legs.",
+    section: "DesignWeaver",
+    handler: () => { window.location.href = "{{ dw_page }}#chairs"; },
+  },
+  {
+    id: "dw-chair-ratings",
+    title: "Novelty and fit",
+    description: "DesignWeaver expert ratings, fit to the brief, image satisfaction and expectations.",
+    section: "DesignWeaver",
+    handler: () => { window.location.href = "{{ dw_page }}#ratings"; },
+  },
   {%- comment -%} The preferred contact, never the older address in socials.yml. {%- endcomment -%}
   {%- if site.profile_contact_email -%}
     {

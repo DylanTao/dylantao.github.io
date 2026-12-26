@@ -1,0 +1,223 @@
+# Tao et al., CHI 2025. Section 6, arXiv 2502.09867v2. Values as reported, without recomputing tests.
+# Null U means the paper reports only p. The first five participant items come from Figure 13.
+- id: words
+  group: language
+  label: Words per prompt
+  unit: words
+  figure: 7
+  section: S6.SS1.SSS1.p2
+  baseline_mean: "23.73"
+  baseline_sd: "19.12"
+  designweaver_mean: "48.22"
+  designweaver_sd: "15.03"
+  u: "97"
+  comparison: lt
+  p: "0.001"
+- id: terms
+  group: language
+  label: Unique terms per prompt
+  unit: terms
+  figure: 9
+  section: S6.SS1.SSS1.p3
+  baseline_mean: "10.59"
+  baseline_sd: "6.72"
+  designweaver_mean: "24.48"
+  designweaver_sd: "7.47"
+  u: "61"
+  comparison: lt
+  p: "0.001"
+- id: total
+  group: language
+  label: Unique terms per session
+  unit: terms
+  figure: 10
+  section: S6.SS1.SSS1.p3
+  baseline_mean: "22.72"
+  baseline_sd: "7.5"
+  designweaver_mean: "44.44"
+  designweaver_sd: "14.07"
+  u: "56.5"
+  comparison: lt
+  p: "0.001"
+- id: common
+  group: language
+  label: Terms also in the brief
+  unit: terms
+  figure: 12
+  section: S6.SS1.SSS1.p4
+  baseline_mean: "5.4"
+  baseline_sd: "3.0"
+  designweaver_mean: "9.4"
+  designweaver_sd: "2.5"
+  u: "566"
+  comparison: lt
+  p: "0.001"
+- id: beyond
+  group: language
+  label: Terms outside the brief
+  unit: terms
+  figure: 11
+  section: S6.SS1.SSS1.p4
+  baseline_mean: "16.2"
+  baseline_sd: "5.3"
+  designweaver_mean: "34.6"
+  designweaver_sd: "11.7"
+  u: "635"
+  comparison: lt
+  p: "0.001"
+- id: prompt
+  group: iterations
+  label: Prompt similarity
+  unit: CLIP similarity
+  figure: 15
+  section: S6.SS2.p2
+  baseline_mean: "0.916"
+  baseline_sd: "0.035"
+  designweaver_mean: "0.964"
+  designweaver_sd: "0.022"
+  u: "78"
+  comparison: lt
+  p: "0.001"
+- id: image
+  group: iterations
+  label: Image similarity
+  unit: CLIP similarity
+  figure: 14
+  section: S6.SS2.p2
+  baseline_mean: "0.903"
+  baseline_sd: "0.015"
+  designweaver_mean: "0.863"
+  designweaver_sd: "0.024"
+  u: "521"
+  comparison: lt
+  p: "0.001"
+- id: edit
+  group: iterations
+  label: Text edit distance
+  unit: Levenshtein distance
+  figure: 16
+  section: S6.SS2.p3
+  baseline_mean: "68.21"
+  baseline_sd: "44.94"
+  designweaver_mean: "174.49"
+  designweaver_sd: "74.83"
+  u: "76"
+  comparison: lt
+  p: "0.001"
+- id: novelty
+  group: experts
+  label: Novelty
+  unit: rating (1-7)
+  figure: 17
+  section: S6.SS2.p4
+  baseline_mean: "3.54"
+  baseline_sd: "1.6"
+  designweaver_mean: "4.09"
+  designweaver_sd: "1.63"
+  u: "9899"
+  comparison: eq
+  p: "0.002"
+- id: brief
+  group: experts
+  label: Fit to the brief
+  unit: rating (1-7)
+  figure: 17
+  section: S6.SS2.p4
+  baseline_mean: "4.2"
+  baseline_sd: "1.67"
+  designweaver_mean: "4.5"
+  designweaver_sd: "1.656"
+  u: "10925.5"
+  comparison: eq
+  p: "0.059"
+- id: initial
+  group: survey
+  label: Getting started on a prompt
+  unit: rating (1-7)
+  figure: 13
+  section: S6.SS3.SSS1.p1
+  baseline_mean: "3.92"
+  baseline_sd: "1.91"
+  designweaver_mean: "6.19"
+  designweaver_sd: "0.74"
+  u: "115"
+  comparison: lt
+  p: "0.001"
+- id: ideas
+  group: survey
+  label: Putting an idea into words
+  unit: rating (1-7)
+  figure: 13
+  section: S6.SS1.SSS2.p1
+  baseline_mean: "4.88"
+  baseline_sd: "1.51"
+  designweaver_mean: "5.63"
+  designweaver_sd: "1.11"
+  u: "236.5"
+  comparison: eq
+  p: "0.030"
+- id: explore
+  group: survey
+  label: Exploring design dimensions
+  unit: rating (1-7)
+  figure: 13
+  section: S6.SS3.SSS1.p1
+  baseline_mean: "5.48"
+  baseline_sd: "1.16"
+  designweaver_mean: "6.15"
+  designweaver_sd: "0.77"
+  u: "225"
+  comparison: eq
+  p: "0.0139"
+- id: refine
+  group: survey
+  label: Refining a concept
+  unit: rating (1-7)
+  figure: 13
+  section: S6.SS3.SSS2.p1
+  baseline_mean: "5.72"
+  baseline_sd: "1.06"
+  designweaver_mean: "6.19"
+  designweaver_sd: "0.74"
+  u: "251.5"
+  comparison: eq
+  p: "0.047"
+- id: improve
+  group: survey
+  label: Improving it across rounds
+  unit: rating (1-7)
+  figure: 13
+  section: S6.SS3.SSS2.p1
+  baseline_mean: "5.48"
+  baseline_sd: "1.23"
+  designweaver_mean: "6.19"
+  designweaver_sd: "0.79"
+  u: "226.5"
+  comparison: eq
+  p: "0.017"
+- id: satisfaction
+  group: survey
+  label: Satisfaction with the images
+  unit: rating (1-7)
+  figure: null
+  section: S6.SS3.SSS3.p3
+  baseline_mean: "5.56"
+  baseline_sd: "1.04"
+  designweaver_mean: "5.59"
+  designweaver_sd: "0.63"
+  u: null
+  comparison: eq
+  p: "0.5790"
+- id: expectation
+  group: survey
+  label: Images met expectations
+  unit: rating (1-7)
+  figure: null
+  section: S6.SS3.SSS3.p3
+  baseline_mean: "5.44"
+  baseline_sd: "0.87"
+  designweaver_mean: "5.63"
+  designweaver_sd: "0.84"
+  u: null
+  comparison: eq
+  p: "0.1314"

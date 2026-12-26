@@ -29,22 +29,22 @@ citation_pdf_url: "https://dylantao.github.io/projects/what-happened-and-why/wha
 ---
 
 {% capture authors %}<a href="{{ '/' | relative_url }}">Sirui Tao</a>, <a href="https://wpmccarthy.com/">William P. McCarthy</a>, <a href="https://spdow.ucsd.edu/">Steven P. Dow</a>{% endcapture %}
-{% include publications/story_header.liquid byline=authors lead="A designer accepts a tool’s suggestion to join two parts. That looks like a success in the log. What if they spend the next few minutes fixing the joint?" %}
+{% include publications/story_header.liquid byline=authors lead="A designer presses Undo. The log records the click. Could one question help the designer keep what they liked and show the team which control was missing?" %}
 
 <h2 id="when-to-cite-heading" data-chapter-title="Undo">The same Undo can mean two different things</h2>
 <p>You ask for a variation on a round green desk lamp. The tool gives you a flared copper shade. You press Undo. Try giving two different reasons and watch what happens to the next sketch.</p>
 
 {% include figures/trace-episode.liquid %}
 
-<h2 id="contributions-heading" data-chapter-title="Evidence">What an acceptance rate misses</h2>
+<h2 id="contributions-heading" data-chapter-title="Joint">What an acceptance rate misses</h2>
 <section class="trace-connection" aria-labelledby="contributions-heading">
   {% include figures/trace-joint.liquid %}
   <div>
-    <p>Back to the <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=2">joint in the design tool</a>. A designer accepts the automatic connection and then adjusts it several times. Are they trying different fits or repairing a mistake?</p>
-    <p>Suppose the two holes on screen are out of line. An offer to line them up could help the designer fix the joint and tell the team what went wrong. We call that exchange <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=3">utility for rationale</a>.</p>
+    <p>Take the <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=2">joint in the paper</a>. A designer accepts an automatic connection and then spends several minutes adjusting it. Are they trying different fits or repairing a mistake?</p>
+    <p>Suppose the holes in the two plates don’t line up. The tool could ask, “Were you trying to align these holes?” A yes could put the plates in place and tell the team why the designer kept adjusting them. We call this exchange <a href="{{ '/projects/what-happened-and-why/what-happened-and-why.pdf' | relative_url }}#page=3">utility for rationale</a>.</p>
   </div>
 </section>
-<p>We call this short record a <em>trace-guided micro-episode</em>. It pairs the actions around an edit with what the designer saw and, if they answered, the reason they gave.</p>
+<p>Put the actions around the edit, the sketches on screen and the designer’s optional explanation together. That short record is a <em>trace-guided micro-episode</em>.</p>
 
 <h2 id="evaluation-heading" data-chapter-title="Tests">When is it worth asking?</h2>
 <div class="paper-pair trace-tests">

@@ -28,7 +28,6 @@ async function checkResults(page) {
         return Number(ink.getPropertyValue("--dw-lines")) * 15 + Number(ink.getPropertyValue("--dw-tail"));
       }),
       hover: matchMedia("(hover: hover)").matches,
-      means: Array.from(node.querySelectorAll("tbody td"), (el) => el.innerText.trim()),
       overflow: node.scrollWidth - node.clientWidth,
     };
   });
@@ -38,7 +37,10 @@ async function checkResults(page) {
   assert.deepEqual(layout.words, [19, 25, 16, 15, 27, 27, 56, 75, 29, 73]);
   assert.deepEqual(layout.labels, layout.words);
   assert.deepEqual(layout.dots, layout.words);
-  assert.deepEqual(layout.means, ["0.916", "0.964", "0.903", "0.863", "3.54", "4.09"]);
+  const means = await page
+    .locator("#dw-prompt .dw-plot__mean, #dw-image .dw-plot__mean, #dw-novelty .dw-plot__mean")
+    .evaluateAll((nodes) => nodes.map((el) => el.querySelector(".sr-only").nextSibling.textContent.trim()));
+  assert.deepEqual(means, ["0.916", "0.964", "0.903", "0.863", "3.54", "4.09"]);
   const labels = figure.locator("label");
   const prompts = figure.locator(".dw-results__phrase:visible q");
   assert.equal(await prompts.count(), 2);

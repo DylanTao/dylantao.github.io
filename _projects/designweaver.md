@@ -85,7 +85,7 @@ doi: "10.1145/3706598.3714211"
 </section>
 <script type="module" src="{{ '/assets/js/designweaver-scaffold.mjs' | relative_url | bust_file_cache }}"></script>
 
-<h2 id="how-it-works" data-chapter-title="Process">How one image changes the next</h2>
+<h3 class="paper-gallery-title" id="how-it-works">How one image changes the next</h3>
 <div class="paper-pair">
   <p>Suppose the second chair has just the curve you wanted. In DesignWeaver, the info button on that image suggests names for details in it. Pick the one that describes the curve and it becomes a tag you can reuse with a different material.</p>
   <p id="implementation-details">In the study system, GPT-4o wrote a prompt from the selected tags and DALL·E 3 rendered three alternatives. GPT-4o-mini read an image back into tags. At any point, the designer could rename a tag or type directly into the prompt.</p>
@@ -100,7 +100,7 @@ doi: "10.1145/3706598.3714211"
 </div>
 
 <h2 id="contributions-heading" data-chapter-title="Study">When did people reach for the keyboard?</h2>
-<p>We asked 52 novices to design a dining chair. Of those, 25 worked in a text box and 27 used DesignWeaver. All 27 started with a prompt generated from tags. What happened when they wanted something more specific?</p>
+<p>We compared 52 novices designing a dining chair. Of those, <a href="https://arxiv.org/html/2502.09867v2#S4.F4">41 had never used a text-to-image tool</a>. Twenty-five worked in a text box and 27 used DesignWeaver. All 27 started with a prompt generated from tags. What happened when they wanted something more specific?</p>
 
 {% include figures/designweaver-edits.liquid %}
 
@@ -109,28 +109,56 @@ doi: "10.1145/3706598.3714211"
   <p><strong>More choices had a cost.</strong> <a href="https://arxiv.org/html/2502.09867v1#S6.SS3.SSS3">Five of the 27</a> described getting confused when they selected too many tags. As the prompt grows, how could the tool help someone decide which words are still worth keeping?</p>
 </div>
 
-<h3 class="paper-gallery-title" id="results">What changed in the prompts?</h3>
-
+<h2 id="results" data-chapter-title="Results">What changed in the prompts and the chairs?</h2>
+<div class="paper-pair">
+  <p>DesignWeaver prompts averaged 48 words, about twice as many as prompts in the text box. Even after we set aside terms from the brief, the group used more than twice as many <a href="#dw-language">distinct design terms</a> over a session. We counted a phrase like <em>oak wood</em> as one term.</p>
+  <p>Look at <a href="#chairs">ten chairs and their prompts</a>. Across the full study, the images <a href="#iterations">varied more from round to round</a> with DesignWeaver. Experts <a href="#ratings">rated the final chairs higher for novelty</a>. Whether they fit the brief better was less clear.</p>
+</div>
 {% include figures/designweaver-words.liquid %}
 
-<h3 class="paper-gallery-title">What did those words produce?</h3>
+<div class="dw-reading-key">
+  <p><strong>How to read the comparisons</strong><br>The circle and square mark the means. Follow each curve to see where values clustered. We traced these shapes from the paper and scaled each to its own peak.</p>
+  <p>We mark results with <i>p</i> ≥ .05 as statistically inconclusive. SD is the standard deviation within each group. U is the Mann–Whitney test statistic. <a href="{{ '/assets/data/designweaver-findings.csv' | relative_url }}" download>Download all 17 comparisons (CSV)</a></p>
+</div>
+{% include figures/designweaver-comparison.liquid group="language" heading="Vocabulary in a prompt and across a session" unit="Group means" %}
+
+<h3 class="paper-gallery-title" id="chairs">What did those words produce?</h3>
 {% include figures/designweaver-results.liquid %}
+
+<h3 class="paper-gallery-title" id="iterations">More edits, similar ideas, different chairs</h3>
+<div class="paper-pair">
+  <p>Imagine swapping “wood” for “solid oak with a natural finish.” Several words have changed, yet the idea is still close to where you started. We saw a pattern like that across rounds.</p>
+  <p>We measured text edits with Levenshtein distance. We used CLIP to compare prompts with other prompts and images with other images. A higher similarity score means a closer match within that set.</p>
+</div>
+{% include figures/designweaver-comparison.liquid group="iterations" heading="What changed across rounds?" unit="Group means" %}
+<p>DesignWeaver prompts changed more in wording and stayed closer in meaning. Yet the images varied more. Would longer prompts alone explain that difference? This study leaves that question open.</p>
+<div class="paper-figures">
+  <a href="https://arxiv.org/html/2502.09867v2#A4.F21">Prompt similarity over time</a>
+  <a href="https://arxiv.org/html/2502.09867v2#A4.F20">Image similarity over time</a>
+</div>
+
+<h3 class="paper-gallery-title" id="ratings">Did the chairs meet the brief?</h3>
+<p>Each participant picked a final chair. Six design experts rated those choices on two seven-point scales. The experts <a href="https://arxiv.org/html/2502.09867v2#S6.F17">rated DesignWeaver chairs higher for novelty</a>. The evidence for a closer fit to the brief was inconclusive.</p>
+{% include figures/designweaver-comparison.liquid group="experts" heading="What six experts saw in the final chairs" unit="Mean rating, 1 to 7" %}
+
+<p>The largest gap in <a href="https://arxiv.org/html/2502.09867v2#S6.F13">participants’ ratings of the tools</a> was about getting started. DesignWeaver helped people write a first prompt. But the groups gave nearly identical <a href="https://arxiv.org/html/2502.09867v2#S6.SS3.SSS3.p3">ratings for image satisfaction</a>, from 1 (very dissatisfied) to 7 (very satisfied).</p>
+{% include figures/designweaver-comparison.liquid group="survey" heading="How participants rated the experience" unit="Mean rating, 1 to 7" %}
 
 <section class="paper-compare" aria-label="Interpreting the results">
   <div>
-    <h3>Similar prompts, more varied chairs</h3>
-    <p>Across rounds, the prompts in DesignWeaver were closer in meaning to one another, yet the images varied more. Experts also rated the designs as more novel. We can’t tell from this comparison whether adding words alone would have the same effect.</p>
+    <h3>What did the palette help people notice?</h3>
+    <p>P13 started with sustainability and minimalism. Looking at the chair brought ergonomics to mind. A palette can give someone a name for a feature they hadn’t thought to ask for.</p>
   </div>
   <div id="boundaries-heading">
-    <h3 id="conclusion">Closer to the brief?</h3>
-    <p>Look at P42’s chair, the first in the DesignWeaver row. The prompt specifies “no legs.” The chair has four. Overall, we found no significant difference in how well designs met the brief, how closely images matched expectations or how satisfied participants were.</p>
+    <h3 id="conclusion">What did the model miss?</h3>
+    <p>P42 could specify a chair with no legs, yet the image still showed four. We found no significant difference in fit to the brief, satisfaction or how closely images matched expectations. How could a tool let someone check which details survived the next round?</p>
   </div>
 </section>
+{% include figures/designweaver-dimensions.liquid %}
 <div class="paper-figures">
-  <a href="https://arxiv.org/html/2502.09867v1#S6.SS2">How we compared the designs</a>
+  <a href="https://arxiv.org/html/2502.09867v2#S6">Findings in the paper</a>
   <a href="{{ '/assets/img/project_pics/designweaver/user_study_workflow.jpg' | relative_url }}">Study procedure</a>
   <a href="{{ '/assets/img/project_pics/designweaver/user_study_baseline.jpg' | relative_url }}">Text box interface</a>
-  <a href="{{ '/assets/img/project_pics/designweaver/finding_survey_average_ratings_comparison.jpg' | relative_url }}">Participants’ ratings</a>
 </div>
 
 {% include publications/story_cite.liquid %}

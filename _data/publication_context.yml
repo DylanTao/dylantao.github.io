@@ -132,6 +132,8 @@ papers:
         - A controlled study compared the two interfaces using prompts, images, logs, expert ratings, surveys and interviews.
       evidence:
         - DesignWeaver prompts averaged 48.22 words and 24.48 distinct design terms. Text box prompts averaged 23.73 words and 10.59 distinct design terms (both p < .001).
+        - Over a session, the DesignWeaver group used more distinct terms outside the brief (34.6 versus 16.2, Figure 11, p < .001). Participants also rated the tool higher for helping them get started on a prompt (6.19 versus 3.92 out of 7, Figure 13, p < .001).
+        - Although prompts changed more in wording (mean Levenshtein distance 174.49 versus 68.21), their meanings stayed closer across rounds (CLIP similarity 0.964 versus 0.916, Figures 15 and 16, both p < .001).
         - DesignWeaver images were more diverse by CLIP similarity (0.863 versus 0.903, lower means more diverse, p < .001). Experts rated final designs higher for novelty (4.09 versus 3.54, p = .002).
         - The groups did not differ significantly in fit to the brief (p = .059), image satisfaction (p = .579) or alignment with expectations (p = .1314).
       boundaries:

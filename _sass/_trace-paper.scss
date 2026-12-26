@@ -125,6 +125,70 @@ html[data-art-style="pencil"] .trace-example svg {
   }
   .trace-joint {
     margin: 0;
+    figcaption {
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      font-size: var(--type-compact);
+      color: var(--global-text-color-light);
+    }
+    label {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--global-text-color);
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0;
+    }
+    input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--global-theme-color);
+    }
+    #joint-result {
+      display: block;
+    }
+    #joint-result span:last-child {
+      display: none;
+    }
+    .trace-joint__match {
+      opacity: 0;
+    }
+    &:has(input:checked) {
+      .trace-joint__slide {
+        transform: translateX(-61px);
+      }
+      .trace-joint__arrow {
+        opacity: 0;
+      }
+      .trace-joint__match {
+        opacity: 1;
+      }
+      #joint-result span:first-child {
+        display: none;
+      }
+      #joint-result span:last-child {
+        display: inline;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion="paused"]) & {
+        .trace-joint__slide {
+          transition: transform 440ms cubic-bezier(0.2, 0.75, 0.2, 1);
+        }
+        .trace-joint__arrow,
+        .trace-joint__match {
+          transition: opacity 220ms ease;
+        }
+      }
+    }
+    @supports not selector(:has(input:checked)) {
+      label {
+        display: none;
+      }
+    }
   }
   svg {
     display: block;

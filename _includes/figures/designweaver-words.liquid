@@ -1,36 +1,35 @@
-{% comment %}
-  Group means from the paper's prompt analysis, also recorded in publication_context.yml.
-  The labels and the plotted lengths use the same values. One track runs from zero to fifty.
-{% endcomment %}
-<figure class="dw-words" aria-labelledby="dw-words-title" data-paper-chart>
+{% assign session = site.data.designweaver_time %}
+<figure class="dw-time" data-paper-chart aria-labelledby="dw-time-title">
   <figcaption>
-    <strong id="dw-words-title">DesignWeaver users wrote longer prompts with a wider vocabulary.</strong>
-    <span>Group averages per prompt</span>
+    <strong id="dw-time-title">How long was a typical prompt?</strong>
+    <span>Median word count over 16 minutes</span>
+    <p>
+      At ten minutes, the median DesignWeaver prompt was about four times as long as the text box prompt.
+      <span data-dw-invite hidden>Move along the lines to compare other moments.</span>
+    </p>
+    <a href="https://arxiv.org/html/2502.09867v2#S6.F8">Figure 8</a> · Approximate medians traced from the paper
   </figcaption>
-  <div class="dw-words__plots">
-    {% assign measures = 'Words|23.73|48.22,Unique design terms|10.59|24.48' | split: ',' %}
-    {% for measure in measures %}
-      {% assign values = measure | split: '|' %}
-      <div class="dw-words__plot" role="group" aria-label="{{ values.first }}">
-        <strong>{{ values.first }}</strong>
-        {% for value in values offset: 1 %}
-          <div class="dw-words__row">
-            <span>
-              {%- if forloop.first %}Text box{% else %}DesignWeaver{% endif -%}
-            </span>
-            <span class="dw-words__track" aria-hidden="true">
-              <span class="dw-words__bar" style="--mean: {{ value }}"></span>
-            </span>
-            <b>{{ value }}</b>
-          </div>
+  <div class="dw-time__graph">
+    <div class="dw-time__key">
+      <span class="dw-plain">Text box <b data-dw-readout></b></span>
+      <span class="dw-weave">DesignWeaver <b data-dw-readout></b></span>
+      <span data-dw-minute></span>
+    </div>
+    <div class="dw-time__plot">
+      {% for mark in (0..4) %}
+        <span class="dw-time__grid" style="bottom: {{ mark | times: 25 }}%">{{ mark | times: 20 }}</span>
+        <span class="dw-time__tick" style="left: {{ mark | times: 25 }}%">{{ mark | times: 4 }}</span>
+      {% endfor %}
+      <svg viewBox="0 0 32 80" preserveAspectRatio="none" aria-hidden="true">
+        {% for series in session %}
+          <polyline class="{% if forloop.first %}dw-plain{% else %}dw-weave{% endif %}" pathLength="1"
+            points="{% for count in series.last %}{{ forloop.index0 }},{{ 80 | minus: count }} {% endfor %}" />
         {% endfor %}
-        <div class="dw-words__axis" aria-hidden="true">
-          {% for tick in (0..5) -%}
-            <span>{{ tick | times: 10 }}</span>
-          {%- endfor %}
-        </div>
-      </div>
-    {% endfor %}
+      </svg>
+      <div class="dw-time__cursor" hidden><i class="dw-plain"></i><i class="dw-weave"></i></div>
+      <input type="range" min="0" max="32" step="1" value="20" aria-label="Compare approximate median word counts by time" hidden>
+    </div>
+    <span class="dw-time__unit">Minutes</span>
   </div>
-  <p>A prompt can get longer by repeating a word. Counting distinct design terms helps show whether people also drew on a wider vocabulary.</p>
 </figure>
+<script type="module" src="{{ '/assets/js/designweaver-time.mjs' | relative_url | bust_file_cache }}"></script>

@@ -1,0 +1,139 @@
+// Paper handouts keep the evidence, including numbers revealed by screen controls.
+@media print {
+  html:has(.paper-story) {
+    font-size: 10.5pt;
+  }
+  body:has(.paper-story) {
+    --global-bg-color: #fff;
+    --global-text-color: #171717;
+    --global-text-color-light: #444;
+    --global-theme-color: #234664;
+    color-scheme: light;
+    padding: 0 !important;
+    background: white !important;
+
+    #top,
+    footer,
+    .project-navigation,
+    .mobile-back-to-top,
+    .mobile-bottom-nav,
+    #back-to-top,
+    .reading-aid,
+    ninja-keys {
+      display: none !important;
+    }
+
+    #main {
+      margin-block: 0 !important;
+      padding-block: 0 !important;
+    }
+  }
+
+  #main .post.project-detail.paper-story > article.reading-flow {
+    --reading-size: 11pt;
+    --type-meta: 9pt;
+    --type-compact: 10pt;
+    color: var(--global-text-color);
+    .paper-actions,
+    .paper-tour__tools,
+    .paper-tour__guide,
+    [data-copy-bibtex],
+    .dw-plot figcaption label,
+    .dw-time input,
+    [data-dw-invite],
+    .trace-episode__replay,
+    .trace-joint label,
+    .dw-results__intro > span {
+      display: none;
+    }
+    .dw-plot small {
+      display: block;
+    }
+    :is(.dw-plot, .dw-time, .dw-dimensions, .dw-results, .trace-example, .trace-joint) {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    :is(h2, h3, .dw-plot__head, .dw-plot figcaption) {
+      break-after: avoid;
+    }
+    :is(
+      .paper-tour,
+      .paper-pair,
+      .paper-compare,
+      .paper-reference,
+      .dw-reading-key,
+      .dw-time,
+      .dw-dimensions,
+      .dw-results,
+      .dw-results__group,
+      .dw-plot,
+      .dw-plot__row,
+      .trace-example,
+      .trace-connection,
+      #bibtex
+    ) {
+      break-inside: avoid;
+    }
+    .paper-abstract p {
+      column-count: 1;
+    }
+    .dw-time {
+      padding-block: 1rem;
+    }
+    @media (min-width: 600px) {
+      .dw-time {
+        grid-template-columns: 1fr 1.5fr;
+      }
+      .dw-reading-key {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .dw-plot,
+    .dw-time,
+    .dw-dimensions {
+      margin-block: 1rem;
+    }
+    .dw-plot__row {
+      padding-block: 0.32rem;
+    }
+    .dw-plot__label strong {
+      font-size: 10pt;
+    }
+    .dw-plot__scale--dots .dw-plot__track {
+      height: 1.55rem;
+    }
+    .dw-plot svg,
+    .dw-time polyline {
+      animation: none !important;
+      stroke-dasharray: none !important;
+    }
+
+    // On screen all five quotations share one slot. On paper each needs a row.
+    .dw-results__group {
+      padding-block: 0.5rem;
+    }
+    .dw-results__strip {
+      grid-template-rows: auto auto;
+      row-gap: 0.45rem;
+    }
+    .dw-results__count .sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      clip: auto;
+      clip-path: none;
+      margin: 0;
+    }
+    .dw-results__phrase {
+      display: grid;
+      grid-row: auto;
+      visibility: visible;
+      width: 100%;
+      font-size: 9pt;
+      line-height: 1.32;
+    }
+    .dw-results__crop {
+      outline: none;
+    }
+  }
+}

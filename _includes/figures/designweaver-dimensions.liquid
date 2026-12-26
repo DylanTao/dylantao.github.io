@@ -1,0 +1,26 @@
+<figure class="dw-dimensions" aria-labelledby="dw-dimensions-title">
+  <figcaption>
+    <strong id="dw-dimensions-title">What else did people ask for?</strong>
+    <p>
+      The brief started with aesthetics, sustainability and function. These were the five most common additional dimensions in DesignWeaver sessions.
+    </p>
+    <a href="https://arxiv.org/html/2502.09867v2#A4.F22">All 30 dimensions in Figure 22</a>
+  </figcaption>
+  <div>
+    {% assign dimensions = 'Comfort|22,Material|12,Durability|6,Ergonomics|4,Versatility|4' | split: ',' %}
+    {% for dimension in dimensions %}
+      {% assign item = dimension | split: '|' %}
+      {% assign count = item.last | plus: 0 %}
+      <div class="dw-dimensions__row">
+        <strong>{{ item.first }}</strong>
+        <svg viewBox="0 0 220 10" aria-hidden="true">
+          {% for dot in (1..count) %}
+            <circle cx="{{ dot | times: 10 | minus: 5 }}" cy="5" r="4"></circle>
+          {% endfor %}
+        </svg>
+        <b>{{ count }}</b>
+      </div>
+    {% endfor %}
+    <span>Each dot counts one occurrence. A person could contribute more than one.</span>
+  </div>
+</figure>

@@ -2,6 +2,51 @@ const { test, expect } = require("@playwright/test");
 const { preparePage, collectRuntimeErrors, screenshotDiffRatio } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 
+test("reading: site search goes straight to a paper result without diverting a title search", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/projects/what-happened-and-why/"), { waitUntil: "domcontentloaded" });
+  const opener = page.locator("#search-toggle");
+  const dialog = page.getByRole("dialog", { name: "Search site" });
+  const input = dialog.getByRole("textbox", { name: "Search site" });
+  const first = dialog.locator("ninja-action .ninja-title").first();
+  await opener.click();
+  for (const [query, title] of [
+    ["designweaver", "DesignWeaver"],
+    ["what happened", "What Happened and Why?"],
+    ["undo", "What Happened and Why?"],
+    ["chair prompts", "Chair prompts"],
+    ["no legs", "Chair prompts"],
+    ["p-value", "Study plots"],
+    ["significance", "Study plots"],
+    ["ergonomics", "Design dimensions"],
+    ["image similarity", "Changes across rounds"],
+    ["novelty", "Novelty and fit"],
+    ["fit to the brief", "Novelty and fit"],
+  ]) {
+    await input.fill(query);
+    await expect(first, query).toHaveText(title);
+  }
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/designweaver\/#ratings$/);
+  await expect(page.locator("#ratings")).toBeInViewport();
+  for (const [query, title, anchor] of [
+    ["ergonomics", "Design dimensions", "dw-dimensions-title"],
+    ["image similarity", "Changes across rounds", "iterations"],
+    ["p-value", "Study plots", "results"],
+    ["no legs", "Chair prompts", "chairs"],
+  ]) {
+    await opener.click();
+    await input.fill(query);
+    await expect(first).toHaveText(title);
+    await input.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("#" + anchor)).toBeInViewport();
+  }
+  expect(errors).toEqual([]);
+});
+
 test("blog: changing the audience switches the drawing and opening together without moving the essay", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
@@ -424,7 +469,7 @@ test("reading: paper walkthrough keeps the original intact and citation readable
   expect(errors).toEqual([]);
 });
 
-test("reading: word chart shares a zero baseline, draws once on scroll and respects reduced motion", async ({ page }) => {
+test("reading: word chart uses the traced medians, draws once and supports keyboard comparisons", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -434,44 +479,154 @@ test("reading: word chart shares a zero baseline, draws once on scroll and respe
   await expect(edits.locator("q")).toContainText("18 inches");
   await edits.scrollIntoViewIfNeeded();
   await expect(edits).toHaveAttribute("data-paper-view", "");
-  const chart = page.locator(".dw-words[data-paper-chart]");
-  const bars = chart.locator(".dw-words__bar");
-  await expect(bars).toHaveCount(4);
+  const chart = page.locator(".dw-time[data-paper-chart]");
+  const lines = chart.locator("polyline");
+  await expect(lines).toHaveCount(2);
   await expect(chart).not.toHaveAttribute("data-paper-view", "");
   await chart.scrollIntoViewIfNeeded();
   await expect(chart).toHaveAttribute("data-paper-view", "");
-  const geometry = await chart.evaluate(async (el) => {
-    await Promise.all(
-      el
-        .getAnimations({ subtree: true })
-        .filter((a) => a.animationName === "dw-grow-mean")
-        .map((a) => a.finished)
-    );
-    return [...el.querySelectorAll(".dw-words__plot")].map((plot) => {
-      const axis = plot.querySelector(".dw-words__track").getBoundingClientRect();
-      return {
-        width: axis.width,
-        ticks: [...plot.querySelectorAll(".dw-words__axis span")].map((tick) => {
-          const box = tick.getBoundingClientRect();
-          return Math.abs(box.x + box.width / 2 - axis.x - (Number(tick.textContent) * axis.width) / 50);
-        }),
-        values: [...plot.querySelectorAll(".dw-words__bar")].map((bar) => (50 * bar.getBoundingClientRect().width) / axis.width),
-      };
+  await expect(lines.first()).toHaveCSS("animation-name", "dw-trace");
+  const points = await lines.evaluateAll((nodes) => nodes.map((line) => Array.from(line.points, (p) => [p.x, 80 - p.y])));
+  for (const series of points) {
+    expect(series).toHaveLength(33);
+    expect(series[0]).toEqual([0, 0]);
+    expect(series[32][0]).toEqual(32);
+  }
+  const slider = chart.getByRole("slider");
+  await slider.focus();
+  await slider.press("Home");
+  await expect(slider).toHaveAttribute("aria-valuetext", /0 minutes, about 0 words .* 0 with DesignWeaver/);
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", /16 minutes, about 36 words .* 53 with DesignWeaver/);
+  await slider.press("ArrowLeft");
+  await expect(slider).toHaveAttribute("aria-valuetext", /15.5 minutes, about 16 words .* 68 with DesignWeaver/);
+  const offset = await chart.evaluate((el) => {
+    const plot = el.querySelector(".dw-time__plot").getBoundingClientRect();
+    return [...el.querySelectorAll(".dw-time__cursor i")].map((marker) => {
+      const b = marker.getBoundingClientRect();
+      return [(b.x + b.width / 2 - plot.x) / plot.width, 80 * (1 - (b.y + b.height / 2 - plot.y) / plot.height)];
     });
   });
-  expect(geometry).toHaveLength(2);
-  expect(Math.abs(geometry[0].width - geometry[1].width)).toBeLessThan(1);
-  for (const plot of geometry) {
-    expect(plot.ticks).toHaveLength(6);
-    expect(Math.max(...plot.ticks)).toBeLessThan(1);
-  }
-  geometry.flatMap((plot) => plot.values).forEach((value, i) => expect(value).toBeCloseTo([23.73, 48.22, 10.59, 24.48][i], 1));
+  offset.forEach(([time, words], i) => {
+    expect(time).toBeCloseTo(31 / 32, 1);
+    expect(words).toBeCloseTo(points[i][31][1], 0);
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(edits.locator(".draw").first()).toHaveCSS("animation-name", "none");
-  await expect(bars.first()).toHaveCSS("animation-name", "none");
+  await expect(lines.first()).toHaveCSS("animation-name", "none");
   await page.reload();
   await chart.scrollIntoViewIfNeeded();
-  await expect(bars.first()).toHaveCSS("transform", "none");
-  await expect(chart.getByText("48.22")).toBeVisible();
+  await expect(slider).toHaveAttribute("aria-valuetext", /10 minutes, about 16 words .* 66 with DesignWeaver/);
+  await expect(chart).not.toHaveAttribute("data-paper-view", "");
+  expect(errors).toEqual([]);
+});
+
+test.describe("paper handouts", () => {
+  test.use({ javaScriptEnabled: false });
+  test("reading: all prompts and statistics survive printing with scripts off", async ({ page }) => {
+    await page.goto(publicRouteUrl("/projects/designweaver/"));
+    const stats = page.locator(".dw-plot small:visible");
+    const prompts = page.locator(".dw-results__phrase:visible");
+    const controls = page.locator(".dw-plot input");
+    await expect(prompts).toHaveCount(2);
+    await expect(stats).toHaveCount(0);
+    await expect(page.locator(".dw-plot__test:visible")).toHaveCount(17);
+    await controls.first().check();
+    await expect(stats).toHaveCount(15);
+    await page.emulateMedia({ media: "print" });
+    await expect(stats).toHaveCount(49);
+    await expect(prompts).toHaveCount(10);
+    const runs = await prompts.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { top, bottom } = node.getBoundingClientRect();
+        return { top, bottom };
+      })
+    );
+    for (let i = 1; i < runs.length; i++) expect(runs[i].top).toBeGreaterThanOrEqual(runs[i - 1].bottom);
+    await expect(controls.first()).toBeHidden();
+    await expect(page.locator("#top")).toBeHidden();
+    await expect(page.locator("#bibtex pre")).toBeVisible();
+    await expect(page.locator(".dw-plot__track").first()).toHaveCSS("print-color-adjust", "exact");
+    await page.emulateMedia({ media: "screen" });
+    await expect(controls.first()).toBeChecked();
+    await expect(prompts).toHaveCount(2);
+    await expect(stats).toHaveCount(15);
+    await page.goto(publicRouteUrl("/projects/what-happened-and-why/"));
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("#top")).toBeHidden();
+    await expect(page.locator(".trace-episode__history")).toBeVisible();
+    await expect(page.locator(".trace-joint svg")).toBeVisible();
+    await expect(page.locator("#bibtex pre")).toBeVisible();
+  });
+});
+
+test("reading: study charts keep the published numbers, notches and CSV in agreement", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "evening");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/projects/designweaver/"));
+  for (const id of ["dw-language", "chairs", "iterations", "ratings"]) {
+    const link = page.locator(`#results + .paper-pair a[href="#${id}"]`);
+    await link.press("Enter");
+    const target = page.locator("#" + id);
+    await expect(target).toBeInViewport();
+    expect((await target.boundingBox()).y).toBeGreaterThan(65);
+  }
+  const charts = page.locator(".dw-plot");
+  await expect(charts).toHaveCount(4);
+  const rows = charts.locator(".dw-plot__row");
+  await expect(rows).toHaveCount(17);
+  await expect(charts.locator("path")).toHaveCount(20);
+  await expect(charts.locator("em")).toHaveCount(3);
+  for (const [id, p] of [
+    ["novelty", ".002"],
+    ["brief", ".059"],
+    ["satisfaction", ".5790"],
+    ["expectation", ".1314"],
+  ]) {
+    const cell = page.locator("#dw-" + id + " .dw-plot__test");
+    await expect(cell).toContainText("p = " + p);
+    await expect(cell.locator("em")).toHaveCount(id === "novelty" ? 0 : 1);
+  }
+  const csv = await page.getByRole("link", { name: /Download all 17/ }).getAttribute("href");
+  const response = await page.request.get(new URL(csv, page.url()).href);
+  expect(response.ok()).toBe(true);
+  const data = (await response.text())
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => line.split(","));
+  expect(data).toHaveLength(17);
+  await expect(rows.locator("small:visible")).toHaveCount(0);
+  for (const box of await charts.getByRole("checkbox").all()) await box.press("Space");
+  await expect(rows.locator("small:visible")).toHaveCount(49);
+  const plotted = await rows.evaluateAll((nodes) =>
+    nodes.map((row) => {
+      const track = row.querySelector(".dw-plot__track").getBoundingClientRect();
+      const [low, high] = Array.from(row.querySelectorAll(".dw-plot__scale > span"), (n) => Number(n.textContent));
+      const markers = Array.from(row.querySelectorAll(".dw-plot__track i"), (el) => el.getBoundingClientRect());
+      const values = markers.map((marker) => low + ((marker.x + marker.width / 2 - track.x) / track.width) * (high - low));
+      const [a, b] = markers;
+      return {
+        values,
+        separate: Math.abs(a.x - b.x) >= a.width - 1 || Math.abs(a.y - b.y) >= a.height - 1,
+        overflow: row.scrollWidth - row.clientWidth,
+        test: row.querySelector(".dw-plot__test").innerText,
+        stats: [...row.querySelectorAll("small")].map((node) => node.innerText),
+      };
+    })
+  );
+  plotted.forEach(({ values, separate, overflow, test: result, stats }, i) => {
+    const [, , , , a, sdA, b, sdB, u, op, p, source] = data[i];
+    expect(source).toMatch(/^https:\/\/arxiv.org\/html\/2502\.09867v2#S6/);
+    expect(values[0]).toBeCloseTo(Number(a), 1);
+    expect(values[1]).toBeCloseTo(Number(b), 1);
+    expect(result.replace(/\s/g, "")).toContain("p" + (op === "lt" ? "<" : "=") + p.slice(1));
+    expect(stats).toEqual(["SD " + sdA, "SD " + sdB, ...(u ? ["U " + u] : [])]);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(separate, "means remain distinguishable for " + data[i][0]).toBeTruthy();
+  });
+  const counts = await page.locator(".dw-dimensions__row").evaluateAll((nodes) => nodes.map((node) => node.querySelectorAll("circle").length));
+  expect(counts).toEqual([22, 12, 6, 4, 4]);
   expect(errors).toEqual([]);
 });

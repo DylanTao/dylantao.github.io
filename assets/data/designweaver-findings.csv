@@ -1,0 +1,8 @@
+---
+layout: null
+sitemap: false
+---
+measure,unit,group,figure,text_box_mean,text_box_sd,designweaver_mean,designweaver_sd,mann_whitney_u,p_comparison,p,source
+{% for item in site.data.designweaver_findings -%}
+"{{ item.label }}","{{ item.unit }}",{{ item.group }},{{ item.figure }},{{ item.baseline_mean }},{{ item.baseline_sd }},{{ item.designweaver_mean }},{{ item.designweaver_sd }},{{ item.u }},{{ item.comparison }},{{ item.p }},https://arxiv.org/html/2502.09867v2#{{ item.section }}
+{% endfor -%}

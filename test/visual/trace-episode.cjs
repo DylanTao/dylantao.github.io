@@ -32,6 +32,32 @@ async function check(browser, width, mode, reducedMotion, javaScriptEnabled = tr
       .getByRole("img", { name: /misaligned holes/ })
       .isVisible()
   );
+  const align = page.getByRole("checkbox", { name: "Align the holes" });
+  const joint = page.locator(".trace-joint");
+  const distance = () =>
+    joint.evaluate((node) => {
+      const center = (el) => {
+        const bounds = el.getBoundingClientRect();
+        return bounds.left + bounds.width / 2;
+      };
+      return Math.abs(center(node.querySelector(".trace-joint__match")) - center(node.querySelector("svg > ellipse")));
+    });
+  assert((await distance()) > 30);
+  if (phone) await align.tap();
+  else await align.press("Space");
+  assert(await align.isChecked());
+  if (reducedMotion === "reduce")
+    assert.equal(await joint.locator(".trace-joint__slide").evaluate((el) => getComputedStyle(el).transitionDuration), "0s");
+  const settle = () =>
+    joint.evaluate(async (el) => {
+      await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
+    });
+  await settle();
+  assert((await distance()) < 1, "the two holes share the same axis after alignment");
+  assert.match(await joint.locator("#joint-result").innerText(), /second edit/);
+  await align.uncheck();
+  await settle();
+  assert((await distance()) > 30);
   await controls.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
   for (const [value, result, question] of [
