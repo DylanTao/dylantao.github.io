@@ -1,4 +1,4 @@
-import { projectDistance } from "./cloth-solver.mjs";
+import { projectDistance } from "./cloth-solver.mjs?v=chalk-air-20261225";
 
 // Incremental XPBD cloth around the authored, avatar-specific contact envelope. The fitted drape
 // supplies body/mattress/hem contact, rather than guessing a capsule through a stylized sleeper.

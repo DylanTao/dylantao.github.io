@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { createCurtainCloth, createFacadeDraft, facadeCurtainPanels, CURTAIN_HARDWARE } from "./curtain-cloth.mjs?v=chalk-air-20261225";
-import { createCurtainHardware } from "./curtain-rig.mjs";
+import { createCurtainHardware } from "./curtain-rig.mjs?v=chalk-air-20261225";
 import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs";
 
 // Sleep privacy for the current bedroom window. The lower rectangular drapes

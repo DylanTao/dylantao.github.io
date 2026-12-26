@@ -3,7 +3,7 @@ import { resolveRoutine, routineRoom } from "../routine.mjs";
 import { coastalDaylight } from "../daylight.mjs";
 import { roomRoute } from "../navigation.mjs";
 import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=ambience-20261102";
-import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=light-20261225";
+import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=lamp-ride-20261225";
 import { thermalSeatLeather } from "../thermal-seat.mjs";
 import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=ink-range-20261225";
 import {

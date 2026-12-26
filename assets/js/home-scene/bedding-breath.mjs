@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { createDuvetSolver } from "./duvet-solver.mjs";
+import { createDuvetSolver } from "./duvet-solver.mjs?v=chalk-air-20261225";
 
 // The duvet breathes with the sleeper (Sirui, 2026-10-15: "the soft materials like blanket when
 // sleep can be better physically simulated"). The draped cover is fitted to each figure lying in

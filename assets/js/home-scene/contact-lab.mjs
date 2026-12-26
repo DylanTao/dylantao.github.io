@@ -18,11 +18,15 @@ for (const container of document.querySelectorAll("[data-view]")) {
   camera.position.set(2.6, 1.9, 3);
   camera.lookAt(0, 0.3, 0);
   const finish = kind === "previous" ? createLegacyFinish(renderer, scene, camera) : createFinish(renderer, scene, camera);
+  // Both current views run the interior pipeline. The exterior flag also switches off
+  // its shadow lift, which would change the direct term in the control. Isolate the
+  // contact uniform on the receiving materials so only indirect occlusion can differ.
+  const contact = kind === "none" ? { ...finish.contactLighting, contactEnabled: { value: false } } : finish.contactLighting;
   const materials = [];
   function object(geometry, color, name, position) {
     const source = new THREE.MeshStandardMaterial({ name, color, roughness: 0.65 }),
       mesh = new THREE.Mesh(geometry, source);
-    mesh.material = finishPhysicalMaterial(source, mesh, finish.contactLighting);
+    mesh.material = finishPhysicalMaterial(source, mesh, contact);
     source.dispose();
     materials.push(mesh.material);
     mesh.position.set(...position);
@@ -61,7 +65,7 @@ function render() {
     view.camera.updateProjectionMatrix();
     view.sun.intensity = lighting === "indirect" ? 0 : 3.5;
     view.ambient.intensity = lighting === "direct" ? 0 : 2.8;
-    view.finish.render(view.camera, view.kind === "none");
+    view.finish.render(view.camera, false);
   }
   result.textContent =
     lighting === "direct"
