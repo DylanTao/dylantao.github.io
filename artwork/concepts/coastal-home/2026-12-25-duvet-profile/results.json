@@ -1,0 +1,1067 @@
+{
+  "system": {
+    "browser": "145.0.7632.6",
+    "modules": {
+      "controller.mjs": "683cb18716bf18150e956ebe05b1cc252236e34b7b4b03fac41ce2c0d3889496",
+      "routine.mjs": "eceac703f21d8c3dc23b991134e1df3577d2ea2e3eaae57e898dd21ce3ef9be9",
+      "bedding-breath.mjs": "67cb4b6c86aa4ca788cc41b431a5498f3e5474500bffe74c512f099d2db70bb5"
+    },
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "avatar": "lizard"
+  },
+  "results": [
+    {
+      "label": "warmup",
+      "durationMs": 5021.4,
+      "frames": 192,
+      "moving": 192,
+      "updates": 192,
+      "resets": 0,
+      "cover": {
+        "mean": 1.532,
+        "median": 1.5,
+        "p95": 2.1,
+        "max": 2.6
+      },
+      "advance": {
+        "mean": 0.35,
+        "median": 0.3,
+        "p95": 0.6,
+        "max": 0.7
+      },
+      "write": {
+        "mean": 0.053,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.053,
+        "median": 1,
+        "p95": 1.5,
+        "max": 2.4
+      },
+      "facade": {
+        "mean": 0.075,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.002,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 68.695,
+      "pass": 1,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "sleep",
+      "durationMs": 9040.7,
+      "frames": 365,
+      "moving": 365,
+      "updates": 365,
+      "resets": 0,
+      "cover": {
+        "mean": 1.521,
+        "median": 1.4,
+        "p95": 2.2,
+        "max": 3.3
+      },
+      "advance": {
+        "mean": 0.336,
+        "median": 0.3,
+        "p95": 0.6,
+        "max": 0.9
+      },
+      "write": {
+        "mean": 0.051,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.065,
+        "median": 1,
+        "p95": 1.6,
+        "max": 2.6
+      },
+      "facade": {
+        "mean": 0.07,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.6
+      },
+      "shades": {
+        "mean": 0.004,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 70.034,
+      "pass": 1,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "paused",
+      "durationMs": 4011.3,
+      "frames": 0,
+      "moving": 0,
+      "updates": 0,
+      "resets": 0,
+      "pass": 1,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "resumed",
+      "durationMs": 9021.3,
+      "frames": 354,
+      "moving": 354,
+      "updates": 354,
+      "resets": 0,
+      "cover": {
+        "mean": 1.564,
+        "median": 1.5,
+        "p95": 2.2,
+        "max": 2.8
+      },
+      "advance": {
+        "mean": 0.345,
+        "median": 0.3,
+        "p95": 0.6,
+        "max": 1.2
+      },
+      "write": {
+        "mean": 0.045,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.107,
+        "median": 1,
+        "p95": 1.6,
+        "max": 2
+      },
+      "facade": {
+        "mean": 0.058,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 70.796,
+      "pass": 1,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "study",
+      "durationMs": 6021,
+      "frames": 327,
+      "moving": 327,
+      "updates": 0,
+      "resets": 0,
+      "cover": {
+        "mean": 0.009,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "advance": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "write": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "normals": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "facade": {
+        "mean": 0.057,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.004,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 0,
+      "pass": 1,
+      "room": "study",
+      "endRoom": "study",
+      "activity": "sleep"
+    },
+    {
+      "label": "return",
+      "durationMs": 9065.9,
+      "frames": 261,
+      "moving": 261,
+      "updates": 261,
+      "resets": 0,
+      "cover": {
+        "mean": 1.569,
+        "median": 1.5,
+        "p95": 2.4,
+        "max": 2.8
+      },
+      "advance": {
+        "mean": 0.438,
+        "median": 0.4,
+        "p95": 0.9,
+        "max": 1.1
+      },
+      "write": {
+        "mean": 0.044,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.026,
+        "median": 0.9,
+        "p95": 1.5,
+        "max": 1.9
+      },
+      "facade": {
+        "mean": 0.056,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 65.381,
+      "pass": 1,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "reduced",
+      "durationMs": 4016.8,
+      "frames": 0,
+      "moving": 0,
+      "updates": 0,
+      "resets": 0,
+      "pass": 1,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "warmup",
+      "durationMs": 5025.3,
+      "frames": 163,
+      "moving": 163,
+      "updates": 163,
+      "resets": 0,
+      "cover": {
+        "mean": 1.695,
+        "median": 1.5,
+        "p95": 2.4,
+        "max": 4.3
+      },
+      "advance": {
+        "mean": 0.43,
+        "median": 0.4,
+        "p95": 0.7,
+        "max": 2.6
+      },
+      "write": {
+        "mean": 0.05,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.121,
+        "median": 1,
+        "p95": 1.7,
+        "max": 2
+      },
+      "facade": {
+        "mean": 0.08,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.3
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 66.16,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "sleep",
+      "durationMs": 9025.8,
+      "frames": 325,
+      "moving": 325,
+      "updates": 325,
+      "resets": 0,
+      "cover": {
+        "mean": 1.631,
+        "median": 1.6,
+        "p95": 2.3,
+        "max": 3.2
+      },
+      "advance": {
+        "mean": 0.384,
+        "median": 0.4,
+        "p95": 0.6,
+        "max": 1.7
+      },
+      "write": {
+        "mean": 0.049,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.121,
+        "median": 1.1,
+        "p95": 1.7,
+        "max": 2
+      },
+      "facade": {
+        "mean": 0.07,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 68.691,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "pause-click",
+      "durationMs": 838,
+      "frames": 7,
+      "moving": 6,
+      "updates": 6,
+      "resets": 0,
+      "cover": {
+        "mean": 1.486,
+        "median": 1.6,
+        "p95": 2,
+        "max": 2
+      },
+      "advance": {
+        "mean": 0.386,
+        "median": 0.5,
+        "p95": 0.6,
+        "max": 0.6
+      },
+      "write": {
+        "mean": 0.014,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normals": {
+        "mean": 1.029,
+        "median": 1.2,
+        "p95": 1.4,
+        "max": 1.4
+      },
+      "facade": {
+        "mean": 0.071,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "shades": {
+        "mean": 0.014,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normalsPct": 69.231,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "paused",
+      "durationMs": 4002.5,
+      "frames": 0,
+      "moving": 0,
+      "updates": 0,
+      "resets": 0,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "resume-click",
+      "durationMs": 663.7,
+      "frames": 22,
+      "moving": 22,
+      "updates": 22,
+      "resets": 0,
+      "cover": {
+        "mean": 1.614,
+        "median": 1.6,
+        "p95": 2.2,
+        "max": 2.4
+      },
+      "advance": {
+        "mean": 0.395,
+        "median": 0.4,
+        "p95": 0.7,
+        "max": 0.8
+      },
+      "write": {
+        "mean": 0.05,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normals": {
+        "mean": 1.105,
+        "median": 1.1,
+        "p95": 1.4,
+        "max": 1.8
+      },
+      "facade": {
+        "mean": 0.064,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "shades": {
+        "mean": 0.005,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 68.451,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "resumed",
+      "durationMs": 9031.4,
+      "frames": 333,
+      "moving": 333,
+      "updates": 333,
+      "resets": 0,
+      "cover": {
+        "mean": 1.598,
+        "median": 1.5,
+        "p95": 2.3,
+        "max": 2.9
+      },
+      "advance": {
+        "mean": 0.366,
+        "median": 0.4,
+        "p95": 0.6,
+        "max": 1.2
+      },
+      "write": {
+        "mean": 0.052,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.097,
+        "median": 1,
+        "p95": 1.6,
+        "max": 1.9
+      },
+      "facade": {
+        "mean": 0.064,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.004,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 68.627,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "study-click",
+      "durationMs": 11393.1,
+      "frames": 304,
+      "moving": 304,
+      "updates": 281,
+      "resets": 0,
+      "cover": {
+        "mean": 1.663,
+        "median": 1.6,
+        "p95": 3.1,
+        "max": 4
+      },
+      "advance": {
+        "mean": 0.501,
+        "median": 0.4,
+        "p95": 1.2,
+        "max": 1.9
+      },
+      "write": {
+        "mean": 0.044,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.06,
+        "median": 1,
+        "p95": 1.8,
+        "max": 2.7
+      },
+      "facade": {
+        "mean": 0.062,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.5
+      },
+      "shades": {
+        "mean": 0.007,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normalsPct": 63.739,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "study",
+      "activity": "sleep"
+    },
+    {
+      "label": "study",
+      "durationMs": 6019.4,
+      "frames": 282,
+      "moving": 282,
+      "updates": 0,
+      "resets": 0,
+      "cover": {
+        "mean": 0.015,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "advance": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "write": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "normals": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "facade": {
+        "mean": 0.06,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.005,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normalsPct": 0,
+      "pass": 2,
+      "room": "study",
+      "endRoom": "study",
+      "activity": "sleep"
+    },
+    {
+      "label": "sleep-click",
+      "durationMs": 888.4,
+      "frames": 25,
+      "moving": 25,
+      "updates": 19,
+      "resets": 0,
+      "cover": {
+        "mean": 1.336,
+        "median": 1.7,
+        "p95": 2.2,
+        "max": 2.5
+      },
+      "advance": {
+        "mean": 0.376,
+        "median": 0.4,
+        "p95": 0.7,
+        "max": 0.8
+      },
+      "write": {
+        "mean": 0.04,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normals": {
+        "mean": 0.864,
+        "median": 0.9,
+        "p95": 1.5,
+        "max": 1.5
+      },
+      "facade": {
+        "mean": 0.068,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "normalsPct": 64.671,
+      "pass": 2,
+      "room": "study",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "return",
+      "durationMs": 9047.4,
+      "frames": 236,
+      "moving": 236,
+      "updates": 236,
+      "resets": 0,
+      "cover": {
+        "mean": 1.687,
+        "median": 1.6,
+        "p95": 2.4,
+        "max": 3.1
+      },
+      "advance": {
+        "mean": 0.515,
+        "median": 0.5,
+        "p95": 0.9,
+        "max": 1.2
+      },
+      "write": {
+        "mean": 0.05,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.062,
+        "median": 1,
+        "p95": 1.6,
+        "max": 1.9
+      },
+      "facade": {
+        "mean": 0.059,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 62.933,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "motion-change",
+      "durationMs": 653.2,
+      "frames": 3,
+      "moving": 2,
+      "updates": 2,
+      "resets": 1,
+      "cover": {
+        "mean": 1.6,
+        "median": 1.5,
+        "p95": 2.4,
+        "max": 2.4
+      },
+      "advance": {
+        "mean": 0.5,
+        "median": 0.5,
+        "p95": 1,
+        "max": 1
+      },
+      "write": {
+        "mean": 0.033,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normals": {
+        "mean": 0.733,
+        "median": 0.9,
+        "p95": 1.3,
+        "max": 1.3
+      },
+      "facade": {
+        "mean": 32.267,
+        "median": 0.1,
+        "p95": 96.7,
+        "max": 96.7
+      },
+      "shades": {
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "normalsPct": 45.833,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "reduced",
+      "durationMs": 4015.1,
+      "frames": 0,
+      "moving": 0,
+      "updates": 0,
+      "resets": 0,
+      "pass": 2,
+      "room": "sleep",
+      "endRoom": "sleep",
+      "activity": "sleep"
+    },
+    {
+      "label": "active",
+      "durationMs": 54232.5,
+      "frames": 1874,
+      "moving": 1874,
+      "updates": 1874,
+      "resets": 0,
+      "cover": {
+        "mean": 1.59,
+        "median": 1.5,
+        "p95": 2.3,
+        "max": 3.3
+      },
+      "advance": {
+        "mean": 0.388,
+        "median": 0.4,
+        "p95": 0.7,
+        "max": 1.7
+      },
+      "write": {
+        "mean": 0.049,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.083,
+        "median": 1,
+        "p95": 1.6,
+        "max": 2.6
+      },
+      "facade": {
+        "mean": 0.063,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.6
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 68.097
+    },
+    {
+      "label": "pass1",
+      "durationMs": 27127.9,
+      "frames": 980,
+      "moving": 980,
+      "updates": 980,
+      "resets": 0,
+      "cover": {
+        "mean": 1.55,
+        "median": 1.5,
+        "p95": 2.2,
+        "max": 3.3
+      },
+      "advance": {
+        "mean": 0.366,
+        "median": 0.4,
+        "p95": 0.6,
+        "max": 1.2
+      },
+      "write": {
+        "mean": 0.047,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.07,
+        "median": 1,
+        "p95": 1.6,
+        "max": 2.6
+      },
+      "facade": {
+        "mean": 0.062,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.6
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 69.057
+    },
+    {
+      "label": "pass2",
+      "durationMs": 27104.6,
+      "frames": 894,
+      "moving": 894,
+      "updates": 894,
+      "resets": 0,
+      "cover": {
+        "mean": 1.634,
+        "median": 1.5,
+        "p95": 2.4,
+        "max": 3.2
+      },
+      "advance": {
+        "mean": 0.412,
+        "median": 0.4,
+        "p95": 0.7,
+        "max": 1.7
+      },
+      "write": {
+        "mean": 0.051,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.096,
+        "median": 1,
+        "p95": 1.6,
+        "max": 2
+      },
+      "facade": {
+        "mean": 0.065,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 67.098
+    },
+    {
+      "label": "to20ms",
+      "durationMs": 11000.9,
+      "frames": 660,
+      "moving": 660,
+      "updates": 660,
+      "resets": 0,
+      "cover": {
+        "mean": 1.427,
+        "median": 1.3,
+        "p95": 2,
+        "max": 2.4
+      },
+      "advance": {
+        "mean": 0.222,
+        "median": 0.2,
+        "p95": 0.3,
+        "max": 0.4
+      },
+      "write": {
+        "mean": 0.045,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.087,
+        "median": 1,
+        "p95": 1.6,
+        "max": 1.9
+      },
+      "facade": {
+        "mean": 0.059,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.3
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 76.133
+    },
+    {
+      "label": "20to40ms",
+      "durationMs": 35830.3,
+      "frames": 1075,
+      "moving": 1075,
+      "updates": 1075,
+      "resets": 0,
+      "cover": {
+        "mean": 1.632,
+        "median": 1.5,
+        "p95": 2.3,
+        "max": 3.3
+      },
+      "advance": {
+        "mean": 0.445,
+        "median": 0.4,
+        "p95": 0.6,
+        "max": 1.7
+      },
+      "write": {
+        "mean": 0.05,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.069,
+        "median": 1,
+        "p95": 1.6,
+        "max": 2.6
+      },
+      "facade": {
+        "mean": 0.065,
+        "median": 0.1,
+        "p95": 0.2,
+        "max": 0.6
+      },
+      "shades": {
+        "mean": 0.003,
+        "median": 0,
+        "p95": 0,
+        "max": 0.1
+      },
+      "normalsPct": 65.492
+    },
+    {
+      "label": "over40ms",
+      "durationMs": 7416.6,
+      "frames": 139,
+      "moving": 139,
+      "updates": 139,
+      "resets": 0,
+      "cover": {
+        "mean": 2.036,
+        "median": 2,
+        "p95": 2.7,
+        "max": 3.1
+      },
+      "advance": {
+        "mean": 0.731,
+        "median": 0.7,
+        "p95": 1,
+        "max": 1.2
+      },
+      "write": {
+        "mean": 0.055,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "normals": {
+        "mean": 1.171,
+        "median": 1.1,
+        "p95": 1.7,
+        "max": 1.9
+      },
+      "facade": {
+        "mean": 0.068,
+        "median": 0.1,
+        "p95": 0.1,
+        "max": 0.2
+      },
+      "shades": {
+        "mean": 0.005,
+        "median": 0,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "normalsPct": 57.491
+    }
+  ]
+}
