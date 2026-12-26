@@ -1,0 +1,372 @@
+{
+  "staleCache": {
+    "shell": "home-shell.glb",
+    "wireBytes": [77329, 0]
+  },
+  "idle": {
+    "paint-idle-base1": {
+      "first-paint": 1268,
+      "first-contentful-paint": 1268,
+      "homeLoad": 2497,
+      "requests": 0
+    },
+    "paint-idle-new1": {
+      "first-paint": 792,
+      "first-contentful-paint": 792,
+      "homeLoad": 2047,
+      "requests": 0
+    },
+    "paint-idle-base2": {
+      "first-paint": 744,
+      "first-contentful-paint": 744,
+      "homeLoad": 2031,
+      "requests": 0
+    },
+    "paint-idle-new2": {
+      "first-paint": 808,
+      "first-contentful-paint": 808,
+      "homeLoad": 2018,
+      "requests": 0
+    },
+    "paint-idle-base3": {
+      "first-paint": 780,
+      "first-contentful-paint": 780,
+      "homeLoad": 1997,
+      "requests": 0
+    },
+    "paint-idle-new3": {
+      "first-paint": 572,
+      "first-contentful-paint": 900,
+      "homeLoad": 2248,
+      "requests": 0
+    },
+    "paint-idle-base4": {
+      "first-paint": 520,
+      "first-contentful-paint": 792,
+      "homeLoad": 2121,
+      "requests": 0
+    },
+    "paint-idle-new4": {
+      "first-paint": 536,
+      "first-contentful-paint": 860,
+      "homeLoad": 2051,
+      "requests": 0
+    }
+  },
+  "idleMedian": {
+    "base": {
+      "first-paint": 762.0,
+      "first-contentful-paint": 786.0,
+      "homeLoad": 2076.0,
+      "requests": 0.0
+    },
+    "new": {
+      "first-paint": 682.0,
+      "first-contentful-paint": 834.0,
+      "homeLoad": 2049.0,
+      "requests": 0.0
+    }
+  },
+  "publications": {
+    "link-base1": {
+      "first-paint": 860,
+      "first-contentful-paint": 860,
+      "homeLoad": 1903,
+      "requests": 1,
+      "prefetched": false,
+      "responseStart": 16.7,
+      "publicationLoad": 650.8
+    },
+    "link-new1": {
+      "first-paint": 588,
+      "first-contentful-paint": 896,
+      "homeLoad": 2022,
+      "requests": 1,
+      "prefetched": true,
+      "responseStart": 0.6,
+      "publicationLoad": 555.3
+    },
+    "link-base2": {
+      "first-paint": 792,
+      "first-contentful-paint": 792,
+      "homeLoad": 1951,
+      "requests": 1,
+      "prefetched": false,
+      "responseStart": 3.2,
+      "publicationLoad": 687.4
+    },
+    "link-new2": {
+      "first-paint": 832,
+      "first-contentful-paint": 832,
+      "homeLoad": 1925,
+      "requests": 1,
+      "prefetched": true,
+      "responseStart": 0.7,
+      "publicationLoad": 578.8
+    },
+    "link-base3": {
+      "first-paint": 1360,
+      "first-contentful-paint": 1360,
+      "homeLoad": 2845,
+      "requests": 1,
+      "prefetched": false,
+      "responseStart": 4.4,
+      "publicationLoad": 960.4
+    },
+    "link-new3": {
+      "first-paint": 860,
+      "first-contentful-paint": 860,
+      "homeLoad": 2069,
+      "requests": 1,
+      "prefetched": true,
+      "responseStart": 1.6,
+      "publicationLoad": 676.4
+    },
+    "link-base4": {
+      "first-paint": 1448,
+      "first-contentful-paint": 1448,
+      "homeLoad": 2863,
+      "requests": 1,
+      "prefetched": false,
+      "responseStart": 4.3,
+      "publicationLoad": 857.1
+    },
+    "link-new4": {
+      "first-paint": 868,
+      "first-contentful-paint": 868,
+      "homeLoad": 2095,
+      "requests": 1,
+      "prefetched": true,
+      "responseStart": 0.8,
+      "publicationLoad": 579.2
+    },
+    "link-base5": {
+      "first-paint": 512,
+      "first-contentful-paint": 796,
+      "homeLoad": 1833,
+      "requests": 1,
+      "prefetched": false,
+      "responseStart": 11.4,
+      "publicationLoad": 609.4
+    },
+    "link-new5": {
+      "first-paint": 772,
+      "first-contentful-paint": 772,
+      "homeLoad": 2148,
+      "requests": 1,
+      "prefetched": true,
+      "responseStart": 1.2,
+      "publicationLoad": 536.8
+    },
+    "link-base6": {
+      "first-paint": 564,
+      "first-contentful-paint": 564,
+      "homeLoad": 2038,
+      "requests": 1,
+      "prefetched": false,
+      "responseStart": 1.4,
+      "publicationLoad": 553.8
+    },
+    "link-new6": {
+      "first-paint": 768,
+      "first-contentful-paint": 768,
+      "homeLoad": 2091,
+      "requests": 1,
+      "prefetched": true,
+      "responseStart": 0.7,
+      "publicationLoad": 516
+    }
+  },
+  "publicationsMedian": {
+    "base": {
+      "first-paint": 826.0,
+      "first-contentful-paint": 828.0,
+      "homeLoad": 1994.5,
+      "requests": 1.0,
+      "responseStart": 4.35,
+      "publicationLoad": 669.1
+    },
+    "new": {
+      "first-paint": 802.0,
+      "first-contentful-paint": 846.0,
+      "homeLoad": 2080.0,
+      "requests": 1.0,
+      "responseStart": 0.75,
+      "publicationLoad": 567.05
+    }
+  },
+  "scene": {
+    "open-base1": {
+      "first-paint": 1164,
+      "first-contentful-paint": 1164,
+      "homeLoad": 1851,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": 2240,
+      "firstManifestAfterLoad": 3382,
+      "firstManifestEnd": 2372,
+      "manifestAfterClick": 77329,
+      "manifestDuration": 131,
+      "manifestEnd": 2372,
+      "houseStart": 2377,
+      "firstFrame": 24387,
+      "clickToReady": 26768,
+      "draws": 1892
+    },
+    "open-new1": {
+      "first-paint": 1172,
+      "first-contentful-paint": 1172,
+      "homeLoad": 1939,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": -797,
+      "firstManifestAfterLoad": 318,
+      "firstManifestEnd": -680,
+      "manifestAfterClick": 0,
+      "manifestDuration": 1,
+      "manifestEnd": 2192,
+      "houseStart": 2227,
+      "firstFrame": 23665,
+      "clickToReady": 26052,
+      "draws": 1436
+    },
+    "open-base2": {
+      "first-paint": 1104,
+      "first-contentful-paint": 1104,
+      "homeLoad": 1979,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": 2161,
+      "firstManifestAfterLoad": 3245,
+      "firstManifestEnd": 2285,
+      "manifestAfterClick": 77329,
+      "manifestDuration": 124,
+      "manifestEnd": 2285,
+      "houseStart": 2288,
+      "firstFrame": 22844,
+      "clickToReady": 25113,
+      "draws": 1985
+    },
+    "open-new2": {
+      "first-paint": 1156,
+      "first-contentful-paint": 1156,
+      "homeLoad": 2137,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": -799,
+      "firstManifestAfterLoad": 282,
+      "firstManifestEnd": -666,
+      "manifestAfterClick": 0,
+      "manifestDuration": 1,
+      "manifestEnd": 2258,
+      "houseStart": 2293,
+      "firstFrame": 23659,
+      "clickToReady": 26018,
+      "draws": 1985
+    },
+    "open-base3": {
+      "first-paint": 1156,
+      "first-contentful-paint": 1156,
+      "homeLoad": 1907,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": 2412,
+      "firstManifestAfterLoad": 3503,
+      "firstManifestEnd": 2547,
+      "manifestAfterClick": 77329,
+      "manifestDuration": 135,
+      "manifestEnd": 2547,
+      "houseStart": 2555,
+      "firstFrame": 24496,
+      "clickToReady": 27002,
+      "draws": 1985
+    },
+    "open-new3": {
+      "first-paint": 1148,
+      "first-contentful-paint": 1148,
+      "homeLoad": 1901,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": -793,
+      "firstManifestAfterLoad": 322,
+      "firstManifestEnd": -667,
+      "manifestAfterClick": 0,
+      "manifestDuration": 1,
+      "manifestEnd": 2184,
+      "houseStart": 2220,
+      "firstFrame": 24018,
+      "clickToReady": 26319,
+      "draws": 1948
+    },
+    "open-base4": {
+      "first-paint": 612,
+      "first-contentful-paint": 1012,
+      "homeLoad": 2039,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": 2256,
+      "firstManifestAfterLoad": 3338,
+      "firstManifestEnd": 2388,
+      "manifestAfterClick": 77329,
+      "manifestDuration": 133,
+      "manifestEnd": 2388,
+      "houseStart": 2394,
+      "firstFrame": 23950,
+      "clickToReady": 26293,
+      "draws": 1963
+    },
+    "open-new4": {
+      "first-paint": 724,
+      "first-contentful-paint": 724,
+      "homeLoad": 2046,
+      "requests": 1,
+      "manifestWire": 77029,
+      "firstManifestStart": -794,
+      "firstManifestAfterLoad": 293,
+      "firstManifestEnd": -665,
+      "manifestAfterClick": 0,
+      "manifestDuration": 2,
+      "manifestEnd": 2200,
+      "houseStart": 2238,
+      "firstFrame": 22613,
+      "clickToReady": 24903,
+      "draws": 1963
+    }
+  },
+  "sceneMedian": {
+    "base": {
+      "first-paint": 1130.0,
+      "first-contentful-paint": 1130.0,
+      "homeLoad": 1943.0,
+      "requests": 1.0,
+      "manifestWire": 77029.0,
+      "firstManifestStart": 2248.0,
+      "firstManifestAfterLoad": 3360.0,
+      "firstManifestEnd": 2380.0,
+      "manifestAfterClick": 77329.0,
+      "manifestDuration": 132.0,
+      "manifestEnd": 2380.0,
+      "houseStart": 2385.5,
+      "firstFrame": 24168.5,
+      "clickToReady": 26530.5,
+      "draws": 1974.0
+    },
+    "new": {
+      "first-paint": 1152.0,
+      "first-contentful-paint": 1152.0,
+      "homeLoad": 1992.5,
+      "requests": 1.0,
+      "manifestWire": 77029.0,
+      "firstManifestStart": -795.5,
+      "firstManifestAfterLoad": 305.5,
+      "firstManifestEnd": -666.5,
+      "manifestAfterClick": 0.0,
+      "manifestDuration": 1.0,
+      "manifestEnd": 2196.0,
+      "houseStart": 2232.5,
+      "firstFrame": 23662.0,
+      "clickToReady": 26035.0,
+      "draws": 1955.5
+    }
+  }
+}

@@ -840,6 +840,71 @@
     };
   };
 
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=rooms-return-20261225", homeScriptBase);
+
+  // Follow intent only after load and an idle turn. The browser owns navigation hints.
+  // A sustained interest in 3D fetches just its manifest. No module, model or canvas.
+  const offerHomeHints = (button) => {
+    const eligible = () => {
+      const network = navigator.connection;
+      return (
+        document.visibilityState === "visible" &&
+        navigator.onLine &&
+        network?.saveData === false &&
+        network.effectiveType === "4g" &&
+        network.downlink >= 5 &&
+        !network.metered &&
+        (!network.type || network.type === "wifi" || network.type === "ethernet")
+      );
+    };
+    if (!window.requestIdleCallback || homeControllerURL.origin !== location.origin) return;
+    const start = () =>
+      window.requestIdleCallback(() => {
+        if (!eligible()) return;
+        if (window.HTMLScriptElement?.supports?.("speculationrules")) {
+          const publications = new URL("../../publications/", homeScriptBase);
+          const rules = document.createElement("script");
+          rules.type = "speculationrules";
+          rules.textContent = JSON.stringify({
+            prefetch: [{ source: "document", where: { href_matches: publications.href }, eagerness: "moderate" }],
+          });
+          document.head.append(rules);
+          navigator.connection.addEventListener?.("change", () => {
+            if (!eligible()) rules.remove();
+          });
+        }
+        if (!button || button.getAttribute("aria-pressed") !== "false") return;
+        let delay,
+          idle,
+          attempted = false;
+        const cancel = () => {
+          clearTimeout(delay);
+          if (idle !== undefined) window.cancelIdleCallback(idle);
+        };
+        const approach = (event) => {
+          if (attempted || event.pointerType === "touch") return;
+          cancel();
+          delay = setTimeout(() => {
+            idle = window.requestIdleCallback(() => {
+              if (attempted || !eligible() || button.getAttribute("aria-pressed") !== "false" || !button.matches(":hover,:focus-visible")) return;
+              attempted = true;
+              // Match the controller's cache key. A failed hint must never block the normal request.
+              const manifest = new URL("../../models/home/manifest.json", homeControllerURL);
+              manifest.searchParams.set("v", homeControllerURL.searchParams.get("v"));
+              fetch(manifest, { priority: "low" })
+                .then((response) => response.arrayBuffer())
+                .catch(() => {});
+            });
+          }, 200);
+        };
+        button.addEventListener("pointerenter", approach);
+        button.addEventListener("focus", approach);
+        for (const type of ["pointerleave", "blur", "click"]) button.addEventListener(type, cancel);
+      });
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+  };
+
   // The 2D album state stays here; the inhabited world loads only on demand.
   const createDeskCornerSceneController = (container, records, artifacts) => {
     let controller = null;
@@ -864,7 +929,7 @@
       if (controller) return Promise.resolve(controller);
       if (!loading) {
         const ticket = generation;
-        loading = import(new URL("home-scene/controller.mjs?v=rooms-return-20261225", homeScriptBase).href)
+        loading = import(homeControllerURL.href)
           .then((module) => {
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.
@@ -2170,6 +2235,7 @@
       deskScene.dispose();
       if (returnFocus) stage.querySelector('[data-home-desk-mode="3d"]')?.focus({ preventScroll: true });
     });
+    offerHomeHints(deskModeButtons.find((button) => button.dataset.homeDeskMode === "3d"));
     // A project link can open the house directly without changing the default for later visits.
     setDeskMode(window.location.hash === "#home-3d" ? "3d" : initialDeskMode);
     window.addEventListener("hashchange", () => {
