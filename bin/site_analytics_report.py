@@ -306,4 +306,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    # A pipe on Windows can default to cp1252. Keep arrows and page paths
+    # intact when forwarding either a cached or a fresh Markdown report.
+    sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())

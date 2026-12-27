@@ -1,6 +1,9 @@
 import contextlib
 import importlib.util
 import io
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -203,6 +206,19 @@ class SiteAnalyticsReportTest(unittest.TestCase):
             with contextlib.redirect_stdout(printed):
                 self.assertEqual(report.main(["--out", folder, "--if-older-than", "7"]), 0)
             self.assertEqual(printed.getvalue(), "# last week\n")
+
+    def test_cli_preserves_route_arrows_and_unicode_paths_on_a_windows_pipe(self) -> None:
+        text = "- / → /projects/海/\n"
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "latest.md").write_text(text, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, report.__file__, "--out", folder, "--if-older-than", "7"],
+                env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+                capture_output=True,
+                check=True,
+                encoding="utf-8",
+            )
+        self.assertEqual(result.stdout, text)
 
 
 if __name__ == "__main__":
