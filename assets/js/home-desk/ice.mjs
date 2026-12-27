@@ -1,6 +1,8 @@
 // Ice after it clears the mug. Positions are centres in desk pixels, +y up,
 // +z towards the visitor. Velocities are px/s. The caller owns the clock.
 const gravity = 4300;
+const drop = 170; // same depth as the drips falling past the desk
+const deskEdges = { left: true, right: true, front: true };
 const density = 0.917; // cubic pixels of liquid water per cubic pixel of ice
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
@@ -27,6 +29,7 @@ function move(p, dt, spill) {
     p.rz -= clamp(p.vx / p.size, -8, 8) * dt * 0.42;
     p.y += (p.vy - gravity * dt * 0.5) * dt;
     p.vy -= gravity * dt;
+    if (p.falling) return;
     const floor = support(p);
     if (p.y > floor) return;
     p.y = floor;
@@ -34,6 +37,12 @@ function move(p, dt, spill) {
   }
   const paper = spill?.isPaper(p.x, p.z);
   const wet = clamp((spill?.at(p.x, p.z) ?? 0) / 0.8, 0, 1);
+  if (wet && (p.vy < -35 || Math.abs(p.vx) + Math.abs(p.vz) > 10)) {
+    // Couple a splash on contact and a smaller wake during the slide.
+    // disturb takes a 60 Hz rolling velocity and a one-shot landing speed.
+    const roll = dt * 60 * 0.55;
+    spill.disturb?.(p.x, p.z, p.size * 0.66, p.vx * roll, p.vz * roll, -p.vy * 0.26);
+  }
   if (!p.grounded) {
     // A bounce sheds both vertical and sliding energy. A wet patch
     // cushions the landing but lubricates the subsequent slide.
@@ -70,21 +79,25 @@ function blocked(x, z, r, walls) {
   return false;
 }
 
-// Keep the whole footprint inside the lip. The grid's outer two cells
-// cannot accept water, so allow room for melting even for small chips.
+// A centre of mass past the lip loses its support. The other sides of
+// the spill grid are just the crop of the picture, not railings. Cubes
+// can slide through the crop until their entire footprint is out of view.
 function confine(p, spill) {
-  if (!spill?.bounds) return;
+  if (!spill?.bounds || p.falling || p.cropped) return;
   const { left, right, back, front } = spill.bounds;
   const r = p.size * Math.SQRT1_2;
-  const padding = Math.max(r, spill.cell ? 2.5 * Math.max(spill.cell[0], spill.cell[1]) : 0);
-  const dx = Math.min(padding, (right - left) * 0.5),
-    dz = Math.min(padding, (front - back) * 0.5);
-  const x0 = left + dx,
-    x1 = right - dx,
-    z0 = back + dz,
-    z1 = front - dz;
-  let x = clamp(p.x, x0, x1),
-    z = clamp(p.z, z0, z1);
+  const edges = spill.edges ?? deskEdges;
+  if ((edges.left && p.x < left) || (edges.right && p.x > right) || (edges.front && p.z > front)) {
+    p.falling = true;
+    p.grounded = p.settled = false;
+    return;
+  }
+  if (p.x < left - r || p.x > right + r || p.z < back - r || p.z > front + r) {
+    p.cropped = true;
+    return;
+  }
+  let x = p.x,
+    z = p.z;
   // A remeasurement can move the plinth and sleeve over a landed cube.
   // Their clearances may overlap. Test the nearest unobstructed face or
   // corner against both, otherwise one can push a piece inside the other.
@@ -99,7 +112,7 @@ function confine(p, spill) {
     let nearest = Infinity;
     for (const cx of xs)
       for (const cz of zs) {
-        if (cx < x0 || cx > x1 || cz < z0 || cz > z1 || blocked(cx, cz, r, walls)) continue;
+        if (cx < left || cx > right || cz < back || cz > front || blocked(cx, cz, r, walls)) continue;
         const distance = (p.x - cx) ** 2 + (p.z - cz) ** 2;
         if (distance < nearest) {
           x = cx;
@@ -118,6 +131,7 @@ function confine(p, spill) {
 // with the least penetration. The two pieces share that displacement and
 // the impact impulse by inverse mass. Cubes settle side by side, never stacked.
 function separate(a, b) {
+  if (a.falling || b.falling || a.cropped || b.cropped) return false;
   const x = b.x - a.x,
     z = b.z - a.z;
   const reach = (a.size + b.size) * 0.5;
@@ -174,6 +188,9 @@ export function createIce() {
   const pieces = [];
   let released = 0,
     melted = 0,
+    lost = 0,
+    fallen = 0,
+    impacts = 0,
     serial = 0;
 
   function release({ x, y, z, vx = 0, vy = 0, vz = 0, size }) {
@@ -195,6 +212,9 @@ export function createIce() {
       spin: Math.sin(ry) * 5,
       grounded: false,
       settled: false,
+      falling: false,
+      cropped: false,
+      touching: false,
       initial: size,
       water,
       rest: 0,
@@ -204,25 +224,60 @@ export function createIce() {
     return true;
   }
 
-  // A passing paw can skid a loose cube, but cannot reach a flying one.
-  // Limit the resulting speed even if successive footfalls hit the same cube.
-  function nudge(x, z) {
-    let brushed = false;
+  // Duh meets the nearest point on each rotating square. Transfer the
+  // closing velocity along the contact normal, so a glancing strike deflects
+  // a cube and sets it spinning. Count a sustained shove as one impact.
+  function strike(x, z, radius, vx, vz) {
+    if (!(radius > 0) || ![x, z, radius, vx, vz].every(Number.isFinite)) return false;
+    const speed = Math.hypot(vx, vz);
+    if (speed > 650) {
+      vx *= 650 / speed;
+      vz *= 650 / speed;
+    }
+    let struck = false;
     for (const p of pieces) {
       if (!p.grounded) continue;
+      const c = Math.cos(p.ry),
+        s = Math.sin(p.ry),
+        half = 0.5 * p.size;
       const dx = p.x - x,
-        dz = p.z - z;
-      const distance = Math.hypot(dx, dz);
-      const reach = 0.56 * p.size + 5;
-      if (distance >= reach) continue;
-      const speed = 84 * (1 - (0.55 * distance) / reach);
-      p.vx = speed * (distance ? dx / distance : 1);
-      p.vz = speed * (distance ? dz / distance : 0);
-      p.spin = 2.1 * (dz < 0 ? 1 : -1);
+        dz = p.z - z,
+        across = clamp(dx * c - dz * s, -half, half),
+        along = clamp(dx * s + dz * c, -half, half);
+      let nx = dx - (across * c + along * s),
+        nz = dz - (along * c - across * s),
+        d = Math.hypot(nx, nz);
+      if (d >= radius) {
+        p.touching = false;
+        continue;
+      }
+      // A fast landing can place Duh's centre inside the footprint.
+      if (d < 1e-6) {
+        nx = dx;
+        nz = dz;
+        d = Math.hypot(nx, nz);
+        if (d < 1e-6) {
+          nx = vx;
+          nz = vz;
+          d = Math.hypot(nx, nz);
+        }
+      }
+      if (!d) continue;
+      nx /= d;
+      nz /= d;
+      const closing = (vx - p.vx) * nx + (vz - p.vz) * nz;
+      if (closing <= 0) continue;
+      const impulse = Math.min(640, closing * (p.touching ? 1 : 1.17));
+      p.vx += impulse * nx;
+      p.vz += impulse * nz;
+      p.spin = clamp(p.spin + (3 * impulse * (dx * nz - dz * nx)) / (p.size * p.size), -17, 17);
       p.settled = false;
-      brushed = true;
+      if (!p.touching) {
+        struck = p.touching = true;
+        impacts++;
+      }
     }
-    return brushed;
+    return struck;
   }
 
   function resolve(spill) {
@@ -233,9 +288,17 @@ export function createIce() {
         for (let j = 0; j < i; j++) {
           if (separate(pieces[i], pieces[j])) overlap = true;
         }
-      if (!overlap) return;
+      if (!overlap) break;
+      if (pass === 4) for (const p of pieces) confine(p, spill);
     }
-    for (const p of pieces) confine(p, spill);
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      if (p.cropped || (p.falling && p.y < -drop)) {
+        lost += p.water;
+        if (p.falling) fallen++;
+        pieces.splice(i, 1);
+      }
+    }
   }
 
   const moving = () => pieces.some((p) => !p.settled);
@@ -266,7 +329,17 @@ export function createIce() {
       const size = p.initial * Math.sqrt(Math.max(0, 1 - p.rest / p.lifetime));
       const water = density * size ** 3;
       const amount = p.water - water;
-      if (amount <= 0 || !deposit || deposit(p.x, p.z, amount) === false) continue;
+      if (amount <= 0 || !deposit) continue;
+      // A small cube can stop overhanging a border. Melt into the nearest
+      // liquid cell, inside the two-cell dry margin of the film solver.
+      let { x, z } = p;
+      if (spill?.cell && spill.bounds) {
+        const { left, right, back, front } = spill.bounds;
+        const pad = 2.5 * Math.max(...spill.cell);
+        x = clamp(x, left + pad, right - pad);
+        z = clamp(z, back + pad, front - (spill.edges?.front ? 0.5 * spill.cell[1] : pad));
+      }
+      if (deposit(x, z, amount) === false) continue;
       melted += amount;
       p.size = size;
       p.water = water;
@@ -278,7 +351,7 @@ export function createIce() {
   return {
     pieces,
     release,
-    nudge,
+    strike,
     step,
     get moving() {
       return moving();
@@ -288,10 +361,19 @@ export function createIce() {
     },
     reset() {
       pieces.length = 0;
-      released = melted = serial = 0;
+      released = melted = lost = fallen = impacts = serial = 0;
     },
     measure() {
-      return { count: pieces.length, released, remaining: pieces.reduce((sum, p) => sum + p.water, 0), melted, moving: moving() };
+      return {
+        count: pieces.length,
+        released,
+        remaining: pieces.reduce((sum, p) => sum + p.water, 0),
+        melted,
+        lost,
+        fallen,
+        impacts,
+        moving: moving(),
+      };
     },
   };
 }

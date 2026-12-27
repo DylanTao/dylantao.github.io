@@ -449,7 +449,40 @@ export function createSpill({
     return true;
   }
 
-  // A paw takes only surface liquid, never the pigment bound to the card.
+  // A landing sends a radial pulse. A roll carries a bow wave ahead of the
+  // contact patch, leaving a trough behind. As with a pour, inject momentum
+  // into the faces, never a height change. The usual drag, paper, pinning and
+  // outflow limiter then transport both the drink and any clear meltwater.
+  function disturb(x, z, radius, vx, vz, impact = 0) {
+    if (box.i1 < 0 || !(radius > 0) || ![x, z, radius, vx, vz, impact].every(Number.isFinite)) return false;
+    const [i0, j0] = cellOf(x - radius, z - radius),
+      [i1, j1] = cellOf(x + radius, z + radius);
+    // One step of contact at 60 Hz. Limit the impulse of a fast pointer fling.
+    const drag = Math.min(0.16, 67 / Math.max(1, Math.hypot(vx, vz))),
+      splash = clamp(impact * 0.38, 0, 190);
+    let wet = false;
+    for (let j = Math.max(box.j0, j0); j <= Math.min(box.j1, j1); j++)
+      for (let i = Math.max(box.i0, i0); i <= Math.min(box.i1, i1); i++) {
+        const k = j * nx + i;
+        if (h[k] <= FILM.wet || blocked(k)) continue;
+        const dx = (centreX(i) - x) / radius,
+          dz = (centreZ(j) - z) / radius,
+          weight = 1 - dx * dx - dz * dz;
+        if (weight <= 0) continue;
+        wet = true;
+        const volume = 0.5 * area * h[k] * weight;
+        const ix = (volume * (drag * vx + splash * dx)) / cx,
+          iz = (volume * (drag * vz + splash * dz)) / cz;
+        if (i > 0) qx[k - 1] += ix;
+        if (i + 1 < nx) qx[k] += ix;
+        if (j > 0) qz[k - nx] += iz;
+        if (j + 1 < nz) qz[k] += iz;
+      }
+    if (wet && (vx || vz || splash)) wake();
+    return wet;
+  }
+
+  // Duh picks up only surface liquid, never pigment bound to the card.
   // The caller owns the withdrawn volume until the droplets land again.
   function liftFilm(x, z, volume) {
     const [i, j] = cellOf(x, z);
@@ -946,6 +979,7 @@ export function createSpill({
     nx,
     nz,
     bounds: { left, right, back, front },
+    edges,
     cell: [cx, cz],
     h,
     damp,
@@ -953,6 +987,7 @@ export function createSpill({
     ring,
     paper,
     land,
+    disturb,
     liftFilm,
     get water() {
       return water;

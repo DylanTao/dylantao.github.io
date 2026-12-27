@@ -37,11 +37,13 @@ test("a released cube tumbles, bounces and comes to rest on a face", () => {
   assert.ok(slide(false, true) < dry - 4);
 });
 
-test("a fast toss hits the sleeve, clears the plinth and stays above the desk lip", () => {
+test("a fast toss hits the sleeve, clears the plinth and stays inside solid rails", () => {
   const ice = createIce();
   const surface = {
     ...desk,
     walls: [
+      { left: -200, right: desk.bounds.left, front: 200 },
+      { left: -200, right: 200, back: desk.bounds.front, front: 200 },
       { left: 36, right: 42, back: -100, front: 102 },
       { left: -80, right: 10, front: -44 },
     ],
@@ -179,15 +181,15 @@ test("the same flight and 45 seconds of melting agree at 30, 60 and 120 Hz", () 
   }
 });
 
-test("a passing paw can send a grounded cube sliding again without changing its water budget", () => {
+test("Duh can send a grounded cube sliding again without changing its water budget", () => {
   const ice = createIce();
   const surface = { at: () => 1, isPaper: () => false };
   ice.release({ x: 0, y: 120, z: 0, size: 15 });
-  assert.equal(ice.nudge(0, 0), false);
+  assert.equal(ice.strike(0, 0, 5, 65, 0), false);
   ice.step(1.6, surface, () => true);
   assert.equal(ice.moving, false);
-  assert.equal(ice.nudge(-18, 0), false);
-  assert.equal(ice.nudge(-4, 0), true);
+  assert.equal(ice.strike(-18, 0, 5, 65, 0), false);
+  assert.equal(ice.strike(-4, 0, 5, 65, 0), true);
   const before = ice.measure();
   ice.step(2, surface, () => true);
   assert.ok(ice.pieces[0].x > 5);
@@ -195,4 +197,83 @@ test("a passing paw can send a grounded cube sliding again without changing its 
   const after = ice.measure();
   assert.ok(after.melted > before.melted);
   assert.ok(Math.abs(after.remaining + after.melted - before.released) < 1e-7);
+});
+
+test("Duh knocks partly melted ice over either side and the front, with a visible free fall before removal", () => {
+  for (const [dx, dz] of [
+    [-1, 0],
+    [1, 0],
+    [0, 1],
+  ]) {
+    const ice = createIce();
+    const surface = { ...desk, bounds: { left: -52, right: 52, front: 52, back: -52 }, edges: { left: true, right: true, front: true } };
+    ice.release({ ...cube, vx: 0 });
+    ice.step(28, surface, () => true);
+    const p = ice.pieces[0];
+    p.ry = 0;
+    const before = ice.measure();
+    assert.ok(before.melted > 0);
+    const strike = (v) => ice.strike(-18 * dx, -18 * dz, 18, v * dx, v * dz);
+    assert.equal(strike(-350), false, "a retreating Duh cannot pull a cube along");
+    assert.equal(strike(350), true);
+    assert.equal(strike(350), false);
+    assert.equal(ice.measure().impacts, 1);
+    for (let n = 0; n < 60 && !p.falling; n++) ice.step(1 / 120, surface);
+    assert.ok(p.falling && !p.grounded && ice.moving);
+    assert.ok(p.x * dx + p.z * dz > 52);
+    const lip = p.y;
+    const speed = p.vx * dx + p.vz * dz;
+    ice.step(0.1, surface, () => assert.fail("airborne ice cannot melt onto the desk"));
+    near(p.y, lip - 0.5 * 4300 * 0.1 ** 2);
+    near(p.vx * dx + p.vz * dz, speed);
+    assert.ok(p.y < 0 && ice.remaining);
+    assert.equal(ice.strike(p.x, p.z, 18, -350 * dx, -350 * dz), false);
+    ice.step(1, surface);
+    assert.ok(!ice.remaining && !ice.moving);
+    const { lost, fallen, released, melted } = ice.measure();
+    assert.equal(fallen, 1);
+    near(lost, before.remaining);
+    near(lost + melted, released);
+    ice.reset();
+    for (const key of ["lost", "fallen", "impacts"]) assert.equal(ice.measure()[key], 0);
+  }
+});
+
+test("a crop of a larger desk lets ice slide offscreen without inventing a fall or reflection", () => {
+  const surface = { ...desk, edges: {} };
+  const ice = createIce();
+  ice.release({ ...cube, x: surface.bounds.right - 6, vx: 0 });
+  ice.step(2, surface);
+  const p = ice.pieces[0];
+  assert.ok(ice.strike(p.x - 14, p.z, 18, 350, 0));
+  ice.step(1, surface);
+  const { lost, fallen, released } = ice.measure();
+  assert.equal(fallen, 0);
+  assert.ok(!p.falling && p.x > surface.bounds.right && p.vx > 0 && !ice.remaining);
+  near(lost, released);
+});
+
+test("ice can settle across a real lip and still drain all its meltwater into the film", () => {
+  const spill = createSpill({ left: -50, right: 50, back: -50, front: 50, edges: { front: true, right: true } });
+  const ice = createIce();
+  ice.release({ ...cube, x: 49, z: 49, vx: 0 });
+  ice.step(3, spill);
+  near(ice.pieces[0].x, 49);
+  near(ice.pieces[0].z, 49);
+  ice.step(250, spill, (x, z, volume) => spill.land(x, z, volume, 0, 0, 1));
+  assert.ok(!ice.remaining);
+  near(ice.measure().released, spill.measure().poured);
+});
+
+test("a skidding cube wakes clear meltwater without adding to the spill", () => {
+  const spill = createSpill({ edges: {} });
+  const ice = createIce();
+  ice.release({ ...cube, vx: 0 });
+  ice.step(2, spill);
+  assert.ok(spill.land(0, 0, 60, 0, 0, 1));
+  assert.equal(spill.mode, "drying");
+  assert.ok(ice.strike(-18, 0, 20, 240, 0));
+  ice.step(1 / 60, spill);
+  assert.equal(spill.mode, "flowing");
+  assert.equal(spill.measure().poured, 60);
 });
