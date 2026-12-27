@@ -488,7 +488,7 @@ test("a deliberate room destination starts on its floor without changing the ord
   assert.equal(spawnPlan(arrival, { ...view, room: "outside" }, { entrance: false }).searchFrom, 3.4);
 });
 
-test("only the first Walk uses the straight stair instead of the garden portrait", () => {
+test("direct Walk and an untouched gate face down the straight stair while a visitor's turn survives", () => {
   const place = { position: [2, 8, 9], yaw: -2.3, pitch: -0.1 };
   const house = {
     entrance: { straightDescent: true, portal: [1, 8, 7], foyer: [1, 0, -14], stairWidth: 2.2 },
@@ -498,12 +498,21 @@ test("only the first Walk uses the straight stair instead of the garden portrait
   assert.ok(first.yaw < -3 && first.candidates[0][0] < 2);
   const portrait = spawnPlan(house, {}, { destination: "entrance" });
   assert.deepEqual(portrait, { candidates: [[2, 9]], floor: 8, yaw: place.yaw, pitch: place.pitch, strict: true });
+  const gate = { destination: "entrance", yaw: place.yaw, pitch: place.pitch, shownYaw: place.yaw, shownPitch: place.pitch };
+  const selected = (config, pose) => spawnPlan(config, { standing: pose }, { destination: "entrance" });
+  assert.deepEqual(selected(house, gate), first);
+  for (const delta of [{ yaw: -2.1 }, { pitch: -0.15 }, { shownYaw: -2.26 }, { shownPitch: -0.11 }, { yaw: -1, shownYaw: -1 }]) {
+    const turned = { ...gate, ...delta };
+    assert.deepEqual(selected(house, turned), { ...portrait, yaw: turned.shownYaw, pitch: turned.shownPitch });
+  }
   const standing = { destination: "entrance", shownYaw: 0.2, shownPitch: -0.17 };
   assert.deepEqual(spawnPlan(house, { standing }), { ...portrait, yaw: standing.shownYaw, pitch: standing.shownPitch });
   const incomplete = { ...house, entrance: { ...house.entrance, foyer: {} } };
   assert.deepEqual(spawnPlan(incomplete, {}), portrait, "incomplete geometry keeps the authored view");
+  assert.deepEqual(selected(incomplete, gate), portrait);
   house.entrance.straightDescent = false;
   assert.deepEqual(spawnPlan(house, {}), portrait, "no shortcut across a bend");
+  assert.deepEqual(selected(house, gate), portrait);
 });
 
 test("Walk here keeps a visitor's last look at the selected standing place", () => {

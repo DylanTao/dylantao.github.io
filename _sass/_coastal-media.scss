@@ -662,10 +662,9 @@
   }
 }
 
-@media (max-width: 520px) {
-  .is-world-immersive .home-world-immersive-bar {
-    max-width: calc(100% - 4.3rem);
-  }
+// Allow for the 2.75rem appearance button and a half-rem gutter as text grows.
+.is-world-immersive .home-world-immersive-bar {
+  max-width: calc(100% - max(0.9rem, env(safe-area-inset-left, 0px)) - max(0.7rem, env(safe-area-inset-right, 0px)) - 3.25rem);
 }
 html[data-motion="paused"] :is(.coastal-volume-wave, .coastal-volume-handle, .coastal-look-thumb) {
   transition: none;

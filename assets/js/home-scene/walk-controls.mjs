@@ -181,9 +181,8 @@ function authoredRoomEntry(room, contact) {
 }
 
 // The garden portrait looks across the doorway. Following that bearing down the straight
-// stairs walks into the side wall. For a first Walk, aim through the lower door and keep
-// the capsule plus one nominal cell inside the projected stair edges at the gate. A chosen
-// standing view keeps its own pose. No steering or snapping during the walk.
+// stairs walks into the side wall. Aim through the lower door and keep the capsule plus
+// one nominal cell inside the projected stair edges at the gate. No steering on the stairs.
 function straightArrival(entry, [x, floor, z]) {
   if (entry?.straightDescent !== true || !Array.isArray(entry.portal) || !Array.isArray(entry.foyer)) return null;
   const [px, , pz] = entry.portal,
@@ -213,7 +212,19 @@ export function spawnPlan(config, view, { entrance = true, destination } = {}) {
   if (place) {
     const [x, floor, z] = place.position;
     const standing = view?.standing?.destination === placeId ? view.standing : null;
-    const arrival = !destination && !standing && straightArrival(config.entrance, place.position);
+    // Selecting Main entrance shows the garden first. At the start of Walk, use
+    // the same route as direct entry unless the visitor turned. Check both the
+    // target and the displayed angles so a drag still easing is respected.
+    const freshGate =
+      placeId === "entrance" &&
+      standing &&
+      Number.isFinite(place.yaw) &&
+      Number.isFinite(place.pitch) &&
+      standing.yaw === place.yaw &&
+      standing.pitch === place.pitch &&
+      standing.shownYaw === place.yaw &&
+      standing.shownPitch === place.pitch;
+    const arrival = ((!destination && !standing) || freshGate) && straightArrival(config.entrance, place.position);
     if (arrival) return arrival;
     return {
       candidates: [[x, z]],

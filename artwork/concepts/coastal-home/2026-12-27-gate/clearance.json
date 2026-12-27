@@ -1,0 +1,104 @@
+{
+  "keys": [
+    {
+      "width": 320,
+      "rootPx": 16,
+      "barHeight": 46.4,
+      "belowBar": 8,
+      "beforeAppearance": 25.6
+    },
+    {
+      "width": 390,
+      "rootPx": 16,
+      "barHeight": 46.4,
+      "belowBar": 8,
+      "beforeAppearance": 95.6
+    },
+    {
+      "width": 640,
+      "rootPx": 16,
+      "barHeight": 89.6,
+      "belowBar": 8,
+      "beforeAppearance": 8
+    },
+    {
+      "width": 768,
+      "rootPx": 20,
+      "barHeight": 112,
+      "belowBar": 10,
+      "beforeAppearance": 10
+    },
+    {
+      "width": 320,
+      "rootPx": 20,
+      "barHeight": 166,
+      "belowBar": 10,
+      "beforeAppearance": 10
+    },
+    {
+      "width": 390,
+      "rootPx": 16,
+      "barHeight": 46.4,
+      "belowBar": 8,
+      "beforeAppearance": 95.6
+    },
+    {
+      "width": 1280,
+      "rootPx": 16,
+      "barHeight": 46.4,
+      "belowBar": 8,
+      "beforeAppearance": 775.2
+    }
+  ],
+  "touch": [
+    {
+      "width": 320,
+      "rootPx": 16,
+      "barHeight": 50.4,
+      "belowBar": 8,
+      "beforeAppearance": 85.9
+    },
+    {
+      "width": 390,
+      "rootPx": 16,
+      "barHeight": 50.4,
+      "belowBar": 8,
+      "beforeAppearance": 155.9
+    },
+    {
+      "width": 640,
+      "rootPx": 16,
+      "barHeight": 50.4,
+      "belowBar": 8,
+      "beforeAppearance": 228.6
+    },
+    {
+      "width": 768,
+      "rootPx": 20,
+      "barHeight": 52,
+      "belowBar": 10,
+      "beforeAppearance": 258.8
+    },
+    {
+      "width": 320,
+      "rootPx": 20,
+      "barHeight": 100,
+      "belowBar": 10,
+      "beforeAppearance": 10
+    },
+    {
+      "width": 390,
+      "rootPx": 16,
+      "barHeight": 50.4,
+      "belowBar": 8,
+      "beforeAppearance": 155.9
+    },
+    {
+      "width": 1280,
+      "rootPx": 16,
+      "barHeight": 50.4,
+      "belowBar": 8,
+      "beforeAppearance": 966.7
+    }
+  ]
+}

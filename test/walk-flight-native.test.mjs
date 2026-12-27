@@ -59,7 +59,7 @@ test("the public arrival marker leaves a full capsule on the flat native landing
   }
 });
 
-test("the default Walk bearing clears both doors and the same unsteered line climbs back to the garden", async () => {
+test("direct Walk and the untouched Main entrance clear both doors and climb back on the same unsteered line", async () => {
   const { field } = await delivered(),
     plan = spawnPlan(config, { room: "study" }),
     [x, z] = plan.candidates[0],
@@ -67,6 +67,9 @@ test("the default Walk bearing clears both doors and the same unsteered line cli
     [fx, fy, fz] = config.entrance.foyer,
     distance = Math.hypot(fx - x, fz - z),
     [dx, dz] = walkDirection(plan.yaw, 0, 1);
+  const { yaw, pitch } = config.walk.places.entrance;
+  const standing = { destination: "entrance", yaw, pitch, shownYaw: yaw, shownPitch: pitch };
+  assert.deepEqual(spawnPlan(config, { standing }, { destination: "entrance" }), plan, "identical footing and aim from the portrait");
   assert.ok(Math.hypot(gateX - x, gateZ - z) < 0.15, "still starts at the garden gate");
   assert.ok(plan.pitch < 0 && plan.pitch > -0.45, "the steps remain in view");
   for (const [fps, speed] of [

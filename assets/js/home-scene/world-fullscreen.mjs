@@ -19,6 +19,16 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
   const enterButton = ui.querySelector("[data-world-fullscreen]");
   const bar = stage.querySelector("[data-world-immersive-bar]");
   const exitButton = bar?.querySelector("[data-world-exit]");
+  // Room actions and the visitor's text size can add a second row. Only
+  // the scene's hint uses this measurement, so the bar cannot resize itself.
+  const barSize =
+    bar && win.ResizeObserver
+      ? new win.ResizeObserver(([entry]) => {
+          if (bar.hidden) return;
+          const height = entry.borderBoxSize?.[0]?.blockSize ?? bar.offsetHeight;
+          scene.style.setProperty("--world-bar-height", height + "px");
+        })
+      : null;
   const mediaDock = stage.querySelector("[data-world-media-dock]");
   let mediaPlace = null;
   const fullscreenElement = () => doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
@@ -62,6 +72,7 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
       mediaDock.append(media);
     }
     if (bar) bar.hidden = false;
+    barSize?.observe(bar, { box: "border-box" });
     stage.setAttribute("role", "dialog");
     stage.setAttribute("aria-modal", "true");
     stage.setAttribute("aria-label", LABEL);
@@ -104,6 +115,8 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
       mediaPlace = null;
     }
     delete stage.dataset.worldFullscreen;
+    barSize?.disconnect();
+    if (barSize) scene.style.removeProperty("--world-bar-height");
     if (bar) bar.hidden = true;
     restoreAttribute("role", stageAria?.role);
     restoreAttribute("aria-modal", stageAria?.modal);

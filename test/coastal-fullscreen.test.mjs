@@ -70,7 +70,7 @@ class FakeElement extends EventTarget {
   }
 }
 
-function setup({ native = true, refuse = false, popover = true, keyboardLock = false } = {}) {
+function setup({ native = true, refuse = false, popover = true, keyboardLock = false, ResizeObserver } = {}) {
   const doc = new EventTarget();
   doc.activeElement = null;
   doc.fullscreenElement = null;
@@ -110,6 +110,7 @@ function setup({ native = true, refuse = false, popover = true, keyboardLock = f
     stage.hidePopover = () => calls.push(["hidePopover"]);
   }
   const win = new EventTarget();
+  win.ResizeObserver = ResizeObserver;
   win.scrollY = 640;
   win.scrollTo = (options) => {
     calls.push(["scrollTo", options.top]);
@@ -192,6 +193,39 @@ function setup({ native = true, refuse = false, popover = true, keyboardLock = f
     layoutsAtChange,
   };
 }
+
+test("the walking hint follows wrapped actions only while the full-screen bar is visible", async () => {
+  let notify, observed;
+  class ResizeObserver {
+    constructor(callback) {
+      notify = callback;
+    }
+    observe(element, options) {
+      observed = element;
+      assert.equal(options.box, "border-box");
+    }
+    disconnect() {
+      observed = null;
+    }
+  }
+  const { fullscreen, bar, scene, flush } = setup({ ResizeObserver });
+  const style = new Map();
+  scene.style = { setProperty: (k, v) => style.set(k, v), removeProperty: (k) => style.delete(k) };
+  for (let visit = 0; visit < 2; visit++) {
+    await fullscreen.enter();
+    await flush();
+    assert.equal(observed, bar);
+    for (const blockSize of [46.375, 89.5, 46.375]) {
+      notify([{ borderBoxSize: [{ blockSize }] }]);
+      assert.equal(style.get("--world-bar-height"), blockSize + "px");
+    }
+    await fullscreen.exit();
+    await flush();
+    assert.equal(observed, null);
+    notify([{ borderBoxSize: [{ blockSize: 0 }] }]);
+    assert.equal(style.size, 0);
+  }
+});
 
 test("the resize notification observes the immersive layout on native and fallback entry", async () => {
   for (const options of [{}, { native: false }, { refuse: true }]) {

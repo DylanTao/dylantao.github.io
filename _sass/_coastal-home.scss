@@ -1483,7 +1483,9 @@ html.is-world-immersive {
     opacity: 0.72;
   }
 }
-@media (hover: hover) and (pointer: fine) {
+// Keep action names together on narrow keyboard windows. The buttons
+// retain their shortcuts and titles even when the key caps would wrap.
+@media (hover: hover) and (pointer: fine) and (min-width: 40rem) {
   .home-world-exit kbd,
   .home-world-walk kbd {
     display: inline-block;
@@ -1544,8 +1546,13 @@ html.is-world-immersive {
 
 // While walking, the hint sits under the top bar, clear of the thumb sticks.
 .home-hero-media.is-world-immersive.is-world-walking .home-world-hint {
-  top: calc(max(0.9rem, env(safe-area-inset-top, 0px)) + 3.4rem);
+  top: calc(max(0.9rem, env(safe-area-inset-top, 0px)) + var(--world-bar-height, 2.9rem) + 0.5rem);
   bottom: auto;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .home-hero-media.is-world-walking .home-desk-corner-canvas {
