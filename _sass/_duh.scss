@@ -12,6 +12,14 @@
   pointer-events: none;
   contain: layout style;
 
+  // Keep one focusable, moving hit target while the desk draws the shell.
+  &[data-desk] .duh-shadow,
+  &[data-desk]:not([data-desk="flight"], [data-desk="return"]) :is(canvas, .duh-fallback) {
+    visibility: hidden;
+  }
+  &[data-desk] .duh-hit {
+    cursor: pointer;
+  }
   &[data-paused="true"] .duh-hit {
     cursor: pointer;
   }

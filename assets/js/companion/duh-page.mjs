@@ -84,6 +84,8 @@ function start() {
     throwPending = false,
     throwSide = null,
     throwFrom = 0,
+    throwY = 0,
+    recallDesk = null,
     throwDir = 0,
     actsPlayed = 0,
     asideTry = 0,
@@ -232,6 +234,11 @@ function start() {
     companion.reduced = reduced.matches;
     window.dispatchEvent(new Event("pip:change"));
   };
+  if (document.querySelector("[data-home-artifact-stage]")) {
+    const hint = "On the open desk, drop Duh near the mug or press T to roll through a spill.";
+    el.querySelector("#duh-help").append(" " + hint);
+    hit.title += " " + hint;
+  }
   const still = () => paused || reduced.matches;
   let audibleFlightUntil = 0;
   let dragSoundSpeed = 0,
@@ -258,7 +265,7 @@ function start() {
   function request() {
     clearTimeout(timer);
     timer = 0;
-    if (!raf && !disposed && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && !disposed && !document.hidden && !recallDesk) raf = requestAnimationFrame(frame);
   }
   function notify(message) {
     if (status.textContent !== message) status.textContent = message;
@@ -1338,6 +1345,7 @@ function start() {
     request();
   }
   function reset() {
+    recallDesk?.();
     navigationUntil = 0;
     // A recall is an invitation back, as setting it down by hand is.
     stopAct();
@@ -2183,6 +2191,10 @@ function start() {
   let entranceFrame = null,
     steady = 0;
   function frame(now) {
+    if (recallDesk) {
+      raf = 0;
+      return;
+    }
     if (!arrived && !still() && performance.now() - mountedAt < 320) {
       steady = entranceFrame !== null && now - entranceFrame <= 34 ? steady + 1 : 0;
       entranceFrame = now;
@@ -2212,6 +2224,7 @@ function start() {
     const fromX = s.x,
       fromY = s.y;
     if (!paused) for (const contact of model.step(dt, reduced.matches)) impact(contact);
+    if (throwPending && s.state === "AIRBORNE" && enterDesk()) return;
     if (s.state === "AIRBORNE" && !hold && !still()) catchEdge(fromX, fromY);
     // A fall in the open ends with a squash and getting up on its legs.
     if (previousState === "AIRBORNE" && !["AIRBORNE", "HELD"].includes(s.state) && !hold && !still()) getUpAt = s.time;
@@ -2552,7 +2565,58 @@ function start() {
     calledUntil = s.time + 8;
     request();
   });
+  // Transfer ownership only if the open desk accepts this throw. The same
+  // button follows the shell so a click, Escape or a second T can call it back.
+  function enterDesk(guided = false, from = s) {
+    if (!window.homeDesk || recallDesk) return false;
+    const home = guided ? { x: s.x, y: s.y } : { x: throwFrom, y: throwY };
+    const recall = window.homeDesk.receiveDuh?.({
+      from,
+      home,
+      vx: s.vx,
+      vy: s.vy,
+      guided,
+      heardThrow: throwPending,
+      page(state, x, y, k) {
+        if (el.dataset.desk !== state) el.dataset.desk = state;
+        el.style.clipPath = "";
+        el.style.transform = `translate3d(${x - 48}px,${y - 47 - 29 * (1 - k)}px,0) scale(${k})`;
+      },
+      finish() {
+        recallDesk = null;
+        delete el.dataset.desk;
+        model.reset(home.x, home.y);
+        placeEl();
+        syncPauseState();
+        layoutDirty = true;
+        last = 0;
+        lastActivity = s.time;
+        notify("Duh is back.");
+        request();
+      },
+    });
+    if (!recall) return false;
+    recallDesk = recall;
+    stopAct(true);
+    throwPending = false;
+    hold = pressedHold = null;
+    clearGesture();
+    parked = placed = placementOwned = false;
+    suppressedClick = true;
+    hit.setAttribute("aria-label", "Call Duh back from the desk");
+    notify("On the desk. Press Escape to call Duh back.");
+    return true;
+  }
+
   hit.addEventListener("pointerdown", (event) => {
+    if (recallDesk) {
+      // Let the click land on this button before moving it back. Otherwise
+      // pointerup can hit the paper and the browser clicks the page instead.
+      event.preventDefault();
+      suppressedClick = false;
+      hit.setPointerCapture(event.pointerId);
+      return;
+    }
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
       clearGesture();
       request();
@@ -2578,6 +2642,7 @@ function start() {
     throwPending = false;
     // Where it was picked up from: the side a throw starts on is not the side it was sent to.
     throwFrom = s.x;
+    throwY = s.y;
     endTrip();
     tilt = 0;
     placed = parked = false;
@@ -2637,6 +2702,7 @@ function start() {
       const moved = placed,
         thrownFast = placed && s.state === "AIRBORNE" && Math.hypot(s.vx, s.vy) > 520;
       reachCue = null;
+      if (placed && enterDesk()) return;
       const found = placed && Math.hypot(s.vx, s.vy) < 700 ? findHold() : null;
       if (!placed && pressedHold) {
         model.cancel();
@@ -2677,6 +2743,7 @@ function start() {
       return;
     }
     suppressedClick = false;
+    if (recallDesk) return recallDesk();
     if (event.detail === 0) {
       if (paused || s.state === "RETREAT") {
         pause(false);
@@ -2714,7 +2781,13 @@ function start() {
     request();
   }
   hit.addEventListener("keydown", (event) => {
+    if (recallDesk) {
+      if (event.key === "Escape") event.stopPropagation();
+      if (!event.repeat && ["escape", "t", "r"].includes(event.key.toLowerCase())) recallDesk();
+      return;
+    }
     if (event.key === "Escape") {
+      recallDesk?.();
       clearGesture();
       layoutDirty = true;
       request();
@@ -2723,6 +2796,7 @@ function start() {
     if (event.key.toLowerCase() === "p") pause();
     if (event.key.toLowerCase() === "t" && !paused) {
       if (hold) letGo({ fall: false });
+      if (enterDesk(true)) return;
       model.toss(s.x > innerWidth / 2 ? -450 : 450, -470, still());
       if (!still()) releaseSound();
       placementOwned = true;
@@ -2792,6 +2866,11 @@ function start() {
         nextGreeting = s.time + 12;
         const b = model.bounds();
         const target = { x: clamp(event.clientX, b.left, b.right), y: clamp(event.clientY, b.top, b.bottom) };
+        if (!targetIn(event, interactive)) {
+          throwFrom = s.x;
+          throwY = s.y;
+          if (enterDesk(false, target)) return;
+        }
         if (!targetIn(event, interactive) && clearAt(target.x, target.y, obstacles, 96)) {
           clearGesture();
           if (still()) slideTo(target);
@@ -2862,6 +2941,7 @@ function start() {
       hugUntil = 0;
     }
     if (event.key === "Escape") {
+      recallDesk?.();
       clearGesture();
       layoutDirty = true;
       request();
@@ -2883,6 +2963,15 @@ function start() {
     }
   });
   function viewportChanged() {
+    if (recallDesk) {
+      // The desk owns placement during a visit. A layout-induced scroll
+      // must leave the hit target with the visible 3D shell.
+      lastScrollX = scrollX;
+      lastScrollY = scrollY;
+      readViewport();
+      layoutDirty = true;
+      return;
+    }
     if (hold && pointerId === null) {
       // Holding on while the page moves: a scroll swings it, and edges are measured again once the
       // scroll ends.
@@ -3126,6 +3215,7 @@ function start() {
     life: life.evidence(),
     act: act?.name || null,
     actTime: act ? player.time : 0,
+    desk: el.dataset.desk || null,
     throwing: throwPending ? throwSide || "open" : null,
     actLength: act ? player.act.duration / (player.options.tempo || 1) : 0,
     actsPlayed,

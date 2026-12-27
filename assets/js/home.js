@@ -2479,12 +2479,13 @@
       const clickedInsideModeControl =
         deskModeButtons.some((button) => button.contains(event.target)) || (event.detail > 0 && Boolean(deskModePointerTarget));
       const clickedInsidePile = Boolean(pile && pile.contains(event.target));
-      // Picking up the mug is something done at the desk, not a click away from it.
-      const clickedDeskMug = Boolean(event.target instanceof Element && event.target.closest("[data-home-desk-mug]"));
+      // A paused record still leaves a desk to play on. The click after
+      // a captured throw belongs to the page companion, even over the mug.
+      const clickedDeskTool = event.target instanceof Element && event.target.closest("[data-home-desk-mug], .home-desk-tools, .duh-hit");
       deskModePointerTarget = null;
 
       if (activeCard && !clickedInsidePile) closeActiveCard();
-      if (!clickedInsidePlayer && !clickedInsideModeControl && !clickedInsidePile && !clickedDeskMug) {
+      if (!clickedInsidePlayer && !clickedInsideModeControl && !clickedInsidePile && !clickedDeskTool) {
         // A record that is playing was asked for: the desk stays until it is paused or ends.
         if (!recordConsole.hidden && (isSpinning || playRequested)) return;
         closeRecordDesk();

@@ -962,7 +962,7 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   expect(errors).toEqual([]);
 });
 
-test("home desk: ice melts and the puppy returns only the liquid it picked up", async ({ page }) => {
+test("home desk: ice melts and Duh returns only the liquid picked up in reduced motion", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -972,22 +972,51 @@ test("home desk: ice melts and the puppy returns only the liquid it picked up", 
   // Reduced motion loads the model only on demand.
   await page.locator("[data-home-desk-mug]").press("Enter");
   const order = page.getByRole("combobox", { name: "Choose a fresh drink" });
-  const puppy = page.locator(".home-desk-puppy");
+  const duh = page.locator(".duh-hit");
+  const companion = page.locator(".duh-companion");
   const desk = () => page.evaluate(() => window.homeDesk.evidence());
-  await expect(puppy).toBeVisible();
+  await expect(duh).toBeVisible();
+  await expect(page.locator(".home-desk-puppy")).toHaveCount(0);
+  const play = page.locator("[data-home-record-play]");
+  if ((await play.getAttribute("aria-pressed")) === "true") await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+  await order.click();
+  await expect(order).toBeVisible();
   await order.selectOption("icedMatcha");
   await page.locator("[data-home-desk-mug]").press("Enter");
-  await expect.poll(async () => (await desk()).ice.count).toBe(5);
+  // Each of the five cubes must remain accounted for. On the short mobile
+  // desk the frontmost cube can roll over the edge on first landing.
+  await expect
+    .poll(async () => {
+      const { count, fallen } = (await desk()).ice;
+      return count + fallen;
+    })
+    .toBe(5);
   const before = await desk();
   expect(before.ice.moving).toBe(false);
-  await puppy.press("Enter");
-  await expect(puppy).toHaveAttribute("data-visit", "wet");
+  expect(before.ice.count).toBeGreaterThan(0);
+  await duh.press("t");
+  await expect(companion).toHaveAttribute("data-desk", "wet");
+  await expect(companion.locator("canvas")).toBeHidden();
+  await expect(duh).toBeFocused();
   const wet = await desk();
   expect(wet.coatShare).toBeGreaterThan(0);
   expect(wet.onDesk + wet.coatShare).toBeCloseTo(before.onDesk, 5);
-  await puppy.press("Escape");
-  await expect(puppy).toHaveAttribute("aria-pressed", "false");
+  expect(wet.duh.wet).toBeGreaterThan(0);
+  for (const style of ["cosmic", "pencil", wet.duh.look]) {
+    await page.evaluate((style) => window.siteArt.set(style, false), style);
+    await expect.poll(async () => (await desk()).duh?.look).toBe(style);
+    const printed = await desk();
+    expect(printed.coatShare).toBe(wet.coatShare);
+    expect(printed.onDesk).toBeCloseTo(wet.onDesk, 5);
+    expect(printed.ice.remaining).toBe(wet.ice.remaining);
+  }
+  await page.keyboard.press("Escape");
+  await expect(companion).not.toHaveAttribute("data-desk");
+  await expect(companion.locator("canvas")).toBeVisible();
+  await expect(duh).toBeFocused();
   const home = await desk();
+  expect(home.open).toBe(true);
   expect(home.coatShare).toBe(0);
   expect(home.onDesk).toBeCloseTo(before.onDesk, 5);
   await page.evaluate(async () => {
@@ -995,15 +1024,101 @@ test("home desk: ice melts and the puppy returns only the liquid it picked up", 
   });
   const dry = await desk();
   expect(dry.ice.count).toBe(0);
-  expect(dry.ice.melted).toBeCloseTo(before.ice.released, 5);
+  expect(dry.ice.lost).toBe(before.ice.lost);
+  expect(dry.ice.melted).toBeCloseTo(before.ice.released - before.ice.lost, 5);
   expect(dry.onDesk + dry.evaporated + dry.fallen).toBeCloseTo(dry.spilled + dry.meltShare, 3);
   await order.selectOption("latte");
-  await puppy.click();
-  await expect(puppy).toHaveAttribute("data-visit", "sniff");
+  await duh.press("t");
+  await expect(companion).toHaveAttribute("data-desk", "rest");
   expect((await desk()).coatShare).toBe(0);
   expect((await desk()).meltShare).toBe(0);
+  await duh.click();
+  await expect(companion).not.toHaveAttribute("data-desk");
+  expect((await desk()).open).toBe(true);
+  await duh.press("t");
+  await expect(companion).toHaveAttribute("data-desk", "rest");
   await order.selectOption("matcha");
-  await expect(page.locator(".home-desk-run")).toHaveCount(0);
+  await expect(companion).not.toHaveAttribute("data-desk");
+  expect((await desk()).duh).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("home desk: throwing the page Duh moves ice, wets the shell and returns the same companion", async ({ page, isMobile }) => {
+  test.setTimeout(45000);
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  await pressRecord(page);
+  await page.waitForFunction(() => window.homeDesk?.evidence().shown);
+  await page.evaluate(async () => {
+    const cup = await window.homeDesk.ensureMug();
+    cup.setMinute(450);
+    document.querySelector("[data-home-artifact-stage]").scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await page.locator(".home-desk-drink").selectOption("iced");
+  await page.evaluate(async () => {
+    const cup = await window.homeDesk.ensureMug();
+    cup.peek();
+    cup.putDown();
+    cup.setStill(false);
+  });
+  const companion = page.locator(".duh-companion");
+  const duh = companion.locator(".duh-hit");
+  await duh.focus();
+  await expect(duh).toBeVisible();
+  // Wait for a full recall, including the layout pass that chooses the
+  // perch. Music makes the body sway even at rest on touch layouts.
+  const scans = await companion.evaluate((el) => el.getDuhEvidence().layoutScans);
+  await duh.press("r");
+  await page.waitForFunction(
+    (scans) => {
+      const hit = document.querySelector(".duh-hit");
+      const e = hit.parentElement.getDuhEvidence();
+      const box = hit.getBoundingClientRect();
+      const x = box.x + box.width / 2,
+        y = box.y + box.height / 2;
+      return (
+        e.layoutScans > scans && !e.journey && e.state === "REST" && e.grabbable && y < innerHeight - 10 && document.elementFromPoint(x, y) === hit
+      );
+    },
+    scans,
+    { timeout: 10000 }
+  );
+  const from = await duh.boundingBox();
+  const spot = await page.locator("[data-home-desk-mug-spot]").boundingBox();
+  const x = spot.x + spot.width / 2,
+    y = spot.y + spot.height / 2;
+  if (isMobile) {
+    const touch = await page.context().newCDPSession(page);
+    const send = (type, x, y) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: x ? [{ x, y, id: 1 }] : [] });
+    await send("touchStart", from.x + from.width / 2, from.y + from.height / 2);
+    await send("touchMove", x + 68, y + 43);
+    await send("touchMove", x + 19, y + 55);
+    await send("touchEnd");
+    await touch.detach();
+  } else {
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + 68, y + 43, { steps: 12 });
+    await page.mouse.move(x + 19, y + 55, { steps: 5 });
+    await page.mouse.up();
+  }
+  await page.waitForFunction(() => window.homeDesk.evidence().coatShare > 0, null, { timeout: 6000 });
+  const wet = await page.evaluate(() => window.homeDesk.evidence());
+  expect(wet.duh.wet).toBeGreaterThan(0);
+  // The shake lasts half a second. Sample every frame so polling backoff
+  // cannot skip directly from the upright pose to the return arc.
+  await page.waitForFunction(() => document.querySelector(".duh-companion").dataset.desk === "shake", null, { timeout: 6000 });
+  await page.waitForFunction(() => window.homeDesk.evidence().inFlight > 0, null, { timeout: 6000 });
+  await expect(companion).not.toHaveAttribute("data-desk");
+  await expect(duh).toHaveAccessibleName("Pet duh");
+  const back = await page.evaluate(() => window.homeDesk.evidence());
+  expect(back.ice.impacts).toBeGreaterThan(0);
+  expect(back.ice.remaining + back.ice.lost + back.ice.melted).toBeCloseTo(back.ice.released, 5);
+  expect(back.duh).toBeNull();
+  expect(back.coatShare).toBe(0);
+  expect(back.onDesk + back.fallen + back.evaporated + back.inFlight).toBeCloseTo(back.spilled + back.meltShare, 3);
   expect(errors).toEqual([]);
 });
 

@@ -45,7 +45,7 @@ test("only desk contact casts a shadow, including when an earlier piece falls of
   const scene = room();
   const draw = fallenIce(THREE, scene);
   const pieces = [
-    { ...cube, falling: true, y: -5 },
+    { ...cube, falling: true, y: -5, wetting: 0.9 },
     { ...cube, x: 32 },
     { ...cube, y: 80, grounded: false },
   ];
@@ -58,6 +58,12 @@ test("only desk contact casts a shadow, including when an earlier piece falls of
   const [batch, shade] = scene.children;
   assert.equal(batch.count, 3);
   assert.equal(shade.count, 1);
+  const { belowLip, ice } = batch.geometry.attributes;
+  assert.ok(belowLip.getX(0) > 0.68 && ice.getY(0) > 0);
+  assert.equal(belowLip.getX(1), 0);
+  assert.equal(belowLip.getX(2), 0);
+  draw([{ ...pieces[0], y: -125 }, pieces[1], pieces[2]], DRINKS.iced);
+  assert.ok(ice.getY(0) < 0.5);
   const matrix = new THREE.Matrix4();
   shade.getMatrixAt(0, matrix);
   assert.ok(Math.abs(matrix.elements[12] - 32) < 2);

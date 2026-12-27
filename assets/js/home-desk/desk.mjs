@@ -49,7 +49,8 @@ const RETURN_MS = 320;
 if (stage && spot && button && canvas && tilting.length) start();
 
 function start() {
-  let recallPuppy = null;
+  let recallDuh = null,
+    visitCentre = null;
   let mug = null,
     loading = null,
     failed = false,
@@ -300,7 +301,7 @@ function start() {
   }
 
   function leave() {
-    recallPuppy?.();
+    recallDuh?.();
     // Whatever the hand was doing, the mug goes back on its ring before it leaves.
     if (press) {
       clearTimeout(press.timer);
@@ -322,7 +323,7 @@ function start() {
   function sync() {
     setPivots();
     const nowOpen = playerOpen();
-    if (stage.dataset.deskMode === "3d") recallPuppy?.();
+    if (stage.dataset.deskMode === "3d") recallDuh?.();
     if (!nowOpen && !mugUp) measuredOpen = false;
     sizeCanvas();
     measureDesk();
@@ -362,7 +363,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?light=7", import.meta.url).href),
+        import(new URL("./mug.mjs?light=8", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();
@@ -389,7 +390,7 @@ function start() {
           order.options[0].disabled = true;
           let lastDrink = "";
           order.addEventListener("change", () => {
-            recallPuppy?.();
+            recallDuh?.();
             if (!mug.setDrink(order.value)) {
               order.value = lastDrink;
               return;
@@ -401,12 +402,6 @@ function start() {
           tools.className = "home-desk-tools";
           tools.append(order);
           stage.querySelector(".home-world-welcome")?.after(tools);
-          // Keep an optional companion independent of the player and the mug.
-          import(new URL("./puppy-visit.mjs", import.meta.url).href)
-            .then(({ attachPuppy }) => {
-              recallPuppy = attachPuppy(stage, spot, tools, mug, () => reduced.matches || Boolean(window.siteMotion?.paused));
-            })
-            .catch(() => tools.classList.add("drink-only"));
           stage.classList.add("has-desk-mug");
           // Ready while the desk is open: it arrives now (or crosses over from the drawing).
           arrive();
@@ -516,13 +511,27 @@ function start() {
   new MutationObserver(() => {
     if ((stage.dataset.recordBeat || "rest") !== "rest" && !drawingOnly()) void ensureMug();
   }).observe(stage, { attributes: true, attributeFilter: ["data-record-beat"] });
+  function recall() {
+    recallDuh?.();
+  }
+  addEventListener("resize", recall);
+  // A font or look change can move scrollY while scroll anchoring keeps
+  // the mug perfectly still. Only actual travel of the desk ends a visit.
+  function deskMoved() {
+    if (!visitCentre) return;
+    const at = spot.getBoundingClientRect();
+    if (Math.hypot(at.left + at.width / 2 - visitCentre.x, at.top + at.height / 2 - visitCentre.y) > 2) recall();
+  }
+  addEventListener("scroll", deskMoved, { passive: true });
+  addEventListener("pagehide", recall);
+  document.addEventListener("visibilitychange", recall);
   addEventListener("resize", sync);
   // A hue or paper change need not resize the desk.
   addEventListener("siteArtChange", measureDesk);
   addEventListener("siteThemeChange", measureDesk);
   addEventListener("siteTimeChange", (event) => mug?.setMinute(event.detail?.preview ?? event.detail?.minute ?? clockMinute()));
   const restill = () => {
-    recallPuppy?.();
+    recallDuh?.();
     mug?.setStill(isStill(), crossFade());
   };
   addEventListener("siteMotionChange", restill);
@@ -542,6 +551,28 @@ function start() {
       shown,
       arriving: arrival?.kind || null,
     }),
+    // The existing page companion owns picking up, focus and recall. Convert
+    // its client coordinates once, against the same centre as the WebGL camera.
+    receiveDuh({ from, home, page, finish, ...motion }) {
+      if (!shown || !mug || !playerOpen() || recallDuh || arrival) return null;
+      const at = spot.getBoundingClientRect();
+      const cx = at.left + at.width / 2,
+        cy = at.top + at.height / 2;
+      const local = (p) => ({ x: p.x - cx, y: p.y - cy });
+      recallDuh = mug.receiveDuh({
+        ...motion,
+        cy,
+        from: local(from),
+        home: local(home),
+        page: (state, x, y, k) => page(state, cx + x, cy + y, k),
+        finish() {
+          recallDuh = visitCentre = null;
+          finish();
+        },
+      });
+      if (recallDuh) visitCentre = { x: cx, y: cy };
+      return recallDuh;
+    },
     ensureMug,
   };
 }

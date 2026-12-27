@@ -170,6 +170,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [Three crossings on one stair](../coastal-home/2026-12-25-stair-flash/README.md)                      | The camera stayed in the stairwell while the room names changed under it.                                        |
 | Dec 25       | [Land behind the house](../coastal-home/2026-12-25-edge/README.md)                                    | The dry canyons and the southern point arrive before the trees.                                                  |
 | Dec 25       | [The first step and the bar](../coastal-home/2026-12-25-edge/walk.md)                                 | The last finish in the listening room held up a walk from the front door.                                        |
+| Dec 26       | [Duh on the desk](../looks/2026-12-26-duh-desk/README.md)                                             | A throw through coffee sends ice over the lip. The paper gets ready while the first drop is in the air.          |
 
 ## What to keep from a job, where it goes, how it is named
 

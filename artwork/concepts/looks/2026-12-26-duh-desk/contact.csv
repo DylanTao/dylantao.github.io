@@ -1,0 +1,9 @@
+pair,version,layout_frame_relative_to_contact,layout_ms,prior_max_ms,contact_ms,next_95_max_ms,next_95_mean_ms,next_95_p95_ms,duplicate_frames
+1,before,0,4.4,3,17.8,8.1,1.551,2.8,0
+1,after,-13,4.1,5.6,8.6,5,1.5,2.6,0
+2,before,0,4.5,3,15.4,8.1,1.581,3.1,0
+2,after,-13,4.9,6.4,11,9.5,1.74,3.4,0
+3,before,0,5.7,2.7,19.3,9.2,1.78,3,0
+3,after,-13,4.9,6.6,9.9,4.9,1.52,2.9,0
+4,before,0,5.2,2.1,14.6,6.4,1.577,2.8,0
+4,after,-13,4.7,6,11.6,8.5,1.561,3.2,0

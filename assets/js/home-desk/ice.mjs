@@ -37,6 +37,9 @@ function move(p, dt, spill) {
   }
   const paper = spill?.isPaper(p.x, p.z);
   const wet = clamp((spill?.at(p.x, p.z) ?? 0) / 0.8, 0, 1);
+  // Optical wetting history, independent of the meltwater budget. A cube
+  // crossing the lip still reflects the colour of the drink on its faces.
+  p.wetting = Math.max(wet, p.wetting * (1 - dt * 6));
   if (wet && (p.vy < -35 || Math.abs(p.vx) + Math.abs(p.vz) > 10)) {
     // Couple a splash on contact and a smaller wake during the slide.
     // disturb takes a 60 Hz rolling velocity and a one-shot landing speed.
@@ -215,6 +218,7 @@ export function createIce() {
       falling: false,
       cropped: false,
       touching: false,
+      wetting: 0,
       initial: size,
       water,
       rest: 0,
@@ -371,6 +375,7 @@ export function createIce() {
         melted,
         lost,
         fallen,
+        falling: pieces.filter((p) => p.falling).length,
         impacts,
         moving: moving(),
       };

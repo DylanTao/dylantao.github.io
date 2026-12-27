@@ -452,6 +452,14 @@ test("duh: impact affects only decorative clones and idle tidying restores them"
 test("duh: lifecycle suspends rendering and refresh restores the intact default", async ({ page }) => {
   await page.clock.install();
   const errors = await open(page, "/blog/2024/");
+  // At phone width the coast fills the foot of this short archive. A
+  // peeking Duh deliberately stays a dot. Invite him into the clear margin
+  // beside the year so the same autonomous shape change can run on both.
+  if ((await evidence(page)).peek) {
+    await page.locator(".duh-companion").evaluate((el) => el.duhPlace(innerWidth - 62, 160));
+    await settle(page);
+    expect((await evidence(page)).peek).toBe(false);
+  }
   await page.clock.runFor(6200);
   expect((await evidence(page)).form).toBe("apple");
   await page.evaluate(() => {

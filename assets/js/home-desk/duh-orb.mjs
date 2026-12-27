@@ -104,6 +104,7 @@ export function createDeskDuh(THREE, scene) {
   const u = {
     marks: { value: marks },
     turn: { value: new THREE.Matrix3() },
+    aspect: { value: 1 },
     eye: { value: new THREE.Vector3() },
     edge: { value: new THREE.Vector3() },
     drink: { value: new THREE.Color() },
@@ -124,9 +125,15 @@ export function createDeskDuh(THREE, scene) {
       uniforms: u,
       vertexShader: `
       varying vec3 viewNormal;
+      uniform float aspect;
       void main() {
         viewNormal = normalMatrix * normal;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        // The mug camera intentionally stretches its vertical field to line
+        // up with the paper. Keep the round shell round at the handoff.
+        vec4 point = modelViewMatrix * vec4(position,1.);
+        float cy = modelViewMatrix[3].y;
+        point.y = cy + (point.y - cy) * aspect * projectionMatrix[0][0]/projectionMatrix[1][1];
+        gl_Position = projectionMatrix * point;
       }`,
       fragmentShader: shell,
     })
@@ -195,6 +202,7 @@ export function createDeskDuh(THREE, scene) {
     // visible at both the closed desk's overhead angle and its open pitch.
     rotation.set(0, -yaw - 0.21 * shake, roll + 0.17 * shake);
     u.turn.value.setFromMatrix4(matrix.makeRotationFromEuler(rotation));
+    u.aspect.value = pose.aspect ?? 1;
     u.wet.value = wet;
     u.blink.value = blink;
     u.time.value = phase;

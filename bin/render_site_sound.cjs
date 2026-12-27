@@ -238,6 +238,7 @@ function interfacePlan() {
     releaseFrom: 0.62,
   });
   items.push({ name: "throw", note: "throwing the companion (strength 0.6)", calls: once(["throw", 0.6, 0]), seconds: 0.6 });
+  items.push({ name: "ice", note: "Duh nudging one wet cube", calls: once(["ice", 0.2, 0.4]), seconds: 0.6 });
   items.push({ name: "drip", note: "one drip (strength 0.6)", calls: once(["drip", 0.6, 0]), seconds: 0.6 });
   for (const [event, detail, name] of [
     ["tap", {}, "tap"],

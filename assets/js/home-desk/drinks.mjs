@@ -117,6 +117,7 @@ function frozenBatch(THREE, scene) {
     position.setXYZ(i, c.x, c.y, c.z);
   }
   geometry.setAttribute("ice", new THREE.InstancedBufferAttribute(new Float32Array(CUBE_SIDES.length * 4), 4));
+  geometry.setAttribute("belowLip", new THREE.InstancedBufferAttribute(new Float32Array(CUBE_SIDES.length), 1));
   const room = scene.environment;
   const { width, height } = room.image;
   const material = new THREE.ShaderMaterial({
@@ -130,15 +131,17 @@ function frozenBatch(THREE, scene) {
       CUBEUV_MAX_MIP: Math.log2(height / 4).toFixed(1),
     },
     vertexShader: `
+      attribute float belowLip;
       attribute vec4 ice; // seed, wetness, melt fraction and height above liquid (in cube sides)
       uniform vec3 surface;
       varying vec3 N, P;
       varying mat3 basis;
-      varying float seed, wet, level;
+      varying float seed, wet, level, fall;
       void main(){
         basis=mat3(modelMatrix)*mat3(instanceMatrix);
         float side=length(basis[0]);
         basis/=side;
+        fall=belowLip;
         seed=ice.x;
         wet=ice.y;
         // A shallow melt hollow on each face and small uneven shoulders.
@@ -156,7 +159,7 @@ function frozenBatch(THREE, scene) {
       uniform vec3 liquid;
       varying vec3 N, P;
       varying mat3 basis;
-      varying float seed, wet, level;
+      varying float seed, wet, level, fall;
       void main(){
         vec3 eye=vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)*basis;
         vec3 ripple=sin(P.yzx*13.+P.zxy*6.+seed);
@@ -193,6 +196,12 @@ function frozenBatch(THREE, scene) {
         float film=wet*(1.-smoothstep(.005,.105,level));
         colour=mix(colour,liquid*.78,.58*film);
         alpha=mix(alpha,.8,film);
+        // Once the cube loses the white slip underneath, the edge of the
+        // desk and the floor replace it in the transmitted light. Keep
+        // bright inclusions while the angled facets turn into shade.
+        float shade=fall*(1.-clamp(.95*frost+shine,0.,1.));
+        colour*=1.-shade*(.21+.37*tir+.15*abs(n.x));
+        alpha+=shade*(1.-alpha)*.48;
         gl_FragColor=vec4(colour,alpha);
       }`,
   });
@@ -247,7 +256,12 @@ export function fallenIce(THREE, scene) {
       marker.updateMatrix();
       mesh.setMatrixAt(i, marker.matrix);
       const film = p.grounded && !p.falling ? (spill?.at(p.x, p.z) ?? 0) : 0;
-      mesh.geometry.attributes.ice.setXYZW(i, inclusionSeed(p.initial), Math.min(1, film / 0.8), 1 - p.size / p.initial, (p.y - film) / p.size);
+      const drop = p.falling ? Math.max(0, 0.5 - p.y / p.size) : 0;
+      // A thin remnant on the lower face drains as the cube falls. The
+      // waterline is local to the moving piece after it leaves the desk.
+      const wet = p.falling ? (p.wetting || 0) * Math.exp(-0.2 * drop) : Math.min(1, film / 0.8);
+      mesh.geometry.attributes.belowLip.setX(i, p.falling ? Math.min(1, 0.68 + 0.27 * drop) : 0);
+      mesh.geometry.attributes.ice.setXYZW(i, inclusionSeed(p.initial), wet, 1 - p.size / p.initial, p.falling ? 0.38 : (p.y - film) / p.size);
       if (!p.falling && p.y < p.size * 1.6) {
         marker.position.set(p.x + p.size * 0.07, 0.2, p.z + p.size * 0.04);
         marker.rotation.set(-Math.PI / 2, 0, p.ry);
@@ -257,6 +271,7 @@ export function fallenIce(THREE, scene) {
         shade.setMatrixAt(shade.count++, marker.matrix);
       }
     });
+    mesh.geometry.attributes.belowLip.needsUpdate = true;
     mesh.geometry.attributes.ice.needsUpdate = shade.geometry.attributes.contact.needsUpdate = true;
     mesh.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
   };

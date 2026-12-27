@@ -14,11 +14,13 @@
 // orthographic: straight down while the homepage is flat (view 0), from the front at an angle when the
 // desk opens (view 1).
 
-import { createIce } from "./ice.mjs";
-import { DRINKS, drinkToppings, milkPattern, fallenIce, CUBE_SIDES } from "./drinks.mjs?v=milk-20261226";
+import { createIce } from "./ice.mjs?v=lip-20261226";
+import { createDeskDuh } from "./duh-orb.mjs";
+import { deskRoll } from "./duh-roll.mjs";
+import { DRINKS, drinkToppings, milkPattern, fallenIce, CUBE_SIDES } from "./drinks.mjs?v=glass-20261226";
 export { DRINKS };
 import { CUP, FORM, coffeeLevel, createCoffee, follow, stepCoffee, surfaceCentre, wallRadius } from "./mug-physics.mjs";
-import { FILM, createSpill } from "./spill.mjs?v=melt-20261226";
+import { FILM, createSpill } from "./spill.mjs?v=wake-20261226";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -2064,6 +2066,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     tintMesh = new THREE.Mesh(spillMesh.geometry, spillTint);
     tintMesh.rotation.copy(spillMesh.rotation);
     tintMesh.position.copy(spillMesh.position);
+    spillMesh.visible = tintMesh.visible = false;
     spillScene.add(tintMesh);
     return spill;
   }
@@ -2111,6 +2114,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // a texture. Only the box of cells that hold anything (and what it held last time) is visited.
   function uploadSpill() {
     if (!spill || !spillDirty) return;
+    spillMesh.visible = tintMesh.visible = true;
     spillDirty = false;
     if (spill.water && !waterMap) {
       waterMap = new THREE.DataTexture(new Uint8Array(spill.nx * spill.nz), spill.nx, spill.nz, THREE.RedFormat);
@@ -2258,9 +2262,27 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // The desk as last given: the page measures it again whenever the mug goes up or comes down, and a
   // matching measurements let the spill keep its prepared cells.
   let deskGiven = "";
+  function discardSpill() {
+    spillMesh.parent?.remove(spillMesh);
+    spillScene.remove(tintMesh);
+    spillMesh.geometry.dispose();
+    forgetWater();
+    spillTexture.dispose();
+    spillMesh = tintMesh = spillTexture = spill = spillData = null;
+    spillDirty = false;
+    filmStale = true;
+  }
   function setDesk(next) {
     const given = JSON.stringify(next);
-    if (given === deskGiven) return;
+    // The art and hour events both remeasure the desk. A stationary
+    // shell still needs fresh ink when the paper geometry is unchanged.
+    const root = document.documentElement.dataset;
+    const reink = duhState && (duhState.look !== (root.artStyle || "realistic") || duhState.hour !== root.themeMode);
+    if (reink) showDuh(duhState);
+    if (given === deskGiven) {
+      if (reink) request();
+      return;
+    }
     const laidOut = Boolean(desk) && JSON.stringify([desk.slips, desk.walls]) === JSON.stringify([next.slips, next.walls]);
     deskGiven = given;
     desk = next;
@@ -2280,12 +2302,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     });
     if (spill && spill.empty) {
       // Nothing spilled yet: lay the grid out afresh for this desk.
-      spillMesh.parent?.remove(spillMesh);
-      spillScene.remove(tintMesh);
-      spillMesh.geometry.dispose();
-      forgetWater();
-      spillTexture.dispose();
-      spill = null;
+      discardSpill();
+      if (ice.remaining) ensureSpill();
     } else if (spill && !laidOut) {
       spill.setDesk(next);
       spillDirty = filmStale = true;
@@ -2387,7 +2405,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // Coffee arriving on the desk at (x, z), travelling (vx, vz); volume is a share of a full mug. Off
   // the front of the desk it keeps falling.
   let beyond = 0;
-  function landOnDesk(x, z, volume, vx = 0, vz = 0) {
+  function landOnDesk(x, z, volume, vx = 0, vz = 0, clear = 0) {
     const film = ensureSpill(),
       amount = volume * mugVolume;
     landedAt[0] += x * amount;
@@ -2395,7 +2413,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     landedAt[2] += amount;
     landedAt[3] += vx * amount;
     landedAt[4] += vz * amount;
-    if (film.land(x, z, amount, vx, vz)) {
+    if (film.land(x, z, amount, vx, vz, clear)) {
       spillDirty = filmStale = true;
       return;
     }
@@ -2420,9 +2438,18 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     iceDirty = false,
     drawIce = null,
     meltTime = 0;
+  // Melt debt predates the impulse. Spending it at the new velocity would
+  // skip up to half a second of travel, including the entire fall off a lip.
+  function flushMelt() {
+    if (!meltTime) return;
+    ice.step(meltTime, spill, depositWater);
+    meltTime = 0;
+    iceDirty = true;
+  }
   function tipIce(dx, dz, push) {
     if (!drink.cold || drink.pearls || released >= CUBE_SIDES.length) return;
     if (axis.y > 0.77 || (coffee.volume > 0.54 - 0.115 * released && axis.y > 0.09)) return;
+    flushMelt();
     const side = [-1, 0.6, -0.38, 1, 0.1][released];
     const size = R * CUBE_SIDES[CUBE_SIDES.length - 1 - released];
     if (
@@ -2450,15 +2477,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     if (!ice.remaining) return;
     meltTime += dt;
     if (!ice.moving && meltTime < DRY_STEP - 1e-6) return;
-    ice.step(meltTime, spill, depositWater);
-    meltTime = 0;
-    iceDirty = true;
+    flushMelt();
   }
   const DRY_STEP = 0.5;
   let spillDue = 0,
     spillCost = 0,
     spillSkip = 0;
   function stepDesk(dt) {
+    visit?.tick(dt);
     driftIce(dt);
     for (let i = falls.length - 1; i >= 0; i--) {
       const f = falls[i];
@@ -2472,7 +2498,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     spillDue += dt;
     const flowing = spill.mode === "flowing",
       stride = spillCost > 1.6 ? 3 : spillCost > 0.8 ? 2 : 1;
-    if (flowing ? ++spillSkip < stride : spillDue < DRY_STEP - 1e-6) return;
+    if (flowing ? ++spillSkip < stride : !visit && spillDue < DRY_STEP - 1e-6) return;
     spillSkip = 0;
     const begun = performance.now(),
       fell = spill.step(spillDue);
@@ -2504,6 +2530,9 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     const count = flow > 0.9 ? 2 : 1,
       size = clamp(1.3 + 2.5 * Math.sqrt(flow), 1.3, 4.4),
       push = 46 + 34 * Math.min(1, flow);
+    // A real pour has begun. Lay out the paper while the stream is in
+    // flight, so its first wet frame only has to solve and draw the liquid.
+    if (!spill) ensureSpill();
     tipIce(dx, dz, push);
     for (let i = 0; i < count; i++) {
       if (drops.length >= DROPS) {
@@ -2583,7 +2612,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       d.y += d.vy * dt;
       d.z += d.vz * dt;
       if (d.y <= 1.5 && d.vy < 0) {
-        landed += d.volume;
+        if (!d.quiet) landed += d.volume;
         if (!d.bead && d.vy < -700 && rand() < 0.16 && drops.length < DROPS) {
           const away = rand() * TAU,
             off = 40 + rand() * 70,
@@ -2606,7 +2635,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
           point.x = d.x;
           point.y = d.z;
         }
-        landOnDesk(d.x, d.z, d.volume, d.vx, d.vz);
+        landOnDesk(d.x, d.z, d.volume, d.vx, d.vz, d.clear);
         drops.splice(i, 1);
       }
     }
@@ -2673,7 +2702,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     // The wisps drift about 13 pixels a second. Sampling just their motion at 20 Hz
     // leaves the spring, slosh, pour, and every pointer or lighting change at display cadence.
     const steamDue = steaming !== steamShown || (steaming && clock - lastSteam >= 1 / 20 - 0.001);
-    const mugDue = iceDirty || steamDue || drops.length > 0 || dropsShown || changedSince(mugNow, mugShown);
+    const mugDue = duhDirty || iceDirty || steamDue || drops.length > 0 || dropsShown || changedSince(mugNow, mugShown);
     // The beads at the desk's lip and those falling from it. A hanging bead swells slowly, so it is drawn
     // again only once it has grown or moved enough to see; a falling one, every frame.
     const beads = spill ? spill.beads : [];
@@ -2691,11 +2720,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     v[5] = origin[1] * height;
     v[6] = strength * 300;
     v[7] = deskVersion;
-    const spillDue = Boolean(spillMesh) && (spillDirty || changedSince(spillNow, spillShown));
+    const spillDue = spill && !spill.empty && (spillDirty || changedSince(spillNow, spillShown));
     if (mugDue) {
+      duhDirty = false;
       if (iceDirty) {
         if (ice.remaining) drawIce ??= fallenIce(THREE, scene);
-        drawIce?.(ice.pieces);
+        drawIce?.(ice.pieces, drink, spill);
         iceDirty = false;
       }
       pencil.value = m[19];
@@ -2910,7 +2940,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     return springs || !settled || sloshing || drops.length > 0 || peekUntil > 0 || held || filling;
   }
   function moving() {
-    return ice.moving || mugMoving() || steamShows() || falls.length > 0 || spill?.mode === "flowing";
+    return Boolean(visit) || ice.moving || mugMoving() || steamShows() || falls.length > 0 || spill?.mode === "flowing";
   }
 
   function tick(time) {
@@ -3030,6 +3060,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       }
       landed = true;
     }
+    // Pausing mid-shake must not discard the drops already in the air.
+    for (const d of drops) landOnDesk(d.x, d.z, d.volume, 0, 0, d.clear);
     drops.length = 0;
     // Let a fresh pour spread, then hold that wet instant. Repainting
     // a paused frame must never advance evaporation or paper diffusion.
@@ -3102,6 +3134,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       ice: frozen,
       meltShare: frozen.melted / mugVolume,
       coatShare: coat.volume / mugVolume,
+      inFlight: drops.reduce((amount, d) => amount + d.volume, 0),
+      duh: duhState ? { ...duhState } : null,
       volume: coffee.volume,
       spilled: coffee.spilled,
       lift: pose.lift.value,
@@ -3153,40 +3187,128 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     }
     Promise.allSettled(done).then(() => warm.geometry.dispose());
   }, 600);
-  // The companion crosses the same tilted plane as the slips. Only the
-  // wet surface transfers to its coat. Each shaken droplet spends that
-  // finite reserve, even when the desk closes partway through the gesture.
+  // Duh uses the mug's camera, depth buffer, spill solver and frame clock.
+  // Only a thin layer of free liquid comes away on the shell. Keep the
+  // clear-water fraction as it travels, even on an interrupted return.
+  let visit = null,
+    drawDuh = null,
+    duhDirty = false,
+    duhState = null;
   const coat = { volume: 0, clear: 0 };
-  function paw(x, z) {
-    if (!spill) return 0;
-    const nudged = !still && ice.remaining && ice.nudge(x, z);
-    let lifted = 0;
-    for (const [a, b] of [
-      [0, 0],
-      [3, 0],
-      [-3, 0],
-      [0, 3],
-      [0, -3],
-    ]) {
-      const drop = spill.liftFilm(x + a, z + b, 4.8);
-      coat.volume += drop.volume;
-      coat.clear += drop.clear;
-      lifted += drop.volume;
+  function rollContact(x, z, radius, vx, vz, impact) {
+    if (!still && ice.remaining) flushMelt();
+    const hit = !still && ice.remaining > 0 && ice.strike(x, z, radius, vx, vz);
+    if (hit) iceDirty = true;
+    const wet = Boolean(spill && !still && spill.disturb(x, z, radius, vx, vz, impact));
+    let picked = 0;
+    if (spill && coat.volume < 160) {
+      const r = radius * 0.38;
+      for (const [a, b] of [
+        [0, 0],
+        [r, 0],
+        [-r, 0],
+        [0, r],
+        [0, -r],
+      ]) {
+        const drop = spill.liftFilm(x + a, z + b, Math.min(impact || still ? 5 : 1.65, 160 - coat.volume));
+        coat.volume += drop.volume;
+        coat.clear += drop.clear;
+        picked += drop.volume;
+      }
     }
-    if (lifted || nudged) {
-      spillDirty = filmStale = true;
-      request();
-    }
-    return lifted;
+    if (picked || wet) spillDirty = filmStale = true;
+    return { hit, wet, picked };
   }
-  function shake(x, z, portion = 1) {
-    if (!spill || !coat.volume) return;
-    const take = coat.volume * portion;
-    if (!spill.land(x, z, take, 0, 0, coat.clear / coat.volume)) beyond += take;
-    coat.volume *= 1 - portion;
-    coat.clear *= 1 - portion;
-    spillDirty = filmStale = true;
+  function flick(x, z, radius, index) {
+    if (!coat.volume || drops.length >= DROPS) return;
+    const a = index * 2.4,
+      dx = Math.cos(a),
+      dz = Math.sin(a);
+    const take = coat.volume / (9 - index),
+      clear = coat.clear / coat.volume;
+    // Share the pour's instanced drops and gravity, including off-edge landings.
+    drops.push({
+      x: x + dx * radius,
+      y: radius * 1.2,
+      z: z + dz * radius,
+      vx: dx * 136,
+      vy: 118 + index * 11,
+      vz: dz * 136,
+      volume: take / mugVolume,
+      size: Math.cbrt(take * 0.24),
+      bead: true,
+      quiet: true,
+      clear,
+    });
+    coat.volume -= take;
+    coat.clear -= take * clear;
+  }
+  function drain(x, z) {
+    if (!coat.volume) return;
+    landOnDesk(x, z, coat.volume / mugVolume, 0, 0, coat.clear / coat.volume);
+    coat.volume = coat.clear = 0;
+  }
+  function showDuh(state) {
+    if (!state && !duhState) return;
+    if (state) {
+      drawDuh ??= createDeskDuh(THREE, scene);
+      const root = document.documentElement.dataset;
+      state.look = root.artStyle || "realistic";
+      state.hour = root.themeMode;
+      state.dark = root.themeMode === "evening";
+      state.tint = drink.deep;
+      state.aspect = width / height;
+    }
+    drawDuh?.(state);
+    duhDirty = true;
+    duhState = state;
+  }
+  function receiveDuh(input) {
+    if (disposed || held || visit || !desk) return null;
+    const plane = Math.sin(lerp(Math.PI / 2, openElevation, pose.view.value));
+    const left = Math.max(desk.left ?? -width, -origin[0] * width + 14);
+    const right = Math.min(desk.right ?? width, (1 - origin[0]) * width - 14);
+    const front = desk.front ?? R * 2;
+    const { from, guided } = input;
+    if (!guided && (from.x < left || from.x > right || from.y < -R * 0.12 || from.y > front * plane + 6)) return null;
+    const target = { ...patch(), left, right, front, rise: (plane * camera.position.z) / camera.position.y };
+    if (guided && (target.z * plane + input.cy > innerHeight || target.z * plane + input.cy < 0)) return null;
+    // Start lazily, only after a throw actually reaches the desk.
+    let heard = input.heardThrow;
+    const trip = deskRoll(
+      {
+        ...input,
+        still,
+        finish() {
+          visit = null;
+          input.finish();
+        },
+      },
+      target,
+      {
+        contact(...args) {
+          const result = rollContact(...args);
+          // One sound per gesture. A throw already heard on the page and the
+          // little beads shaken loose later do not play another accent.
+          if (!still && !heard && (result.hit || result.wet)) {
+            heard = true;
+            onSound(result.hit ? "ice" : "drip", 0.2);
+          }
+          return result;
+        },
+        pose: showDuh,
+        flick,
+        drain,
+      }
+    );
+    visit = trip;
+    trip.tick(0);
     request();
+    return () => {
+      if (visit !== trip) return;
+      trip.finish();
+      request();
+    };
   }
   function patch() {
     const plane = Math.sin(lerp(Math.PI / 2, openElevation, pose.view.value));
@@ -3200,7 +3322,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         for (let v = Math.max(back, 8); v < front - 8; v += 4) {
           if (Math.hypot(u, v) < R * 0.85 && !peekUntil && !held) continue;
           const h = spill.at(u, v);
-          // Leave enough room in the foreground for the puppy's head below
+          // Leave enough room in the foreground for Duh to roll beneath
           // the shark's face. A small puddle still takes priority over dry paper.
           const reach = Math.min(front - 15, R * 1.52);
           const score = Math.min(1.4, h) / (1 + Math.abs(v - reach) * 0.014 + Math.abs(u - 4) * 0.006);
@@ -3215,11 +3337,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     return { plane, x, z, tint: drink.deep, radius: R, wet: depth > 0.05 };
   }
   const controller = {
-    paw,
-    get coatWater() {
-      return coat.volume > 0 ? clamp(coat.clear / coat.volume, 0, 1) : 0;
-    },
-    shake,
+    receiveDuh,
     patch,
     resize,
     setDesk,
@@ -3245,6 +3363,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     },
     // next: no motion at all; crossFade: a spill appears with a short fade (reduced motion) rather than at once.
     setStill(next, crossFade = fade) {
+      if (next && !still) visit?.finish();
       still = Boolean(next);
       fade = Boolean(crossFade);
       if (!still || !fade) {
@@ -3255,6 +3374,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     },
     setDrink(id) {
       if (!Object.hasOwn(DRINKS, id) || held || disposed) return false;
+      visit?.finish();
       drink = DRINKS[id];
       // An order made during the reveal must not refill a still inverted mug.
       peekUntil = 0;
@@ -3265,15 +3385,9 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       }
       // A new order brings a fresh set of slips. Never recolour a previous spill.
       if (spill) {
-        spillMesh.parent?.remove(spillMesh);
-        spillScene.remove(tintMesh);
-        spillMesh.geometry.dispose();
-        forgetWater();
-        spillTexture.dispose();
-        spillMesh = tintMesh = spillTexture = spill = spillData = null;
+        discardSpill();
         spillRenderer?.clear();
         sheenRenderer?.clear();
-        filmStale = true;
       }
       if (fadeFrame) cancelAnimationFrame(fadeFrame);
       fadeFrame = fadeStart = 0;
@@ -3375,6 +3489,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       controller.release();
     },
     dispose() {
+      visit?.finish();
+      drawDuh?.dispose();
       disposed = true;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(fadeFrame);

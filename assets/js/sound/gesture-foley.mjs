@@ -68,6 +68,16 @@ const materials = {
     grain: 0.14,
     attack: 0.004,
   },
+  // A glancing contact in liquid. Two damped modes, no bright click.
+  ice: {
+    modes: [
+      [790, 0.52, 0.015],
+      [1270, 0.16, 0.009],
+    ],
+    grain: 0.025,
+    tone: 0.08,
+    attack: 0.004,
+  },
   // Rule 3: a felt-footed stoneware mug set down on a wooden desk. The desk answers low (body modes at
   // 176 and 252 Hz); one ceramic partial near 1.26 kHz sits about 16 dB under the body and is gone in
   // about 35 ms; nothing above 2 kHz. The felt makes the front a soft rise of a few milliseconds, not a
@@ -88,6 +98,7 @@ const materials = {
 // How loud each kind plays, before the master gain. `land` is base + perForce * strength; `pour`
 // follows how much is falling; a drip is one drop.
 const levels = {
+  ice: 0.033,
   latch: 0.12,
   detent: 0.092,
   rail: 0.5,

@@ -30,6 +30,13 @@ test("the mug is a felt-footed set-down: a low body, one short partial under it,
   assert.ok(attack >= 0.002 && attack <= 0.008, "a soft front, not a click");
 });
 
+test("the ice contact stays under the mug, below 2 kHz and fades within 75 ms", () => {
+  const { modes, attack } = TUNING.materials.ice;
+  assert.ok(attack >= 0.003 && attack <= 0.008);
+  assert.ok(TUNING.levels.ice < level(TUNING.levels.landCeramic, 0.2));
+  assert.ok(modes.every(([hz, , decay]) => hz < 2000 && decay * Math.log(100) < 0.075));
+});
+
 test("the mug, pour and drip are quieter than before by the agreed margins", () => {
   for (const force of [0.08, 0.3, 0.6, 1])
     assert.ok(dB(level(TUNING.levels.landCeramic, force) / level(before.levels.landCeramic, force)) <= -10, `land ${force}`);

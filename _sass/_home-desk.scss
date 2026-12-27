@@ -818,7 +818,7 @@ html[data-motion="paused"] .home-record-player .home-profile-recordable :is(.hom
   }
 
   // The portrait offsets the switch over a picture. Here both controls
-  // share a row, so that offset would cover part of the puppy on a phone.
+  // share a row, so that offset would cover the drink list on a phone.
   .home-desk-mode-switch {
     inset: auto;
   }
@@ -830,9 +830,9 @@ html[data-motion="paused"] .home-record-player .home-profile-recordable :is(.hom
     display: flex;
     gap: 0.25rem;
     align-items: center;
-    width: min(14rem, calc(100% - 8rem));
+    width: min(11rem, calc(100% - 8rem));
     flex: 1 1 6rem;
-    max-width: 14rem;
+    max-width: 11rem;
     min-width: 0;
   }
 
@@ -856,40 +856,4 @@ html[data-motion="paused"] .home-record-player .home-profile-recordable :is(.hom
       letter-spacing: -0.015em;
     }
   }
-}
-
-.home-desk-puppy {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: grab;
-  touch-action: none;
-  &:is(:hover, :focus-visible, [aria-pressed="true"]) {
-    background: var(--md-lite-surface-tonal);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--home-ink);
-    outline-offset: 1px;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  &[aria-pressed="true"] canvas {
-    opacity: 0.18;
-  }
-}
-.home-desk-run {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 16;
 }
