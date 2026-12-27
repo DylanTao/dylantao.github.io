@@ -3,6 +3,7 @@
 // beside a poke, music by piece without sound, how it gets about, and the learning. The stages draw their
 // own duh (duh-stage.mjs); the floor only calls the page duh's controls (duh-page.mjs: duhPlay, duhMusic,
 // duhPat, duhPoke, duhThrown, duhPlace, duhTravel).
+import { DUH_ACTS, duhActBounds } from "./duh-acts.mjs";
 import { createDuhStage, duhStageLength } from "./duh-stage.mjs";
 import { duhTemperament } from "./duh-life.mjs";
 
@@ -137,7 +138,14 @@ function start() {
     const r = stage.getBoundingClientRect(),
       ground = r.bottom - 46;
     if (name === "climb") return { x: rock.getBoundingClientRect().left - 50, y: ground - 30 };
-    return { x: r.left + r.width * 0.36, y: ground - 30 };
+    const x = r.left + r.width * 0.36;
+    // On a phone a hand can sweep across the rock. Make room for the whole
+    // piece and restore the rock on the next invitation, before measuring a climb.
+    if (DUH_ACTS[name] && x + duhActBounds(DUH_ACTS[name]).right >= rock.getBoundingClientRect().left) {
+      rock.hidden = true;
+      return { x: r.left + r.width / 2, y: ground - 30 };
+    }
+    return { x, y: ground - 30 };
   }
   let invitation = 0;
   function place(name, onArrival) {

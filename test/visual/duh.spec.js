@@ -1827,6 +1827,10 @@ test("duh: the studio plays every piece by name, to its end, back at rest", asyn
     await page.clock.runFor(60);
     const started = await evidence(page);
     expect(started.act, name).toBe(name);
+    if (name === "climb") await expect(page.locator("[data-duh-studio-rock]")).toBeVisible();
+    if (name === "body-wave" && page.viewportSize()?.width <= 390) {
+      await expect(page.locator("[data-duh-studio-rock]")).toBeHidden();
+    }
     expect(started.actLength, name).toBeGreaterThan(5);
     expect(started.actLength, name).toBeLessThan(12.5);
     await page.clock.runFor(started.actLength * 1000 + 600);
