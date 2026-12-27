@@ -94,45 +94,106 @@ export const DRINKS = {
   },
 };
 
-// The same softened edges catch light on the drink and after the landing.
-// Keep the submerged bodies transparent so tea is visible through each face.
+// Use the same two panes of light reflected by the glaze. The desk and drink
+// are composited separately, so leave the transmitted part unpainted and trace
+// only the front surface and the first internal reflection of each piece.
 export const CUBE_SIDES = [0.29, 0.27, 0.31, 0.26, 0.28];
+
+// The sizes are all distinct. Keep the pattern attached to the same piece
+// when the mug empties in reverse order and when an earlier piece melts away.
+const inclusionSeed = (initialSide) => initialSide * 2.35;
+
 function frozenBatch(THREE, scene) {
-  const geometry = new THREE.BoxGeometry(1, 1, 1, 6, 6, 6);
+  const geometry = new THREE.BoxGeometry(1, 1, 1, 8, 8, 8);
   const { position, normal } = geometry.attributes;
   const v = new THREE.Vector3(),
     c = new THREE.Vector3();
   for (let i = 0; i < position.count; i++) {
     v.fromBufferAttribute(position, i);
-    c.copy(v).clampScalar(-0.32, 0.32);
+    c.copy(v).clampScalar(-0.35, 0.35);
     v.sub(c).normalize();
     normal.setXYZ(i, v.x, v.y, v.z);
-    c.addScaledVector(v, 0.18);
+    c.addScaledVector(v, 0.15);
     position.setXYZ(i, c.x, c.y, c.z);
   }
+  geometry.setAttribute("ice", new THREE.InstancedBufferAttribute(new Float32Array(CUBE_SIDES.length * 4), 4));
+  const room = scene.environment;
+  const { width, height } = room.image;
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    uniforms: { room: { value: room }, liquid: { value: new THREE.Vector3() }, surface: { value: new THREE.Vector3(0, 1, 0) } },
+    defines: {
+      ENVMAP_TYPE_CUBE_UV: 1,
+      CUBEUV_TEXEL_WIDTH: 1 / width,
+      CUBEUV_TEXEL_HEIGHT: 1 / height,
+      CUBEUV_MAX_MIP: Math.log2(height / 4).toFixed(1),
+    },
     vertexShader: `
+      attribute vec4 ice; // seed, wetness, melt fraction and height above liquid (in cube sides)
+      uniform vec3 surface;
       varying vec3 N, P;
+      varying mat3 basis;
+      varying float seed, wet, level;
       void main(){
-        N=normalize(normalMatrix*mat3(instanceMatrix)*normal);
-        P=position;
-        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+        basis=mat3(modelMatrix)*mat3(instanceMatrix);
+        float side=length(basis[0]);
+        basis/=side;
+        seed=ice.x;
+        wet=ice.y;
+        // A shallow melt hollow on each face and small uneven shoulders.
+        vec3 warp=sin(position.yzx*8.+position.zxy*4.+seed);
+        vec3 dimple=1.-smoothstep(vec3(.02),vec3(.18),position.yzx*position.yzx+position.zxy*position.zxy);
+        vec3 softened=normalize(position)*.5;
+        P=mix(position,softened,ice.z*.76)+normal*(warp*.021-dimple*.036);
+        N=mix(normal,normalize(position),ice.z*.76);
+        level=dot(basis*P,surface)+ice.w;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(P,1.);
       }`,
     fragmentShader: `
-      varying vec3 N,P;
+      #include <cube_uv_reflection_fragment>
+      uniform sampler2D room;
+      uniform vec3 liquid;
+      varying vec3 N, P;
+      varying mat3 basis;
+      varying float seed, wet, level;
       void main(){
-        vec3 n=normalize(N);
-        float side=1.-max(n.z,0.);
-        vec3 q=abs(P);
-        float bevel=max(min(q.x,q.y),min(q.z,max(q.x,q.y)));
-        float line=smoothstep(.335,.415,bevel);
-        float cloudy=1.-smoothstep(.06,.42,length(P.xy+.1*P.z));
-        float shine=pow(max(0.,dot(n,normalize(vec3(-.43,.48,.78)))),14.);
-        vec3 base=mix(vec3(.59,.78,.85),vec3(.94,.986,1.),.45+.46*n.y);
-        vec3 colour=mix(base,vec3(1.),min(1.,shine+line*.76));
-        gl_FragColor=vec4(colour,clamp(.18+.43*side+.30*line+.16*cloudy+.61*shine,.16,.93));
+        vec3 eye=vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)*basis;
+        vec3 ripple=sin(P.yzx*13.+P.zxy*6.+seed);
+        vec3 n=normalize(N+.12*ripple+.037*sin(P.zxy*27.+P.xyz*17.)-.15*P);
+        // The true rounded shell is only a few pixels across. Intersect its
+        // bounding box and smooth the exit normal inside the last tenth.
+        vec3 ray=refract(-eye,n,1./1.31);
+        vec3 hit=(.5-sign(ray)*P)/max(abs(ray),vec3(.0001));
+        float path=max(0.,min(hit.x,min(hit.y,hit.z)));
+        vec3 back=P+ray*path;
+        vec3 exitN=normalize(back-clamp(back,vec3(-.38),vec3(.38))+.012*ripple);
+        // Critical angle for ice to air, softened across a pixel at this scale.
+        float tir=1.-smoothstep(.52,.74,dot(exitN,ray));
+        vec3 reflected=textureCubeUV(room,basis*reflect(-eye,n),.095).rgb;
+        vec3 internal=textureCubeUV(room,basis*reflect(ray,exitN),.14).rgb;
+        float fresnel=.018+.982*pow(1.-clamp(dot(n,eye),0.,1.),5.);
+        // Frost and a split trapped inside the clear shell. Sample halfway
+        // along the bent ray so the inclusions move behind the near face.
+        vec3 core=P+ray*(path*.48);
+        vec3 grain=sin(core.yzx*38.+core.zxy*23.+seed);
+        // Fade the smallest pockets before they sparkle at phone resolution.
+        float detail=1.-smoothstep(.035,.12,length(fwidth(core)));
+        float bubbles=smoothstep(.65,.99,grain.x*grain.z)*detail;
+        float air=1.-smoothstep(.015,.34,length(core+.034*grain));
+        float crack=abs(dot(core,vec3(.8,.6,-.4))+.05*ripple.x+.15*sin(seed));
+        float split=1.-smoothstep(0.,max(.018,fwidth(crack)),crack);
+        float frost=path*(air*(.34+.085*grain.y)+.17*split+.21*bubbles);
+        vec3 light=sqrt(reflected*fresnel)+tir*(.55*sqrt(internal)-.31);
+        float shine=max(light.r,max(light.g,light.b));
+        float alpha=clamp(.16+.31*tir+.22*fresnel+frost+.66*shine,.13,.96);
+        vec3 base=mix(vec3(.49,.62,.71),liquid,wet*.43);
+        vec3 colour=(base+.06*path+.95*frost)*(1.-.74*fresnel)+light;
+        // A sliver of drink clings to the exposed face at the waterline.
+        float film=wet*(1.-smoothstep(.005,.105,level));
+        colour=mix(colour,liquid*.78,.58*film);
+        alpha=mix(alpha,.8,film);
+        gl_FragColor=vec4(colour,alpha);
       }`,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, CUBE_SIDES.length);
@@ -145,15 +206,39 @@ function frozenBatch(THREE, scene) {
 export function fallenIce(THREE, scene) {
   const mesh = frozenBatch(THREE, scene);
   const shade = new THREE.InstancedMesh(
-    new THREE.CircleGeometry(1, 16),
-    new THREE.MeshBasicMaterial({ color: 0x241712, transparent: true, opacity: 0.25, depthWrite: false }),
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 point;
+        varying float strength;
+        attribute float contact;
+        void main(){
+          point=uv-.5;
+          strength=contact;
+          gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+        }`,
+      fragmentShader: `
+        varying vec2 point;
+        varying float strength;
+        void main(){
+          vec2 p=abs(point)-.155;
+          float d=length(max(p,0.))+min(max(p.x,p.y),0.);
+          float contact=1.-smoothstep(.038,.175,d);
+          float edge=1.-smoothstep(.0,.073,abs(d-.07));
+          gl_FragColor=vec4(.105,.07,.045,strength*(contact*.23+edge*.14));
+        }`,
+    }),
     CUBE_SIDES.length
   );
+  shade.geometry.setAttribute("contact", new THREE.InstancedBufferAttribute(new Float32Array(CUBE_SIDES.length), 1));
   shade.frustumCulled = false;
   scene.add(shade);
   const marker = new THREE.Object3D();
-  return (pieces) => {
+  return (pieces, recipe, spill) => {
     mesh.count = pieces.length;
+    mesh.material.uniforms.liquid.value.fromArray(recipe?.pool ?? DRINKS.iced.pool);
     shade.count = 0;
     pieces.forEach((p, i) => {
       marker.position.set(p.x, p.y, p.z);
@@ -161,14 +246,18 @@ export function fallenIce(THREE, scene) {
       marker.scale.setScalar(p.size);
       marker.updateMatrix();
       mesh.setMatrixAt(i, marker.matrix);
-      if (p.y < p.size * 1.6) {
-        marker.position.set(p.x + p.size * 0.1, 0.2, p.z + p.size * 0.09);
-        marker.rotation.set(-Math.PI / 2, 0, 0);
-        marker.scale.set(p.size * 0.7, p.size * 0.61, 1);
+      const film = p.grounded && !p.falling ? (spill?.at(p.x, p.z) ?? 0) : 0;
+      mesh.geometry.attributes.ice.setXYZW(i, inclusionSeed(p.initial), Math.min(1, film / 0.8), 1 - p.size / p.initial, (p.y - film) / p.size);
+      if (!p.falling && p.y < p.size * 1.6) {
+        marker.position.set(p.x + p.size * 0.07, 0.2, p.z + p.size * 0.04);
+        marker.rotation.set(-Math.PI / 2, 0, p.ry);
+        marker.scale.set(p.size * 2, p.size * 2, 1);
         marker.updateMatrix();
+        shade.geometry.attributes.contact.setX(shade.count, Math.min(1, 1.6 - p.y / p.size));
         shade.setMatrixAt(shade.count++, marker.matrix);
       }
     });
+    mesh.geometry.attributes.ice.needsUpdate = shade.geometry.attributes.contact.needsUpdate = true;
     mesh.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
   };
 }
@@ -218,11 +307,16 @@ export function drinkToppings(THREE, body, scene, R, rim) {
     if (cubes) cubes.visible = false;
     if (!recipe.cold || level <= 0.01 || axis.y <= 0.6) return;
     const pieces = recipe.pearls ? (pearls ??= batch()) : (cubes ??= frozenBatch(THREE, scene));
-    if (!recipe.pearls) pieces.count = CUBE_SIDES.length - released;
+    if (!recipe.pearls) {
+      pieces.count = CUBE_SIDES.length - released;
+      pieces.material.uniforms.liquid.value.fromArray(recipe.pool);
+      pieces.material.uniforms.surface.value.copy(normal);
+    }
     pieces.visible = pieces.count > 0;
     // The surface follows the slosh normal. Keep the pieces within the
     // shrinking, low side of the pool as the cup tips.
     const size = R * (recipe.pearls ? 0.085 : 0.21) * Math.min(1, (level - 0.01) * 9, (axis.y - 0.6) * 4);
+    const sink = size * 0.11;
     const width = (R * Math.min(0.57, level * 2.1) * (axis.y - 0.4)) / 0.6;
     for (let i = 0; i < pieces.count; i++) {
       const angle = i * 2.4 + 0.4,
@@ -231,16 +325,18 @@ export function drinkToppings(THREE, body, scene, R, rim) {
         .copy(point)
         .addScaledVector(e1, radius * Math.cos(angle))
         .addScaledVector(e2, radius * Math.sin(angle))
-        .addScaledVector(normal, -size * 0.11);
+        .addScaledVector(normal, -sink);
       marker.rotation.set(0.1 * i, angle, i * 0.78);
       marker.scale.setScalar(size * (1 + 0.11 * Math.sin(i * 5)));
       if (!recipe.pearls) {
         marker.scale.setScalar(CUBE_SIDES[i] * R * Math.min(1, (axis.y - 0.6) * 4));
+        pieces.geometry.attributes.ice.setXYZW(i, inclusionSeed(CUBE_SIDES[i] * R), 1, 0, -sink / marker.scale.x);
         marker.rotation.x = 0.2 + 0.09 * i;
       }
       marker.updateMatrix();
       pieces.setMatrixAt(i, marker.matrix);
     }
+    if (!recipe.pearls) pieces.geometry.attributes.ice.needsUpdate = true;
     pieces.instanceMatrix.needsUpdate = true;
   };
 }
