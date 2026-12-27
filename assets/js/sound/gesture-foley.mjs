@@ -182,18 +182,24 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
     return (grain ??= makeBuffer(0.53, (t, n) => n * (0.78 + 0.22 * Math.sin(2 * Math.PI * 47 * t))));
   }
 
+  let pendingPour = null;
   // Liquid is the sound of its bubbles. Each one rings as a damped sine whose pitch rises a little as
   // it nears the surface (van den Doel, "Physically based models for liquid sounds", 2005): a bubble of
   // radius r metres sounds near 3 / r Hz and dies in a few cycles, the small ones fastest. `wrap` lets
   // late bubbles finish at the start of the buffer, so it loops without a seam.
-  function bubbles(key, seconds, count, smallest, largest, wrap, seed) {
+  function bubbles(key, seconds, count, smallest, largest, wrap, seed, batch = count) {
     if (samples.has(key)) return samples.get(key);
+    // Only the long, looping stream spans frames. Resume the same seeded
+    // sequence, preserving every addition to the buffer in its original order.
+    const pending = wrap && pendingPour;
     const rate = context.sampleRate,
-      buffer = context.createBuffer(1, Math.ceil(rate * seconds), rate),
+      buffer = pending ? pending.buffer : context.createBuffer(1, Math.ceil(rate * seconds), rate),
       data = buffer.getChannelData(0);
-    let state = seed;
+    const first = pending ? pending.done : 0,
+      end = Math.min(count, first + batch);
+    let state = pending ? pending.state : seed;
     const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
-    for (let b = 0; b < count; b++) {
+    for (let b = first; b < end; b++) {
       const r = (smallest * (largest / smallest) ** (random() ** 1.7)) / 1000,
         pitch = 3 / r,
         damping = 0.13 / r + 0.0072 * r ** -1.5,
@@ -229,11 +235,23 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
         gain *= decay;
       }
     }
+    if (wrap && end < count) {
+      pendingPour = { buffer, state, done: end };
+      return;
+    }
+    if (wrap) pendingPour = null;
     let peak = 0;
     for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
     if (peak > 0) for (let i = 0; i < data.length; i++) data[i] *= 0.9 / peak;
     samples.set(key, buffer);
     return buffer;
+  }
+
+  // No voice or timer until contact. An early impact finishes any work
+  // left by preparePour synchronously, including a cold start.
+  const pourBuffer = (batch) => bubbles("pour", 1.37, 300, 0.42, 3.4, true, 0x51f15e, batch);
+  function preparePour() {
+    if (context.state === "running" && !samples.has("pour")) pourBuffer(75);
   }
 
   // Coffee landing on the desk: one looped voice whose level follows how much is falling, and which
@@ -242,7 +260,7 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
     const now = context.currentTime;
     if (!stream) {
       if (active.size >= 6) return;
-      stream = voice(bubbles("pour", 1.37, 300, 0.42, 3.4, true, 0x51f15e), pan);
+      stream = voice(pourBuffer(), pan);
       const tone = context.createBiquadFilter();
       tone.type = "highpass";
       tone.frequency.value = 520;
@@ -373,5 +391,5 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
     }
     history.clear();
   }
-  return { play, quiet, evidence: () => ({ cues: { ...counts }, active: active.size }) };
+  return { play, preparePour, quiet, evidence: () => ({ cues: { ...counts }, active: active.size }) };
 }

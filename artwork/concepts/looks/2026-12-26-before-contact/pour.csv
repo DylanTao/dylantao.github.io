@@ -1,0 +1,9 @@
+pair,version,dry_max_ms,contact_ms,next_95_max_ms,overall_max_ms,contact_draw_ms,pour_callback_max_ms,next_95_mean_ms,next_95_p95_ms
+1,original,7.4,9.6,9.5,9.6,6.7,6.4,1.655,3.2
+1,early,7.2,4.2,3.9,7.2,2.3,0.7,1.745,3.2
+2,early,11.2,4.9,5.5,11.2,2,0.4,1.616,3
+2,original,5.6,9.6,8.8,9.6,6.5,6.7,1.569,3
+3,original,6.6,9.6,5.8,9.6,6.6,2.3,1.482,3.5
+3,early,7,4.5,4.1,7,2.2,0.3,1.376,2.8
+4,early,6.1,4.3,3.1,6.1,1.9,0.4,1.386,2.7
+4,original,6.1,14.3,9.2,14.3,11.3,6.8,1.555,3.1

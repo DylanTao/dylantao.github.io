@@ -394,6 +394,9 @@ if (params.get("sound") === "0") {
     },
     playMusic: () => setMusic(true),
     pauseMusic: () => setMusic(false),
+    preparePour() {
+      if (effectsOn && site?.sound.on) site.preparePour?.();
+    },
     gesture(kind, strength, pan, material) {
       if (kind === "rest") gestureEpoch++;
       if (!effectsOn) return;

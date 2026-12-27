@@ -3,13 +3,62 @@
 // bin/render_site_sound.cjs --interface; this keeps the parameters from drifting back.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TUNING } from "../assets/js/sound/gesture-foley.mjs";
+import { TUNING, createGestureFoley } from "../assets/js/sound/gesture-foley.mjs";
 import { TUNINGS, engineNotes } from "../assets/js/sound/sound-lab.mjs";
 import { MODES, play } from "../assets/js/sound/score.mjs";
 
 const before = TUNINGS.before;
 const dB = (ratio) => 20 * Math.log10(ratio);
 const level = ({ base, perForce }, force) => base + perForce * force;
+
+test("preparing a pour stays silent and even an early landing plays the exact loop", () => {
+  function capture(sampleRate, frames) {
+    const buffers = [],
+      started = [];
+    const connect = (next) => next;
+    const context = {
+      state: "suspended",
+      currentTime: 0,
+      sampleRate,
+      createBuffer(channels, length) {
+        const data = new Float32Array(length);
+        buffers.push(data);
+        return { getChannelData: () => data };
+      },
+      createBufferSource: () => ({
+        connect,
+        playbackRate: { setTargetAtTime() {} },
+        start() {
+          started.push(this.buffer.getChannelData(0));
+        },
+        stop() {},
+        addEventListener() {},
+      }),
+      createBiquadFilter: () => ({ connect, frequency: {} }),
+      createGain: () => ({ connect, gain: { cancelScheduledValues() {}, setTargetAtTime() {} } }),
+    };
+    const foley = createGestureFoley({ context, dry: {} });
+    foley.preparePour();
+    assert.equal(buffers.length, 0);
+    context.state = "running";
+    for (let i = 0; i < frames; i++) foley.preparePour();
+    assert.deepEqual(foley.evidence(), { active: 0, cues: {} });
+    assert.equal(started.length, 0);
+    if (frames) assert.equal(buffers.length, 1);
+    // A drop at the start of the stream has its own seed and buffer.
+    foley.play("drip", 0.3);
+    foley.play("pour", 0.5);
+    foley.preparePour();
+    assert.equal(buffers.length, 2);
+    assert.equal(started.length, 2);
+    return started;
+  }
+  for (const rate of [44100, 48000]) {
+    const cold = capture(rate, 0);
+    assert.ok(cold[1].some((v) => Math.abs(v) > 0.8));
+    for (const frames of [1, 2, 3, 4, 15]) assert.deepEqual(capture(rate, frames), cold);
+  }
+});
 
 test("the mug is a felt-footed set-down: a low body, one short partial under it, nothing above 2 kHz", () => {
   const { modes, attack, tone } = TUNING.materials.ceramic;

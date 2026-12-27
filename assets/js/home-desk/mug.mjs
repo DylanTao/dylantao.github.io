@@ -2674,8 +2674,32 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     for (let i = 0; i < now.length; i++) if (!(Math.abs(now[i] - shown[i]) <= 0.03)) return true;
     return false;
   };
+
+  // Shader compilation alone doesn't bind the geometry or field on either canvas.
+  // Submit one layer per frame while the first drops are airborne. Leave the
+  // grid allocation frame alone. A zero-width plane cannot paint the desk.
+  let warmLayer = -1;
+  function prepareFilm() {
+    if (!sheenRenderer || warmLayer >= 2 || still || !drops.length || !spill?.empty) return;
+    warmLayer++;
+    if (!warmLayer) return;
+    const tint = warmLayer === 1;
+    const mesh = tint ? tintMesh : spillMesh;
+    const width = mesh.scale.x;
+    mesh.scale.x = 0;
+    mesh.visible = true;
+    try {
+      if (tint) spillRenderer.render(spillScene, deskCamera);
+      else sheenRenderer.render(sheenScene, deskCamera);
+    } finally {
+      mesh.visible = false;
+      mesh.scale.x = width;
+    }
+  }
+
   function draw() {
     placeCamera();
+    prepareFilm();
     // The mug: where it is and how it leans, its coffee, the view, the canvas, the look.
     const m = mugNow;
     m[0] = pose.x.value;
@@ -2880,6 +2904,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       renderer.render(scene, camera);
     }
     if (spillDue) {
+      warmLayer = 2;
       spillRenderer.clear();
       spillRenderer.render(spillScene, deskCamera);
     }

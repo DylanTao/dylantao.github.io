@@ -337,6 +337,9 @@ export function createSiteSound({
 
   return {
     sound,
+    preparePour() {
+      if (effectsAudible()) gestures?.preparePour?.();
+    },
     gesture(kind, strength, pan, material) {
       if (effectsAudible()) gestures?.play(kind, strength, pan, material);
     },

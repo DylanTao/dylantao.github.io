@@ -341,6 +341,11 @@ function start() {
 
   function onMug(evidence) {
     lastEvidence = evidence;
+    // A click turns the cup all the way over. Start its sound buffer after
+    // the first lift frame, which already measures the desk. For a free
+    // drag, wait for a stream, beyond a drip or the nine beads from Duh.
+    const pouring = (mugUp && evidence.peeking && evidence.volume > 0.1) || evidence.drops >= 12;
+    if (shown && !arrival && pouring) window.siteSound?.preparePour?.();
     if (evidence.held || evidence.peeking) carried = true;
     // Follow actual changes, including a single drag while paused. A stationary
     // mug can stay in the air indefinitely without forcing layout on each frame.
