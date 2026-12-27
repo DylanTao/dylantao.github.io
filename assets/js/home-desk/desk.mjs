@@ -344,12 +344,15 @@ function start() {
     if (!lastEvidence || lastEvidence.drink !== evidence.drink || lastEvidence.volume <= 0.004 !== empty) {
       button.setAttribute("aria-label", empty ? "Lift the empty mug" : `Lift the mug, ${evidence.drink}`);
     }
+    // Leave the frame that creates the desk film to the simulation. A
+    // short flight still has the synchronous sound path on contact.
+    const firstDrop = evidence.drops > 0 && !lastEvidence?.drops;
     lastEvidence = evidence;
     // A click turns the cup all the way over. Start its sound buffer after
     // the first lift frame, which already measures the desk. For a free
     // drag, wait for a stream, beyond a drip or the nine beads from Duh.
     const pouring = (mugUp && evidence.peeking && evidence.volume > 0.1) || evidence.drops >= 12;
-    if (shown && !arrival && pouring) window.siteSound?.preparePour?.();
+    if (shown && !arrival && pouring && !firstDrop) window.siteSound?.preparePour?.();
     if (evidence.held || evidence.peeking) carried = true;
     // Follow actual changes, including a single drag while paused. A stationary
     // mug can stay in the air indefinitely without forcing layout on each frame.
@@ -372,7 +375,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?v=contact-20261227", import.meta.url).href),
+        import(new URL("./mug.mjs?v=sway-20261227", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();

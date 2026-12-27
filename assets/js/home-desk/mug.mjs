@@ -17,7 +17,7 @@
 import { createIce } from "./ice.mjs?v=contact-20261227";
 import { createDeskDuh } from "./duh-orb.mjs";
 import { deskRoll } from "./duh-roll.mjs?v=glide-20261227";
-import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=contact-20261227";
+import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=sway-20261227";
 export { DRINKS };
 import {
   CUP,
@@ -31,7 +31,7 @@ import {
   surfaceDistance,
   wallRadius,
 } from "./mug-physics.mjs?v=slosh-20261227";
-import { FILM, createSpill } from "./spill.mjs?v=contact-20261227";
+import { FILM, createSpill } from "./spill.mjs?v=sway-20261227";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -2427,6 +2427,7 @@ export function createDeskMug({
     refillTimer = 0,
     frame = 0,
     stepped = false,
+    remainder = 0,
     last = 0,
     clock = 0,
     disposed = false,
@@ -2854,6 +2855,7 @@ export function createDeskMug({
       axis: [axis.x, axis.y, axis.z],
       dt,
     });
+    if (drink.cold) toppings.surface.step(drink, coffee, released, dt);
     if (result.poured) pour(result.poured, [pose.x.velocity, pose.z.velocity], dt);
     else tipLastPieces();
 
@@ -2936,7 +2938,11 @@ export function createDeskMug({
   // grid allocation frame alone. A zero-width plane cannot paint the desk.
   let warmLayer = -1;
   function prepareFilm() {
-    if (!sheenRenderer || warmLayer >= 2 || still || !drops.length || !spill?.empty) return;
+    if (still || !drops.length || !spill?.empty) return;
+    if (!sheenRenderer || warmLayer >= 2) {
+      spill.prepare();
+      return;
+    }
     warmLayer++;
     if (!warmLayer) return;
     const tint = warmLayer === 1;
@@ -2983,7 +2989,7 @@ export function createDeskMug({
     // The wisps drift about 13 pixels a second. Sampling just their motion at 20 Hz
     // leaves the spring, slosh, pour, and every pointer or lighting change at display cadence.
     const steamDue = steaming !== steamShown || (steaming && clock - lastSteam >= 1 / 20 - 0.001);
-    const mugDue = duhDirty || iceDirty || steamDue || drops.length > 0 || dropsShown || changedSince(mugNow, mugShown);
+    const mugDue = toppings.surface.moving || duhDirty || iceDirty || steamDue || drops.length > 0 || dropsShown || changedSince(mugNow, mugShown);
     // The beads at the desk's lip and those falling from it. A hanging bead swells slowly, so it is drawn
     // again only once it has grown or moved enough to see; a falling one, every frame.
     const beads = spill ? spill.beads : [];
@@ -3225,7 +3231,7 @@ export function createDeskMug({
       Math.abs(pose.view.value - target.view) < 0.002;
     const sloshing =
       Math.hypot(...coffee.drive) > 0.002 || Math.hypot(coffee.lean[0], coffee.lean[1]) > 0.002 || Math.hypot(coffee.rate[0], coffee.rate[1]) > 0.01;
-    return springs || !settled || sloshing || drops.length > 0 || peekUntil > 0 || held || filling;
+    return springs || !settled || toppings.surface.moving || sloshing || drops.length > 0 || peekUntil > 0 || held || filling;
   }
   function moving() {
     return Boolean(visit) || ice.moving || mugMoving() || steamShows() || falls.length > 0 || spill?.mode === "flowing";
@@ -3235,14 +3241,18 @@ export function createDeskMug({
     frame = 0;
     if (disposed) return;
     const dt = last ? clamp((time - last) / 1000, 0, 0.05) : 1 / 60;
+    if (!last) remainder = 0;
     last = time;
-    // Two half steps keep the three-hertz slosh stable at 60 frames a second.
+    // Advance the hand, the surface and its cargo on the same 120 Hz clock.
+    // Carry the fraction of a step across uneven display intervals.
     const t0 = performance.now();
     // A mug at rest beside a spreading spill has nothing to work out; only its clock runs.
     if (mugMoving() || !stepped) {
       stepped = true;
-      step(dt / 2);
-      step(dt / 2);
+      const elapsed = remainder + dt;
+      const ticks = Math.round(elapsed * 120);
+      remainder = elapsed - ticks / 120;
+      for (let i = 0; i < ticks; i++) step(1 / 120);
     } else clock += dt;
     stepDesk(dt);
     onChange(brief());
@@ -3326,6 +3336,7 @@ export function createDeskMug({
     coffee.lean = [0, 0];
     coffee.rate = [0, 0];
     coffee.drive.fill(0);
+    toppings.surface.settle();
     let landed = false;
     for (let i = 0; i < 400; i++) {
       const { poured } = stepCoffee(coffee, { viscosity: drink.viscosity, axis: [axis.x, axis.y, axis.z], dt: 1 / 120 });
@@ -3701,6 +3712,7 @@ export function createDeskMug({
       coat.volume = coat.clear = 0;
       released = meltTime = 0;
       ice.reset();
+      toppings.surface.reset();
       iceDirty = Boolean(drawIce);
       spillDue = spillSkip = 0;
       airborne = false;

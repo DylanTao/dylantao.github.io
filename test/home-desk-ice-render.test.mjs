@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
 import { CUBE_SIDES, DRINKS, ICE_EXITS, PEARL_EXITS, PEARL_SIDES, drinkToppings, fallenIce } from "../assets/js/home-desk/drinks.mjs";
 import { createIce } from "../assets/js/home-desk/ice.mjs";
-import { FORM, liquidFrame } from "../assets/js/home-desk/mug-physics.mjs";
+import { CUP, FORM, coffeeLevel, liquidFrame, surfaceDistance } from "../assets/js/home-desk/mug-physics.mjs";
 
 function room() {
   const scene = new THREE.Scene();
@@ -213,3 +213,73 @@ test("every pearl leaves a gap in the cup, keeps its diameter and rolls out of t
   assert.equal(outside.count, 0);
   assert.equal(body.children[0].visible, false);
 });
+
+for (const drink of [DRINKS.iced, DRINKS.berry]) {
+  test(`${drink.label} pieces slide, meet and settle on the moving surface`, () => {
+    const float = drinkToppings(THREE, new THREE.Group(), room(), 58, 1.8);
+    const coffee = { volume: 0.9, rate: [0, 0] };
+    const parts = float.surface;
+    const start = parts.read(drink, coffee.volume, 0).map(({ x, z }) => [x, z]);
+    const distance = ([x, z], [a, b]) => Math.hypot(x - a, z - b);
+    let maxChange = 0;
+    for (let frame = 0; frame < 260; frame++) {
+      // A sideways reversal, then hold still. Distances in the moving
+      // tangent plane distinguish a real rearrangement from a tilt.
+      coffee.rate[0] = frame < 12 ? 4 : frame < 32 ? -4 : 0;
+      parts.step(drink, coffee, 0, 1 / 120);
+      const group = parts.read(drink, coffee.volume, 0);
+      for (const [i, a] of group.entries()) {
+        assert.ok(Math.hypot(a.x, a.z) + a.radius <= 0.8 + 1e-6);
+        for (let j = 0; j < i; j++) {
+          const b = group[j];
+          const gap = Math.hypot(a.x - b.x, a.z - b.z);
+          assert.ok(gap >= a.radius + b.radius - 0.001);
+          maxChange = Math.max(maxChange, Math.abs(gap - distance(start[i], start[j])));
+        }
+      }
+    }
+    assert.ok(maxChange > 0.03);
+    assert.equal(parts.moving, false);
+    parts.step(drink, { volume: 0.9, rate: [0, 4] }, 0, 1 / 120);
+    assert.ok(parts.moving);
+    parts.settle();
+    assert.equal(parts.moving, false);
+    assert.ok(parts.read(drink, 0.9, 0).every((p) => p.vx === 0 && p.vz === 0));
+    parts.reset();
+    assert.deepEqual(
+      parts.read(drink, coffee.volume, 0).map(({ x, z }) => [x, z]),
+      start
+    );
+  });
+
+  test(`${drink.label} at 20:00 keeps each piece above the floor and clear of its neighbours`, () => {
+    const scene = room(),
+      radius = 58;
+    const place = drinkToppings(THREE, new THREE.Group(), scene, radius, 1.8);
+    const up = new THREE.Vector3(0, 1, 0);
+    const level = coffeeLevel(1200);
+    const lip = up.clone().multiplyScalar((CUP.depth / FORM.metres) * radius);
+    const point = up.clone().multiplyScalar((surfaceDistance(level, 0) / FORM.metres) * radius);
+    place(drink, level, up, point, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), up, 0, null, { lip });
+    const batch = scene.children[0];
+    const centres = [];
+    for (let i = 0; i < batch.count; i++) {
+      const matrix = new THREE.Matrix4();
+      batch.getMatrixAt(i, matrix);
+      const pos = new THREE.Vector3().setFromMatrixPosition(matrix);
+      const size = matrix.getMaxScaleOnAxis();
+      const y = matrix.elements;
+      const support = drink.pearls ? size / 2 : 0.15 * size + 0.35 * (Math.abs(y[1]) + Math.abs(y[5]) + Math.abs(y[9]));
+      assert.ok(pos.y >= support - 1e-4);
+      if (!drink.pearls) {
+        assert.ok(Math.abs(batch.geometry.attributes.ice.getW(i) * size - (pos.y - point.y)) < 1e-4);
+      } else {
+        const strawX = -0.11 * radius - Math.tan(0.26) * Math.max(0, pos.y - 0.1 * radius);
+        assert.ok(Math.hypot(pos.x - strawX, pos.z + 0.26 * radius) > 0.098 * radius + size / 2);
+      }
+      for (const other of centres) assert.ok(pos.distanceTo(other.pos) >= (size + other.size) / 2);
+      centres.push({ pos, size });
+    }
+    assert.equal(centres.length, drink.pearls ? 12 : 5);
+  });
+}

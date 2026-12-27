@@ -253,7 +253,8 @@ def listening_end(j):
         36,
     )
     shaded_lamp(j, -9.23, 8.56, 0.495)
-    shaded_lamp(j, -11.815, 7.22, 1.078)
+    # The base stays on the rounded return and the shade clears the horn.
+    shaded_lamp(j, -11.815, 7.40, 1.078)
     # The deck, amplifier and record sleeves occupy the cabinet between the horns.
     x, y, z = -12.207, 7.488, 0.928
     j.block("record_base", listening.WALNUT, (x - 0.254, y - 0.196, z), (x + 0.251, y + 0.197, z + 0.059), 0.009)

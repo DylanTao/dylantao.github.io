@@ -85,7 +85,7 @@ function seeded(seed) {
 
 // Smooth value noise on the grid (two octaves), 0..1, so the pinning and the paper's fibres are
 // patchy rather than salt and pepper.
-function valueNoise(nx, nz, scale, random) {
+function valueNoise(nx, nz, scale, random, pending) {
   const out = new Float32Array(nx * nz);
   for (const [period, weight] of [
     [scale, 0.65],
@@ -107,21 +107,30 @@ function valueNoise(nx, nz, scale, random) {
       columns[i] = x0;
       weights[i] = tx * tx * (3 - 2 * tx);
     }
-    for (let j = 0; j < nz; j++) {
-      const fz = j / period,
-        z0 = Math.floor(fz),
-        tz = fz - z0,
-        sz = tz * tz * (3 - 2 * tz);
-      for (let i = 0; i < nx; i++) {
-        const k = z0 * gx + columns[i],
-          sx = weights[i],
-          a = lattice[k],
-          b = lattice[k + 1],
-          c = lattice[k + gx],
-          d = lattice[k + gx + 1];
-        out[j * nx + i] += weight * (a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz);
+    // Only the last row is read by layout() when it locates the drip
+    // sites. Draw the random lattice immediately, in the original order.
+    // The remaining rows can be interpolated during the fall.
+    function fill(first, end) {
+      for (let j = first; j < end; j++) {
+        const fz = j / period,
+          z0 = Math.floor(fz),
+          tz = fz - z0,
+          sz = tz * tz * (3 - 2 * tz);
+        for (let i = 0; i < nx; i++) {
+          const k = z0 * gx + columns[i],
+            sx = weights[i],
+            a = lattice[k],
+            b = lattice[k + 1],
+            c = lattice[k + gx],
+            d = lattice[k + gx + 1];
+          out[j * nx + i] += weight * (a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz);
+        }
       }
     }
+    if (pending) {
+      fill(nz - 1, nz);
+      pending.push(() => fill(0, nz - 1));
+    } else fill(0, nz);
   }
   return out;
 }
@@ -194,15 +203,23 @@ export function createSpill({
   let water = expectMelt ? new Float32Array(N) : null,
     clearFraction = expectMelt ? new Float32Array(N) : null;
   const random = seeded(seed);
+  // The edge also samples distant patches, so this first field is
+  // needed everywhere. Preserve both Float32 additions in each field.
+  const pending = [];
   const patch = valueNoise(nx, nz, 7, random),
-    grain = valueNoise(nx, nz, 2.2, random),
+    grain = valueNoise(nx, nz, 2.2, random, pending),
     // Lobes three centimetres across: the few broad fronts where the edge holds and where it breaks
     // forward.
-    lobe = valueNoise(nx, nz, 11, random),
+    lobe = valueNoise(nx, nz, 11, random, pending),
     // The desk is not flat: a gentle warp, so the way the liquid runs varies from place to place and
     // no edge of the pool lines up with the grid.
-    warpX = valueNoise(nx, nz, 16, random),
-    warpZ = valueNoise(nx, nz, 16, random);
+    warpX = valueNoise(nx, nz, 16, random, pending),
+    warpZ = valueNoise(nx, nz, 16, random, pending);
+  function prepare() {
+    // One field per frame, coarse octave before fine.
+    for (let i = 0; i < 2 && pending.length; i++) pending.shift()();
+  }
+
   // Where the liquid can run over the lip: a few low points along the desk's front, fixed by the seed
   // (each bead hangs from one), and the beads hanging there.
   const lows = [0, 1, 2].map((n) => -25 + n * 48 + (random() - 0.5) * 18);
@@ -391,6 +408,9 @@ export function createSpill({
     if (!(volume > 0)) return true;
     const [i, j] = cellOf(x, z);
     if (i < 0 || j < 0 || i >= nx || j >= nz) return false;
+    // The first drop can land before another render (including a still
+    // frame). No partly prepared field can reach the solver.
+    while (pending.length) prepare();
     let k = j * nx + i;
     // Against the turntable the coffee runs down its front instead.
     while (k + nx < N && blocked(k)) k += nx;
@@ -994,6 +1014,7 @@ export function createSpill({
     stain,
     ring,
     paper,
+    prepare,
     land,
     disturb,
     liftFilm,

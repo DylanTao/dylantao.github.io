@@ -1,3 +1,4 @@
+import { CUP, FORM, surfaceDistance, wallRadius } from "./mug-physics.mjs?v=slosh-20261227";
 import { exitYaw } from "./ice.mjs?v=contact-20261227";
 
 // The drink travels with the mug. The same colour controls the liquid, the
@@ -397,6 +398,147 @@ export function fallenIce(THREE, scene) {
   return draw;
 }
 
+const strawAngle = 0.26;
+const pearlDepth = (i) => 0.14 + 0.14 * Math.sin(3.6 * i);
+
+// Free motion in the same two tangent directions used to draw the liquid.
+// All lengths here are fractions of the mug radius. A rounded cube is a
+// 0.7-wide box with 0.15 of ice on each face (see frozenBatch above).
+function floatingPieces() {
+  let drink,
+    lastLevel,
+    depth,
+    pieces = [],
+    moving = false;
+  const corner = 0.35 * Math.sqrt(3) + 0.15;
+  const straw = { x: 0, z: 0.26, radius: 0.103, vx: 0, vz: 0, inverse: 0 };
+
+  function start(recipe) {
+    drink = recipe;
+    lastLevel = undefined;
+    pieces = (recipe.pearls ? PEARL_SIDES : CUBE_SIDES).map((side, i) => {
+      const angle = 2.4 * i + 0.4;
+      const distance = 0.57 * Math.sqrt((i + 0.45) / CUBE_SIDES.length);
+      const [x, z] = recipe.pearls ? pearls[i] : [distance * Math.cos(angle), distance * Math.sin(angle)];
+      return { x, z, vx: 0, vz: 0, yaw: angle, radius: side * (recipe.pearls ? 0.5 : corner), inverse: 1 / side ** 3 };
+    });
+  }
+
+  // Exchange only the speed into a neighbour. The straw has zero inverse mass.
+  function separate(p, q) {
+    const dx = p.x - q.x,
+      dz = p.z - q.z,
+      gap = p.radius + q.radius;
+    const squared = dx * dx + dz * dz;
+    if (squared >= gap * gap) return 0;
+    const d = Math.sqrt(squared),
+      x = d ? dx / d : 1,
+      z = d ? dz / d : 0;
+    const part = p.inverse / (p.inverse + q.inverse);
+    const overlap = gap - d;
+    const closing = Math.min(0, (p.vx - q.vx) * x + (p.vz - q.vz) * z);
+    p.x += x * overlap * part;
+    p.z += z * overlap * part;
+    q.x -= x * overlap * (1 - part);
+    q.z -= z * overlap * (1 - part);
+    p.vx -= x * closing * part;
+    p.vz -= z * closing * part;
+    q.vx += x * closing * (1 - part);
+    q.vz += z * closing * (1 - part);
+    return overlap;
+  }
+
+  function confine(n, level) {
+    if (level !== lastLevel) {
+      // Volume and height differ in the curved cup. Use its upright
+      // waterline for the wall and the leaning straw in the tangent plane.
+      depth = surfaceDistance(level, 0);
+      lastLevel = level;
+    }
+    // The widest part is below the rim. Keep the floating layer inside
+    // the narrow shoulder at high fill and the actual footprint at low fill.
+    const wall = Math.min(0.8, wallRadius(depth) / FORM.metres);
+    if (drink.pearls) {
+      // The tube leans. Each pearl meets it at its own submerged height.
+      for (let i = 0; i < n; i++) {
+        const p = pieces[i];
+        const y = Math.max(p.radius, depth / FORM.metres - 2 * p.radius * pearlDepth(i));
+        p.strawX = -0.11 - Math.tan(strawAngle) * Math.max(0, y + FORM.floor - 0.3);
+      }
+    }
+    for (let pass = 0; pass < 12; pass++) {
+      let worst = 0;
+      for (let i = 0; i < n; i++) {
+        const p = pieces[i];
+        for (let j = 0; j < i; j++) worst = Math.max(worst, separate(p, pieces[j]));
+        if (drink.pearls) {
+          straw.x = p.strawX;
+          straw.radius = (0.098 + p.radius) / Math.cos(strawAngle) - p.radius;
+          worst = Math.max(worst, separate(p, straw));
+        }
+        const limit = wall - p.radius;
+        if (p.x * p.x + p.z * p.z <= limit * limit) continue;
+        const d = Math.hypot(p.x, p.z),
+          x = p.x / d,
+          z = p.z / d;
+        worst = Math.max(worst, d - limit);
+        p.x = x * limit;
+        p.z = z * limit;
+        const outgoing = Math.max(0, p.vx * x + p.vz * z);
+        p.vx -= x * outgoing;
+        p.vz -= z * outgoing;
+      }
+      if (worst < 0.0001) break;
+    }
+  }
+
+  function step(recipe, coffee, released, dt) {
+    if (recipe !== drink) start(recipe);
+    const n = pieces.length - released;
+    const [rx, rz] = coffee.rate;
+    if (!moving && lastLevel === coffee.volume && Math.abs(rx) + Math.abs(rz) < 0.001) return;
+    moving = false;
+    if (n <= 0 || coffee.volume <= 0.004) return;
+    for (let i = 0; i < n; i++) {
+      const p = pieces[i];
+      // Follow the rising side of the wave with a short viscous lag.
+      // The tangent frame's second axis points towards negative world Z.
+      // Flow slows towards the wall. Without that shear a cluster of
+      // small pearls just translates like a single solid plate.
+      const carry = 0.36 * (1 - 1.35 * (p.x * p.x + p.z * p.z));
+      const drag = -Math.expm1((-dt * recipe.viscosity * 1.65) / p.radius);
+      p.vx += (rx * carry - p.vx) * drag;
+      p.vz += (-rz * carry - p.vz) * drag;
+      p.yaw += (p.x * p.vz - p.z * p.vx) * 2 * dt;
+      p.x += p.vx * dt;
+      p.z += p.vz * dt;
+      if (p.vx * p.vx + p.vz * p.vz > 0.0001) moving = true;
+    }
+    confine(n, coffee.volume);
+  }
+
+  return {
+    step,
+    get moving() {
+      return moving;
+    },
+    reset() {
+      drink = null;
+      pieces = [];
+      moving = false;
+    },
+    settle() {
+      moving = false;
+      for (const p of pieces) p.vx = p.vz = 0;
+    },
+    read(recipe, level, released) {
+      if (recipe !== drink) start(recipe);
+      if (lastLevel !== level) confine(pieces.length - released, level);
+      return pieces;
+    },
+  };
+}
+
 export function drinkToppings(THREE, body, scene, R, rim) {
   let straw, boba, cubes;
   const down = new THREE.Vector3(),
@@ -416,6 +558,14 @@ export function drinkToppings(THREE, body, scene, R, rim) {
       .addScaledVector(e1, x)
       .addScaledVector(e2, z)
       .addScaledVector(normal, height - sink);
+  }
+  // Once the last sip is shallower than a piece, rest it on the bottom.
+  function ground(axis, pour, radius) {
+    if (!pour || axis.y < 0.8) return 0;
+    const aboveFloor = (CUP.depth / FORM.metres) * R + marker.position.dot(axis) - pour.lip.dot(axis);
+    const lift = Math.max(0, radius - aboveFloor);
+    marker.position.addScaledVector(axis, lift);
+    return lift;
   }
   // Approach along the cup axis, then roll over the low edge. A partial
   // pour can stop anywhere along this path and the pieces roll back.
@@ -453,12 +603,13 @@ export function drinkToppings(THREE, body, scene, R, rim) {
     for (let i = 0; i < shell.attributes.position.count; i++) colours.push(...shades[i % profile.length].toArray());
     shell.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
     const tube = new THREE.Mesh(shell, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, side: THREE.DoubleSide }));
-    tube.rotation.z = 0.26;
+    tube.rotation.z = strawAngle;
     tube.position.set(-0.11 * R, (rim - 1.5) * R, -0.26 * R);
     body.add(tube);
     return tube;
   }
-  return function place(recipe, level, axis, point, e1, e2, normal, released = 0, wave, pour) {
+  const surface = floatingPieces();
+  function place(recipe, level, axis, point, e1, e2, normal, released = 0, wave, pour) {
     // A poured cup keeps its straw. The washed cup at night has none.
     const hasStraw = !!recipe.pearls && (level > 0 || released > 0);
     if (hasStraw) straw ??= makeStraw();
@@ -473,16 +624,19 @@ export function drinkToppings(THREE, body, scene, R, rim) {
       down.fromArray(pour.frame.rim);
       across.crossVectors(axis, down);
     }
+    const group = surface.read(recipe, level, released);
     if (recipe.pearls) {
       boba ??= pearlBatch(THREE, scene);
       tintPearls(boba, recipe);
       boba.count = Math.max(0, pearls.length - released);
       boba.visible = boba.count > 0;
-      const taper = Math.min(1, level * 3);
+
       for (let i = 0; i < boba.count; i++) {
-        const [x, z, diameter] = pearls[i];
-        const depth = 0.14 + 0.14 * Math.sin(3.6 * i);
-        floatAt(x * R * taper, z * R * taper, diameter * R * depth, point, e1, e2, normal, wave);
+        const { x, z } = group[i],
+          diameter = PEARL_SIDES[i];
+        const depth = pearlDepth(i);
+        floatAt(x * R, z * R, diameter * R * depth, point, e1, e2, normal, wave);
+        ground(axis, pour, (diameter * R) / 2);
         if (tilt) crossRim(PEARL_EXITS[pearls.length - 1 - i], level, axis, tilt, pour);
         marker.scale.setScalar(diameter * R);
         marker.updateMatrix();
@@ -499,21 +653,27 @@ export function drinkToppings(THREE, body, scene, R, rim) {
     cubes.visible = cubes.count > 0;
     if (!cubes.visible) return;
     const sink = 0.0231 * R;
-    const width = R * Math.min(0.57, level * 2.1);
+
     for (let i = 0; i < cubes.count; i++) {
-      const angle = i * 2.4 + 0.4;
-      const radius = width * Math.sqrt((i + 0.45) / CUBE_SIDES.length);
+      const { x, z, yaw } = group[i];
       const size = CUBE_SIDES[i] * R;
-      floatAt(radius * Math.cos(angle), radius * Math.sin(angle), sink, point, e1, e2, normal, wave);
-      marker.rotation.set(0.2 + 0.09 * i, angle, i * 0.78);
+      floatAt(x * R, z * R, sink, point, e1, e2, normal, wave);
+      marker.rotation.set(0.2 + 0.09 * i, yaw, i * 0.78);
+      // Project the rounded box on the cup axis. Its lowest corner, not
+      // the full diagonal, touches the floor when only a sip remains.
+      const local = outlet.copy(axis).applyQuaternion(upright.copy(marker.quaternion).invert());
+      const extent = 0.15 + 0.35 * (Math.abs(local.x) + Math.abs(local.y) + Math.abs(local.z));
+      const rise = ground(axis, pour, extent * size) * normal.dot(axis);
       const air = tilt ? crossRim(ICE_EXITS[CUBE_SIDES.length - 1 - i], level, axis, tilt, pour) : 0;
       marker.scale.setScalar(size);
-      cubes.geometry.attributes.ice.setXYZW(i, inclusionSeed(size), 1 - air, 0, air * 0.42 - sink / size);
+      cubes.geometry.attributes.ice.setXYZW(i, inclusionSeed(size), 1 - air, 0, air * 0.42 + (rise - sink) / size);
       marker.updateMatrix();
       cubes.setMatrixAt(i, marker.matrix);
     }
     cubes.geometry.attributes.ice.needsUpdate = cubes.instanceMatrix.needsUpdate = true;
-  };
+  }
+  place.surface = surface;
+  return place;
 }
 
 export function milkPattern(map, chai) {

@@ -6149,11 +6149,11 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "aef077362467be03d9edd5b9cd485510ef8aa0f6512646a9bf288fb77c2bc0dc",
-    "sha256": "c016367ad93d000b6858e45223816889ee395943f4811bcbd3bd55e59d5b1380",
+    "signature": "1f5d1f1925a525c6eb197af48dd61442a4732ef8c9cc128c5efbf032e90a7bac",
+    "sha256": "542fc4429bab9ce062fef8e3098b155cabae9224ba4303a6aa180260f3385c01",
     "loungeSolar": "lounge-solar.json",
-    "loungeSolarSha256": "a11e0c42aaf102f39c962c3921e5d12778a0589eaa9b560f3118a38e810634d6",
-    "loungeSolarGeometry": "4082069ecd7ded4ecda0ddf33283bffcc48f3f95f40f84486027620c02db3e5e"
+    "loungeSolarSha256": "1a1cb895afaa1ba5613beb11fe2942c52ad7c73d7de5fae024e6fd3a2842ca3c",
+    "loungeSolarGeometry": "f14b366d52fd7d08d0eb6161ceb5b9bcc66c7c62f7a750963e39b9898d22bc65"
   },
   "estateDoors": [
     {
@@ -8159,7 +8159,7 @@
       "id": "listening-counter-lamp",
       "reflectionGroup": "speakeasy",
       "schedule": "listening",
-      "position": [-11.815, 1.279, -7.22],
+      "position": [-11.815, 1.279, -7.4],
       "intensity": 1.24,
       "color": [1, 0.78, 0.55],
       "region": {

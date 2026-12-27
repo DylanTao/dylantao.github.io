@@ -3669,24 +3669,6 @@
       "max": 0.7479608464504903
     },
     {
-      "mesh": "core_speakeasy_lamp_base__listening room brushed copper",
-      "corners": 648,
-      "min": 0.68,
-      "max": 0.7276674924325198
-    },
-    {
-      "mesh": "core_speakeasy_parchment__listening room gold parchment",
-      "corners": 672,
-      "min": 0.68,
-      "max": 0.7484095009261121
-    },
-    {
-      "mesh": "core_speakeasy_lamp_cap__listening room brushed copper",
-      "corners": 480,
-      "min": 0.68,
-      "max": 0.7482828071713448
-    },
-    {
       "mesh": "core_speakeasy_record_base__listening room quarter-cut walnut",
       "corners": 96,
       "min": 0.68,
@@ -4345,12 +4327,6 @@
       "corners": 1280,
       "min": 0.68,
       "max": 0.6804748756570431
-    },
-    {
-      "mesh": "core_speakeasy_bar_top__listening room green soapstone",
-      "corners": 812,
-      "min": 0.68,
-      "max": 0.7367925996348883
     },
     {
       "mesh": "core_speakeasy_saddle_seats__listening room cordovan leather",
@@ -5077,6 +5053,30 @@
       "corners": 264,
       "min": 0.68,
       "max": 0.7149137538593885
+    },
+    {
+      "mesh": "core_speakeasy_lamp_base__listening room brushed copper",
+      "corners": 648,
+      "min": 0.68,
+      "max": 0.7259821399021894
+    },
+    {
+      "mesh": "core_speakeasy_parchment__listening room gold parchment",
+      "corners": 672,
+      "min": 0.68,
+      "max": 0.7368786442171162
+    },
+    {
+      "mesh": "core_speakeasy_lamp_cap__listening room brushed copper",
+      "corners": 480,
+      "min": 0.68,
+      "max": 0.7405199252068997
+    },
+    {
+      "mesh": "core_speakeasy_bar_top__listening room green soapstone",
+      "corners": 812,
+      "min": 0.68,
+      "max": 0.7368687791284174
     }
   ]
 }

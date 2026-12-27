@@ -334,3 +334,29 @@ test("stationary contact keeps a resting film asleep until Duh moves", () => {
   assert.equal(s.disturb(0, 0, 18, 200, 0), true);
   assert.equal(s.mode, "flowing");
 });
+
+test("airborne preparation preserves the seeded desk through early contact and a change of paper", () => {
+  const desk = { left: -86, right: 72, back: -45, front: 62, cell: 2.8, seed: 453 };
+  const films = Array.from({ length: 6 }, (_, steps) => {
+    const film = createSpill(desk);
+    for (let i = 0; i < steps; i++) film.prepare();
+    assert.ok(film.empty);
+    film.setDesk({ slips: [{ x: -27, z: 3, w: 54, d: 31, angle: 0.15 }] });
+    return film;
+  });
+  for (let i = 0; i < 60; i++) {
+    let expected;
+    for (const film of films) {
+      if (i < 16) film.land(4, 10, 780, -10, 190);
+      const drops = film.step(1 / 60);
+      if (!expected) expected = drops;
+      else {
+        assert.deepEqual(drops, expected);
+        assert.deepEqual(film.beads, films[0].beads);
+        for (const field of ["h", "damp", "stain", "ring", "paper"]) assert.deepEqual(film[field], films[0][field]);
+      }
+    }
+  }
+  assert.ok(films[0].measure().stainedArea > 0);
+  assert.ok(films[0].measure().fallen > 0);
+});
