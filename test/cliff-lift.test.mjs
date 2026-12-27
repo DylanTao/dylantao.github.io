@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
 import { BODY, createWalkField, walkKind } from "../assets/js/home-scene/colliders.mjs";
 import { bindCliffLift, createCliffLift } from "../assets/js/home-scene/cliff-lift.mjs";
+import { createCabGlazing, createGlazing, glaze } from "../assets/js/home-scene/glazing.mjs";
 
 const plan = {
   center: [-9.45, -13.45],
@@ -16,6 +17,32 @@ const plan = {
 };
 
 const near = (actual, expected, tolerance = 0.0001) => assert.ok(Math.abs(actual - expected) <= tolerance, actual + " ≉ " + expected);
+
+test("the cab borrows the coated glass blend without adding a transmission pass or changing the facade", () => {
+  const { cliffLift } = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
+  const cab = createCabGlazing(cliffLift),
+    facade = createGlazing();
+  const compile = (material) => {
+    const shader = { ...THREE.ShaderLib.physical, uniforms: {} };
+    material.onBeforeCompile(shader);
+    return shader;
+  };
+  const inside = compile(cab),
+    outside = compile(facade);
+  const [x, z] = cliffLift.center;
+  assert.deepEqual(inside.uniforms.cabCentre.value.toArray(), [x, cliffLift.stops.top.height, z]);
+  assert.match(inside.vertexShader, /modelMatrix\[3\]\.y/);
+  assert.match(inside.fragmentShader, /reflectCabin\(gl_FragColor,glazingFresnel\)/);
+  assert.doesNotMatch(outside.fragmentShader, /reflectCabin/);
+  assert.notEqual(cab.customProgramCacheKey(), facade.customProgramCacheKey());
+  const door = new THREE.Mesh();
+  glaze(door, cab);
+  assert.equal(cab.transmission, 0);
+  assert.equal(cab.depthWrite, false);
+  assert.equal(door.userData.noVolumeDepth, true);
+  assert.equal(door.userData.noContactOcclusion, true);
+  for (const key of ["blending", "blendSrc", "blendDst", "blendSrcAlpha", "blendDstAlpha", "side", "ior"]) assert.equal(cab[key], facade[key]);
+});
 
 function padField(layout = plan) {
   const pads = Object.values(layout.stops).map(({ pad }) => pad);

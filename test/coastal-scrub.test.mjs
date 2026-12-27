@@ -49,8 +49,9 @@ test("the arrival cut, pines and remote terrain keep their source geometry", () 
 });
 
 test("the bluff and the garden share the sandstone program and keep different ground cover", () => {
-  const finish = (name) => {
+  const finish = (name, threshold = false) => {
     const mesh = clump(8);
+    mesh.userData.embeddedLiftThreshold = threshold;
     mesh.material.name = name;
     const material = finishPhysicalMaterial(mesh.material, mesh);
     const shader = {
@@ -67,6 +68,13 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.equal(coast.key, garden.key);
   assert.equal(coast.shader.uniforms.coastalSoil.value, 1);
   assert.equal(garden.shader.uniforms.coastalSoil.value, 0);
+  const landing = finish("golden coastal sandstone", true);
+  assert.equal(landing.key, coast.key);
+  assert.equal(landing.shader.fragmentShader, coast.shader.fragmentShader);
+  assert.equal(landing.shader.uniforms.shellCover.value, 0);
+  assert.equal(coast.shader.uniforms.shellCover.value, 1);
+  assert.match(landing.shader.fragmentShader, /float barnacles = shellCover/);
+  assert.match(landing.shader.fragmentShader, /float tidalFilm = sandWet/);
   const scrub = finish("hinterland scrub canopy").shader;
   assert.match(scrub.vertexShader, /modelMatrix \* vec4\(transformed/);
   assert.match(scrub.fragmentShader, /dFdx\(crownPoint\)/);

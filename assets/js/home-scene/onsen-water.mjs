@@ -27,6 +27,88 @@ vec3 samplePool(vec2 point) {
 }
 `;
 
+// Reuse the opaque depth captured for the bath's steam. The matching colour
+// is already in Three's transmission target. No second camera or scene draw.
+const poolOpticsGLSL = `
+#ifdef USE_TRANSMISSION
+uniform highp sampler2D poolOpaque;
+uniform bool poolReflect;
+uniform float poolFloor;
+
+// The floor depth is vertical. Stop earlier where the refracted ray meets
+// the round wall. Both the light loss and the image offset use this path.
+float poolPath(vec3 ray, vec2 xz, float height) {
+  vec2 p = xz - poolCenter;
+  float floorPath = max(0.,height) / max(.1,-ray.y);
+  float a = dot(ray.xz,ray.xz);
+  if(a<.00001) return floorPath;
+  float b = dot(p,ray.xz);
+  float c = max(0.,.25*poolSize.x*poolSize.x-dot(p,p));
+  return min(floorPath,(sqrt(b*b+a*c)-b)/a);
+}
+
+// Clip-space steps are linear before the perspective divide. Trace from the
+// displaced surface to about three metres, then refine the first crossing.
+// A ray off screen or a depth jump at a silhouette fades to the environment.
+vec4 poolReturn(vec3 origin, vec3 ray) {
+  vec4 start = projectionMatrix * vec4(origin,1.);
+  vec4 delta = projectionMatrix * vec4(ray,0.);
+  float lo = 0., hi = .036;
+  for(int i=0; i<12; i++){
+    vec4 p = start + hi * delta;
+    if(p.w <= .01) break;
+    vec3 screen = .5 + .5 * p.xyz / p.w;
+    if(any(greaterThanEqual(abs(screen-.5),vec3(.5)))) break;
+    vec2 uv = screen.xy;
+    float depth = textureLod(poolOpaque,uv,0.).r;
+    if(depth < 1. && screen.z >= depth){
+      for(int j=0; j<4; j++){
+        float mid = .5 * (lo+hi);
+        vec4 q = start + mid * delta;
+        vec3 trial = .5 + .5 * q.xyz / q.w;
+        float z = textureLod(poolOpaque,trial.xy,0.).r;
+        if(trial.z < z) lo = mid;
+        else { hi = mid; uv = trial.xy; depth = z; }
+      }
+      float room = projectionMatrix[3][2]/(2.*depth-1.+projectionMatrix[2][2]);
+      float gap = start.w + hi * delta.w - room;
+      float edge = .5 - max(abs(uv.x-.5),abs(uv.y-.5));
+      float weight = (1.-smoothstep(.02,.085,gap))*smoothstep(0.,.045,edge)*smoothstep(.015,.055,hi);
+      vec3 colour = textureLod(transmissionSamplerMap,uv,1.4+min(2.,hi*1.6)).rgb;
+      return vec4(colour,weight);
+    }
+    lo = hi;
+    hi *= 1.5;
+  }
+  return vec4(0.);
+}
+#endif
+`;
+
+// Keep the native volume shader, including its absorption and Fresnel loss.
+// The path is already in world metres. Pass an identity scale so Three
+// cannot apply the room transform again to that distance.
+const poolTransmission =
+  THREE.ShaderChunk.transmission_fragment.replace("pos, modelMatrix, viewMatrix", "pos, mat4(1.), viewMatrix").replace(
+    "material.thickness = thickness;",
+    `vec3 downRay = refract(-normalize(cameraPosition-vWorldPosition),inverseTransformDirection(normal,viewMatrix),1./material.ior);
+  material.thickness = poolPath(downRay,vWorldPosition.xz,vWorldPosition.y-poolFloor);`
+  ) +
+  `
+#ifdef USE_TRANSMISSION
+  if(poolReflect){
+    vec3 incident = -normalize(vViewPosition);
+    vec3 ray = reflect(incident,normal);
+    float upward = inverseTransformDirection(ray,viewMatrix).y;
+    vec4 hit = vec4(0.);
+    if(upward > 0.) hit = poolReturn(-vViewPosition,ray);
+    hit.a *= smoothstep(.0,.04,upward);
+    vec3 fresnel = F_Schlick(material.specularColor,material.specularF90,saturate(dot(normal,-incident)));
+    totalSpecular += hit.a * (hit.rgb*fresnel-reflectedLight.indirectSpecular);
+  }
+#endif
+`;
+
 // Light reaching the basin through the simulated surface (2026-10-18). A beam refracts into the water,
 // runs `path` metres to the stone, and the surface's curvature refocuses it: to first order its landing
 // point moves by path (1 - 1/n) grad h, so the stone's irradiance gain is 1 / |det(I + path (1 - 1/n)
@@ -176,6 +258,9 @@ export function createOnsenWater({
     data = solver.writeSurface(),
     texture = new THREE.DataTexture(data, solver.grid.nx, solver.grid.nz, THREE.RGBAFormat, THREE.FloatType),
     uniforms = {
+      poolFloor: { value: bottomY ?? surfaceY - depth },
+      poolReflect: { value: false },
+      poolOpaque: { value: null },
       poolHeightfield: { value: texture },
       poolGrid: { value: new THREE.Vector2(solver.grid.nx, solver.grid.nz) },
       poolCenter: { value: new THREE.Vector2(...center) },
@@ -276,6 +361,11 @@ export function createOnsenWater({
     material.onBeforeCompile = function (shader, renderer) {
       compile.call(this, shader, renderer);
       Object.assign(shader.uniforms, uniforms);
+      if (material.isMeshPhysicalMaterial) {
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <transmission_pars_fragment>", "#include <transmission_pars_fragment>\n" + poolOpticsGLSL)
+          .replace("#include <transmission_fragment>", poolTransmission);
+      }
       shader.vertexShader = `uniform vec3 poolLocalUp; varying vec2 simulatedPoolXZ;\n${poolSamplingGLSL}\n` + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace(
         "#include <begin_vertex>",
@@ -299,7 +389,7 @@ export function createOnsenWater({
       );
     };
     material.customProgramCacheKey = function () {
-      return `${cache.call(this)}:coastal-heightfield-v1`;
+      return `${cache.call(this)}:coastal-heightfield-v2`;
     };
     bindings.set(material, { compile, cache });
     material.needsUpdate = true;
@@ -493,6 +583,12 @@ void RE_Direct_PoolStone(const in IncidentLight directLight, const in vec3 geome
     depth,
     texture,
     uniforms,
+    // Valid only between the steam depth capture and this camera's colour pass.
+    setReflectionDepth(opaque) {
+      if (disposed) return;
+      uniforms.poolOpaque.value = opaque;
+      uniforms.poolReflect.value = !!opaque;
+    },
     bindMaterial,
     bindCausticReceiver,
     causticGainAt,
@@ -544,6 +640,8 @@ void RE_Direct_PoolStone(const in IncidentLight directLight, const in vec3 geome
     dispose() {
       if (disposed) return;
       disposed = true;
+      uniforms.poolOpaque.value = null;
+      uniforms.poolReflect.value = false;
       for (const [material, previous] of [...bindings, ...receivers]) {
         material.onBeforeCompile = previous.compile;
         material.customProgramCacheKey = previous.cache;

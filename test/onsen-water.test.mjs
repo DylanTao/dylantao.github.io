@@ -8,6 +8,40 @@ import { finishPhysicalMaterial } from "../assets/js/home-scene/realism.mjs";
 const close = (actual, expected, tolerance = 1e-10) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} differs from ${expected} by more than ${tolerance}`);
 
+test("the bath borrows opaque depth only for its colour pass and keeps the measured world floor", () => {
+  const pool = createOnsenWater({ surfaceY: 3.0075, depth: 0.1275, bottomY: 2.88 });
+  const water = new THREE.MeshPhysicalMaterial({ transmission: 0.96, ior: 1.333 });
+  const shadow = new THREE.MeshDepthMaterial();
+  function compile(material, chunks) {
+    pool.bindMaterial(material);
+    const shader = { uniforms: {}, vertexShader: chunks.vertexShader, fragmentShader: chunks.fragmentShader };
+    material.onBeforeCompile(shader, {});
+    return shader;
+  }
+  const { uniforms, fragmentShader } = compile(water, THREE.ShaderLib.physical);
+  const depthPass = compile(shadow, THREE.ShaderLib.depth);
+  assert.doesNotMatch(depthPass.fragmentShader, /poolOpaque|poolReturn/);
+  assert.match(fragmentShader, /poolPath\(downRay,vWorldPosition.xz,vWorldPosition.y-poolFloor\)/);
+  assert.match(fragmentShader, /pos, mat4\(1\.\), viewMatrix/);
+  assert.match(fragmentShader, /poolReturn\(-vViewPosition,ray\)/);
+  assert.match(fragmentShader, /textureLod\(transmissionSamplerMap/);
+  assert.equal(uniforms.poolFloor.value, 2.88);
+  assert.equal(uniforms.poolReflect.value, false);
+  const borrowed = new THREE.DepthTexture(320, 240);
+  borrowed.addEventListener("dispose", () => assert.fail("the steam pass owns the depth texture"));
+  pool.setReflectionDepth(borrowed);
+  assert.equal(uniforms.poolOpaque.value, borrowed);
+  assert.equal(uniforms.poolReflect.value, true);
+  pool.setReflectionDepth(null);
+  assert.equal(uniforms.poolReflect.value, false);
+  assert.equal(uniforms.poolOpaque.value, null);
+  pool.setReflectionDepth(borrowed);
+  pool.dispose();
+  pool.setReflectionDepth(borrowed);
+  assert.equal(uniforms.poolOpaque.value, null);
+  assert.equal(uniforms.poolReflect.value, false);
+});
+
 test("flat resting basin remains exactly still without manufactured waves", () => {
   const water = createHeightfieldWater(),
     before = water.state.h.slice();

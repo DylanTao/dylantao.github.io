@@ -366,14 +366,19 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
                 : 0;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.surfaceOctaves = surfaceOctaves;
-    if (kind === 3) shader.uniforms.coastalSoil = { value: /golden coastal sandstone|La Jolla bluff sandstone/i.test(name) ? 1 : 0 };
+    if (kind === 3) {
+      shader.uniforms.coastalSoil = { value: /golden coastal sandstone|La Jolla bluff sandstone/i.test(name) ? 1 : 0 };
+      // The cut stone at the beach landing can get wet. Keep the walked
+      // threshold clear of the shell growth on the adjacent natural rock.
+      shader.uniforms.shellCover = { value: mesh.userData.embeddedLiftThreshold ? 0 : 1 };
+    }
     shader.vertexShader = "varying vec3 surfacePoint;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <project_vertex>",
       "#include <project_vertex>\nsurfacePoint = (modelMatrix * vec4(transformed, 1.0)).xyz;"
     );
     shader.fragmentShader =
-      `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
+      `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
@@ -458,7 +463,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         // rock and pale barnacles speckle the zone above it.
         float sandWet = 1.-smoothstep(-6.55, -6.1, p.y + .15*(detail-.5));
         float algae = 1.-smoothstep(.0, .22, abs(p.y + 6.95 + .1*(detail-.5)));
-        float barnacles = step(.82, grainNoise(p*58.)) * smoothstep(-6.95, -6.7, p.y) * (1.-smoothstep(-6.4, -6.15, p.y)) * (1.-smoothstep(.004, .012, sandFoot));
+        float barnacles = shellCover * step(.82, grainNoise(p*58.)) * smoothstep(-6.95, -6.7, p.y) * (1.-smoothstep(-6.4, -6.15, p.y)) * (1.-smoothstep(.004, .012, sandFoot));
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
@@ -579,7 +584,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 10 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 
@@ -904,6 +909,7 @@ export function createFinish(
         completed = true;
       } finally {
         try {
+          volume?.clearDepth?.();
           haze?.restore();
         } finally {
           try {

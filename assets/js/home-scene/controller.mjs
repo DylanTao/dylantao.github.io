@@ -74,7 +74,7 @@ import { bindContactLighting, withoutContactLighting } from "./contact-occlusion
 import { createCharacterPerformance } from "./character-performance.mjs";
 import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
-import { createOnsenWater } from "./onsen-water.mjs?v=bath-faces-20261226";
+import { createOnsenWater } from "./onsen-water.mjs?v=bath-return-20261227";
 import { measurePoolGeometry } from "./pool-geometry.mjs";
 import { createPoolStroke } from "./pool-stroke.mjs";
 import { createPoolActivity, poolActivityRoom } from "./pool-activity.mjs";
@@ -93,7 +93,7 @@ import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForProgra
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=one-turn-20261225";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
-import { createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
+import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
 import { createWalkMode, WALK } from "./walk-entry.mjs";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
@@ -892,7 +892,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // open in their rock jambs while the house is up by day and close at dusk.
   const glazing = own(createGlazing()),
     facadeDoors = [];
-  let doorsPlaced = false;
+  let doorsPlaced = false,
+    cabGlass;
   const facadeBounds = new Map();
   const actorDoorPosition = new THREE.Vector3();
   const actorDoorPose = { active: false, position: [0, 0, 0] };
@@ -1088,7 +1089,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         beddings.push(o);
         if (o.userData.bedding !== "empty") o.userData.dynamic = true;
       }
-      if (o.isMesh && [o.material].flat().some((m) => m?.name === GLASS_NAME)) glaze(o, glazing);
+      if (o.isMesh && [o.material].flat().some((m) => m?.name === GLASS_NAME)) {
+        // Reflections of the cabin belong to the moving seaward leaves alone.
+        const cabin = o.userData.cliffLiftPart === "cabDoorBeach" && config.cliffLift;
+        glaze(o, cabin ? (cabGlass ??= own(createCabGlazing(config.cliffLift))) : glazing);
+      }
       if (o.userData.facadeDoor) {
         facadeDoors.push({ object: o, id: o.userData.facadeDoor, slideX: o.userData.slideX, restX: o.position.x, offset: 0, target: 0 });
         o.traverse((part) => (part.userData.dynamic = true));
@@ -1172,6 +1177,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             water.updateWorldMatrix(true, false);
             const pool = measurePoolGeometry(water, root),
               tint = [water.material].flat()[0];
+            // Let the shallow bath show the stone through the steam. The same
+            // absorption colours the return to the eye and the caustic receiver.
+            if (tint?.isMeshPhysicalMaterial) {
+              tint.transmission = 0.96;
+              tint.attenuationDistance = 0.34;
+            }
             // The light reaching the stone crosses the same turquoise water the view does.
             onsenWater = createOnsenWater({
               ...pool,
@@ -1195,7 +1206,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             onsenWater.bindMaterial(water.customDepthMaterial, water);
             // A transmissive interface must not cast an opaque shadow across
             // the bath floor or become an opaque normal-depth AO occluder.
-            // Refractive caustics and transmitted shadow transport are omitted.
+            // The stone receiver above handles focusing through the surface.
             water.castShadow = false;
             water.userData.fixedMaterial = true;
             water.userData.noContactOcclusion = true;
@@ -2198,7 +2209,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           max: [pool.center[0] + padding, pool.surfaceY + 0.72, pool.center[1] + padding],
         },
       });
-    steamVolume = createSteamVolume(field, { extinction: 0.7 });
+    steamVolume = createSteamVolume(field, { extinction: 0.34 });
     steamVolume.object.visible = false;
     scene.add(steamVolume.object);
     // The camera looks into the steam, never from inside it.
@@ -2209,7 +2220,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (lightWell) steamVolume.setWell(config.lightWell);
     lightWell?.setPool(pool.center, pool.radius, pool.surfaceY);
     lightInstallations?.setPool(pool.center, pool.radius, pool.surfaceY, pool.depth);
-    // The steam and the light well's dust beam share one opaque-depth capture.
+    // The steam, the water and the dust in the light well share one opaque-depth capture.
     finish.setVolume({
       object: {
         get visible() {
@@ -2217,8 +2228,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         },
       },
       setDepth(opaque, transmission, camera) {
+        if (camera.isPerspectiveCamera && quality?.tier !== "low") onsenWater?.setReflectionDepth(opaque);
         steamVolume.setDepth(opaque, transmission, camera);
         lightWell?.setDepth(opaque, camera);
+      },
+      clearDepth() {
+        onsenWater?.setReflectionDepth(null);
       },
     });
     // Prepare a mature static composition one short task at a time. This
@@ -6745,6 +6760,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
               thicknessMeters: water.material.thickness,
               attenuationDistanceMeters: water.material.attenuationDistance,
               method: "Three r164 screen-space refracted background / Beer-Lambert attenuation",
+              path: "refracted ray to floor or round wall",
+              reflectionSource: "environment, with steam depth and transmission colour on perspective views above low quality",
               extraBackgroundPass: true,
               opaqueShadow: water.castShadow,
               normalDepthOccluder: !water.userData.noContactOcclusion,
