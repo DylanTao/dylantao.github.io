@@ -178,3 +178,21 @@ test("the same flight and 45 seconds of melting agree at 30, 60 and 120 Hz", () 
     near(piece.water, ref.water);
   }
 });
+
+test("a passing paw can send a grounded cube sliding again without changing its water budget", () => {
+  const ice = createIce();
+  const surface = { at: () => 1, isPaper: () => false };
+  ice.release({ x: 0, y: 120, z: 0, size: 15 });
+  assert.equal(ice.nudge(0, 0), false);
+  ice.step(1.6, surface, () => true);
+  assert.equal(ice.moving, false);
+  assert.equal(ice.nudge(-18, 0), false);
+  assert.equal(ice.nudge(-4, 0), true);
+  const before = ice.measure();
+  ice.step(2, surface, () => true);
+  assert.ok(ice.pieces[0].x > 5);
+  assert.equal(ice.moving, false);
+  const after = ice.measure();
+  assert.ok(after.melted > before.melted);
+  assert.ok(Math.abs(after.remaining + after.melted - before.released) < 1e-7);
+});

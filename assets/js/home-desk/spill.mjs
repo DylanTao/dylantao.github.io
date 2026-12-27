@@ -182,6 +182,10 @@ export function createSpill({
     damp = new Float32Array(N),
     stain = new Float32Array(N),
     ring = new Float32Array(N);
+  // Clear meltwater moves with the film. Only a spill with melting ice
+  // allocates the two extra arrays. Height still owns all liquid volume.
+  let water = null,
+    clearFraction = null;
   const random = seeded(seed);
   const patch = valueNoise(nx, nz, 7, random),
     grain = valueNoise(nx, nz, 2.2, random),
@@ -351,13 +355,16 @@ export function createSpill({
         for (let n = i - 2; n <= i + 2; n++) if (!blocked((nz - 1) * nx + n)) cells.push((nz - 1) * nx + n);
         if (!cells.length) continue;
         const old = previous.find((s) => s.x === g);
-        sites.push(old ? { ...old, cells } : { x: g, cells, bead: 0, age: 0, since: 9, fed: 0, tate: 0.9 + 0.2 * patch[(nz - 1) * nx + i] });
+        sites.push(
+          old ? { ...old, cells } : { x: g, cells, bead: 0, fresh: 0, age: 0, since: 9, fed: 0, tate: 0.9 + 0.2 * patch[(nz - 1) * nx + i] }
+        );
       }
     // A newly covered outlet leaves its last bead in the film under the object.
     for (const site of previous) {
       if (!site.bead || sites.some((s) => s.x === site.x)) continue;
       const k = site.cells[site.cells.length >> 1];
       h[k] += site.bead / area;
+      if (water) water[k] += site.fresh / area;
       deepest = Math.max(deepest, h[k]);
       include(k % nx, nz - 1);
       wake();
@@ -373,14 +380,19 @@ export function createSpill({
   // Coffee arriving at (x, z) with volume `volume`, travelling (vx, vz) px/s. Its momentum goes into the
   // faces around the cell, so a fast throw keeps running the way it was thrown; a fast one also throws
   // a few small satellite drops ahead of itself. Returns false if it landed off the grid.
-  function land(x, z, volume, vx = 0, vz = 0) {
+  function land(x, z, volume, vx = 0, vz = 0, clear = 0) {
     if (!(volume > 0)) return true;
-    creepClock = 0;
     const [i, j] = cellOf(x, z);
     if (i < 0 || j < 0 || i >= nx || j >= nz) return false;
     let k = j * nx + i;
     // Against the turntable the coffee runs down its front instead.
     while (k + nx < N && blocked(k)) k += nx;
+    if (blocked(k)) return false;
+    if (!clear) creepClock = 0;
+    if (clear && !water) {
+      water = new Float32Array(N);
+      clearFraction = new Float32Array(N);
+    }
     totals.poured += volume;
     const speed = Math.hypot(vx, vz);
     let rest = volume;
@@ -397,6 +409,7 @@ export function createSpill({
         const [si, sj] = cellOf(sx, sz);
         if (si < 0 || sj < 0 || si >= nx || sj >= nz || blocked(sj * nx + si)) continue;
         h[sj * nx + si] += share / area;
+        if (clear) water[sj * nx + si] += (clear * share) / area;
         if (h[sj * nx + si] > deepest) deepest = h[sj * nx + si];
         include(si, sj, 2);
         rest -= share;
@@ -417,7 +430,9 @@ export function createSpill({
       for (let a = -2; a <= 2; a++) {
         const c = (lj + b) * nx + li + a;
         if (li + a < 0 || li + a >= nx || lj + b < 0 || lj + b >= nz || solid[c]) continue;
-        h[c] += (rest * Math.exp(-(a * a + b * b) / 2.2)) / weights / area;
+        const depth = (rest * Math.exp(-(a * a + b * b) / 2.2)) / weights / area;
+        h[c] += depth;
+        if (clear) water[c] += depth * clear;
         if (h[c] > deepest) deepest = h[c];
       }
     include(li, lj, 4);
@@ -427,8 +442,28 @@ export function createSpill({
     if (ix < nx - 1) qx[k] += (rest * vx) / cx / 2;
     if (k >= nx) qz[k - nx] += (rest * vz) / cz / 2;
     if (k + nx < N) qz[k] += (rest * vz) / cz / 2;
-    wake();
+    // Tiny contributions to a drying film can use the half-second drying
+    // clock. A pool which builds up under the cube starts flowing again.
+    if (clear === 1 && mode !== "flowing" && h[k] < pin[k]) mode = "drying";
+    else wake();
     return true;
+  }
+
+  // A paw takes only surface liquid, never the pigment bound to the card.
+  // The caller owns the withdrawn volume until the droplets land again.
+  function liftFilm(x, z, volume) {
+    const [i, j] = cellOf(x, z);
+    if (i < 0 || j < 0 || i >= nx || j >= nz || !(volume > 0)) return { volume: 0, clear: 0 };
+    const k = j * nx + i;
+    const take = Math.min(h[k] * area * 0.68, volume);
+    const fraction = water && h[k] > 0 ? water[k] / h[k] : 0;
+    if (take) {
+      if (water) water[k] -= (fraction * take) / area;
+      h[k] -= take / area;
+      totals.poured -= take;
+      wake();
+    }
+    return { volume: take, clear: take * fraction };
   }
 
   // How freely liquid standing `height` tall advances onto a dry cell that pins at `threshold`: not at
@@ -571,6 +606,11 @@ export function createSpill({
         // (While the line still creeps, the rim of a standing pool stays where it has got to.)
         if (best < 0 || !dryBeside || (creeps(k) && tallest > recede)) continue;
         const moved = Math.min(hk, hk * pull * dt);
+        if (water) {
+          const part = (water[k] * moved) / hk;
+          water[k] -= part;
+          water[best] += part;
+        }
         h[k] -= moved;
         h[best] += moved;
       }
@@ -588,6 +628,7 @@ export function createSpill({
         if (j < nz - 1 && qz[k] > 0) out += qz[k];
         if (j > 0 && qz[k - nx] < 0) out -= qz[k - nx];
         out *= dt;
+        if (water) clearFraction[k] = h[k] > 0 ? water[k] / h[k] : 0;
         const have = h[k] * area;
         scale[k] = out > have ? have / out : 1;
       }
@@ -605,6 +646,16 @@ export function createSpill({
           net -= qz[k];
         }
         if (j > 0) net += qz[k - nx];
+        // Both neighbours of a face see the same flux and the same
+        // upstream concentration, even when total inflow equals outflow.
+        if (water) {
+          let transfer = 0;
+          if (i < nx - 1) transfer -= qx[k] * clearFraction[qx[k] > 0 ? k : k + 1];
+          if (i > 0) transfer += qx[k - 1] * clearFraction[qx[k - 1] > 0 ? k - 1 : k];
+          if (j < nz - 1) transfer -= qz[k] * clearFraction[qz[k] > 0 ? k : k + nx];
+          if (j > 0) transfer += qz[k - nx] * clearFraction[qz[k - nx] > 0 ? k - nx : k];
+          water[k] = clamp(water[k] + (transfer * dt) / area, 0, Math.max(0, h[k] + (net * dt) / area));
+        }
         if (net) {
           h[k] = Math.max(0, h[k] + (net * dt) / area);
           // The box already has a one-cell margin around every interior cell.
@@ -637,9 +688,11 @@ export function createSpill({
             const room = FILM.paperHolds - damp[k];
             if (room > 0) {
               const take = Math.min(h[k], room, soak * step * (room / FILM.paperHolds) * (0.5 + h[k]));
+              const clear = water ? (take * water[k]) / h[k] : 0;
+              if (water) water[k] -= clear;
               h[k] -= take;
               damp[k] += take;
-              stain[k] += take * FILM.colour;
+              stain[k] += (take - clear) * FILM.colour;
               totals.soaked += take * area;
             }
           }
@@ -702,11 +755,13 @@ export function createSpill({
             let gone = Math.min(h[k], FILM.evaporate * step * (edge ? 1.6 : 1));
             // (Not while the line still creeps: the film it has seeped onto would be gone at once.)
             if (edge && h[k] - gone < FILM.dry && !creeps(k)) gone = h[k];
+            const colour = water ? Math.max(0, 1 - water[k] / h[k]) : 1;
+            if (water) water[k] *= 1 - gone / h[k];
             h[k] -= gone;
             if (h[k] > deepest) deepest = h[k];
             totals.evaporated += gone * area;
-            ring[k] += gone * FILM.ring * (edge ? 3.2 : 0.35);
-            if (paper[k]) stain[k] += gone * FILM.ring * (edge ? 0.8 : 0.1);
+            ring[k] += gone * colour * FILM.ring * (edge ? 3.2 : 0.35);
+            if (paper[k]) stain[k] += gone * colour * FILM.ring * (edge ? 0.8 : 0.1);
           }
           if (damp[k] > 0) {
             anything = true;
@@ -749,6 +804,11 @@ export function createSpill({
         for (const c of s.cells)
           if (h[c] > FILM.hold) {
             const take = (h[c] - FILM.hold) * Math.min(1, dt * 14);
+            if (water) {
+              const fresh = (water[c] * take) / h[c];
+              s.fresh += fresh * area;
+              water[c] -= fresh;
+            }
             h[c] -= take;
             fed += take * area;
           }
@@ -765,15 +825,17 @@ export function createSpill({
         if (satellite) released.push({ x: s.x + (random() - 0.5), z: front, volume: satellite, out: [0, 1], satellite: true });
         totals.fallen += s.bead;
         totals.drops += 1;
-        s.bead = 0;
+        s.fresh = s.bead = 0;
         s.age = 0;
         s.since = 0;
         sinceDrop = 0;
       } else if (s.age > 3 && fed === 0) {
         // Too small to fall and nothing more coming: it draws back onto the lip.
-        h[s.cells[s.cells.length >> 1]] += s.bead / area;
+        const k = s.cells[s.cells.length >> 1];
+        h[k] += s.bead / area;
+        if (water) water[k] += s.fresh / area;
         deepest = Math.max(deepest, h[s.cells[s.cells.length >> 1]]);
-        s.bead = 0;
+        s.fresh = s.bead = 0;
         s.age = 0;
       }
     }
@@ -844,8 +906,9 @@ export function createSpill({
         const k = j * nx + i,
           d = Math.hypot(centreX(i) - x, centreZ(j) - z);
         if (Math.abs(d - radius) < 1.6 * Math.max(cx, cz) && h[k] > FILM.wet) {
-          ring[k] += 0.5;
-          if (paper[k]) stain[k] += 0.25;
+          const pigment = water ? Math.max(0, 1 - water[k] / h[k]) : 1;
+          ring[k] += 0.5 * pigment;
+          if (paper[k]) stain[k] += 0.25 * pigment;
           wetUnder++;
         }
       }
@@ -890,6 +953,10 @@ export function createSpill({
     ring,
     paper,
     land,
+    liftFilm,
+    get water() {
+      return water;
+    },
     step,
     relax,
     dryOut,

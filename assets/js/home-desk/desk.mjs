@@ -49,6 +49,7 @@ const RETURN_MS = 320;
 if (stage && spot && button && canvas && tilting.length) start();
 
 function start() {
+  let recallPuppy = null;
   let mug = null,
     loading = null,
     failed = false,
@@ -299,6 +300,7 @@ function start() {
   }
 
   function leave() {
+    recallPuppy?.();
     // Whatever the hand was doing, the mug goes back on its ring before it leaves.
     if (press) {
       clearTimeout(press.timer);
@@ -320,6 +322,7 @@ function start() {
   function sync() {
     setPivots();
     const nowOpen = playerOpen();
+    if (stage.dataset.deskMode === "3d") recallPuppy?.();
     if (!nowOpen && !mugUp) measuredOpen = false;
     sizeCanvas();
     measureDesk();
@@ -359,7 +362,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?light=5", import.meta.url).href),
+        import(new URL("./mug.mjs?light=7", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();
@@ -384,11 +387,26 @@ function start() {
           // Reselecting the first coffee after hours should still fill the cup.
           order.prepend(new Option("Fresh drink…", "", true, true));
           order.options[0].disabled = true;
+          let lastDrink = "";
           order.addEventListener("change", () => {
-            mug.setDrink(order.value);
+            recallPuppy?.();
+            if (!mug.setDrink(order.value)) {
+              order.value = lastDrink;
+              return;
+            }
+            lastDrink = order.value;
             button.setAttribute("aria-label", "Lift the mug, " + DRINKS[order.value].label);
           });
-          stage.querySelector(".home-world-welcome")?.after(order);
+          const tools = document.createElement("div");
+          tools.className = "home-desk-tools";
+          tools.append(order);
+          stage.querySelector(".home-world-welcome")?.after(tools);
+          // Keep an optional companion independent of the player and the mug.
+          import(new URL("./puppy-visit.mjs", import.meta.url).href)
+            .then(({ attachPuppy }) => {
+              recallPuppy = attachPuppy(stage, spot, tools, mug, () => reduced.matches || Boolean(window.siteMotion?.paused));
+            })
+            .catch(() => tools.classList.add("drink-only"));
           stage.classList.add("has-desk-mug");
           // Ready while the desk is open: it arrives now (or crosses over from the drawing).
           arrive();
@@ -503,7 +521,10 @@ function start() {
   addEventListener("siteArtChange", measureDesk);
   addEventListener("siteThemeChange", measureDesk);
   addEventListener("siteTimeChange", (event) => mug?.setMinute(event.detail?.preview ?? event.detail?.minute ?? clockMinute()));
-  const restill = () => mug?.setStill(isStill(), crossFade());
+  const restill = () => {
+    recallPuppy?.();
+    mug?.setStill(isStill(), crossFade());
+  };
   addEventListener("siteMotionChange", restill);
   reduced.addEventListener?.("change", restill);
 

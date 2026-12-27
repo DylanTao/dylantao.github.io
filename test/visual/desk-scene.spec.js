@@ -962,6 +962,51 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   expect(errors).toEqual([]);
 });
 
+test("home desk: ice melts and the puppy returns only the liquid it picked up", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  await pressRecord(page);
+  await expect.poll(() => page.evaluate(() => window.homeDesk?.evidence().shown)).toBe(true);
+  // Reduced motion loads the model only on demand.
+  await page.locator("[data-home-desk-mug]").press("Enter");
+  const order = page.getByRole("combobox", { name: "Choose a fresh drink" });
+  const puppy = page.locator(".home-desk-puppy");
+  const desk = () => page.evaluate(() => window.homeDesk.evidence());
+  await expect(puppy).toBeVisible();
+  await order.selectOption("icedMatcha");
+  await page.locator("[data-home-desk-mug]").press("Enter");
+  await expect.poll(async () => (await desk()).ice.count).toBe(5);
+  const before = await desk();
+  expect(before.ice.moving).toBe(false);
+  await puppy.press("Enter");
+  await expect(puppy).toHaveAttribute("data-visit", "wet");
+  const wet = await desk();
+  expect(wet.coatShare).toBeGreaterThan(0);
+  expect(wet.onDesk + wet.coatShare).toBeCloseTo(before.onDesk, 5);
+  await puppy.press("Escape");
+  await expect(puppy).toHaveAttribute("aria-pressed", "false");
+  const home = await desk();
+  expect(home.coatShare).toBe(0);
+  expect(home.onDesk).toBeCloseTo(before.onDesk, 5);
+  await page.evaluate(async () => {
+    (await window.homeDesk.ensureMug()).advance(245);
+  });
+  const dry = await desk();
+  expect(dry.ice.count).toBe(0);
+  expect(dry.ice.melted).toBeCloseTo(before.ice.released, 5);
+  expect(dry.onDesk + dry.evaporated + dry.fallen).toBeCloseTo(dry.spilled + dry.meltShare, 3);
+  await order.selectOption("latte");
+  await puppy.click();
+  await expect(puppy).toHaveAttribute("data-visit", "sniff");
+  expect((await desk()).coatShare).toBe(0);
+  expect((await desk()).meltShare).toBe(0);
+  await order.selectOption("matcha");
+  await expect(page.locator(".home-desk-run")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("home desk: remeasuring a lifted mug keeps one animation loop and pausing cancels it", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");

@@ -211,3 +211,46 @@ test("remeasuring the desk preserves the beads already hanging over its lip", ()
   spill.setDesk({ walls: [{ left: -100, right: 100, front: 90, back: 53 }] });
   assert.ok(Math.abs(spill.measure().liquid - before.liquid) < 0.001);
 });
+
+test("meltwater wets paper and the lip without printing coffee under a mug", () => {
+  const spill = createSpill({ left: -95, right: 95, back: -60, front: 60, cell: 2.8, edges: { front: true }, seed: 7 });
+  spill.setDesk({ slips: [{ x: -90, z: -50, w: 180, d: 96, angle: 0 }] });
+  assert.equal(spill.water, null);
+  spill.land(0, 0, 2300, 0, 240, 1);
+  spill.land(0, 58, 115, 0, 0, 1);
+  for (let i = 0; i < 15; i++) spill.step(1 / 60);
+  assert.ok(spill.stamp(0, 0, 7) > 0);
+  for (let i = 0; i < 250; i++) spill.step(1 / 60);
+  assert.ok(spill.measure().soaked > 0);
+  for (const values of [spill.stain, spill.ring]) {
+    const darkest = values.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    assert.ok(darkest < 1e-5, "pure water left pigment " + darkest);
+  }
+});
+test("a paw lifts only nearby surface liquid and returns the same dilution", () => {
+  const spill = createSpill({ edges: {} });
+  assert.deepEqual(spill.liftFilm(0, 0, 10), { volume: 0, clear: 0 });
+  spill.land(0, 0, 300);
+  spill.land(0, 0, 100, 0, 0, 1);
+  const paw = spill.liftFilm(0, 0, 4.8);
+  assert.equal(paw.volume, 4.8);
+  assert.ok(Math.abs(paw.clear - 1.2) < 1e-5);
+  assert.ok(Math.abs(spill.measure().liquid + paw.volume - 400) < 0.001);
+  spill.land(-12, 0, paw.volume, 0, 0, paw.clear / paw.volume);
+  assert.equal(spill.measure().poured, 400);
+  for (let i = 0; i < 120; i++) spill.step(1 / 60);
+  const { liquid, evaporated } = spill.measure();
+  assert.ok(Math.abs(liquid + evaporated - 400) < 0.001);
+  const water = spill.water.reduce((a, b) => a + b, 0) * spill.cell[0] * spill.cell[1];
+  assert.ok(Math.abs(water - liquid * 0.25) < 0.001);
+});
+test("water and coffee exchange places through moving film without negative concentrations", () => {
+  const spill = createSpill({ left: -90, right: 90, back: -60, front: 60, edges: {}, seed: 22 });
+  spill.land(-18, 0, 2400, 135, 0, 1);
+  spill.land(18, 0, 2400, -135, 0);
+  for (let i = 0; i < 180; i++) spill.step(1 / 60);
+  assert.ok(spill.water.every((value, k) => value >= 0 && value <= spill.h[k] + 1e-6));
+  assert.ok(spill.water.some((value, k) => value > 0.1 && value < spill.h[k] - 0.1));
+  const water = spill.water.reduce((a, b) => a + b, 0) * spill.cell[0] * spill.cell[1];
+  assert.ok(water <= 2400.01 && water >= 2400 - spill.measure().evaporated - 0.01);
+});

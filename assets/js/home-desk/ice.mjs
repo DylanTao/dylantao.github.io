@@ -204,6 +204,27 @@ export function createIce() {
     return true;
   }
 
+  // A passing paw can skid a loose cube, but cannot reach a flying one.
+  // Limit the resulting speed even if successive footfalls hit the same cube.
+  function nudge(x, z) {
+    let brushed = false;
+    for (const p of pieces) {
+      if (!p.grounded) continue;
+      const dx = p.x - x,
+        dz = p.z - z;
+      const distance = Math.hypot(dx, dz);
+      const reach = 0.56 * p.size + 5;
+      if (distance >= reach) continue;
+      const speed = 84 * (1 - (0.55 * distance) / reach);
+      p.vx = speed * (distance ? dx / distance : 1);
+      p.vz = speed * (distance ? dz / distance : 0);
+      p.spin = 2.1 * (dz < 0 ? 1 : -1);
+      p.settled = false;
+      brushed = true;
+    }
+    return brushed;
+  }
+
   function resolve(spill) {
     for (let pass = 0; pass < 5; pass++) {
       for (const p of pieces) confine(p, spill);
@@ -257,6 +278,7 @@ export function createIce() {
   return {
     pieces,
     release,
+    nudge,
     step,
     get moving() {
       return moving();

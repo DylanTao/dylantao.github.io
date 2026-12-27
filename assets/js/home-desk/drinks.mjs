@@ -26,14 +26,25 @@ export const DRINKS = {
   },
   matcha: {
     viscosity: 2.1,
-    scatter: 0.46,
+    scatter: 0.38,
     label: "Matcha latte",
-    deep: "#739342",
-    edge: "#a9c571",
-    rim: "#e6efbd",
-    absorb: [0.33, 0.19, 0.73],
-    pool: [0.43, 0.57, 0.24],
+    deep: "#9eae82",
+    edge: "#c7cfaa",
+    rim: "#f6f0d9",
+    absorb: [0.156, 0.105, 0.25],
+    pool: [0.64, 0.7, 0.505],
     foam: true,
+  },
+  icedMatcha: {
+    viscosity: 1.8,
+    scatter: 0.34,
+    label: "Iced matcha latte",
+    deep: "#9bac81",
+    edge: "#c0caa3",
+    rim: "#f6f0d9",
+    absorb: [0.161, 0.108, 0.257],
+    pool: [0.62, 0.68, 0.494],
+    cold: true,
   },
   iced: {
     viscosity: 1.12,
@@ -61,11 +72,11 @@ export const DRINKS = {
     viscosity: 1.55,
     scatter: 0.19,
     label: "Mango agar boba",
-    deep: "#ef981c",
+    deep: "#d99946",
     edge: "#ffc651",
     rim: "#ffecc1",
-    absorb: [0.06, 0.27, 0.89],
-    pool: [0.91, 0.56, 0.12],
+    absorb: [0.089, 0.248, 0.57],
+    pool: [0.84, 0.59, 0.265],
     cold: true,
     pearls: true,
   },
@@ -73,30 +84,111 @@ export const DRINKS = {
     viscosity: 1.95,
     scatter: 0.31,
     label: "Strawberry boba",
-    deep: "#cf5261",
+    deep: "#ca7a7b",
     edge: "#ff9a9b",
     rim: "#ffe8da",
-    absorb: [0.09, 0.47, 0.39],
-    pool: [0.82, 0.35, 0.41],
+    absorb: [0.125, 0.36, 0.335],
+    pool: [0.805, 0.48, 0.48],
     cold: true,
     pearls: true,
   },
 };
 
+// The same softened edges catch light on the drink and after the landing.
+// Keep the submerged bodies transparent so tea is visible through each face.
+export const CUBE_SIDES = [0.29, 0.27, 0.31, 0.26, 0.28];
+function frozenBatch(THREE, scene) {
+  const geometry = new THREE.BoxGeometry(1, 1, 1, 6, 6, 6);
+  const { position, normal } = geometry.attributes;
+  const v = new THREE.Vector3(),
+    c = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    v.fromBufferAttribute(position, i);
+    c.copy(v).clampScalar(-0.32, 0.32);
+    v.sub(c).normalize();
+    normal.setXYZ(i, v.x, v.y, v.z);
+    c.addScaledVector(v, 0.18);
+    position.setXYZ(i, c.x, c.y, c.z);
+  }
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 N, P;
+      void main(){
+        N=normalize(normalMatrix*mat3(instanceMatrix)*normal);
+        P=position;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 N,P;
+      void main(){
+        vec3 n=normalize(N);
+        float side=1.-max(n.z,0.);
+        vec3 q=abs(P);
+        float bevel=max(min(q.x,q.y),min(q.z,max(q.x,q.y)));
+        float line=smoothstep(.335,.415,bevel);
+        float cloudy=1.-smoothstep(.06,.42,length(P.xy+.1*P.z));
+        float shine=pow(max(0.,dot(n,normalize(vec3(-.43,.48,.78)))),14.);
+        vec3 base=mix(vec3(.59,.78,.85),vec3(.94,.986,1.),.45+.46*n.y);
+        vec3 colour=mix(base,vec3(1.),min(1.,shine+line*.76));
+        gl_FragColor=vec4(colour,clamp(.18+.43*side+.30*line+.16*cloudy+.61*shine,.16,.93));
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(geometry, material, CUBE_SIDES.length);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  scene.add(mesh);
+  return mesh;
+}
+
+export function fallenIce(THREE, scene) {
+  const mesh = frozenBatch(THREE, scene);
+  const shade = new THREE.InstancedMesh(
+    new THREE.CircleGeometry(1, 16),
+    new THREE.MeshBasicMaterial({ color: 0x241712, transparent: true, opacity: 0.25, depthWrite: false }),
+    CUBE_SIDES.length
+  );
+  shade.frustumCulled = false;
+  scene.add(shade);
+  const marker = new THREE.Object3D();
+  return (pieces) => {
+    mesh.count = pieces.length;
+    shade.count = 0;
+    pieces.forEach((p, i) => {
+      marker.position.set(p.x, p.y, p.z);
+      marker.rotation.set(p.rx, p.ry, p.rz);
+      marker.scale.setScalar(p.size);
+      marker.updateMatrix();
+      mesh.setMatrixAt(i, marker.matrix);
+      if (p.y < p.size * 1.6) {
+        marker.position.set(p.x + p.size * 0.1, 0.2, p.z + p.size * 0.09);
+        marker.rotation.set(-Math.PI / 2, 0, 0);
+        marker.scale.set(p.size * 0.7, p.size * 0.61, 1);
+        marker.updateMatrix();
+        shade.setMatrixAt(shade.count++, marker.matrix);
+      }
+    });
+    mesh.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
+  };
+}
+
 export function drinkToppings(THREE, body, scene, R, rim) {
   let straw, pearls, cubes;
   const marker = new THREE.Object3D();
-  function batch(round) {
-    const geometry = round ? new THREE.SphereGeometry(1, 12, 8) : new THREE.IcosahedronGeometry(1, 0);
-    const material = new THREE.MeshPhysicalMaterial({
-      color: round ? 0xfff7dc : 0xcce7f4,
-      roughness: 0.18,
-      clearcoat: 0.75,
-      opacity: round ? 0.84 : 0.64,
-      transparent: true,
-      depthWrite: false,
-    });
-    const mesh = new THREE.InstancedMesh(geometry, material, round ? 11 : 5);
+  function batch() {
+    const mesh = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(1, 12, 8),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xfff7dc,
+        roughness: 0.18,
+        clearcoat: 0.75,
+        opacity: 0.84,
+        transparent: true,
+        depthWrite: false,
+      }),
+      11
+    );
     mesh.frustumCulled = false;
     scene.add(mesh);
     return mesh;
@@ -119,14 +211,15 @@ export function drinkToppings(THREE, body, scene, R, rim) {
     body.add(tube);
     return tube;
   }
-  return function place(recipe, level, axis, point, e1, e2, normal) {
+  return function place(recipe, level, axis, point, e1, e2, normal, released = 0) {
     if (recipe.pearls) straw ??= makeStraw();
     if (straw) straw.visible = !!recipe.pearls;
     if (pearls) pearls.visible = false;
     if (cubes) cubes.visible = false;
     if (!recipe.cold || level <= 0.01 || axis.y <= 0.6) return;
-    const pieces = recipe.pearls ? (pearls ??= batch(true)) : (cubes ??= batch(false));
-    pieces.visible = true;
+    const pieces = recipe.pearls ? (pearls ??= batch()) : (cubes ??= frozenBatch(THREE, scene));
+    if (!recipe.pearls) pieces.count = CUBE_SIDES.length - released;
+    pieces.visible = pieces.count > 0;
     // The surface follows the slosh normal. Keep the pieces within the
     // shrinking, low side of the pool as the cup tips.
     const size = R * (recipe.pearls ? 0.085 : 0.21) * Math.min(1, (level - 0.01) * 9, (axis.y - 0.6) * 4);
@@ -141,7 +234,10 @@ export function drinkToppings(THREE, body, scene, R, rim) {
         .addScaledVector(normal, -size * 0.11);
       marker.rotation.set(0.1 * i, angle, i * 0.78);
       marker.scale.setScalar(size * (1 + 0.11 * Math.sin(i * 5)));
-      if (!recipe.pearls) marker.scale.y *= 0.8;
+      if (!recipe.pearls) {
+        marker.scale.setScalar(CUBE_SIDES[i] * R * Math.min(1, (axis.y - 0.6) * 4));
+        marker.rotation.x = 0.2 + 0.09 * i;
+      }
       marker.updateMatrix();
       pieces.setMatrixAt(i, marker.matrix);
     }

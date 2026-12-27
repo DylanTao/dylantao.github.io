@@ -6,6 +6,8 @@ Sirui wants the project pages and posts to share the left chapter list and the s
 
 For the desk, the mouth of the shark belongs on the base. Its eyes and nostrils need to read from the front. Blue fades into a pale belly. A wet gap between paper slips stays wet while the paper absorbs the drink. Matcha, coffee, chai and fruit tea have different surfaces. Boba needs a straw. The little dot can dance in more ways, with sound that stays quiet until a meaningful action.
 
+Would you drink the matcha? Look for the milk in its green, including in the printed looks. Follow an ice cube from the mug to the paper and watch the drink thin out around it over a few minutes. A little dog can come off the page onto the desk, get wet in the spill and shake it off.
+
 Look through a spill. Can you still see the edge of the card through thin coffee? Does the reflection bend as the liquid runs over it? Compare how fast different drinks leave the lip, bead on the desk and seep into the fibres. Change the look while the puddle is there. The same pool and damp footprint should belong to the new material and light.
 
 For La Jolla, check whether a building is still recognizable when the reader zooms in, whether sand looks like grains when the swimmer gets close and whether the plants and animals belong there. Follow the character of each look into movement, music, lettering and controls. Compare experiments off the public path first. Finish work that can be checked and leave expensive trials for later when the gain is uncertain.
