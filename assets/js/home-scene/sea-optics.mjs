@@ -287,6 +287,18 @@ float seaCaustics(vec2 p, float time, float path, float footprint) {
 
 // GLSL for the sea's fragment stage. Needs surfaceNoise (stoneNoise, grainNoise), oceanFieldGLSL
 // (oceanTurn) and oceanRipplesGLSL (oceanWindLocal) before it.
+// The same bands and metre scale continue through the waterline.
+export const sandDetailGLSL = `
+vec3 sandDetail(vec3 p, float footprint) {
+  float patches = seaNoise(p.xz * .21) * .7 + seaNoise(p.xz * .53 + 17.) * .3;
+  // Detail a pixel cannot resolve is not computed: the grain past a 12 cm footprint, the ripples past 5 cm.
+  float grain = footprint < .12 ? seaNoise(p.xz * 6.3) : .5;
+  // Wave ripples run along the shore, about 9 cm apart, bending with the sand; filtered with distance.
+  float ripple = footprint < .05 ? sin(p.z * 69.8 + patches * 9. + grain * 1.5) * exp(-.5 * pow(footprint * 69.8, 2.)) : 0.;
+  return vec3(patches, grain, ripple);
+}
+`;
+
 export function seaOpticsGLSL(iops = seawaterIOPs()) {
   return `
 uniform sampler2D seabedMap;
@@ -324,15 +336,13 @@ vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 lig
   return .5 * rrs / (1. - 1.5 * rrs);
 }
 ${seaCausticsGLSL}
+${sandDetailGLSL}
 // The seabed's albedo (irradiance reflectance) at a world point: rippled sand, rock with algae, coralline
 // crust and surfgrass in the shallows, and patchy reef with kelp where the seabed continues past the
 // authored coast (reach: metres from it).
 vec3 seabedAlbedo(vec3 p, float rock, float depth, float reach, float footprint, float rippleContrast) {
-  float patches = seaNoise(p.xz * .21) * .7 + seaNoise(p.xz * .53 + 17.) * .3;
-  // Detail a pixel cannot resolve is not computed: the grain past a 12 cm footprint, the ripples past 5 cm.
-  float grain = footprint < .12 ? seaNoise(p.xz * 6.3) : .5;
-  // Wave ripples run along the shore, about 9 cm apart, bending with the sand; filtered with distance.
-  float ripple = footprint < .05 ? sin(p.z * 69.8 + patches * 9. + grain * 1.5) * exp(-.5 * pow(footprint * 69.8, 2.)) : 0.;
+  vec3 detail = sandDetail(p, footprint);
+  float patches = detail.x, grain = detail.y, ripple = detail.z;
   vec3 sand = vec3(.62, .57, .47) * (.84 + .18 * patches + .05 * grain) * (1. + .08 * ripple * rippleContrast);
   // Reef offshore: rock in patches with sand channels between, kelp on the deeper rock.
   float reef = reach > 2. ? smoothstep(.58, .74, .72 * seaNoise(p.xz * .13 + 83.) + .28 * patches) * smoothstep(2., 8., reach) : 0.;

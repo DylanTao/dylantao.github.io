@@ -23,8 +23,19 @@ export function stepFlight(
     bounds = field.bounds;
   let moved = 0,
     blocked = false;
+  // The wave clock is fixed for this stepFlight call. The accepted end of a
+  // sweep is usually the next tick's start, but a wall may slide us sideways.
+  let sampleX, sampleZ, column;
+  function sample(x, z) {
+    if (x !== sampleX || z !== sampleZ) {
+      sampleX = x;
+      sampleZ = z;
+      column = waterAt(x, z);
+    }
+    return column;
+  }
   for (let i = 0; i < steps; i++) {
-    const water = waterAt(state.x, state.z),
+    const water = sample(state.x, state.z),
       submergence = water ? Math.max(0, water.y - state.foot) : 0;
     let acceleration = -FLIGHT.gravity;
     if (submergence > 0) {
@@ -50,7 +61,7 @@ export function stepFlight(
         bounds &&
         (x - BODY.radius < bounds.min[0] || x + BODY.radius > bounds.max[0] || z - BODY.radius < bounds.min[2] || z + BODY.radius > bounds.max[2]);
       if (swim || outside) {
-        const ahead = stepX || stepZ ? insideDiveArea(x, z) && waterAt(x, z) : water;
+        const ahead = stepX || stepZ ? insideDiveArea(x, z) && sample(x, z) : water;
         let bed = water.floor;
         if (diveWater(ahead) && ahead.floor <= state.foot + 0.065) {
           bed = Math.max(bed, ahead.floor);
@@ -87,7 +98,7 @@ export function stepFlight(
     state.vy = result.grounded || result.ceiling || touchesBed ? 0 : state.vy + acceleration * tick;
     moved += result.moved;
     blocked ||= result.blocked;
-    const nextWater = waterAt(state.x, state.z),
+    const nextWater = sample(state.x, state.z),
       wet = Boolean(nextWater && state.foot < nextWater.y);
     if (wet && !state.wet && beforeVelocity < -0.7 && beforeFoot >= nextWater.y - 0.02) {
       impact({ x: state.x, z: state.z, y: nextWater.y, speed: -beforeVelocity, radius: BODY.radius, water: nextWater });

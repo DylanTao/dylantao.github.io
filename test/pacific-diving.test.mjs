@@ -6,7 +6,7 @@ import { WATER_IOR } from "../assets/js/home-scene/ocean-spectrum.mjs";
 import { createWalkField } from "../assets/js/home-scene/colliders.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
 import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, insideDiveArea } from "../assets/js/home-scene/pacific-diving.mjs";
-import { continuousDiveBed, createPacificUnderwater, createCrossing } from "../assets/js/home-scene/pacific-underwater.mjs";
+import { settlingSpeed, continuousDiveBed, createPacificUnderwater, createCrossing } from "../assets/js/home-scene/pacific-underwater.mjs";
 
 const position = {
   x: 0,
@@ -20,6 +20,34 @@ const water = { id: "pacific", y: -7.35, floor: -11.4 };
 const dt = 1 / 60;
 const field = () => createWalkField({ min: [-3, -13, -30], max: [3, 0, -22] });
 const depth = (eyes) => water.y - eyes.foot - DIVE.eyeHeight;
+
+test("one column per distinct swim step, refreshed after a slide or a change of wave time", () => {
+  const capsule = { ...position };
+  const samples = [];
+  const swim = { mode: "dive", depth: DIVE.initialDepth };
+  const waterAt = (x, z) => {
+    samples.push([x, z]);
+    return x < 0 ? null : water;
+  };
+  const still = field();
+  stepFlight(capsule, still, { dt: 0.1, swim, waterAt });
+  assert.equal(samples.length, 1);
+  samples.length = 0;
+  stepFlight(capsule, still, { dt, dx: 0.04, swim, waterAt });
+  assert.deepEqual(samples, [
+    [0, -25],
+    [0.02, -25],
+    [0.04, -25],
+  ]);
+  const wall = { sweepBody: (s) => ({ ...s, x: -0.01, moved: 0.05, blocked: true }) };
+  stepFlight(capsule, wall, { dt: 1 / 120, dx: 0.02, swim, waterAt });
+  assert.deepEqual(samples.slice(-3), [
+    [0.04, -25],
+    [0.06, -25],
+    [-0.01, -25],
+  ]);
+  assert.equal(capsule.wet, false);
+});
 
 test("only the measured connected Pacific makes Dive available", () => {
   assert.equal(canDive(water, position.foot, position.x, position.z), true);
@@ -255,4 +283,13 @@ test("one waterline pass follows the crossing, clears on exit and stays out of o
   assert.ok(!film.visible);
   crossing.dispose();
   assert.equal(root.children.length, 0);
+});
+
+test("larger suspended grains settle faster in the same still water", () => {
+  const fine = settlingSpeed(0.00013),
+    coarse = settlingSpeed(0.00044);
+  assert.equal(settlingSpeed(0), 0);
+  assert.ok(fine > 0.009 && fine < 0.014);
+  assert.ok(coarse > 0.05 && coarse < 0.07);
+  assert.ok(fine < settlingSpeed(0.00025) && settlingSpeed(0.00025) < coarse);
 });

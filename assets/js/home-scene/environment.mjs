@@ -628,7 +628,16 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       sunDirection: seaLight.seaSunDirection.value,
       season: 0.5 + 0.5 * Math.cos(((month - 10) * Math.PI) / 6),
     });
-    crossing.update(column, time.value, camera, daylightNow?.daylight ?? 0.8, seaLight.seaSunDirection.value.y, style);
+    crossing.update(
+      column,
+      time.value,
+      camera,
+      daylightNow?.daylight ?? 0.8,
+      seaLight.seaSunDirection.value.y,
+      style,
+      seaLight.seaSunDirection.value,
+      underwater.color
+    );
     camera.userData.pacificSubmerged = below;
     // Signed depth at the displaced surface, including the approach from air.
     camera.userData.pacificDepth = column?.depth ?? null;

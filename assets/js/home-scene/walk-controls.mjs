@@ -433,6 +433,7 @@ export function createWalkControls({
     tapWalk = null,
     swim = null,
     tuck = 0,
+    folding = false,
     diveHintShown = false;
   const touches = new Map();
   const listeners = [];
@@ -727,6 +728,7 @@ export function createWalkControls({
     } else {
       if (!diveAvailable()) return false;
       swim = { mode: "dive", depth: DIVE.initialDepth };
+      folding = true;
       hint("Move and look to swim · Surface to rise", 4500);
     }
     clearTapWalk();
@@ -1055,7 +1057,11 @@ export function createWalkControls({
       syncDiveControl();
     }
     // The eyes follow the feet over steps.
+    const previousTuck = tuck;
     tuck = swim || tuck > 0.001 ? diveTuck(waterAt(state.x, state.z), state.foot, swim, tuck, dt) : 0;
+    // Reduced motion snaps the eyes to the current pose. Keep taking steps
+    // until the pose itself has settled, including the last part of surfacing.
+    if (dt > 0) folding = Math.abs(tuck - previousTuck) > 0.001 * dt;
     const eyeTarget = state.foot + WALK.eyeHeight - tuck;
     if (
       supportedByLift ||
@@ -1373,9 +1379,10 @@ export function createWalkControls({
     // Whether the render loop must keep drawing for walking.
     get busy() {
       if (!active) return false;
-      const eyeTarget = state.foot + WALK.eyeHeight;
+      const eyeTarget = state.foot + WALK.eyeHeight - tuck;
       return Boolean(
         tapWalk ||
+        folding ||
         swim?.mode === "surface" ||
         keys.size ||
         sticks.active ||

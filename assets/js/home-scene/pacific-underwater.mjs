@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { DIVE } from "./pacific-diving.mjs";
-import { SEA_LEVEL, causticUniforms, seaCausticsGLSL } from "./sea-optics.mjs";
+import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
 import { coastWindGLSL, windGLSLFloat } from "./wind-field.mjs";
 import { bindOceanWind, oceanFieldGLSL, OCEAN_WIND, WATER_IOR } from "./ocean-spectrum.mjs";
 export { createCrossing } from "./undersea/crossing.mjs";
@@ -434,6 +434,7 @@ function bedMaterial(light) {
   });
   mat.onBeforeCompile = (shader) => {
     bindReefLight(shader, light);
+    shader.fragmentShader = shader.fragmentShader.replace(reefLightGLSL, reefLightGLSL + sandDetailGLSL);
     shader.vertexShader = "varying vec3 diveWorld;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
@@ -444,9 +445,17 @@ function bedMaterial(light) {
       `
       vec2 r=diveWorld.xz;
       float focus=reefFocus();
-      vec2 grainCell=floor(r*62.);
-      float sandGrain=fract(sin(dot(grainCell,vec2(54.51,70.23)))*43758.5453);
-      float fine=(1.-smoothstep(.013,.033,length(fwidth(r))))*(sandGrain-.5);
+      float footprint=max(length(dFdx(r)),length(dFdy(r)));
+      vec3 sediment=sandDetail(diveWorld,footprint);
+      // The little clusters of grains vanish before a pixel spans them.
+      // Rotate the close texture away from the plan grid of the bed survey.
+      float grit=0.;
+      if(footprint<.007) {
+        vec2 spot=mat2(.8,.6,-.6,.8)*r*295.+sediment.yz;
+        grit=(seaNoise(spot)-.5)*(1.-smoothstep(.001,.007,footprint));
+      }
+      float sandy=smoothstep(.07,.24,diffuseColor.r);
+      float fine=(sediment.x-.5)*.77+(sediment.y-.5)*.22+sandy*(.38*sediment.z+grit*.6);
       float depth=max(0.,${SEA_LEVEL}-diveWorld.y);
       float shadow=.62+.38*smoothstep(-.18,.65,sin(r.x*.47+r.y*.68)*cos(r.y*.24-r.x*.78));
       outgoingLight=outgoingLight*(vec3(.36,.63,.58)*(shadow+.15))+diffuseColor.rgb*vec3(.07,.175,.16);
@@ -591,17 +600,28 @@ function makeShafts(anchors, light, time, compact) {
   return new THREE.Mesh(data.geometry(), material);
 }
 
+// Ferguson & Church (2004), eq. 4. Diameter in metres, natural sand
+// coefficients and a representative submerged density ratio. This models
+// the settling of individual suspended grains, not bed erosion.
+export function settlingSpeed(diameter) {
+  const gravity = 1.6 * 9.81;
+  return (gravity * diameter ** 2) / (18 * 1.05e-6 + Math.sqrt(0.75 * gravity * diameter ** 3));
+}
+
 function makeDrift(time, compact) {
   const count = compact ? 64 : 136,
     random = rng(11992),
-    positions = new Float32Array(count * 3),
+    near = compact ? 72 : 180,
+    positions = new Float32Array((count + near) * 3),
+    settling = new Float32Array(count + near),
     geometry = new THREE.BufferGeometry(),
     material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { diveTime: time, diveSurface: { value: SEA_LEVEL } },
+      uniforms: { diveTime: time, diveSurface: { value: SEA_LEVEL }, bedLevel: { value: SEA_LEVEL } },
       vertexShader: `
-        uniform float diveTime,diveSurface;
+        uniform float diveTime,diveSurface,bedLevel;
+        attribute float settling;
         varying float fleck;
         void main(){
           vec3 world=position+vec3(sin(diveTime*.17+position.z*.8),sin(diveTime*.12+position.x*.21)*.3,cos(diveTime*.13+position.x*.71))*.17;
@@ -610,8 +630,21 @@ function makeDrift(time, compact) {
           vec4 view=viewMatrix*vec4(p,1.);
           float d=length(offset);
           fleck=(1.-smoothstep(3.2,5.6,d))*smoothstep(.45,1.05,d)*smoothstep(.06,.35,diveSurface-p.y);
+          // Short gusts lift fine material into the lowest 20 cm. Integrate
+          // vertical fall analytically between pulses, with a near-bed surge.
+          if(settling>0.) {
+            float age=mod(diveTime+position.y,6.);
+            float fall=settling*age;
+            float height=.20*(1.-exp(-age*6.))-fall;
+            vec2 along=mod(position.xz-cameraPosition.xz+2.,4.)-2.;
+            float surge=sin(diveTime*1.0472+.45*position.z)*.13;
+            vec3 sandPos=vec3(cameraPosition.x+along.x+.28*surge,bedLevel+max(0.,height),cameraPosition.z+along.y+surge);
+            view=viewMatrix*vec4(sandPos,1.);
+            fleck=(1.-smoothstep(.7,1.76,length(along)))*smoothstep(.01,.046,height)
+              *(1.-smoothstep(5.,6.,age))*(1.-smoothstep(1.4,2.8,cameraPosition.y-bedLevel));
+          }
           gl_Position=projectionMatrix*view;
-          gl_PointSize=clamp(4./max(1.,-view.z),1.,3.);
+          gl_PointSize=settling>0.?clamp(.88/max(.45,-view.z),1.,1.9):clamp(4./max(1.,-view.z),1.,3.);
         }
       `,
       fragmentShader: `
@@ -624,6 +657,13 @@ function makeDrift(time, compact) {
     positions[i * 3 + 1] = mix(-3.1, 2.9, random());
     positions[i * 3 + 2] = mix(-5.6, 5.6, random());
   }
+  for (let i = count; i < count + near; i++) {
+    positions[i * 3] = 4 * random();
+    positions[i * 3 + 1] = 6 * random();
+    positions[i * 3 + 2] = 4 * random();
+    settling[i] = settlingSpeed(mix(0.00013, 0.00044, random()));
+  }
+  geometry.setAttribute("settling", new THREE.BufferAttribute(settling, 1));
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   return new THREE.Points(geometry, material);
 }
@@ -774,6 +814,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
         lastClock = seconds;
       }
       drift.material.uniforms.diveSurface.value = surface;
+      drift.material.uniforms.bedLevel.value = floor ?? surface;
       visibility = mix(7.5, 11.8, season) * mix(0.78, 1, daylight);
       // The red end of the spectrum fades fastest. Keep the background and
       // the last visible metre of fog at precisely the same radiance.
