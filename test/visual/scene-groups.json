@@ -1,5 +1,5 @@
 {
-  "head": "2d452bb0bd239dbe4a7500d4fc71fd095bed3664",
+  "head": "5bb3255617c696634f724f906aa77515ab6a33ec",
   "manifestOrder": [
     "companion.spec.js",
     "duh.spec.js",
@@ -254,6 +254,18 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal temporal: moving geometry history improves edges and rejects disocclusion"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh: crossing a full-height control keeps the button and its caption in front on every frame"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh: an invitation to the stage is a trip, with a slide in reduced motion"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh: seven page looks keep distinct bodies, and leave no motion marks in reduced motion"
       }
     ],
     "scene-core-2": [
@@ -380,6 +392,26 @@
       {
         "file": "desk-scene.spec.js",
         "title": "home desk: on a touch screen the first tap shows the record and the second plays it"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: a partial pour and a top-up keep the remaining pearls in the same cup"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: ice melts and Duh returns only the liquid picked up in reduced motion"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: throwing the page Duh moves ice, wets the shell and returns the same companion"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: remeasuring a lifted mug keeps one animation loop and pausing cancels it"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal loading: returning to 2D during the index request holds all models until re-entry"
       }
     ],
     "scene-exploration": [
@@ -410,6 +442,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: full screen fills the screen, keeps its controls and returns to the page"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a room shortcut supersedes a Walk still loading"
       },
       {
         "file": "desk-scene.spec.js",
@@ -486,6 +522,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: desktop orbit sweeps stay proportional and cross the old vertical limits"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: the page and a settled drawing share one fade, including a reversed choice"
       }
     ],
     "scene-rooms": [
@@ -637,7 +677,7 @@
       },
       {
         "file": "footer-coast.spec.js",
-        "title": "La Jolla guide: names select actual landmarks without moving the view"
+        "title": "La Jolla guide: selecting a landmark moves closer and keeps the chosen orbit"
       },
       {
         "file": "footer-coast.spec.js",
@@ -786,6 +826,10 @@
       {
         "file": "footer-coast.spec.js",
         "title": "coastal sky: a completed atmosphere relights the reflected sea in the same clock step"
+      },
+      {
+        "file": "footer-coast.spec.js",
+        "title": "the coast changes plates in place and returns to the original lighting"
       }
     ]
   }

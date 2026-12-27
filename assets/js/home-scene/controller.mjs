@@ -3032,7 +3032,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       const next = Math.abs(zoomPush) > 0.32 ? (factor > 1 ? outerView() : innerView(event)) : null;
       if (next) {
         zoomPush = 0;
-        setRoom(next);
+        visitRoom(next);
       }
     }
     requestFrame();
@@ -3233,6 +3233,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     setRoom("study");
   }
 
+  // Only an explicit room choice moves the next Walk. Let setRoom end any
+  // active walk first, then cancel a pending one even if its module is in flight.
+  function visitRoom(id, destination = id, options) {
+    setRoom(id, true, options);
+    walkMode?.chooseDestination(destination === "overview" ? null : destination);
+  }
   function setRoom(id, manual = true, { detailRequested = false } = {}) {
     if (!config) return;
     if (freeLook?.thermalView) leaveThermalView();
@@ -3657,8 +3663,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if (timing) timing.early = early;
         if (early) {
           if (timing) timing.selected = performance.now() - startupStart;
-          setRoom("overview", true, { detailRequested: true });
-          walkMode?.chooseDestination(null);
+          visitRoom("overview", null, { detailRequested: true });
         }
         setRoomFinishing(Boolean(finishing), finishing ? (early ? "Whole home · Loading details…" : `Opening ${b.textContent.trim()}…`) : "");
         if (finishing) {
@@ -3683,8 +3688,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         }
         if (timing) timing.selected = performance.now() - startupStart;
         const place = config.walk?.places?.[destination];
-        setRoom(place?.room || (destination === "entrance" ? "outside" : destination));
-        walkMode?.chooseDestination(destination === "overview" ? null : destination);
+        visitRoom(place?.room || (destination === "entrance" ? "outside" : destination), destination);
         if (place || destination === "entrance") frameStandingView(destination);
         requestFrame();
       }
@@ -3722,7 +3726,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         requestFrame();
       }
       if (b.dataset.worldRoom) {
-        setRoom(b.dataset.worldRoom);
+        visitRoom(b.dataset.worldRoom);
         if (fullscreen.mode) {
           const menu = b.closest("details");
           if (menu) menu.open = false;
@@ -3742,8 +3746,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           explore.now();
           followClock = true;
           updateRoutine(true);
+          walkMode?.chooseDestination(null);
         } else {
-          setRoom("outside");
+          visitRoom("outside");
         }
       }
       if (b.hasAttribute("data-world-pause")) {
@@ -3784,8 +3789,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         explore.setActivity(id, id === "workout" ? config.activities[id].minute : routine.minute);
         followClock = false;
         updateRoutine(true);
-        setRoom("gym");
-        walkMode?.chooseDestination("gym");
+        visitRoom("gym");
         ui.querySelector("[data-world-places]").open = false;
         renderer.domElement.focus({ preventScroll: true });
       });
@@ -3931,7 +3935,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         const room = !pointer.object && currentRoom === "overview" ? roomAt(e) : null;
         if (room) {
           showHint(null);
-          setRoom(room);
+          visitRoom(room);
         } else if (pointer.object?.userData.action?.type === "training-screen") selectWalkObject(e);
         else activate(pointer.object);
       } else if (pointer.moved > 70 && pointer.object?.userData.action.type === "record") dropRecord(pointer.object.userData.action.index);
@@ -3986,7 +3990,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
       if (currentRoom === "overview" && /^[1-9]$/.test(e.key) && config.rooms[Number(e.key) - 1]) {
         e.preventDefault();
-        setRoom(config.rooms[Number(e.key) - 1].id);
+        visitRoom(config.rooms[Number(e.key) - 1].id);
         return;
       }
       // Arrow keys turn in exact steps (three left and three right return to the same view); they

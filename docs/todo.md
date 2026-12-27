@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                           | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked Cosmic cel, cameras, reflection and refraction (L3, A7, E1). | December 27 | December 27    |
+| Who   | Machine    | Working on                                                     | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Fixed a delayed Walk and checked all ten room starts (W1, W2). | December 27 | December 27    |
 
 ## Decided without him (December 11)
 
@@ -167,6 +167,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 - `controller.mjs`: `loadWalkDetail()` fetches eleven `detail-*.glb` files plus the bedding in one `Promise.all` and never calls `compilePrograms`, unlike `loadDestinationDetail`; `loadSceneDetail()` adds each root at once; `colliders.mjs` `addRoots()` copies mesh data on the main thread.
 - Feedback that already exists: the `[data-world-progress]` bar and `[data-world-status]`, `showHint(text, ms)`, `compilePrograms` (`program-warmup.mjs`).
 - The brief given to the worker: a small pill at the bottom of the view with one plain line and a thin progress line fed by real work, started one frame before the heavy work and animated only with `transform` and `opacity` so it keeps moving through a stall; nothing shown when entry takes under about 150 ms; programs compiled asynchronously and work split across frames; walk detail warmed while idle.
+
+**December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. Follow up on the speckled ceiling at the narrow study eye.
 
 ### W2. Speed
 
@@ -522,6 +524,8 @@ Builders running, each with a written brief under `C:/dev/site-takeover-worktree
 The hero flow after its merge, for whoever improves it next (the builder named most of these itself): the album card truncates "Inspired by Yellow Submarine" earlier than before because the cover grew, so give the source its own full line; at 390 px the mug stands over the end of the "Research question" slip; the companion crowds the card at 1440; at 160 ms into the close the portrait already shows over the turntable; the old record is not faded when another is chosen while one plays (it needs a gain ramp in the sound module); the mug click area is four numbers in `assets/js/home-desk/desk.mjs` (`HIT`) and should be tied to the mug form; the dried ring of a spill is not kept after the desk closes. Needs his eye and ear: whether the lean feels calm, the mug set down and lifted away, and that a first click plays in Safari on a phone.
 
 The panel after its merge: in the 3D card at 1440 the Full screen button wraps to a line of its own when the worst case of buttons shows (the menu brief moves it onto the status line); the Style header repeats the chosen name beside the selected tile.
+
+**December 27, PC.** The scene test inventory had drifted again. Added eleven missing cases for the mug, Duh, loading, looks and coast, removed an obsolete landmark title and registered the new Walk check. The live Playwright lists now agree with the groups at all four widths, 199 cases each with no omissions, extras or duplicates. This checks registration only.
 
 A finding about the checks, the same morning: every 3D shard of the "Visual checkpoints" workflow had been stopping at its first step since November 22, because a homepage test added on November 21 was never put in a shard and the gym screen test was renamed on December 6 (`test/visual/scene-groups.json`). So the 3D checks have not really run on GitHub for two weeks. The list is fixed (`50d6a67a5`); the run after that push is the first real one, and whatever it reports is two weeks of drift to sort through, not one change. When a test in `test/visual/` is added or renamed, run `node bin/run_visual_scene_group.cjs scene-gym --project all --verify-only` before pushing.
 

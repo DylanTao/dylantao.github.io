@@ -338,6 +338,24 @@ function roomOffStair(config, x, z, foot, previous) {
   return current - nearest < 0.4 && previous && previous !== "outside" && current < Infinity ? previous : best;
 }
 
+// A collision-free point can still belong to the next room. The study and
+// library share a floor, and snapping to a clear spot can cross their boundary.
+export function findWalkStart(config, field, plan) {
+  const stand = (x, z, reach) => {
+    const floor = plan.searchFrom !== undefined ? field.floorBelow(x, z, plan.searchFrom) : plan.floor;
+    if (!Number.isFinite(floor)) return null;
+    const hit = field.findStand(x, z, floor, { reach });
+    if (hit && plan.room && roomAt(config, hit.x, hit.z, hit.foot) !== plan.room) return null;
+    return hit;
+  };
+  for (const [x, z] of plan.candidates) {
+    const hit = stand(x, z, 0.45);
+    if (hit) return hit;
+  }
+  const [x, z] = plan.look ? [plan.look[0], plan.look[2]] : plan.candidates[0];
+  return stand(x, z, 3.5);
+}
+
 // Shared with delivered-geometry journey checks. The near beach belongs to a cliff fall's
 // collision field too; stopping at the old house rectangle cuts the walk off halfway down it.
 export function walkFieldBounds(config, roots = []) {
@@ -621,20 +639,7 @@ export function createWalkControls({
 
   function place(next) {
     const field = builder?.ready ? builder.field : null;
-    let found = null;
-    if (field) {
-      for (const [x, z] of next.candidates) {
-        const floor = next.searchFrom !== undefined ? field.floorBelow(x, z, next.searchFrom) : next.floor;
-        if (!Number.isFinite(floor)) continue;
-        found = field.findStand(x, z, floor, { reach: 0.45 });
-        if (found) break;
-      }
-      if (!found) {
-        const [x, z] = next.look ? [next.look[0], next.look[2]] : next.candidates[0];
-        const floor = next.searchFrom !== undefined ? field.floorBelow(x, z, next.searchFrom) : next.floor;
-        if (Number.isFinite(floor)) found = field.findStand(x, z, floor, { reach: 3.5 });
-      }
-    }
+    let found = field ? findWalkStart(getConfig(), field, next) : null;
     // Deliberately selected rooms never start inside an unverified surface.
     if (!found && next.strict && field) return false;
     provisional = !found;

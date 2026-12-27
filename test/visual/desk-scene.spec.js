@@ -3600,6 +3600,105 @@ test("coastal home: a public desktop turn continues looking safely after either 
   expect(errors).toEqual([]);
 });
 
+test("coastal home: a room shortcut supersedes a Walk still loading", async ({ page, hasTouch }, testInfo) => {
+  test.setTimeout(240000);
+  const errors = collectRuntimeErrors(page);
+  const { scene, canvas, ui } = await openHome(page, { nativeStartup: true, lab: false, time: "2026-10-23T14:45:00-07:00" });
+  let release,
+    held = false;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route(/\/walk-controls\.mjs(?:\?|$)/, async (route) => {
+    held = true;
+    await gate;
+    await route.continue();
+  });
+  const places = ui.locator("[data-world-places]"),
+    walk = page.locator("[data-world-walk]");
+  const overview = async () => {
+    if (!(await places.evaluate((el) => el.open))) await places.locator("summary").click();
+    await places.locator('[data-world-destination="overview"]').click();
+    await expect(scene).toHaveAttribute("data-room", "overview", { timeout: 60000 });
+    await expect(ui.locator("[data-world-status]")).not.toHaveText(/Opening Whole home|Loading details/);
+    if (await places.evaluate((el) => el.open)) await places.locator("summary").click();
+    await canvas.focus();
+  };
+  const first = homeManifest().rooms[0].id;
+  try {
+    await overview();
+    await ui.locator("[data-world-fullscreen]").click();
+    await expect(canvas).toBeFocused();
+    await canvas.press("v");
+    await expect.poll(() => held).toBe(true);
+    await expect(walk).toHaveAttribute("aria-busy", "true");
+    const coast = ui.locator("[data-world-view]");
+    await coast.click();
+    await expect(scene).toHaveAttribute("data-room", "outside");
+    await expect(walk).not.toHaveAttribute("aria-busy", "true");
+    expect((await evidence(scene)).walk.destination).toBe("outside");
+    await coast.click();
+    await expect(scene).not.toHaveAttribute("data-room", "outside");
+    expect((await evidence(scene)).walk.destination).toBeNull();
+    // Find a real room under the pointer, since each aspect frames a different slice of the house.
+    await overview();
+    if (hasTouch) await walk.tap();
+    else await walk.click();
+    await expect(walk).toHaveAttribute("aria-busy", "true");
+    const box = await canvas.boundingBox();
+    const hint = scene.locator('.home-world-hint[data-visible="true"]');
+    let selected;
+    for (const [u, v] of [
+      [0.5, 0.5],
+      [0.4, 0.45],
+      [0.6, 0.55],
+      [0.5, 0.6],
+      [0.5, 0.4],
+    ]) {
+      const x = box.x + box.width * u,
+        y = box.y + box.height * v;
+      await page.mouse.move(x, y);
+      const text = (await hint.allTextContents())[0];
+      selected = homeManifest().rooms.find((room) => text === room.label + " · click to visit");
+      if (!selected) continue;
+      if (hasTouch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      break;
+    }
+    expect(selected).toBeTruthy();
+    await expect(scene).toHaveAttribute("data-room", selected.id);
+    await expect(walk).not.toHaveAttribute("aria-busy", "true");
+    expect((await evidence(scene)).walk.destination).toBe(selected.id);
+    await overview();
+    await canvas.press("v");
+    await expect(walk).toHaveAttribute("aria-busy", "true");
+    await canvas.press("1");
+    await expect(scene).toHaveAttribute("data-room", first);
+    await capture(testInfo, "room-before-walk-arrives", await page.screenshot());
+    await expect(walk).not.toHaveAttribute("aria-busy", "true");
+    expect((await evidence(scene)).walk).toMatchObject({ destination: first, pendingEntry: false, active: false });
+  } finally {
+    release();
+  }
+  // Wait for the real controller rather than sampling the placeholder twice.
+  await expect.poll(async () => (await evidence(scene)).walk.position, { timeout: 30000 }).toBeTruthy();
+  await expect(canvas).toBeFocused();
+  await expect(scene).toHaveAttribute("data-room", first);
+  expect((await evidence(scene)).walk).toMatchObject({ destination: first, pendingEntry: false, active: false });
+  await expect(walk).toContainText("Walk here");
+  await canvas.press("v");
+  await expect(walk).toHaveAttribute("aria-pressed", "true", { timeout: 90000 });
+  await expect
+    .poll(async () => (await evidence(scene)).walk, { timeout: 90000 })
+    .toMatchObject({
+      room: first,
+      ready: true,
+      placed: true,
+      provisional: false,
+      active: true,
+    });
+  await capture(testInfo, "fresh-walk-in-selected-room", await page.screenshot());
+  expect(errors).toEqual([]);
+});
+
 test("coastal home: Walk mode walks on the keyboard, stops against the house and returns to orbiting", async ({ page }, testInfo) => {
   if (process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1") test.setTimeout(600000);
   const errors = collectRuntimeErrors(page);
