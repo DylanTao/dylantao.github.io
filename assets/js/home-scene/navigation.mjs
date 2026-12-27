@@ -66,6 +66,33 @@ function joinSharedAisle(from, to) {
   return best?.points;
 }
 
+// The rear aisle crosses the enclosed stair hall. For the resident, use
+// the seaward side of the conversation pit. Each branch runs toward the
+// same stair approach. joinSharedAisle trims it at the first common turn.
+// Leave the companion's authored air paths and older houses untouched.
+function lowerApproach(config, room, start) {
+  const {
+    navigation: nav,
+    terrain: { contacts },
+  } = config;
+  if (!config.retreat || !nav.lowerStairExits?.kitchen || !room?.exitPath) return null;
+  const { kitchen, gym, lounge } = contacts;
+  const landing = nav.lowerStairApproach[0];
+  const path = room.exitPath;
+  if (room.id === "lounge") return [start, ...path, landing];
+  if (room.id === "gym") {
+    // Round the travertine jamb before turning toward the racks.
+    return [start, ...path.slice(0, 2), [4.64, 0, 6.45], gym.egress, lounge.egress, landing];
+  }
+  const throughKitchen = [kitchen.exitPath[0], nav.lowerStairExits.kitchen[0], ...lounge.exitPath.slice(-3, -1), gym.egress, lounge.egress, landing];
+  if (room.id === "kitchen") return [start, ...throughKitchen];
+  const turn = path.findIndex(([x, y, z]) => x === -3.65 && y === 0 && z === 9.05);
+  if (turn < 0) return null;
+  // The study exit stops 20 cm short of the aisle. Ease past the range
+  // between that crossing and the step down into the breakfast nook.
+  return [start, ...path.slice(0, turn + 1), [-3.45, 0, 9.05], [-3.37, 0, 7.78], kitchen.egress, ...throughKitchen];
+}
+
 export function roomRoute(config, from, to, start, { companion = false } = {}) {
   const nav = config.navigation;
   // Air departures can clear fitted shelves and screens without changing a
@@ -103,16 +130,24 @@ export function roomRoute(config, from, to, start, { companion = false } = {}) {
     points = [begin, ...(from.id === "sleep" ? path : [...path].reverse()), end];
     connection = "bedroom-study";
   } else if (upper(exit) === upper(entry) && from?.id !== to.id) {
-    const joined = joinSharedAisle([...points, ...landing(exit)], [end, ...(to.exitPath || [entry]), ...landing(entry)]);
+    const a = !companion && lowerApproach(config, from, begin);
+    const b = !companion && lowerApproach(config, to, end);
+    const joined =
+      (a && b && joinSharedAisle(a, b)) || joinSharedAisle([...points, ...landing(exit)], [end, ...(to.exitPath || [entry]), ...landing(entry)]);
     points = joined || [...points, ...landing(exit), ...landing(entry).reverse(), ...[...(to.exitPath || [entry])].reverse(), end];
     connection = joined ? "shared-aisle" : connection;
   } else if (nav.lowerStairExits && upper(exit) !== upper(entry)) {
     const fromUpper = upper(exit);
     const lower = fromUpper ? to : from;
-    const route = [...(nav.lowerStairExits[lower?.id] || []), ...nav.lowerStairApproach, ...nav.stairs];
+    const approach = !companion && lowerApproach(config, lower, fromUpper ? end : begin);
+    const lowerPath = approach || [
+      fromUpper ? end : begin,
+      ...(lower?.exitPath || [fromUpper ? entry : exit]),
+      ...(nav.lowerStairExits[lower?.id] || []),
+    ];
+    const route = [...lowerPath, ...nav.lowerStairApproach, ...nav.stairs];
     if (fromUpper) points.push(...landing(exit), ...route.reverse());
-    else points.push(...route, ...landing(entry).reverse());
-    points.push(...[...(to.exitPath || [entry])].reverse(), end);
+    else points = [...route, ...landing(entry).reverse(), ...[...(to.exitPath || [entry])].reverse(), end];
   } else {
     points.push(...landing(exit));
     if (upper(exit) !== upper(entry)) {

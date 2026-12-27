@@ -1,3 +1,5 @@
+import { BLOCKING, INSIDE } from "./camera.mjs";
+
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => (x = clamp(x)) * x * (3 - 2 * x);
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -127,6 +129,8 @@ export function createRoomJourney({ route, departure = null, arrival = null }) {
   return {
     duration,
     walkingSeconds: walking.duration,
+    walking,
+    departureSeconds,
     length: route.length + (departure?.length || 0) + (arrival?.length || 0),
     pose(seconds) {
       if (departure && seconds < departureSeconds) return { ...departure.pose(seconds), transfer: "departure", done: false };
@@ -147,5 +151,110 @@ export function createRoomJourney({ route, departure = null, arrival = null }) {
       }
       return { ...walking.pose(seconds - departureSeconds), transfer: null, done: seconds >= duration };
     },
+  };
+}
+
+// The static field deliberately omits sliding doors. Test the centre of
+// the picture against the same live leaf bounds as the guided tours.
+function crossesLeaf(eye, target, box) {
+  let near = 0,
+    far = 1;
+  for (let i = 0; i < 3; i++) {
+    const lo = box.min[i] - 0.08 - eye[i],
+      hi = box.max[i] + 0.08 - eye[i],
+      d = target[i] - eye[i];
+    if (Math.abs(d) < 1e-7) {
+      if (lo > 0 || hi < 0) return false;
+    } else {
+      near = Math.max(near, (d > 0 ? lo : hi) / d);
+      far = Math.min(far, (d > 0 ? hi : lo) / d);
+      if (near > far) return false;
+    }
+  }
+  return true;
+}
+
+// A stationary eye can pan across several metres of walking. Follow the
+// route, not the bob of the head or feet. A cut at a blind corner keeps
+// the camera out of the walls and avoids chasing the person around a bend.
+export function createJourneyCamera(walk, grid, leaves = []) {
+  function target(time) {
+    const [x, y, z] = walk.pose(time).position;
+    return [x, y + 1.02, z];
+  }
+  function visible(eye, at) {
+    const dx = at[0] - eye[0],
+      dz = at[2] - eye[2],
+      depth = Math.hypot(dx, dz);
+    if (depth < 1.52 || depth > 6.15 || Math.abs(eye[1] - at[1]) > 1.6) return false;
+    // Stop short of the walker. The camera must see the face and chest,
+    // including when the feet are behind the edge of the kitchen island.
+    for (const height of [0.47, 0.1]) {
+      const dy = at[1] + height - eye[1],
+        length = Math.hypot(depth, dy);
+      // A bathing pose begins inside the rim of the tub. Cast outwards
+      // only from an occupied target voxel, letting that first surface clear.
+      const from = [at[0], at[1] + height, at[2]];
+      const hit =
+        grid.flagAt(...from) & BLOCKING
+          ? grid.march(from, [-dx / length, -dy / length, -dz / length], length, BLOCKING | INSIDE)
+          : grid.march(eye, [dx / length, dy / length, dz / length], length - 0.17, BLOCKING | INSIDE);
+      if (hit.blocked) return false;
+    }
+    return !leaves.some((box) => crossesLeaf(eye, at, box));
+  }
+  function select(time, at) {
+    const span = Math.min(6.4, walk.duration - time);
+    const future = Array.from({ length: Math.ceil(span / 0.2) }, (_, i) => target(time + Math.min((i + 1) * 0.2, span)));
+    const center = target(time + span * 0.38);
+    let choice = null,
+      best = -Infinity;
+    // Cover both sides of the turn. Only score a new set of eyes on a cut.
+    for (const [ref, radius, height] of [
+      [center, 2.45, 0.56],
+      [center, 3.4, 0.72],
+      [at, 2.1, 0.64],
+      [at, 3.8, 0.4],
+      [at, 4.65, 0.25],
+      [center, 1.9, 0.3],
+    ]) {
+      if (height < 0.4 && choice?.until - time > 2) break;
+      for (let i = 0; i < 24; i++) {
+        const angle = (i * Math.PI) / 12;
+        const eye = [ref[0] + Math.sin(angle) * radius, ref[1] + height, ref[2] + Math.cos(angle) * radius];
+        if (grid.flagAt(...eye) !== 0 || !visible(eye, at)) continue;
+        let score = 0,
+          until = time,
+          closest = Math.hypot(eye[0] - at[0], eye[2] - at[2]);
+        for (const p of future) {
+          if (!visible(eye, p)) break;
+          const distance = Math.hypot(eye[0] - p[0], eye[2] - p[2]);
+          closest = Math.min(closest, distance);
+          score += 1 - 0.16 * Math.abs(distance - 2.65);
+          until += 0.2;
+        }
+        if (score > best) {
+          // Fit the nearest pass once. Keep the lens fixed for the shot.
+          const fov = (2 * Math.atan(1.24 / closest) * 180) / Math.PI;
+          choice = { eye, until, fov: Math.min(70, Math.max(42, fov)) };
+          best = score;
+        }
+      }
+    }
+    return choice;
+  }
+  let current = null,
+    nextCut = 0;
+  return (time, aspect) => {
+    if (!grid?.ready) return null;
+    const at = target(time);
+    const clear = current && grid.flagAt(...current.eye) === 0 && visible(current.eye, at);
+    if (!clear || time >= nextCut) {
+      const view = select(time, at);
+      if (!clear || (view && view.until > current.until + 1.2)) current = view;
+      if (current) nextCut = current.until >= walk.duration - 0.01 ? Infinity : Math.max(time + 1.4, current.until - 0.15);
+    }
+    if (!current) return null;
+    return { target: at, eye: current.eye, fov: aspect < 0.7 ? Math.min(76, current.fov + 10) : current.fov };
   };
 }

@@ -100,7 +100,15 @@ test("level steps hand back the pose at transfers, risers and the kitchen switch
   assert.equal(stride.apply({ ...path.pose(1), transfer: "arrival" }), null);
   assert.equal(stride.apply({ ...path.pose(1), onStairs: true }), null);
   assert.equal(stride.apply(path.pose(0)), null);
-  const short = route.points.findIndex(([x, , z]) => x === -3.65 && z === 13.6);
-  assert.ok(short > 0);
-  assert.equal(stride.apply(path.pose((path.times[short] + path.times[short + 1]) / 2)), null);
+  // Keep exercising the original switchback after shortening the lunch walk.
+  const pivot = {
+    points: [
+      [-3.65, 0, 9.05],
+      [-3.65, 0, 13.6],
+      [-3.45, 0, 13.6],
+      [-3.45, 0, 6.6],
+    ],
+  };
+  const old = timeSupportedRoute(pivot);
+  assert.equal(createRoomStride(scene, legs, pivot, duration).apply(old.pose((old.times[1] + old.times[2]) / 2)), null);
 });

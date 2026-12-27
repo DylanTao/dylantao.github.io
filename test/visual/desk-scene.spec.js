@@ -3441,6 +3441,10 @@ test("coastal home: sleeping privacy drapes retain a usable room view and gather
   await expect(stage).toHaveClass(/is-world-immersive/);
   const fullscreen = await evidence(scene);
   expect(fullscreen.simulation.bedroomCurtains.target).toBe(0);
+  // A visit frames the bed. Only Walk should use the standing spot
+  // beside the curtains, which looks straight into the closed fabric.
+  expect(fullscreen.freeLook).toBeNull();
+  expect(fullscreen.cameraCollision.cameraFlags & 5).toBe(0);
   expect(fullscreen.camera[2]).toBeGreaterThan(3.9);
   await capture(testInfo, "sleep-privacy-fullscreen", await canvas.screenshot());
   await enterClockedRoomWalk(page, view, "sleep");

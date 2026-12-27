@@ -160,6 +160,9 @@ export function collisionBounds(config) {
     max: max.map((v, k) => Math.ceil((v + margin.above[k]) * 10) / 10),
     cell: 0.12,
   };
+  // The stair turns behind the last room. Include the landing and its
+  // back wall so rays from the aisle cannot see through the stairwell.
+  for (const [, , z] of config.navigation?.stairs ?? []) bounds.max[2] = Math.max(bounds.max[2], z + 0.72);
   // The terrace's piers and beach neighbours sit below the inhabited floors.
   // Cover that vertical slice without widening the field to the whole coast.
   const nearBeach = (config.beach?.samples || []).filter((row) => row[0] >= bounds.min[0] && row[0] <= bounds.max[0]);

@@ -57,7 +57,7 @@ import { sessionPose } from "./gym-session.mjs";
 import { sessionState, trainingAt } from "./training.mjs";
 import { resolveWristTargets } from "./grip-targets.mjs";
 import { roomRoute, sampleRoute } from "./navigation.mjs";
-import { roomTransfer, createRoomJourney, verifiedRoomTransfer } from "./room-journey.mjs";
+import { roomTransfer, createRoomJourney, createJourneyCamera, verifiedRoomTransfer } from "./room-journey.mjs";
 import { createPlantedFeet, createRoomStride, WALK_SECONDS_PER_METRE } from "./planted-feet.mjs";
 import { fitSeatToSurface } from "./seat-surface.mjs";
 import { companion, pipProjectUrl } from "../companion/bridge.mjs";
@@ -106,7 +106,7 @@ import {
   sampleShotMove,
   shotTransition,
   wantsHourShot,
-} from "./hour-shots.mjs?v=counter-20261227";
+} from "./hour-shots.mjs?v=journey-20261227";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=lamp-ride-20261225";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
@@ -925,6 +925,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     for (const door of facadeDoors) door.scheduledOpen = open;
   }
   function stepFacadeDoors(delta, moving, walk = null, visitors = null) {
+    let changed = false;
     for (const door of facadeDoors) {
       if (door.closedBounds) continue;
       door.closedBounds = new THREE.Box3().setFromObject(door.object);
@@ -940,9 +941,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // A heavy lift-and-slide panel: about two seconds from closed to stacked, no overshoot.
       else door.offset += (door.target - door.offset) * (1 - Math.exp(-delta * 2.4));
       if (Math.abs(door.target - door.offset) < 0.0005) door.offset = door.target;
-      door.object.position.x = door.restX + door.offset;
+      const x = door.restX + door.offset;
+      if (door.object.position.x !== x) changed = true;
+      door.object.position.x = x;
     }
     doorsPlaced = facadeDoors.length > 0 && Boolean(routine && daylight);
+    return changed;
   }
 
   // One wind for the coast (wind-field.mjs): the scene's active clock drives its gust fronts, the
@@ -2511,7 +2515,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         propFor(routine.prop);
       }
       actorGoal = goal;
-      if (explore.following && followClock) {
+      if (travel?.journey && hourShotWanted() && cameraField?.ready && (!freeLook || freeLook.hourShot)) {
+        shotTicket++;
+        shotMove = null;
+        refreshVisitBlocks();
+        travel.camera = createJourneyCamera(travel.journey.walking, cameraField.grid, visitBlocks);
+      } else if (explore.following && followClock) {
         setRoom(room.id, false);
         // In full screen the clock's camera is the hour's shot.
         if (fullscreen.mode) showHourShot();
@@ -2939,6 +2948,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (visit) return stopVisit({ keepView: true });
     if (!config || walkMode?.active || animalFocus || ["outside", "overview"].includes(currentRoom)) return false;
     if (!cameraField?.ready || cameraField.grid.flagAt(camera.position.x, camera.position.y, camera.position.z) & (BLOCKING | INSIDE)) return false;
+    if (travel?.camera) {
+      explore.explore();
+      followClock = false;
+    }
     const direction = camera.getWorldDirection(new THREE.Vector3());
     freeLook = {
       position: camera.position.clone(),
@@ -3267,6 +3280,16 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     setRoom(id, true, options);
     walkMode?.chooseDestination(destination === "overview" ? null : destination);
   }
+  let bedroomView = null;
+  function frameBedroom(wide, portrait) {
+    const view = portrait ? roomArrival("sleep", routine?.room, true) : wide;
+    bedroomView = { wide, view, portrait };
+    desiredTarget.fromArray(view.target);
+    yaw = view.yaw;
+    pitch = view.pitch;
+    desiredRadius = view.radius;
+    desiredFov = view.fov;
+  }
   function setRoom(id, manual = true, { detailRequested = false } = {}) {
     if (!config) return;
     if (freeLook?.thermalView) leaveThermalView();
@@ -3276,6 +3299,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     freeLook = null;
     labFreeCamera = false;
     stationLook = id === "gym";
+    bedroomView = null;
     breakfastZ = null;
     inertia.stop();
     if (manual) {
@@ -3318,7 +3342,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // An activity's own view frames him where the room's would not (a cardio station, the coffee walk,
       // a whiskey by the library fire): in its room, or in the one it names.
       const view = activityView(id) ?? roomArrival(id, routine?.room);
-      if (view) {
+      if (id === "sleep") {
+        frameBedroom(view ?? { ...room.camera, target: room.target }, Boolean(fullscreen.mode && aspect < 1));
+      } else if (view) {
         desiredTarget.fromArray(view.target);
         yaw = view.yaw;
         pitch = view.pitch;
@@ -3735,7 +3761,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if (timing) timing.selected = performance.now() - startupStart;
         const place = config.walk?.places?.[destination];
         visitRoom(place?.room || (destination === "entrance" ? "outside" : destination), destination);
-        if (place || destination === "entrance") frameStandingView(destination);
+        // The bedroom's safe walking position faces the closed curtains.
+        // Keep the bed in view until the visitor actually starts Walk.
+        if ((place && destination !== "sleep") || destination === "entrance") frameStandingView(destination);
         requestFrame();
       }
       if (b.hasAttribute("data-world-recenter")) {
@@ -4149,6 +4177,19 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const size = resolution?.size(rect.width, rect.height) ?? rect;
     renderer.setSize(size.width, size.height, false);
     const nextAspect = rect.width / rect.height;
+    if (bedroomView && !freeLook && !labFreeCamera && !walkMode?.active && !visit && !focused) {
+      const { wide, view, portrait } = bedroomView;
+      const narrow = Boolean(fullscreen.mode && nextAspect < 1);
+      // Preserve a visitor's orbit, pan or zoom through a rotation.
+      if (
+        yaw !== view.yaw ||
+        pitch !== view.pitch ||
+        desiredRadius !== view.radius ||
+        view.target.some((x, i) => desiredTarget.getComponent(i) !== x)
+      )
+        bedroomView = null;
+      else if (portrait !== narrow) frameBedroom(wide, narrow);
+    }
     if (freeLook?.portrait && nextAspect !== aspect) {
       const place = config.walk.places[freeLook.destination];
       // Recompose an untouched arrival when the embed opens or the device turns.
@@ -4160,7 +4201,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     perspective.updateProjectionMatrix();
     // A settled shot remains the origin of a free look after a drag. Only
     // reframe for a new orientation while the visitor still follows the clock.
-    if (freeLook?.hourShot && fullscreen.mode && hourShotWanted()) {
+    if (freeLook?.hourShot && fullscreen.mode && hourShotWanted() && !travel?.camera) {
       const shot = hourShotFor(routine, aspect);
       if (shot && shot.id === freeLook.hourShot && shot.shape !== freeLook.shape) {
         placeHourShot(shot);
@@ -4217,11 +4258,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const shotSlowdown = clamp(Number(detailFlags.get("shot-slowdown")) || 1, 1, 20);
   const currentView = () => ({ eye: camera.position.toArray(), target: aim.toArray(), fov: perspective.fov });
   const showingHourShot = () => Boolean(freeLook?.hourShot || shotMove?.shot);
-  function hourShotWanted() {
+  function hourShotWanted(allowPending = false) {
     return wantsHourShot({
       following: explore.following,
       followClock,
-      visit: Boolean(visit || pendingVisit),
+      visit: Boolean(visit || (!allowPending && pendingVisit)),
       walking: Boolean(walkMode?.active),
       focused: Boolean(focused || animalFocus),
       // The lab inspects authored views and its tests measure them: full screen keeps them there.
@@ -4278,6 +4319,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // Starts the way to the hour's shot from the picture on screen now. Returns false when there is
   // nothing to go to (not full screen, a choice of the visitor's own, no shot for this activity).
   function showHourShot() {
+    if (travel?.camera) return false;
     if (!fullscreen.mode || !config || !routine || !compositionReady || !hourShotWanted()) return false;
     const shot = hourShotFor(routine, aspect);
     if (!shot) return false;
@@ -4332,6 +4374,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // Leaving full screen returns the camera to the card's framing of the same place.
   function leaveHourShot() {
     shotTicket++;
+    if (travel?.camera) return;
     const showing = showingHourShot();
     const from = currentView();
     shotMove = null;
@@ -4355,6 +4398,44 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     freeLook = { position: camera.position.clone(), yaw: lookYaw, pitch: lookPitch, shownYaw: lookYaw, shownPitch: lookPitch, exactLens: true };
     desiredFov = view.fov;
     cameraMotion.stop();
+  }
+  // Stay with a departure until the walker reaches the floor. Hand the
+  // picture back before the seated transfer, including the exterior at night.
+  function followJourney() {
+    // A pending tour still has no picture of its own. Keep following until
+    // it actually starts. Only accepted camera inputs revoke followClock.
+    if (!hourShotWanted(true)) {
+      travel.camera = null;
+      hourShotEvidence.state = "interrupted";
+      syncVisitorNavigation();
+      return;
+    }
+    const seconds = elapsed - travel.start - travel.journey.departureSeconds;
+    if (seconds < 0) return;
+    const view = seconds < travel.journey.walkingSeconds && travel.camera(seconds, aspect);
+    if (!view) {
+      travel.camera = null;
+      setRoom(routine.room, false);
+      status.textContent = routineStatus();
+      if (!fullscreen.mode || !showHourShot()) hourShotEvidence.state = "idle";
+      return;
+    }
+    if (!freeLook?.journey) {
+      setRoom(routine.room, false);
+      freeLook = { position: new THREE.Vector3(), exactLens: true, journey: true };
+      cameraMotion.stop();
+      syncVisitorNavigation();
+      hourShotEvidence.state = "walking";
+    }
+    const angles = lookAngles(view);
+    freeLook.position.fromArray(view.eye);
+    freeLook.shownYaw = freeLook.yaw = angles.yaw;
+    freeLook.shownPitch = freeLook.pitch = angles.pitch;
+    desiredFov = view.fov;
+    if (perspective.fov !== view.fov) {
+      perspective.fov = view.fov;
+      perspective.updateProjectionMatrix();
+    }
   }
   // One frame of the move: the camera and the point it looks at, after the orbit and free look.
   function stepShotMove() {
@@ -4664,6 +4745,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       saved: {
         room: currentRoom,
         followClock,
+        journey: Boolean(travel?.camera && followClock),
         freeLook,
         labFreeCamera,
         stationLook,
@@ -4721,27 +4803,31 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     showLook();
     walkRoomChanged(saved.room);
     updateRoutine(true);
-    ({
-      freeLook,
-      labFreeCamera,
-      stationLook,
-      yaw,
-      pitch,
-      radius,
-      desiredRadius,
-      desiredFov,
-      cameraYaw,
-      cameraPitch,
-      armShown,
-      armWanted,
-      armDeficit,
-    } = saved);
-    target.copy(saved.target);
-    desiredTarget.copy(saved.desiredTarget);
-    camera.position.copy(saved.cameraPoint);
-    camera.quaternion.copy(saved.cameraView);
-    perspective.fov = saved.fov;
-    perspective.updateProjectionMatrix();
+    // A film may outlast the entire walk. Keep the fresh clock composition
+    // instead of restoring an empty passage from the start of the film.
+    if (!saved.journey) {
+      ({
+        freeLook,
+        labFreeCamera,
+        stationLook,
+        yaw,
+        pitch,
+        radius,
+        desiredRadius,
+        desiredFov,
+        cameraYaw,
+        cameraPitch,
+        armShown,
+        armWanted,
+        armDeficit,
+      } = saved);
+      target.copy(saved.target);
+      desiredTarget.copy(saved.desiredTarget);
+      camera.position.copy(saved.cameraPoint);
+      camera.quaternion.copy(saved.cameraView);
+      perspective.fov = saved.fov;
+      perspective.updateProjectionMatrix();
+    }
     cameraMotion.stop();
     refreshVisitBlocks();
     if (keepView && pose?.lift === null && !visitClearance()(pose.eye, pose.kind, true)) {
@@ -4952,6 +5038,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         pitch = orbit.pitch;
       }
     }
+    if (travel?.camera) followJourney();
     if (stationLook) followStation();
     if (routine?.sequence === "coffee" || breakfastZ !== null) followBreakfast();
     for (const axis of ["x", "y", "z"]) target[axis] = cameraMotion.step(axis, target[axis], desiredTarget[axis], frameDelta, stillCamera);
@@ -5373,7 +5460,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     railDoorPose.active = tourPose?.shot === "arrival";
     if (railDoorPose.active) placeRailFoot(railDoorPose, tourPose.eye);
     else approachingRailDoor.active = false;
-    stepFacadeDoors(frameDelta, moving, walkPose, doorVisitors);
+    const facadeMoved = stepFacadeDoors(frameDelta, moving, walkPose, doorVisitors);
     const doorMoved = estateDoors?.update(Math.max(0, frameDelta - arrivalDoorSeconds), {
       walk: walkPose,
       visitors: doorVisitors,
@@ -5384,6 +5471,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       studyArm?.moved();
       if (currentRoom === "study" && armActive()) requestFrame();
     }
+    if (travel?.camera && (doorMoved || facadeMoved || ladderMoved)) refreshVisitBlocks();
     if (tourPose && visit) {
       refreshVisitBlocks();
       if (visitClearance()(tourPose.eye, tourPose.kind, true)) stopVisit({ focus: false });

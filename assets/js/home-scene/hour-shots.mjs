@@ -26,7 +26,11 @@ const occupiedRooms = new Map([
   ["lounge", { target: [0.32, 0.55, 7.96], yaw: 3.29, pitch: 0.24, radius: 3.8, fov: 39 }],
   ["onsen", bath],
 ]);
-export const roomArrival = (room, residentRoom) => (room === residentRoom ? occupiedRooms : emptyRooms).get(room) ?? null;
+// The bed can become occupied while the visitor stays in the room.
+// Leave room on the pillow side for the largest of the five heads.
+const narrowBedroom = { target: [-7, 2.12, 6.9], yaw: 2.9, pitch: 0.39, radius: 2.94, fov: 64 };
+export const roomArrival = (room, residentRoom, portrait = false) =>
+  room === "sleep" && portrait ? narrowBedroom : ((room === residentRoom ? occupiedRooms : emptyRooms).get(room) ?? null);
 
 // At the desk: his profile at the screens, the brass lamp and the shelves of records above (the
 // study is a cave room; its light is the lamp's at every hour).
