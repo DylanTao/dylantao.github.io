@@ -13,7 +13,7 @@ const LOOK_CODE = Object.freeze({
   paint: () => import("./paint-strokes.mjs"),
   watercolour: () => import("./watercolour-world.mjs"),
   "field-guide": () => import("./field-guide.mjs?v=after-dark-20261225"),
-  silkscreen: () => import("./silkscreen-world.mjs?v=lamplight-20261225"),
+  silkscreen: () => import("./silkscreen-world.mjs?v=hearth-20261226"),
   pencil: () => import("./pencil-world.mjs?v=after-dark-20261225"),
 });
 
@@ -2046,7 +2046,8 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
 
   function drawHearth(renderer, buffer) {
     if (!world || !eye) return;
-    drawHearths(renderer, world, eye, sceneDepth || buffer.depthTexture, buffer.width, buffer.height);
+    const inks = look === "silkscreen" ? silkscreen?.hearthInks : null;
+    drawHearths(renderer, world, eye, sceneDepth || buffer.depthTexture, buffer.width, buffer.height, inks);
   }
   pass.needsSwap = false;
   pass.enabled = look !== "realistic";

@@ -5,11 +5,11 @@ import { createBurningWood } from "./hearth-wood.mjs";
 const modes = { realistic: 0, watercolour: 1, print: 2, toon: 3, paint: 4, pencil: 5, thermal: 6, cosmic: 7, "field-guide": 8, silkscreen: 9 };
 const activeHearths = new Set();
 
-export function drawHearths(renderer, scene, camera, depth, width, height) {
+export function drawHearths(renderer, scene, camera, depth, width, height, inks) {
   for (const hearth of activeHearths) {
     let owner = hearth;
     while (owner && owner !== scene && owner.visible) owner = owner.parent;
-    if (owner === scene) hearth.userData.drawHearth(renderer, camera, depth, width, height);
+    if (owner === scene) hearth.userData.drawHearth(renderer, camera, depth, width, height, inks);
   }
 }
 // A drawn look's preparation (print-look.mjs warm): every side the flame's ink may be drawn with,
@@ -32,6 +32,7 @@ const fragmentShader = /* glsl */ `
   uniform sampler3D heatField;
   uniform vec3 eyeInBox;
   uniform int art;
+  uniform vec3 silkInks[3];
   uniform float phase;
   uniform mat4 toClip;
   uniform sampler2D sceneDepth;
@@ -86,11 +87,36 @@ const fragmentShader = /* glsl */ `
       if(peak<.13+.022*score || (peak>.19 && peak<.235)) discard;
       rgb=peak>.34 ? vec3(4.9,3.7,1.8) : vec3(1.45,.29,.07);
       alpha=.98;
-    } else if(art==3 || art==7 || art==8 || art==9) {
-      // A two-colour cel held on twos. The outer silhouette folds first.
+    } else if(art==3) {
       if(peak<.10) discard;
-      rgb=peak>.29 ? vec3(4.5,2.55,.55) : vec3(2.4,.37,.035);
+      rgb=peak>.29 ? vec3(1.,.90,.48) : vec3(.97,.47,.12);
       alpha=.97;
+    } else if(art==7) {
+      // A cel held on twos. Yellow dots grow out of the red ink into the
+      // hottest part of the plume. The screen stays fixed to the page.
+      if(peak<.10) discard;
+      vec2 dotCell=fract(mat2(.8,.6,-.6,.8)*gl_FragCoord.xy/max(4.,imageSize.y*.005))-.5;
+      float radius=.71*smoothstep(.13,.36,peak+.1*density);
+      rgb=length(dotCell)<radius ? vec3(1.,.97,.72) : vec3(1.,.31,.19);
+      alpha=1.;
+    } else if(art==8) {
+      // Field notes. Violet ink traces the outside of the wash and a finer
+      // line catches the tip of the pale flame rising from each split.
+      float wash=peak+.13*density;
+      float weight=clamp(fwidth(wash),.003,.022);
+      float nib=1.2+.4*sin(19.*hotAt.y+9.*hotAt.x);
+      if(wash<.082) discard;
+      rgb=wash<.082+nib*weight ? vec3(.35,.19,.37) : wash<.27 ? vec3(.94,.55,.23) : vec3(1.,.93,.66);
+      if(wash>.27-weight && wash<.27) rgb=vec3(.65,.30,.24);
+      alpha=1.;
+    } else if(art==9) {
+      // Two flat screens. The first follows the thickness of the whole
+      // plume, the second picks out the bright tongues and leaves paper
+      // showing in the hottest cuts. No extra colour outside the print.
+      float plate=.64*peak+.73*density;
+      if(plate<.102) discard;
+      rgb=plate<.174 ? silkInks[1] : peak<.325 ? silkInks[0] : silkInks[2];
+      alpha=1.;
     } else if(art==5) {
       // Lift graphite from the hot core. The broken pencil edge follows the heat,
       // so a flame peeling off one log leaves white paper behind it.
@@ -115,11 +141,6 @@ const fragmentShader = /* glsl */ `
       if(gl_FragDepth > texture(sceneDepth,gl_FragCoord.xy/imageSize).r + .000001) discard;
       if(art==1) rgb=mix(vec3(.85,.24,.052),vec3(.999,.959,.83),smoothstep(.13,.35,peak));
       else if(art==2) rgb=peak>.34 ? vec3(.995,.89,.66) : vec3(.79,.38,.14);
-      else if(art==3) rgb=peak>.29 ? vec3(1.,.90,.48) : vec3(.97,.47,.12);
-      else if(art==7) rgb=peak>.29 ? vec3(1.,.97,.72) : vec3(1.,.31,.19);
-      else if(art==8) rgb=peak>.29 ? vec3(1.,.93,.66) : vec3(.94,.55,.23);
-      // Silkscreen: two flat inks pulled one over the other, the lamp yellow over a vermilion.
-      else if(art==9) rgb=peak>.29 ? vec3(.97,.80,.38) : vec3(.80,.33,.20);
       else if(art==4) {
         float load=peak+.09*density+.018*sin(hotAt.x*133.+hotAt.z*43.);
         rgb=mix(vec3(.88,.25,.095),vec3(.998,.72,.32),smoothstep(.075,.27,load));
@@ -141,6 +162,7 @@ export function createFurnitureFire(parent, { name = "Living hearth", breeze = 0
     heatField: { value: texture },
     eyeInBox: { value: new THREE.Vector3() },
     art: { value: 0 },
+    silkInks: { value: Array.from({ length: 3 }, () => new THREE.Vector3()) },
     phase: { value: 0 },
     toClip: { value: new THREE.Matrix4() },
     sceneDepth: { value: null },
@@ -181,12 +203,13 @@ export function createFurnitureFire(parent, { name = "Living hearth", breeze = 0
   mark.matrixAutoUpdate = false;
   mark.onBeforeRender = mesh.onBeforeRender;
   inkScene.add(mark);
-  mesh.userData.drawHearth = (renderer, camera, depth, width, height) => {
+  mesh.userData.drawHearth = (renderer, camera, depth, width, height, inks) => {
     for (let p = mesh; p; p = p.parent) if (!p.visible) return;
     if (!depth || uniforms.art.value === 0) return;
     mesh.updateWorldMatrix(true, false);
     mark.matrix.copy(mesh.matrixWorld);
     mark.matrixWorldNeedsUpdate = true;
+    if (inks) uniforms.silkInks.value = inks;
     uniforms.overprint.value = true;
     uniforms.imageSize.value.set(width, height);
     uniforms.sceneDepth.value = depth;

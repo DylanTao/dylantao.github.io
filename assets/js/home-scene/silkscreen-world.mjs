@@ -287,6 +287,9 @@ export function createSilkscreenDrawing(uniforms) {
   });
   const quad = new FullScreenQuad(material);
   return {
+    // The flame is drawn over the print. Use the same ink vectors as the sheet,
+    // including the hour between two swatches.
+    hearthInks: [own.silkInks.value[0], own.silkInks.value[2], own.silkPaper.value],
     // Each frame: the hour's inks, and how far the print has been pulled. A still view (reduced or
     // paused motion) is printed whole at once.
     setHour(minute, still = true) {
