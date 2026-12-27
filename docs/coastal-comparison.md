@@ -12,6 +12,12 @@ The public list comes from the stops on the Rooms slider. Its pictures load only
 
 The console shows each build's main numbers and candidate-minus-main deltas. `comparison.json` keeps the homepage, manifest and compiled module receipt hashes, a per-file cold scene ledger and its digest, the actual GPU and browser, the published Rooms and lab look lists, and the PNG names and hashes. Each side saves the manifest the cold browser loaded. Hashes identify delivered content. The server or deployment receipt provides its source commit.
 
+## Which frames can be compared
+
+Changing a look can move the camera after a room settles. Each still records the eye, yaw, pitch, orbit radius, projection, field of view, minute and page theme at capture. The command checks each view against its preset, including any look available on only one side. It requires exactly one frame per view and look, and at least one shared look. For the shared pictures, eyes must agree within 12 cm, yaw and pitch within 0.01 radians, radius within 3 cm and field of view within 0.15 degrees. A complete turn counts as the same heading. The projection must match.
+
+Keep older reports as historical evidence. To compare an older build whose report predates the per-frame orbit, capture it again. A room's initial camera alone cannot establish which way the visitor was looking after a style change.
+
 ## Independent review before keeping a graphics change
 
 For a change to a scene or its controls, give the same baseline, candidate, route, input sequence and target device to three separate reviewers. Ask for independent findings before sharing the others’ conclusions. For a small change, reuse the relevant captures and traces. Each reviewer should identify one way the change could fail and a check that would reveal it.
@@ -111,4 +117,4 @@ The renderer submitted 14 surfaces that transmit light. For each one, the browse
 | Distant spring, arrival rill, arrival spill and upper bath |                     0 each |
 | Speakeasy glassware, olive bottles and amber bottles       |                     0 each |
 
-Together the seven visible surfaces changed 36,962 distinct pixels, about 1% of the picture. A separate depth pass picked out the same area. The falling sheet crosses the water it lands in, and the creek crosses the pond in this view, so adding their individual counts would count some pixels twice. The next comparison is frame time on the reference RTX PC. Walking from the water to the rooms changes which surfaces reach the eye.
+Together the seven visible surfaces changed 36,962 distinct pixels, about 1% of the picture. A separate depth pass picked out the same area. The falling sheet crosses the water it lands in, and the creek crosses the pond in this view, so adding their individual counts would count some pixels twice. [Two offshore timings on the RTX PC](../artwork/concepts/looks/2026-12-27-plates/README.md#looking-through-glass) put the median cost of that extra pass at about 19 ms. Walking from the water to the rooms changes which surfaces reach the eye.

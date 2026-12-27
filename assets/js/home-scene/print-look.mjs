@@ -1433,6 +1433,7 @@ void main() {
   bool local = structured && printKey.w > 0.5;
   vec4 lies = structured ? texture2D(tStructure, at) : vec4(0.0, 0.0, 0.0, 1.0);
   float who = lies.z;
+  float plate = 0.;
   vec4 own = local ? texture2D(tAlbedo, at) : vec4(0.0, 0.0, 0.0, 1.0);
   vec3 kind = kindSkyKey(own.a);
   vec3 ownSum = own.rgb;
@@ -1449,7 +1450,14 @@ void main() {
     vec3 d = c - centre;
     float w = exp(-dot(d, d) * printFlat.y);
     // A fill belongs to one object: colour from its neighbour never bleeds in.
-    float same = structured ? step(abs(texture2D(tStructure, tap).z - who), 0.5) : 1.0;
+    vec4 neighbour = structured ? texture2D(tStructure, tap) : vec4(0.);
+    float same = structured ? step(abs(neighbour.z - who), 0.5) : 1.0;
+    if (printHalftone) {
+      // Reuse the fill taps. A nearer silhouette leaves one ink on each
+      // side, on the paper behind it. Ignore folds and the close desk.
+      float rise = (1. - same) * smoothstep(.24, 1.25, lies.w - neighbour.w);
+      plate += dot(RING[i], vec2(.92, .36)) * rise * smoothstep(4., 14., neighbour.w);
+    }
     w *= same;
     sum += c * w;
     weight += w;
@@ -1723,6 +1731,14 @@ void main() {
     // Hold faces, lamps and the key line clear. Quieter on water and indoors.
     float cover = mix(sky + (1. - sky) * (1. - step(.5, kind.x)) * mix(.62, 1., open), .58, isSea);
     colour = celScreen(colour, sheet, scale, sky, cover);
+    // Register the black drawing last. The two inks underneath it move
+    // from violet and mint at night to magenta and cyan in daylight.
+    float day = smoothstep(.05, .75, printDay.x);
+    vec3 pink = mix(vec3(.65,.24,1.), vec3(.97,.045,.31), day);
+    vec3 blue = mix(vec3(.14,.95,.87), vec3(.00,.69,.89), day);
+    vec3 dye = plate > 0. ? pink : blue;
+    float offsetInk = smoothstep(.24, 2.56, abs(plate)) * (1. - isSea) * (1. - step(.5, kind.x));
+    colour = mix(colour, dye * (.52 + .56 * luma(colour)), offsetInk * .44);
   }
   colour = mix(colour, printInk * printPaper, cut * printLine.w);
 

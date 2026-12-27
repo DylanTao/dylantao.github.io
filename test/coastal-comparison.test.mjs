@@ -67,8 +67,12 @@ test("wrong build pins and incomplete or downscaled frame data cannot report a c
   assert.throws(() => comparison.summarize({ failed: "missing frame" }, {}), /Incomplete measurement/);
 });
 
-test("an additional look is named separately and paired views require actual matching photos", () => {
-  const viewIds = ["coast-noon", "section-dusk", "lounge-night"];
+function side(name, looks = ["realistic"]) {
+  const stills = [
+    { view: "coast-noon", theme: "noon", minute: 720, fov: 38, orbit: { yaw: 3.48, pitch: 0.37, radius: 48 } },
+    { view: "section-dusk", theme: "afternoon", minute: 1006, fov: 38, orbit: { yaw: 3.3, pitch: 0.43, radius: 18.5 } },
+    { view: "lounge-night", theme: "evening", minute: 1260, fov: 40, orbit: { yaw: 3.18, pitch: 0.34, radius: 5.8 } },
+  ];
   const frame = {
     canvasAtStart: [2560, 1440],
     canvas: [2560, 1440],
@@ -76,7 +80,7 @@ test("an additional look is named separately and paired views require actual mat
     intervalMs: { median: 25, p95: 39 },
     drawsPerFrame: 180,
   };
-  const side = (name, looks) => ({
+  return {
     url: "http://" + name,
     renderer: "Native ANGLE",
     chromium: "1",
@@ -84,18 +88,108 @@ test("an additional look is named separately and paired views require actual mat
     firstScene: { gzip6Bytes: 64000 },
     views: { "coast-noon": frame, "lounge-night": frame },
     looks,
-    pngs: looks.flatMap((look) => viewIds.map((view) => ({ view, look, fov: 40, minute: 720, projection: "perspective", camera: [1, 2, 3] }))),
-  });
+    pngs: looks.flatMap((look) =>
+      stills.map((still) => ({ ...still, orbit: { ...still.orbit }, look, projection: "perspective", camera: [1, 2, 3] }))
+    ),
+  };
+}
+
+test("an additional look is named separately and paired views require actual matching photos", () => {
   const main = side("main", ["realistic"]);
   const candidate = side("candidate", ["realistic", "paint"]);
   assert.deepEqual(comparison.summarize(main, candidate).looks, { paired: ["realistic"], mainOnly: [], candidateOnly: ["paint"] });
   candidate.pngs[0].theme = "evening";
   assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon/);
-  delete candidate.pngs[0].theme;
+  candidate.pngs[0].theme = "noon";
   candidate.pngs[0].camera = [10, 2, 3];
   assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon/);
   candidate.pngs.shift();
   assert.throws(() => comparison.summarize(main, candidate), /Missing realistic \/ coast-noon frame/);
+});
+
+test("per-look bearings wrap across ±π and whole turns without hiding a turn away", () => {
+  const preset = { yaw: Math.PI - 0.002, pitch: 0.2, radius: 5, fov: 40 };
+  const still = { orbit: { yaw: -Math.PI + 0.002, pitch: 0.2, radius: 5 }, fov: 40 };
+  assert.ok(comparison.matchesOrbit(still, preset));
+  still.orbit.yaw += 0.02;
+  assert.equal(comparison.matchesOrbit(still, preset), false);
+  const candidate = side("candidate");
+  candidate.pngs[0].orbit.yaw -= 2 * Math.PI;
+  assert.deepEqual(comparison.summarize(side("main"), candidate).looks.paired, ["realistic"]);
+});
+
+test("two frames must match one another as well as the requested view after each look change", () => {
+  for (const [field, offset] of [
+    ["yaw", 0.007],
+    ["pitch", 0.007],
+    ["radius", 0.02],
+    ["fov", 0.1],
+  ]) {
+    const main = side("main");
+    const candidate = side("candidate");
+    const move = (frame) => (field === "fov" ? frame : frame.orbit);
+    move(main.pngs[0])[field] += offset;
+    move(candidate.pngs[0])[field] -= offset;
+    assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon/, field);
+    move(candidate.pngs[0])[field] += 2 * offset;
+    assert.doesNotThrow(() => comparison.summarize(main, candidate), field);
+    for (const build of [main, candidate]) move(build.pngs[0])[field] += offset;
+    assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon/, field);
+  }
+  const main = side("main");
+  const candidate = side("candidate");
+  candidate.pngs[1].projection = "orthographic";
+  assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for section-dusk/);
+  main.pngs[1].projection = "orthographic";
+  assert.doesNotThrow(() => comparison.summarize(main, candidate));
+});
+
+test("legacy reports need actual per-frame orbits, including radius, even for an unpaired look", () => {
+  const main = side("main");
+  const candidate = side("candidate", ["realistic", "paint"]);
+  const picture = candidate.pngs[3];
+  candidate.viewReadiness = { "still coast-noon": { orbit: { ...picture.orbit } } };
+  delete picture.orbit;
+  assert.throws(() => comparison.summarize(main, candidate), /Missing per-frame orbit for coast-noon \/ paint.*Recapture/);
+  picture.orbit = { yaw: 3.48, pitch: 0.37 };
+  assert.throws(() => comparison.summarize(main, candidate), /Camera mismatch for coast-noon \/ paint/);
+  candidate.pngs.pop();
+  picture.orbit.radius = 48;
+  assert.throws(() => comparison.summarize(main, candidate), /Missing paint \/ lounge-night frame/);
+});
+
+test("non-finite, incomplete or identically wrong evidence cannot make a pair", () => {
+  for (const invalid of [
+    { camera: [1, 2] },
+    { camera: new Array(3) },
+    { camera: [1, NaN, 3] },
+    { camera: ["1", 2, 3] },
+    { orbit: { yaw: null, pitch: 0.37, radius: 48 } },
+    { orbit: { yaw: 3.48, pitch: Infinity, radius: 48 } },
+    { orbit: { yaw: 3.48, pitch: 0.37, radius: "48" } },
+    { fov: NaN },
+    { minute: 721 },
+    { theme: undefined },
+    { projection: "unknown" },
+  ]) {
+    const main = side("main");
+    Object.assign(main.pngs[0], invalid);
+    assert.throws(() => comparison.summarize(main, main), /Camera mismatch for coast-noon/, JSON.stringify(invalid));
+  }
+});
+
+test("only a complete unique matrix with at least one common look can report paired frames", () => {
+  const main = side("main", ["paint", "realistic"]);
+  const candidate = side("candidate", ["thermal", "realistic"]);
+  assert.deepEqual(comparison.summarize(main, candidate).looks, { paired: ["realistic"], mainOnly: ["paint"], candidateOnly: ["thermal"] });
+  assert.throws(() => comparison.summarize(main, side("candidate", ["thermal"])), /No common look/);
+  for (const looks of [null, [], ["realistic", "realistic"], ["realistic", null]]) {
+    assert.throws(() => comparison.summarize(main, { ...candidate, looks }), /Invalid look or frame list/);
+  }
+  candidate.pngs.push(candidate.pngs[0]);
+  assert.throws(() => comparison.summarize(main, candidate), /Duplicate thermal \/ coast-noon frame/);
+  candidate.pngs[candidate.pngs.length - 1] = { view: "unrequested", look: "paint" };
+  assert.throws(() => comparison.summarize(main, candidate), /Unexpected extra frame/);
 });
 
 test("paired views report visible channel changes and exclude alpha and small movements from the count", () => {

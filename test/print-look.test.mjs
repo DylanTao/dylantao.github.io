@@ -494,13 +494,25 @@ test("the cartoon's lines come in three weights from one ring", () => {
   assert.match(source, /smoothstep\(0\.13, 0\.3, \(meets \+ broken\) \/ ALL\)/);
   assert.match(source, /smoothstep\(0\.25, 0\.42, \(folds \+ meets \+ broken\) \/ ALL\)/);
   // A fill is averaged inside one object only.
-  assert.match(source, /float same = structured \? step\(abs\(texture2D\(tStructure, tap\)\.z - who\), 0\.5\) : 1\.0;/);
+  assert.match(source, /vec4 neighbour = structured \? texture2D\(tStructure, tap\) : vec4\(0\.\);/);
+  assert.match(source, /float same = structured \? step\(abs\(neighbour\.z - who\), 0\.5\) : 1\.0;/);
   // What has no colour of its own (a picture, the sea, a plant) still prints in three hard steps.
   assert.equal(LOOKS.toon.dials.bands, 3);
   assert.equal(LOOKS.toon.dials.bandMix, 1);
   // The world is painted softly and a figure is a cel: its edge between two tones is hard.
   assert.match(source, /float soft = kind > 1\.5 \? 0\.05 : mix\(printKey\.z, 0\.25, open\);/);
   assert.ok(PRINT_DEFAULTS.keySoftness > 0.5);
+});
+
+test("Cosmic cel separates the far inks without a second sample or a shift of the key line", () => {
+  const source = createPrintLook({ look: "cosmic" }).material.fragmentShader;
+  const ring = source.slice(source.indexOf("vec2 tap = at + RING[i]"), source.indexOf("keySum += they.z"));
+  assert.equal(ring.match(/texture2D\(tStructure,/g)?.length, 1);
+  assert.match(ring, /if \(printHalftone\)[^}]+\(1\. - same\) \* smoothstep\(\.24, 1\.25, lies\.w - neighbour\.w\)/);
+  assert.match(ring, /plate \+= [^;]+smoothstep\(4\., 14\., neighbour\.w\);/);
+  const plates = source.slice(source.indexOf("if (printHalftone && local)"), source.indexOf("colour = mix(colour, printInk * printPaper, cut"));
+  assert.match(plates, /offsetInk = [^;]+\(1\. - isSea\) \* \(1\. - step\(\.5, kind\.x\)\)/);
+  assert.doesNotMatch(plates, /texture2D/);
 });
 
 test("Cosmic cel still reads all eight neighbours when a distant line is narrower than half a pixel", () => {

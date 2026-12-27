@@ -276,23 +276,31 @@ async function preflight(entry) {
 }
 
 // Keep the last frame's measured predicates so a failed view identifies the actual hold.
+// The lab can express the same bearing on either side of the ±π seam.
+// Check the lens on every still, since choosing a look can change the camera
+// after the room first settles.
+function matchesOrbit({ orbit, fov }, expected, expectedFov = expected.fov) {
+  if (![orbit?.yaw, orbit?.pitch, orbit?.radius, fov].every(Number.isFinite)) return false;
+  const yaw = orbit.yaw - expected.yaw;
+  return (
+    Math.abs(Math.atan2(Math.sin(yaw), Math.cos(yaw))) < 0.01 &&
+    Math.abs(orbit.pitch - expected.pitch) < 0.01 &&
+    Math.abs(orbit.radius - expected.radius) < 0.03 &&
+    Math.abs(fov - expectedFov) < 0.15
+  );
+}
+
 function inspectView({ selector, before, preset, roomNames, detailFiles, outdoorNames }) {
   const el = document.querySelector(selector);
   const e = el.getSceneEvidence();
   const orbit = e.cameraOrbit;
   const world = el.labScene.scene;
-  const yawError = Math.abs(Math.atan2(Math.sin(orbit.yaw - preset.yaw), Math.cos(orbit.yaw - preset.yaw)));
   const missingRoots = [...roomNames, ...outdoorNames].filter((name) => !world.getObjectByName(name)?.visible);
   const details = e.loading.streamedDetails;
   const missingDetails = detailFiles.filter((file) => !details.ready.includes(file));
   const checks = {
     selectedRoom: e.currentRoom === preset.room,
     selectedHour: e.daylight?.minute === preset.minute,
-    camera:
-      yawError < 0.01 &&
-      Math.abs(orbit.pitch - preset.pitch) < 0.01 &&
-      Math.abs(orbit.radius - preset.radius) < 0.03 &&
-      Math.abs(e.cameraFov - preset.fov) < 0.15,
     geometry: missingRoots.length === 0 && missingDetails.length === 0,
     section: preset.room !== "overview" || (e.roofLift?.overviewProgress === 1 && !e.roofLift.moving),
     lighting: e.simulation?.lightField?.ready === true,
@@ -606,6 +614,7 @@ async function runRevision(entry, pre, output, tools) {
       const deadline = started + (outdoorNames.length ? COAST_TIMEOUT : VIEW_TIMEOUT);
       do {
         result.lastView = { fromRoom: before.currentRoom, ...(await page.evaluate(inspectView, args)) };
+        result.lastView.checks.camera = matchesOrbit(result.lastView.actual, preset);
         if (Object.values(result.lastView.checks).every(Boolean)) {
           result.viewReadiness[stage] = { fromRoom: before.currentRoom, ...result.lastView.actual, elapsedMs: Date.now() - started };
           return;
@@ -683,7 +692,18 @@ async function runRevision(entry, pre, output, tools) {
           const name = `${preset.id}-${look}.png`;
           const state = await evidence();
           const theme = await page.evaluate(() => document.documentElement.dataset.themeMode);
-          if (theme !== preset.theme) throw new Error(`Page light changed during ${name}`);
+          const still = {
+            view: preset.id,
+            look,
+            theme,
+            camera: state.camera,
+            orbit: state.cameraOrbit,
+            fov: state.cameraFov,
+            projection: state.projection,
+            minute: state.daylight.minute,
+          };
+          result.lastView = still;
+          checkStill(still, preset, entry.role);
           const bytes = await host.locator(CANVAS).screenshot({
             path: path.join(shots, name),
             animations: "allow",
@@ -696,15 +716,9 @@ async function runRevision(entry, pre, output, tools) {
           const coverage = frameCoverage(png, look);
           result.pngs.push({
             file: `${entry.role}/${name}`,
-            view: preset.id,
-            look,
             sha256: digest(bytes),
             ...coverage,
-            theme,
-            camera: state.camera,
-            fov: state.cameraFov,
-            projection: state.projection,
-            minute: state.daylight.minute,
+            ...still,
           });
         });
       }
@@ -727,6 +741,43 @@ async function runRevision(entry, pre, output, tools) {
   return result;
 }
 
+function checkStill(still, preset, source) {
+  // Older reports only stored the orbit before switching looks. That cannot
+  // establish the direction of a later picture, even if the eyes coincide.
+  const where = `${preset.id} / ${still.look} at ${source}`;
+  if (!still.orbit) throw new Error(`Missing per-frame orbit for ${where}. Recapture this build.`);
+  if (
+    !Array.isArray(still.camera) ||
+    still.camera.length !== 3 ||
+    ![...still.camera].every(Number.isFinite) ||
+    !["perspective", "orthographic"].includes(still.projection) ||
+    still.minute !== preset.minute ||
+    still.theme !== preset.theme ||
+    !matchesOrbit(still, preset)
+  )
+    throw new Error(`Camera mismatch for ${where}`);
+}
+
+function checkStills(side) {
+  if (
+    !Array.isArray(side.looks) ||
+    !side.looks.length ||
+    new Set(side.looks).size !== side.looks.length ||
+    [...side.looks].some((look) => typeof look !== "string" || !/^[a-z][a-z0-9-]*$/.test(look)) ||
+    !Array.isArray(side.pngs)
+  )
+    throw new Error(`Invalid look or frame list at ${side.url}`);
+  for (const look of side.looks) {
+    for (const view of VIEWS) {
+      const frames = side.pngs.filter((png) => png?.look === look && png.view === view.id);
+      if (!frames.length) throw new Error(`Missing ${look} / ${view.id} frame at ${side.url}`);
+      if (frames.length > 1) throw new Error(`Duplicate ${look} / ${view.id} frame at ${side.url}`);
+      checkStill(frames[0], view, side.url);
+    }
+  }
+  if (side.pngs.length !== side.looks.length * VIEWS.length) throw new Error(`Unexpected extra frame at ${side.url}`);
+}
+
 function summarize(main, candidate) {
   if (main.failed || candidate.failed) throw new Error(`Incomplete measurement: ${[main.failed, candidate.failed].filter(Boolean).join("; ")}`);
   if (!main.renderer || !main.chromium || main.renderer !== candidate.renderer || main.chromium !== candidate.chromium)
@@ -736,10 +787,10 @@ function summarize(main, candidate) {
       !Number.isFinite(side.ready?.clickToReadyMs) ||
       !(side.ready.clickToReadyMs > 0) ||
       !Number.isInteger(side.firstScene?.gzip6Bytes) ||
-      !(side.firstScene.gzip6Bytes > 0) ||
-      !side.looks?.length
+      !(side.firstScene.gzip6Bytes > 0)
     )
-      throw new Error(`Missing ready, budget or look evidence at ${side.url}`);
+      throw new Error(`Missing ready or budget evidence at ${side.url}`);
+    checkStills(side);
   }
   const matchedViews = {};
   for (const id of ["coast-noon", "lounge-night"]) {
@@ -753,29 +804,18 @@ function summarize(main, candidate) {
   }
   const comparison = { paired: [], mainOnly: [], candidateOnly: [] };
   for (const look of new Set([...main.looks, ...candidate.looks])) {
-    for (const side of [main, candidate]) {
-      if (!side.looks.includes(look)) continue;
-      for (const view of VIEWS) {
-        if (!side.pngs.some((png) => png.look === look && png.view === view.id)) throw new Error(`Missing ${look} / ${view.id} frame at ${side.url}`);
-      }
-    }
     if (main.looks.includes(look) && candidate.looks.includes(look)) {
       comparison.paired.push(look);
       for (const view of VIEWS) {
         const a = main.pngs.find((png) => png.look === look && png.view === view.id);
         const b = candidate.pngs.find((png) => png.look === look && png.view === view.id);
-        if (
-          a.projection !== b.projection ||
-          a.minute !== b.minute ||
-          a.theme !== b.theme ||
-          Math.abs(a.fov - b.fov) > 0.15 ||
-          Math.hypot(...a.camera.map((x, i) => x - b.camera[i])) > 0.12
-        )
+        if (a.projection !== b.projection || !matchesOrbit(a, b.orbit, b.fov) || Math.hypot(...a.camera.map((x, i) => x - b.camera[i])) > 0.12)
           throw new Error(`Camera mismatch for ${view.id} / ${look}`);
       }
     } else if (main.looks.includes(look)) comparison.mainOnly.push(look);
     else comparison.candidateOnly.push(look);
   }
+  if (!comparison.paired.length) throw new Error("No common look to compare");
   return {
     clickToReadyMs: candidate.ready.clickToReadyMs - main.ready.clickToReadyMs,
     firstSceneGzip6Bytes: candidate.firstScene.gzip6Bytes - main.firstScene.gzip6Bytes,
@@ -885,6 +925,7 @@ module.exports = {
   bindManifest,
   firstSceneBudget,
   measuredAt2K,
+  matchesOrbit,
   summarize,
   imageDifference,
   pairedFrames,

@@ -43,12 +43,17 @@ export function createSeaReflection(renderer, scene, ocean, material) {
   // pass at full canvas size before drawing them. In a 384 px mirror they are a few texels, so the
   // mirror skips them. Model preparation invalidates this list before its next draw; the periodic
   // refresh remains a fallback for material changes that do not load a model.
-  let transmissive = [],
-    transmissiveAge = Infinity;
+  const transmissive = [];
+  const hidden = [];
+  const viewPlane = new THREE.Plane();
+  const transmits = (surface) => surface?.transmission > 0;
+  let transmissiveAge = Infinity;
   const refreshTransmissive = () => {
-    transmissive = [];
+    transmissive.length = 0;
     scene.traverse((object) => {
-      if (object.isMesh && [object.material].flat().some((m) => m?.transmission > 0)) transmissive.push(object);
+      if (!object.isMesh) return;
+      const surfaces = object.material;
+      if (Array.isArray(surfaces) ? surfaces.some(transmits) : transmits(surfaces)) transmissive.push(object);
     });
     transmissiveAge = 0;
   };
@@ -208,7 +213,7 @@ export function createSeaReflection(renderer, scene, ocean, material) {
         .set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
         .multiply(mirror.projectionMatrix)
         .multiply(mirror.matrixWorldInverse);
-      const viewPlane = plane.clone().applyMatrix4(mirror.matrixWorldInverse);
+      viewPlane.copy(plane).applyMatrix4(mirror.matrixWorldInverse);
       clip.set(viewPlane.normal.x, viewPlane.normal.y, viewPlane.normal.z, viewPlane.constant);
       const p = mirror.projectionMatrix.elements;
       q.set((Math.sign(clip.x) + p[8]) / p[0], (Math.sign(clip.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]);
@@ -224,7 +229,7 @@ export function createSeaReflection(renderer, scene, ocean, material) {
       const previousToneMapping = renderer.toneMapping,
         previousVisibility = ocean.visible;
       if (transmissiveAge > 60) refreshTransmissive();
-      const hidden = transmissive.filter((object) => object.visible);
+      for (const object of transmissive) if (object.visible) hidden.push(object);
       try {
         ocean.visible = false;
         for (const object of hidden) object.visible = false;
@@ -235,6 +240,7 @@ export function createSeaReflection(renderer, scene, ocean, material) {
         renderer.render(scene, mirror);
       } finally {
         for (const object of hidden) object.visible = true;
+        hidden.length = 0;
         renderer.setRenderTarget(previousTarget);
         renderer.toneMapping = previousToneMapping;
         renderer.shadowMap.autoUpdate = previousShadowUpdate;

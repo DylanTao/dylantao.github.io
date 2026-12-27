@@ -113,6 +113,34 @@ test("late model invalidation suppresses its transmission on the next mirror dra
   f.reflection.dispose();
 });
 
+test("the sea mirror skips an entire multi-material mesh if any group transmits light, and restores it on failure", () => {
+  const f = fixture();
+  const mixed = f.glass("mixed"),
+    clear = mixed.material;
+  const opaque = new THREE.MeshBasicMaterial();
+  mixed.material = [opaque, clear];
+  const solid = f.glass("solid");
+  solid.material = [opaque, opaque];
+  const render = f.renderer.render;
+  f.renderer.render = () => {
+    render();
+    throw Error("skipped draw");
+  };
+  assert.throws(() => f.reflection.update(f.camera, true), /skipped draw/);
+  assert.deepEqual(f.frames.at(-1), ["land", "solid"]);
+  assert.equal(mixed.visible, true);
+  // A previously hidden member must not be restored by the next pass.
+  mixed.visible = false;
+  f.renderer.render = render;
+  f.reflection.update(f.camera, true);
+  assert.equal(mixed.visible, false);
+  mixed.visible = true;
+  clear.transmission = 0;
+  for (let i = 0; i < 61; i++) f.reflection.update(f.camera, true);
+  assert.deepEqual(f.frames.at(-1), ["land", "mixed", "solid"]);
+  f.reflection.dispose();
+});
+
 test("disabled/style intervals defer invalidation, and hidden objects and render state survive a failed capture", () => {
   const f = fixture(),
     hidden = f.glass("hidden");
