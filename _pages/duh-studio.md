@@ -26,6 +26,8 @@ duh_studio: true
     <fieldset>
       <legend>Activities</legend>
       <button type="button" data-duh-play="street-dance">Street dance</button>
+      <button type="button" data-duh-play="heel-toe">Heel and toe</button>
+      <button type="button" data-duh-play="body-wave">Body wave</button>
       <button type="button" data-duh-play="ballet">Ballet</button>
       <button type="button" data-duh-play="workout">A workout</button>
       <button type="button" data-duh-play="climb">Climbing</button>

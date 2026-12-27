@@ -1820,7 +1820,7 @@ async function openStudio(page, look = "realistic") {
 
 test("duh: the studio plays every piece by name, to its end, back at rest", async ({ page }) => {
   const errors = await openStudio(page);
-  for (const name of ["street-dance", "ballet", "workout", "cooking", "climb"]) {
+  for (const name of ["street-dance", "heel-toe", "body-wave", "ballet", "workout", "cooking", "climb"]) {
     await page.locator(`[data-duh-play="${name}"]`).click();
     await page.clock.runFor(100);
     for (let i = 0; i < 60 && (await evidence(page)).journey; i++) await page.clock.runFor(100);
@@ -2177,7 +2177,7 @@ test("duh: the studio gives every piece a stage of 240 px, its name, what sets i
   const sitemap = await page.request.get(publicRouteUrl("/sitemap.xml"));
   if (sitemap.ok()) expect(await sitemap.text()).not.toContain("/duh/studio/");
   const cards = page.locator("[data-duh-act]");
-  await expect(cards).toHaveCount(18);
+  await expect(cards).toHaveCount(20);
   for (const card of await cards.all()) {
     await card.scrollIntoViewIfNeeded();
     const stage = await card.locator("canvas").boundingBox();
@@ -2222,10 +2222,13 @@ test("duh: under reduced motion the studio shows each piece as six still moments
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(publicRouteUrl("/duh/studio/"), { waitUntil: "load" });
-  const first = page.locator("[data-duh-act]").first();
-  await expect(first.locator("[data-duh-frames]")).toHaveAttribute("aria-pressed", "true");
-  await first.locator("[data-duh-replay]").click();
-  await expect(first).not.toHaveAttribute("data-playing", "true");
+  for (const name of ["street-dance", "heel-toe", "body-wave"]) {
+    const card = page.locator(`[data-duh-act="${name}"]`);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator("[data-duh-frames]")).toHaveAttribute("aria-pressed", "true");
+    await card.locator("[data-duh-replay]").click();
+    await expect(card).not.toHaveAttribute("data-playing", "true");
+  }
   expect(errors).toEqual([]);
 });
 

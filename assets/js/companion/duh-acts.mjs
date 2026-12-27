@@ -302,6 +302,132 @@ function streetDance() {
   return { name: "street-dance", label: "Street dance", keys };
 }
 
+// A heel out, a toe tucked close, then the other side. The weight stays on the
+// supporting foot until both feet are back on the floor. The return is double time.
+function heelToe() {
+  const keys = [
+    { t: 0, ...SIT, e: [0, 0], m: "content" },
+    { t: 0.4, ...STAND, e: [0, 0.35], m: "happy" },
+  ];
+  let start = 0.4;
+  for (const beat of [0.45, 0.27]) {
+    for (const side of [-1, 1]) {
+      // Write one phrase toward the right. Reflect the planted leg and the arms together.
+      const step = (at, x, y, lean, toe, arms, eyeY) => {
+        const pair = ([l, r]) =>
+          side > 0
+            ? [l, r]
+            : [
+                [-r[0], r[1], r[2]],
+                [-l[0], l[1], l[2]],
+              ];
+        keys.push({
+          t: start + at * beat,
+          b: [side * x, y, side * lean, y > -7 ? 0.08 : 0, 0],
+          a: pair(arms),
+          l: pair([[-10, 30, 1], toe]),
+          e: [side * 0.64, eyeY],
+        });
+      };
+      step(
+        0.55,
+        -6,
+        -8,
+        -0.14,
+        [16, 16, 0],
+        [
+          [-30, -28, 0],
+          [30, 2, 0],
+        ],
+        0.4
+      );
+      step(
+        1,
+        -2,
+        -5,
+        -0.1,
+        [25, 30, 1],
+        [
+          [-50, -19, 0],
+          [32, -34, 0],
+        ],
+        0.58
+      );
+      step(
+        1.65,
+        -6,
+        -9,
+        -0.18,
+        [18, 17, 0],
+        [
+          [-43, -4, 0],
+          [39, -9, 0],
+        ],
+        0.15
+      );
+      step(
+        2.25,
+        -5,
+        -6,
+        0.1,
+        [3, 30, 1],
+        [
+          [-29, -39, 0],
+          [35, 1, 0],
+        ],
+        0.55
+      );
+      step(
+        3,
+        -4,
+        -9,
+        0.08,
+        [22, 13, 0],
+        [
+          [-46, -25, 0],
+          [44, -20, 0],
+        ],
+        -0.2
+      );
+      start += 4 * beat;
+      keys.push({ t: start, ...STAND, e: [0, 0] });
+    }
+  }
+  keys.push({ t: start + 0.36, ...SIT, e: [0, 0], m: "content" });
+  return { name: "heel-toe", label: "Heel and toe", keys };
+}
+
+// Watch a wave travel from one wrist through the shoulders to the other.
+// Both feet stay put. On the return the eyes turn before the hand moves.
+function bodyWave() {
+  const keys = [
+    { t: 0, ...SIT, e: [0, 0], m: "content" },
+    { t: 0.48, ...STAND, e: [-0.8, 0] },
+  ];
+  for (const side of [-1, 1]) {
+    const start = side < 0 ? 0.48 : 3.08;
+    const wave = (t, x, y, lean, from, to, gaze) => {
+      const hand = ([dx, dy]) => [side * dx, dy, 0];
+      keys.push({
+        t: start + t,
+        b: [side * x, y, side * lean, y > -6 ? 0.1 : 0, 0],
+        a: (side < 0 ? [from, to] : [to, from]).map(hand),
+        e: [side * gaze[0], gaze[1]],
+      });
+    };
+    wave(0.32, 2, -7, 0.13, [46, -7], [-36, 4], [0.86, -0.4]);
+    wave(0.7, 4, -8, -0.13, [42, -48], [-44, -8], [0.65, -0.8]);
+    wave(1.06, 0, -9, -0.19, [54, -21], [-48, -12], [0, -0.4]);
+    wave(1.37, 0, -4, 0, [49, -5], [-49, -5], [-0.5, -0.05]);
+    wave(1.73, -2, -8, 0.18, [44, -10], [-55, -24], [-0.84, -0.45]);
+    wave(2.06, -4, -8, 0.13, [35, 3], [-42, -48], [-0.68, -0.85]);
+    wave(2.35, -2, -7, -0.1, [36, 4], [-48, -14], [-0.83, -0.1]);
+    keys.push({ t: start + 2.6, ...STAND, e: [side < 0 ? 0.8 : 0, 0] });
+  }
+  keys.push({ t: 6.1, ...SIT, e: [0, 0], m: "happy" });
+  return { name: "body-wave", label: "Body wave", keys };
+}
+
 // ---- Ballet: first position, a plié, a rise, one pirouette, an arabesque held for a beat, a bow.
 function ballet() {
   const first = {
@@ -1281,6 +1407,8 @@ export const GLASS_HELLO = make(
 
 export const DUH_ACTS = Object.freeze({
   "street-dance": make(streetDance(), "activity"),
+  "heel-toe": make(heelToe(), "activity"),
+  "body-wave": make(bodyWave(), "activity"),
   ballet: make(ballet(), "activity"),
   workout: make(workout(), "activity"),
   climb: make(climbAct(), "activity"),
@@ -1290,7 +1418,7 @@ export const DUH_ACTS = Object.freeze({
   ...Object.fromEntries(Object.entries(MUSIC).map(([name, act]) => [name, make({ name, ...act }, "music")])),
   ...Object.fromEntries(Object.entries(LOOPS).map(([name, act]) => [`music-${name}`, make({ name: `music-${name}`, ...act }, "loop")])),
 });
-export const DUH_ACTIVITIES = Object.freeze(["street-dance", "ballet", "workout", "climb", "cooking", "muse"]);
+export const DUH_ACTIVITIES = Object.freeze(["street-dance", "heel-toe", "body-wave", "ballet", "workout", "climb", "cooking", "muse"]);
 // The loop each instrument is played with.
 export const DUH_HOLD_LOOP = Object.freeze({
   guitar: "music-strum",

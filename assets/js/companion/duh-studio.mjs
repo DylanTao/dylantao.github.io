@@ -9,6 +9,8 @@ import { duhTemperament } from "./duh-life.mjs";
 // Every piece in the repertoire, and what sets each off on the site.
 const PIECES = [
   ["street-dance", "Street dance", "After a quiet stretch with room to dance. Photoreal, Cosmic cel and Thermal print."],
+  ["heel-toe", "Heel and toe", "On a quiet page in Photoreal, Cosmic cel or Silkscreen. Watch the second pair of steps speed up."],
+  ["body-wave", "Body wave", "On a quiet page in Photoreal, Field notes or Brushwork. Follow the wave from hand to hand."],
   ["ballet", "Ballet", "On a quiet page with room for a turn. Brushwork and Silkscreen try this first."],
   ["workout", "A workout", "On a quiet page. Thermal print starts with a workout."],
   ["climb", "Climbing", "On its own, when an edge it could sit on is a few steps away and the way up is clear. Here, the rock."],

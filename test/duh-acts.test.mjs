@@ -56,6 +56,50 @@ test("no pose twitches: between samples 1/60 s apart nothing jumps", () => {
   }
 });
 
+test("heel and toe keeps a foot planted through each kick and speeds up on the return", () => {
+  const act = DUH_ACTS["heel-toe"];
+  for (const flip of [1, -1]) {
+    const contacts = [];
+    let previous = [false, false];
+    for (let tick = 24; tick <= 369; tick++) {
+      const { legs } = sampleDuhAct(act, tick / 60, { flip });
+      assert.ok(legs.some(([x, y, pin]) => pin && Math.abs(x) === 10 && y === 30));
+      const out = legs.map(([x, y]) => Math.abs(x) > 24 && y > 29);
+      out.forEach((extended, i) => {
+        if (extended && !previous[i]) contacts.push({ side: i, tick });
+      });
+      previous = out;
+    }
+    assert.deepEqual(
+      contacts.map((c) => c.side),
+      flip === 1 ? [0, 1, 0, 1] : [1, 0, 1, 0]
+    );
+    assert.ok(contacts[3].tick - contacts[2].tick < contacts[1].tick - contacts[0].tick);
+  }
+});
+
+test("the body wave passes from wrist to wrist through a dip, then reverses with both feet still", () => {
+  const act = DUH_ACTS["body-wave"];
+  for (const [start, side] of [
+    [0.48, 0],
+    [3.08, 1],
+  ]) {
+    const from = sampleDuhAct(act, start + 0.7);
+    const dip = sampleDuhAct(act, start + 1.37);
+    const to = sampleDuhAct(act, start + 2.06);
+    assert.ok(from.arms[side][1] < -40 && from.arms[1 - side][1] > -15);
+    assert.ok(to.arms[1 - side][1] < -40 && to.arms[side][1] > -15);
+    assert.ok(dip.body[1] >= Math.max(from.body[1], to.body[1]) + 3);
+    assert.ok(from.gaze[0] * to.gaze[0] < 0);
+    for (let t = start; t < start + 2.6; t += 1 / 60) {
+      assert.deepEqual(sampleDuhAct(act, t).legs, [
+        [-10, 30, 1],
+        [10, 30, 1],
+      ]);
+    }
+  }
+});
+
 test("a mirrored piece swaps sides and keeps each limb on its own side", () => {
   const act = DUH_ACTS.cooking;
   const pose = sampleDuhAct(act, 1.65),
