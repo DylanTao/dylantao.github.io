@@ -158,7 +158,22 @@ export function createCurtainRig({
       return doors;
     },
     // `doors` are the controller's facade doors ({ id, offset, slideX }); `time` the scene's clock.
-    step({ delta, moving, reduced: still, weight = 1, time, doors: facadeDoors = [], daylight, routine, visit, camera, canvasHeight }) {
+    step({
+      delta,
+      moving,
+      reduced: still,
+      weight = 1,
+      time,
+      doors: facadeDoors = [],
+      daylight,
+      routine,
+      visit,
+      camera,
+      canvasHeight,
+      resident,
+      avatarId,
+      heading,
+    }) {
       const started = performance.now();
       let open = 0;
       for (const door of facadeDoors) {
@@ -197,7 +212,7 @@ export function createCurtainRig({
           drawTimings.shift();
         }
       }
-      noren?.step({ delta, moving, reduced: still, weight, time, camera, canvasHeight });
+      noren?.step({ delta, moving, reduced: still, weight, time, camera, canvasHeight, resident, avatarId, heading });
     },
     evidence() {
       const sorted = [...timings].sort((a, b) => a - b),

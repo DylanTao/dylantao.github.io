@@ -5493,6 +5493,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const weight = printLook.look === "pencil" ? 0.65 : 1;
     curtainRig?.step({
       weight,
+      resident: travel && actor?.visible ? actor.position : null,
+      avatarId,
+      heading: actor?.rotation.y,
       delta,
       moving,
       reduced,

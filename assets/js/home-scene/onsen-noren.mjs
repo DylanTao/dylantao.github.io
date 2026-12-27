@@ -61,6 +61,125 @@ function headerProfile(start, end, phase) {
   return { length, samples };
 }
 
+// Heights and radii in metres above the walking root, from the delivered
+// walking skins. Keep the shoulder volume separate from the head so that
+// the linen can roll over the crown and settle behind the neck.
+// [height, half width, half height, half depth]
+const heads = {
+  lizard: [1.62, 0.27, 0.345, 0.32],
+  "south-park": [1.625, 0.39, 0.345, 0.29],
+  simpsons: [1.63, 0.22, 0.335, 0.28],
+  ghibli: [1.5, 0.155, 0.21, 0.155],
+  "rick-and-morty": [1.64, 0.22, 0.33, 0.22],
+};
+const shoulders = [1.14, 0.36, 0.23, 0.18],
+  wideShoulders = [1.17, 0.49, 0.21, 0.22];
+
+function createPassage(frame, grids, island) {
+  const [ox, oy, oz] = frame.translation,
+    c = Math.cos(frame.yaw),
+    s = Math.sin(frame.yaw);
+  let near = false,
+    x = 0,
+    y = 0,
+    z = 0,
+    dx = 0,
+    dy = 0,
+    dz = 0,
+    head,
+    body;
+  function project(p, f, h) {
+    const cx = x + f * dx,
+      cy = y + f * dy,
+      cz = z + f * dz;
+    let touching = false;
+    const carry = 0.13 * Math.max(-1.2, Math.min(1.2, dz / STEP)) * h;
+    function push(k, side, shape) {
+      const u = side * (p[k] - cx),
+        v = p[k + 1] - cy - shape[0],
+        w = p[k + 2] - cz;
+      if (Math.abs(u) > shape[1] || Math.abs(v) > shape[2] || Math.abs(w) > shape[3]) return;
+      const d2 = (u / shape[1]) ** 2 + (v / shape[2]) ** 2 + (w / shape[3]) ** 2;
+      if (d2 >= 1) return;
+      // The path is slightly off centre. Guide each inner edge toward
+      // its own shoulder even when both start on the same side of the nose.
+      touching = true;
+      const a = Math.max(0.14, u),
+        scale = 1 / Math.sqrt(Math.max(0.0001, d2)) - 1;
+      // A first frame halfway through a crossing must not catapult the hem.
+      const t = Math.min(scale, (1.8 * h) / Math.hypot(a, v, w));
+      p[k] += side * a * t;
+      p[k + 1] += v * t;
+      p[k + 2] += w * t + carry;
+    }
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? -1 : 1;
+      // The top sleeve remains pinned to the rail.
+      for (let row = 1; row < ROWS; row++)
+        for (let col = 0; col < COLUMNS; col++) {
+          const k = 3 * grids[i].index(col, row);
+          push(k, side, head);
+          push(k, side, body);
+        }
+    }
+    return touching;
+  }
+  function step(time, weight, resident, avatarId, heading = 0, remaining = 1) {
+    if (!resident || !heads[avatarId]) {
+      near = false;
+      island.step(time, false, weight);
+      return;
+    }
+    const rx = resident.x - ox,
+      rz = resident.z - oz;
+    const u = c * rx - s * rz,
+      v = resident.y - oy,
+      w = s * rx + c * rz;
+    if (Math.abs(u) > frame.span / 2 || v < -2.6 || v > -1.6 || Math.abs(w) > 1) {
+      near = false;
+      island.step(time, false, weight);
+      return;
+    }
+    head = heads[avatarId];
+    body = avatarId === "south-park" ? wideShoulders : shoulders;
+    if (!near) {
+      x = u;
+      y = v;
+      z = w;
+      // A camera can cut here while a head is already between the leaves.
+      // Replay at most the width of the contact, at the walking pace. Dropping
+      // the entire body inside a resting sheet gave it a spurious impulse.
+      if (Math.abs(w) < 0.39) {
+        const approach = Math.cos(heading - frame.yaw) >= 0 ? 1 : -1;
+        const ticks = Math.ceil((0.39 + approach * w) / (1.1 * STEP));
+        z = -approach * 0.39;
+        dz = (w - z) / ticks;
+        dx = dy = 0;
+        for (let i = ticks - 1; i > 0; i--) {
+          island.step(time - i * STEP, false, weight, project);
+          z += dz;
+        }
+      }
+    }
+    // Split a long display frame across the pending fixed steps. Each
+    // step will interpolate its own part of the crossing at solver rate.
+    dx = (u - x) / remaining;
+    dy = (v - y) / remaining;
+    dz = (w - z) / remaining;
+    island.step(time, false, weight, project);
+    x += dx;
+    y += dy;
+    z += dz;
+    near = true;
+  }
+  return {
+    step,
+    leave() {
+      near = false;
+    },
+  };
+}
+
 export function createNorenCloth({ frame, wind = null }) {
   const builder = clothBuilder();
   const half = frame.span / 2;
@@ -100,7 +219,7 @@ export function createNorenCloth({ frame, wind = null }) {
   }
   const model = builder.build();
   const island = createClothIsland(model, { id: "onsen-noren", wind, fixedStep: STEP, substeps: 6, sleepWind: 0.025 });
-  return { island, model, grids };
+  return { island, model, grids, passage: createPassage(frame, grids, island) };
 }
 
 export function norenWind(coast, frame) {
@@ -288,7 +407,7 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
 
   return {
     group,
-    step({ delta, moving, reduced, weight = 1, time, camera, canvasHeight }) {
+    step({ delta, moving, reduced, weight = 1, time, camera, canvasHeight, resident, avatarId, heading }) {
       const start = performance.now();
       inView = false;
       if (camera) {
@@ -313,11 +432,12 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
         accumulator = Math.min(accumulator + delta, 3 * STEP);
         const frames = Math.min(2, Math.floor(accumulator / STEP));
         for (let k = 0; k < frames; k++) {
-          island.step(time - (frames - 1 - k) * STEP, false, weight);
+          cloth.passage.step(time - (frames - 1 - k) * STEP, weight, resident, avatarId, heading, frames - k);
           steps++;
         }
         accumulator -= frames * STEP;
       } else {
+        cloth.passage.leave();
         accumulator = 0;
       }
       if (revision !== island.state.revision) {

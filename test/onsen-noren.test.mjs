@@ -178,3 +178,61 @@ test("a cold rig stays lazy, casts opaque shadows and holds on pause, reduced mo
   rig.dispose();
   assert.equal(scene.getObjectByName("Onsen entry noren"), undefined);
 });
+
+test("all five walking profiles lift the linen from either side and the pinned sleeve stays put", () => {
+  for (const id of ["lizard", "south-park", "rick-and-morty", "simpsons", "ghibli"])
+    for (const direction of [1, -1]) {
+      const yaw = direction === 1 ? 0 : Math.PI / 2;
+      const { island, passage, grids } = createNorenCloth({ frame: { ...frame, yaw } });
+      island.settle(0.55);
+      const rest = island.positions.slice();
+      const inner = (side, axis) => island.positions[3 * grids[side].index(side ? 0 : 10, 14) + axis];
+      let opening = 0,
+        carry = 0,
+        peak = 0;
+      for (let i = 0; i < 205; i++) {
+        const z = direction * (i - 20) * STEP * 1.1;
+        const walker = { x: 2.7 - 0.05 * Math.cos(yaw) + z * Math.sin(yaw), y: 2.6, z: 15.55 + z * Math.cos(yaw) + 0.05 * Math.sin(yaw) };
+        passage.step(i * STEP, 1, walker, id, yaw + (direction === 1 ? 0 : Math.PI));
+        opening = Math.max(opening, inner(1, 0) - inner(0, 0));
+        carry = Math.max(carry, (direction * (inner(1, 2) + inner(0, 2))) / 2);
+        peak = Math.max(peak, island.strain(null, true));
+        for (const panel of grids)
+          for (let col = 0; col < 11; col++) {
+            const k = 3 * panel.index(col, 0);
+            for (let axis = 0; axis < 3; axis++) assert.equal(island.positions[k + axis], rest[k + axis]);
+          }
+      }
+      assert.ok(opening > 0.4 && opening < frame.span, id + " hem opening " + opening);
+      assert.ok(carry > 0.35 && carry < frame.drop, id + " carried forward " + carry);
+      assert.ok(peak < 0.16, id + " peak tensile strain " + peak);
+      near(inner(1, 0) - inner(0, 0), 0.048, 0.005);
+    }
+});
+
+test("opening the view in the middle of a crossing does not launch the hem", () => {
+  for (const weight of [0.5, 1])
+    for (const direction of [1, -1]) {
+      const { island, passage } = createNorenCloth({ frame });
+      island.settle(0.55);
+      let peak = 0,
+        maxSpeed = 0;
+      for (let i = 0; i < 60; i++) {
+        const z = direction * (0.08 + i * 1.1 * STEP);
+        passage.step(i * STEP, weight, { x: 2.65, y: 2.6, z: 15.55 + z }, "south-park", direction === 1 ? 0 : Math.PI);
+        peak = Math.max(peak, island.strain(null, true));
+        maxSpeed = Math.max(maxSpeed, island.state.maxSpeed);
+      }
+      assert.ok(maxSpeed > 1 && maxSpeed < 4, "maximum vertex speed " + maxSpeed);
+      assert.ok(peak < 0.16, "peak strain under late contact " + peak);
+    }
+});
+
+test("a walk on the floor below the curtain cannot wake the cloth", () => {
+  const { island, passage } = createNorenCloth({ frame });
+  island.settle(0.55);
+  const revision = island.state.revision;
+  passage.step(STEP, 1, { x: 2.65, y: 0, z: 15.55 }, "lizard");
+  assert.equal(island.state.revision, revision);
+  assert.equal(island.state.sleeping, true);
+});

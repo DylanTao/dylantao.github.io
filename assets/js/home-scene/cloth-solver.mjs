@@ -845,7 +845,7 @@ export function createClothIsland(model, options = {}) {
     }
   }
 
-  function substep(s, settling) {
+  function substep(s, settling, contact) {
     const gh = baseGravity * loadScale * h,
       settle = settling ? Math.exp(-8 * h) : 1;
     for (let i = 0, i3 = 0; i < N; i++, i3 += 3) {
@@ -874,6 +874,14 @@ export function createClothIsland(model, options = {}) {
     if (O) projectOrders(pos, oIndex, oData, O, state.orderScale);
     if (S) projectSeparations(pos, sIndex, sData, S);
     collide();
+    // Moving contacts share the substep clock with the pinned targets.
+    // Project before deriving velocity so a released hem carries momentum.
+    if (contact?.(pos, (s + 1) / substeps, h)) {
+      // Redistribute the push through neighbouring yarns before release.
+      projectDistance(pos, dIndex, dData, D);
+      projectTethers(pos, tIndex, tRest, T);
+      if (O) projectOrders(pos, oIndex, oData, O, state.orderScale);
+    }
     let max2 = 0;
     for (let i = 0, i3 = 0; i < N; i++, i3 += 3) {
       const x = (pos[i3] - prev[i3]) * inverseH,
@@ -998,7 +1006,7 @@ export function createClothIsland(model, options = {}) {
     }
   }
 
-  function step(time, settling = false, weight = 1) {
+  function step(time, settling = false, weight = 1, contact = null) {
     // A drawing can lighten the free fabric without slowing the rings,
     // changing the wind clock or moving the anchors. Ease the acceleration
     // over fixed steps so a look change never resets the cloth's velocity.
@@ -1009,7 +1017,7 @@ export function createClothIsland(model, options = {}) {
       targetA.set(targetB);
       if (drive) drive(api, time);
     }
-    let moving = false;
+    let moving = Boolean(contact);
     for (let i = 0, i3 = 0; i < N; i++, i3 += 3)
       if (kinematic[i] && (targetA[i3] !== targetB[i3] || targetA[i3 + 1] !== targetB[i3 + 1] || targetA[i3 + 2] !== targetB[i3 + 2])) {
         moving = true;
@@ -1026,7 +1034,7 @@ export function createClothIsland(model, options = {}) {
       aerodynamics();
     }
     last.set(pos);
-    for (let s = 0; s < substeps; s++) substep(s, settling);
+    for (let s = 0; s < substeps; s++) substep(s, settling, contact);
     state.steps++;
     state.revision++;
     if (!settling) {
