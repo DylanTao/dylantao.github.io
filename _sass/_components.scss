@@ -1658,7 +1658,8 @@ html.site-motion-ready .hoverable.site-visible:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .driver-role-map:is(:hover, :focus-within) .driver-cab {
+  .driver-role-map:hover .driver-cab,
+  .driver-role-map:focus-within .driver-cab {
     animation: driver-bend 1.25s ease-in-out;
   }
 }

@@ -25,6 +25,57 @@ function loseSupport(p) {
   p.grounded = p.settled = p.touching = false;
 }
 
+// A slow cube still has a face on the lip as its centre passes. In the
+// vertical section across that edge, s is the distance the bottom face
+// has slid over it, h the height of the centre above that face. The lip
+// pushes along the face normal and supplies the torque that tips the ice.
+function tip(p, dt) {
+  const e = p.edge;
+  const { nx, nz, h } = e;
+  const inertia = (p.size * p.size) / 6; // about the centre, per unit mass
+  while (dt > 0 && e.supported) {
+    const { angle, omega, s, speed } = e;
+    const c = Math.cos(angle),
+      b = Math.sin(angle);
+    const reach = (p.size / 2) * (Math.abs(Math.cos(p.ry)) + Math.abs(Math.sin(p.ry)));
+    // The normal force vanishes when gravity alone keeps contact.
+    const load = gravity * c - (2 * speed + h * omega) * omega;
+    if (load <= 0 || s >= reach) {
+      e.supported = false;
+      break;
+    }
+    const t = Math.min(dt, 1 / 480);
+    const torque = (s * load) / (inertia + s * s);
+    const slide = gravity * b + s * omega * omega - h * torque;
+    e.angle += (omega + 0.5 * torque * t) * t;
+    e.omega += torque * t;
+    e.s += (speed + 0.5 * slide * t) * t;
+    e.speed += slide * t;
+    const cos = Math.cos(e.angle),
+      sin = Math.sin(e.angle);
+    const out = e.s * cos + h * sin;
+    p.y = h * cos - e.s * sin;
+    const velocity = e.speed * cos + p.y * e.omega;
+    p.vy = -e.speed * sin - out * e.omega;
+    if (nx) {
+      p.x = e.lip + nx * out;
+      p.vx = nx * velocity;
+      p.z += p.vz * t;
+    } else {
+      p.x += p.vx * t;
+      p.z = e.lip + nz * out;
+      p.vz = nz * velocity;
+    }
+    p.ry += p.spin * t;
+    dt -= t;
+  }
+  // Keep both the tangent velocity and the turn at separation.
+  if (dt > 0) {
+    e.angle += e.omega * dt;
+    integrate(p, dt, null, dt, 0);
+  }
+}
+
 // Rolling resistance for the pearl and sliding resistance for ice. A
 // deeper film resists the little sphere but lubricates a sliding chip.
 function resistance(p, paper, wet) {
@@ -36,6 +87,7 @@ function resistance(p, paper, wet) {
 // is velocity * travel, where travel = t - 0.5 * deceleration / speed * t².
 // Splitting an interval to meet Duh must not change the stopping distance.
 function move(p, dt, spill) {
+  if (p.edge) return tip(p, dt);
   if (p.settled) {
     if (!p.pearl) p.rest += dt;
     return;
@@ -50,18 +102,25 @@ function move(p, dt, spill) {
   if (!p.falling && spill?.bounds) {
     const { left, right, front } = spill.bounds;
     const edges = spill.edges ?? deskEdges;
-    let toLip = travel;
-    if (edges.left && p.vx < 0) toLip = Math.min(toLip, (left - p.x) / p.vx);
-    if (edges.right && p.vx > 0) toLip = Math.min(toLip, (right - p.x) / p.vx);
-    if (edges.front && p.vz > 0) toLip = Math.min(toLip, (front - p.z) / p.vz);
+    const side = edges.left && p.vx < 0 ? (left - p.x) / p.vx : edges.right && p.vx > 0 ? (right - p.x) / p.vx : Infinity;
+    const end = edges.front && p.vz > 0 ? (front - p.z) / p.vz : Infinity;
+    const toLip = Math.min(side, end);
     if (toLip < travel) {
       if (toLip > 0) {
         const t = (2 * toLip) / (1 + Math.sqrt(Math.max(0, 1 - 2 * rate * toLip)));
         integrate(p, t, spill, toLip, rate);
         dt -= t;
       }
-      // No bounce against an imaginary extension of the desktop.
+      const nx = side < end ? Math.sign(p.vx) : 0;
+      const nz = side < end ? 0 : 1;
+      const speed = nx * p.vx + nz * p.vz;
+      // A flat cube sliding slower than a fall through half its side
+      // can tip appreciably. Launched pieces and pearls fly straight on.
+      if (p.grounded && !p.pearl && p.y <= p.size * 0.525 && speed > 0 && speed * speed < gravity * p.y) {
+        p.edge = { nx, nz, lip: nx ? p.x : p.z, h: p.y, s: 0, speed, angle: 0, omega: 0, supported: true };
+      }
       loseSupport(p);
+      if (p.edge) return tip(p, dt);
       integrate(p, dt, spill, dt, 0);
       return;
     }
@@ -78,8 +137,10 @@ function integrate(p, dt, spill, travel, rate) {
     p.rz -= (2 * p.vx * travel) / p.size;
   }
   if (!p.grounded) {
-    p.rx += clamp(p.vz / p.size, -8, 8) * dt * 0.42;
-    p.rz -= clamp(p.vx / p.size, -8, 8) * dt * 0.42;
+    if (!p.edge) {
+      p.rx += clamp(p.vz / p.size, -8, 8) * dt * 0.42;
+      p.rz -= clamp(p.vx / p.size, -8, 8) * dt * 0.42;
+    }
     p.y += (p.vy - gravity * dt * 0.5) * dt;
     p.vy -= gravity * dt;
     if (p.falling) return;

@@ -183,6 +183,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Across two rims](../looks/2026-12-27-two-rims/README.md)                                             | What holds ice in the cup and a drop at the edge of the desk?                                                    |
 | Dec 27       | [Where did the fifth cube go?](../looks/2026-12-27-contact/README.md)                                 | Duh sends ice and boba towards the ceramic. Six paired pours track the pause around the first drop.              |
 | Dec 27       | [One shake at three speeds](../looks/2026-12-27-sway/README.md)                                       | Follow the ice and tapioca through a change of direction and the last sip.                                       |
+| Dec 27       | [When does the ice let go?](../looks/2026-12-27-turn-page/README.md)                                  | A cube turns on the lip. The first screen of the desk diary explains what to try.                                |
 
 ## What to keep from a job, where it goes, how it is named
 

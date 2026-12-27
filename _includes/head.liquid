@@ -79,14 +79,7 @@
   for it: one outside host fewer on every visit (docs/todo.md, Y4).
 {% endcomment %}
 
-<!-- Code Syntax Highlighting -->
-<link
-  defer
-  rel="stylesheet"
-  href="{{ '/assets/css/jekyll-pygments-themes-github.css' | relative_url | bust_file_cache }}"
-  media=""
-  id="highlight_theme_light"
->
+{% include code-themes.liquid %}
 
 <!-- Styles -->
 
@@ -140,7 +133,7 @@
   {% comment %}
     Let the browser request the theme and the CV sheet alongside the other styles.
     An inline script here would wait for those styles before the parser could find theme.js.
-    Call initTheme below, after both code highlighting links exist.
+    Call initTheme below, after any code highlighting links.
   {% endcomment %}
   <script src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
 {% endif %}
@@ -268,13 +261,6 @@
 {% endif %}
 
 {% if site.enable_darkmode %}
-  <link
-    defer
-    rel="stylesheet"
-    href="{{ '/assets/css/jekyll-pygments-themes-native.css' | relative_url | bust_file_cache }}"
-    media="none"
-    id="highlight_theme_dark"
-  >
   <script>
     initTheme();
   </script>

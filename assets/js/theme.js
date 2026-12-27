@@ -384,13 +384,11 @@ let applyTheme = () => {
 };
 
 let setHighlight = (theme) => {
-  if (theme == "dark") {
-    document.getElementById("highlight_theme_light").media = "none";
-    document.getElementById("highlight_theme_dark").media = "";
-  } else {
-    document.getElementById("highlight_theme_dark").media = "none";
-    document.getElementById("highlight_theme_light").media = "";
-  }
+  const light = document.getElementById("highlight_theme_light");
+  const dark = document.getElementById("highlight_theme_dark");
+  if (!light || !dark) return;
+  light.media = theme === "dark" ? "none" : "";
+  dark.media = theme === "dark" ? "" : "none";
 };
 
 let setGiscusTheme = (theme) => {

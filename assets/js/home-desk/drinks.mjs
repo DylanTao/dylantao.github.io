@@ -1,5 +1,5 @@
 import { CUP, FORM, surfaceDistance, wallRadius } from "./mug-physics.mjs?v=slosh-20261227";
-import { exitYaw } from "./ice.mjs?v=contact-20261227";
+import { exitYaw } from "./ice.mjs?v=lip-20261227";
 
 // The drink travels with the mug. The same colour controls the liquid, the
 // stream and the stain. Ice and pearls use a single small instance batch.
@@ -306,6 +306,8 @@ function tintPearls(mesh, recipe) {
 export function fallenIce(THREE, scene) {
   let ice, boba;
   const marker = new THREE.Object3D();
+  const axis = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
   let shade;
   function shadows() {
     const batch = new THREE.InstancedMesh(
@@ -313,16 +315,22 @@ export function fallenIce(THREE, scene) {
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
+        uniforms: { lip: { value: new THREE.Vector3() } },
         vertexShader: `
+          uniform vec3 lip;
+          varying vec3 inset;
           varying vec2 point;
           varying float strength;
           attribute float contact;
           void main(){
             point=uv-.5;
             strength=contact;
-            gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+            vec4 desk=instanceMatrix*vec4(position,1.);
+            inset=vec3(desk.x-lip.x,lip.y-desk.x,lip.z-desk.z);
+            gl_Position=projectionMatrix*modelViewMatrix*desk;
           }`,
         fragmentShader: `
+          varying vec3 inset;
           varying vec2 point;
           varying float strength;
           void main(){
@@ -330,7 +338,8 @@ export function fallenIce(THREE, scene) {
             float d=strength<0.?length(point)-.143:length(max(p,0.))+min(max(p.x,p.y),0.);
             float contact=1.-smoothstep(.038,.175,d);
             float edge=1.-smoothstep(.0,.073,abs(d-.07));
-            gl_FragColor=vec4(.105,.07,.045,abs(strength)*(contact*.23+edge*.14));
+            float onDesk=smoothstep(-.5,.5,min(min(inset.x,inset.y),inset.z));
+            gl_FragColor=vec4(.105,.07,.045,onDesk*abs(strength)*(contact*.23+edge*.14));
           }`,
       }),
       pearls.length
@@ -353,12 +362,17 @@ export function fallenIce(THREE, scene) {
     const round = !!recipe.pearls;
     const mesh = round ? (boba ??= pearlBatch(THREE, scene)) : (ice ??= frozenBatch(THREE, scene));
     draw.shadow();
+    const bounds = spill?.bounds;
+    shade.material.uniforms.lip.value.set(bounds?.left ?? -1e6, bounds?.right ?? 1e6, bounds?.front ?? 1e6);
     mesh.count = pieces.length;
     if (round) tintPearls(mesh, recipe);
     else mesh.material.uniforms.liquid.value.fromArray(recipe.pool);
     pieces.forEach((p, i) => {
       marker.position.set(p.x, p.y, p.z);
       marker.rotation.set(p.rx, p.ry, p.rz);
+      // Turn about the desk edge in world space, regardless of the face
+      // that happened to point forward when the cube left the mug.
+      if (p.edge) marker.quaternion.premultiply(turn.setFromAxisAngle(axis.set(p.edge.nz, 0, -p.edge.nx), p.edge.angle));
       marker.scale.setScalar(p.size);
       marker.updateMatrix();
       mesh.setMatrixAt(i, marker.matrix);
@@ -379,12 +393,13 @@ export function fallenIce(THREE, scene) {
           p.grounded && !p.falling ? (p.y - film) / p.size : 0.5
         );
       }
-      if (!p.falling && p.y < p.size * 1.6) {
+      const contact = p.edge?.supported ? 1 - THREE.MathUtils.smoothstep(p.edge.angle, 0, 0.7) : p.falling ? 0 : 1;
+      if (contact && p.y < p.size * 1.6) {
         marker.position.set(p.x + p.size * 0.07, 0.2, p.z + p.size * 0.04);
         marker.rotation.set(-Math.PI / 2, 0, p.ry);
         marker.scale.set(p.size * 2, p.size * 2, 1);
         marker.updateMatrix();
-        shade.geometry.attributes.contact.setX(shade.count, (round ? -1 : 1) * Math.min(1, 1.6 - p.y / p.size));
+        shade.geometry.attributes.contact.setX(shade.count, contact * (round ? -1 : 1) * Math.min(1, 1.6 - p.y / p.size));
         shade.setMatrixAt(shade.count++, marker.matrix);
       }
     });

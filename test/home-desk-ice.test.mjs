@@ -300,6 +300,61 @@ test("Duh knocks partly melted ice over either side and the front, with a visibl
   }
 });
 
+test("a slow chip tips against the real edge until the last contact, then carries the turn into free flight", () => {
+  const surface = { ...desk, bounds: { left: -52, right: 52, front: 52, back: -52 } };
+  for (const [nx, nz] of [
+    [-1, 0],
+    [1, 0],
+    [0, 1],
+  ]) {
+    for (const yaw of [0, Math.PI / 4, Math.PI / 2]) {
+      function slide(hz) {
+        const ice = createIce();
+        // 30 px/s outward and 12 px/s along the rim.
+        ice.release({ x: nx * 52, y: 8, z: nz * 52, vx: nx * 30 + nz * 12, vz: nz * 30 - nx * 12, size: 16 });
+        const p = ice.pieces[0];
+        Object.assign(p, { grounded: true, ry: yaw, spin: 0 });
+        const reach = 8 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw)));
+        let exits = 0;
+        for (let frame = 1; frame <= (4 * hz) / 15; frame++) {
+          const previous = p.edge && { ...p.edge };
+          const y = p.y,
+            vy = p.vy;
+          ice.step(1 / hz, surface);
+          assert.ok(p.falling && !p.grounded && p.edge);
+          const { angle, supported } = p.edge;
+          assert.equal(p.edge.nx, nx);
+          assert.equal(p.edge.nz, nz);
+          near(p.x * nz - p.z * nx, (frame * 12) / hz);
+          const out = p.x * nx + p.z * nz - 52;
+          // The tilted underside separates the entire box from the desk.
+          // Once it rotates past vertical the trailing corner must be clear.
+          const c = Math.cos(angle),
+            s = Math.sin(angle);
+          if (angle <= Math.PI / 2) assert.ok(out * s + p.y * c >= 8 - 1e-6);
+          else assert.ok(out >= reach * Math.abs(c) + 8 * Math.abs(s));
+          if (supported) {
+            near(out * s + p.y * c, 8);
+            assert.ok(angle > 0 && angle < Math.PI / 2);
+          } else if (previous?.supported) exits++;
+          else {
+            near(p.y, y + vy / hz - 2150 / hz ** 2);
+            near(angle, previous.angle + previous.omega / hz);
+          }
+        }
+        assert.equal(exits, 1);
+        assert.ok(p.y < 0 && p.edge.angle > Math.PI / 2);
+        const state = [p.x, p.y, p.z, p.edge.angle];
+        ice.step(1, surface);
+        assert.equal(ice.measure().fallen, 1);
+        return state;
+      }
+      const fast = slide(120);
+      slide(30).forEach((v, i) => near(v, fast[i]));
+    }
+  }
+});
+
 test("a crop of a larger desk lets ice slide offscreen without inventing a fall or reflection", () => {
   const surface = { ...desk, edges: {} };
   const ice = createIce();

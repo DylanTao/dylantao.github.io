@@ -1,0 +1,16 @@
+{% comment %}Rouge wraps highlighted blocks in .highlight. Inline code alone needs neither sheet.{% endcomment %}
+{% if content contains '<pre' and content contains 'class="highlight"' %}
+  <link
+    rel="stylesheet"
+    href="{{ '/assets/css/jekyll-pygments-themes-github.css' | relative_url | bust_file_cache }}"
+    id="highlight_theme_light"
+  >
+  {% if site.enable_darkmode %}
+    <link
+      rel="stylesheet"
+      href="{{ '/assets/css/jekyll-pygments-themes-native.css' | relative_url | bust_file_cache }}"
+      media="none"
+      id="highlight_theme_dark"
+    >
+  {% endif %}
+{% endif %}

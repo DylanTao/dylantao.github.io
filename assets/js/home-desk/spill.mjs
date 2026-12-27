@@ -853,7 +853,7 @@ export function createSpill({
   // falls once heavy (sooner if it fills fast, later as the pool drains), with now and then a small
   // satellite behind it. No more than maxDrops fall from one spill. Returns the drops released.
   const hangTime = 0.4;
-  function drip(dt) {
+  function drip(dt, remaining) {
     const released = [];
     sinceDrop += dt;
     // Drops come about half a second apart at first, then slower and slower as the pool drains.
@@ -882,8 +882,12 @@ export function createSpill({
       // the same volume every time (a little more or less from one drip point to the next).
       if (totals.drops < maxDrops && sinceDrop > gap && s.bead >= full * s.tate && s.age >= hangTime) {
         const satellite = random() < 0.45 ? s.bead * 0.08 : 0;
-        released.push({ x: s.x, z: front, volume: s.bead - satellite, out: [0, 1] });
-        if (satellite) released.push({ x: s.x + (random() - 0.5), z: front, volume: satellite, out: [0, 1], satellite: true });
+        // Time spent in free flight before this frame is drawn. The neck,
+        // weight and spacing thresholds can each be the last to give way.
+        const excess = fed > 0 ? dt * Math.min(1, (s.bead - full * s.tate) / fed) : dt;
+        const age = remaining + Math.min(excess, s.age - hangTime, sinceDrop - gap);
+        released.push({ x: s.x, z: front, volume: s.bead - satellite, out: [0, 1], age });
+        if (satellite) released.push({ x: s.x + (random() - 0.5), z: front, volume: satellite, out: [0, 1], age, satellite: true });
         totals.fallen += s.bead;
         totals.drops += 1;
         s.fresh = s.bead = 0;
@@ -904,14 +908,15 @@ export function createSpill({
   }
 
   // Advances the spill by dt seconds. Returns the drops that fell off the desk this step.
-  function step(dt) {
+  function step(dt, remaining = 0) {
     if (mode === "asleep" || !(dt > 0)) return [];
     // A long step (a stalled frame, or drying run quickly) is taken as several short ones while the
     // liquid still moves: the flow is only stable, and only keeps its volume, a little at a time.
     if (mode === "flowing" && dt > 1 / 30) {
       const parts = Math.ceil(dt * 30);
       let fell = [];
-      for (let p = 0; p < parts; p++) fell = fell.concat(step(dt / parts));
+      const sub = dt / parts;
+      for (let p = 0; p < parts; p++) fell = fell.concat(step(sub, remaining + (parts - p - 1) * sub));
       return fell;
     }
     since += dt;
@@ -926,7 +931,7 @@ export function createSpill({
       let fastest = 0;
       for (let p = 0; p < parts; p++) {
         fastest = Math.max(fastest, flow(sub));
-        released = released.concat(drip(sub));
+        released = released.concat(drip(sub, remaining + (parts - p - 1) * sub));
       }
       // Asleep once nothing has moved more than a trickle for half a second.
       calm = fastest < 6 * area && !released.length ? calm + dt : 0;
@@ -938,7 +943,7 @@ export function createSpill({
     }
     const busy = settle(dt);
     shrink();
-    if (!wasFlowing) released = released.concat(drip(dt));
+    if (!wasFlowing) released = released.concat(drip(dt, remaining));
     if (!busy && mode === "drying") mode = "asleep";
     last = released.length;
     return released;

@@ -3,6 +3,9 @@
 require "minitest/autorun"
 require "nokogiri"
 require "uri"
+require "liquid"
+require "kramdown"
+require "rouge"
 
 class PageDirectionsTest < Minitest::Test
   ROOT = File.expand_path(ENV.fetch("SITE_DIR", "_site"))
@@ -79,13 +82,27 @@ class PageDirectionsTest < Minitest::Test
       init = head.index { |node| node.name == "script" && node.text.include?("initTheme();") }
       assert_operator theme, :<, entry, route
       assert_operator entry, :<, init, route
-      %w[highlight_theme_light highlight_theme_dark].each do |id|
-        assert_operator head.index { |node| node["id"] == id }, :<, init, route
-      end
+      refute head.any? { |node| node["href"].to_s.include?("jekyll-pygments-themes-") }, route
       next unless route == "/cv/"
 
       assert_operator head.index { |node| node["href"].to_s.include?("/assets/css/al-folio-cv.css") }, :<, theme
     end
+  end
+
+  def test_code_themes_follow_rouge_blocks_and_the_dark_mode_setting
+    partial = Liquid::Template.parse(File.read(File.expand_path("../_includes/code-themes.liquid", __dir__)))
+    render = lambda do |source, dark|
+      body = Kramdown::Document.new(source, syntax_highlighter: :rouge).to_html
+      Nokogiri::HTML.fragment(partial.render!("content" => body, "site" => { "enable_darkmode" => dark })).css("link")
+    end
+    assert_empty render.call("An inline `word`.", true)
+    block = "~~~ ruby\nputs 42\n~~~"
+    assert_equal %w[highlight_theme_light], render.call(block, false).map { |node| node["id"] }
+    links = render.call(block, true)
+    assert_equal %w[highlight_theme_light highlight_theme_dark], links.map { |node| node["id"] }
+    assert_equal "none", links.last["media"]
+    head = File.read(File.expand_path("../_includes/head.liquid", __dir__))
+    assert_operator head.index("include code-themes.liquid"), :<, head.index("initTheme();")
   end
 
   def test_old_paper_addresses_lead_directly_to_one_indexed_project_page

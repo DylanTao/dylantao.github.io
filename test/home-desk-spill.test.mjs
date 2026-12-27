@@ -239,6 +239,31 @@ test("a sudden pour still takes time to form a neck before the drop breaks free"
   assert.ok(fell);
 });
 
+test("a skipped display frame keeps the time each drop has already spent falling", () => {
+  function release(seed, stride) {
+    const spill = createSpill({ left: -100, right: 100, back: -85, front: 67, seed });
+    spill.land(spill.lows[1], 54, 6400, 0, 50);
+    for (let i = 0; i < 24; i++) assert.equal(spill.step(1 / 60).length, 0);
+    const drops = [];
+    for (let i = stride; i <= 3; i += stride) {
+      for (const d of spill.step(stride / 60)) drops.push({ ...d, age: d.age + (3 - i) / 60 });
+    }
+    assert.ok(drops.length && drops[0].age > 2 / 60 && drops[0].age <= 3 / 60);
+    const volume = drops.reduce((sum, d) => sum + d.volume, 0);
+    assert.ok(Math.abs(volume - spill.measure().fallen) < 1e-6);
+    return drops;
+  }
+  for (const seed of [460, 461]) {
+    const regular = release(seed, 1),
+      batched = release(seed, 3);
+    assert.equal(batched.length, regular.length);
+    regular.forEach(({ age, volume }, i) => {
+      assert.ok(Math.abs(batched[i].age - age) < 1e-6);
+      assert.equal(batched[i].volume, volume);
+    });
+  }
+});
+
 test("remeasuring the desk preserves the beads already hanging over its lip", () => {
   const spill = createSpill({ left: -100, right: 100, back: -85, front: 67, seed: 460 });
   spill.land(spill.lows[1], 54, 6400, 0, 50);

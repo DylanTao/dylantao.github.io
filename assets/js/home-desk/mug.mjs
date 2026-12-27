@@ -14,10 +14,10 @@
 // orthographic: straight down while the homepage is flat (view 0), from the front at an angle when the
 // desk opens (view 1).
 
-import { createIce } from "./ice.mjs?v=contact-20261227";
+import { createIce } from "./ice.mjs?v=lip-20261227";
 import { createDeskDuh } from "./duh-orb.mjs";
 import { deskRoll } from "./duh-roll.mjs?v=glide-20261227";
-import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=sway-20261227";
+import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=lip-20261227";
 export { DRINKS };
 import {
   CUP,
@@ -31,7 +31,7 @@ import {
   surfaceDistance,
   wallRadius,
 } from "./mug-physics.mjs?v=slosh-20261227";
-import { FILM, createSpill } from "./spill.mjs?v=sway-20261227";
+import { FILM, createSpill } from "./spill.mjs?v=lip-20261227";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -2616,9 +2616,18 @@ export function createDeskMug({
   }
 
   // A drop of `volume` cubic pixels leaving the desk.
-  function fall(x, y, z, vx, vy, vz, volume) {
+  function advanceFall(f, dt) {
+    f.age += dt;
+    f.x += f.vx * dt;
+    f.y += (f.vy - 2150 * dt) * dt;
+    f.vy -= 4300 * dt;
+    f.z += f.vz * dt;
+    return f.y >= f.y0 - 170;
+  }
+  function fall(x, y, z, vx, vy, vz, volume, age = 0) {
     if (falls.length >= FALLS) return;
-    falls.push({ x, y, z, vx, vy, vz, age: 0, size: clamp(Math.cbrt((3 * volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5), y0: y });
+    const f = { x, y, z, vx, vy, vz, age: 0, size: clamp(Math.cbrt((3 * volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5), y0: y };
+    if (advanceFall(f, age)) falls.push(f);
   }
 
   // The desk's part of a step: beads already falling from its edge fall on, the spill flows, and new
@@ -2710,13 +2719,7 @@ export function createDeskMug({
     if (visit) visit.tick(dt);
     else driftIce(dt);
     for (let i = falls.length - 1; i >= 0; i--) {
-      const f = falls[i];
-      f.age += dt;
-      f.x += f.vx * dt;
-      f.y += (f.vy - 2150 * dt) * dt;
-      f.vy -= 4300 * dt;
-      f.z += f.vz * dt;
-      if (f.y < f.y0 - 170) falls.splice(i, 1);
+      if (!advanceFall(falls[i], dt)) falls.splice(i, 1);
     }
     if (!spill || spill.mode === "asleep") return;
     spillDue += dt;
@@ -2724,6 +2727,9 @@ export function createDeskMug({
       stride = spillCost > 1.6 ? 3 : spillCost > 0.8 ? 2 : 1;
     if (flowing ? ++spillSkip < stride : !visit && spillDue < DRY_STEP - 1e-6) return;
     spillSkip = 0;
+    // A drying snapshot can be half a second apart, longer than the
+    // entire fall. Start its visible drop with the sound on this wake.
+    const snapshot = spillDue >= DRY_STEP - 1e-6;
     const begun = performance.now(),
       fell = spill.step(spillDue);
     spillDue = 0;
@@ -2731,7 +2737,8 @@ export function createDeskMug({
     for (const bead of fell) {
       // A bead lets go from where it hung on the lip's front; a satellite follows a moment behind.
       const r = clamp(Math.cbrt((3 * bead.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5);
-      fall(bead.x, bead.satellite ? -2 - r : -beadCentre(r, 1), bead.z + 1.5, 0, bead.satellite ? -14 : -46, 4, bead.volume);
+      const age = snapshot ? 0 : bead.age;
+      fall(bead.x, bead.satellite ? -2 - r : -beadCentre(r, 1), bead.z + 1.5, 0, bead.satellite ? -14 : -46, 4, bead.volume, age);
       if (bead.satellite) continue;
       if (clock - dripHeard > 0.11) {
         dripHeard = clock;

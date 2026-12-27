@@ -28,26 +28,20 @@ cinematic: true
     <p class="project-case-kicker">Site experiment · first seen June 17, 2026</p>
     <h1>The Desk That Learned Depth</h1>
     <p class="project-case-lede">
-      Play a record on my homepage and the portrait tips back into a desk. A mug lands on the papers. Switch to 3D and the record follows you into a house on the coast. I wanted a change of view to feel like walking into the next room in the middle of a song.
+      The homepage desk is one set of objects in two views. My portrait gives way to a spinning record, the papers tilt back, and a mug settles on its ring. I wanted switching to 3D to feel like walking into the next room in the middle of a song.
     </p>
-    <div class="project-case-facts">
-      <span>One record in two views</span>
-      <span>A day in La Jolla</span>
-      <span>Build diary</span>
-    </div>
     <div class="project-case-actions">
-      <a href="{{ '/' | relative_url }}">Try the homepage desk</a>
-      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Open the house portfolio</a>
-      <a href="#build-diary">Scroll the build diary</a>
-      <a href="{{ '/assets/downloads/site-experiments/homepage-desk-scene-reproduction.md' | relative_url }}" download>Download reproduction MD</a>
+      <a href="{{ '/' | relative_url }}">Try the desk</a>
+      <a href="{{ '/projects/house-in-the-cliff/portfolio/' | relative_url }}">Tour the house</a>
+      <a href="#build-diary">Read the build diary</a>
     </div>
   </div>
 </section>
 
 <section class="project-case-summary" aria-label="Homepage desk experiment summary">
   <div><span>Why</span><p>I wanted the paper desk to feel like a place without making the quick 2D homepage slower to read.</p></div>
-  <div><span>What</span><p>The same music plays at the desk, in the study and out on the terrace. The house follows a day in San Diego.</p></div>
-  <div><span>Try</span><p>Select the portrait to play a record. Lift the mug to see what’s underneath. Switch to 3D and listen for the same track.</p></div>
+  <div><span>What</span><p>The house follows a day in La Jolla. Your record keeps playing as you walk from the study to the terrace.</p></div>
+  <div><span>Try</span><p>Select the portrait to play a record. Lift the mug to find the shark’s teeth. Switch to 3D and listen for the same track.</p></div>
 </section>
 
 ## The build diary {#build-diary}
