@@ -86,7 +86,7 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Duh.** A flat black cel with a thick outline, a dot-shaded underside, moving on twos. On a fast roll the trailing edge stretches in the direction it came from. [A glance and a roll](../artwork/concepts/looks/2026-12-25-cel-timing/README.md) shows both motions. The hands, feet and pointer target stay put.
 - **Sound.** _The Spare Key_: plucked violin and banjo.
 - **Loading.** The picture arrives as a printer would make it: line art first, then each colour plate drops in off register and snaps into place.
-- **The 3D home.** Today: flat fills with outlines, colour that he called "lame, not vivid and boring" in November. Next: dots for mid-tones and hatch for darks from the structure pass, plates off register by depth, a bolder key colour for each hour, line weight by silhouette, figures on twos (already 12 poses a second).
+- **The 3D home.** [The coast in Cosmic cel](../artwork/concepts/looks/2026-12-27-ridge/README.md) carries midtones with dots and joins them into hatching in the darks. The lines, figures and lamps stay clear. Still to try are plates off register by depth, a bolder key colour for each hour and line weight by silhouette. Figures already hold 12 poses a second.
 - **Night.** Indigo paper, neon inks, white hatch.
 
 ### 3. Field notes
@@ -150,7 +150,7 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Duh.** A few thick dark strokes and two dabs of white, re-laid a little differently each time it stops.
 - **Sound.** _Copper in the Last Light_: viola and mandolin.
 - **Loading.** Block-in first with a broad brush, then smaller strokes.
-- **The 3D home.** Today: 396,000 strokes pinned to surfaces; the room at night is lovely. What he sees wrong: "some details can still be improved, like the light, shadow". In the day view of the whole home the values sit too close and everything goes one orange-brown. Next: a clear value plan (lights, half-tones, darks), cooler shadows, cast shadows with painted edges, strokes that do not change colour abruptly as the light meter eases, plants, pool and bath painted.
+- **The 3D home.** Today: 396,000 strokes pinned to surfaces; the room at night is lovely. [At dusk](../artwork/concepts/looks/2026-12-27-ridge/README.md) the strokes reach the sky and the ridge holds its shape. What he sees wrong: "some details can still be improved, like the light, shadow". In the day view of the whole home the values sit too close and everything goes one orange-brown. Next: a clear value plan (lights, half-tones, darks), cooler shadows, cast shadows with painted edges, strokes that do not change colour abruptly as the light meter eases, plants, pool and bath painted.
 - **A known tension.** Its rust ink is close to the identity orange.
 
 ### 6. Afterglow: what stays warm

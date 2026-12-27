@@ -172,6 +172,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 25       | [The first step and the bar](../coastal-home/2026-12-25-edge/walk.md)                                 | The last finish in the listening room held up a walk from the front door.                                        |
 | Dec 26       | [Before the first drop lands](../looks/2026-12-26-before-contact/README.md)                           | The sound starts taking shape as the cup lifts. First contact took 4.4 ms at the desktop median.                 |
 | Dec 26       | [Duh on the desk](../looks/2026-12-26-duh-desk/README.md)                                             | A throw through coffee sends ice over the lip. The paper gets ready while the first drop is in the air.          |
+| Dec 27       | [The ridge at dusk](../looks/2026-12-27-ridge/README.md)                                              | The sky cut into the hillside. Brushwork gets its sky back and Cosmic cel prints the shade in dots and lines.    |
 
 ## What to keep from a job, where it goes, how it is named
 

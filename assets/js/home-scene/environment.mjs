@@ -731,6 +731,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   const sky = new THREE.Mesh(new THREE.SphereGeometry(120, 40, 24), skyMaterial);
   sky.name = "Coastal sky dome";
   sky.frustumCulled = false;
+  sky.userData.skyDome = true;
   // Last of the opaque draws, on the far plane (atmosphere.mjs skyVertex): the dome, which now marches
   // the far land, shades only the pixels nothing else covers.
   sky.renderOrder = 900;

@@ -145,6 +145,7 @@ test("all six public drawn looks can be opened before the first frame and switch
     assert.equal(readDrawnLook(`?look=${look}`), look);
     assert.equal(drawing.setLook(look), look);
     assert.equal(drawing.enabled, true);
+    assert.equal(drawing.material.uniforms.printHalftone.value, look === "cosmic", look);
     assert.equal(drawing.dials.structure, 1);
   }
   drawing.dispose();
@@ -342,6 +343,7 @@ test("the cartoon draws the scene's structure; the woodblock and the render do n
     render(scene, camera) {
       calls.push({
         override: scene.overrideMaterial,
+        dome: dome.visible,
         background: scene.background,
         target,
         shadows: this.shadowMap.autoUpdate,
@@ -353,6 +355,9 @@ test("the cartoon draws the scene's structure; the woodblock and the render do n
   };
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x123456);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(), new THREE.ShaderMaterial());
+  dome.userData.skyDome = true;
+  scene.add(dome);
   const wall = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ side: THREE.FrontSide })),
     steam = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()),
     stars = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial()),
@@ -447,6 +452,14 @@ test("the cartoon draws the scene's structure; the woodblock and the render do n
   drawn.setLook("toon");
   drawn.tap.render(renderer, null, frame);
   assert.equal(drawn.evidence().structure.draws, 2);
+  // The sky shader sends this sphere to infinity. With the structure material
+  // it would mask the hillside between the sphere and the far plane.
+  for (const look of ["paint", "silkscreen", "cosmic", "thermal", "field-guide", "pencil"]) {
+    drawn.setLook(look);
+    drawn.tap.render(renderer, null, frame);
+    assert.equal(calls.at(-1).dome, !["paint", "cosmic"].includes(look), look);
+    assert.ok(dome.visible, `${look} restores the sky for the next view`);
+  }
   drawn.dispose();
 });
 

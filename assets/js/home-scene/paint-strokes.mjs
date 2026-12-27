@@ -734,8 +734,8 @@ void main() {
   // (In a room the difference is the room's to say, so a stroke there takes its own spot's light.)
   float skyOnly = mix(1.0, 0.2, printDay.x * spot.y);
   vec3 read;
-  vec3 lit = spotFill(own, own3, light / mix(skyOnly, 1.0, keyHere), spot.x, 1.0, spot.y, vec2(0.0), wander, geo, read);
-  vec3 dark = spotFill(own, own3, light * mix(1.0, skyOnly, keyHere), spot.x, 0.0, spot.y, vec2(0.0), wander, geo, read);
+  vec3 lit = spotFill(own, own3, light / mix(skyOnly, 1.0, keyHere), spot.x, 1.0, spot.y, vec2(0.0), wander, geo, depth, read);
+  vec3 dark = spotFill(own, own3, light * mix(1.0, skyOnly, keyHere), spot.x, 0.0, spot.y, vec2(0.0), wander, geo, depth, read);
   // The hand: no two strokes of one mass are the same paint. The broad strokes that block a
   // mass in stay close to its colour; the variety is in the small ones laid over them.
   float calm = mix(1.0, 0.35, smoothstep(0.5, 4.0, size));

@@ -852,7 +852,7 @@ void main() {
   // Points, lines and whatever the contact pass also leaves out (effects, water, the sky's own
   // meshes) are not surfaces a line could follow. The map from above also leaves out figures and
   // animals, which would otherwise leave their outline on the ground where they last stood.
-  function hide(scene, moving, paintFoliage = false) {
+  function hide(scene, moving, { paintFoliage, omitDome } = {}) {
     scene.traverse((object) => {
       if (!object.visible) {
         // A section view lifts the roof away so the rooms can be seen. The map from above still
@@ -867,6 +867,7 @@ void main() {
         object.isPoints ||
         object.isLine ||
         object.isSprite ||
+        (omitDome && object.userData.skyDome) ||
         ((object.userData.noOcclusion || object.userData.noContactOcclusion || object.userData.flora) && !(paintFoliage && paintableFlora(object))) ||
         (moving && object.isSkinnedMesh)
       ) {
@@ -916,8 +917,9 @@ void main() {
     // `key` is the scene's key light (the sun, or the moon at night), a directional light whose
     // shadow map the beauty pass has just used. `outdoors` says the view stands outside the
     // house, and `mass` how wide a cast shadow must be to be kept, in radians of the view.
-    render(renderer, scene, camera, key = null, { outdoors: viewOutdoors = false, mass = 0, paintFoliage = false, heat = null } = {}) {
-      outdoors = Boolean(viewOutdoors);
+    render(renderer, scene, camera, key = null, options = {}) {
+      const { mass = 0, heat = null } = options;
+      outdoors = Boolean(options.outdoors);
       temperature = null;
       active = material;
       const shadow = key?.shadow,
@@ -960,7 +962,7 @@ void main() {
       }
       temperature = heat;
       active = heat ? heatFor(heat) : material;
-      hide(scene, false, paintFoliage);
+      hide(scene, false, options);
       draw(renderer, scene, camera, target);
       draws++;
       calls = renderer.info.render.calls - before;
@@ -1082,12 +1084,15 @@ vec3 threeMixes(vec3 half_, float inHalf, float inLight, float lean) {
 // figure is a cel on that background: two flat tones and an edge. By night the key light is the
 // moon, and what it reaches takes moonlight's mix.
 uniform float printCoastDusk;
-vec3 spotFill(vec3 mine, vec3 own3, float seen, float kind, float reach, float open, vec2 frameHue, float wander, vec4 geo, out vec3 read) {
+vec3 spotFill(vec3 mine, vec3 own3, float seen, float kind, float reach, float open, vec2 frameHue, float wander, vec4 geo, float depth, out vec3 read) {
   float stops = log2(max(seen * toneMappingExposure / max(luma(mine), 0.03), 1e-4)) + wander;
   // A room's light fades over a long ramp. Under the open sky there is no such fall: a surface is
   // in the sky's shade or it is not, and a wide ramp there turned a cliff at dusk into a mosaic.
   float soft = kind > 1.5 ? 0.05 : mix(printKey.z, 0.25, open);
   float strong = smoothstep(printKey.y - soft, printKey.y + soft, stops);
+  // Haze lifts the apparent brightness of a dark canopy hundreds of metres
+  // away. Lose the lamp response out there, leaving the sun and moon intact.
+  strong *= 1.0 - open * step(kind, 0.5) * smoothstep(160.0, 300.0, depth);
   bool shaped = geo.x > -1.5 && kind < 1.5 && printSun.w > 0.0;
   float key = reach * (shaped ? smoothstep(0.0, printSun.w, geo.x) : 1.0);
   float sun = key * printDay.x;
@@ -1314,6 +1319,7 @@ uniform vec4 printStructure;   // 1 when the structure is drawn, ink radius px, 
 uniform vec3 printEdge;        // gap in metres, gap per metre of distance, 1 - cos of a fold
 uniform sampler2D tAlbedo;     // rgb the surface's own colour (square root of linear); a its kind (top two bits: 0 a surface, 1 a lamp, 2 a figure, 3 nothing known), the open sky and the key light's reach (createStructure)
 uniform vec3 printHorizon;     // the horizon's height on the sheet, sheet heights per span of sky, 1 when the view has a sky
+uniform bool printHalftone;
 uniform vec2 printOver;        // the strength of the lines drawn over the paint, and how far a line takes a dark of the fill's own colour and not the ink
 uniform mat4 printWorld;       // the camera's place in the world
 varying vec2 vUv;
@@ -1450,7 +1456,7 @@ void main() {
     vec3 surface=(printWorld * vec4(placed(at, lies.w), 1.0)).xyz;
     vec4 geo = vec4(dot(faces, printSun.xyz), (mat3(printWorld) * faces).y, surface.y - printSea.x, dot(faces, printGlow.xyz));
     vec3 read;
-    vec3 fill=spotFill(mine, ownMix(labLinear(mine)), seen / weight, kind.x, reach, open, block.yz, 0.0, geo, read);
+    vec3 fill=spotFill(mine, ownMix(labLinear(mine)), seen / weight, kind.x, reach, open, block.yz, 0.0, geo, lies.w, read);
     fill = hearthPigment(fill, surface, mat3(printWorld) * faces, kind.x, open);
     colour = unlab(airFill(shelteredWindow(fill,printWorld[3].xyz,surface,seen/weight,kind.x), lies.w));
     stops = read.x;
@@ -1648,6 +1654,23 @@ void main() {
     gl_FragColor = vec4(edge, cut * printOver.x);
     return;
   }
+  // Cosmic cel. The distance between opposite dot centres gives light marks
+  // on dark ink and dark marks on light ink, meeting halfway. In deep shade
+  // they join into lines. Print on the sheet so a pan never moves the screen.
+  if (printHalftone && local) {
+    float pitch = max(4.75, scale * 7.25);
+    vec2 cell = abs(fract(mat2(.866, -.5, .5, .866) * sheet / pitch) - .5);
+    float level = dot(colour, vec3(.2126, .7152, .0722));
+    float t = fract(level * 6.);
+    float rank = smoothstep(-.68, .68, length(cell) - length(.5 - cell));
+    float hatch = (1. - smoothstep(.19, .32, level)) * (1. - sky);
+    float width = .84 / pitch;
+    float mark = smoothstep(-width, width, t - mix(width, 1. - width, mix(rank, 2. * cell.y, hatch)));
+    // Hold faces, lamps and the key line clear. Quieter on water and indoors.
+    float cover = mix(sky + (1. - sky) * (1. - step(.5, kind.x)) * mix(.62, 1., open), .58, isSea);
+    float variation = (mark - t) * cover * smoothstep(.04, .22, level) * (1. - smoothstep(.71, .93, level));
+    colour += mix(vec3(.083, .092, .114), vec3(.114, .074, .072), sky) * variation;
+  }
   colour = mix(colour, printInk * printPaper, cut * printLine.w);
 
   // The lab's three readings of what the fill is made from.
@@ -1758,6 +1781,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printSkyTop: { value: new THREE.Vector3() },
     printSkyLow: { value: new THREE.Vector3() },
     printHorizon: { value: new THREE.Vector3(-1, 0.5, 1) },
+    printHalftone: { value: false },
     printMore: { value: new THREE.Vector4() },
     printDeep: { value: new THREE.Vector4() },
     printNight: { value: 0 },
@@ -1904,6 +1928,10 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       structure.render(renderer, world, eye, keyLight, {
         outdoors,
         mass: dials.shadowMass,
+        // Only the atmosphere shader puts the dome at infinity. Its replacement
+        // would cover the far ridge and fill Brushwork's empty sky. Other looks
+        // use the dome as a surface (e.g. Silkscreen's cool plate).
+        omitDome: look === "cosmic" || look === "paint",
         paintFoliage: look === "paint" || look === "field-guide" || look === "thermal" || look === "silkscreen",
         heat: look === "thermal" ? thermalField : null,
       });
@@ -1936,6 +1964,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     uniforms.printNight.value = (1 - day) * moon;
   }
   function sync() {
+    uniforms.printHalftone.value = look === "cosmic";
     uniforms.printLine.value.set(dials.lineRadius, dials.lineThreshold, dials.lineSoftness, dials.lineStrength);
     uniforms.printLineFade.value.set(...dials.lineFade);
     uniforms.printWeight.value.set(dials.foldStrength, dials.outlineThreshold, dials.clutterStrength, dials.crossHue);

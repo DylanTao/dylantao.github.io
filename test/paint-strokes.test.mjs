@@ -324,10 +324,10 @@ test("the strokes are drawn over the coat, follow their things, and share the lo
   const vertex = paint.material.vertexShader,
     fragment = paint.material.fragmentShader;
   assert.ok(
-    vertex.includes("vec3 lit = spotFill(own, own3, light / mix(skyOnly, 1.0, keyHere), spot.x, 1.0, spot.y, vec2(0.0), wander, geo, read);")
+    vertex.includes("vec3 lit = spotFill(own, own3, light / mix(skyOnly, 1.0, keyHere), spot.x, 1.0, spot.y, vec2(0.0), wander, geo, depth, read);")
   );
   assert.ok(
-    vertex.includes("vec3 dark = spotFill(own, own3, light * mix(1.0, skyOnly, keyHere), spot.x, 0.0, spot.y, vec2(0.0), wander, geo, read);")
+    vertex.includes("vec3 dark = spotFill(own, own3, light * mix(1.0, skyOnly, keyHere), spot.x, 0.0, spot.y, vec2(0.0), wander, geo, depth, read);")
   );
   assert.ok(vertex.includes("own3 = landPaint(own3, land, world.xyz, up, printSea.x, paintBroken.w, hand.y);"));
   assert.ok(fragment.includes("vec3 colour = mix(vShade, vLit, key);"));
