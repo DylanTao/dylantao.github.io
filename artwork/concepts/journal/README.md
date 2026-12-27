@@ -191,6 +191,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Three stools in the dark](../coastal-home/2026-12-27-saddles/README.md)                              | A lighter hide separates all three seats from the walnut while the light stays put.                              |
 | Dec 27       | [One fern beside the tea tray](../coastal-home/2026-12-27-maple/README.md)                            | A view from the cushions shows why the fern needs air between the leaves.                                        |
 | Dec 27       | [The first step](../coastal-home/2026-12-27-maple/README.md#the-first-step)                           | Starting a little farther from the bath rim leaves room to walk.                                                 |
+| Dec 27       | [Beside the chair](../coastal-home/2026-12-27-portrait/README.md)                                     | The keyboard, the book and the cost of fourteen centimetres to the side.                                         |
 | Dec 27       | [Through both doors](../coastal-home/2026-12-27-gate/README.md)                                       | The view down the stair after choosing Main entrance, and the turn that stays.                                   |
 | Dec 27       | [Hands on the keys](../coastal-home/2026-12-27-sightlines/README.md)                                  | Ten comparisons, one turn of the wrist and the view from the water.                                              |
 

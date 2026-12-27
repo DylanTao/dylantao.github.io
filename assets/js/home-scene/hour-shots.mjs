@@ -33,7 +33,9 @@ export const roomArrival = (room, residentRoom) => (room === residentRoom ? occu
 const desk = {
   room: "study",
   wide: shot([-10.2, 1.5, 2.7], [-10.85, 1.05, 4.9], 52),
-  tall: shot([-9.4, 1.7, 3.0], [-10.8, 1.0, 4.9], 62),
+  // Side of the chair, just before the lampshade crosses the keyboard.
+  // Both hands and the open book clear the head at phone width.
+  tall: shot([-10.41, 1.79, 2.72], [-10.92, 1.03, 4.87], 59),
 };
 // A meal at the round table in the glass nook, seen from across the table: his face, his bowl and the bear on the wall.
 const table = {

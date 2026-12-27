@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { PerspectiveCamera, Vector3 } from "../assets/js/three.module.min.js";
 import {
   HOUR_SHOTS,
   SHOT_DISSOLVE_METRES,
@@ -47,6 +48,39 @@ test("the bath, library and bedroom have separate visitor orbits, clear of their
 // He walks the kitchen at breakfast and the gym in training (December 8, F9): a fixed shot lost him
 // there, so those keep their room views (which follow him) and every other slot has a shot.
 const MOVING = new Set(["breakfast", "workout"]);
+test("the portrait study separates the two wrists and keeps the head and shoes clear of the controls", () => {
+  // World-space landmarks sampled in the seated typing and reading poses.
+  // The image comparison also checks for occlusion by the lamp and chair.
+  const typing = [
+    [-11.105, 0.924, 4.72],
+    [-11.105, 0.926, 4.98],
+  ];
+  const reading = [
+    [-11.12, 1, 4.69],
+    [-11.12, 1, 5.01],
+  ];
+  for (const id of ["coding", "work", "reading"]) {
+    const { eye, target, fov } = HOUR_SHOTS[id].tall;
+    for (const height of [844, 1000]) {
+      const camera = new PerspectiveCamera(fov, 390 / height, 0.05, 100);
+      camera.position.set(...eye);
+      camera.lookAt(...target);
+      camera.updateMatrixWorld();
+      const project = (point) => {
+        const { x, y, z } = new Vector3(...point).project(camera);
+        assert.ok(z > -1 && z < 1 && Math.abs(x) < 0.84 && Math.abs(y) < 0.68, id + " at " + height);
+        return [(1 + x) * 195, ((1 - y) * height) / 2];
+      };
+      const head = project([-10.76, 1.15, 4.85]);
+      project([-11.187, 0.286, 4.74]);
+      project([-11.187, 0.286, 4.96]);
+      const [near, far] = (id === "reading" ? reading : typing).map(project);
+      assert.ok(near[1] - far[1] > 22, "both hands read separately");
+      assert.ok(Math.min(near[0], far[0]) - head[0] > 60, "the action clears the profile");
+    }
+  }
+});
+
 test("every still slot of the weekday and the weekend has a composed shot of the room he is in, wide and tall", () => {
   for (const [date, schedule] of [
     ["2026-12-07", manifest.weekday],

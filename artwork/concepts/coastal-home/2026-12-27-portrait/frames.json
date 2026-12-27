@@ -1,0 +1,82 @@
+[
+  {
+    "view": "original",
+    "eye": [-9.4, 1.7, 3],
+    "drawCalls": 316,
+    "triangles": 1440780,
+    "samples": 141,
+    "medianMs": 16,
+    "p95Ms": 18,
+    "maxMs": 29
+  },
+  {
+    "view": "first side",
+    "eye": [-10.55, 1.71, 2.72],
+    "drawCalls": 452,
+    "triangles": 2020154,
+    "samples": 140,
+    "medianMs": 16,
+    "p95Ms": 20,
+    "maxMs": 25
+  },
+  {
+    "view": "alternate",
+    "eye": [-10.49, 1.76, 2.57],
+    "drawCalls": 450,
+    "triangles": 2016142,
+    "samples": 139,
+    "medianMs": 16,
+    "p95Ms": 20,
+    "maxMs": 27
+  },
+  {
+    "view": "final",
+    "eye": [-10.41, 1.79, 2.72],
+    "drawCalls": 320,
+    "triangles": 1427064,
+    "samples": 141,
+    "medianMs": 16,
+    "p95Ms": 19,
+    "maxMs": 21
+  },
+  {
+    "view": "final",
+    "eye": [-10.41, 1.79, 2.72],
+    "drawCalls": 322,
+    "triangles": 1433196,
+    "samples": 140,
+    "medianMs": 16,
+    "p95Ms": 21,
+    "maxMs": 24
+  },
+  {
+    "view": "alternate",
+    "eye": [-10.49, 1.76, 2.57],
+    "drawCalls": 451,
+    "triangles": 2021034,
+    "samples": 141,
+    "medianMs": 16,
+    "p95Ms": 19,
+    "maxMs": 23
+  },
+  {
+    "view": "first side",
+    "eye": [-10.55, 1.71, 2.72],
+    "drawCalls": 451,
+    "triangles": 2017938,
+    "samples": 141,
+    "medianMs": 16,
+    "p95Ms": 19,
+    "maxMs": 21
+  },
+  {
+    "view": "original",
+    "eye": [-9.4, 1.7, 3],
+    "drawCalls": 314,
+    "triangles": 1434648,
+    "samples": 140,
+    "medianMs": 16,
+    "p95Ms": 20,
+    "maxMs": 31
+  }
+]

@@ -94,7 +94,7 @@ import { createSceneDissolve } from "./scene-dissolve.mjs?v=one-turn-20261225";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
-import { createWorldFullscreen } from "./world-fullscreen.mjs?v=layout-20261031";
+import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hint-20261227";
 import { createWalkMode, WALK } from "./walk-entry.mjs";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
@@ -105,7 +105,7 @@ import {
   sampleShotMove,
   shotTransition,
   wantsHourShot,
-} from "./hour-shots.mjs?v=arrivals-20261225";
+} from "./hour-shots.mjs?v=portrait-20261227";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=lamp-ride-20261225";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
@@ -4133,7 +4133,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     aspect = nextAspect;
     perspective.aspect = aspect;
     perspective.updateProjectionMatrix();
-    if (freeLook?.hourShot && fullscreen.mode) {
+    // A settled shot remains the origin of a free look after a drag. Only
+    // reframe for a new orientation while the visitor still follows the clock.
+    if (freeLook?.hourShot && fullscreen.mode && hourShotWanted()) {
       const shot = hourShotFor(routine, aspect);
       if (shot && shot.id === freeLook.hourShot && shot.shape !== freeLook.shape) {
         placeHourShot(shot);
