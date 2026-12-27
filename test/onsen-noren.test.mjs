@@ -228,6 +228,70 @@ test("opening the view in the middle of a crossing does not launch the hem", () 
     }
 });
 
+test("Walk parts the actual meshes for an off-centre eye, even when time is stopped", () => {
+  const ray = new THREE.Raycaster();
+  ray.near = 0.05;
+  for (const [x, dir] of [
+    [2.55, -1],
+    [2.9, 1],
+    [2.7, -1],
+  ]) {
+    for (const mode of ["live", "paused", "reduced"]) {
+      const { scene } = sceneWithRail();
+      const rig = createNorenRig({ scene, coast: breeze });
+      const camera = new THREE.PerspectiveCamera(62, 1.6, ray.near, 100);
+      let time = 0;
+      const tick = (distance, active = true) => {
+        const z = 15.55 + dir * distance;
+        camera.position.set(x, 4.2, z + dir * 0.14);
+        camera.lookAt(x, 4.2, camera.position.z + dir);
+        rig.step({
+          camera,
+          canvasHeight: 750,
+          time: (time += STEP),
+          delta: STEP,
+          moving: mode === "live",
+          reduced: mode === "reduced",
+          avatarId: "lizard",
+          walk: { active, position: [x, 2.6, z], yaw: dir === 1 ? 0 : Math.PI },
+        });
+        scene.updateMatrixWorld();
+      };
+      const blocked = () => {
+        let count = 0;
+        for (const u of [-0.2, 0, 0.2])
+          for (const v of [-0.2, 0, 0.2]) {
+            ray.setFromCamera({ x: u, y: v }, camera);
+            if (ray.intersectObject(rig.group).length) count++;
+          }
+        return count;
+      };
+      tick(-0.32, false);
+      assert.ok(blocked() > 0, "the same camera without a walker sees fabric");
+      const panels = () => rig.group.children.map((m) => m.geometry.attributes.position.array.slice());
+      const base = panels();
+      for (let f = -12; f <= 10; f++) {
+        tick(f * STEP * 2);
+        if (Math.abs(f) <= 5) assert.equal(blocked(), 0, JSON.stringify({ x, dir, mode, f }));
+      }
+      const state = rig.evidence();
+      assert.equal(state.draws, 2);
+      assert.equal(state.particles, 330);
+      assert.equal(state.steps > 0, mode === "live");
+      assert.equal(state.reach, 0);
+      if (mode !== "live") {
+        assert.deepEqual(panels(), base);
+        tick(0);
+        assert.equal(blocked(), 0);
+        assert.notDeepEqual(panels(), base);
+        tick(0, false);
+        assert.deepEqual(panels(), base);
+      }
+      rig.dispose();
+    }
+  }
+});
+
 test("a walk on the floor below the curtain cannot wake the cloth", () => {
   const { island, passage } = createNorenCloth({ frame });
   island.settle(0.55);

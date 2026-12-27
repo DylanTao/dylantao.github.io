@@ -170,6 +170,7 @@ export function createCurtainRig({
       visit,
       camera,
       canvasHeight,
+      walk,
       resident,
       avatarId,
       heading,
@@ -212,7 +213,7 @@ export function createCurtainRig({
           drawTimings.shift();
         }
       }
-      noren?.step({ delta, moving, reduced: still, weight, time, camera, canvasHeight, resident, avatarId, heading });
+      noren?.step({ delta, moving, reduced: still, weight, time, camera, canvasHeight, walk, resident, avatarId, heading });
     },
     evidence() {
       const sorted = [...timings].sort((a, b) => a - b),

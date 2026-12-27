@@ -319,6 +319,28 @@ function attachNorenCloth(geometry) {
   writeNorenFold(geometry);
 }
 
+// In first person part the inner hems within arm's reach. The body still
+// drives the solver. Gather only the remaining slack in the drawn panels
+// so a close fold cannot cross the eye between ticks. This also works
+// with time stopped and never imparts velocity to the sleeping cloth.
+function gatherPanels(positions, grids, half, offset, reach) {
+  for (let i = 0; i < grids.length; i++) {
+    const side = i === 0 ? -1 : 1;
+    const grid = grids[i];
+    const edge = Math.max(0, Math.min(half - 0.065, 0.24 + side * offset));
+    for (let row = 1; row < ROWS; row++) {
+      const target = reach * edge * THREE.MathUtils.smoothstep(row / (ROWS - 1), 0, 0.43);
+      const seam = side * positions[3 * grid.index(i ? 0 : COLUMNS - 1, row)];
+      if (seam >= target) continue;
+      const gather = (target - seam) / (half - seam);
+      for (let col = 0; col < COLUMNS; col++) {
+        const k = 3 * grid.index(col, row);
+        positions[k] += side * gather * Math.max(0, half - side * positions[k]);
+      }
+    }
+  }
+}
+
 export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = norenFrameFromScene(scene) }) {
   if (!frame) return null;
   const group = new THREE.Group();
@@ -337,6 +359,10 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
   const frustum = new THREE.Frustum();
   const projection = new THREE.Matrix4();
   const projectionPosition = new THREE.Vector3();
+  const foot = new THREE.Vector3();
+  const local = new THREE.Vector3();
+  let lastReach = 0,
+    lastOffset = 0;
   let cloth = null,
     fabric = null,
     drawn = null,
@@ -407,7 +433,7 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
 
   return {
     group,
-    step({ delta, moving, reduced, weight = 1, time, camera, canvasHeight, resident, avatarId, heading }) {
+    step({ delta, moving, reduced, weight = 1, time, camera, canvasHeight, walk, resident, avatarId, heading }) {
       const start = performance.now();
       inView = false;
       if (camera) {
@@ -419,8 +445,19 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
           : (canvasHeight * frame.drop * camera.zoom) / (camera.top - camera.bottom);
         inView = distance < 5 && pixels > 60 && frustum.intersectsBox(box);
       }
-      stepping = Boolean(inView && moving && !reduced);
-      if (inView && !cloth) build();
+      let reach = 0;
+      if (walk?.active) {
+        foot.fromArray(walk.position);
+        group.worldToLocal(local.copy(foot));
+        if (local.y >= -2.6 && local.y <= -1.6 && Math.abs(local.x) <= frame.span / 2) {
+          reach = 1 - THREE.MathUtils.smoothstep(Math.abs(local.z), 0.18, 0.66);
+        }
+      }
+      // Keep contact until the shoulders clear the rail, even if the eye
+      // is already looking into the next room.
+      const nearby = inView || reach > 0;
+      stepping = Boolean(nearby && moving && !reduced);
+      if (nearby && !cloth) build();
       if (!cloth) return;
       const { island } = cloth;
       if (reduced && !composed) {
@@ -432,7 +469,14 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
         accumulator = Math.min(accumulator + delta, 3 * STEP);
         const frames = Math.min(2, Math.floor(accumulator / STEP));
         for (let k = 0; k < frames; k++) {
-          cloth.passage.step(time - (frames - 1 - k) * STEP, weight, resident, avatarId, heading, frames - k);
+          cloth.passage.step(
+            time - (frames - 1 - k) * STEP,
+            weight,
+            walk?.active ? foot : resident,
+            avatarId,
+            walk?.active ? walk.yaw : heading,
+            frames - k
+          );
           steps++;
         }
         accumulator -= frames * STEP;
@@ -440,8 +484,11 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
         cloth.passage.leave();
         accumulator = 0;
       }
-      if (revision !== island.state.revision) {
+      if (revision !== island.state.revision || reach !== lastReach || (reach > 0 && local.x !== lastOffset)) {
         island.writePositions(positions, 1);
+        if (reach > 0) gatherPanels(positions, cloth.grids, frame.span / 2, local.x, reach);
+        lastReach = reach;
+        lastOffset = local.x;
         drawn.update();
         for (const mesh of drawn.meshes) writeNorenFold(mesh.geometry);
         revision = island.state.revision;
@@ -464,6 +511,7 @@ export function createNorenRig({ scene, coast, bindMaterial = () => {}, frame = 
             return Array.from(island.positions.subarray(k, k + 3));
           }) ?? [],
         inView,
+        reach: lastReach,
         stepping,
         steps,
         revision,

@@ -44,6 +44,21 @@ A stale manifest, missing scene asset, software renderer, downscaled buffer, inc
 node --test test/coastal-comparison.test.mjs
 ```
 
+## December 27, 2026
+
+One report from the [window-frame trial](../artwork/concepts/looks/2026-12-27-plates/README.md#thirty-pairs-of-pictures) covers loading, the moving camera and the stills. Both builds served the same manifest. Their module digests start with `8a4b7047aed9` and `090bd86b9997`. I checked the dimensions and SHA-256 digest of each of the 60 saved PNGs against the report. Ten looks each have the coast at noon, the cutaway at dusk and the lounge at night, all at 2560 × 1440.
+
+| From the December 27 report                         |        Main |   Candidate |
+| --------------------------------------------------- | ----------: | ----------: |
+| First scene, gzip level 6, bytes                    |   3,830,708 |   3,831,091 |
+| Click to ready, ms                                  |    18,756.8 |    18,212.1 |
+| Coast, median / 95th percentile frame interval, ms  | 66.6 / 66.8 | 50.0 / 66.7 |
+| Coast, mean draws per frame                         |     3,813.5 |     3,813.0 |
+| Lounge, median / 95th percentile frame interval, ms | 33.3 / 50.0 | 33.3 / 50.0 |
+| Lounge, mean draws per frame                        |     1,157.1 |     1,163.1 |
+
+The coast samples cover 110 and 116 frames. The lounge samples cover 177 and 176. A single pair of cold starts cannot establish a speed gain. The pictures still need a human judgment. The full report is on the Windows PC under `C:/dev/site-takeover-worktrees/tools/out/2026-12-27-plates/comparison/comparison.json`.
+
 ## December 25, 2026
 
 The [three-camera study](../artwork/concepts/coastal-home/2026-12-25-views/README.md) repeats the comparison on an RTX 3080 Ti. It covers the seven public looks, plus Cartoon, Woodblock and the Watercolour study. The page clock matters. With a noon page, a night scene in Graphite still sits on white paper. The comparison now chooses the page palette as well as the sun position.
