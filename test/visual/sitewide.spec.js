@@ -24,6 +24,56 @@ test("image libraries follow the rendered previews and gallery options", async (
   }
 });
 
+test("preview keys remember Escape through opening and return focus to the figure", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name), "Two widths cover the figure and paper controls.");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  // The CDN is stubbed in CI. Let the real plugin attach to a single picture
+  // and hold the transition open until the test sends its completion event.
+  await page.addInitScript(() => {
+    window.mediumZoom = (selector) => {
+      const image = document.querySelector(selector);
+      image.classList.add("medium-zoom-image");
+      image.addEventListener("click", () => {
+        const overlay = document.createElement("div");
+        overlay.className = "medium-zoom-overlay";
+        const zoom = {
+          close() {
+            overlay.remove();
+            image.dispatchEvent(new CustomEvent("medium-zoom:closed"));
+          },
+        };
+        image.dispatchEvent(new CustomEvent("medium-zoom:open", { detail: { zoom } }));
+        document.body.append(overlay);
+      });
+    };
+  });
+  await page.goto(publicRouteUrl("/publications/"), { waitUntil: "load" });
+  const preview = page.locator("img[data-zoomable].medium-zoom-image");
+  const overlay = page.locator(".medium-zoom-overlay");
+  const finish = () => preview.evaluate((image) => image.dispatchEvent(new CustomEvent("medium-zoom:opened")));
+  await expect(preview).toHaveAccessibleName(/^Enlarge /);
+  await expect(page.locator("img[data-zoomable]:not(.medium-zoom-image)[tabindex]")).toHaveCount(0);
+  await preview.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(preview).toBeFocused();
+  await expect(preview).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(overlay).toHaveCount(1);
+  await finish();
+  await expect(overlay).toHaveCount(0);
+  await expect(preview).toBeFocused();
+  await page.keyboard.press("Space");
+  await finish();
+  await expect(overlay).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(overlay).toHaveCount(0);
+  await expect(preview).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test("the coastal portfolio opens at a chapter and prints both halves from that first visit", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");

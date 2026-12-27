@@ -205,6 +205,11 @@
   {% comment %}The rendered body includes bibliography previews. Galleries may need the plugin even without zoom targets.{% endcomment %}
   {% if page.images or content contains 'data-zoomable' %}
     {% include plugins/al_img_tools_scripts.liquid %}
+    {% if content contains 'data-zoomable' %}
+      <script>
+        {% include figure-keys.js %}
+      </script>
+    {% endif %}
   {% endif %}
 {% endif %}
 

@@ -238,6 +238,12 @@ a:focus-visible .site-icon--back {
   }
 }
 
+// Keep the focus ring outside the picture even while its video is playing.
+img[data-zoomable][role="button"]:focus-visible {
+  outline: var(--md-lite-focus-ring);
+  outline-offset: 3px;
+}
+
 .btn,
 a.btn,
 button.btn {
