@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 
-// A point is hidden only if it is behind the stone and inside all three
+// A point is hidden only if it is behind the stone and inside all the
 // planes through the eye and the face edges. A linear function on a box
 // attains its maximum at a corner. Test that corner for each plane so even
 // a sliver protruding past an edge keeps the whole mesh in the picture.
@@ -40,6 +40,44 @@ function plain(mesh, material) {
   );
 }
 
+// The exporter splits each wall panel into two triangles. Pair only exact,
+// oppositely directed edges of an otherwise flat, convex panel. A gap or
+// even slightly different shared endpoint keeps both triangles separate.
+function joinPanels(triangles) {
+  const panels = [];
+  const edges = new Map();
+  const normal = new THREE.Vector3();
+  const test = new THREE.Vector3();
+  for (const triangle of triangles) {
+    const points = [triangle.a, triangle.b, triangle.c];
+    triangle.getNormal(normal);
+    const names = points.map((p) => p.toArray().join(","));
+    let joined = false;
+    for (let i = 0; i < 3; i++) {
+      const j = (i + 1) % 3;
+      const link = edges.get(names[j] + "/" + names[i]);
+      if (!link || link.panel.d) continue;
+      const a = points[i],
+        b = link.tip,
+        c = points[j],
+        d = points[(i + 2) % 3];
+      // The two triangles share AC. Verify the winding across both
+      // diagonals before using the four outside edges.
+      if (THREE.Triangle.getNormal(a, b, c, test).dot(normal) < 0.99999999) continue;
+      if (THREE.Triangle.getNormal(a, b, d, test).dot(normal) < 0.999999) continue;
+      if (THREE.Triangle.getNormal(b, c, d, test).dot(normal) < 0.999999) continue;
+      Object.assign(link.panel, { a, b, c, d });
+      joined = true;
+      break;
+    }
+    if (joined) continue;
+    const panel = { a: points[0], b: points[1], c: points[2], d: null };
+    panels.push(panel);
+    for (let i = 0; i < 3; i++) edges.set(names[i] + "/" + names[(i + 1) % 3], { panel, tip: points[(i + 2) % 3] });
+  }
+  return panels;
+}
+
 export function createEntranceCull(renderer, scene) {
   const eligible = new WeakSet();
   const stones = new WeakSet(),
@@ -69,7 +107,7 @@ export function createEntranceCull(renderer, scene) {
 
   // The loaded index can change as a model finishes preparing. Rebuild
   // the large world-space triangles only when their source changes.
-  function triangles(object, g) {
+  function wallPanels(object, g) {
     const pos = g.attributes.position,
       index = g.index,
       matrix = object.matrixWorld;
@@ -83,7 +121,7 @@ export function createEntranceCull(renderer, scene) {
       last.indexVersion === index.version &&
       last.matrix.equals(matrix)
     )
-      return last.large;
+      return last.panels;
     const large = [];
     for (let i = 0; i + 2 < index.count; i += 3) {
       a.fromBufferAttribute(pos, index.getX(i)).applyMatrix4(matrix);
@@ -91,8 +129,9 @@ export function createEntranceCull(renderer, scene) {
       c.fromBufferAttribute(pos, index.getX(i + 2)).applyMatrix4(matrix);
       if (triangle.getArea() >= 1.7) large.push(triangle.clone());
     }
-    faces.set(object, { pos, index, version, indexVersion: index.version, matrix: matrix.clone(), large });
-    return large;
+    const panels = joinPanels(large);
+    faces.set(object, { pos, index, version, indexVersion: index.version, matrix: matrix.clone(), panels });
+    return panels;
   }
 
   function addFaces({ object, geometry: g, material: m, group }, near) {
@@ -109,14 +148,27 @@ export function createEntranceCull(renderer, scene) {
     // Read the geometry actually submitted. Importing another index order
     // or cutting out a doorway cannot leave an invisible wall behind.
     const start = eye.dot(forward) + near + MARGIN;
-    for (const { a, b, c } of triangles(object, g)) {
-      if (a.dot(forward) < start || b.dot(forward) < start || c.dot(forward) < start) continue;
-      const planes = (cones[count] ??= Array.from({ length: 4 }, () => new THREE.Plane()));
+    for (const { a, b, c, d } of wallPanels(object, g)) {
+      if (a.dot(forward) < start || c.dot(forward) < start) continue;
+      // A paired face still needs to clear both depth planes, even when
+      // Draco rounding put a small fold down the shared diagonal.
+      const planes = (cones[count] ??= Array.from({ length: 6 }, () => new THREE.Plane()));
       planes[0].setFromCoplanarPoints(a, b, c);
-      if (!(planes[0].distanceToPoint(eye) > MARGIN)) continue;
-      planes[1].setFromCoplanarPoints(eye, a, b);
-      planes[2].setFromCoplanarPoints(eye, b, c);
-      planes[3].setFromCoplanarPoints(eye, c, a);
+      const first = b.dot(forward) >= start && planes[0].distanceToPoint(eye) > MARGIN;
+      const second = !!d && d.dot(forward) >= start && planes[5].setFromCoplanarPoints(a, c, d).distanceToPoint(eye) > MARGIN;
+      if (!first && !second) continue;
+      planes.quad = first && second;
+      if (first) {
+        planes[1].setFromCoplanarPoints(eye, a, b);
+        planes[2].setFromCoplanarPoints(eye, b, c);
+        planes[3].setFromCoplanarPoints(eye, c, second ? d : a);
+        if (second) planes[4].setFromCoplanarPoints(eye, d, a);
+      } else {
+        planes[0].copy(planes[5]);
+        planes[1].setFromCoplanarPoints(eye, a, c);
+        planes[2].setFromCoplanarPoints(eye, c, d);
+        planes[3].setFromCoplanarPoints(eye, d, a);
+      }
       count++;
     }
   }
@@ -132,7 +184,14 @@ export function createEntranceCull(renderer, scene) {
       hi = box.max;
     for (let i = 0; i < count; i++) {
       const f = cones[i];
-      if (inside(f[0], lo, hi) && inside(f[1], lo, hi) && inside(f[2], lo, hi) && inside(f[3], lo, hi)) return true;
+      if (
+        inside(f[0], lo, hi) &&
+        inside(f[1], lo, hi) &&
+        inside(f[2], lo, hi) &&
+        inside(f[3], lo, hi) &&
+        (!f.quad || (inside(f[4], lo, hi) && inside(f[5], lo, hi)))
+      )
+        return true;
     }
     return false;
   }

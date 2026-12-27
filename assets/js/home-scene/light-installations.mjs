@@ -159,6 +159,8 @@ function authoredInstallations(config) {
       entry.a = new THREE.Vector3(...source.a);
       entry.b = new THREE.Vector3(...source.b);
       if (entry.a.distanceToSquared(entry.b) < 1e-8) throw new RangeError(`Empty installation line: ${source.id}`);
+      if (source.edgeFade != null && (!Number.isFinite(source.edgeFade) || source.edgeFade < 0))
+        throw new RangeError(`Invalid installation edge fade: ${source.id}`);
     } else {
       if (!finitePoint(source.position)) throw new RangeError(`Invalid installation point: ${source.id}`);
       if (
@@ -338,8 +340,16 @@ vec3 installationIrradiance(vec3 p, vec3 n) {
   vec3 sum = vec3(0.0);
   for (int i = 0; i < ${MAX_LINES}; i++) {
     if (installLineColor[i].r + installLineColor[i].g + installLineColor[i].b <= 0.0) continue;
-    if (!installationInside(p, installLineMin[i], installLineMax[i])) continue;
-    sum += installLineColor[i] * installationLine(p, n, installLineA[i], installLineB[i]);
+    vec3 lo = installLineMin[i].xyz;
+    vec3 hi = installLineMax[i];
+    if (!installationInside(p, lo, hi)) continue;
+    float fade = installLineMin[i].w;
+    float weight = 1.0;
+    if (fade > 0.0) {
+      vec3 edge = min(p - lo, hi - p);
+      weight = smoothstep(0.0, fade, min(min(edge.x, edge.y), edge.z));
+    }
+    sum += installLineColor[i] * weight * installationLine(p, n, installLineA[i], installLineB[i]);
   }
   for (int i = 0; i < ${MAX_POINTS}; i++) {
     if (installPointColor[i].r + installPointColor[i].g + installPointColor[i].b <= 0.0) continue;
@@ -364,7 +374,8 @@ function installationUniforms() {
     installLineA: { value: new Float32Array(MAX_LINES * 3) },
     installLineB: { value: new Float32Array(MAX_LINES * 3) },
     installLineColor: { value: new Float32Array(MAX_LINES * 3) },
-    installLineMin: { value: new Float32Array(MAX_LINES * 3) },
+    // The fourth component carries an optional receiver fade in metres.
+    installLineMin: { value: new Float32Array(MAX_LINES * 4) },
     installLineMax: { value: new Float32Array(MAX_LINES * 3) },
     installPointPosition: { value: new Float32Array(MAX_POINTS * 3) },
     installPointColor: { value: new Float32Array(MAX_POINTS * 3) },
@@ -712,10 +723,24 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
   const stepMesh = steps.length ? new THREE.Mesh(mergeGeometries(steps), stepMaterial) : null;
   steps.forEach((g) => g.dispose());
   if (stepMesh) stepMesh.name = "Stair step lights";
+  // The rain canopy has a small downward-facing diffuser on the centre
+  // facet of the sloping bronze rim. Leave the glass and the stair alone.
+  const rim = lines.find((line) => line.source === "entry-b-apron-wash" && line.diffuserWidth > 0);
+  let rimMesh, canopy;
+  if (rim) {
+    const along = rim.b.clone().sub(rim.a);
+    const diffuser = new THREE.PlaneGeometry(along.length(), rim.diffuserWidth);
+    diffuser.rotateX(Math.PI / 2);
+    diffuser.rotateZ(Math.atan2(along.y, along.x));
+    rimMesh = new THREE.Mesh(diffuser, stepMaterial);
+    rimMesh.name = "Entrance canopy diffuser";
+    rimMesh.position.lerpVectors(rim.a, rim.b, 0.5);
+    rimMesh.visible = false;
+  }
   const lens = new THREE.CircleGeometry(0.07, 24);
   const poolMesh = new THREE.Mesh(lens, poolMaterial);
   poolMesh.name = "Onsen pool light";
-  for (const mesh of [soffitMesh, stepMesh, poolMesh].filter(Boolean)) {
+  for (const mesh of [soffitMesh, stepMesh, rimMesh, poolMesh].filter(Boolean)) {
     mesh.userData.staticLightFixture = true;
     mesh.castShadow = false;
     root.add(mesh);
@@ -729,6 +754,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
   function bindModel(model, { group = null } = {}) {
     model.traverse((o) => {
       if (!o.isMesh) return;
+      if (rimMesh && o.name === "core_entry_leaf_rims__dark_bronze") canopy = o;
       if (receivers) {
         let selected = group;
         for (let parent = o; parent; parent = parent.parent) {
@@ -804,7 +830,8 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
       pack.lines.forEach((line, i) => {
         line.a.toArray(uniforms.installLineA.value, i * 3);
         line.b.toArray(uniforms.installLineB.value, i * 3);
-        line.region.min.toArray(uniforms.installLineMin.value, i * 3);
+        line.region.min.toArray(uniforms.installLineMin.value, i * 4);
+        uniforms.installLineMin.value[i * 4 + 3] = line.edgeFade ?? 0;
         line.region.max.toArray(uniforms.installLineMax.value, i * 3);
         scaled
           .set(line.color.r, line.color.g, line.color.b)
@@ -827,6 +854,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
     }
     soffitMaterial.emissiveIntensity = 2.4 * levels.soffit;
     stepMaterial.emissiveIntensity = 3 * levels.steps;
+    syncCanopy();
     poolMaterial.emissiveIntensity = 4 * levels.pool;
     // Skip the term only when every fixture sleeps. Sheltered task/entrance lighting can remain
     // useful in daylight; each emitter's region still prevents light crossing the room boundary.
@@ -850,6 +878,17 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
       for (const material of room.glowing) material.emissiveIntensity = material.userData.authoredEmissive * levels[room.id];
     for (const glow of authoredGlow)
       for (const material of glow.materials) material.emissiveIntensity = material.userData.authoredEmissive * levels[glow.source.id];
+  }
+
+  // The canopy streams in separately. Its root stays hidden while programs
+  // warm up, even when a night visit has already switched the steps on.
+  function syncCanopy() {
+    if (!rimMesh) return false;
+    let visible = Boolean(canopy && levels.steps);
+    for (let node = canopy; visible && node; node = node.parent) visible = node.visible;
+    const changed = rimMesh.visible !== visible;
+    rimMesh.visible = visible;
+    return changed;
   }
 
   const bindings = new WeakMap();
@@ -902,7 +941,7 @@ varying vec3 installWorldPosition;
 uniform vec3 installLineA[${MAX_LINES}];
 uniform vec3 installLineB[${MAX_LINES}];
 uniform vec3 installLineColor[${MAX_LINES}];
-uniform vec3 installLineMin[${MAX_LINES}];
+uniform vec4 installLineMin[${MAX_LINES}];
 uniform vec3 installLineMax[${MAX_LINES}];
 uniform vec3 installPointPosition[${MAX_POINTS}];
 uniform vec3 installPointColor[${MAX_POINTS}];
@@ -994,7 +1033,7 @@ ${reflectedLamps}
     // Two incommensurate sines and a faster ripple: a fire never repeats on a visible period. The
     // PC's RGB drifts only while the scene moves; a still (reduced motion, pause) keeps its hue.
     tick(seconds, moving) {
-      let changed = false;
+      let changed = syncCanopy();
       if (moving && glowing.desk.length && Math.abs(seconds - rgbSeconds) > 0.05) {
         rgbSeconds = seconds;
         applyRgb();
@@ -1032,7 +1071,12 @@ ${reflectedLamps}
       if (normal)
         for (const line of selected.lines) {
           if (!insideRegion(point, line.region)) continue;
-          const energy = line.intensity * levels[line.id] * lineIrradiance(point, normal, line.a, line.b);
+          let energy = line.intensity * levels[line.id] * lineIrradiance(point, normal, line.a, line.b);
+          if (line.edgeFade > 0) {
+            const { min, max } = line.region;
+            const edge = Math.min(point.x - min.x, point.y - min.y, point.z - min.z, max.x - point.x, max.y - point.y, max.z - point.z);
+            energy *= smooth(0, line.edgeFade, edge);
+          }
           total.add(line.color.clone().multiplyScalar(energy));
         }
       return total;

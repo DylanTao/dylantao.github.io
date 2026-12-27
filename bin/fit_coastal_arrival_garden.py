@@ -333,12 +333,14 @@ def report(scene, source, objects):
 
 def bind_garden_approach(manifest, fit):
     manifest["walk"]["places"]["entrance"] = fit["walkPlace"]
-    # A recessed line under the oak head lights the paving in front of it at dusk.
+    # Keep the narrow apron receiver in the architecture group. The installed
+    # glass canopy carries the strip under its first sloping bronze rim.
     patch = {"min": [-0.73, 8.26, 31.965], "max": [0.53, 8.311, 32.43]}
     line = {
         "id": "entry-b-apron-wash", "schedule": "steps",
-        "a": [-0.39, 10.429, 31.861], "b": [0.18, 10.429, 31.861],
-        "intensity": 1.7, "color": [1, .73, .5], "region": patch,
+        "a": [-.258, 10.693, 32.716], "b": [.028, 10.722, 32.716],
+        "diffuserWidth": .012, "intensity": 14, "color": [1, .73, .5],
+        "edgeFade": .56, "region": {"min": [-2.1, 6.35, 27.45], "max": [1.82, 10.68, 35.6]},
         "transport": False, "emitterRadius": .026,
     }
     receivers = manifest["installationReceivers"]["groups"]["architecture"]

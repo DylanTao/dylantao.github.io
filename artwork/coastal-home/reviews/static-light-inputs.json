@@ -1,8 +1,8 @@
 {
-  "signature": "e4ee20866ad94855d09e8c99427314f9c4482ef50709c0656a777c2be38d7dd7",
+  "signature": "13e1ee6775cb16d92e0eb1f532d8c829b5d64f2cd632e8e1c37c5ad0c401d82c",
   "inputs": {
     "version": 1,
-    "manifestSha256": "dc5ce165e655bc787014315857da96b48114d22dc93a2b1ae1584ea5cdd57771",
+    "manifestSha256": "607f59035c6d3566ee9ffd27aabfb714ca9617f95034edc9fb42e28c2afadde8",
     "dependencies": {
       "Gemfile.lock": "c65febf05c7df8c13d4b3e167f5880d144e6bf780d7cf0c8ef4d8057ef72da46",
       "_plugins/site_module_assets.rb": "fe93afacf8a3cc996297d2b354b999885351d64515c00e33a456b73f41af5d75",
@@ -17,14 +17,14 @@
       "assets/js/home-scene/gym-props.mjs": "3ed58a605f769c72210ef695a4f1d2a4ac9d00116a41f564fb497bc772abedca",
       "assets/js/home-scene/interior-exposure.mjs": "7bd2a24b361cbdf32f7e4bd5539b7bdba5e7017e127e8ff184a7418c55b20041",
       "assets/js/home-scene/interior-reflections.mjs": "acb049575c604df7e7c960d87cd58b6817a8b30801d4530a88f38664c77ef14d",
-      "assets/js/home-scene/light-installations.mjs": "cc9f4e56c09107e3efba6ab0900495b730d2024b0444f30b7bc5107915a75d1c",
+      "assets/js/home-scene/light-installations.mjs": "5e5bd3ed91e02c15db3676cfee6c1060a1c0de5254b4cbb90b3ce9395bff9f21",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
       "assets/js/home-scene/materials.mjs": "ae5e2953d97b599f3df1fc69e60567deaa80c5b306190c23ee6bbc5039bac23f",
       "assets/js/home-scene/model-loader.mjs": "782e53d6c676e6efbbece8d6c09380214ac3b82c8a0766bca5d1fbf5c067960f",
       "assets/js/home-scene/planted-feet.mjs": "59490889f54c4f3ee6f6a68339a1c08c367b927736ee5cd99d5986934a84cb52",
       "assets/js/home-scene/program-lifetime.mjs": "a5a9fa46b99e26b9854926ff69d91300e48221b8a1058f1de5880b73588e7f3b",
       "assets/js/home-scene/program-warmup.mjs": "ea77aa1ef1ce85f2e53651fdc7e0983eced0db4070e4a2300abeccdb673f2ccf",
-      "assets/js/home-scene/realism.mjs": "171d8a546eb0ead30ef950d86ae6bbf89be73658de3d8d3527916b9ada6f5e61",
+      "assets/js/home-scene/realism.mjs": "13e0500d87f79719b1575e37fc27bb3c479e5917f95abeb226d324f53bf28f51",
       "assets/js/home-scene/room-journey.mjs": "925ffe8efda1f100efd5dbe7375dd26a21730c4db48c4cde02642bf1859f01c8",
       "assets/js/home-scene/seat-surface.mjs": "37b69e69d227e2522edb3563934fc52d52d3af493d8e09ef4a97e36893a6e216",
       "assets/js/home-scene/static-light-cache-codec.mjs": "13c3b926eaaacb6a08ac1b20cac857f2e2c063f3847e5c7f80dc7695b6988fcf",

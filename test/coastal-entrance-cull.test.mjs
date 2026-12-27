@@ -69,6 +69,47 @@ test("only a whole box inside the wall triangle disappears, after shadows and in
   assert.equal(cull.evidence().hidden, 0);
 });
 
+test("a sealed panel covers its diagonal but keeps the outer edge and the depth margin", () => {
+  const { wall, cube, draw, cull, prior } = prepare();
+  const g = wall.geometry;
+  // Distinct vertex records along the diagonal, as at a UV seam.
+  g.setAttribute("position", new THREE.Float32BufferAttribute([-2, 8, 30, 2, 8, 30, 2, 12, 30, 2, 12, 30, -2, 12, 30, -2, 8, 30], 3));
+  g.setIndex([0, 1, 2, 3, 4, 5]);
+  const diagonal = cube(0, 10, 25, 1),
+    edge = cube(3.85, 10, 25, 0.4),
+    near = cube(0, 10, 29.95, 0.02);
+  const all = [wall, diagonal, edge, near];
+  assert.deepEqual(draw(all), [wall, edge, near]);
+  assert.deepEqual(prior[0], all, "the shadow pass still sees the diagonal");
+  assert.equal(cull.evidence().faces, 1);
+  g.setDrawRange(0, 3);
+  assert.deepEqual(draw(all), all, "a partial panel cannot cover the diagonal");
+  g.setDrawRange(0, Infinity);
+  g.attributes.position.setY(3, 12.001);
+  g.attributes.position.needsUpdate = true;
+  assert.deepEqual(draw(all), all, "even a subpixel gap leaves both triangles separate");
+  assert.equal(cull.evidence().faces, 2);
+  g.attributes.position.setY(3, 12);
+  g.attributes.position.needsUpdate = true;
+  assert.deepEqual(draw(all), [wall, edge, near]);
+  g.setIndex([0, 1, 2, 5, 4, 3]);
+  assert.deepEqual(draw(all), all, "a reversed neighbour cannot fill a missing face");
+});
+
+test("a folded or concave pair keeps its own edge tests", () => {
+  const { wall, cube, draw, cull } = prepare();
+  const g = wall.geometry;
+  const shape = (d) => {
+    g.setAttribute("position", new THREE.Float32BufferAttribute([-2, 8, 30, 2, 8, 30, 2, 12, 30, ...d], 3));
+    g.setIndex([0, 1, 2, 2, 3, 0]);
+    const all = [wall, cube()];
+    assert.deepEqual(draw(all), all);
+    assert.equal(cull.evidence().faces, 2);
+  };
+  shape([-2, 12, 29.5]);
+  shape([-6, 7, 30]);
+});
+
 test("a new viewpoint, wall transform, index or vertex data immediately invalidates coverage", () => {
   const { wall, cube, draw, camera } = prepare();
   const pair = [wall, cube()];

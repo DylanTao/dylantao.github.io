@@ -458,6 +458,10 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
       vec3 earth = vec3(.38,.255,.136) * (.76 + .48*detail);
       vec3 straw = mix(vec3(.205,.205,.086), vec3(.44,.36,.144), smoothstep(.28,.75,detail + .46*shoots));
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(earth, straw, grass) * (1. + .31*shoots), ground*.80);
+      // A centimetre of grit beside the flags. Keep it fixed to the soil
+      // and let it disappear as a pixel starts covering a whole grain.
+      float grit = .42 * (pores - .5) * (1. - smoothstep(.004, .012, sandFoot));
+      diffuseColor.rgb *= 1. + ground * grit;
         // The intertidal zone (mean sea level -7.35 m; La Jolla's tides range about 1.7 m): rock
         // the high tide reaches stays wet, darker and glossier; green-brown algae band the lower
         // rock and pale barnacles speckle the zone above it.
@@ -467,7 +471,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
-        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*.006*shoots;
+        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*(.006*shoots + .00085*grit);
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
               : kind === 4

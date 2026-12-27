@@ -6149,8 +6149,8 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "e4ee20866ad94855d09e8c99427314f9c4482ef50709c0656a777c2be38d7dd7",
-    "sha256": "c6285ae0f000072824e9bfd7bf19913c6baa14b16a6a5a96761599ad64512c2b",
+    "signature": "13e1ee6775cb16d92e0eb1f532d8c829b5d64f2cd632e8e1c37c5ad0c401d82c",
+    "sha256": "0382700187348d5b3aa874c2c5a696487ecc1a77d3459313fbaabfb0860510c6",
     "loungeSolar": "lounge-solar.json",
     "loungeSolarSha256": "40a2417d7654d5e4e6be869e50b9fba0bf75c7bbba024c333870fac32d91100e",
     "loungeSolarGeometry": "bbd602ac82e945f085aaae0bc5cd5fe07c656cf65e238326c75cabad1b4310d1"
@@ -7793,13 +7793,15 @@
     {
       "id": "entry-b-apron-wash",
       "schedule": "steps",
-      "a": [-0.39, 10.429, 31.861],
-      "b": [0.18, 10.429, 31.861],
-      "intensity": 1.7,
+      "a": [-0.258, 10.693, 32.716],
+      "b": [0.028, 10.722, 32.716],
+      "diffuserWidth": 0.012,
+      "intensity": 14,
       "color": [1, 0.73, 0.5],
+      "edgeFade": 0.56,
       "region": {
-        "min": [-0.73, 8.26, 31.965],
-        "max": [0.53, 8.311, 32.43]
+        "min": [-2.1, 6.35, 27.45],
+        "max": [1.82, 10.68, 35.6]
       },
       "transport": false,
       "emitterRadius": 0.026
