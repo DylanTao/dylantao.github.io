@@ -481,6 +481,18 @@ test("the cartoon's lines come in three weights from one ring", () => {
   assert.ok(PRINT_DEFAULTS.keySoftness > 0.5);
 });
 
+test("Cosmic cel still reads all eight neighbours when a distant line is narrower than half a pixel", () => {
+  const source = createPrintLook({ look: "cosmic" }).material.fragmentShader;
+  const ring = source.match(/const vec2 RING\[12\] = vec2\[12\]\((.*)\);/)[1];
+  const radius = Number(source.match(/reach = max\(([\d.]+), printWidth\)/)[1]);
+  const taps = Array.from(ring.matchAll(/vec2\(([-\d.]+), ([-\d.]+)\)/g), ([, x, y]) => [x, y].map((v) => Math.round(Number(v) * radius)).join(","));
+  // The four closer taps ease onto the four cardinal neighbours, never the centre.
+  assert.deepEqual(taps.slice(0, 4).sort(), ["-1,0", "0,-1", "0,1", "1,0"]);
+  assert.deepEqual(taps.slice(4).sort(), ["-1,-1", "-1,0", "-1,1", "0,-1", "0,1", "1,-1", "1,0", "1,1"]);
+  assert.match(source, /if \(printHalftone\) offset = roundEven\(offset\);/);
+  assert.match(source, /coreWeight \*= smoothstep\([^)]+, printWidth\)/);
+});
+
 test("a surface says what colour it is, unless a picture or a shader holds it", () => {
   const colour = new THREE.Color(0.5, 0.4, 0.3);
   assert.equal(structureKind({ color: colour }), 0);

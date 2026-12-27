@@ -1624,9 +1624,21 @@ void main() {
     vec4 s0 = texture2D(tStructure, vUv);
     vec3 n0 = facing(s0), p0 = placed(vUv, s0.w);
     float reach = printStructure.y * scale * mix(1.15, 0.75, smoothstep(3.0, 30.0, s0.w));
+    float printWidth = reach;
+    float coreWeight = 1.5;
+    if (printHalftone) {
+      // On the phone the whole ring can land in one texel. Keep its
+      // neighbours in reach (.43 * 1.18 > .5), then ease in the core
+      // as the printed line grows past one pixel.
+      reach = max(1.18, printWidth);
+      coreWeight *= smoothstep(0.9, 1.4, printWidth);
+    }
     float broken = 0.0, meets = 0.0, folds = 0.0;
     for (int i = 0; i < 12; i++) {
-      vec2 tap = vUv + RING[i] * reach * px;
+      vec2 offset = RING[i] * reach;
+      // Reconstruct the point at the centre of the texel that gave us its depth.
+      if (printHalftone) offset = roundEven(offset);
+      vec2 tap = vUv + offset * px;
       vec4 s = texture2D(tStructure, tap);
       vec3 n = facing(s), p = placed(tap, s.w);
       float gap = max(abs(dot(p - p0, n0)), abs(dot(p - p0, n)));
@@ -1634,7 +1646,7 @@ void main() {
       float other = step(0.5, abs(s.z - s0.z)) * (1.0 - apart);
       float turned = smoothstep(printEdge.z, printEdge.z * 1.5, 1.0 - dot(n, n0)) * (1.0 - apart) * (1.0 - other);
       // The inner ring speaks for the line's core.
-      float say = i < 4 ? 1.5 : 1.0;
+      float say = i < 4 ? coreWeight : 1.0;
       broken += say * apart;
       meets += say * other;
       folds += say * turned;
@@ -1643,8 +1655,11 @@ void main() {
     float far = 1.0 - smoothstep(printStructure.w, printStructure.w * 2.0, s0.w);
     float ink = max(
       smoothstep(0.05, 0.19, broken / ALL),
-      max(smoothstep(0.13, 0.3, (meets + broken) / ALL) * 0.94, smoothstep(0.25, 0.42, (folds + meets + broken) / ALL) * printStructure.z * far)
+      max(smoothstep(0.13, 0.3, (meets + broken) / ALL) * (printHalftone ? 0.76 : 0.94),
+          smoothstep(0.25, 0.42, (folds + meets + broken) / ALL) * printStructure.z * far)
     );
+    // A subpixel line covers only part of the paper.
+    if (printHalftone) ink *= mix(0.22, 1.0, smoothstep(0.1, 0.95, printWidth));
     // What lies under the sea draws no line through it.
     cut = ink * (1.0 - smoothstep(printLineFade.x, printLineFade.y, min(s0.w, 59000.0))) * (1.0 - isSea);
   }
