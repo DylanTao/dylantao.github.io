@@ -198,6 +198,27 @@ test("thicker drinks penetrate more slowly and no landing overfills a card", () 
   assert.ok(pour(1) > pour(2.1));
 });
 
+test("a sudden pour still takes time to form a neck before the drop breaks free", () => {
+  const spill = createSpill({ left: -100, right: 100, back: -85, front: 67, seed: 460 });
+  spill.land(spill.lows[1], 54, 6400, 0, 50);
+  let previous = 0;
+  let fell = false;
+  for (let i = 0; i < 60; i++) {
+    const drops = spill.step(1 / 60);
+    if (drops.length) {
+      assert.ok(previous > 0.9);
+      assert.ok(i >= 23);
+      assert.equal(spill.beads.length, 0);
+      fell = true;
+      break;
+    }
+    const [bead] = spill.beads;
+    assert.ok(bead.ripe >= previous && bead.ripe - previous < 0.05);
+    previous = bead.ripe;
+  }
+  assert.ok(fell);
+});
+
 test("remeasuring the desk preserves the beads already hanging over its lip", () => {
   const spill = createSpill({ left: -100, right: 100, back: -85, front: 67, seed: 460 });
   spill.land(spill.lows[1], 54, 6400, 0, 50);

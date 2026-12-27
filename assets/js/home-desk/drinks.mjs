@@ -1,3 +1,5 @@
+import { exitYaw } from "./ice.mjs?v=glide-20261227";
+
 // The drink travels with the mug. The same colour controls the liquid, the
 // stream and the stain. Ice and pearls use a single small instance batch.
 // Artistic controls, not measured recipes. Viscosity is relative to the black
@@ -98,6 +100,14 @@ export const DRINKS = {
 // are composited separately, so leave the transmitted part unpainted and trace
 // only the front surface and the first internal reflection of each piece.
 export const CUBE_SIDES = [0.29, 0.27, 0.31, 0.26, 0.28];
+
+// Cubes leave in reverse instance order. The renderer and the free flight
+// use the same amount left in the cup, sideways offset, yaw and clearance.
+// A rotating cube can put a corner half a body diagonal from its centre.
+export const ICE_EXITS = [-1, 0.6, -0.38, 1, 0.1].map((side, order) => {
+  const size = CUBE_SIDES[CUBE_SIDES.length - 1 - order];
+  return { side, size, offset: side * 0.35, clear: (size * Math.sqrt(3)) / 2, fraction: 0.63 - order * 0.14, yaw: exitYaw(order) };
+});
 
 // The sizes are all distinct. Keep the pattern attached to the same piece
 // when the mug empties in reverse order and when an earlier piece melts away.
@@ -230,6 +240,13 @@ const pearls = [
   [-0.032, 0.386, 0.152],
 ];
 export const PEARL_SIDES = pearls.map((p) => p[2]);
+export const PEARL_EXITS = PEARL_SIDES.slice()
+  .reverse()
+  .map((size, order) => {
+    const phase = (order + 1) * 2.39996,
+      side = Math.sin(phase);
+    return { size, side, offset: side * 0.24, clear: size / 2, fraction: 0.79 - order * 0.065, speed: 0.83 + 0.34 * Math.cos(phase) };
+  });
 
 // A wet skin, a translucent centre and a little crescent of transmitted
 // light. The cut at the liquid surface is made by the drink's own depth.
@@ -367,6 +384,12 @@ export function fallenIce(THREE, scene) {
 
 export function drinkToppings(THREE, body, scene, R, rim) {
   let straw, boba, cubes;
+  const down = new THREE.Vector3(),
+    across = new THREE.Vector3(),
+    outlet = new THREE.Vector3();
+  const ease = THREE.MathUtils.smoothstep;
+  const upright = new THREE.Quaternion(),
+    vertical = new THREE.Vector3(0, 1, 0);
   const marker = new THREE.Object3D();
   // Same radial mode as the tea and foam. Keep each piece on its own
   // patch of the moving surface, including across a change of direction.
@@ -378,6 +401,23 @@ export function drinkToppings(THREE, body, scene, R, rim) {
       .addScaledVector(e1, x)
       .addScaledVector(e2, z)
       .addScaledVector(normal, height - sink);
+  }
+  // Approach along the cup axis, then roll over the low edge. A partial
+  // pour can stop anywhere along this path and the pieces roll back.
+  function crossRim(path, level, axis, tilt, pour) {
+    const gap = Math.max(0, level / pour.serving - path.fraction);
+    const forward = 1 - ease(gap, 0.065, 0.3);
+    const exit = 1 - ease(gap, 0, 0.18);
+    const follow = Math.max(tilt, forward * (1 - ease(axis.y, 0.77, 0.93)));
+    const depth = R * (path.clear * forward - Math.min(0.85, gap * 1.62) * (1 - forward));
+    outlet
+      .copy(pour.lip)
+      .addScaledVector(axis, depth)
+      .addScaledVector(down, R * pour.inner * exit)
+      .addScaledVector(across, R * path.offset);
+    marker.position.lerp(outlet, follow);
+    if (path.yaw !== undefined) marker.quaternion.slerp(upright.setFromAxisAngle(vertical, path.yaw), follow * forward);
+    return exit * follow;
   }
   function makeStraw() {
     // An open, wide paper straw. The darker inside and narrow rolled lip
@@ -403,24 +443,32 @@ export function drinkToppings(THREE, body, scene, R, rim) {
     body.add(tube);
     return tube;
   }
-  return function place(recipe, level, axis, point, e1, e2, normal, released = 0, wave) {
+  return function place(recipe, level, axis, point, e1, e2, normal, released = 0, wave, pour) {
     // A poured cup keeps its straw. The washed cup at night has none.
     const hasStraw = !!recipe.pearls && (level > 0 || released > 0);
     if (hasStraw) straw ??= makeStraw();
     if (straw) straw.visible = hasStraw;
     if (boba) boba.visible = false;
     if (cubes) cubes.visible = false;
-    if (!recipe.cold || level <= 0.01 || axis.y <= 0.06) return;
+    if (!recipe.cold || level <= 0.004) return;
+    // A tilted drink carries solids through the opening one piece at a time.
+    // Keep the other pieces at full size, with the cup hiding their backs.
+    const tilt = pour ? 1 - ease(axis.y, 0.24, 0.93) : 0;
+    if (tilt) {
+      down.fromArray(pour.frame.rim);
+      across.crossVectors(axis, down);
+    }
     if (recipe.pearls) {
       boba ??= pearlBatch(THREE, scene);
       tintPearls(boba, recipe);
       boba.count = Math.max(0, pearls.length - released);
       boba.visible = boba.count > 0;
-      const taper = Math.min(1, level * 3, axis.y * 1.72);
+      const taper = Math.min(1, level * 3);
       for (let i = 0; i < boba.count; i++) {
         const [x, z, diameter] = pearls[i];
         const depth = 0.14 + 0.14 * Math.sin(3.6 * i);
         floatAt(x * R * taper, z * R * taper, diameter * R * depth, point, e1, e2, normal, wave);
+        if (tilt) crossRim(PEARL_EXITS[pearls.length - 1 - i], level, axis, tilt, pour);
         marker.scale.setScalar(diameter * R);
         marker.updateMatrix();
         boba.setMatrixAt(i, marker.matrix);
@@ -429,22 +477,23 @@ export function drinkToppings(THREE, body, scene, R, rim) {
       boba.geometry.attributes.pearl.needsUpdate = boba.instanceMatrix.needsUpdate = true;
       return;
     }
-    if (axis.y <= 0.6) return;
     cubes ??= frozenBatch(THREE, scene);
     cubes.count = CUBE_SIDES.length - released;
     cubes.material.uniforms.liquid.value.fromArray(recipe.pool);
     cubes.material.uniforms.surface.value.copy(normal);
     cubes.visible = cubes.count > 0;
-    const size = R * 0.21 * Math.min(1, (level - 0.01) * 9, (axis.y - 0.6) * 4);
-    const sink = size * 0.11;
-    const width = (R * Math.min(0.57, level * 2.1) * (axis.y - 0.4)) / 0.6;
+    if (!cubes.visible) return;
+    const sink = 0.0231 * R;
+    const width = R * Math.min(0.57, level * 2.1);
     for (let i = 0; i < cubes.count; i++) {
-      const angle = i * 2.4 + 0.4,
-        radius = width * Math.sqrt((i + 0.45) / cubes.count);
+      const angle = i * 2.4 + 0.4;
+      const radius = width * Math.sqrt((i + 0.45) / CUBE_SIDES.length);
+      const size = CUBE_SIDES[i] * R;
       floatAt(radius * Math.cos(angle), radius * Math.sin(angle), sink, point, e1, e2, normal, wave);
       marker.rotation.set(0.2 + 0.09 * i, angle, i * 0.78);
-      marker.scale.setScalar(CUBE_SIDES[i] * R * Math.min(1, (axis.y - 0.6) * 4));
-      cubes.geometry.attributes.ice.setXYZW(i, inclusionSeed(CUBE_SIDES[i] * R), 1, 0, -sink / marker.scale.x);
+      const air = tilt ? crossRim(ICE_EXITS[CUBE_SIDES.length - 1 - i], level, axis, tilt, pour) : 0;
+      marker.scale.setScalar(size);
+      cubes.geometry.attributes.ice.setXYZW(i, inclusionSeed(size), 1 - air, 0, air * 0.42 - sink / size);
       marker.updateMatrix();
       cubes.setMatrixAt(i, marker.matrix);
     }

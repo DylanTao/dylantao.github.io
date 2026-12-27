@@ -1,5 +1,8 @@
 // Ice and pearls after they clear the mug. Positions are centres in desk pixels, +y up,
 // +z towards the visitor. Velocities are px/s. The caller owns the clock.
+// The same piece presents the same face on either side of the lip.
+export const exitYaw = (order) => ((order + 1) * 2.399963) % (2 * Math.PI);
+
 const gravity = 4300;
 const drop = 170; // same depth as the drips falling past the desk
 const deskEdges = { left: true, right: true, front: true };
@@ -317,7 +320,7 @@ export function createIce() {
       pearls ??= { released: 0, fallen: 0, lost: 0, impacts: 0 };
       pearls.released++;
     }
-    const ry = (++serial * 2.399963) % (2 * Math.PI);
+    const ry = exitYaw(serial++);
     pieces.push({
       x,
       y: Math.max(size / 2, y),

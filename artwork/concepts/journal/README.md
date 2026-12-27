@@ -177,6 +177,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [The shadow behind the hearth](../looks/2026-12-27-window-shadow/README.md)                           | Where should a broad stroke stop when half the wall catches the winter sun?                                      |
 | Dec 27       | [A railing and a row of books](../looks/2026-12-27-cel-scale/README.md)                               | How much ink keeps the mezzanine visible on a phone without filling in the bookcase?                             |
 | Dec 27       | [The sky behind the kelp](../looks/2026-12-27-kelp/README.md)                                         | What should a comic print when a wave passes over the eye?                                                       |
+| Dec 27       | [Across two rims](../looks/2026-12-27-two-rims/README.md)                                             | What holds ice in the cup and a drop at the edge of the desk?                                                    |
 
 ## What to keep from a job, where it goes, how it is named
 

@@ -146,6 +146,10 @@ export function insideSlip(slip, x, z) {
   return slipTest(slip)(x, z);
 }
 
+// Both passes over the 5 by 5 landing disc use the same squared distances.
+// Keep the weights in double precision until the film takes the deposit.
+const dropWeight = Array.from({ length: 9 }, (_, distance2) => Math.exp(-distance2 / 2.2));
+
 // bounds: the part of the desk the grid covers. edges: which of its sides are the desk's own edge
 // (where coffee drips off); the others are simply where the picture stops, and hold the liquid in.
 export function createSpill({
@@ -423,14 +427,14 @@ export function createSpill({
       for (let a = -2; a <= 2; a++) {
         const c = (lj + b) * nx + li + a;
         if (li + a < 0 || li + a >= nx || lj + b < 0 || lj + b >= nz || blocked(c)) continue;
-        weights += Math.exp(-(a * a + b * b) / 2.2);
+        weights += dropWeight[a * a + b * b];
       }
     // The weight pass prepared solid for this exact footprint.
     for (let b = -2; b <= 2; b++)
       for (let a = -2; a <= 2; a++) {
         const c = (lj + b) * nx + li + a;
         if (li + a < 0 || li + a >= nx || lj + b < 0 || lj + b >= nz || solid[c]) continue;
-        const depth = (rest * Math.exp(-(a * a + b * b) / 2.2)) / weights / area;
+        const depth = (rest * dropWeight[a * a + b * b]) / weights / area;
         h[c] += depth;
         if (clear) water[c] += depth * clear;
         if (h[c] > deepest) deepest = h[c];
@@ -825,6 +829,7 @@ export function createSpill({
   // At each low point of the lip the liquid gathers into a hanging bead; it swells for a while and
   // falls once heavy (sooner if it fills fast, later as the pool drains), with now and then a small
   // satellite behind it. No more than maxDrops fall from one spill. Returns the drops released.
+  const hangTime = 0.4;
   function drip(dt) {
     const released = [];
     sinceDrop += dt;
@@ -852,7 +857,7 @@ export function createSpill({
       const full = FILM.bead;
       // Tate's law: a pendant drop lets go once its weight beats the surface tension holding it, at much
       // the same volume every time (a little more or less from one drip point to the next).
-      if (totals.drops < maxDrops && sinceDrop > gap && s.bead >= full * s.tate && s.age >= 0.4) {
+      if (totals.drops < maxDrops && sinceDrop > gap && s.bead >= full * s.tate && s.age >= hangTime) {
         const satellite = random() < 0.45 ? s.bead * 0.08 : 0;
         released.push({ x: s.x, z: front, volume: s.bead - satellite, out: [0, 1] });
         if (satellite) released.push({ x: s.x + (random() - 0.5), z: front, volume: satellite, out: [0, 1], satellite: true });
@@ -1025,8 +1030,12 @@ export function createSpill({
       return edges.front ? sites.map((s) => s.x) : [];
     },
     // Beads hanging from the lip: where, how big, and how near to falling (0..1).
+    // A fast pour can supply the whole bead in one step. The neck
+    // still takes time to stretch as gravity pulls it away from the lip.
     get beads() {
-      return sites.filter((s) => s.bead > 0).map((s) => ({ x: s.x, z: front, volume: s.bead, ripe: Math.min(1, s.bead / FILM.bead) }));
+      return sites
+        .filter((s) => s.bead > 0)
+        .map((s) => ({ x: s.x, z: front, volume: s.bead, ripe: Math.min(1, s.bead / (FILM.bead * s.tate), s.age / hangTime) }));
     },
     // How much of the varnished desk's dried ring is still to be seen (it fades all together).
     get deskFade() {
