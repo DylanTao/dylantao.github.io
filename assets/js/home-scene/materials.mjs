@@ -1,6 +1,175 @@
 import * as THREE from "../three.module.min.js";
 import { finishPhysicalMaterial } from "./realism.mjs";
 
+// The two monitors and tilted laptop share one glass mesh. Locate the broad faces of each display by its horizontal
+// edge and height. The exporter can reorder their vertices.
+const screenSize = 512;
+const panels = [
+  [8, 8, 448, 268],
+  [8, 288, 304, 182],
+  [328, 288, 176, 116],
+];
+function screenUV(geometry) {
+  const p = geometry.attributes.position,
+    index = geometry.index;
+  if (p?.count !== 24 || index?.count !== 108) return null;
+  const uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2);
+  const a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    c = new THREE.Vector3();
+  const faces = [0, 0, 0];
+  for (let i = 0; i < index.count; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const v = index.getX(i + j),
+        w = index.getX(i + ((j + 1) % 3)),
+        u = index.getX(i + ((j + 2) % 3));
+      a.fromBufferAttribute(p, v);
+      b.fromBufferAttribute(p, w);
+      c.fromBufferAttribute(p, u);
+      if (Math.abs(a.y - b.y) > 0.003 || Math.abs(a.y - c.y) < 0.1) continue;
+      const width = a.distanceTo(b);
+      if (width < 0.25) continue;
+      const panel = width > 0.82 ? 0 : width > 0.5 ? 1 : 2;
+      const [x, y, W, H] = panels[panel];
+      // Facing the chair, increasing local Z goes left. The third vertex
+      // is across the height from the nearer end of this horizontal edge.
+      const s = a.z > b.z ? 0 : 1,
+        t = a.y > c.y ? 0 : 1;
+      uv.setXY(v, (x + s * W) / screenSize, 1 - (y + t * H) / screenSize);
+      uv.setXY(w, (x + (1 - s) * W) / screenSize, 1 - (y + t * H) / screenSize);
+      uv.setXY(u, (x + (a.distanceToSquared(c) < b.distanceToSquared(c) ? s : 1 - s) * W) / screenSize, 1 - (y + (1 - t) * H) / screenSize);
+      faces[panel]++;
+    }
+  }
+  return faces.every((n) => n === 4) ? uv : null;
+}
+
+// Three fictional files for this room. Bake the glyphs once, with gutters
+// for the smaller mip levels when the whole study fits in the home card.
+function editorTexture() {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = screenSize;
+  const ctx = canvas.getContext("2d");
+  if (!ctx?.measureText) return null;
+  const rect = (x, y, w, h, fill) => {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+  };
+  const pages = [
+    [
+      "pacific.js",
+      [
+        "// Swell off La Jolla",
+        "const swell = [",
+        "  { height: 0.6, period: 12 },",
+        "  { height: 0.2, period: 8 }",
+        "];",
+        "",
+        "function surface(time) {",
+        "  let y = 0;",
+        "  for (const wave of swell) {",
+        "    const phase = 2 * Math.PI * time;",
+        "    y += wave.height * Math.sin(",
+        "      phase / wave.period",
+        "    );",
+        "  }",
+        "  return y;",
+        "}",
+      ],
+    ],
+    [
+      "daylight.js",
+      [
+        "// A day on the coast",
+        "const dawn = 6.5;",
+        "const dusk = 18.75;",
+        "",
+        "function light(hour) {",
+        "  const day = dusk - dawn;",
+        "  const t = (hour - dawn) / day;",
+        "  if (t < 0 || t > 1) {",
+        "    return 0;",
+        "  }",
+        "  return Math.sin(Math.PI * t);",
+        "}",
+      ],
+    ],
+    ["foam.js", ["function foam(s) {", "  const edge = 0.45;", "  if (s <= edge) {", "    return 0;", "  }", "  return s - edge;", "}"]],
+  ];
+  rect(0, 0, screenSize, screenSize, "#122031");
+  for (const [i, [x, y, w, h]] of panels.entries()) {
+    const [title, lines] = pages[i];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
+    const row = h / (lines.length + 2.5);
+    rect(0, 0, w, h, "#1b2c40");
+    rect(0, 0, w, row * 1.45, "#101c2e");
+    rect(0, row * 1.45, 2.6 * row, h, "#17283b");
+    rect(2.6 * row, 0, row * 8, 1.45 * row, "#2a3d51");
+    rect(2.6 * row, 1.35 * row, row * 8, 1.5, "#dd905a");
+    rect(0, h - row * 0.5, w, row * 0.5, "#213c51");
+    rect(2.6 * row, row * (4.55 + i), w, row, "#2a4054");
+    // Leave room for the last punctuation even with a wider system font.
+    const columns = Math.max(...lines.map((line) => line.length));
+    const size = row * 0.88;
+    ctx.font = `600 ${size}px monospace`;
+    const width = columns * ctx.measureText("M").width;
+    const available = w - row * 4;
+    if (width > available) ctx.font = `600 ${(size * available) / width}px monospace`;
+    const advance = ctx.measureText("M").width;
+    ctx.fillStyle = "#91b0c1";
+    ctx.fillText(title, 3.5 * row, 1.05 * row);
+    for (const [k, line] of lines.entries()) {
+      const baseline = (2.4 + k) * row;
+      ctx.fillStyle = "#59768c";
+      ctx.fillText(String(k + 1), row * 0.75, baseline);
+      let start = row * 3.4;
+      for (const part of line.split(/(\b(?:function|const|return|if|for|of|let|Math)\b|\d+(?:\.\d+)?)/)) {
+        if (!part) continue;
+        ctx.fillStyle = line.startsWith("//")
+          ? "#6e968e"
+          : part === "Math"
+            ? "#75a7c5"
+            : /^\d/.test(part)
+              ? "#96bfad"
+              : /^[a-z]+$/.test(part)
+                ? "#e09b67"
+                : "#afc6ce";
+        ctx.fillText(part, start, baseline);
+        start += part.length * advance;
+      }
+    }
+    ctx.restore();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 2;
+  return texture;
+}
+
+// Keep the authored strips if a room export changes or a canvas is
+// unavailable. Only the cached physical materials belong to this pass.
+function dressDisplays(meshes, textures) {
+  const glass = meshes.find((m) => m.material.name === "monitor screen glass");
+  if (!glass?.material.isMeshStandardMaterial || glass.material.emissiveMap) return;
+  const strips = meshes.filter((m) => m.material.name?.startsWith("screen code "));
+  if (strips.length !== 3) return;
+  const uv = screenUV(glass.geometry);
+  if (!uv) return;
+  const map = textures.get("editor") ?? editorTexture();
+  if (!map) return;
+  textures.set("editor", map);
+  glass.geometry.setAttribute("uv", uv);
+  glass.material.emissiveMap = map;
+  glass.material.emissive.setRGB(1, 1, 1);
+  glass.material.needsUpdate = true;
+  for (const m of strips) m.material.visible = false;
+}
+
 export function createArtDirection({ surfaceInk = false } = {}) {
   // Separate authoring comparison, not a learned renderer or a tonal-art-map implementation.
   let contactLighting;
@@ -164,6 +333,7 @@ export function createArtDirection({ surfaceInk = false } = {}) {
       if (mesh.userData.inkOutline) mesh.userData.inkOutline.visible = style === "illustrated";
       mesh.castShadow = mesh.receiveShadow = true;
     }
+    if (style === "realistic") dressDisplays(meshes, textures);
   }
 
   return {

@@ -1,5 +1,5 @@
 {
-  "signature": "ec782ef374ca5fdc6312f6b486854ba8198738093981dfe61ecb1401340f0ded",
+  "signature": "e4ee20866ad94855d09e8c99427314f9c4482ef50709c0656a777c2be38d7dd7",
   "inputs": {
     "version": 1,
     "manifestSha256": "dc5ce165e655bc787014315857da96b48114d22dc93a2b1ae1584ea5cdd57771",
@@ -19,7 +19,7 @@
       "assets/js/home-scene/interior-reflections.mjs": "acb049575c604df7e7c960d87cd58b6817a8b30801d4530a88f38664c77ef14d",
       "assets/js/home-scene/light-installations.mjs": "cc9f4e56c09107e3efba6ab0900495b730d2024b0444f30b7bc5107915a75d1c",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
-      "assets/js/home-scene/materials.mjs": "f822225c14749f0855029ecbcf7486e945b03bc9ec03ec73f93b8f8e1be3a7a0",
+      "assets/js/home-scene/materials.mjs": "ae5e2953d97b599f3df1fc69e60567deaa80c5b306190c23ee6bbc5039bac23f",
       "assets/js/home-scene/model-loader.mjs": "782e53d6c676e6efbbece8d6c09380214ac3b82c8a0766bca5d1fbf5c067960f",
       "assets/js/home-scene/planted-feet.mjs": "59490889f54c4f3ee6f6a68339a1c08c367b927736ee5cd99d5986934a84cb52",
       "assets/js/home-scene/program-lifetime.mjs": "a5a9fa46b99e26b9854926ff69d91300e48221b8a1058f1de5880b73588e7f3b",

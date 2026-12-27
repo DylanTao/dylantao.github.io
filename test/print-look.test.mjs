@@ -84,6 +84,8 @@ test("the cartoon is the same pass with brighter, flatter, fuller settings, and 
     version = drawn.material.version;
   const toon = {
     bands: uniforms.printTone.value.x,
+    bandMix: uniforms.printTone.value.z,
+    inkFloor: uniforms.printGrain.value.z,
     lift: uniforms.printLift.value.x,
     ceiling: uniforms.printLift.value.y,
     open: uniforms.printLift.value.z,
@@ -121,6 +123,8 @@ test("the cartoon is the same pass with brighter, flatter, fuller settings, and 
   assert.equal(drawn.setLook("print"), "print");
   assert.equal(uniforms.printTone.value.x, PRINT_DEFAULTS.bands);
   assert.deepEqual(uniforms.printLift.value.toArray(), [1, 1, 1], "the woodblock steps lightness as it comes");
+  assert.ok(uniforms.printTone.value.z > PRINT_DEFAULTS.bandMix && uniforms.printTone.value.z < toon.bandMix);
+  assert.ok(uniforms.printGrain.value.z > PRINT_DEFAULTS.inkFloor && uniforms.printGrain.value.z < toon.inkFloor);
   assert.equal(uniforms.printWeight.value.w, PRINT_DEFAULTS.crossHue);
   assert.equal(drawn.setLook("realistic"), "realistic");
   assert.equal(drawn.enabled, false);
@@ -128,6 +132,8 @@ test("the cartoon is the same pass with brighter, flatter, fuller settings, and 
   assert.equal(drawn.look, "print", "the older switch returns to the look last drawn");
   assert.equal(drawn.setLook("toon"), "toon");
   assert.equal(uniforms.printTone.value.x, toon.bands);
+  assert.equal(uniforms.printTone.value.z, toon.bandMix);
+  assert.equal(uniforms.printGrain.value.z, toon.inkFloor);
   assert.equal(drawn.setLook("watercolour"), "watercolour", "the public watercolour look is supported");
   assert.equal(drawn.enabled, true);
   assert.equal(drawn.setLook("unknown-look"), "realistic", "an unknown look uses the realistic renderer");

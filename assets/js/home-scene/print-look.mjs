@@ -527,7 +527,9 @@ export const LOOKS = Object.freeze({
   pencil: Object.freeze({ label: "Pencil", dials: Object.freeze({ structure: 1 }), way: TOON_LOOK.way }),
   thermal: Object.freeze({ label: "Thermal", dials: Object.freeze({ structure: 1 }), way: TOON_LOOK.way }),
   watercolour: Object.freeze({ label: "Watercolour", dials: Object.freeze({ structure: 1, localColour: 1 }), way: TOON_LOOK.way }),
-  print: Object.freeze({ label: "Woodblock", dials: Object.freeze({}), way: (way) => way }),
+  // Let the five ink values separate on the little study card. A lighter
+  // darkest block keeps the books and the line of the chair clear at dusk.
+  print: Object.freeze({ label: "Woodblock", dials: Object.freeze({ bandMix: 0.62, inkFloor: 0.19 }), way: (way) => way }),
   toon: TOON_LOOK,
   // The painted world: the cartoon's designed colour as a coat, no outline, and over it brush
   // strokes fixed to the scene's surfaces. Figures are not painted and stay cels.
