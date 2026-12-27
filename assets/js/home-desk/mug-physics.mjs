@@ -100,19 +100,46 @@ export function wallRadius(height, cup = CUP) {
 // cut into level slices, and in each the coffee is the part of the circle past where the plane crosses.
 const SLICES = 64;
 const segment = (r, x0) => (x0 <= -r ? Math.PI * r * r : x0 >= r ? 0 : r * r * Math.acos(x0 / r) - x0 * Math.sqrt(r * r - x0 * x0));
-export function volumeBelow(centre, slope, cup = CUP) {
-  const h = cup.depth;
-  // Normalised by the same sum over the full mug, so an upright full mug is exactly 1.
+// Work in distances along the surface normal. The axial intercept of the
+// plane can be metres outside the cup when it is nearly on its side.
+const slices = Array.from({ length: SLICES }, (_, i) => wallRadius(((i + 0.5) * CUP.depth) / SLICES));
+function volumeAt(distance, up, across, cup) {
+  const dy = cup.depth / SLICES;
   let sum = 0,
     full = 0;
+  // As the last sliver of tilt disappears, interpolate through the slice
+  // intersected by the level surface instead of snapping a whole row.
+  const level = clamp(1 - (across * (cup.belly || cup.radius)) / dy, 0, 1);
   for (let i = 0; i < SLICES; i++) {
-    const y = ((i + 0.5) * h) / SLICES,
-      r = wallRadius(y, cup);
-    // A level surface fills the slice it crosses in part.
-    sum += Math.abs(slope) < 1e-9 ? Math.PI * r * r * clamp((centre - y) / (h / SLICES) + 0.5, 0, 1) : segment(r, (y - centre) / slope);
-    full += Math.PI * r * r;
+    const y = (i + 0.5) * dy,
+      r = cup === CUP ? slices[i] : wallRadius(y, cup);
+    const area = Math.PI * r * r,
+      gap = distance - y * up;
+    if (level > 0) sum += level * area * clamp(gap / dy + 0.5, 0, 1);
+    if (level < 1) sum += (1 - level) * segment(r, -gap / across);
+    full += area;
   }
   return sum / full;
+}
+export function volumeBelow(centre, slope, cup = CUP) {
+  return volumeAt(centre, 1, Math.abs(slope), cup);
+}
+
+// The signed distance from the floor centre to the free surface. Unlike
+// height on the axis, this remains finite even through a horizontal pour.
+export function surfaceDistance(volume, tilt, cup = CUP) {
+  const up = Math.cos(tilt),
+    across = Math.abs(Math.sin(tilt));
+  const span = (cup.belly || cup.radius) * across;
+  let lo = Math.min(0, up * cup.depth) - span,
+    hi = Math.max(0, up * cup.depth) + span;
+  const target = clamp(volume, 0, 1);
+  for (let i = 0; i < 22; i++) {
+    const mid = (lo + hi) / 2;
+    if (volumeAt(mid, up, across, cup) < target) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }
 
 // The most a mug tilted by `tilt` from upright can hold: the surface passes through the lowest
@@ -120,23 +147,15 @@ export function volumeBelow(centre, slope, cup = CUP) {
 export function retained(tilt, cup = CUP) {
   const angle = Math.abs(tilt);
   if (angle >= Math.PI / 2 - 1e-4) return 0;
-  const slope = Math.tan(angle);
-  return volumeBelow(cup.depth - cup.radius * slope, slope, cup);
+  const up = Math.cos(angle),
+    across = Math.sin(angle);
+  return volumeAt(cup.depth * up - cup.radius * across, up, across, cup);
 }
 
-// Where the surface sits for a given volume and tilt: its height on the mug's axis (bisection).
+// Height on the axis, for upright tide marks and callers measuring the fill.
 export function surfaceCentre(volume, tilt, cup = CUP) {
-  const slope = Math.tan(Math.min(Math.abs(tilt), Math.PI / 2 - 0.02));
-  const reach = cup.belly || cup.radius;
-  let lo = -reach * slope - 1e-4,
-    hi = cup.depth + reach * slope + 1e-4;
-  const target = clamp(volume, 0, 1);
-  for (let i = 0; i < 26; i++) {
-    const mid = (lo + hi) / 2;
-    if (volumeBelow(mid, slope, cup) < target) lo = mid;
-    else hi = mid;
-  }
-  return (lo + hi) / 2;
+  const angle = Math.min(Math.abs(tilt), Math.PI / 2 - 0.02);
+  return surfaceDistance(volume, angle, cup) / Math.cos(angle);
 }
 
 // First sloshing mode of liquid in an upright cylinder (Lamb): omega^2 = (g * 1.841 / R) * tanh(1.841 * h / R).
@@ -150,52 +169,103 @@ export function sloshFrequency(fill, cup = CUP) {
 // The liquid: a volume and a surface that leans. `lean` is the surface's slope in the world's two
 // horizontal directions relative to level, driven like a pendulum by the mug's sideways acceleration.
 export function createCoffee(fill = 0.5) {
-  return { volume: clamp(fill, 0, 1), lean: [0, 0], rate: [0, 0], spilled: 0 };
+  return { volume: clamp(fill, 0, 1), lean: [0, 0], rate: [0, 0], drive: [0, 0], spilled: 0 };
 }
 
-// Advances the coffee by dt. `accel` is the mug's horizontal acceleration (m/s^2, world x and z);
-// `axis` is the mug's up direction in the world (unit vector). Returns what left the mug this step:
-// { volume, direction: [x, z] } with the direction it pours toward, or null.
-export function stepCoffee(coffee, { accel = [0, 0], axis = [0, 1, 0], dt, viscosity = 1 }, cup = CUP) {
-  const step = clamp(dt, 0, 1 / 30);
-  const omega = sloshFrequency(coffee.volume, cup),
-    damping = 2 * 0.085 * omega;
+// Both the capacity and the drawn surface use the angle between the cup
+// and the liquid. Project downhill onto the rim for the point of release,
+// and the cup axis onto the liquid for the horizontal direction of travel.
+// These vectors differ once the mug rolls and tips at the same time.
+export function liquidFrame(axis, lean) {
+  const size = Math.hypot(...axis) || 1,
+    x = axis[0] / size,
+    y = axis[1] / size,
+    z = axis[2] / size;
+  const length = Math.hypot(lean[0], 1, lean[1]);
+  const nx = -lean[0] / length,
+    ny = 1 / length,
+    nz = -lean[1] / length;
+  const up = clamp(x * nx + y * ny + z * nz, -1, 1);
+  const rx = x * up - nx,
+    ry = y * up - ny,
+    rz = z * up - nz,
+    across = Math.hypot(rx, ry, rz);
+  const dx = x - nx * up,
+    dz = z - nz * up,
+    forward = Math.hypot(dx, dz);
+  return {
+    normal: [nx, ny, nz],
+    // Parallel transport of world X along the shortest arc from up.
+    tangent: [1 - (nx * nx) / (1 + ny), -nx, (-nx * nz) / (1 + ny)],
+    tilt: Math.atan2(across, up),
+    rim: across > 1e-8 ? [rx / across, ry / across, rz / across] : [1, 0, 0],
+    direction: forward > 1e-8 ? [dx / forward, dz / forward] : [0, 0],
+  };
+}
+
+// A sharp reversal of the pointer is not an instantaneous change in the
+// whole column of liquid. Filter the forcing, then let the free surface
+// ring down. The grip, travel limit and damping are artistic parameters.
+function slosh(coffee, accel, vertical, viscosity, step, cup) {
+  const { lean, rate, drive } = coffee;
+  const gravity = 1 + 0.45 * Math.tanh(vertical / (GRAVITY * 0.45));
+  const omega = sloshFrequency(coffee.volume, cup) * Math.sqrt(gravity);
+  const damping = 2 * omega * (0.125 + 0.085 * Math.max(0, viscosity - 1));
+  const push = Math.hypot(...accel) / (GRAVITY * gravity);
+  const scale = (-0.82 * Math.tanh(push / 0.82)) / (Math.hypot(...accel) || 1);
+  const response = -Math.expm1(-step / 0.032);
   for (let k = 0; k < 2; k++) {
-    // A surface stays level under gravity; pushing the mug one way leans the surface the other.
-    const force = -omega * omega * coffee.lean[k] - damping * coffee.rate[k] - (accel[k] / GRAVITY) * omega * omega;
-    coffee.rate[k] += force * step;
-    coffee.lean[k] = clamp(coffee.lean[k] + coffee.rate[k] * step, -1.2, 1.2);
+    drive[k] += (accel[k] * scale - drive[k]) * response;
+    rate[k] += (omega * omega * (drive[k] - lean[k]) - damping * rate[k]) * step;
+    lean[k] += rate[k] * step;
   }
-  // The surface against the mug: the mug's own tilt plus the slosh, as a slope along each horizontal direction.
-  const up = Math.max(1e-3, axis[1]);
-  const slopeX = axis[0] / up + coffee.lean[0],
-    slopeZ = axis[2] / up + coffee.lean[1];
-  const upsideDown = axis[1] <= 0.02;
-  const tilt = upsideDown ? Math.PI / 2 : Math.atan(Math.hypot(slopeX, slopeZ));
-  const holds = retained(tilt, cup);
-  let poured = null;
-  if (coffee.volume > holds + 1e-5) {
-    // It runs out over the lip quickly but not at once, faster the more it overflows: a full mug
-    // turned over takes most of a second to empty.
-    // Integrate the fast exponential drain up to the slower, constant tail,
-    // even when a frame crosses the join. At the lip inertia still dominates
-    // so viscosity has less influence than on the desk's thin film.
-    const excess = coffee.volume - holds,
-      elapsed = step / Math.pow(viscosity, 0.25),
-      join = 0.28 / 4.6,
-      fast = -excess * Math.expm1(-4.6 * elapsed),
-      out =
-        excess <= join
-          ? Math.min(excess, 0.28 * elapsed)
-          : excess - fast >= join
-            ? fast
-            : Math.min(excess, excess - join + 0.28 * (elapsed - Math.log(excess / join) / 4.6));
-    coffee.volume -= out;
-    coffee.spilled += out;
-    const length = Math.hypot(slopeX, slopeZ) || 1;
-    poured = { volume: out, direction: [slopeX / length, slopeZ / length] };
+  // One circular bound, independent of the direction of the shake. Shed
+  // only the outgoing speed so a reversal can immediately travel back.
+  const slope = Math.hypot(...lean);
+  if (slope > 0.83) {
+    const outward = Math.max(0, (lean[0] * rate[0] + lean[1] * rate[1]) / (slope * slope));
+    for (let k = 0; k < 2; k++) {
+      rate[k] -= lean[k] * outward;
+      lean[k] *= 0.83 / slope;
+    }
   }
-  return { tilt, slope: [slopeX, slopeZ], poured };
+}
+
+// Acceleration is in world metres per second squared, horizontal x and z,
+// plus optional vertical lift. Resolve the same short kicks on slower frames.
+export function stepCoffee(coffee, { accel = [0, 0], vertical = 0, axis = [0, 1, 0], dt, viscosity = 1 }, cup = CUP) {
+  const duration = clamp(dt, 0, 1 / 30);
+  const count = Math.max(1, Math.ceil(duration * 120)),
+    step = duration / count;
+  let frame,
+    amount = 0;
+  for (let i = 0; i < count; i++) {
+    slosh(coffee, accel, vertical, viscosity, step, cup);
+    frame = liquidFrame(axis, coffee.lean);
+    const holds = retained(frame.tilt, cup);
+    if (coffee.volume > holds + 1e-5) {
+      // It runs out over the lip quickly but not at once, faster the more it overflows: a full mug
+      // turned over takes most of a second to empty.
+      // Integrate the fast exponential drain up to the slower, constant tail,
+      // even when a frame crosses the join. At the lip inertia still dominates
+      // so viscosity has less influence than on the desk's thin film.
+      const excess = coffee.volume - holds,
+        elapsed = step / Math.pow(viscosity, 0.25),
+        join = 0.28 / 4.6,
+        fast = -excess * Math.expm1(-4.6 * elapsed),
+        out =
+          excess <= join
+            ? Math.min(excess, 0.28 * elapsed)
+            : excess - fast >= join
+              ? fast
+              : Math.min(excess, excess - join + 0.28 * (elapsed - Math.log(excess / join) / 4.6));
+      coffee.volume -= out;
+      coffee.spilled += out;
+      amount += out;
+    }
+  }
+  const poured = amount > 0 ? { volume: amount, direction: frame.direction, rim: frame.rim } : null;
+  return { tilt: frame.tilt, poured };
 }
 
 // A value that follows its target like a mass on a critically damped spring (semi-implicit Euler).
