@@ -320,7 +320,7 @@ test("the strokes are drawn over the coat, follow their things, and share the lo
   ])
     assert.equal(paint.material.uniforms[name], look.material.uniforms[name], name);
   // A stroke decides its colour once, where the key light reaches it and where it does not, from
-  // the look's own fill and from how its surface lies; only the key light's reach is read a pixel.
+  // the look's own fill and from how its surface lies. A local shadow can thin that coat.
   const vertex = paint.material.vertexShader,
     fragment = paint.material.fragmentShader;
   assert.ok(
@@ -332,6 +332,11 @@ test("the strokes are drawn over the coat, follow their things, and share the lo
   assert.ok(vertex.includes("own3 = landPaint(own3, land, world.xyz, up, printSea.x, paintBroken.w, hand.y);"));
   assert.ok(fragment.includes("vec3 colour = mix(vShade, vLit, key);"));
   assert.ok(!fragment.includes("spotFill(own"), "the fill is not asked again at every pixel");
+  // A window shadow crossing one wall can be absent from the roof's key mask.
+  // Use the existing HDR frame once, inside ordinary indoor marks only.
+  assert.match(vertex, /vRoomLight = \(spot\.x < 0\.5 && spot\.y < 0\.5\) \? mix\(centreLight, light, 0\.4\) : -1\.0/);
+  assert.match(fragment, /if \(own && vRoomLight >= 0\.0\) \{[^}]*paint \*= 1\.0 - smoothstep/);
+  assert.equal(fragment.match(/texture2D\(tDiffuse,/g)?.length, 1);
   // What lies under the sea is the sea's to paint.
   assert.match(paint.material.vertexShader, /\(modelMatrix \* vec4\(dabPlace, 1\.0\)\)\.y < printSea\.x - 0\.03/);
   assert.equal(paint.material.depthTest, false);

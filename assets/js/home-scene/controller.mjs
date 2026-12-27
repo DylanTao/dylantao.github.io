@@ -167,7 +167,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const walkButton = stage.querySelector("[data-world-walk]");
   let roomSelection = 0;
   let roomFinishing = false;
-  function setRoomFinishing(value) {
+  let openingNotice = "";
+  function setRoomFinishing(value, message = "") {
+    // The public map writes the destination on arrival. In the lab the
+    // caption belongs to the routine. Retire only our own loading notice,
+    // including when another choice cancels it, leaving any error intact.
+    if (message) status.textContent = message;
+    else if (labEnabled && openingNotice && status.textContent === openingNotice && routine) status.textContent = routineStatus();
+    openingNotice = message;
     roomFinishing = value;
     if (walkButton) walkButton.disabled = value;
   }
@@ -3638,9 +3645,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           setRoom("overview", true, { detailRequested: true });
           walkMode?.chooseDestination(null);
         }
-        setRoomFinishing(Boolean(finishing));
+        setRoomFinishing(Boolean(finishing), finishing ? (early ? "Whole home · Loading details…" : `Opening ${b.textContent.trim()}…`) : "");
         if (finishing) {
-          status.textContent = early ? "Whole home · Loading details…" : `Opening ${b.textContent.trim()}…`;
           // aria-disabled, not disabled: a disabled cell would drop a keyboard visitor's focus to the page.
           b.setAttribute("aria-disabled", "true");
           try {

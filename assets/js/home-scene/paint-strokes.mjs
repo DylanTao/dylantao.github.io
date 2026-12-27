@@ -651,6 +651,7 @@ ${flora ? `attribute float dabFloraWeight; attribute float dabFloraScale; unifor
 varying vec3 vLit;         // the stroke's colour where the key light reaches (display)
 varying vec3 vShade;       // and where it does not
 varying vec3 vBrush;       // xy across the mark, z which of the eight
+${flora ? "" : "varying float vRoomLight;"}
 varying vec4 vWhere;       // how far away the stroke is, whose it is, its length in metres, the key light's reach at its own point
 varying vec3 vShape;       // how far the mark is bent, and its width and its length on the picture in pixels
 void main() {
@@ -695,7 +696,8 @@ void main() {
 
   // What the stroke knows of its own spot. The light is read over the stroke's own body, on its
   // own thing, so one bright or dark pixel of the frame does not decide a whole mark.
-  float light = luma(texture2D(tDiffuse, uv).rgb), taps = 1.0;
+  float centreLight = luma(texture2D(tDiffuse, uv).rgb);
+  float light = centreLight, taps = 1.0;
   for (int i = 0; i < 4; i++) {
     vec2 o = (i < 2 ? axis * reach : across * wide) * (i == 0 || i == 2 ? 0.3 : -0.3) / paintResolution;
     float same = step(abs(texture2D(tStructure, uv + o).z - dabId), 0.5);
@@ -759,6 +761,9 @@ void main() {
   dark = shelteredWindow(dark, cameraPosition, world.xyz, light, spot.x);
   vLit = unlab(airFill(lit, depth));
   vShade = unlab(airFill(dark, depth));
+  // Only ordinary room surfaces need a second light reading. A negative
+  // value leaves the sky, lamps and figures on their existing path.
+  ${flora ? "" : "vRoomLight = (spot.x < 0.5 && spot.y < 0.5) ? mix(centreLight, light, 0.4) : -1.0;"}
   vWhere = vec4(depth, dabId, size, keyHere);
 }`;
 
@@ -768,6 +773,7 @@ void main() {
 const fragmentShader = (glsl, flora = false) => /* glsl */ `
 uniform sampler2D tStructure;
 uniform sampler2D tAlbedo;
+${flora ? "" : "uniform sampler2D tDiffuse;"}
 uniform sampler2D paintBrush;
 uniform float toneMappingExposure;
 uniform vec2 paintResolution;
@@ -776,6 +782,7 @@ uniform vec4 paintManner;
 varying vec3 vLit;
 varying vec3 vShade;
 varying vec3 vBrush;
+${flora ? "" : "varying float vRoomLight;"}
 varying vec4 vWhere;
 varying vec3 vShape;
 ${glsl}
@@ -797,6 +804,18 @@ void main() {
   float spill = min(${flora ? "0.42" : "paintStroke.z"}, 9.0 / max(vShape.z, 1.0));
   if (own ? there.w < vWhere.x - max(0.08, 0.35 * vWhere.z) : (there.w < vWhere.x - 0.04 || max(abs(vBrush.x), abs(vBrush.y)) > spill)) discard;
   float key = own ? step(0.5, kindSkyKey(texture2D(tAlbedo, uv).a).z) : vWhere.w;
+  ${
+    flora
+      ? ""
+      : `// Both sides of a window shadow can lie under the same roof.
+  // The small floor in the denominator keeps dark noise from breaking a mark.
+  // Where the stroke crosses that boundary let the local coat show.
+  if (own && vRoomLight >= 0.0) {
+    float here = luma(texture2D(tDiffuse, uv).rgb);
+    float contrast = abs(here - vRoomLight) / (here + vRoomLight + 0.008);
+    paint *= 1.0 - smoothstep(0.06, 0.19, contrast);
+  }`
+  }
   vec3 colour = mix(vShade, vLit, key);
   colour *= 1.0 + relief * paintStroke.w + (mark.g - 0.5) * paintStroke.w * 0.5;
   gl_FragColor = vec4(colour, paint * paintStroke.y);

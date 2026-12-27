@@ -4860,6 +4860,8 @@ test("coastal home: the whole-home view stops at the ends of its seaward arc and
   if (await places.evaluate((element) => element.open)) await places.locator("summary").click();
   await page.clock.runFor(2000);
   await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: 60000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: 60000 }).toBe("overview");
+  await expect(ui.locator("[data-world-status]")).not.toHaveText(/Opening Whole home|Loading details/);
   const bounds = await canvas.boundingBox(),
     centre = [bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.45];
   // One real drag from the middle of the canvas, as fractions of its size, composed once.

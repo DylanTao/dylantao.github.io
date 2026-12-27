@@ -174,6 +174,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 26       | [Duh on the desk](../looks/2026-12-26-duh-desk/README.md)                                             | A throw through coffee sends ice over the lip. The paper gets ready while the first drop is in the air.          |
 | Dec 27       | [The ridge at dusk](../looks/2026-12-27-ridge/README.md)                                              | The sky cut into the hillside. Brushwork gets its sky back and Cosmic cel prints the shade in dots and lines.    |
 | Dec 27       | [What comes out with the tea?](../looks/2026-12-27-tea/README.md)                                     | Duh meets the ice. Twelve pearls, a paper straw and a wave that catches up with your hand.                       |
+| Dec 27       | [The shadow behind the hearth](../looks/2026-12-27-window-shadow/README.md)                           | Where should a broad stroke stop when half the wall catches the winter sun?                                      |
 
 ## What to keep from a job, where it goes, how it is named
 
