@@ -15,6 +15,39 @@ function room() {
 
 const cube = { x: 0, y: 8, z: 0, rx: 0, ry: 0.4, rz: 0, size: 16, initial: 16, grounded: true };
 
+test("preparing the shadow leaves the desk clear and reuses the same batch through a drink change", () => {
+  const scene = room();
+  const draw = fallenIce(THREE, scene);
+  const shadow = draw.shadow();
+  assert.equal(scene.children.length, 1);
+  assert.equal(shadow.visible, false);
+  draw([cube], DRINKS.iced);
+  assert.equal(shadow.count, 1);
+  assert.equal(shadow.visible, true);
+  draw([], DRINKS.berry);
+  assert.equal(shadow.visible, false);
+  draw([cube, { ...cube, x: 30 }], DRINKS.berry);
+  assert.equal(draw.shadow(), shadow);
+  assert.equal(shadow.count, 2);
+});
+
+test("the drink clinging to a pearl or cube survives the last dry strip without a colour jump at the lip", () => {
+  for (const drink of [DRINKS.iced, DRINKS.berry]) {
+    const scene = room();
+    const draw = fallenIce(THREE, scene);
+    const sample = (p) => {
+      draw([{ ...cube, wetting: 0.63, ...p }], drink, { at: () => 0 });
+      const attributes = scene.children[0].geometry.attributes;
+      return drink.pearls ? attributes.pearl.getX(0) : attributes.ice.getY(0);
+    };
+    const before = sample({});
+    assert.ok(Math.abs(before - 0.63) < 1e-6);
+    assert.equal(sample({ grounded: false, y: 12 }), before);
+    assert.equal(sample({ grounded: false, falling: true }), before);
+    assert.ok(sample({ grounded: false, falling: true, y: -25 }) < before);
+  }
+});
+
 for (const [label, drink, paths, sizes] of [
   ["cube", DRINKS.iced, ICE_EXITS, CUBE_SIDES],
   ["tapioca pearl", DRINKS.berry, PEARL_EXITS, PEARL_SIDES],

@@ -281,6 +281,21 @@ test("an authored local field admits an excavated wing and still rejects its sol
   assert.equal(condition([-11, 1.6, 3.2]), "terrain");
 });
 
+test("the listening chapter faces the cabinet from Walk and uses the seat only without a standing place", () => {
+  const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const chapter = () => visitorRailShots(config).shots.find((shot) => shot.id === "listening-room");
+  const standing = chapter();
+  const [x, floor, z] = config.walk.places.speakeasy.position;
+  assert.deepEqual(standing.keys[0].eye, [x, floor + 1.6, z]);
+  assert.equal(standing.keys[0].target.anchor, "soundCabinet");
+  assert.equal(standing.keys[0].target.offset, undefined);
+  delete config.walk.places.speakeasy;
+  const seated = chapter();
+  assert.equal(seated.keys[0].eye.anchor, "listeningSeat");
+  assert.equal(seated.keys[0].eye.offset, undefined);
+  assert.deepEqual(seated.keys[0].target, standing.keys[0].target);
+});
+
 test("the packed straight-arrival film follows the public Walk floor positions", () => {
   const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
   const plan = visitorRailShots(config);

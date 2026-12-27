@@ -12,6 +12,63 @@ const desk = {
 const cube = { x: 0, y: 105, z: 0, vx: 110, vy: -26, vz: 0, size: 12 };
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≠ ${b}`);
 
+const ceramic = { x: 0, z: 0, bottom: 0, radius: 54, radiusAt: (y) => Math.min(54, 30 + 0.8 * y) };
+
+test("a throw toward the mug sends both shapes around the widening foot without losing mass", () => {
+  for (const pearl of [false, true]) {
+    const ice = createIce();
+    ice.setCup(ceramic, desk);
+    ice.release({ x: 0, y: 6, z: 78, size: 12, pearl });
+    ice.step(2, desk);
+    const p = ice.pieces[0];
+    assert.ok(p.settled);
+    assert.ok(ice.strike(0, 96, 18, 0, -540));
+    let nearest = Infinity,
+      bounced = false;
+    for (let i = 0; i < 120; i++) {
+      ice.step(1 / 120, desk);
+      nearest = Math.min(nearest, Math.hypot(p.x, p.z));
+      bounced ||= p.vz > 0;
+    }
+    assert.ok(nearest >= (pearl ? 41 : 45.6) - 1e-5 && nearest < 51, `closest centre ${nearest}`);
+    assert.ok(bounced && p.z > 0 && Math.hypot(p.x, p.z) > nearest);
+    const state = ice.measure();
+    near(state.remaining, state.released);
+    if (pearl) assert.equal(state.pearls.count, 1);
+  }
+});
+
+test("a lifted mug clears a stationary piece, then the ceramic moves it aside even on a paused desk", () => {
+  const ice = createIce();
+  ice.release({ x: 7, z: -3, y: 6, size: 12 });
+  ice.step(2, desk);
+  const p = ice.pieces[0];
+  const cup = { ...ceramic, x: 5, z: -3 };
+  const before = p.rest;
+  assert.equal(ice.setCup({ ...cup, bottom: 13 }, desk), false);
+  near(p.x, 7);
+  assert.equal(ice.setCup(cup, desk), true);
+  assert.ok(Math.hypot(p.x - cup.x, p.z - cup.z) >= 45.6 - 1e-6);
+  assert.equal(ice.setCup(cup, desk), false);
+  near(p.rest, before);
+  assert.ok(p.settled);
+  ice.reset();
+  ice.release({ x: 7, z: -3, y: 6, size: 12 });
+  ice.step(2, desk);
+  near(ice.pieces[0].x, 7);
+});
+
+test("a glancing pearl keeps its tangential velocity and only the inward component rebounds", () => {
+  const ice = createIce();
+  ice.release({ x: 0, z: 40, y: 6, size: 12, pearl: true, vx: 31, vz: -110 });
+  const p = ice.pieces[0];
+  const cup = { ...ceramic, radiusAt: () => 35 };
+  assert.ok(ice.setCup(cup, desk));
+  near(p.vx, 31);
+  near(p.vz, 11);
+  near(p.z, 41);
+});
+
 test("a released cube tumbles, bounces and comes to rest on a face", () => {
   function slide(wet, paper) {
     const ice = createIce();

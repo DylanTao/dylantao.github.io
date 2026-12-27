@@ -1,4 +1,4 @@
-import { exitYaw } from "./ice.mjs?v=glide-20261227";
+import { exitYaw } from "./ice.mjs?v=contact-20261227";
 
 // The drink travels with the mug. The same colour controls the liquid, the
 // stream and the stain. Ice and pearls use a single small instance batch.
@@ -336,18 +336,22 @@ export function fallenIce(THREE, scene) {
     );
     batch.geometry.setAttribute("contact", new THREE.InstancedBufferAttribute(new Float32Array(pearls.length), 1));
     batch.count = 0;
+    batch.visible = false;
     batch.frustumCulled = false;
     scene.add(batch);
     return batch;
   }
-  return (pieces, recipe, spill) => {
+  const draw = (pieces, recipe, spill) => {
     if (ice) ice.count = 0;
     if (boba) boba.count = 0;
-    if (shade) shade.count = 0;
+    if (shade) {
+      shade.count = 0;
+      shade.visible = false;
+    }
     if (!pieces.length) return;
     const round = !!recipe.pearls;
     const mesh = round ? (boba ??= pearlBatch(THREE, scene)) : (ice ??= frozenBatch(THREE, scene));
-    shade ??= shadows();
+    draw.shadow();
     mesh.count = pieces.length;
     if (round) tintPearls(mesh, recipe);
     else mesh.material.uniforms.liquid.value.fromArray(recipe.pool);
@@ -360,11 +364,19 @@ export function fallenIce(THREE, scene) {
       const film = p.grounded && !p.falling ? (spill?.at(p.x, p.z) ?? 0) : 0;
       const drop = p.falling ? Math.max(0, 0.5 - p.y / p.size) : 0;
       const shadeBelow = THREE.MathUtils.smoothstep(drop, 0, 1);
-      const wet = p.falling ? (p.wetting || 0) * Math.exp(-0.2 * drop) : Math.min(1, film / 0.8);
+      // Carry the same wet sheen over a dry strip, through a bounce
+      // and off the lip. Only the surrounding film has a waterline.
+      const wet = Math.max(Math.min(1, film / 0.8), (p.wetting || 0) * Math.exp(-0.2 * drop));
       if (round) mesh.geometry.attributes.pearl.setXYZ(i, wet, shadeBelow, 1 - THREE.MathUtils.smoothstep(-p.y, 113, 170));
       else {
         mesh.geometry.attributes.belowLip.setX(i, shadeBelow);
-        mesh.geometry.attributes.ice.setXYZW(i, inclusionSeed(p.initial), wet, 1 - p.size / p.initial, p.falling ? 0.38 : (p.y - film) / p.size);
+        mesh.geometry.attributes.ice.setXYZW(
+          i,
+          inclusionSeed(p.initial),
+          wet,
+          1 - p.size / p.initial,
+          p.grounded && !p.falling ? (p.y - film) / p.size : 0.5
+        );
       }
       if (!p.falling && p.y < p.size * 1.6) {
         marker.position.set(p.x + p.size * 0.07, 0.2, p.z + p.size * 0.04);
@@ -377,9 +389,12 @@ export function fallenIce(THREE, scene) {
     });
     if (round) mesh.geometry.attributes.pearl.needsUpdate = true;
     else mesh.geometry.attributes.belowLip.needsUpdate = mesh.geometry.attributes.ice.needsUpdate = true;
+    shade.visible = shade.count > 0;
     shade.geometry.attributes.contact.needsUpdate = true;
     mesh.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
   };
+  draw.shadow = () => (shade ??= shadows());
+  return draw;
 }
 
 export function drinkToppings(THREE, body, scene, R, rim) {

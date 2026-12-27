@@ -5,6 +5,26 @@ import assert from "node:assert/strict";
 import { createSpill, FILM, insideSlip } from "../assets/js/home-desk/spill.mjs";
 import { coffeeLevel } from "../assets/js/home-desk/mug-physics.mjs";
 
+test("preparing for ice leaves every liquid and paper cell unchanged before and after the first melt", () => {
+  const desk = { left: -60, right: 60, back: -36, front: 50, slips: [{ x: -42, z: 8, w: 72, d: 22, angle: 0.08 }] };
+  const hot = createSpill(desk);
+  const iced = createSpill({ ...desk, expectMelt: true });
+  assert.equal(hot.water, null);
+  const water = iced.water;
+  assert.ok(water instanceof Float32Array && water.every((v) => v === 0));
+  for (let tick = 0; tick < 72; tick++) {
+    for (const film of [hot, iced]) {
+      if (tick < 22) film.land(5, 24, 630, 52, 141);
+      if (tick >= 35) film.land(1, 20, 8, 0, 0, 1);
+    }
+    assert.deepEqual(iced.step(1 / 60), hot.step(1 / 60));
+    assert.equal(iced.water, water);
+    for (const name of ["h", "damp", "ring", "stain"]) assert.deepEqual(iced[name], hot[name]);
+    if (tick >= 35) assert.deepEqual(water, hot.water);
+    else assert.ok(water.every((v) => v === 0));
+  }
+});
+
 // A morning pour as the page makes it (see home-desk-mug.test.mjs): the stream lands front right of the mug.
 function morningPour(seconds, { slips = [] } = {}) {
   const spill = createSpill({ left: -280, right: 170, back: -200, front: 150, cell: 2.8, edges: { front: true }, seed: 460 });

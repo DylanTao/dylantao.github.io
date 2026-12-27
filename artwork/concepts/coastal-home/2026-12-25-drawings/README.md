@@ -4,7 +4,7 @@ On November 20 Sirui asked why the 3D house still fell short of the drawings. Th
 
 ## The listening room
 
-[The seated drawing](../2026-11-19/speakeasy-01.png) places the eye 1.20 m above the floor. The first two frames use the same place and the same 74° lens. Only the eye and its target move down 40 cm. On the right the visitor film’s actual seat faces the cabinet.
+[The seated drawing](../2026-11-19/speakeasy-01.png) places the eye 1.20 m above the floor. The first two frames use the same place and the same 74° lens. Only the eye and its target move down 40 cm. On the right the seated landmark faces the cabinet. The [December 27 check](../2026-12-27-listening/README.md) confirmed that the film uses the standing position from Walk. The seat is its fallback.
 
 ![Standing and lowered views from the aisle, followed by the view from the bench](counter.webp)
 

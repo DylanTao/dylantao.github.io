@@ -44,9 +44,12 @@ test("preparing a pour stays silent and even an early landing plays the exact lo
     for (let i = 0; i < frames; i++) foley.preparePour();
     assert.deepEqual(foley.evidence(), { active: 0, cues: {} });
     assert.equal(started.length, 0);
-    if (frames) assert.equal(buffers.length, 1);
+    // Four batches finish the stream. One further call prepares exactly
+    // the next drop, even if the hand stays in the air for many frames.
+    assert.equal(buffers.length, frames > 4 ? 2 : frames ? 1 : 0);
     // A drop at the start of the stream has its own seed and buffer.
     foley.play("drip", 0.3);
+    if (frames > 4) assert.equal(started[0], buffers[1]);
     foley.play("pour", 0.5);
     foley.preparePour();
     assert.equal(buffers.length, 2);
@@ -56,7 +59,7 @@ test("preparing a pour stays silent and even an early landing plays the exact lo
   for (const rate of [44100, 48000]) {
     const cold = capture(rate, 0);
     assert.ok(cold[1].some((v) => Math.abs(v) > 0.8));
-    for (const frames of [1, 2, 3, 4, 15]) assert.deepEqual(capture(rate, frames), cold);
+    for (const frames of [1, 2, 3, 4, 5, 15]) assert.deepEqual(capture(rate, frames), cold);
   }
 });
 

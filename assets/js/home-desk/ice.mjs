@@ -92,7 +92,7 @@ function integrate(p, dt, spill, travel, rate) {
   const wet = clamp((spill?.at(p.x, p.z) ?? 0) / 0.8, 0, 1);
   // Optical wetting history, independent of the meltwater budget. A cube
   // crossing the lip still reflects the colour of the drink on its faces.
-  p.wetting = Math.max(wet, p.wetting * (1 - dt * 6));
+  p.wetting = Math.max(wet, p.wetting * Math.exp(-6 * dt));
   if (spill?.disturb && (p.vy < -35 || Math.abs(p.vx) + Math.abs(p.vz) > 10)) {
     // Couple a splash on contact and a smaller wake during the slide.
     // disturb takes a 60 Hz rolling velocity and a one-shot landing speed.
@@ -232,6 +232,43 @@ function sphereContact(x, y, z, radius, p, vx, vz) {
   return { nx: nx / distance, nz: nz / distance, overlap: Math.max(0, width - distance) };
 }
 
+// The mug flares out above its foot. At the top of a flat cube, test
+// the actual rotated square against that circular section of ceramic.
+// For a pearl, the widest contact is a little above its equator.
+function clearCeramic(p, cup) {
+  if (!cup || p.falling || p.cropped) return;
+  const half = p.size / 2;
+  const y = p.y - cup.bottom;
+  if (y + half <= 0 || y - half >= cup.radius) return;
+  const dx = p.x - cup.x,
+    dz = p.z - cup.z;
+  if (dx * dx + dz * dz > (cup.radius + p.size) ** 2) return;
+  let radius = cup.radiusAt(y + half);
+  if (p.pearl) {
+    // Compare horizontal sections of the sphere, including the circle
+    // cut by the foot as a lifted mug comes back down.
+    const low = Math.max(0, -y / half);
+    let reach = 0;
+    for (let i = 0; i <= 5; i++) {
+      const t = low + (i * (1 - low)) / 5;
+      reach = Math.max(reach, cup.radiusAt(y + half * t) + half * Math.sqrt(Math.max(0, 1 - t * t)));
+    }
+    radius = reach - half;
+  }
+  const hit = sphereContact(cup.x, p.y, cup.z, radius, p, -p.vx, -p.vz);
+  if (!hit || hit.overlap < 1e-6) return;
+  const { nx, nz, overlap } = hit;
+  p.x += nx * overlap;
+  p.z += nz * overlap;
+  // Let a glancing strike slide along the glaze. Only the inward part
+  // rebounds, more weakly for wet tapioca than for a hard cube.
+  const inward = Math.min(0, p.vx * nx + p.vz * nz);
+  const impulse = -(p.pearl ? 1.1 : 1.24) * inward;
+  p.vx += impulse * nx;
+  p.vz += impulse * nz;
+  return true;
+}
+
 // Test both horizontal axes of each rotating square. Resolve on the axis
 // with the least penetration. The two pieces share that displacement and
 // the impact impulse by inverse mass. Cubes settle side by side, never stacked.
@@ -301,6 +338,7 @@ function separateAlong(a, b, nx, nz, overlap) {
 // meltwater to the film. A false result keeps that water pending for retry.
 export function createIce() {
   const pieces = [];
+  let cup = null;
   let pearls = null;
   let released = 0,
     melted = 0,
@@ -385,7 +423,10 @@ export function createIce() {
       }
       if (overlap) p.settled = false;
       const closing = (vx - p.vx) * nx + (vz - p.vz) * nz - p.spin * lever;
-      if (closing <= 0) continue;
+      if (closing <= 0) {
+        clearCeramic(p, cup);
+        continue;
+      }
       // I = mass * side^2 / 6 about the cube's vertical axis.
       const twist = (6 * lever) / (p.size * p.size);
       const bounce = p.touching ? 0 : p.pearl ? 0.1 : 0.22;
@@ -400,6 +441,7 @@ export function createIce() {
         reaction.vx -= delta * ratio * nx;
         reaction.vz -= delta * ratio * nz;
       }
+      clearCeramic(p, cup);
       if (!p.touching) {
         struck = p.touching = true;
         if (p.pearl) pearls.impacts++;
@@ -414,15 +456,21 @@ export function createIce() {
   }
 
   function resolve(spill) {
+    function borders() {
+      for (const p of pieces) {
+        clearCeramic(p, cup);
+        confine(p, spill);
+      }
+    }
     for (let pass = 0; pass < 5; pass++) {
-      for (const p of pieces) confine(p, spill);
+      borders();
       let overlap = false;
       for (let i = 0; i < pieces.length; i++)
         for (let j = 0; j < i; j++) {
           if (separate(pieces[i], pieces[j])) overlap = true;
         }
       if (!overlap) break;
-      if (pass === 4) for (const p of pieces) confine(p, spill);
+      if (pass === 4) borders();
     }
     for (let i = pieces.length - 1; i >= 0; i--) {
       const p = pieces[i];
@@ -491,6 +539,19 @@ export function createIce() {
     release,
     strike,
     endContact,
+    setCup(next, spill) {
+      cup = next;
+      if (!cup) return false;
+      // A descending mug can reach a piece after the simulation has
+      // gone to sleep. Recheck its neighbours without ticking the clock.
+      for (const p of pieces) {
+        if (clearCeramic(p, cup)) {
+          resolve(spill);
+          return true;
+        }
+      }
+      return false;
+    },
     step,
     get moving() {
       return moving();
@@ -502,6 +563,7 @@ export function createIce() {
       return pieces.some((p) => !p.pearl && !p.falling);
     },
     reset() {
+      cup = null;
       pieces.length = 0;
       pearls = null;
       released = melted = lost = fallen = impacts = serial = 0;

@@ -250,8 +250,13 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
   // No voice or timer until contact. An early impact finishes any work
   // left by preparePour synchronously, including a cold start.
   const pourBuffer = (batch) => bubbles("pour", 1.37, 300, 0.42, 3.4, true, 0x51f15e, batch);
+  const dripBuffer = (index) => bubbles("drip" + index, 0.16, 2 + index, 1.1, 2.9, false, 0x2f6e2b + index * 977);
   function preparePour() {
-    if (context.state === "running" && !samples.has("pour")) pourBuffer(75);
+    if (context.state !== "running") return;
+    if (!samples.has("pour")) pourBuffer(75);
+    // The first bead often lands before the flow can make a continuous
+    // sound. Prepare its samples without consuming the next variation.
+    else if (!stream && !history.has("drip")) dripBuffer((variation + 1) % 3);
   }
 
   // Coffee landing on the desk: one looped voice whose level follows how much is falling, and which
@@ -345,7 +350,7 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
       // One drop: a bubble or two, never the same one twice running.
       if (active.size >= 6) return;
       variation = (variation + 1) % 3;
-      const { source, gain } = voice(bubbles("drip" + variation, 0.16, 2 + variation, 1.1, 2.9, false, 0x2f6e2b + variation * 977), position);
+      const { source, gain } = voice(dripBuffer(variation), position);
       source.playbackRate.value = 0.86 + 0.34 * Math.random();
       gain.gain.value = levels.drip.base + levels.drip.perForce * force;
       source.connect(gain);

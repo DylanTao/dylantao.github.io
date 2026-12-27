@@ -162,6 +162,7 @@ export function createSpill({
   seed = 0x5eed,
   maxDrops = 14,
   viscosity = 1,
+  expectMelt = false,
   slips = [],
   walls = [],
 } = {}) {
@@ -188,8 +189,10 @@ export function createSpill({
     ring = new Float32Array(N);
   // Clear meltwater moves with the film. Only a spill with melting ice
   // allocates the two extra arrays. Height still owns all liquid volume.
-  let water = null,
-    clearFraction = null;
+  // For an iced pour keep the same solver path from the first step. The
+  // first melting chip should not switch every active cell to a new path.
+  let water = expectMelt ? new Float32Array(N) : null,
+    clearFraction = expectMelt ? new Float32Array(N) : null;
   const random = seeded(seed);
   const patch = valueNoise(nx, nz, 7, random),
     grain = valueNoise(nx, nz, 2.2, random),

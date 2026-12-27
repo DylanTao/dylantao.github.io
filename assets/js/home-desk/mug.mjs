@@ -14,10 +14,10 @@
 // orthographic: straight down while the homepage is flat (view 0), from the front at an angle when the
 // desk opens (view 1).
 
-import { createIce } from "./ice.mjs?v=glide-20261227";
+import { createIce } from "./ice.mjs?v=contact-20261227";
 import { createDeskDuh } from "./duh-orb.mjs";
 import { deskRoll } from "./duh-roll.mjs?v=glide-20261227";
-import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=glide-20261227";
+import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=contact-20261227";
 export { DRINKS };
 import {
   CUP,
@@ -31,7 +31,7 @@ import {
   surfaceDistance,
   wallRadius,
 } from "./mug-physics.mjs?v=slosh-20261227";
-import { FILM, createSpill } from "./spill.mjs?v=glide-20261227";
+import { FILM, createSpill } from "./spill.mjs?v=contact-20261227";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -2225,6 +2225,7 @@ export function createDeskMug({
       front,
       cell,
       viscosity: drink.viscosity,
+      expectMelt: drink.cold && !drink.pearls,
       seed: pourSeed(),
       maxDrops: cells < 15000 ? 8 : 14,
       slips: desk?.slips,
@@ -2682,7 +2683,29 @@ export function createDeskMug({
   let spillDue = 0,
     spillCost = 0,
     spillSkip = 0;
+  // The same foot and wall as the turned ceramic. Follow the low part
+  // of its return even when all the loose pieces have already stopped.
+  const foot = {
+    x: 0,
+    z: 0,
+    bottom: 0,
+    radius: R,
+    radiusAt(h) {
+      const y = h / R;
+      const [base, width] = FORM.outer[0];
+      return R * (y < base ? lerp(SHAPE.foot, width, Math.max(0, y) / base) : outerAt(Math.min(SHAPE.centre, y)));
+    },
+  };
+  function placeFoot() {
+    if (!ice.remaining) return;
+    const near = axis.y > 0.97 && pose.lift.value < R * 0.5;
+    foot.x = pose.x.value;
+    foot.z = pose.z.value;
+    foot.bottom = pose.lift.value;
+    if (ice.setCup(near ? foot : null, spill)) iceDirty = true;
+  }
   function stepDesk(dt) {
+    placeFoot();
     if (visit) visit.tick(dt);
     else driftIce(dt);
     for (let i = falls.length - 1; i >= 0; i--) {
@@ -2817,6 +2840,13 @@ export function createDeskMug({
     mug.updateMatrixWorld();
     axis.set(0, 1, 0).applyQuaternion(mug.quaternion);
 
+    // Only a real tilt can bring out a pearl or a cube. Start the shadow
+    // program while the mug is turning, before the first piece clears it.
+    if (drink.cold && !drawIce && !still && axis.y < 0.94 && renderer.compileAsync) {
+      drawIce = fallenIce(THREE, scene);
+      // A driver without parallel compilation can still bind on demand.
+      renderer.compileAsync(drawIce.shadow(), camera, scene).catch(() => {});
+    }
     const result = stepCoffee(coffee, {
       viscosity: drink.viscosity,
       accel: [ax / pxPerMetre, az / pxPerMetre],
@@ -3346,6 +3376,7 @@ export function createDeskMug({
       mug.updateMatrixWorld();
       axis.set(0, 1, 0).applyQuaternion(mug.quaternion);
     }
+    placeFoot();
     landRate = 0;
     filling = false;
     if (!lifted && coffee.volume < coffeeLevel(currentMinute) - 0.01) {
