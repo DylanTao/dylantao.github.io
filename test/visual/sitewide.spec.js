@@ -4,6 +4,26 @@ const { test, expect } = require("@playwright/test");
 const { attachScreenshot, collectRuntimeErrors, preparePage, screenshotDiffRatio, stabilizeVisuals } = require("./helpers");
 const { ALL_SITEWIDE_ROUTES, SITEWIDE_ROUTES, publicRouteUrl } = require("./public-routes");
 
+test("image libraries follow the rendered previews and gallery options", async ({ request }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "The same HTML is served at every width.");
+  // Inspect the document itself. Visual captures stub external scripts.
+  for (const path of ["/projects/", "/publications/", "/", "/blog/2024/image-gallery/"]) {
+    const response = await request.get(publicRouteUrl(path));
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map((match) => new URL(match[1], response.url()).pathname);
+    const loads = (name) => scripts.some((src) => src.endsWith("/" + name));
+    for (const script of ["masonry.pkgd.min.js", "imagesloaded.pkgd.min.js", "masonry.js"]) {
+      expect(loads(script), path + " " + script).toBe(false);
+    }
+    const hasPreviews = path === "/" || path === "/publications/";
+    expect(/<img\b[^>]*\bdata-zoomable\b/i.test(html), path).toBe(hasPreviews);
+    if (path !== "/blog/2024/image-gallery/") expect(loads("medium-zoom.min.js"), path).toBe(hasPreviews);
+    expect(loads("zoom.js"), path).toBe(loads("medium-zoom.min.js"));
+    expect(loads("spotlight.bundle.min.js"), path).toBe(path === "/blog/2024/image-gallery/");
+  }
+});
+
 test("the coastal portfolio opens at a chapter and prints both halves from that first visit", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");

@@ -17,20 +17,23 @@
 <script defer src="{{ '/assets/js/seo-optimization.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
 
 {% if site.enable_masonry %}
-  <!-- Masonry & imagesLoaded -->
-  <script
-    defer
-    src="{{ site.third_party_libraries.masonry.url.js }}"
-    integrity="{{ site.third_party_libraries.masonry.integrity.js }}"
-    crossorigin="anonymous"
-  ></script>
-  <script
-    defer
-    src="{{ site.third_party_libraries.imagesloaded.url.js }}"
-    integrity="{{ site.third_party_libraries.imagesloaded.integrity.js }}"
-    crossorigin="anonymous"
-  ></script>
-  <script defer src="{{ '/assets/js/masonry.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
+  {% comment %}Craft cards use CSS grid. Reserve Masonry for legacy tiles or an explicitly dynamic grid.{% endcomment %}
+  {% if page.masonry or content contains 'grid-item' %}
+    <!-- Masonry & imagesLoaded -->
+    <script
+      defer
+      src="{{ site.third_party_libraries.masonry.url.js }}"
+      integrity="{{ site.third_party_libraries.masonry.integrity.js }}"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      defer
+      src="{{ site.third_party_libraries.imagesloaded.url.js }}"
+      integrity="{{ site.third_party_libraries.imagesloaded.integrity.js }}"
+      crossorigin="anonymous"
+    ></script>
+    <script defer src="{{ '/assets/js/masonry.js' | relative_url | bust_file_cache }}" type="text/javascript"></script>
+  {% endif %}
 {% endif %}
 
 {% if site.plugins contains 'al_charts' %}
@@ -199,8 +202,10 @@
 {% endif %}
 
 {% if site.plugins contains 'al_img_tools' %}
-  <!-- Image Features -->
-  {% include plugins/al_img_tools_scripts.liquid %}
+  {% comment %}The rendered body includes bibliography previews. Galleries may need the plugin even without zoom targets.{% endcomment %}
+  {% if page.images or content contains 'data-zoomable' %}
+    {% include plugins/al_img_tools_scripts.liquid %}
+  {% endif %}
 {% endif %}
 
 {% if site.enable_progressbar %}
