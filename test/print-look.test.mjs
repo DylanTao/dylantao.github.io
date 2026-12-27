@@ -460,6 +460,28 @@ test("the cartoon draws the scene's structure; the woodblock and the render do n
     assert.equal(calls.at(-1).dome, !["paint", "cosmic"].includes(look), look);
     assert.ok(dome.visible, `${look} restores the sky for the next view`);
   }
+  // Switch from Pencil to Cosmic cel at the surface. Even with a structure
+  // target already allocated a dive reads only the light through the water.
+  drawn.setLook("cosmic");
+  const structureDraws = drawn.evidence().structure.draws;
+  const dip = (depth, submerged) => {
+    camera.userData.pacificDepth = depth;
+    camera.userData.pacificSubmerged = submerged;
+    drawn.prepare(camera, { scene, sea: -7.35 });
+    drawn.tap.render(renderer, null, frame);
+    return drawn.evidence();
+  };
+  assert.equal(dip(-0.147, false).structure.draws, structureDraws + 1);
+  for (const depth of [-0.03, 0.03, 8]) {
+    const below = dip(depth, depth > 0);
+    assert.equal(below.structure.draws, structureDraws + 1);
+    assert.equal(below.textureReads, 1);
+    assert.equal(below.meter, null);
+  }
+  const back = dip(-0.46, false);
+  assert.equal(back.structure.draws, structureDraws + 2);
+  assert.equal(back.textureReads, 53);
+  assert.equal(dip(3, false).structure.draws, structureDraws + 3, "dry ground under the cliff");
   drawn.dispose();
 });
 

@@ -1320,6 +1320,7 @@ uniform vec3 printEdge;        // gap in metres, gap per metre of distance, 1 - 
 uniform sampler2D tAlbedo;     // rgb the surface's own colour (square root of linear); a its kind (top two bits: 0 a surface, 1 a lamp, 2 a figure, 3 nothing known), the open sky and the key light's reach (createStructure)
 uniform vec3 printHorizon;     // the horizon's height on the sheet, sheet heights per span of sky, 1 when the view has a sky
 uniform bool printHalftone;
+uniform float printWave;
 uniform vec2 printOver;        // the strength of the lines drawn over the paint, and how far a line takes a dark of the fill's own colour and not the ink
 uniform mat4 printWorld;       // the camera's place in the world
 varying vec2 vUv;
@@ -1366,6 +1367,47 @@ vec3 placed(vec2 uv, float z) {
   return vec3(across * (printCamera.z > 0.5 ? z : 1.0), -z);
 }
 
+// Cosmic cel. The distance between opposite dot centres gives light marks
+// on dark ink and dark marks on light ink, meeting halfway. In deep shade
+// they join into lines. Print on the sheet so a pan never moves the screen.
+vec3 celScreen(vec3 colour, vec2 sheet, float scale, float sky, float cover) {
+  float pitch = max(4.75, scale * 7.25);
+  vec2 cell = abs(fract(mat2(.866, -.5, .5, .866) * sheet / pitch) - .5);
+  float level = dot(colour, vec3(.2126, .7152, .0722));
+  float t = fract(level * 6.);
+  float rank = smoothstep(-.68, .68, length(cell) - length(.5 - cell));
+  float hatch = (1. - smoothstep(.19, .32, level)) * (1. - sky);
+  float width = .84 / pitch;
+  float mark = smoothstep(-width, width, t - mix(width, 1. - width, mix(rank, 2. * cell.y, hatch)));
+  float variation = (mark - t) * cover * smoothstep(.04, .22, level) * (1. - smoothstep(.71, .93, level));
+  return colour + mix(vec3(.083, .092, .114), vec3(.114, .074, .072), sky) * variation;
+}
+
+// The structure buffer sees the sky through the wave. Print the light
+// that travelled through the water instead, including the moving surface.
+vec3 celReef(vec3 hdr, vec2 sheet, float scale) {
+  float day = clamp(printDay.x, 0., 1.);
+  vec3 light = max(hdr, vec3(0.));
+  vec3 dye = sqrt(light / (light + mix(.018, .115, day)));
+  float tone = luma(dye);
+  // Sunlit kelp and golden fish return more green than blue. A distant
+  // blade loses this warmth as it disappears into the surrounding water.
+  float gold = smoothstep(.012, .205, dye.g - dye.b);
+  vec3 water = mix(vec3(.06,.075,.26), vec3(.05,.56,.71), smoothstep(.10,.70,tone));
+  water = mix(water, vec3(.8,.94,.97), smoothstep(.60,.94,tone));
+  vec3 kelp = mix(vec3(.03,.23,.22), vec3(.96,.79,.31), smoothstep(.22,.89,tone));
+  vec3 fill = mix(water, kelp, gold) + .44 * (dye - tone);
+  // Indigo paper after dark. Leave a light edge on fins and fronds.
+  vec3 night = mix(vec3(.05,.04,.18), vec3(.06,.44,.66), smoothstep(.23,.82,tone));
+  night = mix(night, vec3(.42,.78,.69), gold * smoothstep(.24,.76,tone));
+  night += .35 * (dye - tone);
+  fill = mix(night, mix(fill, dye, .23), day);
+  float edge = smoothstep(.065, .36, length(fwidth(dye)));
+  fill = mix(fill, floor(fill * 9. + .5) / 9., .20);
+  fill = celScreen(clamp(fill, 0., 1.), sheet, scale, .68, .48);
+  return mix(fill, mix(vec3(.2,.68,.78), vec3(.02,.045,.17), day), edge * .33);
+}
+
 void main() {
   vec2 px = 1.0 / printResolution;
   vec2 sheet = vUv * printResolution;
@@ -1374,6 +1416,14 @@ void main() {
   // Colour blocks. Average inside one surface: a neighbour counts by how close its colour is.
   vec2 at = vUv + printFlat.zw * px * scale;
   vec3 hdr0 = texture2D(tDiffuse, at).rgb;
+  vec3 reef = vec3(0.);
+  if (printHalftone && printWave > 0.) {
+    reef = celReef(hdr0, sheet, scale);
+    if (printWave >= 1.) {
+      gl_FragColor = vec4(reef, 1.);
+      return;
+    }
+  }
   vec3 centre = labOf(hdr0);
   vec3 sum = centre;
   float weight = 1.0;
@@ -1669,24 +1719,14 @@ void main() {
     gl_FragColor = vec4(edge, cut * printOver.x);
     return;
   }
-  // Cosmic cel. The distance between opposite dot centres gives light marks
-  // on dark ink and dark marks on light ink, meeting halfway. In deep shade
-  // they join into lines. Print on the sheet so a pan never moves the screen.
   if (printHalftone && local) {
-    float pitch = max(4.75, scale * 7.25);
-    vec2 cell = abs(fract(mat2(.866, -.5, .5, .866) * sheet / pitch) - .5);
-    float level = dot(colour, vec3(.2126, .7152, .0722));
-    float t = fract(level * 6.);
-    float rank = smoothstep(-.68, .68, length(cell) - length(.5 - cell));
-    float hatch = (1. - smoothstep(.19, .32, level)) * (1. - sky);
-    float width = .84 / pitch;
-    float mark = smoothstep(-width, width, t - mix(width, 1. - width, mix(rank, 2. * cell.y, hatch)));
     // Hold faces, lamps and the key line clear. Quieter on water and indoors.
     float cover = mix(sky + (1. - sky) * (1. - step(.5, kind.x)) * mix(.62, 1., open), .58, isSea);
-    float variation = (mark - t) * cover * smoothstep(.04, .22, level) * (1. - smoothstep(.71, .93, level));
-    colour += mix(vec3(.083, .092, .114), vec3(.114, .074, .072), sky) * variation;
+    colour = celScreen(colour, sheet, scale, sky, cover);
   }
   colour = mix(colour, printInk * printPaper, cut * printLine.w);
+
+  if (printHalftone && printWave > 0.) colour = mix(colour, reef, printWave);
 
   // The lab's three readings of what the fill is made from.
   if (local && printMore.y > 0.5) {
@@ -1923,10 +1963,13 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     lastRead = null,
     dry = false;
 
-  // Field notes and Graphite noir draw the lit reef directly. Keep the targets
-  // for resurfacing, but skip the extra scene draw once the wave fills the eye.
-  const drawingReef = () =>
-    ((look === "field-guide" && uniforms.printSubmerged.value) || (look === "pencil" && uniforms.printWave.value === 1)) && Boolean(lookCode[look]);
+  // Draw the lit reef directly once the wave fills the eye. Keep the
+  // structure targets for resurfacing but skip their scene draw.
+  const drawingReef = () => {
+    if (look === "cosmic") return uniforms.printWave.value === 1;
+    if (!lookCode[look]) return false;
+    return (look === "field-guide" && uniforms.printSubmerged.value) || (look === "pencil" && uniforms.printWave.value === 1);
+  };
 
   // Sits straight after the beauty pass, whose target owns the scene's depth for the whole frame.
   // A look that draws from structure has the scene drawn once more here, with the camera exactly
@@ -2490,10 +2533,12 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // Per pixel of the last pass. The woodblock reads the frame 13 times and its depth 10.
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
-        // Both reef drawings use five taps. Each pencil stroke in the narrow
+        // Cosmic cel uses one reef tap, Field notes and Graphite five. Each pencil stroke in the narrow
         // transition band can read four more neighbours than on the open sea.
         textureReads: drawingReef()
-          ? 5
+          ? look === "cosmic"
+            ? 1
+            : 5
           : structured
             ? ({ thermal: 23, pencil: uniforms.printWave.value > 0 ? 12 : 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40))
             : 23,

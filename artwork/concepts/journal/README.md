@@ -176,6 +176,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [What comes out with the tea?](../looks/2026-12-27-tea/README.md)                                     | Duh meets the ice. Twelve pearls, a paper straw and a wave that catches up with your hand.                       |
 | Dec 27       | [The shadow behind the hearth](../looks/2026-12-27-window-shadow/README.md)                           | Where should a broad stroke stop when half the wall catches the winter sun?                                      |
 | Dec 27       | [A railing and a row of books](../looks/2026-12-27-cel-scale/README.md)                               | How much ink keeps the mezzanine visible on a phone without filling in the bookcase?                             |
+| Dec 27       | [The sky behind the kelp](../looks/2026-12-27-kelp/README.md)                                         | What should a comic print when a wave passes over the eye?                                                       |
 
 ## What to keep from a job, where it goes, how it is named
 
