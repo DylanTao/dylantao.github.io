@@ -58,7 +58,7 @@ import { sessionState, trainingAt } from "./training.mjs";
 import { resolveWristTargets } from "./grip-targets.mjs";
 import { roomRoute, sampleRoute } from "./navigation.mjs";
 import { roomTransfer, createRoomJourney, verifiedRoomTransfer } from "./room-journey.mjs";
-import { createPlantedFeet } from "./planted-feet.mjs";
+import { createPlantedFeet, createRoomStride, WALK_SECONDS_PER_METRE } from "./planted-feet.mjs";
 import { fitSeatToSurface } from "./seat-surface.mjs";
 import { companion, pipProjectUrl } from "../companion/bridge.mjs";
 import { createRecordMotion } from "./record-motion.mjs";
@@ -1916,7 +1916,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     }
     const next = actions?.get(name) || actions?.get("idle");
     if (!next) return;
-    const timeScale = name === "walk" ? (3.6 * Math.max(0.1, walkingSpeed)) / 1.5 : 1;
+    const timeScale = name === "walk" ? WALK_SECONDS_PER_METRE * Math.max(0.1, walkingSpeed) : 1;
     if (next === currentAction) {
       next.setEffectiveTimeScale(timeScale);
       return;
@@ -2472,6 +2472,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     updateLight();
     wardrobe();
     if ((changed || force) && actor) {
+      travel?.stride?.restore();
       poolStroke?.reset();
       sequenceStart = elapsed;
       sequencePose = null;
@@ -5112,6 +5113,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       liftActive = false;
     }
     if (moving && mixer) {
+      travel?.stride?.restore();
       // Printed, the people move on twos (twelve poses a second) while the camera stays smooth.
       if (style === "illustrated" || printLook.enabled) {
         const step = Math.floor(elapsed * 12) / 12;
@@ -5134,11 +5136,15 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if (travel.journey) playClip("walk", sample.walkingSpeed);
         actor.rotation.y +=
           Math.atan2(Math.sin(sample.facing - actor.rotation.y), Math.cos(sample.facing - actor.rotation.y)) * Math.min(1, delta * 12);
-        footContacts?.(sample.onStairs);
+        if (travel.journey && avatarContacts && travel.stride === undefined) {
+          travel.stride = createRoomStride(actor, avatarContacts.lounge.legs, travel.route, actions.get("walk")?.getClip().duration);
+        }
+        if (!travel.stride?.apply(sample)) footContacts?.(sample.onStairs);
       }
       travel.phase = sample.phase;
       container.dataset.activityPhase = sample.phase || "walking to the next room";
       if (t === 1) {
+        travel.stride?.restore();
         actor.position.copy(travel.goal);
         actor.rotation.y = travel.facing;
         travel = null;

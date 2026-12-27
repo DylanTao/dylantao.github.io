@@ -103,9 +103,8 @@ test("coastal journeys: the real routine crosses the adjacent bedroom stairs in 
   await setLabOpen(page, false);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.runFor(200);
-  await page.evaluate(() =>
-    document.querySelector("[data-home-desk-scene]").setLabCamera({ target: [-7.25, 2.35, 6.97], yaw: 2.92, pitch: 0.3, radius: 4.6, free: true })
-  );
+  // Stay in the bedroom view selected above. The old 4.6 m free camera
+  // looked at the back of the wall and still passed a colour-count test.
   await page.clock.runFor(500);
   for (const [label, clock, activity] of [
     ["arrival", "2026-10-23T03:00:00-07:00", "sleep"],
@@ -149,6 +148,10 @@ test("coastal journeys: the real routine crosses the adjacent bedroom stairs in 
     await page.clock.runFor(1000 / journeyCadenceHz + 20);
     expect(await page.evaluate(() => document.querySelector("[data-world-pause]").getAttribute("aria-pressed"))).toBe("true");
     expect((await state(scene)).frames).toBeGreaterThan(beforePause);
+    const bedroom = config.rooms.find((room) => room.id === "sleep");
+    const view = await state(scene);
+    expect(view.currentRoom).toBe(bedroom.id);
+    expect(Math.hypot(...view.camera.map((v, i) => v - bedroom.target[i]))).toBeLessThanOrEqual(bedroom.camera.radius + 0.1);
     expect(screenshotMetrics(await canvas.screenshot({ path: testInfo.outputPath(`bed-${label}-finished.png`) })).uniqueColors).toBeGreaterThan(300);
     await setLabOpen(page, true);
     await ui.locator("[data-world-pause]").click();

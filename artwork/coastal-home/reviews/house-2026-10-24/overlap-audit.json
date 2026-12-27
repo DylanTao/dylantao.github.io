@@ -6,7 +6,7 @@
   },
   "source": "artwork/coastal-home/coastal-home.blend",
   "sourceSha256": "fbf4c1d1ec44708d97a01c4419a07e1cda0325e1c38a09efcaa727eb9d68555b",
-  "manifestSha256": "316c8c1a5d9d2c7ee23374808ecd67474c80342c9ccc15170c4ce94ee88b66f8",
+  "manifestSha256": "02f6856da950420af5987c472fecb920f7bf50bddcfd92eb2438ecb765dcaf45",
   "modelCoverage": {
     "home-shell.glb": null,
     "coast.glb": null,

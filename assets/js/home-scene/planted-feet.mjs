@@ -36,7 +36,9 @@ export function createPlantedFeet(actor, reference) {
     rotation = new THREE.Quaternion(),
     parentRotation = new THREE.Quaternion(),
     worldRotation = new THREE.Quaternion(),
-    footRotation = new THREE.Quaternion();
+    footRotation = new THREE.Quaternion(),
+    shoe = new THREE.Quaternion(),
+    up = new THREE.Vector3(0, 1, 0);
   let last = [];
   const aim = (bone, child, target) => {
     bone.getWorldPosition(a);
@@ -68,7 +70,11 @@ export function createPlantedFeet(actor, reference) {
         const l1 = p.distanceTo(q),
           l2 = q.distanceTo(r);
         goal.fromArray(contact);
-        soleOffset.fromArray(leg.reference.soleCenterOffsetXYZ).applyQuaternion(actorRotation);
+        // A walking shoe can stay on its original bearing as the body turns.
+        const facing = feet[leg.side].facing;
+        if (Number.isFinite(facing)) shoe.setFromAxisAngle(up, facing);
+        else shoe.copy(actorRotation);
+        soleOffset.fromArray(leg.reference.soleCenterOffsetXYZ).applyQuaternion(shoe);
         goal.sub(soleOffset);
         goal.lerpVectors(r, goal, w);
         direction.subVectors(goal, p);
@@ -87,7 +93,7 @@ export function createPlantedFeet(actor, reference) {
         kneeGoal.copy(p).addScaledVector(direction, along).addScaledVector(bend, height);
         aim(leg.hip, leg.knee, kneeGoal);
         aim(leg.knee, leg.foot, goal);
-        rotation.fromArray(leg.reference.footQuaternion).premultiply(actorRotation);
+        rotation.fromArray(leg.reference.footQuaternion).premultiply(shoe);
         footRotation.slerp(rotation, w);
         leg.foot.parent.getWorldQuaternion(parentRotation).invert();
         leg.foot.quaternion.copy(parentRotation.multiply(footRotation));
@@ -106,5 +112,154 @@ export function createPlantedFeet(actor, reference) {
       return last;
     },
     evidence: () => last.map((entry) => ({ ...entry })),
+  };
+}
+
+// The shipped walk repeats twice. playClip advances it 2.4 seconds per
+// metre, so each quarter of the clip covers one step. Mid-stance lines up with
+// the arms crossing. Plan from distance, independent of frame rate.
+export const WALK_SECONDS_PER_METRE = 2.4;
+const smooth = (t) => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t);
+const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+
+function levelRuns(points, step) {
+  // Stop at a short switchback. The two longer legs then each have
+  // their own take-off and landing, with the authored pivot between.
+  function switchback(i) {
+    const a = points[i - 2],
+      b = points[i - 1],
+      c = points[i],
+      d = points[i + 1];
+    if (!a || !d || Math.hypot(c[0] - b[0], c[2] - b[2]) >= step * 2) return false;
+    const incoming = Math.atan2(b[0] - a[0], b[2] - a[2]),
+      outgoing = Math.atan2(d[0] - c[0], d[2] - c[2]);
+    return Math.cos(outgoing - incoming) < -0.5;
+  }
+  const segments = [];
+  let run;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1],
+      b = points[i];
+    if (a[1] !== b[1] || switchback(i)) {
+      run = null;
+      continue;
+    }
+    const dx = b[0] - a[0],
+      dz = b[2] - a[2],
+      length = Math.hypot(dx, dz);
+    if (!run || dx * run.dx + dz * run.dz < -0.5 * length) run = { segments: [], length: 0 };
+    const segment = { a, start: run.length, run, length, dx: dx / length, dz: dz / length };
+    run.length += length;
+    run.dx = segment.dx;
+    run.dz = segment.dz;
+    run.segments.push(segment);
+    segments[i - 1] = segment;
+  }
+  return segments;
+}
+
+function point(run, d) {
+  const distance = Math.max(0, Math.min(d, run.length));
+  const s = run.segments.find((s) => s.start + s.length >= distance) ?? run.segments.at(-1);
+  return [s.a[0] + s.dx * (distance - s.start), s.a[2] + s.dz * (distance - s.start)];
+}
+
+function bearing(run, d) {
+  d = Math.max(0, Math.min(d, run.length));
+  const a = point(run, d - 0.32),
+    b = point(run, d + 0.32);
+  return Math.atan2(b[0] - a[0], b[1] - a[1]);
+}
+
+function footprint(run, d, side) {
+  const [x, z] = point(run, d),
+    facing = bearing(run, d);
+  return { x: x + side * Math.cos(facing), z: z - side * Math.sin(facing), facing };
+}
+
+export function createRoomStride(actor, reference, route, duration) {
+  if (!reference || !Number.isFinite(duration) || duration <= 0) return null;
+  const solver = createPlantedFeet(actor, reference),
+    step = duration / (4 * WALK_SECONDS_PER_METRE);
+  const segments = levelRuns(route.points, step);
+  // Each landing is shared by the preceding and following swing. Keep
+  // the surveyed left and right ankle spacing even on the inside bend.
+  for (const segment of segments) {
+    if (!segment || segment.start !== 0) continue;
+    const run = segment.run;
+    run.prints = Array.from({ length: Math.ceil(run.length / step) + 4 }, (_, i) => {
+      const d = (i - 1) * step;
+      return { L: footprint(run, d, -0.11), R: footprint(run, d, 0.11) };
+    });
+  }
+  const hips = actor.getObjectByName("Hips"),
+    bones = [];
+  actor.traverse((o) => {
+    if (o.isBone && /^(Thigh|Shin|Foot)[.]?[LR]$/.test(o.name)) bones.push([o, new THREE.Quaternion()]);
+  });
+  if (!hips || bones.length !== 6) return null;
+  let height = null;
+  return {
+    // Restore before the mixer runs. It can skip writing a stationary
+    // joint on consecutive frames, particularly in the drawn looks.
+    restore() {
+      if (height === null) return;
+      hips.position.y = height;
+      for (const [bone, rotation] of bones) bone.quaternion.copy(rotation);
+      height = null;
+    },
+    apply(sample) {
+      const s = segments[sample.segment];
+      if (!s || sample.onStairs || sample.transfer || s.run.length < step) return null;
+      const { run } = s;
+      const d = s.start + Math.hypot(sample.position[0] - s.a[0], sample.position[2] - s.a[2]);
+      const weight = smooth(Math.min(d, run.length - d) / step);
+      if (weight < 0.001) return null;
+      const phase = d / step;
+      const yaw = turn(actor.rotation.y, bearing(run, d), weight);
+      const feet = {};
+      // The foot at the outside of a bend needs a little more reach.
+      // Lower the pelvis enough to keep both knees free to bend.
+      const before = bearing(run, d - step),
+        after = bearing(run, d + step);
+      const bend = Math.min(1, Math.abs(turn(before, after, 1) - before));
+      let drop = 0.016 + 0.033 * Math.sin(Math.PI * phase) ** 2 + bend * 0.017;
+      for (const side of ["L", "R"]) {
+        const left = side === "L",
+          offset = left ? -0.11 : 0.11,
+          lag = left ? 0 : 1;
+        const k = 2 * Math.floor((phase - lag + 0.5) / 2) + lag;
+        // Hold the support foot through half the cycle. At mid-swing
+        // pass beside it, avoiding a diagonal cut across a corner.
+        const a = run.prints[k + 1][side],
+          mid = run.prints[k + 2][side],
+          b = run.prints[k + 3][side];
+        const u = Math.max(0, phase - k - 0.5),
+          t = smooth(u);
+        const arc = 4 * t * (1 - t);
+        const x = a.x + (b.x - a.x) * t + arc * (mid.x - (a.x + b.x) * 0.5);
+        const z = a.z + (b.z - a.z) * t + arc * (mid.z - (a.z + b.z) * 0.5);
+        const facing = t < 0.5 ? turn(a.facing, mid.facing, t * 2) : turn(mid.facing, b.facing, t * 2 - 1);
+        const [ox, oy, oz] = reference[side].soleCenterOffsetXYZ;
+        const y = 0.001 + 0.055 * Math.sin(Math.PI * u) ** 2;
+        feet[side] = {
+          position: [x + ox * Math.cos(facing) + oz * Math.sin(facing), s.a[1] + y, z + oz * Math.cos(facing) - ox * Math.sin(facing)],
+          facing,
+        };
+        const dx = x - sample.position[0] - offset * Math.cos(yaw);
+        const dz = z - sample.position[2] + offset * Math.sin(yaw);
+        const limit = reference[side].upperLength + reference[side].lowerLength - 0.004;
+        drop = Math.max(drop, hips.position.y - y + oy - Math.sqrt(Math.max(0, limit * limit - dx * dx - dz * dz)));
+      }
+      if (drop > 0.1) return null;
+      actor.rotation.y = yaw;
+      height = hips.position.y;
+      // Compensate for the mixer's share of the ankle displacement
+      // during the first and last step of a level stretch.
+      for (const foot of [feet.L, feet.R]) foot.position[1] += (1 - weight) * drop;
+      hips.position.y -= drop * weight;
+      for (const [bone, rotation] of bones) rotation.copy(bone.quaternion);
+      return solver.apply(feet, weight);
+    },
   };
 }
