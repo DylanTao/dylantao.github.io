@@ -54,7 +54,12 @@ class SunArcTests(unittest.TestCase):
         self.assertIn("controller.setTimePreview(", home)
         self.assertIn("controller.returnToNow()", home)
         footer = FOOTER.read_text(encoding="utf-8")
-        self.assertIn("themeAtMinute(preview)", footer)
+        self.assertIn('window.addEventListener("siteTimeChange", syncTheme)', footer)
+        # A preview wins even at midnight. With no preview, only automatic
+        # mode follows the clock. Manual themes keep their anchor light.
+        self.assertIn("const minute = time?.preview ?? (time && !manual ? minuteNow() : null)", footer)
+        self.assertIn("if (minute != null) ({ look: theme, state: sunNow } = themeAtMinute(minute))", footer)
+        self.assertIn("theme = anchorLook(selected)", footer)
         self.assertIn('window.removeEventListener("siteTimeChange", syncTheme)', footer)
         self.assertIn('id: "do-motion"', PALETTE.read_text(encoding="utf-8"))
 
