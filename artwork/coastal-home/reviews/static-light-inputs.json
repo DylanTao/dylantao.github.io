@@ -1,5 +1,5 @@
 {
-  "signature": "995739832a6b13dd4a3cfc79c5f1966111d5dce8fc070e65a711c89c3f4eb225",
+  "signature": "e6ceda87c635cda1c10923e9b3d8c2f2e0649788afa3294c8bb2a4e28bb77a16",
   "inputs": {
     "version": 1,
     "manifestSha256": "dc5ce165e655bc787014315857da96b48114d22dc93a2b1ae1584ea5cdd57771",
@@ -119,7 +119,7 @@
       "assets/models/home/room-bath-bedroom.glb": "a4b0fc22296454f0bf5f22d0e470f2930f3077ce0ce48328b61bf2f1b45fa1e4",
       "assets/models/home/room-bath-living.glb": "6a7eb3ba01c6fec1c9f505e52b7b7e8993215e8112cb981846f3c5bb44fc0941",
       "assets/models/home/room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
-      "assets/models/home/room-kitchen.glb": "097f760e0e0516b1ac7b98db84d2231d8e780c044503a1cebf89cb0d7f88c80a",
+      "assets/models/home/room-kitchen.glb": "d26c9320dad319229c2457dafef3643773bd849be2b6d9d18f9d76020c634dce",
       "assets/models/home/room-library-upper.glb": "91534441cda1fc3823623a61f979bb5ad9478b222df7de03f26a62202cbdfaaa",
       "assets/models/home/room-library.glb": "fdf551d143704fe81d3ed10a443d74ee03e2171227dfb4bb9db18b670844fc2b",
       "assets/models/home/room-lounge.glb": "142c54c162f781afca48fddba042a9013ac2428bedc6acb8d8f6c8fd47039390",

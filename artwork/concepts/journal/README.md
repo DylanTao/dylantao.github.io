@@ -189,6 +189,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [The edge of the reading light](../coastal-home/2026-12-27-ceiling/README.md)                         | Why the ceiling above the shelves turned speckled as the visitor looked up.                                      |
 | Dec 27       | [The view straight down](../coastal-home/2026-12-27-swimmer/README.md)                                | The horizon leaves the frame. A swimmer returns from orbit at the same depth.                                    |
 | Dec 27       | [Three stools in the dark](../coastal-home/2026-12-27-saddles/README.md)                              | A lighter hide separates all three seats from the walnut while the light stays put.                              |
+| Dec 27       | [One fern beside the tea tray](../coastal-home/2026-12-27-maple/README.md)                            | A view from the cushions shows why the fern needs air between the leaves.                                        |
+| Dec 27       | [The first step](../coastal-home/2026-12-27-maple/README.md#the-first-step)                           | Starting a little farther from the bath rim leaves room to walk.                                                 |
 
 ## What to keep from a job, where it goes, how it is named
 

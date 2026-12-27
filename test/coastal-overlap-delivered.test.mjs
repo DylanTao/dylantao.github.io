@@ -68,6 +68,37 @@ test("retreat stone beds sit under their oak boards and tread caps, never flush 
   }
 });
 
+test("the tea planting takes root on gravel clear of the futon, deck and approach steps", async () => {
+  const room = await nativeGeometry("room-kitchen.glb");
+  const shell = await nativeGeometry(manifest.shell);
+  const inRoom = (finish) => triangles(room, (name) => name === "kitchen_garden__" + finish);
+  const bounds = (faces) => {
+    assert.ok(faces.length);
+    return new THREE.Box3().setFromPoints(faces.flat());
+  };
+  const gravel = bounds(inRoom("honed travertine")).max.y;
+  // The low oak boards share a mesh with the round table. Only the planks
+  // occupy the whole rectangle, so leaves may arch over the higher edge.
+  const planks = inRoom("pale oak").filter((face) => face.every((p) => p.y < gravel + 0.15));
+  const obstacles = [bounds(planks), bounds(inRoom("linen")), bounds(inRoom("terracotta"))];
+  for (const piece of ["shared_stair", "shared_landing", "west_bearing", "back_riser"]) {
+    const faces = triangles(shell, (name) => name.startsWith("core_tea_garden_" + piece + "__"));
+    obstacles.push(bounds(faces));
+  }
+  const triangle = new THREE.Triangle();
+  for (const finish of ["interior Asplenium fern leaf", "interior Strelitzia broadleaf", "interior Epipremnum leaf", "dark sage leaf"]) {
+    const leaves = inRoom(finish);
+    assert.ok(Math.abs(bounds(leaves).min.y - gravel) < 0.002, finish);
+    for (const box of obstacles) {
+      const buffered = box.clone().expandByScalar(0.003);
+      assert.ok(
+        !leaves.some((face) => buffered.intersectsTriangle(triangle.set(...face))),
+        `${finish} needs 3 mm clearance near ${box.min.toArray()}`
+      );
+    }
+  }
+});
+
 test("no plant stands inside the streamed glass wine fridge", async () => {
   const root = await nativeGeometry(manifest.shell);
   const anchor = manifest.furniture.find((item) => item.id === "kitchen-glass-fridge");

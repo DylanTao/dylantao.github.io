@@ -1,0 +1,47 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "room": "kitchen"
+  },
+  {
+    "wait": 1800
+  },
+  {
+    "camera": {
+      "target": [-7.085818494386332, -0.14928717437014238, 5.011909401996605],
+      "yaw": -1.0415926535897935,
+      "pitch": 0.8100000000000003,
+      "radius": 0.9999999999999999,
+      "fov": 76
+    }
+  },
+  {
+    "wait": 1500
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().camera"
+  },
+  {
+    "shot": "landing"
+  },
+  {
+    "camera": {
+      "target": [-7, -0.3, 5.32],
+      "yaw": 2.7309679243800433,
+      "pitch": 0.1728984905108921,
+      "radius": 1.6275441622272497,
+      "fov": 77
+    }
+  },
+  {
+    "wait": 620
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().camera"
+  },
+  {
+    "shot": "bench"
+  }
+]

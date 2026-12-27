@@ -52,6 +52,62 @@ test("Walk here finds support inside each selected room even across the shared s
   }
 });
 
+test("Walk here leaves room for a first step from the room orbit", async (t) => {
+  const field = await deliveredField();
+  const stride = 2 * BODY.radius;
+  let approaches = 0;
+  for (const { id, target } of manifest.rooms) {
+    // A default view plus sixteen bearings. Repeat the strict placement that
+    // the Rooms menu requests even when it starts from an orbit.
+    let minimum = Infinity;
+    for (let i = -1; i < 16; i++) {
+      const theta = (i * Math.PI) / 8;
+      const camera = i < 0 ? null : [target[0] + Math.sin(theta), target[1], target[2] + Math.cos(theta)];
+      const plan = spawnPlan(manifest, { room: id, camera }, { destination: id, entrance: false });
+      // Authored single positions follow their own approach routes below.
+      if (!plan.look || plan.candidates.length === 1) continue;
+      approaches++;
+      const start = findWalkStart(manifest, field, { ...plan, strict: true });
+      const label = `${id} bearing ${i}`;
+      assert.ok(start, label);
+      assert.equal(roomAt(manifest, start.x, start.z, start.foot), id, label);
+      const yaw = Math.atan2(target[0] - start.x, target[2] - start.z);
+      const dx = Math.sin(yaw),
+        dz = Math.cos(yaw);
+      let state = start;
+      for (let step = 0; step < 16; step++) {
+        state = field.move(state.x, state.z, state.foot, (stride * dx) / 16, (stride * dz) / 16);
+      }
+      const progress = (state.x - start.x) * dx + (state.z - start.z) * dz;
+      minimum = Math.min(minimum, progress);
+      assert.ok(progress >= 0.9 * stride && progress <= 1.1 * stride, `${label} travelled ${progress} m along the intended heading`);
+    }
+    if (Number.isFinite(minimum)) t.diagnostic(`${id}: minimum first step ${minimum.toFixed(3)} m`);
+  }
+  assert.ok(approaches >= 8 * 17, "exercise every orbit-derived room, including the onsen");
+});
+
+test("a tight room keeps its first safe stand and fixed arrivals never take a trial step", () => {
+  const field = {
+    findStand: (x, z, foot) => ({ x, z, foot }),
+    move: (x, z, foot) => ({ x, z, foot, moved: 0, blocked: true }),
+  };
+  const plan = {
+    floor: 0,
+    look: [0, 1, 0],
+    candidates: [
+      [1, 2],
+      [3, 4],
+    ],
+    strict: true,
+  };
+  const first = { x: 1, z: 2, foot: 0 };
+  assert.deepEqual(findWalkStart(manifest, field, plan), first);
+  field.move = () => assert.fail("do not shift a standing view or an authored single entry");
+  assert.deepEqual(findWalkStart(manifest, field, { ...plan, candidates: [[1, 2]] }), first);
+  assert.deepEqual(findWalkStart(manifest, field, { ...plan, look: undefined, yaw: 0 }), first);
+});
+
 // Follow only by horizontal motion. The expected authored Y is an assertion, never an override:
 // every actual foot elevation comes from native delivered triangles through the runtime solver.
 function traverse(field, route, { floorTolerance = 0.2, observe } = {}) {

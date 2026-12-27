@@ -351,10 +351,34 @@ export function findWalkStart(config, field, plan) {
     if (hit && plan.room && roomAt(config, hit.x, hit.z, hit.foot) !== plan.room) return null;
     return hit;
   };
+  // An orbit view can place the visitor flush against the bath rim.
+  // Prefer a starting point with one body width of clear forward travel.
+  // Try stepping back on the same floor before changing the viewpoint.
+  const distance = 2 * BODY.radius;
+  const clearStep = (step) => step && !step.blocked && step.moved <= 1.1 * distance;
+  function stride(hit, direction) {
+    const dx = plan.look[0] - hit.x,
+      dz = plan.look[2] - hit.z,
+      length = Math.hypot(dx, dz);
+    if (length < BODY.radius) return null;
+    const scale = (direction * distance) / length;
+    return field.move(hit.x, hit.z, hit.foot, dx * scale, dz * scale);
+  }
+
+  let fallback = null;
   for (const [x, z] of plan.candidates) {
     const hit = stand(x, z, 0.45);
-    if (hit) return hit;
+    if (!hit) continue;
+    // Keep authored landings, saved poses and fixed views exactly in place.
+    if (!plan.look || plan.candidates.length === 1) return hit;
+    fallback ??= hit;
+    if (clearStep(stride(hit, 1))) return hit;
+    const back = stride(hit, -1);
+    if (!back || back.moved < WALK_CELL) continue;
+    const clear = stand(back.x, back.z, 0);
+    if (clear && clearStep(stride(clear, 1))) return clear;
   }
+  if (fallback) return fallback;
   const [x, z] = plan.look ? [plan.look[0], plan.look[2]] : plan.candidates[0];
   return stand(x, z, 3.5);
 }
