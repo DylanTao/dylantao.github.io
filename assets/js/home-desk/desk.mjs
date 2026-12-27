@@ -340,6 +340,10 @@ function start() {
   }
 
   function onMug(evidence) {
+    const empty = evidence.volume <= 0.004;
+    if (!lastEvidence || lastEvidence.drink !== evidence.drink || lastEvidence.volume <= 0.004 !== empty) {
+      button.setAttribute("aria-label", empty ? "Lift the empty mug" : `Lift the mug, ${evidence.drink}`);
+    }
     lastEvidence = evidence;
     // A click turns the cup all the way over. Start its sound buffer after
     // the first lift frame, which already measures the desk. For a free
@@ -368,11 +372,15 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?light=8", import.meta.url).href),
+        import(new URL("./mug.mjs?v=pearls-20261227", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();
+          // One surprise per visit. Keep the same cup when the desk closes,
+          // the hour changes, or the visitor comes back from the house.
+          const drinks = Object.keys(DRINKS);
           mug = createDeskMug({
+            recipe: drinks[Math.floor(Math.random() * drinks.length)],
             THREE,
             canvas,
             radius: radius(),
@@ -386,27 +394,6 @@ function start() {
           });
           mug.resize(CANVAS.width, CANVAS.height, CANVAS.origin);
           measureDesk();
-          const order = document.createElement("select");
-          order.className = "home-desk-drink";
-          order.setAttribute("aria-label", "Choose a fresh drink");
-          for (const [id, drink] of Object.entries(DRINKS)) order.add(new Option(drink.label, id));
-          // Reselecting the first coffee after hours should still fill the cup.
-          order.prepend(new Option("Fresh drink…", "", true, true));
-          order.options[0].disabled = true;
-          let lastDrink = "";
-          order.addEventListener("change", () => {
-            recallDuh?.();
-            if (!mug.setDrink(order.value)) {
-              order.value = lastDrink;
-              return;
-            }
-            lastDrink = order.value;
-            button.setAttribute("aria-label", "Lift the mug, " + DRINKS[order.value].label);
-          });
-          const tools = document.createElement("div");
-          tools.className = "home-desk-tools";
-          tools.append(order);
-          stage.querySelector(".home-world-welcome")?.after(tools);
           stage.classList.add("has-desk-mug");
           // Ready while the desk is open: it arrives now (or crosses over from the drawing).
           arrive();

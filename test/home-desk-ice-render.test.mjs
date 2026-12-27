@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
-import { CUBE_SIDES, DRINKS, drinkToppings, fallenIce } from "../assets/js/home-desk/drinks.mjs";
+import { CUBE_SIDES, DRINKS, PEARL_SIDES, drinkToppings, fallenIce } from "../assets/js/home-desk/drinks.mjs";
 
 function room() {
   const scene = new THREE.Scene();
@@ -70,4 +70,49 @@ test("only desk contact casts a shadow, including when an earlier piece falls of
   draw([], DRINKS.latte);
   assert.equal(batch.count, 0);
   assert.equal(shade.count, 0);
+});
+
+test("every pearl leaves a gap in the cup, keeps its diameter and rolls out of the light at the lip", () => {
+  const scene = room();
+  const body = new THREE.Group();
+  const float = drinkToppings(THREE, body, scene, 58, 1);
+  const draw = fallenIce(THREE, scene);
+  const up = new THREE.Vector3(0, 1, 0),
+    x = new THREE.Vector3(1, 0, 0),
+    z = new THREE.Vector3(0, 0, -1);
+  const place = (count, wave) => float(DRINKS.berry, 0.81, up, new THREE.Vector3(), x, z, up, count, wave);
+  place(0);
+  const inside = scene.children[0],
+    m = new THREE.Matrix4();
+  assert.equal(inside.count, PEARL_SIDES.length);
+  inside.getMatrixAt(2, m);
+  const y = m.elements[13];
+  place(0, new THREE.Vector3(0.16, 0, 1 / 45 ** 2));
+  inside.getMatrixAt(2, m);
+  assert.ok(m.elements[13] > y, "a pearl on the raised side follows the crest");
+  const pieces = [];
+  for (let n = 1; n <= PEARL_SIDES.length; n++) {
+    const i = PEARL_SIDES.length - n;
+    inside.getMatrixAt(i, m);
+    const size = PEARL_SIDES[i] * 58;
+    assert.ok(Math.abs(m.getMaxScaleOnAxis() - size) < 1e-5);
+    pieces.push({ ...cube, size, pearl: true, y: size / 2 });
+    place(n);
+    draw(pieces, DRINKS.berry);
+    const outside = scene.children[1];
+    assert.equal(outside.count + inside.count, PEARL_SIDES.length);
+    outside.getMatrixAt(n - 1, m);
+    assert.ok(Math.abs(m.getMaxScaleOnAxis() - size) < 1e-5);
+  }
+  assert.equal(inside.visible, false);
+  const [, outside, shadow] = scene.children;
+  draw([{ ...pieces[0], falling: true, y: -143 }], DRINKS.mango);
+  const opacity = outside.geometry.attributes.pearl.getZ(0);
+  assert.ok(opacity > 0 && opacity < 1);
+  assert.equal(shadow.count, 0);
+  assert.equal(outside.material.uniforms.tapioca.value, 0);
+  draw([], DRINKS.americano);
+  float(DRINKS.americano, 0, up);
+  assert.equal(outside.count, 0);
+  assert.equal(body.children[0].visible, false);
 });

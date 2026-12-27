@@ -806,6 +806,11 @@ test("record: touch skip retains a visible play/pause cue with reduced motion", 
   expect(errors).toEqual([]);
 });
 
+// A visit draws one random cup. Pin a recipe only for the material under test.
+async function useRecipe(page, id) {
+  expect(await page.evaluate(async (key) => (await window.homeDesk.ensureMug()).setDrink(key), id)).toBe(true);
+}
+
 test("home desk: a click on the record plays it, tips the column into a desk and sets the mug down", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
@@ -844,6 +849,13 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   // A morning mug, picked up with a key, turns its base to the visitor and pours most of itself out.
   await page.evaluate(() => window.homeDesk.ensureMug());
   await expect(stage).toHaveClass(/has-desk-mug/);
+  await expect(stage.locator(".home-desk-tools, .home-desk-drink")).toHaveCount(0);
+  const surprise = (await desk()).drink;
+  await page.evaluate(async () => (await window.homeDesk.ensureMug()).setMinute(180));
+  await expect(mug).toHaveAccessibleName("Lift the empty mug");
+  await page.evaluate(async () => (await window.homeDesk.ensureMug()).setMinute(450));
+  await expect(mug).toHaveAccessibleName(`Lift the mug, ${surprise}`);
+  await useRecipe(page, "americano");
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("siteTimeChange", { detail: { minute: 450, preview: 450 } })));
   await expect(stage).toHaveAttribute("data-mug-coffee", "0.900");
   // Read the mug before CSS compositing. A page-wide greyscale filter alone cannot pass.
@@ -925,8 +937,7 @@ test("home desk: a click on the record plays it, tips the column into a desk and
       .toBe(true);
   }
   await capture(testInfo, "desk-mug-held", await stage.screenshot());
-  const order = page.getByRole("combobox", { name: "Choose a fresh drink" });
-  await order.selectOption("mango");
+  await useRecipe(page, "mango");
   await expect(mug).toHaveAttribute("aria-pressed", "false");
   await expect.poll(async () => (await desk()).drink).toBe("Mango agar boba");
   expect((await desk()).wetArea).toBe(0);
@@ -937,6 +948,12 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "false");
   expect((await desk()).lift).toBeLessThan(1);
+  const { pearls, meltShare } = await desk();
+  expect(pearls.inCup).toBe(0);
+  expect(pearls.released).toBe(12);
+  expect(pearls.count + pearls.fallen).toBe(pearls.released);
+  expect(meltShare).toBe(0);
+  await capture(testInfo, "desk-mango-pearls", await stage.screenshot());
   // Escape with the mug in hand puts it down and keeps the desk; Escape again closes the desk.
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "true");
@@ -962,6 +979,49 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   expect(errors).toEqual([]);
 });
 
+test("home desk: a partial pour and a top-up keep the remaining pearls in the same cup", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  await pressRecord(page);
+  await expect.poll(() => page.evaluate(() => window.homeDesk?.evidence().shown)).toBe(true);
+  const counts = await page.evaluate(async () => {
+    const cup = await window.homeDesk.ensureMug();
+    cup.setStill(true, false);
+    cup.setDrink("berry");
+    cup.setMinute(450);
+    cup.setStill(false);
+    // Run the entire gesture on one clock. A shallow tilt should strand
+    // some pearls. Refilling the liquid cannot create a second batch.
+    const released = () => cup.evidence().pearls.released;
+    function partial() {
+      cup.grab();
+      cup.drag(0, -42);
+      cup.advance(1);
+      return released();
+    }
+    const first = partial();
+    cup.release();
+    cup.advance(1);
+    cup.setMinute(450);
+    const second = partial();
+    cup.drag(0, -88);
+    cup.advance(0.5);
+    const turning = released();
+    cup.advance(1.5);
+    const last = released();
+    cup.release();
+    cup.setStill(true, false);
+    return { first, second, turning, last };
+  });
+  expect(counts.first).toBeGreaterThan(0);
+  expect(counts.second).toBe(counts.first);
+  expect(counts.turning).toBeGreaterThan(counts.second);
+  expect(counts.turning).toBeLessThan(12);
+  expect(counts.last).toBe(12);
+  expect(errors).toEqual([]);
+});
+
 test("home desk: ice melts and Duh returns only the liquid picked up in reduced motion", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
@@ -971,7 +1031,6 @@ test("home desk: ice melts and Duh returns only the liquid picked up in reduced 
   await expect.poll(() => page.evaluate(() => window.homeDesk?.evidence().shown)).toBe(true);
   // Reduced motion loads the model only on demand.
   await page.locator("[data-home-desk-mug]").press("Enter");
-  const order = page.getByRole("combobox", { name: "Choose a fresh drink" });
   const duh = page.locator(".duh-hit");
   const companion = page.locator(".duh-companion");
   const desk = () => page.evaluate(() => window.homeDesk.evidence());
@@ -980,9 +1039,7 @@ test("home desk: ice melts and Duh returns only the liquid picked up in reduced 
   const play = page.locator("[data-home-record-play]");
   if ((await play.getAttribute("aria-pressed")) === "true") await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "false");
-  await order.click();
-  await expect(order).toBeVisible();
-  await order.selectOption("icedMatcha");
+  await useRecipe(page, "icedMatcha");
   await page.locator("[data-home-desk-mug]").press("Enter");
   // Each of the five cubes must remain accounted for. On the short mobile
   // desk the frontmost cube can roll over the edge on first landing.
@@ -1027,7 +1084,7 @@ test("home desk: ice melts and Duh returns only the liquid picked up in reduced 
   expect(dry.ice.lost).toBe(before.ice.lost);
   expect(dry.ice.melted).toBeCloseTo(before.ice.released - before.ice.lost, 5);
   expect(dry.onDesk + dry.evaporated + dry.fallen).toBeCloseTo(dry.spilled + dry.meltShare, 3);
-  await order.selectOption("latte");
+  await useRecipe(page, "latte");
   await duh.press("t");
   await expect(companion).toHaveAttribute("data-desk", "rest");
   expect((await desk()).coatShare).toBe(0);
@@ -1037,7 +1094,7 @@ test("home desk: ice melts and Duh returns only the liquid picked up in reduced 
   expect((await desk()).open).toBe(true);
   await duh.press("t");
   await expect(companion).toHaveAttribute("data-desk", "rest");
-  await order.selectOption("matcha");
+  await useRecipe(page, "matcha");
   await expect(companion).not.toHaveAttribute("data-desk");
   expect((await desk()).duh).toBeNull();
   expect(errors).toEqual([]);
@@ -1056,7 +1113,7 @@ test("home desk: throwing the page Duh moves ice, wets the shell and returns the
     cup.setMinute(450);
     document.querySelector("[data-home-artifact-stage]").scrollIntoView({ block: "center", behavior: "instant" });
   });
-  await page.locator(".home-desk-drink").selectOption("iced");
+  await useRecipe(page, "iced");
   await page.evaluate(async () => {
     const cup = await window.homeDesk.ensureMug();
     cup.peek();
@@ -1131,6 +1188,7 @@ test("home desk: remeasuring a lifted mug keeps one animation loop and pausing c
   const result = await page.evaluate(async () => {
     const cup = await window.homeDesk.ensureMug();
     cup.setStill(true, false);
+    cup.setDrink("americano");
     cup.setMinute(450);
     // Move the sleeve between measurements. The first lift must update the spill
     // geometry through onChange, which can request a frame from inside a frame.

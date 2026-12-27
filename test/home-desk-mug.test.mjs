@@ -6,16 +6,18 @@ import {
   coffeeLevel,
   createCoffee,
   follow,
+  liquidFrame,
   retained,
   sloshFrequency,
   stepCoffee,
   surfaceCentre,
+  surfaceDistance,
   volumeBelow,
   wallRadius,
 } from "../assets/js/home-desk/mug-physics.mjs";
 import { FILM, createSpill } from "../assets/js/home-desk/spill.mjs";
 import { DRINKS } from "../assets/js/home-desk/drinks.mjs";
-import { mugElevation, SHAPE } from "../assets/js/home-desk/mug.mjs";
+import { carryPose, HELD, mugElevation, SHAPE } from "../assets/js/home-desk/mug.mjs";
 
 test("the shark looks out over the desk and the handle fits through a full lift", () => {
   for (const [radius, height, origin] of [
@@ -155,6 +157,95 @@ test("tipping the mug pours coffee toward the low lip, more of it the fuller the
   // Turned past horizontal, it empties.
   const over = tip(0.5, 2.0);
   assert.ok(over.coffee.volume < 1e-3);
+});
+
+test("carrying is upright until the hand rises to pour", () => {
+  assert.equal(carryPose(0).tip, 0);
+  assert.ok(carryPose(0).lift > 0);
+  assert.equal(carryPose(-12).tip, 0);
+  assert.equal(carryPose(50).tip, 0);
+  assert.deepEqual(carryPose(-100), { lift: HELD.lift, tip: HELD.tip });
+  let previous = 0;
+  for (let rise = 0; rise <= 90; rise++) {
+    const { tip } = carryPose(-rise);
+    assert.ok(tip >= previous && tip - previous < 0.055);
+    previous = tip;
+  }
+});
+
+test("the pouring point is on the rim and downhill along the wave, even when the mug rolls", () => {
+  const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+  for (const angle of [0.4, 1.35, Math.PI / 2, 1.91]) {
+    const axis = [0.6 * Math.sin(angle), Math.cos(angle), 0.8 * Math.sin(angle)];
+    const coffee = createCoffee(1);
+    coffee.lean = [-0.25, 0.31];
+    const { poured, tilt } = stepCoffee(coffee, { axis, dt: 1 / 120 });
+    const { normal } = liquidFrame(axis, coffee.lean);
+    assert.ok(poured);
+    assert.ok(Math.abs(Math.cos(tilt) - dot(axis, normal)) < 1e-10);
+    assert.ok(Math.abs(Math.hypot(...poured.rim) - 1) < 1e-10);
+    assert.ok(Math.abs(dot(axis, poured.rim)) < 1e-10);
+    assert.ok(Math.abs(dot(normal, poured.rim) + Math.sin(tilt)) < 1e-10);
+    assert.ok(Math.abs(Math.hypot(...poured.direction) - 1) < 1e-10);
+  }
+});
+
+test("the surface stays finite through a horizontal pour and its artwork never flips", () => {
+  for (const fill of [0.06, 0.42, 0.88]) {
+    let previous = surfaceDistance(fill, 0);
+    for (let i = 1; i <= 180; i++) {
+      const tilt = (i * Math.PI) / 180;
+      const distance = surfaceDistance(fill, tilt);
+      assert.ok(Math.abs(distance - previous) < 0.003);
+      if (i < 89) assert.ok(Math.abs(volumeBelow(distance / Math.cos(tilt), Math.tan(tilt)) - fill) < 0.002);
+      previous = distance;
+    }
+    assert.ok(Math.abs(previous + surfaceDistance(1 - fill, 0)) < 0.00001);
+  }
+  for (let i = -40; i <= 40; i++) {
+    const { normal, tangent } = liquidFrame([0, 1, 0], [i * 0.01, -i * 0.005]);
+    assert.ok(tangent[0] > 0.9);
+    assert.ok(Math.abs(Math.hypot(...tangent) - 1) < 1e-10);
+    assert.ok(Math.abs(tangent.reduce((sum, x, k) => sum + x * normal[k], 0)) < 1e-10);
+  }
+});
+
+test("a shake lags the hand, spills from a full cup and damps faster with milk", () => {
+  function shake(hz, viscosity, heading = 0) {
+    const coffee = createCoffee(0.88);
+    for (let i = 0; i < hz * 1.5; i++) {
+      const pulse = i < hz ? 8 * Math.sin((2 * Math.PI * 2.5 * i) / hz) : 0;
+      stepCoffee(coffee, { accel: [pulse * Math.cos(heading), pulse * Math.sin(heading)], dt: 1 / hz, viscosity });
+    }
+    assert.ok(coffee.spilled > 0.04 && coffee.spilled < 0.4);
+    assert.ok(Math.abs(coffee.spilled + coffee.volume - 0.88) < 1e-9);
+    return coffee;
+  }
+  const start = createCoffee(0.88);
+  stepCoffee(start, { accel: [8, 0], dt: 1 / 120 });
+  assert.ok(start.lean[0] < 0 && start.lean[0] > -0.012);
+  const black = shake(120, 1),
+    milk = shake(120, 2.1);
+  assert.ok(Math.abs(milk.lean[0]) < Math.abs(black.lean[0]));
+  assert.ok(Math.abs(milk.rate[0]) < Math.abs(black.rate[0]));
+  for (const hz of [30, 60, 144]) assert.ok(Math.abs(black.spilled - shake(hz, 1).spilled) < 0.006);
+  const diagonal = shake(120, 1, Math.PI / 4);
+  assert.ok(Math.abs(black.spilled - diagonal.spilled) < 1e-9);
+  assert.ok(Math.abs(black.lean[0] - Math.hypot(...diagonal.lean)) < 1e-9);
+});
+
+test("lifting changes the response to a sideways shove without inventing a wave at rest", () => {
+  const lifted = createCoffee(0.6),
+    falling = createCoffee(0.6),
+    still = createCoffee(0.9);
+  for (let i = 0; i < 12; i++) {
+    stepCoffee(still, { vertical: i < 6 ? 9 : -9, dt: 1 / 120 });
+    stepCoffee(lifted, { accel: [3, 0], vertical: 6, dt: 1 / 120 });
+    stepCoffee(falling, { accel: [3, 0], vertical: -6, dt: 1 / 120 });
+  }
+  assert.equal(still.spilled, 0);
+  assert.deepEqual(still.lean, [0, 0]);
+  assert.ok(falling.lean[0] < lifted.lean[0] && lifted.lean[0] < 0);
 });
 
 test("a spring follows its target without overshooting when critically damped", () => {

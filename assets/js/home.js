@@ -2481,7 +2481,7 @@
       const clickedInsidePile = Boolean(pile && pile.contains(event.target));
       // A paused record still leaves a desk to play on. The click after
       // a captured throw belongs to the page companion, even over the mug.
-      const clickedDeskTool = event.target instanceof Element && event.target.closest("[data-home-desk-mug], .home-desk-tools, .duh-hit");
+      const clickedDeskTool = event.target instanceof Element && event.target.closest("[data-home-desk-mug], .duh-hit");
       deskModePointerTarget = null;
 
       if (activeCard && !clickedInsidePile) closeActiveCard();

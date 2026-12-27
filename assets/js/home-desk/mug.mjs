@@ -14,12 +14,23 @@
 // orthographic: straight down while the homepage is flat (view 0), from the front at an angle when the
 // desk opens (view 1).
 
-import { createIce } from "./ice.mjs?v=lip-20261226";
+import { createIce } from "./ice.mjs?v=contact-20261227";
 import { createDeskDuh } from "./duh-orb.mjs";
-import { deskRoll } from "./duh-roll.mjs";
-import { DRINKS, drinkToppings, milkPattern, fallenIce, CUBE_SIDES } from "./drinks.mjs?v=glass-20261226";
+import { deskRoll } from "./duh-roll.mjs?v=contact-20261227";
+import { DRINKS, drinkToppings, milkPattern, fallenIce, CUBE_SIDES, PEARL_SIDES } from "./drinks.mjs?v=pearls-20261227";
 export { DRINKS };
-import { CUP, FORM, coffeeLevel, createCoffee, follow, stepCoffee, surfaceCentre, wallRadius } from "./mug-physics.mjs";
+import {
+  CUP,
+  FORM,
+  coffeeLevel,
+  createCoffee,
+  follow,
+  liquidFrame,
+  stepCoffee,
+  surfaceCentre,
+  surfaceDistance,
+  wallRadius,
+} from "./mug-physics.mjs?v=slosh-20261227";
 import { FILM, createSpill } from "./spill.mjs?v=wake-20261226";
 
 const TAU = Math.PI * 2;
@@ -149,7 +160,14 @@ export function mugElevation(deskAngle, radius, lift, headroom, view = 1) {
   return Math.min(Math.PI / 2, Math.max(preferred, fit));
 }
 export const HELD = Object.freeze({ lift: 104, tip: (120 * Math.PI) / 180, shift: 12 });
-// Picking the mug up is two beats. While there is coffee in it, it tips over to its left, side on
+// Carrying the drink leaves the surface in sight. Only lifting the hand
+// above the pickup point turns the mug over. A click still shows its base.
+export function carryPose(dy) {
+  const rise = clamp(-dy, -18, 120);
+  return { lift: clamp(34 + rise * 0.9, 20, HELD.lift), tip: HELD.tip * smooth(14, 78, rise) };
+}
+
+// Showing the base is two beats. While there is coffee in it, it tips over to its left, side on
 // to the visitor, so the pour and the puddle are in full view beside it (POUR). Once it is empty the
 // hand turns it, and the face under it looks at the visitor (SHOW). The angle is how far round from
 // "straight back" the mug tips: SHOW is straight back, so the face is upright.
@@ -737,7 +755,7 @@ function coffeeTexture(THREE) {
   return canvasTexture(THREE, c);
 }
 
-function bubbleTexture(THREE) {
+function bubbleTexture(THREE, drink) {
   // A few fine bubbles gathered against one side of the wall, as a fresh pour leaves them: the back
   // left (the canvas' top is the back), which shows past the lip.
   const size = 256,
@@ -746,6 +764,31 @@ function bubbleTexture(THREE) {
   const g = c.getContext("2d"),
     m = size / 2,
     random = seeded(0xb0bb1e);
+  // Fruit and milk leave thin, broken wisps just inside the rim. Make
+  // these once in the existing foam layer, so they ride the same wave.
+  if (drink.pearls) {
+    const berry = drink === DRINKS.berry;
+    g.save();
+    g.lineCap = "round";
+    for (let i = 0; i < 32; i++) {
+      const a = random() * TAU,
+        radius = m * (0.58 + 0.38 * random());
+      g.beginPath();
+      g.arc(m, m, radius, a, a + 0.1 + 0.7 * random());
+      g.strokeStyle = i % 3 ? "rgba(255,240,199,.20)" : berry ? "rgba(156,45,42,.15)" : "rgba(196,85,12,.16)";
+      g.lineWidth = 1 + random() * 8;
+      g.stroke();
+    }
+    for (let i = 0; i < 95; i++) {
+      const a = random() * TAU,
+        radius = m * Math.sqrt(random()) * 0.96;
+      g.beginPath();
+      g.ellipse(m + Math.cos(a) * radius, m + Math.sin(a) * radius, 1 + random() * 2, 0.5 + random(), a, 0, TAU);
+      g.fillStyle = berry ? "rgba(143,35,30,.32)" : "rgba(255,224,112,.55)";
+      g.fill();
+    }
+    g.restore();
+  }
   // A faint tan film where they gather.
   const film = g.createRadialGradient(
     m + Math.cos(-2.2) * m * 0.86,
@@ -759,8 +802,8 @@ function bubbleTexture(THREE) {
   film.addColorStop(1, "rgba(176, 120, 70, 0)");
   g.fillStyle = film;
   g.fillRect(0, 0, size, size);
-  for (let i = 0; i < 26; i++) {
-    const a = -2.2 + (random() - 0.5) * 1.1 * (1 + random()),
+  for (let i = 0; i < (drink.pearls ? 78 : 26); i++) {
+    const a = (i < 42 ? -2.2 : 0.6) + (random() - 0.5) * 1.1 * (1 + random()),
       r = m * (0.9 - Math.pow(random(), 1.8) * 0.2),
       x = m + Math.cos(a) * r,
       y = m + Math.sin(a) * r,
@@ -1038,11 +1081,29 @@ function insideWall(material, wall, tint, look) {
     Object.assign(shader.uniforms, wall, tint || {});
     if (look) Object.assign(shader.uniforms, { glazeR: look.radius, keyLocal: look.key });
     shader.vertexShader =
-      "uniform mat4 bodyInverse;\nvarying vec3 vBody;\n" +
-      shader.vertexShader.replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\nvBody = (bodyInverse * modelMatrix * vec4(transformed, 1.0)).xyz;"
-      );
+      `uniform mat4 bodyInverse;
+      uniform vec3 wave;
+      varying vec3 vBody;
+      ` +
+      shader.vertexShader
+        .replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+          // First antisymmetric mode: the slosh rises on one side and falls
+          // on the other. Work in desk pixels, even on the smaller foam disc.
+          vec2 span = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz));
+          vec2 q = position.xy * span;
+          float edge = max(0., 1. - dot(q,q)*wave.z);
+          float rise = dot(q,wave.xy);
+          transformed.z += rise*edge*edge;
+          #ifndef FLAT_SHADED
+            #ifdef STANDARD
+              vec2 grad = wave.xy*edge*edge - 4.*rise*edge*wave.z*q;
+              vNormal = normalize(normalMatrix*vec3(-grad*span,1.));
+            #endif
+          #endif`
+        )
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvBody = (bodyInverse * modelMatrix * vec4(transformed, 1.0)).xyz;");
     shader.fragmentShader =
       `uniform float wall[${WALL}];\nuniform vec2 wallSpan;\nvarying vec3 vBody;\n` +
       (tint ? "uniform mat4 bodyInverse;\nuniform vec3 coffeeDeep, coffeeEdge, meniscus;\nuniform float meniscusWidth;\n" : "") +
@@ -1211,7 +1272,17 @@ function freshness(minute, minutes) {
 
 // onSound(kind, strength, material): "land" on "ceramic" as the mug leaves and meets the desk, "pour"
 // while coffee is landing (strength follows how much), "drip" for single drops.
-export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still = false, fade = false, onChange = () => {}, onSound = () => {} }) {
+export function createDeskMug({
+  THREE,
+  canvas,
+  radius = 58,
+  minute = 600,
+  recipe = "americano",
+  still = false,
+  fade = false,
+  onChange = () => {},
+  onSound = () => {},
+}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.localClippingEnabled = true;
@@ -1342,6 +1413,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     floorPlane = new THREE.Plane();
   const wall = {
     bodyInverse: { value: new THREE.Matrix4() },
+    wave: { value: new THREE.Vector3() },
     wall: { value: Array.from({ length: WALL }, (_, i) => wallRadius((i / (WALL - 1)) * CUP.depth) * pxPerMetre) },
     wallSpan: { value: new THREE.Vector2(SHAPE.floor * R, (SHAPE.rim - SHAPE.floor) * R) },
   };
@@ -1354,7 +1426,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     clippingPlanes: [rimPlane, floorPlane],
     side: THREE.DoubleSide,
   });
-  let drink = DRINKS.americano;
+  let drink = DRINKS[recipe];
   const absorption = { value: new THREE.Vector3(...drink.absorb) };
   const pool = { value: new THREE.Vector3(...drink.pool) };
   const tones = {
@@ -1365,9 +1437,48 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   };
   const toppings = drinkToppings(THREE, body, scene, R, SHAPE.rim);
   insideWall(coffeeMaterial, wall, tones, look);
-  const surface = new THREE.Mesh(new THREE.CircleGeometry(1, 64), coffeeMaterial);
+  // Intermediate rings give the wave curvature between the centre and lip.
+  // Draw both films with the same mesh and bend in their shared shader.
+  const liquidDisk = new THREE.RingGeometry(0, 1, 64, 8);
+  const surface = new THREE.Mesh(liquidDisk, coffeeMaterial);
   surface.matrixAutoUpdate = false;
   scene.add(surface);
+  // During a pour the free surface ends at a chord across the opening.
+  // Looking into a tipped cup, we also see the liquid below that chord.
+  // Close just the submerged segment at the lip, in the stream's colour.
+  const cut = { value: new THREE.Vector4() };
+  const mouth = new THREE.Mesh(
+    new THREE.CircleGeometry(SHAPE.inner * R, 64),
+    new THREE.ShaderMaterial({
+      uniforms: { cut, pool, radius: { value: R }, night: { value: 0 } },
+      vertexShader: `
+        varying vec2 disk;
+        varying float head;
+        uniform vec4 cut;
+        uniform float radius;
+        void main() {
+          disk=uv*2.-1.;
+          head=-dot(cut,modelMatrix*vec4(position,1.))/radius;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader: `
+        varying vec2 disk;
+        varying float head;
+        uniform float night;
+        uniform vec3 pool;
+        void main(){
+          if(head<0.)discard;
+          float rim=smoothstep(.82,1.,length(disk));
+          float crest=1.-smoothstep(0.,.06,head);
+          vec3 dye=pool*mix(.98,.81,smoothstep(0.,.62,head));
+          float glint=(.12+.1*disk.y)*rim+.10*crest;
+          gl_FragColor=vec4(mix(dye,vec3(1.,.92,.8),glint)*mix(1.,.62,night),1.);
+        }`,
+    })
+  );
+  mouth.rotation.x = -Math.PI / 2;
+  mouth.position.y = (SHAPE.rim - 0.015) * R;
+  body.add(mouth);
   // What floats on it is drawn to the wall's radius at the coffee's height.
   const onWall = new THREE.Vector3();
   function toWall() {
@@ -1379,15 +1490,16 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   }
   // A fresh pour leaves a few bubbles at the wall; they are gone within the hour.
   const cremaMaterial = new THREE.MeshBasicMaterial({
-    map: bubbleTexture(THREE),
+    map: bubbleTexture(THREE, drink),
     transparent: true,
     opacity: 0,
     depthWrite: false,
     clippingPlanes: [rimPlane, floorPlane],
     side: THREE.DoubleSide,
   });
+  if (drink.foam) milkPattern(cremaMaterial.map, recipe === "chai");
   insideWall(cremaMaterial, wall);
-  const crema = new THREE.Mesh(new THREE.CircleGeometry(1, 64), cremaMaterial);
+  const crema = new THREE.Mesh(liquidDisk, cremaMaterial);
   crema.matrixAutoUpdate = false;
   crema.onBeforeRender = toWall;
   scene.add(crema);
@@ -2207,6 +2319,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
 
   // State.
   const coffee = createCoffee(coffeeLevel(minute));
+  // The spill ledger spans refills. Release thresholds belong to this serving only.
+  let serving = coffee.volume;
   const pose = {
     x: { value: 0, velocity: 0 },
     z: { value: 0, velocity: 0 },
@@ -2253,6 +2367,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     normal = new THREE.Vector3(),
     e1 = new THREE.Vector3(),
     e2 = new THREE.Vector3(),
+    diskScale = new THREE.Vector3(),
     point = new THREE.Vector3(),
     matrix = new THREE.Matrix4();
 
@@ -2424,7 +2539,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // A drop of `volume` cubic pixels leaving the desk.
   function fall(x, y, z, vx, vy, vz, volume) {
     if (falls.length >= FALLS) return;
-    falls.push({ x, y, z, vx, vy, vz, size: clamp(Math.cbrt((3 * volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5), y0: y });
+    falls.push({ x, y, z, vx, vy, vz, age: 0, size: clamp(Math.cbrt((3 * volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5), y0: y });
   }
 
   // The desk's part of a step: beads already falling from its edge fall on, the spill flows, and new
@@ -2446,9 +2561,36 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     meltTime = 0;
     iceDirty = true;
   }
-  function tipIce(dx, dz, push) {
-    if (!drink.cold || drink.pearls || released >= CUBE_SIDES.length) return;
-    if (axis.y > 0.77 || (coffee.volume > 0.54 - 0.115 * released && axis.y > 0.09)) return;
+  function tipIce(dx, dz, push, handX = 0, handZ = 0) {
+    if (!drink.cold || axis.y > 0.77) return;
+    // Let the stream carry the pieces. Going past horizontal shouldn't dump
+    // the entire batch in successive physics ticks while the mug is still full.
+    if (drink.pearls) {
+      if (released >= PEARL_SIDES.length || coffee.volume > Math.max(0.004, serving * (0.79 - released * 0.065))) return;
+      flushMelt();
+      const phase = (released + 1) * 2.39996;
+      const side = Math.sin(phase);
+      const speed = push * (0.83 + 0.34 * Math.cos(phase)) + 8;
+      const across = side * 46;
+      if (
+        ice.release({
+          pearl: true,
+          size: R * PEARL_SIDES[PEARL_SIDES.length - 1 - released],
+          x: point.x + side * R * 0.24 * dz,
+          y: point.y,
+          z: point.z - side * R * 0.24 * dx,
+          vx: dx * speed + across * dz + handX,
+          vy: -14 - released * 3,
+          vz: dz * speed - across * dx + handZ,
+        })
+      ) {
+        ensureSpill();
+        iceDirty = true;
+        released++;
+      }
+      return;
+    }
+    if (released >= CUBE_SIDES.length || coffee.volume > Math.max(0.004, serving * (0.63 - released * 0.14))) return;
     flushMelt();
     const side = [-1, 0.6, -0.38, 1, 0.1][released];
     const size = R * CUBE_SIDES[CUBE_SIDES.length - 1 - released];
@@ -2457,9 +2599,9 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         x: point.x + side * R * 0.35 * dz,
         y: point.y,
         z: point.z - side * R * 0.35 * dx,
-        vx: dx * push + side * 89 * dz,
+        vx: dx * push + side * 89 * dz + handX,
         vy: -18 - released * 5,
-        vz: dz * (push * 0.5 + [9, 162, 88, 111, -26][released]) - side * 89 * dx,
+        vz: dz * (push * 0.5 + [9, 162, 88, 111, -26][released]) - side * 89 * dx + handZ,
         size,
       })
     ) {
@@ -2474,7 +2616,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     return true;
   }
   function driftIce(dt) {
-    if (!ice.remaining) return;
+    if (!ice.moving && !ice.melting) return;
     meltTime += dt;
     if (!ice.moving && meltTime < DRY_STEP - 1e-6) return;
     flushMelt();
@@ -2484,13 +2626,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     spillCost = 0,
     spillSkip = 0;
   function stepDesk(dt) {
-    visit?.tick(dt);
-    driftIce(dt);
+    if (visit) visit.tick(dt);
+    else driftIce(dt);
     for (let i = falls.length - 1; i >= 0; i--) {
       const f = falls[i];
-      f.vy -= 4300 * dt;
+      f.age += dt;
       f.x += f.vx * dt;
-      f.y += f.vy * dt;
+      f.y += (f.vy - 2150 * dt) * dt;
+      f.vy -= 4300 * dt;
       f.z += f.vz * dt;
       if (f.y < f.y0 - 170) falls.splice(i, 1);
     }
@@ -2507,7 +2650,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     for (const bead of fell) {
       // A bead lets go from where it hung on the lip's front; a satellite follows a moment behind.
       const r = clamp(Math.cbrt((3 * bead.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5);
-      fall(bead.x, bead.satellite ? -4 - 2 * r : -3 - r, bead.z + 1.5, 0, bead.satellite ? -20 : -60, 4, bead.volume);
+      fall(bead.x, bead.satellite ? -2 - r : -1.8 - 2 * r, bead.z + 1.5, 0, bead.satellite ? -14 : -46, 4, bead.volume);
       if (bead.satellite) continue;
       if (clock - dripHeard > 0.11) {
         dripHeard = clock;
@@ -2520,20 +2663,37 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
   // Coffee leaves over the lowest point of the rim, in the direction the mug leans, as a stream: one
   // or two drops every step, each drawn stretched along its fall, so a full pour reads as a ribbon and
   // the last of it breaks into drops.
+  function atLip(poured) {
+    // rim is the world-space downhill radius in the actual tilted rim.
+    point
+      .fromArray(poured.rim)
+      .multiplyScalar(SHAPE.inner * R)
+      .addScaledVector(axis, (SHAPE.rim - SHAPE.centre) * R)
+      .add(mug.position);
+  }
+  // A nearly dry cup can empty in a single step. The solids still have
+  // to clear the lip, without inventing any more liquid for a stream.
+  function tipLastPieces() {
+    if (!drink.cold || !coffee.spilled || axis.y > 0.02 || coffee.volume > 0.004) return false;
+    const frame = liquidFrame([axis.x, axis.y, axis.z], coffee.lean);
+    atLip(frame);
+    const before = released;
+    tipIce(frame.direction[0], frame.direction[1], 46);
+    return released > before;
+  }
   function pour(poured, velocity, dt) {
     const [dx, dz] = poured.direction,
       flow = poured.volume / Math.max(dt, 1e-4);
-    point
-      .set(dx * SHAPE.inner * R, (SHAPE.rim - SHAPE.centre) * R, dz * SHAPE.inner * R)
-      .applyQuaternion(mug.quaternion)
-      .add(mug.position);
+    atLip(poured);
     const count = flow > 0.9 ? 2 : 1,
       size = clamp(1.3 + 2.5 * Math.sqrt(flow), 1.3, 4.4),
       push = 46 + 34 * Math.min(1, flow);
     // A real pour has begun. Lay out the paper while the stream is in
     // flight, so its first wet frame only has to solve and draw the liquid.
     if (!spill) ensureSpill();
-    tipIce(dx, dz, push);
+    const handX = velocity[0] * 0.4,
+      handZ = velocity[1] * 0.4;
+    tipIce(dx, dz, push, handX, handZ);
     for (let i = 0; i < count; i++) {
       if (drops.length >= DROPS) {
         drops[drops.length - 1].volume += poured.volume / count;
@@ -2545,9 +2705,9 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         x: point.x + (rand() - 0.5) * 0.5,
         y: point.y - i * 2,
         z: point.z + (rand() - 0.5) * 0.5,
-        vx: dx * push * wobble + velocity[0] * 0.4,
+        vx: dx * push * wobble + handX,
         vy: -24 - i * 30,
-        vz: dz * push * wobble + velocity[1] * 0.4,
+        vz: dz * push * wobble + handZ,
         volume: poured.volume / count,
         size: size * (0.9 + rand() * 0.2),
       });
@@ -2568,7 +2728,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     const liftTarget = lifted ? target.lift : hover ? 5 : 0;
     const ax = follow(pose.x, target.x, 150, dt),
       az = follow(pose.z, target.z, 150, dt);
-    follow(pose.lift, liftTarget, lifted ? 120 : 190, dt, lifted ? 1 : 0.62);
+    const ay = follow(pose.lift, liftTarget, lifted ? 120 : 190, dt, lifted ? 1 : 0.62);
     follow(pose.tip, lifted ? target.tip : 0, lifted ? 46 : 120, dt, 1);
     follow(pose.roll, clamp(-pose.x.velocity / 900, -0.4, 0.4), 90, dt);
     follow(pose.view, target.view, 60, dt);
@@ -2599,8 +2759,15 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     mug.updateMatrixWorld();
     axis.set(0, 1, 0).applyQuaternion(mug.quaternion);
 
-    const result = stepCoffee(coffee, { viscosity: drink.viscosity, accel: [ax / pxPerMetre, az / pxPerMetre], axis: [axis.x, axis.y, axis.z], dt });
+    const result = stepCoffee(coffee, {
+      viscosity: drink.viscosity,
+      accel: [ax / pxPerMetre, az / pxPerMetre],
+      vertical: ay / pxPerMetre,
+      axis: [axis.x, axis.y, axis.z],
+      dt,
+    });
     if (result.poured) pour(result.poured, [pose.x.velocity, pose.z.velocity], dt);
+    else tipLastPieces();
 
     // Drops fall (a little slower than life, so they read), land, and join the puddle. A hard landing
     // throws a bead or two back up.
@@ -2651,6 +2818,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     else if (emptySince < 0) emptySince = clock;
     if (filling) {
       coffee.volume = Math.min(due, coffee.volume + dt * 0.4);
+      serving = coffee.volume;
       tide = coffee.volume;
       if (lifted || coffee.volume >= due) filling = false;
     }
@@ -2755,36 +2923,48 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       pencil.value = m[19];
       lightCup(m[16] ? 1 : 0);
       // Coffee surface.
-      const visible = coffee.volume > 0.004 && axis.y > 0.03;
+      const visible = coffee.volume > 0.004;
       surface.visible = visible;
-      if (!visible) toppings(drink, 0, axis);
+      mouth.visible = false;
+      if (!visible) toppings(drink, 0, axis, point, e1, e2, normal, released);
       crema.visible = false;
       paintCup();
       if (visible) {
-        const slopeX = axis.x / axis.y + coffee.lean[0],
-          slopeZ = axis.z / axis.y + coffee.lean[1];
-        // A level surface in the world, leaning with the slosh.
-        normal.set(-coffee.lean[0], 1, -coffee.lean[1]).normalize();
-        const tilt = Math.atan(Math.hypot(slopeX, slopeZ));
-        const centre = surfaceCentre(coffee.volume, tilt) * pxPerMetre;
-        const along = clamp(centre, -0.2 * R, (SHAPE.rim - SHAPE.floor) * R * 1.2);
+        const frame = liquidFrame([axis.x, axis.y, axis.z], coffee.lean);
+        normal.fromArray(frame.normal);
+        // The shortest rotation from level cannot flip as the wave changes
+        // direction. Ice, pearls, artwork and the liquid use the same axes.
+        e1.fromArray(frame.tangent);
+        e2.crossVectors(normal, e1);
+        // Project the barrel's midpoint onto the plane. Its bounding sphere
+        // covers the complete cut, even when the axis misses the liquid.
+        const half = CUP.depth * pxPerMetre * 0.5;
+        const height = surfaceDistance(coffee.volume, frame.tilt) * pxPerMetre;
+        const radius = Math.hypot(half, SHAPE.belly * R) * 1.005;
         point
-          .copy(axis)
-          .multiplyScalar((SHAPE.floor - SHAPE.centre) * R + along)
-          .add(mug.position);
-        e1.copy(axis).addScaledVector(normal, -axis.dot(normal));
-        if (e1.lengthSq() < 1e-8) e1.set(1, 0, 0).addScaledVector(normal, -normal.x);
-        e1.normalize();
-        e2.crossVectors(normal, e1).normalize();
-        const cos = Math.max(0.12, Math.abs(axis.dot(normal))),
-          r = SHAPE.belly * R * 0.985;
-        matrix.makeBasis(e1.clone().multiplyScalar(r / cos), e2.clone().multiplyScalar(r), normal);
+          .copy(mug.position)
+          .addScaledVector(axis, (SHAPE.floor - SHAPE.centre) * R + half)
+          .addScaledVector(normal, height - half * axis.dot(normal));
+        const lipHeight = mouth.position.y - SHAPE.floor * R;
+        mouth.visible = height > lipHeight * axis.dot(normal) - SHAPE.inner * R * Math.sin(frame.tilt);
+        if (mouth.visible) {
+          cut.value.set(normal.x, normal.y, normal.z, -point.dot(normal));
+          mouth.material.uniforms.night.value = spillMaterial.uniforms.dark.value;
+        }
+        matrix.makeBasis(e1, e2, normal);
         matrix.setPosition(point);
-        surface.matrix.copy(matrix);
-        toppings(drink, coffee.volume, axis, point, e1, e2, normal, released);
-        crema.matrix.copy(matrix);
-        crema.matrix.setPosition(point.clone().addScaledVector(normal, 0.25));
-        cremaMaterial.opacity = (drink.foam ? 0.94 : drink.cold ? 0 : freshness(currentMinute, 70)) * smooth(0.12, 0.3, coffee.volume);
+        surface.matrix.copy(matrix).scale(diskScale.set(radius, radius, 1));
+        // Keep a small, odd wave inside the pool. Pure tilt leaves the
+        // surface level. As the cup drains the wave gives way to the pour.
+        const bend = 0.42 * smooth(0.035, 0.24, coffee.volume) * (1 - smooth(0.42, 1.05, frame.tilt));
+        const [lx, lz] = coffee.lean;
+        wall.wave.value.set(bend * (lx * e1.x + lz * e1.z), bend * (lx * e2.x + lz * e2.z), 1 / (0.78 * R) ** 2);
+        toppings(drink, coffee.volume, axis, point, e1, e2, normal, released, wall.wave.value);
+        const r = SHAPE.belly * R * 0.985;
+        crema.matrix.copy(matrix).scale(diskScale.set(r, r, 1));
+        crema.matrix.setPosition(point.addScaledVector(normal, 0.25));
+        cremaMaterial.opacity =
+          (drink.foam ? 0.94 : drink.pearls ? 0.91 : drink.cold ? 0 : freshness(currentMinute, 70)) * smooth(0.12, 0.3, coffee.volume);
         crema.visible = cremaMaterial.opacity > 0;
         // Keep only what is inside the mug: below the rim, above the floor.
         rimPlane.setFromNormalAndCoplanarPoint(
@@ -2851,7 +3031,11 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
         if (speed > 1) dummy.quaternion.setFromUnitVectors(up, heading.set(f.vx / speed, f.vy / speed, f.vz / speed));
         else dummy.quaternion.identity();
         // Stretched a little along the fall, and fading over its last third.
-        dummy.scale.set(f.size * 0.92, f.size * (1.08 + Math.min(0.5, speed * 0.0009)), f.size * 0.92);
+        // A neck stretches at release, then surface tension rounds the drop.
+        // One damped recoil, preserving ellipsoid volume as it falls.
+        const stretch = 1 + 0.62 * Math.exp(-f.age * 17) * Math.cos(f.age * 52);
+        const across = f.size / Math.sqrt(stretch);
+        dummy.scale.set(across, f.size * stretch, across);
         dummy.updateMatrix();
         fallMesh.setMatrixAt(shown, dummy.matrix);
         fallFade.array[shown++] = 1 - smooth(113, 170, f.y0 - f.y);
@@ -2862,9 +3046,10 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       for (const b of beads) {
         if (shown > FALLS - 2) break;
         const r = clamp(Math.cbrt((3 * b.volume) / (4 * Math.PI)) * BEAD_DRAWN, 1, 7.5),
-          run = 2.5 + 2 * b.ripe;
+          run = 1.8 + r * (0.43 + 0.72 * b.ripe),
+          neck = Math.min(0.65, r * 0.48) * (1 - 0.69 * smooth(0.58, 1, b.ripe));
         dummy.position.set(b.x, -run / 2, b.z + 0.6);
-        dummy.scale.set(0.55 + 0.35 * b.ripe, run / 2 + 0.4, 0.5);
+        dummy.scale.set(neck, run / 2 + 0.6, neck);
         dummy.updateMatrix();
         fallMesh.setMatrixAt(shown, dummy.matrix);
         fallFade.array[shown++] = 1;
@@ -2961,7 +3146,8 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       Math.abs(pose.lift.value - (held || peekUntil ? target.lift : hover ? 5 : 0)) < 0.05 &&
       Math.abs(pose.tip.value - (held || peekUntil ? target.tip : 0)) < 0.002 &&
       Math.abs(pose.view.value - target.view) < 0.002;
-    const sloshing = Math.hypot(coffee.lean[0], coffee.lean[1]) > 0.002 || Math.hypot(coffee.rate[0], coffee.rate[1]) > 0.01;
+    const sloshing =
+      Math.hypot(...coffee.drive) > 0.002 || Math.hypot(coffee.lean[0], coffee.lean[1]) > 0.002 || Math.hypot(coffee.rate[0], coffee.rate[1]) > 0.01;
     return springs || !settled || sloshing || drops.length > 0 || peekUntil > 0 || held || filling;
   }
   function moving() {
@@ -2998,7 +3184,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     else {
       last = 0;
       // A spill that has stopped flowing is still drying: a step every half second, no animation frames.
-      if ((ice.remaining || spill?.mode === "drying") && !dryTimer) dryTimer = setTimeout(dry, DRY_STEP * 1000);
+      if ((ice.melting || spill?.mode === "drying") && !dryTimer) dryTimer = setTimeout(dry, DRY_STEP * 1000);
       // Nothing is moving, so nothing is being drawn: a timer brings the next cup.
       if (emptySince >= 0 && !refillTimer) refillTimer = setTimeout(refill, REFILL_AFTER * 1000);
     }
@@ -3006,12 +3192,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
 
   function dry() {
     dryTimer = 0;
-    if (disposed || frame || still || !spill || (!ice.remaining && spill.mode === "asleep")) return;
+    if (disposed || frame || still || !spill || (!ice.melting && spill.mode === "asleep")) return;
     stepDesk(DRY_STEP);
     draw();
     // A bead let go of the lip falls in animation frames.
     if (moving()) request();
-    else if (ice.remaining || spill.mode === "drying") dryTimer = setTimeout(dry, DRY_STEP * 1000);
+    else if (ice.melting || spill.mode === "drying") dryTimer = setTimeout(dry, DRY_STEP * 1000);
   }
 
   function refill() {
@@ -3019,6 +3205,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     if (disposed || emptySince < 0 || held || peekUntil > 0) return;
     if (still) {
       coffee.volume = coffeeLevel(currentMinute);
+      serving = coffee.volume;
       tide = coffee.volume;
       emptySince = -1;
       draw();
@@ -3061,17 +3248,20 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     axis.set(0, 1, 0).applyQuaternion(mug.quaternion);
     coffee.lean = [0, 0];
     coffee.rate = [0, 0];
+    coffee.drive.fill(0);
     let landed = false;
     for (let i = 0; i < 400; i++) {
       const { poured } = stepCoffee(coffee, { viscosity: drink.viscosity, axis: [axis.x, axis.y, axis.z], dt: 1 / 120 });
-      if (!poured) break;
+      if (!poured) {
+        if (!tipLastPieces()) break;
+        landed = true;
+        driftIce(1 / 120);
+        continue;
+      }
       // Where the stream would land: thrown from the lip as pour() throws it, falling as drops fall.
       const [dx, dz] = poured.direction,
         push = 46 + 34 * Math.min(1, poured.volume * 120);
-      point
-        .set(dx * SHAPE.inner * R, (SHAPE.rim - SHAPE.centre) * R, dz * SHAPE.inner * R)
-        .applyQuaternion(mug.quaternion)
-        .add(mug.position);
+      atLip(poured);
       tipIce(dx, dz, push);
       const t = (-24 + Math.sqrt(24 * 24 + 2 * 4300 * Math.max(0, point.y))) / 4300;
       // All of it lands on one spot here, so with only a little of its throw (the whole throw at one
@@ -3157,6 +3347,11 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     return {
       drink: drink.label,
       ice: frozen,
+      pearls: drink.pearls
+        ? { inCup: PEARL_SIDES.length - released, ...(frozen.pearls ?? { count: 0, released: 0, fallen: 0, lost: 0, impacts: 0, falling: 0 }) }
+        : null,
+      lean: [...coffee.lean],
+      surfaceTilt: liquidFrame([axis.x, axis.y, axis.z], coffee.lean).tilt,
       meltShare: frozen.melted / mugVolume,
       coatShare: coat.volume / mugVolume,
       inFlight: drops.reduce((amount, d) => amount + d.volume, 0),
@@ -3220,10 +3415,12 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     duhDirty = false,
     duhState = null;
   const coat = { volume: 0, clear: 0 };
-  function rollContact(x, z, radius, vx, vz, impact) {
+  function rollContact(x, z, radius, vx, vz, impact, hop = 0) {
     if (!still && ice.remaining) flushMelt();
-    const hit = !still && ice.remaining > 0 && ice.strike(x, z, radius, vx, vz);
+    const reaction = { vx: 0, vz: 0, x: 0, z: 0 };
+    const hit = !still && ice.remaining && ice.strike(x, z, radius, vx, vz, reaction, hop);
     if (hit) iceDirty = true;
+    if (hop > 0 && hop > (spill?.at(x, z) ?? 0)) return { hit, wet: false, picked: 0, reaction };
     const wet = Boolean(spill && !still && spill.disturb(x, z, radius, vx, vz, impact));
     let picked = 0;
     if (spill && coat.volume < 160) {
@@ -3242,7 +3439,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       }
     }
     if (picked || wet) spillDirty = filmStale = true;
-    return { hit, wet, picked };
+    return { hit, wet, picked, reaction };
   }
   function flick(x, z, radius, index) {
     if (!coat.volume || drops.length >= DROPS) return;
@@ -3269,6 +3466,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
     coat.clear -= take * clear;
   }
   function drain(x, z) {
+    ice.endContact();
     if (!coat.volume) return;
     landOnDesk(x, z, coat.volume / mugVolume, 0, 0, coat.clear / coat.volume);
     coat.volume = coat.clear = 0;
@@ -3317,10 +3515,11 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
           // little beads shaken loose later do not play another accent.
           if (!still && !heard && (result.hit || result.wet)) {
             heard = true;
-            onSound(result.hit ? "ice" : "drip", 0.2);
+            onSound(result.hit && !drink.pearls ? "ice" : "drip", 0.2);
           }
           return result;
         },
+        advance: driftIce,
         pose: showDuh,
         flick,
         drain,
@@ -3431,6 +3630,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       emptySince = -1;
       filling = false;
       Object.assign(coffee, createCoffee(0.88));
+      serving = coffee.volume;
       tide = coffee.volume;
       steamUntil = clock + 10;
       absorption.value.set(...drink.absorb);
@@ -3440,7 +3640,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       tones.coffeeEdge.value.set(drink.edge);
       tones.meniscus.value.set(drink.rim);
       cremaMaterial.map.dispose();
-      cremaMaterial.map = bubbleTexture(THREE);
+      cremaMaterial.map = bubbleTexture(THREE, drink);
       if (drink.foam) milkPattern(cremaMaterial.map, id === "chai");
       mugShown.fill(NaN);
       spillShown.fill(NaN);
@@ -3451,6 +3651,7 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       // A new hour pours a new cup; what was spilled stays on the desk.
       currentMinute = next;
       coffee.volume = coffeeLevel(next);
+      serving = coffee.volume;
       tide = Math.max(coffee.volume, pouredTo(next));
       emptySince = -1;
       filling = false;
@@ -3466,17 +3667,14 @@ export function createDeskMug({ THREE, canvas, radius = 58, minute = 600, still 
       held = true;
       peekUntil = 0;
       target.x = heldShift();
-      target.lift = HELD.lift;
-      target.tip = HELD.tip;
+      Object.assign(target, carryPose(0));
       request();
     },
     // dx, dy: how far the hand has moved since it took the mug, in CSS pixels (dy down).
     drag(dx, dy) {
       if (!held) return;
       target.x = heldShift(dx);
-      target.lift = clamp(HELD.lift - dy * 0.9, 26, 150);
-      // Low in the hand it is carried upright; raised, it turns its base to the visitor.
-      target.tip = lerp(0.22, HELD.tip, smooth(48, 98, target.lift));
+      Object.assign(target, carryPose(dy));
       request();
     },
     release() {

@@ -228,6 +228,7 @@ _Ask:_ at every moment, does a first-time visitor know what is happening, what a
 
 **7. Things appear when they have a reason to.**
 On the homepage desk: "on hover, we don't jump to 3d that fast ... initially, we still just have coffee stain, and only when ppl click vynl disk to start palying we entering 3d, and see the coffee mug? that feel more natural than a weird coffee mug hanging there" (December 7).
+On the drink menu: "You should just randomize what drink I have there." On boba: "Why is there no boba dropping out?" (December 27). The little visitor is Duh, the same robot you can pick up on the page.
 _Ask:_ why is this thing on screen now? What did the visitor do to bring it?
 
 **8. Nothing changes abruptly.**

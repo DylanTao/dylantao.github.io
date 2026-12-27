@@ -136,12 +136,13 @@ function frozenBatch(THREE, scene) {
       uniform vec3 surface;
       varying vec3 N, P;
       varying mat3 basis;
-      varying float seed, wet, level, fall;
+      varying float seed, wet, level, fall, visibility;
       void main(){
         basis=mat3(modelMatrix)*mat3(instanceMatrix);
         float side=length(basis[0]);
         basis/=side;
         fall=belowLip;
+        visibility=1.-smoothstep(113.,170.,-instanceMatrix[3].y);
         seed=ice.x;
         wet=ice.y;
         // A shallow melt hollow on each face and small uneven shoulders.
@@ -159,7 +160,7 @@ function frozenBatch(THREE, scene) {
       uniform vec3 liquid;
       varying vec3 N, P;
       varying mat3 basis;
-      varying float seed, wet, level, fall;
+      varying float seed, wet, level, fall, visibility;
       void main(){
         vec3 eye=vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)*basis;
         vec3 ripple=sin(P.yzx*13.+P.zxy*6.+seed);
@@ -202,7 +203,7 @@ function frozenBatch(THREE, scene) {
         float shade=fall*(1.-clamp(.95*frost+shine,0.,1.));
         colour*=1.-shade*(.21+.37*tir+.15*abs(n.x));
         alpha+=shade*(1.-alpha)*.48;
-        gl_FragColor=vec4(colour,alpha);
+        gl_FragColor=vec4(colour,alpha*visibility);
       }`,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, CUBE_SIDES.length);
@@ -212,43 +213,127 @@ function frozenBatch(THREE, scene) {
   return mesh;
 }
 
+// Diameters in mug radii, released in reverse order. A pearl keeps the same
+// diameter from its first appearance in the tea to the last bounce.
+const pearls = [
+  [-0.04, 0.04, 0.163],
+  [0.11, 0.095, 0.145],
+  [0.255, 0.018, 0.159],
+  [-0.305, -0.13, 0.146],
+  [-0.17, -0.212, 0.159],
+  [-0.35, -0.293, 0.164],
+  [0.378, -0.235, 0.143],
+  [0.265, -0.36, 0.16],
+  [0.025, -0.433, 0.15],
+  [0.416, 0.238, 0.153],
+  [0.289, 0.349, 0.14],
+  [-0.032, 0.386, 0.152],
+];
+export const PEARL_SIDES = pearls.map((p) => p[2]);
+
+// A wet skin, a translucent centre and a little crescent of transmitted
+// light. The cut at the liquid surface is made by the drink's own depth.
+function pearlBatch(THREE, scene) {
+  const geometry = new THREE.SphereGeometry(0.5, 18, 12);
+  geometry.setAttribute("pearl", new THREE.InstancedBufferAttribute(new Float32Array(pearls.length * 3), 3));
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { liquid: { value: new THREE.Vector3() }, tapioca: { value: 0 } },
+    vertexShader: `
+      attribute vec3 pearl;
+      varying vec3 shell, bead;
+      void main(){
+        bead=pearl;
+        shell=normalMatrix*mat3(instanceMatrix)*normal;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 shell, bead;
+      uniform vec3 liquid;
+      uniform float tapioca;
+      void main(){
+        vec3 n=normalize(shell);
+        float edge=1.-max(0.,n.z);
+        float key=dot(n,vec3(-.46,.72,.52));
+        float caustic=smoothstep(.22,.8,-key)*(1.-smoothstep(.56,.96,edge));
+        float wet=bead.x;
+        vec3 agar=mix(liquid,vec3(1.,.96,.82),.36+.39*n.z);
+        agar*=.75+.23*key+.1*caustic;
+        vec3 tea=vec3(.132,.071,.072)+vec3(.088,.049,.032)*key+vec3(.16,.062,.024)*caustic;
+        vec3 base=mix(agar,tea,tapioca);
+        // The soft band at the water line takes its tint from the fruit.
+        float rim=pow(edge,2.);
+        base=mix(base,liquid*.70,wet*(.08+.43*rim));
+        float pane=1.-smoothstep(.115,.29,length((n.xy-vec2(-.31,.45))*vec2(.78,1.48)));
+        pane+=.47*(1.-smoothstep(.045,.17,length(n.xy-vec2(.01,.5))));
+        float shine=pane*.92+.34*rim+.51*caustic;
+        vec3 rgb=mix(base,vec3(1.,.97,.90),clamp(shine,0.,1.));
+        float alpha=mix(.62+.26*n.z,.98,tapioca);
+        gl_FragColor=vec4(rgb*(1.-.36*bead.y),max(alpha,pane)*bead.z);
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(geometry, material, pearls.length);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  scene.add(mesh);
+  return mesh;
+}
+
+function tintPearls(mesh, recipe) {
+  mesh.material.uniforms.liquid.value.fromArray(recipe.pool);
+  mesh.material.uniforms.tapioca.value = recipe === DRINKS.berry ? 1 : 0;
+}
+
 export function fallenIce(THREE, scene) {
-  const mesh = frozenBatch(THREE, scene);
-  const shade = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(1, 1),
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      vertexShader: `
-        varying vec2 point;
-        varying float strength;
-        attribute float contact;
-        void main(){
-          point=uv-.5;
-          strength=contact;
-          gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
-        }`,
-      fragmentShader: `
-        varying vec2 point;
-        varying float strength;
-        void main(){
-          vec2 p=abs(point)-.155;
-          float d=length(max(p,0.))+min(max(p.x,p.y),0.);
-          float contact=1.-smoothstep(.038,.175,d);
-          float edge=1.-smoothstep(.0,.073,abs(d-.07));
-          gl_FragColor=vec4(.105,.07,.045,strength*(contact*.23+edge*.14));
-        }`,
-    }),
-    CUBE_SIDES.length
-  );
-  shade.geometry.setAttribute("contact", new THREE.InstancedBufferAttribute(new Float32Array(CUBE_SIDES.length), 1));
-  shade.frustumCulled = false;
-  scene.add(shade);
+  let ice, boba;
   const marker = new THREE.Object3D();
+  let shade;
+  function shadows() {
+    const batch = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `
+          varying vec2 point;
+          varying float strength;
+          attribute float contact;
+          void main(){
+            point=uv-.5;
+            strength=contact;
+            gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+          }`,
+        fragmentShader: `
+          varying vec2 point;
+          varying float strength;
+          void main(){
+            vec2 p=abs(point)-.155;
+            float d=strength<0.?length(point)-.143:length(max(p,0.))+min(max(p.x,p.y),0.);
+            float contact=1.-smoothstep(.038,.175,d);
+            float edge=1.-smoothstep(.0,.073,abs(d-.07));
+            gl_FragColor=vec4(.105,.07,.045,abs(strength)*(contact*.23+edge*.14));
+          }`,
+      }),
+      pearls.length
+    );
+    batch.geometry.setAttribute("contact", new THREE.InstancedBufferAttribute(new Float32Array(pearls.length), 1));
+    batch.count = 0;
+    batch.frustumCulled = false;
+    scene.add(batch);
+    return batch;
+  }
   return (pieces, recipe, spill) => {
+    if (ice) ice.count = 0;
+    if (boba) boba.count = 0;
+    if (shade) shade.count = 0;
+    if (!pieces.length) return;
+    const round = !!recipe.pearls;
+    const mesh = round ? (boba ??= pearlBatch(THREE, scene)) : (ice ??= frozenBatch(THREE, scene));
+    shade ??= shadows();
     mesh.count = pieces.length;
-    mesh.material.uniforms.liquid.value.fromArray(recipe?.pool ?? DRINKS.iced.pool);
-    shade.count = 0;
+    if (round) tintPearls(mesh, recipe);
+    else mesh.material.uniforms.liquid.value.fromArray(recipe.pool);
     pieces.forEach((p, i) => {
       marker.position.set(p.x, p.y, p.z);
       marker.rotation.set(p.rx, p.ry, p.rz);
@@ -257,102 +342,113 @@ export function fallenIce(THREE, scene) {
       mesh.setMatrixAt(i, marker.matrix);
       const film = p.grounded && !p.falling ? (spill?.at(p.x, p.z) ?? 0) : 0;
       const drop = p.falling ? Math.max(0, 0.5 - p.y / p.size) : 0;
-      // A thin remnant on the lower face drains as the cube falls. The
-      // waterline is local to the moving piece after it leaves the desk.
+      const shadeBelow = THREE.MathUtils.smoothstep(drop, 0, 1);
       const wet = p.falling ? (p.wetting || 0) * Math.exp(-0.2 * drop) : Math.min(1, film / 0.8);
-      mesh.geometry.attributes.belowLip.setX(i, p.falling ? Math.min(1, 0.68 + 0.27 * drop) : 0);
-      mesh.geometry.attributes.ice.setXYZW(i, inclusionSeed(p.initial), wet, 1 - p.size / p.initial, p.falling ? 0.38 : (p.y - film) / p.size);
+      if (round) mesh.geometry.attributes.pearl.setXYZ(i, wet, shadeBelow, 1 - THREE.MathUtils.smoothstep(-p.y, 113, 170));
+      else {
+        mesh.geometry.attributes.belowLip.setX(i, shadeBelow);
+        mesh.geometry.attributes.ice.setXYZW(i, inclusionSeed(p.initial), wet, 1 - p.size / p.initial, p.falling ? 0.38 : (p.y - film) / p.size);
+      }
       if (!p.falling && p.y < p.size * 1.6) {
         marker.position.set(p.x + p.size * 0.07, 0.2, p.z + p.size * 0.04);
         marker.rotation.set(-Math.PI / 2, 0, p.ry);
         marker.scale.set(p.size * 2, p.size * 2, 1);
         marker.updateMatrix();
-        shade.geometry.attributes.contact.setX(shade.count, Math.min(1, 1.6 - p.y / p.size));
+        shade.geometry.attributes.contact.setX(shade.count, (round ? -1 : 1) * Math.min(1, 1.6 - p.y / p.size));
         shade.setMatrixAt(shade.count++, marker.matrix);
       }
     });
-    mesh.geometry.attributes.belowLip.needsUpdate = true;
-    mesh.geometry.attributes.ice.needsUpdate = shade.geometry.attributes.contact.needsUpdate = true;
+    if (round) mesh.geometry.attributes.pearl.needsUpdate = true;
+    else mesh.geometry.attributes.belowLip.needsUpdate = mesh.geometry.attributes.ice.needsUpdate = true;
+    shade.geometry.attributes.contact.needsUpdate = true;
     mesh.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
   };
 }
 
 export function drinkToppings(THREE, body, scene, R, rim) {
-  let straw, pearls, cubes;
+  let straw, boba, cubes;
   const marker = new THREE.Object3D();
-  function batch() {
-    const mesh = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1, 12, 8),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xfff7dc,
-        roughness: 0.18,
-        clearcoat: 0.75,
-        opacity: 0.84,
-        transparent: true,
-        depthWrite: false,
-      }),
-      11
-    );
-    mesh.frustumCulled = false;
-    scene.add(mesh);
-    return mesh;
+  // Same radial mode as the tea and foam. Keep each piece on its own
+  // patch of the moving surface, including across a change of direction.
+  function floatAt(x, z, sink, point, e1, e2, normal, wave) {
+    const edge = wave ? Math.max(0, 1 - (x * x + z * z) * wave.z) : 0;
+    const height = edge ? (wave.x * x + wave.y * z) * edge * edge : 0;
+    marker.position
+      .copy(point)
+      .addScaledVector(e1, x)
+      .addScaledVector(e2, z)
+      .addScaledVector(normal, height - sink);
   }
   function makeStraw() {
-    // An open tube with a rolled rim, resting against the back of the cup.
+    // An open, wide paper straw. The darker inside and narrow rolled lip
+    // keep its opening legible from the overhead view.
     const profile = [
-      [0.079, 0],
-      [0.079, 2.23],
-      [0.073, 2.24],
-      [0.056, 2.23],
-      [0.056, 0.04],
+      [0.098, 0],
+      [0.098, 2.3],
+      [0.099, 2.316],
+      [0.093, 2.325],
+      [0.083, 2.322],
+      [0.078, 2.31],
+      [0.078, 2.25],
+      [0.078, 0.04],
     ].map(([x, y]) => new THREE.Vector2(x * R, y * R));
-    const tube = new THREE.Mesh(
-      new THREE.LatheGeometry(profile, 18),
-      new THREE.MeshStandardMaterial({ color: 0x548e86, roughness: 0.35, side: THREE.DoubleSide })
-    );
-    tube.rotation.z = 0.255;
+    const shell = new THREE.LatheGeometry(profile, 24);
+    const shades = [0xe2b787, 0xffe1b7, 0xffefdc, 0xfff9ec, 0xe9cbaa, 0xa3775e, 0x603d30, 0x311f1c].map((c) => new THREE.Color(c));
+    const colours = [];
+    for (let i = 0; i < shell.attributes.position.count; i++) colours.push(...shades[i % profile.length].toArray());
+    shell.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+    const tube = new THREE.Mesh(shell, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, side: THREE.DoubleSide }));
+    tube.rotation.z = 0.26;
     tube.position.set(-0.11 * R, (rim - 1.5) * R, -0.26 * R);
     body.add(tube);
     return tube;
   }
-  return function place(recipe, level, axis, point, e1, e2, normal, released = 0) {
-    if (recipe.pearls) straw ??= makeStraw();
-    if (straw) straw.visible = !!recipe.pearls;
-    if (pearls) pearls.visible = false;
+  return function place(recipe, level, axis, point, e1, e2, normal, released = 0, wave) {
+    // A poured cup keeps its straw. The washed cup at night has none.
+    const hasStraw = !!recipe.pearls && (level > 0 || released > 0);
+    if (hasStraw) straw ??= makeStraw();
+    if (straw) straw.visible = hasStraw;
+    if (boba) boba.visible = false;
     if (cubes) cubes.visible = false;
-    if (!recipe.cold || level <= 0.01 || axis.y <= 0.6) return;
-    const pieces = recipe.pearls ? (pearls ??= batch()) : (cubes ??= frozenBatch(THREE, scene));
-    if (!recipe.pearls) {
-      pieces.count = CUBE_SIDES.length - released;
-      pieces.material.uniforms.liquid.value.fromArray(recipe.pool);
-      pieces.material.uniforms.surface.value.copy(normal);
+    if (!recipe.cold || level <= 0.01 || axis.y <= 0.06) return;
+    if (recipe.pearls) {
+      boba ??= pearlBatch(THREE, scene);
+      tintPearls(boba, recipe);
+      boba.count = Math.max(0, pearls.length - released);
+      boba.visible = boba.count > 0;
+      const taper = Math.min(1, level * 3, axis.y * 1.72);
+      for (let i = 0; i < boba.count; i++) {
+        const [x, z, diameter] = pearls[i];
+        const depth = 0.14 + 0.14 * Math.sin(3.6 * i);
+        floatAt(x * R * taper, z * R * taper, diameter * R * depth, point, e1, e2, normal, wave);
+        marker.scale.setScalar(diameter * R);
+        marker.updateMatrix();
+        boba.setMatrixAt(i, marker.matrix);
+        boba.geometry.attributes.pearl.setXYZ(i, 0.9, 0, 1);
+      }
+      boba.geometry.attributes.pearl.needsUpdate = boba.instanceMatrix.needsUpdate = true;
+      return;
     }
-    pieces.visible = pieces.count > 0;
-    // The surface follows the slosh normal. Keep the pieces within the
-    // shrinking, low side of the pool as the cup tips.
-    const size = R * (recipe.pearls ? 0.085 : 0.21) * Math.min(1, (level - 0.01) * 9, (axis.y - 0.6) * 4);
+    if (axis.y <= 0.6) return;
+    cubes ??= frozenBatch(THREE, scene);
+    cubes.count = CUBE_SIDES.length - released;
+    cubes.material.uniforms.liquid.value.fromArray(recipe.pool);
+    cubes.material.uniforms.surface.value.copy(normal);
+    cubes.visible = cubes.count > 0;
+    const size = R * 0.21 * Math.min(1, (level - 0.01) * 9, (axis.y - 0.6) * 4);
     const sink = size * 0.11;
     const width = (R * Math.min(0.57, level * 2.1) * (axis.y - 0.4)) / 0.6;
-    for (let i = 0; i < pieces.count; i++) {
+    for (let i = 0; i < cubes.count; i++) {
       const angle = i * 2.4 + 0.4,
-        radius = width * Math.sqrt((i + 0.45) / pieces.count);
-      marker.position
-        .copy(point)
-        .addScaledVector(e1, radius * Math.cos(angle))
-        .addScaledVector(e2, radius * Math.sin(angle))
-        .addScaledVector(normal, -sink);
-      marker.rotation.set(0.1 * i, angle, i * 0.78);
-      marker.scale.setScalar(size * (1 + 0.11 * Math.sin(i * 5)));
-      if (!recipe.pearls) {
-        marker.scale.setScalar(CUBE_SIDES[i] * R * Math.min(1, (axis.y - 0.6) * 4));
-        pieces.geometry.attributes.ice.setXYZW(i, inclusionSeed(CUBE_SIDES[i] * R), 1, 0, -sink / marker.scale.x);
-        marker.rotation.x = 0.2 + 0.09 * i;
-      }
+        radius = width * Math.sqrt((i + 0.45) / cubes.count);
+      floatAt(radius * Math.cos(angle), radius * Math.sin(angle), sink, point, e1, e2, normal, wave);
+      marker.rotation.set(0.2 + 0.09 * i, angle, i * 0.78);
+      marker.scale.setScalar(CUBE_SIDES[i] * R * Math.min(1, (axis.y - 0.6) * 4));
+      cubes.geometry.attributes.ice.setXYZW(i, inclusionSeed(CUBE_SIDES[i] * R), 1, 0, -sink / marker.scale.x);
       marker.updateMatrix();
-      pieces.setMatrixAt(i, marker.matrix);
+      cubes.setMatrixAt(i, marker.matrix);
     }
-    if (!recipe.pearls) pieces.geometry.attributes.ice.needsUpdate = true;
-    pieces.instanceMatrix.needsUpdate = true;
+    cubes.geometry.attributes.ice.needsUpdate = cubes.instanceMatrix.needsUpdate = true;
   };
 }
 
