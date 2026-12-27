@@ -71,7 +71,7 @@ import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
 import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-timing-20261225";
 import { createLightWell } from "./light-well.mjs";
 import { bindContactLighting, withoutContactLighting } from "./contact-occlusion.mjs";
-import { createCharacterPerformance } from "./character-performance.mjs";
+import { createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=wrist-20261227";
 import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
 import { createOnsenWater } from "./onsen-water.mjs?v=bath-return-20261227";
@@ -389,6 +389,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     barLabel,
     barSleeve,
     walkPlace = null,
+    walkWater = null,
     displayedVinylRecord = -1,
     pendingVinylRecord = null,
     vinylTransfer = null,
@@ -1872,7 +1873,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       characterPerformance = createCharacterPerformance(actor, entry.id);
       world.add(actor);
       mixer = new THREE.AnimationMixer(actor);
-      actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+      actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(fitTyping(clip))]));
       currentAction = null;
       selectedProp = null;
       avatarId = entry.id;
@@ -2457,7 +2458,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     routine = next;
     clockLabel.textContent = `${routine.live ? "" : "Preview · "}${formatMinute(routine.minute)} · La Jolla`;
     ui.querySelector("[data-world-now]").setAttribute("aria-pressed", String(explore.following && followClock && routine.live));
-    if (container.dataset.sceneState === "ready") status.textContent = routineStatus();
+    if (container.dataset.sceneState === "ready" && (labEnabled || (explore.following && followClock))) {
+      const caption = routineStatus();
+      if (status.textContent !== caption) status.textContent = caption;
+    }
     syncVisitorNavigation();
     container.dataset.activity = routine.id;
     container.dataset.clockMode = routine.live ? "now" : "preview";
@@ -3318,7 +3322,23 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return null;
   }
 
-  function syncVisitorNavigation() {
+  function walkingPlace(pose) {
+    if (!pose?.active) return null;
+    // The clifftop and patio both belong to "outside". Keep the entrance
+    // named while crossing the approach from the gate to the first tread.
+    const entry = config.entrance,
+      gate = config.walk?.places?.entrance?.position;
+    if (entry?.straightDescent && gate && entry.portal) {
+      const [x, y, z] = pose.position,
+        [px, py, pz] = entry.portal;
+      if (Math.abs(x - px) <= entry.stairWidth / 2 && Math.abs(y - py) < 0.5 && z >= pz && z <= gate[2] + 0.5) return "entrance";
+    }
+    return pose.arrivalHall ? "arrival-hall" : namedWalkingPlace(pose.position);
+  }
+
+  function syncVisitorNavigation(pose = walkMode?.pose(), place = walkingPlace(pose)) {
+    walkPlace = place;
+    walkWater = pose?.active ? pose.waterStatus : null;
     syncThermalControls();
     const viewedDestination = walkPlace || freeLook?.destination || currentRoom;
     const atGym = viewedDestination === "gym";
@@ -3347,11 +3367,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           : config?.walk?.places?.[viewedDestination]?.label ||
             config?.rooms.find((r) => r.id === currentRoom)?.label ||
             (currentRoom === "overview" ? "Whole home" : "Patio & coast");
-      status.textContent = walkMode?.active
-        ? `Walking · ${label}`
+      const caption = walkMode?.active
+        ? walkWater || `Walking · ${label}`
         : !freeLook?.destination && currentRoom === "gym" && routine?.sequence === "cardio"
           ? routine.label
           : label;
+      if (status.textContent !== caption) status.textContent = caption;
     }
   }
 
@@ -5015,11 +5036,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     }
     syncCliffLiftControl();
     const walkPose = walking ? walkMode.pose() : null;
-    const place = walkPose?.active ? (walkPose.arrivalHall ? "arrival-hall" : namedWalkingPlace(walkPose.position)) : null;
-    if (walkPlace !== place) {
-      walkPlace = place;
-      syncVisitorNavigation();
-    }
+    const place = walkingPlace(walkPose);
+    if (walkPlace !== place || walkWater !== (walkPose?.waterStatus ?? null)) syncVisitorNavigation(walkPose, place);
     if (walking && walkPose) {
       // Native eyes sit slightly forward of the neck-root. Keep the optical origin within
       // the existing capsule; frame() resets it each draw so this offset cannot accumulate.

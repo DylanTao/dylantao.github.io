@@ -13,6 +13,7 @@ import {
   roomAt,
   spawnPlan,
   unitDisc,
+  waterStatus,
   walkDirection,
   walkQuaternion,
   walkSpeed,
@@ -20,6 +21,17 @@ import {
 } from "../assets/js/home-scene/walk-controls.mjs";
 import { createGamepads, radialDeadzone, readGamepad } from "../assets/js/home-scene/gamepad.mjs";
 import { stickVector } from "../assets/js/home-scene/virtual-joysticks.mjs";
+
+test("the public movement caption follows the water rather than announcing a walk under the Pacific", () => {
+  const shore = { wet: true, grounded: true, x: -6, z: -22 };
+  const afloat = { ...shore, grounded: false };
+  assert.equal(waterStatus(shore), "Wading · Pacific");
+  assert.equal(waterStatus(afloat), "Swimming · Pacific");
+  assert.equal(waterStatus(afloat, { mode: "dive", depth: 0.58 }), "Diving · Pacific");
+  assert.equal(waterStatus(shore, { mode: "surface" }), "Surfacing · Pacific");
+  assert.equal(waterStatus({ ...afloat, z: -3 }), "Swimming");
+  assert.equal(waterStatus({ ...shore, wet: false }), null);
+});
 
 test("the recessed two-storey library stays indoors beyond the old facade", () => {
   const config = {

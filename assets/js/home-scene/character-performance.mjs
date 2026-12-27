@@ -1,5 +1,33 @@
 import * as THREE from "../three.module.min.js";
 
+// The typing keys put nearly a half-turn at the wrist. Linear skinning
+// then collapses the ring of vertices shared by hand and forearm. Share
+// a quarter-turn with the forearm instead. The palm sits on its local Y
+// axis, so the inverse on the hand preserves finger poses between keys
+// too. Only the mixer's copy of these four tracks changes.
+export function fitTyping(clip) {
+  if (clip.name !== "typing") return clip;
+  const tracks = clip.tracks.slice();
+  const q = new THREE.Quaternion();
+  for (const [side, sign] of [
+    ["L", 1],
+    ["R", -1],
+  ]) {
+    const f = tracks.findIndex((t) => t.name === "Forearm" + side + ".quaternion");
+    const h = tracks.findIndex((t) => t.name === "Hand" + side + ".quaternion");
+    if (f < 0 || h < 0 || Math.abs(tracks[h].values[1]) < 0.85) return clip;
+    const roll = new THREE.Quaternion(0, sign * Math.SQRT1_2, 0, Math.SQRT1_2);
+    tracks[f] = tracks[f].clone();
+    tracks[h] = tracks[h].clone();
+    const forearm = tracks[f].values,
+      hand = tracks[h].values;
+    for (let i = 0; i < forearm.length; i += 4) q.fromArray(forearm, i).multiply(roll).toArray(forearm, i);
+    roll.invert();
+    for (let i = 0; i < hand.length; i += 4) q.fromArray(hand, i).premultiply(roll).toArray(hand, i);
+  }
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
+}
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (v) => {
   const t = clamp(v, 0, 1);

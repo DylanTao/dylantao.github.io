@@ -70,6 +70,13 @@ export function walkDirection(yaw, strafe, forward, divePitch = 0) {
   return [Math.sin(yaw) * forward - Math.cos(yaw) * strafe, Math.cos(yaw) * forward + Math.sin(yaw) * strafe];
 }
 
+export function waterStatus({ wet, grounded, x, z }, swim) {
+  if (swim) return swim.mode === "surface" ? "Surfacing · Pacific" : "Diving · Pacific";
+  if (!wet) return null;
+  if (!insideDiveArea(x, z)) return grounded ? "Wading" : "Swimming";
+  return grounded ? "Wading · Pacific" : "Swimming · Pacific";
+}
+
 // Input in the unit disc: diagonal keys are not faster than straight ones.
 export function unitDisc(x, y) {
   const length = Math.hypot(x, y);
@@ -828,18 +835,21 @@ export function createWalkControls({
     distance = 0;
     blockedFrames = 0;
     moved = false;
-    onEnter();
-    startPosition.copy(camera.position);
-    startQuaternion.copy(camera.quaternion);
-    transition = isReduced() ? null : { t: 0, fromFov: camera.fov };
+    // Restore the swimmer before the public status line announces the
+    // return. A single frame of "Walking" is enough to queue a false cue.
     if (returning) {
       Object.assign(state, returning.motion);
       swim = returning.swim;
       tuck = returning.tuck;
       placed = true;
       provisional = false;
-      updateRoom(true);
-    } else if (!plan.strict) place(plan);
+    }
+    onEnter();
+    startPosition.copy(camera.position);
+    startQuaternion.copy(camera.quaternion);
+    transition = isReduced() ? null : { t: 0, fromFov: camera.fov };
+    if (returning) updateRoom(true);
+    else if (!plan.strict) place(plan);
     syncChrome();
     showHelp();
     canvas.focus({ preventScroll: true });
@@ -1481,6 +1491,7 @@ export function createWalkControls({
     pose: () => ({
       active,
       arrivalHall: active && arrivalHall,
+      waterStatus: waterStatus(state, swim),
       position: [state.x, state.foot, state.z],
       yaw: state.yaw,
       velocity: [state.vx, state.vz],

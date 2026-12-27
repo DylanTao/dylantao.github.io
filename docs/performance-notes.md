@@ -549,6 +549,12 @@ At `aab95f6bc` the [RTX run](evidence/pc-review-2026-12-13/README.md) found 9.8 
 
 At 2560 × 1440 the three exterior views ran at 8.8–9.6 fps. Disabling sea reflections saved about 26 ms in the paired outside sample. This measures removal of the effect. Only a matched test with the reflection visible can establish a usable saving.
 
+### December 27. Which details can a visitor see?
+
+[Ten comparisons against the house at `1e45416c6`](../artwork/concepts/coastal-home/2026-12-27-sightlines/README.md) put the first three tests in order. Keep the hands on the keyboard without collapsing the wrists. Keep the place and movement clear across a dive. Then check what the camera shows at the top of the stair. The first two use the existing animation tracks and the existing status line.
+
+The next graphics comparison should start at the desk, at the breakfast counter and at the gate in that order. Check the hand and the object it touches at 390 px before adding detail. Measure changes to the shirt and lamp against the same moving figure. At the gate retain the lines of the handrail and the cliff edge while testing distant detail. Use the [native comparison procedure](coastal-comparison.md). Discard a cheaper frame that loses the path or the action. The visual ranking concerns the 3D visit. The earlier six-page measurements and their limits still stand.
+
 ### Quality floor for the next comparisons
 
 This is a working standard derived from the site brief. The PC’s original wording stays on that machine.
