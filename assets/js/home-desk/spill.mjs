@@ -50,6 +50,7 @@ export const FILM = Object.freeze({
   creepTime: 20,
   // The extra hold where paper meets the desk.
   ridge: 1.4,
+  cardHeight: 0.35,
   // Paper: how much liquid it holds (as a film thickness), how fast it drinks, how far moisture wicks.
   paperHolds: 0.35,
   soak: 0.5,
@@ -156,9 +157,15 @@ export function createSpill({
   edges = { front: true },
   seed = 0x5eed,
   maxDrops = 14,
+  viscosity = 1,
   slips = [],
   walls = [],
 } = {}) {
+  // Relative to black coffee. Film resistance scales with viscosity,
+  // capillary diffusivity inversely. These are illustrative recipe ratios.
+  const mobility = FILM.drag_line / viscosity,
+    wick = FILM.wick / viscosity,
+    soak = FILM.soak / viscosity;
   const nx = Math.max(8, Math.round((right - left) / cell)),
     nz = Math.max(8, Math.round((front - back) / cell));
   const cx = (right - left) / nx,
@@ -174,9 +181,7 @@ export function createSpill({
     solid = new Uint8Array(N),
     damp = new Float32Array(N),
     stain = new Float32Array(N),
-    ring = new Float32Array(N),
-    fibreX = new Float32Array(N),
-    fibreZ = new Float32Array(N);
+    ring = new Float32Array(N);
   const random = seeded(seed);
   const patch = valueNoise(nx, nz, 7, random),
     grain = valueNoise(nx, nz, 2.2, random),
@@ -187,11 +192,6 @@ export function createSpill({
     // no edge of the pool lines up with the grid.
     warpX = valueNoise(nx, nz, 16, random),
     warpZ = valueNoise(nx, nz, 16, random);
-  for (let k = 0; k < N; k++) {
-    // Paper fibres run mostly one way; the wicking is quicker along them and patchy across.
-    fibreX[k] = 0.35 + 1.5 * grain[k] * grain[k];
-    fibreZ[k] = 0.25 + 1.1 * grain[(k * 7919) % N];
-  }
   // Where the liquid can run over the lip: a few low points along the desk's front, fixed by the seed
   // (each bead hangs from one), and the beads hanging there.
   const lows = [0, 1, 2].map((n) => -25 + n * 48 + (random() - 0.5) * 18);
@@ -248,73 +248,120 @@ export function createSpill({
   const centreX = (i) => left + (i + 0.5) * cx,
     centreZ = (j) => back + (j + 0.5) * cz;
 
+  const corner = 6,
+    readyLeft = new Int32Array(nz),
+    readyRight = new Int32Array(nz);
+  let obstacles, openLip;
+
+  // The paper mask covers the whole desk, even before the first pour.
+  // A line through a turned rectangle is a single interval. Test its two ends
+  // with the same cell centres as insideSlip, then fill the row between them.
+  function layPaper(slip) {
+    const covers = slipTest(slip),
+      angle = slip.angle || 0,
+      middle = slip.z + slip.d / 2,
+      extent = (Math.abs(slip.d * Math.cos(angle)) + Math.abs(slip.w * Math.sin(angle))) / 2;
+    for (let j = 0; j < nz; j++) {
+      const z = centreZ(j);
+      if (Math.abs(z - middle) > extent + cz) continue;
+      let start = 0,
+        end = nx - 1;
+      while (start < nx && !covers(centreX(start), z)) start++;
+      if (start === nx) continue;
+      while (end > start && !covers(centreX(end), z)) end--;
+      paper.fill(1, j * nx + start, j * nx + end + 1);
+    }
+  }
+
+  // Only cells the stream can reach need collision and pinning. Every resistance
+  // is positive, so a zero means this cell has yet to see the current desk.
+  function blocked(k) {
+    if (pin[k]) return solid[k];
+    const i = k % nx,
+      j = Math.floor(k / nx),
+      x = centreX(i),
+      z = centreZ(j);
+    // Distance to the nearest thing that stops the liquid; inside one, or at the very edge of the
+    // picture, nothing goes at all.
+    const reach = 9 + 24 * patch[k];
+    let near = Infinity;
+    for (const w of obstacles) {
+      const qx0 = Math.max(w.left - x, x - w.right, 0),
+        qz0 = Math.max(w.back - z, z - w.front, 0);
+      // Neither collision nor pinning can reach this far from the rounded corner.
+      if (qx0 > reach + corner || qz0 > reach + corner) continue;
+      const d = Math.hypot(qx0, qz0) - corner;
+      near = Math.min(near, d);
+    }
+    // The sides of the grid hold the liquid in (it runs off only over the front lip).
+    const border = Math.min(x - left, right - x, z - back, openLip ? Infinity : front - z);
+    solid[k] = near <= 0 || border < 2 * Math.max(cx, cz) ? 1 : 0;
+    const sideReach = 14 + 44 * lobe[k] * lobe[k] + 14 * patch[k],
+      toSide = border - 2 * Math.max(cx, cz);
+    let boost = near < reach ? FILM.keepOff * (1 - near / reach) ** 2 : 0,
+      notch = 1;
+    // The lip: the liquid stops short of it except at its low points, where it runs over easily.
+    if (openLip) {
+      const toLip = front - z,
+        lipReach = 8 + 20 * patch[(k * 7919) % N];
+      if (toLip < lipReach) {
+        let low = 0;
+        for (const g of lows) low = Math.max(low, Math.exp(-(((x - g) / 6) ** 2)));
+        boost = Math.max(boost, 2.5 * FILM.keepOff * (1 - toLip / lipReach) ** 2 * (1 - low));
+        notch = 1 - 0.7 * low * (1 - toLip / lipReach);
+      }
+    }
+    // The edge of the picture holds the liquid well short of it.
+    if (toSide < sideReach) boost = Math.max(boost, 1.6 * FILM.keepOff * (1 - toSide / sideReach) ** 2);
+    pin[k] = (paper[k] ? FILM.pinPaper : FILM.pin) * (0.2 + 0.5 * patch[k] * patch[k] + 1.5 * lobe[k] * lobe[k] + 0.12 * grain[k]) * notch + boost;
+    // Keep both Float32 roundings at a paper boundary.
+    if (
+      i > 0 &&
+      i < nx - 1 &&
+      j > 0 &&
+      j < nz - 1 &&
+      (paper[k] !== paper[k - 1] || paper[k] !== paper[k + 1] || paper[k] !== paper[k - nx] || paper[k] !== paper[k + nx])
+    )
+      pin[k] += FILM.ridge;
+    return solid[k];
+  }
+
   function layout() {
-    // The turns, half widths and centres are fixed until the desk moves.
-    const covers = slips.map(slipTest);
-    for (let j = 0; j < nz; j++)
-      for (let i = 0; i < nx; i++) {
-        const k = j * nx + i,
-          x = centreX(i),
-          z = centreZ(j);
-        paper[k] = 0;
-        for (let n = 0; n < covers.length; n++) {
-          if (!covers[n](x, z)) continue;
-          paper[k] = 1;
-          break;
-        }
-        // Distance to the nearest thing that stops the liquid; inside one, or at the very edge of the
-        // picture, nothing goes at all.
-        const reach = 9 + 24 * patch[k];
-        let near = Infinity;
-        for (let n = 0; n < walls.length; n++) {
-          const w = walls[n];
-          const r = 6,
-            qx0 = Math.max(w.left + r - x, x - (w.right - r), 0),
-            qz0 = Math.max((w.back ?? -1e6) + r - z, z - (w.front - r), 0);
-          // Neither collision nor pinning can reach this far from the rounded corner.
-          if (qx0 > reach + r || qz0 > reach + r) continue;
-          const d = Math.hypot(qx0, qz0) - r;
-          near = Math.min(near, d);
-        }
-        // The sides of the grid hold the liquid in (it runs off only over the front lip).
-        const border = Math.min(x - left, right - x, z - back, edges.front ? Infinity : front - z);
-        solid[k] = near <= 0 || border < 2 * Math.max(cx, cz) ? 1 : 0;
-        const sideReach = 14 + 44 * lobe[k] * lobe[k] + 14 * patch[k],
-          toSide = border - 2 * Math.max(cx, cz);
-        let boost = near < reach ? FILM.keepOff * (1 - near / reach) ** 2 : 0,
-          notch = 1;
-        // The lip: the liquid stops short of it except at its low points, where it runs over easily.
-        if (edges.front) {
-          const toLip = front - z,
-            lipReach = 8 + 20 * patch[(k * 7919) % N];
-          if (toLip < lipReach) {
-            let low = 0;
-            for (const g of lows) low = Math.max(low, Math.exp(-(((x - g) / 6) ** 2)));
-            boost = Math.max(boost, 2.5 * FILM.keepOff * (1 - toLip / lipReach) ** 2 * (1 - low));
-            notch = 1 - 0.7 * low * (1 - toLip / lipReach);
-          }
-        }
-        // The edge of the picture holds the liquid well short of it.
-        if (toSide < sideReach) boost = Math.max(boost, 1.6 * FILM.keepOff * (1 - toSide / sideReach) ** 2);
-        pin[k] =
-          (paper[k] ? FILM.pinPaper : FILM.pin) * (0.2 + 0.5 * patch[k] * patch[k] + 1.5 * lobe[k] * lobe[k] + 0.12 * grain[k]) * notch + boost;
-      }
-    // Where paper meets the desk the surface changes, and the contact line catches on the change: the
-    // coffee hesitates there and runs along the slip's edge before it crosses.
-    for (let j = 1; j < nz - 1; j++)
-      for (let i = 1; i < nx - 1; i++) {
-        const k = j * nx + i;
-        if (paper[k] !== paper[k - 1] || paper[k] !== paper[k + 1] || paper[k] !== paper[k - nx] || paper[k] !== paper[k + nx]) pin[k] += FILM.ridge;
-      }
+    // Keep the geometry fixed until setDesk, including cells reached later.
+    openLip = edges.front;
+    obstacles = walls.map((w) => ({
+      left: w.left + corner,
+      right: w.right - corner,
+      back: (w.back ?? -1e6) + corner,
+      front: w.front - corner,
+    }));
+    readyRight.fill(-1);
+    pin.fill(0);
+    paper.fill(0);
+    for (const slip of slips) layPaper(slip);
+    // The lip belongs to the desk. A new position of a slip or the sleeve
+    // must not reset the age or volume of a bead already hanging there.
+    const previous = sites;
     sites = [];
-    if (edges.front)
+    if (openLip)
       for (const g of lows) {
         const i = Math.floor((g - left) / cx);
         if (i < 3 || i > nx - 4) continue;
         const cells = [];
-        for (let n = i - 2; n <= i + 2; n++) if (!solid[(nz - 1) * nx + n]) cells.push((nz - 1) * nx + n);
-        if (cells.length) sites.push({ x: g, cells, bead: 0, age: 0, since: 9, fed: 0, tate: 0.9 + 0.2 * patch[(nz - 1) * nx + i] });
+        for (let n = i - 2; n <= i + 2; n++) if (!blocked((nz - 1) * nx + n)) cells.push((nz - 1) * nx + n);
+        if (!cells.length) continue;
+        const old = previous.find((s) => s.x === g);
+        sites.push(old ? { ...old, cells } : { x: g, cells, bead: 0, age: 0, since: 9, fed: 0, tate: 0.9 + 0.2 * patch[(nz - 1) * nx + i] });
       }
+    // A newly covered outlet leaves its last bead in the film under the object.
+    for (const site of previous) {
+      if (!site.bead || sites.some((s) => s.x === site.x)) continue;
+      const k = site.cells[site.cells.length >> 1];
+      h[k] += site.bead / area;
+      deepest = Math.max(deepest, h[k]);
+      include(k % nx, nz - 1);
+      wake();
+    }
   }
   layout();
 
@@ -332,10 +379,8 @@ export function createSpill({
     const [i, j] = cellOf(x, z);
     if (i < 0 || j < 0 || i >= nx || j >= nz) return false;
     let k = j * nx + i;
-    if (solid[k]) {
-      // Against the turntable: it runs down its front instead.
-      while (k + nx < N && solid[k]) k += nx;
-    }
+    // Against the turntable the coffee runs down its front instead.
+    while (k + nx < N && blocked(k)) k += nx;
     totals.poured += volume;
     const speed = Math.hypot(vx, vz);
     let rest = volume;
@@ -350,7 +395,7 @@ export function createSpill({
           sx = x + (ux * Math.cos(spread) - uz * Math.sin(spread)) * ahead,
           sz = z + (uz * Math.cos(spread) + ux * Math.sin(spread)) * ahead;
         const [si, sj] = cellOf(sx, sz);
-        if (si < 0 || sj < 0 || si >= nx || sj >= nz || solid[sj * nx + si]) continue;
+        if (si < 0 || sj < 0 || si >= nx || sj >= nz || blocked(sj * nx + si)) continue;
         h[sj * nx + si] += share / area;
         if (h[sj * nx + si] > deepest) deepest = h[sj * nx + si];
         include(si, sj, 2);
@@ -364,9 +409,10 @@ export function createSpill({
     for (let b = -2; b <= 2; b++)
       for (let a = -2; a <= 2; a++) {
         const c = (lj + b) * nx + li + a;
-        if (li + a < 0 || li + a >= nx || lj + b < 0 || lj + b >= nz || solid[c]) continue;
+        if (li + a < 0 || li + a >= nx || lj + b < 0 || lj + b >= nz || blocked(c)) continue;
         weights += Math.exp(-(a * a + b * b) / 2.2);
       }
+    // The weight pass prepared solid for this exact footprint.
     for (let b = -2; b <= 2; b++)
       for (let a = -2; a <= 2; a++) {
         const c = (lj + b) * nx + li + a;
@@ -388,7 +434,7 @@ export function createSpill({
   // How freely liquid standing `height` tall advances onto a dry cell that pins at `threshold`: not at
   // all below it, and slowly just above it (the contact line drags), so the edge moves fastest where
   // it is held least and advances in lobes rather than as one straight front.
-  const advance = (height, threshold) => (height <= threshold ? 0 : Math.min(1, ((height - threshold) / threshold) * FILM.drag_line));
+  const advance = (height, threshold) => (height <= threshold ? 0 : Math.min(1, ((height - threshold) / threshold) * mobility));
   // After the fast spread the contact line still creeps: for about FILM.creepTime seconds after the
   // last coffee landed, standing liquid seeps a little onto the dry cell beside it whatever holds it
   // there, more where it is deeper, ever more slowly. Once a cell is wet the pool's own weight decides
@@ -399,21 +445,41 @@ export function createSpill({
   // at the lobes that hold least, and nowhere after FILM.creepTime.
   const creeps = (k) =>
     seeping > 0 && creepClock > 0.8 && !paper[k] && h[k] < FILM.recede && lobe[k] > 0.52 + 0.48 * (creepClock / FILM.creepTime) ** 0.5;
+
+  // Extend each prepared row once, including both neighbours of every wet cell.
+  // The flow solver then reads its ordinary typed arrays without checking the cache.
+  function prepareFlow(i0, i1, j0, j1) {
+    const first = Math.max(0, i0 - 1),
+      last = Math.min(nx - 1, i1 + 1);
+    for (let j = Math.max(0, j0 - 1); j <= Math.min(nz - 1, j1 + 1); j++) {
+      const row = j * nx;
+      if (readyRight[j] < 0) {
+        readyLeft[j] = first;
+        readyRight[j] = first - 1;
+      }
+      for (let i = first; i < readyLeft[j]; i++) blocked(row + i);
+      for (let i = readyRight[j] + 1; i <= last; i++) blocked(row + i);
+      if (first < readyLeft[j]) readyLeft[j] = first;
+      if (last > readyRight[j]) readyRight[j] = last;
+    }
+  }
+
   function flow(dt) {
     creepClock += dt;
-    const seep = (seeping = FILM.creep * Math.max(0, 1 - creepClock / FILM.creepTime) ** 2),
+    const seep = (seeping = (FILM.creep / viscosity) * Math.max(0, 1 - creepClock / FILM.creepTime) ** 2),
       // Only the rim of a pool that stands well up seeps.
       deep = 1.6;
     const G = FILM.gravity,
       wet = FILM.wet,
       drag = FILM.drag,
-      viscous = FILM.viscous,
+      viscous = FILM.viscous * viscosity,
       recede = FILM.recede,
       pinned = FILM.pin,
       pull = FILM.pull;
     let fastest = 0;
     const { i0, i1, j0, j1 } = box;
     if (i1 < 0) return 0;
+    prepareFlow(i0, i1, j0, j1);
     // Faces to the right of each cell.
     const fallX = FILM.slopeX * cx;
     for (let j = j0; j <= j1; j++) {
@@ -428,7 +494,9 @@ export function createSpill({
           continue;
         }
         const up = qx[a] > 0 || (qx[a] === 0 && ha > hb) ? ha : hb;
-        let q = qx[a] + dt * G * up * (ha - hb + fallX * (warpX[a] * 3 - 0.9));
+        // A card sits slightly above the varnish. Equal free-surface height
+        // means deeper liquid in a seam, even after it stops moving.
+        let q = qx[a] + dt * G * up * (ha - hb + FILM.cardHeight * (paper[a] - paper[b]) + fallX * (warpX[a] * 3 - 0.9));
         q /= 1 + dt * (drag + viscous / (up * up + 0.04));
         if (q > 0 && hb < wet) q = Math.max(q * advance(ha, pin[b]), ha > deep && creeps(b) ? seep * ha : 0);
         else if (q < 0 && ha < wet) q = Math.min(q * advance(hb, pin[a]), hb > deep && creeps(a) ? -seep * hb : 0);
@@ -450,7 +518,7 @@ export function createSpill({
           continue;
         }
         const up = qz[a] > 0 || (qz[a] === 0 && ha > hb) ? ha : hb;
-        let q = qz[a] + dt * G * up * (ha - hb + fall * (0.25 + 1.5 * warpZ[a]));
+        let q = qz[a] + dt * G * up * (ha - hb + FILM.cardHeight * (paper[a] - paper[b]) + fall * (0.25 + 1.5 * warpZ[a]));
         q /= 1 + dt * (drag + viscous / (up * up + 0.04));
         if (q > 0 && hb < wet) q = Math.max(q * advance(ha, pin[b]), ha > deep && creeps(b) ? seep * ha : 0);
         else if (q < 0 && ha < wet) q = Math.min(q * advance(hb, pin[a]), hb > deep && creeps(a) ? -seep * hb : 0);
@@ -557,7 +625,7 @@ export function createSpill({
     let anything = false,
       deskWet = false,
       deskRing = false;
-    const parts = Math.max(1, Math.ceil((dt * FILM.wick * 2.2) / Math.min(cx, cz) ** 2));
+    const parts = Math.max(1, Math.ceil((dt * wick * 2.2) / Math.min(cx, cz) ** 2));
     const step = dt / parts;
     const { i0, i1, j0, j1 } = box;
     if (i1 < 0) return false;
@@ -568,7 +636,7 @@ export function createSpill({
           if (paper[k] && h[k] > 0) {
             const room = FILM.paperHolds - damp[k];
             if (room > 0) {
-              const take = Math.min(h[k], FILM.soak * step * (room / FILM.paperHolds) * (0.5 + h[k]));
+              const take = Math.min(h[k], room, soak * step * (room / FILM.paperHolds) * (0.5 + h[k]));
               h[k] -= take;
               damp[k] += take;
               stain[k] += take * FILM.colour;
@@ -578,7 +646,7 @@ export function createSpill({
         }
       // Moisture runs along the fibres to drier paper, carrying colour with it, a little more of the
       // colour to the front where it dries (the feathered, darker edge of a stain).
-      const D = (FILM.wick * step) / (cx * cz);
+      const D = (wick * step) / (cx * cz);
       for (let j = j0; j <= j1; j++)
         for (let i = i0; i <= i1; i++) {
           const a = j * nx + i;
@@ -601,7 +669,10 @@ export function createSpill({
                       ? a - nx
                       : -1;
             if (b < 0 || !paper[b] || damp[b] >= damp[a]) continue;
-            const fibre = side === 0 ? fibreX[a] : side === 1 ? fibreZ[a] : side === 2 ? fibreX[b] : fibreZ[b];
+            // Only damp paper needs a fibre sample. Preserve the single-precision
+            // value that would have been stored in a grid for the entire desk.
+            const k = side < 2 ? a : b;
+            const fibre = side === 0 || side === 2 ? Math.fround(0.35 + 1.5 * grain[k] * grain[k]) : Math.fround(0.25 + 1.1 * grain[(k * 7919) % N]);
             const moved = Math.min(damp[a] * 0.2, D * fibre * (damp[a] - damp[b]));
             if (moved <= 0) continue;
             // Chromatography: the coffee's colour travels with the water but is held back by the fibres
@@ -722,7 +793,8 @@ export function createSpill({
     }
     since += dt;
     let released = [];
-    if (mode === "flowing") {
+    const wasFlowing = mode === "flowing";
+    if (wasFlowing) {
       // A Courant number of 0.62: the drag and the outflow limit keep the flow stable at it, and a
       // morning pour then takes about 1.7 flow steps a frame where 0.42 took 2.2.
       const limit = (0.62 * Math.min(cx, cz)) / Math.sqrt(FILM.gravity * Math.max(deepest, 0.5));
@@ -743,7 +815,7 @@ export function createSpill({
     }
     const busy = settle(dt);
     shrink();
-    if (mode === "drying") released = released.concat(drip(dt));
+    if (!wasFlowing) released = released.concat(drip(dt));
     if (!busy && mode === "drying") mode = "asleep";
     last = released.length;
     return released;

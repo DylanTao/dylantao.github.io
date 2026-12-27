@@ -874,9 +874,44 @@ test("home desk: a click on the record plays it, tips the column into a desk and
   expect(held.tip).toBeGreaterThan(1.8);
   expect(held.spilled).toBeGreaterThan(0.8);
   expect(held.volume).toBeLessThan(0.02);
+  expect(held.wetArea).toBeGreaterThan(0);
+  expect(held.soaked).toBeGreaterThan(0);
+  expect(held.onDesk + held.fallen + held.evaporated, JSON.stringify(held)).toBeCloseTo(held.spilled, 4);
+  // Changing the paper and inks should leave a paused spill exactly where it landed.
+  await page.evaluate(() => {
+    const previous = window.siteArt.look;
+    window.siteArt.set("field-guide", false);
+    window.siteArt.set(previous, false);
+  });
+  const reprinted = await desk();
+  expect(reprinted.wetArea).toBe(held.wetArea);
+  expect(reprinted.soaked).toBe(held.soaked);
   // The lifted mug follows its projected outline. Its old hit area stretched
   // back to the desk, intercepting the record controls above the handle.
   await expect.poll(() => mug.evaluate((el) => el.offsetHeight / el.offsetWidth)).toBeLessThan(1.15);
+  if (testInfo.project.use.isMobile) {
+    await expect
+      .poll(() =>
+        mug.evaluate((el) => {
+          const cup = el.getBoundingClientRect();
+          const boundary = el.closest(".home-page").getBoundingClientRect();
+          if (cup.right > boundary.right) return false;
+          const labels = document.querySelectorAll(".home-artifact-copy strong");
+          return (
+            labels.length === 2 &&
+            [...labels].every((label) => {
+              const range = document.createRange();
+              range.selectNodeContents(label);
+              return [...range.getClientRects()].every((r) => r.right <= cup.left || r.bottom <= cup.top || r.top >= cup.bottom);
+            })
+          );
+        })
+      )
+      .toBe(true);
+    const arrows = page.locator(".home-artifact-arrow");
+    await expect(arrows).toHaveCount(2);
+    expect(await arrows.evaluateAll((nodes) => nodes.map((el) => el.getClientRects().length))).toEqual([1, 1]);
+  }
   const nextRecord = page.locator("[data-home-record-next]");
   if (await nextRecord.isVisible()) {
     await expect
@@ -890,6 +925,15 @@ test("home desk: a click on the record plays it, tips the column into a desk and
       .toBe(true);
   }
   await capture(testInfo, "desk-mug-held", await stage.screenshot());
+  const order = page.getByRole("combobox", { name: "Choose a fresh drink" });
+  await order.selectOption("mango");
+  await expect(mug).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(async () => (await desk()).drink).toBe("Mango agar boba");
+  expect((await desk()).wetArea).toBe(0);
+  await capture(testInfo, "desk-mug-mango", await stage.screenshot());
+  await mug.focus();
+  await page.keyboard.press("Enter");
+  await expect(mug).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Enter");
   await expect(mug).toHaveAttribute("aria-pressed", "false");
   expect((await desk()).lift).toBeLessThan(1);
@@ -915,6 +959,121 @@ test("home desk: a click on the record plays it, tips the column into a desk and
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(portrait).toHaveAttribute("data-record-visual", "disc");
   }
+  expect(errors).toEqual([]);
+});
+
+test("home desk: remeasuring a lifted mug keeps one animation loop and pausing cancels it", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  await pressRecord(page);
+  await expect.poll(() => page.evaluate(() => window.homeDesk?.evidence().shown)).toBe(true);
+  const result = await page.evaluate(async () => {
+    const cup = await window.homeDesk.ensureMug();
+    cup.setStill(true, false);
+    cup.setMinute(450);
+    // Move the sleeve between measurements. The first lift must update the spill
+    // geometry through onChange, which can request a frame from inside a frame.
+    document.querySelector("[data-home-record-console]").style.translate = "8px 0";
+    const raf = window.requestAnimationFrame;
+    const frames = [];
+    let captured;
+    const wait = () => new Promise((resolve) => raf.call(window, resolve));
+    try {
+      // Capture only the callback requested by the cup. The record and the rest of
+      // the page continue to use real browser frames.
+      window.requestAnimationFrame = (fn) => {
+        captured ??= fn;
+        if (fn !== captured) return raf.call(window, fn);
+        return raf.call(window, (time) => {
+          frames.push(time);
+          fn(time);
+        });
+      };
+      cup.setStill(false);
+      cup.peek();
+      for (let i = 0; i < 10; i++) await wait();
+      const count = frames.length,
+        distinct = new Set(frames).size;
+      cup.setStill(true, false);
+      for (let i = 0; i < 4; i++) await wait();
+      return { count, distinct, paused: frames.length - count };
+    } finally {
+      window.requestAnimationFrame = raf;
+    }
+  });
+  expect(result).toEqual({ count: 10, distinct: 10, paused: 0 });
+  // A reduced-motion spill has its own short fade. Pause must stop that callback
+  // as well, including when the mug was lifted while the simulation was still.
+  const fade = await page.evaluate(async () => {
+    const cup = await window.homeDesk.ensureMug();
+    cup.putDown();
+    cup.setMinute(450);
+    cup.setStill(true, true);
+    const raf = window.requestAnimationFrame;
+    let first,
+      calls = 0;
+    try {
+      window.requestAnimationFrame = (fn) => {
+        first ??= fn;
+        return raf.call(window, (time) => {
+          if (fn === first) calls++;
+          fn(time);
+        });
+      };
+      cup.peek(0.2);
+      await new Promise((resolve) => raf.call(window, resolve));
+      const shown = calls;
+      window.siteMotion.setPaused(true);
+      for (let i = 0; i < 3; i++) await new Promise((resolve) => raf.call(window, resolve));
+      return { shown, paused: calls - shown };
+    } finally {
+      window.requestAnimationFrame = raf;
+    }
+  });
+  expect(fade).toEqual({ shown: 1, paused: 0 });
+  const mug = page.locator("[data-home-desk-mug]");
+  await expect(mug).toHaveAttribute("aria-pressed", "true");
+  // Once the sleeve has stopped moving, holding a paused mug should cost
+  // no layout reads. A drag still has to move its button to the new position.
+  const placement = await mug.evaluate(async (el) => {
+    const cup = await window.homeDesk.ensureMug();
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const until = performance.now() + 1500;
+    while (performance.now() < until) await frame();
+    const bounds = cup.screenBounds;
+    let reads = 0;
+    try {
+      cup.screenBounds = () => {
+        reads++;
+        return bounds();
+      };
+      for (let i = 0; i < 5; i++) await frame();
+      const idle = reads;
+      cup.grab();
+      cup.drag(-80, 0);
+      await frame();
+      const left = el.getBoundingClientRect().left;
+      cup.drag(120, 0);
+      await frame();
+      const rect = el.getBoundingClientRect();
+      cup.release();
+      cup.peek(0.2);
+      return { idle, distance: rect.left - left, clipped: rect.right > el.closest(".home-page").getBoundingClientRect().right };
+    } finally {
+      cup.screenBounds = bounds;
+    }
+  });
+  expect(placement.distance).toBeGreaterThan(12);
+  expect(placement).toMatchObject({ idle: 0, clipped: false });
+  await page.evaluate(async () => {
+    window.siteMotion.setPaused(false);
+    // Automation normally uses the still renderer, even with motion enabled.
+    (await window.homeDesk.ensureMug()).setStill(false);
+  });
+  await expect(mug).toHaveAttribute("aria-pressed", "false", { timeout: 8000 });
+  await expect.poll(() => page.evaluate(() => window.homeDesk.evidence().lift)).toBeLessThan(1);
+  await expect(page.locator("[data-home-artifact-stage]")).toHaveClass(/is-desk-open/);
   expect(errors).toEqual([]);
 });
 

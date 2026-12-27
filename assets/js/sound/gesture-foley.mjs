@@ -190,13 +190,32 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
         level = (r / (largest / 1000)) ** 1.15 * (0.3 + 0.7 * random()),
         start = Math.floor(random() * (wrap ? data.length : data.length * 0.3)),
         length = Math.ceil((7 / damping) * rate);
-      let phase = 0;
+      // The pitch rises linearly. Rotate the phase and its step by fixed
+      // increments, with the same decay and ten-sample attack as before.
+      const step = (2 * Math.PI * pitch) / rate,
+        shift = (step * rise) / rate,
+        rs = Math.sin(shift),
+        rc = Math.cos(shift),
+        decay = Math.exp(-damping / rate);
+      let at = start;
+      let ds = Math.sin(step),
+        dc = Math.cos(step),
+        s = 0,
+        c = 1,
+        gain = level;
       for (let i = 0; i < length; i++) {
-        const t = i / rate,
-          at = start + i;
-        if (!wrap && at >= data.length) break;
-        phase += (2 * Math.PI * pitch * (1 + rise * t)) / rate;
-        data[at % data.length] += level * Math.sin(phase) * Math.exp(-damping * t) * Math.min(1, i / 10);
+        if (at === data.length) {
+          if (!wrap) break;
+          at = 0;
+        }
+        const nextS = s * dc + c * ds,
+          nextDs = ds * rc + dc * rs;
+        c = c * dc - s * ds;
+        s = nextS;
+        dc = dc * rc - ds * rs;
+        ds = nextDs;
+        data[at++] += gain * s * Math.min(1, i / 10);
+        gain *= decay;
       }
     }
     let peak = 0;

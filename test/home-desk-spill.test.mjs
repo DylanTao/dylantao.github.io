@@ -2,7 +2,7 @@
 // so a cubic pixel is about a microlitre.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSpill, FILM } from "../assets/js/home-desk/spill.mjs";
+import { createSpill, FILM, insideSlip } from "../assets/js/home-desk/spill.mjs";
 import { coffeeLevel } from "../assets/js/home-desk/mug-physics.mjs";
 
 // A morning pour as the page makes it (see home-desk-mug.test.mjs): the stream lands front right of the mug.
@@ -134,4 +134,80 @@ test("the first drop sees the same paper and walls as a desk laid out after a re
   assert.deepEqual(first.measure(), resized.measure());
   first.setDesk({});
   assert.ok(!first.paper.some(Boolean));
+});
+
+test("the entire paper mask agrees with point tests before coffee reaches the slips", () => {
+  const s = createSpill({ left: -78, right: 86, back: -63, front: 52, cell: 2.65 });
+  const [dx, dz] = s.cell;
+  const wide = { x: -102, z: -34, w: 190, d: 28, angle: -0.012 };
+  const narrow = { x: -7, z: 2, w: 95, d: 4, angle: Math.PI / 2 };
+  const corner = { x: 50, z: 29, w: 48, d: 24, angle: -0.68 };
+  for (const slips of [[wide, narrow, corner], [corner, { ...narrow, angle: 1.3 }], []]) {
+    s.setDesk({ slips });
+    for (let j = 0; j < s.nz; j++)
+      for (let i = 0; i < s.nx; i++) {
+        const x = s.bounds.left + (i + 0.5) * dx,
+          z = s.bounds.back + (j + 0.5) * dz;
+        assert.equal(
+          Boolean(s.paper[j * s.nx + i]),
+          slips.some((slip) => insideSlip(slip, x, z))
+        );
+      }
+  }
+});
+
+test("a moved sleeve changes both new landings and the flow through previously prepared rows", () => {
+  const options = { left: -120, right: 120, back: -64, front: 64, cell: 2, edges: {}, seed: 44 };
+  const sleeve = { left: -15, right: 15, back: -28, front: 19 };
+  const desk = { walls: [sleeve], slips: [{ x: -30, z: 12, w: 55, d: 33, angle: 0.4 }] };
+  const moved = createSpill(options),
+    fixed = createSpill({ ...options, ...desk });
+  // Both side pools are far from the sleeve. Their shared bounds span the middle.
+  for (const s of [moved, fixed]) {
+    s.land(-87, -5, 650);
+    s.land(87, 5, 650);
+    s.step(1 / 60);
+  }
+  moved.setDesk(desk);
+  for (const s of [moved, fixed]) {
+    s.land(0, 0, 3200);
+    assert.equal(s.at(0, 0), 0);
+    assert.ok(s.at(0, 20) > 0);
+    for (let i = 0; i < 60; i++) s.step(1 / 60);
+  }
+  for (const field of ["h", "damp", "stain", "ring"]) assert.deepEqual(moved[field], fixed[field]);
+  moved.setDesk({});
+  moved.land(0, 0, 600);
+  assert.ok(moved.at(0, 0) > 0);
+});
+
+test("thicker drinks penetrate more slowly and no landing overfills a card", () => {
+  function pour(viscosity) {
+    const s = createSpill({ left: -100, right: 100, back: -100, front: 100, edges: {}, viscosity, slips: [{ x: -100, z: -100, w: 200, d: 200 }] });
+    s.land(0, 0, 30000);
+    for (let i = 0; i < 12; i++) s.step(1 / 60);
+    const initial = s.measure().soaked;
+    for (let i = 0; i < 20; i++) {
+      const { poured, liquid, damp, evaporated, fallen } = s.measure();
+      assert.ok(Math.abs(liquid + damp + evaporated + fallen - poured) < 0.1);
+      assert.ok(Math.max(...s.damp) <= FILM.paperHolds + 1e-6);
+      s.step(0.5);
+    }
+    return initial;
+  }
+  assert.ok(pour(1) > pour(2.1));
+});
+
+test("remeasuring the desk preserves the beads already hanging over its lip", () => {
+  const spill = createSpill({ left: -100, right: 100, back: -85, front: 67, seed: 460 });
+  spill.land(spill.lows[1], 54, 6400, 0, 50);
+  for (let i = 0; i < 12; i++) spill.step(1 / 60);
+  const before = spill.measure(),
+    beads = spill.beads;
+  assert.ok(beads.length > 0);
+  spill.setDesk({ walls: [{ left: -100, right: 10, front: -41 }] });
+  assert.deepEqual(spill.beads, beads);
+  assert.equal(spill.measure().liquid, before.liquid);
+  spill.setDesk({ walls: [{ left: -100, right: 100, front: 90, back: 53 }] });
+  assert.ok(Math.abs(spill.measure().liquid - before.liquid) < 0.001);
 });

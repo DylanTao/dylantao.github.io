@@ -674,7 +674,9 @@
     // Clear the clipped page edge with the handle and the random drift of the stain.
     // The ring's centre is half its width (21% of the stack) from this inset.
     right: max(-1rem, calc(85px - 21%));
-    bottom: -3.6rem;
+    // The spot is square. With a fixed negative inset its centre crosses
+    // the desk edge on small phones and the entire stream lands off-screen.
+    bottom: max(-3.6rem, calc(56px - min(6.7rem, 21vw - 8px)));
   }
 }
 
@@ -699,14 +701,23 @@
   }
 }
 
-// Reserve the end of the slip for the cup only while the desk is open.
+// Reserve both slip ends. The mug stands on the lower one and swings across
+// the upper one when the visitor turns it over.
 @media (max-width: 991.98px) {
-  .home-hero-media.has-desk.is-desk-open .home-artifact-card-2 {
+  .home-hero-media.has-desk.is-desk-open .home-artifact-card {
     grid-template-columns: 1.85rem minmax(0, 1fr);
-    padding-inline-end: clamp(126px, 30%, 158px);
+    padding-inline-end: clamp(146px, 30%, 158px);
 
     .home-artifact-mark {
       width: 1.85rem;
+    }
+
+    .home-artifact-copy strong {
+      white-space: normal;
+    }
+
+    .home-artifact-arrow {
+      white-space: nowrap;
     }
 
     .home-artifact-route {
@@ -717,10 +728,10 @@
   }
 }
 
-@media (max-width: 360px) {
-  .home-hero-media.has-desk.is-desk-open .home-artifact-card-2 {
+@media (max-width: 479.98px) {
+  .home-hero-media.has-desk.is-desk-open .home-artifact-card {
     grid-template-columns: minmax(0, 1fr);
-    padding-inline-end: 130px;
+    padding-inline-end: max(126px, 40%);
 
     :is(.home-artifact-mark, .home-artifact-route) {
       display: none;
@@ -794,4 +805,28 @@ html[data-motion="paused"] .home-hero-media.has-desk.is-desk-open :is([data-home
 
 html[data-motion="paused"] .home-record-player .home-profile-recordable :is(.home-record-scene, figure) {
   transition: opacity 160ms ease;
+}
+
+// The open player exchanges its greeting for a native drink menu.
+.home-desk-drink {
+  display: none;
+}
+
+.home-hero-media.is-desk-open.has-desk-mug:not(.is-desk-3d) {
+  .home-world-welcome {
+    display: none;
+  }
+
+  .home-desk-drink {
+    display: block;
+    width: min(11rem, 56%);
+    min-height: 2.75rem;
+    padding: 0 0.45rem;
+    border: 0;
+    border-radius: var(--md-lite-radius-lg);
+    background: var(--md-lite-surface-tonal);
+    color: var(--home-ink);
+    font: 500 var(--type-compact) var(--font-ui);
+    cursor: pointer;
+  }
 }

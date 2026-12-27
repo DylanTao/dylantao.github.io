@@ -14,6 +14,7 @@ import {
   wallRadius,
 } from "../assets/js/home-desk/mug-physics.mjs";
 import { FILM, createSpill } from "../assets/js/home-desk/spill.mjs";
+import { DRINKS } from "../assets/js/home-desk/drinks.mjs";
 import { mugElevation, SHAPE } from "../assets/js/home-desk/mug.mjs";
 
 test("the shark looks out over the desk and the handle fits through a full lift", () => {
@@ -273,4 +274,49 @@ test("the spill goes to sleep once dry and costs nothing after", () => {
   // Fresh coffee wakes it.
   spill.land(0, 60, 500, 0, 0);
   assert.equal(spill.mode, "flowing");
+});
+
+test("the rate over the lip agrees across frame rates, including the slow tail", () => {
+  function pour(hz, seconds, recipe) {
+    const cup = createCoffee(0.9);
+    for (let i = 0; i < Math.round(hz * seconds); i++) stepCoffee(cup, { axis: [1, 0, 0], dt: 1 / hz, viscosity: recipe.viscosity });
+    assert.ok(Math.abs(cup.volume + cup.spilled - 0.9) < 1e-9);
+    return cup.volume;
+  }
+  for (const drink of Object.values(DRINKS))
+    for (const t of [0.2, 0.6, 0.8, 1]) {
+      assert.ok(Math.abs(pour(30, t, drink) - pour(120, t, drink)) < 1e-6);
+      assert.ok(Math.abs(pour(60, t, drink) - pour(120, t, drink)) < 1e-6);
+    }
+  assert.ok(pour(60, 0.2, DRINKS.matcha) > pour(60, 0.2, DRINKS.americano));
+});
+test("coffee remains liquid through the gap between two damp cards", () => {
+  const spill = createSpill({
+    left: -165,
+    right: 155,
+    back: -157,
+    front: 115,
+    cell: 2.8,
+    seed: 460,
+    slips: [
+      { x: -127, z: -80, w: 255, d: 76, angle: -0.012 },
+      { x: -127, z: 4, w: 255, d: 76, angle: 0.009 },
+    ],
+  });
+  const c = createCoffee(coffeeLevel(460));
+  for (let i = 0; i < 400; i++) {
+    const { poured } = stepCoffee(c, { axis: [-0.15, -0.5, 0.85], dt: 1 / 120 });
+    if (!poured) break;
+    spill.land(0, 23, poured.volume * FILM.mug, -3, 21);
+    if (i % 2) spill.step(1 / 60);
+  }
+  spill.relax(2.4);
+  let depth = 0;
+  for (let x = -25; x <= 25; x += 2.8) {
+    assert.equal(spill.isPaper(x, 0), false);
+    assert.ok(spill.at(x, 0) > 0.25);
+    depth += spill.at(x, 0) - (spill.at(x, -9) + spill.at(x, 9)) / 2;
+  }
+  assert.ok(depth > 0);
+  assert.ok(spill.measure().stainedArea > 100);
 });

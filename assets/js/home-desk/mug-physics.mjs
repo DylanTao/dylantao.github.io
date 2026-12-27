@@ -156,7 +156,7 @@ export function createCoffee(fill = 0.5) {
 // Advances the coffee by dt. `accel` is the mug's horizontal acceleration (m/s^2, world x and z);
 // `axis` is the mug's up direction in the world (unit vector). Returns what left the mug this step:
 // { volume, direction: [x, z] } with the direction it pours toward, or null.
-export function stepCoffee(coffee, { accel = [0, 0], axis = [0, 1, 0], dt }, cup = CUP) {
+export function stepCoffee(coffee, { accel = [0, 0], axis = [0, 1, 0], dt, viscosity = 1 }, cup = CUP) {
   const step = clamp(dt, 0, 1 / 30);
   const omega = sloshFrequency(coffee.volume, cup),
     damping = 2 * 0.085 * omega;
@@ -177,8 +177,19 @@ export function stepCoffee(coffee, { accel = [0, 0], axis = [0, 1, 0], dt }, cup
   if (coffee.volume > holds + 1e-5) {
     // It runs out over the lip quickly but not at once, faster the more it overflows: a full mug
     // turned over takes most of a second to empty.
+    // Integrate the fast exponential drain up to the slower, constant tail,
+    // even when a frame crosses the join. At the lip inertia still dominates
+    // so viscosity has less influence than on the desk's thin film.
     const excess = coffee.volume - holds,
-      out = Math.min(excess, Math.max(excess * 4.6 * step, 0.28 * step));
+      elapsed = step / Math.pow(viscosity, 0.25),
+      join = 0.28 / 4.6,
+      fast = -excess * Math.expm1(-4.6 * elapsed),
+      out =
+        excess <= join
+          ? Math.min(excess, 0.28 * elapsed)
+          : excess - fast >= join
+            ? fast
+            : Math.min(excess, excess - join + 0.28 * (elapsed - Math.log(excess / join) / 4.6));
     coffee.volume -= out;
     coffee.spilled += out;
     const length = Math.hypot(slopeX, slopeZ) || 1;

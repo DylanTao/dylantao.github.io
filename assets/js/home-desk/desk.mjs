@@ -32,7 +32,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const isStill = () => reduced.matches || Boolean(window.siteMotion?.paused) || navigator.webdriver === true;
 // A visitor who asked for reduced motion sees a spill fade in where it comes to rest.
-const crossFade = () => reduced.matches && navigator.webdriver !== true;
+const crossFade = () => reduced.matches && !window.siteMotion?.paused && navigator.webdriver !== true;
 
 // The mug's arrival with the desk: it waits for the desk to start tipping and the sleeve to arrive,
 // then comes down from above its ring, turned a few degrees, and settles with a hair of overshoot
@@ -271,11 +271,12 @@ function start() {
   function track(time) {
     tracking = 0;
     place();
-    if (time < trackUntil || mugUp || arrival) tracking = requestAnimationFrame(track);
+    // A measurement inside place() may already have scheduled the next frame.
+    if (!tracking && (time < trackUntil || arrival)) tracking = requestAnimationFrame(track);
   }
 
   function follow(ms = 1300) {
-    trackUntil = Math.max(trackUntil, performance.now() + ms);
+    if (ms > 0) trackUntil = Math.max(trackUntil, performance.now() + ms);
     if (!tracking) tracking = requestAnimationFrame(track);
   }
 
@@ -337,13 +338,16 @@ function start() {
   function onMug(evidence) {
     lastEvidence = evidence;
     if (evidence.held || evidence.peeking) carried = true;
-    // A hover only raises the mug a few pixels; tracking follows it while it is really off the desk.
+    // Follow actual changes, including a single drag while paused. A stationary
+    // mug can stay in the air indefinitely without forcing layout on each frame.
     const up = evidence.held || evidence.peeking || evidence.lift > 9;
     if (up !== mugUp) {
       mugUp = up;
-      button.setAttribute("aria-pressed", String(evidence.held || evidence.peeking));
+      // Read the desk geometry before a pressed-state change invalidates styles.
       sync();
-    }
+    } else if (up) follow(0);
+    const pressed = String(evidence.held || evidence.peeking);
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
     const coffee = evidence.volume.toFixed(3),
       spilled = evidence.spilled.toFixed(3);
     if (stage.dataset.mugCoffee !== coffee) stage.dataset.mugCoffee = coffee;
@@ -355,9 +359,9 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?light=3", import.meta.url).href),
+        import(new URL("./mug.mjs?light=5", import.meta.url).href),
       ])
-        .then(([THREE, { createDeskMug }]) => {
+        .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();
           mug = createDeskMug({
             THREE,
@@ -373,6 +377,18 @@ function start() {
           });
           mug.resize(CANVAS.width, CANVAS.height, CANVAS.origin);
           measureDesk();
+          const order = document.createElement("select");
+          order.className = "home-desk-drink";
+          order.setAttribute("aria-label", "Choose a fresh drink");
+          for (const [id, drink] of Object.entries(DRINKS)) order.add(new Option(drink.label, id));
+          // Reselecting the first coffee after hours should still fill the cup.
+          order.prepend(new Option("Fresh drink…", "", true, true));
+          order.options[0].disabled = true;
+          order.addEventListener("change", () => {
+            mug.setDrink(order.value);
+            button.setAttribute("aria-label", "Lift the mug, " + DRINKS[order.value].label);
+          });
+          stage.querySelector(".home-world-welcome")?.after(order);
           stage.classList.add("has-desk-mug");
           // Ready while the desk is open: it arrives now (or crosses over from the drawing).
           arrive();
@@ -483,6 +499,9 @@ function start() {
     if ((stage.dataset.recordBeat || "rest") !== "rest" && !drawingOnly()) void ensureMug();
   }).observe(stage, { attributes: true, attributeFilter: ["data-record-beat"] });
   addEventListener("resize", sync);
+  // A hue or paper change need not resize the desk.
+  addEventListener("siteArtChange", measureDesk);
+  addEventListener("siteThemeChange", measureDesk);
   addEventListener("siteTimeChange", (event) => mug?.setMinute(event.detail?.preview ?? event.detail?.minute ?? clockMinute()));
   const restill = () => mug?.setStill(isStill(), crossFade());
   addEventListener("siteMotionChange", restill);

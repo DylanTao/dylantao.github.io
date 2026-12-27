@@ -1,0 +1,634 @@
+{
+  "summary": {
+    "direct": {
+      "coldMs": 11.1,
+      "fetchMs": 0,
+      "firstMs": 11.1,
+      "cache2000Ms": 0.1,
+      "setupMs": 0,
+      "warmMs": 7.4,
+      "peak": 0,
+      "different": 0
+    },
+    "js": {
+      "coldMs": 6.05,
+      "fetchMs": 0,
+      "firstMs": 6.05,
+      "cache2000Ms": 0.1,
+      "setupMs": 0,
+      "warmMs": 1.4,
+      "peak": 2.9802322387695312e-8,
+      "different": 265
+    },
+    "rust": {
+      "coldMs": 13.15,
+      "fetchMs": 0,
+      "firstMs": 12.5,
+      "cache2000Ms": 0.1,
+      "setupMs": 0.7,
+      "warmMs": 8.5,
+      "peak": 0,
+      "different": 0
+    },
+    "rotation": {
+      "coldMs": 5.25,
+      "fetchMs": 0,
+      "firstMs": 4.6,
+      "cache2000Ms": 0.1,
+      "setupMs": 0.7,
+      "warmMs": 1.4,
+      "peak": 2.9802322387695312e-8,
+      "different": 265
+    },
+    "delivered": {
+      "coldMs": 7.75,
+      "fetchMs": 2.6,
+      "firstMs": 4.45,
+      "cache2000Ms": 0.1,
+      "setupMs": 0.6,
+      "warmMs": 1.35,
+      "peak": 2.9802322387695312e-8,
+      "different": 265
+    }
+  },
+  "gzip": 11933,
+  "bytes": 28110,
+  "checks": [
+    {
+      "hz": 32000,
+      "kind": "pour",
+      "key": "js",
+      "n": 43840,
+      "peak": 1.4901161193847656e-8,
+      "rms": 7.176723654271084e-11,
+      "count": 9
+    },
+    {
+      "hz": 32000,
+      "kind": "pour",
+      "key": "rust",
+      "n": 43840,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "pour",
+      "key": "rotation",
+      "n": 43840,
+      "peak": 1.4901161193847656e-8,
+      "rms": 7.176723654271084e-11,
+      "count": 9
+    },
+    {
+      "hz": 32000,
+      "kind": "pour",
+      "key": "delivered",
+      "n": 43840,
+      "peak": 1.4901161193847656e-8,
+      "rms": 7.176723654271084e-11,
+      "count": 9
+    },
+    {
+      "hz": 32000,
+      "kind": "drip0",
+      "key": "js",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip0",
+      "key": "rust",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip0",
+      "key": "rotation",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip0",
+      "key": "delivered",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip1",
+      "key": "js",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip1",
+      "key": "rust",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip1",
+      "key": "rotation",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip1",
+      "key": "delivered",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip2",
+      "key": "js",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip2",
+      "key": "rust",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip2",
+      "key": "rotation",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 32000,
+      "kind": "drip2",
+      "key": "delivered",
+      "n": 5120,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "pour",
+      "key": "js",
+      "n": 60418,
+      "peak": 3.725290298461914e-9,
+      "rms": 1.8984456930079957e-11,
+      "count": 10
+    },
+    {
+      "hz": 44100,
+      "kind": "pour",
+      "key": "rust",
+      "n": 60418,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "pour",
+      "key": "rotation",
+      "n": 60418,
+      "peak": 3.725290298461914e-9,
+      "rms": 1.8984456930079957e-11,
+      "count": 10
+    },
+    {
+      "hz": 44100,
+      "kind": "pour",
+      "key": "delivered",
+      "n": 60418,
+      "peak": 3.725290298461914e-9,
+      "rms": 1.8984456930079957e-11,
+      "count": 10
+    },
+    {
+      "hz": 44100,
+      "kind": "drip0",
+      "key": "js",
+      "n": 7056,
+      "peak": 1.1641532182693481e-10,
+      "rms": 1.5877441200136117e-12,
+      "count": 3
+    },
+    {
+      "hz": 44100,
+      "kind": "drip0",
+      "key": "rust",
+      "n": 7056,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "drip0",
+      "key": "rotation",
+      "n": 7056,
+      "peak": 1.1641532182693481e-10,
+      "rms": 1.5877441200136117e-12,
+      "count": 3
+    },
+    {
+      "hz": 44100,
+      "kind": "drip0",
+      "key": "delivered",
+      "n": 7056,
+      "peak": 1.1641532182693481e-10,
+      "rms": 1.5877441200136117e-12,
+      "count": 3
+    },
+    {
+      "hz": 44100,
+      "kind": "drip1",
+      "key": "js",
+      "n": 7056,
+      "peak": 1.1641532182693481e-10,
+      "rms": 1.9903425870586697e-12,
+      "count": 3
+    },
+    {
+      "hz": 44100,
+      "kind": "drip1",
+      "key": "rust",
+      "n": 7056,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "drip1",
+      "key": "rotation",
+      "n": 7056,
+      "peak": 1.1641532182693481e-10,
+      "rms": 1.9903425870586697e-12,
+      "count": 3
+    },
+    {
+      "hz": 44100,
+      "kind": "drip1",
+      "key": "delivered",
+      "n": 7056,
+      "peak": 1.1641532182693481e-10,
+      "rms": 1.9903425870586697e-12,
+      "count": 3
+    },
+    {
+      "hz": 44100,
+      "kind": "drip2",
+      "key": "js",
+      "n": 7056,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "drip2",
+      "key": "rust",
+      "n": 7056,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "drip2",
+      "key": "rotation",
+      "n": 7056,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 44100,
+      "kind": "drip2",
+      "key": "delivered",
+      "n": 7056,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "pour",
+      "key": "js",
+      "n": 65760,
+      "peak": 1.4901161193847656e-8,
+      "rms": 6.640075826317843e-11,
+      "count": 27
+    },
+    {
+      "hz": 48000,
+      "kind": "pour",
+      "key": "rust",
+      "n": 65760,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "pour",
+      "key": "rotation",
+      "n": 65760,
+      "peak": 1.4901161193847656e-8,
+      "rms": 6.640075826317843e-11,
+      "count": 27
+    },
+    {
+      "hz": 48000,
+      "kind": "pour",
+      "key": "delivered",
+      "n": 65760,
+      "peak": 1.4901161193847656e-8,
+      "rms": 6.640075826317843e-11,
+      "count": 27
+    },
+    {
+      "hz": 48000,
+      "kind": "drip0",
+      "key": "js",
+      "n": 7680,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "drip0",
+      "key": "rust",
+      "n": 7680,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "drip0",
+      "key": "rotation",
+      "n": 7680,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "drip0",
+      "key": "delivered",
+      "n": 7680,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "drip1",
+      "key": "js",
+      "n": 7680,
+      "peak": 4.656612873077393e-10,
+      "rms": 5.357533691503028e-12,
+      "count": 3
+    },
+    {
+      "hz": 48000,
+      "kind": "drip1",
+      "key": "rust",
+      "n": 7680,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "drip1",
+      "key": "rotation",
+      "n": 7680,
+      "peak": 4.656612873077393e-10,
+      "rms": 5.357533691503028e-12,
+      "count": 3
+    },
+    {
+      "hz": 48000,
+      "kind": "drip1",
+      "key": "delivered",
+      "n": 7680,
+      "peak": 4.656612873077393e-10,
+      "rms": 5.357533691503028e-12,
+      "count": 3
+    },
+    {
+      "hz": 48000,
+      "kind": "drip2",
+      "key": "js",
+      "n": 7680,
+      "peak": 3.725290298461914e-9,
+      "rms": 4.2515351045838443e-11,
+      "count": 3
+    },
+    {
+      "hz": 48000,
+      "kind": "drip2",
+      "key": "rust",
+      "n": 7680,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 48000,
+      "kind": "drip2",
+      "key": "rotation",
+      "n": 7680,
+      "peak": 3.725290298461914e-9,
+      "rms": 4.2515351045838443e-11,
+      "count": 3
+    },
+    {
+      "hz": 48000,
+      "kind": "drip2",
+      "key": "delivered",
+      "n": 7680,
+      "peak": 3.725290298461914e-9,
+      "rms": 4.2515351045838443e-11,
+      "count": 3
+    },
+    {
+      "hz": 96000,
+      "kind": "pour",
+      "key": "js",
+      "n": 131520,
+      "peak": 2.9802322387695312e-8,
+      "rms": 1.455600405083381e-10,
+      "count": 190
+    },
+    {
+      "hz": 96000,
+      "kind": "pour",
+      "key": "rust",
+      "n": 131520,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 96000,
+      "kind": "pour",
+      "key": "rotation",
+      "n": 131520,
+      "peak": 2.9802322387695312e-8,
+      "rms": 1.455600405083381e-10,
+      "count": 190
+    },
+    {
+      "hz": 96000,
+      "kind": "pour",
+      "key": "delivered",
+      "n": 131520,
+      "peak": 2.9802322387695312e-8,
+      "rms": 1.455600405083381e-10,
+      "count": 190
+    },
+    {
+      "hz": 96000,
+      "kind": "drip0",
+      "key": "js",
+      "n": 15360,
+      "peak": 1.862645149230957e-9,
+      "rms": 1.555032043838117e-11,
+      "count": 5
+    },
+    {
+      "hz": 96000,
+      "kind": "drip0",
+      "key": "rust",
+      "n": 15360,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 96000,
+      "kind": "drip0",
+      "key": "rotation",
+      "n": 15360,
+      "peak": 1.862645149230957e-9,
+      "rms": 1.555032043838117e-11,
+      "count": 5
+    },
+    {
+      "hz": 96000,
+      "kind": "drip0",
+      "key": "delivered",
+      "n": 15360,
+      "peak": 1.862645149230957e-9,
+      "rms": 1.555032043838117e-11,
+      "count": 5
+    },
+    {
+      "hz": 96000,
+      "kind": "drip1",
+      "key": "js",
+      "n": 15360,
+      "peak": 5.820766091346741e-10,
+      "rms": 5.503585959122904e-12,
+      "count": 6
+    },
+    {
+      "hz": 96000,
+      "kind": "drip1",
+      "key": "rust",
+      "n": 15360,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 96000,
+      "kind": "drip1",
+      "key": "rotation",
+      "n": 15360,
+      "peak": 5.820766091346741e-10,
+      "rms": 5.503585959122904e-12,
+      "count": 6
+    },
+    {
+      "hz": 96000,
+      "kind": "drip1",
+      "key": "delivered",
+      "n": 15360,
+      "peak": 5.820766091346741e-10,
+      "rms": 5.503585959122904e-12,
+      "count": 6
+    },
+    {
+      "hz": 96000,
+      "kind": "drip2",
+      "key": "js",
+      "n": 15360,
+      "peak": 9.313225746154785e-10,
+      "rms": 1.0873478922009467e-11,
+      "count": 6
+    },
+    {
+      "hz": 96000,
+      "kind": "drip2",
+      "key": "rust",
+      "n": 15360,
+      "peak": 0,
+      "rms": 0,
+      "count": 0
+    },
+    {
+      "hz": 96000,
+      "kind": "drip2",
+      "key": "rotation",
+      "n": 15360,
+      "peak": 9.313225746154785e-10,
+      "rms": 1.0873478922009467e-11,
+      "count": 6
+    },
+    {
+      "hz": 96000,
+      "kind": "drip2",
+      "key": "delivered",
+      "n": 15360,
+      "peak": 9.313225746154785e-10,
+      "rms": 1.0873478922009467e-11,
+      "count": 6
+    }
+  ]
+}

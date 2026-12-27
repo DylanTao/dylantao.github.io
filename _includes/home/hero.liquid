@@ -275,7 +275,7 @@
             {% endif %}
             <span class="home-artifact-copy">
               <span>{{ artifact.label }}</span>
-              <strong>{{ artifact.title }}</strong>
+              <strong>{{ artifact.title | replace: '->', '<span class="home-artifact-arrow">-></span>' }}</strong>
               {% if artifact.meta %}
                 <em>{{ artifact.meta }}</em>
               {% endif %}
