@@ -12,6 +12,29 @@ const base = process.env.COASTAL_MODELS_ROOT
   : new URL("../assets/models/home/", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("manifest.json", base), "utf8"));
 
+test("the listening room stools share an oiled hide without recolouring the old cordovan", async () => {
+  const { scene } = await loadNativeModel("detail-listening-bar.glb", base);
+  const meshes = scene.getObjectsByProperty("isMesh", true);
+  const owners = meshes.filter((o) => o.material.name === "bar oiled saddle hide");
+  assert.equal(owners.length, 2);
+  const { material } = owners[0];
+  for (const part of ["saddle_seats", "loggia_saddle_backs"]) {
+    const owner = owners.find((o) => o.name.startsWith(`core_speakeasy_${part}__`));
+    assert.ok(owner?.geometry.attributes.uv, part);
+    assert.equal(owner.material, material);
+    assert.ok(owner.geometry.attributes.color && owner.material.vertexColors);
+  }
+  const cordovan = meshes.find((o) => o.material.name === "listening room cordovan leather")?.material;
+  assert.ok(cordovan?.map && material.map && material.map !== cordovan.map);
+  const red = ({ map }) => {
+    const pixels = map.image.data;
+    let sum = 0;
+    for (let i = 0; i < pixels.length; i += 4) sum += pixels[i];
+    return (sum * 4) / pixels.length;
+  };
+  assert.ok(red(material) > 1.5 * red(cordovan), "a lighter hide against dark walnut");
+});
+
 test("the workout lawn maps its packed bentgrass swatch onto the delivered surface", async () => {
   const { scene } = await loadNativeModel(config.shell, base);
   const turf = scene.getObjectsByProperty("isMesh", true).find((mesh) => mesh.material.name === "coastal bentgrass turf");

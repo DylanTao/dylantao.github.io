@@ -11,7 +11,8 @@ export function createCrossing(root) {
     drops: { value: 0 },
     altitude: { value: 0 },
     day: { value: 0 },
-    slope: { value: new THREE.Vector2() },
+    horizon: { value: new THREE.Vector3() },
+    steep: { value: 0 },
     extent: { value: new THREE.Vector2(1, 1) },
     release: { value: 0 },
     sunRay: { value: new THREE.Vector3() },
@@ -24,15 +25,18 @@ export function createCrossing(root) {
     transparent: true,
     vertexShader: `
       varying vec2 point;
+      varying vec3 eyeRay;
       void main(){
         point=position.xy;
+        eyeRay=vec3((point+projectionMatrix[2].xy)/vec2(projectionMatrix[0].x,projectionMatrix[1].y),-1.);
         gl_Position=vec4(point,0.,1.);
       }`,
     fragmentShader: `
-      uniform float depth,clock,drops,altitude,day,release;
-      uniform vec2 slope,extent;
-      uniform vec3 sunRay,seaTint;
+      uniform float depth,clock,drops,altitude,day,release,steep;
+      uniform vec2 extent;
+      uniform vec3 sunRay,seaTint,horizon;
       varying vec2 point;
+      varying vec3 eyeRay;
 
       // Independent jitter, diameter and drainage per cell, fixed between exits.
       vec3 seeds(vec2 cell){
@@ -42,7 +46,7 @@ export function createCrossing(root) {
       }
 
       void main(){
-        float horizon=point.y+slope.y+point.x*slope.x;
+        float elevation=dot(horizon,vec3(point,1.));
         float sun=smoothstep(.03,.6,altitude);
         float light=.035+.965*day;
         vec3 sky=mix(vec3(.62,.43,.28),vec3(.26,.43,.64),sun)*light;
@@ -54,7 +58,9 @@ export function createCrossing(root) {
           float t=clock*.9;
           float x=point.x*extent.x;
           float wave=.040*sin(4.4*x+t)+.015*sin(10.3*x-2.2*t)+.005*sin(31.*x+3.*t);
-          rim=horizon-depth*1.55+wave;
+          // When looking straight through the surface, keep the real view.
+          // The displaced rim only sweeps across rays near the horizon.
+          rim=elevation-depth*1.55*(1.-steep)+wave;
           float pixel=max(fwidth(rim),.0005);
           float wet=1.-smoothstep(-pixel-.003,pixel+.003,rim);
           water*=mix(1.24,.72,smoothstep(.0,.75,-rim));
@@ -70,6 +76,24 @@ export function createCrossing(root) {
           film+=vec3(.64,.89,1.)*sheen*(.53+bend)*light;
           weight=max(1.-smoothstep(.0,.16,abs(depth)),depth>0.?1.-wet:wet);
           weight=max(weight,max(edge,sheen))*(1.-smoothstep(.78,1.,abs(depth)));
+          if(steep>0.){
+            // Inside the five-centimetre near plane the wave triangles clip.
+            // Bridge that gap with the sun through the same moving film, on
+            // both sides of the surface. Keep the glint fixed to the sky.
+            vec3 ray=normalize(eyeRay);
+            vec2 p=(ray*mat3(viewMatrix)).xz;
+            vec2 ripple=sin(mat2(19.,-8.,11.,16.)*p+vec2(t,-t)+sin(p.yx*13.+t));
+            ripple+=.43*sin(mat2(38.,26.,-11.,35.)*p+2.*ripple-t);
+            vec3 n=mat3(viewMatrix)*normalize(vec3(ripple.x*.055,1.,ripple.y*.055));
+            vec3 beam=mix(ray,reflect(ray,n),wet);
+            float facing=clamp(dot(beam,sunRay),0.,1.);
+            float lobe=pow(facing,14.);
+            float caustic=1.-smoothstep(.04,.36,abs(ripple.x+.75*ripple.y));
+            vec3 veil=mix(sky*(.85+.15*ray.y),water*(1.2+.26*caustic+.16*ripple.y),wet);
+            veil+=sun*vec3(1.,.93,.82)*(.18*lobe+.74*pow(lobe,10.));
+            film=mix(film,veil,steep);
+            weight=mix(weight,1.-smoothstep(.14,.58,abs(depth)),steep);
+          }
         }
 
         // Gravity slides each column at its own speed. The random offset along
@@ -101,7 +125,7 @@ export function createCrossing(root) {
               vec3 through=refract(incident,n,1./1.333);
               float glint=pow(max(0.,dot(bounce,sunRay)),36.)*sun;
               float fresnel=.025+.975*pow(max(0.,1.-n.z),3.);
-              vec3 view=mix(water,sky,smoothstep(-.18,.18,horizon+3.*through.y));
+              vec3 view=mix(water,sky,smoothstep(-.18,.18,elevation+3.*through.y));
               vec3 reflection=mix(water,sky,smoothstep(-.2,.2,bounce.y));
               vec3 bead=mix(view,reflection,fresnel)+vec3(1.,.96,.88)*glint*light*2.;
               float opacity=(.12+.29*fresnel+.56*glint)*smoothstep(0.,.13,rim)
@@ -158,7 +182,13 @@ export function createCrossing(root) {
       // The habitat updates its fog only underwater. Keep its last shallow
       // sample on emergence, and use the current daylight on approach.
       if ((!below && drops === 0) || !waterColor) uniforms.seaTint.value.setRGB(0.034, 0.114, 0.098).multiplyScalar(0.035 + 0.965 * day);
-      uniforms.slope.value.set(matrix[1] * camera.aspect, THREE.MathUtils.clamp(-matrix[9] * camera.projectionMatrix.elements[5], -0.86, 0.86));
+      // World vertical dotted with the perspective ray, scaled to the height
+      // of the view. No division by camera up, even when pointed straight down.
+      const p = camera.projectionMatrix.elements;
+      const across = (matrix[1] * p[5]) / p[0];
+      uniforms.horizon.value.set(across, matrix[5], across * p[8] + matrix[5] * p[9] - matrix[9] * p[5]);
+      const extent = Math.abs(across) + Math.abs(matrix[5]);
+      uniforms.steep.value = THREE.MathUtils.smoothstep(Math.abs(uniforms.horizon.value.z), extent * 0.68, extent + 0.08);
     },
     dispose() {
       mesh.removeFromParent();

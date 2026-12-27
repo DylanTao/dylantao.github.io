@@ -3781,6 +3781,53 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
   await sceneInputFrame(page, view, () => walkSwitch.click());
   await expect(walkSwitch).toHaveAttribute("aria-pressed", "true");
   await expect(canvas).toBeFocused();
+  if (testInfo.project.name === "desktop-1440") {
+    // Start on the actual bed in the shallows and lower the eye with C.
+    // Orbit may interrupt either half of the trip through the wave.
+    expect(await scene.evaluate((el) => el.setLabWalk({ position: [-6, null, -22], yaw: Math.PI, pitch: -1.4 }))).toBe(true);
+    await page.clock.runFor(600);
+    const dive = page.locator("[data-world-dive]");
+    await page.keyboard.down("w");
+    for (let i = 0; i < 12 && !(await dive.isVisible()); i++) await page.clock.runFor(500);
+    await page.keyboard.up("w");
+    await page.clock.runFor(400);
+    await expect(dive).toBeVisible();
+    await canvas.press("c");
+    await canvas.press("Equal");
+    await page.clock.runFor(2600);
+    const below = (await evidence(scene)).walk;
+    expect(below.swim.mode).toBe("dive");
+    expect(below.fov).toBeLessThan(state.walk.fov);
+    await page.keyboard.down("w");
+    await page.clock.runFor(1100);
+    const kicking = (await evidence(scene)).walk;
+    expect(kicking.velocity[1]).toBeLessThan(-0.15);
+    expect(kicking.position[2]).toBeGreaterThan(below.position[2] - 0.35);
+    await canvas.press("v");
+    await page.keyboard.up("w");
+    await page.clock.runFor(400);
+    expect((await evidence(scene)).walk.active).toBe(false);
+    await canvas.press("v");
+    await page.clock.runFor(1200);
+    const resumed = await evidence(scene);
+    expect(resumed.walk.swim).toEqual(kicking.swim);
+    expect(resumed.walk.fov).toEqual(kicking.fov);
+    expect(resumed.walk.position[2]).toBeCloseTo(kicking.position[2], 5);
+    expect(resumed.underwater.submerged).toBe(true);
+    await expect(dive).toContainText("Surface");
+    await capture(testInfo, "walk-resumed-dive", await page.screenshot());
+    await canvas.press("c");
+    await canvas.press("v");
+    await page.clock.runFor(400);
+    await canvas.press("v");
+    await expect(dive).toBeDisabled();
+    expect((await evidence(scene)).walk.swim.mode).toBe("surface");
+    await page.clock.runFor(2800);
+    const returned = await evidence(scene);
+    expect(returned.walk.swim).toBeNull();
+    expect(returned.underwater.submerged).toBe(false);
+    await expect(dive).toBeEnabled();
+  }
   await sceneInputFrame(page, view, () => canvas.press("Escape"));
   await expect(stage).not.toHaveClass(/is-world-immersive/);
   state = await evidence(scene);

@@ -28,6 +28,7 @@ IRON = "Loggia · seasoned cast iron"
 ASH = "Loggia · charcoal and ash"
 TEAK = "listening room oiled coastal teak"
 LIGHT = "Loggia · shielded straw light"
+SADDLE_HIDE = "bar oiled saddle hide"
 CX, CY = -9.58, 11.12
 
 
@@ -157,6 +158,26 @@ def refinish_record_wall():
             depth, angle = item.uv
             item.uv = (angle, depth)
         ob.data["radialVeneer"] = True
+
+
+def finish_saddles(scene):
+    """Give the stool pair of meshes their own hide. The LPs and sofa keep the old cordovan."""
+    parts = ("core_speakeasy_saddle_seats__", PREFIX + "saddle_backs__")
+    seats = []
+    for prefix in parts:
+        obj, = [o for o in scene.objects if o.name.startswith(prefix)]
+        if not obj.data.uv_layers.active or obj.data.materials[0].name not in (OXBLOOD, SADDLE_HIDE):
+            raise ValueError(f"Expected the upholstered stool with its fitted UVs: {obj.name}")
+        seats.append(obj)
+    # A small, seamless grain on the existing UVs. Preserve the node names
+    # used by the stool leg fit and the streaming manifest.
+    y, x = np.indices((64, 64)) * math.tau / 64
+    grain = 0.049 * np.cos(19 * x + np.sin(12 * y)) * np.sin(23 * y + np.sin(9 * x)) + 0.04 * np.cos(3 * x - y)
+    tone = np.array([202, 133, 83]) / 255
+    image_finish(SADDLE_HIDE, tone * 0.9, tone * 1.1, 0.5 + 5 * grain, 0.42)
+    for obj in seats:
+        obj.data.materials[0] = bpy.data.materials[SADDLE_HIDE]
+    return seats
 
 
 def saddle_backs(j):
@@ -531,6 +552,7 @@ def build():
             obj["terraceFireWorld"] = [FIRE[0], 0.214, -FIRE[1]]
         if part in ("ceiling_fan", "bench_welt", "bench_apron", "cove_lamp", "fire_coals"):
             obj["walk"] = "through"
+    finish_saddles(scene)
     scene["coastalListeningSewnLoggia"] = 1
     dress_loggia_floor()
     for obj in scene.objects:

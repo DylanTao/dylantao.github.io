@@ -63,7 +63,10 @@ export function keyAxes(keys) {
 
 // World motion for a local (strafe, forward) input facing `yaw`: forward is (sin yaw, cos yaw), the
 // same convention as the characters' facing, and the right hand is (-cos yaw, sin yaw).
-export function walkDirection(yaw, strafe, forward) {
+export function walkDirection(yaw, strafe, forward, divePitch = 0) {
+  // The rest of a forward stroke goes into depth. Keep sideways kicks level,
+  // and don't normalise the horizontal projection back to a full stroke.
+  if (divePitch) forward *= Math.cos(divePitch);
   return [Math.sin(yaw) * forward - Math.cos(yaw) * strafe, Math.cos(yaw) * forward + Math.sin(yaw) * strafe];
 }
 
@@ -685,6 +688,11 @@ export function createWalkControls({
 
   function showHelp() {
     win.clearTimeout(hintTimer);
+    if (swim) {
+      if (swim.mode === "surface") hint("Returning to the surface", 2200);
+      else showSwimHelp();
+      return;
+    }
     const touch = coarse?.matches || touchSeen;
     const text = pad.connected
       ? "Left stick to walk · right stick to look · A to jump · Y to orbit"
@@ -694,6 +702,10 @@ export function createWalkControls({
     hint(text, 0);
     // Gone after the first steps, or after a while without any.
     hintTimer = win.setTimeout(() => hint(null), 12000);
+  }
+  function showSwimHelp() {
+    const rise = pad.connected ? "A" : coarse?.matches || touchSeen ? "Surface" : "C or Space";
+    hint(`Move and look to swim · ${rise} to rise`, 4500);
   }
   function firstMove() {
     if (moved) return;
@@ -734,7 +746,7 @@ export function createWalkControls({
       if (!diveAvailable()) return false;
       swim = { mode: "dive", depth: DIVE.initialDepth };
       folding = true;
-      hint("Move and look to swim · Surface to rise", 4500);
+      showSwimHelp();
     }
     clearTapWalk();
     jumpQueued = false;
@@ -769,12 +781,11 @@ export function createWalkControls({
       currentView = view();
     // Orbit is a temporary change of viewpoint. Re-entering Walk resumes the last safe feet/heading;
     // a room teleport or a changed manifest starts at the main entrance again.
-    plan =
-      resume?.config === config && resume.room === currentView.room
-        ? resume.plan
-        : spawnPlan(config, currentView, { entrance: !destination || destination === "entrance", destination });
+    const returning = resume?.config === config && resume.room === currentView.room ? resume : null;
+    plan = returning?.plan ?? spawnPlan(config, currentView, { entrance: !destination || destination === "entrance", destination });
     if (!plan) return false;
-    if (plan.strict || (destination && destination !== "entrance")) {
+    // Only a new destination needs standing room. A saved pose can be mid-air or underwater.
+    if (!returning && (plan.strict || (destination && destination !== "entrance"))) {
       plan.strict = true;
       if (!builder?.ready) {
         beginPreparing();
@@ -789,7 +800,7 @@ export function createWalkControls({
     keys.clear();
     jumpQueued = false;
     pendingYaw = pendingPitch = 0;
-    fov = WALK.fov;
+    fov = returning?.fov ?? WALK.fov;
     distance = 0;
     blockedFrames = 0;
     moved = false;
@@ -797,8 +808,10 @@ export function createWalkControls({
     startPosition.copy(camera.position);
     startQuaternion.copy(camera.quaternion);
     transition = isReduced() ? null : { t: 0, fromFov: camera.fov };
-    if (resume?.motion && resume.config === config && resume.room === currentView.room) {
-      Object.assign(state, resume.motion);
+    if (returning) {
+      Object.assign(state, returning.motion);
+      swim = returning.swim;
+      tuck = returning.tuck;
       placed = true;
       provisional = false;
       updateRoom(true);
@@ -823,7 +836,11 @@ export function createWalkControls({
             config: getConfig(),
             room,
             plan: { candidates: [[state.x, state.z]], floor: state.foot, yaw: state.yaw, pitch: state.pitch },
-            motion: { ...state },
+            // Orbit releases the controls. Keep gravity and buoyancy, not held movement.
+            motion: { ...state, vx: 0, vz: 0 },
+            fov,
+            swim: swim && { ...swim },
+            tuck,
           }
         : null;
     lift?.detach();
@@ -966,7 +983,8 @@ export function createWalkControls({
     // A thumb pushed to the stick's rim runs; keys need Shift and controllers their run button.
     const thumbRun = !keyInput.strafe && !keyInput.forward && Math.hypot(...sticks.state.move) >= 0.95;
     const speed = swim ? magnitude * 1.45 : walkSpeed(magnitude, keyInput.run || pad.run || thumbRun, WALK) * (state.wet ? 0.55 : 1);
-    const [wx, wz] = magnitude > 0 ? walkDirection(state.yaw, strafe / magnitude, forward / magnitude) : [0, 0];
+    const [wx, wz] =
+      magnitude > 0 ? walkDirection(state.yaw, strafe / magnitude, forward / magnitude, swim?.mode === "dive" ? state.pitch : 0) : [0, 0];
     if (
       tapWalk &&
       (keys.size ||

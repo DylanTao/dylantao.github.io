@@ -5,6 +5,7 @@ import { seaCausticsGLSL, seaOpticsGLSL } from "../assets/js/home-scene/sea-opti
 import { WATER_IOR } from "../assets/js/home-scene/ocean-spectrum.mjs";
 import { createWalkField } from "../assets/js/home-scene/colliders.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
+import { WALK, walkDirection, unitDisc } from "../assets/js/home-scene/walk-controls.mjs";
 import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, insideDiveArea } from "../assets/js/home-scene/pacific-diving.mjs";
 import { settlingSpeed, continuousDiveBed, createPacificUnderwater, createCrossing } from "../assets/js/home-scene/pacific-underwater.mjs";
 
@@ -240,6 +241,22 @@ test("a waist-deep swimmer lowers their eye without passing through the bottom a
   assert.ok(tuck < 0.001);
 });
 
+test("a steep dive spends the stroke on depth without pulling a sideways kick off course", () => {
+  for (const yaw of [0, 1.4, Math.PI]) {
+    for (const pitch of [-WALK.pitchLimit, -0.6, 0, WALK.pitchLimit]) {
+      const right = walkDirection(yaw, 1, 0);
+      assert.deepEqual(walkDirection(yaw, 1, 0, pitch), right);
+      for (const [side, forward] of [[0, 1], [0, -0.25], unitDisc(1, 1)]) {
+        const [x, z] = walkDirection(yaw, side, forward, pitch);
+        const vertical = (2 - diveDepth(2, forward, pitch, 1)) / 1.18;
+        assert.ok(Math.abs(Math.hypot(x, z, vertical) - Math.hypot(side, forward)) < 1e-12);
+        assert.ok(Math.abs(x * right[0] + z * right[1] - side) < 1e-12);
+        assert.ok(Math.abs(x * Math.sin(yaw) + z * Math.cos(yaw) - forward * Math.cos(pitch)) < 1e-12);
+      }
+    }
+  }
+});
+
 test("the swimmer can reach eight metres, surface offshore and return to the walk field", () => {
   const collision = field(),
     capsule = { ...position };
@@ -256,6 +273,39 @@ test("the swimmer can reach eight metres, surface offshore and return to the wal
   assert.ok(diveHasSurfaced(water, capsule.foot));
   for (let i = 0; i < 1850; i++) stepFlight(capsule, collision, { dt, dz: 1.4 * dt, waterAt });
   assert.ok(capsule.z > -26 && capsule.wet);
+});
+
+test("the waterline follows actual camera rays, even when pitched beyond the visible horizon", () => {
+  const root = new THREE.Group();
+  const crossing = createCrossing(root),
+    ray = new THREE.Raycaster();
+  const horizon = root.children[0].material.uniforms.horizon.value;
+  for (const [fov, aspect] of [
+    [62, 1.6],
+    [90, 390 / 844],
+    [24, 1.2],
+  ]) {
+    const camera = new THREE.PerspectiveCamera(fov, aspect, 0.05, 500);
+    for (const pitch of [0, -0.46, 0.46, -1.32, 1.32, Math.PI / 2]) {
+      for (const roll of [0, 0.22]) {
+        camera.rotation.set(pitch, 1.26, roll, "YXZ");
+        if (roll) camera.setViewOffset(1000 * aspect, 1000, 30, 60, 800 * aspect, 800);
+        else camera.clearViewOffset();
+        camera.updateMatrixWorld();
+        crossing.update({ depth: 0, submerged: false }, 1, camera, 1, 0.7, "realistic");
+        for (const x of [-1, 0, 1]) {
+          for (const y of [-1, -0.3, 0, 0.6, 1]) {
+            ray.setFromCamera({ x, y }, camera);
+            const elevation = horizon.dot(new THREE.Vector3(x, y, 1));
+            if (Math.abs(ray.ray.direction.y) < 1e-9) assert.ok(Math.abs(elevation) < 1e-9);
+            else assert.equal(Math.sign(elevation), Math.sign(ray.ray.direction.y));
+            if (!pitch && !roll) assert.equal(elevation, y);
+          }
+        }
+      }
+    }
+  }
+  crossing.dispose();
 });
 
 test("one waterline pass follows the crossing, clears on exit and stays out of other looks", () => {

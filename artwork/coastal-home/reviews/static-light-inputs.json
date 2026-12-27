@@ -1,5 +1,5 @@
 {
-  "signature": "afea1e08d5e99c51447b69ec2d323a8882e2ca4c09c1031e0ca7c10ef8a94466",
+  "signature": "995739832a6b13dd4a3cfc79c5f1966111d5dce8fc070e65a711c89c3f4eb225",
   "inputs": {
     "version": 1,
     "manifestSha256": "dc5ce165e655bc787014315857da96b48114d22dc93a2b1ae1584ea5cdd57771",
@@ -73,7 +73,7 @@
       "assets/models/home/detail-entry-art.glb": "c6349edcffe634f45df65d3e5b8cf97d8cae7ae262a387bcdf731fda60c9f663",
       "assets/models/home/detail-firewood.glb": "bb86f97e83c85f30aaafebc52899ba56447541889992d1a7170e590a8926968d",
       "assets/models/home/detail-library.glb": "c042c568d7546a8b7d61066010bd7f333b92d204d2c54ebb27d1f43c708520e6",
-      "assets/models/home/detail-listening-bar.glb": "cace266ae7f4715d651800407f22e03c3d6a43e32430de839a48c4d762fcabde",
+      "assets/models/home/detail-listening-bar.glb": "ca8fdeca121f36f13cca1e73f2400fc93195e79c2feab25685d7ef0041d6fb30",
       "assets/models/home/detail-ocean-baths.glb": "9d5f36e3fd86efa143876dcad680dea000667d7aec8943e03a1322f4fd8ca7cb",
       "assets/models/home/detail-onsen.glb": "4c2f740b38886108142d509dd0f69160dae74285896451b6e8c93c27ce1f277e",
       "assets/models/home/detail-pool-relief.glb": "4f31a12f0aae4649c61935bfec200a444b497e9cdfbad1ea937d151bf1cd080e",

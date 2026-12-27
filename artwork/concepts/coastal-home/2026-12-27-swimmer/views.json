@@ -1,0 +1,299 @@
+[
+  {
+    "fullscreen": true
+  },
+  {
+    "room": "outside"
+  },
+  {
+    "wait": 2400
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.22,-1.32,62]"
+  },
+  {
+    "wait": 1800
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down0"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.095,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down1"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.03,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down2"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.001,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down3"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.001,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down4"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.03,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down5"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.095,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down6"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.22,-1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "down7"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.22,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up0"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.095,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up1"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.03,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up2"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.001,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up3"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.001,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up4"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.03,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up5"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.095,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up6"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.22,1.32,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "up7"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.1,-0.46,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "glance0"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.001,-0.46,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "glance1"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.001,-0.46,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "glance2"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.1,-0.46,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "glance3"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.1,0,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "level0"
+  },
+  {
+    "eval": "window.under=[-6,-41,-0.001,0,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "level1"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.001,0,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "level2"
+  },
+  {
+    "eval": "window.under=[-6,-41,0.1,0,62]"
+  },
+  {
+    "wait": 230
+  },
+  {
+    "log": "document.querySelector('[data-home-desk-scene]').getSceneEvidence().underwater?.depth"
+  },
+  {
+    "shot": "level3"
+  }
+]
