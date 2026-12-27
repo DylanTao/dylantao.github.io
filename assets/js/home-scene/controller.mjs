@@ -43,7 +43,7 @@ import {
   INSIDE,
 } from "./camera.mjs";
 import { createCameraField, createStudyArm } from "./camera-field.mjs";
-import { activityPose, createHandContacts } from "./activities.mjs";
+import { activityPose, createHandContacts } from "./activities.mjs?v=counter-20261227";
 import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs?v=chalk-air-20261225";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
@@ -99,17 +99,18 @@ import { createWalkMode, WALK } from "./walk-entry.mjs";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
+  breakfastOrbit,
   hourShotFor,
   lookAngles,
   roomArrival,
   sampleShotMove,
   shotTransition,
   wantsHourShot,
-} from "./hour-shots.mjs?v=portrait-20261227";
+} from "./hour-shots.mjs?v=counter-20261227";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=lamp-ride-20261225";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
-import { createDining } from "./dining.mjs?v=meal-20261224";
+import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze } from "./haze.mjs?v=glass-air-20261226";
 import { createInfinityPool } from "./infinity-pool.mjs";
@@ -379,6 +380,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     actorGoal = null;
   const coffeePieces = [];
   const cupTarget = new THREE.Vector3();
+  const cupRotation = new THREE.Quaternion();
   let pointer = null,
     pendingTrainingClick = null,
     followClock = true,
@@ -2811,6 +2813,27 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // until the visitor orbits, pans or zooms, it keeps the authored position and turns to the station
   // Sirui is working at, because the lifts span more of the room than one fixed frame holds.
   let stationLook = false;
+  let breakfastZ = null;
+  function followBreakfast() {
+    // Use the same springs and collision arm as a visitor-controlled orbit.
+    // A manual turn, room choice, pan or zoom owns the view from here.
+    if (currentRoom !== "kitchen" || routine?.sequence !== "coffee" || travel || freeLook || !hourShotWanted()) {
+      breakfastZ = null;
+      return;
+    }
+    const portrait = fullscreen.mode && aspect < 1;
+    const coffee = config.equipment.coffee;
+    const position = sequencePose?.position ?? coffee.seat;
+    const next = portrait ? position[2] : null;
+    if (next === breakfastZ) return;
+    breakfastZ = next;
+    const view = portrait ? breakfastOrbit(coffee, position) : activityView(currentRoom);
+    if (!view) return;
+    desiredTarget.fromArray(view.target);
+    yaw = view.yaw;
+    pitch = view.pitch;
+    desiredRadius = view.radius;
+  }
   const lookBones = { actor: null, bones: [] },
     lookBox = new THREE.Box3(),
     lookPoint = new THREE.Vector3();
@@ -3252,6 +3275,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     freeLook = null;
     labFreeCamera = false;
     stationLook = id === "gym";
+    breakfastZ = null;
     inertia.stop();
     if (manual) {
       cancelPendingRoom();
@@ -4928,6 +4952,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
     }
     if (stationLook) followStation();
+    if (routine?.sequence === "coffee" || breakfastZ !== null) followBreakfast();
     for (const axis of ["x", "y", "z"]) target[axis] = cameraMotion.step(axis, target[axis], desiredTarget[axis], frameDelta, stillCamera);
     radius = cameraMotion.step("radius", radius, desiredRadius, frameDelta, stillCamera);
     // A portrait screen in full screen keeps the authored horizontal coverage; page embeds keep the lens.
@@ -5127,6 +5152,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
     }
     let liftThisFrame = false;
+    let holdingHandle = false;
     let panFrame = null;
     fitTeaGarden();
     // The gym's bars, dumbbells and board exist whenever its room is loaded.
@@ -5216,12 +5242,18 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         actor.rotation.y +=
           Math.atan2(Math.sin(pose.facing - actor.rotation.y), Math.cos(pose.facing - actor.rotation.y)) * (1 - Math.exp(-delta * 8));
         if ((selectedProp?.userData.kind || null) !== (pose.prop || null)) propFor(pose.prop || null);
-        let contacts = pose.hands;
-        if (pose.cup && !contacts && pose.clip === "walk") {
-          const grip = new THREE.Vector3(0.16, 0.91, 0.3).applyQuaternion(actor.quaternion).add(actor.position);
-          contacts = [null, grip.toArray()];
+        const carrying = pose.cup && pose.clip === "walk";
+        if (!walking && (carrying || pose.cupLift != null)) {
+          holdingHandle = dining?.carryCoffee(actor, pose.cupLift ?? 1, cupTarget, cupRotation);
         }
-        handContacts?.solve(resolveWristTargets(contacts, pose.clip, activeGripOffsets, actor.rotation.y), pose.contactBlend ?? 1);
+        if (!holdingHandle) {
+          let contacts = pose.hands;
+          if (carrying) {
+            const grip = new THREE.Vector3(0.16, 0.91, 0.3).applyQuaternion(actor.quaternion).add(actor.position);
+            contacts = [null, grip.toArray()];
+          }
+          handContacts?.solve(resolveWristTargets(contacts, pose.clip, activeGripOffsets, actor.rotation.y), pose.contactBlend ?? 1);
+        }
         container.dataset.activityPhase = pose.phase;
       }
     } else if (!paused || reduced || !actor || travel || !routine?.sequence) sequencePose = null;
@@ -5265,10 +5297,17 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       coffeePieces.length = 0;
     }
     if (coffeeCup && (!holdActivityProps || cupCreated || walking)) {
-      cupTarget.fromArray(config.equipment.coffee.cup);
-      if (sequencePose?.cup && !walking) coffeeHand?.getWorldPosition(cupTarget);
-      if (moving) coffeeCup.position.lerp(cupTarget, 1 - Math.exp(-frameDelta * 16));
-      else coffeeCup.position.copy(cupTarget);
+      if (holdingHandle) {
+        coffeeCup.position.copy(cupTarget);
+        coffeeCup.quaternion.copy(cupRotation);
+      } else {
+        const coffee = config.equipment.coffee;
+        cupTarget.fromArray(coffee.cup);
+        if (sequencePose?.cup && !walking) coffeeHand?.getWorldPosition(cupTarget);
+        if (moving) coffeeCup.position.lerp(cupTarget, 1 - Math.exp(-frameDelta * 16));
+        else coffeeCup.position.copy(cupTarget);
+        coffeeCup.rotation.set(0, coffee.facing - Math.PI / 2, 0);
+      }
     }
     dining?.props({ cup: coffeeCup, moving, frameDelta });
     if (vinyl || barLabel) {

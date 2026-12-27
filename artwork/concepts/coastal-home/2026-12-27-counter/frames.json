@@ -1,0 +1,277 @@
+{
+  "viewport": [390, 844],
+  "quality": "standard",
+  "frames": [
+    {
+      "view": "room",
+      "phase": "grind",
+      "drawCalls": 1028,
+      "triangles": 2510739,
+      "samples": 141,
+      "medianMs": 17,
+      "p95Ms": 29,
+      "headX": 165,
+      "wristX": 159
+    },
+    {
+      "view": "follow",
+      "phase": "grind",
+      "drawCalls": 673,
+      "triangles": 2211470,
+      "samples": 126,
+      "medianMs": 18,
+      "p95Ms": 31,
+      "headX": 194,
+      "wristX": 234
+    },
+    {
+      "view": "follow",
+      "phase": "coffee by the ocean",
+      "drawCalls": 725,
+      "triangles": 2360091,
+      "samples": 146,
+      "medianMs": 16,
+      "p95Ms": 28,
+      "headX": 176,
+      "wristX": 207
+    },
+    {
+      "view": "room",
+      "phase": "coffee by the ocean",
+      "drawCalls": 1034,
+      "triangles": 2522415,
+      "samples": 89,
+      "medianMs": 29,
+      "p95Ms": 38,
+      "headX": 337,
+      "wristX": 350
+    },
+    {
+      "view": "room",
+      "phase": "coffee by the ocean",
+      "drawCalls": 1032,
+      "triangles": 2516283,
+      "samples": 124,
+      "medianMs": 18,
+      "p95Ms": 30,
+      "headX": 337,
+      "wristX": 350
+    },
+    {
+      "view": "follow",
+      "phase": "coffee by the ocean",
+      "drawCalls": 726,
+      "triangles": 2364007,
+      "samples": 125,
+      "medianMs": 18,
+      "p95Ms": 32,
+      "headX": 176,
+      "wristX": 207
+    },
+    {
+      "view": "follow",
+      "phase": "grind",
+      "drawCalls": 673,
+      "triangles": 2211470,
+      "samples": 149,
+      "medianMs": 16,
+      "p95Ms": 23,
+      "headX": 194,
+      "wristX": 234
+    },
+    {
+      "view": "room",
+      "phase": "grind",
+      "drawCalls": 1028,
+      "triangles": 2510739,
+      "samples": 129,
+      "medianMs": 18,
+      "p95Ms": 30,
+      "headX": 165,
+      "wristX": 159
+    }
+  ],
+  "poses": [
+    {
+      "second": 1,
+      "phase": "at the table",
+      "eye": [-2.58, 1.36, 4.13],
+      "head": [172, 412],
+      "wrist": [256, 410],
+      "cup": null
+    },
+    {
+      "second": 3.6,
+      "phase": "approach",
+      "eye": [-2.57, 1.4, 4.09],
+      "head": [177, 353],
+      "wrist": [195, 544],
+      "cup": null
+    },
+    {
+      "second": 4.3,
+      "phase": "approach",
+      "eye": [-2.54, 1.5, 3.99],
+      "head": [181, 345],
+      "wrist": [195, 537],
+      "cup": null
+    },
+    {
+      "second": 5.5,
+      "phase": "approach",
+      "eye": [-2.56, 1.57, 3.98],
+      "head": [176, 341],
+      "wrist": [114, 474],
+      "cup": null
+    },
+    {
+      "second": 6.3,
+      "phase": "approach",
+      "eye": [-2.74, 1.68, 4.24],
+      "head": [174, 343],
+      "wrist": [93, 494],
+      "cup": null
+    },
+    {
+      "second": 7,
+      "phase": "approach",
+      "eye": [-2.96, 1.81, 4.56],
+      "head": [172, 346],
+      "wrist": [114, 470],
+      "cup": null
+    },
+    {
+      "second": 7.6,
+      "phase": "approach",
+      "eye": [-3.15, 1.92, 4.83],
+      "head": [171, 350],
+      "wrist": [92, 492],
+      "cup": null
+    },
+    {
+      "second": 8.3,
+      "phase": "approach",
+      "eye": [-3.33, 2.02, 5.09],
+      "head": [169, 354],
+      "wrist": [116, 463],
+      "cup": null
+    },
+    {
+      "second": 12,
+      "phase": "grind",
+      "eye": [-3.4, 2.06, 5.19],
+      "head": [194, 356],
+      "wrist": [234, 383],
+      "cup": null
+    },
+    {
+      "second": 15.7,
+      "phase": "prepare",
+      "eye": [-3.51, 2.0, 5.25],
+      "head": [166, 353],
+      "wrist": [99, 506],
+      "cup": null
+    },
+    {
+      "second": 18,
+      "phase": "prepare",
+      "eye": [-3.78, 1.83, 5.4],
+      "head": [185, 358],
+      "wrist": [292, 379],
+      "cup": null
+    },
+    {
+      "second": 26,
+      "phase": "brew",
+      "eye": [-3.78, 1.83, 5.4],
+      "head": [165, 355],
+      "wrist": [182, 452],
+      "cup": null
+    },
+    {
+      "second": 29.8,
+      "phase": "pick up",
+      "eye": [-3.78, 1.83, 5.4],
+      "head": [185, 358],
+      "wrist": [271, 403],
+      "cup": null
+    },
+    {
+      "second": 30.6,
+      "phase": "pick up",
+      "eye": [-3.78, 1.83, 5.4],
+      "head": [185, 358],
+      "wrist": [247, 405],
+      "cup": [261, 411]
+    },
+    {
+      "second": 32.5,
+      "phase": "carry",
+      "eye": [-3.59, 1.95, 5.29],
+      "head": [162, 352],
+      "wrist": [194, 444],
+      "cup": [163, 450]
+    },
+    {
+      "second": 34.5,
+      "phase": "carry",
+      "eye": [-2.85, 1.74, 4.41],
+      "head": [169, 343],
+      "wrist": [238, 435],
+      "cup": [212, 445]
+    },
+    {
+      "second": 36.6,
+      "phase": "return",
+      "eye": [-2.53, 1.53, 3.95],
+      "head": [178, 342],
+      "wrist": [258, 395],
+      "cup": [276, 400]
+    },
+    {
+      "second": 38.5,
+      "phase": "return",
+      "eye": [-2.58, 1.37, 4.12],
+      "head": [173, 356],
+      "wrist": [227, 392],
+      "cup": [251, 397]
+    },
+    {
+      "second": 46,
+      "phase": "coffee by the ocean",
+      "eye": [-2.58, 1.36, 4.13],
+      "head": [176, 413],
+      "wrist": [207, 440],
+      "cup": [230, 448]
+    },
+    {
+      "second": 80,
+      "phase": "breakfast",
+      "eye": [-2.58, 1.36, 4.13],
+      "head": [176, 413],
+      "wrist": [286, 498],
+      "cup": [331, 501]
+    },
+    {
+      "second": 264,
+      "phase": "set down",
+      "eye": [-3.78, 1.83, 5.4],
+      "head": [185, 358],
+      "wrist": [234, 396],
+      "cup": [247, 402]
+    },
+    {
+      "second": 275,
+      "phase": "at the table",
+      "eye": [-2.58, 1.36, 4.13],
+      "head": [169, 411],
+      "wrist": [285, 487],
+      "cup": null
+    }
+  ],
+  "replay": {
+    "samples": 131,
+    "cameraFlags": 0,
+    "limited": 0
+  }
+}

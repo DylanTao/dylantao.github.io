@@ -1,0 +1,76 @@
+{
+  "glass": {
+    "viewport": [1440, 900],
+    "frames": [
+      {
+        "view": "original",
+        "drawCalls": 1128,
+        "triangles": 2583094,
+        "samples": 70,
+        "medianMs": 32,
+        "p95Ms": 40
+      },
+      {
+        "view": "lower",
+        "drawCalls": 948,
+        "triangles": 2487915,
+        "samples": 81,
+        "medianMs": 29,
+        "p95Ms": 35
+      },
+      {
+        "view": "lower",
+        "drawCalls": 950,
+        "triangles": 2486499,
+        "samples": 85,
+        "medianMs": 26,
+        "p95Ms": 38
+      },
+      {
+        "view": "original",
+        "drawCalls": 1128,
+        "triangles": 2587658,
+        "samples": 87,
+        "medianMs": 26,
+        "p95Ms": 36
+      }
+    ]
+  },
+  "glassP": {
+    "viewport": [390, 1000],
+    "frames": [
+      {
+        "view": "original",
+        "drawCalls": 645,
+        "triangles": 2380718,
+        "samples": 119,
+        "medianMs": 17,
+        "p95Ms": 31
+      },
+      {
+        "view": "lower",
+        "drawCalls": 596,
+        "triangles": 2346470,
+        "samples": 127,
+        "medianMs": 16,
+        "p95Ms": 27
+      },
+      {
+        "view": "lower",
+        "drawCalls": 599,
+        "triangles": 2351462,
+        "samples": 130,
+        "medianMs": 16,
+        "p95Ms": 27
+      },
+      {
+        "view": "original",
+        "drawCalls": 645,
+        "triangles": 2380718,
+        "samples": 111,
+        "medianMs": 18,
+        "p95Ms": 33
+      }
+    ]
+  }
+}

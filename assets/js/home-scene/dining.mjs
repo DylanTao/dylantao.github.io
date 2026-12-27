@@ -1,7 +1,7 @@
 import * as THREE from "../three.module.min.js";
 import { menuFor, courseFor, DRINKS } from "./dining-menu.mjs";
-import { planMeal, mealPose, eveningPose, stillTime, hashString } from "./dining-motion.mjs";
-import { COFFEE_TIMELINE, coffeeTableClock } from "./activities.mjs";
+import { planMeal, mealPose, eveningPose, stillTime, hashString } from "./dining-motion.mjs?v=counter-20261227";
+import { COFFEE_TIMELINE, coffeeTableClock } from "./activities.mjs?v=counter-20261227";
 import { resolveRoutine, routineRoom } from "./routine.mjs";
 
 // Meals and drinks at their settings (Sirui, 2026-10-24: "i don't even see food, you should prep
@@ -610,7 +610,7 @@ export function createDining({
     setWorldRotation(bone, qc.multiply(qa));
   }
   // A two-bone solve with an elbow that hangs down, out and a little behind the reach.
-  function solveLimb(limb, target, bend) {
+  function solveLimb(limb, target, bend, maxElbowX = Infinity) {
     limb.upper.updateWorldMatrix(true, true);
     limb.upper.getWorldPosition(a);
     limb.lower.getWorldPosition(b);
@@ -624,10 +624,21 @@ export function createDining({
     bendV.copy(bend).addScaledVector(direction, -bend.dot(direction));
     if (bendV.lengthSq() < 1e-8) bendV.set(0, -1, 0).addScaledVector(direction, direction.y);
     bendV.normalize();
-    elbow
-      .copy(a)
-      .addScaledVector(direction, along)
-      .addScaledVector(bendV, Math.sqrt(Math.max(0, l1 * l1 - along * along)));
+    const radius = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+    elbow.copy(a).addScaledVector(direction, along).addScaledVector(bendV, radius);
+    if (elbow.x > maxElbowX) {
+      // The possible elbows form a circle around the shoulder-wrist
+      // axis. Intersect it with the clearance plane, keeping both bone
+      // lengths and the wrist fixed. The lower intersection tucks the arm.
+      const across = from.set(1, 0, 0).addScaledVector(direction, -direction.x);
+      if (across.lengthSq() > 1e-10) {
+        across.normalize();
+        const down = to.crossVectors(direction, across);
+        elbow.copy(a).addScaledVector(direction, along);
+        const offset = THREE.MathUtils.clamp((maxElbowX - elbow.x) / across.x, -radius, radius);
+        elbow.addScaledVector(across, offset).addScaledVector(down, Math.sqrt(Math.max(0, radius * radius - offset * offset)));
+      }
+    }
     aim(limb.upper, limb.lower, elbow);
     goal.copy(a).addScaledVector(direction, distance);
     aim(limb.lower, limb.hand, goal);
@@ -873,6 +884,43 @@ export function createDining({
   }
 
   const BEND = { R: new THREE.Vector3(0.78, -0.56, -0.26), L: new THREE.Vector3(-0.78, -0.56, -0.26) };
+  // While drinking, the left wrist rises almost opposite the ordinary
+  // bend direction. Aim lower and slightly forward to avoid a sudden turn.
+  const nookBend = new THREE.Vector3(-0.43, -0.8, 0.24);
+
+  // On the walk the clip swings both arms. Solve the right wrist around
+  // the same handle used for the sip, with the thumb up and the rim level.
+  // The real wrist (including any reach limit) determines where the cup ends up.
+  function carryCoffee(actor, lift, centre, orientation) {
+    const spec = index?.tableware?.items?.cup;
+    if (!spec) return false;
+    const r = rigFor(actor),
+      arm = r.limbs.R;
+    if (!arm.upper || !arm.lower || !arm.hand) return false;
+    beginApplication(r);
+    const grip = vesselInHand("R", spec, r.avatar.palm ?? 0.03);
+    const toward = rightW.set(-1, 0, 0).applyQuaternion(actor.quaternion);
+    handRotation("R", "vessel", { toward, upWorld: UP }, actor.quaternion, handQ);
+    const offset = grip.axisPoint.applyQuaternion(handQ);
+    offset.y += spec.originHeight - grip.height;
+    // The espresso handle is 14 mm above the rim. Skim the tray until
+    // the rim has passed the handle, then bring the cup up to carry it.
+    const rest = config.equipment.coffee.cup;
+    centre.set(0.09, 1.13, 0.37).applyQuaternion(actor.quaternion).add(actor.position);
+    const height = centre.y;
+    centre.lerp(targetW.fromArray(rest), 1 - lift);
+    const clear = rest[1] + 0.006 * THREE.MathUtils.smoothstep(lift, 0, 0.15);
+    centre.y = THREE.MathUtils.lerp(clear, height, THREE.MathUtils.smoothstep(lift, 0.68, 1));
+    targetW.copy(centre).sub(offset);
+    bendW.copy(BEND.R).applyQuaternion(actor.quaternion);
+    solveLimb(arm, targetW, bendW);
+    setWorldRotation(arm.hand, handQ);
+    curlFingers(arm, "R", 0.95, 1);
+    arm.hand.getWorldPosition(centre).add(offset);
+    orientation.copy(handQ).multiply(grip.rotation);
+    endApplication(r);
+    return true;
+  }
   const bendW = v3();
   // Where the wrist goes and how the hand turns for one hand pose (see dining-motion.mjs).
   function targetFor(r, s, p, side, hand) {
@@ -913,6 +961,13 @@ export function createDining({
       r.limbs[side].upper.getWorldPosition(shoulder);
       const toward = base.clone().sub(shoulder);
       toward.addScaledVector(up, -toward.dot(up)).normalize();
+      if (side === "L" && s.roomId === "kitchen") {
+        // Keep the table grip until the glass comes up. As the rim tips
+        // toward the face, bring the palm around the side of the glass
+        // so the forearm stays in front of the chest.
+        const raised = THREE.MathUtils.smoothstep(base.y - shoulder.y, -0.22, -0.045);
+        toward.lerp(v3().set(1, 0, -0.5).applyQuaternion(r.actor.quaternion), raised);
+      }
       handRotation(side, "vessel", { upWorld: up, toward }, r.actor.quaternion, rotation);
       const gripPoint = base.addScaledVector(up, grip.height);
       return { wrist: gripPoint.sub(grip.axisPoint.clone().applyQuaternion(rotation)), rotation };
@@ -969,7 +1024,8 @@ export function createDining({
       if (!hand) continue;
       const reach = hand.reach ?? 1;
       limb.hand.updateWorldMatrix(true, false);
-      bendW.copy(BEND[side]).applyQuaternion(r.actor.quaternion);
+      const besidePanel = side === "L" && s.roomId === "kitchen";
+      bendW.copy(besidePanel ? nookBend : BEND[side]).applyQuaternion(r.actor.quaternion);
       // Blend from the pose this grip leaves, or from the authored clip at arrival.
       const clip = hand.from ? null : { wrist: limb.hand.getWorldPosition(v3()), rotation: limb.hand.getWorldQuaternion(q4()) };
       const place = () => {
@@ -980,7 +1036,9 @@ export function createDining({
           goal.rotation = from.rotation.slerp(goal.rotation, reach);
         }
         targetW.copy(goal.wrist);
-        solveLimb(limb, targetW, bendW);
+        // The nook's oak end panel starts at x = -3.60 (coastal_kitchen.py).
+        // Leave 10 cm for the sleeve, including the widest of the five rigs.
+        solveLimb(limb, targetW, bendW, besidePanel ? -3.7 : Infinity);
         setWorldRotation(limb.hand, goal.rotation);
         limb.hand.updateWorldMatrix(true, false);
         hand.drift = limb.hand.getWorldPosition(v3()).distanceTo(targetW);
@@ -1414,6 +1472,7 @@ export function createDining({
         });
     },
     pose,
+    carryCoffee,
     props,
     heldProp() {
       const s = setting;

@@ -37,15 +37,16 @@ const desk = {
   // Both hands and the open book clear the head at phone width.
   tall: shot([-10.41, 1.79, 2.72], [-10.92, 1.03, 4.87], 59),
 };
-// A meal at the round table in the glass nook, seen from across the table: his face, his bowl and the bear on the wall.
+// Across the round table, below the paper shade and inside the window
+// post. Leave room for the glass to travel from the near rim to the lips.
 const table = {
   room: "kitchen",
-  wide: shot([-2.6, 1.35, 3.2], [-4.0, 0.5, 5.1], 50),
-  tall: shot([-2.8, 1.3, 3.4], [-4.0, 0.42, 5.1], 62),
+  wide: shot([-2.58, 0.88, 3.84], [-4.0, 0.5, 5.12], 39),
+  tall: shot([-2.51, 0.7, 3.79], [-4.0, 0.45, 5.1], 51),
 };
 
-// Breakfast and training have none: he walks the kitchen and the gym, which one fixed frame cannot hold,
-// so full screen keeps their room views, which follow him there (December 8, F9).
+// Breakfast and training use the room orbit. One fixed frame cannot hold
+// the walk between stations (December 8, F9).
 export const HOUR_SHOTS = {
   coding: desk,
   work: desk,
@@ -85,6 +86,27 @@ export const HOUR_SHOTS = {
 
 // A screen narrower than it is tall takes the tall version.
 export const shotShape = (aspect) => (aspect > 0 && aspect < 1 ? "tall" : "wide");
+
+// The coffee route goes from the recessed seat over the step and along
+// the counter. Use the actual feet on each leg, in either direction.
+// Beside the chair the lens stays under the shade. At the grinder it
+// looks along the worktop so the working hand clears the shoulder.
+export function breakfastOrbit(coffee, position = coffee.seat) {
+  const [x, , z] = position;
+  const step = coffee.approach[1][2];
+  const stand = Math.min(1, Math.max(0, (z - coffee.seat[2]) / (step - coffee.seat[2])));
+  const grinder = coffee.grinder[2] - 0.2;
+  const along = Math.min(1, Math.max(0, (z - step) / (grinder - step)));
+  // Move a little farther along the worktop for the reach into the brewer.
+  const reach = Math.min(1, Math.max(0, (z - grinder) / (coffee.actor[2] - 0.2 - grinder)));
+  const target = [x - 0.12 * stand, 0.66 + 0.35 * stand, z - 0.11 + 0.22 * stand];
+  const dx = -2.58 + 0.06 * stand - 0.88 * along - 0.38 * reach - target[0];
+  const dy = 1.36 + 0.19 * stand + 0.51 * along - 0.23 * reach - target[1];
+  // Keep the entire move in front of the pendant, including the return.
+  const dz = 4.13 - 0.2 * stand + 1.26 * along + 0.21 * reach - target[2];
+  const radius = Math.hypot(dx, dy, dz);
+  return { target, yaw: Math.atan2(dx, dz), pitch: Math.asin(dy / radius), radius };
+}
 
 // The shot for this minute of his day. `routine` is resolveRoutine()'s result. Null when the
 // activity has no composed shot, or a station moved him to a room the shot does not show (the

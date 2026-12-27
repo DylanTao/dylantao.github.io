@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { THREE, loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
+import { nativeGeometry } from "./helpers/coastal-native-geometry.mjs";
+import { resolveRoutine } from "../assets/js/home-scene/routine.mjs";
 import { createDining } from "../assets/js/home-scene/dining.mjs";
 import {
   BREAKFASTS,
@@ -215,6 +218,12 @@ test("a sip tips the glass to the lips and lowers the level; the still is the sa
     after = levelAt(plan, drinkEnd + 0.01);
   assert.ok(after < before - 0.05 && after > 0, "the level drops by a sip");
   const mid = mealPose(plan, (drinkStart + drinkEnd) / 2, anchors, layout);
+  for (const boundary of [drinkStart, drinkEnd]) {
+    const left = mealPose(plan, boundary - 1e-5, anchors, layout);
+    const right = mealPose(plan, boundary + 1e-5, anchors, layout);
+    assert.ok(Math.abs(left.glass.tilt - right.glass.tilt) < 0.001);
+    for (const key of ["lean", "headPitch", "mouthOpen"]) assert.ok(Math.abs(left.body[key] - right.body[key]) < 0.001, key);
+  }
   assert.equal(mid.glass.holder, "L");
   assert.ok(mid.glass.tilt > 0.3, "the glass tips");
   assert.ok(Math.hypot(...mid.hands.L.base.map((v, i) => v - anchors.mouth[i])) < 0.35, "near the lips");
@@ -244,6 +253,103 @@ test("breakfast keeps the fresh coffee in hand by the sea, then sets it on its s
   assert.equal(coffeeTableClock(COFFEE_TIMELINE.table + 5).seconds, 5);
   assert.equal(coffeeTableClock(COFFEE_TIMELINE.foodEnd + 5).table, false);
   assert.ok(coffeeTableClock(COFFEE_TIMELINE.back + 5).after);
+});
+
+test("the nook leaves room for the left sleeve through a cut, bite and sip on every rig", async () => {
+  const config = JSON.parse(fs.readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const kitchen = config.rooms.find((r) => r.id === "kitchen");
+  const room = await nativeGeometry("room-kitchen.glb");
+  room.updateMatrixWorld(true);
+  const models = new Map();
+  const loadModel = async (url) => {
+    const file = "table-setting/" + url.split("/").at(-1);
+    if (!models.has(file)) models.set(file, nativeGeometry(file));
+    return { scene: await models.get(file) };
+  };
+  for (const { id } of config.avatars) {
+    const { scene: actor, animations } = await loadNativeModel(`sirui-${id}.glb`);
+    const dining = createDining({ config, baseUrl: "https://example.test/", roomRoot: () => room, loadModel, fetchIndex: async () => index });
+    const mixer = new THREE.AnimationMixer(actor);
+    actor.position.fromArray(kitchen.actor);
+    actor.rotation.y = kitchen.facing;
+    const forearm = actor.getObjectByName("ForearmL");
+    const hand = actor.getObjectByName("HandL");
+    for (const hour of ["14:15", "20:55"]) {
+      const routine = resolveRoutine(config, new Date(`2026-10-23T${hour}:00-07:00`));
+      mixer.stopAllAction();
+      mixer.clipAction(animations.find((c) => c.name === routine.clip)).play();
+      for (let i = 0; i < 30 && (i === 0 || !dining.evidence().ready); i++) {
+        dining.pose({ routine, actor, seconds: 0 });
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      assert.ok(dining.evidence().ready);
+      let previous;
+      for (let frame = 0; frame <= 850; frame++) {
+        const seconds = frame / 20;
+        mixer.setTime(seconds);
+        dining.pose({ routine, actor, seconds });
+        const elbow = forearm.getWorldPosition(new THREE.Vector3());
+        // Panel at -3.60. The widest measured sleeve extends 84 mm
+        // past the joint. The old sip moved one elbow 294 mm in 50 ms.
+        assert.ok(elbow.x < -3.69, id + " panel at " + seconds);
+        // Keep the middle of the forearm clear of the torso axis,
+        // including the instant the rim leaves the mouth.
+        const mid = hand.getWorldPosition(new THREE.Vector3()).lerp(elbow, 0.5);
+        const dx = mid.x - kitchen.actor[0],
+          dz = mid.z - kitchen.actor[2];
+        assert.ok(Math.hypot(dx, dz) > 0.14, id + " chest at " + seconds);
+        if (previous) assert.ok(previous.distanceTo(elbow) < 0.12, id + " turn at " + seconds);
+        previous = elbow;
+      }
+    }
+    dining.dispose();
+  }
+});
+
+test("the walking cup stays level at the fingers and clears the espresso handle on both trips", async () => {
+  const config = JSON.parse(fs.readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const kitchen = config.rooms.find((r) => r.id === "kitchen");
+  const rest = new THREE.Vector3(...config.equipment.coffee.cup);
+  const spec = index.tableware.items.cup;
+  const centre = new THREE.Vector3(),
+    rotation = new THREE.Quaternion();
+  const dining = createDining({ config, baseUrl: "https://example.test/", fetchIndex: async () => index });
+  dining.pose({ routine: { id: "breakfast" } });
+  await new Promise((resolve) => setImmediate(resolve));
+  for (const { id } of config.avatars) {
+    const { scene, animations } = await loadNativeModel(`sirui-${id}.glb`);
+    const hand = scene.getObjectByName("HandR");
+    const mixer = new THREE.AnimationMixer(scene);
+    const palm = index.avatars[id].palm;
+    for (const [start, end, clip] of [
+      [29, 31, "coffee-prep"],
+      [31, 39, "walk"],
+      [254, 263, "walk"],
+      [263, 266, "coffee-prep"],
+    ]) {
+      mixer.stopAllAction();
+      mixer.clipAction(animations.find((a) => a.name === clip)).play();
+      for (let frame = 0; frame < (end - start) * 24; frame++) {
+        const t = start + frame / 24;
+        const pose = activityPose("coffee", t, config.equipment, kitchen);
+        scene.position.fromArray(pose.position);
+        scene.rotation.y = pose.facing;
+        mixer.update(1 / 24);
+        assert.ok(dining.carryCoffee(scene, pose.cupLift ?? 1, centre, rotation));
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(rotation);
+        assert.ok(up.y > 0.9999, id + " tilted at " + t);
+        const grip = new THREE.Vector3(0, spec.gripHeight - spec.originHeight, -spec.gripRadius).applyQuaternion(rotation).add(centre);
+        const fingers = hand.localToWorld(new THREE.Vector3(-palm, 0.066, 0));
+        assert.ok(fingers.distanceTo(grip) < 0.001, id + " lost the handle at " + t);
+        if (pose.cupLift === 0) assert.ok(centre.distanceTo(rest) < 0.001, id + " missed the tray");
+        // Portafilter bounds in bin/coastal_furnishing.py. The underside
+        // is 1.129 m up, with a 35 mm handle centred over the tray.
+        if (pose.cupLift != null && Math.abs(centre.z - rest.z) < spec.rimRadius + 0.0175)
+          assert.ok(centre.y + spec.rim - spec.originHeight < 1.129, id + " struck the portafilter at " + t);
+      }
+    }
+  }
+  dining.dispose();
 });
 
 test("the coffee story makes coffee once, then breakfast, then returns the cup", () => {

@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PerspectiveCamera, Vector3 } from "../assets/js/three.module.min.js";
+import { activityPose, COFFEE_TIMELINE } from "../assets/js/home-scene/activities.mjs";
 import {
   HOUR_SHOTS,
   SHOT_DISSOLVE_METRES,
+  breakfastOrbit,
   easeShot,
   hourShotFor,
   lookAngles,
@@ -48,6 +50,37 @@ test("the bath, library and bedroom have separate visitor orbits, clear of their
 // He walks the kitchen at breakfast and the gym in training (December 8, F9): a fixed shot lost him
 // there, so those keep their room views (which follow him) and every other slot has a shot.
 const MOVING = new Set(["breakfast", "workout"]);
+test("the moving breakfast orbit covers both walks and the worktop on a narrow screen", () => {
+  const kitchen = manifest.rooms.find((r) => r.id === "kitchen");
+  const coffee = manifest.equipment.coffee;
+  // 80 degrees is the portrait cap. The taller screen has the least
+  // horizontal room. Sample both routes, including the return of the cup.
+  const camera = new PerspectiveCamera(80, 390 / 1000, 0.05, 100);
+  let previous;
+  for (let tick = 0; tick <= COFFEE_TIMELINE.back * 10; tick++) {
+    const t = tick / 10;
+    if (t > COFFEE_TIMELINE.table && t < COFFEE_TIMELINE.foodEnd) continue;
+    const { position, phase } = activityPose("coffee", t, manifest.equipment, kitchen);
+    const { target, yaw, pitch, radius } = breakfastOrbit(coffee, position);
+    assert.ok(radius > 1.4 && radius < 4.1);
+    camera.position.setFromSphericalCoords(radius, Math.PI / 2 - pitch, yaw).add(new Vector3(...target));
+    if (previous) assert.ok(previous.distanceTo(camera.position) < 0.1, "camera jump at " + t);
+    previous = camera.position.clone();
+    camera.lookAt(...target);
+    camera.updateMatrixWorld();
+    const project = (point) => new Vector3(...point).project(camera);
+    const [x, y, z] = position;
+    const head = project([x, y + 1.55, z]);
+    const foot = project(position);
+    assert.ok(Math.abs(head.x) < 0.65 && head.y < 0.78 && foot.y > -0.8 && head.z < 1, phase + " at " + t);
+    if (phase === "grind" || phase === "pick up" || phase === "set down") {
+      const prop = project(phase === "grind" ? coffee.grinder : coffee.cup);
+      assert.ok(Math.abs(prop.x) < 0.82 && Math.abs(prop.y) < 0.55);
+      assert.ok((prop.x - head.x) * 195 > 37, "the work clears the head at " + t);
+    }
+  }
+});
+
 test("the portrait study separates the two wrists and keeps the head and shoes clear of the controls", () => {
   // World-space landmarks sampled in the seated typing and reading poses.
   // The image comparison also checks for occlusion by the lamp and chair.

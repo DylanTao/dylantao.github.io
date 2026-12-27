@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { createHandContacts } from "./activities.mjs";
+import { createHandContacts } from "./activities.mjs?v=counter-20261227";
 
 const ease = (t) => {
   const u = Math.min(1, Math.max(0, t));

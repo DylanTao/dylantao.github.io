@@ -622,11 +622,14 @@ export function mealPose(plan, t, anchors, layout) {
       if (action.knifeHand) knife = { holder: "table", tip: knifeLaid.tip, dir: knifeLaid.dir };
       let reach = 1;
       if (b.name === "reach") reach = smooth(b.u);
-      else if (b.name === "lift") base = arc(home, raised, 0.04, smooth(b.u));
-      else if (b.name === "drink") {
+      else if (b.name === "lift") {
+        base = arc(home, raised, 0.04, smooth(b.u));
+        tilt = 0.3 * smooth(b.u);
+      } else if (b.name === "drink") {
         base = vlerp(raised, atLips, smooth(Math.min(1, b.u * 2.2)));
         // Tipped further as the level falls, then eased back as the sip ends.
-        tilt = lerp(0.3, 0.75 + 0.5 * (1 - glass.level), smooth(Math.min(1, b.u * 1.6))) * (1 - 0.35 * smooth(clamp01((b.u - 0.75) / 0.25)));
+        const tipped = lerp(0.3, 0.75 + 0.5 * (1 - glass.level), smooth(Math.min(1, b.u * 1.6)));
+        tilt = lerp(tipped, 0.5, smooth(clamp01((b.u - 0.75) / 0.25)));
       } else if (b.name === "lower") {
         base = arc(atLips, home, 0.04, smooth(b.u));
         tilt = 0.5 * (1 - smooth(b.u));
@@ -635,11 +638,14 @@ export function mealPose(plan, t, anchors, layout) {
       // During the drink the rim rests on the lower lip and the vessel pivots there.
       const contact = b.name === "drink" ? smooth(Math.min(1, b.u * 2.5)) * (1 - smooth(clamp01((b.u - 0.86) / 0.14))) : 0;
       hands[side] = { mode: "vessel", item: plan.vessel, base, tilt, toward: lips, lip: lips, contact, reach, from: parked };
+      // Lift ends in the first drinking pose. Lower starts in the last.
+      const lift = b.name === "lift" ? smooth(b.u) : 0;
+      const lowering = b.name === "lower" ? 1 - smooth(b.u) : 0;
       body = {
         ...body,
-        lean: b.name === "drink" ? 0.02 : 0.06,
-        headPitch: b.name === "drink" ? lerp(0.05, -0.15, smooth(b.u)) : b.name === "lift" ? 0.07 : 0.1,
-        mouthOpen: b.name === "drink" ? 0.22 : 0,
+        lean: b.name === "drink" ? 0.02 : lerp(0.06, 0.02, lift + lowering),
+        headPitch: b.name === "drink" ? lerp(0.05, -0.15, smooth(b.u)) : 0.1 - 0.05 * lift - 0.25 * lowering,
+        mouthOpen: contact * 0.22,
       };
     }
     glass = { holder, level: levelAt(plan, t), tilt, base };

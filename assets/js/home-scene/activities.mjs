@@ -30,8 +30,10 @@ export function activityPose(sequence, seconds, equipment, room) {
     const c = equipment.coffee,
       t = Math.max(0, seconds),
       T = COFFEE_TIMELINE;
-    const brewer = [c.actor[0] - 0.34, c.actor[1], c.actor[2] - 0.2],
-      grinder = [brewer[0], brewer[1], c.grinder[2] - 0.2];
+    // Lean in at the grinder. At the machine leave enough room to draw
+    // the cup out from under the portafilter before turning for the table.
+    const brewer = [c.actor[0], c.actor[1], c.actor[2] - 0.2],
+      grinder = [brewer[0] - 0.34, brewer[1], c.grinder[2] - 0.2];
     const way = c.approach[1];
     if (t < 3) return { position: c.seat, facing: room.facing, clip: "eat", phase: "at the table" };
     if (t < 5) return { ...leg(c.seat, way, (t - 3) / 2), phase: "approach" };
@@ -40,7 +42,8 @@ export function activityPose(sequence, seconds, equipment, room) {
     if (t < 17) return { ...leg(grinder, brewer, (t - 15) / 2), phase: "prepare" };
     if (t < 23) return { position: brewer, facing: c.facing, clip: "coffee-prep", hands: [null, c.brew], phase: "prepare" };
     if (t < 29) return { position: brewer, facing: c.facing, clip: "idle", phase: "brew", brew: true };
-    if (t < 31) return { position: brewer, facing: c.facing, clip: "coffee-prep", hands: [null, c.cup], phase: "pick up", cup: t >= 30 };
+    if (t < 31)
+      return { position: brewer, facing: c.facing, clip: "coffee-prep", hands: [null, c.cup], phase: "pick up", cup: t >= 30, cupLift: ease(t - 30) };
     if (t < 36) return { ...leg(brewer, way, (t - 31) / 5), phase: "carry", cup: true };
     if (t < T.table) return { ...leg(way, c.seat, (t - 36) / 3), phase: "return", cup: true };
     if (t < T.food) return { position: c.seat, facing: room.facing, clip: "drink", phase: "coffee by the ocean", cup: true };
@@ -48,7 +51,16 @@ export function activityPose(sequence, seconds, equipment, room) {
     const u = t - T.foodEnd;
     if (u < 4) return { ...leg(c.seat, way, u / 4), phase: "return cup", cup: true };
     if (u < 9) return { ...leg(way, brewer, (u - 4) / 5), phase: "return cup", cup: true };
-    if (u < 12) return { position: brewer, facing: c.facing, clip: "coffee-prep", hands: [null, c.cup], phase: "set down", cup: u < 11.5 };
+    if (u < 12)
+      return {
+        position: brewer,
+        facing: c.facing,
+        clip: "coffee-prep",
+        hands: [null, c.cup],
+        phase: "set down",
+        cup: u < 11.5,
+        cupLift: ease((11.5 - u) / 1.5),
+      };
     if (u < 17) return { ...leg(brewer, way, (u - 12) / 5), phase: "return" };
     if (u < 21) return { ...leg(way, c.seat, (u - 17) / 4), phase: "return" };
     return { position: c.seat, facing: room.facing, clip: "eat", phase: "at the table" };
