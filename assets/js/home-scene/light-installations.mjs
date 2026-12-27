@@ -32,6 +32,10 @@ export const MAX_POINTS = 10;
 // Draco can put a delivered floor a few micrometres below its authored region. A bounded
 // tolerance keeps those receivers lit without crossing the 25 cm gap between the storeys.
 export const RECEIVER_TOLERANCE = 0.05;
+// The library ceiling is exactly on the padded upper plane. Perspective
+// interpolation can round its world height to either side in adjacent pixels.
+// Allow ten micrometres in the fragment test only, keeping transport bounds fixed.
+const FRAGMENT_TOLERANCE = RECEIVER_TOLERANCE + 1e-5;
 const WARM = new THREE.Color(1, 0.7, 0.42);
 const FIRE = new THREE.Color(1, 0.46, 0.16);
 const POOL = new THREE.Color(0.42, 0.86, 0.9);
@@ -313,7 +317,7 @@ float installationLine(vec3 p, vec3 n, vec3 a, vec3 b) {
   return max(f, 0.0) * sqrt(A);
 }
 bool installationInside(vec3 p, vec3 lo, vec3 hi) {
-  return all(greaterThanEqual(p, lo - vec3(${RECEIVER_TOLERANCE}))) && all(lessThanEqual(p, hi + vec3(${RECEIVER_TOLERANCE})));
+  return all(greaterThanEqual(p, lo - vec3(${FRAGMENT_TOLERANCE}))) && all(lessThanEqual(p, hi + vec3(${FRAGMENT_TOLERANCE})));
 }
 float installationAperture(int i, float alignment) {
   float cutoff = installPointCone[i].w;

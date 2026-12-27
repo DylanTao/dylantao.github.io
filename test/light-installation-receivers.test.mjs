@@ -42,6 +42,22 @@ const shader = () => ({
   fragmentShader: "#include <common>\n#include <lights_physical_pars_fragment>\n#include <aomap_fragment>",
 });
 
+test("the library ceiling stays inside the fragment cutoff after float interpolation", () => {
+  const house = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const room = house.rooms.find((r) => r.id === "library");
+  const lights = createLightInstallations(house);
+  const material = lights.bindMaterial(new THREE.MeshPhysicalMaterial());
+  const compiled = shader();
+  material.onBeforeCompile(compiled, {});
+  const [, lower, upper] = compiled.fragmentShader.match(/lo - vec3\(([\d.]+)\).*hi \+ vec3\(([\d.]+)\)/);
+  assert.equal(lower, upper);
+  const f = Math.fround;
+  const cutoff = f(f(room.lightRegion.max[1]) + f(Number(upper)));
+  const ceiling = house.retreat.libraryBounds.ceiling;
+  assert.ok(cutoff >= f(ceiling + 2e-6), "an interpolated ceiling sample can round slightly upward");
+  assert.ok(cutoff < f(ceiling + 0.0001), "a tenth of a millimetre beyond the ceiling stays excluded");
+});
+
 test("the cab light and both bounds travel in each receiving shader while the shaft lamps stay fixed", () => {
   const house = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
   const id = "cliff-door-lantern";

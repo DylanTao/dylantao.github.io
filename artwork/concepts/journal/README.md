@@ -186,6 +186,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [When does the ice let go?](../looks/2026-12-27-turn-page/README.md)                                  | A cube turns on the lip. The first screen of the desk diary explains what to try.                                |
 | Dec 27       | [Where the inks part](../looks/2026-12-27-plates/README.md)                                           | Two colours follow the distant window frames. A separate check follows the reflected coast.                      |
 | Dec 27       | [A change of mind at the study door](../coastal-home/2026-12-27-knock/README.md)                      | Walk waits for a fresh press and finds the study side of the shared library floor.                               |
+| Dec 27       | [The edge of the reading light](../coastal-home/2026-12-27-ceiling/README.md)                         | Why the ceiling above the shelves turned speckled as the visitor looked up.                                      |
 
 ## What to keep from a job, where it goes, how it is named
 

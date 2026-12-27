@@ -1,5 +1,5 @@
 {
-  "signature": "3db06d3f7caae5200a68e84ee9d23d5a421c9cb1d31ee201c6e37ba5c26a6b58",
+  "signature": "afea1e08d5e99c51447b69ec2d323a8882e2ca4c09c1031e0ca7c10ef8a94466",
   "inputs": {
     "version": 1,
     "manifestSha256": "dc5ce165e655bc787014315857da96b48114d22dc93a2b1ae1584ea5cdd57771",
@@ -17,7 +17,7 @@
       "assets/js/home-scene/gym-props.mjs": "3ed58a605f769c72210ef695a4f1d2a4ac9d00116a41f564fb497bc772abedca",
       "assets/js/home-scene/interior-exposure.mjs": "7bd2a24b361cbdf32f7e4bd5539b7bdba5e7017e127e8ff184a7418c55b20041",
       "assets/js/home-scene/interior-reflections.mjs": "acb049575c604df7e7c960d87cd58b6817a8b30801d4530a88f38664c77ef14d",
-      "assets/js/home-scene/light-installations.mjs": "e4507cdda1301d9c45a723bbbcdd6f1d6eff03dd91c9f4e81fe31064fb0d59a6",
+      "assets/js/home-scene/light-installations.mjs": "cc9f4e56c09107e3efba6ab0900495b730d2024b0444f30b7bc5107915a75d1c",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
       "assets/js/home-scene/materials.mjs": "f822225c14749f0855029ecbcf7486e945b03bc9ec03ec73f93b8f8e1be3a7a0",
       "assets/js/home-scene/model-loader.mjs": "782e53d6c676e6efbbece8d6c09380214ac3b82c8a0766bca5d1fbf5c067960f",

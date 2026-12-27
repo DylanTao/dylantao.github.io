@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                     | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Fixed a delayed Walk and checked all ten room starts (W1, W2). | December 27 | December 27    |
+| Who   | Machine    | Working on                                               | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Fixed the speckled ceiling above the study shelves (W6). | December 27 | December 27    |
 
 ## Decided without him (December 11)
 
@@ -168,7 +168,7 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 - Feedback that already exists: the `[data-world-progress]` bar and `[data-world-status]`, `showHint(text, ms)`, `compilePrograms` (`program-warmup.mjs`).
 - The brief given to the worker: a small pill at the bottom of the view with one plain line and a thin progress line fed by real work, started one frame before the heavy work and animated only with `transform` and `opacity` so it keeps moving through a stall; nothing shown when entry takes under about 150 ms; programs compiled asynchronously and work split across frames; walk detail warmed while idle.
 
-**December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. Follow up on the speckled ceiling at the narrow study eye.
+**December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
 
@@ -297,6 +297,8 @@ Claude on the PC ran out of tokens before building this. Nothing in the house fi
 ![The pattern on the sea through the arched window](images/walkthrough-2026-12-06/07-arch-window-sea-pattern.webp)
 
 "some wrong lighitng for itnerior of house, and the light scatter when looking outside the window, also feel off".
+
+**December 27, Windows PC.** [The edge of the reading light](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) clears the speckles on the study ceiling. At the narrow eye, 272 dark dots fell to zero and three clean samples stayed identical. The reflected sun question remains open.
 
 - How interiors are lit: `static-light-field.mjs` holds up to 16 regions of 8 probes with sky light and up to three diffuse bounces, baked by `bin/bake_coastal_static_light.cjs` (about 220 s; 746,286 of 750,000 triangles and about 713 of 800 KB used, so there is almost no room to add cages). Outside a cage a surface takes unoccluded sky. Lamps are analytic and unshadowed (`light-installations.mjs`: at most 18 lines and 10 points per receiver; "upper" and "architecture" are full), on schedules that are mostly a multiple of darkness, so by day nearly every lamp is off. Exposure adapts up to 1.8 times (`interior-exposure.mjs`). The design record is `docs/static-light-field.md`; rejected cage trials are in `artwork/coastal-home/reviews/interior-lighting-2026-10-31/README.md`.
 - What makes rooms dark by day, in order of suspicion: no bounce from direct sun; cages that do not cover the room; lamps off by day; dark timber.
