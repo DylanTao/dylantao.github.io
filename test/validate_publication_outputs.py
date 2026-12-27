@@ -536,6 +536,11 @@ def validate(site_dir: Path) -> None:
                 raise AssertionError(f"{slug}.{extension} must remain a raw file")
 
         ris_text = read(site_dir / "ai" / "papers" / f"{slug}.ris")
+        record = paper["links"].get("source_url") or paper["links"].get("doi")
+        if not record or paper["links"].get("record") != record or re.findall(r"^UR  - (.+)$", ris_text, re.MULTILINE) != [record]:
+            raise AssertionError(f"{slug} RIS and catalog must link to the paper's published source")
+        if record not in llms_index or record not in llms_full:
+            raise AssertionError(f"{slug} missing original source in a plain-text guide")
         if slug == "hotspot" and not all(line in ris_text for line in ("SP  - 1276", "EP  - 1286", "PB  - IEEE")):
             raise AssertionError("HotSpot RIS is missing formal page and publisher fields")
         if slug == "designweaver" and not all(line in ris_text for line in ("SP  - 1", "EP  - 26", "PB  - ACM", "T3  - CHI '25")):

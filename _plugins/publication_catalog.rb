@@ -269,6 +269,11 @@ module SiruiPublicationCatalog
       bibtex_path = "/ai/papers/#{slug}.bib"
       ris_path = "/ai/papers/#{slug}.ris"
       doi = field(entry, :doi)
+      doi_url = "https://doi.org/#{doi}" if present?(doi)
+      source_url = absolute_url(field(entry, :url))
+      # The bibliography's URL points to the published work. The website
+      # can be a separate explainer, or a shared homepage for several papers.
+      record = source_url || doi_url
       pages = field(entry, :pages)
       page_start, page_end = page_range(pages)
 
@@ -316,17 +321,18 @@ module SiruiPublicationCatalog
           "bibtex_path" => with_baseurl(bibtex_path),
           "ris" => absolute_url(ris_path),
           "ris_path" => with_baseurl(ris_path),
-          "doi" => doi && "https://doi.org/#{doi}",
+          "doi" => doi_url,
+          "record" => record,
           "arxiv" => field(entry, :arxiv) && "https://arxiv.org/abs/#{field(entry, :arxiv)}",
           "pdf" => absolute_url(field(entry, :pdf)),
           "website" => absolute_url(field(entry, :website)),
           "code" => absolute_url(field(entry, :code)),
           "video" => absolute_url(field(entry, :video)),
-          "source_url" => absolute_url(field(entry, :url)),
+          "source_url" => source_url,
         ),
         "citation" => {
           "bibtex" => canonical_bibtex(entry),
-          "ris" => canonical_ris(entry, authors),
+          "ris" => canonical_ris(entry, authors, record),
         },
       }
     end
@@ -384,7 +390,7 @@ module SiruiPublicationCatalog
       "@#{entry.type}{#{entry.key},\n#{fields.join(",\n")}\n}"
     end
 
-    def canonical_ris(entry, authors)
+    def canonical_ris(entry, authors, record)
       type = entry.type.to_s == "article" ? "JOUR" : "CPAPER"
       lines = ["TY  - #{type}", "TI  - #{field(entry, :title)}"]
       authors.each { |author| lines << "AU  - #{author.fetch("family_name")}, #{author.fetch("given_name")}" }
@@ -400,8 +406,7 @@ module SiruiPublicationCatalog
       lines << "SN  - #{field(entry, :isbn)}" if present?(field(entry, :isbn))
       people(entry, :editor).each { |editor| lines << "ED  - #{editor.fetch("family_name")}, #{editor.fetch("given_name")}" }
       lines << "DO  - #{field(entry, :doi)}" if present?(field(entry, :doi))
-      canonical_url = field(entry, :website) || field(entry, :url)
-      lines << "UR  - #{absolute_url(canonical_url)}" if present?(canonical_url)
+      lines << "UR  - #{record}" if record
       lines << "N1  - #{field(entry, :note)}" if present?(field(entry, :note))
       lines << "ER  -"
       lines.join("\n")

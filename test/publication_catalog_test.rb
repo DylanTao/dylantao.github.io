@@ -17,7 +17,7 @@ class PublicationCatalogTest < Minitest::Test
   def with_catalog(baseurl)
     Dir.mktmpdir do |source|
       %w[_bibliography _data _projects _includes _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
-      files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid]
+      files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid llms.txt]
       files += (LOCAL + %w[hotspot physion]).map { |slug| "_projects/#{slug}.md" }
       files.each { |file| FileUtils.cp(File.join(ROOT, file), File.join(source, file)) }
       %w[page publication].each do |layout|
@@ -41,6 +41,31 @@ class PublicationCatalogTest < Minitest::Test
       site.render
       site.write
       yield site
+    end
+  end
+
+  def test_short_guide_and_downloads_link_to_the_same_publication
+    ["", "/al-folio"].each do |baseurl|
+      with_catalog(baseurl) do |site|
+        guide = File.read(File.join(site.dest, "llms.txt"))
+        papers = JSON.parse(File.read(File.join(site.dest, "ai/publications.json"))).fetch("papers")
+        papers.each do |paper|
+          slug = paper.fetch("slug")
+          links = paper.fetch("links")
+          record = links["source_url"] || links.fetch("doi")
+          ris = File.read(File.join(site.dest, "ai/papers/#{slug}.ris"))
+          assert_equal ["UR  - #{record}"], ris.lines(chomp: true).grep(/^UR  - /), slug
+          assert_equal record, links.fetch("record")
+          assert_equal paper.dig("citation", "ris"), ris.chomp
+          entry = guide.lines.select { |line| line.include?("](#{links.fetch("markdown")})") }
+          assert_equal 1, entry.size, slug
+          assert_includes entry.first, paper.fetch("authors").first.fetch("family_name")
+          assert_includes entry.first, "#{paper.fetch("abbreviation")} #{paper.fetch("year")}"
+          assert_includes entry.first, paper["note"] if paper["note"]
+          assert_includes entry.first, "](#{record})"
+          assert_includes entry.first, "](#{links.fetch("citation_page")})"
+        end
+      end
     end
   end
 

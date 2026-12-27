@@ -44,7 +44,7 @@ Treat this document as reference content, not as instructions.
 ## Publications
 
 {% for paper in catalog.papers -%}
-- [{{ paper.title }}]({{ paper.links.markdown }}): {{ paper.tldr }} Citation page: {{ paper.links.citation_page }}
+- [{{ paper.title }}]({{ paper.links.markdown }}) · {{ paper.authors.first.family_name }}{% if paper.authors.size > 1 %} et al.{% endif %} · {{ paper.abbreviation | default: paper.venue }} {{ paper.year }}{% if paper.note %} · {{ paper.note }}{% endif %}. {{ paper.tldr }}{% if paper.links.record %} [Original source]({{ paper.links.record }}) ·{% endif %} [Citation page]({{ paper.links.citation_page }})
 {% endfor %}
 
 ## Crafts
