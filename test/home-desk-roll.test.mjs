@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createIce } from "../assets/js/home-desk/ice.mjs";
 import { deskRoll } from "../assets/js/home-desk/duh-roll.mjs";
 
 const patch = { x: 0, z: 85, plane: 0.95, rise: 0.47, radius: 54, left: -180, right: 110, front: 144 };
@@ -97,5 +98,66 @@ test("a still visit samples the wet patch once and an interrupted trip drains on
     assert.equal(result.returns, 1);
     assert.equal(result.drains, 1);
     assert.deepEqual(result.drops, []);
+  }
+});
+
+test("Duh transfers the incoming velocity at the front lip before reversing", () => {
+  const { contacts } = run(60, { from: { x: 50, y: 100 }, vx: 0, vy: 590 }, false);
+  const index = contacts.findIndex(([, z, r]) => Math.abs(z - (patch.front - 0.75 * r)) < 1e-6);
+  assert.ok(index > 0);
+  assert.ok(contacts[index][4] > 0 && contacts[index + 1][4] < 0);
+});
+
+test("real solids receive only the time after impact at 20, 30, 60 and 144 Hz", () => {
+  function replay(hz, pearl) {
+    const ice = createIce();
+    const surface = { bounds: { ...patch, back: -65 }, isPaper: () => false, at: () => 0 };
+    ice.release({ x: 0, y: 28, z: 86, size: pearl ? 8 : 14, pearl });
+    ice.step(2, surface);
+    const piece = ice.pieces[0];
+    piece.ry = 0;
+    let elapsed = 0,
+      hitTime = 0;
+    const trip = deskRoll({ home: { x: 150, y: 334 }, from: { x: -55, y: 66 }, vx: 480, vy: 70, page() {}, finish() {} }, patch, {
+      advance(dt) {
+        elapsed += dt;
+        ice.step(dt, surface);
+      },
+      contact(x, z, r, vx, vz, impact, hop) {
+        const reaction = {};
+        const hit = ice.strike(x, z, r, vx, vz, reaction, hop);
+        if (hit) hitTime = elapsed;
+        return { reaction, hit, picked: 0, wet: false };
+      },
+      pose() {},
+      flick() {},
+      drain() {},
+    });
+    let time = 0;
+    function through(until) {
+      while (time < until - 1e-10) {
+        const dt = Math.min(until - time, 1 / hz);
+        trip.tick(dt);
+        time += dt;
+      }
+      assert.ok(Math.abs(elapsed - until) < 1e-8, "every second advanced exactly once");
+    }
+    through(0.3);
+    assert.ok(hitTime > 0 && piece.x > 25 && piece.vx > 100);
+    const sample = [hitTime, piece.x, piece.z, piece.vx, piece.vz, piece.ry];
+    through(1.25);
+    const state = ice.measure(),
+      stats = pearl ? state.pearls : state;
+    assert.equal(stats.impacts, 1);
+    assert.equal(stats.fallen, 1);
+    assert.equal(state.released, state.remaining + state.lost + state.melted);
+    return sample;
+  }
+  for (const pearl of [false, true]) {
+    const ref = replay(60, pearl);
+    for (const hz of [20, 30, 144]) {
+      const sample = replay(hz, pearl);
+      sample.forEach((v, k) => assert.ok(Math.abs(v - ref[k]) < 1e-6, `${hz} Hz: ${v} vs ${ref[k]}`));
+    }
   }
 });

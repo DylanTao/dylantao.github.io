@@ -1,4 +1,4 @@
-// Ice after it clears the mug. Positions are centres in desk pixels, +y up,
+// Ice and pearls after they clear the mug. Positions are centres in desk pixels, +y up,
 // +z towards the visitor. Velocities are px/s. The caller owns the clock.
 const gravity = 4300;
 const drop = 170; // same depth as the drips falling past the desk
@@ -9,6 +9,7 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 // Height from the centre to the lowest corner of a tumbling XYZ Euler box.
 // Once a face lies flat the centre is exactly half a side above the desk.
 function support(p) {
+  if (p.pearl) return p.size / 2;
   const a = Math.sin(p.rx) * Math.sin(p.ry),
     b = Math.cos(p.rx);
   const c = Math.cos(p.rz),
@@ -16,14 +17,63 @@ function support(p) {
   return p.size * 0.5 * (Math.abs(a * c + b * s) + Math.abs(b * c - a * s) + Math.abs(Math.sin(p.rx) * Math.cos(p.ry)));
 }
 
+function loseSupport(p) {
+  p.falling = true;
+  p.grounded = p.settled = p.touching = false;
+}
+
+// Rolling resistance for the pearl and sliding resistance for ice. A
+// deeper film resists the little sphere but lubricates a sliding chip.
+function resistance(p, paper, wet) {
+  const friction = p.pearl ? (paper ? 0.095 : 0.065) + 0.045 * wet : paper ? 0.21 - 0.05 * wet : 0.12 - 0.084 * wet;
+  return gravity * friction;
+}
+
+// Integrate friction up to rest or loss of support. The horizontal path
+// is velocity * travel, where travel = t - 0.5 * deceleration / speed * t².
+// Splitting an interval to meet Duh must not change the stopping distance.
 function move(p, dt, spill) {
   if (p.settled) {
-    p.rest += dt;
+    if (!p.pearl) p.rest += dt;
     return;
   }
-  p.x += p.vx * dt;
-  p.z += p.vz * dt;
-  p.ry += p.spin * dt;
+  let rate = 0;
+  if (p.grounded && (p.vx || p.vz)) {
+    const wet = clamp((spill?.at(p.x, p.z) ?? 0) / 0.8, 0, 1);
+    rate = resistance(p, spill?.isPaper(p.x, p.z), wet) / Math.hypot(p.vx, p.vz);
+  }
+  const sliding = rate > 0 ? Math.min(dt, 1 / rate) : dt;
+  const travel = sliding * (1 - 0.5 * rate * sliding);
+  if (!p.falling && spill?.bounds) {
+    const { left, right, front } = spill.bounds;
+    const edges = spill.edges ?? deskEdges;
+    let toLip = travel;
+    if (edges.left && p.vx < 0) toLip = Math.min(toLip, (left - p.x) / p.vx);
+    if (edges.right && p.vx > 0) toLip = Math.min(toLip, (right - p.x) / p.vx);
+    if (edges.front && p.vz > 0) toLip = Math.min(toLip, (front - p.z) / p.vz);
+    if (toLip < travel) {
+      if (toLip > 0) {
+        const t = (2 * toLip) / (1 + Math.sqrt(Math.max(0, 1 - 2 * rate * toLip)));
+        integrate(p, t, spill, toLip, rate);
+        dt -= t;
+      }
+      // No bounce against an imaginary extension of the desktop.
+      loseSupport(p);
+      integrate(p, dt, spill, dt, 0);
+      return;
+    }
+  }
+  integrate(p, dt, spill, travel, rate);
+}
+
+function integrate(p, dt, spill, travel, rate) {
+  p.x += p.vx * travel;
+  p.z += p.vz * travel;
+  p.ry += p.spin * (p.grounded ? -Math.expm1(-6 * dt) / 6 : dt);
+  if (p.pearl && p.grounded) {
+    p.rx += (2 * p.vz * travel) / p.size;
+    p.rz -= (2 * p.vx * travel) / p.size;
+  }
   if (!p.grounded) {
     p.rx += clamp(p.vz / p.size, -8, 8) * dt * 0.42;
     p.rz -= clamp(p.vx / p.size, -8, 8) * dt * 0.42;
@@ -40,17 +90,17 @@ function move(p, dt, spill) {
   // Optical wetting history, independent of the meltwater budget. A cube
   // crossing the lip still reflects the colour of the drink on its faces.
   p.wetting = Math.max(wet, p.wetting * (1 - dt * 6));
-  if (wet && (p.vy < -35 || Math.abs(p.vx) + Math.abs(p.vz) > 10)) {
+  if (spill?.disturb && (p.vy < -35 || Math.abs(p.vx) + Math.abs(p.vz) > 10)) {
     // Couple a splash on contact and a smaller wake during the slide.
     // disturb takes a 60 Hz rolling velocity and a one-shot landing speed.
     const roll = dt * 60 * 0.55;
-    spill.disturb?.(p.x, p.z, p.size * 0.66, p.vx * roll, p.vz * roll, -p.vy * 0.26);
+    spill.disturb(p.x, p.z, p.size * 0.66, p.vx * roll, p.vz * roll, -p.vy * 0.26);
   }
   if (!p.grounded) {
     // A bounce sheds both vertical and sliding energy. A wet patch
     // cushions the landing but lubricates the subsequent slide.
-    p.vy *= -(paper ? 0.13 : 0.24 - 0.08 * wet);
-    const keep = paper ? 0.66 : 0.79 + 0.1 * wet;
+    p.vy *= -(p.pearl ? 0.14 - 0.06 * wet : paper ? 0.13 : 0.24 - 0.08 * wet);
+    const keep = p.pearl ? 0.8 : paper ? 0.66 : 0.79 + 0.1 * wet;
     p.vx *= keep;
     p.vz *= keep;
     p.spin *= 0.7;
@@ -59,18 +109,19 @@ function move(p, dt, spill) {
     p.grounded = true;
   }
 
-  const speed = Math.hypot(p.vx, p.vz);
-  const friction = paper ? 0.21 - 0.05 * wet : 0.12 - 0.084 * wet;
-  const keep = speed > 0 ? Math.max(0, 1 - (gravity * friction * dt) / speed) : 0;
+  const keep = rate > 0 ? Math.max(0, 1 - rate * dt) : p.vx || p.vz ? 1 : 0;
   p.vx *= keep;
   p.vz *= keep;
   p.spin *= Math.exp(-6 * dt);
-  const damping = Math.exp(-21 * dt);
-  p.rx *= damping;
-  p.rz *= damping;
-  if (!keep && Math.abs(p.spin) < 0.04 && Math.abs(p.rx) + Math.abs(p.rz) < 0.005) {
+  if (!p.pearl) {
+    const damping = Math.exp(-21 * dt);
+    p.rx *= damping;
+    p.rz *= damping;
+  }
+  if (!keep && Math.abs(p.spin) < 0.04 && (p.pearl || Math.abs(p.rx) + Math.abs(p.rz) < 0.005)) {
     p.settled = true;
-    p.spin = p.rx = p.rz = 0;
+    p.spin = 0;
+    if (!p.pearl) p.rx = p.rz = 0;
   }
   p.y = support(p);
 }
@@ -88,11 +139,10 @@ function blocked(x, z, r, walls) {
 function confine(p, spill) {
   if (!spill?.bounds || p.falling || p.cropped) return;
   const { left, right, back, front } = spill.bounds;
-  const r = p.size * Math.SQRT1_2;
+  const r = p.size * (p.pearl ? 0.5 : Math.SQRT1_2);
   const edges = spill.edges ?? deskEdges;
   if ((edges.left && p.x < left) || (edges.right && p.x > right) || (edges.front && p.z > front)) {
-    p.falling = true;
-    p.grounded = p.settled = false;
+    loseSupport(p);
     return;
   }
   if (p.x < left - r || p.x > right + r || p.z < back - r || p.z > front + r) {
@@ -130,6 +180,55 @@ function confine(p, spill) {
   p.z = z;
 }
 
+// The normal points from the sphere to the other piece. Account for height:
+// a small sphere can pass under the outer curve of a larger one. For a box,
+// project onto the nearest point of its rotating footprint. A centre already
+// inside the box exits along the nearest face, even when it has no speed.
+function sphereContact(x, y, z, radius, p, vx, vz) {
+  const dx = p.x - x,
+    dz = p.z - z,
+    half = p.size / 2;
+  const vertical = Math.max(0, Math.abs(p.y - y) - (p.pearl ? 0 : half));
+  const reach = radius + (p.pearl ? half : 0);
+  if (vertical >= reach) return null;
+  const width = Math.sqrt(reach * reach - vertical * vertical);
+  let nx = dx,
+    nz = dz;
+  if (!p.pearl) {
+    const c = Math.cos(p.ry),
+      s = Math.sin(p.ry);
+    const u = dx * c - dz * s,
+      v = dx * s + dz * c;
+    const a = clamp(u, -half, half),
+      b = clamp(v, -half, half);
+    if (a === u && b === v) {
+      if (Math.max(Math.abs(u), Math.abs(v)) < 1e-6) {
+        const speed = Math.hypot(vx, vz);
+        nx = speed ? vx / speed : 1;
+        nz = speed ? vz / speed : 0;
+        const span = half / Math.max(Math.abs(nx * c - nz * s), Math.abs(nx * s + nz * c));
+        return { nx, nz, overlap: width + span };
+      }
+      const across = Math.abs(u) > Math.abs(v);
+      const sign = Math.sign(across ? u : v);
+      return {
+        nx: sign * (across ? c : s),
+        nz: sign * (across ? -s : c),
+        overlap: width + half - Math.abs(across ? u : v),
+      };
+    }
+    nx -= a * c + b * s;
+    nz -= b * c - a * s;
+  }
+  const distance = Math.hypot(nx, nz);
+  if (distance > width + 1e-6) return null;
+  if (!distance) {
+    const speed = Math.hypot(vx, vz);
+    return { nx: speed ? vx / speed : 1, nz: speed ? vz / speed : 0, overlap: width };
+  }
+  return { nx: nx / distance, nz: nz / distance, overlap: Math.max(0, width - distance) };
+}
+
 // Test both horizontal axes of each rotating square. Resolve on the axis
 // with the least penetration. The two pieces share that displacement and
 // the impact impulse by inverse mass. Cubes settle side by side, never stacked.
@@ -139,6 +238,12 @@ function separate(a, b) {
     z = b.z - a.z;
   const reach = (a.size + b.size) * 0.5;
   if (Math.abs(a.y - b.y) >= reach || x * x + z * z >= 2 * reach * reach) return false;
+  if (a.pearl || b.pearl) {
+    if (!a.pearl) return separate(b, a);
+    const contact = sphereContact(a.x, a.y, a.z, a.size / 2, b, a.vx - b.vx, a.vz - b.vz);
+    if (!contact || contact.overlap < 1e-6) return false;
+    return separateAlong(a, b, contact.nx, contact.nz, contact.overlap);
+  }
   const angle = a.ry - b.ry;
   const projected = Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle));
   let overlap = Infinity,
@@ -166,7 +271,11 @@ function separate(a, b) {
       nz = dz < 0 ? -c : c;
     }
   }
-  const wa = b.water / (a.water + b.water),
+  return separateAlong(a, b, nx, nz, overlap);
+}
+
+function separateAlong(a, b, nx, nz, overlap) {
+  const wa = b.mass / (a.mass + b.mass),
     wb = 1 - wa;
   a.x -= overlap * wa * nx;
   a.z -= overlap * wa * nz;
@@ -174,7 +283,7 @@ function separate(a, b) {
   b.z += overlap * wb * nz;
   const closing = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
   if (closing > 0) {
-    const impulse = 1.24 * closing;
+    const impulse = (a.pearl || b.pearl ? 1.1 : 1.24) * closing;
     a.vx -= impulse * wa * nx;
     a.vz -= impulse * wa * nz;
     b.vx += impulse * wb * nx;
@@ -189,6 +298,7 @@ function separate(a, b) {
 // meltwater to the film. A false result keeps that water pending for retry.
 export function createIce() {
   const pieces = [];
+  let pearls = null;
   let released = 0,
     melted = 0,
     lost = 0,
@@ -196,10 +306,17 @@ export function createIce() {
     impacts = 0,
     serial = 0;
 
-  function release({ x, y, z, vx = 0, vy = 0, vz = 0, size }) {
+  function release({ x, y, z, vx = 0, vy = 0, vz = 0, size, pearl = false }) {
     if (!(size > 0) || ![x, y, z, vx, vy, vz, size].every(Number.isFinite)) return false;
-    const water = density * size ** 3;
-    if (!Number.isFinite(water) || water <= 0) return false;
+    // Treat the pearls as water-density spheres for inertia only. They
+    // have no meltwater and never enter the liquid budget.
+    const mass = (pearl ? Math.PI / 6 : density) * size ** 3;
+    if (!Number.isFinite(mass) || mass <= 0) return false;
+    const water = pearl ? 0 : mass;
+    if (pearl) {
+      pearls ??= { released: 0, fallen: 0, lost: 0, impacts: 0 };
+      pearls.released++;
+    }
     const ry = (++serial * 2.399963) % (2 * Math.PI);
     pieces.push({
       x,
@@ -220,6 +337,8 @@ export function createIce() {
       touching: false,
       wetting: 0,
       initial: size,
+      pearl,
+      mass,
       water,
       rest: 0,
       lifetime: clamp(size * 15, 120, 240),
@@ -228,60 +347,67 @@ export function createIce() {
     return true;
   }
 
-  // Duh meets the nearest point on each rotating square. Transfer the
-  // closing velocity along the contact normal, so a glancing strike deflects
-  // a cube and sets it spinning. Count a sustained shove as one impact.
-  function strike(x, z, radius, vx, vz) {
-    if (!(radius > 0) || ![x, z, radius, vx, vz].every(Number.isFinite)) return false;
+  // Resolve overlap and exchange normal momentum. The shell is hollow,
+  // with roughly half the density of water. Its effective mass does not
+  // shrink when sampling a narrower patch of contact. A grazing blow spends
+  // some of its impulse spinning a cube and leaves tangential motion intact.
+  function strike(x, z, radius, vx, vz, reaction, hop = 0) {
+    if (reaction) reaction.x = reaction.z = reaction.vx = reaction.vz = 0;
+    if (!(radius > 0) || ![x, z, radius, vx, vz, hop].every(Number.isFinite)) return false;
     const speed = Math.hypot(vx, vz);
     if (speed > 650) {
       vx *= 650 / speed;
       vz *= 650 / speed;
     }
+    const mass = 2 * Math.max(17, radius) ** 3;
     let struck = false;
     for (const p of pieces) {
       if (!p.grounded) continue;
-      const c = Math.cos(p.ry),
-        s = Math.sin(p.ry),
-        half = 0.5 * p.size;
-      const dx = p.x - x,
-        dz = p.z - z,
-        across = clamp(dx * c - dz * s, -half, half),
-        along = clamp(dx * s + dz * c, -half, half);
-      let nx = dx - (across * c + along * s),
-        nz = dz - (along * c - across * s),
-        d = Math.hypot(nx, nz);
-      if (d >= radius) {
+      const contact = sphereContact(x, radius + Math.max(0, hop), z, radius, p, vx, vz);
+      if (!contact) {
         p.touching = false;
         continue;
       }
-      // A fast landing can place Duh's centre inside the footprint.
-      if (d < 1e-6) {
-        nx = dx;
-        nz = dz;
-        d = Math.hypot(nx, nz);
-        if (d < 1e-6) {
-          nx = vx;
-          nz = vz;
-          d = Math.hypot(nx, nz);
-        }
+      const { nx, nz, overlap } = contact;
+      const lever = p.pearl ? 0 : (p.x - x) * nz - (p.z - z) * nx;
+      const ratio = p.mass / mass;
+      const shift = overlap / (1 + ratio);
+      p.x += shift * nx;
+      p.z += shift * nz;
+      x -= shift * ratio * nx;
+      z -= shift * ratio * nz;
+      if (reaction) {
+        reaction.x -= shift * ratio * nx;
+        reaction.z -= shift * ratio * nz;
       }
-      if (!d) continue;
-      nx /= d;
-      nz /= d;
-      const closing = (vx - p.vx) * nx + (vz - p.vz) * nz;
+      if (overlap) p.settled = false;
+      const closing = (vx - p.vx) * nx + (vz - p.vz) * nz - p.spin * lever;
       if (closing <= 0) continue;
-      const impulse = Math.min(640, closing * (p.touching ? 1 : 1.17));
-      p.vx += impulse * nx;
-      p.vz += impulse * nz;
-      p.spin = clamp(p.spin + (3 * impulse * (dx * nz - dz * nx)) / (p.size * p.size), -17, 17);
+      // I = mass * side^2 / 6 about the cube's vertical axis.
+      const twist = (6 * lever) / (p.size * p.size);
+      const bounce = p.touching ? 0 : p.pearl ? 0.1 : 0.22;
+      const delta = (closing * (1 + bounce)) / (1 + ratio + twist * lever);
+      p.vx += delta * nx;
+      p.vz += delta * nz;
+      p.spin = clamp(p.spin + delta * twist, -28, 28);
       p.settled = false;
+      vx -= delta * ratio * nx;
+      vz -= delta * ratio * nz;
+      if (reaction) {
+        reaction.vx -= delta * ratio * nx;
+        reaction.vz -= delta * ratio * nz;
+      }
       if (!p.touching) {
         struck = p.touching = true;
-        impacts++;
+        if (p.pearl) pearls.impacts++;
+        else impacts++;
       }
     }
     return struck;
+  }
+
+  function endContact() {
+    for (const p of pieces) p.touching = false;
   }
 
   function resolve(spill) {
@@ -298,8 +424,13 @@ export function createIce() {
     for (let i = pieces.length - 1; i >= 0; i--) {
       const p = pieces[i];
       if (p.cropped || (p.falling && p.y < -drop)) {
-        lost += p.water;
-        if (p.falling) fallen++;
+        if (p.pearl) {
+          pearls.lost++;
+          if (p.falling) pearls.fallen++;
+        } else {
+          lost += p.water;
+          if (p.falling) fallen++;
+        }
         pieces.splice(i, 1);
       }
     }
@@ -326,7 +457,7 @@ export function createIce() {
     if (left > 0) resolve(spill);
     for (let i = pieces.length - 1; i >= 0; i--) {
       const p = pieces[i];
-      if (!p.settled) continue;
+      if (!p.settled || p.pearl) continue;
       p.rest += left;
       // Diffusion-limited approximation: squared side decreases linearly.
       // Use differences of remaining mass so the final fraction isn't lost.
@@ -346,7 +477,7 @@ export function createIce() {
       if (deposit(x, z, amount) === false) continue;
       melted += amount;
       p.size = size;
-      p.water = water;
+      p.mass = p.water = water;
       p.y = size / 2;
       if (!size) pieces.splice(i, 1);
     }
@@ -356,6 +487,7 @@ export function createIce() {
     pieces,
     release,
     strike,
+    endContact,
     step,
     get moving() {
       return moving();
@@ -363,19 +495,26 @@ export function createIce() {
     get remaining() {
       return pieces.length > 0;
     },
+    get melting() {
+      return pieces.some((p) => !p.pearl && !p.falling);
+    },
     reset() {
       pieces.length = 0;
+      pearls = null;
       released = melted = lost = fallen = impacts = serial = 0;
     },
     measure() {
       return {
-        count: pieces.length,
+        count: pieces.length - (pearls ? pearls.released - pearls.lost : 0),
         released,
         remaining: pieces.reduce((sum, p) => sum + p.water, 0),
         melted,
         lost,
         fallen,
-        falling: pieces.filter((p) => p.falling).length,
+        falling: pieces.filter((p) => !p.pearl && p.falling).length,
+        ...(pearls
+          ? { pearls: { ...pearls, count: pearls.released - pearls.lost, falling: pieces.filter((p) => p.pearl && p.falling).length } }
+          : {}),
         impacts,
         moving: moving(),
       };

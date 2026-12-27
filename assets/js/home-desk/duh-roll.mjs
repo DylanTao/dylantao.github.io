@@ -55,10 +55,24 @@ export function deskRoll(input, patch, effects) {
     const lift = Math.min(75, 12 + Math.hypot(a.x - b.x, a.y - b.y) * 0.2);
     input.page(out ? "return" : "flight", mix(a.x, b.x, t), mix(a.y, b.y, t) - 4 * lift * t * (1 - t), mix(1, radius / 29, out ? 1 - t : t));
   }
+  // Test the same vertical clearance we draw during the landing bounce.
+  const hop = () => Math.max(0, age * (landing * 0.29 - 900 * age));
   function touch(impact) {
-    const result = effects.contact(x, z, radius, vx, vz, impact);
+    const result = effects.contact(x, z, radius, vx, vz, impact, hop());
     wet = Math.min(1, wet + result.picked / 85);
-    const damping = (result.hit ? 0.8 : 1) * (result.wet ? 0.941 : 0.955);
+    // A glancing collision changes velocity along the normal only.
+    // Apply the equal and opposite reaction before rolling resistance.
+    if (result.reaction) {
+      const r = result.reaction;
+      vx += r.vx ?? 0;
+      vz += r.vz ?? 0;
+      x += r.x ?? 0;
+      z += r.z ?? 0;
+      clearCup();
+      x = clamp(x, limit.left, limit.right);
+      z = clamp(z, 0, limit.front);
+    }
+    const damping = result.wet ? 0.941 : 0.955;
     vx *= damping;
     vz *= damping;
   }
@@ -68,14 +82,14 @@ export function deskRoll(input, patch, effects) {
     x += vx * step;
     z += vz * step;
     clearCup();
-    // Brake on the rounded lip and push back with the little feet. The ice,
-    // unlike Duh, has nothing to catch itself with and continues over it.
-    if (x < limit.left || x > limit.right) vx *= -0.33;
-    if (z < 0 || z > limit.front) vz *= -0.33;
+    // Transfer the incoming shove before Duh braces at the lip. The
+    // little feet can catch the edge, a cube or a pearl keeps going.
     x = clamp(x, limit.left, limit.right);
     z = clamp(z, 0, limit.front);
-    angle += (x - lastX + (z - lastZ) * 0.32) / radius;
     if (Math.hypot(vx, vz) > 8) touch(0);
+    if ((x <= limit.left && vx < 0) || (x >= limit.right && vx > 0)) vx *= -0.33;
+    if ((z <= 0 && vz < 0) || (z >= limit.front && vz > 0)) vz *= -0.33;
+    angle += (x - lastX + (z - lastZ) * 0.32) / radius;
     if (Math.hypot(vx, vz) < 16 || age >= 0.88) {
       end = age;
       restAngle = angle;
@@ -89,7 +103,7 @@ export function deskRoll(input, patch, effects) {
   }
   return {
     tick(dt) {
-      if (finished) return;
+      if (finished || !Number.isFinite(dt) || dt < 0) return;
       elapsed += dt;
       if (still) {
         if (!landed) {
@@ -99,23 +113,32 @@ export function deskRoll(input, patch, effects) {
         }
         return;
       }
+      // Advance loose pieces up to each contact, never a whole frame
+      // at the velocity of its final collision. Split at touchdown too.
       if (elapsed < flight) {
+        effects.advance?.(dt);
         arc(from, start, elapsed / flight, false);
         return;
       }
       if (!landed) {
         landed = true;
+        const airborne = clamp(flight - (elapsed - dt), 0, dt);
+        if (airborne) effects.advance?.(airborne);
+        dt -= airborne;
         touch(landing);
-        pending = elapsed - flight;
-      } else pending += dt;
-      // Sample swept contact at the same rate on a 144 Hz panel and a slow phone.
-      while (pending >= step) {
+      }
+      while (pending + dt >= step - 1e-10) {
+        const untilContact = Math.min(dt, step - pending);
+        effects.advance?.(untilContact);
+        dt -= untilContact;
+        pending = 0;
         age += step;
-        pending -= step;
         if (!end) roll();
       }
+      if (dt > 0) effects.advance?.(dt);
+      pending += dt;
       if (!end) {
-        pose("roll", 0, Math.max(0, 1 - age * 9), Math.max(0, age * (landing * 0.29 - 900 * age)));
+        pose("roll", 0, Math.max(0, 1 - age * 9), hop());
         return;
       }
       const recovery = age - end;

@@ -221,10 +221,14 @@ test("Duh knocks partly melted ice over either side and the front, with a visibl
     for (let n = 0; n < 60 && !p.falling; n++) ice.step(1 / 120, surface);
     assert.ok(p.falling && !p.grounded && ice.moving);
     assert.ok(p.x * dx + p.z * dz > 52);
-    const lip = p.y;
+    // The centre crossed between ticks. Gravity has already acted for
+    // the part of the first tick spent beyond the lip.
+    const lip = p.y,
+      vy = p.vy;
+    assert.ok(vy < 0);
     const speed = p.vx * dx + p.vz * dz;
     ice.step(0.1, surface, () => assert.fail("airborne ice cannot melt onto the desk"));
-    near(p.y, lip - 0.5 * 4300 * 0.1 ** 2);
+    near(p.y, lip + vy * 0.1 - 0.5 * 4300 * 0.1 ** 2);
     near(p.vx * dx + p.vz * dz, speed);
     assert.ok(p.y < 0 && ice.remaining);
     assert.equal(ice.strike(p.x, p.z, 18, -350 * dx, -350 * dz), false);
@@ -276,4 +280,111 @@ test("a skidding cube wakes clear meltwater without adding to the spill", () => 
   ice.step(1 / 60, spill);
   assert.equal(spill.mode, "flowing");
   assert.equal(spill.measure().poured, 60);
+});
+
+test("a glancing collision transfers normal momentum, applies torque and leaves the tangent alone", () => {
+  const ice = createIce();
+  ice.release({ ...cube, vx: 0 });
+  ice.step(2, desk);
+  const p = ice.pieces[0],
+    reaction = {};
+  p.ry = 0;
+  const radius = 18;
+  assert.ok(ice.strike(-21, 4, radius, 260, 95, reaction));
+  assert.ok(p.vx > 0 && reaction.vx < 0 && p.spin > 0);
+  near(p.vz, 0);
+  near(reaction.vz, 0);
+  near(p.water * p.vx, -2 * radius ** 3 * reaction.vx);
+  // Separation is split between both participants. No second impulse or
+  // extra sound for continuing contact. A later visit can strike again.
+  near(p.x - (-21 + reaction.x), 6 + Math.sqrt(radius ** 2 - (radius - 12) ** 2));
+  assert.equal(ice.strike(-21, 4, radius, 275, 95), false);
+  assert.equal(ice.measure().impacts, 1);
+  ice.endContact();
+  assert.equal(p.touching, false);
+});
+
+test("an overlapping landing separates a resting piece even without a horizontal impulse", () => {
+  const ice = createIce();
+  ice.release({ ...cube, vx: 0 });
+  ice.step(2, desk);
+  const p = ice.pieces[0],
+    reaction = {};
+  p.ry = 0;
+  assert.equal(ice.strike(-5, 0, 18, 0, 0, reaction), false);
+  near(p.x + 5 - reaction.x, 6 + Math.sqrt(18 ** 2 - 6 ** 2));
+  near(p.vx, 0);
+  near(reaction.vx, 0);
+  assert.equal(ice.measure().impacts, 0);
+});
+
+test("a descending pearl clears the lip before it reaches desk height, without a phantom bounce", () => {
+  const ice = createIce(),
+    dt = 1 / 120;
+  ice.release({ x: 0, y: 6.42, z: desk.bounds.front - 0.05, vz: 200, vy: -100, pearl: true, size: 12 });
+  ice.step(dt, desk);
+  const p = ice.pieces[0];
+  assert.ok(p.falling && !p.grounded && p.y < 6);
+  near(p.y, 6.42 - 100 * dt - 0.5 * 4300 * dt ** 2);
+  near(p.vy, -100 - 4300 * dt);
+  near(p.vz, 200);
+  assert.equal(ice.measure().pearls.falling, 1);
+  ice.step(1, desk);
+  assert.deepEqual(ice.measure().pearls, { count: 0, released: 1, lost: 1, fallen: 1, impacts: 0, falling: 0 });
+  near(ice.measure().lost, 0);
+});
+
+test("round pearls settle touching at their diameters, never melt or add to the ice budget", () => {
+  const ice = createIce();
+  for (let i = 0; i < 2; i++) ice.release({ x: 0, y: 22, z: 0, size: 8, pearl: true });
+  assert.ok(ice.remaining && !ice.melting);
+  ice.step(500, desk, () => assert.fail("agar cannot dilute the drink"));
+  const [a, b] = ice.pieces;
+  near(Math.hypot(a.x - b.x, a.z - b.z), 8);
+  assert.ok(a.pearl && b.pearl && !ice.moving);
+  near(a.y, 4);
+  near(b.y, 4);
+  const state = ice.measure();
+  assert.equal(state.pearls.count, 2);
+  for (const key of ["released", "lost", "melted", "remaining", "count"]) near(state[key], 0);
+  ice.reset();
+  assert.ok(!ice.remaining && !ice.melting && !ice.measure().pearls);
+});
+
+test("a pearl rolling into a cube exchanges momentum with the face and leaves only the cube's meltwater", () => {
+  const ice = createIce();
+  ice.release({ ...cube, vx: 0 });
+  ice.release({ x: -25, y: 12, z: 0, size: 8, pearl: true });
+  ice.step(2, desk);
+  const [chip, bead] = ice.pieces;
+  chip.ry = 0;
+  const water = ice.measure().released;
+  assert.ok(ice.melting);
+  near(chip.water, water);
+  assert.ok(ice.strike(-40, 0, 18, 290, 0));
+  ice.step(0.06, desk);
+  assert.ok(chip.vx > 0 && chip.x > 0);
+  assert.ok(chip.x - bead.x >= 10 - 1e-5);
+  assert.equal(ice.measure().pearls.impacts, 1);
+  assert.equal(ice.measure().impacts, 0);
+  let deposited = 0;
+  ice.step(250, desk, (_x, _z, amount) => {
+    deposited += amount;
+  });
+  near(deposited, water);
+  near(ice.measure().melted, water);
+  assert.ok(ice.remaining && !ice.melting && !ice.moving);
+  assert.equal(ice.measure().pearls.count, 1);
+});
+
+test("a pearl clears the shell during a hop and reacts only when it physically touches", () => {
+  const ice = createIce();
+  ice.release({ x: 0, y: 25, z: 0, size: 6, pearl: true });
+  ice.step(2, desk);
+  const reaction = {};
+  assert.equal(ice.strike(-8, 0, 20, 360, 0, reaction, 7), false);
+  near(ice.pieces[0].x, 0);
+  near(reaction.vx, 0);
+  assert.ok(ice.strike(-8, 0, 20, 360, 0, reaction, 0));
+  assert.ok(ice.pieces[0].vx > 0 && reaction.vx < 0);
 });
