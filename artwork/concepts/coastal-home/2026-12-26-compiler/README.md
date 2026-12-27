@@ -55,3 +55,9 @@ Read across each row.
 [Repeat the six views](horizon.cjs) with Node and the arguments `control sheer=coverage shadow-off midpoint light-air=0 haze=0`. Each visit uses two fixed viewpoints at 1280 × 730. The crops above are 494 × 142 pixels at (522, 222) in the first view. The shadow and midpoint tests change a shader only in the test browser. The site retains its full lighting.
 
 Two follow-ups varied the offset from step to step along each ray. The diagonal pattern persisted. Randomizing the offset across pixels replaced the pattern with conspicuous blocks on the water. Reducing that variation left bands. Keep these as controls. The next experiment should reduce the error within each interval and keep the near edge of the cliff sharp. Check a moving view for shimmer as well as a still image.
+
+## From the measurements to the project page
+
+![One paired visit measured in material submissions and seconds](wait.png)
+
+A visitor waits in seconds. Cutting material submissions from 34,199 to 910 looks dramatic until the times sit beside them. The first picture arrived only 0.35 seconds sooner. The [Graphics Lab](/projects/graphics-performance/#startup-title) now separates this December test from October’s experiment and links to the five pairs. Before the [shared reading grid](../../journal/2026-12-26-projects/README.md), the comparison followed the text measure at 608, 597, 563 and 360 pixels in both themes. The large-screen column now measures about 703 pixels. The earlier chart and its download still work.

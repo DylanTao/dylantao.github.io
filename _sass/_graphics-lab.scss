@@ -210,7 +210,7 @@
   }
 }
 
-// The performance write-up (/projects/graphics-performance/): one chart of what each change carries, two plain
+// The performance write-up (/projects/graphics-performance/): charts for frame time and startup,
 // tables of the measurements, and the parity evidence. Exact values sit beside every bar and in the tables, so
 // nothing is read from a bar's length alone.
 .post.project-case-page article > .performance-chart,
@@ -291,6 +291,46 @@
   height: 0.75rem;
   border-radius: 0 4px 4px 0;
   background: linear-gradient(90deg, var(--chart-ink) calc(var(--low) / var(--high) * 100%), color-mix(in srgb, var(--chart-ink) 42%, transparent) 0);
+}
+
+.post.project-case-page article > .performance-startup {
+  width: min(100%, var(--reading-measure));
+  padding-block: var(--md-lite-space-4);
+  border-block: 1px solid var(--global-divider-color);
+
+  .startup-metric {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.1rem 0.75rem;
+    margin: 1.2rem 0 0.45rem;
+    font-size: var(--type-compact);
+    line-height: 1.4;
+
+    strong {
+      color: var(--global-theme-color);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .performance-chart-rows li {
+    grid-template-columns: 3.6rem minmax(0, 1fr) 5rem;
+    gap: 0.6rem;
+  }
+
+  .performance-chart-label {
+    grid-column: auto;
+  }
+
+  .performance-chart-bar {
+    background: var(--chart-ink);
+  }
+
+  .performance-chart-value {
+    text-align: right;
+    white-space: nowrap;
+  }
 }
 
 .performance-table-wrap {

@@ -90,7 +90,7 @@ heuristics_preview: true
 
 <h2 id="build-week-story-title">What changed after the line?</h2>
 
-The timeline below links each public change to its commit. Read left to right by date; the three lanes separate public pages, evidence, and reusable notes.
+Follow the changes by date. Each checkpoint links to the commit behind a public page, a piece of evidence or a reusable note.
 
 <section
   class="build-week-data-story"
@@ -102,9 +102,9 @@ The timeline below links each public change to its commit. Read left to right by
 >
   <div class="build-week-story-stage" data-build-week-story-stage>
     <div class="build-week-story-readout">
-      <p class="project-case-kicker" data-build-week-story-kicker>Selected evidence · date on the horizontal axis</p>
+      <p class="project-case-kicker" data-build-week-story-kicker>Selected evidence · July 13</p>
       <h3 data-build-week-story-title>The foundation existed before the cutoff.</h3>
-      <p data-build-week-story-copy>The orange rule fixes the eligibility boundary. Equal-sized nodes mark linked checkpoints; horizontal position encodes date.</p>
+      <p data-build-week-story-copy>The house and the teaching materials were already in place on July 13. The next five steps show what I added during Build Week.</p>
     </div>
 
     <div class="build-week-story-plot" aria-hidden="true">

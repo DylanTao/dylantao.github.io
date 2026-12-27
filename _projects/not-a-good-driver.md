@@ -71,29 +71,32 @@ The world does not need a long tutorial. Pick a role: cause the trouble, ride th
 </div>
 
 <figure class="driver-role-map" data-evidence-kind="conceptual-role-and-sightline-anatomy">
-  <svg viewBox="0 0 800 300" role="img" aria-labelledby="driver-role-map-title driver-role-map-description">
-    <title id="driver-role-map-title">Driver, passenger, and spectator relationship map</title>
-    <desc id="driver-role-map-description">A winding road carries a driver and passenger through the scene while a spectator lookout keeps the action visible.</desc>
-    <path class="driver-role-map-road" d="M52 228C168 116 266 252 384 160S612 58 748 132"></path>
-    <path class="driver-role-map-sightline" d="M651 92 452 157M651 92 542 118"></path>
-    <g class="driver-role-map-stop driver-role-map-stop--driver" transform="translate(245 198)">
-      <circle r="31"></circle>
-      <path d="M-15 4h30l-5-13H-8L-15 4Zm4 0v8m22-8v8M-18 12h36"></path>
-      <text x="0" y="53">DRIVER</text>
+  <svg viewBox="0 0 800 250" role="img" aria-labelledby="driver-role-map-title driver-role-map-description">
+    <title id="driver-role-map-title">Two seats in the car, one view from the hill</title>
+    <desc id="driver-role-map-description">A driver and a passenger take a bend together. The spectator on the ridge can see both of them and the road ahead.</desc>
+    <path class="driver-role-map-road" d="M30 226Q105 194 216 196C470 202 411 90 599 143Q721 181 774 117"></path>
+    <path class="driver-role-map-stripe" d="M30 226Q105 194 216 196C470 202 411 90 599 143Q721 181 774 117"></path>
+    <path class="driver-role-map-sightline" d="M600 67 287 94M601 82 484 137"></path>
+    <g class="driver-role-map-stop" transform="translate(231 145)">
+      <g class="driver-cab">
+        <path d="M-95 26v-34l16-56q5-15 20-15H59q15 0 20 15L95-8v34Z"></path>
+        <circle cx="-36" cy="-42" r="18"></circle>
+        <circle cx="36" cy="-42" r="18"></circle>
+        <path d="M-66-5q5-36 30-9 25-27 30 9M9-5a27 19 0 0 1 54 0"></path>
+        <circle cx="-36" cy="-4" r="20"></circle>
+        <path d="M-53-11l17 8 17-8M-36-3v14M-80 22v19h24V22M56 22v19h24V22"></path>
+        <rect x="-96" y="-4" width="192" height="36" rx="12"></rect>
+        <path d="M-75 14h19m112 0h19m-95 0h40"></path>
+      </g>
     </g>
-    <g class="driver-role-map-stop driver-role-map-stop--passenger" transform="translate(390 151)">
-      <circle r="31"></circle>
-      <path d="M-12-7h24v17h-24zM-7-7v-7h14v7"></path>
-      <text x="0" y="53">PASSENGER</text>
-    </g>
-    <g class="driver-role-map-stop driver-role-map-stop--spectator" transform="translate(651 92)">
-      <circle r="31"></circle>
-      <path d="M-17 4s6-11 17-11S17 4 17 4 11 15 0 15-17 4-17 4Z"></path>
-      <circle cy="4" r="4"></circle>
-      <text x="0" y="53">SPECTATOR</text>
+    <g class="driver-role-map-stop" transform="translate(642 65)">
+      <circle r="42"></circle>
+      <path d="M-29 0Q0-35 29 0 0 35-29 0Z"></path>
+      <circle r="9"></circle>
     </g>
   </svg>
-  <figcaption><strong>Design anatomy.</strong> The road creates action, the shared cab carries reaction, and the lookout turns both into a public scene.</figcaption>
+  <div class="driver-role-labels" aria-hidden="true"><span>Driver + passenger</span><span>Spectator</span></div>
+  <figcaption>Only one person steers. The passenger sees the bend from inside the car. From up on the ridge, a friend can see what’s about to go wrong.</figcaption>
 </figure>
 
 ## What I designed

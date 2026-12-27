@@ -103,7 +103,7 @@ research_motion:
 <section
   class="revamp-device"
   data-revamp-device
-  aria-label="The homepage in February and today"
+  aria-label="The homepage in February and October 2026"
   data-device-before-artifact="old-home-wayback.png"
   data-device-before-capture-date="2026-02-09T01:34:29Z"
   data-device-after-artifact="home-2026-10-12-1440-noon.png"
@@ -146,7 +146,7 @@ research_motion:
       <figcaption>
         <span class="revamp-device-labels">
           <span class="revamp-device-label revamp-device-label-before">February 9, 2026 · archived by Wayback</span>
-          <span class="revamp-device-label revamp-device-label-after">October 12, 2026 · this site today</span>
+          <span class="revamp-device-label revamp-device-label-after">October 12, 2026 · redesigned homepage</span>
         </span>
         <span>The same homepage at 1440 × 1000.</span>
         <button class="revamp-device-toggle" type="button" data-revamp-device-toggle aria-pressed="false">Show February</button>

@@ -22,8 +22,12 @@
     <canvas class="footer-coast__canvas" aria-hidden="true"></canvas>
   </div>
   <figcaption>
-    <a href="{{ '/projects/la-jolla/' | relative_url }}">A little La Jolla ↗</a>
-    <span>Places I keep coming back to.</span>
+    {% if page.url == '/projects/la-jolla/' %}
+      <span>Drag or use the arrow keys to turn the coast.</span>
+    {% else %}
+      <a href="{{ '/projects/la-jolla/' | relative_url }}">A little La Jolla ↗</a>
+      <span>Places I keep coming back to.</span>
+    {% endif %}
     <small>Artistic miniature · map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
   </figcaption>
 </figure>

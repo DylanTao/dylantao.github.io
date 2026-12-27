@@ -51,6 +51,10 @@ function init(root) {
     run = 0,
     state = "idle", // idle | running | paused | done
     autoPaused = false,
+    visible = false,
+    inViewToStart = false,
+    pending = false,
+    started = false,
     touched = false,
     budget = MINUTE,
     history = { pt: [], mlt: [] },
@@ -77,11 +81,15 @@ function init(root) {
   // The recording used the default settings, so it is only a fair comparison under them.
   const recordedApplies = () => Number(sunSelect.value) === 0.8 && normalizationSelect.value !== "ratio";
 
-  async function start() {
+  async function start(automatic = false) {
     stop();
     const thisRun = ++run;
+    pending = true;
     await referenceReady;
     if (thisRun !== run) return;
+    if (!visible || document.hidden || (automatic && !inViewToStart)) return;
+    pending = false;
+    started = true;
     history = { pt: [], mlt: [] };
     latest = {};
     announced = 0;
@@ -122,6 +130,8 @@ function init(root) {
 
   function stop() {
     run++;
+    autoPaused = false;
+    pending = false;
     if (workers) for (const worker of Object.values(workers)) worker.terminate();
     workers = null;
     clearTimeout(pathTimer);
@@ -270,12 +280,6 @@ function init(root) {
     });
   pathToggle.addEventListener("change", schedulePath);
 
-  // A run spends a visitor's processor time only while they can see it.
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting && state === "running") setPaused(true, true);
-    else if (entry.isIntersecting && autoPaused && !document.hidden) setPaused(false);
-  }).observe(root);
-
   // The race starts by itself the first time the panels are mostly in view, unless the visitor has
   // already pressed a control or the device should stay still.
   const forceLive = /[?&]cinematic=live(?:&|$)/.test(location.search);
@@ -285,21 +289,29 @@ function init(root) {
     (navigator.hardwareConcurrency || 4) >= 4 &&
     (!navigator.webdriver || forceLive);
   const panels = root.querySelector(".light-lab-panels");
+  // Tab visibility and scrolling can change in either order, including while
+  // the reference downloads. Only a pause we initiated can resume by itself.
+  function syncVisibility() {
+    if (!visible || document.hidden) {
+      if (state === "running") setPaused(true, true);
+    } else if (pending && (touched || inViewToStart)) start(!touched);
+    else if (autoPaused) setPaused(false);
+    else if (!started && !touched && inViewToStart && state === "idle") start(true);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncVisibility();
+  }).observe(root);
   if (autoplay && panels) {
-    const starter = new IntersectionObserver(
+    new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || touched || state !== "idle" || document.hidden) return;
-        starter.disconnect();
-        start();
+        inViewToStart = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+        syncVisibility();
       },
       { threshold: 0.5 }
-    );
-    starter.observe(panels);
+    ).observe(panels);
   }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && state === "running") setPaused(true, true);
-    else if (!document.hidden && autoPaused) setPaused(false);
-  });
+  document.addEventListener("visibilitychange", syncVisibility);
   window.addEventListener("pagehide", stop);
   // Coming back from the back-forward cache, the stopped run shows its still frames again.
   window.addEventListener("pageshow", (event) => {

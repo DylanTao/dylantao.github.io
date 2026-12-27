@@ -714,6 +714,33 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
       placeCorners.set(name, corners);
     });
   }
+  // Frame the actual building bounds. Translating eye and target together
+  // preserves a visitor's orbit, even when a different place is chosen.
+  const focusOffset = new THREE.Vector3(),
+    desiredOffset = new THREE.Vector3();
+  let desiredZoom = 1;
+  function selectPlace() {
+    const corners = placeCorners.get(host.dataset.selectedPlace);
+    if (corners) {
+      desiredOffset.copy(corners[0]).lerp(corners[7], 0.5).sub(target);
+      desiredZoom = clamp(18 / corners[0].distanceTo(corners[7]), 1.43, 2.65);
+    } else {
+      desiredOffset.set(0, 0, 0);
+      desiredZoom = 1;
+    }
+    if (!running || stopped || reduced.matches) draw();
+  }
+  function focusPlace(dt) {
+    if (!placeMarker) return;
+    const follow = dt == null ? 1 : 1 - Math.exp(-7 * dt);
+    focusOffset.lerp(desiredOffset, follow);
+    if (focusOffset.distanceToSquared(desiredOffset) < 0.000001) focusOffset.copy(desiredOffset);
+    if (camera.zoom !== desiredZoom) {
+      camera.zoom += (desiredZoom - camera.zoom) * follow;
+      if (Math.abs(camera.zoom - desiredZoom) < 0.0005) camera.zoom = desiredZoom;
+      camera.updateProjectionMatrix();
+    }
+  }
   const markerPoint = new THREE.Vector3();
   function updatePlaceMarker() {
     if (!placeMarker) return;
@@ -761,6 +788,10 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
       camera.position.copy(target).add(orbitOffset.setFromSpherical(orbitSphere));
     }
     camera.lookAt(target);
+    if (placeMarker) {
+      if (!running || reduced.matches || stopped) focusPlace();
+      camera.position.add(focusOffset);
+    }
     placeSky();
     poseBoards();
     // Every frame poses the people against the current boards, courts and theme; a still
@@ -816,6 +847,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     currentY = motion.step("parallaxY", currentY, inputY, dt, false, 8);
     renderedOrbitX = clamp(motion.step("orbitX", renderedOrbitX, orbitX, dt, false, drag ? 28 : 16), -Math.PI / 6, Math.PI / 6);
     renderedOrbitY = clamp(motion.step("orbitY", renderedOrbitY, orbitY, dt, false, drag ? 28 : 16), -Math.PI / 18, Math.PI / 18);
+    focusPlace(dt);
     sky?.tick(elapsed, peopleLive());
     splash?.update(Math.min(dt, 0.1), elapsed);
     poseCrowns();
@@ -963,7 +995,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   surface.addEventListener("pointercancel", onLeave);
   surface.addEventListener("pointerleave", onLeave);
   surface.addEventListener("keydown", onKey);
-  host.addEventListener("coast:place", draw);
+  host.addEventListener("coast:place", selectPlace);
   reduced.addEventListener("change", onMotion);
   document.addEventListener("visibilitychange", syncRunning);
   const contextLost = (event) => {
@@ -998,7 +1030,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     tilt?.dispose();
     window.removeEventListener("siteTimeChange", syncTheme);
     window.clearInterval(clockTimer);
-    host.removeEventListener("coast:place", draw);
+    host.removeEventListener("coast:place", selectPlace);
     document.removeEventListener("visibilitychange", syncRunning);
     reduced.removeEventListener("change", onMotion);
     people?.dispose();
@@ -1045,6 +1077,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   }
   revealBuildings(1);
   resize();
+  if (placeMarker && host.dataset.selectedPlace) selectPlace();
   syncTheme();
   renderer.shadowMap.needsUpdate = true;
   // The setup frames above never reach the screen (the canvas shows once ready), so the sea's
@@ -1093,6 +1126,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   host.getCoastEvidence = ({ projectLandmarks = false } = {}) => ({
     miniature,
     selectedPlace: host.dataset.selectedPlace || null,
+    placeZoom: camera.zoom,
     frames: frameCount,
     reveal,
     targetReveal,

@@ -2,7 +2,15 @@
 
 Use this brief to create a site-native activity story from your own aggregate data. Adapt the reasoning, not Sirui Tao's data, layout, palette, or code.
 
-## Visitor problem
+## Reading the current explorer
+
+Choose a date range in the accumulated Personal history, then a year within it. Compare Daily with Weekly. Point to a mark or focus the chart and use the arrow keys. In About the data, open Read recorded daily values for the exact counts. Keep verified zero separate from an unverified date.
+
+## September 2026 design
+
+The original brief below describes the comparison preserved in the September screenshot. Its source selector and Readable and Literal scales belong to that version.
+
+### Visitor problem
 
 Help a reader understand code cadence without implying it measures productivity, quality, or cause.
 

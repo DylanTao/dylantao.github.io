@@ -21,7 +21,7 @@ hide_title: true
     <p>La Jolla is the cliff above the water, a walk past the Cove, and the light in a third-floor corner of the Design and Innovation Building. I wanted those places to sit together on this site, small enough to turn in your hand.</p>
     <div class="project-case-actions">
       <a class="project-case-link" href="#from-reference-to-geometry">See the process</a>
-      <a class="project-case-link" href="{{ '/assets/models/la-jolla/miniature.glb' | relative_url }}">Download the model</a>
+      <a class="project-case-link" href="{{ '/assets/models/la-jolla/miniature.glb' | relative_url }}" download>Download the model</a>
     </div>
   </div>
 </section>

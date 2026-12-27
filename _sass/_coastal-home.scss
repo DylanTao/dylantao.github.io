@@ -1448,9 +1448,13 @@ html.is-world-immersive {
     display: none;
   }
 
-  &:hover {
-    background: color-mix(in srgb, var(--home-ink) 9%, transparent);
-    color: var(--home-ink);
+  // A tap can leave :hover latched while Dive turns into Surface. The
+  // floating buttons need their glass backing over the water on touch.
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--home-ink) 9%, transparent);
+      color: var(--home-ink);
+    }
   }
 
   &:focus-visible {

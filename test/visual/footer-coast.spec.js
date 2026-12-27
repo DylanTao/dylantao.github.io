@@ -50,7 +50,7 @@ async function creditContrast(page) {
   return { samples: ring.length, median: ratio(pick(0.5)), worst: ratio(ink < 0.2 ? pick(0.05) : pick(0.95)) };
 }
 
-test("La Jolla guide: names select actual landmarks without moving the view", async ({ page }, testInfo) => {
+test("La Jolla guide: selecting a landmark moves closer and keeps the chosen orbit", async ({ page }, testInfo) => {
   await preparePage(page, "afternoon");
   await page.goto(publicRouteUrl("/projects/la-jolla/"));
   const viewer = page.locator("[data-miniature]");
@@ -62,12 +62,23 @@ test("La Jolla guide: names select actual landmarks without moving the view", as
     await place.locator("summary").click();
     await expect(viewer).toHaveAttribute("data-selected-place", name);
     await expect(viewer.locator(".coast-place-marker")).toBeVisible();
+    await expect.poll(() => viewer.evaluate((e) => e.getCoastEvidence().placeZoom)).toBeGreaterThan(1.35);
+    await expect
+      .poll(() =>
+        viewer.evaluate((e, id) => {
+          const mark = e.querySelector(".coast-place-marker").getBoundingClientRect();
+          const box = e.querySelector(".footer-coast__scene").getBoundingClientRect();
+          return e.dataset.selectedPlace === id && Math.abs(mark.left + mark.width / 2 - box.left - box.width / 2) < 3;
+        }, name)
+      )
+      .toBe(true);
     await expect(place.locator("a")).toHaveAttribute("href", /^https:\/\//);
     expect(await viewer.evaluate((e) => e.getCoastEvidence().orbit)).toEqual(before);
   }
   await page.locator(".coast-explorer").screenshot({ path: testInfo.outputPath("coast-guide.png") });
   await page.locator('[data-coast-place="ScrippsPier"] summary').click();
   await expect(viewer.locator(".coast-place-marker")).toBeHidden();
+  await expect.poll(() => viewer.evaluate((e) => e.getCoastEvidence().placeZoom)).toBe(1);
   await page.locator(".studio-print-pair").scrollIntoViewIfNeeded();
   await expect(page.locator(".studio-print-pair img")).toHaveCount(2);
   for (const print of await page.locator(".studio-print-pair img").all()) {

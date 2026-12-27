@@ -16,7 +16,8 @@
  *   --reading-full     a big diagram: the wide page track, less the rail's gutter each side
  *   --page-wide        the wide page track that index pages fill (75rem)
  *
- * The two paper stories set all three tracks to one measure in _paper-story.scss.
+ * The tracks above are index defaults. Reading pages align all three below.
+ * The paper stories retain their broader editorial measure in _paper-story.scss.
  * The alignment rule: every block is centred on the text column. A wide or full block breaks out
  * by the same amount on both sides, so the title, the date, the tags, the opening paragraph and
  * every line of prose share one left edge, and a picture is always centred under the text.
@@ -47,6 +48,16 @@
   :root {
     --page-gutter: 4.5rem;
   }
+}
+
+// One edge from the byline through to the last figure. Use a length here
+// so the left navigation can use it outside the article's containing block.
+.post.blog-post,
+.post.project-detail:not(.paper-story) {
+  --reading-ems: 37;
+  --reading-measure: calc(var(--reading-size) * var(--reading-ems));
+  --reading-wide: var(--reading-measure);
+  --reading-full: min(100%, var(--reading-measure));
 }
 
 // The reading body of a post or a project page. An id keeps these rules above the older

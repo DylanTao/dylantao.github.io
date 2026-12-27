@@ -39,9 +39,9 @@ spooder_project: true
     </div>
     <div class="project-case-actions">
       <a href="#spooder-origin-title">Read origin</a>
-      <a href="{{ '/projects/wall-of-rejection/' | relative_url }}">Open the Wall</a>
+      <a href="{{ '/projects/wall-of-rejection/' | relative_url }}">How the Wall works</a>
       <a href="#spooder-agent-kit">Get spoody-suits</a>
-      <a href="#spooder-capsule">Join in</a>
+      <a href="#spooder-capsule">See the gallery</a>
     </div>
   </div>
   <div class="project-case-media hci-spooder-hero-media" data-random-teaser data-random-teasers="{{ spooder_teaser_paths | strip }}">

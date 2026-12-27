@@ -48,7 +48,7 @@ light_lab: true
 
 <section class="light-lab" id="light-lab" data-light-lab aria-labelledby="light-lab-title">
   <h2 id="light-lab-title">Race the two renderers</h2>
-  <p>The race starts when the panels come into view; with reduced motion, press Run. Each renderer gets its own thread, and the race pauses after a minute, or when you scroll away or switch tabs. Until it starts, the panels show still frames from the same renderer after a minute on my laptop.</p>
+  <p>Watch the bright patch on the water. When at least half the panels come into view, the two renderers can start a one-minute race. If the pictures stay still, press Run the race. Scroll away or switch tabs and both renderers pause.</p>
   <div class="light-lab-panels">
     <figure class="light-lab-panel">
       <div class="light-lab-frame">
@@ -162,7 +162,7 @@ I used the version by [Kelemen and colleagues (2002)](https://doi.org/10.1111/14
 
 After five seconds, path tracing has not found the sunlit patch on the pool floor; the bright specks are single paths that happened to reach the sun. Metropolis already shows the patch, because a chain that finds it stays nearby. The orange blotches on its walls are chains lingering on rare paths that reflect off the water.
 
-Error here is the root-mean-square difference in brightness from the reference on an 80 × 60 grid, divided by the reference's average. Above 100%, the typical error is larger than the average brightness itself. In the browser run behind the thin lines, path tracing fell from 3,097% at five seconds to 984% at a minute, and Metropolis from 288% to 180%. Across three seeds, Metropolis finished the minute 4 to 15 times closer to the reference.
+Error here is the root-mean-square difference in brightness from the reference on an 80 × 60 grid, divided by the reference's average. Above 100%, the typical error is larger than the average brightness itself. The still frames came from a one-minute run in Node. Path tracing finished at 626% error and Metropolis at 158%. The thin lines record a separate run in the browser. In that run, path tracing fell from 3,097% at five seconds to 984% at a minute, and Metropolis from 288% to 180%. Across three seeds, Metropolis finished the minute 4 to 15 times closer to the reference.
 
 An all-black frame scores 393%. Path tracing jumps above that as soon as its first fireflies land and stays there for the rest of the minute, because one firefly costs more than a missing patch of light. Metropolis hovers around 300% for much of the minute, because until a fresh sample finds the sun, its image is about a quarter as bright as it should be. Switch Metropolis brightness to Sky ratio to watch its line fall.
 

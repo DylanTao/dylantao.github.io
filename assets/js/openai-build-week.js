@@ -61,14 +61,17 @@
   document.body.classList.add("openai-build-week-demo-mode");
   root.dataset.demoState = "preparing";
 
+  const demoInputs = new AbortController();
   const cancelDemo = (event) => {
     if (event.type === "keydown" && !["Escape", " ", "Enter", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+    demoInputs.abort();
     demoCancelled = true;
     root.dataset.demoState = "cancelled";
+    document.body.classList.remove("openai-build-week-demo-mode");
   };
 
   ["pointerdown", "wheel", "keydown"].forEach((eventName) =>
-    window.addEventListener(eventName, cancelDemo, { once: true, passive: eventName !== "keydown" })
+    window.addEventListener(eventName, cancelDemo, { signal: demoInputs.signal, passive: eventName !== "keydown" })
   );
 
   const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
@@ -77,6 +80,7 @@
   const runDemo = async () => {
     if (document.fonts?.ready) await document.fonts.ready;
     await wait(1000);
+    if (demoCancelled) return;
     root.dataset.demoState = "playing";
 
     for (let index = 0; index < steps.length; index += 1) {
@@ -90,6 +94,8 @@
     if (demoCancelled) return;
     document.querySelector("#build-week-design-memory")?.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "center" });
     await wait(5000);
+    if (demoCancelled) return;
+    demoInputs.abort();
     root.dataset.demoState = "complete";
     root.dispatchEvent(new CustomEvent("openai-build-week-demo-complete"));
   };

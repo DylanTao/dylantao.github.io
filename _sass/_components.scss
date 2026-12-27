@@ -1612,39 +1612,64 @@ html.site-motion-ready .hoverable.site-visible:hover {
   }
 }
 
-.driver-role-map-road {
+.driver-role-map-road,
+.driver-role-map-stripe,
+.driver-role-map-sightline {
   fill: none;
-  stroke: color-mix(in srgb, var(--global-text-color) 46%, var(--global-divider-color));
   stroke-linecap: round;
-  stroke-width: 18;
+}
+
+.driver-role-map-road {
+  stroke: color-mix(in srgb, var(--global-text-color) 38%, var(--global-divider-color));
+  stroke-width: 35;
+}
+
+.driver-role-map-stripe {
+  stroke: var(--global-bg-color);
+  stroke-dasharray: 18 19;
+  stroke-width: 4;
 }
 
 .driver-role-map-sightline {
-  fill: none;
-  stroke: color-mix(in srgb, var(--global-theme-color) 52%, transparent);
+  stroke: currentColor;
   stroke-dasharray: 7 8;
-  stroke-linecap: round;
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .driver-role-map-stop {
-  circle,
-  path {
-    fill: color-mix(in srgb, var(--global-card-bg-color) 88%, transparent);
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
+  fill: var(--global-card-bg-color);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+
+  rect {
+    fill: var(--md-lite-surface-tonal);
+  }
+}
+
+.driver-role-labels {
+  display: grid;
+  grid-template-columns: 59% 41%;
+  text-align: center;
+  font-size: var(--type-compact);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .driver-role-map:is(:hover, :focus-within) .driver-cab {
+    animation: driver-bend 1.25s ease-in-out;
+  }
+}
+
+@keyframes driver-bend {
+  35% {
+    transform: translate(38px, -3px) rotate(-4deg);
   }
 
-  text {
-    fill: var(--global-text-color);
-    font-family: var(--font-mono);
-    font-size: var(--type-fine);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-anchor: middle;
+  60% {
+    transform: translate(47px, -6px) rotate(2deg);
   }
 }
 

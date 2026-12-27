@@ -50,6 +50,24 @@ node --test test/coastal-shadow-cache.test.mjs test/coastal-resolution.test.mjs 
 
 Run them from PowerShell against a no-watch preview (`bundle exec jekyll serve --port 4136 --baseurl /al-folio --no-watch`), with `COASTAL_VIEWS_URL` and `COASTAL_STILLS_URL` pointing at it.
 
+## Opening the study and bath on December 26, 2026
+
+I ran each visit in a fresh Chromium process on one Windows desktop with an RTX 3080 Ti, Direct3D 11 and 20 logical processors. The study clock read 13:00 and the bath clock read 20:10. The phone-width run used the same desktop GPU.
+
+I changed two things together. I kept a material from joining more than one batch during the first pass and raised the limit on outstanding programs for that pass from 10 to 14. These comparisons measure their combined effect.
+
+| Visit                         | Submissions before → after | Click to ready before → after | Time saved | Longest task before → after |
+| ----------------------------- | -------------------------: | ----------------------------: | ---------: | --------------------------: |
+| Study, moving                 |               34,199 → 910 |             17.482 → 17.132 s |     350 ms |                552 → 576 ms |
+| Bath, still                   |               33,807 → 906 |             17.566 → 17.432 s |     134 ms |                629 → 622 ms |
+| Study, moving, reversed order |               34,119 → 910 |             17.043 → 16.688 s |     355 ms |              1,211 → 561 ms |
+| Bath, still, phone width      |               33,843 → 906 |             16.530 → 16.509 s |      21 ms |                574 → 555 ms |
+| Study, still                  |               34,119 → 910 |             16.757 → 16.226 s |     531 ms |                843 → 592 ms |
+
+Count each material returned by a first-pass batch, including repeats. Count linked shader programs separately. Both versions linked 140 in the study and 139 in the bath. Record the wait from pressing 3D until the room is ready, then subtract within each pair. The median saving was 350 ms. The longest task grew by 24 ms in the first visit.
+
+Compare still images at the same animation phase. Each of the three still pairs matched byte for byte. Use the moving visits to compare timings only. The repository keeps the visit settings and the comparison script in `artwork/concepts/coastal-home/2026-12-26-compiler/`.
+
 ## Credit
 
 The cached shadow follows Kevin Myers's two-stage cache for Call of Duty: Black Ops Cold War (GDC 2021); the adaptive pixel budget follows Doug Binks's dynamic resolution rendering (Intel, GDC 2011) and the hysteresis of drei's PerformanceMonitor. Borrow methods and cite them.

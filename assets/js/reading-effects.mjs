@@ -109,13 +109,13 @@ window.addEventListener(
 );
 
 // Website revamp laptop: without the scroll-driven opening, a button swaps the screen between the
-// February archive and today (_sass/_revamp-device.scss).
+// February and October archives (_sass/_revamp-device.scss).
 document.querySelectorAll("[data-revamp-device-toggle]").forEach((button) => {
   const laptop = button.closest("[data-revamp-laptop]");
   button.addEventListener("click", () => {
     const before = laptop.classList.toggle("is-before");
     button.setAttribute("aria-pressed", String(before));
-    button.textContent = before ? "Show today" : "Show February";
+    button.textContent = before ? "Show October" : "Show February";
   });
 });
 

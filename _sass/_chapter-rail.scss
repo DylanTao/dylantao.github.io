@@ -471,7 +471,7 @@ html[data-motion="paused"] {
 
 /* Center the visible labels and dashes in the left margin, even on wide displays.
    The fixed containing block excludes a classic scrollbar, unlike 100vw. */
-.paper-story > .chapter-rail[data-mode="margin"] {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] {
   --rail-row: 2.75rem;
   --rail-mark: 0.625rem;
   --rail-mark-current: clamp(1rem, 6vw - 3.8rem, 1.6rem);
@@ -491,12 +491,12 @@ html[data-motion="paused"] {
 
 /* A single marker moves between equal-height rows, including when labels wrap.
    The chapter index changes only at a heading, with no scroll-frame styling. */
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-list {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-list {
   position: relative;
   grid-auto-rows: 1fr;
 }
 
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-list::after {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-list::after {
   content: "";
   position: absolute;
   top: 0;
@@ -509,7 +509,7 @@ html[data-motion="paused"] {
   pointer-events: none;
 }
 
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-link {
   grid-template-columns: var(--rail-mark-current) minmax(0, 1fr);
   justify-items: start;
   column-gap: 0.5rem;
@@ -517,26 +517,51 @@ html[data-motion="paused"] {
   padding: 0;
 }
 
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-label {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-label {
   grid-area: 1 / 2;
   text-align: left;
   opacity: 1;
 }
 
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-item .chapter-rail-mark {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-item .chapter-rail-mark {
   grid-area: 1 / 1;
 }
 
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link:hover .chapter-rail-mark,
-.paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link:focus-visible .chapter-rail-mark {
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-link:hover .chapter-rail-mark,
+:is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-link:focus-visible .chapter-rail-mark {
   width: var(--rail-mark-current);
 }
 
-#main .paper-story > .chapter-rail[data-mode="margin"] .chapter-rail-link[aria-current="location"] .chapter-rail-label {
+#main :is(.project-detail, .blog-post) > .chapter-rail[data-mode="margin"] .chapter-rail-link[aria-current="location"] .chapter-rail-label {
   color: var(--global-theme-color);
 }
 
 /* The same anchors stay in reading order with no menu over the figures. */
+// Long post titles wrap independently. The current dash shares the row
+// with its text and the scrollable list stays inside the available margin.
+:is(.project-detail:not(.paper-story), .blog-post) > .chapter-rail[data-mode="margin"] {
+  --rail-row: 2.55rem;
+
+  max-width: min(14.5rem, calc(var(--paper-margin) - 3rem));
+
+  .chapter-rail-list {
+    grid-auto-rows: auto;
+  }
+  .chapter-rail-list::after {
+    display: none;
+  }
+  .chapter-rail-item .chapter-rail-mark {
+    opacity: 1;
+  }
+  .chapter-rail-link {
+    padding-block: 0.45rem;
+  }
+  .chapter-rail-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .paper-story .chapter-rail[data-mode="inline"] .chapter-rail-list {
   display: flex;
   flex-wrap: wrap;

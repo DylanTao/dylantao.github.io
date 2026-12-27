@@ -18,7 +18,7 @@ design_story_class: sirui-editorial-story build-rhythm-story-page
 ai_context:
   question: What can a daily code trace reveal about the cadence of making without turning activity into a productivity score?
   evidence:
-    - Code history reports daily commits by named source and separates total commits from authored commits, merges, and deploys.
+    - The live explorer shows recorded Personal commits by day and week. The September screenshot preserves an earlier comparison of sources.
     - A taller commit plot and labeled square-root steps keep large bursts distinguishable without hiding ordinary days.
   boundary: The rhythm shows bunching, scale, and quiet stretches; it does not establish productivity, quality, effort, or why a day was busy.
   reproduction:
@@ -53,7 +53,7 @@ ai_context:
     data-capture-interaction-state="three-years-readable-latest-label"
   >
     <img src="{{ '/assets/img/project_pics/site-experiments/build-rhythm-commits-2026-09-29-1440-light.png' | relative_url }}" alt="Build Rhythm's taller commit chart: total and authored commits per day with detailed square-root ticks, three-year window on the readable scale" loading="eager" width="1330" height="1142">
-    <figcaption><strong>Live code history, captured September 29, 2026.</strong> The explorer in its default state: three-year window, readable scale, latest label pinned, light theme at 1440 by 1000. <span class="project-visual-credit">Visual field: <a href="https://shaders.paper.design/waves" target="_blank" rel="noopener noreferrer">Paper Shaders' Waves</a> by <a href="https://paper.design/" target="_blank" rel="noopener noreferrer">Paper</a>.</span></figcaption>
+    <figcaption><strong>Live code history, captured September 29, 2026.</strong> This earlier version compared total and authored commits over three years. The live explorer now follows one history, Personal. <span class="project-visual-credit">Visual field: <a href="https://shaders.paper.design/waves" target="_blank" rel="noopener noreferrer">Paper Shaders' Waves</a> by <a href="https://paper.design/" target="_blank" rel="noopener noreferrer">Paper</a>.</span></figcaption>
   </figure>
 </section>
 
@@ -65,19 +65,19 @@ ai_context:
 
 ## Two questions, one clock
 
-The chart answers two questions at the reading speed its evidence can support. The live explorer keeps the exact, keyboard-readable table immediately behind the visual summary.
+Pick a stretch of time in the live explorer, then choose a year. I use the two views to ask different questions about the same record.
 
 <ol class="build-rhythm-questions" aria-label="Questions answered by the Build Rhythm chart">
   <li>
     <p class="project-case-kicker">Code cadence</p>
     <h3>When did the code work bunch up?</h3>
-    <p>Reported commits mark active calendar labels. The quiet outer line is the reported total across visible sources. The crisp inner line is authored commits, and the soft band between them is merges and deploys.</p>
+    <p>Follow the accumulated Personal history. A steeper stretch means more commits landed close together. Choose that year and switch to <strong>Weekly</strong> to see whether one week accounts for most of the rise.</p>
     <p class="build-rhythm-limit"><strong>It cannot establish:</strong> time spent, difficulty, quality, or whether a large diff mattered more.</p>
   </li>
   <li>
     <p class="project-case-kicker">Readable detail</p>
     <h3>What happens between the biggest bursts?</h3>
-    <p>The commit chart now has the whole plotting area. Readable uses a square-root scale, giving larger bursts more room while keeping small counts visible. Literal restores the full distance to the biggest spike. Both plot the same reported values.</p>
+    <p>Switch to <strong>Daily</strong>. Point to a day or use the arrow keys to read its count. A verified zero means the record shows no commits that day. A missing value leaves the question open. For exact dates, open <strong>About the data</strong> and choose <strong>Read recorded daily values</strong>.</p>
     <p class="build-rhythm-limit"><strong>It cannot establish:</strong> whether a large change was good, how long it took, or what caused a burst.</p>
   </li>
 </ol>
@@ -85,7 +85,7 @@ The chart answers two questions at the reading speed its evidence can support. T
 <aside class="project-story-note project-story-note--privacy" aria-labelledby="build-rhythm-privacy-title">
   <p class="project-case-kicker">Privacy boundary</p>
   <h2 id="build-rhythm-privacy-title">The public view stops at daily counts.</h2>
-  <p>The chart and its exact table show per-day total and authored commits. No commit hashes, messages, repository names, or identities leave the source record.</p>
+  <p>The calendar and the table show daily counts for Personal. No commit hashes, messages, repository names, or identities leave the source record.</p>
 </aside>
 
 I removed the additions and deletions chart because repository text churn was drawing attention away from the rhythm I wanted to see. The website and GitHub profile now give that space to commits.
@@ -121,8 +121,9 @@ John Thompson shared [The Rhythm of Food](https://rhythm-of-food.net/) during a 
 <details class="project-story-disclosure">
   <summary>Receipts: full data and revision record</summary>
   <div class="project-story-disclosure-body">
-    <p><strong>Hero evidence:</strong> the current screenshot is a live capture of the code-history explorer on September 29, 2026 at 1440 by 1000 in the light theme, three-year window, readable scale, latest label pinned. It uses the newly verified personal record through September 28 and preserves the intern source's declared coverage. Page navigation and the floating companion are hidden for this content-only capture.</p>
-    <p><strong>Data contract:</strong> One signal, never a score. Code history appears only after exact source-calendar coverage validates for every named source. The current schema carries only total and authored commits; the older four-metric schema remains readable during migration. Personal uses GitHub profile author-date labels completed in <code>America/Los_Angeles</code>; contributed feeds use UTC labels, so matching labels do not pretend to be one shared 24-hour window. The website plots days and the GitHub profile groups the same personal history by week. GitHub's broader contribution total also includes activities such as pull requests, issues and reviews.</p>
+    <p><strong>Hero evidence:</strong> the screenshot is a historical capture of the code-history explorer on September 29, 2026 at 1440 by 1000 in the light theme, three-year window, readable scale, latest label pinned. It uses the newly verified personal record through September 28 and preserves the intern source's declared coverage. Page navigation and the floating companion are hidden for this content-only capture.</p>
+    <p><strong>Reading the September screenshot.</strong> Reported commits mark active calendar labels. The quiet outer line is the reported total across visible sources. The crisp inner line is authored commits, and the soft band between them is merges and deploys. Those two lines belong to the September design.</p>
+    <p><strong>Data contract:</strong> One signal, never a score. Code history appears only after exact source-calendar coverage validates for every named source. The current schema carries only total and authored commits; the older four-metric schema remains readable during migration. Personal uses GitHub profile author-date labels completed in <code>America/Los_Angeles</code>; contributed feeds use UTC labels, so matching labels do not pretend to be one shared 24-hour window. The website now shows Personal by day or week. GitHub's broader contribution total also includes activities such as pull requests, issues and reviews.</p>
     <ol class="site-experiment-ledger" aria-label="Build Rhythm iteration record">
       <li><time datetime="2026-07-11">Jul 11</time><code>b4203f3ea</code><span>Introduced the activity view with keyboard inspection, an exact table, and a privacy-safe fallback.</span></li>
       <li><time datetime="2026-07-12">Jul 12</time><code>71b8f4c89</code><span>Added Codex token history beside the GitHub view, creating the crowded state that the next revision separated.</span></li>

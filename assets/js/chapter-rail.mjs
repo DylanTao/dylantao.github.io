@@ -1,4 +1,4 @@
-// The chapter rail (December 8, 2026): a short column of thin dashes in the right margin, one per
+// The chapter rail (December 8, 2026): a short column of section links in the left margin, one per
 // section, the current one longer and brighter. When the pointer comes near or a link takes focus,
 // the dashes become the section titles (CSS: _sass/_chapter-rail.scss). Where there is no margin
 // (under 1280 px), the reading page borrows the space beside the orange in the top bar. The book
@@ -222,7 +222,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     // Both forms wait until the first section comes up the screen, so neither sits beside or over the
     // opening (a project's hero and its sticky figure, a post's title block), and leave with the body.
     // Paper stories and posts with data-chapter-early have room for a map from the first screen.
-    const early = !compact.matches && (paperOpening || nav.dataset.chapterEarly === "true");
+    const early = !compact.matches && (readingPage || nav.dataset.chapterEarly === "true");
     const visible = compact.matches ? firstTop < vh * 0.6 && box.bottom > vh * 0.5 : (early || firstTop < vh * 0.85) && box.bottom > vh * 0.4;
     const shown = String(visible || held);
     if (nav.dataset.visible !== shown) nav.dataset.visible = shown;

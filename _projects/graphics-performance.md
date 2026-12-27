@@ -25,7 +25,7 @@ og_image_height: 820
     <p class="project-case-kicker"><a href="{{ '/projects/graphics-lab/' | relative_url }}">Graphics Lab</a> · Performance</p>
     <h1>Making the 3D home fast</h1>
     <p class="project-case-lede">
-      Seen from outside, the 3D coastal home on my homepage ran at about ten frames a second on my laptop. I measured where each frame went, cut what it actually spent, and checked that the picture stayed the same. This page shows what was slow, what each change saved, what I tried and dropped, and what I would do next.
+      On my laptop, the view from the beach ran at about ten frames a second. Before I could even turn the camera, I had to wait for the house to open. I measured both delays and checked each change against a still of the same room.
     </p>
     <div class="project-case-actions">
       <a href="{{ '/projects/graphics-lab/record/' | relative_url }}#performance">Read the performance record</a>
@@ -196,11 +196,34 @@ The cached shadow map matched a full redraw to the texel in 7 of 8 checks. In th
 
 ## Opening without freezing the page
 
-The slow frame was the second problem. The first was opening the house at all. Three.js compiles a shader the first time it draws a material, and that draw waits for the driver. The first view needed 22 programs, and on a desktop with an RTX 3080 Ti, opening 3D froze the page for 13.5 seconds. Since October 12, every program the first view needs is created ahead of time and compiled on the driver's worker threads, so the page keeps scrolling while the house compiles: the longest frame during startup fell to 0.2 s.
+In October, clicking **3D** froze the page for 13.5 seconds on a desktop with an RTX 3080 Ti. Three.js had to prepare 22 shader programs to draw that first view. Starting them in the background let me keep scrolling. The longest frame during startup fell to 0.2 seconds.
 
-Even then, the page stuttered in steps of up to 0.7 s on my laptop. The code was not slow. The graphics process was running up to 21 shader compiles at once on 22 cores, and the page's own thread waited for a turn. Starting a new batch only while no more than half the cores are compiling cut the longest task from 658 to 209 ms and the time lost to long tasks from 2.45 to 0.78 s. The view now takes about half a second longer to be ready, 5.17 s instead of 4.66.
+On my laptop, up to 21 programs competed for 22 cores. I limited how many could compile at once. The longest task fell from 658 to 209 ms and the time lost to long tasks fell from 2.45 to 0.78 seconds. I paid for that smoother scroll with another half second of waiting for the house, from 4.66 to 5.17 seconds.
 
-The coastal footer and its miniature now compile the same way before their first frame. At sunset the footer draws its first frame in 2.3 s instead of 2.7, and its longest task is 0.74 s instead of 1.33.
+The coastal footer and its miniature use the same approach. At sunset the footer drew its first frame in 2.3 seconds instead of 2.7, and its longest task took 0.74 seconds instead of 1.33.
+
+### Why did the study still take 17 seconds?
+
+In December I found a batch of **435 materials** where I expected six. The renderer made its list while chairs and shelves were still arriving. It kept handing the same new furniture back to the compiler. I changed the queue so each material joined the first pass once. On this desktop I also let up to 14 programs compile at once, up from 10.
+
+<figure class="performance-chart performance-startup" aria-labelledby="startup-title">
+  <p class="performance-chart-title" id="startup-title">Opening the study in motion · December 26</p>
+  <div class="startup-metric" id="startup-work">Material submissions <strong>97.3% fewer</strong></div>
+  <ol class="performance-chart-rows" aria-labelledby="startup-work" style="--chart-max: 34199">
+    <li style="--high: 34199"><span class="performance-chart-label">Before</span><span class="performance-chart-track" aria-hidden="true"><span class="performance-chart-bar"></span></span><span class="performance-chart-value">34,199</span></li>
+    <li class="is-result" style="--high: 910"><span class="performance-chart-label">After</span><span class="performance-chart-track" aria-hidden="true"><span class="performance-chart-bar"></span></span><span class="performance-chart-value">910</span></li>
+  </ol>
+  <div class="startup-metric" id="startup-wait">Wait after clicking 3D <strong>2.0% shorter</strong></div>
+  <ol class="performance-chart-rows" aria-labelledby="startup-wait" style="--chart-max: 17482">
+    <li style="--high: 17482"><span class="performance-chart-label">Before</span><span class="performance-chart-track" aria-hidden="true"><span class="performance-chart-bar"></span></span><span class="performance-chart-value">17.482 s</span></li>
+    <li class="is-result" style="--high: 17132"><span class="performance-chart-label">After</span><span class="performance-chart-track" aria-hidden="true"><span class="performance-chart-bar"></span></span><span class="performance-chart-value">17.132 s</span></li>
+  </ol>
+  <figcaption>One pair of visits in Chromium on the desktop RTX 3080 Ti. Each measure starts at zero and uses its own scale. The first pass counts each request for a material, including repeats.</figcaption>
+</figure>
+
+I saved **350 milliseconds** on that visit. Both versions still had to link 140 shader programs to draw the study. Counting requests told me where I was repeating work. Timing the click told me how much of that work a visitor actually waited for.
+
+Across <a href="{{ '/assets/downloads/site-experiments/graphics-performance-reproduction.md' | relative_url }}" download>five paired visits to the study and bath</a>, the savings ranged from 21 to 531 ms. All three still views matched pixel for pixel. The two moving views caught the characters at different moments.
 
 ## The 2D pages too
 

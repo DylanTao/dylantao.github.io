@@ -625,6 +625,32 @@ class SiteExperimentsTests(unittest.TestCase):
                 self.assertTrue(guide.is_file(), f"missing {guide}")
                 self.assertGreater(len(guide.read_text(encoding="utf-8")), 500)
 
+    def test_study_chart_and_download_match_the_five_startup_pairs(self) -> None:
+        trial = REPO_ROOT / "artwork/concepts/coastal-home/2026-12-26-compiler/README.md"
+        page = (PROJECTS_DIR / "graphics-performance.md").read_text(encoding="utf-8")
+        guide = (GUIDES_DIR / "graphics-performance-reproduction.md").read_text(encoding="utf-8")
+        chart = page.split('id="startup-title"', 1)[1].split("</figure>", 1)[0]
+
+        def rows(text):
+            for line in text.splitlines():
+                if line.startswith(("| Study,", "| Bath,")):
+                    yield [item.strip() for item in line.strip("|").split("|")]
+
+        visits = list(rows(trial.read_text(encoding="utf-8")))
+        self.assertEqual(len(visits), 5)
+        for original, published in zip(visits, rows(guide), strict=True):
+            name, elapsed, longest, submissions = original
+            before, after = [int(v.replace(".", "")) for v in elapsed[:-2].split(" → ")]
+            self.assertEqual(published, [name, submissions, elapsed, f"{before - after} ms", longest])
+        _, elapsed, _, submissions = visits[0]
+        expected = submissions.split(" → ") + [v + " s" for v in elapsed[:-2].split(" → ")]
+        self.assertEqual(re.findall(r'class="performance-chart-value">([^<]+)', chart), expected)
+        values = [int(re.sub(r"\D", "", v)) for v in expected]
+        self.assertEqual([int(v) for v in re.findall(r"--high: (\d+)", chart)], values)
+        self.assertEqual([int(v) for v in re.findall(r"--chart-max: (\d+)", chart)], values[::2])
+        for initial, final in zip(values[::2], values[1::2]):
+            self.assertIn(f"{100 * (1 - final / initial):.1f}%", chart)
+
     def test_build_rhythm_credit_preserves_inspiration_without_employer_context(
         self,
     ) -> None:

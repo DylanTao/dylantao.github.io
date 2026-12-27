@@ -28,13 +28,12 @@ cinematic: true
     <p class="project-case-kicker">Site experiment · first seen June 17, 2026</p>
     <h1>The Desk That Learned Depth</h1>
     <p class="project-case-lede">
-      The homepage desk is one set of objects in two views. The 2D collage starts with my portrait, papers, and records; 3D opens an inhabited coastal home. Five cartoon versions of me share its daily rhythm, while the music and discoveries stay with you between views.
+      Play a record on my homepage and the portrait tips back into a desk. A mug lands on the papers. Switch to 3D and the record follows you into a house on the coast. I wanted a change of view to feel like walking into the next room in the middle of a song.
     </p>
     <div class="project-case-facts">
-      <span>Shared 2D/3D state</span>
-      <span>Reciprocal room</span>
-      <span>Model provenance</span>
-      <span>Screenshot QA</span>
+      <span>One record in two views</span>
+      <span>A day in La Jolla</span>
+      <span>Build diary</span>
     </div>
     <div class="project-case-actions">
       <a href="{{ '/' | relative_url }}">Try the homepage desk</a>
@@ -47,8 +46,8 @@ cinematic: true
 
 <section class="project-case-summary" aria-label="Homepage desk experiment summary">
   <div><span>Why</span><p>I wanted the paper desk to feel like a place without making the quick 2D homepage slower to read.</p></div>
-  <div><span>What</span><p>A quick 2D desk and an inhabited home with ten connected spaces, sharing the same records, papers, and discoveries.</p></div>
-  <div><span>Try</span><p>Switch views, play a record, find a hidden card, and check that it is still there when you switch back.</p></div>
+  <div><span>What</span><p>The same music plays at the desk, in the study and out on the terrace. The house follows a day in San Diego.</p></div>
+  <div><span>Try</span><p>Select the portrait to play a record. Lift the mug to see what’s underneath. Switch to 3D and listen for the same track.</p></div>
 </section>
 
 ## The build diary {#build-diary}
