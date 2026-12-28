@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                             | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Gave the contribution count and year picker more room. | December 28 | December 28    |
+| Who   | Machine    | Working on                                | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Broke up the grid of light on the seabed. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1200,6 +1200,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
   - [x] Visit the dry beach by lift. Swim out and choose Dive. Surface returns to the water directly overhead.
 
   - [x] [Turn up from the seabed](../artwork/concepts/coastal-home/2026-12-28-shore-approach/README.md) without waiting for the controls to unwind a dive past the floor. Tested at 30, 60 and 120 Hz.
+
+  - [x] [Break up the rectangular light on the sand](../artwork/concepts/coastal-home/2026-12-28-sand-light/README.md) at the start of a dive. The same sun still crosses the swimmer, fish and reef.
 
 - **Size.** 2 to 4; 4 to 8 weeks; the study in a day. **Detail:** brief 7; takeover U.
 

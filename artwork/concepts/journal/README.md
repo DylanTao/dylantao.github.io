@@ -242,6 +242,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Turning up from the seabed](../coastal-home/2026-12-28-shore-approach/README.md)                     | For the first five centimetres up, 0.17 to 0.18 seconds after a long dive. The same 35 mm of clearance.          |
 | Dec 28       | [The first drag belongs to the visitor](../coastal-home/2026-12-28-first-gesture/README.md)           | The opening sketch leaves with the first orbit, and a change to reduced motion reaches both drawing paths.       |
 | Dec 28       | [More room for the year](../looks/2026-12-28-year-picker/README.md)                                   | The selected year has its own button. A short grid opens beside the end of the all-years line.                   |
+| Dec 28       | [Light on shallow sand](../coastal-home/2026-12-28-sand-light/README.md)                              | Two crossing ripples made a grid. Three views show how it opens up without dimming the sand.                     |
 
 ## What to keep from a job, where it goes, how it is named
 

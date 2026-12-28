@@ -409,10 +409,13 @@ const reefLightGLSL = `
   float reefFocus() {
     float path = max(0., ${SEA_LEVEL} - diveWorld.y) / max(diveRay.y, .08);
     vec2 entry = diveWorld.xz + diveRay.xz * path;
-    // Broad swell bends the small ripple pattern. The offset follows the light ray,
-    // independent of the camera and shared by every submerged surface.
-    vec2 front=entry*.86+vec2(.06,-.09)*diveTime;
-    entry+=.36*(vec2(seaNoise(front),seaNoise(front+17.1))-.5);
+    // Bend the two strongest crossing ripples before they can form a grid.
+    // Sample the drift in two directions near the shortest ripple's scale.
+    // All submerged surfaces share this ray. Filter its warped footprint below.
+    vec2 drift = vec2(.06, -.09) * diveTime;
+    vec2 frontA = mat2(.8, -.6, .6, .8) * entry * 9.2 + drift;
+    vec2 frontB = mat2(.94, .342, -.342, .94) * entry * 10.7 + drift + 17.1;
+    entry += .084 * (vec2(seaNoise(frontA), seaNoise(frontB)) - .5);
     float footprint = max(length(dFdx(entry)), length(dFdy(entry)));
     if (path > 14. || footprint >= .3 || diveSun <= .06) return 0.;
     oceanWindLocal = coastWindState.z * coastWindGust(entry, ${windGLSLFloat(OCEAN_WIND.rippleLag)});
