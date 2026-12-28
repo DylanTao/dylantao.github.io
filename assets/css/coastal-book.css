@@ -281,6 +281,20 @@ h3 {
   max-width: 52ch;
   text-wrap: pretty;
 }
+.leaf blockquote {
+  margin: 0;
+  max-width: 44ch;
+  font: clamp(1.15rem, min(1.7vw, 2.75vh), 1.9rem)/1.2 var(--serif);
+  text-wrap: balance;
+}
+.leaf blockquote footer {
+  margin-top: 0.48em;
+  color: var(--copper);
+  font:
+    clamp(0.8rem, min(1.02vw, 1.65vh), 1.2rem)/1.4 "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
 .cover {
   overflow: hidden;
   background: #faf1dd;

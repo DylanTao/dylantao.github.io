@@ -88,7 +88,14 @@ description: "Sirui Tao's architectural and graphics portfolio for an inhabited 
         >
           <div class="running"><span>{{ plate.section }}</span><span>{{ number | prepend: '0' | slice: -2, 2 }}</span></div>
           <h2 id="chapter-{{ plate.key }}">{{ plate.title }}</h2>
+          {% if plate.cite %}
+          <blockquote cite="{{ plate.cite_url | relative_url }}">
+            <p>“{{ plate.text | escape }}”</p>
+            <footer>{{ plate.cite | escape }}</footer>
+          </blockquote>
+          {% else %}
           <p>{{ plate.text }}</p>
+          {% endif %}
           <figure class="{{ plate.frame }}">
             <img loading="lazy" decoding="async" src="{{ plate.image | prepend: '/assets/img/' | relative_url }}" alt="{{ plate.alt | escape }}" />
             <figcaption>{{ plate.caption }}</figcaption>

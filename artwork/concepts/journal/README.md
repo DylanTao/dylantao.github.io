@@ -219,6 +219,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Which strokes reach the picture?](../looks/2026-12-27-cancel-hidden-dabs/README.md)                  | Moving a visibility check earlier in the paint shader and testing both orders on Intel.                          |
 | Dec 27       | [What fits beside Sirui?](../looks/2026-12-27-hour-camera/README.md)                                  | Pulling back from the desk, following the rowing stroke and keeping the lantern in the bath shot.                |
 | Dec 27       | [Diving in five inks](../looks/2026-12-27-reef-ink/README.md)                                         | A fish catches the last light between the kelp. Two thumbs steer over bright water.                              |
+| Dec 27       | [Why open the stair?](../coastal-home/2026-12-27-open-landing/README.md)                              | A note from the walk down the stair sits beside the first study in the book.                                     |
 
 ## What to keep from a job, where it goes, how it is named
 

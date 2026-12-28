@@ -115,6 +115,15 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await expect(spread).toHaveId("tea");
   await page.getByRole("link", { name: "Contents", exact: true }).click();
   await expect(page.locator(".index h3")).toHaveText(["Architecture", "Graphics"]);
+  await page.locator('.entry[href="#stair"]').click();
+  await expect(spread).toHaveId("stair");
+  await expect(page.locator("#folio blockquote")).toHaveCount(1);
+  const stairQuote = spread.locator(".recto blockquote");
+  await expect(stairQuote).toBeVisible();
+  await expect(stairQuote.locator("p")).toHaveText("“Too closed here, feel very hard to breathe and too compressed spatially and ugly.”");
+  await expect(stairQuote.locator("footer")).toHaveText("Sirui, on the clifftop stair, December 6, 2026");
+  await expect(spread.locator(".recto figure")).toBeVisible();
+  await page.getByRole("link", { name: "Contents", exact: true }).click();
   await page.locator('.entry[href="#plans"]').click();
   await expect(spread).toHaveId("plans");
   await expect(page).toHaveURL(/#plans$/);
