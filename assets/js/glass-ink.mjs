@@ -175,6 +175,12 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
     const layers = [];
     for (const el of document.elementsFromPoint(x, y)) {
       if (sheet.contains(el)) continue;
+      // The record button and coast handle input for their pictures. The
+      // image and canvas ignore pointer events, so they never enter this
+      // stack. Count the covered area without reading a live WebGL canvas.
+      if (el.id === "home-profile-image-container" || el.classList.contains("footer-coast__scene")) {
+        return { picture: true, l: null };
+      }
       if (PICTURE_TAGS.has(el.tagName)) {
         const rgb = readPicture(el, area, eager);
         if (!rgb) return { picture: true, l: null };

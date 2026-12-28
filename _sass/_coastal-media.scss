@@ -908,6 +908,12 @@ html[data-art-style="toon"] {
   --glass-texture: radial-gradient(circle, color-mix(in srgb, currentColor 13%, transparent) 0.9px, transparent 1.3px);
   --glass-texture-size: 5px 5px;
   --glass-saturate: 1.3;
+
+  // Dots over the portrait and skyline can flatten the smaller labels.
+  // Increase their contrast while leaving the sheet itself translucent.
+  .theme-menu[popover][data-glass-over]:not([data-glass-over="paper"], [data-glass-flip]) {
+    --glass-ink-soft: color-mix(in srgb, var(--glass-page-soft) 55%, var(--glass-page-ink));
+  }
 }
 
 // Field notes: thin flat paper with one dark line round it; no gradient, glow or soft shadow.

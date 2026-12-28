@@ -28,15 +28,42 @@ async function openPanel(page) {
   return page.locator("[data-sound-toggle]:visible").first();
 }
 
+// Keep the page and blur under the label. Hide only its ink when sampling
+// the background. Canvas resolves both rgb() and color-mix() to sRGB bytes.
+async function panelContrast(label) {
+  const luminance = ([r, g, b]) => {
+    const linear = (n) => (n <= 10 ? n / 3294.6 : ((n / 255 + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+  };
+  const pixels = PNG.sync.read(
+    await label.screenshot({
+      animations: "disabled",
+      style: `[data-theme-menu] * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+      .sun-arc-motion-track { visibility: hidden !important; }`,
+    })
+  );
+  const ink = luminance(
+    await label.evaluate((n) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = getComputedStyle(n).color;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    })
+  );
+  let lowest = Infinity;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const paper = luminance(pixels.data.subarray(i, i + 3));
+    lowest = Math.min(lowest, (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05));
+  }
+  return lowest;
+}
+
 for (const hour of ["noon", "evening"]) {
   test(`Graphite keeps the volume percentage legible over the phone homepage at ${hour}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile-390", "A bright button sits under the number at this width.");
     const errors = collectRuntimeErrors(page);
-    const luminance = ([r, g, b]) => {
-      const linear = (n) => (n <= 10 ? n / 3294.6 : ((n / 255 + 0.055) / 1.055) ** 2.4);
-      return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-    };
-    // Keep the blur and the page behind the panel. Only hide the glyphs while sampling the glass.
     await preparePage(page, hour);
     await page.goto(publicRouteUrl("/?look=pencil"), { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
@@ -47,25 +74,35 @@ for (const hour of ["noon", "evening"]) {
     await expect(menu).toHaveAttribute("data-glass-over", "paper");
     const number = menu.locator("[data-volume-number]");
     await expect(number).toHaveText(/\d+%/);
-    const pixels = PNG.sync.read(
-      await number.screenshot({
-        animations: "disabled",
-        style: "[data-volume-number] { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
-      })
-    );
-    const ink = luminance(
-      await number.evaluate((n) =>
-        getComputedStyle(n)
-          .color.match(/[\d.]+/g)
-          .map(Number)
-      )
-    );
-    let lowest = Infinity;
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const paper = luminance(pixels.data.subarray(i, i + 3));
-      lowest = Math.min(lowest, (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05));
-    }
-    expect(lowest, hour).toBeGreaterThanOrEqual(4.5);
+    expect(await panelContrast(number), hour).toBeGreaterThanOrEqual(4.5);
+    expect(errors).toEqual([]);
+  });
+
+  test(`Cosmic cel keeps the glass controls readable over portrait and coast at ${hour}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "laptop-1280", "The portrait sits behind the panel on small laptops.");
+    const errors = collectRuntimeErrors(page);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await preparePage(page, hour);
+    await page.goto(publicRouteUrl("/?look=cosmic"), { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", "cosmic");
+    await expect(page.locator("html")).toHaveAttribute("data-theme-mode", hour);
+    const toggle = page.locator("[data-theme-toggle]:visible").first();
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    const panel = page.locator("[data-theme-menu]:visible").first();
+    await expect(panel).toHaveAttribute("data-glass-over", /^(picture|veil)$/);
+    const ink = await panel.getAttribute("data-glass-ink");
+    expect(await panelContrast(panel.locator("[data-motion-toggle]")), hour).toBeGreaterThanOrEqual(4.5);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await expect(page.locator("footer [data-footer-coast]")).toBeInViewport();
+    await expect(panel).toHaveAttribute("data-glass-over", "veil");
+    expect(await panelContrast(panel.locator(".coastal-media-piece > span")), hour).toBeGreaterThanOrEqual(4.5);
+    await expect(panel).toHaveAttribute("data-glass-ink", ink);
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await expect(panel).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }
