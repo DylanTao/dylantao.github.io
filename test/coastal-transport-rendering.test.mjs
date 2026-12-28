@@ -65,6 +65,64 @@ async function fixturePage() {
   return { page, errors };
 }
 
+test("a Brushwork stroke yields to the pool only when its sightline crosses the water", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const result = await page.evaluate(async (origin) => {
+      const { FIELD_GLSL } = await import(`${origin}/assets/js/home-scene/print-look.mjs`);
+      const T = window.transportThree;
+      const renderer = window.transportRenderer(4);
+      const target = window.transportTarget(1);
+      const scene = new T.Scene();
+      const camera = new T.PerspectiveCamera();
+      const geometry = new T.PlaneGeometry(2, 2);
+      const level = new T.Vector4(0, 0, 0, 1);
+      const point = new T.Vector3();
+      const material = new T.ShaderMaterial({
+        uniforms: { level: { value: level }, point: { value: point } },
+        vertexShader: `
+          uniform vec4 level;
+          uniform vec3 point;
+          varying float covered;
+          ${FIELD_GLSL.slice(FIELD_GLSL.indexOf("bool underWater("), FIELD_GLSL.indexOf("bool underPool("))}
+          void main() {
+            covered = underWater(point, level, vec4(-1.,-1.,1.,1.)) ? 1. : 0.;
+            gl_Position = vec4(position.xy,0.,1.);
+          }`,
+        fragmentShader: "varying float covered; void main() { gl_FragColor = vec4(covered,1.,0.,1.); }",
+      });
+      const quad = new T.Mesh(geometry, material);
+      quad.frustumCulled = false;
+      scene.add(quad);
+      function stroke(eye, centre, enabled = true) {
+        camera.position.fromArray(eye);
+        point.fromArray(centre);
+        level.w = Number(enabled);
+        const [red, green] = window.transportRead(renderer, target, scene, camera);
+        if (green !== 255) throw new Error("Missing stroke sample");
+        return red;
+      }
+      const samples = {
+        floor: stroke([0, 1, 0], [0, -1, 0]),
+        farWall: stroke([-2, 1, 0], [2, -1, 0]),
+        besidePool: stroke([0, 1, 3], [0, -1, 0]),
+        rail: stroke([0, 1, 0], [0, 0.3, 0]),
+        below: stroke([0, -0.3, 0], [0, -1, 0]),
+        absent: stroke([0, 1, 0], [0, -1, 0], false),
+      };
+      geometry.dispose();
+      material.dispose();
+      target.dispose();
+      renderer.dispose();
+      return samples;
+    }, baseURL);
+    assert.deepEqual(result, { floor: 255, farWall: 255, besidePool: 0, rail: 0, below: 0, absent: 0 });
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test("Silkscreen separates nearby hands and clothing while a far figure stays in silhouette", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {

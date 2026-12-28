@@ -1211,9 +1211,12 @@ uniform vec4 printPool;        // the pool's water: x unused, y its level, z unu
 uniform vec4 printPoolBox;     // the pool's footprint in the world: least x, least z, most x, most z
 uniform vec4 printBath;        // the bath's water (the onsen), as printPool; indoors, so it holds the room's light and not the sky
 uniform vec4 printBathBox;     // its footprint, as printPoolBox
-// Whether a point of the world lies under the pool's water.
+// The far wall can lie outside the pool and still be seen through the water.
+// Leave it to the wash. Below the waterline the wall keeps its own strokes.
 bool underWater(vec3 p, vec4 level, vec4 box) {
-  return level.w > 0.5 && p.y < level.y - 0.02 && p.x > box.x && p.x < box.z && p.z > box.y && p.z < box.w;
+  if (level.w < .5 || p.y >= level.y || cameraPosition.y <= level.y) return false;
+  vec2 hit = mix(p.xz, cameraPosition.xz, (level.y - p.y) / (cameraPosition.y - p.y));
+  return hit.x > box.x && hit.x < box.z && hit.y > box.y && hit.y < box.w;
 }
 bool underPool(vec3 p) {
   return underWater(p, printPool, printPoolBox) || underWater(p, printBath, printBathBox);
@@ -1429,6 +1432,17 @@ vec2 swell(vec3 p) {
   vec2 uv = vec2(p.x + .51*p.z,p.y + .36*p.z) / vec2(.58,.143);
   uv.y += .6 * sin(uv.x * .73 + uv.y * .21);
   return scumble(uv) + .68 * scumble(uv * vec2(1.6,1.27) + .49);
+}
+
+// Follow the transmitted light without repainting the tiles over the ripples.
+vec3 wetBrush(vec3 colour, vec3 hdr, vec3 water) {
+  vec2 mark = swell(water);
+  vec3 wet = max(hdr,vec3(0.));
+  vec3 dye = sqrt(wet / (wet + mix(.021,.145,printDay.x)));
+  float tone = luma(dye) + .044 * mark.x;
+  vec3 wash = mix(vec3(.08,.12,.27),vec3(.15,.55,.68),smoothstep(.17,.70,tone));
+  wash = mix(wash,vec3(.90,.91,.80),smoothstep(.61,.93,tone));
+  return mix(colour,wash+.38*(dye-tone),.45) + .14 * mark.x + .25 * mark.y;
 }
 
 vec3 loadedBrush(vec3 hdr, vec2 at, float scale) {
@@ -1669,17 +1683,22 @@ void main() {
         lay.x += 0.5 * floor(lay.y);
         vec2 cell = floor(lay);
         float own = hash(cell + 41.0);
-        fill.x += (own - 0.5) * 0.05;
+        if (!printBrush) fill.x += (own - 0.5) * 0.05;
         float glint = smoothstep(0.9, 0.998, dot(back, printKeyDir.xyz)) * step(0.02, printKeyDir.y) * printKeyDir.w * step(0.72, hash(cell + 7.0));
         fill = mix(fill, vec3(mix(0.9, 0.975, printDay.x), mix(printMoon.xy * 0.4, printLightMix.xy * 0.6, printDay.x)), glint * 0.85);
         colour = unlab(airFill(fill, far * 0.5));
+        if (printBrush) {
+          // Leave a light edge on shallow steps and seats in the final ink pass.
+          if (linesOnly) isSea = mix(.19,.72,smoothstep(.06,1.36,under));
+          else colour = wetBrush(colour,hdr0,water);
+        }
       }
     }
   }
 
   // The bath (the onsen): the same clear water indoors, holding the room's warm light where it is
   // looked along, since there is no sky over it.
-  if (local && printBath.w > 0.5 && printCamera.z > 0.5 && isSea < 0.5) {
+  if (local && printBath.w > 0.5 && printCamera.z > 0.5 && isSea == 0.0) {
     vec3 eye = printWorld[3].xyz;
     vec3 ray = normalize(mat3(printWorld) * placed(vUv, 1.0));
     vec4 bed = texture2D(tStructure, vUv);
@@ -1698,8 +1717,9 @@ void main() {
         fill = mix(fill, vec3(min(fill.x + 0.18, 0.95), fill.yz * 0.6 + printLightMix.xy * 0.5), (0.05 + 0.8 * graze) * 0.5);
         vec2 lay = water.xz / vec2(0.32, 0.09);
         lay.x += 0.5 * floor(lay.y);
-        fill.x += (hash(floor(lay) + 59.0) - 0.5) * 0.045;
+        if (!printBrush) fill.x += (hash(floor(lay) + 59.0) - 0.5) * 0.045;
         colour = unlab(fill);
+        if (brush) colour = mix(colour,wetBrush(colour,hdr0,water*1.6),.68);
       }
     }
   }
