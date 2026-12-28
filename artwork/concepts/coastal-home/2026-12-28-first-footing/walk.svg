@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 422">
+<title>Waiting to walk</title>
+<rect width="900" height="422" fill="#fcfbf8"/>
+<g font-family="system-ui, sans-serif" font-size="15" fill="#202d35">
+<text x="28" y="36" font-size="22" font-weight="600">From opening full screen to walking</text>
+<rect x="28.00" y="62" width="14.00" height="14" fill="#7794ac"/>
+<text x="50" y="75" >Find entrance</text>
+<rect x="195.00" y="62" width="14.00" height="14" fill="#326792"/>
+<text x="217" y="75" >Walk unavailable</text>
+<rect x="399.00" y="62" width="14.00" height="14" fill="#d4bea1"/>
+<text x="421" y="75" >Wait for test click</text>
+<rect x="628.00" y="62" width="14.00" height="14" fill="#ad491e"/>
+<text x="650" y="75" >Click to walking</text>
+<rect x="162.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="162.0" y="109" text-anchor="middle">0 s</text>
+<rect x="226.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="226.0" y="109" text-anchor="middle">1</text>
+<rect x="290.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="290.0" y="109" text-anchor="middle">2</text>
+<rect x="354.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="354.0" y="109" text-anchor="middle">3</text>
+<rect x="418.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="418.0" y="109" text-anchor="middle">4</text>
+<rect x="482.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="482.0" y="109" text-anchor="middle">5</text>
+<rect x="546.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="546.0" y="109" text-anchor="middle">6</text>
+<rect x="610.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="610.0" y="109" text-anchor="middle">7</text>
+<rect x="674.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="674.0" y="109" text-anchor="middle">8</text>
+<rect x="738.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="738.0" y="109" text-anchor="middle">9</text>
+<rect x="802.00" y="117" width="1.00" height="257" fill="#dce2e4"/>
+<text x="802.0" y="109" text-anchor="middle">10</text>
+<text x="28" y="143" >Current 1</text>
+<rect x="162.00" y="127" width="75.84" height="21" fill="#7794ac"/>
+<rect x="237.84" y="127" width="268.74" height="21" fill="#326792"/>
+<rect x="506.58" y="127" width="25.22" height="21" fill="#d4bea1"/>
+<rect x="531.79" y="127" width="66.94" height="21" fill="#ad491e"/>
+<text x="609" y="143" >6.82 s</text>
+<text x="28" y="177" >Early worker 1</text>
+<rect x="162.00" y="161" width="97.60" height="21" fill="#7794ac"/>
+<rect x="259.60" y="161" width="381.25" height="21" fill="#326792"/>
+<rect x="640.85" y="161" width="81.09" height="21" fill="#d4bea1"/>
+<rect x="721.94" y="161" width="0.06" height="21" fill="#ad491e"/>
+<text x="732" y="177" >8.75 s</text>
+<text x="28" y="233" >Current 2</text>
+<rect x="162.00" y="217" width="91.97" height="21" fill="#7794ac"/>
+<rect x="253.97" y="217" width="451.33" height="21" fill="#326792"/>
+<rect x="705.30" y="217" width="80.06" height="21" fill="#d4bea1"/>
+<rect x="785.36" y="217" width="0.13" height="21" fill="#ad491e"/>
+<text x="795" y="233" >9.74 s</text>
+<text x="28" y="267" >Early worker 2</text>
+<rect x="162.00" y="251" width="69.12" height="21" fill="#7794ac"/>
+<rect x="231.12" y="251" width="286.46" height="21" fill="#326792"/>
+<rect x="517.58" y="251" width="41.86" height="21" fill="#d4bea1"/>
+<rect x="559.44" y="251" width="2.24" height="21" fill="#ad491e"/>
+<text x="572" y="267" >6.25 s</text>
+<text x="28" y="323" >Current 3</text>
+<rect x="162.00" y="307" width="69.76" height="21" fill="#7794ac"/>
+<rect x="231.76" y="307" width="303.94" height="21" fill="#326792"/>
+<rect x="535.70" y="307" width="67.84" height="21" fill="#d4bea1"/>
+<rect x="603.54" y="307" width="0.13" height="21" fill="#ad491e"/>
+<text x="614" y="323" >6.90 s</text>
+<text x="28" y="357" >Early worker 3</text>
+<rect x="162.00" y="341" width="93.89" height="21" fill="#7794ac"/>
+<rect x="255.89" y="341" width="306.69" height="21" fill="#326792"/>
+<rect x="562.58" y="341" width="126.91" height="21" fill="#d4bea1"/>
+<rect x="689.49" y="341" width="0.19" height="21" fill="#ad491e"/>
+<text x="700" y="357" >8.24 s</text>
+<text x="28" y="401" fill="#475f72">Each pair follows the same route. The second pair starts with the early worker.</text>
+</g></svg>

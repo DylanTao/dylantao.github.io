@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                 | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Matched the walnut grain on both speakers. | December 28 | December 28    |
+| Who   | Machine    | Working on                      | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Timed the wait at the entrance. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [When can I press Walk?](../artwork/concepts/coastal-home/2026-12-28-first-footing/README.md) separates the disabled button from the test click and the switch to walking. On three current visits, the median wait for the entrance to open after the test asked for Walk was 4,749 ms. The click itself took a median 2 ms to enter. Starting the collision worker earlier lost two pairs. Keep the current order. Time the entrance material and program queue before Walk becomes available. Pressing V during the wait had no effect.
 
 **December 28, PC.** [A room arrived earlier. Could I walk sooner?](../artwork/concepts/coastal-home/2026-12-28-first-stride/README.md) compares three pairs of walks. Preparing textures earlier saved the listening room a second fade. The wait after pressing Walk grew in every pair. Keep the current order. Time the collision field and camera separately after the eleven details arrive.
 
