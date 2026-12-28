@@ -11,7 +11,7 @@ import {
   createVisitorRailPlayer,
   sampleVisitorShot,
 } from "../assets/js/home-scene/visitor-rails.mjs";
-import { FILM_STAIR_EYE, visitorRailRegions, visitorRailShots } from "../assets/js/home-scene/visitor-rail-shots.mjs";
+import { FILM_STAIR_EYE, frameFilmShot, visitorRailRegions, visitorRailShots } from "../assets/js/home-scene/visitor-rail-shots.mjs";
 
 const makeShot = (id, points, extra = {}) => ({
   id,
@@ -294,6 +294,38 @@ test("the listening chapter faces the cabinet from Walk and uses the seat only w
   assert.equal(seated.keys[0].eye.anchor, "listeningSeat");
   assert.equal(seated.keys[0].eye.offset, undefined);
   assert.deepEqual(seated.keys[0].target, standing.keys[0].target);
+});
+
+test("a film edit changes the composition without moving the cleared eye or changing the score", () => {
+  const house = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const plan = visitorRailShots(house);
+  const run = compileVisitorRail(plan.shots, plan.landmarks, () => null);
+  assert.equal(run.shots.length, 13);
+  for (const cut of run.shots) {
+    const pose = sampleVisitorShot(cut, 0.5);
+    const original = structuredClone(pose);
+    for (const aspect of [1.6, 0.39]) {
+      for (const look of ["thermal", "realistic", "paint", "cosmic", "pencil"]) {
+        const frame = frameFilmShot(pose, aspect, look);
+        assert.deepEqual(pose, original);
+        assert.deepEqual({ ...frame, target: original.target, fov: original.fov }, original);
+        assert.ok(frame.fov >= 12 && frame.fov <= 90);
+        if (cut.keys.length > 1) assert.deepEqual(frame, pose, cut.id);
+      }
+    }
+    const still = sampleVisitorShot(cut, 0.81, { still: true });
+    if (cut.id === "arrival") {
+      assert.deepEqual(still.eye, sampleVisitorShot(cut, 0.25).eye);
+      assert.ok(still.target[1] < still.eye[1] - 5, "look down the treads");
+    } else assert.deepEqual(still, pose);
+    if (cut.id === "desk") {
+      assert.ok(pose.eye[2] < 3, "see the keyboard beyond the chair");
+      assert.notDeepEqual(frameFilmShot(pose, 0.39, "thermal").target, frameFilmShot(pose, 1.6, "thermal").target);
+    }
+    if (cut.id === "training") {
+      assert.ok(frameFilmShot(pose, 0.39, "paint").target[0] > frameFilmShot(pose, 1.6, "paint").target[0]);
+    }
+  }
 });
 
 test("the packed straight-arrival film follows the public Walk floor positions", () => {

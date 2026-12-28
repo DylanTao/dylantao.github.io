@@ -1,8 +1,6 @@
-// The hour's shot: what full screen shows when the visitor has not chosen a view of their own. One
-// composed camera for each thing Sirui does in his day (routine.mjs), in a wide version for a
-// landscape screen and a tall one for a phone held upright. Each was framed by eye at the hour it
-// is used (bin/lab_scene.cjs): he is readable in it, the light of that hour is in it, and the sea
-// or the sky where the room has one.
+// The hour's shot: what full screen shows while the visitor is following Sirui.
+// Each activity has a wide and tall composition. Only change it for a drawing
+// when the light, silhouette or an important object calls for another angle.
 //
 // Web axes: x north, y up, z inland (the sea is toward -z). A camera is { eye, target, fov }, fov the
 // vertical lens in degrees, used exactly as written (the tall versions are composed for 390 by 844).
@@ -42,17 +40,31 @@ export function roomArrival(room, residentRoom, portrait = false) {
 // study is a cave room; its light is the lamp's at every hour).
 const desk = {
   room: "study",
-  wide: shot([-10.2, 1.5, 2.7], [-10.85, 1.05, 4.9], 52),
+  wide: shot([-10.72, 1.82, 2.71], [-11.14, 0.96, 4.94], 54),
   // Side of the chair, just before the lampshade crosses the keyboard.
   // Both hands and the open book clear the head at phone width.
-  tall: shot([-10.41, 1.79, 2.72], [-10.92, 1.03, 4.87], 59),
+  tall: shot([-10.58, 1.87, 2.66], [-10.93, 1, 4.88], 59),
+  looks: {
+    // Keep a strip of indigo between the profile and the two hot screens.
+    thermal: {
+      wide: shot([-10.81, 1.82, 2.71], [-11.25, 0.91, 4.94], 63),
+      tall: shot([-10.72, 1.82, 2.71], [-10.93, 1, 4.88], 62),
+    },
+    // Give the tools and lamp their own space on the drawing.
+    "field-guide": { wide: shot([-10.58, 1.87, 2.66], [-11.28, 0.99, 4.86], 58) },
+    pencil: { wide: shot([-10.89, 1.34, 2.77], [-11.12, 0.96, 4.87], 53) },
+  },
 };
 // Across the round table, below the paper shade and inside the window
 // post. Leave room for the glass to travel from the near rim to the lips.
 const table = {
   room: "kitchen",
-  wide: shot([-2.58, 0.88, 3.84], [-4.0, 0.5, 5.12], 39),
-  tall: shot([-2.51, 0.7, 3.79], [-4.0, 0.45, 5.1], 51),
+  wide: shot([-2.58, 0.88, 3.84], [-4.16, 0.68, 5.05], 50),
+  tall: shot([-2.58, 0.88, 3.84], [-4.09, 0.57, 5.1], 63),
+  looks: {
+    thermal: { wide: shot([-2.58, 0.88, 3.84], [-4.37, 0.65, 4.93], 59) },
+    "field-guide": { wide: shot([-2.51, 1.07, 3.76], [-4.19, 0.66, 4.96], 55) },
+  },
 };
 
 // Breakfast and training use the room orbit. One fixed frame cannot hold
@@ -67,30 +79,57 @@ export const HOUR_SHOTS = {
   // on a wide screen. On a phone, look past the spout toward his face.
   soak: {
     room: "onsen",
-    wide: shot([2.16, 3.79, 9.82], [2.88, 3.12, 11.02], 62),
-    tall: shot([2.65, 3.88, 9.79], [3.03, 3.08, 10.99], 69),
+    wide: shot([2.24, 4.14, 9.55], [3.36, 3.22, 10.9], 62),
+    tall: shot([2.54, 3.93, 9.5], [3.16, 3.18, 10.96], 70),
+    looks: {
+      thermal: {
+        wide: shot([2.24, 4.14, 9.55], [3.53, 3.22, 10.79], 69),
+        tall: shot([2.24, 4.14, 9.55], [3.12, 3.23, 11], 70),
+      },
+      paint: { wide: shot([2.05, 3.95, 9.64], [3.12, 3.22, 11.03], 58) },
+      cosmic: { wide: shot([2.54, 3.93, 9.5], [3.41, 3.18, 10.8], 67) },
+    },
   },
   // From the sea side of the sunken lounge, where the view he is watching would be: his face, the hanging fire, the stair behind.
   lounge: {
     room: "lounge",
-    wide: shot([-1.6, 1.3, 5.9], [0.1, 0.25, 8.6], 46),
+    wide: shot([-0.28, 1.33, 5.45], [0.82, 0.52, 8.13], 52),
     tall: shot([-0.3, 1.5, 5.6], [0.1, 0.25, 8.6], 62),
+    looks: {
+      // Leave the chimney beyond the plate when its solid ink would dominate.
+      silkscreen: { wide: shot([-1.6, 1.3, 5.9], [-0.18, 0.38, 8.6], 44) },
+      thermal: {
+        wide: shot([-0.28, 1.33, 5.45], [0.85, 0.53, 8.13], 61),
+        tall: shot([-0.28, 1.33, 5.45], [0.14, 0.51, 8.33], 63),
+      },
+    },
   },
   // Whiskey nights on the library loveseat (the study-whiskey-lounge station), facing the fire,
   // framed by the library's doorway; the tall shot is his profile against the fire.
   "lounge:library": {
     room: "library",
     caption: "A whiskey by the fire",
-    wide: shot([-10.5, 1.5, 0.6], [-10.55, 1.0, 2.9], 52),
-    tall: shot([-9.2, 1.55, 1.3], [-11.4, 0.8, 2.9], 68),
+    wide: shot([-10.5, 1.55, 0.56], [-10.87, 0.9, 2.82], 61),
+    tall: shot([-9.47, 1.57, 0.93], [-11.06, 0.82, 3.04], 70),
+    looks: {
+      thermal: { wide: shot([-10.72, 1.61, 0.63], [-11.13, 0.94, 2.81], 65) },
+      paint: { wide: shot([-10.72, 1.61, 0.63], [-10.89, 0.94, 2.81], 65) },
+    },
   },
   // Asleep: not in his bed but the house he sleeps in, from the water at a respectful distance, its
   // upper floor where the bedroom is (at night a few lamps, in the morning the sun on the cliff).
   sleep: {
     room: "outside",
     caption: "Asleep upstairs",
-    wide: shot([-9, 3.0, -22], [-6.5, 2.8, 5], 42),
-    tall: shot([-9, 3.0, -22], [-6.5, 3.2, 5], 58),
+    wide: shot([-11, 2.5, -40], [0, 2.1, 0], 38),
+    tall: shot([-14, 3, -36], [-2.5, 3.1, 3], 68),
+    looks: {
+      thermal: {
+        wide: shot([-24, 3.5, -46], [-1.7, 3.6, 0], 36),
+        tall: shot([-24, 3.5, -46], [-1.7, 3.6, 0], 65),
+      },
+      pencil: { wide: shot([-14, 3, -36], [-2.5, 3.1, 3], 40) },
+    },
   },
 };
 
@@ -121,7 +160,7 @@ export function breakfastOrbit(coffee, position = coffee.seat) {
 // The shot for this minute of his day. `routine` is resolveRoutine()'s result. Null when the
 // activity has no composed shot, or a station moved him to a room the shot does not show (the
 // visitor then keeps the card's own framing of where he is).
-export function hourShotFor(routine, aspect, { shots = HOUR_SHOTS } = {}) {
+export function hourShotFor(routine, aspect, { shots = HOUR_SHOTS, look = "realistic" } = {}) {
   if (!routine?.id) return null;
   // A station can seat him in another room (the whiskey on the library loveseat): its own shot first.
   const id = shots[`${routine.id}:${routine.room}`] ? `${routine.id}:${routine.room}` : routine.id;
@@ -130,8 +169,8 @@ export function hourShotFor(routine, aspect, { shots = HOUR_SHOTS } = {}) {
   // An exterior shows the house he is in; every other shot shows the room he is in.
   if (entry.room !== "outside" && entry.room !== routine.room) return null;
   const shape = shotShape(aspect);
-  const camera = entry[shape] ?? entry.wide;
-  return { id, shape, room: entry.room, caption: entry.caption ?? null, eye: [...camera.eye], target: [...camera.target], fov: camera.fov };
+  const camera = entry.looks?.[look]?.[shape] ?? entry[shape] ?? entry.wide;
+  return { id, shape, look, room: entry.room, caption: entry.caption ?? null, eye: [...camera.eye], target: [...camera.target], fov: camera.fov };
 }
 
 // Whether full screen should take the visitor to the hour's shot. Any choice of their own this

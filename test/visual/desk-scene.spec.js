@@ -3508,6 +3508,15 @@ test("coastal home: full screen opens on the hour's shot of Sirui, and keeps a v
   expect(desk.currentRoom).toBe("study");
   await expect(status).toHaveText("At the desk");
   await capture(testInfo, "hour-shot-desk", await stage.screenshot());
+  const thermal = await sceneInputFrame(page, view, () => page.evaluate(() => window.siteArt.set("thermal", false)), {
+    acceptFrame: (state) => state.hourShot.look === "thermal",
+  });
+  expect(thermal.hourShot).toMatchObject({ shown: "work", state: "settled", moving: false });
+  expect(thermal.camera).not.toEqual(desk.camera);
+  expect(thermal.cameraFov).toBeGreaterThan(desk.cameraFov);
+  await sceneInputFrame(page, view, () => page.evaluate((look) => window.siteArt.set(look, false), desk.hourShot.look), {
+    acceptFrame: (state) => state.hourShot.look === desk.hourShot.look,
+  });
   // Return with motion on. This leg follows the card's orbit and has no named shot.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("[data-world-pause]")).toBeEnabled();

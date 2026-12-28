@@ -43,7 +43,7 @@ import {
   INSIDE,
 } from "./camera.mjs";
 import { createCameraField, createStudyArm } from "./camera-field.mjs";
-import { activityPose, createHandContacts } from "./activities.mjs?v=counter-20261227";
+import { COFFEE_TIMELINE, activityPose, createHandContacts } from "./activities.mjs?v=counter-20261227";
 import { createLiftRig } from "./lift-rig.mjs?v=avatar-skin-fit-20261120";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs?v=chalk-air-20261225";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
@@ -64,8 +64,14 @@ import { companion, pipProjectUrl } from "../companion/bridge.mjs";
 import { createRecordMotion } from "./record-motion.mjs";
 import { createListeningRecord, listeningPerspective } from "./listening-record.mjs";
 import { createCameraMotion, createInertia } from "./camera-motion.mjs";
-import { compileVisitorRail, createFilmScoreCue, createVisitorClearance, createVisitorRailPlayer, sampleVisitorShot } from "./visitor-rails.mjs";
-import { FILM_STAIR_EYE, visitorRailRegions, visitorRailShots } from "./visitor-rail-shots.mjs";
+import {
+  compileVisitorRail,
+  createFilmScoreCue,
+  createVisitorClearance,
+  createVisitorRailPlayer,
+  sampleVisitorShot,
+} from "./visitor-rails.mjs?v=framing-20261227";
+import { FILM_STAIR_EYE, frameFilmShot, visitorRailRegions, visitorRailShots } from "./visitor-rail-shots.mjs?v=framing-20261227";
 import { bindVisitorRailUi } from "./visitor-rail-ui.mjs";
 import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
 import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-timing-20261225";
@@ -106,7 +112,7 @@ import {
   sampleShotMove,
   shotTransition,
   wantsHourShot,
-} from "./hour-shots.mjs?v=journey-20261227";
+} from "./hour-shots.mjs?v=framing-20261227";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=gallery-20261227";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
@@ -1911,7 +1917,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     }
   }
 
-  function playClip(name, walkingSpeed = 1.5) {
+  function playClip(name, walkingSpeed = 1.5, cut = false) {
     characterPerformance?.restore();
     if (transferPoseActive) {
       mixer.stopAllAction();
@@ -1926,12 +1932,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       return;
     }
     next.reset().setEffectiveWeight(1).setEffectiveTimeScale(timeScale).play();
-    if (reduced || paused) {
+    if (reduced || paused || cut) {
       const stillTimes = { typing: 1, reading: 1.5, eat: 1.7, drink: 1.8, workout: 1.3, soak: 1, lounge: 1.5, sleep: 1 };
       next.time = stillTimes[name] || 0;
     }
     if (currentAction) {
-      if (reduced || paused) currentAction.stop();
+      if (reduced || paused || cut) currentAction.stop();
       else next.crossFadeFrom(currentAction, /pullup|dip/.test(name) || /pullup|dip/.test(container.dataset.animation) ? 1.2 : 0.45, false);
     }
     currentAction = next;
@@ -2478,7 +2484,16 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if ((changed || force) && actor) {
       travel?.stride?.restore();
       poolStroke?.reset();
-      sequenceStart = elapsed;
+      // Release the rowing or lifting rig before evaluating a new clip.
+      // Otherwise a paused cut restores the bind pose over the new pose.
+      // A second mixer.update(0) would skip the unchanged animation tracks.
+      if (liftActive) {
+        liftRig?.release();
+        liftActive = false;
+      }
+      // The five-second breakfast cut opens after the walk back from the
+      // grinder. The ordinary clock and the visitor's preview play the walk.
+      sequenceStart = elapsed - (visitPreview?.activity === "breakfast" ? COFFEE_TIMELINE.food : 0);
       sequencePose = null;
       const room = routineRoom(config, routine);
       const goal = new THREE.Vector3(...room.actor);
@@ -2511,7 +2526,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         travel = null;
         actor.position.copy(goal);
         actor.rotation.y = room.facing;
-        playClip(routine.clip);
+        playClip(routine.clip, 1.5, Boolean(visit));
         propFor(routine.prop);
       }
       actorGoal = goal;
@@ -2527,7 +2542,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
     }
     // An unchanged clip evaluation would erase the paused wrist correction.
-    if ((reduced || paused) && (changed || force)) mixer?.update(0);
+    if ((reduced || paused || visit) && (changed || force)) mixer?.update(0);
     requestFrame();
   }
 
@@ -4199,15 +4214,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     aspect = nextAspect;
     perspective.aspect = aspect;
     perspective.updateProjectionMatrix();
-    // A settled shot remains the origin of a free look after a drag. Only
-    // reframe for a new orientation while the visitor still follows the clock.
-    if (freeLook?.hourShot && fullscreen.mode && hourShotWanted() && !travel?.camera) {
-      const shot = hourShotFor(routine, aspect);
-      if (shot && shot.id === freeLook.hourShot && shot.shape !== freeLook.shape) {
-        placeHourShot(shot);
-        hourShotEvidence.shape = shot.shape;
-      }
-    }
+    refreshHourShot();
     applyDetail();
     finish?.resize(size.width, size.height);
     if (redraw) requestFrame();
@@ -4258,6 +4265,16 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const shotSlowdown = clamp(Number(detailFlags.get("shot-slowdown")) || 1, 1, 20);
   const currentView = () => ({ eye: camera.position.toArray(), target: aim.toArray(), fov: perspective.fov });
   const showingHourShot = () => Boolean(freeLook?.hourShot || shotMove?.shot);
+  function currentHourShot() {
+    return hourShotFor(routine, aspect, { look: printLook.look });
+  }
+  // After a drag the shot is still the origin of the free look. Only change
+  // the composition while following the clock, even during a style preview.
+  function refreshHourShot() {
+    if (!freeLook?.hourShot || !fullscreen.mode || !hourShotWanted() || travel?.camera) return;
+    const shot = currentHourShot();
+    if (shot?.id === freeLook.hourShot && (shot.shape !== freeLook.shape || shot.look !== freeLook.look)) placeHourShot(shot);
+  }
   function hourShotWanted(allowPending = false) {
     return wantsHourShot({
       following: explore.following,
@@ -4295,8 +4312,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       shownPitch: lookPitch,
       hourShot: shot.id,
       shape: shot.shape,
+      look: shot.look,
       exactLens: true,
     };
+    hourShotEvidence.shape = shot.shape;
     desiredFov = shot.fov;
     perspective.fov = shot.fov;
     perspective.updateProjectionMatrix();
@@ -4309,7 +4328,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // where the label would not fit the frame (a whiskey by the library fire, the house he sleeps in);
   // a caption of his own room holds in the card too.
   function routineStatus() {
-    const shot = shotMove?.shot ?? hourShotFor(routine, aspect);
+    const shot = shotMove?.shot ?? currentHourShot();
     return ((freeLook?.hourShot || shotMove?.shot || shot?.room === routine.room) && shot?.caption) || routine.label;
   }
   function settleHourShot() {
@@ -4321,7 +4340,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   function showHourShot() {
     if (travel?.camera) return false;
     if (!fullscreen.mode || !config || !routine || !compositionReady || !hourShotWanted()) return false;
-    const shot = hourShotFor(routine, aspect);
+    const shot = currentHourShot();
     if (!shot) return false;
     const from = currentView();
     const ticket = ++shotTicket;
@@ -4350,7 +4369,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     } else if (kind === "dissolve") {
       hourShotEvidence.state = "dissolving";
       sceneDissolve
-        .after(() => ticket === shotTicket && placeHourShot(shot), { milliseconds: 700 * shotSlowdown, settle: 2 })
+        .after(
+          () => {
+            if (ticket !== shotTicket) return;
+            const latest = currentHourShot();
+            placeHourShot(latest?.id === shot.id ? latest : shot);
+          },
+          { milliseconds: 700 * shotSlowdown, settle: 2 }
+        )
         .then(() => setTimeout(() => ticket === shotTicket && settleHourShot(), 700 * shotSlowdown));
     } else {
       hourShotEvidence.state = "moving";
@@ -4363,7 +4389,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // Full screen opens on the card's picture at the new size for a moment, then travels.
   function enterHourShot() {
     if (!hourShotWanted()) {
-      if (!labEnabled && compositionReady && config && !visit && !walkMode?.active && hourShotFor(routine, aspect))
+      if (!labEnabled && compositionReady && config && !visit && !walkMode?.active && currentHourShot())
         showHint("Your view stays. Back to Sirui, under Rooms, shows what he is doing now.", 5000);
       return;
     }
@@ -4441,9 +4467,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   function stepShotMove() {
     const t = Math.min(1, (performance.now() - shotMove.start) / shotMove.duration);
     // The screen can still be settling into its full size: aim for the shot of its present shape.
-    const fresh = shotMove.shot && hourShotFor(routine, aspect);
+    const fresh = shotMove.shot && currentHourShot();
     // On the return to the card there is no named shot. The destination follows the orbit below.
-    if (fresh && fresh.id === shotMove.shot.id && fresh.shape !== shotMove.shot.shape) {
+    if (fresh && fresh.id === shotMove.shot.id && (fresh.shape !== shotMove.shot.shape || fresh.look !== shotMove.shot.look)) {
       shotMove.shot = fresh;
       shotMove.to = { eye: fresh.eye, target: fresh.target, fov: fresh.fov };
       hourShotEvidence.shape = fresh.shape;
@@ -4788,10 +4814,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return true;
   }
 
+  function visitFrame(pose) {
+    return visit.kind === "film" ? frameFilmShot(pose, aspect, printLook.look) : pose;
+  }
   function stopVisit({ keepView = false, focus: returnFocus = true } = {}) {
     if (!visit) return false;
     const { saved, player, startLook, lookOverride, kind } = visit;
-    const pose = player.pose;
+    const pose = visitFrame(player.pose);
     if (kind === "film") filmScore?.stop(printLook.look);
     visit = null;
     visitPreview = null;
@@ -4859,7 +4888,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       stationLook = labFreeCamera = false;
       armShown = armWanted = null;
       armDeficit = 0;
-    }
+    } else refreshHourShot();
     syncVisit({ ready: visitReady() });
     syncVisitorNavigation();
     if (returnFocus) renderer.domElement.focus({ preventScroll: true });
@@ -4986,7 +5015,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const arrivalTime = priorArrival ? visit.player.state.seconds : 0;
     arrivalDoorSeconds = 0;
     approachingRailDoor.active = false;
-    const tourPose = updateVisit(delta);
+    const railPose = updateVisit(delta);
+    if (resizePending) resize({ redraw: false });
+    const tourPose = railPose && visitFrame(railPose);
     const moving = !reduced && !paused && (!tourPose || !visit.player.state.paused);
     sceneFoley.setActive(moving && document.documentElement.dataset.sound === "on");
     if (priorArrival && tourPose?.shot === "arrival" && moving && sceneFoley.active) {
@@ -5003,7 +5034,6 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         material: "stone",
       });
     }
-    if (resizePending) resize({ redraw: false });
     if (!moving && resolution?.restore()) resize();
     if (moving) elapsed += delta;
     if (moving) seatHeat.step(delta);
@@ -6439,6 +6469,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   function publishDrawing() {
     const chosen = printLook.look;
     if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
+    refreshHourShot();
     writeDrawnLook(chosen, lookStorage);
     showLook();
     requestFrame();
@@ -6470,9 +6501,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             undoPreview = null;
             if (tour && visit === tour) tour.lookOverride = override;
             printLook.setLook(previous);
+            refreshHourShot();
             requestFrame();
           };
           printLook.setLook(next);
+          refreshHourShot();
           staged = true;
         },
         { settle: 3, handoff: true, onFade: resolve }
@@ -6801,7 +6834,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     callbacks.toggleSpin?.();
   };
   container.getSceneEvidence = () => ({
-    hourShot: { ...hourShotEvidence, shown: freeLook?.hourShot ?? null, moving: Boolean(shotMove), fullscreen: fullscreen.mode ?? null },
+    hourShot: {
+      ...hourShotEvidence,
+      shown: freeLook?.hourShot ?? null,
+      look: freeLook?.look ?? null,
+      moving: Boolean(shotMove),
+      fullscreen: fullscreen.mode ?? null,
+    },
     ready: container.dataset.sceneState === "ready",
     style,
     avatarId,
@@ -6980,7 +7019,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     },
     backdropImages: 0,
     visitorRailGeometry: visitReady(),
-    visitorRail: visit ? { kind: visit.kind, ...visit.player.state, pose: visit.player.pose } : null,
+    visitorRail: visit ? { kind: visit.kind, ...visit.player.state, pose: visitFrame(visit.player.pose) } : null,
     camera: camera.position.toArray(),
     orbitFocusNDC: target.clone().project(camera).toArray(),
     cameraOrbit: { yaw: cameraYaw, pitch: cameraPitch, radius },

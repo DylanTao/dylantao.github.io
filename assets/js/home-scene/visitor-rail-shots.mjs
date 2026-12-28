@@ -58,6 +58,35 @@ const fixed = (config, room, id, caption, minute, eye, target, { look, activity,
   };
 };
 
+// The player owns the cleared path, time and score. Re-aim a few of the
+// tripods for the actual canvas and ink, including a drawing chosen mid-cut.
+// The film controls cover more of the foreground than the hour's caption.
+export function frameFilmShot(pose, aspect, look) {
+  const tall = aspect > 0 && aspect < 1;
+  const heat = look === "thermal";
+  switch (pose.shot) {
+    case "desk":
+      if (tall) return { ...pose, target: [-10.94, 0.96, 4.88] };
+      if (heat) return { ...pose, target: [-11.26, 0.84, 4.87], fov: 62 };
+      break;
+    case "breakfast":
+      if (tall) return { ...pose, target: [-4.08, 0.54, 5.1] };
+      if (heat) return { ...pose, target: [-4.35, 0.54, 4.94], fov: 58 };
+      break;
+    case "training":
+      // The sunset and the rowing stroke fall on opposite sides of the bike.
+      return { ...pose, target: tall ? [10.17, 0.76, 2.83] : [9.55, 0.81, 2.83], fov: look === "cosmic" ? 64 : 59 };
+    case "onsen":
+      if (tall) return { ...pose, target: [3.12, 3.13, 11.1] };
+      if (heat) return { ...pose, target: [3.46, 3.12, 10.87], fov: 73 };
+      break;
+    case "listening-room":
+      if (look === "pencil") return { ...pose, target: [-12.17, 1.27, -7.49], fov: 53 };
+      break;
+  }
+  return pose;
+}
+
 // The straight arrival's public Walk route owns its eye positions. Meter-based
 // keys keep the longer landings and stair treads at the same physical speed.
 export const FILM_STAIR_EYE = 1.5;
@@ -159,17 +188,17 @@ export function visitorRailShots(config, dateKey = pacificClock(new Date(), conf
         [-0.2, 0.95, 7.5]
       ),
     },
-    fixed(config, "kitchen", "breakfast", "Breakfast", 486, [-0.74146, 1.602618, 4.76407], undefined, { activity: "breakfast" }),
-    fixed(config, "study", "desk", "At the desk", 736, [-10.7, 1.611915, 3.85], [-10.8, 1.35, 5.15], { look: "paint", activity: "work" }),
+    fixed(config, "kitchen", "breakfast", "Breakfast", 486, [-2.58, 0.88, 3.84], [-4.16, 0.54, 5.05], { activity: "breakfast", fov: 53 }),
+    fixed(config, "study", "desk", "At the desk", 736, [-10.72, 1.82, 2.71], [-11.14, 0.9, 4.94], { look: "paint", activity: "work", fov: 54 }),
     fixed(config, "gym", "training", "Training at dusk", 998, [9.31, 1.61793, 4.16], [9.48, 1.3, 2.8], {
       look: "paint",
       activity: "rowing",
       fov: 47,
     }),
-    fixed(config, "onsen", "onsen", "The upper bath at night", 1295, [2.215, 4.202397, 9.847], undefined, {
+    fixed(config, "onsen", "onsen", "The upper bath at night", 1295, [2.215, 4.202397, 9.847], [3.38, 3.07, 10.94], {
       look: "paint",
       activity: "soak",
-      fov: 45,
+      fov: 69,
     }),
     {
       id: "section",
@@ -228,6 +257,10 @@ export function visitorRailShots(config, dateKey = pacificClock(new Date(), conf
     shots.splice(1, 0, {
       id: "arrival",
       caption: "Down the arrival stair",
+      // The midpoint is a wall at the turn. From the top flight a single
+      // still can show the treads, the gate and the light on the maple.
+      stillAt: 0.25,
+      stillTarget: [-0.9, 3.05, 19.8],
       duration: 14,
       minute: 530,
       room: config.entrance?.straightDescent ? "lounge" : "library",
@@ -244,7 +277,7 @@ export function visitorRailShots(config, dateKey = pacificClock(new Date(), conf
       duration: 10,
       minute: 1188,
       room: "study",
-      fov: 46,
+      fov: 58,
       look: "paint",
       // Optional authored approach must follow the actual opened door and clear the bench.
       keys: keys(extra.listeningApproach ?? [standing ? arrivalPoint(standing, 1.6) : anchor("listeningSeat")], anchor("soundCabinet")),

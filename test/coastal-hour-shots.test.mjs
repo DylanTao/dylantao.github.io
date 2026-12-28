@@ -21,6 +21,7 @@ import { resolveRoutine } from "../assets/js/home-scene/routine.mjs";
 const manifest = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
 const WIDE = 1920 / 1080,
   PHONE = 390 / 844;
+const drawings = ["realistic", "paint", "thermal", "silkscreen", "field-guide", "pencil", "cosmic"];
 // A La Jolla date and minute, as the visitor's clock would show it.
 const at = (date, minute) => {
   const hours = String(Math.floor(minute / 60)).padStart(2, "0"),
@@ -93,23 +94,48 @@ test("the portrait study separates the two wrists and keeps the head and shoes c
     [-11.12, 1, 5.01],
   ];
   for (const id of ["coding", "work", "reading"]) {
-    const { eye, target, fov } = HOUR_SHOTS[id].tall;
-    for (const height of [844, 1000]) {
-      const camera = new PerspectiveCamera(fov, 390 / height, 0.05, 100);
-      camera.position.set(...eye);
-      camera.lookAt(...target);
-      camera.updateMatrixWorld();
-      const project = (point) => {
-        const { x, y, z } = new Vector3(...point).project(camera);
-        assert.ok(z > -1 && z < 1 && Math.abs(x) < 0.84 && Math.abs(y) < 0.68, id + " at " + height);
-        return [(1 + x) * 195, ((1 - y) * height) / 2];
-      };
-      const head = project([-10.76, 1.15, 4.85]);
-      project([-11.187, 0.286, 4.74]);
-      project([-11.187, 0.286, 4.96]);
-      const [near, far] = (id === "reading" ? reading : typing).map(project);
-      assert.ok(near[1] - far[1] > 22, "both hands read separately");
-      assert.ok(Math.min(near[0], far[0]) - head[0] > 60, "the action clears the profile");
+    for (const look of drawings)
+      for (const height of [844, 1000]) {
+        const { eye, target, fov } = hourShotFor({ id, room: "study" }, 390 / height, { look });
+        const camera = new PerspectiveCamera(fov, 390 / height, 0.05, 100);
+        camera.position.set(...eye);
+        camera.lookAt(...target);
+        camera.updateMatrixWorld();
+        const project = (point) => {
+          const { x, y, z } = new Vector3(...point).project(camera);
+          assert.ok(z > -1 && z < 1 && Math.abs(x) < 0.84 && Math.abs(y) < 0.68, id + " at " + height);
+          return [(1 + x) * 195, ((1 - y) * height) / 2];
+        };
+        const head = project([-10.76, 1.15, 4.85]);
+        project([-11.187, 0.286, 4.74]);
+        project([-11.187, 0.286, 4.96]);
+        const [near, far] = (id === "reading" ? reading : typing).map(project);
+        assert.ok(near[1] - far[1] > 22, "both hands read separately");
+        assert.ok(Math.min(near[0], far[0]) - head[0] > 60, "the action clears the profile");
+      }
+  }
+});
+
+test("each drawing keeps the right hour, room and caption while a different composition can be chosen", () => {
+  for (const [id, entry] of Object.entries(HOUR_SHOTS)) {
+    const routine = { id: id.split(":")[0], room: entry.room === "outside" ? "sleep" : entry.room };
+    for (const aspect of [WIDE, PHONE]) {
+      const base = hourShotFor(routine, aspect);
+      for (const look of drawings) {
+        const camera = hourShotFor(routine, aspect, { look });
+        assert.equal(camera.id, id);
+        assert.equal(camera.room, entry.room);
+        assert.equal(camera.caption, base.caption);
+        assert.equal(camera.look, look);
+        assert.ok(camera.fov >= 24 && camera.fov <= 70);
+        assert.ok(Math.abs(lookAngles(camera).pitch) < 0.9);
+        if (id === "sleep") assert.ok(camera.eye[2] < -10);
+        const source = entry.looks?.[look]?.[base.shape] ?? entry[base.shape];
+        assert.deepEqual(camera.target, source.target);
+        assert.notEqual(camera.target, source.target);
+        assert.notEqual(camera.eye, source.eye);
+        if (look === "thermal" && aspect === WIDE) assert.notDeepEqual(camera.target, base.target, id);
+      }
     }
   }
 });

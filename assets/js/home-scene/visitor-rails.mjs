@@ -55,14 +55,14 @@ function normalize(shot, landmarks) {
 }
 
 export function sampleVisitorShot(shot, fraction, { still = false } = {}) {
-  fraction = still ? 0.5 : clamp(fraction, 0, 1);
+  fraction = still ? (Number.isFinite(shot.stillAt) ? clamp(shot.stillAt, 0, 1) : 0.5) : clamp(fraction, 0, 1);
   const eased = ease(fraction);
   const right = shot.keys.findIndex((key) => key.at >= eased);
   const [a, b] = right < 0 ? [shot.keys.at(-1), shot.keys.at(-1)] : [shot.keys[Math.max(0, right - 1)], shot.keys[right]];
   const weight = a === b ? 0 : (eased - a.at) / (b.at - a.at);
   return {
     eye: between(a.eye, b.eye, weight),
-    target: between(a.target, b.target, weight),
+    target: still && asPoint(shot.stillTarget) ? shot.stillTarget.slice() : between(a.target, b.target, weight),
     fov: mix(a.fov, b.fov, weight),
     minute: Math.round(mix(...shot.minutes, fraction)),
     room: shot.room,
