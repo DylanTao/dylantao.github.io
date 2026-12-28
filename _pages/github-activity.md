@@ -19,7 +19,7 @@ github_activity: true
   </header>
 
   <section class="build-rhythm-overview" data-build-rhythm-overview aria-label="My GitHub contributions">
-    <header class="build-rhythm-toolbar">
+    <header class="build-rhythm-toolbar" data-duh-static>
       <div class="build-rhythm-summary" data-rhythm-summary aria-live="polite" aria-atomic="true">
         <strong data-rhythm-total></strong>
         <span data-rhythm-total-label></span>
@@ -38,7 +38,7 @@ github_activity: true
           </svg>
           <span></span>
         </button>
-        <div id="rhythm-years" role="group" aria-label="Contribution year" hidden></div>
+        <div id="rhythm-years" role="group" aria-label="Contribution year" data-duh-protect hidden></div>
       </div>
     </header>
     <p class="sr-only" id="rhythm-detail-instructions">Use up and down to move by day, left and right by week. Home and End go to the first and last reported dates.</p>

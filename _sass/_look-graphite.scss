@@ -284,6 +284,20 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
 
   @include look.look-kit;
 
+  #rhythm-years {
+    gap: 0.5rem;
+  }
+  // Keep the year legible on bare paper with a pencil stroke below it.
+  .github-activity-segments button[aria-pressed="true"],
+  #rhythm-years button[aria-pressed="true"] {
+    background-color: var(--graphite-raised);
+    background-image: var(--look-chosen-fill);
+    background-position: bottom;
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+    border-image: var(--look-edge-control);
+  }
+
   // ---- Paper --------------------------------------------------------------------------------
   // Bare paper. The sun arc's coloured sky glow is not replaced by anything: the tooth of the paper
   // is in the drawing (the 3D home), not under the words.

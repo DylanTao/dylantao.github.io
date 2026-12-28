@@ -301,11 +301,15 @@ export function mountContributionOverview(overview, source) {
       const span = target.plot.right - target.plot.left;
       const step = Math.max(1, Math.ceil((range.years.length * 52) / span));
       const lastX = target.x(`${range.endYear}-01-01`);
+      // Align the whole axis to the space beside the last January. Moving
+      // only the final label back can close the gap to its neighbour.
+      const space = width - lastX;
+      const anchor = space >= 36 ? "start" : space >= 18 ? "middle" : "end";
       range.years.forEach((row, index) => {
         const x = target.x(`${row.year}-01-01`);
         const last = row.year === range.endYear;
-        if (!last && (index % step !== 0 || lastX - x < 52)) return;
-        text(historyAxis, row.year, x, height - 5, last && x + 36 > width ? "end" : "start");
+        if (!last && index && (index % step !== 0 || lastX - x < 52)) return;
+        text(historyAxis, row.year, x, height - 5, anchor);
       });
     }
     line.dataset.firstDate = range.coveredFrom;

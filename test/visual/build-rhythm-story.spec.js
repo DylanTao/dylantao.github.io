@@ -260,6 +260,68 @@ test("the year grid supports a keyboard, dismissal and narrow screens", async ({
   await expect(grid).toBeHidden();
 });
 
+test("drawn years keep the chosen ink separate from the next keyboard target", async ({ page }) => {
+  await preparePage(page);
+  await page.setViewportSize({ width: 390, height: 940 });
+  for (const look of ["pencil", "silkscreen"]) {
+    await page.goto(publicRouteUrl("/github-activity/") + "?look=" + look, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", look);
+    await expect(page.locator("[data-github-activity]")).toHaveAttribute("data-state", "ready");
+    const picker = page.locator("[data-rhythm-year]");
+    const grid = page.locator("#rhythm-years");
+    await picker.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    const selected = grid.locator('[aria-pressed="true"]');
+    const target = grid.locator("button:focus");
+    await expect(selected).toHaveText(String(endYear));
+    await expect(target).toHaveText(String(endYear - 1));
+    const gap = await grid.evaluate((menu) => {
+      const option = menu.querySelector(":focus");
+      const focus = getComputedStyle(option);
+      return (
+        option.getBoundingClientRect().left -
+        parseFloat(focus.outlineWidth) -
+        parseFloat(focus.outlineOffset) -
+        menu.querySelector('[aria-pressed="true"]').getBoundingClientRect().right
+      );
+    });
+    expect(gap).toBeGreaterThanOrEqual(2);
+    if (look === "pencil") await expect(selected).not.toHaveCSS("background-image", "none");
+    else {
+      const paper = await grid.evaluate((menu) => getComputedStyle(menu).backgroundColor);
+      await expect(selected).toHaveCSS("color", paper);
+      await expect(selected).not.toHaveCSS("background-color", paper);
+    }
+    await page.keyboard.press("Enter");
+    await expect(picker).toHaveAccessibleName("Contribution year, " + (endYear - 1));
+  }
+});
+
+test("the last cumulative year has room beside its neighbour on narrow screens", async ({ page }) => {
+  await open(page, { reduced: true });
+  await choose(page, "all");
+  for (const width of [320, 350, 390, 481, 540, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await settled(page);
+    const labels = await page.locator("[data-rhythm-chart] text").evaluateAll((nodes) =>
+      nodes
+        .filter((n) => /^\d{4}$/.test(n.textContent))
+        .map((n) => {
+          const { left, right } = n.getBoundingClientRect();
+          return { year: Number(n.textContent), anchor: n.getAttribute("text-anchor"), left, right };
+        })
+    );
+    expect(labels[0].year).toBe(Number(github.starts_on.slice(0, 4)));
+    expect(labels.at(-1).year).toBe(endYear);
+    expect(new Set(labels.map(({ anchor }) => anchor)).size).toBe(1);
+    if (width === 320 && endYear - labels[0].year === 9)
+      expect(labels.map(({ year }) => year)).toEqual([endYear - 9, endYear - 6, endYear - 3, endYear]);
+    for (let i = 1; i < labels.length; i++) {
+      expect(labels[i].left - labels[i - 1].right, width + " px, before " + labels[i].year).toBeGreaterThanOrEqual(8);
+    }
+  }
+});
+
 test("only deliberate inspections of active dates can play a reply", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {

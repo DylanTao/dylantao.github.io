@@ -275,6 +275,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A piece of the old wall in the new window](../coastal-home/2026-12-28-front-measures/README.md)      | The curved stone strip belongs above the old gym window. The new glazing rises past it.                          |
 | Dec 28       | [A curl at the waterline](../coastal-home/2026-12-28-canopy/README.md)                                | What happens to a kelp blade in the last 29 cm below the surface.                                                |
 | Dec 28       | [The house had not arrived yet](../coastal-home/2026-12-28-gate-entry/README.md)                      | A graphics interruption before the controls appear, and a second visit.                                          |
+| Dec 28       | [Which year is selected?](../looks/2026-12-28-year-inks/README.md)                                    | Keyboard focus, two inks and the gap between the last two dates.                                                 |
 
 ## What to keep from a job, where it goes, how it is named
 

@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                  | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Recovered a graphics interruption before the house arrived. | December 28 | December 28    |
+| Who   | Machine    | Working on                                     | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Separated the chosen year from keyboard focus. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -637,6 +637,8 @@ The house was looked at as a whole on December 7 (forty-six views: from the sea,
 - **Move J, part one, merged December 8** (`d5e2e42c2`): no maroon collapse after sunset; the cliff goes peach, rose, lavender-grey, blue, then night, and dawn is cool and clear. A first look in the browser found the cave study's first view nearly black from sunset through the night. That dark picture was not the light: it was the camera fault fixed in `4023ed8ee` (a fresh load under a stored preview hour showed the scene's raw start pose). After the fix the study at 4:56 pm is warm and clear under its lamp, and the onsen at 7:55 pm is dim (mean about 35 of 255) but readable. Part two is still the rooms' lamps, now judged from the real views.
 
 ## December 7: every look a whole world
+
+**December 28, PC.** [Which year is selected?](../artwork/concepts/looks/2026-12-28-year-inks/README.md) follows the keyboard across Build rhythm in Graphite and Silkscreen. The chosen year and chart view keep their mark when focus moves. Even at 320 px the cumulative chart keeps all four date labels apart.
 
 **December 28, PC.** [The white rock under the birds](../artwork/concepts/looks/2026-12-28-beach-path/README.md) follows the path at the lower lift stop. In Pencil, the shaded face now separates from the top of the rock. The sea and horizon kept their values. The comparison includes Field Guide, two discarded trials and the nineteen positions of the pan.
 
