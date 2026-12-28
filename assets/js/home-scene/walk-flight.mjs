@@ -1,5 +1,5 @@
 import { BODY } from "./colliders.mjs";
-import { DIVE, diveAcceleration, diveWater, insideDiveArea } from "./pacific-diving.mjs";
+import { DIVE, diveAcceleration, diveDepth, diveWater, insideDiveArea } from "./pacific-diving.mjs";
 
 export const FLIGHT = Object.freeze({ gravity: 9.80665, jumpSpeed: 5.1, tick: 1 / 120, maxFrame: 0.25 });
 
@@ -8,7 +8,7 @@ export const FLIGHT = Object.freeze({ gravity: 9.80665, jumpSpeed: 5.1, tick: 1 
 export function stepFlight(
   state,
   field,
-  { dt, dx = 0, dz = 0, jump = false, waterAt = () => null, impact = () => {}, dynamic = null, swim = null } = {}
+  { dt, dx = 0, dz = 0, jump = false, waterAt = () => null, impact = () => {}, dynamic = null, swim = null, stroke = null } = {}
 ) {
   dt = Math.min(FLIGHT.maxFrame, Math.max(0, Number.isFinite(dt) ? dt : 0));
   state.vy ??= 0;
@@ -45,6 +45,8 @@ export function stepFlight(
       const drag = 0.42 * Math.min(1, submergence / 0.5);
       state.vy = (state.vy * Math.exp(-1.4 * Math.min(1, submergence / 0.5) * tick)) / (1 + drag * Math.abs(state.vy) * tick);
     }
+    // Steer in the accepted column only. A ledge in the proposed path may block the step.
+    if (stroke && swim?.mode === "dive") swim.depth = diveDepth(swim.depth, stroke.forward, stroke.pitch, tick, water);
     const steering = diveAcceleration(water, state.foot, state.vy, swim);
     if (steering !== null) acceleration = steering;
     const beforeFoot = state.foot,

@@ -63,6 +63,42 @@ test("only the measured connected Pacific makes Dive available", () => {
   assert.equal(insideDiveArea(0, forwardEye, DIVE.opticalMargin), true);
 });
 
+test("after a long downward stroke the swimmer can turn up immediately at the bed", () => {
+  for (const hz of [30, 60, 120]) {
+    const capsule = { ...position },
+      collision = field();
+    const swim = { mode: "dive", depth: DIVE.initialDepth };
+    let tuck = 0,
+      samples = 0;
+    const waterAt = () => {
+      samples++;
+      return water;
+    };
+    const stroke = (pitch) => {
+      stepFlight(capsule, collision, { dt: 1 / hz, waterAt, swim, stroke: { forward: 1, pitch } });
+      tuck = diveTuck(water, capsule.foot, swim, tuck, 1 / hz);
+      assert.ok(capsule.foot >= water.floor + DIVE.bottomClearance - 1e-8);
+      return depth(capsule) + tuck;
+    };
+    let bottom;
+    for (let i = 0; i < 9 * hz; i++) bottom = stroke(-WALK.pitchLimit);
+    assert.equal(samples, 9 * hz, "steering reuses the current water column");
+    assert.ok(bottom > 3.6 && Math.abs(bottom - swim.depth) < 0.001);
+    let raised;
+    for (let i = 0; i < hz / 5; i++) raised = stroke(WALK.pitchLimit);
+    assert.ok(bottom - raised > 0.05, `first five centimetres at ${hz} Hz`);
+  }
+});
+
+test("a rising bed sheds unreachable depth before the next stroke without pulling the swimmer down offshore", () => {
+  const shelf = { ...water, floor: water.y - 1.05 };
+  const level = diveDepth(3, 1, 0, dt, shelf);
+  assert.ok(Math.abs(level - 0.635) < 1e-8);
+  assert.ok(diveDepth(3, 1, 1, dt, shelf) < level);
+  assert.equal(diveDepth(level, 1, 0, dt, water), level);
+  assert.equal(diveDepth(3, 1, -1, dt, { ...water, floor: water.y - 0.65 }), DIVE.minDepth);
+});
+
 test("the real capsule dives, respects the modeled bed, and crosses the same surface on return", () => {
   const capsule = { ...position };
   const collision = field();

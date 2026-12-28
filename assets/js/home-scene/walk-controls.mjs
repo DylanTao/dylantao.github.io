@@ -8,7 +8,7 @@ export { WALK, keyCode };
 export { createWalkMode } from "./walk-entry.mjs";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
-import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
+import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
 import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs";
 
 // Walk mode for the full-screen home (Sirui, 2026-10-19: "maybe the navigation in full screen can be a
@@ -1049,10 +1049,7 @@ export function createWalkControls({
     const moveStick = inputSuspended ? [0, 0] : sticks.state.move;
     const [strafe, forward] = unitDisc(keyInput.strafe + moveStick[0] + pad.move[0], keyInput.forward + moveStick[1] + pad.move[1]);
     const magnitude = Math.hypot(strafe, forward);
-    if (swim?.mode === "dive") {
-      if (jumpQueued || pad.jumped) toggleDive();
-      else swim.depth = diveDepth(swim.depth, forward, state.pitch, dt);
-    }
+    if (swim?.mode === "dive" && (jumpQueued || pad.jumped)) toggleDive();
     // A thumb pushed to the stick's rim runs; keys need Shift and controllers their run button.
     const thumbRun = !keyInput.strafe && !keyInput.forward && Math.hypot(...sticks.state.move) >= 0.95;
     const speed = swim ? magnitude * 1.45 : walkSpeed(magnitude, keyInput.run || pad.run || thumbRun, WALK) * (state.wet ? 0.55 : 1);
@@ -1111,7 +1108,8 @@ export function createWalkControls({
         clearTapWalk();
       } else {
         if (lift) dynamic.push(...lift.gateBarriers);
-        const result = stepFlight(state, builder.field, { dt, ...motion, waterAt, impact: waterImpact, dynamic, swim });
+        const stroke = swim?.mode === "dive" ? { forward, pitch: state.pitch } : null;
+        const result = stepFlight(state, builder.field, { dt, ...motion, waterAt, impact: waterImpact, dynamic, swim, stroke });
         if (!diveHintShown && !inputSuspended && !swim && state.wet && insideDiveArea(state.x, state.z) && diveWater(waterAt(state.x, state.z))) {
           diveHintShown = true;
           hint(diveAvailable() ? "Dive below the Pacific" : "Swim farther out to dive", 3800);

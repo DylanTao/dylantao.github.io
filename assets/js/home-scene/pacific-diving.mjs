@@ -4,7 +4,9 @@ export const DIVE = Object.freeze({
   eyeHeight: 1.6,
   minimumWater: 1,
   initialDepth: 0.58,
+  minDepth: 0.42,
   maxDepth: 9,
+  maxTuck: 1.22,
   bottomClearance: 0.035,
   opticalMargin: 0.22,
   bounds: Object.freeze({ minX: -23, maxX: 27, minZ: -69, maxZ: -11 }),
@@ -40,15 +42,22 @@ export function canDive(water, foot, x, z) {
   return diveWater(water) && water.y - water.floor >= DIVE.minimumWater && foot < water.y - 0.12 && insideDiveArea(x, z);
 }
 
-export function diveDepth(depth, forward, pitch, dt) {
-  return clamp(depth - 1.18 * forward * Math.sin(pitch) * dt, 0.42, DIVE.maxDepth);
+export function diveDepth(depth, forward, pitch, dt, water) {
+  // Holding a downward stroke against the bed must not store metres of
+  // unreachable travel that the swimmer would have to undo on the way up.
+  const limit = diveWater(water)
+    ? clamp(water.y - water.floor - DIVE.bottomClearance - DIVE.eyeHeight + DIVE.maxTuck, DIVE.minDepth, DIVE.maxDepth)
+    : DIVE.maxDepth;
+  return clamp(Math.min(depth, limit) - 1.18 * forward * Math.sin(pitch) * dt, DIVE.minDepth, limit);
 }
 
 // In a shallow column the swimmer folds at the hip. The swept capsule stays
 // upright for collisions. Never put the eye through a ledge to reach a target.
 export function diveTuck(water, foot, intent, previous, dt) {
   const target =
-    intent?.mode === "dive" && diveWater(water) ? clamp(DIVE.eyeHeight + intent.depth - (water.y - water.floor - DIVE.bottomClearance), 0, 1.22) : 0;
+    intent?.mode === "dive" && diveWater(water)
+      ? clamp(DIVE.eyeHeight + intent.depth - (water.y - water.floor - DIVE.bottomClearance), 0, DIVE.maxTuck)
+      : 0;
   const tuck = previous + (target - previous) * (1 - Math.exp(-3.4 * dt));
   return diveWater(water) ? clamp(tuck, 0, Math.max(0, foot + DIVE.eyeHeight - water.floor - 0.28)) : 0;
 }

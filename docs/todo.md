@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                           | Since       | Last confirmed |
-| ----- | ---------- | ---------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Quieted empty calendar taps and muted room controls. | December 28 | December 28    |
+| Who   | Machine    | Working on                                          | Since       | Last confirmed |
+| ----- | ---------- | --------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Made the first upward stroke respond at the seabed. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1196,6 +1196,9 @@ The house film now holds the entrance in view while it prepares the coast. On th
   - [x] Study the place (November 17): `docs/sea/la-jolla-underwater.md` (the reserve, giant kelp, garibaldi, leopard sharks, sea lions, the canyon; green-blue water with 3 to 12 m of visibility, clearest in autumn; what that means for the build).
   - [x] Moving surface, short green-blue visibility, shafts, kelp, Garibaldi, schooling fish and seabed caustics across the crossing. [Regional study and implementation](sea/underwater-runtime.md).
   - [x] Visit the dry beach by lift. Swim out and choose Dive. Surface returns to the water directly overhead.
+
+  - [x] [Turn up from the seabed](../artwork/concepts/coastal-home/2026-12-28-shore-approach/README.md) without waiting for the controls to unwind a dive past the floor. Tested at 30, 60 and 120 Hz.
+
 - **Size.** 2 to 4; 4 to 8 weeks; the study in a day. **Detail:** brief 7; takeover U.
 
 ### 10. The photoreal bar

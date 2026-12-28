@@ -239,6 +239,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Do the years add up?](../looks/2026-12-28-github-by-year/README.md)                                  | The commit history and the contribution calendar now share a date range. Each year opens both totals.            |
 | Dec 28       | [One number from GitHub](../looks/2026-12-28-one-contribution-count/README.md)                        | The profile calendar supplies the only total. Days, weeks and the running total share one plot.                  |
 | Dec 28       | [A reply belongs to the chosen date](../looks/2026-12-28-room-cues/README.md)                         | Three notes on a date, none in the margin. Turning off replies during a download keeps the chosen music playing. |
+| Dec 28       | [Turning up from the seabed](../coastal-home/2026-12-28-shore-approach/README.md)                     | For the first five centimetres up, 0.17 to 0.18 seconds after a long dive. The same 35 mm of clearance.          |
 
 ## What to keep from a job, where it goes, how it is named
 
