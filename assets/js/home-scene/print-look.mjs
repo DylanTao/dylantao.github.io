@@ -13,7 +13,7 @@ const LOOK_CODE = Object.freeze({
   paint: () => import("./paint-strokes.mjs?v=kelp-20261227"),
   watercolour: () => import("./watercolour-world.mjs"),
   "field-guide": () => import("./field-guide.mjs?v=after-dark-20261225"),
-  silkscreen: () => import("./silkscreen-world.mjs?v=reef-20261227"),
+  silkscreen: () => import("./silkscreen-world.mjs?v=portrait-20261228"),
   pencil: () => import("./pencil-world.mjs?v=after-dark-20261225"),
 });
 

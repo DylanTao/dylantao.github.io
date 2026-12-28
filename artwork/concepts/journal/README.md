@@ -226,6 +226,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [The bluff on Intel](../coastal-home/2026-12-27-intel-coast/README.md)                                | Four lighter meshes save little of the long wait between frames at sea.                                          |
 | Dec 27       | [The diamonds in the water](../coastal-home/2026-12-27-ocean-light/README.md)                         | The two longest ripples kept crossing at the same angle. Follow the reflected cliff as the crests bend.          |
 | Dec 27       | [Will they touch?](2026-12-27-contact-prediction/README.md)                                           | What changes between Physion and Physion++ when the same question depends on how heavy an object is?             |
+| Dec 28       | [Wire and cloth](../looks/2026-12-28-screen-figure/README.md)                                         | One ink for a whole figure at a distance. At his desk you can see his hands on the keys.                         |
 
 ## What to keep from a job, where it goes, how it is named
 

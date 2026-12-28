@@ -192,6 +192,7 @@ export function createSilkscreenDrawing(uniforms) {
         float night = clamp(printNight, 0., 1.) * (1. - sun);
         bool sky = shape.z < .5;
         int chosen = PAPER;
+        bool fineInk = false;
         float depth = sky ? 1e5 : shape.w;
 
         if (!sky) {
@@ -204,13 +205,21 @@ export function createSilkscreenDrawing(uniforms) {
           bool lit = open > .5 ? key > .5 : bright > .11;
           // At night what the lamps light is printed in the lamp ink: windows, a room seen from outside.
           if (night > .5) lit = bright > .2;
-          chosen = surfaceInk(linear, lit, night);
+          bool figure = kind > 1.5 && kind < 2.5;
+          // Give a nearby figure the flat colours of the daylight plate. Otherwise a
+          // shaded face, both hands and the chair all print as a single dark shape.
+          chosen = surfaceInk(linear, lit || figure, night);
           if (kind > .5 && kind < 1.5) chosen = LIGHT;
-          if (kind > 1.5 && kind < 2.5) {
-            // In close night views let the same light ink pick out the planes facing a lamp.
-            // Close the plate with distance so a far figure remains one cut silhouette.
-            float lamp = 1. - smoothstep(3.5, 7., shape.w);
-            chosen = night > .5 && bright * lamp > .052 ? LIGHT : DARK;
+          if (figure) {
+            // Close the plate with distance, dark fabric first. At night only
+            // surfaces facing a lamp pick up the light ink.
+            float closePlate = 1. - smoothstep(3.5, 7., shape.w);
+            if (night > .5) chosen = bright * closePlate > .052 ? LIGHT : DARK;
+            else {
+              float value = dot(linear, vec3(.2126, .7152, .0722));
+              if (value * closePlate <= .022) chosen = DARK;
+              fineInk = value < .14 && closePlate > .5;
+            }
           }
           // The sky dome, the far sea and the hills behind are drawn by the scene with no colour of their
           // own (kind 3): what is blue there is the sky, and the sky is paper; the land behind is one flat
@@ -272,6 +281,9 @@ export function createSilkscreenDrawing(uniforms) {
             vec4 other = texture2D(tStructure, sheet + taps[i] * reach * px);
             float gap = (other.z < .5 ? 1e5 : other.w) - centre.w;
             line = max(line, step(.12 + centre.w * .06, gap));
+            // The spectacles and shirt have much the same value. The wire
+            // is all edge, the shirt has room for a field of cool ink.
+            if (fineInk && other.z != shape.z) line = 1.;
           }
           // Far forms are shapes without edges; a dry screen breaks the line here and there.
           line *= 1. - smoothstep(30., 90., centre.w);

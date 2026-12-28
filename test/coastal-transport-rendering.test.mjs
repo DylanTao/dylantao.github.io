@@ -65,6 +65,85 @@ async function fixturePage() {
   return { page, errors };
 }
 
+test("Silkscreen separates nearby hands and clothing while a far figure stays in silhouette", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const result = await page.evaluate(async (origin) => {
+      const { createSilkscreenDrawing, silkInksAt } = await import(`${origin}/assets/js/home-scene/silkscreen-world.mjs`);
+      const T = window.transportThree,
+        size = 96,
+        renderer = window.transportRenderer(size),
+        target = window.transportTarget(size);
+      const texel = (rgba) => {
+        const map = new T.DataTexture(new Float32Array(rgba), 1, 1, T.RGBAFormat, T.FloatType);
+        map.needsUpdate = true;
+        return { value: map };
+      };
+      // Single opaque figure texel in the structure and albedo formats from print-look.
+      // Copper hands and cool sleeves receive the same weak light indoors.
+      const structure = texel([0, 0, 1, 2]),
+        coat = texel([0, 0, 0, 128 / 255]),
+        light = texel([0, 0, 0, 1]);
+      const day = { value: new T.Vector4() },
+        night = { value: 0 };
+      const sheet = createSilkscreenDrawing({
+        tStructure: structure,
+        tAlbedo: coat,
+        tDiffuse: light,
+        printWorld: { value: new T.Matrix4() },
+        printResolution: { value: new T.Vector2(size, size) },
+        printCamera: { value: new T.Vector4(0, 0, 1, 0.01) },
+        printSea: { value: new T.Vector4(0, 0, 0, 0) },
+        printDay: day,
+        printNight: night,
+        printWave: { value: 0 },
+        printHorizon: { value: new T.Vector3() },
+        printDive: { value: 0 },
+      });
+      renderer.setRenderTarget(target);
+      const patch = new Uint8Array(32 * 32 * 4);
+      function plate(rgb, depth, dark = false, lamp = 0) {
+        day.value.x = dark ? 0 : 1;
+        night.value = dark ? 1 : 0;
+        const minute = dark ? 60 : 885;
+        sheet.setHour(minute);
+        const { inks } = silkInksAt(minute);
+        structure.value.image.data[3] = depth;
+        coat.value.image.data.set(rgb.map(Math.sqrt));
+        light.value.image.data.fill(lamp, 0, 3);
+        for (const t of [structure, coat, light]) t.value.needsUpdate = true;
+        sheet.render(renderer);
+        renderer.readRenderTargetPixels(target, 32, 32, 32, 32, patch);
+        // Leave room for the dry paper flecks in the actual shader.
+        return inks.findIndex((ink) => {
+          let n = 0;
+          for (let p = 0; p < patch.length; p += 4) if (ink.every((v, i) => Math.abs(patch[p + i] - 255 * v) <= 1)) n++;
+          return n > 0.85 * 32 * 32;
+        });
+      }
+      const skin = [0.72, 0.48, 0.31];
+      const checks = {
+        hand: plate(skin, 2),
+        sleeve: plate([0.024, 0.03, 0.029], 2),
+        hair: plate([0.019, 0.012, 0.007], 2),
+        far: plate(skin, 8),
+        night: plate(skin, 2, true),
+        lit: plate(skin, 2, true, 0.12),
+        distantLamp: plate(skin, 8, true, 0.12),
+      };
+      for (const t of [structure, coat, light]) t.value.dispose();
+      target.dispose();
+      sheet.dispose();
+      renderer.dispose();
+      return checks;
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(result, { hand: 0, sleeve: 3, hair: 4, far: 4, night: 4, lit: 0, distantLamp: 4 });
+  } finally {
+    await page.close();
+  }
+});
+
 test("indoor dust stops at the glass or nearer geometry and integrates shadowed segments", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {
