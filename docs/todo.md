@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                         | Since       | Last confirmed |
-| ----- | ---------- | ---------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Walk now remembers an early press. | December 28 | December 28    |
+| Who   | Machine    | Working on                      | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Compared the final colour pass. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -980,6 +980,7 @@ Try one bounded change with a stop condition written in advance. Keep the order 
 
 - [x] **Y20. Level of detail for the triangles** (3D-C, first half): simplified meshes made ahead and swapped by distance, with no visible pop. Done as a bounded trial on the RTX desktop, December 27. [Where the detail changes](../artwork/concepts/coastal-home/2026-12-27-far-flight/README.md) follows the approach from the water and 124 walking positions. I could not pick out the gentler cliff switch. The leaf change showed against the sky. Offshore the frame interval held at 49 ms. Neither version earned the extra download. The site keeps the original geometry.
 - [ ] **Y21. One outside view on WebGPU, as a trial.** A real port of that view's materials and post-processing, compared with WebGL on matched stills, startup, frame cost and memory ([performance-notes.md](performance-notes.md#webgpu)).
+  - **December 28, partly.** [The last pass over the Pacific](../artwork/concepts/coastal-home/2026-12-28-pacific-display/README.md). WebGPU converted the afternoon and dusk views at 1440p and 2160p. Every channel stayed within one step of the original colour. Starting this pass took longer on WebGPU. The materials, lighting, earlier passes, motion and whole-scene memory comparison remain open.
 - [ ] **Y22. Clothes on his figure, computed ahead with NeDO** (3D-A, 3D-J, and the note below). _Machine: PC._ _Backlog. Compare a baked garment when a local GPU trial can meet the scene budget._
 - [x] **Y23. Rust or WebAssembly for one loop that a profile names.** His "harder re-engineering". Only after rungs 1 and 2 leave a frame that is limited by script inside a numeric loop, such as the cloth solver or the wildlife update. Port that loop alone and keep the JavaScript beside it as the reference. Done December 26. [One coffee sound, two runtimes](../artwork/concepts/looks/2026-12-26-pour-sound/README.md) compares five versions of the loop that took 10.2 ms of a 13.5 ms mug update. The revised JavaScript took 6.05 ms on first use. Rust took 5.25 ms with the bytes in memory and 7.75 ms including a local download. The site keeps JavaScript.
 
