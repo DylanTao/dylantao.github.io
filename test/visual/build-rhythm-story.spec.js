@@ -260,10 +260,10 @@ test("the year grid supports a keyboard, dismissal and narrow screens", async ({
   await expect(grid).toBeHidden();
 });
 
-test("drawn years keep the chosen ink separate from the next keyboard target", async ({ page }) => {
+test("the selected year stays clear of the next keyboard target", async ({ page }) => {
   await preparePage(page);
   await page.setViewportSize({ width: 390, height: 940 });
-  for (const look of ["pencil", "silkscreen"]) {
+  for (const look of ["realistic", "pencil", "silkscreen"]) {
     await page.goto(publicRouteUrl("/github-activity/") + "?look=" + look, { waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveAttribute("data-art-style", look);
     await expect(page.locator("[data-github-activity]")).toHaveAttribute("data-state", "ready");
@@ -287,7 +287,7 @@ test("drawn years keep the chosen ink separate from the next keyboard target", a
     });
     expect(gap).toBeGreaterThanOrEqual(2);
     if (look === "pencil") await expect(selected).not.toHaveCSS("background-image", "none");
-    else {
+    else if (look === "silkscreen") {
       const paper = await grid.evaluate((menu) => getComputedStyle(menu).backgroundColor);
       await expect(selected).toHaveCSS("color", paper);
       await expect(selected).not.toHaveCSS("background-color", paper);

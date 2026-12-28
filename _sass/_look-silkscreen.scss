@@ -198,9 +198,6 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
 
   @include look.look-kit;
 
-  #rhythm-years {
-    gap: 0.5rem;
-  }
   // The current choice uses solid ink. Keyboard focus gets a separate
   // ring with paper between it and the selected year.
   .build-rhythm-year-picker [data-rhythm-year],

@@ -284,9 +284,6 @@ $sheet-fade: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' vie
 
   @include look.look-kit;
 
-  #rhythm-years {
-    gap: 0.5rem;
-  }
   // Keep the year legible on bare paper with a pencil stroke below it.
   .github-activity-segments button[aria-pressed="true"],
   #rhythm-years button[aria-pressed="true"] {

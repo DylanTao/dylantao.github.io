@@ -640,7 +640,7 @@ The house was looked at as a whole on December 7 (forty-six views: from the sea,
 
 ## December 7: every look a whole world
 
-**December 28, PC.** [Which year is selected?](../artwork/concepts/looks/2026-12-28-year-inks/README.md) follows the keyboard across Build rhythm in Graphite and Silkscreen. The chosen year and chart view keep their mark when focus moves. Even at 320 px the cumulative chart keeps all four date labels apart.
+**December 28, PC.** [Which year is selected?](../artwork/concepts/looks/2026-12-28-year-inks/README.md) follows the keyboard across Build rhythm. The grid uses the same spacing in every look. At 320 px the regular focus ring now clears the neighbouring year by 3 px and the chart keeps four date labels. The roadmap gives Duh room beside the latest entry.
 
 **December 28, PC.** [The white rock under the birds](../artwork/concepts/looks/2026-12-28-beach-path/README.md) follows the path at the lower lift stop. In Pencil, the shaded face now separates from the top of the rock. The sea and horizon kept their values. The comparison includes Field Guide, two discarded trials and the nineteen positions of the pan.
 
