@@ -6149,11 +6149,11 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "7199559461924f7531835d31f6c433f61d64622b92ba3ce9c4fd3005d21a00e3",
-    "sha256": "07ca06c1cd7aa91e43fa28982993bad536795fad4c86c116afb84ab94d07d98e",
+    "signature": "1d8617c5e9787862c64921f9f6ffc3f54c236fb91cfa408a08d601549b087da8",
+    "sha256": "4ba4cf747f60b2bb45f11013d30c9db80a3067f8c39567d41223c3bb95d23ce4",
     "loungeSolar": "lounge-solar.json",
-    "loungeSolarSha256": "40a2417d7654d5e4e6be869e50b9fba0bf75c7bbba024c333870fac32d91100e",
-    "loungeSolarGeometry": "bbd602ac82e945f085aaae0bc5cd5fe07c656cf65e238326c75cabad1b4310d1"
+    "loungeSolarSha256": "97ac0f97d1c4f41a2b5b1e056255a75d5d933dccc554eae80caab3533ae024aa",
+    "loungeSolarGeometry": "a29b21b251abadae4272fd0ec2c6d3b428430511e501af9aec9acf1d90495bde"
   },
   "estateDoors": [
     {
@@ -6252,6 +6252,34 @@
       "activationDistance": 1.35,
       "floor": -1.04,
       "material": "low-iron glazing in a two-track oak pocket"
+    },
+    {
+      "id": "onsen-west",
+      "nodes": ["core_ofuro_leaf_west__pale oak", "core_ofuro_leaf_west__dark bronze"],
+      "slideX": -0.55,
+      "center": [3.17, 3.64, 13.43],
+      "opening": {
+        "min": [2.634, 2.6, 13.383],
+        "max": [3.706, 4.67, 13.48]
+      },
+      "activationDistance": 1.18,
+      "sensorGroup": "onsen",
+      "floor": 2.6,
+      "material": "pale oak with bronze pulls"
+    },
+    {
+      "id": "onsen-east",
+      "nodes": ["core_ofuro_leaf_east__pale oak", "core_ofuro_leaf_east__dark bronze"],
+      "slideX": 0.55,
+      "center": [3.17, 3.64, 13.43],
+      "opening": {
+        "min": [2.634, 2.6, 13.383],
+        "max": [3.706, 4.67, 13.48]
+      },
+      "activationDistance": 1.18,
+      "sensorGroup": "onsen",
+      "floor": 2.6,
+      "material": "pale oak with bronze pulls"
     }
   ],
   "estateLibrary": {

@@ -29,8 +29,14 @@ const occupiedRooms = new Map([
 // The bed can become occupied while the visitor stays in the room.
 // Leave room on the pillow side for the largest of the five heads.
 const narrowBedroom = { target: [-7, 2.12, 6.9], yaw: 2.9, pitch: 0.39, radius: 2.94, fov: 64 };
-export const roomArrival = (room, residentRoom, portrait = false) =>
-  room === "sleep" && portrait ? narrowBedroom : ((room === residentRoom ? occupiedRooms : emptyRooms).get(room) ?? null);
+// Look diagonally along the bath tray from inside the glazed corner. A wider
+// vertical lens on tall phones keeps the lantern beside the seated figure.
+const narrowBath = { target: [3.43, 3.16, 10.86], yaw: 3.92, pitch: 0.65, radius: 2.15, fov: 72, portrait: { minAspect: 0.66, max: 102 } };
+export function roomArrival(room, residentRoom, portrait = false) {
+  if (portrait && room === "sleep") return narrowBedroom;
+  if (portrait && room === "onsen") return narrowBath;
+  return (room === residentRoom ? occupiedRooms : emptyRooms).get(room) ?? null;
+}
 
 // At the desk: his profile at the screens, the brass lamp and the shelves of records above (the
 // study is a cave room; its light is the lamp's at every hour).

@@ -20,6 +20,9 @@ const UP = new THREE.Vector3(0, 1, 0),
 export function createEstateDoors(root, definitions = []) {
   const configured = new Map((Array.isArray(definitions) ? definitions : Object.values(definitions)).map((entry) => [entry.id, entry]));
   const groups = new Map();
+  // The two halves of a sliding doorway share one approach zone. Keep the
+  // union at rest so the opening itself never changes the sensor range.
+  const sensors = new Map();
   root.updateMatrixWorld(true);
   root.traverse((object) => {
     if (!object.userData.estateDoor) return;
@@ -30,17 +33,20 @@ export function createEstateDoors(root, definitions = []) {
     if (pivot && !(Number.isFinite(pivot.x) && Number.isFinite(pivot.z) && Number.isFinite(pivot.angle) && Math.abs(pivot.angle) >= 0.5))
       throw new RangeError(`Invalid pivot for estate door ${id}`);
     if (!pivot && (!Number.isFinite(slide) || Math.abs(slide) < 0.5)) throw new RangeError(`Missing pocket travel for estate door ${id}`);
-    if (!groups.has(id))
+    if (!groups.has(id)) {
+      const sensor = entry.sensorGroup ?? id;
+      if (!sensors.has(sensor)) sensors.set(sensor, new THREE.Box3());
       groups.set(id, {
         id,
         parts: [],
-        bounds: new THREE.Box3(),
+        bounds: sensors.get(sensor),
         slide,
         pivot,
         fraction: 0,
         target: 0,
         radius: entry.openRadius ?? entry.activationDistance ?? 2.8,
       });
+    }
     const door = groups.get(id);
     // A pivot turns each part about the authored world axis, expressed in that part's parent frame.
     const axis = pivot

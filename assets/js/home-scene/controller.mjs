@@ -3280,10 +3280,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     setRoom(id, true, options);
     walkMode?.chooseDestination(destination === "overview" ? null : destination);
   }
-  let bedroomView = null;
-  function frameBedroom(wide, portrait) {
-    const view = portrait ? roomArrival("sleep", routine?.room, true) : wide;
-    bedroomView = { wide, view, portrait };
+  let framedRoom = null;
+  function frameArrival(id, wide, portrait) {
+    const view = portrait ? roomArrival(id, routine?.room, true) : wide;
+    framedRoom = { id, wide, view, portrait };
     desiredTarget.fromArray(view.target);
     yaw = view.yaw;
     pitch = view.pitch;
@@ -3299,7 +3299,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     freeLook = null;
     labFreeCamera = false;
     stationLook = id === "gym";
-    bedroomView = null;
+    framedRoom = null;
     breakfastZ = null;
     inertia.stop();
     if (manual) {
@@ -3342,8 +3342,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // An activity's own view frames him where the room's would not (a cardio station, the coffee walk,
       // a whiskey by the library fire): in its room, or in the one it names.
       const view = activityView(id) ?? roomArrival(id, routine?.room);
-      if (id === "sleep") {
-        frameBedroom(view ?? { ...room.camera, target: room.target }, Boolean(fullscreen.mode && aspect < 1));
+      if (id === "sleep" || id === "onsen") {
+        frameArrival(id, view ?? { ...room.camera, target: room.target }, Boolean(fullscreen.mode && aspect < 1));
       } else if (view) {
         desiredTarget.fromArray(view.target);
         yaw = view.yaw;
@@ -4177,8 +4177,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const size = resolution?.size(rect.width, rect.height) ?? rect;
     renderer.setSize(size.width, size.height, false);
     const nextAspect = rect.width / rect.height;
-    if (bedroomView && !freeLook && !labFreeCamera && !walkMode?.active && !visit && !focused) {
-      const { wide, view, portrait } = bedroomView;
+    if (framedRoom && !freeLook && !labFreeCamera && !walkMode?.active && !visit && !focused) {
+      const { id, wide, view, portrait } = framedRoom;
       const narrow = Boolean(fullscreen.mode && nextAspect < 1);
       // Preserve a visitor's orbit, pan or zoom through a rotation.
       if (
@@ -4187,8 +4187,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         desiredRadius !== view.radius ||
         view.target.some((x, i) => desiredTarget.getComponent(i) !== x)
       )
-        bedroomView = null;
-      else if (portrait !== narrow) frameBedroom(wide, narrow);
+        framedRoom = null;
+      else if (portrait !== narrow) frameArrival(id, wide, narrow);
     }
     if (freeLook?.portrait && nextAspect !== aspect) {
       const place = config.walk.places[freeLook.destination];
@@ -5050,7 +5050,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     for (const axis of ["x", "y", "z"]) target[axis] = cameraMotion.step(axis, target[axis], desiredTarget[axis], frameDelta, stillCamera);
     radius = cameraMotion.step("radius", radius, desiredRadius, frameDelta, stillCamera);
     // A portrait screen in full screen keeps the authored horizontal coverage; page embeds keep the lens.
-    const framedFov = fullscreen.mode && !freeLook?.exactLens ? portraitFov(desiredFov, aspect, { max: freeLook?.portrait?.maxFov }) : desiredFov;
+    const lens = freeLook ? { max: freeLook.portrait?.maxFov } : framedRoom?.id === currentRoom ? framedRoom.view.portrait : undefined;
+    const framedFov = fullscreen.mode && !freeLook?.exactLens ? portraitFov(desiredFov, aspect, lens) : desiredFov;
     const fov = cameraMotion.step("fov", perspective.fov, framedFov, frameDelta, stillCamera);
     // A composed still reaches the exact lens, including a residual smaller
     // than the live camera's projection-update threshold.

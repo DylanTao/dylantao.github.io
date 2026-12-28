@@ -5077,6 +5077,72 @@
       "corners": 812,
       "min": 0.68,
       "max": 0.7368687791284174
+    },
+    {
+      "mesh": "core_ofuro_joinery__cedar wood",
+      "corners": 120,
+      "min": 0.68,
+      "max": 0.7524081455916167
+    },
+    {
+      "mesh": "core_ofuro_gasket__dark bronze",
+      "corners": 24,
+      "min": 0.68,
+      "max": 0.68
+    },
+    {
+      "mesh": "core_ofuro_cheek__cedar wood",
+      "corners": 138,
+      "min": 0.68,
+      "max": 0.7250000013411045
+    },
+    {
+      "mesh": "core_ofuro_rail__dark bronze",
+      "corners": 24,
+      "min": 0.68,
+      "max": 0.6920173666595172
+    },
+    {
+      "mesh": "core_ofuro_reeds__pale oak",
+      "corners": 552,
+      "min": 0.68,
+      "max": 0.702752208908399
+    },
+    {
+      "mesh": "core_ofuro_leaf_west__pale oak",
+      "corners": 24,
+      "min": 0.68,
+      "max": 0.6807644979748876
+    },
+    {
+      "mesh": "core_ofuro_leaf_west__dark bronze",
+      "corners": 72,
+      "min": 0.68,
+      "max": 0.6913955671945587
+    },
+    {
+      "mesh": "core_ofuro_leaf_east__pale oak",
+      "corners": 24,
+      "min": 0.68,
+      "max": 0.6801835194358137
+    },
+    {
+      "mesh": "core_ofuro_leaf_east__dark bronze",
+      "corners": 72,
+      "min": 0.68,
+      "max": 0.691395085611536
+    },
+    {
+      "mesh": "core_ofuro_lid__cedar wood",
+      "corners": 96,
+      "min": 0.68,
+      "max": 0.6825637162849307
+    },
+    {
+      "mesh": "core_ofuro_lid__dark bronze",
+      "corners": 96,
+      "min": 0.68,
+      "max": 0.7220170657585065
     }
   ]
 }

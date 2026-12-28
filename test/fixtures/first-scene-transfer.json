@@ -1,11 +1,11 @@
 {
-  "compiledSceneModuleCreditBytes": 305000,
+  "compiledSceneModuleCreditBytes": 320000,
   "measured": {
-    "date": "2026-12-25",
-    "modules": 156,
-    "sourceGzip6Bytes": 845332,
-    "compiledGzip6Bytes": 540048,
-    "savingBytes": 305284,
+    "date": "2026-12-27",
+    "modules": 158,
+    "sourceGzip6Bytes": 890042,
+    "compiledGzip6Bytes": 566742,
+    "savingBytes": 323300,
     "compiler": "_plugins/site_module_assets.rb"
   },
   "laterSceneModules": {

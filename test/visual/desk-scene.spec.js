@@ -6340,6 +6340,7 @@ test("coastal home: a routine boundary walks through the home before settling in
             animation: element.dataset.animation,
             navigation: state.navigation,
             root: state.joints.Root,
+            bathDoors: state.simulation.estateDoors.doors.filter(({ id }) => id.startsWith("onsen-")).map(({ fraction }) => fraction),
           };
           proof.samples.push(sample);
           observedWalk ||= sample.animation === "walk";
@@ -6403,7 +6404,10 @@ test("coastal home: a routine boundary walks through the home before settling in
             },
             { timeout: climbBudget }
           )
-          .toBeGreaterThan(0.5);
+          // The walk to the bath takes 40.48 s. At the first 0.5 m of rise
+          // there are still 20.7 s to go. Require the actual halfway point
+          // within the climb budget, then check the last 17 s of the walk.
+          .toBeGreaterThan(1.3);
       } finally {
         await testInfo.attach("stair-timing", { body: JSON.stringify(climbSamples, null, 2), contentType: "application/json" });
       }
@@ -6412,6 +6416,13 @@ test("coastal home: a routine boundary walks through the home before settling in
       const soaked = await evidence(scene);
       expect(soaked.joints.Root[1] - soaked.activityFloor).toBeLessThan(-0.4);
       expect(soaked.activityFloor).toBe(2.6);
+      const threshold = await page.evaluate(() =>
+        window.coastalRoutineJourneyProof.samples.filter(
+          ({ root }) => root[1] > 2.5 && Math.abs(root[0] - 3.17) < 0.5 && Math.abs(root[2] - 13.43) < 0.2
+        )
+      );
+      expect(threshold.length).toBeGreaterThan(0);
+      for (const frame of threshold) expect(frame.bathDoors).toEqual([1, 1]);
       const renderedStair = await page.evaluate(() =>
         window.coastalRoutineJourneyProof.samples.some((sample) => sample.animation === "walk" && sample.root[1] > 0.5)
       );

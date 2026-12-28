@@ -127,6 +127,8 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
   expect(initial.simulation.estateDoors.doors.map((door) => door.id).sort()).toEqual([
     "library-patio",
     "main",
+    "onsen-east",
+    "onsen-west",
     "study-bookcase",
     "tea-garden-window-1",
     "tea-garden-window-2",
@@ -155,10 +157,16 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
     for (let step = 0; step < 16; step++) {
       const before = await pose();
       if (Math.abs(before.position[axis] - destination) < 0.13) return before;
-      await page.keyboard.down("KeyW");
-      await page.clock.runFor(Math.min(150, Math.max(50, (Math.abs(before.position[axis] - destination) / 2) * 1000)));
-      await page.keyboard.up("KeyW");
-      await page.clock.runFor(50);
+      // Walk keeps coasting after key-up (walk-entry.mjs, integrateVelocity).
+      // Brake before the mark instead of holding W into the tub beyond it.
+      const remaining = Math.abs(destination - before.position[axis]),
+        coast = Math.abs(before.velocity[axis === 2 ? 1 : 0]) * 0.11;
+      if (remaining > coast) {
+        await page.keyboard.down("KeyW");
+        await page.clock.runFor(Math.min(150, Math.max(50, ((remaining - coast) / 2) * 1000)));
+        await page.keyboard.up("KeyW");
+      }
+      await page.clock.runFor(remaining < 0.4 ? 150 : 50);
       const current = await pose();
       expect(Math.abs(current.position[1] - definition.floor), `${id}: the body stays on its actual storey`).toBeLessThan(0.15);
       expect((await door(id)).open, `${id}: never closes on a body crossing its threshold`).toBe(true);

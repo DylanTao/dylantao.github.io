@@ -15,20 +15,21 @@ function route(from, to) {
   return roomRoute(config, room(from), room(to), room(from).walkActor ?? room(from).actor);
 }
 
-test("the manual portrait bedroom fits every delivered sleeping rig", async () => {
-  const { target, yaw, pitch, radius, fov } = roomArrival("sleep", "sleep", true);
+async function assertPortraitFits(place, animation, waterline = -Infinity) {
+  const arrival = roomArrival(place, place, true);
+  const { target, yaw, pitch, radius, fov, portrait } = arrival;
   const aspect = 0.39,
-    camera = new THREE.PerspectiveCamera(portraitFov(fov, aspect), aspect, 0.01, 100);
+    camera = new THREE.PerspectiveCamera(portraitFov(fov, aspect, portrait), aspect, 0.01, 100);
   camera.position.set(...target).addScaledVector(new THREE.Vector3(...ORBIT_DIRECTION(yaw, pitch)), radius);
   camera.lookAt(...target);
   camera.updateMatrixWorld();
   const p = new THREE.Vector3();
   for (const { id } of config.avatars) {
     const { scene, animations } = await loadNativeAvatar(id);
-    scene.position.fromArray(room("sleep").actor);
-    scene.rotation.y = room("sleep").facing;
+    scene.position.fromArray(room(place).actor);
+    scene.rotation.y = room(place).facing;
     const mixer = new THREE.AnimationMixer(scene);
-    mixer.clipAction(THREE.AnimationClip.findByName(animations, "sleep")).play();
+    mixer.clipAction(THREE.AnimationClip.findByName(animations, animation)).play();
     mixer.update(1);
     scene.updateMatrixWorld(true);
     const frame = new THREE.Box3();
@@ -36,7 +37,8 @@ test("the manual portrait bedroom fits every delivered sleeping rig", async () =
       if (!mesh.isSkinnedMesh) return;
       for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
         mesh.getVertexPosition(i, p);
-        frame.expandByPoint(p.applyMatrix4(mesh.matrixWorld).project(camera));
+        p.applyMatrix4(mesh.matrixWorld);
+        if (p.y >= waterline) frame.expandByPoint(p.project(camera));
       }
     });
     assert.ok(
@@ -44,6 +46,17 @@ test("the manual portrait bedroom fits every delivered sleeping rig", async () =
       id + " " + JSON.stringify(frame)
     );
   }
+  return camera;
+}
+
+test("the manual portrait bedroom fits every delivered sleeping rig", async () => {
+  await assertPortraitFits("sleep", "sleep");
+});
+
+test("the manual portrait bath keeps all five seated figures in shot from inside the glazing", async () => {
+  const camera = await assertPortraitFits("onsen", "soak", 3);
+  assert.equal(roomArrival("onsen", "study", true), roomArrival("onsen", "onsen", true));
+  assert.ok(camera.position.z > 9.292 && camera.position.x > 1.917 && camera.position.y < 4.865);
 });
 
 test("the camera field includes the stair landing behind the rooms", () => {

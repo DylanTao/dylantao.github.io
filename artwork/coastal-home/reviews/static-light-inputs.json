@@ -1,8 +1,8 @@
 {
-  "signature": "7199559461924f7531835d31f6c433f61d64622b92ba3ce9c4fd3005d21a00e3",
+  "signature": "1d8617c5e9787862c64921f9f6ffc3f54c236fb91cfa408a08d601549b087da8",
   "inputs": {
     "version": 1,
-    "manifestSha256": "4f45f49858ab223875a2a7d2603c1302901494ad5739dba99c7ccf0808a4f9ad",
+    "manifestSha256": "dc6ea9f685a47de70e606b5284cb683ee71ff1a6151e8e009ad37cef65f2c13c",
     "dependencies": {
       "Gemfile.lock": "c65febf05c7df8c13d4b3e167f5880d144e6bf780d7cf0c8ef4d8057ef72da46",
       "_plugins/site_module_assets.rb": "fe93afacf8a3cc996297d2b354b999885351d64515c00e33a456b73f41af5d75",
@@ -10,7 +10,7 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "bd0baed9f8e76fc0ae03081b20e3845bdbb00ac3f1abada5374df3a39a25d641",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "38c8734d60b0112aff31c35182538fd78df28cd7e387485045da331b6e71a121",
+      "assets/js/home-scene/controller.mjs": "71b029c6959a89bdce099bbc032aa3441b26ffc16380beb95b556ef20336bc5d",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "214cce4bf1319b1f9405c8e7666b7fe39232230fdad7180904a8a348b725d7d8",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",
@@ -115,7 +115,7 @@
       "assets/models/home/furniture/whiskey-side-table-lod0.glb": "ba32afceae5854ba441a22d15157282c218eb16bdc632034d4fdaa5989126b3b",
       "assets/models/home/furniture/whiskey-side-table-lod1.glb": "3626132b589e67b5f8a72743497ca3820316fbd3edd6286732118816127eb99e",
       "assets/models/home/hinterland.glb": "8abffe5f7cc3f9fc9eba056c8910433b3dcf86732fb3e60f445facca28b1b4b0",
-      "assets/models/home/home-shell.glb": "6a08d66c363b4a891eaf6b06b1117d261b4b3156d61b87f224edca131740356d",
+      "assets/models/home/home-shell.glb": "ad564f59fb24be2038b664dccd09997f0cf3e0fe283c3cbeef887ecb1877134c",
       "assets/models/home/room-bath-bedroom.glb": "a4b0fc22296454f0bf5f22d0e470f2930f3077ce0ce48328b61bf2f1b45fa1e4",
       "assets/models/home/room-bath-living.glb": "6a7eb3ba01c6fec1c9f505e52b7b7e8993215e8112cb981846f3c5bb44fc0941",
       "assets/models/home/room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
