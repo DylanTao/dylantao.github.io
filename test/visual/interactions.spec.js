@@ -304,6 +304,26 @@ test("code history fails closed with one compact rebuilding state", async ({ pag
   expect(runtimeErrors).toEqual([]);
 });
 
+test("the year grid shows where arrow keys moved after switching input devices", async ({ page }, testInfo) => {
+  await preparePage(page, "dark");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoBuildRhythm(page, { waitUntil: "load" });
+  const picker = page.locator("[data-rhythm-year]");
+  const grid = page.locator("#rhythm-years");
+  await picker.click();
+  await grid.getByRole("button", { name: "2023" }).click();
+  if (testInfo.project.use.hasTouch) await picker.tap();
+  else await picker.press("Enter");
+  await page.keyboard.press("ArrowRight");
+  const next = grid.getByRole("button", { name: "2022" });
+  await expect(next).toBeFocused();
+  await expect(next).not.toHaveCSS("outline-style", "none");
+  await expect(grid.locator('[aria-pressed="true"]')).toHaveText("2023");
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveAttribute("value", "2023");
+  await expect(picker).toBeFocused();
+});
+
 test("daily GitHub contributions remain exactly inspectable", async ({ page }, testInfo) => {
   testInfo.setTimeout(300_000);
   const runtimeErrors = collectRuntimeErrors(page);

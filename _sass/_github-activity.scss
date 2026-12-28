@@ -18,7 +18,10 @@
   &:not([data-state="unavailable"]) .github-activity-unavailable {
     display: none;
   }
-  :is(a, button, summary, .build-rhythm-table-wrap):focus-visible {
+  // After a tap WebKit can move focus with the arrow keys without
+  // matching :focus-visible. The selected year has its own fill.
+  :is(a, button, summary, .build-rhythm-table-wrap):focus-visible,
+  #rhythm-years button[aria-pressed="false"]:focus:not(:focus-visible) {
     outline: 2px solid var(--rhythm-ink);
     outline-offset: 3px;
   }
@@ -64,6 +67,14 @@
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 1.5rem;
+}
+// A browser's rectangular tap flash shows beyond the rounded outline.
+// Keep the press inside each control and the keyboard ring outside it.
+.github-activity-page .build-rhythm-toolbar button {
+  -webkit-tap-highlight-color: transparent;
+  &:active {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
 }
 .build-rhythm-summary {
   display: grid;

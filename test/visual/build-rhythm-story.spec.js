@@ -260,6 +260,30 @@ test("the year grid supports a keyboard, dismissal and narrow screens", async ({
   await expect(grid).toBeHidden();
 });
 
+test("a press follows the outline of the year, the grid choices and chart switches", async ({ page }) => {
+  await open(page, { theme: "evening", reduced: true });
+  async function press(button) {
+    const box = await button.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const pressed = await button.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { flash: style.webkitTapHighlightColor, stroke: style.boxShadow };
+    });
+    const during = await button.boundingBox();
+    await page.mouse.up();
+    if (pressed.flash) expect(pressed.flash).toBe("rgba(0, 0, 0, 0)");
+    expect(pressed.stroke).toContain("inset");
+    expect(pressed.stroke).toContain("2px");
+    expect(during).toEqual(box);
+  }
+  await press(page.locator('[data-rhythm-view="weekly"]'));
+  await press(page.locator("[data-rhythm-year]"));
+  const first = page.locator("#rhythm-years button").first();
+  await press(first);
+  await expect(page.locator("#rhythm-years")).toBeHidden();
+});
+
 test("a short window keeps the year choices and the updated count below the fixed header", async ({ page }) => {
   await open(page, { theme: "evening", reduced: true });
   const toggle = page.locator("[data-rhythm-year]");

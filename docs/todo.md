@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                            | Since       | Last confirmed |
-| ----- | ---------- | --------------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the reading pose on five figures and the timing of two songs. | December 28 | December 28    |
+| Who   | Machine    | Working on                                       | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------------------------ | ----------- | -------------- |
+| Codex | Windows PC | Checked the year grid with touch and a keyboard. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -646,7 +646,7 @@ The house was looked at as a whole on December 7 (forty-six views: from the sea,
 
 ## December 7: every look a whole world
 
-**December 28, PC.** [Which year is selected?](../artwork/concepts/looks/2026-12-28-year-inks/README.md) follows the keyboard across Build rhythm. The grid uses the same spacing in every look. At 320 px the regular focus ring now clears the neighbouring year by 3 px and the chart keeps four date labels. The roadmap gives Duh room beside the latest entry.
+**December 28, PC.** [Which year is selected?](../artwork/concepts/looks/2026-12-28-year-inks/README.md) follows the keyboard across Build rhythm. The grid uses the same spacing in every look. At 320 px the regular focus ring now clears the neighbouring year by 3 px and the chart keeps four date labels. [Pressing a year](../artwork/concepts/looks/2026-12-28-calendar-touch/README.md) follows its rounded edge. Switching from touch to arrows in WebKit keeps the keyboard target visible. The roadmap gives Duh room beside the latest entry.
 
 **December 28, PC.** [The white rock under the birds](../artwork/concepts/looks/2026-12-28-beach-path/README.md) follows the path at the lower lift stop. In Pencil, the shaded face now separates from the top of the rock. The sea and horizon kept their values. The comparison includes Field Guide, two discarded trials and the nineteen positions of the pan.
 
