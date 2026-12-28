@@ -223,6 +223,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [The same dive, two instruments](../looks/2026-12-27-kelp-paint/README.md)                            | A brush follows the kelp. The spot meter reads water even when the swimmer looks up.                             |
 | Dec 27       | [The switch stays put](../looks/2026-12-27-opening/README.md)                                         | The desk reserves room for the portrait and the slips before they arrive.                                        |
 | Dec 27       | [When the pearl clears the rim](../looks/2026-12-27-release/README.md)                                | A pearl used to fall before it left the cup. Follow it down at three display rates.                              |
+| Dec 27       | [The bluff on Intel](../coastal-home/2026-12-27-intel-coast/README.md)                                | Four lighter meshes save little of the long wait between frames at sea.                                          |
 
 ## What to keep from a job, where it goes, how it is named
 
