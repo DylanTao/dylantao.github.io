@@ -14,7 +14,7 @@ const LOOK_CODE = Object.freeze({
   watercolour: () => import("./watercolour-world.mjs"),
   "field-guide": () => import("./field-guide.mjs?v=palms-20261228"),
   silkscreen: () => import("./silkscreen-world.mjs?v=portrait-20261228"),
-  pencil: () => import("./pencil-world.mjs?v=after-dark-20261225"),
+  pencil: () => import("./pencil-world.mjs?v=palms-20261228"),
 });
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1

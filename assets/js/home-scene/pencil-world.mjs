@@ -156,6 +156,14 @@ const fragmentShader = /* glsl */ `
     float grainBed=.5+.5*sin(plane.y*93.+5.*sin(5.*plane.x))*sin(plane.x*63.+2.*sin(2.*plane.y));
     float ground = (.40*body*body + .27*cross + .30*deepest)*(.87 + .13*grainBed);
     float stroke = broad*hatch.x*.56 + cross*hatch.y*.22;
+    // On pale stone the ordinary value scale leaves the whole surface white.
+    // Rub a little graphite across the parts of an open, level surface that
+    // the sun cannot reach, keeping the hatch registered to the ground.
+    float openSky = mod(floor(flags/32.),2.);
+    float pale = solid*openSky*smoothstep(.55,.77,value)*smoothstep(.74,.97,normal.y);
+    float occluded = pale*(1.-smoothstep(.09,.93,sun))*smoothstep(.04,.26,printSunDir.y);
+    ground += occluded*(.102+.012*grainBed);
+    stroke += occluded*hatch.x*.082;
     float outline = edge*(.18+.55*pressure);
     float deposit = clamp(ground+(1.-ground)*stroke + outline,0.,1.);
     deposit *= .84+.16*grain;

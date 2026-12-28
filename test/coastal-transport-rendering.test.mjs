@@ -142,6 +142,57 @@ test("Field notes softens fine bevels and shadows but keeps silhouettes and seam
   }
 });
 
+test("Pencil catches passing shade on pale outdoor stone and leaves the indoor paper alone", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const samples = await page.evaluate(async (origin) => {
+      const { createPencilDrawing } = await import(`${origin}/assets/js/home-scene/pencil-world.mjs`);
+      const T = window.transportThree;
+      const size = 16;
+      const renderer = window.transportRenderer(size);
+      const target = window.transportTarget(size);
+      const structure = new T.DataTexture(new Float32Array([0, Math.SQRT1_2, 1, 4]), 1, 1, T.RGBAFormat, T.FloatType);
+      const stone = new T.DataTexture(new Uint8Array([232, 225, 216, 0]), 1, 1);
+      structure.needsUpdate = true;
+      const sun = new T.Vector4(0, 1, 0, 0);
+      const drawing = createPencilDrawing({
+        tStructure: { value: structure },
+        tDiffuse: { value: stone },
+        tAlbedo: { value: stone },
+        printCamera: { value: new T.Vector4(0.05, 200, 1, 0.001) },
+        printWorld: { value: new T.Matrix4().makeRotationX(-Math.PI / 4) },
+        printResolution: { value: new T.Vector2(size, size) },
+        printDay: { value: new T.Vector4(1, 0, 0, 0) },
+        printSunDir: { value: sun },
+        printSea: { value: new T.Vector4() },
+        printWave: { value: 0 },
+      });
+      // Only bit five (open sky) and the low five sun bits vary at this one point.
+      const sample = (flags) => {
+        stone.image.data[3] = flags;
+        stone.needsUpdate = true;
+        renderer.setRenderTarget(target);
+        drawing.render(renderer);
+        const pixel = new Uint8Array(4);
+        renderer.readRenderTargetPixels(target, 8, 8, 1, 1, pixel);
+        return pixel[0];
+      };
+      const result = { inside: sample(0), shaded: sample(32), half: sample(48), open: sample(63) };
+      sun.y = -1;
+      result.afterDark = sample(32);
+      drawing.dispose();
+      for (const item of [structure, stone, target, renderer]) item.dispose();
+      return result;
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    assert.ok(samples.shaded + 6 < samples.half && samples.half + 6 < samples.open, JSON.stringify(samples));
+    assert.equal(samples.inside, samples.open);
+    assert.equal(samples.afterDark, samples.inside);
+  } finally {
+    await page.close();
+  }
+});
+
 test("a Brushwork stroke yields to the pool only when its sightline crosses the water", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {
