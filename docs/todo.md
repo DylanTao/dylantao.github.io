@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                          | Since       | Last confirmed |
-| ----- | ---------- | --------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Kept the Silkscreen title and links in place (Y15). | December 28 | December 28    |
+| Who   | Machine    | Working on                                         | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked glass and water at ten walking stops (E1). | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1050,13 +1050,13 @@ Not yet checked (next agent, either machine):
 
 The latest house work follows the route from the glass entrance past the indoor onsen, through the gym threshold, up to supper over the listening bar and down to the beach in the cliff lift. **3D → Rooms → Tea garden** reaches the sunken room beneath the bedroom. Its small side door connects to the library and a separate flight reaches the pool. [Standing-eye comparisons and the design study](../artwork/concepts/coastal-home/2026-11-21/README.md)
 
-| Remaining work                                                                     | What will settle it                                                                                                                         |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Entrance eave and tea-garden planting](#the-two-gardens-at-blue-hour)             | Compare the folded ash-and-glass canopy, planted beds and warm and cool light from the same standing eyes in daylight and after dusk.       |
-| [Daylight and the speed of the outside view](#15-research-and-speed)               | The extra pass through glass took about 19 ms offshore on the RTX PC. Check which surfaces reach the eye while walking.                     |
-| [Painted on a physical phone](#1-the-painted-world-from-good-to-a-masterpiece)     | Walk through the coast and the night interiors long enough to measure heat and sustained frame rate. The four browser sizes are covered.    |
-| [Visitors returning to the house](#2-learn-from-visitors-then-fix-what-loses-them) | Read the first two weeks on December 1 and four weeks on December 15 and compare 3D entry, room choice and direct arrivals at DesignWeaver. |
-| [Retire archived worktrees on the old PC](#16-housekeeping)                        | On the desktop, compare each remaining checkout with its private archived patch before removing it. The laptop triage is complete.          |
+| Remaining work                                                                     | What will settle it                                                                                                                                                |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Entrance eave and tea-garden planting](#the-two-gardens-at-blue-hour)             | Compare the folded ash-and-glass canopy, planted beds and warm and cool light from the same standing eyes in daylight and after dusk.                              |
+| [Daylight and the speed of the outside view](#15-research-and-speed)               | [Ten walking views](../artwork/concepts/coastal-home/2026-12-28-walk-glass/README.md) cost 6.63 to 19.61 ms for glass. Test what a turn reveals in the tea garden. |
+| [Painted on a physical phone](#1-the-painted-world-from-good-to-a-masterpiece)     | Walk through the coast and the night interiors long enough to measure heat and sustained frame rate. The four browser sizes are covered.                           |
+| [Visitors returning to the house](#2-learn-from-visitors-then-fix-what-loses-them) | Read the first two weeks on December 1 and four weeks on December 15 and compare 3D entry, room choice and direct arrivals at DesignWeaver.                        |
+| [Retire archived worktrees on the old PC](#16-housekeeping)                        | On the desktop, compare each remaining checkout with its private archived patch before removing it. The laptop triage is complete.                                 |
 
 Sirui’s next listen will guide the phrasing of the original recordings. Each item below keeps its checkboxes, evidence and any hardware or timing dependency.
 
@@ -1255,7 +1255,9 @@ Item 2's data says where to start.
 ### 15. Research and speed
 
 - [ ] Reduce the cost of the outside view at 2K (E1). At 2560 × 1440 the [December 13 desktop run](evidence/pc-review-2026-12-13/README.md) found 8.8–9.6 fps. Turning the reflection off saved about 26 ms outside. The [mirror scan](../artwork/concepts/looks/2026-12-27-plates/README.md#the-reflected-coast) now skips the same glass in less CPU time. [A shorter draw list](../artwork/concepts/looks/2026-12-27-plates/README.md#what-we-would-lose-in-the-water) lost colour and depth at one of 31 views even at a one-texel radius. [December 28, the view from below](../artwork/concepts/looks/2026-12-28-mirror-floor/README.md). The reflected eye can skip complete objects behind four solid floors. Standard quality saved 147 to 222 draws at the three measured stops. The 31 views kept colour and depth. Keep checking long offshore frames on slower hardware under W2.
-- [x] [Timed the extra refraction pass](../artwork/concepts/looks/2026-12-27-plates/README.md#looking-through-glass) separately at 2560 by 1440 on the RTX 3080 Ti. The two offshore medians were 19.48 and 19.07 ms. The walking views still need their own check.
+
+- [x] [Checked ten walking views](../artwork/concepts/coastal-home/2026-12-28-walk-glass/README.md) at a fixed 2560 by 1440. The extra pass took 6.63 to 19.61 ms. Eight views had water or glass in front of the opaque surfaces. The tea garden angle had no colour change in three comparisons. Check the whole view before skipping a pass.
+- [x] [Timed the extra refraction pass](../artwork/concepts/looks/2026-12-27-plates/README.md#looking-through-glass) separately at 2560 by 1440 on the RTX 3080 Ti. The two offshore medians were 19.48 and 19.07 ms. The walking comparison above follows the same pass through the house.
 - [x] Measured all 14 water and glass surfaces from the default offshore eye. The pool changes 33,763 pixels, the hopper 81 and the upper bath water zero. Seven surfaces contribute to a combined 36,962 pixels. [Images and measurements](coastal-comparison.md#which-water-reaches-the-coastal-view).
 - [x] Measured one reflected sun path through a day in all 16 lighting regions (R2). Afternoon bounce in the lounge, gym, living room and onsen survived longer shadow rays and denser sampling. [Probe readings and replay](../artwork/coastal-home/reviews/solar-bounce-2026-11-20/README.md).
 - [x] Compared the four sea-facing rooms in their measured afternoon light. A settled repeat kept the fabric still in the living-room pair. The strongest visible benefit was the shaded oak in the lounge. [Images and replay](../artwork/concepts/coastal-home/2026-11-20/afternoon-and-ridge.md#the-afternoon-rooms).

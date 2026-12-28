@@ -1,0 +1,11 @@
+view,durationSamples,medianMs,p90Ms,medianDraws,testedSurfaces,depthPass,visibleAtDepth,stableColorTrials,pixelsIfStable
+gate,28,14.372,15.054,1086,14,1,Arrival_B_flow_surface,1,
+flight,28,19.605,20.727,1283,14,2,Arrival_B_flow_surface / Arrival_B_flow_surface_1,3,39555
+door,28,12.567,13.065,687,8,3,core_infinity_water / core_workout_garden_fall_sheet__garden_falling_water / core_workout_garden_rill__garden_collecting_water,0,
+lounge,28,13.756,14.671,559,10,3,core_private_bar_ware__bar_amber_bottle / core_private_bar_ware__coffee_hopper_glass / kitchen__coffee_hopper_glass,2,
+garden,28,9.45,10.132,302,3,3,core_workout_garden_fall_sheet__garden_falling_water / core_workout_garden_rill__garden_collecting_water / core_workout_garden_soaking_surface__spring_bath_water,3,15699
+baths,28,6.628,7.218,142,1,1,core_workout_garden_soaking_surface__spring_bath_water,3,234986
+listening,28,13.126,13.597,247,2,1,core_speakeasy_bottles__bar_amber_bottle,3,
+stairs,28,14.667,15.184,1022,11,5,core_infinity_water / core_private_bar_ware__bar_amber_bottle / core_private_bar_ware__bar_olive_bottle / core_private_bar_ware__coffee_hopper_glass / kitchen__coffee_hopper_glass,0,
+dining,28,13.651,14.438,658,7,0,,2,
+tea,28,14.171,15.038,520,4,0,,3,0

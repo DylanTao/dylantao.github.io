@@ -232,6 +232,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [How close can Duh roll?](../looks/2026-12-28-ceramic-contact/README.md)                              | The shell, the curved belly and the small gap under the handle.                                                  |
 | Dec 28       | [Which room is the ninth step in?](../coastal-home/2026-12-28-gallery-steps/README.md)                | On the way to dinner, the caption changed to Bedroom. Follow the treads and keep the palm on the skyline.        |
 | Dec 28       | [A third line for a second](../looks/2026-12-28-silk-opening/README.md)                               | The title fits both fonts. A narrower zero moved the links.                                                      |
+| Dec 28       | [What can the walker see through the glass?](../coastal-home/2026-12-28-walk-glass/README.md)         | A thin rill can be expensive. Which of ten views can do without the extra pass?                                  |
 
 ## What to keep from a job, where it goes, how it is named
 
