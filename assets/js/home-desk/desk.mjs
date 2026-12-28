@@ -96,7 +96,9 @@ function start() {
 
   function setPivots() {
     const pivot = stage.clientHeight * 0.94;
-    for (const element of tilting) element.style.setProperty("--desk-pivot", pivot - element.offsetTop + "px");
+    // Measure all the blocks before a custom property can invalidate layout.
+    const offsets = tilting.map((element) => pivot - element.offsetTop + "px");
+    tilting.forEach((element, i) => setStyle(element, "--desk-pivot", offsets[i]));
   }
 
   // How far the desk has tipped, read from what is actually on screen so the mug turns with it.
@@ -210,15 +212,30 @@ function start() {
     return { x, y, w: element.offsetWidth, h: element.offsetHeight };
   }
 
-  // A computed background colour as sRGB 0..1, or the fallback for a transparent one.
+  // Recheck the computed colour at each lift, including during a theme
+  // transition. Only a changed colour needs a readback. Cache transparency
+  // separately so the ground may still fall back to a different body colour.
+  const samples = new WeakMap();
+  let probe;
   function colourOf(element, fallback) {
-    const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    const css = element ? getComputedStyle(element).backgroundColor : "";
-    if (!probe || !css) return fallback;
+    if (!element) return fallback;
+    const css = getComputedStyle(element).backgroundColor;
+    if (!css) return fallback;
+    const previous = samples.get(element);
+    if (previous?.css === css) return previous.rgb ?? fallback;
+    if (!probe) {
+      const swatch = document.createElement("canvas");
+      swatch.width = swatch.height = 1;
+      probe = swatch.getContext("2d", { willReadFrequently: true });
+      if (!probe) return fallback;
+    }
+    probe.clearRect(0, 0, 1, 1);
     probe.fillStyle = css;
     probe.fillRect(0, 0, 1, 1);
     const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
-    return a < 128 ? fallback : [r / 255, g / 255, b / 255];
+    const rgb = a < 128 ? null : [r / 255, g / 255, b / 255];
+    samples.set(element, { css, rgb });
+    return rgb ?? fallback;
   }
 
   // The desk around the mug for its spill: the paper slips, the desk's edges and the turntable, in
@@ -359,8 +376,12 @@ function start() {
     const up = evidence.held || evidence.peeking || evidence.lift > 9;
     if (up !== mugUp) {
       mugUp = up;
-      // Read the desk geometry before a pressed-state change invalidates styles.
-      sync();
+      // The settled desk retains its canvas and pivots. Re-read the sleeve
+      // and slips on every lift, before changing the pressed state.
+      if (up && measuredOpen && shown && !arrival && playerOpen()) {
+        measureDesk();
+        follow(0);
+      } else sync();
     } else if (up) follow(0);
     const pressed = String(evidence.held || evidence.peeking);
     if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
@@ -375,7 +396,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?v=lip-20261227", import.meta.url).href),
+        import(new URL("./mug.mjs?v=flight-20261227", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();

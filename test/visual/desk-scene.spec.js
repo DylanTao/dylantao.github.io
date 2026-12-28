@@ -1190,9 +1190,16 @@ test("home desk: remeasuring a lifted mug keeps one animation loop and pausing c
     cup.setStill(true, false);
     cup.setDrink("americano");
     cup.setMinute(450);
+    const setDesk = cup.setDesk;
+    const measured = [];
+    cup.setDesk = (layout) => {
+      measured.push(layout);
+      setDesk(layout);
+    };
     // Move the sleeve between measurements. The first lift must update the spill
     // geometry through onChange, which can request a frame from inside a frame.
-    document.querySelector("[data-home-record-console]").style.translate = "8px 0";
+    const sleeve = document.querySelector("[data-home-record-console]");
+    sleeve.style.translate = "8px 0";
     const raf = window.requestAnimationFrame;
     const frames = [];
     let captured;
@@ -1215,12 +1222,16 @@ test("home desk: remeasuring a lifted mug keeps one animation loop and pausing c
         distinct = new Set(frames).size;
       cup.setStill(true, false);
       for (let i = 0; i < 4; i++) await wait();
-      return { count, distinct, paused: frames.length - count };
+      const centre = document.querySelector("[data-home-desk-mug-spot]").getBoundingClientRect();
+      const expected = sleeve.getBoundingClientRect().left - centre.left - centre.width / 2;
+      const edge = measured.at(-1)?.walls?.at(-1)?.left;
+      return { count, distinct, paused: frames.length - count, positioned: Math.abs(edge - expected) < 0.5 };
     } finally {
+      cup.setDesk = setDesk;
       window.requestAnimationFrame = raf;
     }
   });
-  expect(result).toEqual({ count: 10, distinct: 10, paused: 0 });
+  expect(result).toEqual({ count: 10, distinct: 10, paused: 0, positioned: true });
   // A reduced-motion spill has its own short fade. Pause must stop that callback
   // as well, including when the mug was lifted while the simulation was still.
   const fade = await page.evaluate(async () => {

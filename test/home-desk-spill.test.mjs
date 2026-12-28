@@ -362,11 +362,19 @@ test("stationary contact keeps a resting film asleep until Duh moves", () => {
 
 test("airborne preparation preserves the seeded desk through early contact and a change of paper", () => {
   const desk = { left: -86, right: 72, back: -45, front: 62, cell: 2.8, seed: 453 };
-  const films = Array.from({ length: 6 }, (_, steps) => {
+  const drop = { x: 5, y: 70, z: -21, vx: -10, vy: -24, vz: 190 };
+  const films = Array.from({ length: 9 }, (_, steps) => {
     const film = createSpill(desk);
-    for (let i = 0; i < steps; i++) film.prepare();
+    // The original seed placed two outlets here. A reserved octave must
+    // advance the stream exactly as far as drawing its entire lattice.
+    assert.deepEqual(film.lows, [-19.098517207428813, 15.642975292634219]);
+    for (let i = 0; i < steps; i++) film.prepare(drop, 4300);
     assert.ok(film.empty);
     film.setDesk({ slips: [{ x: -27, z: 3, w: 54, d: 31, angle: 0.15 }] });
+    // A moving hand can send the next drop anywhere, even off the table.
+    if (steps === 7) film.prepare(drop, 4300);
+    if (steps === 8) film.prepare({ ...drop, vx: 2400 }, 4300);
+    assert.ok(film.empty);
     return film;
   });
   for (let i = 0; i < 60; i++) {

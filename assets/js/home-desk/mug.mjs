@@ -31,7 +31,7 @@ import {
   surfaceDistance,
   wallRadius,
 } from "./mug-physics.mjs?v=slosh-20261227";
-import { FILM, createSpill } from "./spill.mjs?v=lip-20261227";
+import { FILM, createSpill } from "./spill.mjs?v=flight-20261227";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -2304,16 +2304,20 @@ export function createDeskMug({
     blurA = new Float32Array(cells);
     blurB = new Float32Array(cells);
   }
-  function uploadSpill() {
-    if (!spill || !spillDirty) return;
-    spillMesh.visible = tintMesh.visible = true;
-    spillDirty = false;
+  function prepareWater() {
     if (spill.water && !waterMap) {
       waterMap = new THREE.DataTexture(new Uint8Array(spill.nx * spill.nz), spill.nx, spill.nz, THREE.RedFormat);
       waterMap.magFilter = waterMap.minFilter = THREE.LinearFilter;
       spillMaterial.uniforms.waterMap.value = waterMap;
       spillMaterial.uniforms.melting.value = true;
+      waterMap.needsUpdate = true;
     }
+  }
+  function uploadSpill() {
+    if (!spill || !spillDirty) return;
+    spillMesh.visible = tintMesh.visible = true;
+    spillDirty = false;
+    prepareWater();
     const { nx, nz, stain, ring, damp } = spill,
       fade = spill.deskFade;
     prepareBlur(); // A still or a very short fall can skip the airborne frames.
@@ -2615,12 +2619,13 @@ export function createDeskMug({
     if (z > film.bounds.front) fall(x, -1, z, vx * 0.3, -200, vz * 0.3, amount);
   }
 
+  const DROP_GRAVITY = 4300;
   // A drop of `volume` cubic pixels leaving the desk.
   function advanceFall(f, dt) {
     f.age += dt;
     f.x += f.vx * dt;
-    f.y += (f.vy - 2150 * dt) * dt;
-    f.vy -= 4300 * dt;
+    f.y += (f.vy - 0.5 * DROP_GRAVITY * dt) * dt;
+    f.vy -= DROP_GRAVITY * dt;
     f.z += f.vz * dt;
     return f.y >= f.y0 - 170;
   }
@@ -2871,7 +2876,7 @@ export function createDeskMug({
     let landed = 0;
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i];
-      d.vy -= 4300 * dt;
+      d.vy -= DROP_GRAVITY * dt;
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       d.z += d.vz * dt;
@@ -2941,19 +2946,21 @@ export function createDeskMug({
   };
 
   // Shader compilation alone doesn't bind the geometry or field on either canvas.
-  // Submit one layer per frame while the first drops are airborne. Leave the
-  // grid allocation frame alone. A zero-width plane cannot paint the desk.
+  // Use the time in flight for one field and at most one layer per frame.
+  // Let the grid allocation have its own frame. Zero width leaves the desk dry.
   let warmLayer = -1;
   function prepareFilm() {
     if (still || !drops.length || !spill?.empty) return;
-    if (!sheenRenderer || warmLayer >= 2) {
-      spill.prepare();
-      return;
+    const layerDue = sheenRenderer && warmLayer < 2;
+    if (layerDue) {
+      warmLayer++;
+      if (!warmLayer) return;
     }
-    warmLayer++;
-    if (!warmLayer) return;
+    spill.prepare(drops[0], DROP_GRAVITY);
+    if (!layerDue) return;
     const tint = warmLayer === 1;
     if (tint) prepareBlur();
+    else prepareWater();
     const mesh = tint ? tintMesh : spillMesh;
     const width = mesh.scale.x;
     mesh.scale.x = 0;
@@ -3358,7 +3365,7 @@ export function createDeskMug({
         push = 46 + 34 * Math.min(1, poured.volume * 120);
       atLip(poured);
       tipIce(dx, dz, push);
-      const t = (-24 + Math.sqrt(24 * 24 + 2 * 4300 * Math.max(0, point.y))) / 4300;
+      const t = (-24 + Math.sqrt(24 * 24 + 2 * DROP_GRAVITY * Math.max(0, point.y))) / DROP_GRAVITY;
       // All of it lands on one spot here, so with only a little of its throw (the whole throw at one
       // spot would hollow the puddle out).
       landOnDesk(point.x + dx * push * t, point.z + dz * push * t, poured.volume, 0.3 * dx * push, 0.3 * dz * push);

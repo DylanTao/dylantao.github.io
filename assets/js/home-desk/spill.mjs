@@ -74,13 +74,22 @@ export const FILM = Object.freeze({
 // A seeded random so a spill is the same shape for the same pour.
 function seeded(seed) {
   let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
+  const stride = 0x6d2b79f5;
+  const next = () => {
+    s = (s + stride) >>> 0;
     let t = s;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  // The stream advances by a constant before each sample. Save a run
+  // for later without changing the following samples or the pour seed.
+  next.reserve = (count) => {
+    const start = s;
+    s = (s + Math.imul(stride, count)) >>> 0;
+    return seeded(start);
+  };
+  return next;
 }
 
 // Smooth value noise on the grid (two octaves), 0..1, so the pinning and the paper's fibres are
@@ -94,7 +103,11 @@ function valueNoise(nx, nz, scale, random, pending) {
     const gx = Math.ceil(nx / period) + 2,
       gz = Math.ceil(nz / period) + 2,
       lattice = new Float32Array(gx * gz);
-    for (let k = 0; k < lattice.length; k++) lattice[k] = random();
+    // Visit the two rows at the outlet immediately. The rest of this
+    // octave can wait for the falling stream, even for the fine grain.
+    const beforeLip = Math.floor((nz - 1) / period) * gx;
+    const earlier = random.reserve(beforeLip);
+    for (let k = beforeLip; k < lattice.length; k++) lattice[k] = random();
 
     // Every row has the same horizontal coordinates. Keep the unrounded interpolation
     // weights and the order of the four terms so a seed still gives the same surface.
@@ -107,9 +120,7 @@ function valueNoise(nx, nz, scale, random, pending) {
       columns[i] = x0;
       weights[i] = tx * tx * (3 - 2 * tx);
     }
-    // Only the last row is read by layout() when it locates the drip
-    // sites. Draw the random lattice immediately, in the original order.
-    // The remaining rows can be interpolated during the fall.
+    // The lip row is complete before layout locates the drip sites.
     function fill(first, end) {
       for (let j = first; j < end; j++) {
         const fz = j / period,
@@ -127,10 +138,11 @@ function valueNoise(nx, nz, scale, random, pending) {
         }
       }
     }
-    if (pending) {
-      fill(nz - 1, nz);
-      pending.push(() => fill(0, nz - 1));
-    } else fill(0, nz);
+    fill(nz - 1, nz);
+    pending.push(() => {
+      for (let k = 0; k < beforeLip; k++) lattice[k] = earlier();
+      fill(0, nz - 1);
+    });
   }
   return out;
 }
@@ -203,10 +215,10 @@ export function createSpill({
   let water = expectMelt ? new Float32Array(N) : null,
     clearFraction = expectMelt ? new Float32Array(N) : null;
   const random = seeded(seed);
-  // The edge also samples distant patches, so this first field is
-  // needed everywhere. Preserve both Float32 additions in each field.
+  // Only the outlet row is needed for layout. Prepare each pair of
+  // octaves in flight, preserving both Float32 additions.
   const pending = [];
-  const patch = valueNoise(nx, nz, 7, random),
+  const patch = valueNoise(nx, nz, 7, random, pending),
     grain = valueNoise(nx, nz, 2.2, random, pending),
     // Lobes three centimetres across: the few broad fronts where the edge holds and where it breaks
     // forward.
@@ -215,9 +227,20 @@ export function createSpill({
     // no edge of the pool lines up with the grid.
     warpX = valueNoise(nx, nz, 16, random, pending),
     warpZ = valueNoise(nx, nz, 16, random, pending);
-  function prepare() {
+  let sampled = false;
+  function prepare(drop, gravity) {
     // One field per frame, coarse octave before fine.
-    for (let i = 0; i < 2 && pending.length; i++) pending.shift()();
+    if (pending.length) {
+      for (let i = 0; i < 2 && pending.length; i++) pending.shift()();
+      return;
+    }
+    // No simulation state is advanced here. At most once per layout, predict
+    // the first drop's footprint. The solver extends or ignores it on impact.
+    if (!drop || sampled || box.i1 >= 0 || !(gravity > 0)) return;
+    sampled = true;
+    const t = (drop.vy + Math.sqrt(drop.vy ** 2 + 2 * gravity * Math.max(drop.y - 1.5, 0))) / gravity;
+    const [i, j] = cellOf(drop.x + drop.vx * t, drop.z + drop.vz * t);
+    if (i >= 0 && i < nx && j >= 0 && j < nz) prepareFlow(i - 4, i + 4, j - 4, j + 4);
   }
 
   // Where the liquid can run over the lip: a few low points along the desk's front, fixed by the seed
@@ -324,6 +347,10 @@ export function createSpill({
     // The sides of the grid hold the liquid in (it runs off only over the front lip).
     const border = Math.min(x - left, right - x, z - back, openLip ? Infinity : front - z);
     solid[k] = near <= 0 || border < 2 * Math.max(cx, cz) ? 1 : 0;
+    // At layout the lip only tests the last row for obstructions.
+    // Its pin also samples distant patches. Leave it uncached until all
+    // fields are available instead of reading partly interpolated noise.
+    if (pending.length) return solid[k];
     const sideReach = 14 + 44 * lobe[k] * lobe[k] + 14 * patch[k],
       toSide = border - 2 * Math.max(cx, cz);
     let boost = near < reach ? FILM.keepOff * (1 - near / reach) ** 2 : 0,
@@ -363,6 +390,7 @@ export function createSpill({
       back: (w.back ?? -1e6) + corner,
       front: w.front - corner,
     }));
+    sampled = false;
     readyRight.fill(-1);
     pin.fill(0);
     paper.fill(0);
