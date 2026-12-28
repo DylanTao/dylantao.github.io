@@ -1057,7 +1057,7 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       await expect(page.locator("[data-personal-code-unavailable]")).toBeHidden();
       const { year, contributions } = require("../../_data/github_contributions.json").yearly.at(-1);
       await expect(page.locator("[data-rhythm-total]")).toHaveText(contributions.toLocaleString("en-US"));
-      await expect(page.locator("[data-rhythm-year]")).toHaveValue(String(year));
+      await expect(page.locator("[data-rhythm-year]")).toHaveAttribute("value", String(year));
       await expect(page.locator("[data-rhythm-detail-chart]")).toBeVisible();
       await expect(page.locator("[data-rhythm-chart]")).toBeHidden();
       await expect(page.locator("[data-build-rhythm-overview]")).toBeVisible();
@@ -3142,7 +3142,8 @@ test("Build Rhythm exact-value table remains readable and keyboard accessible at
     await expect(page.locator("[data-personal-code-unavailable]")).toHaveText("Code history is being rebuilt.");
     return;
   }
-  await page.locator("[data-rhythm-year]").selectOption(cutoff.slice(0, 4));
+  await page.locator("[data-rhythm-year]").click();
+  await page.locator(`#rhythm-years button[value="${cutoff.slice(0, 4)}"]`).click();
   await page.locator("[data-rhythm-method] > summary").click();
   await page.locator("[data-rhythm-records] > summary").click();
   const table = page.locator(".build-rhythm-table-wrap");

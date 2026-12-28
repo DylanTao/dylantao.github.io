@@ -324,10 +324,11 @@ test("daily GitHub contributions remain exactly inspectable", async ({ page }, t
   await expect(page.locator("#code-activity-data, #github-annual-data, [data-rhythm-annual]")).toHaveCount(0);
   const total = contributionFixture.yearly.at(-1).contributions;
   await expect(page.locator("[data-rhythm-total]")).toHaveText(total.toLocaleString("en-US"));
-  await expect(page.locator("[data-rhythm-year]")).toHaveValue("2026");
+  await expect(page.locator("[data-rhythm-year]")).toHaveAttribute("value", "2026");
   await expect(page.locator("[data-rhythm-inspector]:visible")).toHaveCount(1);
   await expect(page.locator("[data-rhythm-readout]")).toBeHidden();
-  await page.locator("[data-rhythm-year]").selectOption("all");
+  await page.locator("[data-rhythm-year]").click();
+  await page.locator(`#rhythm-years button[value="all"]`).click();
   await settled();
   await expect(page.locator("[data-rhythm-total]")).toHaveText(contributionFixture.daily.reduce((a, b) => a + b, 0).toLocaleString("en-US"));
   await expect(activity).not.toContainText(/Autodesk|employer|work account|code activity bridge|Combined lifetime code activity/i);
@@ -341,11 +342,12 @@ test("daily GitHub contributions remain exactly inspectable", async ({ page }, t
   await expect(history).toHaveAttribute("aria-valuetext", /^Jan 1, 2017/);
   await history.press("Enter");
   await settled();
-  await expect(page.locator("[data-rhythm-year]")).toHaveValue("2017");
+  await expect(page.locator("[data-rhythm-year]")).toHaveAttribute("value", "2017");
   await expect(detail).toBeFocused();
   await expect(detail).toHaveAttribute("aria-valuetext", /^Jan 1, 2017/);
 
-  await page.locator("[data-rhythm-year]").selectOption("2026");
+  await page.locator("[data-rhythm-year]").click();
+  await page.locator(`#rhythm-years button[value="2026"]`).click();
   await settled();
   await detail.focus();
   await detail.press("End");

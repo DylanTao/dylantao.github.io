@@ -4,6 +4,8 @@
 
 “I just need the one number, and it’s just a number that’s in GitHub.” Use the contribution count on the profile. Select a year or add all years together. Keep it current automatically and show when the snapshot was taken. Does the page open with one number and let the reader look closer without having to sort through competing totals?
 
+Look at the year picker open as well as closed. Sirui found the long system dropdown ugly and the page cramped. Can someone see which year is selected, reach the other years comfortably and still read the total?
+
 When a project page teaches a concept well, bring the reading interaction back to the portfolio. Can someone find the original example behind a finding, then return to the same point in the explanation? Keep unpublished material out of the public site.
 
 ## Does the detail hold up when I look closer? December 26

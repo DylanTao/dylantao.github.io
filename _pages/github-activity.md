@@ -20,19 +20,25 @@ github_activity: true
 
   <section class="build-rhythm-overview" data-build-rhythm-overview aria-label="My GitHub contributions">
     <header class="build-rhythm-toolbar">
-      <div class="build-rhythm-summary" data-rhythm-summary>
-        <div aria-live="polite" aria-atomic="true">
-          <strong data-rhythm-total></strong>
-          <span data-rhythm-total-label></span>
-        </div>
-        <label class="build-rhythm-year-picker">
-          <select data-rhythm-year aria-label="Contribution year"></select>
-        </label>
+      <div class="build-rhythm-summary" data-rhythm-summary aria-live="polite" aria-atomic="true">
+        <strong data-rhythm-total></strong>
+        <span data-rhythm-total-label></span>
+        <span class="sr-only" data-rhythm-period></span>
       </div>
       <div class="github-activity-segments" role="group" aria-label="Chart view">
         <button type="button" data-rhythm-view="daily" aria-pressed="true">Daily</button>
         <button type="button" data-rhythm-view="weekly" aria-pressed="false">Weekly</button>
         <button type="button" data-rhythm-view="cumulative" aria-pressed="false">Cumulative</button>
+      </div>
+      <div class="build-rhythm-year-picker">
+        <button type="button" data-rhythm-year aria-expanded="false" aria-controls="rhythm-years">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h.1M8 17h1m3 0h1"/>
+          </svg>
+          <span></span>
+        </button>
+        <div id="rhythm-years" role="group" aria-label="Contribution year" hidden></div>
       </div>
     </header>
     <p class="sr-only" id="rhythm-detail-instructions">Use up and down to move by day, left and right by week. Home and End go to the first and last reported dates.</p>

@@ -58,8 +58,16 @@ export function mountContributionOverview(overview, source) {
     resizeFrame = 0;
   let retargets = 0;
   const rangeLabel = () => (range.startYear === range.endYear ? String(range.startYear) : `${range.startYear}–${range.endYear}`);
-  for (const row of [...history.years].reverse()) yearPicker.add(new Option(String(row.year), String(row.year)));
-  yearPicker.add(new Option("all years", "all"));
+  const yearMenu = overview.querySelector("#rhythm-years");
+  const yearOptions = [...history.years.map(({ year }) => String(year)).reverse(), "all"].map((value) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.tabIndex = -1;
+    option.value = value;
+    option.textContent = value === "all" ? "All years" : value;
+    yearMenu.append(option);
+    return option;
+  });
   const allYears = () => range.startYear !== range.endYear;
   const cumulative = () => allYears() || view === "cumulative";
   const coverage = root.querySelector("[data-rhythm-coverage]");
@@ -214,9 +222,14 @@ export function mountContributionOverview(overview, source) {
     const whole = allYears(),
       lineView = cumulative();
     yearPicker.value = whole ? "all" : String(year.year);
+    const period = whole ? "All years" : yearPicker.value;
+    yearPicker.querySelector("span").textContent = period;
+    yearPicker.setAttribute("aria-label", `Contribution year, ${period}`);
+    for (const option of yearOptions) option.setAttribute("aria-pressed", String(option.value === yearPicker.value));
     overview.querySelector("[data-rhythm-total]").textContent = number.format(range.total);
     const unit = range.total === 1 ? "contribution" : "contributions";
-    overview.querySelector("[data-rhythm-total-label]").textContent = `${unit} ${whole ? "across" : "in"}`;
+    overview.querySelector("[data-rhythm-total-label]").textContent = unit;
+    overview.querySelector("[data-rhythm-period]").textContent = whole ? "across all years" : `in ${period}`;
     root.querySelector("[data-rhythm-profile]").href =
       "https://github.com/DylanTao" + (whole ? "" : `?tab=overview&from=${range.coveredFrom}&to=${range.coveredThrough}`);
     overview.querySelector(".github-activity-segments").hidden = whole;
@@ -239,14 +252,21 @@ export function mountContributionOverview(overview, source) {
     });
     renderTable();
   }
-  function renderHistory(animate) {
+  function renderHistory(animate, resizeOnly = false) {
     if (!cumulative()) return;
     const box = historyChart.getBoundingClientRect(),
       width = box.width,
       height = box.height;
     // Wait for space beyond the axes. A hidden chart can report a zero box
     // while the surrounding page is still being laid out.
-    if (width <= 50 || height <= 39) return;
+    if (width <= 50 || height <= 39) {
+      historyLayout = null;
+      return;
+    }
+    // Switching to all years already painted the taller view. The resulting
+    // resize notification must not finish that animation on its first frame.
+    const drawn = historyChart.viewBox.baseVal;
+    if (resizeOnly && historyLayout && drawn.width === width && drawn.height === height) return;
     const target = historyGeometry(range, width, height);
     const from = animate && historyTransform ? historyTransform : target.transform;
     historyLayout = target;
@@ -386,7 +406,51 @@ export function mountContributionOverview(overview, source) {
     if (selected) view = "daily";
     showChart(animate);
   }
-  yearPicker.addEventListener("change", () => chooseYear(yearPicker.value));
+  const picker = yearPicker.parentElement;
+  function toggleYears(open) {
+    yearMenu.hidden = !open;
+    yearPicker.setAttribute("aria-expanded", String(open));
+    if (open) yearMenu.querySelector('[aria-pressed="true"]').focus();
+  }
+  yearPicker.addEventListener("click", () => toggleYears(yearMenu.hidden));
+  yearMenu.addEventListener("click", (event) => {
+    const option = event.target.closest("button");
+    if (!option) return;
+    if (option.value !== yearPicker.value) chooseYear(option.value);
+    toggleYears(false);
+    yearPicker.focus({ preventScroll: true });
+  });
+  picker.addEventListener("keydown", (event) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (yearMenu.hidden) {
+      if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      toggleYears(true);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      toggleYears(false);
+      yearPicker.focus({ preventScroll: true });
+      return;
+    }
+    if (event.key === "Tab") {
+      toggleYears(false);
+      yearPicker.focus({ preventScroll: true });
+      return;
+    }
+    const index = yearOptions.indexOf(event.target);
+    const last = yearOptions.length - 1;
+    const next = { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - 3, ArrowDown: index + 3 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    yearOptions[clamp(next, 0, last)].focus();
+  });
+  // On a phone the grid takes up a row. Let the tapped control receive its
+  // click before removing that row and moving the controls beneath it.
+  document.addEventListener("click", (event) => {
+    if (!yearMenu.hidden && !picker.contains(event.target)) toggleYears(false);
+  });
   controls.forEach((button) =>
     button.addEventListener("click", () => {
       const next = button.dataset.rhythmView;
@@ -514,7 +578,7 @@ export function mountContributionOverview(overview, source) {
     if (resizeFrame) return;
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = 0;
-      if (resized.has(historyChart)) renderHistory(false);
+      if (resized.has(historyChart)) renderHistory(false, true);
       if (resized.has(detailChart)) renderDetail(false);
       resized.clear();
     });

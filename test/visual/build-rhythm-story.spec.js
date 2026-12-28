@@ -61,7 +61,8 @@ async function view(page, mode) {
   await settled(page);
 }
 async function choose(page, year) {
-  await page.locator("[data-rhythm-year]").selectOption(String(year));
+  await page.locator("[data-rhythm-year]").click();
+  await page.locator(`#rhythm-years button[value="${String(year)}"]`).click();
   await settled(page);
 }
 const documentBox = (locator) =>
@@ -149,7 +150,7 @@ test("the only headline and chart follow the GitHub year, including zero and all
   await open(page);
   expect(modules).toHaveLength(1);
   expect(modules[0]).toMatch(/[?&]v=[^&]+/);
-  await expect(page.locator("[data-rhythm-year]")).toHaveValue(String(endYear));
+  await expect(page.locator("[data-rhythm-year]")).toHaveAttribute("value", String(endYear));
   await expect(page.locator("[data-rhythm-total]")).toHaveCount(1);
   await expect(page.locator("[data-rhythm-readout]")).toBeHidden();
   await expect(page.locator("[data-rhythm-coverage]")).toHaveText(`Updated ${dateLabel(cutoff)}`);
@@ -161,7 +162,7 @@ test("the only headline and chart follow the GitHub year, including zero and all
     await choose(page, year);
     expect(contributions).toBe(rangeTotal(year, year));
     await expect(page.locator("[data-rhythm-total]")).toHaveText(contributions.toLocaleString("en-US"));
-    await expect(page.locator("[data-rhythm-total-label]")).toHaveText(contributions === 1 ? "contribution in" : "contributions in");
+    await expect(page.locator("[data-rhythm-total-label]")).toHaveText(contributions === 1 ? "contribution" : "contributions");
     await expect(page.locator("[data-rhythm-profile]")).toHaveAttribute(
       "href",
       `https://github.com/DylanTao?tab=overview&from=${year}-01-01&to=${year === endYear ? cutoff : year + "-12-31"}`
@@ -181,6 +182,52 @@ test("the only headline and chart follow the GitHub year, including zero and all
   await expect(page.locator("[data-rhythm-chart]")).toBeVisible();
   await expect(page.locator("[data-rhythm-detail-chart]")).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test("the year grid supports a keyboard, dismissal and narrow screens", async ({ page }) => {
+  await open(page, { theme: "evening" });
+  const toggle = page.locator("[data-rhythm-year]");
+  const grid = page.getByRole("group", { name: "Contribution year" });
+  await toggle.press("ArrowDown");
+  await expect(grid).toBeVisible();
+  const active = grid.locator('[aria-pressed="true"]');
+  await expect(active).toBeFocused();
+  await expect(active).toHaveText(String(endYear));
+  await page.keyboard.press("ArrowDown");
+  await expect(grid.getByRole("button", { name: String(endYear - 3) })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("value", String(endYear));
+  await toggle.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(grid).toBeHidden();
+  await expect(page.locator('[data-rhythm-inspector="detail"]')).toBeFocused();
+  await toggle.press("Space");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAccessibleName("Contribution year, All years");
+  await expect(toggle).toBeFocused();
+  await expect(page.locator("[data-rhythm-total]")).toHaveText(sum(points).toLocaleString("en-US"));
+  for (const width of [768, 641, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await toggle.click();
+    await expect(active).toHaveText("All years");
+    const bounds = await grid.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    expect(await grid.locator("button").evaluateAll((nodes) => nodes.every((n) => n.clientHeight >= 44 && n.clientWidth >= 44))).toBe(true);
+    await page.locator("#github-activity-title").click();
+    await expect(grid).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  }
+  await choose(page, endYear);
+  await toggle.click();
+  const menuBox = await grid.boundingBox();
+  const weeklyBox = await page.locator("[data-rhythm-view=weekly]").boundingBox();
+  expect(menuBox.y + menuBox.height).toBeLessThan(weeklyBox.y);
+  await view(page, "weekly");
+  await expect(grid).toBeHidden();
 });
 
 test("only deliberate inspections of active dates can play a reply", async ({ page }) => {
@@ -232,7 +279,7 @@ test("invalid or incomplete GitHub data never falls back to commits", async ({ p
 test("all four themes keep readable chart states and preserve the selected history", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await open(page, { theme: "evening" });
-  await page.locator("[data-rhythm-year]").selectOption("2024");
+  await choose(page, "2024");
   await view(page, "weekly");
   const inspector = page.locator('[data-rhythm-inspector="detail"]');
   await inspector.focus();
@@ -471,7 +518,7 @@ test("keyboard explorers distinguish verified zero, missing dates, leap day and 
   await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
   await settled(page);
-  await expect(page.locator("[data-rhythm-year]")).toHaveValue("2017");
+  await expect(page.locator("[data-rhythm-year]")).toHaveAttribute("value", "2017");
   const inspector = page.locator('[data-rhythm-inspector="detail"]');
   await inspector.focus();
   await page.keyboard.press("Home");
@@ -479,11 +526,9 @@ test("keyboard explorers distinguish verified zero, missing dates, leap day and 
   await expect(page.locator("[data-rhythm-readout]")).toContainText("0 contributions");
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("[data-rhythm-readout]")).toContainText("Jan 1, 2017");
-  await page.locator("[data-rhythm-year]").selectOption("2020");
-  await settled(page);
+  await choose(page, "2020");
   await expect(page.locator('[data-rhythm-slot][data-date="2020-02-29"]')).toHaveAttribute("data-evidence", "zero");
-  await page.locator("[data-rhythm-year]").selectOption(String(endYear));
-  await settled(page);
+  await choose(page, endYear);
   await inspector.focus();
   await page.keyboard.press("End");
   await expect(page.locator("[data-rhythm-readout]")).toContainText(dateLabel(cutoff));
@@ -518,23 +563,15 @@ test("interrupted range changes retarget from the painted frame and update count
   await page.clock.setFixedTime(instant);
   await page.clock.pauseAt(instant);
   await page.clock.setSystemTime(instant);
-  await page.evaluate(() => {
-    const node = document.querySelector("[data-rhythm-year]");
-    node.value = "all";
-    node.dispatchEvent(new Event("change"));
-  });
+  await page.locator('#rhythm-years [value="all"]').evaluate((option) => option.click());
   await page.clock.runFor(32);
   const result = await page.evaluate(() => {
-    const change = (selector, value) => {
-      const node = document.querySelector(selector);
-      node.value = value;
-      node.dispatchEvent(new Event("change"));
-    };
+    const change = (value) => document.querySelector(`#rhythm-years [value="${value}"]`).click();
     const painted = window.getCommitOverviewEvidence();
-    change("[data-rhythm-year]", "2024");
+    change("2024");
     const retargeted = window.getCommitOverviewEvidence();
-    change("[data-rhythm-year]", "2025");
-    change("[data-rhythm-year]", "all");
+    change("2025");
+    change("all");
     return { painted, retargeted, latest: window.getCommitOverviewEvidence() };
   });
   expect(result.painted.historyTransitioning).toBe(true);
@@ -548,7 +585,8 @@ test("interrupted range changes retarget from the painted frame and update count
   expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: endYear, view: "cumulative", transitioning: false });
   expect((await evidence(page)).retargets).toBeGreaterThanOrEqual(3);
   await expect(page.locator("[data-rhythm-cumulative-line]")).toHaveCount(1);
-  await expect(page.locator("[data-build-rhythm-overview] svg")).toHaveCount(2);
+  await expect(page.locator(".build-rhythm-plot-stage svg")).toHaveCount(2);
+  await expect(page.locator("[data-rhythm-year] svg[aria-hidden=true]")).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
