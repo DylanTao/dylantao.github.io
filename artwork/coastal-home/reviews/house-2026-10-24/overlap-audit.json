@@ -2,11 +2,11 @@
  "tool": "bin/audit_coastal_overlaps.py",
  "toolSha256": "4c9ba12322748f2920677c964f29ba89a99e228c509e92d1fdc6447052c616cf",
  "toolDependencies": {
-  "bin/pack_coastal_streamed_models.py": "b2d76782e6d55607e4e4dfaf05be052eb275a1008dc66de8bcb20d11d57e0d27"
+  "bin/pack_coastal_streamed_models.py": "f69e18703c45abbc925c90d747b33c4a0c7e58c5199d91c35e58197ef4a1e5fa"
  },
  "source": "artwork/coastal-home/coastal-home.blend",
  "sourceSha256": "c76ed98d90d6f151b5821070fa8d488c8bff6d402d52608fc0ad9b66c656c6c2",
- "manifestSha256": "05f2fa4541ea91a367cbb65e45f1e41c7e7074a9034db4b59cc53d5f55637a35",
+ "manifestSha256": "6d691d533a542947b0b7b5f17b42f6af6a48dbd47191dacdbd4f4346275422e3",
  "modelCoverage": {
   "home-shell.glb": null,
   "coast.glb": null,
@@ -303,7 +303,7 @@
   "detail-entry-art.glb": "c6349edcffe634f45df65d3e5b8cf97d8cae7ae262a387bcdf731fda60c9f663",
   "detail-firewood.glb": "bb86f97e83c85f30aaafebc52899ba56447541889992d1a7170e590a8926968d",
   "detail-library.glb": "c042c568d7546a8b7d61066010bd7f333b92d204d2c54ebb27d1f43c708520e6",
-  "detail-listening-bar.glb": "ca8fdeca121f36f13cca1e73f2400fc93195e79c2feab25685d7ef0041d6fb30",
+  "detail-listening-bar.glb": "f70f0e1ea677906f94e00dc611273c7178464bd5967f139c2cfe3cef0d9ad300",
   "detail-ocean-baths.glb": "9d5f36e3fd86efa143876dcad680dea000667d7aec8943e03a1322f4fd8ca7cb",
   "detail-onsen.glb": "4c2f740b38886108142d509dd0f69160dae74285896451b6e8c93c27ce1f277e",
   "detail-pool-relief.glb": "4f31a12f0aae4649c61935bfec200a444b497e9cdfbad1ea937d151bf1cd080e",
@@ -590,7 +590,7 @@
  },
  "beforeProvenance": {
   "file": "artwork\\coastal-home\\reviews\\house-2026-10-24\\overlap-audit.json",
-  "sha256": "d8acdcd33f2ece6234eba8193086d89a2a4cf568824bf94f7f62208341a13c08",
+  "sha256": "7b7b341508672a50c8a919c16ed8257c7db83a1dd1ded3660e8dfb9f3e863026",
   "kind": "retained-before-record-in-compact-audit"
  },
  "delivered": {
@@ -608,7 +608,7 @@
    "room-library-upper.glb": "91534441cda1fc3823623a61f979bb5ad9478b222df7de03f26a62202cbdfaaa",
    "room-bath-living.glb": "6a7eb3ba01c6fec1c9f505e52b7b7e8993215e8112cb981846f3c5bb44fc0941",
    "room-bath-bedroom.glb": "a4b0fc22296454f0bf5f22d0e470f2930f3077ce0ce48328b61bf2f1b45fa1e4",
-   "detail-listening-bar.glb": "ca8fdeca121f36f13cca1e73f2400fc93195e79c2feab25685d7ef0041d6fb30",
+   "detail-listening-bar.glb": "f70f0e1ea677906f94e00dc611273c7178464bd5967f139c2cfe3cef0d9ad300",
    "detail-ocean-baths.glb": "9d5f36e3fd86efa143876dcad680dea000667d7aec8943e03a1322f4fd8ca7cb",
    "detail-court-garden.glb": "48f210724c897b720925511aabc354296186e8acf384f6c1ed36a353cfc595cd",
    "detail-firewood.glb": "bb86f97e83c85f30aaafebc52899ba56447541889992d1a7170e590a8926968d",

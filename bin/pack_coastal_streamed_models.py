@@ -54,7 +54,7 @@ def read_glb(path):
     return json.loads(data[20:20 + json_length]), data[28 + json_length:]
 
 
-def pack_glb(document, binary, wanted, *, keep_empties=False, deferred_materials=()):
+def pack_glb(document, binary, wanted, *, keep_empties=False, deferred_materials=(), listening_bar=False):
     if len(document["buffers"]) != 1 or document["buffers"][0].get("uri"):
         raise ValueError("Expected one embedded buffer")
     if any(document.get(key) for key in ("animations", "skins", "cameras", "extensions")):
@@ -190,6 +190,44 @@ def pack_glb(document, binary, wanted, *, keep_empties=False, deferred_materials
         if binary[start:start + length] != payload[end:end + length]:
             raise ValueError("Packed binary no longer matches authored GLB")
 
+    if listening_bar:
+        wrap_horn_grain(output)
+    return encode_glb(output, payload)
+
+
+def wrap_horn_grain(model):
+    """Close the walnut grain at both ends of each circular UV strip."""
+    extension = "KHR_texture_transform"
+    for node in model["nodes"]:
+        if not node.get("name", "").startswith("core_speakeasy_horn_") or "mesh" not in node:
+            continue
+        primitive, = model["meshes"][node["mesh"]]["primitives"]
+        material = model["materials"][primitive["material"]]
+        name = material["name"]
+        if name == "listening room quarter-cut walnut":
+            # The window and tables use the same image. Only the flared back
+            # goes out and back around the full two-tile mirrored period.
+            material = deepcopy(material)
+            material["name"] = "listening room horn back walnut"
+            primitive["material"] = len(model["materials"])
+            model["materials"].append(material)
+            transform = {"scale": [1, 2]}
+        elif name == "listening room turned walnut":
+            # The mouth and rolled edge share a map with its axes reversed.
+            # Keep the spoke width. U = 0.5 and 1.5 both sample the centre.
+            transform = {"offset": [0.5, 0]}
+        else:
+            continue
+        texture = material["pbrMetallicRoughness"]["baseColorTexture"]
+        sampler = model["samplers"][model["textures"][texture["index"]]["sampler"]]
+        if sampler.get("wrapT" if "scale" in transform else "wrapS") != 33648:
+            raise ValueError("The horn veneer requires mirrored repeat")
+        texture.setdefault("extensions", {})[extension] = transform
+        if extension not in model.setdefault("extensionsUsed", []):
+            model["extensionsUsed"].append(extension)
+
+
+def encode_glb(output, payload):
     metadata = json.dumps(output, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     metadata += b" " * (-len(metadata) % 4)
     header = struct.pack("<4sIIII", b"glTF", 2, 28 + len(metadata) + len(payload), len(metadata), 0x4E4F534A)
@@ -314,7 +352,7 @@ def pack_shell(path, output_dir):
 
     return {
         "shell": emit("home-shell.glb", primary, keep_empties=True, deferred_materials=donors),
-        "bar": emit("detail-listening-bar.glb", bar | bar_donors),
+        "bar": emit("detail-listening-bar.glb", bar | bar_donors, listening_bar=True),
         "bath": emit("detail-ocean-baths.glb", bath | bath_donors),
         "garden": emit("detail-court-garden.glb", garden),
         "barGeometryOnly": node_names(document, bar),

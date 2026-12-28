@@ -6,7 +6,7 @@ Coming up from the beach I kept looking straight ahead. The lift opened to my le
 
 ![The ride, the upper stop, a turn with the left arrow and a view down the aisle toward the opening.](landing.webp)
 
-A turn of about 67° brings the lamp and the aisle into view. At 90° I can see the terrace beside the post. The horizon stays where I leave it. The status line now reads “In the lift” during the ride and “Terrace to your left” when I face the speaker on the landing. I kept the speaker in place. There is a visible break in the grain across its back.
+A turn of about 67° brings the lamp and the aisle into view. At 90° I can see the terrace beside the post. The horizon stays where I leave it. The status line now reads “In the lift” during the ride and “Terrace to your left” when I face the speaker on the landing. I kept the speaker in place. The line across the back led to [a closer look at the walnut](../2026-12-28-wood-turn/README.md).
 
 ## Crossing the sill
 

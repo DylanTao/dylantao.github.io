@@ -12,6 +12,48 @@ const base = process.env.COASTAL_MODELS_ROOT
   : new URL("../assets/models/home/", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("manifest.json", base), "utf8"));
 
+test("the two walnut horns meet at the wrap without changing the window or the tables", async () => {
+  const { scene } = await loadNativeModel("detail-listening-bar.glb", base);
+  const meshes = scene.getObjectsByProperty("isMesh", true);
+  const surface = (part) => meshes.find((mesh) => mesh.name.startsWith(`core_speakeasy_${part}__`) && mesh.material.name.endsWith("walnut"));
+  const back = surface("horn_shell").material;
+  assert.notEqual(back, surface("window_seat").material);
+  assert.equal(back.map.source, surface("window_seat").material.map.source);
+  for (const part of ["small_tables", "window_seat", "cabinet_dividers"]) {
+    const { map } = surface(part).material;
+    assert.deepEqual(map.repeat.toArray(), [1, 1]);
+    assert.deepEqual(map.offset.toArray(), [0, 0]);
+  }
+
+  // The exporter splits the ring at 0 and 1. The ends of each strip
+  // occupy the same point and must sample the same part of the image.
+  for (const [part, rings] of [
+    ["horn_bell", 30],
+    ["horn_lip", 10],
+    ["horn_shell", 8],
+  ]) {
+    const { geometry, material } = surface(part);
+    const { position, uv } = geometry.attributes;
+    const { map } = material;
+    map.updateMatrix();
+    const seen = new Map();
+    let joins = 0;
+    for (let i = 0; i < position.count; i++) {
+      const point = new THREE.Vector3().fromBufferAttribute(position, i).toArray().join(",");
+      const sample = new THREE.Vector2().fromBufferAttribute(uv, i);
+      const previous = seen.get(point);
+      if (previous && previous.distanceTo(sample) > 0.8) {
+        const a = map.transformUv(previous.clone());
+        const b = map.transformUv(sample.clone());
+        assert.ok(a.distanceTo(b) < 0.0001, `${part} at ${point}`);
+        joins++;
+      }
+      seen.set(point, sample);
+    }
+    assert.equal(joins, rings, part);
+  }
+});
+
 test("the listening room stools share an oiled hide without recolouring the old cordovan", async () => {
   const { scene } = await loadNativeModel("detail-listening-bar.glb", base);
   const meshes = scene.getObjectsByProperty("isMesh", true);
