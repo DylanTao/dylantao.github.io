@@ -1885,9 +1885,12 @@ async function openHome(
     retainedP = false,
     lab = true,
     look = null,
+    beforeOpen = null,
   } = {}
 ) {
   await preparePage(page, theme);
+  // Install targeted stalls after the catch-all route in preparePage.
+  await beforeOpen?.();
   if (retainedP) await useRetainedPFixture(page);
   await page.emulateMedia({ reducedMotion: motion });
   if (nativeStartup) await page.clock.setFixedTime(new Date(time));
@@ -3057,9 +3060,27 @@ test("character performance: P finishes a wave without listening to a departed v
 
 test("coastal neighbours: keyboard inspection, on-animal return, zoom and Back inside preserve the room state", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
-  const view = await openClockedHome(page, { time: "2026-10-01T13:20:00-07:00" });
+  // The indoor room must still arrive if the coastal animals' code is slow.
+  let release,
+    requested = 0;
+  const held = new Promise((resolve) => (release = resolve));
+  const beforeOpen = () =>
+    page.route(/\/wildlife\.mjs(\?.*)?$/, async (route) => {
+      requested++;
+      await held;
+      await route.continue();
+    });
+  let view;
+  try {
+    view = await openClockedHome(page, { time: "2026-10-01T13:20:00-07:00", beforeOpen });
+    await expect.poll(() => requested).toBe(1);
+    expect((await evidence(view.scene)).ecology.wildlife.modelsReady).toBe(false);
+  } finally {
+    release();
+  }
   const { scene, canvas, ui } = view;
   await expect.poll(async () => (await evidence(scene)).ecology.wildlife.modelsReady, { timeout: 45000 }).toBe(true);
+  expect(requested).toBe(1);
   const initial = await evidence(scene);
   // The first coast visit attaches its native detail. Pump one display callback at a time so a
   // software renderer can return its first complete outdoor frame before scheduling another.
@@ -3874,16 +3895,22 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
   await expect(walkSwitch).toHaveAttribute("aria-pressed", "true");
   await expect(canvas).toBeFocused();
   if (testInfo.project.name === "desktop-1440") {
-    // On land the controller's primary button still jumps.
+    // A controller connected to a still Walk wakes it once. Holding it at rest
+    // should leave the GPU idle, and the next press must still jump.
+    expect(await scene.evaluate((el, position) => el.setLabWalk({ position, yaw: Math.PI, pitch: 0 }), entry)).toBe(true);
+    await page.clock.runFor(500);
     await page.evaluate(() => {
       const pad = { connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: [{ pressed: false }] };
       Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
+      window.dispatchEvent(new Event("gamepadconnected"));
     });
     const padA = (pressed) => page.evaluate((down) => (navigator.getGamepads()[0].buttons[0].pressed = down), pressed);
-    expect(await scene.evaluate((el, position) => el.setLabWalk({ position, yaw: Math.PI, pitch: 0 }), entry)).toBe(true);
     await page.clock.runFor(500);
-    const dry = (await evidence(scene)).walk;
+    const { walk: dry, frames: settledFrames } = await evidence(scene);
+    expect(dry.gamepads).toBe(1);
     expect(dry.grounded).toBe(true);
+    await page.clock.runFor(500);
+    expect((await evidence(scene)).frames).toBe(settledFrames);
     await padA(true);
     await page.clock.runFor(300);
     const jumping = (await evidence(scene)).walk;
@@ -5910,6 +5937,18 @@ test("coastal gym: the training dialog releases held walk input while gravity co
       { timeout: SCENE_READY_TIMEOUT }
     );
   await waitForPadState("gamepads", 1);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await waitForPadState("padNeedsNeutral", true);
+  const released = (await evidence(scene)).walk.position;
+  await page.waitForTimeout(180);
+  expect((await evidence(scene)).walk.position).toEqual(released);
+  await page.evaluate(() => {
+    window.__trainingPad.axes = [0, 0, 0, 0];
+  });
+  await waitForPadState("padNeedsNeutral", false);
+  await page.evaluate(() => {
+    window.__trainingPad.axes = [0, -0.7, 0, 0];
+  });
   await page.keyboard.press("t");
   await expect(dialog).toBeVisible();
   const padOpen = await evidence(scene);
@@ -5954,6 +5993,8 @@ test("coastal gym: the training dialog releases held walk input while gravity co
     await canvas.focus();
     await page.keyboard.press("t");
     await expect(dialog).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect(page.locator("[data-world-sticks]")).toBeHidden();
     expect((await evidence(scene)).walk.velocity).toEqual([0, 0]);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await page.keyboard.press("Escape");
@@ -6359,6 +6400,23 @@ test("coastal home: touch pinch zoom changes the projection and returns to Now",
   await page.clock.runFor(200);
   expect(screenshotDiffRatio(before, await canvas.screenshot())).toBeGreaterThan(0.02);
   expect((await evidence(scene)).following).toBe(false);
+  // A third contact interrupts a pinch. Hovering afterwards must leave the camera alone.
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [-55, 0, 55].map((offset, id) => ({ x: x + offset, y, id })),
+  });
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.clock.runFor(200);
+  const released = (await evidence(scene)).camera;
+  await page.mouse.move(x - 60, y);
+  await page.mouse.move(x + 30, y + 20);
+  await page.clock.runFor(200);
+  expect((await evidence(scene)).camera).toEqual(released);
+  await page.mouse.down();
+  await page.mouse.move(x + 95, y);
+  await page.mouse.up();
+  await page.clock.runFor(200);
+  expect((await evidence(scene)).camera).not.toEqual(released);
   await explore(ui);
   await sceneInputFrame(page, view, () => ui.locator("[data-world-now]").tap());
   expect((await evidence(scene)).following).toBe(true);

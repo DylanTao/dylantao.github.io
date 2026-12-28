@@ -2,7 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, PREPARING } from "./walk-entry.mjs";
+import { WALK, keyCode, readPinch, PREPARING } from "./walk-entry.mjs";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
 export { createWalkMode } from "./walk-entry.mjs";
@@ -840,7 +840,7 @@ export function createWalkControls({
     }
     if (jumpButton) jumpButton.hidden = !active;
     syncDiveControl();
-    if (active && (coarse?.matches || touchSeen)) sticks.show();
+    if (active && !inputSuspended && (coarse?.matches || touchSeen)) sticks.show();
     else sticks.hide();
   }
 
@@ -926,6 +926,7 @@ export function createWalkControls({
     swim = null;
     tuck = 0;
     active = false;
+    stopPadWatch();
     keys.clear();
     drag = pinch = null;
     touches.clear();
@@ -1025,16 +1026,38 @@ export function createWalkControls({
     if (!inputSuspended && !isReduced()) foley?.splash(event.speed);
   }
 
+  // A resting controller should cost a stick sample, not a WebGL frame. Save the waking
+  // sample for frame() so the poller cannot consume a one-shot A or Y press.
+  let padWatch = 0,
+    wakingPad = null;
+  const neutral = (sample) => !sample.active && !sample.run && !sample.toggled && !sample.jumped;
+  function stopPadWatch() {
+    if (padWatch) win.cancelAnimationFrame(padWatch);
+    padWatch = 0;
+    wakingPad = null;
+  }
+  function watchPad() {
+    padWatch = 0;
+    if (!active || inputSuspended) return;
+    const sample = gamepads.poll();
+    if (!sample.connected || (padNeedsNeutral ? neutral(sample) : sample.active || sample.toggled || sample.jumped)) {
+      wakingPad = sample;
+      requestFrame();
+    } else padWatch = win.requestAnimationFrame(watchPad);
+  }
+
   function frame(dt) {
     if (!active) return;
     const reduced = isReduced();
     const fallingEyes = !state.grounded && (!state.wet || Math.abs(state.vy) > 0.5);
     dt = Math.min(Math.max(dt, 0), 0.25);
-    pad = gamepads.poll();
+    pad = wakingPad ?? gamepads.poll();
+    stopPadWatch();
     // A modal releases horizontal input, while gravity, water and the active
     // world clock continue. Held gamepad axes must pass neutral before reuse.
-    if (padNeedsNeutral && !pad.active && !pad.run && !pad.toggled && !pad.jumped) padNeedsNeutral = false;
+    if (padNeedsNeutral && neutral(pad)) padNeedsNeutral = false;
     if (inputSuspended || padNeedsNeutral) pad = { ...pad, move: [0, 0], look: [0, 0], run: false, toggled: false, jumped: false, active: false };
+    if (pad.connected && !pad.active && !inputSuspended) padWatch = win.requestAnimationFrame(watchPad);
     if (pad.toggled) {
       exit();
       return;
@@ -1276,8 +1299,11 @@ export function createWalkControls({
     // Mobile browsers do not always deliver pointercancel when a held thumb loses the page.
     // Reset both captured sticks as well as the keys, so returning never resumes an old walk.
     if (active) {
+      stopPadWatch();
+      padNeedsNeutral = true;
       sticks.hide();
-      if (coarse?.matches || touchSeen) sticks.show();
+      if (!inputSuspended && (coarse?.matches || touchSeen)) sticks.show();
+      requestFrame();
     }
   };
   on(win, "blur", releaseAll);
@@ -1296,13 +1322,12 @@ export function createWalkControls({
           syncChrome();
         }
         touches.set(event.pointerId, [event.clientX, event.clientY]);
-        if (touches.size === 2) {
-          const [a, b] = [...touches.values()];
-          pinch = { distance: Math.hypot(a[0] - b[0], a[1] - b[1]) };
-          drag = null;
+        if (touches.size > 1) {
+          pinch = readPinch(touches);
+          drag = lockedTap = null;
           return;
         }
-      }
+      } else if (touches.size || event.button !== 0) return;
       if (locked) {
         lockedTap = { id: event.pointerId, travel: 0 };
         return;
@@ -1340,11 +1365,10 @@ export function createWalkControls({
         requestFrame();
         return;
       }
-      if (pinch && touches.size === 2) {
-        const [a, b] = [...touches.values()],
-          spread = Math.max(15, Math.hypot(a[0] - b[0], a[1] - b[1]));
-        fov = clamp(fov * (pinch.distance / spread), WALK.minFov, WALK.maxFov);
-        pinch.distance = spread;
+      if (pinch && touches.has(event.pointerId)) {
+        const next = readPinch(touches);
+        fov = clamp(fov * (pinch.distance / next.distance), WALK.minFov, WALK.maxFov);
+        pinch = next;
         requestFrame();
         return;
       }
@@ -1366,8 +1390,7 @@ export function createWalkControls({
     event.stopImmediatePropagation();
     const tap = locked ? lockedTap : drag,
       wasPinch = Boolean(pinch);
-    touches.delete(event.pointerId);
-    if (pinch && touches.size < 2) pinch = null;
+    if (touches.delete(event.pointerId)) pinch = null;
     if (
       !inputSuspended &&
       event.isTrusted &&
@@ -1388,13 +1411,14 @@ export function createWalkControls({
     }
     lockedTap = null;
     if (drag?.id === event.pointerId) {
-      // A click (not a drag) with a mouse captures the pointer for mouse look.
-      if (event.type === "pointerup" && drag.type === "mouse" && drag.travel < 6) requestLock();
+      // Only a primary click captures the pointer for mouse look.
+      if (event.type === "pointerup" && event.button === 0 && drag.type === "mouse" && drag.travel < 6) requestLock();
       drag = null;
     }
   };
   on(canvas, "pointerup", endPointer, true);
   on(canvas, "pointercancel", endPointer, true);
+  on(canvas, "lostpointercapture", endPointer, true);
   on(
     canvas,
     "wheel",
@@ -1465,7 +1489,6 @@ export function createWalkControls({
       if (inputSuspended === Boolean(value)) return;
       inputSuspended = Boolean(value);
       releaseAll();
-      padNeedsNeutral = true;
       if (inputSuspended) {
         stopPreparing();
         sticks.hide();
@@ -1496,7 +1519,6 @@ export function createWalkControls({
         keys.size ||
         sticks.active ||
         pad.active ||
-        pad.connected ||
         transition ||
         state.vx ||
         state.vz ||

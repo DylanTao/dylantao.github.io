@@ -260,6 +260,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A fish passes the swimmer](../coastal-home/2026-12-28-diver-clearance/README.md)                     | The view stays clear through a Garibaldi’s path. A replay checks all 31 fish for a jump mid-turn.                |
 | Dec 28       | [Steps in the pool](../looks/2026-12-28-terrace-ink/README.md)                                        | A line fades down the pool steps. The wash keeps strokes from the far wall off the bench.                        |
 | Dec 28       | [The joint by the rail](../looks/2026-12-28-fine-joints/README.md)                                    | Ease back the pen on the far paving without losing the near joint or the floorboards indoors.                    |
+| Dec 28       | [The room before the coast](../coastal-home/2026-12-28-coast-panels/README.md)                        | Deliver the animals after the study opens and let the camera rest between gestures.                              |
 
 ## What to keep from a job, where it goes, how it is named
 

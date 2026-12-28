@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                            | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the paving and the rail through a short turn. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                                    | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked the first indoor frame, interrupted pinches and a resting controller. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [The room before the coast](../artwork/concepts/coastal-home/2026-12-28-coast-panels/README.md) moves ten wildlife modules (46,325 compressed bytes) past the first indoor picture. The study still opens when the delivery stalls. A third finger now ends a pinch cleanly, a held stick needs to return to centre after blur, and a resting gamepad in reduced motion no longer keeps the house drawing. The offshore visibility survey stayed local. Frame pacing on the approach remains open.
 
 **December 28, PC.** [The first draw of the cut faces](../artwork/concepts/coastal-home/2026-12-28-opening-pauses/README.md) compares seven visits. Starting the roof shader early cut the first query wait on Intel UHD from 334 ms to 21 and 13 ms. The longest frame gap stayed above 1.6 s. The experiment stays out of the site.
 

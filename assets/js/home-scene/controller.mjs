@@ -101,7 +101,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hint-20261227";
-import { createWalkMode, WALK } from "./walk-entry.mjs";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -3916,14 +3916,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       inertia.clearTrack();
       if (e.pointerType === "touch") {
         touches.set(e.pointerId, [e.clientX, e.clientY]);
-        if (touches.size === 2) {
-          const [a, b] = [...touches.values()];
-          pinch = { distance: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+        if (touches.size > 1) {
+          // A third finger cancels the pair. Never promote it to a new drag.
+          pinch = readPinch(touches);
           pointer = null;
           canvas.setPointerCapture(e.pointerId);
           return;
         }
-      }
+      } else if (touches.size || pointer) return;
       // Shift- or right-drag (or the middle button) moves the viewpoint; plain drag orbits.
       const pan = e.button === 1 || e.button === 2 || (e.button === 0 && e.shiftKey);
       pointer = {
@@ -3952,17 +3952,15 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         );
       }
       if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pinch && touches.size === 2) {
+      if (pinch && touches.has(e.pointerId)) {
         // Two fingers pinch to zoom and slide together to move the viewpoint.
-        const [a, b] = [...touches.values()],
-          distance = Math.max(15, Math.hypot(a[0] - b[0], a[1] - b[1])),
-          x = (a[0] + b[0]) / 2,
-          y = (a[1] + b[1]) / 2;
-        zoomBy(pinch.distance / distance);
-        panBy(x - pinch.x, y - pinch.y);
-        Object.assign(pinch, { distance, x, y });
+        const next = readPinch(touches);
+        zoomBy(pinch.distance / next.distance);
+        panBy(next.x - pinch.x, next.y - pinch.y);
+        pinch = next;
         return;
       }
+      if (pointer ? pointer.id !== e.pointerId : touches.size) return;
       if (!pointer) {
         const object = pick(e),
           room = !object && currentRoom === "overview" ? roomAt(e) : null;
@@ -3990,11 +3988,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       requestFrame();
     });
     listen(canvas, "pointerup", (e) => {
-      touches.delete(e.pointerId);
-      if (pinch) {
-        if (touches.size === 0) pinch = null;
-        return;
-      }
+      if (touches.delete(e.pointerId)) pinch = null;
       if (!pointer || pointer.id !== e.pointerId) return;
       // A flick coasts to rest; reduced motion and pause keep a drag exact.
       if (pointer.moved > 5 && !reduced && !paused && inertia.release(e.timeStamp / 1000, { yaw: 7, pitch: 3, x: 40, z: 40 })) requestFrame();
@@ -4035,12 +4029,16 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     listen(canvas, "pointerleave", () => {
       if (currentRoom === "overview" && !pointer) showHint(null);
     });
-    listen(canvas, "pointercancel", () => {
+    const cancelGesture = (event) => {
+      if (event.type !== "blur" && pointer?.id !== event.pointerId && !touches.has(event.pointerId)) return;
       pointer = null;
       pinch = null;
       touches.clear();
       inertia.clearTrack();
-    });
+    };
+    listen(canvas, "pointercancel", cancelGesture);
+    listen(canvas, "lostpointercapture", cancelGesture);
+    listen(window, "blur", cancelGesture);
     listen(
       canvas,
       "wheel",

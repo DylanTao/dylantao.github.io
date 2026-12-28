@@ -364,6 +364,7 @@ test("keys become axes; diagonals are no faster; speeds and eases follow the inp
   const [x, y] = unitDisc(1, 1);
   assert.ok(Math.abs(Math.hypot(x, y) - 1) < 1e-12);
   assert.equal(keyCode({ code: "", key: "W" }), "KeyW", "on-screen keyboards without codes");
+  assert.equal(keyCode({ code: "", key: "e" }), "KeyE", "the cliff lift also works without a physical key code");
   assert.equal(walkSpeed(1, false), WALK.walkSpeed, "full keys walk; Shift runs");
   assert.equal(walkSpeed(1, true), WALK.runSpeed);
   assert.ok(walkSpeed(0.4, false) < WALK.walkSpeed, "a half-pushed stick walks slower");

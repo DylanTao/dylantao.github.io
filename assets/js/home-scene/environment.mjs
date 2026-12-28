@@ -4,7 +4,6 @@ import * as THREE from "../three.module.min.js";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { surfaceNoise } from "./realism.mjs";
 import { createSeaReflection, setMirrorSize } from "./reflection.mjs?v=coastal-skins-20261225";
-import { createWildlife } from "./wildlife.mjs?v=coastal-skins-20261225";
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
@@ -104,15 +103,34 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   let sharedWater;
   // The views drawn lately, so wildlife acts for a shadow only where it can be seen (view-log.mjs).
   const viewLog = renderer ? createViewLog(renderer) : null;
-  const wildlife = createWildlife(root, config, {
-    deferModels: deferWildlife,
-    onReady(neighbours) {
-      requestFrame?.();
-      if (deferWildlife) reflection.prepare(neighbours);
-    },
-    surfaceAt: (x, z, seconds, footprint) => sharedWater?.(x, z, seconds, footprint),
-    views: viewLog ? () => viewLog.frusta() : null,
-  });
+  // The first indoor picture doesn't need the animal rigs or their ground survey. An outdoor
+  // arrival and a visit requested during the background load both wait on the same installation.
+  let wildlife,
+    neighbours,
+    groundReady = false;
+  function loadNeighbours() {
+    return (neighbours ??= import("./wildlife.mjs?v=coastal-skins-20261225").then(
+      ({ createWildlife }) => {
+        if (disposed) return;
+        wildlife = createWildlife(root, config, {
+          deferModels: true,
+          onReady(animals) {
+            requestFrame?.();
+            if (deferWildlife) reflection.prepare(animals);
+          },
+          surfaceAt: (x, z, seconds, footprint) => sharedWater?.(x, z, seconds, footprint),
+          views: viewLog ? () => viewLog.frusta() : null,
+        });
+        if (groundReady) wildlife.captureGround([scene]);
+        wildlife.update(time.value, palette);
+        return wildlife.load();
+      },
+      () => {
+        // A missing optional module must leave the coast usable, as a missing animal model does.
+      }
+    ));
+  }
+  if (!deferWildlife) loadNeighbours();
   const pools = config.terrain.tidePools ?? [];
   const surfaceEnabled = new URLSearchParams(globalThis.location?.search ?? "").get("surf") !== "0" && !oceanFFTEvidence().enabled;
   const compact =
@@ -895,7 +913,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     // Building a default environment here compiled and captured the sky twice.
   }
   function syncWakes() {
-    const marks = wildlife.waterMarks?.() || [],
+    const marks = wildlife?.waterMarks() || [],
       a = seaLight.seaWakeA.value,
       b = seaLight.seaWakeB.value;
     let count = 0;
@@ -1025,7 +1043,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       }
     }
     caps.position.x = Math.sin(elapsed * 0.18) * 0.16;
-    wildlife.update(elapsed, palette);
+    wildlife?.update(elapsed, palette);
     syncWakes();
   }
   function dispose() {
@@ -1040,7 +1058,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     crossing?.dispose();
     diveSurface?.dispose();
     bathymetry.dispose();
-    wildlife.dispose();
+    wildlife?.dispose();
     viewLog?.dispose();
     reflection.dispose();
     root.traverse((o) => {
@@ -1123,18 +1141,18 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       sky.scale.setScalar(radius / 120);
       farField.setEye(position.y);
     },
-    pick: (raycaster) => wildlife.pick?.(raycaster) || null,
-    loadNeighbours: wildlife.load,
+    pick: (raycaster) => wildlife?.pick(raycaster) || null,
+    loadNeighbours,
     get neighboursReady() {
-      return wildlife.ready;
+      return wildlife?.ready ?? false;
     },
-    neighbours: () => wildlife.targets?.() || [],
-    neighbour: (id) => wildlife.target?.(id) || null,
+    neighbours: () => wildlife?.targets() || [],
+    neighbour: (id) => wildlife?.target(id) || null,
     evidence: () => ({
       atmosphere: atmosphere.evidence(),
       farField: farField.evidence(),
       stars: starField.evidence(),
-      wildlife: wildlife.evidence(),
+      wildlife: wildlife?.evidence() ?? { modelsReady: false },
       beachWidth: beach.width,
       particles: 140 + 42,
       particleMotion: particleSystems.map(({ population, prewarmMilliseconds }) => ({ ...population.evidence(), prewarmMilliseconds })),
@@ -1190,7 +1208,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     captureSeabed: (roots) => {
       farField.captureNear(roots, false);
       makeEnvironment();
-      wildlife.captureGround([scene]);
+      groundReady = true;
+      wildlife?.captureGround([scene]);
       const result = bathymetry.capture(roots);
       if (result.captured) underwater?.refreshBed();
       if (surf && !surf.ready) {

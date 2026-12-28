@@ -24,8 +24,15 @@ export const WALK = Object.freeze({
 });
 
 // Some on-screen keyboards report no physical code; their characters stand in.
-const KEY_CODES = { w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", c: "KeyC", v: "KeyV", shift: "ShiftLeft", " ": "Space" };
+const KEY_CODES = { w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", c: "KeyC", e: "KeyE", v: "KeyV", shift: "ShiftLeft", " ": "Space" };
 export const keyCode = (event) => event.code || KEY_CODES[String(event.key || "").toLowerCase()] || event.key || "";
+
+// Both lenses measure the same two fingers. Use the same minimum on contact and on movement.
+export function readPinch(touches) {
+  if (touches.size !== 2) return null;
+  const [a, b] = touches.values();
+  return { distance: Math.max(15, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+}
 
 export const PREPARING = "Loading the house to walk through";
 
@@ -137,6 +144,7 @@ export function createWalkMode(options, load = loadWalk) {
     else if (read.active) requestFrame();
   }
   on(win, "gamepadconnected", () => {
+    if (mode?.active && !suspended) requestFrame();
     if (!gamepadPoller) gamepadPoller = win.setInterval(pollToggle, 150);
     if (isFullscreen()) hint(mode?.active ? "Left stick to walk · right stick to look · Y to orbit" : "Controller ready · Y to walk", 2600);
   });

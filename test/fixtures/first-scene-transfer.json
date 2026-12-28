@@ -1,11 +1,11 @@
 {
-  "compiledSceneModuleCreditBytes": 320000,
+  "compiledSceneModuleCreditBytes": 295000,
   "measured": {
-    "date": "2026-12-27",
-    "modules": 158,
-    "sourceGzip6Bytes": 890042,
-    "compiledGzip6Bytes": 566742,
-    "savingBytes": 323300,
+    "date": "2026-12-28",
+    "modules": 148,
+    "sourceGzip6Bytes": 824244,
+    "compiledGzip6Bytes": 525066,
+    "savingBytes": 299178,
     "compiler": "_plugins/site_module_assets.rb"
   },
   "laterSceneModules": {
@@ -31,7 +31,17 @@
       "watercolour-world.mjs": "looks: the lab's Watercolour study paper, fetched when that look is first wanted",
       "field-guide.mjs": "looks: the Field Guide look's paper, fetched in the background after the first frame, or before it when the visit opens in that look",
       "silkscreen-world.mjs": "looks: the Silkscreen look's paper, fetched in the background after the first frame, or before it when the visit opens in that look",
-      "pencil-world.mjs": "looks: the Pencil look's paper, fetched in the background after the first frame, or before it when the visit opens in that look"
+      "pencil-world.mjs": "looks: the Pencil look's paper, fetched in the background after the first frame, or before it when the visit opens in that look",
+      "wildlife-acting.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-ground-contact.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-motion.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-neighbor-motion.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-perch-contact.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-rabbit-contact.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-raccoon-contact.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-resting-contact.mjs": "coast: imported by the wildlife module graph",
+      "wildlife-seabird-motion.mjs": "coast: imported by the wildlife module graph",
+      "wildlife.mjs": "coast: after the first indoor frame, awaited for outside and overview"
     }
   }
 }

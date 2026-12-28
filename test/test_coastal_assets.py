@@ -230,6 +230,7 @@ class CoastalAssetsTest(unittest.TestCase):
             text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
             pending += [path.parent / m.split("?")[0] for m in specifier.findall(text) if m.startswith(".")]
         self.assertIn((scene / "print-look.mjs").resolve(), seen)
+        self.assertFalse([str(p) for p in seen if scene.resolve() in p.parents and p.parent != scene.resolve()])
         self.assertEqual({p.name for p in seen if p.parent == scene.resolve()} & later, set())
 
     def test_mesh_compression_is_shipped_and_has_a_local_decoder(self):
