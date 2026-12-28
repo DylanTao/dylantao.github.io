@@ -355,6 +355,22 @@ test("measured progress hands over once the room's own work has begun", () => {
   assert.ok(engine.state().drawn > PEN.handover && engine.state().drawn <= engine.state().allowed + 1e-9);
 });
 
+test("a moving sketch can become still and resume at the same unfinished drawing", () => {
+  const { engine } = engineWith([["outside", "house:a coast:b room:c"]]);
+  engine.progress({ house: 1, coast: 0.5 });
+  assert.equal(engine.tick(0), true);
+  engine.setReduced(true);
+  assert.equal(engine.tick(16), false);
+  assert.equal(engine.state().drawn, 0.5);
+  engine.setReduced(false);
+  assert.equal(engine.tick(32), true);
+  assert.equal(engine.state().drawn, 0.5);
+  engine.progress({ coast: 1 });
+  engine.setReduced(true);
+  assert.equal(engine.tick(48), false);
+  assert.equal(engine.state().drawn, engine.state().allowed);
+});
+
 test("reduced motion draws what is allowed at once and needs no further frames", () => {
   const { engine } = engineWith([["outside", "house:a coast:b room:c"]], { reduced: true });
   engine.progress({ house: 1, coast: 0.5 });

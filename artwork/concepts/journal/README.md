@@ -240,6 +240,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [One number from GitHub](../looks/2026-12-28-one-contribution-count/README.md)                        | The profile calendar supplies the only total. Days, weeks and the running total share one plot.                  |
 | Dec 28       | [A reply belongs to the chosen date](../looks/2026-12-28-room-cues/README.md)                         | Three notes on a date, none in the margin. Turning off replies during a download keeps the chosen music playing. |
 | Dec 28       | [Turning up from the seabed](../coastal-home/2026-12-28-shore-approach/README.md)                     | For the first five centimetres up, 0.17 to 0.18 seconds after a long dive. The same 35 mm of clearance.          |
+| Dec 28       | [The first drag belongs to the visitor](../coastal-home/2026-12-28-first-gesture/README.md)           | The opening sketch leaves with the first orbit, and a change to reduced motion reaches both drawing paths.       |
 
 ## What to keep from a job, where it goes, how it is named
 

@@ -245,8 +245,8 @@ export function createSketchEngine(context, options = {}) {
     ink = options.ink || "#2c3533",
     accent = options.accent || "#c46a2c",
     medium = options.medium || "realistic";
-  const reduced = Boolean(options.reduced),
-    makeLayer = options.layer || defaultLayer,
+  let reduced = Boolean(options.reduced);
+  const makeLayer = options.layer || defaultLayer,
     // The share of today's daylight already gone (sunrise 0, sunset 1), null at night, or
     // undefined for no opening mark.
     daylight = options.daylight,
@@ -561,6 +561,15 @@ export function createSketchEngine(context, options = {}) {
       ratio = nextRatio || ratio;
       redraw(current);
       if (outgoing) redraw(outgoing.view);
+      dirty = true;
+    },
+    setReduced(value) {
+      reduced = value;
+      if (reduced) {
+        outgoing = null;
+        carryValue = 0;
+        carryAt = -Infinity;
+      }
       dirty = true;
     },
     colors(nextInk, nextAccent, nextMedium = medium) {

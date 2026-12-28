@@ -5,7 +5,7 @@
 // the pen draws only what that finished work allows. The drawings come from loading-sketch.json
 // (an index with the coast view) and one file per room, of which a load fetches only the room it
 // arrives in; bin/build_loading_sketch.cjs traces them from the scene's own views.
-import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=pens-20261225";
+import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=pen-motion-20261228";
 
 const SKETCHES = new URL("../../models/home/loading-sketch.json?v=garden-arrival-20261120", import.meta.url);
 const STAGES = new Set(["home", "coast", "room", "lighting", "first-frame", "ready"]);
@@ -41,7 +41,7 @@ function daylightNow(timeZone) {
   }
 }
 
-export function createLoadingSketch(container, { reduced = false, timeZone = "America/Los_Angeles" } = {}) {
+export function createLoadingSketch(container, { reduced = false, timeZone = "America/Los_Angeles", onDispose } = {}) {
   const style = getComputedStyle(container);
   // Ink follows the page theme; the pen's nib and the resting wash are warm amber (paler on dark themes).
   const colors = () => {
@@ -58,12 +58,13 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
   };
   const options = { ...measure(), ...colors(), reduced, daylight: daylightNow(timeZone) };
   // What the page has said so far, replayed into a fallback engine if the worker cannot draw.
-  const said = { stages: [], fills: {}, finished: false };
+  const said = { stages: [], fills: {} };
   let canvas = null,
     worker = null,
     engine = null,
     loader = null,
     frame = 0,
+    fadeTimer = 0,
     reported = -Infinity,
     disposed = false,
     ended = false,
@@ -111,7 +112,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
   // Drawing here: also the fallback when a worker cannot run the module or draw (a transferred
   // canvas is lost to the page, so the fallback starts on a fresh one and replays what was said).
   function drawHere() {
-    if (disposed || engine) return true;
+    if (disposed || ended || engine) return true;
     worker?.terminate();
     worker = null;
     const target = makeCanvas(),
@@ -122,7 +123,6 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
     engine = createSketchEngine(context, options);
     engine.progress(said.fills);
     for (const [stage, room] of said.stages) engine.stage(stage, room);
-    if (said.finished) engine.finish();
     loader = loadSketches(SKETCHES, {
       onIndex: (index) => engine?.focus(index.focus),
       onDrawing: (id, drawing, plan) => {
@@ -145,6 +145,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
       engine.stage(message.stage, message.room);
     } else if (message.type === "progress") engine.progress(message.fills);
     else if (message.type === "finish") engine.finish();
+    else if (message.type === "motion") engine.setReduced(message.reduced);
     else if (message.type === "colors") engine.colors(message.ink, message.accent, message.medium);
     else if (message.type === "resize") {
       canvas.width = Math.round(message.width * message.dpr);
@@ -158,7 +159,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
   if ("transferControlToOffscreen" in first && typeof Worker === "function") {
     try {
       let module = false;
-      worker = new Worker(new URL("./loading-sketch-worker.mjs?v=pens-20261225", import.meta.url), {
+      worker = new Worker(new URL("./loading-sketch-worker.mjs?v=pen-motion-20261228", import.meta.url), {
         get type() {
           module = true;
           return "module";
@@ -199,6 +200,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
   function dispose() {
     if (disposed) return;
     disposed = true;
+    clearTimeout(fadeTimer);
     cancelAnimationFrame(frame);
     resizeObserver.disconnect();
     window.removeEventListener("siteThemeChange", themeChanged);
@@ -211,9 +213,16 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
       cover.style.transition = priorTransition;
       cover.style.opacity = "";
     }
+    onDispose?.();
   }
 
   return {
+    setReduced(value) {
+      if (disposed || options.reduced === value) return;
+      options.reduced = value;
+      if (ended && value) dispose();
+      else send({ type: "motion", reduced: value });
+    },
     // A loading stage ("home", "coast", "room", "lighting", "first-frame", "ready") with the room
     // the visitor will arrive in once it is known. The earlier drawing ids are still understood:
     // "outside" when the coast begins, "overview" when the rooms do, then the occupied room.
@@ -245,12 +254,11 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
     // transition so a paused page clock cannot hold the scene behind it.
     finish() {
       if (disposed || ended) return;
-      if (reduced) {
+      if (options.reduced) {
         dispose();
         return;
       }
       ended = true;
-      said.finished = true;
       send({ type: "finish" });
       const medium = window.siteArt?.look || options.medium;
       const walking = medium === "pencil" && container.dataset.activity === "breakfast";
@@ -265,7 +273,7 @@ export function createLoadingSketch(container, { reduced = false, timeZone = "Am
       canvas.style.transition = `opacity ${fade}ms ${ease} ${delay}ms`;
       canvas.style.opacity = "0";
       canvas.addEventListener("transitionend", dispose, { once: true });
-      setTimeout(dispose, delay + fade + 400);
+      fadeTimer = setTimeout(dispose, delay + fade + 400);
     },
     dispose,
   };

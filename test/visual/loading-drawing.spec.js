@@ -245,6 +245,56 @@ test("coastal loading drawing: complete geometric detail stays legible through t
   }
 });
 
+test("coastal loading drawing: reducing motion during loading skips the first-frame dissolve", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  const errors = collectRuntimeErrors(page);
+  const fallback = testInfo.project.name === "mobile-390";
+  await open(page, "light");
+  if (fallback)
+    await page.addInitScript(() => {
+      delete HTMLCanvasElement.prototype.transferControlToOffscreen;
+    });
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route("**/sirui-*.glb", async (route) => {
+    await gate;
+    await route.continue().catch(() => {});
+  });
+  try {
+    await page.goto(`${publicRouteUrl("/")}?cinematic=live`, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => window.siteArt.set("pencil", false));
+    await page.locator('[data-home-desk-mode="3d"]').click();
+    const scene = page.locator("[data-home-desk-scene]");
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene).toHaveAttribute("data-loading-stage", "room", { timeout: readyTimeout });
+    await expect.poll(async () => (await sketchState(scene))?.drawn, { timeout: readyTimeout }).toBeGreaterThan(0);
+    expect(page.workers().some((worker) => worker.url().includes("loading-sketch-worker"))).toBe(!fallback);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect
+      .poll(async () => {
+        const state = await sketchState(scene);
+        return state && !state.pending && state.drawn > 0 && state.drawn === state.allowed;
+      })
+      .toBe(true);
+    // Inspect the exact frame. Waiting for the sketch to disappear would also pass after a full fade.
+    await scene.evaluate((host) => {
+      const observer = new MutationObserver(() => {
+        if (host.dataset.sceneState !== "ready") return;
+        observer.disconnect();
+        const canvas = host.querySelector(".home-desk-corner-canvas");
+        host.firstReveal = { drawing: Boolean(host.querySelector(".home-world-sketch")), opacity: getComputedStyle(canvas).opacity };
+      });
+      observer.observe(host, { attributes: true, attributeFilter: ["data-scene-state"] });
+    });
+    release();
+    await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: readyTimeout });
+    expect(await scene.evaluate((host) => host.firstReveal)).toEqual({ drawing: false, opacity: "1" });
+    expect(errors).toEqual([]);
+  } finally {
+    release();
+  }
+});
+
 test("coastal loading drawing: reduced-motion page fallback stays still while unfinished work is held", async ({ page }, testInfo) => {
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
   const errors = collectRuntimeErrors(page);

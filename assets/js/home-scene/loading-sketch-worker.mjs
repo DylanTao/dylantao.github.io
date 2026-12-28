@@ -1,6 +1,6 @@
 // Draws the loading sketch off the main thread, so model parsing and the first upload never stall
 // the pen, and fetches and decodes the drawings here too. Messages come from loading-sketch.mjs.
-import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=pens-20261225";
+import { createSketchEngine, loadSketches } from "./loading-sketch-core.mjs?v=pen-motion-20261228";
 
 let engine = null,
   canvas = null,
@@ -65,6 +65,9 @@ self.onmessage = ({ data: message }) => {
   } else if (message.type === "resize") {
     size(message.width, message.height, message.dpr);
     engine.resize(message.width, message.height, message.dpr);
+    schedule();
+  } else if (message.type === "motion") {
+    engine.setReduced(message.reduced);
     schedule();
   } else if (message.type === "colors") {
     engine.colors(message.ink, message.accent, message.medium);

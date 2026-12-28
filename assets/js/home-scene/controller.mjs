@@ -74,7 +74,7 @@ import {
 import { FILM_STAIR_EYE, frameFilmShot, visitorRailRegions, visitorRailShots } from "./visitor-rail-shots.mjs?v=views-20261228";
 import { bindVisitorRailUi } from "./visitor-rail-ui.mjs?v=views-20261228";
 import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
-import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-timing-20261225";
+import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-motion-20261228";
 import { createLightWell } from "./light-well.mjs";
 import { bindContactLighting, withoutContactLighting } from "./contact-occlusion.mjs";
 import { createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=wrist-20261227";
@@ -554,6 +554,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // visitor's opening view once it is known, and every change of the progress bar's fills.
   let loadingSketch = null,
     sketchRoom = null;
+  // The drawing starts before the controls exist and can outlive the first frame.
+  listen(reducedQuery, "change", (event) => {
+    reduced = event.matches;
+    loadingSketch?.setReduced(reduced);
+  });
+  function clearOpeningView() {
+    if (container.dataset.sceneState === "ready") loadingSketch?.dispose();
+  }
   function loadingStage(stage, message) {
     startupStages.push({ stage, milliseconds: performance.now() - startupStart });
     container.dataset.loadingStage = stage;
@@ -3727,6 +3735,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     listen(ui, "click", async (event) => {
       const b = event.target.closest("button");
       if (!b) return;
+      if (!b.matches(":disabled, [aria-disabled=true]")) clearOpeningView();
       if (b.dataset.worldDestination || b.matches("[data-world-follow], [data-world-now], [data-world-view]")) cancelPendingVisit();
       if (b.matches("[data-world-follow], [data-world-now], [data-world-recenter], [data-world-look], [data-world-view]")) cancelPendingRoom();
       if (b.dataset.worldDestination && b.getAttribute("aria-disabled") !== "true") {
@@ -3892,13 +3901,25 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     // Right-drag moves the viewpoint, so the canvas keeps its own context menu out of the way.
     listen(canvas, "contextmenu", (e) => e.preventDefault());
     // A touch, a wheel or a key that steers the view stops a move to the hour's shot where it is.
-    listen(canvas, "pointerdown", interruptShotMove, { capture: true });
+    listen(
+      canvas,
+      "pointerdown",
+      () => {
+        clearOpeningView();
+        interruptShotMove();
+      },
+      { capture: true }
+    );
+    if (walkButton) listen(walkButton, "click", clearOpeningView);
     listen(canvas, "wheel", interruptShotMove, { capture: true, passive: true });
     listen(
       canvas,
       "keydown",
       (e) => {
-        if (!["f", "F", "Escape", "Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) interruptShotMove();
+        if (!["f", "F", "Escape", "Tab", "Shift", "Control", "Alt", "Meta"].includes(e.key)) {
+          clearOpeningView();
+          interruptShotMove();
+        }
       },
       { capture: true }
     );
@@ -4057,6 +4078,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           return;
         }
         e.preventDefault();
+        clearOpeningView();
         const lines = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 320 : 1;
         // A pinch reports small steps; a mouse notch (also with Ctrl) is about 100.
         const pinchStep = pinching && Math.abs(e.deltaY * lines) < 40;
@@ -4161,8 +4183,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         requestFrame();
       }
     });
-    listen(reducedQuery, "change", (e) => {
-      reduced = e.matches;
+    listen(reducedQuery, "change", () => {
       lastFrame = 0;
       syncMotionPreference();
       updateRoutine(true);
@@ -5715,7 +5736,6 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       } catch {
         loadingSketch?.dispose();
       }
-      loadingSketch = null;
       // All base interior rooms and their indirect lighting are already composed. Coast-only
       // planting/hinterland and close furniture detail remain lazy, without rebuilding this view.
       // Deferred preparation runs in later tasks; the browser scheduler is not virtualized by a
@@ -5814,7 +5834,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // A pen sketch fills the empty scene until the first frame replaces it. Automation keeps the
       // plain loading state unless the URL asks for the live layer, as the cinematic layer does.
       if (!navigator.webdriver || new URLSearchParams(location.search).get("cinematic") === "live") {
-        loadingSketch = createLoadingSketch(container, { reduced });
+        loadingSketch = createLoadingSketch(container, { reduced, onDispose: () => (loadingSketch = null) });
         cleanup.push(() => loadingSketch?.dispose());
       }
       loadingStage("home", "Opening the little home.");
