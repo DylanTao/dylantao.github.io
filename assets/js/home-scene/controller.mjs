@@ -77,7 +77,7 @@ import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
 import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-motion-20261228";
 import { createLightWell } from "./light-well.mjs";
 import { bindContactLighting, withoutContactLighting } from "./contact-occlusion.mjs";
-import { createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=wrist-20261227";
+import { advanceCharacterMixer, createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=cel-20261228";
 import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
 import { createOnsenWater } from "./onsen-water.mjs?v=bath-return-20261227";
@@ -5260,18 +5260,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       liftRig?.release();
       liftActive = false;
     }
+    let faceDelta = delta;
     if (moving && mixer) {
       travel?.stride?.restore();
-      // Printed, the people move on twos (twelve poses a second) while the camera stays smooth.
-      if (style === "illustrated" || printLook.enabled) {
-        const step = Math.floor(elapsed * 12) / 12;
-        const previous = mixer.userDataStep ?? step;
-        mixer.update(Math.max(0, step - previous));
-        mixer.userDataStep = step;
-      } else {
-        mixer.update(delta);
-        mixer.userDataStep = undefined;
-      }
+      faceDelta = advanceCharacterMixer(mixer, elapsed, delta, style === "illustrated" || printLook.enabled, printLook.look);
     }
     if (travel && moving) {
       const t = clamp((elapsed - travel.start) / travel.duration, 0, 1);
@@ -5434,7 +5426,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       hands: handContacts,
     });
     if (meal?.phase) container.dataset.activityPhase = meal.phase;
-    characterPerformance?.update(delta, {
+    // Reapply contact locks and pause resets even during a held drawing.
+    characterPerformance?.update(faceDelta, {
       active: moving && !travel,
       clip: liftThisFrame ? "workout" : meal?.protectHead ? "drink" : container.dataset.animation,
     });

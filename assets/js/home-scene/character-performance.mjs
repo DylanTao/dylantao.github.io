@@ -1,5 +1,15 @@
 import * as THREE from "../three.module.min.js";
 
+// Return the time to give the face. Cosmic cel holds the entire drawing on
+// twos. Other drawn looks keep their own continuous eye and head motion.
+export function advanceCharacterMixer(mixer, elapsed, delta, drawn, look) {
+  const step = drawn ? Math.floor(elapsed * 12) / 12 : undefined;
+  const bodyDelta = drawn ? Math.max(0, step - (mixer.userDataStep ?? step)) : delta;
+  mixer.update(bodyDelta);
+  mixer.userDataStep = step;
+  return look === "cosmic" ? bodyDelta : delta;
+}
+
 // The typing keys put nearly a half-turn at the wrist. Linear skinning
 // then collapses the ring of vertices shared by hand and forearm. Share
 // a quarter-turn with the forearm instead. The palm sits on its local Y

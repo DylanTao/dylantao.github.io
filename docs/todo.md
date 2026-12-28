@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Broke up the grid of light on the seabed. | December 28 | December 28    |
+| Who   | Machine    | Working on                                               | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Matched Cosmic cel’s blinking and breathing to the body. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1239,9 +1239,12 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Next.**
   - [x] Each proposed world has its own drawing rules and visitor views for judging them. [Watercolour](worlds/watercolour.md) · [Pencil](worlds/pencil.md) · [Heat](worlds/heat.md) · [Comic print](worlds/comic-print.md) · [Field guide](worlds/field-guide.md).
   - [x] Give the house five drawn modes beside Photoreal. Cosmic cel, Field notes, Graphite noir, Brushwork and Thermal print each draw the house in motion. Thermal stores warmth in a contacted seat, cools after standing and permits a swing from the stone vault.
+
+  - [x] [Hold a blink with the whole drawing](../artwork/concepts/looks/2026-12-28-cel-blink/README.md) in Cosmic cel while typing. Keep the camera smooth and release a turn immediately for contact or pause.
   - [x] Draw a first playable pencil room, and walk it against the same-eye study. [Three playable views beside the concept](../artwork/concepts/coastal-home/2026-11-20/pencil-rooms.webp).
   - [x] Watch the graphite horizon from the moving boat and read the desk beneath its lamp at night. The sea breaks the graphite along the lit face of each wave. In the study the back of the desktop takes hatching and the lamp reserves bare paper. [The two views beside Photoreal](../artwork/concepts/coastal-home/2026-11-21/graphite-sea-and-study.webp).
   - [x] The first Watercolour room anchors the warm/cool washes at the fireplace and the shared table, with violet shadows in the kitchen, the white of the paper and a small incandescent core. [The live hearth in all five worlds](../artwork/concepts/coastal-home/2026-11-19/hearth-five-worlds-12.webp).
+
 - **Size.** 1 to 3 each. **Detail:** takeover J, notebook cards "A world is more than a filter" and "A world is a contract".
 
 ### 13. The house, designed further

@@ -1,9 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
-import { cameraAttentionTarget, createCharacterMotion, createCharacterPerformance } from "../assets/js/home-scene/character-performance.mjs";
+import {
+  advanceCharacterMixer,
+  cameraAttentionTarget,
+  createCharacterMotion,
+  createCharacterPerformance,
+} from "../assets/js/home-scene/character-performance.mjs";
 
 const looks = ["realistic", "cosmic", "field-guide", "silkscreen", "pencil", "paint", "thermal"];
+
+test("a typing blink and breath stay with the twelve body poses per second in Cosmic cel", () => {
+  const reference = new Map();
+  for (const hz of [30, 60, 120]) {
+    const motion = createCharacterMotion(1);
+    const mixer = new THREE.AnimationMixer(new THREE.Group());
+    let shut = false;
+    for (let i = 0; i <= 4 * hz; i++) {
+      const dt = advanceCharacterMixer(mixer, i / hz, 1 / hz, true, "cosmic");
+      const pose = motion.advance(dt, { clip: "typing" });
+      const drawing = Math.round(mixer.time * 12);
+      assert.equal(pose.seconds, mixer.time);
+      if (!reference.has(drawing)) reference.set(drawing, pose);
+      assert.deepEqual(pose, reference.get(drawing));
+      if (pose.blink[0] > 0.8) shut = true;
+    }
+    assert.ok(shut);
+    assert.deepEqual(motion.evidence().blink, [0, 0]);
+    assert.equal(reference.size, 49);
+  }
+});
+
+test("changing looks keeps smooth expressions and never makes up time from outside the drawn scene", () => {
+  const mixer = new THREE.AnimationMixer(new THREE.Group());
+  const dt = 1 / 60;
+  for (const look of looks.filter((name) => name !== "cosmic")) {
+    assert.equal(advanceCharacterMixer(mixer, 1, dt, look !== "realistic", look), dt);
+  }
+  advanceCharacterMixer(mixer, 2, dt, false, "realistic");
+  assert.equal(advanceCharacterMixer(mixer, 5, dt, true, "cosmic"), 0);
+  assert.ok(Math.abs(advanceCharacterMixer(mixer, 5.35, 0.35, true, "cosmic") - 4 / 12) < 1e-9);
+  const motion = createCharacterMotion(1);
+  motion.notice(1, 0, "cosmic");
+  assert.ok(motion.advance(0.5).head[0] > 0);
+  const held = advanceCharacterMixer(mixer, 5.36, 0.01, true, "cosmic");
+  assert.equal(held, 0);
+  assert.deepEqual(motion.advance(held, { clip: "drink" }).head, [0, 0, 0]);
+  assert.deepEqual(motion.advance(held, { clip: "walk" }).eye, [0, 0]);
+  assert.equal(motion.advance(held, { active: false }).phase, "still");
+});
 
 test("Cosmic cel holds the whole glance on twos and recovers the same pose after a missed frame", () => {
   const motion = createCharacterMotion(1);
