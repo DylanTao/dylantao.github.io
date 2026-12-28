@@ -3832,6 +3832,23 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
   await expect(walkSwitch).toHaveAttribute("aria-pressed", "true");
   await expect(canvas).toBeFocused();
   if (testInfo.project.name === "desktop-1440") {
+    // On land the controller's primary button still jumps.
+    await page.evaluate(() => {
+      const pad = { connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: [{ pressed: false }] };
+      Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
+    });
+    const padA = (pressed) => page.evaluate((down) => (navigator.getGamepads()[0].buttons[0].pressed = down), pressed);
+    expect(await scene.evaluate((el, position) => el.setLabWalk({ position, yaw: Math.PI, pitch: 0 }), entry)).toBe(true);
+    await page.clock.runFor(500);
+    const dry = (await evidence(scene)).walk;
+    expect(dry.grounded).toBe(true);
+    await padA(true);
+    await page.clock.runFor(300);
+    const jumping = (await evidence(scene)).walk;
+    expect(jumping.jumps).toBe(dry.jumps + 1);
+    expect(jumping.swim).toBeNull();
+    await padA(false);
+    await page.clock.runFor(1000);
     // Start on the actual bed in the shallows and lower the eye with C.
     // Orbit may interrupt either half of the trip through the wave.
     expect(await scene.evaluate((el) => el.setLabWalk({ position: [-6, null, -22], yaw: Math.PI, pitch: -1.4 }))).toBe(true);
@@ -3842,6 +3859,8 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     await page.keyboard.up("w");
     await page.clock.runFor(400);
     await expect(dive).toBeVisible();
+    await expect(scene.locator(".home-world-hint")).toHaveText("Press A on the controller to dive");
+    await capture(testInfo, "walk-controller-hint", await page.screenshot());
     await canvas.press("c");
     await canvas.press("Equal");
     await page.clock.runFor(2600);
@@ -3881,6 +3900,25 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     expect(returned.underwater.submerged).toBe(false);
     expect(returned.walkPresence.stroke).toBeNull();
     await expect(dive).toBeEnabled();
+    // One press per crossing. Holding A below water or through the ascent cannot reverse it.
+    await padA(true);
+    await page.clock.runFor(2200);
+    const submerged = await evidence(scene);
+    await capture(testInfo, "walk-controller-dive", await page.screenshot());
+    expect(submerged.walk.swim?.mode).toBe("dive");
+    expect(submerged.underwater.submerged).toBe(true);
+    await padA(false);
+    await page.clock.runFor(300);
+    await padA(true);
+    await page.clock.runFor(300);
+    expect((await evidence(scene)).walk.swim?.mode).toBe("surface");
+    await page.clock.runFor(2800);
+    const afloat = await evidence(scene);
+    expect(afloat.walk.swim).toBeNull();
+    expect(afloat.underwater.submerged).toBe(false);
+    await expect(page.locator("[data-world-jump]")).toBeHidden();
+    await capture(testInfo, "walk-controller-surface", await page.screenshot());
+    await padA(false);
   }
   await sceneInputFrame(page, view, () => canvas.press("Escape"));
   await expect(stage).not.toHaveClass(/is-world-immersive/);

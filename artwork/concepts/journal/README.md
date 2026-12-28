@@ -250,6 +250,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Two waits on the first drawing](../coastal-home/2026-12-28-first-draw/README.md)                     | Prepare both versions of the same shader ahead of the first frame. Let the bar finish with the room.             |
 | Dec 28       | [The reply after switching sound off](../looks/2026-12-28-quiet-replies/README.md)                    | Two recordings with the music continuing and the gesture fading.                                                 |
 | Dec 28       | [While the house downloads](../coastal-home/2026-12-28-first-programs/README.md)                      | Submitting four programs earlier gave uneven results in three cold pairs. Kept the existing order.               |
+| Dec 28       | [The same button on both sides of a wave](../coastal-home/2026-12-28-pad-dive/README.md)              | A controller press dives, the next one surfaces, and holding the button keeps the heading.                       |
 
 ## What to keep from a job, where it goes, how it is named
 

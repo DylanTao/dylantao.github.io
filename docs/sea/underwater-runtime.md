@@ -1,6 +1,6 @@
 # Diving off the coastal house
 
-In the full-screen home, Walk down to the beach and swim out until **Dive** appears. The button and **C** begin a dive. The ordinary Walk movement and look controls carry over. Move forward while looking down to swim deeper. **Surface** or **C** rises at the current horizontal position. **Space** on the canvas or the controller's jump button also returns to the surface during a dive. A touch visitor gets Dive and Surface above the existing Look stick. Reduced motion keeps kelp, fish, flecks, and light still during deliberate swimming.
+In the full-screen home, Walk down to the beach and swim out until **Dive** appears. The button and **C** begin a dive. The ordinary Walk movement and look controls carry over. Move forward while looking down to swim deeper. **Surface** or **C** rises at the current horizontal position. **Space** on the canvas also returns to the surface during a dive. With a controller, press **A** when Dive appears. Release it and press again to return to the surface. On land it jumps. A touch visitor gets Dive and Surface above the existing Look stick. Reduced motion keeps kelp, fish, flecks, and light still during deliberate swimming.
 
 The steeper you look, the less a forward stroke carries you across the sand. A sideways kick stays level. **V** pauses a dive or an ascent in orbit. Return to Walk in the same room to keep your depth, direction and zoom. Choosing a destination starts a new walk. See [the view straight down](../../artwork/concepts/coastal-home/2026-12-27-swimmer/README.md).
 

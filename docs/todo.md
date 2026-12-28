@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                 | Since       | Last confirmed |
-| ----- | ---------- | ---------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Compared moving the first shaders into the download phase. | December 28 | December 28    |
+| Who   | Machine    | Working on                                             | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------------------------------ | ----------- | -------------- |
+| Codex | Windows PC | Made A dive and return to the surface on a controller. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1195,6 +1195,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Size.** 0.5 to 1.0 for the sounds; 1.5 to 3 for the music. **Detail:** brief 6; takeover L3, L5.
 
 ### 9. La Jolla's sea under the surface
+
+**December 28, PC.** [The same button on both sides of a wave](../artwork/concepts/coastal-home/2026-12-28-pad-dive/README.md) follows the controller from a jump on land to Dive and Surface. A held button cannot reverse the trip. The check used simulated controller input. U1 still needs the physical phone.
 
 - **His words.** "later we can also study La Jolla local sea env".
 - **Reference.** Noniv's Abyssal Garden, https://github.com/Noniv/abyssal-garden, live at https://noniv.github.io/abyssal-garden/ (about two million kelp leaves in raw WebGPU; MIT).

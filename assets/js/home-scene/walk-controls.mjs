@@ -525,6 +525,7 @@ export function createWalkControls({
     swim = null,
     tuck = 0,
     folding = false,
+    shoreHintShown = false,
     diveHintShown = false;
   const touches = new Map();
   const listeners = [];
@@ -794,10 +795,15 @@ export function createWalkControls({
     if (!diveButton) return;
     const visible = active && !inputSuspended && Boolean(swim || diveAvailable());
     diveButton.hidden = !visible;
-    if (jumpButton) jumpButton.hidden = !active || Boolean(swim);
+    if (jumpButton) jumpButton.hidden = !active || Boolean(swim) || (visible && !state.grounded);
     diveButton.disabled = swim?.mode === "surface";
     stage.classList.toggle("has-world-dive", visible);
     if (!visible) return;
+    if (!swim && !diveHintShown) {
+      diveHintShown = true;
+      win.clearTimeout(hintTimer);
+      hint(pad.connected ? "Press A on the controller to dive" : "Dive below the Pacific", 3800);
+    }
     const label = swim?.mode === "surface" ? "Surfacing…" : swim ? "Surface" : "Dive";
     if (diveLabel.textContent !== label) {
       diveLabel.textContent = label;
@@ -1049,7 +1055,8 @@ export function createWalkControls({
     const moveStick = inputSuspended ? [0, 0] : sticks.state.move;
     const [strafe, forward] = unitDisc(keyInput.strafe + moveStick[0] + pad.move[0], keyInput.forward + moveStick[1] + pad.move[1]);
     const magnitude = Math.hypot(strafe, forward);
-    if (swim?.mode === "dive" && (jumpQueued || pad.jumped)) toggleDive();
+    // A changes depth only where Dive or Surface is available. Space still jumps on land.
+    if (pad.jumped || (jumpQueued && swim?.mode === "dive")) toggleDive();
     // A thumb pushed to the stick's rim runs; keys need Shift and controllers their run button.
     const thumbRun = !keyInput.strafe && !keyInput.forward && Math.hypot(...sticks.state.move) >= 0.95;
     const speed = swim ? magnitude * 1.45 : walkSpeed(magnitude, keyInput.run || pad.run || thumbRun, WALK) * (state.wet ? 0.55 : 1);
@@ -1110,9 +1117,17 @@ export function createWalkControls({
         if (lift) dynamic.push(...lift.gateBarriers);
         const stroke = swim?.mode === "dive" ? { forward, pitch: state.pitch } : null;
         const result = stepFlight(state, builder.field, { dt, ...motion, waterAt, impact: waterImpact, dynamic, swim, stroke });
-        if (!diveHintShown && !inputSuspended && !swim && state.wet && insideDiveArea(state.x, state.z) && diveWater(waterAt(state.x, state.z))) {
-          diveHintShown = true;
-          hint(diveAvailable() ? "Dive below the Pacific" : "Swim farther out to dive", 3800);
+        if (
+          !shoreHintShown &&
+          !diveHintShown &&
+          !inputSuspended &&
+          !swim &&
+          state.wet &&
+          insideDiveArea(state.x, state.z) &&
+          diveWater(waterAt(state.x, state.z))
+        ) {
+          shoreHintShown = true;
+          if (!diveAvailable()) hint("Swim farther out to dive", 3800);
         }
         if (swim?.mode === "surface" && diveHasSurfaced(waterAt(state.x, state.z), state.foot - tuck)) {
           swim = null;

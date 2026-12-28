@@ -130,7 +130,7 @@ import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { bindCliffLift } from "./cliff-lift.mjs?v=lamp-ride-20261225";
-import { bindWorldMenu } from "./world-menu.mjs?v=room-grid-20261225";
+import { bindWorldMenu } from "./world-menu.mjs?v=dive-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
 manifestUrl.searchParams.set("v", new URL(import.meta.url).searchParams.get("v") || "diffuse-20261103");
