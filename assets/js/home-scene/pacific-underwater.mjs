@@ -91,21 +91,50 @@ function makeBed(bedAt, excluded, compact, anchors) {
     }
   // Small hard pockets and surface stones carry the holdfasts. They sit on the
   // projected bed in the authored section of reef and share its material.
+  // Interpolate on the same diagonal as data.quad. The coarse bed can sit
+  // above or below the survey, particularly on a sloping shelf.
+  function floorAt(x, z, fallback) {
+    const u = (x - minX) / size,
+      v = (z - minZ) / size;
+    const i = Math.floor(u),
+      j = Math.floor(v);
+    const a = rows[j]?.[i],
+      b = rows[j]?.[i + 1],
+      c = rows[j + 1]?.[i],
+      d = rows[j + 1]?.[i + 1];
+    if (a == null || b == null || c == null || d == null) return fallback;
+    const height = (index) => data.position[index * 3 + 1];
+    const s = u - i,
+      t = v - j;
+    return s + t <= 1 ? (1 - s - t) * height(a) + s * height(b) + t * height(c) : (s + t - 1) * height(d) + (1 - t) * height(b) + (1 - s) * height(c);
+  }
   const rocks = rng(98757);
-  for (const { x, y, z } of anchors) {
+  for (const anchor of anchors) {
+    const { x, z } = anchor;
+    const y = floorAt(x, z, anchor.y);
     const start = data.position.length / 3;
-    const sx = mix(0.24, 0.52, rocks()),
-      sz = mix(0.14, 0.37, rocks());
+    const sx = mix(0.23, 0.53, rocks()),
+      sz = mix(0.17, 0.42, rocks());
+    const crest = mix(0.1, 0.26, rocks()),
+      slope = TAU * rocks();
+    // Bury the roots in the crown. The rock and plant now share a height
+    // even when the compact mesh samples a different part of the slope.
+    anchor.root = y + crest * 0.45;
     for (let j = 0; j <= 2; j++) {
-      const ring = [1, 0.82, 0.22][j];
+      const ring = [1, 0.75, 0.27][j];
       for (let i = 0; i < 7; i++) {
-        const a = (i * TAU) / 7,
-          r = ring * mix(0.82, 1.18, rocks());
-        data.add(x + Math.cos(a) * sx * r, y - 0.018 + j * 0.06 + rocks() * 0.014, z + Math.sin(a) * sz * r, stone);
+        const a = (i * TAU) / 7 + slope,
+          r = ring * mix(0.87, 1.13, rocks()),
+          px = x + Math.cos(a) * sx * r,
+          pz = z + Math.sin(a) * sz * r;
+        const lift = j === 0 ? -0.056 : crest * (j === 1 ? 0.5 : 0.88) * (0.94 + 0.36 * Math.cos(a - slope) + 0.15 * rocks());
+        const py = floorAt(px, pz, y);
+        shade.copy(stone).lerp(sand, 0.08 + 0.085 * j + 0.09 * rocks());
+        data.add(px, py + lift, pz, shade);
         if (j) data.quad(start + (j - 1) * 7 + i, start + (j - 1) * 7 + ((i + 1) % 7), start + j * 7 + i, start + j * 7 + ((i + 1) % 7));
       }
     }
-    const center = data.add(x, y + 0.112, z, stone);
+    const center = data.add(x, y + crest, z, shade);
     for (let i = 0; i < 7; i++) data.indices.push(center, start + 14 + ((i + 1) % 7), start + 14 + i);
   }
   return data.geometry();
@@ -163,61 +192,76 @@ function kelpGeometry(anchors, compact) {
   const data = meshData(),
     random = rng(3227),
     tint = new THREE.Color();
-  for (const { x, y, z, depth } of anchors) {
-    const height = Math.min(10.5, depth - mix(0.34, 0.58, random()));
+  for (const { x, root: y, z } of anchors) {
+    const depth = SEA_LEVEL - y;
+    const height = Math.min(10.5, depth - mix(0.36, 0.57, random()));
     const phase = random() * TAU,
-      heading = random() * TAU,
-      lean = mix(0.12, 0.4, random()),
-      across = [Math.cos(heading), Math.sin(heading)];
-    const stalk = [];
-    for (let i = 0; i <= 10; i++) {
-      const q = i / 10,
-        w = mix(0.028, 0.009, q),
-        curve = Math.sin(q * 1.8) * lean,
-        ax = x + across[0] * curve,
-        az = z + across[1] * curve;
-      const vertex = data.position.length / 3;
-      for (let s = 0; s < 5; s++) {
-        const a = (s * TAU) / 5;
-        data.add(ax + Math.cos(a) * w, y + q * height, az + Math.sin(a) * w, brown, q * height, phase);
+      heading = mix(-0.83, 0.7, random());
+    const spread = mix(0.18, 0.47, random()),
+      drift = mix(0.07, 0.27, random());
+    // Two unequal stipes share the holdfast. Two nine-ring triangular
+    // stems cost less than one eleven-ring pentagonal stem.
+    const stems = [];
+    for (let side = 0; side < 2; side++) {
+      const stem = [],
+        reach = side ? height * mix(0.58, 0.94, random()) : height;
+      const bend = (side ? -1 : 1) * spread * Math.sqrt(reach);
+      for (let i = 0; i <= 8; i++) {
+        const q = i / 8,
+          w = mix(0.027, 0.008, q),
+          h = q * reach;
+        const sweep = drift * h * (0.5 + 0.85 * q ** 5);
+        const across = bend * (Math.sin(q * 2.4) + 0.14 * Math.sin(q * 6.2 + phase) * q);
+        const px = x + Math.cos(heading) * sweep - Math.sin(heading) * across;
+        const pz = z + Math.sin(heading) * sweep + Math.cos(heading) * across;
+        const start = data.position.length / 3;
+        stem.push({ px, pz, h });
+        for (let j = 0; j < 3; j++) {
+          const a = (j * TAU) / 3 + phase;
+          data.add(px + Math.cos(a) * w, y + h, pz + Math.sin(a) * w, brown, h, phase);
+          const next = (j + 1) % 3;
+          if (i) data.quad(start - 3 + j, start - 3 + next, start + j, start + next);
+        }
       }
-      if (i) for (let s = 0; s < 5; s++) data.quad(stalk[i - 1] + s, stalk[i - 1] + ((s + 1) % 5), vertex + s, vertex + ((s + 1) % 5));
-      stalk.push(vertex);
+      stems.push(stem);
     }
     const blades = compact ? 13 : 21;
     for (let i = 0; i < blades; i++) {
-      const q = 0.22 + 0.77 * (i / (blades - 1)) ** 0.7;
-      const a = heading + i * 2.39996,
-        length = mix(0.37, 1.0, random()) * (0.75 + q * 0.4),
-        width = mix(0.044, 0.105, random()),
-        dx = Math.cos(a),
-        dz = Math.sin(a),
-        curve = Math.sin(q * 1.8) * lean;
-      const bx = x + across[0] * curve,
-        bz = z + across[1] * curve,
-        by = y + q * height;
+      const side = i % 2,
+        k = Math.floor(i / 2),
+        n = Math.floor((blades + 1 - side) / 2);
+      // Pin the blade to an actual ring, including its sway phase.
+      const ring = Math.round(1 + 7 * (k / (n - 1)) ** 0.84);
+      const { px, pz, h } = stems[side][ring];
+      const q = h / height;
+      const wing = (k + side) % 2 ? 1 : -1;
+      // Older blades reach across the current. The tips trail together
+      // where the taller stipe turns along the waterline.
+      const spreadAngle = mix(0.84, 2.34, random());
+      const a = heading + wing * mix(spreadAngle, 0.46, q ** 2) + 0.29 * Math.cos(phase + k);
+      const dx = Math.cos(a),
+        dz = Math.sin(a);
+      const length = mix(0.48, 1.12, random()) * (0.7 + 0.58 * q);
+      const width = mix(0.041, 0.079, random());
+      const curl = mix(-0.15, 0.18, random()),
+        rise = mix(0.16, 0.5, random());
       let previous = null;
       const steps = compact ? 5 : 9;
       for (let s = 0; s <= steps; s++) {
-        const t = s / steps,
-          w = width * (0.05 + 0.95 * Math.sin(Math.PI * t) ** 0.7) * (1 + 0.22 * Math.sin(t * 12 + i)),
-          terminal = Math.min(depth - 0.29, q * height + Math.sin(t * 2.9) * 0.27 - t * t * 0.21);
+        const t = s / steps;
+        const w = width * (0.05 + 0.95 * Math.sin(Math.PI * t) ** 0.7) * (1 + 0.18 * Math.sin(13 * t + i));
+        const offset = curl * Math.sin(t * 4.3) * t;
+        const lift = rise * t + 0.08 * Math.sin(t * 6.1 + i) * t;
+        const roll = Math.sin(t * 7 + i);
         const ring = [];
         for (const edge of [-1, 0, 1]) {
           tint
             .copy(green)
             .lerp(olive, 0.19 + q * 0.33 + (edge === 0 ? 0.31 : 0.02))
             .multiplyScalar(0.76 + 0.24 * Math.sin(phase + i * 1.16 + t * 7.4) ** 2);
-          ring.push(
-            data.add(
-              bx + dx * t * length - dz * w * edge,
-              by + terminal - q * height + Math.sin(t * 7 + i) * w * edge,
-              bz + dz * t * length + dx * w * edge,
-              tint,
-              q * height + 0.1 * t,
-              phase
-            )
-          );
+          const cross = offset + w * edge * (1 - 0.55 * roll * roll);
+          const top = Math.min(depth - 0.29, h + lift + roll * w * edge - 0.04 * q * t * t);
+          ring.push(data.add(px + dx * t * length - dz * cross, y + top, pz + dz * t * length + dx * cross, tint, h + 0.25 * t, phase));
         }
         if (previous) {
           data.quad(previous[0], previous[1], ring[0], ring[1]);

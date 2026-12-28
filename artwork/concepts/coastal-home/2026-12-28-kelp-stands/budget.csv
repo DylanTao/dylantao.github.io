@@ -1,0 +1,5 @@
+version,compact,plants,draws,plant_vertices,plant_triangles,plant_bytes,bed_vertices,bed_triangles,bed_bytes
+before,true,80,6,23120,28800,1190080,6730,12460,370880
+after,true,80,6,23040,28480,1184640,6730,12460,370880
+before,false,120,6,82200,102720,4849440,22239,42840,1235556
+after,false,120,6,82080,102240,4838400,22239,42840,1235556

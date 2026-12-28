@@ -1,7 +1,7 @@
 import test from "node:test";
 import * as THREE from "../assets/js/three.module.min.js";
 import assert from "node:assert/strict";
-import { seaCausticsGLSL, seaOpticsGLSL } from "../assets/js/home-scene/sea-optics.mjs";
+import { SEA_LEVEL, seaCausticsGLSL, seaOpticsGLSL } from "../assets/js/home-scene/sea-optics.mjs";
 import { WATER_IOR } from "../assets/js/home-scene/ocean-spectrum.mjs";
 import { createWalkField } from "../assets/js/home-scene/colliders.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
@@ -225,6 +225,54 @@ test("the sea, bed, kelp and both schools share the same ripple calculation and 
     }
   });
   reef.dispose();
+});
+
+test("kelp grows from sloping rock with fixed roots and attached blades within the original budget", () => {
+  for (const compact of [true, false]) {
+    const root = new THREE.Group();
+    const bedAt = (x, z) => ({ height: -8.6 + 0.05 * z + 0.018 * x, rock: 0.7, reach: 10 });
+    const view = createPacificUnderwater(root, { compact, bedAt, excluded: () => false });
+    view.view({ submerged: true, depth: 2, floor: -11, surface: SEA_LEVEL }, { seconds: 0.9, daylight: 1 });
+    const { kelp, draws } = view.evidence();
+    assert.equal(draws, 6);
+    const [bottom, plant] = root.children[0].children;
+    const bed = bottom.geometry.getAttribute("position");
+    const { position: p, diveMotion: m } = plant.geometry.attributes;
+    const stride = p.count / kelp;
+    assert.ok(kelp > 0 && stride <= (compact ? 289 : 685));
+    assert.ok(plant.geometry.index.count / 3 <= kelp * (compact ? 360 : 856));
+    for (let i = 0; i < p.count; i++) {
+      assert.ok(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i)));
+      assert.ok(p.getY(i) <= SEA_LEVEL - 0.28999);
+    }
+    for (let n = 0; n < kelp; n++) {
+      const rock = bed.count - (kelp - n) * 22,
+        base = n * stride;
+      for (let j = rock; j < rock + 7; j++) {
+        assert.ok(bed.getY(j) < bedAt(bed.getX(j), bed.getZ(j)).height - 0.045, "skirt is buried below the rendered slope");
+      }
+      const crown = bed.getY(rock + 21);
+      for (const stem of [base, base + 27]) {
+        assert.ok(p.getY(stem) < crown);
+        for (let j = 0; j < 3; j++) assert.equal(m.getX(stem + j), 0);
+      }
+      const xyz = (i) => new THREE.Vector3().fromBufferAttribute(p, i);
+      assert.ok(xyz(base + 24).distanceTo(xyz(base + 51)) > 0.1, "canopy tips diverge");
+      for (let b = base + 55; b < base + stride; b += compact ? 18 : 30) {
+        let attached = false;
+        for (let s = base; s < base + 54; s += 3) {
+          if (m.getX(s) !== m.getX(b) || m.getY(s) !== m.getY(b)) continue;
+          const center = xyz(s)
+            .add(xyz(s + 1))
+            .add(xyz(s + 2))
+            .multiplyScalar(1 / 3);
+          if (center.distanceTo(xyz(b)) < 1e-5) attached = true;
+        }
+        assert.ok(attached, "the blade base shares its stem ring's center and sway");
+      }
+    }
+    view.dispose();
+  }
 });
 
 test("refined and compact habitats install lazily and render only while the eye is submerged", () => {

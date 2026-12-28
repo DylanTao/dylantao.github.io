@@ -244,6 +244,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [More room for the year](../looks/2026-12-28-year-picker/README.md)                                   | The selected year has its own button. A short grid opens beside the end of the all-years line.                   |
 | Dec 28       | [Light on shallow sand](../coastal-home/2026-12-28-sand-light/README.md)                              | Two crossing ripples made a grid. Three views show how it opens up without dimming the sand.                     |
 | Dec 28       | [A blink between drawings](../looks/2026-12-28-cel-blink/README.md)                                   | In Cosmic cel, breathing and blinking land on the same drawings as the typing hands.                             |
+| Dec 28       | [From the rock to the canopy](../coastal-home/2026-12-28-kelp-stands/README.md)                       | Two unequal stems bend with the current, with fewer triangles per plant.                                         |
 
 ## What to keep from a job, where it goes, how it is named
 
