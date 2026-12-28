@@ -25,3 +25,11 @@ The separate repository archive stays out of the page, including its embedded JS
 ## Reproduction
 
 Use the Build Rhythm Playwright suite, the daily import and privacy tests, and the scoped route checks. Check an empty year, leap day, the current partial day, an interrupted change of year, a phone tap and the keyboard route from the running total to a day. The PC study folder `site-takeover-worktrees/tools/out/2026-12-28-one-contribution-count` holds the original captures, source checks and logs. Phone views are browser emulations.
+
+## A returning reader
+
+![The earlier calendar module left a returning reader with an unavailable message](cached.webp)
+
+![The same browser scenario loads one calendar and the new total](returning.webp)
+
+The first open tab still held the commit calendar in its cache. Replaying that combination of files reproduced the fallback after `3d0f64b01`. The chart and its layout now load the same version of the calendar. The original tab showed the 2026 total again on a normal reload. The replay and its request log stay in `site-takeover-worktrees/tools/out/2026-12-28-returning-calendar`.

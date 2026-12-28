@@ -1,4 +1,5 @@
-import { createContributionHistory, createCommitRange, coverageFreshness, commitDateEvidence } from "./build-rhythm-calendar.mjs";
+// Returning readers may still have the earlier commit-only module cached.
+import { createContributionHistory, createCommitRange, coverageFreshness, commitDateEvidence } from "./build-rhythm-calendar.mjs?v=profile-20261228";
 import {
   historyGeometry,
   calendarGeometry,
@@ -6,7 +7,7 @@ import {
   interpolateGeometry,
   interpolateHistoryTransform,
   projectHistory,
-} from "./build-rhythm-geometry.mjs";
+} from "./build-rhythm-geometry.mjs?v=profile-20261228";
 
 const NS = "http://www.w3.org/2000/svg";
 const number = new Intl.NumberFormat("en-US");

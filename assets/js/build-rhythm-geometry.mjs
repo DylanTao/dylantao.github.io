@@ -1,4 +1,4 @@
-import { createCalendarBlocks } from "./build-rhythm-calendar.mjs";
+import { createCalendarBlocks } from "./build-rhythm-calendar.mjs?v=profile-20261228";
 
 const DAY_MS = 86_400_000;
 const stamp = (date) => Date.parse(`${date}T00:00:00Z`);

@@ -140,7 +140,15 @@ async function panelPalette(page) {
 
 test("the only headline and chart follow the GitHub year, including zero and all years", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
+  // A returning reader can still have the original, commit-only calendar cached.
+  const modules = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/build-rhythm-calendar.mjs")) modules.push(url.search);
+  });
   await open(page);
+  expect(modules).toHaveLength(1);
+  expect(modules[0]).toMatch(/[?&]v=[^&]+/);
   await expect(page.locator("[data-rhythm-year]")).toHaveValue(String(endYear));
   await expect(page.locator("[data-rhythm-total]")).toHaveCount(1);
   await expect(page.locator("[data-rhythm-readout]")).toBeHidden();
