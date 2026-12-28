@@ -1,0 +1,15 @@
+profile,station_m,before_m,after_m,before first hit (prefix),after first hit
+top x=0,-20.0,8.39,8.5,core__golden coastal sandstone,core_arrival_C__facade low-iron glass
+top x=0,-19.5,8.32,8.5,core__golden coastal sandstone,core_arrival_C__facade low-iron glass
+top x=-3,-20.0,9.98,6.11,core_finish_pavilion_planted_roof__pavil,core_arrival_C_plants__bath maple grey bark
+top x=-3,-19.5,9.77,7.8,core_finish_pavilion_planted_roof__pavil,core_arrival_C_plants__bath maple tea-green leaf
+top x=-3,-19.0,9.59,8.82,core_finish_pavilion_planted_roof__pavil,core_arrival_C_plants__bath maple tea-green leaf
+top x=-3,-18.5,9.43,7.41,core_finish_pavilion_planted_roof__pavil,core_arrival_C_plants__bath maple tea-green leaf
+top x=-3,-18.0,9.33,2.6,core_finish_pavilion_planted_roof__pavil,core_arrival_C_plants__coastal wood fern
+top x=-3,-17.5,9.17,7.68,core_finish_pavilion_roof__warm board-fo,core_arrival_hall__golden coastal sandstone
+top x=-3,-17.0,8.38,7.68,core__golden coastal sandstone,core_arrival_hall__golden coastal sandstone
+top x=-3,-16.5,8.38,7.68,core__golden coastal sandstone,core_arrival_hall__golden coastal sandstone
+face z=9,-3.0,-17.3,,core_finish_pavilion_roof__warm board-fo,
+face z=9,-2.5,-17.3,-30.58,core_finish_pavilion_roof__warm board-fo,core_entry_landscape_bark
+face z=9,-2.0,-17.3,-31.41,core_finish_pavilion_roof__warm board-fo,core_entry_landscape_sandstone
+face z=9,-1.5,-20.71,-31.63,core_finish_pavilion_rock_shoulder_east_,core_garden_threshold_oak_portal

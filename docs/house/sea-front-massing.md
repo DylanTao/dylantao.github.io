@@ -140,7 +140,7 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 
 ## Before building
 
-- The stair hall another worker is installing today changes the house file. Re-measure before building: the numbers above are from this worktree's copy.
+- **Measured again after the stair hall, December 28.** [The survey and the opening seen from inside](../../artwork/concepts/coastal-home/2026-12-28-front-measures/README.md) confirm the terrace edge and locate the low end of the gym shelf at 2.57 m. The stratum study now omits the curved header that belongs to the old window. This adds 576 triangles to the 21,564 removed in the original study. The December 7 sheets and estimates above remain as drawn.
 - The gym shelf at 3.3 to 3.7 governs any level line across the front. The stratum removes it; the lantern and the wing are fitted under it.
 - Do not let level rock read as concrete: every long cut face needs its bed lines, small jogs and worn edges. The beds in these massings are random but deterministic; a builder should place them by eye from the sea view.
 - The supper gallery loses its walnut pergola and rails in every option. It still needs a rail; it should be thin bronze, and the terrace's frameless glass edge should continue round it.

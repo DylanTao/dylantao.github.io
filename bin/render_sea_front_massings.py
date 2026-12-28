@@ -81,7 +81,7 @@ SECTION_RAYS = [
 
 def profile(sun):
     """The sun's direction projected on a section cut perpendicular to the cliff: (seaward, up), normalised."""
-    north, up, east = sun
+    _north, up, east = sun
     west = -east
     n = math.hypot(west, up)
     return west / n, up / n
@@ -488,6 +488,10 @@ else:
 
     OPTION_PARTS = {"present": [], "stratum": stratum() + south_canopy("cedar", z0=7.3), "lantern": lantern() + south_canopy(), "wing": wing() + south_canopy()}
     OPTION_HIDE = {"present": [], "stratum": list(COMMON_HIDE), "lantern": list(COMMON_HIDE), "wing": list(COMMON_HIDE)}
+
+    # The curved infill closes the existing gym frame against the low shelf.
+    # Only the stratum removes that shelf and raises the glass to the brow.
+    OPTION_HIDE["stratum"].extend(named("core_gym_front_header"))
 
     # The stratum cuts the north shelf (terrain faces over the lawn and the gym threshold, z 2.4 to 9.2) in a copy
     # of the terrain mesh; the original mesh is only hidden while the stratum is drawn.
