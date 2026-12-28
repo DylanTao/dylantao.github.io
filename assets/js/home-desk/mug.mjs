@@ -31,7 +31,7 @@ import {
   surfaceDistance,
   wallRadius,
 } from "./mug-physics.mjs?v=slosh-20261227";
-import { FILM, createSpill } from "./spill.mjs?v=flight-20261227";
+import { FILM, createSpill } from "./spill.mjs?v=contact-20261227";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));

@@ -227,7 +227,8 @@ export function createSpill({
     // no edge of the pool lines up with the grid.
     warpX = valueNoise(nx, nz, 16, random, pending),
     warpZ = valueNoise(nx, nz, 16, random, pending);
-  let sampled = false;
+  let sampled = false,
+    primed = 0;
   function prepare(drop, gravity) {
     // One field per frame, coarse octave before fine.
     if (pending.length) {
@@ -236,7 +237,17 @@ export function createSpill({
     }
     // No simulation state is advanced here. At most once per layout, predict
     // the first drop's footprint. The solver extends or ignores it on impact.
-    if (!drop || sampled || box.i1 >= 0 || !(gravity > 0)) return;
+    if (!drop || box.i1 >= 0 || !(gravity > 0)) return;
+    if (sampled) {
+      // Give the browser one cold function per spare frame of the fall.
+      // Zero time and zero volume leave the field, clock and seed alone.
+      // A short fall skips this work entirely. Nothing queues at contact.
+      if (primed === 0) flow(0);
+      else if (primed === 1) settle(0);
+      else if (primed === 2) land(0, 0, 0);
+      if (primed < 3) primed++;
+      return;
+    }
     sampled = true;
     const t = (drop.vy + Math.sqrt(drop.vy ** 2 + 2 * gravity * Math.max(drop.y - 1.5, 0))) / gravity;
     const [i, j] = cellOf(drop.x + drop.vx * t, drop.z + drop.vz * t);
@@ -588,6 +599,7 @@ export function createSpill({
   }
 
   function flow(dt) {
+    if (dt === 0) return 0;
     creepClock += dt;
     const seep = (seeping = (FILM.creep / viscosity) * Math.max(0, 1 - creepClock / FILM.creepTime) ** 2),
       // Only the rim of a pool that stands well up seeps.

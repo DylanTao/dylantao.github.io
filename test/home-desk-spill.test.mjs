@@ -363,7 +363,9 @@ test("stationary contact keeps a resting film asleep until Duh moves", () => {
 test("airborne preparation preserves the seeded desk through early contact and a change of paper", () => {
   const desk = { left: -86, right: 72, back: -45, front: 62, cell: 2.8, seed: 453 };
   const drop = { x: 5, y: 70, z: -21, vx: -10, vy: -24, vz: 190 };
-  const films = Array.from({ length: 9 }, (_, steps) => {
+  // Cover every partial preparation, a fully primed solver and spare
+  // airborne frames after all three cold functions have run.
+  const films = Array.from({ length: 15 }, (_, steps) => {
     const film = createSpill(desk);
     // The original seed placed two outlets here. A reserved octave must
     // advance the stream exactly as far as drawing its entire lattice.

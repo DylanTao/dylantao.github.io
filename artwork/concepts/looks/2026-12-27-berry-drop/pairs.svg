@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="936" height="496" viewBox="0 0 936 496" role="img" aria-labelledby="title desc">
+<title id="title">When the strawberry tea reaches the desk</title>
+<desc id="desc">In eight desktop comparisons, the median CPU callback time for the first wet frame fell from 2.95 ms to 2.50 ms. The goal is two milliseconds.</desc>
+<rect width="936" height="496" fill="#fcfaf4"/>
+<g font-family="Arial, sans-serif">
+<text x="46" y="46" text-anchor="start" font-size="28" font-weight="700" fill="#15353b">Strawberry boba</text>
+<text x="46" y="76" text-anchor="start" font-size="17" font-weight="400" fill="#4b6568">CPU time on first contact  /  milliseconds</text>
+<circle cx="575" cy="47" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<text x="594" y="53" text-anchor="start" font-size="17" font-weight="400" fill="#15353b">Before</text>
+<rect x="694" y="41" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="719" y="53" text-anchor="start" font-size="17" font-weight="400" fill="#15353b">Prepared in flight</text>
+<path d="M45 101 L890 101" stroke="#c0cfcc" stroke-width="1"/>
+<text x="46" y="135" text-anchor="start" font-size="16" font-weight="700" fill="#4b6568">Pair</text>
+<path d="M165 149 L165 432" stroke="#658786" stroke-width="2"/>
+<text x="165" y="135" text-anchor="middle" font-size="16" font-weight="700" fill="#4b6568">2 ms goal</text>
+<path d="M280 149 L280 432" stroke="#dce2df" stroke-width="1"/>
+<text x="280" y="135" text-anchor="middle" font-size="16" font-weight="400" fill="#4b6568">2.25</text>
+<path d="M396 149 L396 432" stroke="#dce2df" stroke-width="1"/>
+<text x="396" y="135" text-anchor="middle" font-size="16" font-weight="400" fill="#4b6568">2.5</text>
+<path d="M512 149 L512 432" stroke="#dce2df" stroke-width="1"/>
+<text x="512" y="135" text-anchor="middle" font-size="16" font-weight="400" fill="#4b6568">2.75</text>
+<path d="M627 149 L627 432" stroke="#dce2df" stroke-width="1"/>
+<text x="627" y="135" text-anchor="middle" font-size="16" font-weight="400" fill="#4b6568">3</text>
+<path d="M742 149 L742 432" stroke="#dce2df" stroke-width="1"/>
+<text x="742" y="135" text-anchor="middle" font-size="16" font-weight="400" fill="#4b6568">3.25</text>
+<path d="M858 149 L858 432" stroke="#dce2df" stroke-width="1"/>
+<text x="858" y="135" text-anchor="middle" font-size="16" font-weight="400" fill="#4b6568">3.5</text>
+<text x="47" y="172" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">01</text>
+<path d="M350 166 L673 166" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="673" cy="166" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="344" y="160" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="335" y="172" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.4</text>
+<text x="688" y="172" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">3.1</text>
+<text x="47" y="208" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">02</text>
+<path d="M396 202 L581 202" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="581" cy="202" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="390" y="196" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="381" y="208" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.5</text>
+<text x="596" y="208" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">2.9</text>
+<text x="47" y="244" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">03</text>
+<path d="M488 238 L812 238" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="812" cy="238" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="482" y="232" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="473" y="244" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.7</text>
+<text x="827" y="244" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">3.4</text>
+<text x="47" y="280" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">04</text>
+<path d="M304 274 L488 274" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="488" cy="274" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="298" y="268" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="289" y="280" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.3</text>
+<text x="503" y="280" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">2.7</text>
+<text x="47" y="316" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">05</text>
+<path d="M304 310 L581 310" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="581" cy="310" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="298" y="304" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="289" y="316" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.3</text>
+<text x="596" y="316" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">2.9</text>
+<text x="47" y="352" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">06</text>
+<path d="M396 346 L535 346" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="535" cy="346" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="390" y="340" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="381" y="352" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.5</text>
+<text x="550" y="352" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">2.8</text>
+<text x="47" y="388" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">07</text>
+<path d="M396 382 L627 382" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="627" cy="382" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="390" y="376" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="381" y="388" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.5</text>
+<text x="642" y="388" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">3.0</text>
+<text x="47" y="424" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">08</text>
+<path d="M442 418 L627 418" stroke="#a9bdba" stroke-width="3"/>
+<circle cx="627" cy="418" r="6" fill="#fcfaf4" stroke="#62838a" stroke-width="3"/>
+<rect x="436" y="412" width="12" height="12" rx="1" fill="#ab4023"/>
+<text x="427" y="424" text-anchor="end" font-size="16" font-weight="700" fill="#ab4023">2.6</text>
+<text x="642" y="424" text-anchor="start" font-size="16" font-weight="400" fill="#4b6568">3.0</text>
+<path d="M45 448 L890 448" stroke="#c0cfcc" stroke-width="1"/>
+<text x="46" y="478" text-anchor="start" font-size="15" font-weight="400" fill="#4b6568">1440 px   /   Chromium   /   RTX 3080 Ti</text>
+<text x="890" y="478" text-anchor="end" font-size="17" font-weight="700" fill="#15353b">Median    2.95 → 2.50 ms</text>
+</g></svg>
