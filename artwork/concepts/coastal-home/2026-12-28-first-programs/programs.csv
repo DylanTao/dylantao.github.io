@@ -1,0 +1,7 @@
+look,run,queued_early,links,used_at_capture,longest_gap_ms,ready_ms
+realistic,1,False,160,77,694,18235
+realistic,1,True,160,77,760,18374
+cosmic,1,False,168,84,1021,20796
+cosmic,1,True,168,84,1036,20174
+realistic,2,False,160,77,1082,19371
+realistic,2,True,160,77,734,19007

@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                               | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Let the music continue when interaction sounds go quiet. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                 | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Compared moving the first shaders into the download phase. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [While the house downloads](../artwork/concepts/coastal-home/2026-12-28-first-programs/README.md) tried starting the haze and drawing programs before the house arrived. The pictures matched. The longest pause grew in two of three pairs, so the existing order stays.
 
 **December 28, PC.** [Two waits on the first drawing](../artwork/concepts/coastal-home/2026-12-28-first-draw/README.md) came from the meter and display versions of the same shader. Queuing both cut the longest pause from 4.08 to 1.22 seconds in Brushwork and from 3.23 to 0.93 in Cosmic cel in two cold pairs. The first visit still takes about 20 seconds. The progress bar now finishes with the first frame.
 
