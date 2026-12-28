@@ -228,6 +228,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Will they touch?](2026-12-27-contact-prediction/README.md)                                           | What changes between Physion and Physion++ when the same question depends on how heavy an object is?             |
 | Dec 28       | [Wire and cloth](../looks/2026-12-28-screen-figure/README.md)                                         | One ink for a whole figure at a distance. At his desk you can see his hands on the keys.                         |
 | Dec 28       | [Look down the stair](../coastal-home/2026-12-28-gate-aim/README.md)                                  | Aim at the floor of the lower doorway. The beam stays where it is.                                               |
+| Dec 28       | [The view from below](../looks/2026-12-28-mirror-floor/README.md)                                     | The sea can see the undersides of four floors. What do those floors hide?                                        |
 
 ## What to keep from a job, where it goes, how it is named
 

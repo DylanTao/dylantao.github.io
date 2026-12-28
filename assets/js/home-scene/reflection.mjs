@@ -201,6 +201,8 @@ export function createSeaReflection(renderer, scene, ocean, material) {
         capturedLayers = camera.layers.mask;
       }
       mirror.copy(camera);
+      // Camera.copy replaces userData. Only this pass sees the clipped undersides.
+      mirror.userData.seaClipHeight = SEA_LEVEL;
       mirror.position.y = 2 * SEA_LEVEL - camera.position.y;
       direction.y *= -1;
       mirror.up.set(0, -1, 0);

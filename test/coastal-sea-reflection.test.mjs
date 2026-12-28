@@ -172,6 +172,8 @@ test("the existing mirror draw binds actual oblique depth and reconstructs its w
   f.material.onBeforeCompile(shader);
   f.renderer.render = (scene, mirror) => {
     const target = f.renderer.getRenderTarget();
+    assert.equal(mirror.userData.seaClipHeight, SEA_LEVEL);
+    assert.equal(f.camera.userData.seaClipHeight, undefined);
     assert.deepEqual([target.width, target.height], [620, 350]);
     assert.deepEqual(shader.uniforms.coastalMirrorTexel.value.toArray(), [1 / 620, 1 / 350]);
     assert.equal(target.depthTexture, shader.uniforms.coastalReflectionDepth.value);

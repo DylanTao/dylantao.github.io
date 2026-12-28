@@ -7,6 +7,9 @@ import * as THREE from "../three.module.min.js";
 const MARGIN = 0.08;
 const walls = new Set(["core_arrival_hall__golden_coastal_sandstone", "core_arrival_C__La_Jolla_bluff_sandstone"]);
 const extraWalls = new Set(["core_retreat_liftaway_roof_1", "core_arrival_B_east_wall", "core_arrival_wall__golden_coastal_sandstone"]);
+// From the reflected eye the undersides of these stone floors hide parts of
+// the house. Use only the faces in the mirror's own opaque list.
+const slabs = new Set(["core_reno_slab_ground", "core_gym_floor", "core_estate_pool__warm_cut_stone002", "core_retreat_library__warm_cut_stone_1"]);
 function inside(plane, lo, hi) {
   const { x, y, z } = plane.normal;
   return x * (x < 0 ? lo.x : hi.x) + y * (y < 0 ? lo.y : hi.y) + z * (z < 0 ? lo.z : hi.z) + plane.constant < -MARGIN;
@@ -82,7 +85,8 @@ export function createEntranceCull(renderer, scene) {
   const eligible = new WeakSet();
   const stones = new WeakSet(),
     extra = new WeakSet();
-  const faces = new WeakMap();
+  const faces = new WeakMap(),
+    floors = new WeakSet();
   const box = new THREE.Box3(),
     eye = new THREE.Vector3(),
     forward = new THREE.Vector3();
@@ -100,6 +104,7 @@ export function createEntranceCull(renderer, scene) {
       const d = node.userData;
       if (d.dynamic || d.activityProp || d.bedding || d.walkPresence || d.facadeDoor || d.estateDoor || d.libraryLadder || d.cliffLiftPart) return;
     }
+    if (slabs.has(mesh.name)) floors.add(mesh);
     if (walls.has(mesh.name)) stones.add(mesh);
     else if (extraWalls.has(mesh.name)) extra.add(mesh);
     else eligible.add(mesh);
@@ -134,7 +139,7 @@ export function createEntranceCull(renderer, scene) {
     return panels;
   }
 
-  function addFaces({ object, geometry: g, material: m, group }, near) {
+  function addFaces({ object, geometry: g, material: m, group }, near, water) {
     if (
       group ||
       !plain(object, m) ||
@@ -149,6 +154,8 @@ export function createEntranceCull(renderer, scene) {
     // or cutting out a doorway cannot leave an invisible wall behind.
     const start = eye.dot(forward) + near + MARGIN;
     for (const { a, b, c, d } of wallPanels(object, g)) {
+      // Oblique clipping cuts at the water, not the original near plane.
+      if (water != null && Math.min(a.y, b.y, c.y, d?.y ?? Infinity) <= water + MARGIN) continue;
       if (a.dot(forward) < start || c.dot(forward) < start) continue;
       // A paired face still needs to clear both depth planes, even when
       // Draco rounding put a small fold down the shared diagonal.
@@ -196,32 +203,42 @@ export function createEntranceCull(renderer, scene) {
     return false;
   }
 
-  function compact(camera) {
+  function compact(camera, water) {
     const opaque = renderer.renderLists?.get(scene, 0)?.opaque;
     if (!Array.isArray(opaque) || scene.overrideMaterial || renderer.clippingPlanes?.length) return;
     count = 0;
     eye.setFromMatrixPosition(camera.matrixWorld);
     forward.setFromMatrixColumn(camera.matrixWorld, 2).negate();
-    for (const item of opaque) if (stones.has(item.object) || (stats.extended && extra.has(item.object))) addFaces(item, camera.near);
-    stats.faces = count;
-    stats.examined = opaque.length;
-    stats.hidden = 0;
-    stats.frames++;
+    const reflected = water != null;
+    for (const item of opaque) {
+      const panel = reflected ? floors.has(item.object) : stones.has(item.object) || (stats.extended && extra.has(item.object));
+      if (panel) addFaces(item, camera.near, water);
+    }
+    if (!reflected) {
+      stats.faces = count;
+      stats.examined = opaque.length;
+      stats.hidden = 0;
+      stats.frames++;
+    }
     if (!count) return;
     let write = 0;
-    for (let i = 0; i < opaque.length; i++) if (!hidden(opaque[i])) opaque[write++] = opaque[i];
-    stats.hidden = opaque.length - write;
+    for (let i = 0; i < opaque.length; i++) if ((reflected && floors.has(opaque[i].object)) || !hidden(opaque[i])) opaque[write++] = opaque[i];
+    if (!reflected) stats.hidden = opaque.length - write;
     opaque.length = write;
   }
 
   // Three r164 builds its render list, draws shadows, then consumes the
-  // same opaque list for transmission and colour. Only compact that list:
-  // mirrors, contact cameras, shadow casters and picking keep every mesh.
+  // same opaque list for transmission and colour. Only compact that list.
+  // The sea mirror supplies its own eye and clipping height. Other
+  // auxiliary cameras, shadow casters and picking keep every mesh.
   const shadows = renderer.shadowMap,
     previous = shadows.render;
   function render(lights, world, camera) {
     const result = previous.call(this, lights, world, camera);
-    if (view && view === camera && world === scene) compact(camera);
+    if (world === scene) {
+      if (view && view === camera) compact(camera);
+      else if (Number.isFinite(camera?.userData?.seaClipHeight)) compact(camera, camera.userData.seaClipHeight);
+    }
     return result;
   }
   shadows.render = render;

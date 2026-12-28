@@ -210,3 +210,32 @@ test("a triangle crossing the near plane and a reversed or unindexed wall keep t
   wall.geometry.setIndex(null);
   assert.equal(draw(pair).length, 2);
 });
+
+test("only the sea camera can hide a whole box behind the submitted underside of a floor", () => {
+  const { wall: slab, cube, draw, prior, cull, camera } = prepare("core_reno_slab_ground");
+  const mirror = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  mirror.position.set(0, 0, 35);
+  mirror.rotation.x = Math.PI / 2;
+  mirror.updateMatrixWorld();
+  slab.geometry.setAttribute("position", new THREE.Float32BufferAttribute([-3, 8, 32, 3, 8, 32, 0, 8, 38], 3));
+  const behind = cube(0, 10, 35),
+    near = cube(0, 6, 35),
+    edge = cube(1.9, 10, 35, 0.4);
+  const all = [slab, behind, near, edge];
+  assert.deepEqual(draw(all, camera), all);
+  const entry = cull.evidence();
+  assert.deepEqual(draw(all, mirror), all, "no guess from camera position alone");
+  mirror.userData.seaClipHeight = 2;
+  assert.deepEqual(draw(all, mirror), [slab, near, edge]);
+  assert.deepEqual(prior.at(-1), all, "all shadows survive");
+  assert.deepEqual(cull.evidence(), entry, "an auxiliary pass leaves entrance statistics alone");
+  assert.deepEqual(draw([behind], mirror), [behind], "only faces in this pass can block a mesh");
+  mirror.userData.seaClipHeight = 7.96;
+  assert.deepEqual(draw(all, mirror), all, "a floor at the waterline may be clipped");
+  mirror.userData.seaClipHeight = 2;
+  slab.geometry.setDrawRange(0, 0);
+  assert.deepEqual(draw(all, mirror), all, "an empty draw does not cast a silhouette");
+  slab.geometry.setDrawRange(0, 3);
+  assert.deepEqual(draw(all, mirror), [slab, near, edge]);
+  assert.deepEqual(draw(all, camera), all, "the original view is intact");
+});
