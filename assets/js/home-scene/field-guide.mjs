@@ -89,7 +89,9 @@ export function createFieldGuideDrawing(uniforms) {
           vec3 pigment = mix(ground,localDust,.76);
           pigment = mix(pigment,mix(vec3(.27,.335,.19),vec3(.55,.61,.31),grey),green*.70);
           // A single wash follows the cast shadow; lamps keep their coloured core.
-          float cut = smoothstep(.38,.56,key);
+          // Eight samples describe the sunlit fraction. Keep a leaf edge from
+          // flipping almost the entire wash when just one sample changes.
+          float cut = smoothstep(.17,.77,key);
           float room = exposed > .5 ? cut : smoothstep(.065,.17,light);
           float shade = .24 + mix(.15,.30,sun) * (1.-room);
           colour = mix(pigment, pigment*vec3(.64,.72,.72),shade);

@@ -1,8 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SHADOW_MARGIN, SHADOW_STEPS, shadowDrift, steppedShadowExtent } from "../assets/js/home-scene/shadow-fit.mjs";
+import { coastShadowFit, SHADOW_MARGIN, SHADOW_STEPS, shadowDrift, steppedShadowExtent } from "../assets/js/home-scene/shadow-fit.mjs";
 
 const wantedAt = (radius) => Math.min(120, Math.max(12, Math.round(radius * 0.75)));
+
+test("a close pan can pause and resume on the same texels without spending its margin", () => {
+  let size = 39;
+  for (const resting of [false, true, false, true, false]) {
+    const { extent, drift } = coastShadowFit(6, size, false, resting);
+    assert.equal(extent, 12);
+    assert.equal(drift, resting ? 0 : 1);
+    size = extent;
+  }
+  for (let radius = 1; radius <= 160; radius += 0.05) {
+    const { extent, drift } = coastShadowFit(radius, size, false, false);
+    const needed = radius < 16 ? radius * 0.75 : wantedAt(radius);
+    assert.ok(extent - drift >= needed - 1e-8);
+    assert.equal(coastShadowFit(radius, extent, false, true).extent, wantedAt(radius));
+    assert.deepEqual(coastShadowFit(radius, extent, true, false), { extent: 12, drift: 1 });
+    size = extent;
+  }
+});
 
 test("the authored coast views land on their steps", () => {
   assert.equal(steppedShadowExtent(wantedAt(48), 39, true), 39, "the authored 48 m view");

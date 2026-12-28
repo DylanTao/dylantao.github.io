@@ -17,7 +17,7 @@ import { createResolutionGovernor, detailFor } from "./resolution.mjs";
 import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY_TIERS, requestedTier, targetMemory } from "./quality.mjs";
 import { createShadowCache } from "./shadow-cache.mjs";
 import { installUniformCache } from "./uniform-cache.mjs?v=light-20261225";
-import { shadowDrift, steppedShadowExtent } from "./shadow-fit.mjs";
+import { coastShadowFit } from "./shadow-fit.mjs?v=terrace-20261228";
 import { createEntranceCull } from "./entrance-cull.mjs";
 import { sortOpaqueByProgram } from "./draw-order.mjs";
 import {
@@ -465,8 +465,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const outside = currentRoom === "outside";
     const walking = Boolean(walkMode?.active);
     const resting = performance.now() - lastCameraMove > 600;
-    const wanted = clamp(Math.round(radius * 0.75), 12, 120);
-    const extent = outside ? (walking ? 12 : resting ? wanted : steppedShadowExtent(wanted, shadowExtent, force)) : config?.retreat ? 16 : 10;
+    const coast = outside && coastShadowFit(radius, shadowExtent, walking, resting, force);
+    const extent = outside ? coast.extent : config?.retreat ? 16 : 10;
     // A fixed complete-house square retains the static-shadow cache while walking indoors.
     // The coast follows the actual walker's eye instead of an unseen orbit's old target.
     const focus = outside
@@ -474,8 +474,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       : shadowCentre.fromArray(config?.retreat ? config.views.overview.target : [0, 0, 0]);
     let centre = focus;
     if (outside) {
-      if (force || resting || !shadowHeldValid || extent !== shadowExtent || shadowHeld.distanceTo(focus) > shadowDrift(extent, walking, wanted))
-        shadowHeld.copy(focus);
+      if (force || resting || !shadowHeldValid || extent !== shadowExtent || shadowHeld.distanceTo(focus) > coast.drift) shadowHeld.copy(focus);
       shadowHeldValid = true;
       centre = shadowHeld;
     } else shadowHeldValid = false;

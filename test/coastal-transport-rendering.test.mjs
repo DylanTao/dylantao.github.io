@@ -65,7 +65,7 @@ async function fixturePage() {
   return { page, errors };
 }
 
-test("Field notes fades an unresolved horizontal bevel but retains silhouettes and material joins", { skip: !baseURL, timeout: 45000 }, async () => {
+test("Field notes softens fine bevels and shadows but keeps silhouettes and seams", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {
     const samples = await page.evaluate(async (origin) => {
@@ -114,6 +114,13 @@ test("Field notes fades an unresolved horizontal bevel but retains silhouettes a
         edge: sample(12, "edge"),
         seam: sample(12, "seam"),
       };
+      // The structure pass packs eight sun samples into the five low bits.
+      // Hold stone, grain and camera fixed as a leaf shadow crosses the pixel.
+      result.coverage = Array.from({ length: 9 }, (_, taps) => {
+        stone.image.data[3] = 32 + Math.round((taps * 31) / 8);
+        stone.needsUpdate = true;
+        return sample(4);
+      });
       drawing.dispose();
       for (const item of [structure, stone, target, renderer]) item.dispose();
       return result;
@@ -123,6 +130,13 @@ test("Field notes fades an unresolved horizontal bevel but retains silhouettes a
     const trace = samples.far - samples.farFold;
     assert.ok(trace > 0 && trace < 0.4 * (samples.near - samples.nearFold), JSON.stringify(samples));
     assert.ok(samples.far - samples.seam > 20 && samples.edge < samples.seam, JSON.stringify(samples));
+    const { coverage } = samples;
+    const contrast = coverage.at(-1) - coverage[0];
+    assert.ok(contrast >= 16, JSON.stringify(samples));
+    for (let i = 1; i < coverage.length; i++) {
+      const step = coverage[i] - coverage[i - 1];
+      assert.ok(step >= 0 && step < 0.5 * contrast, JSON.stringify(samples));
+    }
   } finally {
     await page.close();
   }

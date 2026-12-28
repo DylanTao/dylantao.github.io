@@ -24,3 +24,15 @@ export function steppedShadowExtent(wanted, current, force = false) {
 // 120 m cap, nothing: it follows the focus as before). Around a walker, whose square stays at the
 // 12 m close-up size, a metre.
 export const shadowDrift = (extent, walking, wanted = extent / SHADOW_MARGIN) => (walking ? 1 : Math.max(0, extent - wanted));
+
+export function coastShadowFit(radius, current, walking, resting, force = false) {
+  if (walking) return { extent: 12, drift: 1 };
+  const reach = radius * 0.75;
+  const still = Math.max(12, Math.min(120, Math.round(reach)));
+  if (resting) return { extent: still, drift: 0 };
+  // Near the terrace the 12 m minimum already covers the motion margin.
+  // Adding the margin to the minimum instead made every pause switch 16 → 12 → 16.
+  const extent = steppedShadowExtent(reach < 12 ? reach : still, current, force);
+  const covered = extent === 12 ? Math.max(11, reach) : still;
+  return { extent, drift: shadowDrift(extent, false, covered) };
+}
