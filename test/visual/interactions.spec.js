@@ -254,62 +254,31 @@ function visualRoute(path) {
   return new URL(path, normalizedBase).toString();
 }
 
-const personalDailyActivityFixture = (() => {
-  const points = [];
-  const start = Date.UTC(2017, 7, 31);
-  const end = Date.UTC(2026, 6, 31);
-  for (let stamp = start, index = 0; stamp <= end; stamp += 86_400_000, index += 1) {
-    const active = index % 9 === 0 || index % 17 === 0;
-    const authored = active ? (index % 13) + 1 : 0;
-    points.push({
-      date: new Date(stamp).toISOString().slice(0, 10),
-      personal: {
-        commits: active ? authored + (index % 3) : 0,
-        authored_commits: authored,
-        additions: active ? (index % 31) * 140 + 20 : 0,
-        deletions: active ? (index % 23) * 90 + 10 : 0,
-      },
-    });
+const contributionFixture = (() => {
+  const daily = [],
+    yearly = [];
+  for (let year = 2017; year <= 2026; year++) {
+    const start = Date.UTC(year, 0, 1),
+      end = year === 2026 ? Date.UTC(2026, 6, 31) : Date.UTC(year, 11, 31);
+    let contributions = 0;
+    for (let ms = start; ms <= end; ms += 86400000) {
+      const value = ms === end ? 7 : daily.length % 4;
+      daily.push(value);
+      contributions += value;
+    }
+    yearly.push({ year, contributions });
   }
-  Object.assign(points.at(-1).personal, {
-    commits: 7,
-    authored_commits: 5,
-    additions: 321,
-    deletions: 45,
-  });
-  return {
-    schema: 5,
-    updated_on: "2026-07-31",
-    date_basis: "source_reported_calendar",
-    scope: "code_activity",
-    sources: [
-      {
-        id: "personal",
-        label: "Personal",
-        basis: "github_contribution_parity",
-        date_basis: "github_profile_author_date",
-        completion_timezone: "America/Los_Angeles",
-        starts_on: points[0].date,
-        complete_through: points.at(-1).date,
-      },
-    ],
-    coverage: {
-      starts_on: points[0].date,
-      complete_through: points.at(-1).date,
-      status: "complete",
-    },
-    points,
-  };
+  return { starts_on: "2017-01-01", through: "2026-07-31", daily, yearly };
 })();
 
-async function gotoPersonalBuildRhythm(page, { activity = personalDailyActivityFixture, waitUntil = "networkidle" } = {}) {
+async function gotoBuildRhythm(page, { activity = contributionFixture, waitUntil = "networkidle" } = {}) {
   const routeUrl = visualRoute("github-activity/");
   const response = await page.request.get(routeUrl);
   expect(response.ok()).toBe(true);
   const original = await response.text();
-  const dataPattern = /<script id="code-activity-data" type="application\/json">[\s\S]*?<\/script>/;
+  const dataPattern = /<script id="github-calendar-data" type="application\/json">[\s\S]*?<\/script>/;
   expect(original).toMatch(dataPattern);
-  const body = original.replace(dataPattern, `<script id="code-activity-data" type="application/json">${JSON.stringify(activity)}</script>`);
+  const body = original.replace(dataPattern, `<script id="github-calendar-data" type="application/json">${JSON.stringify(activity)}</script>`);
 
   await page.route(routeUrl, (route) =>
     route.fulfill({
@@ -324,7 +293,7 @@ async function gotoPersonalBuildRhythm(page, { activity = personalDailyActivityF
 test("code history fails closed with one compact rebuilding state", async ({ page }) => {
   const runtimeErrors = collectRuntimeErrors(page);
   await preparePage(page, "light");
-  await gotoPersonalBuildRhythm(page, { activity: {} });
+  await gotoBuildRhythm(page, { activity: {} });
 
   await expect(page.locator("[data-github-activity]")).toHaveAttribute("data-state", "unavailable", { timeout: 30_000 });
   await expect(page.locator("[data-personal-code-unavailable]")).toHaveText("Code history is being rebuilt.");
@@ -335,11 +304,11 @@ test("code history fails closed with one compact rebuilding state", async ({ pag
   expect(runtimeErrors).toEqual([]);
 });
 
-test("daily personal code activity remains exactly inspectable", async ({ page }, testInfo) => {
+test("daily GitHub contributions remain exactly inspectable", async ({ page }, testInfo) => {
   testInfo.setTimeout(300_000);
   const runtimeErrors = collectRuntimeErrors(page);
   await preparePage(page, "light");
-  await gotoPersonalBuildRhythm(page);
+  await gotoBuildRhythm(page);
   await stabilizeVisuals(page);
 
   const activity = page.locator("[data-github-activity]");
@@ -349,37 +318,38 @@ test("daily personal code activity remains exactly inspectable", async ({ page }
     for (const selector of ["[data-rhythm-chart]", "[data-rhythm-detail-chart]"])
       await expect(page.locator(selector)).toHaveAttribute("data-transitioning", "false");
   };
-  const points = personalDailyActivityFixture.points;
-  const total = points.reduce((value, point) => value + point.personal.commits, 0);
   await expect(activity).toHaveAttribute("data-state", "ready");
   await settled();
-  await expect(page.locator(".github-activity-eyebrow")).toHaveText("BUILDING, DAY BY DAY");
-  await expect(page.locator("#code-activity-data")).toHaveCount(1);
-  await expect(page.locator("#personal-code-activity-data, #github-activity-data")).toHaveCount(0);
+  await expect(page.locator("#github-calendar-data")).toHaveCount(1);
+  await expect(page.locator("#code-activity-data, #github-annual-data, [data-rhythm-annual]")).toHaveCount(0);
+  const total = contributionFixture.yearly.at(-1).contributions;
   await expect(page.locator("[data-rhythm-total]")).toHaveText(total.toLocaleString("en-US"));
-  await expect(page.locator("[data-rhythm-range-start]")).toHaveValue("2017");
-  await expect(page.locator("[data-rhythm-range-end]")).toHaveValue("2026");
-  await expect(page.locator("[data-rhythm-inspector]")).toHaveCount(2);
+  await expect(page.locator("[data-rhythm-year]")).toHaveValue("2026");
+  await expect(page.locator("[data-rhythm-inspector]:visible")).toHaveCount(1);
+  await expect(page.locator("[data-rhythm-readout]")).toBeHidden();
+  await page.locator("[data-rhythm-year]").selectOption("all");
+  await settled();
+  await expect(page.locator("[data-rhythm-total]")).toHaveText(contributionFixture.daily.reduce((a, b) => a + b, 0).toLocaleString("en-US"));
   await expect(activity).not.toContainText(/Autodesk|employer|work account|code activity bridge|Combined lifetime code activity/i);
 
   await history.focus();
   await history.press("End");
-  await expect(history).toHaveAttribute("aria-valuetext", /Jul 31, 2026.*7 on this date/);
+  await expect(history).toHaveAttribute("aria-valuetext", /Jul 31, 2026.*contributions so far/);
   await history.press("ArrowLeft");
   await expect(page.locator("[data-rhythm-history-readout]")).toContainText("Jul 30, 2026");
   await history.press("Home");
-  await expect(history).toHaveAttribute("aria-valuetext", /^Aug 31, 2017/);
+  await expect(history).toHaveAttribute("aria-valuetext", /^Jan 1, 2017/);
   await history.press("Enter");
   await settled();
   await expect(page.locator("[data-rhythm-year]")).toHaveValue("2017");
   await expect(detail).toBeFocused();
-  await expect(detail).toHaveAttribute("aria-valuetext", /^Aug 31, 2017/);
+  await expect(detail).toHaveAttribute("aria-valuetext", /^Jan 1, 2017/);
 
   await page.locator("[data-rhythm-year]").selectOption("2026");
   await settled();
   await detail.focus();
   await detail.press("End");
-  await expect(detail).toHaveAttribute("aria-valuetext", /^Jul 31, 2026.*7 recorded commits/);
+  await expect(detail).toHaveAttribute("aria-valuetext", /^Jul 31, 2026.*7 contributions/);
   await detail.press("ArrowUp");
   await expect(page.locator("[data-rhythm-readout]")).toContainText("Jul 30, 2026");
   const line = await page.locator("[data-rhythm-cumulative-line]").getAttribute("d");
@@ -393,16 +363,16 @@ test("daily personal code activity remains exactly inspectable", async ({ page }
   await page.locator("[data-rhythm-method] > summary").click();
   await page.locator("[data-rhythm-records] > summary").click();
   const rows = page.locator("[data-rhythm-table-body] tr");
-  await expect(rows).toHaveCount(points.filter((point) => point.date.startsWith("2026-")).length);
-  await expect(rows.last().locator("th, td")).toHaveText(["2026-07-31", "7", "5"]);
-  await expect(page.locator("[data-rhythm-table-caption]")).toContainText("2026 by source date label");
-  await expect(page.getByRole("region", { name: "Recorded Personal daily values" })).toHaveAttribute("tabindex", "0");
+  await expect(rows).toHaveCount(212);
+  await expect(rows.last().locator("th, td")).toHaveText(["2026-07-31", "7"]);
+  await expect(page.locator("[data-rhythm-table-caption]")).toContainText("GitHub contributions · 2026");
+  await expect(page.getByRole("region", { name: "Daily GitHub contributions" })).toHaveAttribute("tabindex", "0");
   expect(runtimeErrors).toEqual([]);
 });
 
-test("GitHub commit readouts meet contrast in all four themes", async ({ page }) => {
+test("GitHub contribution readouts meet contrast in all four themes", async ({ page }) => {
   await preparePage(page, "light");
-  await gotoPersonalBuildRhythm(page);
+  await gotoBuildRhythm(page);
   await expect(page.locator("[data-github-activity]")).toHaveAttribute("data-state", "ready");
 
   const themes = await page.evaluate(async () => {

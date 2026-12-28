@@ -15,7 +15,9 @@ import import_code_activity as activity_importer  # noqa: E402
 
 CODE_ACTIVITY_PATH = REPO_ROOT / "_data" / "code_activity.json"
 CODE_ACTIVITY_SOURCES_PATH = REPO_ROOT / "_data" / "code_activity_sources"
+CALENDAR_PATH = REPO_ROOT / "_data" / "github_contributions.json"
 ACTIVITY_PATHS = (
+    CALENDAR_PATH,
     CODE_ACTIVITY_PATH,
     REPO_ROOT / "_pages" / "github-activity.md",
     REPO_ROOT / "assets" / "js" / "github-activity.js",
@@ -45,6 +47,23 @@ class GithubActivityPrivacyTests(unittest.TestCase):
             activity_importer.validate_public_snapshot(public, now=now),
             public,
         )
+        raw = CALENDAR_PATH.read_text(encoding="utf-8")
+        calendar = json.loads(raw)
+        self.assertEqual(raw, json.dumps(calendar, indent=2, ensure_ascii=False) + "\n")
+        self.assertEqual(set(calendar), {"starts_on", "through", "yearly", "daily"})
+        self.assertEqual(calendar["starts_on"], LIFETIME_START[:4] + "-01-01")
+        day = date.fromisoformat(calendar["starts_on"])
+        totals: dict[int, int] = {}
+        for value in calendar["daily"]:
+            self.assertIs(type(value), int)
+            self.assertGreaterEqual(value, 0)
+            totals[day.year] = totals.get(day.year, 0) + value
+            day += timedelta(days=1)
+        self.assertEqual((day - timedelta(days=1)).isoformat(), calendar["through"])
+        self.assertLessEqual(calendar["through"], now.date().isoformat())
+        self.assertEqual(calendar["yearly"], [
+            {"year": year, "contributions": n} for year, n in totals.items()
+        ])
         for path in sorted(CODE_ACTIVITY_SOURCES_PATH.glob("*.json")):
             with self.subTest(source=path.name):
                 validated = activity_importer.validate_contributed_snapshot(

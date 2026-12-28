@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import {
+  createContributionHistory,
   createCommitHistory,
   createCommitRange,
   commitViewValue,
@@ -343,4 +344,52 @@ test("range bounds must be ordered whole years within the verified history", () 
   ]) {
     assert.throws(() => createCommitRange(history, start, end), RangeError);
   }
+});
+
+const calendar = JSON.parse(fs.readFileSync(new URL("../_data/github_contributions.json", import.meta.url), "utf8"));
+
+test("the profile calendar preserves each day, including the latest partial day, with one GitHub total", () => {
+  const history = createContributionHistory(calendar);
+  assert.equal(history.completeThrough, calendar.through);
+  assert.equal(history.completionTimezone, "UTC");
+  assert.equal(
+    history.total,
+    calendar.daily.reduce((a, b) => a + b, 0)
+  );
+  assert.deepEqual(
+    history.years.map(({ year, total }) => ({ year, contributions: total })),
+    calendar.yearly
+  );
+  const days = history.years.flatMap((year) => year.cells.filter((day) => day.recorded));
+  assert.deepEqual(
+    days.map((day) => day.commits),
+    calendar.daily
+  );
+  assert.equal(days.at(-1).date, calendar.through);
+  for (const year of history.years) {
+    assert.equal(
+      year.weeks.reduce((n, w) => n + (w.commits ?? 0), 0),
+      year.total
+    );
+    const range = createCommitRange(history, year.year, year.year);
+    assert.equal(range.days.filter((day) => day.recorded).at(-1).growth, year.total);
+  }
+});
+
+test("every malformed or mismatched calendar is rejected before drawing", () => {
+  const [first, ...rest] = calendar.daily;
+  for (const invalid of [null, true, -1, 1.5, "1", first + 1, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => createContributionHistory({ ...calendar, daily: [invalid, ...rest] }));
+  }
+  for (const changes of [
+    { extra: 0 },
+    { starts_on: "2018-01-01" },
+    { through: "2024-02-31" },
+    { daily: rest },
+    { yearly: calendar.yearly.slice(1) },
+    { yearly: [...calendar.yearly].reverse() },
+  ]) {
+    assert.throws(() => createContributionHistory({ ...calendar, ...changes }));
+  }
+  assert.throws(() => createContributionHistory(calendar, new Date("2017-01-01")));
 });

@@ -24,6 +24,45 @@ export function createCommitHistory(source) {
     }
     records.set(point.date, value);
   }
+  return calendarHistory(records, firstStamp, lastStamp, contract.completion_timezone);
+}
+
+// Day zero is January 1 of the first year in the public profile calendar.
+// Only GitHub's own day counts feed this view, including a partial last day.
+export function createContributionHistory(calendar, now = new Date()) {
+  const valid = (value) => Number.isSafeInteger(value) && value >= 0;
+  const contract = (row, fields) => row && Object.keys(row).length === fields.length && fields.every((field) => Object.hasOwn(row, field));
+  if (!contract(calendar, ["starts_on", "through", "daily", "yearly"]) || calendar.starts_on !== "2017-01-01")
+    throw new Error("Invalid GitHub calendar");
+  const first = stampFor(calendar.starts_on),
+    last = stampFor(calendar.through);
+  if (
+    last < first ||
+    calendar.through > isoDate(now) ||
+    !Array.isArray(calendar.daily) ||
+    calendar.daily.length !== (last - first) / DAY_MS + 1 ||
+    !Array.isArray(calendar.yearly)
+  )
+    throw new Error("Incomplete GitHub calendar");
+  const records = new Map();
+  for (const [i, value] of calendar.daily.entries()) {
+    if (!valid(value)) throw new Error("Invalid contribution count");
+    records.set(isoDate(first + i * DAY_MS), value);
+  }
+  const history = calendarHistory(records, first, last, "UTC");
+  if (
+    !valid(history.total) ||
+    calendar.yearly.length !== history.years.length ||
+    history.years.some(({ year, total }, i) => {
+      const row = calendar.yearly[i];
+      return !contract(row, ["year", "contributions"]) || row.year !== year || row.contributions !== total;
+    })
+  )
+    throw new Error("GitHub annual contributions disagree with days");
+  return history;
+}
+
+function calendarHistory(records, firstStamp, lastStamp, timeZone) {
   const canonical = new Map();
   for (const [date, commits] of [...records].sort(([a], [b]) => a.localeCompare(b))) {
     const stamp = stampFor(date);
@@ -104,9 +143,9 @@ export function createCommitHistory(source) {
     years,
     total: [...records.values()].reduce((total, value) => total + value, 0),
     recordedDays: records.size,
-    startsOn: contract.starts_on,
-    completeThrough: contract.complete_through,
-    completionTimezone: contract.completion_timezone,
+    startsOn: isoDate(firstStamp),
+    completeThrough: isoDate(lastStamp),
+    completionTimezone: timeZone,
     // A leap year beginning on Saturday uses 54 Sunday-start columns. Reserve
     // those display slots without manufacturing dates or values in other years.
     columns: 54,

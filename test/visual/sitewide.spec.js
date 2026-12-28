@@ -1055,11 +1055,15 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       await expect(page.locator("[data-rhythm-method]")).toBeHidden();
     } else {
       await expect(page.locator("[data-personal-code-unavailable]")).toBeHidden();
-      await expect(page.locator("[data-personal-daily-copy]").first()).toBeVisible();
+      const { year, contributions } = require("../../_data/github_contributions.json").yearly.at(-1);
+      await expect(page.locator("[data-rhythm-total]")).toHaveText(contributions.toLocaleString("en-US"));
+      await expect(page.locator("[data-rhythm-year]")).toHaveValue(String(year));
+      await expect(page.locator("[data-rhythm-detail-chart]")).toBeVisible();
+      await expect(page.locator("[data-rhythm-chart]")).toBeHidden();
       await expect(page.locator("[data-build-rhythm-overview]")).toBeVisible();
       await expect(page.locator("[data-rhythm-cumulative-line]")).toHaveCount(1);
-      await expect(page.locator("[data-rhythm-slot]")).toHaveCount(365);
-      await expect(page.locator("[data-rhythm-view]")).toHaveCount(2);
+      await expect(page.locator("[data-rhythm-slot]")).toHaveCount((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000);
+      await expect(page.locator("[data-rhythm-view]")).toHaveCount(3);
       await expect(page.locator("[data-rhythm-chart]")).toHaveCount(1);
       await expect(page.locator("[data-rhythm-detail-chart]")).toHaveCount(1);
       await expect(page.locator('[data-rhythm-inspector][tabindex="0"]')).toHaveCount(2);
@@ -1914,7 +1918,7 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
           expect(layout.overflow, `${width}px Build Rhythm overflows`).toBeLessThanOrEqual(1);
           expect(layout.left).toBeGreaterThanOrEqual(0);
           expect(layout.right).toBeLessThanOrEqual(width);
-          expect(layout.controls).toHaveLength(2);
+          expect(layout.controls).toHaveLength(3);
           expect(layout.controls.every((box) => box.left >= 0 && box.right <= width + 1 && box.height >= 44)).toBe(true);
         }
       } else {
@@ -3129,8 +3133,7 @@ test("mobile back-to-top control yields the reading surface to an inline footer 
 test("Build Rhythm exact-value table remains readable and keyboard accessible at narrow widths", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "one browser covers the compact table widths");
   const errors = collectRuntimeErrors(page);
-  const personal = require("../../_data/code_activity.json").sources.find((source) => source.id === "personal");
-  const cutoff = personal.complete_through;
+  const cutoff = require("../../_data/github_contributions.json").through;
   await preparePage(page, "light");
   await page.goto(publicRouteUrl("/github-activity/"), { waitUntil: "domcontentloaded" });
   const activity = page.locator("[data-github-activity]");
@@ -3143,8 +3146,8 @@ test("Build Rhythm exact-value table remains readable and keyboard accessible at
   await page.locator("[data-rhythm-method] > summary").click();
   await page.locator("[data-rhythm-records] > summary").click();
   const table = page.locator(".build-rhythm-table-wrap");
-  await expect(table).toHaveAccessibleName("Recorded Personal daily values");
-  await expect(table.locator("thead th")).toHaveText(["Date label", "Total commits", "Authored commits"]);
+  await expect(table).toHaveAccessibleName("Daily GitHub contributions");
+  await expect(table.locator("thead th")).toHaveText(["Date", "Contributions"]);
   for (const width of [768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);

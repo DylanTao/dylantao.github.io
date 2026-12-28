@@ -2,7 +2,7 @@
 
 ## Can I add up the years? December 28
 
-Sirui wants to see the number for each year, add them up and check the result against GitHub. Keep the history current automatically. Can a reader see which dates each total covers and why the repository count and GitHub profile might differ?
+“I just need the one number, and it’s just a number that’s in GitHub.” Use the contribution count on the profile. Select a year or add all years together. Keep it current automatically and show when the snapshot was taken. Does the page open with one number and let the reader look closer without having to sort through competing totals?
 
 When a project page teaches a concept well, bring the reading interaction back to the portfolio. Can someone find the original example behind a finding, then return to the same point in the explanation? Keep unpublished material out of the public site.
 

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Build Rhythm
-description: "A page for seeing when I build: daily code activity by source, read for cadence and change rather than as a score."
+description: "I use my GitHub calendar to see when work bunches up and when it goes quiet."
 img: assets/img/project_pics/site-experiments/build-rhythm-commits-2026-09-29-1440-light.png
 image_aspect: 1330 / 1142
 card_avoid_scaling: true
@@ -18,8 +18,8 @@ design_story_class: sirui-editorial-story build-rhythm-story-page
 ai_context:
   question: What can a daily code trace reveal about the cadence of making without turning activity into a productivity score?
   evidence:
-    - The live explorer shows recorded Personal commits by day and week. The September screenshot preserves an earlier comparison of sources.
-    - A taller commit plot and labeled square-root steps keep large bursts distinguishable without hiding ordinary days.
+    - The live explorer shows GitHub contributions. The September screenshot preserves an earlier comparison of sources.
+    - The calendar, weekly bars and cumulative line all use the same daily counts.
   boundary: The rhythm shows bunching, scale, and quiet stretches; it does not establish productivity, quality, effort, or why a day was busy.
   reproduction:
     - Keep one clock and expose the exact source table behind every chart.
@@ -35,7 +35,7 @@ ai_context:
     <p class="project-case-kicker">One rhythm, never a score</p>
     <h1>Build Rhythm</h1>
     <p class="project-case-lede">
-      Build Rhythm reveals when my making bunches up and when it goes quiet. It cannot tell me whether a busy day was productive or whether a large change was good. Those limits are the reason the page keeps one clock and its exact table in view, and the reason the two token clocks that once sat beside it are gone.
+      Build Rhythm reveals when my making bunches up and when it goes quiet. When I look back at a deadline, I can see whether I worked toward it a little each day or all at once.
     </p>
     <p class="project-design-question"><span>Reading question</span> What can an activity trace help me notice without pretending to measure the quality of the work?</p>
     <div class="project-case-actions">
@@ -53,7 +53,7 @@ ai_context:
     data-capture-interaction-state="three-years-readable-latest-label"
   >
     <img src="{{ '/assets/img/project_pics/site-experiments/build-rhythm-commits-2026-09-29-1440-light.png' | relative_url }}" alt="Build Rhythm's taller commit chart: total and authored commits per day with detailed square-root ticks, three-year window on the readable scale" loading="eager" width="1330" height="1142">
-    <figcaption><strong>Live code history, captured September 29, 2026.</strong> This earlier version compared total and authored commits over three years. The live explorer now follows one history, Personal. <span class="project-visual-credit">Visual field: <a href="https://shaders.paper.design/waves" target="_blank" rel="noopener noreferrer">Paper Shaders' Waves</a> by <a href="https://paper.design/" target="_blank" rel="noopener noreferrer">Paper</a>.</span></figcaption>
+    <figcaption><strong>Live code history, captured September 29, 2026.</strong> This earlier version compared total and authored commits over three years. The live explorer now follows my GitHub contribution calendar. <span class="project-visual-credit">Visual field: <a href="https://shaders.paper.design/waves" target="_blank" rel="noopener noreferrer">Paper Shaders' Waves</a> by <a href="https://paper.design/" target="_blank" rel="noopener noreferrer">Paper</a>.</span></figcaption>
   </figure>
 </section>
 
@@ -65,19 +65,19 @@ ai_context:
 
 ## Two questions, one clock
 
-Pick a stretch of time in the live explorer, then choose a year. I use the two views to ask different questions about the same record.
+I start with a year on my GitHub calendar and look at the same days in different ways.
 
 <ol class="build-rhythm-questions" aria-label="Questions answered by the Build Rhythm chart">
   <li>
     <p class="project-case-kicker">Code cadence</p>
     <h3>When did the code work bunch up?</h3>
-    <p>Follow the accumulated Personal history. A steeper stretch means more commits landed close together. Choose that year and switch to <strong>Weekly</strong> to see whether one week accounts for most of the rise.</p>
+    <p>Choose <strong>Cumulative</strong> and look for a steep stretch. Then switch to <strong>Weekly</strong> to see whether one week accounts for most of the rise.</p>
     <p class="build-rhythm-limit"><strong>It cannot establish:</strong> time spent, difficulty, quality, or whether a large diff mattered more.</p>
   </li>
   <li>
     <p class="project-case-kicker">Readable detail</p>
     <h3>What happens between the biggest bursts?</h3>
-    <p>Switch to <strong>Daily</strong>. Point to a day or use the arrow keys to read its count. A verified zero means the record shows no commits that day. A missing value leaves the question open. For exact dates, open <strong>About the data</strong> and choose <strong>Read recorded daily values</strong>.</p>
+    <p>Switch to <strong>Daily</strong>. Point to a day or use the arrow keys to read its count. A zero means GitHub counted no contributions that day. For the full list, open <strong>About the data</strong> and choose <strong>Daily contributions</strong>.</p>
     <p class="build-rhythm-limit"><strong>It cannot establish:</strong> whether a large change was good, how long it took, or what caused a burst.</p>
   </li>
 </ol>
@@ -85,10 +85,10 @@ Pick a stretch of time in the live explorer, then choose a year. I use the two v
 <aside class="project-story-note project-story-note--privacy" aria-labelledby="build-rhythm-privacy-title">
   <p class="project-case-kicker">Privacy boundary</p>
   <h2 id="build-rhythm-privacy-title">The public view stops at daily counts.</h2>
-  <p>The calendar and the table show daily counts for Personal. No commit hashes, messages, repository names, or identities leave the source record.</p>
+  <p>The chart and table use just the dates and counts from my public GitHub calendar. Repository names and commit messages stay out of the data.</p>
 </aside>
 
-I removed the additions and deletions chart because repository text churn was drawing attention away from the rhythm I wanted to see. The website and GitHub profile now give that space to commits.
+I removed the additions and deletions chart because repository text churn was drawing attention away from the rhythm I wanted to see. I also tried putting my own commit count beside the number on my profile. It left readers to work out why the totals differed. Now I use the number GitHub shows.
 
 ## Why the pacing changed
 
@@ -123,7 +123,7 @@ John Thompson shared [The Rhythm of Food](https://rhythm-of-food.net/) during a 
   <div class="project-story-disclosure-body">
     <p><strong>Hero evidence:</strong> the screenshot is a historical capture of the code-history explorer on September 29, 2026 at 1440 by 1000 in the light theme, three-year window, readable scale, latest label pinned. It uses the newly verified personal record through September 28 and preserves the intern source's declared coverage. Page navigation and the floating companion are hidden for this content-only capture.</p>
     <p><strong>Reading the September screenshot.</strong> Reported commits mark active calendar labels. The quiet outer line is the reported total across visible sources. The crisp inner line is authored commits, and the soft band between them is merges and deploys. Those two lines belong to the September design.</p>
-    <p><strong>Data contract:</strong> One signal, never a score. Code history appears only after exact source-calendar coverage validates for every named source. The current schema carries only total and authored commits; the older four-metric schema remains readable during migration. Personal uses GitHub profile author-date labels completed in <code>America/Los_Angeles</code>; contributed feeds use UTC labels, so matching labels do not pretend to be one shared 24-hour window. The website now shows Personal by day or week. GitHub's broader contribution total also includes activities such as pull requests, issues and reviews.</p>
+    <p><strong>Data contract:</strong> One signal, never a score. Code history appears only after exact source-calendar coverage validates for every named source. The commit archive preserves total and authored commits. Personal uses GitHub profile author-date labels completed in <code>America/Los_Angeles</code>; contributed feeds use UTC labels, so matching labels do not pretend to be one shared 24-hour window. That contract belongs to the earlier commit archive. The live explorer uses the public GitHub calendar. It checks each year's daily sum against the profile total and includes the latest day as of the snapshot.</p>
     <ol class="site-experiment-ledger" aria-label="Build Rhythm iteration record">
       <li><time datetime="2026-07-11">Jul 11</time><code>b4203f3ea</code><span>Introduced the activity view with keyboard inspection, an exact table, and a privacy-safe fallback.</span></li>
       <li><time datetime="2026-07-12">Jul 12</time><code>71b8f4c89</code><span>Added Codex token history beside the GitHub view, creating the crowded state that the next revision separated.</span></li>

@@ -181,9 +181,9 @@ ninja.data = [
   {
     id: "do-build-rhythm",
     title: "Open Build Rhythm",
-    description: "Sirui's code activity across the years, by day and by week.",
+    description: "Sirui's GitHub contributions by day, week and year.",
     section: "Do",
-    keywords: "github commits activity code history",
+    keywords: "github contributions activity code history",
     handler: () => {
       window.location.href = "{{ '/github-activity/' | relative_url }}";
     },

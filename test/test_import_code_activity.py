@@ -561,7 +561,7 @@ class PublishTests(unittest.TestCase):
             publish.assert_not_called()
             self.assertEqual(output.getvalue().strip(), "code activity valid (would update)")
 
-    def test_github_years_align_the_same_dates_and_drop_the_partial_day(self) -> None:
+    def test_github_calendar_preserves_profile_years_including_the_current_day(self) -> None:
         points = [
             {"date": (date(2024, 1, 1) + timedelta(days=i)).isoformat(), "contributions": 1}
             for i in range(368)
@@ -578,10 +578,11 @@ class PublishTests(unittest.TestCase):
             "points": points,
         }
         def project():
-            return importer.github_years(calendar, "2024-02-29", "2025-01-01")
+            with patch.object(importer, "PERSONAL_HISTORY_START", date(2024, 2, 29)):
+                return importer.github_calendar(calendar)
         self.assertEqual(project(), {
-            "starts_on": "2024-02-29", "through": "2025-01-01",
-            "yearly": [{"year": 2024, "contributions": 307}, {"year": 2025, "contributions": 1}],
+            "starts_on": "2024-01-01", "through": "2025-01-02",
+            "yearly": calendar["yearly"], "daily": [1] * 368,
         })
         for field, new_value in (
             ("date", "2024-01-02"), ("contributions", -1), ("contributions", True),
@@ -591,7 +592,7 @@ class PublishTests(unittest.TestCase):
                 with patch.dict(points[0], {field: new_value}), self.assertRaises(importer.ActivityError):
                     project()
         with self.assertRaises(importer.ActivityError):
-            importer.github_years(calendar, "2024-01-01", "2025-01-02")
+            importer.github_calendar(calendar)  # Missing earlier profile years.
         points.pop()
         with self.assertRaises(importer.ActivityError):
             project()

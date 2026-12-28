@@ -289,7 +289,7 @@ sitemap: true
   <p class="ai-section-lede">Additional public indexes that do not need a second machine projection here.</p>
   <nav class="ai-route-grid" aria-labelledby="public-route-heading">
     <a href="{{ '/news/' | relative_url }}" aria-label="Open the human news page"><span>Open human dated activity</span><strong>News</strong></a>
-    <a href="{{ '/github-activity/' | relative_url }}"><span>Inspect exact build and usage tables</span><strong>Build Rhythm explorer</strong></a>
+    <a href="{{ '/github-activity/' | relative_url }}"><span>Explore my GitHub contributions</span><strong>Build Rhythm explorer</strong></a>
     <a href="{{ '/sitemap.xml' | relative_url }}"><span>Open crawlable public URL index</span><strong>Sitemap</strong></a>
   </nav>
 </section>

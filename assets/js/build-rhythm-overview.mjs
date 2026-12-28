@@ -1,4 +1,4 @@
-import { createCommitHistory, createCommitRange, coverageFreshness, commitDateEvidence } from "./build-rhythm-calendar.mjs";
+import { createContributionHistory, createCommitRange, coverageFreshness, commitDateEvidence } from "./build-rhythm-calendar.mjs";
 import {
   historyGeometry,
   calendarGeometry,
@@ -9,7 +9,6 @@ import {
 } from "./build-rhythm-geometry.mjs";
 
 const NS = "http://www.w3.org/2000/svg";
-const DAY_MS = 86_400_000;
 const number = new Intl.NumberFormat("en-US");
 const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const label = (value) => date.format(new Date(`${value}T00:00:00Z`));
@@ -30,43 +29,22 @@ const text = (parent, value, x, y, anchor = "start") => {
 };
 const abbreviated = (value) => (value >= 1000 ? `${number.format(value / 1000)}k` : number.format(value));
 
-// Calendar credits and repository commits overlap. Only compare snapshots
-// with exactly the same coverage. A missing comparison never turns into zero.
-function calendarCredits(history) {
-  let data;
-  try {
-    data = JSON.parse(document.getElementById("github-annual-data")?.textContent ?? "null");
-  } catch {
-    return null;
-  }
-  if (data?.starts_on !== history.startsOn || data.through !== history.completeThrough) return null;
-  if (!Array.isArray(data.yearly) || data.yearly.length !== history.years.length) return null;
-  const credits = new Map();
-  let sum = 0;
-  for (const [i, row] of data.yearly.entries()) {
-    if (row?.year !== history.years[i].year || !Number.isSafeInteger(row.contributions) || row.contributions < 0) return null;
-    credits.set(row.year, row.contributions);
-    sum += row.contributions;
-  }
-  return Number.isSafeInteger(sum) ? credits : null;
-}
+const contributions = (value) => `${number.format(value)} ${value === 1 ? "contribution" : "contributions"}`;
 
-export function mountCommitOverview(overview, source) {
-  const history = createCommitHistory(source);
+export function mountContributionOverview(overview, source) {
+  const history = createContributionHistory(source);
   const freshness = coverageFreshness(history);
   const root = overview.closest("[data-github-activity]");
   const historyChart = overview.querySelector("[data-rhythm-chart]");
   const detailChart = overview.querySelector("[data-rhythm-detail-chart]");
   const historyReadout = overview.querySelector("[data-rhythm-history-readout]");
   const detailReadout = overview.querySelector("[data-rhythm-readout]");
-  const startPicker = overview.querySelector("[data-rhythm-range-start]");
-  const endPicker = overview.querySelector("[data-rhythm-range-end]");
   const yearPicker = overview.querySelector("[data-rhythm-year]");
   const controls = [...overview.querySelectorAll("[data-rhythm-view]")];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const firstYear = history.years[0].year,
     lastYear = history.years.at(-1).year;
-  let range = createCommitRange(history, firstYear, lastYear);
+  let range = createCommitRange(history, lastYear, lastYear);
   let year = range.years.at(-1),
     view = "daily";
   let historyDate = range.coveredThrough,
@@ -79,41 +57,13 @@ export function mountCommitOverview(overview, source) {
     resizeFrame = 0;
   let retargets = 0;
   const rangeLabel = () => (range.startYear === range.endYear ? String(range.startYear) : `${range.startYear}–${range.endYear}`);
-  for (const row of history.years) {
-    startPicker.add(new Option(String(row.year), String(row.year)));
-    endPicker.add(new Option(String(row.year), String(row.year)));
-  }
-  const syncYearPicker = () => {
-    yearPicker.replaceChildren(...range.years.map((row) => new Option(String(row.year), String(row.year))));
-    yearPicker.value = String(year.year);
-  };
-  syncYearPicker();
-
-  const credits = calendarCredits(history);
-  const annual = overview.querySelector("[data-rhythm-annual] tbody");
-  const rows = new Map();
-  for (const entry of [...history.years].reverse()) {
-    const row = annual.insertRow();
-    const heading = document.createElement("th");
-    heading.scope = "row";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = String(entry.year);
-    button.addEventListener("click", () => chooseRange(entry.year, entry.year));
-    heading.append(button);
-    row.append(heading);
-    row.insertCell().textContent = number.format(entry.total);
-    if (credits) row.insertCell().textContent = number.format(credits.get(entry.year));
-    rows.set(entry.year, { row, button });
-  }
-  for (const part of overview.querySelectorAll("[data-rhythm-github], [data-rhythm-github-column], [data-rhythm-compare]")) {
-    part.hidden = !credits;
-  }
-
-  const coverage = overview.querySelector("[data-rhythm-coverage]");
+  for (const row of [...history.years].reverse()) yearPicker.add(new Option(String(row.year), String(row.year)));
+  yearPicker.add(new Option("all years", "all"));
+  const allYears = () => range.startYear !== range.endYear;
+  const cumulative = () => allYears() || view === "cumulative";
+  const coverage = root.querySelector("[data-rhythm-coverage]");
   coverage.dataset.stale = String(freshness.stale);
-  coverage.textContent = `Verified ${label(history.startsOn)}–${label(history.completeThrough)} · ${number.format(history.recordedDays)} recorded dates. Later dates have no verified value.`;
-  coverage.title = `${freshness.daysBehind} calendar days before today; completeness checked in ${history.completionTimezone}.`;
+  coverage.textContent = `Updated ${label(history.completeThrough)}`;
   const historyDefs = el("defs");
   const clip = el("clipPath", { id: "rhythm-history-clip" }),
     clipRect = el("rect");
@@ -197,6 +147,7 @@ export function mountCommitOverview(overview, source) {
         frame = requestAnimationFrame(tick);
       },
       finish() {
+        if (!frame) return;
         ticket++;
         finish();
       },
@@ -204,12 +155,11 @@ export function mountCommitOverview(overview, source) {
   }
   const historyMotion = motion(historyChart),
     detailMotion = motion(detailChart);
-  const absence = (kind) =>
-    kind === "precoverage" ? "Before verified coverage" : kind === "future" ? "Future date; no reported value" : "Unverified after the cutoff";
+  const absence = (kind) => (kind === "future" ? "Future date" : "No data");
   const dailyEntries = () => year.cells.filter((day) => day.inYear);
   const detailEntries = () => (view === "daily" ? dailyEntries() : year.weeks);
   const selectedDetail = () =>
-    detailPainted.find((mark) => (view === "daily" ? mark.date === detailDate : mark.week.days.some((day) => day.date === detailDate)));
+    detailPainted.find((mark) => (mark.day ? mark.date === detailDate : mark.week.days.some((day) => day.date === detailDate)));
   const recordedDays = () => range.days.filter((day) => day.recorded);
   const weekKind = (week) =>
     week.recorded
@@ -223,64 +173,73 @@ export function mountCommitOverview(overview, source) {
         );
 
   function updateHistorySelection() {
+    if (!cumulative()) return;
     const point = historyPainted.find((entry) => entry.date === historyDate);
     if (!point) return;
     set(dot, { cx: point.x, cy: point.y });
     const day = range.days.find((entry) => entry.date === historyDate);
-    historyReadout.textContent = `${label(day.date)} · ${number.format(day.growth)} cumulative recorded commits in ${rangeLabel()} · ${number.format(day.commits)} on this date.`;
+    historyReadout.textContent = `${label(day.date)} · ${contributions(day.growth)} so far`;
     set(historyInspector, {
-      "aria-label": "Explore cumulative recorded dates",
+      "aria-label": "Explore cumulative GitHub contributions",
       "aria-valuemax": Math.max(0, historyPainted.length - 1),
       "aria-valuenow": historyPainted.indexOf(point),
       "aria-valuetext": historyReadout.textContent,
     });
   }
   function updateDetailSelection() {
+    if (cumulative()) return;
     const mark = selectedDetail();
     if (!mark) return;
     set(marker, { x: mark.x - 1, y: mark.y - 1, width: mark.width + 2, height: mark.height + 2 });
-    if (view === "daily") {
+    if (mark.day) {
       const day = mark.day,
         kind = commitDateEvidence(day, history, freshness.today);
-      detailReadout.textContent = `${label(day.date)} · ${day.recorded ? `${number.format(day.commits)} recorded commits${kind === "zero" ? " · Verified zero" : ""}` : absence(kind)}.`;
+      detailReadout.textContent = `${label(day.date)} · ${day.recorded ? contributions(day.commits) : absence(kind)}`;
     } else {
       const week = mark.week;
-      detailReadout.textContent = `Week of ${label(week.startsOn)} · ${week.recorded ? `${number.format(week.commits)} recorded commits${week.partial ? ` · ${week.knownDays} of 7 dates verified` : ""}${week.yearDays < 7 ? ` · Only dates in ${year.year} included` : ""}` : absence(weekKind(week))}.`;
+      const first = week.coveredFrom ?? week.days.find((day) => day.inYear).date;
+      const last = week.coveredThrough ?? week.days.findLast((day) => day.inYear).date;
+      const dates = first === last ? label(first) : `${label(first).split(",")[0]} – ${label(last)}`;
+      detailReadout.textContent = `${dates} · ${week.recorded ? contributions(week.commits) : absence(weekKind(week))}`;
     }
     set(detailInspector, {
-      "aria-label": `Explore ${view} recorded values for ${year.year}`,
+      "aria-label": `Explore ${view} GitHub contributions for ${year.year}`,
       "aria-valuemax": Math.max(0, detailPainted.length - 1),
       "aria-valuenow": detailPainted.indexOf(mark),
       "aria-valuetext": detailReadout.textContent,
     });
   }
   function metadata() {
-    startPicker.value = String(range.startYear);
-    endPicker.value = String(range.endYear);
-    yearPicker.value = String(year.year);
+    const whole = allYears(),
+      lineView = cumulative();
+    yearPicker.value = whole ? "all" : String(year.year);
     overview.querySelector("[data-rhythm-total]").textContent = number.format(range.total);
-    overview.querySelector("[data-rhythm-total-label]").textContent = credits ? "Recorded commits" : `Recorded commits · ${rangeLabel()}`;
-    for (const [y, { row, button }] of rows) {
-      row.classList.toggle("in-range", y >= range.startYear && y <= range.endYear);
-      button.setAttribute("aria-pressed", String(y === range.startYear && y === range.endYear));
-    }
-    if (credits) {
-      const total = range.years.reduce((sum, entry) => sum + credits.get(entry.year), 0);
-      overview.querySelector("[data-rhythm-github-total]").textContent = number.format(total);
-      const start = range.years[0].coveredFrom;
-      const end = range.coveredThrough;
-      overview.querySelector("[data-rhythm-cutoff]").textContent = `${label(start)} – ${label(end)}.`;
-      overview.querySelector("[data-rhythm-profile]").href =
-        "https://github.com/DylanTao" + (range.startYear === range.endYear ? `?tab=overview&from=${start}&to=${end}` : "");
-    }
-    overview.querySelector("[data-rhythm-detail-note]").textContent =
-      `${number.format(year.total)} recorded commits in ${year.year} · ${view === "daily" ? "Each square is one source date" : "Sunday-start weeks; only dates in this year"}.`;
+    const unit = range.total === 1 ? "contribution" : "contributions";
+    overview.querySelector("[data-rhythm-total-label]").textContent = `${unit} ${whole ? "across" : "in"}`;
+    root.querySelector("[data-rhythm-profile]").href =
+      "https://github.com/DylanTao" + (whole ? "" : `?tab=overview&from=${range.coveredFrom}&to=${range.coveredThrough}`);
+    overview.querySelector(".github-activity-segments").hidden = whole;
+    overview.querySelector(".build-rhythm-legend").hidden = lineView || view !== "daily";
     controls.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.rhythmView === view)));
-    set(historyChart, { "data-start-year": range.startYear, "data-end-year": range.endYear, "data-view": "cumulative" });
-    set(detailChart, { "data-year": year.year, "data-view": view, "aria-label": `Recorded ${view} commits for ${year.year}` });
+    historyChart.toggleAttribute("hidden", !lineView);
+    historyReadout.hidden = !lineView;
+    detailChart.toggleAttribute("hidden", lineView);
+    detailReadout.hidden = lineView;
+    set(historyChart, {
+      "data-start-year": range.startYear,
+      "data-end-year": range.endYear,
+      "data-view": "cumulative",
+      "aria-label": `Cumulative contributions for ${rangeLabel()}`,
+    });
+    set(detailChart, {
+      "data-year": year.year,
+      "data-view": view,
+      "aria-label": `${view === "daily" ? "Daily" : "Weekly"} GitHub contributions for ${year.year}`,
+    });
     renderTable();
   }
   function renderHistory(animate) {
+    if (!cumulative()) return;
     const box = historyChart.getBoundingClientRect(),
       width = box.width,
       height = box.height;
@@ -288,7 +247,7 @@ export function mountCommitOverview(overview, source) {
     // while the surrounding page is still being laid out.
     if (width <= 50 || height <= 39) return;
     const target = historyGeometry(range, width, height);
-    const from = historyTransform ?? target.transform;
+    const from = animate && historyTransform ? historyTransform : target.transform;
     historyLayout = target;
     set(historyChart, { viewBox: `0 0 ${width} ${height}`, "data-y-maximum": target.maximum });
     set(historyInspector, {
@@ -342,13 +301,17 @@ export function mountCommitOverview(overview, source) {
     }, animate);
   }
   function renderDetail(animate) {
+    if (cumulative()) return;
     const box = detailChart.getBoundingClientRect(),
       width = box.width,
       height = box.height;
     // The narrow calendar splits into two blocks. Allow for both month
     // labels, the day gutter and the gaps before calculating square sizes.
     if (width < 120 || height < 90) return;
-    const target = view === "daily" ? calendarGeometry(year, width, height, width < 500) : weeklyGeometry(year, width, height);
+    const target =
+      view === "daily"
+        ? calendarGeometry(year, width, height, getComputedStyle(detailChart).getPropertyValue("--rhythm-halves").trim() === "2")
+        : weeklyGeometry(year, width, height);
     const from = detailPainted.length ? detailPainted : target.marks;
     detailLayout = target;
     set(detailChart, { viewBox: `0 0 ${width} ${height}`, "data-calendar-blocks": target.blocks });
@@ -358,7 +321,8 @@ export function mountCommitOverview(overview, source) {
     const nextNodes = new Map();
     const maximum = Math.max(1, ...year.cells.map((day) => day.commits ?? 0));
     for (const mark of target.marks) {
-      const node = markNodes.get(mark.key) ?? el("rect", { rx: view === "daily" ? 1.2 : 1 });
+      const node = markNodes.get(mark.key) ?? el("rect");
+      node.setAttribute("rx", view === "daily" ? Math.min(3, mark.width * 0.17) : 1.5);
       const kind = mark.day ? commitDateEvidence(mark.day, history, freshness.today) : weekKind(mark.week);
       set(node, {
         "data-rhythm-slot": "",
@@ -381,55 +345,56 @@ export function mountCommitOverview(overview, source) {
   }
   const recordsDisclosure = root.querySelector("[data-rhythm-records]");
   function renderTable() {
-    if (!recordsDisclosure?.open || tableScope === year.year) return;
-    const rows = source.points.filter((point) => point.personal && Number(point.date.slice(0, 4)) === year.year);
+    if (!recordsDisclosure?.open || tableScope === rangeLabel()) return;
     const fragment = document.createDocumentFragment();
-    for (const point of rows) {
+    for (const day of recordedDays()) {
       const row = document.createElement("tr"),
         heading = document.createElement("th");
       heading.scope = "row";
-      heading.textContent = point.date;
+      heading.textContent = day.date;
       row.append(heading);
-      for (const value of [point.personal.commits, point.personal.authored_commits]) {
-        const cell = document.createElement("td");
-        cell.textContent = value === null || value === undefined ? "Not reported" : number.format(value);
-        row.append(cell);
-      }
+      row.insertCell().textContent = number.format(day.commits);
       fragment.append(row);
     }
-    root.querySelector("[data-rhythm-table-body]").replaceChildren(fragment);
-    root.querySelector("[data-rhythm-table-caption]").textContent =
-      `Reported Personal values for ${year.year} by source date label · ${number.format(rows.length)} verified dates`;
-    tableScope = year.year;
+    const body = root.querySelector("[data-rhythm-table-body]");
+    body.replaceChildren(fragment);
+    body.closest(".build-rhythm-table-wrap").scrollTop = 0;
+    root.querySelector("[data-rhythm-table-caption]").textContent = `GitHub contributions · ${rangeLabel()}`;
+    tableScope = rangeLabel();
+  }
+
+  function showChart(animate = false) {
+    delete overview.dataset.inspecting;
+    metadata();
+    if (cumulative()) {
+      detailMotion.finish();
+      renderHistory(animate);
+    } else {
+      historyMotion.finish();
+      renderDetail(animate);
+    }
   }
   function chooseYear(value, selected = null) {
-    const next = range.years.find((row) => row.year === Number(value));
+    const whole = value === "all";
+    const next = history.years.find((row) => row.year === (whole ? lastYear : Number(value)));
     if (!next) return;
+    const animate = cumulative() && (whole || view === "cumulative") && !selected;
     year = next;
-    detailDate = selected ?? year.coveredThrough ?? `${year.year}-01-01`;
-    metadata();
-    renderDetail(true);
+    range = createCommitRange(history, whole ? firstYear : year.year, year.year);
+    historyDate = detailDate = selected ?? range.coveredThrough;
+    if (selected) view = "daily";
+    showChart(animate);
   }
-  function chooseRange(start, end) {
-    range = createCommitRange(history, start, end);
-    year = range.years.find((row) => row.year === year.year) ?? range.years.at(-1);
-    if (!detailDate.startsWith(String(year.year))) detailDate = year.coveredThrough ?? `${year.year}-01-01`;
-    if (historyDate < range.startsOn || historyDate > range.endsOn) historyDate = range.coveredThrough;
-    syncYearPicker();
-    metadata();
-    renderHistory(true);
-    renderDetail(true);
-  }
-  startPicker.addEventListener("change", () => chooseRange(Number(startPicker.value), Math.max(Number(startPicker.value), range.endYear)));
-  endPicker.addEventListener("change", () => chooseRange(Math.min(range.startYear, Number(endPicker.value)), Number(endPicker.value)));
-  overview.querySelector("[data-rhythm-range-reset]").addEventListener("click", () => chooseRange(firstYear, lastYear));
   yearPicker.addEventListener("change", () => chooseYear(yearPicker.value));
   controls.forEach((button) =>
     button.addEventListener("click", () => {
-      if (view === button.dataset.rhythmView) return;
-      view = button.dataset.rhythmView;
-      metadata();
-      renderDetail(true);
+      const next = button.dataset.rhythmView;
+      if (next === view) return;
+      const wasLine = cumulative();
+      if (wasLine) detailDate = historyDate;
+      else if (next === "cumulative") historyDate = detailDate > range.coveredThrough ? range.coveredThrough : detailDate;
+      view = next;
+      showChart(!wasLine && !cumulative());
     })
   );
 
@@ -452,11 +417,31 @@ export function mountCommitOverview(overview, source) {
   }
   function inspectDetail(event) {
     const p = point(event, detailChart);
-    const hit = detailPainted.findLast((mark) => p.x >= mark.x && p.x <= mark.x + mark.width && p.y >= mark.y && p.y <= mark.y + mark.height);
+    // Weekly bars may be only a few pixels tall. The column remains a full-height target.
+    const hit = detailPainted.findLast(
+      (mark) => p.x >= mark.x && p.x <= mark.x + mark.width && (mark.week || (p.y >= mark.y && p.y <= mark.y + mark.height))
+    );
     if (hit) {
       detailDate = hit.date;
       updateDetailSelection();
     }
+  }
+  // The snapshot date gives way to the exact value on inspection. Touch
+  // keeps its last value until a tap outside the chart or a change of view.
+  for (const node of [historyInspector, detailInspector]) {
+    const show = () => {
+      overview.dataset.inspecting = "true";
+    };
+    const hide = () => {
+      delete overview.dataset.inspecting;
+    };
+    node.addEventListener("focus", show);
+    node.addEventListener("blur", hide);
+    node.addEventListener("pointerdown", show);
+    node.addEventListener("pointermove", show);
+    node.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && !node.matches(":focus-visible")) hide();
+    });
   }
   for (const event of ["pointermove", "pointerdown"]) {
     historyInspector.addEventListener(event, inspectHistory);
@@ -531,7 +516,7 @@ export function mountCommitOverview(overview, source) {
     total: history.total,
     canonicalWeeks: history.canonicalWeeks.length,
     sourceCutoff: history.completeThrough,
-    sourceCalendar: "github_profile_author_date",
+    sourceCalendar: "github_public_calendar_labels",
     completionTimezone: history.completionTimezone,
     rangeStart: range.startYear,
     rangeEnd: range.endYear,
@@ -544,7 +529,7 @@ export function mountCommitOverview(overview, source) {
     year: year.year,
     yearTotal: year.total,
     focusYear: year.year,
-    view,
+    view: cumulative() ? "cumulative" : view,
     selectedDate: detailDate,
     historySelectedDate: historyDate,
     lastCumulativeDate: range.coveredThrough,
@@ -556,16 +541,17 @@ export function mountCommitOverview(overview, source) {
     historyTransform: { ...historyTransform },
     targetHistoryTransform: { ...historyLayout?.transform },
     historySelectedPoint: historyPainted.find((entry) => entry.date === historyDate),
-    detailSelectedBox: selectedDetail()
-      ? {
-          key: selectedDetail().key,
-          date: selectedDetail().date,
-          x: selectedDetail().x,
-          y: selectedDetail().y,
-          width: selectedDetail().width,
-          height: selectedDetail().height,
-        }
-      : null,
+    detailSelectedBox:
+      !cumulative() && selectedDetail()
+        ? {
+            key: selectedDetail().key,
+            date: selectedDetail().date,
+            x: selectedDetail().x,
+            y: selectedDetail().y,
+            width: selectedDetail().width,
+            height: selectedDetail().height,
+          }
+        : null,
     calendarBlocks: detailLayout?.blocks,
     retargets,
     plotHeight: detailChart.getBoundingClientRect().height,
@@ -575,8 +561,6 @@ export function mountCommitOverview(overview, source) {
     historyReadout: historyReadout.textContent,
     tabStops: overview.querySelectorAll('svg [tabindex="0"]').length,
   });
-  metadata();
-  renderHistory(false);
-  renderDetail(false);
+  showChart();
   overview.dataset.state = "ready";
 }
