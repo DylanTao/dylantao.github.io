@@ -607,6 +607,27 @@ test("controllers: a radial dead zone, the standard mapping and one toggle per p
   assert.equal(pads.connected, 1);
 });
 
+test("a controller wake keeps quick button presses and reads the current sticks and connection", () => {
+  let devices = [];
+  const pads = createGamepads({ getGamepads: () => devices });
+  const gone = pads.poll();
+  const pad = { axes: [0, -1, 0, 0], buttons: [{ pressed: true }] };
+  devices = [null, pad];
+  assert.equal(pads.count(), 1);
+  const wake = pads.poll(gone);
+  assert.equal(wake.connected, 1);
+  assert.equal(wake.jumped, true, "checking for another controller did not consume A");
+  pad.buttons[0].pressed = false;
+  pad.buttons[3] = { pressed: true };
+  pad.axes[1] = 0;
+  const frame = pads.poll(wake);
+  assert.equal(frame.active, false);
+  assert.equal(frame.jumped, true);
+  assert.equal(frame.toggled, true, "a new press between the wake and the frame");
+  assert.equal(pads.poll().jumped, false);
+  assert.equal(pads.poll().toggled, false);
+});
+
 test("thumb sticks: a dead zone at rest, the rim at full deflection, up is up", () => {
   assert.deepEqual(stickVector(3, 2, 50).vector, [0, 0]);
   const full = stickVector(0, -120, 50);

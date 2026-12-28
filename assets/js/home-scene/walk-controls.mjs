@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING } from "./walk-entry.mjs";
+import { WALK, keyCode, readPinch, PREPARING } from "./walk-entry.mjs?v=arrival-20261228";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs";
+export { createWalkMode } from "./walk-entry.mjs?v=arrival-20261228";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -1051,7 +1051,9 @@ export function createWalkControls({
     const reduced = isReduced();
     const fallingEyes = !state.grounded && (!state.wet || Math.abs(state.vy) > 0.5);
     dt = Math.min(Math.max(dt, 0), 0.25);
-    pad = wakingPad ?? gamepads.poll();
+    // Axes or connectivity can change before this frame. Only button edges carry over.
+    if (wakingPad && neutral(wakingPad)) padNeedsNeutral = false;
+    pad = gamepads.poll(wakingPad);
     stopPadWatch();
     // A modal releases horizontal input, while gravity, water and the active
     // world clock continue. Held gamepad axes must pass neutral before reuse.
@@ -1489,6 +1491,7 @@ export function createWalkControls({
       if (inputSuspended === Boolean(value)) return;
       inputSuspended = Boolean(value);
       releaseAll();
+      padNeedsNeutral = true;
       if (inputSuspended) {
         stopPreparing();
         sticks.hide();

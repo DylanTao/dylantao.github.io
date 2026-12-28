@@ -115,7 +115,8 @@ async function chooseLook(id, ticket, panel) {
   await Promise.race([prepareLook(id), new Promise((resolve) => setTimeout(resolve, 400))]);
   const current = () => ticket === choosing && art.look === previous;
   if (!current()) return;
-  const reveal = canCrossfade() ? await scene?.stagePageLook?.(id, current) : null;
+  const fade = canCrossfade();
+  const reveal = fade || id === "thermal" ? await scene?.stagePageLook?.(id, current, fade) : null;
   if (reveal === false) return;
   return applyLook(id, current, panel, reveal);
 }

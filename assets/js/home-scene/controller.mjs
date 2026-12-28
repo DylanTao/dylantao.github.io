@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=swim-20261228";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=arrival-20261228";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=pool-20261228";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=arrival-20261228";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -101,7 +101,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hint-20261227";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=arrival-20261228";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -5726,9 +5726,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(run, { priority: "user-visible" }).catch(() => {});
         else setTimeout(run, 0);
       }
-      // The public looks' own code (print-look.mjs LOOK_CODE) follows the first frame in the
-      // background, so a visitor's first change of look waits for no download.
-      const fetchLooks = () => PUBLIC_DRAWN_LOOKS.forEach((next) => printLook.loadDrawing(next).catch(() => {}));
+      // Warm the public paper and ink in the background. Only a request for the thermal
+      // instrument should fetch its field and physics.
+      const fetchLooks = () =>
+        PUBLIC_DRAWN_LOOKS.forEach((next) => {
+          if (next !== "thermal") printLook.loadDrawing(next).catch(() => {});
+        });
       if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(fetchLooks, { priority: "background" }).catch(() => {});
       else setTimeout(fetchLooks, 0);
     }
@@ -5802,7 +5805,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       startupStart = performance.now();
       // The opening look's own drawing code (none for the realistic picture) is fetched beside the
       // house and waited for before the first frame, below.
-      printLook.loadDrawing(printLook.look).catch(() => {});
+      const openingLook = printLook.look;
+      const openingDrawing = printLook.loadDrawing(openingLook).catch(() => {});
       if (perfRequested) showPerfOverlay().catch(() => {});
       container.dataset.sceneState = "loading";
       container.setAttribute("aria-busy", "true");
@@ -6332,9 +6336,22 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       setStyle();
       resize();
       loadingStage("lighting", "Warming the light.");
-      // A look chosen while the house loaded is the one waited for; a failed fetch leaves its coat.
-      await Promise.all([prepareStaticLight(), steamSetupPromise, ...textureLoads, printLook.loadDrawing(printLook.look).catch(() => {})]);
+      const drawing = printLook.look === openingLook ? openingDrawing : printLook.loadDrawing(printLook.look).catch(() => {});
+      await Promise.all([prepareStaticLight(), steamSetupPromise, ...textureLoads, drawing]);
       if (disposed) return;
+      // A cold start has no previous picture to keep. Leave the saved preference alone.
+      if (printLook.look === "thermal" && !printLook.ready("thermal")) {
+        printLook.setLook("realistic");
+        showLook();
+        if (window.siteArt?.look === "thermal") {
+          pageFollows = true;
+          try {
+            window.siteArt.set("realistic", false);
+          } finally {
+            pageFollows = false;
+          }
+        }
+      }
       interiorReflections = createInteriorReflections({
         renderer,
         scene,
@@ -6478,9 +6495,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // look under the previous frame first. Waiting for animation frames in a
   // view transition update would stall on browsers that suspend painting.
   let undoPreview = null;
-  container.stagePageLook = async (next, current) => {
+  container.stagePageLook = async (next, current, fade = true) => {
     undoPreview?.();
-    const showing = () => compositionReady && sceneDissolve && visible && inViewport && !document.hidden && !stillMotion();
+    const showing = () => fade && compositionReady && sceneDissolve && visible && inViewport && !document.hidden && !stillMotion();
+    // Even with reduced motion, keep the old page and house together on a failed selection.
+    if (next === "thermal" && !printLook.ready(next)) {
+      await printLook.loadDrawing(next).catch(() => {});
+      if (!current() || disposed || !printLook.ready(next)) return false;
+    }
     if (!showing() || next === printLook.look) return;
     const ticket = ++lookTicket;
     const owns = () => ticket === lookTicket && !disposed;

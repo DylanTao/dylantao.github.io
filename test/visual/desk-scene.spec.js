@@ -4872,12 +4872,13 @@ test("coastal home: the page and a settled drawing share one fade, including a r
   const gate = new Promise((resolve) => {
     resume = resolve;
   });
-  await page.route(/\/pencil-world\.mjs/, async (route) => {
-    await gate;
-    await route.continue();
-  });
+  const beforeOpen = () =>
+    page.route(/\/pencil-world\.mjs/, async (route) => {
+      await gate;
+      await route.continue();
+    });
   const request = page.waitForRequest(/\/pencil-world\.mjs/, { timeout: SCENE_READY_TIMEOUT });
-  const { scene, ui } = await openHome(page, { motion: "no-preference", nativeStartup: true, lab: false, cinematic: true });
+  const { scene, ui } = await openHome(page, { motion: "no-preference", nativeStartup: true, lab: false, cinematic: true, beforeOpen });
   await settleAvatarLoad(ui);
   const rooms = ui.locator("[data-world-places]");
   await rooms.locator("summary").click();
@@ -4939,6 +4940,70 @@ test("coastal home: the page and a settled drawing share one fade, including a r
   expect(await page.evaluate(() => window.changes)).toEqual(["cosmic"]);
   expect(errors).toEqual([]);
 });
+
+for (const cold of [false, true]) {
+  test(`coastal home: a slow thermal field keeps the room until a complete drawing can replace it (${cold ? "direct link" : "style change"})`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-1440", "One reduced-motion visit exercises the module cache and Style slider.");
+    test.setTimeout(240000);
+    const errors = [],
+      requests = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    let release;
+    const gate = new Promise((resolve) => (release = resolve));
+    const beforeOpen = () =>
+      page.route(/\/deferred\/thermal-field\.mjs(\?.*)?$/, async (route) => {
+        requests.push(route.request().url());
+        if (requests.length <= 2) return route.abort();
+        await gate;
+        await route.continue();
+      });
+    const { scene, ui, canvas } = await openHome(page, { lab: false, nativeStartup: true, look: cold ? "thermal" : null, beforeOpen });
+    const rooms = ui.locator("[data-world-places]");
+    const slider = rooms.locator('[data-world-drawn] [role="slider"]');
+    const openSlider = async () => {
+      if (!(await rooms.evaluate((el) => el.open))) await rooms.locator("summary").click();
+      const toggle = rooms.locator("[data-world-drawn-toggle]");
+      if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    };
+    const selectThermal = async () => {
+      await openSlider();
+      await slider.press("End");
+      await slider.press("ArrowLeft");
+    };
+    const before = await canvas.screenshot();
+    try {
+      if (cold) {
+        expect(await page.evaluate(() => sessionStorage.getItem("site-visit-art"))).toBe("thermal");
+        await openSlider();
+      } else {
+        expect(requests).toEqual([]);
+        await selectThermal();
+      }
+      await expect.poll(() => requests.length).toBe(2);
+      await expect(slider).toHaveAttribute("aria-valuenow", "0");
+      await expect(slider).not.toHaveAttribute("aria-busy", "true");
+      await expect(scene).toHaveAttribute("data-drawing", "realistic");
+      expect(await page.evaluate(() => window.siteArt.look)).toBe("realistic");
+      await selectThermal();
+      await expect.poll(() => requests.length).toBe(3);
+      await expect(slider).toHaveAttribute("aria-busy", "true");
+      await expect(scene).toHaveAttribute("data-drawing", "realistic");
+    } finally {
+      release();
+    }
+    await expect.poll(async () => Boolean((await evidence(scene)).thermal), { timeout: SCENE_READY_TIMEOUT }).toBe(true);
+    await expect(slider).not.toHaveAttribute("aria-busy", "true");
+    expect(await page.evaluate(() => window.siteArt.look)).toBe("thermal");
+    if (await rooms.evaluate((el) => el.open)) await rooms.locator("summary").click();
+    const after = await canvas.screenshot({ path: testInfo.outputPath("thermal-recovered.png") });
+    expect(screenshotDiffRatio(before, after)).toBeGreaterThan(0.02);
+    expect(requests).toHaveLength(3);
+    expect(new Set(requests).size).toBe(3);
+    expect(errors).toEqual([]);
+  });
+}
 
 test("coastal home: public drawings switch live and a seated visitor leaves a cooling thermal print", async ({ page }, testInfo) => {
   if (process.platform === "linux") test.setTimeout(600000);

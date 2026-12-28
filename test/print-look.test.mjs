@@ -250,8 +250,13 @@ test("a first view under a wave can print the reef without allocating the solid 
 });
 
 test("a look with its own code is ready only once that code is here; the coats and the render always are", async () => {
-  const drawing = createPrintLook({ look: "realistic" });
-  for (const look of ["realistic", "toon", "cosmic", "thermal"]) assert.equal(drawing.ready(look), true, look);
+  const arrivals = [];
+  const drawing = createPrintLook({ look: "realistic", onCode: (name) => arrivals.push(name) });
+  for (const look of ["realistic", "toon", "cosmic"]) assert.equal(drawing.ready(look), true, look);
+  assert.equal(drawing.ready("thermal"), false);
+  await Promise.all([drawing.loadDrawing("thermal"), drawing.load("thermal")]);
+  assert.equal(drawing.ready("thermal"), true);
+  assert.deepEqual(arrivals, ["thermal"]);
   assert.equal(drawing.ready("silkscreen"), false);
   await drawing.loadDrawing("silkscreen");
   assert.equal(drawing.ready("silkscreen"), true);

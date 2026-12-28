@@ -2181,19 +2181,35 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   // once resolved, so a second resolve would overwrite the scene's depth with nothing.)
   const pass = new Pass();
   // The thermal look's heat field lives in a module of its own, fetched when the look is first
-  // chosen (deferred/thermal-field.mjs). Until it arrives the viewfinder shows one temperature.
+  // chosen (deferred/thermal-field.mjs). A single colour cannot stand in for a loaded field.
   let thermalModule = null,
+    thermalAttempt = 0,
     thermalLoad = null,
     thermalField = null,
     thermalContext = null,
     thermalSeconds = 0,
     lastRenderer = null;
+  function fetchThermal() {
+    // Module maps remember failed URLs. One retry per choice, never one per draw.
+    const attempt = thermalAttempt++;
+    return attempt ? import(`./deferred/thermal-field.mjs?v=kelp-20261227&retry=${attempt}`) : import("./deferred/thermal-field.mjs?v=kelp-20261227");
+  }
   function loadThermal() {
-    thermalLoad ||= import("./deferred/thermal-field.mjs?v=kelp-20261227").then((module) => (thermalModule = module));
-    return thermalLoad;
+    return (thermalLoad ??= fetchThermal()
+      .catch(fetchThermal)
+      .then(
+        (module) => {
+          thermalModule = module;
+          onCode?.("thermal");
+          return module;
+        },
+        (error) => {
+          thermalLoad = null;
+          throw error;
+        }
+      ));
   }
   function setThermalView() {
-    if (!thermalModule) loadThermal();
     if (!thermalModule || !world || !eye) return;
     thermalField ||= thermalModule.createThermalField({ printUniforms: uniforms, quality: thermalContext?.quality });
     thermalField.prepare({
@@ -2496,16 +2512,17 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     // Fetches what a look needs before its first frame: its own drawing code (LOOK_CODE) and the
     // thermal look's heat field. The realistic picture and the woodblock and cartoon coats need none.
     load(next) {
-      return Promise.all([next === "thermal" ? loadThermal() : null, this.loadDrawing(next)]);
+      return this.loadDrawing(next);
     },
-    // Only the look's own drawing code: what its first frame cannot be drawn without. (The thermal
-    // field may arrive after the first frame; the viewfinder shows one temperature until then.)
+    // The field is essential to the thermal picture, just as the strokes are to paint.
     loadDrawing(next) {
+      if (next === "thermal") return loadThermal();
       return LOOK_CODE[next] ? loadCode(next) : Promise.resolve();
     },
     // Whether a look's own drawing code is here, so setLook(next) draws it and not its plain coat.
     // Every path that changes the look asks this first and keeps the shown look until it is true.
     ready(next) {
+      if (next === "thermal") return Boolean(thermalModule);
       return !LOOK_CODE[next] || Boolean(lookCode[next]);
     },
     // While the thermal look's programs compile, its field reads the routine and marches the sight

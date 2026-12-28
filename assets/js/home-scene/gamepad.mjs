@@ -39,14 +39,17 @@ export function createGamepads({ getGamepads = () => globalThis.navigator?.getGa
   let wasToggle = false,
     wasJump = false,
     connected = 0;
+  function controllers() {
+    try {
+      return [...getGamepads()].filter((pad) => pad && pad.connected !== false);
+    } catch {
+      return [];
+    }
+  }
   return {
-    poll() {
-      let pads = [];
-      try {
-        pads = [...getGamepads()].filter((pad) => pad && pad.connected !== false);
-      } catch {
-        pads = [];
-      }
+    count: () => controllers().length,
+    poll(wake = null) {
+      const pads = controllers();
       connected = pads.length;
       const state = { move: [0, 0], look: [0, 0], run: false, toggled: false, jumped: false, active: false, connected };
       let toggle = false,
@@ -60,9 +63,9 @@ export function createGamepads({ getGamepads = () => globalThis.navigator?.getGa
         toggle ||= read.toggle;
         jump ||= read.jump;
       }
-      state.toggled = toggle && !wasToggle;
+      state.toggled = Boolean(wake?.toggled || (toggle && !wasToggle));
       wasToggle = toggle;
-      state.jumped = jump && !wasJump;
+      state.jumped = Boolean(wake?.jumped || (jump && !wasJump));
       wasJump = jump;
       return state;
     },

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createWalkMode } from "../assets/js/home-scene/walk-entry.mjs";
+
+// Compare module identity using the exact URL a new controller imports, including the cache key.
+const controller = new URL("../assets/js/home-scene/controller.mjs", import.meta.url);
+const entry = readFileSync(controller, "utf8").match(/from "(\.\/walk-entry\.mjs[^"]*)"/)[1];
+const { createWalkMode } = await import(new URL(entry, controller));
 
 // Hold just the ES module. The button, keyboard, gamepad edge detector and busy
 // state are the site code. Physical movement has separate native/browser tests.

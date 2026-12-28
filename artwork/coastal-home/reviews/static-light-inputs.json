@@ -1,5 +1,5 @@
 {
-  "signature": "095730fa58ee4a866f1df35646b4d21ca210cfabfc4537ad5ac3f6f00c3f40d9",
+  "signature": "6c1fcf8be302f15c6acb962c2a9131cef55db8c26f24b91ae8021fb61d93436a",
   "inputs": {
     "version": 1,
     "manifestSha256": "a0ce1c8fcf9bbfcfd0502bf1d5431177f5e2cd38c6f9509f39c4c7ad1934fd8e",
@@ -10,7 +10,7 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "bd0baed9f8e76fc0ae03081b20e3845bdbb00ac3f1abada5374df3a39a25d641",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "c0a2063bd8286e5546b98381c893ec7c736af92702f7414dcd6f561d190d63c4",
+      "assets/js/home-scene/controller.mjs": "83bd673a2eca28d88848cbe17a8668680064764c2365623afd150c1e07fc38e4",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "214cce4bf1319b1f9405c8e7666b7fe39232230fdad7180904a8a348b725d7d8",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",

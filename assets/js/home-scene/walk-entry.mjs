@@ -2,7 +2,7 @@
 // and the controller's Y edge here. The capsule, sticks and path planning arrive together
 // on first full screen, while the visitor is looking around.
 import { DIVE } from "./pacific-diving.mjs";
-import { createGamepads } from "./gamepad.mjs";
+import { createGamepads } from "./gamepad.mjs?v=arrival-20261228";
 import { createBusyPill, setBusy } from "./scene-busy.mjs";
 
 export const WALK = Object.freeze({
@@ -38,7 +38,7 @@ export const PREPARING = "Loading the house to walk through";
 
 function loadWalk(attempt) {
   // A browser may retain a failed module fetch. Give explicit retries a fresh URL.
-  return attempt ? import(`./walk-controls.mjs?v=dive-20261228&retry=${attempt}`) : import("./walk-controls.mjs?v=dive-20261228");
+  return attempt ? import(`./walk-controls.mjs?v=arrival-20261228&retry=${attempt}`) : import("./walk-controls.mjs?v=arrival-20261228");
 }
 
 export function createWalkMode(options, load = loadWalk) {
@@ -149,7 +149,7 @@ export function createWalkMode(options, load = loadWalk) {
     if (isFullscreen()) hint(mode?.active ? "Left stick to walk · right stick to look · Y to orbit" : "Controller ready · Y to walk", 2600);
   });
   on(win, "gamepaddisconnected", () => {
-    if (gamepads.poll().connected) return;
+    if (gamepads.count()) return;
     win.clearInterval(gamepadPoller);
     gamepadPoller = 0;
   });

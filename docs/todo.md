@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                                    | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the first indoor frame, interrupted pinches and a resting controller. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                     | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked the thermal handoff and the first input after a pause. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -932,6 +932,7 @@ Each needs a measured reason from rung 1, a design decision and the visual check
   - **December 25, partly.** [Eight openings and six pairs of visits to Publications](../artwork/concepts/coastal-home/2026-12-25-idle/README.md) support warming the manifest and the likely page after intent. The first screen varied by tens of milliseconds. Keep the first-paint question with Y15 and the larger shader cost with W2.
 - [x] **Y14. Directions on every page.** [The closing links](../artwork/concepts/journal/2026-12-24-directions/README.md) cover 62 pages. The other pages keep their own continuation. Checked all 101 HTML entries in the sitemap and the roadmap.
 - [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3. [The December 24 captures](../artwork/concepts/looks/2026-12-24-page-type/README.md#what-a-cold-visit-showed) include time before the first recorded frame.
+  - **December 28, PC.** [Waiting for a temperature](../artwork/concepts/looks/2026-12-28-thermal-arrival/README.md) follows the cold Thermal link and slider with delayed and failed requests. A still room used to stay flat purple. The sketch now waits for a complete reading. If both requests fail, a usable room remains and the visitor can try the same choice again.
   - **December 28, PC.** [A third line for a second](../artwork/concepts/looks/2026-12-28-silk-opening/README.md) followed the Silkscreen title at 13 widths. The buttons now keep their height on the page as the display font arrives. The finished layout matched the earlier one. Other systems still need a cold visit.
 
   - **December 28, PC.** [The first drag](../artwork/concepts/coastal-home/2026-12-28-first-gesture/README.md) removes the static drawing. Switching to reduced motion during loading now skips the dissolve in the worker and the page fallback.
