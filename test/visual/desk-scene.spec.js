@@ -3745,6 +3745,76 @@ test("coastal home: a public desktop turn continues looking safely after either 
   expect(errors).toEqual([]);
 });
 
+test("coastal home: one Walk press during a room opening starts from that room", async ({ page, hasTouch }, testInfo) => {
+  test.setTimeout(240000);
+  const errors = collectRuntimeErrors(page);
+  const { stage, scene, canvas, ui } = await openHome(page, { nativeStartup: true, lab: false, time: "2026-10-23T13:00:00-07:00" });
+  const walk = stage.locator("[data-world-walk]");
+  const places = ui.locator("[data-world-places]");
+  const hint = ui.locator(".home-world-loading-label");
+  const clock = ui.locator("[data-world-clock]");
+  let release,
+    held = false;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route(/\/detail-entry-art\.glb(?:\?|$)/, async (route) => {
+    held = true;
+    await gate;
+    await route.continue();
+  });
+  try {
+    await ui.locator("[data-world-fullscreen]").click();
+    await places.locator("summary").click();
+    await places.locator('[data-world-destination="entrance"]').click();
+    await expect.poll(() => held, { timeout: SCENE_READY_TIMEOUT }).toBe(true);
+    await expect(canvas).toBeFocused();
+    const start = () => (hasTouch ? walk.tap() : canvas.press("v"));
+    const dropped = (await evidence(scene)).dropped;
+    await start();
+    await canvas.press("w");
+    await canvas.press("d");
+    expect((await evidence(scene)).dropped).toEqual(dropped);
+    await expect(walk).toHaveAttribute("aria-busy", "true");
+    await expect(walk).toHaveAttribute("aria-pressed", "false");
+    await expect(ui.locator("[data-world-status]")).toHaveText("Preparing to walk…");
+    await expect(hint).toBeVisible();
+    await expect(clock).toBeHidden();
+    expect(
+      await hint.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const track = el.nextElementSibling.getBoundingClientRect();
+        const bar = el.closest("[data-home-world-controls]").getBoundingClientRect();
+        return el.scrollWidth <= el.clientWidth + 1 && r.top >= bar.top && r.bottom <= track.top && track.height >= 2 && track.bottom <= bar.bottom;
+      })
+    ).toBe(true);
+    expect((await evidence(scene)).walk).toMatchObject({ active: false, pendingEntry: true });
+    await testInfo.attach("waiting-for-entrance", { body: await page.screenshot(), contentType: "image/png" });
+    await start();
+    await expect(walk).not.toHaveAttribute("aria-busy", "true");
+    await expect(clock).toBeVisible();
+    await expect(hint).toBeHidden();
+    await expect(ui.locator("[data-world-status]")).toContainText("Opening");
+    await start();
+    await expect(walk).toHaveAttribute("aria-busy", "true");
+  } finally {
+    release();
+  }
+  await expect(stage).toHaveClass(/is-world-walking/, { timeout: SCENE_READY_TIMEOUT });
+  await expect
+    .poll(async () => (await evidence(scene)).walk, { timeout: SCENE_READY_TIMEOUT })
+    .toMatchObject({
+      active: true,
+      placed: true,
+      ready: true,
+      provisional: false,
+      destination: "entrance",
+    });
+  await expect(hint).toBeHidden();
+  await expect(clock).toBeVisible();
+  await expect(walk).not.toHaveAttribute("aria-busy", "true");
+  await expect(canvas).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
 test("coastal home: a room shortcut supersedes a Walk still loading", async ({ page, hasTouch }, testInfo) => {
   test.setTimeout(240000);
   const errors = collectRuntimeErrors(page);

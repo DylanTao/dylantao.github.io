@@ -280,6 +280,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [The turn from the lift](../coastal-home/2026-12-28-upper-turn/README.md)                             | One line at the landing and a walk out to the fire.                                                              |
 | Dec 28       | [Where the walnut meets](../coastal-home/2026-12-28-wood-turn/README.md)                              | Follow one line across the two horns without changing the furniture.                                             |
 | Dec 28       | [When can I press Walk?](../coastal-home/2026-12-28-first-footing/README.md)                          | Six trips from full screen to the first step.                                                                    |
+| Dec 28       | [One press at the entrance](../coastal-home/2026-12-28-one-press/README.md)                           | Choose Walk before the entrance opens, or cancel it while waiting.                                               |
 
 ## What to keep from a job, where it goes, how it is named
 

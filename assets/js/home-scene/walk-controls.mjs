@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING } from "./walk-entry.mjs?v=lawn-20261228";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=arrival-20261228";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=lawn-20261228";
+export { createWalkMode } from "./walk-entry.mjs?v=arrival-20261228";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -625,7 +625,7 @@ export function createWalkControls({
   // Walking needs the streamed detail of every room (fetched, its programs compiled, its textures
   // uploaded: controller.mjs loadWalkDetail) and then the collision field around the start
   // (colliders.mjs). When that is not ready at the press, the Walk switch shows it is preparing and
-  // a pill over the scene follows the work; the house keeps drawing behind it. Pressing V, the
+  // the status bar follows the work while the house keeps drawing. Pressing V, the
   // switch or Esc again cancels. While the visitor is in full screen the same work starts in idle
   // time (prewarm), so a later press is usually instant and shows nothing.
   let preparing = false,
@@ -645,7 +645,7 @@ export function createWalkControls({
     geometryShare = geometryReady() ? 1 : 0;
     fieldShare = 0;
     setBusy(button, true);
-    loading.start(PREPARING);
+    loading.start(CANCEL_WALK);
     showPreparing();
     announce(PREPARING);
     // The busy state reaches the compositor before any heavy work begins.
@@ -1498,6 +1498,7 @@ export function createWalkControls({
   return {
     prepare,
     prewarm,
+    cancelEntry: stopPreparing,
     enter,
     exit,
     toggle,
@@ -1526,6 +1527,9 @@ export function createWalkControls({
     frame,
     get active() {
       return active;
+    },
+    get preparing() {
+      return preparing;
     },
     // Whether the render loop must keep drawing for walking.
     get busy() {

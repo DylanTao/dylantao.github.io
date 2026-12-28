@@ -101,7 +101,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hold-20261228";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=lawn-20261228";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=arrival-20261228";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -175,7 +175,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   let roomSelection = 0;
   let roomFinishing = false;
   let openingNotice = "";
-  function setRoomFinishing(value, message = "") {
+  function setRoomFinishing(value, message = "", destination = null) {
+    const requested = roomFinishing && walkMode?.finishOpening();
+    const acceptsWalk = value && walkMode?.beginOpening(destination);
     // The public map writes the destination on arrival. In the lab the
     // caption belongs to the routine. Retire only our own loading notice,
     // including when another choice cancels it, leaving any error intact.
@@ -183,7 +185,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     else if (labEnabled && openingNotice && status.textContent === openingNotice && routine) status.textContent = routineStatus();
     openingNotice = message;
     roomFinishing = value;
-    if (walkButton) walkButton.disabled = value;
+    if (walkButton) walkButton.disabled = value && !acceptsWalk;
+    return requested;
   }
   function cancelPendingRoom() {
     if (roomFinishing) {
@@ -3767,7 +3770,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           if (timing) timing.selected = performance.now() - startupStart;
           visitRoom("overview", null, { detailRequested: true });
         }
-        setRoomFinishing(Boolean(finishing), finishing ? (early ? "Whole home · Loading details…" : `Opening ${b.textContent.trim()}…`) : "");
+        setRoomFinishing(
+          Boolean(finishing),
+          finishing ? (early ? "Whole home · Loading details…" : `Opening ${b.textContent.trim()}…`) : "",
+          destination === "overview" ? null : destination
+        );
+        let requestedWalk;
         if (finishing) {
           // aria-disabled, not disabled: a disabled cell would drop a keyboard visitor's focus to the page.
           b.setAttribute("aria-disabled", "true");
@@ -3775,11 +3783,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             await finishing;
             if (timing) timing.submitted = performance.now() - startupStart;
           } catch {
-            if (selection === roomSelection) status.textContent = "This view could not finish loading. Try again.";
+            if (selection === roomSelection) {
+              setRoomFinishing(false);
+              status.textContent = "This view could not finish loading. Try again.";
+            }
             return;
           } finally {
             b.removeAttribute("aria-disabled");
-            if (selection === roomSelection) setRoomFinishing(false);
+            if (roomFinishing && selection === roomSelection) requestedWalk = setRoomFinishing(false);
           }
           if (selection !== roomSelection || disposed || !visible) return;
           if (early) {
@@ -3794,6 +3805,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         // The bedroom's safe walking position faces the closed curtains.
         // Keep the bed in view until the visitor actually starts Walk.
         if ((place && destination !== "sleep") || destination === "entrance") frameStandingView(destination);
+        // Only this successful arrival owns the request. The camera and Walk's
+        // spawn must both point at the new room before it can be honoured.
+        if (requestedWalk === destination) walkMode.startHere(destination);
         requestFrame();
       }
       if (b.hasAttribute("data-world-recenter")) {
@@ -6276,7 +6290,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           // The line the announcement replaced comes back unless something newer took it.
           if (announced && status.textContent === announced.text) status.textContent = announced.over;
           announced = null;
-          syncVisitorNavigation();
+          if (!roomFinishing) syncVisitorNavigation();
         },
         requestFrame,
         onEnter: enterWalk,

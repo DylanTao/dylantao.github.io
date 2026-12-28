@@ -21,6 +21,7 @@ function setup(t) {
   const label = {},
     attributes = new Map();
   let fullscreen = false,
+    opening = false,
     poll,
     focus = 0;
   const previousDocument = globalThis.document;
@@ -47,7 +48,7 @@ function setup(t) {
       container: { append() {} },
       isFullscreen: () => fullscreen,
       isReady: () => true,
-      viewReady: () => true,
+      viewReady: () => !opening,
       getConfig: () => ({ walk: { places: {} }, rooms: [{ id: "sleep" }] }),
       announce: (text) => announcements.push(text),
       hint: (text) => hints.push(text),
@@ -76,6 +77,10 @@ function setup(t) {
           destination = id;
         },
         prewarm() {},
+        evidence() {
+          return { active: this.active, pendingEntry: false };
+        },
+        cancelEntry() {},
         suspendInput() {},
         dispose() {},
       };
@@ -94,6 +99,17 @@ function setup(t) {
     hints,
     entries,
     controllers,
+    open(id = "sleep") {
+      opening = true;
+      return controls.beginOpening(id);
+    },
+    finishView(id = "sleep", { failed = false } = {}) {
+      const requested = controls.finishOpening();
+      opening = false;
+      if (failed) return;
+      controls.chooseDestination(id);
+      if (requested === id) controls.startHere(id);
+    },
     label,
     win,
     fullscreen(value) {
@@ -173,6 +189,87 @@ for (const action of ["second press", "leave", "room", "modal", "dispose"]) {
     }
   });
 }
+
+for (const order of ["already loaded", "module first", "room first"]) {
+  test(`Walk waits for the chosen room and the controls exactly once (${order})`, async (t) => {
+    const s = setup(t);
+    s.fullscreen(true);
+    if (order === "already loaded") await s.finish();
+    assert.equal(s.open(), true);
+    s.key();
+    s.key({ repeat: true });
+    if (order === "module first") await s.finish();
+    assert.equal(s.busy(), true);
+    assert.equal(s.controls.evidence().pendingEntry, true);
+    assert.deepEqual(s.entries, []);
+    s.finishView();
+    if (order === "room first") {
+      assert.equal(s.busy(), true);
+      assert.deepEqual(s.entries, []);
+      await s.finish();
+    }
+    assert.deepEqual(s.entries, ["sleep"]);
+    assert.equal(s.busy(), false);
+    assert.equal(s.requests.length, 1);
+  });
+}
+
+for (const action of ["second press", "modal", "leave", "replace", "failed view", "dispose"]) {
+  test(`a room opening cannot replay Walk after ${action}`, async (t) => {
+    const s = setup(t);
+    s.fullscreen(true);
+    await s.finish();
+    s.open();
+    s.click();
+    assert.equal(s.busy(), true);
+    if (action === "second press") s.key();
+    if (action === "modal") {
+      s.controls.suspendInput(true);
+      s.controls.suspendInput(false);
+    }
+    if (action === "leave") s.fullscreen(false);
+    if (action === "replace") s.open("entrance");
+    if (action === "dispose") s.controls.dispose();
+    s.finishView(action === "replace" ? "entrance" : "sleep", { failed: action === "failed view" });
+    assert.equal(s.busy(), false);
+    assert.deepEqual(s.entries, []);
+  });
+}
+
+test("a view without a specific starting point keeps Walk locked", async (t) => {
+  const s = setup(t);
+  s.fullscreen(true);
+  await s.finish();
+  assert.equal(s.open(null), false);
+  s.key();
+  assert.equal(s.busy(), false);
+  s.finishView(null);
+  assert.deepEqual(s.entries, []);
+});
+
+test("early movement keys neither drop a record nor suggest cancelling a requested Walk", async (t) => {
+  const s = setup(t);
+  s.fullscreen(true);
+  const earlyKeys = () => {
+    for (const key of "wasd") assert.equal(s.key({ key }), true);
+    assert.equal(s.key({ key: "D", repeat: true, code: "KeyD" }), true);
+    assert.equal(s.key({ key: "d", ctrlKey: true }), false);
+    assert.equal(s.key({ key: "1" }), false);
+    assert.deepEqual(s.hints, []);
+  };
+  s.open();
+  s.key();
+  earlyKeys();
+  await s.finish();
+  earlyKeys();
+  s.key();
+  s.finishView();
+  s.controllers[0].preparing = true;
+  earlyKeys();
+  s.controllers[0].preparing = false;
+  assert.equal(s.key({ key: "d" }), false);
+  assert.deepEqual(s.entries, []);
+});
 
 test("a failed fetch releases the button and a fresh request can enter once", async (t) => {
   const s = setup(t);

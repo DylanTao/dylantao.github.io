@@ -34,18 +34,19 @@ export function readPinch(touches) {
   return { distance: Math.max(15, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
 }
 
-export const PREPARING = "Loading the house to walk through";
+export const PREPARING = "Preparing to walk…";
+export const CANCEL_WALK = "Press Walk to cancel";
 
 function loadWalk(attempt) {
   // A browser may retain a failed module fetch. Give explicit retries a fresh URL.
-  return attempt ? import(`./walk-controls.mjs?v=lawn-20261228&retry=${attempt}`) : import("./walk-controls.mjs?v=lawn-20261228");
+  return attempt ? import(`./walk-controls.mjs?v=arrival-20261228&retry=${attempt}`) : import("./walk-controls.mjs?v=arrival-20261228");
 }
 
 export function createWalkMode(options, load = loadWalk) {
   const { canvas, stage, container, isFullscreen, isReady, getConfig, viewReady, hint, announce, requestFrame } = options;
   const win = canvas.ownerDocument.defaultView || globalThis;
   const button = stage.querySelector("[data-world-walk]");
-  const loading = createBusyPill(container);
+  const loading = createBusyPill(stage.querySelector("[data-world-status]")?.parentElement || container);
   const gamepads = createGamepads();
   const listeners = [];
   let mode = null,
@@ -53,6 +54,7 @@ export function createWalkMode(options, load = loadWalk) {
     attempts = 0,
     disposed = false;
   let pending = false,
+    opening = null,
     destination = null,
     suspended = false,
     eager = false;
@@ -85,10 +87,10 @@ export function createWalkMode(options, load = loadWalk) {
         if (suspended) mode.suspendInput(true);
         // A second press, a modal, a room change or leaving full screen can cancel
         // the request before the module arrives. Never replay a stale click.
-        const enter = pending;
-        cancel();
-        if (enter) mode.enter();
-        else mode.prewarm({ now: eager });
+        if (pending && !opening) {
+          cancel();
+          mode.enter();
+        } else mode.prewarm({ now: eager });
       },
       () => {
         fetching = false;
@@ -101,12 +103,13 @@ export function createWalkMode(options, load = loadWalk) {
   }
   function toggle() {
     if (disposed || suspended || !isFullscreen()) return;
-    if (mode) return mode.toggle();
     if (pending) return cancel();
-    if (!isReady() || !viewReady() || !getConfig()) return;
+    if (!opening && !viewReady()) return;
+    if (mode && !opening) return mode.toggle();
+    if (!isReady() || !getConfig()) return;
     pending = true;
     setBusy(button, true);
-    loading.start(PREPARING);
+    loading.start(CANCEL_WALK);
     announce(PREPARING);
     prewarm({ now: true });
   }
@@ -128,6 +131,11 @@ export function createWalkMode(options, load = loadWalk) {
         event.preventDefault();
         event.stopImmediatePropagation();
         if (!event.repeat) toggle();
+      } else if ((pending || mode?.preparing) && /^Key[WASD]$/.test(code)) {
+        // Movement can arrive before the floor. Keep it out of orbit's
+        // shortcuts (D drops a record) and never replay it after landing.
+        event.preventDefault();
+        event.stopImmediatePropagation();
       } else if (!mode?.active && /^Key[WAS]$/.test(code) && orbitHints < 2) {
         orbitHints++;
         hint("Press V to walk", 2200);
@@ -156,6 +164,23 @@ export function createWalkMode(options, load = loadWalk) {
 
   return {
     prewarm,
+    // An explicit room can accept one press while its meshes arrive. The
+    // current camera, previous spawn and a late module cannot consume it.
+    beginOpening(id) {
+      cancel();
+      mode?.cancelEntry();
+      opening = mode?.active ? null : id;
+      return Boolean(opening);
+    },
+    finishOpening() {
+      const requested = pending && opening;
+      opening = null;
+      if (requested) cancel();
+      return requested;
+    },
+    startHere(id) {
+      if (id === destination && !mode?.active && viewReady()) toggle();
+    },
     chooseDestination(id) {
       if (mode?.active) return false;
       const config = getConfig();
@@ -190,8 +215,18 @@ export function createWalkMode(options, load = loadWalk) {
     useCliffLift: () => mode?.useCliffLift(),
     labPlace: (pose) => mode?.labPlace(pose) ?? false,
     frame: (delta) => mode?.frame(delta),
-    evidence: () =>
-      mode?.evidence() ?? { active: false, ready: false, placed: false, destination, inputSuspended: suspended, pendingEntry: pending, field: null },
+    evidence() {
+      const state = mode?.evidence() ?? {
+        active: false,
+        ready: false,
+        placed: false,
+        destination,
+        inputSuspended: suspended,
+        pendingEntry: false,
+        field: null,
+      };
+      return pending ? { ...state, pendingEntry: true } : state;
+    },
     dispose() {
       disposed = true;
       cancel();
