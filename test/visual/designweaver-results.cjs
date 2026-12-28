@@ -88,6 +88,88 @@ async function checkResults(page) {
     );
   }
 }
+async function checkFinding(page) {
+  const choices = page.locator(".dw-results__pick:checked");
+  const selected = () => choices.evaluateAll((nodes) => nodes.map((input) => input.id));
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await page.locator("#chair-p40").click();
+    await page.locator("#chair-p48").hover();
+    await page.locator("#dw-phrase-48 .dw-results__id").click({ timeout: 4000 });
+    await page.waitForURL("**/#chair-p48");
+    assert.deepEqual(await selected(), ["dw-chair-21", "dw-chair-48"]);
+  }
+  await page.locator('#boundaries-heading a[href="#chair-p42"]').click();
+  await page.waitForURL("**/#chair-p42");
+  assert.deepEqual(await selected(), ["dw-chair-21", "dw-chair-42"]);
+  await page.locator(".dw-results__return").click();
+  await page.waitForURL("**/#conclusion");
+  await page.goBack();
+  await page.waitForURL("**/#chair-p42");
+  assert.deepEqual(await selected(), ["dw-chair-21", "dw-chair-42"]);
+  await page.goto(page.url().split("#")[0] + "#chair-p44");
+  await page.reload();
+  await page.waitForFunction(() => {
+    const chair = document.getElementById("chair-p44");
+    const b = chair.getBoundingClientRect();
+    return chair.control.checked && b.top >= 60 && b.bottom < innerHeight;
+  });
+  assert.ok(await page.locator("#dw-phrase-44").isVisible());
+  assert.ok(await page.locator(".dw-results__return").isHidden());
+}
+
+async function checkInterface(page) {
+  const guide = page.locator(".dw-inspect");
+  const buttons = guide.getByRole("button");
+  const image = page.locator(".paper-interface figure img");
+  await guide.scrollIntoViewIfNeeded();
+  await image.evaluate((img) => img.decode());
+  const tiles = () => page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /\/designweaver\/interface-/.test(r.name)).length);
+  assert.equal(await tiles(), 0);
+  const fail = page.viewportSize().width === 330;
+  if (fail) await page.route("**/designweaver/interface-*.webp", (route) => route.abort());
+  const width = (await image.boundingBox()).width;
+  for (const index of [1, 2, 3]) {
+    const url = "**/designweaver/interface-" + (await buttons.nth(index).getAttribute("data-tile")) + ".webp";
+    const response = fail ? null : page.waitForResponse(url);
+    if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await buttons.nth(index).tap();
+    else await buttons.nth(index).press("Enter");
+    if (response) {
+      const tile = await response;
+      assert.ok(tile.ok());
+      await tile.finished();
+      assert.equal(await tiles(), index);
+    }
+    assert.equal(await buttons.nth(index).getAttribute("aria-pressed"), "true");
+    assert.equal(await guide.locator("p:visible").count(), 1);
+    assert.equal((await image.boundingBox()).width, width);
+    assert.ok(
+      await guide.locator("canvas").evaluate((c) => {
+        const data = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        return data.some((v, i) => i % 4 === 0 && v < 100 && data[i + 3] > 0);
+      })
+    );
+  }
+  await buttons.last().press("Escape");
+  assert.ok(await page.locator(".dw-inspect__outline").isHidden());
+  assert.ok(await buttons.first().evaluate((el) => document.activeElement === el));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+}
+
+async function checkWithoutScripts(browser, base) {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
+  await page.goto(base.replace(/\/$/, "") + "/projects/designweaver/#chair-p44");
+  assert.ok(await page.locator(".dw-inspect").isHidden());
+  assert.ok(await page.locator(".paper-interface figure img").isVisible());
+  for (const id of [44, 21]) {
+    await page.goto(page.url().split("#")[0] + "#chair-p" + id);
+    const chair = page.locator("#chair-p" + id);
+    assert.equal(await chair.locator(".dw-results__crop").evaluate((el) => getComputedStyle(el).outlineStyle), "dashed");
+    await chair.click();
+    assert.ok(await page.locator("#dw-phrase-" + id).isVisible());
+  }
+  await page.close();
+}
+
 module.exports = { checkResults };
 if (require.main === module)
   (async () => {
@@ -105,10 +187,13 @@ if (require.main === module)
         page.on("pageerror", (error) => errors.push(error.message));
         await page.goto(base.replace(/\/$/, "") + "/projects/designweaver/");
         await checkResults(page);
+        await checkFinding(page);
+        await checkInterface(page);
         assert.deepEqual(errors, []);
         console.log("DesignWeaver results passed at", width);
         await page.close();
       }
+      await checkWithoutScripts(browser, base);
     } finally {
       await browser.close();
     }

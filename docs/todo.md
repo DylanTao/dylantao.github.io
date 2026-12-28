@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                         | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked glass and water at ten walking stops (E1). | December 28 | December 28    |
+| Who   | Machine    | Working on                                                     | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Linked the DesignWeaver finding to its chair and prompt (N10). | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1246,6 +1246,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 
 - [x] Reviewed reading and wayfinding on all 98 indexed HTML pages in a phone viewport, including 40 archive pages. Four longer reading journeys went beyond the opening. Five linked studies or recovery pages were checked separately. The compact CV now brings a chosen heading below its sticky Sections bar, and the Starter Pack’s inline link reaches the writing section. [CV](https://dylantao.github.io/cv/#academia) · [Research Skills Starter Pack](https://dylantao.github.io/blog/2026/research-skills-starter-pack/#3-learn-to-write-research-clearly).
 - [x] Reading DesignWeaver from a filtered publication list and pressing Back returns to the same paper and open citation guide. The mobile reading review also restored link colour to the italic source titles in the [distributed-cognition essay](https://dylantao.github.io/blog/2026/specialists-generalists-ai-distributed-cognition/).
+  - **December 28.** [From the finding to P42 and back](../artwork/concepts/looks/2026-12-28-chair-links/README.md). The example number links to its chair and original prompt. Readers can inspect Info, Tags and Prompt on the published interface figure using touch or a keyboard. The three details load on request.
+
 - [x] A mouse can now take hold of the nine drawings in the Spooder-Man costume picker. Seven fit in the 724 px strip on a laptop. A drag reveals the other two while the chosen picture stays open. The phone keeps its native swipe, and a click or keyboard choice interrupts the throw. [Artwork gallery](https://dylantao.github.io/projects/hci-spooder-man/#spooder-capsule).
 - [x] Choose among seven sitewide art styles. The paper, typography, control artwork, soundtrack, loading drawing and live 3D medium follow the selection. Daylight and evening remain independently adjustable.
 - [x] Figures for both themes (Sirui, November 17: the keyed-out white backgrounds were not well done; reproduce the old designs as Figma-like vectors). DesignWeaver's and What Happened and Why's teasers are now SVG in `_includes/figures/`, following the site's theme inline and the reader's system theme on cards; the rule is in WEBSITE_DESIGN_HEURISTICS.md, "Visual Hierarchy". If another schematic shows a white box on the dark theme, redraw it the same way; plots and results stay images.

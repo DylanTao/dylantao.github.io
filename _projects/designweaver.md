@@ -91,6 +91,20 @@ doi: "10.1145/3706598.3714211"
   <p id="implementation-details">In the study system, GPT-4o wrote a prompt from the selected tags and DALL·E 3 rendered three alternatives. GPT-4o-mini read an image back into tags. At any point, the designer could rename a tag or type directly into the prompt.</p>
 </div>
 <div class="paper-interface">
+  <div class="dw-inspect" hidden>
+    <div class="dw-inspect__modes" role="group" aria-label="Explore the DesignWeaver interface">
+      <button type="button" aria-pressed="true">Overview</button>
+      <button type="button" aria-pressed="false" data-tile="info" data-crop="45.4 40.4 20.7 12.2">Info</button>
+      <button type="button" aria-pressed="false" data-tile="tags" data-crop="10.1 45.4 30.3 17.9">Tags</button>
+      <button type="button" aria-pressed="false" data-tile="prompt" data-crop="10.1 37.8 30.3 8">Prompt</button>
+    </div>
+    <div class="dw-inspect__detail" aria-live="polite" aria-atomic="true" hidden>
+      <canvas class="dw-inspect__crop" aria-hidden="true"></canvas>
+      <p hidden><strong>9 · Info button</strong> The small “i” on a chair asks DesignWeaver to name details it sees in that image.</p>
+      <p hidden><strong>4 · Dimension palette</strong> The rows group tags by qualities such as material and comfort. Keep a shape you like and try a different material.</p>
+      <p hidden><strong>3 · Prompt box</strong> DesignWeaver turns the selected tags into a draft. You can edit the wording before asking for three more images.</p>
+    </div>
+  </div>
   {% include figure.liquid loading="lazy" path="assets/img/project_pics/designweaver/tool_design_all_features.jpg" width="10740" height="9142" sizes="(min-width: 1080px) 1024px, 95vw" title="DesignWeaver interface" alt="Design brief at left, editable prompt and tag palette in the middle, generated chairs and saved favorites at right" class="img-fluid rounded" %}
 </div>
 <div class="paper-figures">
@@ -146,7 +160,7 @@ doi: "10.1145/3706598.3714211"
   </div>
   <div id="boundaries-heading">
     <h3 id="conclusion">What did the model miss?</h3>
-    <p>P42 could specify a chair with no legs, yet the image still showed four. We found no significant difference in fit to the brief, satisfaction or how closely images matched expectations. How could a tool let someone check which details survived the next round?</p>
+    <p><a href="#chair-p42">P42 asked for a chair with no legs</a>, yet the image still showed four. We found no significant difference in fit to the brief, satisfaction or how closely images matched expectations. How could a tool let someone check which details survived the next round?</p>
   </div>
 </section>
 {% include figures/designweaver-dimensions.liquid %}
