@@ -1,0 +1,40 @@
+--- a/assets/js/home-desk/spill.mjs
++++ b/assets/js/home-desk/spill.mjs
+@@ -231,21 +231,26 @@
+     primed = 0;
++  // Warm each cold path once, with no change to volume, seed or clock.
++  function primeSolver() {
++    if (primed === 0) flow(0);
++    else if (primed === 1) settle(0);
++    else if (primed === 2) land(0, 0, 0);
++    if (primed < 3) primed++;
++  }
++
+   function prepare(drop, gravity) {
+-    // One field per frame, coarse octave before fine.
++    const airborne = drop && box.i1 < 0 && gravity > 0;
+     if (pending.length) {
++      // Finish one field each frame. Short falls have no spare frames after
++      // the last field. Share those last three frames with the solver.
+       for (let i = 0; i < 2 && pending.length; i++) pending.shift()();
++      if (airborne && pending.length <= 4) primeSolver();
+       return;
+     }
+-    // No simulation state is advanced here. At most once per layout, predict
+-    // the first drop's footprint. The solver extends or ignores it on impact.
+-    if (!drop || box.i1 >= 0 || !(gravity > 0)) return;
++    // A synchronous landing also drains pending fields. Do no warmup then.
++    if (!airborne) return;
+     if (sampled) {
+-      // Give the browser one cold function per spare frame of the fall.
+-      // Zero time and zero volume leave the field, clock and seed alone.
+-      // A short fall skips this work entirely. Nothing queues at contact.
+-      if (primed === 0) flow(0);
+-      else if (primed === 1) settle(0);
+-      else if (primed === 2) land(0, 0, 0);
+-      if (primed < 3) primed++;
++      if (primed < 3) primeSolver();
+       return;
+     }
++    // Prepare the likely footprint only after the grain fields are ready.
+     sampled = true;

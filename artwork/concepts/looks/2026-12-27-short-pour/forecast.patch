@@ -1,0 +1,69 @@
+--- a/assets/js/home-desk/mug.mjs
++++ b/assets/js/home-desk/mug.mjs
+@@ -2951,3 +2951,3 @@
+   let warmLayer = -1;
+-  function prepareFilm() {
++  function prepareFilm(frameTime) {
+     if (still || !drops.length || !spill?.empty) return;
+@@ -2958,3 +2958,3 @@
+     }
+-    spill.prepare(drops[0], DROP_GRAVITY);
++    spill.prepare(drops[0], DROP_GRAVITY, frameTime);
+     if (!layerDue) return;
+@@ -2976,5 +2976,5 @@
+
+-  function draw() {
++  function draw(frameTime = 0) {
+     placeCamera();
+-    prepareFilm();
++    prepareFilm(frameTime);
+     // The mug: where it is and how it leans, its coffee, the view, the canvas, the look.
+@@ -3273,3 +3273,3 @@
+     const t1 = performance.now();
+-    draw();
++    draw(dt);
+     // What a frame costs on this machine (CPU side; the GPU's work is not counted), kept as a running
+--- a/assets/js/home-desk/spill.mjs
++++ b/assets/js/home-desk/spill.mjs
+@@ -231,21 +231,30 @@
+     primed = 0;
+-  function prepare(drop, gravity) {
+-    // One field per frame, coarse octave before fine.
++  // Warm each cold path once, with no change to volume, seed or clock.
++  function primeSolver() {
++    if (primed === 0) flow(0);
++    else if (primed === 1) settle(0);
++    else if (primed === 2) land(0, 0, 0);
++    if (primed < 3) primed++;
++  }
++
++  function prepare(drop, gravity, frameTime = 0) {
+     if (pending.length) {
++      // Finish the two octaves of one field. The first two fields already
++      // share their frames with the desk renderers.
+       for (let i = 0; i < 2 && pending.length; i++) pending.shift()();
++      if (drop && frameTime > 0 && gravity > 0 && pending.length <= 4) {
++        // At this cadence, will the drop reach the table before we finish
++        // the fields, the footprint and the three zero-work calls? Borrow
++        // one slot now. Never wait for preparation on a real landing.
++        const horizon = (pending.length / 2 + 1 + (3 - primed)) * frameTime;
++        if (drop.y + (drop.vy - 0.5 * gravity * horizon) * horizon <= 1.5) primeSolver();
++      }
+       return;
+     }
+-    // No simulation state is advanced here. At most once per layout, predict
+-    // the first drop's footprint. The solver extends or ignores it on impact.
+     if (!drop || box.i1 >= 0 || !(gravity > 0)) return;
+     if (sampled) {
+-      // Give the browser one cold function per spare frame of the fall.
+-      // Zero time and zero volume leave the field, clock and seed alone.
+-      // A short fall skips this work entirely. Nothing queues at contact.
+-      if (primed === 0) flow(0);
+-      else if (primed === 1) settle(0);
+-      else if (primed === 2) land(0, 0, 0);
+-      if (primed < 3) primed++;
++      if (primed < 3) primeSolver();
+       return;
+     }
++    // Prepare the likely footprint only after the grain fields are ready.
+     sampled = true;
