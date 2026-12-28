@@ -65,6 +65,69 @@ async function fixturePage() {
   return { page, errors };
 }
 
+test("Field notes fades an unresolved horizontal bevel but retains silhouettes and material joins", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const samples = await page.evaluate(async (origin) => {
+      const { createFieldGuideDrawing } = await import(`${origin}/assets/js/home-scene/field-guide.mjs`);
+      const T = window.transportThree;
+      const size = 16;
+      const renderer = window.transportRenderer(size);
+      const target = window.transportTarget(size);
+      const data = new Float32Array(size * size * 4);
+      const structure = new T.DataTexture(data, size, size, T.RGBAFormat, T.FloatType);
+      const stone = new T.DataTexture(new Uint8Array([200, 193, 182, 0]), 1, 1);
+      stone.needsUpdate = true;
+      const camera = new T.Vector4(0.05, 200, 1, 0.001);
+      const drawing = createFieldGuideDrawing({
+        tStructure: { value: structure },
+        tDiffuse: { value: stone },
+        tAlbedo: { value: stone },
+        printCamera: { value: camera },
+        printWorld: { value: new T.Matrix4().makeRotationX(-Math.PI / 4) },
+        printResolution: { value: new T.Vector2(size, size) },
+        printDay: { value: new T.Vector4(1, 0, 0, 0) },
+        printSea: { value: new T.Vector4() },
+        printSubmerged: { value: false },
+      });
+      // A 45 degree view onto stone. Change only the right-hand neighbour
+      // of the measured pixel so the paper grain stays exactly the same.
+      const sample = (depth, kind) => {
+        const flat = [0, Math.SQRT1_2, 1, depth];
+        for (let i = 0; i < data.length; i += 4) data.set(flat, i);
+        const index = (8 * size + 9) * 4;
+        if (kind === "fold") data[index + 1] *= -1;
+        if (kind === "edge") data[index + 3] += 1;
+        if (kind === "seam") data[index + 2] += 1;
+        structure.needsUpdate = true;
+        renderer.setRenderTarget(target);
+        drawing.render(renderer, 1);
+        const colour = new Uint8Array(4);
+        renderer.readRenderTargetPixels(target, 8, 8, 1, 1, colour);
+        return colour[0];
+      };
+      const result = {
+        near: sample(2),
+        nearFold: sample(2, "fold"),
+        far: sample(12),
+        farFold: sample(12, "fold"),
+        edge: sample(12, "edge"),
+        seam: sample(12, "seam"),
+      };
+      drawing.dispose();
+      for (const item of [structure, stone, target, renderer]) item.dispose();
+      return result;
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    assert.ok(samples.near - samples.nearFold > 20, JSON.stringify(samples));
+    const trace = samples.far - samples.farFold;
+    assert.ok(trace > 0 && trace < 0.4 * (samples.near - samples.nearFold), JSON.stringify(samples));
+    assert.ok(samples.far - samples.seam > 20 && samples.edge < samples.seam, JSON.stringify(samples));
+  } finally {
+    await page.close();
+  }
+});
+
 test("a Brushwork stroke yields to the pool only when its sightline crosses the water", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {

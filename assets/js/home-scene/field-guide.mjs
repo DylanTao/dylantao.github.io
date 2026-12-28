@@ -106,13 +106,23 @@ export function createFieldGuideDrawing(uniforms) {
           if (kind > .5 && kind < 1.5) colour = mix(colour,vec3(1.,.78,.37),.80);
 
           vec3 n = face(shape);
+          // Once a pixel covers a whole paving bevel, individual normal
+          // samples give a row of dashes. Fade only the fold against a level
+          // surface. The depth and material edges retain their full line.
+          vec3 up = vec3(printWorld[0].y,printWorld[1].y,printWorld[2].y);
+          float tilt = mix(abs(printWorld[2].y),abs(ray.y),printCamera.z);
+          float metres = printCamera.w * mix(1.,shape.w,printCamera.z) / max(.06,tilt);
+          float fine = smoothstep(.005,.010,metres);
           vec2 wobble = vec2(sin(here.x*6. + here.y*3.),sin(here.z*7. - here.y*4.));
           vec2 taps[4] = vec2[4](vec2(1,0),vec2(0,1),vec2(-1,0),vec2(0,-1));
           for (int i=0;i<4;i++) {
             vec2 offset = taps[i] * clamp(printResolution.y/800.,.79,1.36) + .10 * wobble;
             vec4 other = texture2D(tStructure,sheet+offset*px);
             float depth = smoothstep(.022,.085,abs(shape.w-other.w) / max(1.,shape.w*.19));
-            float fold = smoothstep(.43,.76,length(n-face(other)));
+            vec3 adjacent = face(other);
+            float fold = smoothstep(.43,.76,length(n-adjacent));
+            // Keep a trace of the joint so the floorboards still read as wood.
+            fold *= 1. - .74 * fine * smoothstep(.97,.998,max(dot(up,n),dot(up,adjacent)));
             float seam = step(.5,abs(other.z-shape.z))*.42;
             line = max(line,max(depth,max(.32*fold,seam)));
           }
