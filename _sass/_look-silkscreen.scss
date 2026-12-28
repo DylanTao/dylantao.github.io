@@ -539,6 +539,25 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     background: var(--silk-ground);
     color: var(--silk-type);
   }
+  .home-world-stick {
+    border: 2px solid var(--silk-type);
+    outline: 1px solid var(--silk-ground);
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .home-world-stick-knob {
+    border: 2px solid var(--silk-type);
+    background: var(--silk-ground);
+  }
+  .home-world-stick.is-active .home-world-stick-knob {
+    background: var(--silk-light);
+  }
+  .home-world-stick-label {
+    color: var(--silk-type);
+    font-family: var(--silk-face);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
 
   // ---- The 3D card is a poster -----------------------------------------------------------------------
   // The print breaks into bare paper by itself (silkscreen-world.mjs), so the card needs no vignette.

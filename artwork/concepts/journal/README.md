@@ -218,6 +218,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [What fits into a short fall?](../looks/2026-12-27-short-pour/README.md)                              | Two schedules for getting ready to draw the first drop. The 48 pours leave the current timing in place.          |
 | Dec 27       | [Which strokes reach the picture?](../looks/2026-12-27-cancel-hidden-dabs/README.md)                  | Moving a visibility check earlier in the paint shader and testing both orders on Intel.                          |
 | Dec 27       | [What fits beside Sirui?](../looks/2026-12-27-hour-camera/README.md)                                  | Pulling back from the desk, following the rowing stroke and keeping the lantern in the bath shot.                |
+| Dec 27       | [Diving in five inks](../looks/2026-12-27-reef-ink/README.md)                                         | A fish catches the last light between the kelp. Two thumbs steer over bright water.                              |
 
 ## What to keep from a job, where it goes, how it is named
 

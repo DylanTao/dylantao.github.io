@@ -1778,11 +1778,12 @@ html[data-motion="paused"] {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 42%;
-  height: 42%;
-  margin: -21% 0 0 -21%;
+  width: max(3.125rem, 42%);
+  aspect-ratio: 1;
+  // The stick owns transform while a finger moves it.
+  translate: -50% -50%;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.62);
+  background: var(--home-paper);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.22);
   transition: transform 140ms ease-out;
 
@@ -1793,18 +1794,25 @@ html[data-motion="paused"] {
 
 .home-world-stick-label {
   position: absolute;
-  bottom: -1.4rem;
-  left: 0;
-  right: 0;
-  color: rgb(255 255 255 / 0.92);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--home-ink);
   font-family: var(--font-ui);
-  font-size: var(--type-meta);
-  text-align: center;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+
+  // Keep the label on the solid centre. While steering, leave only
+  // the knob under the thumb, even beyond the edge of the pad.
+  .is-active > & {
+    visibility: hidden;
+  }
 }
 
-// The two-line portrait caption also needs room for the Move and Look
-// labels below the pads. Keep Jump just above the right pad.
+// Leave room for the two-line portrait caption below the pads. Keep
+// Jump just above the right pad.
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 40rem) {
   .home-hero-media.is-world-immersive.is-world-walking {
     --walk-lift: calc(8.75rem + env(safe-area-inset-bottom, 0px));

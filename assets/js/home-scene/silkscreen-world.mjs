@@ -81,7 +81,7 @@ export function createSilkscreenDrawing(uniforms) {
       uniform vec2 printResolution;
       uniform vec4 printCamera, printSea, printDay;
       uniform vec3 printHorizon;
-      uniform float printNight, toneMappingExposure;
+      uniform float printDive, printWave, printNight, toneMappingExposure;
       uniform mat4 printWorld;
       uniform vec3 silkPaper;
       uniform vec3 silkInks[5];
@@ -149,18 +149,41 @@ export function createSilkscreenDrawing(uniforms) {
         return L > .55 ? COOL : DARK;
       }
 
-      void main() {
-        float scale = printResolution.y / 1080.;
-        vec2 frag = gl_FragCoord.xy / scale; // the sheet, in pixels of a frame 1080 high
-        vec2 sheetSize = printResolution / scale;
-        vec2 px = 1. / printResolution;
-        // A hand-cut edge: every fill is read a pixel or two off, by a field fixed to the paper.
-        vec2 cut = (vec2(vnoise(frag * .09), vnoise(frag * .09 + 31.7)) - .5) * 3.2
-                 + (vec2(vnoise(frag * .45 + 9.), vnoise(frag * .45 + 51.)) - .5) * 1.1;
-        vec2 at = sheet + cut * px * scale;
+      // The structure target holds opaque surfaces and sky. It cannot see through
+      // the water film to the moving kelp. Separate the inks from the light
+      // reaching the swimmer instead. Distant blades lose yellow first.
+      int reefInk(vec3 light) {
+        float sun = clamp(printDay.x, 0., 1.);
+        vec3 dye = sqrt(light / (light + mix(.018, .115, sun)));
+        float tone = dot(dye, vec3(.2126, .7152, .0722));
+        float blue = dye.g - dye.r;
+        float deep = smoothstep(1., 8., printDive);
+        // A blue sky turns almost white above the evening swell. Save the
+        // lamp ink for the narrow line of warm reflections on the crest.
+        float dusk = (1. - sun) * (1. - smoothstep(.1, .65, printDive));
+        if (tone > 1. - .46 * dusk && blue < .16) return dye.r - dye.b > .025 ? LIGHT : DARK;
+        if (tone < .56 * dusk && blue > .09) return COOL;
+
+        // Through a long column of water the blades lose yellow. The sand
+        // and silver fish below them still return more blue than the leaves.
+        float gold = dye.g - dye.b + .1 * (1. - sun) + .09 * deep;
+        if (blue > .26 && tone > mix(.63, .74, sun) + .19 * (1. - smoothstep(.1, .8, printDive)) - .12 * deep) return LIGHT;
+        if (gold > .053) {
+          if (blue > .55 - .15 * deep) return tone > .45 ? COOL : DARK;
+          if (tone > mix(.658, .711, sun)) return LIGHT;
+          if (gold > .233 && tone > .61) return ACCENT;
+          if (tone < .52 - .19 * deep) return DARK;
+          return GREEN;
+        }
+        if (tone > mix(.78, .88, sun)) return PAPER;
+        if (blue < .16 && tone > mix(.54, .69, sun)) return sun > .5 ? PAPER : DARK;
+        return tone < .45 ? DARK : COOL;
+      }
+
+      int coastInk(vec2 at, vec2 frag, float scale, vec2 px, vec3 light) {
         vec4 shape = texture2D(tStructure, at);
         vec4 coat = texture2D(tAlbedo, at);
-        vec3 hdr = max(texture2D(tDiffuse, at).rgb, 0.) * toneMappingExposure;
+        vec3 hdr = light * toneMappingExposure;
         float bright = dot(hdr, vec3(.2126, .7152, .0722));
         vec3 here = (printWorld * vec4(placed(at, shape.w), 1.)).xyz;
         vec3 ray = normalize(mat3(printWorld) * placed(at, 1.));
@@ -254,7 +277,25 @@ export function createSilkscreenDrawing(uniforms) {
           line *= 1. - smoothstep(30., 90., centre.w);
           line *= step(.16, vnoise(frag * .07 + 13.));
         }
-        if (line > .5) chosen = DARK;
+        return line > .5 ? DARK : chosen;
+      }
+
+      void main() {
+        float scale = printResolution.y / 1080.;
+        vec2 frag = gl_FragCoord.xy / scale; // the sheet, in pixels of a frame 1080 high
+        vec2 sheetSize = printResolution / scale;
+        vec2 px = 1. / printResolution;
+        // A hand-cut edge: every fill is read a pixel or two off, by a field fixed to the paper.
+        vec2 cut = (vec2(vnoise(frag * .09), vnoise(frag * .09 + 31.7)) - .5) * 3.2
+                 + (vec2(vnoise(frag * .45 + 9.), vnoise(frag * .45 + 51.)) - .5) * 1.1;
+        vec2 at = sheet + cut * px * scale;
+        vec3 light = max(texture2D(tDiffuse, at).rgb, 0.);
+        // As the displaced wave rises, pull the next plate from the foot of
+        // the sheet. Keep each spot a single ink, including at the waterline.
+        float seam = .1 + .8 * sheet.y + cut.x * .04;
+        int chosen;
+        if (printWave >= seam) chosen = reefInk(light);
+        else chosen = coastInk(at, frag, scale, px, light);
 
         // Dry ink: flecks of paper in every fill, thicker where the squeegee ran light.
         if (chosen != PAPER) {

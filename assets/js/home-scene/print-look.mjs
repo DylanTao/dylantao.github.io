@@ -13,7 +13,7 @@ const LOOK_CODE = Object.freeze({
   paint: () => import("./paint-strokes.mjs"),
   watercolour: () => import("./watercolour-world.mjs"),
   "field-guide": () => import("./field-guide.mjs?v=after-dark-20261225"),
-  silkscreen: () => import("./silkscreen-world.mjs?v=hearth-20261226"),
+  silkscreen: () => import("./silkscreen-world.mjs?v=reef-20261227"),
   pencil: () => import("./pencil-world.mjs?v=after-dark-20261225"),
 });
 
@@ -1878,6 +1878,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printSea: { value: new THREE.Vector4(0, 0, 0, 0) },
     printSubmerged: { value: false },
     printWave: { value: 0 },
+    printDive: { value: 0 },
     printSeaShallow: { value: new THREE.Vector4() },
     printSeaDeep: { value: new THREE.Vector3() },
     printDay: { value: new THREE.Vector4(1, 0, -0.4, 0) },
@@ -1986,7 +1987,9 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   const drawingReef = () => {
     if (look === "cosmic") return uniforms.printWave.value === 1;
     if (!lookCode[look]) return false;
-    return (look === "field-guide" && uniforms.printSubmerged.value) || (look === "pencil" && uniforms.printWave.value === 1);
+    return (
+      (look === "field-guide" && uniforms.printSubmerged.value) || ((look === "pencil" || look === "silkscreen") && uniforms.printWave.value === 1)
+    );
   };
 
   // Sits straight after the beauty pass, whose target owns the scene's depth for the whole frame.
@@ -2493,9 +2496,10 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       if (camera.matrixWorld) uniforms.printWorld.value.copy(camera.matrixWorld);
       // Use the displaced surface and the same dry-land exclusions as the swimmer.
       uniforms.printSubmerged.value = Boolean(camera.userData?.pacificSubmerged);
-      // Graphite starts drawing the lit meniscus inside the 30 cm crossing band.
+      // The first wave marks appear before the eye crosses the meniscus.
       // A dry camera beneath the bed must not pick up a wave from overhead.
       const depth = camera.userData?.pacificDepth;
+      uniforms.printDive.value = uniforms.printSubmerged.value && Number.isFinite(depth) ? Math.max(0, depth) : 0;
       uniforms.printWave.value = uniforms.printSubmerged.value
         ? 1
         : Number.isFinite(depth) && depth <= 0
@@ -2551,10 +2555,10 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // Per pixel of the last pass. The woodblock reads the frame 13 times and its depth 10.
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
-        // Cosmic cel uses one reef tap, Field notes and Graphite five. Each pencil stroke in the narrow
+        // Cosmic cel and Silkscreen use one reef tap, Field notes and Graphite five. Each pencil stroke in the narrow
         // transition band can read four more neighbours than on the open sea.
         textureReads: drawingReef()
-          ? look === "cosmic"
+          ? look === "cosmic" || look === "silkscreen"
             ? 1
             : 5
           : structured

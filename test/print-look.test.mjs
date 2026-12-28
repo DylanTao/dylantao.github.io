@@ -209,6 +209,28 @@ test("Graphite follows the displaced waterline before a dive and reopens the sho
   drawing.dispose();
 });
 
+test("a first view under a wave can print the reef without allocating the solid view", async () => {
+  const drawing = createPrintLook({ look: "silkscreen" });
+  await drawing.loadDrawing("silkscreen");
+  const camera = new THREE.PerspectiveCamera(53, 1, 0.05, 300);
+  const scene = new THREE.Scene();
+  const { printDive, printWave } = drawing.material.uniforms;
+  for (const depth of [0.03, 1, 3, 8]) {
+    Object.assign(camera.userData, { pacificSubmerged: true, pacificDepth: depth });
+    drawing.prepare(camera, { scene, sea: -7.35 });
+    assert.equal(printDive.value, depth);
+    assert.equal(printWave.value, 1);
+    drawing.tap.render(null, null, { width: 128, height: 128 });
+    assert.equal(drawing.evidence().textureReads, 1);
+    assert.equal(drawing.evidence().structure, null);
+  }
+  camera.userData.pacificSubmerged = false;
+  drawing.prepare(camera, { scene, sea: -7.35 });
+  assert.equal(printDive.value, 0, "a dry room below sea level");
+  assert.equal(printWave.value, 0);
+  drawing.dispose();
+});
+
 test("a look with its own code is ready only once that code is here; the coats and the render always are", async () => {
   const drawing = createPrintLook({ look: "realistic" });
   for (const look of ["realistic", "toon", "cosmic", "thermal"]) assert.equal(drawing.ready(look), true, look);
@@ -326,7 +348,7 @@ test("the structure pass leaves out what a line could not follow", () => {
     assert.equal(structureSkips({ ...solid, ...change }), true, JSON.stringify(change));
 });
 
-test("the cartoon draws the scene's structure; the woodblock and the render do not", () => {
+test("the cartoon draws the scene's structure; the woodblock and the render do not", async () => {
   // three's normal shader is patched in two places; a new three must still have them.
   const vertex = THREE.ShaderLib.normal.vertexShader;
   assert.equal(vertex.split("void main() {").length, 2);
@@ -488,6 +510,20 @@ test("the cartoon draws the scene's structure; the woodblock and the render do n
   assert.equal(back.structure.draws, structureDraws + 2);
   assert.equal(back.textureReads, 53);
   assert.equal(dip(3, false).structure.draws, structureDraws + 3, "dry ground under the cliff");
+  drawn.setLook("silkscreen");
+  const pending = dip(3, true).structure.draws;
+  assert.equal(pending, structureDraws + 4, "keep the fallback until the ink shader arrives");
+  await drawn.loadDrawing("silkscreen");
+  for (const depth of [3, 8, 0.03, -0.03]) {
+    const wet = dip(depth, depth > 0);
+    assert.equal(wet.structure.draws, pending, "the flooded eye needs no second scene draw");
+    assert.equal(wet.textureReads, 1);
+  }
+  assert.equal(dip(-0.147, false).structure.draws, pending + 1);
+  const shore = dip(-0.5, false);
+  assert.equal(shore.structure.draws, pending + 2);
+  assert.equal(shore.textureReads, 8);
+  assert.equal(dip(3, false).structure.draws, pending + 3, "the dry cave still uses solid surfaces");
   drawn.dispose();
 });
 
