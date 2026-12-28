@@ -31,7 +31,7 @@ export const PREPARING = "Loading the house to walk through";
 
 function loadWalk(attempt) {
   // A browser may retain a failed module fetch. Give explicit retries a fresh URL.
-  return attempt ? import(`./walk-controls.mjs?v=stroke-20261227&retry=${attempt}`) : import("./walk-controls.mjs?v=stroke-20261227");
+  return attempt ? import(`./walk-controls.mjs?v=gate-20261228&retry=${attempt}`) : import("./walk-controls.mjs?v=gate-20261228");
 }
 
 export function createWalkMode(options, load = loadWalk) {

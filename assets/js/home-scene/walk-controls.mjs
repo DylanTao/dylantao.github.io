@@ -200,7 +200,9 @@ function straightArrival(entry, [x, floor, z]) {
     candidates: [[startX, startZ]],
     floor,
     yaw: Math.atan2(fx - startX, fz - startZ),
-    pitch: Math.atan2(fy - floor, Math.hypot(fx - startX, fz - startZ)),
+    // Sight from the walker’s eyes to the lower threshold. A floor-to-floor
+    // bearing points a full eye height above it, hiding the steps under the beam.
+    pitch: Math.atan2(fy - (floor + WALK.eyeHeight), Math.hypot(fx - startX, fz - startZ)),
     strict: true,
   };
 }

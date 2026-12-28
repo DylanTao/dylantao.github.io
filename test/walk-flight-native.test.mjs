@@ -72,6 +72,8 @@ test("direct Walk and the untouched Main entrance clear both doors and climb bac
   assert.deepEqual(spawnPlan(config, { standing }, { destination: "entrance" }), plan, "identical footing and aim from the portrait");
   assert.ok(Math.hypot(gateX - x, gateZ - z) < 0.15, "still starts at the garden gate");
   assert.ok(plan.pitch < 0 && plan.pitch > -0.45, "the steps remain in view");
+  const sightHeight = plan.floor + WALK.eyeHeight + Math.tan(plan.pitch) * distance;
+  assert.ok(Math.abs(sightHeight - fy) < 0.005, "the initial sightline meets the floor of the lower doorway");
   for (const [fps, speed] of [
     [10, WALK.walkSpeed],
     [60, WALK.walkSpeed],
