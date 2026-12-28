@@ -207,6 +207,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Beside the chair](../coastal-home/2026-12-27-portrait/README.md)                                     | The keyboard, the book and the cost of fourteen centimetres to the side.                                         |
 | Dec 27       | [Through both doors](../coastal-home/2026-12-27-gate/README.md)                                       | The view down the stair after choosing Main entrance, and the turn that stays.                                   |
 | Dec 27       | [Hands on the keys](../coastal-home/2026-12-27-sightlines/README.md)                                  | Ten comparisons, one turn of the wrist and the view from the water.                                              |
+| Dec 27       | [Where the light lands](../coastal-home/2026-12-27-paper-light/README.md)                             | The light through a paper lantern, the shadow behind the cups and a 55 mm fold over the stair.                   |
 
 ## What to keep from a job, where it goes, how it is named
 
