@@ -1,4 +1,5 @@
 import * as THREE from "../three.module.min.js";
+import { swim } from "./undersea/fish-path.mjs";
 import { createSwimStroke } from "./swim-stroke.mjs?v=swim-20261228";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
@@ -763,6 +764,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     twilight = new THREE.Color(0x0a2028),
     midday = new THREE.Color(0x345f58);
   const transform = new THREE.Object3D();
+  const lastEye = new THREE.Vector3(Infinity, Infinity, Infinity);
   let plants = [],
     fish = null,
     school = null,
@@ -839,30 +841,6 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     dirty = false;
     lastClock = null;
   }
-  function swim(stock, seconds) {
-    const { mesh, tracks, orange } = stock;
-    for (let i = 0; i < tracks.length; i++) {
-      const a = tracks[i],
-        t = seconds * (orange ? 0.38 : 0.5) + (orange ? a.phase : i * 0.115),
-        deep = !orange && i % 3 === 2,
-        x = (orange ? a.x : (deep ? -6.1 : -4.1) + Math.sin(seconds * 0.19) * 1.45) + Math.cos(t) * a.radius,
-        z = (orange ? a.z : (deep ? -69.9 : -41.3) + Math.sin(seconds * 0.16) * 1.12) + Math.sin(t) * a.radius * 0.83;
-      const bed = bedAt(x, z);
-      const show = bed && !excluded(x, z) && bed.height < SEA_LEVEL - 1.02;
-      const y = show ? Math.max(bed.height + 0.23, SEA_LEVEL - a.depth - (deep ? 6.95 : 0) + Math.sin(t * 1.4 + a.phase) * 0.13) : SEA_LEVEL - 18;
-      // Face the tangent of the moving school, including its drift and rise.
-      const rate = orange ? 0.38 : 0.5;
-      const vx = -Math.sin(t) * a.radius * rate + (orange ? 0 : 1.45 * 0.19 * Math.cos(seconds * 0.19));
-      const vz = Math.cos(t) * a.radius * rate * 0.83 + (orange ? 0 : 1.12 * 0.16 * Math.cos(seconds * 0.16));
-      const vy = show && y > bed.height + 0.23 ? Math.cos(t * 1.4 + a.phase) * 0.13 * 1.4 * rate : 0;
-      transform.rotation.set(0, Math.atan2(-vz, vx), Math.atan2(vy, Math.max(0.22, Math.hypot(vx, vz))), "YZX");
-      transform.position.set(x, y, z);
-      transform.scale.setScalar(show ? a.size : 0.001);
-      transform.updateMatrix();
-      mesh.setMatrixAt(i, transform.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  }
   return {
     color,
     createSwimStroke,
@@ -892,8 +870,19 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     refreshBed() {
       dirty = true;
     },
-    view(column, { seconds, sunDirection, daylight = 0.8, season = 0.5 }) {
+    view(column, { seconds, eye, sunDirection, daylight = 0.8, season = 0.5 }) {
       const wet = Boolean(column?.submerged);
+      if (habitat.visible && !wet && fish) {
+        // A new dive may start on the other side of the reef.
+        for (const stock of [fish, school]) {
+          for (const track of stock.tracks) {
+            track.passing = false;
+            track.lift = 0;
+            track.dx = Infinity;
+          }
+        }
+        lastClock = null;
+      }
       habitat.visible = wet;
       depth = column?.depth ?? 0;
       floor = column?.floor ?? null;
@@ -909,9 +898,11 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
         .multiplyScalar(1 / WATER_IOR);
       ray.y = Math.sqrt(Math.max(0, 1 - ray.x * ray.x - ray.z * ray.z));
       time.value = seconds;
-      if (seconds !== lastClock) {
-        swim(fish, seconds);
-        swim(school, seconds);
+      if (seconds !== lastClock || (eye ? !lastEye.equals(eye) : Number.isFinite(lastEye.x))) {
+        swim(fish, seconds, eye, transform, bedAt, excluded);
+        swim(school, seconds, eye, transform, bedAt, excluded);
+        if (eye) lastEye.copy(eye);
+        else lastEye.set(Infinity, Infinity, Infinity);
         lastClock = seconds;
       }
       drift.material.uniforms.diveSurface.value = surface;

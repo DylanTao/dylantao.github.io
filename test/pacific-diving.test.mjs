@@ -227,6 +227,81 @@ test("the sea, bed, kelp and both schools share the same ripple calculation and 
   reef.dispose();
 });
 
+test("a swimmer crossing either school at a held tide gets a clear view, then the original track back", () => {
+  for (const compact of [true, false]) {
+    const root = new THREE.Group();
+    const reef = createPacificUnderwater(root, { compact, bedAt: () => ({ height: -17, rock: 0, reach: 10 }), excluded: () => false });
+    const column = { submerged: true, depth: 4, floor: -17, surface: SEA_LEVEL };
+    const seconds = 3.6;
+    reef.view(column, { seconds });
+    assert.equal(reef.evidence().draws, 6);
+    const meshes = root.children[0].children.filter((m) => m.isInstancedMesh);
+    assert.equal(meshes.length, 2);
+    for (const [index, mesh] of meshes.entries()) {
+      const original = mesh.instanceMatrix.array.slice();
+      const center = new THREE.Vector3().fromArray(original, 12);
+      const eye = center.clone();
+      const position = () => new THREE.Vector3().fromArray(mesh.instanceMatrix.array, 12);
+      for (const axis of ["x", "z", "y"]) {
+        let prior = center;
+        for (let step = -80; step <= 80; step++) {
+          eye.copy(center);
+          eye[axis] += step * 0.02;
+          reef.view(column, { seconds, eye });
+          const p = position();
+          assert.ok(p.distanceTo(eye) >= (index ? 0.309 : 0.489), "the fish clears the eye");
+          assert.ok(p.distanceTo(prior) < 0.025, "no jump or side switch through the middle");
+          assert.ok(p.y >= column.floor + 0.229 && p.y < SEA_LEVEL);
+          prior = p;
+          const version = mesh.instanceMatrix.version;
+          reef.view(column, { seconds, eye: eye.clone() });
+          assert.equal(mesh.instanceMatrix.version, version, "no uploads when the eye and clock are still");
+        }
+        assert.deepEqual(mesh.instanceMatrix.array.slice(0, 16), original.slice(0, 16));
+      }
+      reef.view(column, { seconds });
+      assert.deepEqual(mesh.instanceMatrix.array, original);
+    }
+    reef.dispose();
+  }
+});
+
+test("neither school jumps or turns backwards while curving round a stationary swimmer", () => {
+  const root = new THREE.Group();
+  const reef = createPacificUnderwater(root, { compact: false, bedAt: () => ({ height: -17, rock: 0, reach: 10 }), excluded: () => false });
+  const column = { submerged: true, depth: 4, floor: -17, surface: SEA_LEVEL };
+  const seconds = 3.6;
+  reef.view(column, { seconds });
+  const schools = root.children[0].children.filter((m) => m.isInstancedMesh);
+  const matrix = new THREE.Matrix4(),
+    eye = new THREE.Vector3(),
+    previous = new THREE.Vector3();
+  const position = new THREE.Vector3(),
+    forward = new THREE.Vector3(),
+    step = new THREE.Vector3();
+  for (const [index, mesh] of schools.entries()) {
+    for (let fish = 0; fish < mesh.count; fish++) {
+      reef.view(column, { seconds });
+      mesh.getMatrixAt(fish, matrix);
+      eye.setFromMatrixPosition(matrix);
+      for (let tick = -360; tick <= 490; tick++) {
+        reef.view(column, { seconds: seconds + tick / 60, eye });
+        mesh.getMatrixAt(fish, matrix);
+        position.setFromMatrixPosition(matrix);
+        assert.ok(position.distanceTo(eye) >= (index ? 0.31 : 0.49));
+        if (tick > -360) {
+          forward.set(1, 0, 0).transformDirection(matrix);
+          step.copy(position).sub(previous);
+          assert.ok(step.length() < 0.035, "no sudden hop between passing lanes at 60 Hz");
+          assert.ok(forward.dot(step) > -0.0001, "the fish leads with its nose");
+        }
+        previous.copy(position);
+      }
+    }
+  }
+  reef.dispose();
+});
+
 test("kelp grows from sloping rock with fixed roots and attached blades within the original budget", () => {
   for (const compact of [true, false]) {
     const root = new THREE.Group();

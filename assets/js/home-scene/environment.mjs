@@ -552,7 +552,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   // Load it on the approach to the water, before the view crosses the waves.
   function approachSea() {
     if (pendingDive || disposed || performance.now() < retryDiveAt) return;
-    pendingDive = import("./pacific-underwater.mjs?v=swim-20261228")
+    pendingDive = import("./pacific-underwater.mjs?v=shoal-20261228")
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
         underwater = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
@@ -623,6 +623,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     const date = daylightNow?.dateKey;
     const month = date ? Number(date.slice(5, 7)) : 10;
     const below = underwater.view(column, {
+      eye: camera.position,
       seconds: time.value,
       daylight: daylightNow?.daylight,
       sunDirection: seaLight.seaSunDirection.value,

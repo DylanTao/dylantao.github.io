@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                            | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Measured the first draw of the open roof on two GPUs. | December 28 | December 28    |
+| Who   | Machine    | Working on                                        | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked both schools crossing the swimming route. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1203,6 +1203,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Size.** 0.5 to 1.0 for the sounds; 1.5 to 3 for the music. **Detail:** brief 6; takeover L3, L5.
 
 ### 9. La Jolla's sea under the surface
+
+**December 28, PC.** [A fish passes the swimmer](../artwork/concepts/coastal-home/2026-12-28-diver-clearance/README.md) shows the same approach through the shallow kelp before and after. Both schools now clear the eye even with the clock held. Across 31 paths at 60 Hz the largest step was 3.1 cm. The reef still takes six draws.
 
 **December 28, PC.** [Water at the sides of the frame](../artwork/concepts/coastal-home/2026-12-28-surface-lines/README.md) follows the reflection over a crest and into a trough. Both edges kept the sky in the matched view. The swimmer made the dive and return in daylight and after dark. The short ripples remain visible.
 
