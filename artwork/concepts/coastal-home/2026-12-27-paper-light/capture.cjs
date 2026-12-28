@@ -19,20 +19,13 @@ async function tryWing(e, variant) {
         return {
           k,
           v,
-          error:
-            Math.abs(y - (b + 0.17 * x + 0.095 * (1 - x * x - v * v))) +
-            Math.max(0, Math.hypot(x, v) - 1),
+          error: Math.abs(y - (b + 0.17 * x + 0.095 * (1 - x * x - v * v))) + Math.max(0, Math.hypot(x, v) - 1),
         };
       })
       .sort((a, b) => a.error - b.error)[0];
     if (q.error > 0.003) throw new Error("Wrong panel " + q.error);
     const { v } = q;
-    const h =
-      Math.hypot(x, v) < 0.67
-        ? 0.055 *
-          (1 - Math.abs(v) / Math.sqrt(Math.max(0.01, 1 - x * x))) *
-          (1 - x * x)
-        : 0;
+    const h = Math.hypot(x, v) < 0.67 ? 0.055 * (1 - Math.abs(v) / Math.sqrt(Math.max(0.01, 1 - x * x))) * (1 - x * x) : 0;
     attr.setXYZ(i, x, -v, h);
     pos.setY(i, y + h);
     heights.push(h);
@@ -45,10 +38,7 @@ async function tryWing(e, variant) {
     mat.onBeforeCompile(shader, renderer);
     shader.vertexShader =
       "attribute vec3 lamina; varying vec2 sheet;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nsheet=lamina.xy;",
-      );
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nsheet=lamina.xy;");
     shader.fragmentShader =
       "varying vec2 sheet;\n" +
       shader.fragmentShader.replace(
@@ -76,10 +66,9 @@ async function tryWing(e, variant) {
     float alpha=glazingFresnel+(1.-glazingFresnel)*glow;
     vec3 light=outgoingLight+glow*haze;
     float metal=clamp(bronze+fibre*.63,0.,1.);
-    gl_FragColor=vec4(mix(light,copper,metal),mix(alpha,.97,metal));`,
+    gl_FragColor=vec4(mix(light,copper,metal),mix(alpha,.97,metal));`
       );
-    if (!shader.fragmentShader.includes("float axis = sheet.x"))
-      throw new Error("Shader hook missing");
+    if (!shader.fragmentShader.includes("float axis = sheet.x")) throw new Error("Shader hook missing");
   };
   m.customProgramCacheKey = () => "review-w19-" + variant;
   e.undoWing = () => {
@@ -103,9 +92,7 @@ async function tryWing(e, variant) {
 // From the repository root on d5160311f, set OUT to a scratch directory outside the build.
 const fs = require("node:fs"),
   assert = require("node:assert/strict");
-const { chromium } = require(
-  require.resolve("playwright", { paths: [process.cwd()] }),
-);
+const { chromium } = require(require.resolve("playwright", { paths: [process.cwd()] }));
 const out = process.env.OUT;
 (async () => {
   const browser = await chromium.launch({
@@ -122,46 +109,19 @@ const out = process.env.OUT;
       page.on("console", (m) => {
         if (m.type() === "error") errors.push(m.text());
       });
-      await page.clock.setFixedTime(
-        new Date(
-          "2026-" +
-            month +
-            (month === "06-21" ? "T15:00:00-07:00" : "T19:15:00-08:00"),
-        ),
-      );
-      await page.addInitScript(() =>
-        localStorage.setItem("coastal-home-visited", "1"),
-      );
-      await page.route(/\/livereload\.js/, (route) =>
-        route.fulfill({ body: "", contentType: "text/javascript" }),
-      );
+      await page.clock.setFixedTime(new Date("2026-" + month + (month === "06-21" ? "T15:00:00-07:00" : "T19:15:00-08:00")));
+      await page.addInitScript(() => localStorage.setItem("coastal-home-visited", "1"));
+      await page.route(/\/livereload\.js/, (route) => route.fulfill({ body: "", contentType: "text/javascript" }));
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(
-        (process.env.VISUAL_BASE_URL || "http://127.0.0.1:8080") +
-          "/?scene-lab=1&sound=0&look=realistic&quality=standard",
-        {
-          waitUntil: "domcontentloaded",
-        },
-      );
+      await page.goto((process.env.VISUAL_BASE_URL || "http://127.0.0.1:8080") + "/?scene-lab=1&sound=0&look=realistic&quality=standard", {
+        waitUntil: "domcontentloaded",
+      });
       await page.locator('[data-home-desk-mode="3d"]').click();
       const scene = page.locator("[data-home-desk-scene]");
       await scene.scrollIntoViewIfNeeded();
-      await page.waitForFunction(
-        () =>
-          document.querySelector("[data-home-desk-scene]")?.dataset
-            .sceneState === "ready",
-        null,
-        { timeout: 165000 },
-      );
+      await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.dataset.sceneState === "ready", null, { timeout: 165000 });
       await page.locator("[data-world-fullscreen]").first().click();
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector("[data-home-desk-scene]")
-            ?.labScene?.collisionGrid()?.ready,
-        null,
-        { timeout: 95000 },
-      );
+      await page.waitForFunction(() => document.querySelector("[data-home-desk-scene]")?.labScene?.collisionGrid()?.ready, null, { timeout: 95000 });
       await page.waitForTimeout(2600);
       for (const [room, minute] of month === "06-21"
         ? [
@@ -182,13 +142,7 @@ const out = process.env.OUT;
             control.valueAsNumber = m;
             control.dispatchEvent(new Event("input", { bubbles: true }));
           }, minute);
-        const b = page
-          .locator(
-            room === "outside"
-              ? '[data-world-room="outside"]'
-              : '[data-world-destination="tea-garden"]',
-          )
-          .first();
+        const b = page.locator(room === "outside" ? '[data-world-room="outside"]' : '[data-world-destination="tea-garden"]').first();
         await b.evaluate((b) => b.click());
         const entry = room === "outside";
         if (entry) {
@@ -216,11 +170,7 @@ const out = process.env.OUT;
             room: a.currentRoom,
             day: a.daylight,
             sun: {
-              towardWorld: sun.position
-                .clone()
-                .sub(sun.target.position)
-                .normalize()
-                .toArray(),
+              towardWorld: sun.position.clone().sub(sun.target.position).normalize().toArray(),
               linearColor: sun.color.toArray(),
             },
           };
@@ -232,10 +182,7 @@ const out = process.env.OUT;
         const eye = entry ? [1.06, 9.77489362, 34.3] : [-7.681, 0.575, 5.36];
         assert(meta.camera.every((x, i) => Math.abs(x - eye[i]) < 0.0001));
         await page.screenshot({ path: out + "/" + key + ".png" });
-        fs.writeFileSync(
-          out + "/" + key + ".json",
-          JSON.stringify(meta, null, 2),
-        );
+        fs.writeFileSync(out + "/" + key + ".json", JSON.stringify(meta, null, 2));
         if (entry) {
           console.log("Fit", await scene.evaluate(tryWing, "test"));
           await page.waitForTimeout(1400);
@@ -245,15 +192,7 @@ const out = process.env.OUT;
               const a = -2.83059437 + i * 0.018,
                 p = -0.07349 + i * 0.047;
               const eye = [1.06 - i * 0.032, 9.77489, 34.3 - i * 0.213],
-                target = eye.map(
-                  (x, j) =>
-                    x +
-                    [
-                      Math.sin(a) * Math.cos(p),
-                      Math.sin(p),
-                      Math.cos(a) * Math.cos(p),
-                    ][j],
-                );
+                target = eye.map((x, j) => x + [Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)][j]);
               await scene.evaluate((e, v) => e.setLabCamera(v), {
                 target,
                 yaw: a + Math.PI,
@@ -277,8 +216,7 @@ const out = process.env.OUT;
               if (!tex?.image?.data) return null;
               const { data, width, height } = tex.image;
               let bytes = "";
-              for (let i = 0; i < data.length; i += 8192)
-                bytes += String.fromCharCode(...data.subarray(i, i + 8192));
+              for (let i = 0; i < data.length; i += 8192) bytes += String.fromCharCode(...data.subarray(i, i + 8192));
               return { width, height, bytes: btoa(bytes) };
             };
             e.labScene.scene.updateMatrixWorld(true);
@@ -290,12 +228,7 @@ const out = process.env.OUT;
                 name: o.name,
                 p: Array.from(g.attributes.position.array),
                 uv: Array.from(g.attributes.uv?.array ?? []),
-                i: g.index
-                  ? Array.from(g.index.array)
-                  : Array.from(
-                      { length: g.attributes.position.count },
-                      (_, i) => i,
-                    ),
+                i: g.index ? Array.from(g.index.array) : Array.from({ length: g.attributes.position.count }, (_, i) => i),
                 rgb: m.color.toArray(),
                 r: m.roughness,
                 map: texture(m.map),
@@ -307,20 +240,12 @@ const out = process.env.OUT;
             });
             return list;
           });
-          console.log(
-            pieces.map((o) => [
-              o.name,
-              o.i.length / 3,
-              o.rgb.map((x) => x.toFixed(2)).join(","),
-              o.map?.width,
-              o.ribs?.width,
-            ]),
-          );
+          console.log(pieces.map((o) => [o.name, o.i.length / 3, o.rgb.map((x) => x.toFixed(2)).join(","), o.map?.width, o.ribs?.width]));
           fs.writeFileSync(out + "/parts.json", JSON.stringify(pieces));
           assert.equal(pieces.length, 19);
           assert.equal(
             pieces.reduce((n, p) => n + p.i.length / 3, 0),
-            14124,
+            14124
           );
         }
       }

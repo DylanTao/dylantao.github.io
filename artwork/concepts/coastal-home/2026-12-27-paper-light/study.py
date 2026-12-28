@@ -448,6 +448,7 @@ else:
     name, variant = job.split("-")
     assert (
         (name in {"tea900", "tea1020", "tea1155"} and variant in {"live", "lime"})
+        or (name in {"tea900", "tea1020"} and variant == "cut")
         or (name == "tea1155" and variant in {"cap", "closed", "up", "feet", "stopped"})
         or (name in {"stair900", "stair1020"} and variant in {"clear", "fold", "ridge"})
     )
@@ -467,6 +468,10 @@ else:
         wall(variant == "lime")
     else:
         stair(variant)
+    if variant == "cut":
+        # Isolate the roof cutaway at the tea garden landing.
+        for key in ["core_bathwing_liftaway_roof", "core_estate_library_liftaway_roof"]:
+            scene.objects[key].hide_render = True
     pane_shadow()
     receipt = {"browser": b}
     if minute == 1155:

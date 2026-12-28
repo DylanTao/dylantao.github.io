@@ -10,9 +10,9 @@ Sirui pointed to [the November painting](../2026-11-21/folded-eave-and-tea-garde
 
 I would keep the sandstone. Plaster lifts the upper strip behind the cushions a little, but the maple never appears on it. At 3 pm, 1,384 of 1,599 rays from that face towards the sun hit the bedroom slab first. Only 16 reached sky. None hit the maple first. At 5 pm the sun is behind the face. The lower strip is a separate stone bearing, recessed 17 cm. I left it and the corner returns alone.
 
-![Crops of the seat and tray. In the top row the browser has a bright patch under the maple, where the trace shows shade. At 5 pm both have a line of sun across the orange cushion.](window.webp)
+![Crops of the seat and tray. The 3 pm patch on the linen in the browser disappears with the roofs seated and returns when they lift. At 5 pm both have a line of sun across the orange cushion.](window.webp)
 
-The 3 pm dapple on the linen is a difference worth keeping track of. The browser shows it. In the model, none of 2,044 samples on the seat had a clear path to the centre of the sun through the glazing. Some rays pass through both sides of a pane before meeting the bathroom or library roof. At 5 pm the narrow line on the apricot cushion and the sun on the tray agree. I would check which roof faces enter the browser shadow pass before changing the opening. Painting a shadow on the wall would put it on the wrong surface.
+The 3 pm dapple on the linen depends on the cutaway. With the roofs seated, none of 2,044 samples on the seat had a clear path to the centre of the sun through the glazing. Some rays pass through both sides of a pane before meeting the bathroom or library roof. I lifted just `core_bathwing_liftaway_roof` and `core_estate_library_liftaway_roof` for the last column. The patch came back under the maple, where the [room cutaway](../../../../assets/js/home-scene/roof-lift.mjs) shows it. At 5 pm the narrow line on the apricot cushion and the sun on the tray agree in all three views. Keep the opening and let the patch follow the roof.
 
 ## One lamp
 
@@ -44,7 +44,7 @@ Run [capture.cjs](capture.cjs) from the repository root with Playwright Chromium
 $study = "artwork/concepts/coastal-home/2026-12-27-paper-light"
 node "$study/capture.cjs"
 if ($LASTEXITCODE) { throw "Capture failed" }
-$jobs = "check", "tea900-live", "tea900-lime", "tea1020-live", "tea1020-lime", "tea1155-live", "tea1155-lime", "tea1155-cap", "tea1155-closed", "tea1155-up", "tea1155-stopped", "tea1155-feet", "stair900-clear", "stair900-fold", "stair900-ridge", "stair1020-clear", "stair1020-fold", "stair1020-ridge"
+$jobs = "check", "tea900-live", "tea900-lime", "tea900-cut", "tea1020-cut", "tea1020-live", "tea1020-lime", "tea1155-live", "tea1155-lime", "tea1155-cap", "tea1155-closed", "tea1155-up", "tea1155-stopped", "tea1155-feet", "stair900-clear", "stair900-fold", "stair900-ridge", "stair1020-clear", "stair1020-fold", "stair1020-ridge"
 foreach ($job in $jobs) {
   blender --background --factory-startup --python-exit-code 1 --python "$study/study.py" -- $job
   if ($LASTEXITCODE) { throw "Failed $job" }
