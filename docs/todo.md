@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                             | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Made A dive and return to the surface on a controller. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                        | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Matched the surface stroke to the wave and checked all five rigs. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1195,6 +1195,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Size.** 0.5 to 1.0 for the sounds; 1.5 to 3 for the music. **Detail:** brief 6; takeover L3, L5.
 
 ### 9. La Jolla's sea under the surface
+
+**December 28, PC.** [A stroke at the surface](../artwork/concepts/coastal-home/2026-12-28-surface-stroke/README.md) moves the upright body out of the view down to the sand. Five rigs and two widths passed. The phone-width return shows horizontal streaks near the top when the eye looks forward over a wave. Check that surface and the physical phone next.
 
 **December 28, PC.** [The same button on both sides of a wave](../artwork/concepts/coastal-home/2026-12-28-pad-dive/README.md) follows the controller from a jump on land to Dive and Surface. A held button cannot reverse the trip. The check used simulated controller input. U1 still needs the physical phone.
 

@@ -131,6 +131,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     walk = null,
     stroke = null,
     swimming = false,
+    waterline = null,
     dress = null,
     lastEye = 0,
     lastPitch = 0,
@@ -181,6 +182,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     stroke = null;
     dress = null;
     swimming = false;
+    waterline = null;
     opticalEyeOffset.set(0, 0, 0);
     headFree = { primitives: 0, triangles: 0 };
     prepared = false;
@@ -296,6 +298,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     position = [0, 0, 0],
     yaw = 0,
     reef = null,
+    surface = null,
     pitch = 0,
     eye = 0,
     velocity = [0, 0],
@@ -311,7 +314,9 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     }
     if (requested && body && reef) stroke ??= reef.createSwimStroke(body);
     swimming = Boolean(requested && reef && stroke);
-    dress = swimming ? reef.dressSwimmer : null;
+    const previous = waterline;
+    waterline = swimming ? surface : null;
+    dress = swimming && surface === null ? reef.dressSwimmer : null;
     if (!swimming && wasSwimming) stroke.reset();
     const nextActive = Boolean(requested && body);
     if (nextActive !== active) {
@@ -345,6 +350,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     }
     const changed =
       wasSwimming !== swimming ||
+      previous !== waterline ||
       (swimming && (eye !== lastEye || pitch !== lastPitch || (stroke.effort > 0 && dt > 0))) ||
       !lastPosition ||
       nextPosition.distanceToSquared(lastPosition) > 1e-12 ||
@@ -359,13 +365,14 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     if (swimming) {
       stroke.apply({
         pitch,
+        surface,
         eye: eye - position[1],
         offset: Math.min(0.14, Math.max(0, opticalEyeOffset.z)),
-        distance: moving && wasSwimming ? Math.hypot(distance, eye - lastEye) : 0,
+        distance: moving && wasSwimming ? (surface === null ? Math.hypot(distance, eye - lastEye) : distance) : 0,
         dt,
         reduced: reduced || paused,
       });
-      body.visible = stroke.effort > 0;
+      body.visible = surface !== null || stroke.effort > 0;
       lastEye = eye;
       lastPitch = pitch;
     }
@@ -439,9 +446,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     }
   }
 
-  // r164 WebGLClipping keeps the plane count of the last init/setGlobalState; compile() reads it.
-  // A draw of an empty scene with `count` global planes and local clipping on sets numPlanes to
-  // exactly `count` (the head cut adds one local plane to unclipped bodies), and draws nothing.
+  // r164 compile() reads the last global clipping count. Prime the head cut with one plane.
   const primingScene = new THREE.Scene(),
     primingCamera = new THREE.PerspectiveCamera(),
     primingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0)];
@@ -464,9 +469,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     const expectedBody = body;
     const probe = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, stencilBuffer: false });
     probe.texture.colorSpace = THREE.LinearSRGBColorSpace;
-    // Pinned r164 compile() does not initialize per-material clipping. Prime the real
-    // variants with a one-pixel, body-only draw in the beauty pass's linear target state,
-    // then await their compilation. No temporary scene mutation spans driver link polling.
+    // Match the beauty pass's linear target. Restore the scene before polling the driver.
     function queueVariant(clipped) {
       const visibility = new Map(),
         culling = new Map(),
@@ -509,15 +512,9 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
         const submit = () => {
           renderer.state?.buffers?.depth?.setMask(true);
           renderer.clear();
-          // Pinned r164 keys a program's clipping variant on the renderer's live clipping state,
-          // not on the material's planes, and a real draw of the body links its programs on the
-          // main thread: 25 s of one frozen task on the Intel Arc laptop (2026-10-24 profile).
-          // An empty draw sets that state (one plane for the head cut, none otherwise) without
-          // drawing anything, so owned compilation then creates the very variants the walk's draws
-          // request and the driver compiles them on its worker threads.
+          // An empty draw avoids a synchronous body link (25 s on Intel Arc, October 24).
           primeClippingState(clipped ? 1 : 0);
-          // A plain holder restores withoutHead immediately; the completion promise only
-          // polls readiness after its synchronous compile(body,camera,scene) submission.
+          // Wrap the promise so withoutHead restores immediately after submission.
           return { pending: compileOwnedPrograms(renderer, expectedBody, camera, scene, shouldContinue) };
         };
         return (clipped ? withoutHead(submit, true) : submit()).pending;
@@ -592,7 +589,8 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
       sharedGeometryAndMaterials: true,
       position: object.position.toArray(),
       yaw: object.rotation.y,
-      stroke: swimming ? { phase: stroke.phase, effort: stroke.effort } : null,
+      floating: waterline !== null,
+      stroke: swimming && (waterline === null || stroke.effort > 0) ? { phase: stroke.phase, effort: stroke.effort } : null,
       moving,
       idleTime,
       gaitTime,

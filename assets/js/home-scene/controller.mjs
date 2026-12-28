@@ -2,7 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=stroke-20261227";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=swim-20261228";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=coat-20261228";
@@ -122,7 +122,7 @@ import { createHaze } from "./haze.mjs?v=glass-air-20261226";
 import { createInfinityPool } from "./infinity-pool.mjs";
 import { createArrivalRill } from "./arrival-rill.mjs?v=garden-20261119";
 import { createInteriorReflections } from "./interior-reflections.mjs";
-import { createWalkPresence } from "./walk-presence.mjs?v=stroke-20261227";
+import { createWalkPresence } from "./walk-presence.mjs?v=swim-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
 import { createEstateDoors, nearDoor } from "./estate-doors.mjs";
 import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
@@ -5573,10 +5573,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     companion.paused = paused;
     worldCompanion?.update(Math.min(delta, 0.25), elapsed, camera, currentRoom, moving);
     orientProp();
+    const surface = !submerged && walkPose?.wet && !walkPose.grounded ? camera.userData.pacificDepth : null;
     walkPresence?.update({
       ...walkPose,
       active: Boolean(walkPose?.active && (!submerged || walkPose.diving)),
-      reef: submerged && walkPose?.diving ? pacific.reef : null,
+      reef: surface != null || (submerged && walkPose?.diving) ? pacific.reef : null,
+      surface,
       elapsed,
       reduced,
       paused,

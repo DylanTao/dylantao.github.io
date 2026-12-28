@@ -44,7 +44,7 @@ export function createSwimStroke(body) {
       body.rotation.set(0, 0, 0);
       for (const [bone, q] of saved) bone.quaternion.copy(q);
     },
-    apply({ pitch, eye, offset, distance, dt, reduced }) {
+    apply({ pitch, eye, offset, distance, dt, reduced, surface = null }) {
       for (const [bone, q] of saved) q.copy(bone.quaternion);
       if (distance > 1e-5) {
         phase = (phase + distance / CYCLE) % 1;
@@ -58,9 +58,12 @@ export function createSwimStroke(body) {
       const reach = effort * smooth(phase, 0, 0.14) * (1 - smooth(phase, 0.39, 0.68));
       const pull = effort * smooth(phase, 0.26, 0.61) * (1 - smooth(phase, 0.62, 0.93));
       const scoop = effort * smooth(phase, 0.49, 0.71) * (1 - smooth(phase, 0.72, 1));
-      const tilt = 1.31;
-      body.rotation.x = tilt - pitch;
-      body.position.set(0, -0.185, -0.14).applyAxisAngle(X, -pitch);
+      // At the surface the shoulders ride the wave and the hands skim it independently of gaze.
+      const floating = surface !== null;
+      body.rotation.x = floating ? 0.62 + effort * 0.39 : 1.31 - pitch;
+      const tilt = floating ? body.rotation.x - 0.04 : 1.31;
+      if (floating) body.position.set(0, surface - 0.02, -0.38);
+      else body.position.set(0, -0.185, -0.14).applyAxisAngle(X, -pitch);
       body.position.y += eye - 1.275 * Math.cos(body.rotation.x);
       body.position.z += offset - 1.275 * Math.sin(body.rotation.x);
       for (const [upper, lower, hand] of arms) {

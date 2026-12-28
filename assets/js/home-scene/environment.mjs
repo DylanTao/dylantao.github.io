@@ -552,7 +552,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   // Load it on the approach to the water, before the view crosses the waves.
   function approachSea() {
     if (pendingDive || disposed || performance.now() < retryDiveAt) return;
-    pendingDive = import("./pacific-underwater.mjs?v=stroke-20261227")
+    pendingDive = import("./pacific-underwater.mjs?v=swim-20261228")
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
         underwater = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });

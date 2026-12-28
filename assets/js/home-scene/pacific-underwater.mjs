@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { createSwimStroke } from "./swim-stroke.mjs";
+import { createSwimStroke } from "./swim-stroke.mjs?v=swim-20261228";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
 import { coastWindGLSL, windGLSLFloat } from "./wind-field.mjs";
