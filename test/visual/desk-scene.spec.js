@@ -6536,6 +6536,7 @@ test("coastal home: touch pinch zoom changes the projection and returns to Now",
 });
 
 for (const [failure, asset] of [
+  ["controller", "**/home-scene/controller.mjs*"],
   ["mesh", "**/models/home/home-shell.glb*"],
   ["decoder", "**/libs/draco/draco_decoder.wasm"],
 ]) {
@@ -6548,7 +6549,11 @@ for (const [failure, asset] of [
     await expect(stage).toHaveAttribute("data-desk-mode", "2d");
     await expect(page.locator("#home-profile-image-container")).toBeVisible();
     await page.unroute(asset);
-    await page.locator('[data-home-desk-mode="3d"]').click();
+    const retry = page.locator('[data-home-desk-mode="3d"]');
+    if (failure === "controller") {
+      await expect(retry).toBeFocused();
+      await page.keyboard.press("Enter");
+    } else await retry.click();
     await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
     await expect(page.locator("[data-world-avatar] option")).toHaveCount(5);
     await expect(page.locator("[data-world-room-list] button")).toHaveCount(homeManifest().rooms.length);

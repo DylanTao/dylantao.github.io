@@ -929,6 +929,7 @@
     let loading = null;
     let opening = null;
     let generation = 0;
+    let failedImports = 0;
     const ui = container.closest("[data-home-artifact-stage]").querySelector("[data-home-world-controls]");
     const state = { visible: false, index: 0, spinning: false, dropped: [], callbacks: {} };
     // The manifest can travel with the import. Only the mounted controller may
@@ -965,7 +966,14 @@
       requestManifest("auto");
       if (!loading) {
         const ticket = generation;
-        loading = import(homeControllerURL.href)
+        const requested = homeControllerURL.href;
+        loading = import(requested)
+          .catch((error) => {
+            // A failed import stays in the document's module map. Give the
+            // next deliberate opening a fresh address, even after a 2D exit.
+            if (requested === homeControllerURL.href) homeControllerURL.searchParams.set("retry", ++failedImports);
+            throw error;
+          })
           .then((module) => {
             // Module fetches cannot be aborted. A 2D escape or disposal must
             // not let their late completion create another inhabited world.

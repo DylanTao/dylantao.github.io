@@ -7,9 +7,9 @@ const source = fs.readFileSync(new URL("../assets/js/home.js", import.meta.url),
 const start = source.indexOf("  const homeControllerURL = ");
 const end = source.indexOf("\n  const portrait = ", start);
 assert.ok(start >= 0 && end > start, "exercise the real lazy scene controller");
-const importExpression = /import\(homeControllerURL\.href\)/g;
+const importExpression = /import\(requested\)/g;
 assert.equal([...source.slice(start, end).matchAll(importExpression)].length, 1, "adapt only the platform module loader");
-const factorySource = source.slice(start, end).replace(importExpression, "loadModule()");
+const factorySource = source.slice(start, end).replace(importExpression, "loadModule(requested)");
 const settle = () => new Promise(setImmediate);
 
 function deferred() {
@@ -71,9 +71,9 @@ function probe() {
       signal.addEventListener("abort", () => request.reject(signal.reason));
       return request.promise;
     },
-    loadModule() {
+    loadModule(url) {
       const request = deferred();
-      requests.push(request);
+      requests.push({ ...request, url });
       return request.promise;
     },
     CustomEvent: class {
@@ -299,6 +299,7 @@ test("a cancelled hidden request does not emit a visible failure and can retry",
   await settle();
   assert.deepEqual(p.events, []);
   p.scene.setVisible(true);
+  assert.notEqual(p.requests[1].url, p.requests[0].url);
   p.requests[1].resolve(p.module);
   await settle();
   assert.equal(p.instances.length, 1);
@@ -314,9 +315,14 @@ test("a current module failure clears busy state, emits recovery once and allows
   assert.equal(p.container.dataset.loadingStage, "failed");
   assert.equal(p.attributes.has("aria-busy"), false);
   assert.equal(p.status.textContent, "3D couldn’t load. The 2D desk is ready.");
+  assert.equal(p.requests.length, 1);
   p.scene.setVisible(false);
   p.scene.dispose();
   p.scene.setVisible(true);
+  const retry = new URL(p.requests[1].url);
+  assert.equal(retry.searchParams.get("retry"), "1");
+  retry.searchParams.delete("retry");
+  assert.equal(retry.href, p.requests[0].url);
   p.requests[1].resolve(p.module);
   await settle();
   assert.equal(p.instances.length, 1);
@@ -334,6 +340,7 @@ test("a constructor failure follows the same recovery path without retaining a c
   assert.deepEqual(p.events, ["home-scene-unavailable"]);
   p.scene.dispose();
   p.scene.setVisible(true);
+  assert.equal(p.requests[1].url, p.requests[0].url);
   p.requests[1].resolve(p.module);
   await settle();
   assert.equal(p.instances.length, 1);
