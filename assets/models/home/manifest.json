@@ -6149,8 +6149,8 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "ca892b838666b3c38c0ba613d5a5e8c9ddb1c74ef0b314a56c8e477f13eca794",
-    "sha256": "8063ddeea878aaada5625179b092f9258b7c9ab8b4971c1fd4517529637ae402",
+    "signature": "47121614a407df90e2677daf7646a048ad72d4515d9dcf162eb5d7b1f1648626",
+    "sha256": "34837db1dadd1d796aa845e50985dbebc2146a151ba282dc4fa743d4feef293f",
     "loungeSolar": "lounge-solar.json",
     "loungeSolarSha256": "40a2417d7654d5e4e6be869e50b9fba0bf75c7bbba024c333870fac32d91100e",
     "loungeSolarGeometry": "bbd602ac82e945f085aaae0bc5cd5fe07c656cf65e238326c75cabad1b4310d1"
@@ -7915,11 +7915,24 @@
       "b": [-7.46, 2.03, 9.665],
       "intensity": 0.18,
       "schedule": "steps",
-      "transport": true,
+      "transport": false,
       "glowTag": "corridor-niche",
       "region": {
         "min": [-8.24, 0.01, 8.6],
         "max": [-7.08, 2.35, 9.8]
+      }
+    },
+    {
+      "id": "gallery-rail-0",
+      "a": [-8.2, 2.27, 9.08],
+      "b": [-7.12, 2.27, 9.08],
+      "intensity": 0.14,
+      "schedule": "galleryRail",
+      "transport": true,
+      "edgeFade": 0.16,
+      "region": {
+        "min": [-8.34, -0.16, 8.6],
+        "max": [-5.86, 2.27, 9.72]
       }
     },
     {
@@ -7928,11 +7941,24 @@
       "b": [-6.31, 2.03, 9.665],
       "intensity": 0.18,
       "schedule": "steps",
-      "transport": true,
+      "transport": false,
       "glowTag": "corridor-niche",
       "region": {
         "min": [-7.09, 0.01, 8.6],
         "max": [-5.93, 2.35, 9.8]
+      }
+    },
+    {
+      "id": "gallery-rail-1",
+      "a": [-7.05, 2.27, 9.08],
+      "b": [-5.97, 2.27, 9.08],
+      "intensity": 0.14,
+      "schedule": "galleryRail",
+      "transport": true,
+      "edgeFade": 0.16,
+      "region": {
+        "min": [-8.31, -0.16, 8.6],
+        "max": [-4.76, 2.27, 9.72]
       }
     },
     {
@@ -7941,11 +7967,24 @@
       "b": [-5.16, 2.03, 9.665],
       "intensity": 0.18,
       "schedule": "steps",
-      "transport": true,
+      "transport": false,
       "glowTag": "corridor-niche",
       "region": {
         "min": [-5.94, 0.01, 8.6],
         "max": [-4.78, 2.35, 9.8]
+      }
+    },
+    {
+      "id": "gallery-rail-2",
+      "a": [-5.9, 2.27, 9.08],
+      "b": [-4.82, 2.27, 9.08],
+      "intensity": 0.14,
+      "schedule": "galleryRail",
+      "transport": true,
+      "edgeFade": 0.16,
+      "region": {
+        "min": [-7.16, -0.16, 8.6],
+        "max": [-4.76, 2.27, 9.72]
       }
     },
     {

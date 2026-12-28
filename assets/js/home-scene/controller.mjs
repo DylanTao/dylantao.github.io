@@ -90,7 +90,7 @@ import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=room-batches-20261226";
-import { createSceneDissolve } from "./scene-dissolve.mjs?v=one-turn-20261225";
+import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
@@ -107,7 +107,7 @@ import {
   shotTransition,
   wantsHourShot,
 } from "./hour-shots.mjs?v=journey-20261227";
-import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=lamp-ride-20261225";
+import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=gallery-20261227";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=counter-20261227";
@@ -1307,7 +1307,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // with reduced or paused motion they appear at once, as before.
   let sceneDissolve = null;
   function revealSoftly(change) {
-    if (!sceneDissolve || reduced || paused || window.siteMotion?.paused || document.hidden) {
+    if (!sceneDissolve || holdingVisitFrame() || reduced || paused || window.siteMotion?.paused || document.hidden) {
       change();
       requestFrame();
       return Promise.resolve();
@@ -4691,6 +4691,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const filmScore = labEnabled ? null : createFilmScoreCue((detail) => document.dispatchEvent(new CustomEvent("coastal:score", { detail })));
   let pendingVisit = null;
   let visitCoastPrepared = false;
+  function holdingVisitFrame() {
+    return pendingVisit && pendingVisit.mode === fullscreen.mode && !visitCoastPrepared;
+  }
   function cancelPendingVisit() {
     if (!pendingVisit) return;
     pendingVisit = null;
@@ -4706,6 +4709,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       if (!pendingVisit) {
         const request = { kind, mode: fullscreen.mode };
         pendingVisit = request;
+        // The entrance frame already hides incoming detail. Finish any
+        // reveals waiting for a draw before awaiting those same models.
+        if (holdingVisitFrame()) sceneDissolve?.finishReveals();
         syncVisit({ ready: false, pending: kind });
         // A visitor can start the film while the entrance is already marked
         // outside. Prepare the coast here so it is present at the first note.
@@ -4964,7 +4970,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     // Hold the last complete entrance frame while the coast and its shaders arrive. Drawing
     // half-attached rooms in the sea mirror would synchronously link their unfinished programs.
     // Readiness, cancellation and a fullscreen change each request a frame of their own.
-    if (pendingVisit && pendingVisit.mode === fullscreen.mode && !visitCoastPrepared) {
+    if (holdingVisitFrame()) {
       lastFrame = 0;
       return;
     }

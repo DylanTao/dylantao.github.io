@@ -213,6 +213,8 @@ export const SCHEDULES = {
   fire: ({ minute, dark }) => dark.outside * windowLevel(minute, 19 * 60 + 30, 22 * 60 + 45, 12),
   soffit: ({ minute, dark, activity, sheltered }) =>
     Math.max(sheltered ? 0.18 : 0, dark.inside * Math.max(windowLevel(minute, 17 * 60 + 30, 23 * 60 + 30, 25), activity === "coding" ? 0.35 : 0)),
+  // This passage sits behind the pantry and gets very little daylight.
+  galleryRail: ({ dark }) => 0.72 + 0.12 * dark.inside,
   steps: ({ dark }) => 0.45 * dark.outside,
   // The tea garden's paper lantern (W19): the garden's own light from dusk through the evening, as
   // the November 21 painting has it lighting the tea table, then a low glow through the night.
@@ -345,7 +347,8 @@ vec3 installationIrradiance(vec3 p, vec3 n) {
     if (!installationInside(p, lo, hi)) continue;
     float fade = installLineMin[i].w;
     float weight = 1.0;
-    if (fade > 0.0) {
+    if(fade < 0.0) weight = smoothstep(0.0,-fade,p.x-lo.x);
+    else if (fade > 0.0) {
       vec3 edge = min(p - lo, hi - p);
       weight = smoothstep(0.0, fade, min(min(edge.x, edge.y), edge.z));
     }
@@ -361,7 +364,9 @@ vec3 installationIrradiance(vec3 p, vec3 n) {
 #ifdef INSTALLATION_POINT_SHADOW
     if (i == installShadowPoint && cone > 0.0) cone *= installationPointVisibility(-dir, sqrt(r2));
 #endif
-    sum += installPointColor[i] * max(dot(n, dir), 0.0) * cone / r2;
+    float fade = installPointColor[i].w;
+    if (fade > 0.0) cone *= smoothstep(0.0, fade, p.x - installPointMin[i].x);
+    sum += installPointColor[i].rgb * max(dot(n, dir), 0.0) * cone / r2;
   }
   return sum;
 }`;
@@ -374,11 +379,12 @@ function installationUniforms() {
     installLineA: { value: new Float32Array(MAX_LINES * 3) },
     installLineB: { value: new Float32Array(MAX_LINES * 3) },
     installLineColor: { value: new Float32Array(MAX_LINES * 3) },
-    // The fourth component carries an optional receiver fade in metres.
+    // The fourth component carries a receiver fade in metres. Negative means west only.
     installLineMin: { value: new Float32Array(MAX_LINES * 4) },
     installLineMax: { value: new Float32Array(MAX_LINES * 3) },
     installPointPosition: { value: new Float32Array(MAX_POINTS * 3) },
-    installPointColor: { value: new Float32Array(MAX_POINTS * 3) },
+    // Point RGB plus the width of the open west jamb, zero for ordinary lamps.
+    installPointColor: { value: new Float32Array(MAX_POINTS * 4) },
     installPointCone: { value: new Float32Array(MAX_POINTS * 4) },
     installPointMin: { value: new Float32Array(MAX_POINTS * 3) },
     installPointMax: { value: new Float32Array(MAX_POINTS * 3) },
@@ -439,9 +445,38 @@ void reflectInstallationLamp(int i, float radius, vec3 p, vec3 n, vec3 v, Physic
   vec3 l = representative * inversesqrt(max(dot(representative, representative), 0.000001));
   float alpha = max(0.01, surface.roughness * surface.roughness);
   float normalization = alpha / (alpha + 0.5 * radius * inverseDistance);
-  vec3 irradiance = installPointColor[i] * (aperture / distanceSquared) * max(dot(n, l), 0.0);
+  vec3 irradiance = installPointColor[i].rgb * (aperture / distanceSquared) * max(dot(n, l), 0.0);
   specular += irradiance * (normalization * normalization) * BRDF_GGX(l, v, n, surface);
 }`;
+
+// The 2.12 m arches leave a narrow strip of solid limestone above them.
+// A short arm above each arch carries one common bronze housing. The opal
+// lenses face down, with a dark join between adjacent lengths.
+function galleryFixture(spans, bind, glow) {
+  if (!spans.length) return null;
+  const first = spans[0].a,
+    last = spans[spans.length - 1].b;
+  const arms = [new THREE.BoxGeometry(last.x - first.x + 0.024, 0.043, 0.061).translate((first.x + last.x) / 2, first.y + 0.022, first.z)];
+  const lenses = [];
+  for (const { a, b } of spans) {
+    const x = (a.x + b.x) / 2,
+      // Keep the top of the backplate below the bevel at 2.315 m.
+      y = a.y + 0.012;
+    arms.push(new THREE.BoxGeometry(0.064, 0.043, 0.013).translate(x, y, 9.5135));
+    arms.push(new THREE.BoxGeometry(0.022, 0.023, 9.507 - a.z - 0.0305).translate(x, y, (9.507 + a.z + 0.0305) / 2));
+    lenses.push(new THREE.PlaneGeometry(b.x - a.x, 0.038).rotateX(Math.PI / 2).translate(x, a.y, a.z));
+  }
+  const housing = new THREE.Mesh(
+    mergeGeometries(arms),
+    bind(new THREE.MeshStandardMaterial({ name: "Picture rail bronze", color: 0x795435, metalness: 0.66, roughness: 0.39 }))
+  );
+  const lens = new THREE.Mesh(mergeGeometries(lenses), glow(WARM));
+  for (const g of [...arms, ...lenses]) g.dispose();
+  housing.name = "Gallery picture rail";
+  lens.name = "Gallery opal lenses";
+  housing.visible = lens.visible = false;
+  return { housing, lens };
+}
 
 export function createLightInstallations(config, { bind = (m) => m } = {}) {
   const uniforms = installationUniforms();
@@ -449,6 +484,8 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
   const terrace = config.terrace;
   const box = (min, max) => ({ min: new THREE.Vector3(...min), max: new THREE.Vector3(...max) });
   const setback = Number(config.retreat?.setbackMetres) || 0;
+  // Feather just the open west jamb, leaving the floor and ceiling lit.
+  const westFade = config.installationLines?.some((l) => l.schedule === "galleryRail") ? 0.48 : 0;
   // Only historical in-module fixtures need this translation. Manifest room,
   // kitchen, terrace, installation and stair coordinates are already world-space.
   const legacyPoint = (point) => new THREE.Vector3(point[0], point[1], point[2] + setback);
@@ -496,6 +533,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
     a: legacyPoint([-4.45, 2.3, 1.42]),
     b: legacyPoint([4.45, 2.3, 1.42]),
     intensity: 0.55,
+    westFade,
     color: WARM,
     region: box([-5.25, -0.1, -1.2 + setback], [5.25, 2.34, back]),
   });
@@ -550,6 +588,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
     if (interior.shelf)
       lines.push({
         id: "shelf",
+        westFade,
         a: new THREE.Vector3(...interior.shelf[0]),
         b: new THREE.Vector3(...interior.shelf[1]),
         intensity: 0.5,
@@ -559,6 +598,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
     if (interior.pendant)
       points.push({
         id: "pendant",
+        westFade: interior.pendantRegion ? 0 : westFade,
         position: new THREE.Vector3(...interior.pendant),
         intensity: 2.1,
         color: LANTERN,
@@ -740,7 +780,13 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
   const lens = new THREE.CircleGeometry(0.07, 24);
   const poolMesh = new THREE.Mesh(lens, poolMaterial);
   poolMesh.name = "Onsen pool light";
-  for (const mesh of [soffitMesh, stepMesh, rimMesh, poolMesh].filter(Boolean)) {
+  const rail = galleryFixture(
+    additional.lines.filter((line) => line.id === "galleryRail"),
+    bind,
+    glow
+  );
+  let railWall;
+  for (const mesh of [soffitMesh, stepMesh, rimMesh, poolMesh, rail?.lens, rail?.housing].filter(Boolean)) {
     mesh.userData.staticLightFixture = true;
     mesh.castShadow = false;
     root.add(mesh);
@@ -754,6 +800,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
   function bindModel(model, { group = null } = {}) {
     model.traverse((o) => {
       if (!o.isMesh) return;
+      if (rail && o.name.startsWith("core_finish_corridor_niche_wall__")) railWall = o;
       if (rimMesh && o.name === "core_entry_leaf_rims__dark_bronze") canopy = o;
       if (receivers) {
         let selected = group;
@@ -831,7 +878,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
         line.a.toArray(uniforms.installLineA.value, i * 3);
         line.b.toArray(uniforms.installLineB.value, i * 3);
         line.region.min.toArray(uniforms.installLineMin.value, i * 4);
-        uniforms.installLineMin.value[i * 4 + 3] = line.edgeFade ?? 0;
+        uniforms.installLineMin.value[i * 4 + 3] = line.westFade ? -line.westFade : (line.edgeFade ?? 0);
         line.region.max.toArray(uniforms.installLineMax.value, i * 3);
         scaled
           .set(line.color.r, line.color.g, line.color.b)
@@ -847,14 +894,16 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
         scaled
           .set(point.color.r, point.color.g, point.color.b)
           .multiplyScalar(point.intensity * level)
-          .toArray(uniforms.installPointColor.value, i * 3);
+          .toArray(uniforms.installPointColor.value, i * 4);
+        uniforms.installPointColor.value[i * 4 + 3] = point.westFade ?? 0;
       });
       markLightUniforms(uniforms);
       uniforms.installActive.value = [...pack.lines, ...pack.points].some((source) => levels[source.id] > 0) ? 1 : 0;
     }
     soffitMaterial.emissiveIntensity = 2.4 * levels.soffit;
     stepMaterial.emissiveIntensity = 3 * levels.steps;
-    syncCanopy();
+    if (rail) rail.lens.material.emissiveIntensity = 1.7 * levels.galleryRail;
+    syncFixtures();
     poolMaterial.emissiveIntensity = 4 * levels.pool;
     // Skip the term only when every fixture sleeps. Sheltered task/entrance lighting can remain
     // useful in daylight; each emitter's region still prevents light crossing the room boundary.
@@ -882,11 +931,18 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
 
   // The canopy streams in separately. Its root stays hidden while programs
   // warm up, even when a night visit has already switched the steps on.
-  function syncCanopy() {
-    if (!rimMesh) return false;
+  function syncFixtures() {
+    let railChanged = false;
+    if (rail) {
+      let shown = Boolean(railWall);
+      for (let o = railWall; shown && o; o = o.parent) shown = o.visible;
+      railChanged = rail.lens.visible !== shown;
+      rail.housing.visible = rail.lens.visible = shown;
+    }
+    if (!rimMesh) return railChanged;
     let visible = Boolean(canopy && levels.steps);
     for (let node = canopy; visible && node; node = node.parent) visible = node.visible;
-    const changed = rimMesh.visible !== visible;
+    const changed = railChanged || rimMesh.visible !== visible;
     rimMesh.visible = visible;
     return changed;
   }
@@ -944,7 +1000,7 @@ uniform vec3 installLineColor[${MAX_LINES}];
 uniform vec4 installLineMin[${MAX_LINES}];
 uniform vec3 installLineMax[${MAX_LINES}];
 uniform vec3 installPointPosition[${MAX_POINTS}];
-uniform vec3 installPointColor[${MAX_POINTS}];
+uniform vec4 installPointColor[${MAX_POINTS}];
 uniform vec4 installPointCone[${MAX_POINTS}];
 ${pack.uniforms.installShadeTransmission ? `#define INSTALLATION_SHADE\nuniform float installShadeTransmission[${MAX_POINTS}];` : ""}
 uniform vec3 installPointMin[${MAX_POINTS}];
@@ -1004,6 +1060,7 @@ ${reflectedLamps}
       for (const room of roomLighting.values()) targets[room.id] = room.visits.has(visit) ? Math.max(0.75, dark.inside) : 0.26 * dark.inside;
       if (!interior?.entrance?.positions?.length && !authoredSchedules.has("entrance")) targets.entrance = 0;
       if (!interior?.dining?.length && !authoredSchedules.has("dining")) targets.dining = 0;
+      if (!rail) targets.galleryRail = 0;
       if (!authoredSchedules.has("listening")) targets.listening = 0;
       desk = deskLevel(activity);
       lantern = lanternLevel({ dark, activity });
@@ -1033,7 +1090,7 @@ ${reflectedLamps}
     // Two incommensurate sines and a faster ripple: a fire never repeats on a visible period. The
     // PC's RGB drifts only while the scene moves; a still (reduced motion, pause) keeps its hue.
     tick(seconds, moving) {
-      let changed = syncCanopy();
+      let changed = syncFixtures();
       if (moving && glowing.desk.length && Math.abs(seconds - rgbSeconds) > 0.05) {
         rgbSeconds = seconds;
         applyRgb();
@@ -1052,7 +1109,7 @@ ${reflectedLamps}
       const total = new THREE.Color(0, 0, 0);
       const selected = group === null ? { lines, points } : packFor(group);
       for (const p of selected.points) {
-        const level = levels[p.id] * (p.id === "fire" ? flicker : 1);
+        const level = levels[p.id] * (p.id === "fire" ? flicker : 1) * (p.westFade ? smooth(0, p.westFade, point.x - p.region.min.x) : 1);
         if (!level || !insideRegion(point, p.region)) continue;
         const toLight = p.position.clone().sub(point),
           r2 = Math.max(normal ? 1e-4 : 0.04, toLight.lengthSq()),
@@ -1072,7 +1129,8 @@ ${reflectedLamps}
         for (const line of selected.lines) {
           if (!insideRegion(point, line.region)) continue;
           let energy = line.intensity * levels[line.id] * lineIrradiance(point, normal, line.a, line.b);
-          if (line.edgeFade > 0) {
+          if (line.westFade) energy *= smooth(0, line.westFade, point.x - line.region.min.x);
+          else if (line.edgeFade > 0) {
             const { min, max } = line.region;
             const edge = Math.min(point.x - min.x, point.y - min.y, point.z - min.z, max.x - point.x, max.y - point.y, max.z - point.z);
             energy *= smooth(0, line.edgeFade, edge);
@@ -1113,6 +1171,8 @@ ${reflectedLamps}
     },
     dispose() {
       root.traverse((o) => o.geometry?.dispose());
+      rail?.lens.material.dispose();
+      rail?.housing.material.dispose();
       soffitMaterial.dispose();
       stepMaterial.dispose();
       poolMaterial.dispose();

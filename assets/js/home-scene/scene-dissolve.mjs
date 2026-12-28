@@ -21,6 +21,7 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
     // Changes waiting for the next drawn frame (after).
     waiting = [];
   let flushing = false;
+  let revealGeneration = 0;
 
   function ensureOverlay() {
     if (overlay?.isConnected) return overlay;
@@ -196,7 +197,18 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
     const list = queue.splice(0);
     for (const run of list) run();
   }
+  // A guided visit has already held the frame. A reveal may be waiting
+  // for stillness or for a draw. Leave camera changes and handoffs alone.
+  function finishReveals() {
+    if (!queue.length) return;
+    revealGeneration++;
+    flushing = false;
+    const index = waiting.findIndex((entry) => entry.change === runQueued);
+    if (index !== -1) waiting.splice(index, 1)[0].resolve(false);
+    runQueued();
+  }
   function flush(milliseconds, patience) {
+    const generation = revealGeneration;
     flushing = true;
     if (isReduced()) {
       runQueued();
@@ -209,6 +221,7 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
       lastAt = started,
       frames = 0;
     const check = (now) => {
+      if (generation !== revealGeneration) return;
       const camera = getCamera();
       const elapsed = Math.max(1, now - lastAt);
       const speed = (moved(last, camera) * 16.7) / elapsed;
@@ -218,6 +231,7 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
       const busy = now < fadingUntil;
       if (frames >= 2 && !busy && speed <= STILL_PIXELS) {
         after(runQueued, { milliseconds }).then(() => {
+          if (generation !== revealGeneration) return;
           flushing = false;
           if (queue.length) flush(milliseconds, patience);
         });
@@ -239,10 +253,12 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
     after,
     frameDrawn,
     reveal,
+    finishReveals,
     get fading() {
       return performance.now() < fadingUntil;
     },
     dispose() {
+      revealGeneration++;
       heldFrame++;
       releaseOnDraw = null;
       animation?.cancel();

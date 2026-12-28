@@ -555,6 +555,16 @@ def gesture_lean(name, material, cx, cy, base):
     return obj
 
 
+def gallery_rail(x, i):
+    # Three shielded sections, one transport sample per support. The runtime
+    # builds the bronze rail and its lenses from these same endpoints.
+    return {"id": f"gallery-rail-{i}", "a": [round(x - .54, 3), 2.27, 9.08],
+            "b": [round(x + .54, 3), 2.27, 9.08], "intensity": .14,
+            "schedule": "galleryRail", "transport": True, "edgeFade": .16,
+            "region": {"min": [max(-8.34, round(x - 1.8, 3)), -.16, 8.60],
+                       "max": [min(-4.76, round(x + 1.8, 3)), 2.27, 9.72]}}
+
+
 def corridor_niches(scene, config):
     m = library.materials()
     # A real20cm liner with a2cm back closes each18cm recess. The original
@@ -593,7 +603,10 @@ def corridor_niches(scene, config):
         region = {"min": [x - .58, .01, 8.60], "max": [x + .58, 2.35, 9.80]}
         config["installationLines"].append({"id": f"corridor-niche-{i}", "a": [x - .20, 2.03, 9.665],
             "b": [x + .20, 2.03, 9.665], "intensity": .18, "schedule": "steps",
-            "transport": True, "glowTag": "corridor-niche", "region": region})
+            "transport": False, "glowTag": "corridor-niche", "region": region})
+        # The recessed miniatures still light their own sculptures directly.
+        # Spend the three bounce channels on the brighter, exposed rail.
+        config["installationLines"].append(gallery_rail(x, i))
         receipts.append({"centre": [x, 1.48, 9.61], "width": .76, "height": 1.28,
                          "depth": .18, "backThickness": .02, "gesture": gesture, "mesh": sculpture.name})
     if shell.clean_solid(wall):
@@ -607,7 +620,7 @@ def corridor_niches(scene, config):
 
 def fit_niches(scene, config):
     retired = remove_prefixes(scene, ("core_finish_corridor_niche_wall", "core_finish_niche_"))
-    config["installationLines"] = [line for line in config["installationLines"] if not line["id"].startswith("corridor-niche-")]
+    config["installationLines"] = [line for line in config["installationLines"] if not line["id"].startswith(("corridor-niche-", "gallery-rail-"))]
     return {"retired": retired, "replacement": corridor_niches(scene, config),
             "rangeClearanceM": .035, "intent": "The same three original gestures fit the available wall, clear of the actual delivered range and hood"}
 
