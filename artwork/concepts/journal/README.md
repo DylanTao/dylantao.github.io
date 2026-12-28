@@ -213,6 +213,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Where the detail changes](../coastal-home/2026-12-27-far-flight/README.md)                           | The cost of simplifying the cliff faces and the small ridge in a toyon leaf.                                     |
 | Dec 27       | [A stroke through the light](../coastal-home/2026-12-27-swim-stroke/README.md)                        | Five pairs of hands in the same sunlight as the reef.                                                            |
 | Dec 27       | [A room around the water](../coastal-home/2026-12-27-bath-house/README.md)                            | Closing the bath on the landing while keeping the light well and the ocean view.                                 |
+| Dec 27       | [Six drawings under a brass light](../coastal-home/2026-12-27-study-reflection/README.md)             | How much of the sun reaches a shaded desk, and what to hang there.                                               |
 
 ## What to keep from a job, where it goes, how it is named
 

@@ -1,0 +1,45 @@
+<svg width="384" height="256" viewBox="0 0 384 256" xmlns="http://www.w3.org/2000/svg">
+<rect width="384" height="256" fill="white"/>
+<g stroke="#574f46" stroke-width="1.65" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<!-- Section through the roof and the sea terrace. -->
+<g transform="translate(0 4)">
+ <circle cx="89" cy="38" r="11" fill="#c6c6c6" stroke="none"/>
+ <path d="M12 51 Q31 28 54 38 Q72 48 86 48 L105 52 105 57H49 Q41 57 41 70V82H20L18 62Z" stroke="none" fill="#dedede"/>
+ <path d="M11 53Q29 28 54 37T106 52L112 52M15 58L106 57 106 62M39 82L40 70Q40 57 52 57M53 58V80M67 57V81M92 57V80M103 62V80M23 81L111 80 111 84 44 85 32 103M52 84L47 95"/>
+ <path d="M9 64L28 44M14 71L42 43M16 78L39 56M24 79L34 68M60 91L99 91M77 96L115 95M58 100L87 100" stroke="#aaa" stroke-width="1.1"/>
+</g>
+<!-- The winding stair. -->
+<g transform="translate(128 0)">
+ <path d="M62 24L62 102M25 103H94M63 28C94 32 105 46 77 55S11 71 40 83Q53 89 84 94" stroke-width="2"/>
+ <path d="M63 42C92 44 101 54 77 64Q6 84 41 95Q55 102 84 104"/>
+ <path d="M78 32V47L63 44M89 39V51L64 47M89 48V59L63 51M78 54V64L63 56M63 59V69M48 63V74L63 68M36 68V80L62 75M31 74V87L63 80M38 82V93L63 86M53 88V99L63 91M70 91V102M84 94V105" stroke-width="1.5"/>
+ <path d="M22 104L105 104M60 25V97" stroke="#aaa" stroke-width="1"/>
+</g>
+<!-- Chair by the hearth. -->
+<g transform="translate(256 0)">
+ <path d="M30 41Q32 33 39 37L54 67Q42 75 39 68Z M47 72Q63 61 93 62L97 73L52 80Z" fill="#bcbcbc"/>
+ <path d="M27 42L42 81 96 75M42 81L36 101M47 81L82 77 91 100M49 79L82 51 95 55M44 60L80 51M51 54L84 51 87 63M35 81H105M23 101L105 100"/>
+ <path d="M49 84L66 95M58 83L73 93M68 82L79 90M24 33V101M20 39H30M18 99L28 103" stroke-width="1.1" stroke="#aaa"/>
+</g>
+<!-- Wind and water off the headland. -->
+<g transform="translate(0 128)">
+ <path d="M16 67Q36 61 45 48L69 51 84 65 105 67 111 73H49Z" stroke="none" fill="#cbcbcb"/>
+ <path d="M11 70L20 67 31 63 46 48 52 50 68 50 79 59 83 65 104 67 114 73M25 72L96 73M15 81L68 80M54 87L110 86M75 94H93M48 68Q51 54 56 55Q63 57 66 69"/>
+ <path d="M33 40Q40 36 44 42Q48 35 55 35M69 43Q74 39 78 44Q82 39 88 40"/>
+ <path d="M31 65L44 55M34 69L49 54M72 59L79 67M25 94L54 94M12 87H36" stroke-width="1.2" stroke="#999"/>
+</g>
+<!-- Maple in the tea garden. -->
+<g transform="translate(128 128)">
+ <ellipse cx="61" cy="91" rx="43" ry="13" fill="#eee" stroke="#aaa"/>
+ <ellipse cx="61" cy="91" rx="35" ry="9" stroke="#aaa"/>
+ <path d="M54 89Q62 81 57 74T72 51M59 90Q69 82 63 77T75 53M59 76L48 62 36 59M50 65L50 51M65 65L85 62 91 55M64 61L64 43M38 91Q44 79 54 87M71 89Q78 79 84 91"/>
+ <path d="M33 60Q21 61 22 55T32 49Q38 39 48 46Q60 40 61 53Q52 61 33 60Z M48 40Q39 32 55 31Q63 22 72 29Q87 24 89 37Q77 47 48 40Z M71 53Q78 43 88 49Q95 43 103 50Q110 59 98 61L83 60Z" fill="#b5b5b5"/>
+</g>
+<!-- Paper lantern and its ribs. -->
+<g transform="translate(256 128)">
+ <path d="M64 19V32M49 36Q63 30 78 36L83 41Q108 63 79 90L75 94 53 94 48 89Q22 64 44 41Z" fill="#e1e1e1"/>
+ <path d="M50 39H79M42 46Q64 41 86 46M37 56Q64 51 91 56M36 66Q64 62 92 66M40 76Q66 74 88 76M46 86H83M52 94L54 98H74L76 94M64 98L64 106"/>
+ <path d="M57 39Q38 68 57 92M71 39Q90 68 71 92" stroke="#999"/>
+</g>
+</g>
+</svg>

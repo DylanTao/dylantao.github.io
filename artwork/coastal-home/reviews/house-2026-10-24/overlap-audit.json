@@ -5,8 +5,8 @@
   "bin/pack_coastal_streamed_models.py": "b2d76782e6d55607e4e4dfaf05be052eb275a1008dc66de8bcb20d11d57e0d27"
  },
  "source": "artwork/coastal-home/coastal-home.blend",
- "sourceSha256": "9359654f84b6c080d0ed8a92c3c274ea21e44800c5ca92060a14e3dc71093011",
- "manifestSha256": "14995d74cd32264748a52df8e10dab3f517251d660b5705da5c0b44dab4d0266",
+ "sourceSha256": "c76ed98d90d6f151b5821070fa8d488c8bff6d402d52608fc0ad9b66c656c6c2",
+ "manifestSha256": "05f2fa4541ea91a367cbb65e45f1e41c7e7074a9034db4b59cc53d5f55637a35",
  "modelCoverage": {
   "home-shell.glb": null,
   "coast.glb": null,
@@ -315,11 +315,11 @@
   "room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
   "room-kitchen.glb": "d26c9320dad319229c2457dafef3643773bd849be2b6d9d18f9d76020c634dce",
   "room-library-upper.glb": "91534441cda1fc3823623a61f979bb5ad9478b222df7de03f26a62202cbdfaaa",
-  "room-library.glb": "fdf551d143704fe81d3ed10a443d74ee03e2171227dfb4bb9db18b670844fc2b",
+  "room-library.glb": "82fb68e87771524371b014cf76dc598dea6118c36fbfd3e8d1286d3ab03fba28",
   "room-lounge.glb": "142c54c162f781afca48fddba042a9013ac2428bedc6acb8d8f6c8fd47039390",
   "room-onsen.glb": "cb5a1bc7d1708a8c2a191164442e31411e1680f2f8755db3bb7f285439003d29",
   "room-sleep.glb": "debdb6a578939f488c7a6c7660920f21f69d03777e6b2ed67a02a0812d6787a9",
-  "room-study.glb": "46473743dcb7395710692c04c1a207ac961ab5010fb9c4210ee65014d7e8f432"
+  "room-study.glb": "ca1fc814a8b97163c89dfc0ca3b9d1d01b7cecc334f287291556b6484cd8d955"
  },
  "furniture": [
   {
@@ -541,21 +541,21 @@
  },
  "counts": {
   "meshes": 1078,
-  "triangles": 1453548,
+  "triangles": 1454436,
   "closedMeshes": 913,
-  "pairsTested": 8600,
-  "crossingPairs": 1670,
-  "sites": 21565,
+  "pairsTested": 8586,
+  "crossingPairs": 1673,
+  "sites": 21579,
   "offenders": 1210,
-  "coplanarPairs": 691,
+  "coplanarPairs": 692,
   "zFightingPairs": 47,
-  "coplanarTrianglePairsTested": 84267
+  "coplanarTrianglePairsTested": 84288
  },
  "ruleCounts": {
   "unclassified": 1210,
   "one-sided-embed": 3203,
   "support-rest": 316,
-  "shallow-seam": 11838,
+  "shallow-seam": 11852,
   "water-in-basin": 197,
   "structural-joint": 188,
   "planting-root": 2127,
@@ -590,7 +590,7 @@
  },
  "beforeProvenance": {
   "file": "artwork\\coastal-home\\reviews\\house-2026-10-24\\overlap-audit.json",
-  "sha256": "82346fdf12977bda294f4727899e84c9860f85089a3bfa8cdf3c72dae07331bf",
+  "sha256": "d8acdcd33f2ece6234eba8193086d89a2a4cf568824bf94f7f62208341a13c08",
   "kind": "retained-before-record-in-compact-audit"
  },
  "delivered": {
@@ -598,13 +598,13 @@
    "home-shell.glb": "ad564f59fb24be2038b664dccd09997f0cf3e0fe283c3cbeef887ecb1877134c",
    "coast.glb": "c0695d32317f1b8c72ab02f464dd26a2631c2260698d17780adeae168e4a2bfa",
    "flora.glb": "5979a4c2d410c2f73d397ba7a0c96da874d136b7d49e17011f48d4312c05081b",
-   "room-study.glb": "46473743dcb7395710692c04c1a207ac961ab5010fb9c4210ee65014d7e8f432",
+   "room-study.glb": "ca1fc814a8b97163c89dfc0ca3b9d1d01b7cecc334f287291556b6484cd8d955",
    "room-kitchen.glb": "d26c9320dad319229c2457dafef3643773bd849be2b6d9d18f9d76020c634dce",
    "room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
    "room-onsen.glb": "cb5a1bc7d1708a8c2a191164442e31411e1680f2f8755db3bb7f285439003d29",
    "room-lounge.glb": "142c54c162f781afca48fddba042a9013ac2428bedc6acb8d8f6c8fd47039390",
    "room-sleep.glb": "debdb6a578939f488c7a6c7660920f21f69d03777e6b2ed67a02a0812d6787a9",
-   "room-library.glb": "fdf551d143704fe81d3ed10a443d74ee03e2171227dfb4bb9db18b670844fc2b",
+   "room-library.glb": "82fb68e87771524371b014cf76dc598dea6118c36fbfd3e8d1286d3ab03fba28",
    "room-library-upper.glb": "91534441cda1fc3823623a61f979bb5ad9478b222df7de03f26a62202cbdfaaa",
    "room-bath-living.glb": "6a7eb3ba01c6fec1c9f505e52b7b7e8993215e8112cb981846f3c5bb44fc0941",
    "room-bath-bedroom.glb": "a4b0fc22296454f0bf5f22d0e470f2930f3077ce0ce48328b61bf2f1b45fa1e4",

@@ -1,5 +1,5 @@
 {
-  "signature": "1d8617c5e9787862c64921f9f6ffc3f54c236fb91cfa408a08d601549b087da8",
+  "signature": "51dc887e13499d3e3501c6e4d97b180061ccfb2b7f76dd95db834bd3b39a7e31",
   "inputs": {
     "version": 1,
     "manifestSha256": "dc6ea9f685a47de70e606b5284cb683ee71ff1a6151e8e009ad37cef65f2c13c",
@@ -121,11 +121,11 @@
       "assets/models/home/room-gym.glb": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
       "assets/models/home/room-kitchen.glb": "d26c9320dad319229c2457dafef3643773bd849be2b6d9d18f9d76020c634dce",
       "assets/models/home/room-library-upper.glb": "91534441cda1fc3823623a61f979bb5ad9478b222df7de03f26a62202cbdfaaa",
-      "assets/models/home/room-library.glb": "fdf551d143704fe81d3ed10a443d74ee03e2171227dfb4bb9db18b670844fc2b",
+      "assets/models/home/room-library.glb": "82fb68e87771524371b014cf76dc598dea6118c36fbfd3e8d1286d3ab03fba28",
       "assets/models/home/room-lounge.glb": "142c54c162f781afca48fddba042a9013ac2428bedc6acb8d8f6c8fd47039390",
       "assets/models/home/room-onsen.glb": "cb5a1bc7d1708a8c2a191164442e31411e1680f2f8755db3bb7f285439003d29",
       "assets/models/home/room-sleep.glb": "debdb6a578939f488c7a6c7660920f21f69d03777e6b2ed67a02a0812d6787a9",
-      "assets/models/home/room-study.glb": "46473743dcb7395710692c04c1a207ac961ab5010fb9c4210ee65014d7e8f432",
+      "assets/models/home/room-study.glb": "ca1fc814a8b97163c89dfc0ca3b9d1d01b7cecc334f287291556b6484cd8d955",
       "assets/models/home/sirui-ghibli.glb": "5db49ac607a1d6b87f1f3f2d990a847f9907849d712c6533275914e1dbffc1db",
       "assets/models/home/sirui-lizard.glb": "ca6bac2c2610fdc72d705f144e36a9800f11715198f64d74f4f177034d90ba3d",
       "assets/models/home/sirui-rick-and-morty.glb": "48e2d1d0d3ea6e7d6ff42ac78a175bce6afa859813f9c4acc398bf092f02e253",

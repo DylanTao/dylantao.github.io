@@ -3336,16 +3336,25 @@ test("coastal home: public room navigation works in the embed and starts a safe 
     await expect(locator.locator("[data-map-occupied]")).toBeHidden();
     await study.focus();
     await study.press("ArrowUp");
-    const next = places.locator('[data-world-destination="bath-living"]');
-    await expect(next).toBeFocused();
-    await expect(next).toBeInViewport({ ratio: 0.99 });
-    const header = await locator.boundingBox();
-    expect((await next.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
-    await next.press("ArrowRight");
+    // The last two rows of the phone map are bath / tea garden and library / study.
     const garden = places.locator('[data-world-destination="tea-garden"]');
+    const bath = places.locator('[data-world-destination="bath-living"]');
+    const library = places.locator('[data-world-destination="library"]');
     await expect(garden).toBeFocused();
+    await expect(garden).toBeInViewport({ ratio: 0.99 });
+    const header = await locator.boundingBox();
+    expect((await garden.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
     await garden.press("ArrowLeft");
-    await next.press("ArrowDown");
+    await expect(bath).toBeFocused();
+    await expect(bath).toBeInViewport({ ratio: 0.99 });
+    expect((await bath.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height);
+    await bath.press("ArrowDown");
+    await expect(library).toBeFocused();
+    await library.press("ArrowRight");
+    await expect(study).toBeFocused();
+    await study.press("ArrowUp");
+    await expect(garden).toBeFocused();
+    await garden.press("ArrowDown");
     await expect(study).toBeFocused();
   }
   // 44 px targets on touch; a mouse gets 36 px map cells, never under 24 px.

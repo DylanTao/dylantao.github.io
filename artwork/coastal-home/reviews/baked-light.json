@@ -219,12 +219,6 @@
       "max": 0.7562094406286876
     },
     {
-      "mesh": "study__pale oak",
-      "corners": 14976,
-      "min": 0.68,
-      "max": 0.7645926995078723
-    },
-    {
       "mesh": "study__honey ash",
       "corners": 15528,
       "min": 0.68,
@@ -355,18 +349,6 @@
       "corners": 232,
       "min": 0.68,
       "max": 0.7040902143468459
-    },
-    {
-      "mesh": "study__cork board",
-      "corners": 384,
-      "min": 0.68,
-      "max": 0.6800276039678284
-    },
-    {
-      "mesh": "study__sketch paper",
-      "corners": 144,
-      "min": 0.68,
-      "max": 0.7281963649888834
     },
     {
       "mesh": "core__warm cut stone",
@@ -2077,12 +2059,6 @@
       "corners": 25,
       "min": 0.6809514197551956,
       "max": 0.725430321233968
-    },
-    {
-      "mesh": "library_refined_hearth__brushed brass",
-      "corners": 60,
-      "min": 0.6800374715018552,
-      "max": 0.7519260524213315
     },
     {
       "mesh": "core_retreat_door_main__pale oak",
@@ -5143,6 +5119,30 @@
       "corners": 96,
       "min": 0.68,
       "max": 0.7220170657585065
+    },
+    {
+      "mesh": "study__pale oak",
+      "corners": 2688,
+      "min": 0.68,
+      "max": 0.7535467903812727
+    },
+    {
+      "mesh": "study__cork board",
+      "corners": 384,
+      "min": 0.68,
+      "max": 0.68
+    },
+    {
+      "mesh": "study__sketch paper",
+      "corners": 144,
+      "min": 0.68,
+      "max": 0.7298914987345537
+    },
+    {
+      "mesh": "library_refined_hearth__brushed brass",
+      "corners": 1728,
+      "min": 0.68,
+      "max": 0.7389906916767359
     }
   ]
 }
