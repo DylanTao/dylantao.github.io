@@ -234,6 +234,24 @@ test("the year grid supports a keyboard, dismissal and narrow screens", async ({
     await expect(grid.getByRole("button", { name: String(endYear - step) })).toBeFocused();
     await page.keyboard.press("ArrowUp");
     await expect(active).toBeFocused();
+    const options = grid.getByRole("button");
+    const last = (await options.count()) - 1;
+    const bottom = last - (last % step);
+    const topRight = options.nth(step - 1);
+    await topRight.press("ArrowUp");
+    await expect(topRight).toBeFocused();
+    await options.nth(bottom).press("ArrowDown");
+    await expect(options.nth(bottom)).toBeFocused();
+    // All years fills the rest of the last row. Return to the year above
+    // the column we came from, even if the button spans several columns.
+    const above = options.nth(bottom - 1);
+    await above.press("ArrowDown");
+    await expect(options.last()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(options.last()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(above).toBeFocused();
+    await expect(active).toHaveText(String(endYear));
     await page.keyboard.press("Escape");
   }
   await page.setViewportSize({ width: 540, height: 900 });

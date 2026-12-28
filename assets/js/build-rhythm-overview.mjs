@@ -407,7 +407,9 @@ export function mountContributionOverview(overview, source) {
     showChart(animate);
   }
   const picker = yearPicker.parentElement;
+  let aboveAllYears;
   function toggleYears(open) {
+    aboveAllYears = null;
     yearMenu.hidden = !open;
     yearPicker.setAttribute("aria-expanded", String(open));
     if (open) yearMenu.querySelector('[aria-pressed="true"]').focus();
@@ -442,10 +444,22 @@ export function mountContributionOverview(overview, source) {
     const index = yearOptions.indexOf(event.target);
     const last = yearOptions.length - 1;
     const columns = Number(getComputedStyle(yearMenu).getPropertyValue("--year-columns")) || 3;
-    const next = { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - columns, ArrowDown: index + columns }[event.key];
+    let next = { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - columns, ArrowDown: index + columns }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    yearOptions[clamp(next, 0, last)].focus();
+    // All years spans the remaining columns. Remember which one led here
+    // so that Up retraces Down, unless the grid has since changed width.
+    if (event.key === "ArrowDown") {
+      if (index >= last - (last % columns)) return;
+      if (next >= last) {
+        aboveAllYears = { index, columns };
+        next = last;
+      }
+    } else {
+      if (event.key === "ArrowUp" && index === last && aboveAllYears?.columns === columns) next = aboveAllYears.index;
+      aboveAllYears = null;
+    }
+    yearOptions[next]?.focus();
   });
   // On a phone the grid takes up a row. Let the tapped control receive its
   // click before removing that row and moving the controls beneath it.
