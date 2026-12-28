@@ -412,11 +412,22 @@ export function mountContributionOverview(overview, source) {
   }
   const picker = yearPicker.parentElement;
   let aboveAllYears;
+  const reveal = { block: "nearest", inline: "nearest", behavior: "instant" };
+  function focusYear(button) {
+    button.focus({ preventScroll: true });
+    button.scrollIntoView(reveal);
+  }
   function toggleYears(open) {
     aboveAllYears = null;
     yearMenu.hidden = !open;
     yearPicker.setAttribute("aria-expanded", String(open));
-    if (open) yearMenu.querySelector('[aria-pressed="true"]').focus();
+    if (open) {
+      // Frame the card below the fixed header if the grid would be cut off.
+      // On very short screens keep the active option in view first.
+      if (yearMenu.getBoundingClientRect().bottom > innerHeight) overview.scrollIntoView({ ...reveal, block: "start" });
+      yearMenu.scrollIntoView(reveal);
+      focusYear(yearMenu.querySelector('[aria-pressed="true"]'));
+    }
   }
   yearPicker.addEventListener("click", () => toggleYears(yearMenu.hidden));
   yearMenu.addEventListener("click", (event) => {
@@ -424,7 +435,7 @@ export function mountContributionOverview(overview, source) {
     if (!option) return;
     if (option.value !== yearPicker.value) chooseYear(option.value);
     toggleYears(false);
-    yearPicker.focus({ preventScroll: true });
+    focusYear(yearPicker);
   });
   picker.addEventListener("keydown", (event) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -437,7 +448,7 @@ export function mountContributionOverview(overview, source) {
     if (event.key === "Escape") {
       event.preventDefault();
       toggleYears(false);
-      yearPicker.focus({ preventScroll: true });
+      focusYear(yearPicker);
       return;
     }
     if (event.key === "Tab") {
@@ -463,7 +474,7 @@ export function mountContributionOverview(overview, source) {
       if (event.key === "ArrowUp" && index === last && aboveAllYears?.columns === columns) next = aboveAllYears.index;
       aboveAllYears = null;
     }
-    yearOptions[next]?.focus();
+    if (yearOptions[next]) focusYear(yearOptions[next]);
   });
   // On a phone the grid takes up a row. Let the tapped control receive its
   // click before removing that row and moving the controls beneath it.

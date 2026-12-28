@@ -283,6 +283,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [One press at the entrance](../coastal-home/2026-12-28-one-press/README.md)                           | Choose Walk before the entrance opens, or cancel it while waiting.                                               |
 | Dec 28       | [The last pass over the Pacific](../coastal-home/2026-12-28-pacific-display/README.md)                | Afternoon and dusk through the same display curve on WebGL and WebGPU.                                           |
 | Dec 28       | [A palm against the evening sky](../coastal-home/2026-12-28-palm-fronds/README.md)                    | Twelve small movements show the gaps between the leaflets.                                                       |
+| Dec 28       | [All years in landscape](../looks/2026-12-28-year-landscape/README.md)                                | How to keep the total in sight when choosing the last year on a phone.                                           |
 
 ## What to keep from a job, where it goes, how it is named
 

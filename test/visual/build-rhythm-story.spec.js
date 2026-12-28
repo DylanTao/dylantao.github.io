@@ -260,6 +260,45 @@ test("the year grid supports a keyboard, dismissal and narrow screens", async ({
   await expect(grid).toBeHidden();
 });
 
+test("a short window keeps the year choices and the updated count below the fixed header", async ({ page }) => {
+  await open(page, { theme: "evening", reduced: true });
+  const toggle = page.locator("[data-rhythm-year]");
+  const grid = page.locator("#rhythm-years");
+  const count = page.locator("[data-rhythm-total]");
+  for (const [width, height] of [
+    [844, 390],
+    [667, 375],
+    [568, 320],
+    [320, 520],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    const header = await page.locator(".navbar").first().boundingBox();
+    async function visibleBelowHeader(element) {
+      const box = await element.boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(header.y + header.height + 5);
+      expect(box.y + box.height).toBeLessThanOrEqual(height - 5);
+    }
+    await toggle.click();
+    await visibleBelowHeader(grid);
+    await visibleBelowHeader(count);
+    await expect(page.locator("#back-to-top")).toBeHidden();
+    await page.keyboard.press("End");
+    await expect(grid.getByRole("button", { name: "All years" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(count).toHaveText(sum(points).toLocaleString("en-US"));
+    await expect(toggle).toBeFocused();
+    await visibleBelowHeader(toggle);
+    await visibleBelowHeader(count);
+    await toggle.press("ArrowUp");
+    await visibleBelowHeader(grid);
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await visibleBelowHeader(toggle);
+    await choose(page, endYear);
+  }
+});
+
 test("the selected year stays clear of the next keyboard target", async ({ page }) => {
   await preparePage(page);
   await page.setViewportSize({ width: 390, height: 940 });
