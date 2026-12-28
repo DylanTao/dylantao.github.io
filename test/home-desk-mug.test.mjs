@@ -17,7 +17,40 @@ import {
 } from "../assets/js/home-desk/mug-physics.mjs";
 import { FILM, createSpill } from "../assets/js/home-desk/spill.mjs";
 import { DRINKS } from "../assets/js/home-desk/drinks.mjs";
-import { carryPose, HELD, mugElevation, SHAPE } from "../assets/js/home-desk/mug.mjs";
+import { createIce } from "../assets/js/home-desk/ice.mjs";
+import { carryPose, HELD, mugElevation, SHAPE, stepPour } from "../assets/js/home-desk/mug.mjs";
+
+test("a cube or pearl leaving late in a frame starts falling only on its release tick", () => {
+  function run(batch) {
+    const ice = createIce();
+    const desk = { bounds: { left: -180, right: 180, back: -145, front: 140 }, walls: [], at: () => 0, isPaper: () => false };
+    let tick = 0;
+    const history = [];
+    function pour() {
+      tick++;
+      if (tick === 2 || tick === 4) ice.release({ x: tick * 16, y: 110, z: 0, vy: -20, size: 10, pearl: tick === 2 });
+    }
+    for (let i = 0; i < 80; i += batch) {
+      stepPour(batch, pour, (dt) => ice.step(dt, desk));
+      if (tick % 4 === 0) history.push(ice.pieces.map(({ y, vy, grounded }) => [y, vy, grounded]));
+    }
+    return history;
+  }
+  const reference = run(1);
+  assert.ok(reference[0][0][0] < reference[0][1][0]);
+  assert.ok(reference.at(-1).every((piece) => piece[2]));
+  assert.deepEqual(run(2), reference);
+  assert.deepEqual(run(4), reference);
+});
+
+test("a fractional frame accrues no extra flight and a visiting Duh owns piece motion", () => {
+  let ticks = 0;
+  const hand = () => ticks++;
+  stepPour(0, hand, () => assert.fail("no elapsed tick"));
+  assert.equal(ticks, 0);
+  stepPour(4, hand, null);
+  assert.equal(ticks, 4);
+});
 
 test("the shark looks out over the desk and the handle fits through a full lift", () => {
   for (const [radius, height, origin] of [

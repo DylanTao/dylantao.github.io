@@ -159,6 +159,16 @@ export function mugElevation(deskAngle, radius, lift, headroom, view = 1) {
   const fit = Math.atan2(centre, room) + Math.asin(Math.min(1, extent / Math.hypot(centre, room)));
   return Math.min(Math.PI / 2, Math.max(preferred, fit));
 }
+
+// The mug and its cargo share one clock, even between two display frames.
+// A zero-tick frame carries its time forward in tick()'s remainder.
+export function stepPour(ticks, moveHand, movePieces) {
+  for (let i = 0; i < ticks; i++) {
+    moveHand(1 / 120);
+    movePieces?.(1 / 120);
+  }
+}
+
 export const HELD = Object.freeze({ lift: 104, tip: (120 * Math.PI) / 180, shift: 12 });
 // Carrying the drink leaves the surface in sight. Only lifting the hand
 // above the pickup point turns the mug over. A click still shows its base.
@@ -2719,10 +2729,19 @@ export function createDeskMug({
     foot.bottom = pose.lift.value;
     if (ice.setCup(near ? foot : null, spill)) iceDirty = true;
   }
-  function stepDesk(dt) {
+  function slidePieces(dt) {
     placeFoot();
-    if (visit) visit.tick(dt);
-    else driftIce(dt);
+    driftIce(dt);
+  }
+  function stepDesk(dt, ticks = null) {
+    // While pouring, age each piece only from the tick it clears the lip.
+    // A visit owns the loose pieces until Duh returns to the page.
+    if (ticks !== null) stepPour(ticks, step, visit || !drink.cold ? null : slidePieces);
+    if (visit) {
+      placeFoot();
+      visit.tick(dt);
+    } else if (ticks === null) slidePieces(dt);
+    // Falling drops and the spill solver still run once per display frame.
     for (let i = falls.length - 1; i >= 0; i--) {
       if (!advanceFall(falls[i], dt)) falls.splice(i, 1);
     }
@@ -3266,9 +3285,11 @@ export function createDeskMug({
       const elapsed = remainder + dt;
       const ticks = Math.round(elapsed * 120);
       remainder = elapsed - ticks / 120;
-      for (let i = 0; i < ticks; i++) step(1 / 120);
-    } else clock += dt;
-    stepDesk(dt);
+      stepDesk(dt, ticks);
+    } else {
+      clock += dt;
+      stepDesk(dt);
+    }
     onChange(brief());
     const t1 = performance.now();
     draw();
@@ -3804,9 +3825,9 @@ export function createDeskMug({
     // Runs the desk forward by `seconds` at once (tests and harness pictures; no animation frame needed).
     advance(seconds) {
       const steps = Math.round(seconds * 120);
-      for (let i = 0; i < steps; i++) {
-        step(1 / 120);
-        if (i % 2) stepDesk(1 / 60);
+      for (let i = 0; i < steps; i += 2) {
+        const ticks = Math.min(2, steps - i);
+        stepDesk(ticks / 120, ticks);
       }
       onChange(brief());
       draw();
