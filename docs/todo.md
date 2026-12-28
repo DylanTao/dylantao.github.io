@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                       | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Checked the reflected coast from 31 angles (E1). | December 28 | December 28    |
+| Who   | Machine    | Working on                                 | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------------------ | ----------- | -------------- |
+| Codex | Windows PC | Kept Duh clear of the mug and handle (M2). | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -568,6 +568,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 - **Where a better model should look.** The camera first: the mug's camera follows the desk's tilt, and on the page that is about 65 degrees above the horizon at 1440 px and about 69 on a phone, not the 56 in `OPEN_ELEVATION` (the harness default). At 65 degrees the shoulder of the front (1.15 to 1.55 radii up) faces the camera most; below the widest point (0.9) the front is seen at a slant and below about 0.44 not at all, and the back is hidden. So the face lives on the shoulder (`EYES`, `BROWS`, `BLUSH`, `GILLS`, `BELLY` and `FIN` in `assets/js/home-desk/mug.mjs`). Picked up and empty, the base and the whole front are seen from below, with the front at the top of the picture. While pouring, the back is seen upside down. Details must read at 116 CSS pixels. The mug should be restyled for each look later (`INK` palette). A render harness for the mug alone, at any elevation and in any pose, is on the PC at `tools/out/mug-shark/h.cjs`.
 
 ### M2. The spill
+
+- **December 28, Duh at the mug.** [How close can Duh roll?](../artwork/concepts/looks/2026-12-28-ceramic-contact/README.md) Duh used to cut about four pixels into the belly. Across 18 throws with ice and pearls, the shell cleared both the wall and the handle. The slower computer and a real pour are still to come.
 
 - **December 27, the falling pieces.** [When the pearl clears the rim](../artwork/concepts/looks/2026-12-27-release/README.md) follows twelve pearls and five cubes on the way down. They could be 21 px ahead at 30 Hz. In the replay they now land on the same sampled frame at 30, 60 and 120 Hz. The liquid still needs a real pour and a slower device for comparison.
 

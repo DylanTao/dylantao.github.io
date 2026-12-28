@@ -229,6 +229,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Wire and cloth](../looks/2026-12-28-screen-figure/README.md)                                         | One ink for a whole figure at a distance. At his desk you can see his hands on the keys.                         |
 | Dec 28       | [Look down the stair](../coastal-home/2026-12-28-gate-aim/README.md)                                  | Aim at the floor of the lower doorway. The beam stays where it is.                                               |
 | Dec 28       | [The view from below](../looks/2026-12-28-mirror-floor/README.md)                                     | The sea can see the undersides of four floors. What do those floors hide?                                        |
+| Dec 28       | [How close can Duh roll?](../looks/2026-12-28-ceramic-contact/README.md)                              | The shell, the curved belly and the small gap under the handle.                                                  |
 
 ## What to keep from a job, where it goes, how it is named
 

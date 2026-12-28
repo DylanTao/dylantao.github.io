@@ -16,7 +16,7 @@
 
 import { createIce } from "./ice.mjs?v=lip-20261227";
 import { createDeskDuh } from "./duh-orb.mjs";
-import { deskRoll } from "./duh-roll.mjs?v=glide-20261227";
+import { deskRoll } from "./duh-roll.mjs?v=barrel-20261228";
 import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=lip-20261227";
 export { DRINKS };
 import {
@@ -92,7 +92,7 @@ const outerAt = curve(FORM.outer),
   innerAt = curve(FORM.inner);
 // The outside, [radius, height]: the recessed base's edge, the bare foot ring it stands on (OUTLINE[2]
 // is where it meets the desk), up the measured barrel, and over the rolled lip to the inside.
-const OUTLINE = (() => {
+export const OUTLINE = (() => {
   const points = [
     [0.49, 0.035],
     [0.505, 0.008],
@@ -1395,6 +1395,7 @@ export function createDeskMug({
   // pressed into the body at both ends.
   const handleCurve = new THREE.CatmullRomCurve3(HANDLE.map(([x, y]) => new THREE.Vector3(x * R, y * R, 0)));
   const handleGeometry = new THREE.TubeGeometry(handleCurve, 72, HANDLE_TUBE * R, 20);
+  const handleRings = [];
   {
     const position = handleGeometry.attributes.position,
       centre = new THREE.Vector3(),
@@ -1403,6 +1404,7 @@ export function createDeskMug({
       const t = i / 72,
         swell = 1 + 0.4 * Math.exp(-((t / 0.035) ** 2)) + 0.4 * Math.exp(-(((1 - t) / 0.035) ** 2));
       handleCurve.getPointAt(t, centre);
+      handleRings.push({ x: centre.x, y: centre.y, radius: HANDLE_TUBE * R * swell * 1.08 });
       for (let j = 0; j <= 20; j++) {
         const k = i * 21 + j;
         v.fromBufferAttribute(position, k).sub(centre).multiplyScalar(swell).add(centre);
@@ -3618,7 +3620,7 @@ export function createDeskMug({
     const front = desk.front ?? R * 2;
     const { from, guided } = input;
     if (!guided && (from.x < left || from.x > right || from.y < -R * 0.12 || from.y > front * plane + 6)) return null;
-    const target = { ...patch(), left, right, front, rise: (plane * camera.position.z) / camera.position.y };
+    const target = { ...patch(), outline: OUTLINE, handleRings, left, right, front, rise: (plane * camera.position.z) / camera.position.y };
     if (guided && (target.z * plane + input.cy > innerHeight || target.z * plane + input.cy < 0)) return null;
     // Start lazily, only after a throw actually reaches the desk.
     let heard = input.heardThrow;

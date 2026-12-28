@@ -2,8 +2,26 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createIce } from "../assets/js/home-desk/ice.mjs";
 import { deskRoll } from "../assets/js/home-desk/duh-roll.mjs";
+import { OUTLINE } from "../assets/js/home-desk/mug.mjs";
+import { FORM } from "../assets/js/home-desk/mug-physics.mjs";
 
-const patch = { x: 0, z: 85, plane: 0.95, rise: 0.47, radius: 54, left: -180, right: 110, front: 144 };
+const patch = { x: 0, z: 85, plane: 0.95, rise: 0.47, radius: 54, left: -180, right: 110, front: 144, outline: OUTLINE };
+
+// Independently check the nearest point on every strip of the actual lathe.
+function clearance(x, y, z, radius) {
+  const distance = Math.hypot(x, z);
+  let gap = Infinity;
+  for (let i = 1; i < OUTLINE.length; i++) {
+    const [r, h] = OUTLINE[i - 1];
+    const dx = distance - r * patch.radius,
+      dy = y - h * patch.radius;
+    const a = (OUTLINE[i][0] - r) * patch.radius,
+      b = (OUTLINE[i][1] - h) * patch.radius;
+    const t = Math.min(1, Math.max(0, (dx * a + dy * b) / (a * a + b * b)));
+    gap = Math.min(gap, Math.hypot(dx - t * a, dy - t * b) - radius);
+  }
+  return gap;
+}
 
 function toss(options = {}, wet = true) {
   const result = { poses: [], page: [], contacts: [], drops: [], returns: 0, drains: 0 };
@@ -68,18 +86,76 @@ test("a dry roll keeps its incoming direction, clears the mug and never sheds li
     assert.equal(Math.sign(result.contacts[0][3]), Math.sign(vx));
     assert.ok(
       result.contacts.every(
-        ([x, z, r, dx, dz]) =>
-          x >= patch.left &&
-          x <= patch.right &&
-          z >= 0 &&
-          z <= patch.front &&
-          Math.hypot(x, z) >= patch.radius * 0.85 + r - 1e-5 &&
-          Math.hypot(dx, dz) <= 610.001
+        ([x, z, r, dx, dz, , lift]) =>
+          x >= patch.left && x <= patch.right && z >= 0 && z <= patch.front && clearance(x, r + lift, z, r) >= -1e-5 && Math.hypot(dx, dz) <= 610.001
       )
     );
     assert.deepEqual(result.drops, []);
     assert.ok(result.poses.every((p) => !p.shake && !p.wet));
   }
+});
+
+test("the shell just touches the rounded barrel, including the bounce and a grazing approach", () => {
+  for (const options of [
+    { from: { x: 0, y: 0 }, vx: 0, vy: -280 },
+    { from: { x: 11, y: 48 }, vx: 147, vy: -485 },
+  ]) {
+    const ref = run(60, options, false);
+    const [x, z, r, vx, vz] = ref.contacts[0];
+    assert.ok(Math.abs(clearance(x, r, z, r)) < 1e-6, "no invisible gap at touchdown");
+    for (const [height, width] of FORM.outer) {
+      assert.ok(Math.hypot(Math.hypot(x, z) - width * patch.radius, r - height * patch.radius) >= r);
+    }
+    const tangent = (dx, dz) => (dx * z - dz * x) / Math.hypot(x, z);
+    assert.ok(Math.abs(tangent(options.vx, options.vy / patch.plane) - tangent(vx, vz)) < 1e-6);
+    for (const hz of [30, 60, 144]) {
+      const result = run(hz, options, false);
+      assert.deepEqual(result.contacts, ref.contacts);
+      assert.ok(result.poses.some((p) => p.y > p.radius));
+      for (const p of result.poses) assert.ok(clearance(p.x, p.y, p.z, p.radius) >= -1e-6);
+    }
+  }
+});
+
+test("an ice reaction against a narrow edge keeps the shell outside the mug during the hop", () => {
+  const narrow = { ...patch, right: 69 };
+  let samples = 0;
+  const trip = deskRoll({ home: { x: 0, y: 0 }, from: { x: 51, y: 5 }, vx: 0, vy: 280, page() {}, finish() {} }, narrow, {
+    contact(x, z) {
+      return { picked: 0, reaction: { x: 47 - x, z: 7 - z } };
+    },
+    pose(p) {
+      samples++;
+      assert.ok(p.x <= narrow.right - 0.75 * p.radius && p.z <= narrow.front - 0.75 * p.radius);
+      assert.ok(clearance(p.x, p.y, p.z, p.radius) >= -1e-6);
+    },
+  });
+  for (let i = 0; i < 20; i++) trip.tick(1 / 60);
+  assert.ok(samples >= 12);
+});
+
+test("a side throw catches the low return of the handle and passes under its high end", () => {
+  const ring = { x: 1.28 * patch.radius, y: 0.75 * patch.radius, radius: 0.095 * patch.radius * 1.08 };
+  function nearHandle(handleRings) {
+    let first;
+    const trip = deskRoll(
+      { home: { x: 0, y: 0 }, from: { x: 75, y: 0 }, vx: 0, vy: -235, page() {}, finish() {} },
+      { ...patch, handleRings },
+      {
+        contact(x, z, r, vx, vz) {
+          first ??= { x, z, r, vz };
+          return { picked: 0 };
+        },
+        pose() {},
+      }
+    );
+    trip.tick(0.1);
+    return first;
+  }
+  const { x, z, r, vz } = nearHandle([ring]);
+  assert.ok(vz > 0);
+  assert.ok(Math.abs(Math.hypot(x - ring.x, z, r - ring.y) - r - ring.radius) < 1e-6);
+  assert.deepEqual(nearHandle([{ ...ring, y: 1.63 * patch.radius }]), nearHandle([]));
 });
 
 test("a still visit samples the wet patch once and an interrupted trip drains only once", () => {
