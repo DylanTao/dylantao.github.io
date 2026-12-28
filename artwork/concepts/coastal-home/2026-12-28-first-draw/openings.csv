@@ -1,0 +1,13 @@
+run,look,ready_ms,longest_frame_gap_ms,progress_complete_ms,remaining_ms,coat_calls_over_35ms_after_reflections,total_coat_wait_ms
+before,paint,23121,4084,19049,4072,2,2760
+before,cosmic,22713,3231,19486,3227,2,2871
+before,realistic,19880,816,19802,78,0,0
+trial,paint,20452,1217,19235,1217,0,0
+trial,cosmic,19549,777,19209,340,0,0
+after,paint,21266,1222,21266,0,0,0
+after,cosmic,20154,927,20154,0,0,0
+after,realistic,20411,683,20411,0,0,0
+held,paint,23673,5107,23673,0,2,2768
+held,cosmic,21786,3717,21786,0,2,2811
+warm,paint,20712,2517,20712,0,0,0
+warm,cosmic,19712,980,19712,0,0,0

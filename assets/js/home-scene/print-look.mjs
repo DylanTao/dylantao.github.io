@@ -2230,14 +2230,17 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     const inks = look === "silkscreen" ? silkscreen?.hearthInks : null;
     drawHearths(renderer, world, eye, sceneDepth || buffer.depthTexture, buffer.width, buffer.height, inks);
   }
-  pass.needsSwap = false;
-  pass.enabled = look !== "realistic";
-  pass.render = (renderer, _writeBuffer, readBuffer) => {
+  function syncTone(renderer) {
     if (tone !== renderer.toneMapping) {
       tone = renderer.toneMapping;
       material.defines = toneDefines[tone] ? { [toneDefines[tone]]: "" } : {};
       material.needsUpdate = true;
     }
+  }
+  pass.needsSwap = false;
+  pass.enabled = look !== "realistic";
+  pass.render = (renderer, _writeBuffer, readBuffer) => {
+    syncTone(renderer);
     uniforms.toneMappingExposure.value = renderer.toneMappingExposure;
     uniforms.tDiffuse.value = readBuffer.texture;
     uniforms.tDepth.value = sceneDepth || readBuffer.depthTexture;
@@ -2394,6 +2397,15 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     tap,
     material,
     dials,
+    // Only these openings draw the coat twice, once for the light meter and once on screen.
+    get openingPasses() {
+      return look === "cosmic" || look === "paint"
+        ? [
+            { material, prepare: syncTone },
+            { material, toScreen: true },
+          ]
+        : [];
+    },
     get enabled() {
       return pass.enabled;
     },

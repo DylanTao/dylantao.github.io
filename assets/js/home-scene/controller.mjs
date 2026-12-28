@@ -5,7 +5,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=stroke-20261227";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=kelp-20261227";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=coat-20261228";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -584,11 +584,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     progressBar.querySelector(`[data-progress-step="${step}"]`)?.style.setProperty("--fill", progressFill[step].toFixed(3));
     const steps = Object.values(progressFill);
     progressBar.setAttribute("aria-valuenow", String(Math.round((100 * steps.reduce((sum, value) => sum + value, 0)) / steps.length)));
-    // Every segment full but the first frame not yet drawn: the bar breathes with the sketch.
-    progressBar.classList.toggle(
-      "is-settling",
-      steps.every((value) => value >= 1)
-    );
+    progressBar.classList.toggle("is-settling", progressFill.view === 0.9);
   }
 
   // GitHub Pages gzips models, so Content-Length counts compressed bytes while the stream yields
@@ -5699,6 +5695,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     approachDetail();
     if (firstFrameMilliseconds === null) {
       firstFrameMilliseconds = performance.now() - startupStart;
+      progress("view", 1);
       container.dataset.sceneState = "ready";
       container.removeAttribute("aria-busy");
       if (progressBar) progressBar.hidden = true;
@@ -5983,6 +5980,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         // ?light-air=0 keeps the haze analytic (no march for shafts, marine fog or sunbeams).
         haze: flags.get("haze") === "0" ? null : createHaze(atmosphere, scene, sun, { volume: flags.get("light-air") !== "0", section: sectionCut }),
       });
+      finish.programWarmup.passes.push(...printLook.openingPasses);
       applyTierDetail();
       skinDiffusion = createSkinDiffusion();
       coastalWind = createCoastalWind();
@@ -6356,7 +6354,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // ready. Run first, it submitted every program of the house at once, starving the page.
       // Gravel and maple otherwise first exist in render(), after the program list is closed.
       if (lift) fitTeaGarden();
-      await compilePrograms((fraction) => progress("view", 0.9 * fraction), { lift });
+      await compilePrograms((fraction) => progress("view", 0.8 * fraction), { lift });
       if (disposed) return;
       await interiorReflections.prepare({
         camera,
@@ -6365,7 +6363,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         shouldContinue: () => !disposed,
       });
       if (disposed) return;
-      progress("view", 1);
+      progress("view", 0.9);
       compositionReady = true;
       clockTimer = window.setInterval(() => {
         if (visible && !document.hidden) updateRoutine();

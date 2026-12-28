@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                            | Since       | Last confirmed |
-| ----- | ---------- | --------------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Recovered interrupted model downloads and checked all seven openings. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                                 | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Prepared the first Brushwork and Cosmic cel shaders while the house loads. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [Two waits on the first drawing](../artwork/concepts/coastal-home/2026-12-28-first-draw/README.md) came from the meter and display versions of the same shader. Queuing both cut the longest pause from 4.08 to 1.22 seconds in Brushwork and from 3.23 to 0.93 in Cosmic cel in two cold pairs. The first visit still takes about 20 seconds. The progress bar now finishes with the first frame.
 
 **December 26, review of earlier desktop measurements.** N22 and 3D-M close the audit and the Whole home comparison. The [nine programs](evidence/pc-review-2026-12-13/control-b1-and-c1.md#3-the-missing-keys) belonged to seven roof copies and two garden materials. They blocked two frames for 6,576 ms in all. The [paired visits](evidence/pc-review-2026-12-13/b1-candidate-desktop.md#2-numbers) still missed the 1.5 s target from press to settled lift. When testing the next change include time to ready and time from the first 3D click, along with the lift itself.
 

@@ -1579,6 +1579,15 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     expect(waiting.loading.progress.coast).toBe(1);
     expect(waiting.loading.progress.sirui).toBeLessThan(1);
     expect(waiting.loading.progress.view).toBe(0);
+    await bar.evaluate((element) => {
+      const scene = document.querySelector("[data-home-desk-scene]");
+      const observer = new MutationObserver(() => {
+        if (element.getAttribute("aria-valuenow") !== "100") return;
+        element.dataset.stateAtCompletion = scene.dataset.sceneState;
+        observer.disconnect();
+      });
+      observer.observe(element, { attributes: true, attributeFilter: ["aria-valuenow"] });
+    });
     await capture(testInfo, "coastal-loading-status", await page.locator(".home-hero-media").screenshot());
     releaseAvatar();
     await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
@@ -1611,6 +1620,7 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     expect(new URL(ready.loading.lightCache.url).searchParams.get("v")).toBe(homeManifest().staticLightFieldCache.sha256);
     expect(ready.furniture.placed.length).toBeGreaterThan(10);
     expect(Object.values(ready.loading.progress)).toEqual([1, 1, 1, 1, 1]);
+    await expect(bar).toHaveAttribute("data-state-at-completion", "ready");
     await expect(page.locator("[data-world-progress]")).toBeHidden();
     await expect(scene).not.toHaveAttribute("aria-busy", "true");
     await expect(page.locator("[data-world-view]")).toBeEnabled();

@@ -336,6 +336,33 @@ test("the pass keeps the output pass's place and reports what it draws", () => {
   print.dispose();
 });
 
+test("only Brushwork and Cosmic cel prepare both meter and display programs before opening", () => {
+  for (const look of ["realistic", "paint", "cosmic", "pencil", "field-guide", "silkscreen", "thermal"]) {
+    const print = createPrintLook({ look });
+    try {
+      if (look !== "paint" && look !== "cosmic") {
+        assert.deepEqual(print.openingPasses, []);
+        continue;
+      }
+      const passes = print.openingPasses;
+      assert.deepEqual(
+        passes.map((pass) => Boolean(pass.toScreen)),
+        [false, true]
+      );
+      assert.ok(passes.every((pass) => pass.material === print.material));
+      const renderer = { toneMapping: THREE.ACESFilmicToneMapping };
+      passes[0].prepare(renderer);
+      assert.deepEqual(print.material.defines, { ACES_FILMIC_TONE_MAPPING: "" });
+      const version = print.material.version;
+      passes[0].prepare(renderer);
+      assert.equal(print.material.version, version);
+      assert.equal(print.evidence().draws, 0);
+    } finally {
+      print.dispose();
+    }
+  }
+});
+
 test("objects are told apart by a number a half-float holds exactly", () => {
   const seen = new Set();
   for (let id = 1; id <= 4000; id++) {
