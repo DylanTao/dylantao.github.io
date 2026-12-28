@@ -173,6 +173,38 @@ test("pause, bounded time, skip, scrub and reduced motion share one clock", () =
   assert.deepEqual(player.pose.eye, [0, 1.6, 0]);
 });
 
+test("the still slider counts admitted views, rechecks live obstacles and never starts the clock", () => {
+  const grid = openGrid();
+  grid.finish();
+  let dynamic = [];
+  const clearance = createVisitorClearance({ grid, blockers: () => dynamic });
+  const film = compileVisitorRail(
+    [makeShot("first", [[-2, 1.6, 0]], { duration: 7 }), { id: "invalid" }, makeShot("second", [[0, 1.6, 0]])],
+    {},
+    clearance
+  );
+  const player = createVisitorRailPlayer(film, clearance, { reduced: true });
+  assert.equal(player.state.shotCount, 2);
+  assert.equal(player.state.shotIndex, 0);
+  for (const invalid of [0.5, -1, NaN, 2, "1"]) assert.equal(player.seekView(invalid), false);
+  dynamic = [{ min: [-0.035, 0, -0.5], max: [0.035, 2.4, 0.5] }];
+  assert.equal(player.seekView(1), false);
+  assert.equal(player.state.obstruction.reason, "moving-obstacle");
+  assert.equal(player.state.shotIndex, 0);
+  assert.equal(player.pose.shot, "first");
+  dynamic = [];
+  assert.equal(player.seekView(1), true);
+  player.tick(2);
+  assert.equal(player.state.shotIndex, 1);
+  assert.equal(player.state.seconds, 7);
+  assert.ok(player.state.paused);
+  assert.equal(player.pose.shot, "second");
+  player.reduce(false);
+  assert.ok(player.seek(1.25));
+  assert.equal(player.state.seconds, 1.25);
+  assert.equal(player.state.shotIndex, 0);
+});
+
 test("a moving door stops before contact and a blocked destination is never shown", () => {
   const grid = openGrid();
   grid.finish();
@@ -311,6 +343,12 @@ test("a film edit changes the composition without moving the cleared eye or chan
         assert.deepEqual({ ...frame, target: original.target, fov: original.fov }, original);
         assert.ok(frame.fov >= 12 && frame.fov <= 90);
         if (cut.keys.length > 1) assert.deepEqual(frame, pose, cut.id);
+        const stillFrame = frameFilmShot(pose, aspect, look, true);
+        if (cut.id === "coast-night" && aspect < 1) {
+          assert.deepEqual(frame, original, "preserve the moving match with dusk");
+          assert.ok(stillFrame.fov < pose.fov);
+          assert.deepEqual({ ...stillFrame, target: pose.target, fov: pose.fov }, original);
+        } else assert.deepEqual(stillFrame, frame);
       }
     }
     const still = sampleVisitorShot(cut, 0.81, { still: true });

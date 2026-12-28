@@ -61,10 +61,15 @@ const fixed = (config, room, id, caption, minute, eye, target, { look, activity,
 // The player owns the cleared path, time and score. Re-aim a few of the
 // tripods for the actual canvas and ink, including a drawing chosen mid-cut.
 // The film controls cover more of the foreground than the hour's caption.
-export function frameFilmShot(pose, aspect, look) {
+export function frameFilmShot(pose, aspect, look, still = false) {
   const tall = aspect > 0 && aspect < 1;
   const heat = look === "thermal";
   switch (pose.shot) {
+    case "coast-night":
+      // The moving film matches the end of the dusk track. In the independent
+      // portrait still, keep both the warm windows and their reflection in view.
+      if (still && tall) return { ...pose, target: [6, -2.65, 0], fov: 24 };
+      break;
     case "desk":
       if (tall) return { ...pose, target: [-10.94, 0.96, 4.88] };
       if (heat) return { ...pose, target: [-11.26, 0.84, 4.87], fov: 62 };

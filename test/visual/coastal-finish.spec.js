@@ -90,9 +90,36 @@ test("house film: the first view from the entrance includes the planted coast", 
       gliderVisible: document.querySelector("[data-home-desk-scene]").labScene.scene.getObjectByName("hinterland_glider_0")?.visible,
     }));
   expect(await sky()).toEqual({ caption: "The coast at dawn", gliderVisible: true });
-  await page.locator("[data-world-visit-scrub]").press("End");
+  const scrub = page.locator("[data-world-visit-scrub]");
+  const { shotCount, nextShot } = (await sceneEvidence(host)).visitorRail;
+  expect(shotCount).toBeGreaterThan(1);
+  await expect(scrub).toHaveAttribute("aria-valuetext", `View 1 of ${shotCount}. The coast at dawn`);
+  await scrub.press("ArrowRight");
+  await expect
+    .poll(async () => (await sceneEvidence(host)).visitorRail, { timeout: readyTimeout })
+    .toMatchObject({
+      paused: true,
+      reduced: true,
+      shotIndex: 1,
+      shot: nextShot,
+    });
+  await expect(scrub).toHaveValue("2");
+  await expect(scrub).toHaveAttribute("aria-valuetext", `View 2 of ${shotCount}. ${(await sky()).caption}`);
+  await scrub.press("Home");
+  await expect.poll(sky, { timeout: readyTimeout }).toEqual({ caption: "The coast at dawn", gliderVisible: true });
+  await scrub.press("End");
   // The first software night draw can hold the browser before either the caption or the glider changes.
   await expect.poll(sky, { timeout: readyTimeout }).toEqual({ caption: "Night on the coast", gliderVisible: false });
+  await expect(scrub).toHaveValue(String(shotCount));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(scrub).toHaveAttribute("step", "0.05", { timeout: readyTimeout });
+  await expect(scrub).not.toHaveAttribute("aria-valuetext", /./);
+  await expect(page.locator("[data-world-visit-play]")).toHaveText("Play");
+  await scrub.press("ArrowRight");
+  await expect.poll(async () => (await sceneEvidence(host)).visitorRail.shotSeconds, { timeout: readyTimeout }).toBeCloseTo(0.05);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scrub).toHaveAttribute("step", "1", { timeout: readyTimeout });
+  await expect(scrub).toHaveValue(String(shotCount));
   await page.locator("[data-world-visit-return]").click({ timeout: readyTimeout });
   await expect(page.locator("[data-world-visit-controls]")).toBeHidden({ timeout: readyTimeout });
   const restored = await host.evaluate(async (el) => {

@@ -18,7 +18,11 @@ export function bindVisitorRailUi(ui, listen, actions) {
   listen(play, "click", actions.togglePause);
   listen(prior, "click", () => actions.skip(-1));
   listen(next, "click", () => actions.skip(1));
-  listen(scrub, "input", () => actions.seek(scrub.valueAsNumber));
+  let stills = false;
+  listen(scrub, "input", () => {
+    if (stills) actions.seek({ view: scrub.valueAsNumber - 1 });
+    else actions.seek({ seconds: scrub.valueAsNumber });
+  });
   listen(takeOver, "click", () => actions.stop({ keepView: true }));
   listen(panel.querySelector("[data-world-visit-return]"), "click", () => actions.stop());
   let shown = false;
@@ -45,16 +49,33 @@ export function bindVisitorRailUi(ui, listen, actions) {
       shown = false;
       return;
     }
-    // Do not steal the slider from a finger or a keyboard slider adjustment.
-    if (scrub.ownerDocument.activeElement !== scrub) scrub.value = state.seconds;
+    // During reduced motion a whole shot is one still. Native arrows, Home,
+    // End and touch all use the same scale, even for unequal shot lengths.
+    const changed = stills !== state.reduced;
+    const moveFocus = state.reduced && scrub.ownerDocument.activeElement === play;
+    if (!shown || changed) {
+      stills = state.reduced;
+      scrub.min = stills ? 1 : 0;
+      scrub.max = stills ? state.shotCount : state.duration;
+      scrub.step = stills ? 1 : 0.05;
+      if (!stills) scrub.removeAttribute("aria-valuetext");
+    }
+    if (stills) {
+      const view = state.shotIndex + 1;
+      if (scrub.valueAsNumber !== view) scrub.value = view;
+      const description = `View ${view} of ${state.shotCount}. ${pose.caption}`;
+      if (scrub.getAttribute("aria-valuetext") !== description) scrub.setAttribute("aria-valuetext", description);
+    } else if (!shown || changed || state.obstruction || scrub.ownerDocument.activeElement !== scrub) {
+      // Restore the last valid position even with focus after a rejected cut.
+      scrub.value = state.seconds;
+    }
     if (caption.textContent !== pose.caption) caption.textContent = pose.caption;
-    scrub.max = state.duration;
     play.hidden = state.reduced;
     play.textContent = state.paused ? "Play" : "Pause";
     prior.disabled = !state.hasPrior;
     next.disabled = !state.hasNext;
     takeOver.hidden = pose.lift !== null;
-    if (!shown) {
+    if (!shown || moveFocus) {
       shown = true;
       (play.hidden ? scrub : play).focus({ preventScroll: true });
     }

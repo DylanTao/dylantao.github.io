@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                     | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Linked the DesignWeaver finding to its chair and prompt (N10). | December 28 | December 28    |
+| Who   | Machine    | Working on                                          | Since       | Last confirmed |
+| ----- | ---------- | --------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Made each arrow advance one still in Film and Boat. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1213,10 +1213,13 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Next.**
   - [x] A shot list on one page (N1), November 17: `docs/film/shot-list.md` (nine shots, about two minutes).
   - [x] Thirteen accepted shots over 118 seconds. Film supports scrubbing, pausing, skipping and leaving. Reduced motion holds a still for each cut.
+    - **December 28.** [One arrow, one view](../artwork/concepts/coastal-home/2026-12-28-one-view/README.md). With reduced motion, the slider visits one still at a time and names it. The night still keeps the lit house and reflection clear of the phone controls. The moving film keeps the original cut.
+
   - [x] Visitors can switch among all five looks during Film.
   - [x] An original 118-second chamber score follows the actual playhead. A switch beside Pause joins or leaves the performance in place. The stair and gym retain their physical sounds. [Shot list and live frames](film/shot-list.md).
   - [x] The first guitar phrase reveals the arch from offshore. The violin retraces that track at dusk. Film uses clear air and matches the sun’s height across seasons. Return restores the visitor’s own weather. [Drawing, desktop and phone](../artwork/concepts/coastal-home/2026-11-20/house-from-the-water.webp).
   - [x] Recorded La Jolla surf enters after the opening guitar. The same wave carries the returning violin through the cut into night. [Field recording and listening notes](house/world-music.md#the-sound-of-the-cliff).
+
 - **Machine: PC** for overnight renders. **Size.** 1.5 to 3; 4 to 6 weeks. **Detail:** takeover N.
 
 ### 12. More worlds

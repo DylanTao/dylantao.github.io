@@ -70,9 +70,9 @@ import {
   createVisitorClearance,
   createVisitorRailPlayer,
   sampleVisitorShot,
-} from "./visitor-rails.mjs?v=framing-20261227";
-import { FILM_STAIR_EYE, frameFilmShot, visitorRailRegions, visitorRailShots } from "./visitor-rail-shots.mjs?v=framing-20261227";
-import { bindVisitorRailUi } from "./visitor-rail-ui.mjs";
+} from "./visitor-rails.mjs?v=views-20261228";
+import { FILM_STAIR_EYE, frameFilmShot, visitorRailRegions, visitorRailShots } from "./visitor-rail-shots.mjs?v=views-20261228";
+import { bindVisitorRailUi } from "./visitor-rail-ui.mjs?v=views-20261228";
 import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
 import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-timing-20261225";
 import { createLightWell } from "./light-well.mjs";
@@ -4818,7 +4818,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   }
 
   function visitFrame(pose) {
-    return visit.kind === "film" ? frameFilmShot(pose, aspect, printLook.look) : pose;
+    return visit.kind === "film" ? frameFilmShot(pose, aspect, printLook.look, reduced) : pose;
   }
   function stopVisit({ keepView = false, focus: returnFocus = true } = {}) {
     if (!visit) return false;
@@ -6634,12 +6634,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       visit.player.pause(!visit.player.state.paused);
       requestFrame();
     },
-    seek(seconds) {
+    seek({ seconds, view }) {
       if (!visit) return;
       refreshVisitBlocks();
       visit.player.pause();
       sceneFoley.resetWalk();
-      visit.player.seek(seconds);
+      if (view !== undefined) visit.player.seekView(view);
+      else visit.player.seek(seconds);
       requestFrame();
     },
     skip(direction) {

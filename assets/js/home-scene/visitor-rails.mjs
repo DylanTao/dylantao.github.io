@@ -195,13 +195,17 @@ export function createVisitorRailPlayer(program, clearance, { reduced = false, f
     return true;
   }
   seek(0);
+  // Count and seek only the shots that passed the route clearance check.
+  function seekView(index) {
+    const shot = Number.isInteger(index) && program.shots[index];
+    return shot ? seek(shot.start) : false;
+  }
   return {
     seek,
+    seekView,
     skip(direction = 1) {
       const index = program.shots.indexOf(shotAt(seconds));
-      const next = program.shots[index + (direction < 0 ? -1 : 1)];
-      if (!next) return false;
-      return seek(next.start);
+      return seekView(index + (direction < 0 ? -1 : 1));
     },
     pause(value = true) {
       paused = reduced || value;
@@ -242,6 +246,8 @@ export function createVisitorRailPlayer(program, clearance, { reduced = false, f
         reduced,
         obstruction,
         shot: last?.shot ?? null,
+        shotIndex: index,
+        shotCount: program.shots.length,
         nextShot: program.shots[index + 1]?.id ?? null,
         hasPrior: index > 0,
         hasNext: index < program.shots.length - 1,
