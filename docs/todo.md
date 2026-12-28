@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                 | Since       | Last confirmed |
-| ----- | ---------- | ---------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Followed the supper gallery stair in both directions (M3). | December 28 | December 28    |
+| Who   | Machine    | Working on                                          | Since       | Last confirmed |
+| ----- | ---------- | --------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Kept the Silkscreen title and links in place (Y15). | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -918,6 +918,7 @@ Each needs a measured reason from rung 1, a design decision and the visual check
   - **December 25, partly.** [Eight openings and six pairs of visits to Publications](../artwork/concepts/coastal-home/2026-12-25-idle/README.md) support warming the manifest and the likely page after intent. The first screen varied by tens of milliseconds. Keep the first-paint question with Y15 and the larger shader cost with W2.
 - [x] **Y14. Directions on every page.** [The closing links](../artwork/concepts/journal/2026-12-24-directions/README.md) cover 62 pages. The other pages keep their own continuation. Checked all 101 HTML entries in the sitemap and the roadmap.
 - [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3. [The December 24 captures](../artwork/concepts/looks/2026-12-24-page-type/README.md#what-a-cold-visit-showed) include time before the first recorded frame.
+  - **December 28, PC.** [A third line for a second](../artwork/concepts/looks/2026-12-28-silk-opening/README.md) followed the Silkscreen title at 13 widths. The buttons now keep their height on the page as the display font arrives. The finished layout matched the earlier one. Other systems still need a cold visit.
   - **December 27, PC.** [The switch stays put](../artwork/concepts/looks/2026-12-27-opening/README.md) while the portrait and slips arrive. Less layout shift in all seven desktop pairs. Only Build Week fetches its story sheet. The probe separates the first paint, paper and first text or image. A real phone under load and the opening of each look still need review.
   - **December 27, PC.** [Two fewer requests per page](../artwork/concepts/looks/2026-12-27-turn-page/README.md#the-first-requests) on six pages in light and dark. Rouge blocks still get both colour schemes. The first text appeared earlier in some pairs and later in others. Keep the slow-device check open.
   - **December 25, partly.** [A second test of icon priority](../artwork/concepts/looks/2026-12-25-icon-priority/README.md) left the current links in place. The first text or image came later in 29 of 48 pairs, sooner in 18 and at the same time in one. Check the remaining blank interval with the page's own styles and fonts.
@@ -925,6 +926,7 @@ Each needs a measured reason from rung 1, a design decision and the visual check
   - **December 25, partly.** [Which pages need these styles?](../artwork/concepts/looks/2026-12-25-finish-transfer/README.md) saves 6,614 gzip bytes on the papers, home and most other pages. The four that need the extra sheet add one request and 597 bytes. The wider split changed two heading heights and was dropped. This verifies transfer and layout. The blank interval still needs a cold-device measurement.
   - **December 25, partly.** [The delayed font check](../artwork/concepts/looks/2026-12-25-paper-evidence/README.md) covers two CHI pages and the portfolio guide. The Field notes and Silkscreen headings now keep their line count through cold visits and changes that exceed the 400 ms wait on Windows. The blank interval before first paint and other machines still need work.
   - **December 24, partly. A phone heading stayed at two lines as the look changed.** [Delayed font test](../artwork/concepts/looks/2026-12-24-font-switch/README.md). The chooser prepares Field notes and Silkscreen on demand. The initial cold page and waits longer than 400 ms still need a check.
+
 - [x] **Y16. One motion grammar.** The [timing table](motion-grammar.md) records hover, press and reading transitions and their reduced forms. The [press study](../artwork/concepts/looks/2026-12-24-motion-grammar/README.md) covers seven looks under both motion settings at desktop and phone sizes.
 - [x] **Y17. Bake the cloth the site already simulates.** `cloth-solver.mjs` is deterministic and runs under Node. Where no visitor can touch a curtain and the air is calm, play back a loop computed ahead, and keep the live solver for cloth a visitor can move (3D-D). First measure what the live curtains, noren and duvet cost per frame in their rooms. Without that number this is not worth starting.
   - **December 24, Windows PC, begun.** In [48 Node runs](../artwork/concepts/coastal-home/2026-12-24-cloth-cost/README.md) the calm curtains and noren stopped changing after settling. Keep them live. Profile the occupied duvet’s normal updates in a browser before baking. The sleeping Lizard’s duvet used 1.066 ms per 60 Hz step in Node.

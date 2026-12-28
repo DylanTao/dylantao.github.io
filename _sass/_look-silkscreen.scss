@@ -39,12 +39,23 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
 }
 
 // Keep wide titles on the same line count during a cold Windows font load.
-// Only the title borrows the condensed width. Control labels retain their size.
 @font-face {
   font-family: "Silkscreen title fallback";
   src: local("Bahnschrift");
   font-variation-settings: "wdth" 75;
   size-adjust: 85%;
+}
+
+// At label size, Bahnschrift needs slightly more width. Match the display
+// face's vertical metrics after scaling so the row keeps its baseline.
+@font-face {
+  font-family: "Silkscreen label fallback";
+  src: local("Bahnschrift");
+  font-variation-settings: "wdth" 75;
+  size-adjust: 87%;
+  ascent-override: 111.38%;
+  descent-override: 27.7%;
+  line-gap-override: 0%;
 }
 
 #{$s} {
@@ -240,6 +251,18 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
   #main h1 {
     font-family: "Big Shoulders Display", "Silkscreen title fallback", var(--silk-system);
   }
+  // 22ch in Big Shoulders Display. The fallback sets the same words
+  // almost identically but its narrower zero would force a third line.
+  #main .home-title {
+    max-width: 8.195em;
+  }
+  // In the narrow two-column layout the second research card needs an
+  // extra line. Reserve it while the first part of the desk arrives.
+  @media (min-width: 992px) and (max-width: 1044px) {
+    .home-hero-media:not(.is-desk-3d) {
+      min-height: 36.4rem;
+    }
+  }
   :is(main, [role="main"]) :is(h1, .home-title, .post-title) {
     font-weight: 400;
     text-transform: uppercase;
@@ -283,6 +306,9 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     font-weight: 500;
     letter-spacing: 0.16em;
     text-transform: uppercase;
+  }
+  :is(.navbar .navbar-nav .nav-link, .site-format-link, #main .home-kicker, #main .home-actions .home-btn) {
+    font-family: "Big Shoulders Display", "Silkscreen label fallback", var(--silk-system);
   }
   .nav-indicator {
     inset: auto 0.55rem 0.3rem;

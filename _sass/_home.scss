@@ -686,6 +686,12 @@ html[data-theme-mode="evening"] .home-page {
 
 // The heading can arrive a frame before the record and another before the
 // slips. Reserve their usual combined height and keep the switch at the top.
+@media (max-width: 991.98px) {
+  .home-hero-media:not(.is-desk-3d):not(:has(> .home-artifact-stack)) {
+    align-content: start;
+  }
+}
+
 @media (min-width: 992px) {
   .home-hero-media:not(.is-desk-3d) {
     min-height: 35rem;
