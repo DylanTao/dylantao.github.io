@@ -1405,10 +1405,10 @@ async function capture(testInfo, name, buffer) {
 }
 function seaRegion(buffer) {
   const source = PNG.sync.read(buffer),
-    x = Math.floor(source.width * 0.27),
-    y = Math.floor(source.height * 0.83),
+    x = Math.floor(source.width * 0.33),
+    y = Math.floor(source.height * 0.41),
     width = Math.floor(source.width * 0.34),
-    height = Math.floor(source.height * 0.07),
+    height = Math.floor(source.height * 0.18),
     crop = new PNG({ width, height });
   for (let row = 0; row < height; row++)
     source.data.copy(crop.data, row * width * 4, ((y + row) * source.width + x) * 4, ((y + row) * source.width + x + width) * 4);
@@ -2244,12 +2244,19 @@ test("coastal physics: dispersive water changes visible pixels, shares La Jolla 
   await page.clock.runFor(500);
   const after = await canvas.screenshot();
   expect(screenshotDiffRatio(before, after)).toBeGreaterThan(0.001);
-  // This interior patch of the normal exterior's sea excludes the moving actor
-  // and most birds. Motion must change actual water pixels, not only telemetry.
-  const seaDiff = screenshotDiffRatio(seaRegion(before), seaRegion(after));
-  expect(seaDiff).toBeGreaterThan(0.002);
-  await capture(testInfo, "moving-water-region", seaRegion(after));
   await capture(testInfo, "physical-pacific", after);
+  // The outside composition now ends at the beach. Look down offshore so
+  // gulls crossing the sand cannot satisfy the water motion assertion.
+  await scene.evaluate((el) => el.setLabCamera({ target: [-12, -7.35, -60], yaw: 0.13, pitch: 0.75, radius: 12, fov: 56 }));
+  await page.clock.runFor(1000);
+  const seaBefore = seaRegion(await canvas.screenshot());
+  await page.clock.runFor(500);
+  const offshore = await canvas.screenshot();
+  const seaAfter = seaRegion(offshore);
+  const seaDiff = screenshotDiffRatio(seaBefore, seaAfter);
+  await capture(testInfo, "offshore", offshore);
+  await capture(testInfo, "moving-water-region", seaAfter);
+  expect(seaDiff).toBeGreaterThan(0.002);
   await ui.locator("[data-world-pause]").click();
   // A late model or visibility callback may queue the final paused draw after
   // a clock step. Service the frozen clock while waiting for the queue to drain.

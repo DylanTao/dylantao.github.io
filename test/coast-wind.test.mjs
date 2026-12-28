@@ -30,6 +30,7 @@ import {
 import {
   OCEAN_WAVES,
   OCEAN_WIND,
+  RIPPLES,
   bindOceanWind,
   createOceanHeightSampler,
   oceanLocalWind,
@@ -227,6 +228,23 @@ test("the GPU's gust timeline is the CPU's: one GLSL source, exact hashes, float
     worst = Math.max(worst, Math.abs(glslGustAt(psi, xi) - coastGustAt(psi, xi)));
   }
   assert.ok(worst < 2e-4, `float32 shader reference differs by ${worst}`);
+});
+
+test("the two longest wind ripples bend independently without changing their clocks or slope energy", () => {
+  const { oceanRippleA, oceanRippleB, oceanRippleCount } = bindOceanWind({ uniforms: {} }).uniforms;
+  assert.equal(oceanRippleCount.value, RIPPLES.length);
+  const weights = [];
+  RIPPLES.forEach((wave, i) => {
+    const [, , k, height] = oceanRippleA.value.subarray(i * 4);
+    const [speed, phase, x, y] = oceanRippleB.value.subarray(i * 4);
+    close(speed, wave.omega, 1e-5);
+    close(phase, wave.phase, 1e-6);
+    close(k * height, wave.k * wave.amplitude, 1e-6);
+    close(Math.hypot(x, y), 1, 1e-6);
+    weights.push([x, y]);
+  });
+  const [[a, b], [c, d]] = weights;
+  assert.ok(Math.abs(a * d - b * c) > 0.6, "the two last visible crests must not follow the same field");
 });
 
 test("ocean ripples, clifftop plants and room plants bind one wind and read one gust timeline", () => {

@@ -285,10 +285,11 @@ void oceanField(vec2 p, float time, float footprint, out vec3 displacement, out 
 // pixel can no longer resolve it, and its lost slope variance widens the highlight instead.
 // Headings are relative to the wind; the shader turns them with the breeze (oceanTurn) and scales
 // them by the local wind under the pixel, so a gust's cat's paw roughens the water as it passes.
+const GOLDEN_ANGLE = 2.39996;
 export const RIPPLES = Array.from({ length: 12 }, (_, i) => {
   const wavelength = 0.9 * 0.72 ** i,
     k = (Math.PI * 2) / wavelength,
-    heading = 1.25 * Math.sin(i * 2.39996);
+    heading = 1.25 * Math.sin(i * GOLDEN_ANGLE);
   return {
     k,
     dx: Math.sin(heading),
@@ -319,7 +320,7 @@ const oceanShapeUniforms = (() => {
   });
   RIPPLES.forEach((w, i) => {
     rippleA.set([w.dx, w.dz, w.k, w.amplitude], i * 4);
-    rippleB.set([w.omega, w.phase, 0, 0], i * 4);
+    rippleB.set([w.omega, w.phase, Math.cos(i * GOLDEN_ANGLE), Math.sin(i * GOLDEN_ANGLE)], i * 4);
   });
   return {
     oceanWaveA: { value: waveA },
@@ -339,19 +340,29 @@ uniform vec4 oceanRippleA[${RIPPLES.length}];
 uniform vec4 oceanRippleB[${RIPPLES.length}];
 uniform int oceanRippleCount;
 float oceanWindLocal;
+float seaNoise(vec2 p); // The same smooth field that breaks up the caustics (sea-optics.mjs).
 vec3 oceanRipples(vec2 p, float time, float footprint) {
   // The wind under this pixel, at its world position, gusts included.
   oceanWindLocal = coastWindState.z * coastWindGust(p + oceanWindOrigin, ${gw(OCEAN_WIND.rippleLag)});
   float windU = max(oceanWindLocal, 0.0);
   float gain = clamp(sqrt((${gw(OCEAN_WIND.slope[0])} + ${gw(OCEAN_WIND.slope[1])} * windU) / ${gw(OCEAN_WIND.slope[0] + OCEAN_WIND.slope[1] * OCEAN_WIND.reference)}) * (0.35 + 0.65 * smoothstep(${gw(OCEAN_WIND.rippleOnset[0])}, ${gw(OCEAN_WIND.rippleOnset[1])}, windU)), ${gw(OCEAN_WIND.rippleRange[0])}, ${gw(OCEAN_WIND.rippleRange[1])});
+  // Offshore the last two visible ripples crossed in a regular diamond grid.
+  // Bend each crest with its own mix of two stationary fields, one rotated.
+  // Only the phase varies in space. Keep the wind, wave clock and energy.
+  vec2 rotated=vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y);
+  vec2 shift=vec2(seaNoise(p*.49),seaNoise(rotated*.61+41.))*7.8;
   vec3 ripple = vec3(0.);
   for (int i = 0; i < oceanRippleCount; i++) {
-    // (dx, dz, k, amplitude) and (omega, phase): headings turn with the breeze.
+    // (dx, dz, k, amplitude) and (omega, phase, two phase weights).
     vec4 shape=oceanRippleA[i];
-    vec2 motion=oceanRippleB[i].xy, d=oceanTurn(shape.xy);
+    vec4 motion=oceanRippleB[i];
+    vec2 d=oceanTurn(shape.xy);
     float k=shape.z, a=shape.w*gain;
     float weight=exp(-.5*k*k*footprint*footprint);
-    if(weight>.002) ripple.xy+=d*(a*k*weight*cos(k*dot(d,p)-motion.x*time+motion.y));
+    if(weight>.002) {
+      float phase=k*dot(d,p)-motion.x*time+motion.y+dot(shift,motion.zw);
+      ripple.xy+=d*(a*k*weight*cos(phase));
+    }
     ripple.z+=.5*a*a*k*k*(1.-weight*weight);
   }
   return ripple;
