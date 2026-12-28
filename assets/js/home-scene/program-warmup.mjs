@@ -208,6 +208,7 @@ async function compileSceneInBatches(renderer, scene, camera, target, queue, slo
   let lastYield = performance.now(),
     submitted = 0;
   for (let start = 0; start < all.length; start += size) {
+    if (!queue.active()) return;
     // The opening pass yields while rooms attach. Three traverses the live tree, so
     // every new holder must be masked too or it joins ALL subsequent batches.
     // Queue newcomers only during the original sweep. The final full pass catches
@@ -272,12 +273,16 @@ const linkedHandles = new WeakMap();
 // A finished program still needs a main-thread link resolution on first use (about 0.1 s each for
 // this scene's largest programs on ANGLE/D3D11). Resolve each one in its own task as soon as the
 // driver reports it complete, so the first frame does not pay for all of them at once.
-function createCompileQueue(renderer, timeout) {
+function createCompileQueue(renderer, timeout, shouldContinue) {
+  // A context can already be lost while its loss event is still queued.
+  // A disposed scene can also leave a healthy context behind.
+  const active = () => (shouldContinue?.() ?? true) && !renderer.getContext?.()?.isContextLost?.();
   const seen = new Set(),
     compiling = new Set();
   let waited = 0,
     resolved = 0;
   return {
+    active,
     get seen() {
       return seen.size;
     },
@@ -296,6 +301,7 @@ function createCompileQueue(renderer, timeout) {
     // timeout (counted in polls) has run out.
     async drain(limit, onResolved) {
       while (compiling.size > limit && waited <= timeout) {
+        if (!active()) return false;
         for (const program of compiling) {
           // Another queue (e.g. a finish arriving with its room) can resolve
           // this exact handle between polls. A replacement still needs a link.
@@ -316,7 +322,7 @@ function createCompileQueue(renderer, timeout) {
         } else waited += 16;
         await new Promise((resolve) => later(resolve, ready ? 0 : 16));
       }
-      return compiling.size <= limit;
+      return compiling.size <= limit && active();
     },
   };
 }
@@ -352,9 +358,9 @@ export function submitPrograms(renderer, scene, camera, { target, overrides = []
 // Wait, without blocking, until the programs already created for `materials` are ready: each
 // program's link resolves in its own task once the driver reports it complete. For programs
 // created outside a frame warmup (a drawn look's passes, prepared by a dry run of its draw).
-export async function waitForPrograms(renderer, materials, { timeout = 12000 } = {}) {
-  if (!canPreparePrograms(renderer)) return false;
-  const queue = createCompileQueue(renderer, timeout);
+export async function waitForPrograms(renderer, materials, { timeout = 12000, shouldContinue } = {}) {
+  const queue = createCompileQueue(renderer, timeout, shouldContinue);
+  if (!queue.active() || !canPreparePrograms(renderer)) return false;
   queue.add(materials);
   return queue.drain(0);
 }
@@ -387,11 +393,22 @@ export async function prepareFramePrograms(
   renderer,
   scene,
   camera,
-  { target, overrides = [], passes = [], timeout = 12000, onProgress, wait = true, roots = null, lift = null, collectArrivals = false } = {}
+  {
+    target,
+    overrides = [],
+    passes = [],
+    timeout = 12000,
+    onProgress,
+    wait = true,
+    roots = null,
+    lift = null,
+    collectArrivals = false,
+    shouldContinue,
+  } = {}
 ) {
-  if (!canPreparePrograms(renderer)) return false;
-  const queue = createCompileQueue(renderer, timeout),
-    slots = compileSlots(collectArrivals);
+  const queue = createCompileQueue(renderer, timeout, shouldContinue);
+  if (!queue.active() || !canPreparePrograms(renderer)) return false;
+  const slots = compileSlots(collectArrivals);
   // Detached lift copies share the scene's lighting and beauty target. They never cast
   // shadows or participate in override passes. Keep the full scene's screen passes too.
   const beautyRoots = lift ? [lift, ...(roots ?? [scene])] : roots;
@@ -406,6 +423,7 @@ export async function prepareFramePrograms(
     beautyRoots,
     collectArrivals
   );
+  if (!queue.active()) return false;
   const extra = new Set();
   withTarget(renderer, target, () => {
     for (const { material, accept } of overrides) {

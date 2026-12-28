@@ -59,6 +59,55 @@ test("a room and its finishes can wait together on one driver link", async () =>
   assert.deepEqual(events, ["uniforms", "attributes"]);
 });
 
+test("losing the device or leaving a home retires pending links and unsent batches", async () => {
+  for (const cause of ["lost", "disposed"]) {
+    let stopped = false,
+      polls = 0,
+      submissions = 0,
+      bound = null;
+    const program = {
+      program: {},
+      isReady() {
+        polls++;
+        stopped = true;
+        return false;
+      },
+    };
+    const shouldContinue = () => !(stopped && cause === "disposed");
+    const renderer = {
+      extensions: { has: (name) => name === "KHR_parallel_shader_compile" },
+      getContext: () => ({ isContextLost: () => stopped && cause === "lost" }),
+      properties: { get: () => ({ programs: new Map([["late", program]]) }) },
+      getRenderTarget: () => bound,
+      setRenderTarget: (target) => (bound = target),
+      shadowMap: { enabled: false },
+      compile() {
+        submissions++;
+        return new Set();
+      },
+    };
+    assert.equal(await waitForPrograms(renderer, [{}], { shouldContinue, timeout: 64 }), false);
+    assert.equal(polls, 1, "no driver calls after the first interrupted poll");
+    stopped = false;
+    const scene = new THREE.Scene();
+    const materials = Array.from({ length: 14 }, () => new THREE.MeshBasicMaterial());
+    for (const material of materials) scene.add(new THREE.Mesh(new THREE.BufferGeometry(), material));
+    const result = await prepareFramePrograms(renderer, scene, new THREE.Camera(), {
+      shouldContinue,
+      target: {},
+      onProgress: () => (stopped = true),
+      passes: [{ material: materials[0], prepare: () => assert.fail("screen pass after interruption") }],
+    });
+    assert.equal(result, false);
+    assert.equal(submissions, 1);
+    assert.equal(bound, null);
+    assert.deepEqual(
+      scene.children.map((mesh) => mesh.material),
+      materials
+    );
+  }
+});
+
 test("the lift follows the same hardware gate as its compiler", async () => {
   const renderer = (parallel, name) => ({
     extensions: {

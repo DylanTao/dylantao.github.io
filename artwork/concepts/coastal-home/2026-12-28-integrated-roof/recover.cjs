@@ -90,6 +90,7 @@ if (luid) assert.match(luid, /^-?\d+,\d+$/);
     assert.equal(retry.quality, "low");
     assert.equal(retry.pinned, false);
     assert.equal(retry.record, before.record);
+    assert.equal(retry.avatar, before.avatar);
     await roof();
     await p.waitForFunction(
       () => {
@@ -103,7 +104,7 @@ if (luid) assert.match(luid, /^-?\d+,\d+$/);
     );
     const after = await evidence();
     assert.equal(after.ready, 11);
-    assert(after.avatar);
+    assert(after.avatar && after.avatar === before.avatar);
     assert.equal(after.quality, "low");
     assert.equal(after.room, "overview");
     const pixels = screenshotMetrics(await scene.locator("canvas.home-desk-corner-canvas").screenshot({ path: path.join(out, "restored.png") }));

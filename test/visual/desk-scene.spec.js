@@ -6628,6 +6628,56 @@ for (const [failure, asset] of [
   });
 }
 
+test("coastal home: graphics loss while the shell is loading returns to the desk and restarts progress", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Loss of a WebGL context before the room has controls.");
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await preparePage(page);
+  let release;
+  const hold = new Promise((resolve) => (release = resolve));
+  const holdModel = async (route) => {
+    await hold;
+    await route.continue();
+  };
+  await page.route("**/models/home/home-shell.glb*", holdModel);
+  await page.goto(publicRouteUrl("/"));
+  const retry = page.locator('[data-home-desk-mode="3d"]');
+  const stage = page.locator("[data-home-artifact-stage]");
+  const scene = page.locator("[data-home-desk-scene]");
+  const canvas = scene.locator('canvas[data-engine^="three.js"]');
+  const progress = page.locator("[data-world-progress]");
+  try {
+    await retry.press("Enter");
+    await expect(canvas).toHaveCount(1, { timeout: SCENE_READY_TIMEOUT });
+    await expect(scene).toHaveAttribute("data-scene-state", "loading");
+    // The coast loads in parallel with the shell. Let it advance the first
+    // visit, then hold both downloads to inspect the second visit at zero.
+    await expect(progress).not.toHaveAttribute("aria-valuenow", "0");
+    await page.route("**/models/home/coast.glb*", holdModel);
+    await canvas.evaluate((el) => {
+      const gl = el.getContext("webgl2");
+      gl.getExtension("WEBGL_lose_context").loseContext();
+    });
+    await expect(stage).toHaveAttribute("data-desk-mode", "2d");
+    await expect(retry).toBeFocused();
+    await expect(canvas).toHaveCount(0);
+    await expect(scene).not.toHaveAttribute("aria-busy", "true");
+    expect(await page.evaluate(() => sessionStorage.getItem("sirui-scene-quality-cap"))).toMatch(/^(standard|low)$/);
+    await retry.press("Enter");
+    await expect(canvas).toHaveCount(1, { timeout: SCENE_READY_TIMEOUT });
+    await expect(progress).toBeVisible();
+    await expect(progress).toHaveAttribute("aria-valuenow", "0");
+    await expect(progress.locator("[data-progress-step][style*='--fill']")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+  await expect(progress).toBeHidden();
+  await expect(progress).toHaveAttribute("aria-valuenow", "100");
+  await expect(canvas).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test("coastal home: retry after graphics loss keeps one map marker, station list and record shelf", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "Two full openings and the shared controls on one device.");
   const errors = [];
@@ -6645,6 +6695,8 @@ test("coastal home: retry after graphics loss keeps one map marker, station list
       };
     });
   const first = await controls();
+  const avatar = await scene.getAttribute("data-avatar");
+  expect(avatar).toBeTruthy();
   expect(first.stations[0]).toBe("");
   expect(first.stations.length).toBeGreaterThan(1);
   expect(first.records[0]).toBe("house");
@@ -6667,6 +6719,7 @@ test("coastal home: retry after graphics loss keeps one map marker, station list
   await page.locator('[data-home-desk-mode="3d"]').click();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
   expect(await controls()).toEqual(first);
+  await expect(scene).toHaveAttribute("data-avatar", avatar);
   await expect(rooms).not.toHaveAttribute("open");
   await rooms.locator("summary").click();
   await expect(style).toHaveAttribute("aria-expanded", "false");

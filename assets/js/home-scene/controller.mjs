@@ -95,7 +95,7 @@ import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
-import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=room-batches-20261226";
+import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=loss-20261228";
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
@@ -536,6 +536,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         const ready = await prepareFramePrograms(renderer, scene, camera, {
           target: programProbe,
           ...finish?.programWarmup,
+          shouldContinue: () => !disposed,
           onProgress,
           wait,
           roots,
@@ -573,11 +574,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     loadingSketch?.stage(stage, sketchRoom);
   }
 
-  // Count streamed bytes, parsing and finished programs. Keep each high-water mark across retries.
+  // Network retries in one visit keep their high-water marks. A new controller
+  // reuses the desk's progress bar, including any state left by a previous visit.
   const progressBar = ui.querySelector("[data-world-progress]");
   const progressFill = { house: 0, coast: 0, room: 0, sirui: 0, view: 0 };
   function progress(step, fill) {
-    if (!progressBar || !(step in progressFill) || !(fill > progressFill[step])) return;
+    if (disposed || !progressBar || !(step in progressFill) || !(fill > progressFill[step])) return;
     progressFill[step] = Math.min(1, fill);
     loadingSketch?.progress?.(progressFill);
     progressBar.querySelector(`[data-progress-step="${step}"]`)?.style.setProperty("--fill", progressFill[step].toFixed(3));
@@ -1336,7 +1338,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     // Leave compilation to the first draw if either fails, so the room still opens.
     try {
       const materials = submitPrograms(renderer, scene, camera, { target: programProbe, roots: [group] });
-      return materials && waitForPrograms(renderer, materials).catch(() => false);
+      return materials && waitForPrograms(renderer, materials, { shouldContinue: () => !disposed }).catch(() => false);
     } catch {
       return null;
     }
@@ -1384,7 +1386,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
     }
     await uploadTextures(Array.from(changes.values(), ({ donor }) => donor));
-    if (!disposed) await waitForPrograms(renderer, ready);
+    if (!disposed) await waitForPrograms(renderer, ready, { shouldContinue: () => !disposed });
   }
 
   // Once the scene is drawing, a detail joins hidden. Its programs compile on the driver's threads
@@ -4135,16 +4137,6 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         requestFrame();
       }
     });
-    listen(canvas, "webglcontextlost", (e) => {
-      e.preventDefault();
-      // The next start in this tab begins one quality tier lower (quality.mjs).
-      try {
-        sessionStorage.setItem(QUALITY_CAP_KEY, lowerTier(quality?.tier ?? "standard"));
-      } catch {
-        /* Storage can be refused; the retry then starts at the device's own tier. */
-      }
-      fail("3D paused. Switch to 3D again to retry.");
-    });
     listen(document, "visibilitychange", () => {
       if (document.hidden) cancelFrame();
       else {
@@ -5819,6 +5811,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       if (perfRequested) showPerfOverlay().catch(() => {});
       container.dataset.sceneState = "loading";
       container.setAttribute("aria-busy", "true");
+      if (progressBar) {
+        progressBar.hidden = false;
+        progressBar.setAttribute("aria-valuenow", "0");
+        progressBar.classList.remove("is-settling");
+        for (const segment of progressBar.querySelectorAll("[data-progress-step]")) segment.style.removeProperty("--fill");
+      }
       // A pen sketch fills the empty scene until the first frame replaces it. Automation keeps the
       // plain loading state unless the URL asks for the live layer, as the cinematic layer does.
       if (!navigator.webdriver || new URLSearchParams(location.search).get("cinematic") === "live") {
@@ -5894,6 +5892,17 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // The composer multisamples its own target and finishes with one full-screen triangle, so a
       // multisampled canvas would only add a resolve without changing a pixel.
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
+      // The device can go away while we are still waiting for the house,
+      // well before bindControls runs. The loss event will not be replayed.
+      listen(renderer.domElement, "webglcontextlost", (e) => {
+        e.preventDefault();
+        try {
+          sessionStorage.setItem(QUALITY_CAP_KEY, lowerTier(quality?.tier ?? "standard"));
+        } catch {
+          /* Storage can be refused; the retry then starts at the device's own tier. */
+        }
+        fail("3D paused. Switch to 3D again to retry.");
+      });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = TONE_MAPPING[look.tone];
@@ -6127,6 +6136,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         config.avatars.map((a) => a.id),
         stored("sirui-scene-avatar", "")
       );
+      // A retry reuses the desk that held the last successfully loaded avatar.
+      // A page refresh starts with an empty desk and keeps the new arrival.
+      const returning = container.dataset.avatar;
+      if (returning && config.avatars.some((entry) => entry.id === returning)) avatarId = returning;
+      delete container.dataset.avatar;
       const roomSelect = ui.querySelector("[data-world-room-list]");
       const destinations = ui.querySelector("[data-world-destinations]");
       roomSelect.replaceChildren();
@@ -6322,6 +6336,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       await Promise.all(initialDetail.filter((entry) => entry.room).map((entry) => loadSceneDetail(entry)));
       if (disposed) return;
       if (currentRoom === "sleep" || routine?.room === "sleep") await loadBedding(routine?.clip === "sleep" ? avatarId : "empty");
+      if (disposed) return;
       warmPracticals.bindModel(rooms.get("sleep"));
       if (config.retreat && rooms.get("sleep"))
         bedroomCurtains = createBedroomCurtains({
@@ -6485,7 +6500,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         do await new Promise((resolve) => (globalThis.scheduler?.postTask ? scheduler.postTask(resolve) : setTimeout(resolve, 0)));
         while (!disposed && !compiled && printLook.primeThermal(heatContext(), 6));
       })();
-    if (materials.length) await waitForPrograms(renderer, materials);
+    if (materials.length) await waitForPrograms(renderer, materials, { shouldContinue: () => !disposed });
     compiled = true;
     await priming;
     preparedLooks.add(next);

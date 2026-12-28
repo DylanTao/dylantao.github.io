@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                             | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Kept the curl at the tops of the kelp. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                  | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Recovered a graphics interruption before the house arrived. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [The house had not arrived yet](../artwork/concepts/coastal-home/2026-12-28-gate-entry/README.md) catches a lost graphics context before the room controls exist. A visitor can press Enter to retry from the portrait. The old queue stops checking the driver and the new bar starts at zero. Spontaneous losses and pauses while walking remain open.
 
 **December 28, PC.** [One marker for the study](../artwork/concepts/coastal-home/2026-12-28-room-return/README.md) follows a graphics interruption with the Style slider open. Returning to 3D had doubled the records, gym stations and location markers. The same visit now leaves one set of choices and one marker.
 
@@ -938,6 +940,7 @@ Each needs a measured reason from rung 1, a design decision and the visual check
   - **December 25, partly.** [Eight openings and six pairs of visits to Publications](../artwork/concepts/coastal-home/2026-12-25-idle/README.md) support warming the manifest and the likely page after intent. The first screen varied by tens of milliseconds. Keep the first-paint question with Y15 and the larger shader cost with W2.
 - [x] **Y14. Directions on every page.** [The closing links](../artwork/concepts/journal/2026-12-24-directions/README.md) cover 62 pages. The other pages keep their own continuation. Checked all 101 HTML entries in the sitemap and the roadmap.
 - [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3. [The December 24 captures](../artwork/concepts/looks/2026-12-24-page-type/README.md#what-a-cold-visit-showed) include time before the first recorded frame.
+  - **All seven looks started with a sketch and opened onto the study. Check the first second on other devices.** [The interrupted opening](../artwork/concepts/coastal-home/2026-12-28-gate-entry/README.md) checks the progress bar and keyboard retry after a graphics failure.
   - **December 28, PC.** [The second press of 3D](../artwork/concepts/looks/2026-12-28-opening-retry/README.md) follows a failed controller download. Chromium kept the failure, so trying again used to return to 2D. The next press now makes a fresh request and opens the study.
   - **December 28, PC.** [Drawing again](../artwork/concepts/looks/2026-12-28-ink-retry/README.md) follows Graphite noir, Brushwork, Field notes and Silkscreen through a broken direct link and a second failure in the Style menu. The control and room agree. Choosing the drawing again restores it without a page reload.
   - **December 28, PC.** [Before the pen arrives](../artwork/concepts/looks/2026-12-28-first-marks/README.md) covers the delay before the controller can draw. The page carries a small coast in all seven looks. Fourteen held visits and seven live handoffs check the first second, cancellation and the move to the real study. Check the same passage on a physical phone.

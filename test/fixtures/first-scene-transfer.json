@@ -3,9 +3,9 @@
   "measured": {
     "date": "2026-12-28",
     "modules": 148,
-    "sourceGzip6Bytes": 827570,
-    "compiledGzip6Bytes": 526943,
-    "savingBytes": 300627,
+    "sourceGzip6Bytes": 828016,
+    "compiledGzip6Bytes": 527152,
+    "savingBytes": 300864,
     "compiler": "_plugins/site_module_assets.rb"
   },
   "laterSceneModules": {
