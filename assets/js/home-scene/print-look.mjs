@@ -10,12 +10,16 @@ import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } fro
 // initialize), fetches the public looks' code in the background after it, and waits for a chosen
 // look's code before showing it (prepareLook); test/fixtures/first-scene-transfer.json lists them.
 const LOOK_CODE = Object.freeze({
-  paint: () => import("./paint-strokes.mjs?v=kelp-20261227"),
-  watercolour: () => import("./watercolour-world.mjs"),
-  "field-guide": () => import("./field-guide.mjs?v=palms-20261228"),
-  silkscreen: () => import("./silkscreen-world.mjs?v=portrait-20261228"),
-  pencil: () => import("./pencil-world.mjs?v=palms-20261228"),
+  paint: "./paint-strokes.mjs?v=kelp-20261227",
+  thermal: "./deferred/thermal-field.mjs?v=kelp-20261227",
+  watercolour: "./watercolour-world.mjs",
+  "field-guide": "./field-guide.mjs?v=palms-20261228",
+  silkscreen: "./silkscreen-world.mjs?v=portrait-20261228",
+  pencil: "./pencil-world.mjs?v=palms-20261228",
 });
+// Browsers remember failed module URLs for the rest of the document, even
+// when the visitor leaves and reopens 3D. Only a failed URL needs a new key.
+const failures = new Map();
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
 // or the lab's switch asks for one. The realistic render stays the source; this pass redraws it.
@@ -1882,30 +1886,31 @@ export function readMeter(pixels, dials = PRINT_DEFAULTS, day = 1) {
 }
 
 export function createPrintLook({ look: startLook = "realistic", enabled = false, settings = {}, onCode = null } = {}) {
-  // The drawn looks' code as it arrives (LOOK_CODE). A frame drawn before a look's code is in shows
-  // the look's coat without its paper or strokes, and `onCode` asks for another frame once it lands.
+  // The first frame and a selection can share a pending background fetch.
+  // Only explicit requests retry. Rendering never starts a network request.
   const lookCode = {},
     lookLoads = {};
-  function loadCode(name) {
-    lookLoads[name] ||= LOOK_CODE[name]().then(
+  function requestCode(name) {
+    if (lookLoads[name]) return lookLoads[name];
+    const url = new URL(LOOK_CODE[name], import.meta.url);
+    const previous = failures.get(name) || 0;
+    if (previous) url.searchParams.set("retry", previous);
+    lookLoads[name] = import(url.href).then(
       (module) => {
         lookCode[name] = module;
         onCode?.(name);
         return module;
       },
       (error) => {
+        failures.set(name, previous + 1);
         delete lookLoads[name];
         throw error;
       }
     );
     return lookLoads[name];
   }
-  // The painted look's strokes, once their code is in (null and fetching until then).
   function strokes() {
-    if (paint || !lookCode.paint) {
-      if (!paint) loadCode("paint").catch(() => {});
-      return paint;
-    }
+    if (paint || !lookCode.paint) return paint;
     paint = lookCode.paint.createPaint({ glsl: COLOUR_GLSL + FIELD_GLSL, uniforms, tools: { structureId, structureKind, structureSkips } });
     return paint;
   }
@@ -2182,36 +2187,13 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   const pass = new Pass();
   // The thermal look's heat field lives in a module of its own, fetched when the look is first
   // chosen (deferred/thermal-field.mjs). A single colour cannot stand in for a loaded field.
-  let thermalModule = null,
-    thermalAttempt = 0,
-    thermalLoad = null,
-    thermalField = null,
+  let thermalField = null,
     thermalContext = null,
     thermalSeconds = 0,
     lastRenderer = null;
-  function fetchThermal() {
-    // Module maps remember failed URLs. One retry per choice, never one per draw.
-    const attempt = thermalAttempt++;
-    return attempt ? import(`./deferred/thermal-field.mjs?v=kelp-20261227&retry=${attempt}`) : import("./deferred/thermal-field.mjs?v=kelp-20261227");
-  }
-  function loadThermal() {
-    return (thermalLoad ??= fetchThermal()
-      .catch(fetchThermal)
-      .then(
-        (module) => {
-          thermalModule = module;
-          onCode?.("thermal");
-          return module;
-        },
-        (error) => {
-          thermalLoad = null;
-          throw error;
-        }
-      ));
-  }
   function setThermalView() {
-    if (!thermalModule || !world || !eye) return;
-    thermalField ||= thermalModule.createThermalField({ printUniforms: uniforms, quality: thermalContext?.quality });
+    if (!lookCode.thermal || !world || !eye) return;
+    thermalField ||= lookCode.thermal.createThermalField({ printUniforms: uniforms, quality: thermalContext?.quality });
     thermalField.prepare({
       ...thermalContext,
       scene: world,
@@ -2294,9 +2276,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       renderer.setClearColor(colour, alpha);
       return;
     }
-    // A paper look whose code has not arrived yet (LOOK_CODE) shows its coat below for that frame.
     const code = lookCode[look];
-    if (uniforms.printStructure.value.x > 0.5 && look !== "paint" && LOOK_CODE[look] && !code) loadCode(look).catch(() => {});
     const paper =
       (uniforms.printStructure.value.x > 0.5 || drawingReef()) &&
       {
@@ -2514,22 +2494,21 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     load(next) {
       return this.loadDrawing(next);
     },
-    // The field is essential to the thermal picture, just as the strokes are to paint.
-    loadDrawing(next) {
-      if (next === "thermal") return loadThermal();
-      return LOOK_CODE[next] ? loadCode(next) : Promise.resolve();
+    loadDrawing(next, { background = false } = {}) {
+      if (!Object.hasOwn(LOOK_CODE, next)) return Promise.resolve();
+      if (background) return failures.has(next) ? Promise.resolve() : requestCode(next);
+      return requestCode(next).catch(() => requestCode(next));
     },
     // Whether a look's own drawing code is here, so setLook(next) draws it and not its plain coat.
     // Every path that changes the look asks this first and keeps the shown look until it is true.
     ready(next) {
-      if (next === "thermal") return Boolean(thermalModule);
-      return !LOOK_CODE[next] || Boolean(lookCode[next]);
+      return !Object.hasOwn(LOOK_CODE, next) || Boolean(lookCode[next]);
     },
     // While the thermal look's programs compile, its field reads the routine and marches the sight
     // maps this view needs, a slice at a time; true while work is left.
     primeThermal(context, milliseconds) {
-      if (!thermalModule || !world || !eye) return false;
-      thermalField ||= thermalModule.createThermalField({ printUniforms: uniforms, quality: context.quality });
+      if (!lookCode.thermal || !world || !eye) return false;
+      thermalField ||= lookCode.thermal.createThermalField({ printUniforms: uniforms, quality: context.quality });
       return thermalField.prime({ ...context, scene: world, camera: eye, minute, seconds: thermalSeconds }, milliseconds);
     },
     // The thermal look's instrument: level and span in degrees, the sources and prints in use,

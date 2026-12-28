@@ -5,7 +5,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=arrival-20261228";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=arrival-20261228";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=retry-20261228";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -5733,7 +5733,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // instrument should fetch its field and physics.
       const fetchLooks = () =>
         PUBLIC_DRAWN_LOOKS.forEach((next) => {
-          if (next !== "thermal") printLook.loadDrawing(next).catch(() => {});
+          if (next !== "thermal") printLook.loadDrawing(next, { background: true }).catch(() => {});
         });
       if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(fetchLooks, { priority: "background" }).catch(() => {});
       else setTimeout(fetchLooks, 0);
@@ -6343,10 +6343,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       await Promise.all([prepareStaticLight(), steamSetupPromise, ...textureLoads, drawing]);
       if (disposed) return;
       // A cold start has no previous picture to keep. Leave the saved preference alone.
-      if (printLook.look === "thermal" && !printLook.ready("thermal")) {
+      const requested = printLook.look;
+      if (!printLook.ready(requested)) {
         printLook.setLook("realistic");
         showLook();
-        if (window.siteArt?.look === "thermal") {
+        if (window.siteArt?.look === requested) {
           pageFollows = true;
           try {
             window.siteArt.set("realistic", false);
@@ -6502,7 +6503,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     undoPreview?.();
     const showing = () => fade && compositionReady && sceneDissolve && visible && inViewport && !document.hidden && !stillMotion();
     // Even with reduced motion, keep the old page and house together on a failed selection.
-    if (next === "thermal" && !printLook.ready(next)) {
+    if (!printLook.ready(next)) {
       await printLook.loadDrawing(next).catch(() => {});
       if (!current() || disposed || !printLook.ready(next)) return false;
     }

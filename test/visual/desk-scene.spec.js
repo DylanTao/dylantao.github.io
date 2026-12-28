@@ -4982,8 +4982,13 @@ test("coastal home: the page and a settled drawing share one fade, including a r
   expect(errors).toEqual([]);
 });
 
-for (const cold of [false, true]) {
-  test(`coastal home: a slow thermal field keeps the room until a complete drawing can replace it (${cold ? "direct link" : "style change"})`, async ({
+for (const [medium, cold] of [
+  ["thermal", false],
+  ["thermal", true],
+  ["pencil", true],
+]) {
+  const thermal = medium === "thermal";
+  test(`coastal home: a slow ${thermal ? "thermal field" : "pencil drawing"} keeps the room until a complete drawing can replace it (${cold ? "direct link" : "style change"})`, async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-1440", "One reduced-motion visit exercises the module cache and Style slider.");
@@ -4994,13 +4999,13 @@ for (const cold of [false, true]) {
     let release;
     const gate = new Promise((resolve) => (release = resolve));
     const beforeOpen = () =>
-      page.route(/\/deferred\/thermal-field\.mjs(\?.*)?$/, async (route) => {
+      page.route(thermal ? /\/deferred\/thermal-field\.mjs(\?.*)?$/ : /\/pencil-world\.mjs(\?.*)?$/, async (route) => {
         requests.push(route.request().url());
         if (requests.length <= 2) return route.abort();
         await gate;
         await route.continue();
       });
-    const { scene, ui, canvas } = await openHome(page, { lab: false, nativeStartup: true, look: cold ? "thermal" : null, beforeOpen });
+    const { scene, ui, canvas } = await openHome(page, { lab: false, nativeStartup: true, look: cold ? medium : null, beforeOpen });
     const rooms = ui.locator("[data-world-places]");
     const slider = rooms.locator('[data-world-drawn] [role="slider"]');
     const openSlider = async () => {
@@ -5008,37 +5013,38 @@ for (const cold of [false, true]) {
       const toggle = rooms.locator("[data-world-drawn-toggle]");
       if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
     };
-    const selectThermal = async () => {
+    const selectDrawing = async () => {
       await openSlider();
       await slider.press("End");
-      await slider.press("ArrowLeft");
+      for (let i = 0; i < (thermal ? 1 : 3); i++) await slider.press("ArrowLeft");
     };
     const before = await canvas.screenshot();
     try {
       if (cold) {
-        expect(await page.evaluate(() => sessionStorage.getItem("site-visit-art"))).toBe("thermal");
+        expect(await page.evaluate(() => sessionStorage.getItem("site-visit-art"))).toBe(medium);
         await openSlider();
       } else {
         expect(requests).toEqual([]);
-        await selectThermal();
+        await selectDrawing();
       }
       await expect.poll(() => requests.length).toBe(2);
       await expect(slider).toHaveAttribute("aria-valuenow", "0");
       await expect(slider).not.toHaveAttribute("aria-busy", "true");
       await expect(scene).toHaveAttribute("data-drawing", "realistic");
       expect(await page.evaluate(() => window.siteArt.look)).toBe("realistic");
-      await selectThermal();
+      await selectDrawing();
       await expect.poll(() => requests.length).toBe(3);
       await expect(slider).toHaveAttribute("aria-busy", "true");
       await expect(scene).toHaveAttribute("data-drawing", "realistic");
     } finally {
       release();
     }
-    await expect.poll(async () => Boolean((await evidence(scene)).thermal), { timeout: SCENE_READY_TIMEOUT }).toBe(true);
+    if (thermal) await expect.poll(async () => Boolean((await evidence(scene)).thermal), { timeout: SCENE_READY_TIMEOUT }).toBe(true);
+    await expect(scene).toHaveAttribute("data-drawing", medium, { timeout: SCENE_READY_TIMEOUT });
     await expect(slider).not.toHaveAttribute("aria-busy", "true");
-    expect(await page.evaluate(() => window.siteArt.look)).toBe("thermal");
+    expect(await page.evaluate(() => window.siteArt.look)).toBe(medium);
     if (await rooms.evaluate((el) => el.open)) await rooms.locator("summary").click();
-    const after = await canvas.screenshot({ path: testInfo.outputPath("thermal-recovered.png") });
+    const after = await canvas.screenshot({ path: testInfo.outputPath(`${medium}-recovered.png`) });
     expect(screenshotDiffRatio(before, after)).toBeGreaterThan(0.02);
     expect(requests).toHaveLength(3);
     expect(new Set(requests).size).toBe(3);

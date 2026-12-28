@@ -116,7 +116,7 @@ async function chooseLook(id, ticket, panel) {
   const current = () => ticket === choosing && art.look === previous;
   if (!current()) return;
   const fade = canCrossfade();
-  const reveal = fade || id === "thermal" ? await scene?.stagePageLook?.(id, current, fade) : null;
+  const reveal = await scene?.stagePageLook?.(id, current, fade);
   if (reveal === false) return;
   return applyLook(id, current, panel, reveal);
 }

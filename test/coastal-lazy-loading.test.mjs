@@ -34,10 +34,18 @@ function probe() {
   const classes = new Set();
   const status = { textContent: "Opening the little home." };
   const view = { disabled: false };
+  const fullscreen = { disabled: false };
+  const places = { inert: false };
+  const controls = {
+    "[data-world-status]": status,
+    "[data-world-view]": view,
+    "[data-world-fullscreen]": fullscreen,
+    "[data-world-places]": places,
+  };
   const ui = {
     hidden: true,
     inert: true,
-    querySelector: (selector) => ({ "[data-world-status]": status, "[data-world-view]": view })[selector],
+    querySelector: (selector) => controls[selector],
   };
   const container = {
     dataset: {},
@@ -174,7 +182,7 @@ test("only an unclaimed hint is cancelled on loss of eligibility", async () => {
   assert.equal(p.manifests[1].signal.aborted, true);
 });
 
-test("module loading immediately exposes truthful, non-animated feedback and keeps ready controls disabled", () => {
+test("module loading immediately exposes truthful, non-animated feedback and keeps ready controls disabled", async () => {
   const p = probe();
   p.scene.setVisible(true);
   assert.equal(p.requests.length, 1);
@@ -187,7 +195,13 @@ test("module loading immediately exposes truthful, non-animated feedback and kee
   assert.equal(p.ui.inert, false);
   assert.equal(p.status.textContent, "Opening the 3D scene.");
   assert.equal(p.view.disabled, true);
+  assert.equal(p.ui.querySelector("[data-world-fullscreen]").disabled, true);
+  assert.equal(p.ui.querySelector("[data-world-places]").inert, true);
   assert.equal(p.instances.length, 0);
+  p.requests[0].resolve(p.module);
+  await settle();
+  assert.equal(p.ui.querySelector("[data-world-fullscreen]").disabled, false);
+  assert.equal(p.ui.querySelector("[data-world-places]").inert, true);
 });
 
 test("returning to 2D before module delivery does not create a hidden world", async () => {

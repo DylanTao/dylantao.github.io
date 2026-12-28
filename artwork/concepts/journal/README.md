@@ -266,6 +266,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A palm in pencil](../looks/2026-12-28-pencil-palms/README.md)                                        | Let the palm fall across pale stone without making the hatch sparkle.                                            |
 | Dec 28       | [Waiting for the lift](../coastal-home/2026-12-28-waiting-for-the-lift/README.md)                     | Leave the rock. Fix the wait and the first step into the car.                                                    |
 | Dec 28       | [Before the pen arrives](../looks/2026-12-28-first-marks/README.md)                                   | A house, a bluff and the sun show up with the first click.                                                       |
+| Dec 28       | [Drawing again](../looks/2026-12-28-ink-retry/README.md)                                              | Keeping the study usable when a drawing fails to load.                                                           |
 
 ## What to keep from a job, where it goes, how it is named
 
