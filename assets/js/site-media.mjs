@@ -468,9 +468,20 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     opened = true;
     picture();
   }
+  function dispose() {
+    // The house can go away during a key pause or an in-flight choice.
+    // A newer selection from the page's own slider still belongs to the visitor.
+    clearTimeout(intent);
+    clearTimeout(settle);
+    if (preparing?.request === choosing) ++choosing;
+    ++ticket;
+    drag = null;
+    frame.remove();
+    slider.remove();
+  }
   choose(0);
   place(0);
-  return { show, setOpen, slider, stops };
+  return { show, setOpen, slider, stops, dispose };
 }
 
 // ---- The volume's pulse --------------------------------------------------------------------------

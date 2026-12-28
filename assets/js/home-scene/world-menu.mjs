@@ -151,7 +151,8 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
   const drawn = ui.querySelector("[data-world-drawn]");
   const drawnName = drawn?.querySelector("[data-art-name]");
   let slider = null,
-    mounting = null;
+    mounting = null,
+    disposed = false;
   const art = () => window.siteArt;
   const lookName = (id) => art()?.worlds.find((world) => world.id === id)?.name;
   function showLook(id = art()?.look) {
@@ -166,6 +167,7 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
     if (!script || !art()) return (mounting = Promise.resolve(null));
     mounting = import(script.src)
       .then(({ mountStyleSlider }) => {
+        if (disposed) return null;
         slider = mountStyleSlider(drawn);
         slider.show(art().look);
         slider.setOpen(!picker.hidden);
@@ -191,8 +193,9 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
 
   const bar = stage?.querySelector("[data-world-immersive-bar]");
   const told = new Set();
+  let watch;
   if (bar && typeof MutationObserver === "function") {
-    const watch = new MutationObserver((records) => {
+    watch = new MutationObserver((records) => {
       for (const record of records) {
         const button = record.target;
         const key = Object.keys(REASONS).find((name) => button.hasAttribute(name));
@@ -205,6 +208,18 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
   }
 
   return {
+    dispose() {
+      disposed = true;
+      watch?.disconnect();
+      dot.remove();
+      sirui?.removeAttribute("aria-label");
+      for (const box of boxes.values()) box.classList.remove("is-sirui", "is-current");
+      slider?.dispose();
+      slider = null;
+      toggle?.setAttribute("aria-expanded", "false");
+      if (picker) picker.hidden = true;
+      ui.querySelector("[data-world-places]").open = false;
+    },
     sync({ viewed: nextViewed, room, activity }) {
       if (!map) return;
       const siruiCell = cellOf.get(room === "terrace" ? "outside" : room) || null;

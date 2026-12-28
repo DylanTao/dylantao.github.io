@@ -130,7 +130,7 @@ import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { bindCliffLift } from "./cliff-lift.mjs?v=call-20261228";
-import { bindWorldMenu } from "./world-menu.mjs?v=landing-20261228";
+import { bindWorldMenu } from "./world-menu.mjs?v=retry-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
 manifestUrl.searchParams.set("v", new URL(import.meta.url).searchParams.get("v") || "diffuse-20261103");
@@ -3673,6 +3673,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if (walkMode?.useCliffLift()) renderer.domElement.focus({ preventScroll: true });
       });
     if (recordSelect) {
+      recordSelect.replaceChildren();
       recordSelect.add(new Option("A Pocketful of Sky", "house"));
       records.forEach((record, index) => recordSelect.add(new Option(record.title, String(index))));
       recordSelect.value = "house";
@@ -3692,6 +3693,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     syncMotionPreference();
     const places = ui.querySelector("[data-world-places]");
     worldMenu = bindWorldMenu(ui, { stage, listen, hint: showHint });
+    cleanup.push(worldMenu.dispose);
     listen(ui, "keydown", (event) => {
       if (event.key === "Escape" && visit && !places.open) {
         event.preventDefault();
@@ -6179,8 +6181,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
       const activitySelect = ui.querySelector("[data-world-activity]");
       activitySelect.replaceChildren();
-      Object.entries(config.activities).forEach(([id, a]) => activitySelect.add(new Option(a.label, id)));
+      // Controls survive a graphics retry. Keep just the authored station prompt.
+      if (stationSelect) stationSelect.length = 1;
       for (const [id, activity] of Object.entries(config.activities)) {
+        activitySelect.add(new Option(activity.label, id));
         if (activity.room === "gym") stationSelect?.add(new Option(activity.label, id));
       }
       const items = ui.querySelector("[data-world-desk-items]");

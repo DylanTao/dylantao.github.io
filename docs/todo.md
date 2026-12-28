@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                          | Since       | Last confirmed |
-| ----- | ---------- | --------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked drawing failures and recovery in the study. | December 28 | December 28    |
+| Who   | Machine    | Working on                                     | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Cleared duplicate room controls on a 3D retry. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [One marker for the study](../artwork/concepts/coastal-home/2026-12-28-room-return/README.md) follows a graphics interruption with the Style slider open. Returning to 3D had doubled the records, gym stations and location markers. The same visit now leaves one set of choices and one marker.
 
 **December 28, PC.** [The room before the coast](../artwork/concepts/coastal-home/2026-12-28-coast-panels/README.md) moves ten wildlife modules (46,325 compressed bytes) past the first indoor picture. The study still opens when the delivery stalls. A third finger now ends a pinch cleanly, a held stick needs to return to centre after blur, and a resting gamepad in reduced motion no longer keeps the house drawing. The offshore visibility survey stayed local. Frame pacing on the approach remains open.
 

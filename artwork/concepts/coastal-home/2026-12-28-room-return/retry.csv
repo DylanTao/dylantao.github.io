@@ -1,0 +1,7 @@
+version,step,records,training stations,location dots,rooms announcing Sirui,style panel open
+before,first,5,6,1,1,false
+before,lost,5,6,1,1,true
+before,again,10,12,2,1,true
+after,first,5,6,1,1,false
+after,lost,5,6,0,0,false
+after,again,5,6,1,1,false

@@ -6555,6 +6555,55 @@ for (const [failure, asset] of [
   });
 }
 
+test("coastal home: retry after graphics loss keeps one map marker, station list and record shelf", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Two full openings and the shared controls on one device.");
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const { scene, canvas, stage, ui } = await openHome(page, { nativeStartup: true, lab: false });
+  const rooms = ui.locator("[data-world-places]");
+  const controls = () =>
+    ui.evaluate((root) => {
+      const values = (selector) => Array.from(root.querySelector(selector).options, (option) => option.value);
+      return {
+        records: values("[data-world-listening-record]"),
+        stations: values("[data-world-station]"),
+        dots: root.querySelectorAll(".home-world-map-sirui").length,
+        occupants: root.querySelectorAll('[data-world-destination][aria-label$="Sirui is here"]').length,
+      };
+    });
+  const first = await controls();
+  expect(first.stations[0]).toBe("");
+  expect(first.stations.length).toBeGreaterThan(1);
+  expect(first.records[0]).toBe("house");
+  expect(first.records.length).toBeGreaterThan(1);
+  expect(first).toMatchObject({ dots: 1, occupants: 1 });
+  const style = rooms.locator("[data-world-drawn-toggle]");
+  const slider = rooms.locator('[data-world-drawn] [role="slider"]');
+  await rooms.locator("summary").click();
+  await style.click();
+  await expect(slider).toBeVisible();
+  // Lose the context during the keyboard pause, before the look is applied.
+  await canvas.evaluate((element) => {
+    document.querySelector('[data-world-drawn] [role="slider"]').dispatchEvent(new KeyboardEvent("keydown", { key: "End" }));
+    element.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await expect(stage).toHaveAttribute("data-desk-mode", "2d");
+  await expect(page.locator('[data-home-desk-mode="3d"]')).toBeFocused();
+  expect(await controls()).toMatchObject({ dots: 0, occupants: 0 });
+  await expect(slider).toHaveCount(0);
+  await page.locator('[data-home-desk-mode="3d"]').click();
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+  expect(await controls()).toEqual(first);
+  await expect(rooms).not.toHaveAttribute("open");
+  await rooms.locator("summary").click();
+  await expect(style).toHaveAttribute("aria-expanded", "false");
+  await style.click();
+  await expect(slider).toHaveCount(1);
+  await expect(slider).toHaveAttribute("aria-valuenow", "0");
+  await expect(scene).toHaveAttribute("data-drawing", "realistic");
+  expect(errors).toEqual([]);
+});
+
 test("coastal home: a routine boundary walks through the home before settling into the onsen", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "Representative live transition; clock boundaries are covered separately.");
   // Native video and final evidence collection are serial on software WebGL.
