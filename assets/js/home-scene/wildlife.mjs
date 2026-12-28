@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { beachPoint, habitatPoint } from "./shore.mjs";
-import { createModelLoader } from "./model-loader.mjs";
+import { createModelLoader } from "./model-loader.mjs?v=transfer-20261228";
 import {
   rabbitActing,
   pinnipedActing,

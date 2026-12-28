@@ -1,12 +1,38 @@
 import { GLTFLoader } from "../vendor/three-r164/loaders/GLTFLoader.js";
 import { DRACOLoader } from "../vendor/three-r164/loaders/DRACOLoader.js";
 
+export async function fetchModelBytes(url, options, read) {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    const error = new Error(`Model unavailable: ${response.status}`);
+    error.transient = [502, 503, 504].includes(response.status) && !response.headers.has("Retry-After");
+    throw error;
+  }
+  return read(response);
+}
+
+// A dropped connection can reject fetch or the body stream with TypeError.
+// The prefetch counts as the first attempt. Only reconnect once the model
+// is needed. Missing files and decoding errors stay outside the retry.
+export async function downloadModelBytes(url, signal, read, prefetched) {
+  signal.throwIfAborted();
+  let bytes;
+  try {
+    bytes = await (prefetched ?? fetchModelBytes(url, { signal }, read));
+  } catch (error) {
+    if (signal.aborted || !(error instanceof TypeError || error?.transient)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    signal.throwIfAborted();
+    bytes = await fetchModelBytes(url, { signal }, read);
+  }
+  signal.throwIfAborted();
+  return bytes;
+}
+
 // The pinned loader's default inline blob worker conflicts with the site's CSP.
 // Serve the same decoder/worker as ordinary same-origin files instead.
 class StaticDracoLoader extends DRACOLoader {
-  // The pool below is shared by every loader on the page and can outlive a failed load, so it must
-  // not remember a failure: a failed decoder download is fetched again by the next decode, and a
-  // worker that fails is retired so the next decode starts a new one.
+  // The shared pool outlives a failed load. Forget failed downloads and retire failed workers.
   _initDecoder() {
     if (!this.decoderPending) {
       const pending = this._loadLibrary("draco_decoder.wasm", "arraybuffer").then((binary) => {
@@ -35,12 +61,8 @@ class StaticDracoLoader extends DRACOLoader {
   }
 }
 
-// GLTFLoader decodes each Draco primitive as its own task, so a pool decodes a model's primitives in
-// parallel. One worker serialized them: 0.4-1.3 s for the house shell's 45 primitives on the test
-// laptop, against about 0.3 s with four (docs/performance-notes.md). Half the cores, at most
-// four, leave the page, the compositor and the GPU process their own. Every loader on the page (the
-// home, its wildlife, the footer coast) shares the one pool, so the page never runs more than four
-// decoders. The pool ends when the last loader is disposed, and a later loader starts a fresh one.
+// Decode primitives on up to half the cores, capped at four across the house, wildlife
+// and footer (docs/performance-notes.md). The last loader to leave releases the pool.
 const decoderWorkers = () => Math.max(1, Math.min(4, Math.floor((globalThis.navigator?.hardwareConcurrency || 2) / 2)));
 let sharedDecoder = null,
   decoderUsers = 0;

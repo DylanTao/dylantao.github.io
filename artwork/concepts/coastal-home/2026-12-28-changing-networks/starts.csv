@@ -1,0 +1,8 @@
+look,sketch_ms,first_stroke_report_ms,coast_ms,furnishing_ms,lighting_ms,preparing_frame_ms,ready_ms,longest_frame_gap_ms,progress_values,model_timings
+realistic,519,869,1082,1759,3304,5157,21222,993,31,31
+cosmic,473,994,965,1588,2703,4727,21651,3222,31,31
+field-guide,919,1256,1449,2087,3917,5221,19893,806,31,31
+pencil,417,993,960,1623,2786,4953,19836,741,31,31
+silkscreen,471,821,1116,1778,4078,4899,20473,736,35,31
+paint,480,1054,1020,1659,2665,4739,24086,4609,31,31
+thermal,441,970,941,1562,2712,4406,18943,798,31,31

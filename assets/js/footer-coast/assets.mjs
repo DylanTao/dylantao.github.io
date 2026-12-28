@@ -1,4 +1,4 @@
-import { createModelLoader } from "../home-scene/model-loader.mjs";
+import { createModelLoader } from "../home-scene/model-loader.mjs?v=transfer-20261228";
 
 // One manifest and decoder per page; repeated miniature viewers share geometry.
 // Instance materials remain independent because their lighting can differ.

@@ -246,6 +246,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A blink between drawings](../looks/2026-12-28-cel-blink/README.md)                                   | In Cosmic cel, breathing and blinking land on the same drawings as the typing hands.                             |
 | Dec 28       | [From the rock to the canopy](../coastal-home/2026-12-28-kelp-stands/README.md)                       | Two unequal stems bend with the current, with fewer triangles per plant.                                         |
 | Dec 28       | [Words on moving glass](../looks/2026-12-28-glass-review/README.md)                                   | The small labels keep their contrast as the portrait and the coast move behind the panel.                        |
+| Dec 28       | [When the library stops downloading](../coastal-home/2026-12-28-changing-networks/README.md)          | One more request recovers an interrupted model. Seven views separate the first drawing from the playable room.   |
 
 ## What to keep from a job, where it goes, how it is named
 

@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
-import { createModelLoader } from "./model-loader.mjs";
+import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=stroke-20261227";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
@@ -574,9 +574,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     loadingSketch?.stage(stage, sketchRoom);
   }
 
-  // An honest loading bar: one segment per piece of first-view work, each filled only by what has
-  // happened (a model's streamed bytes, then its parse; the view's programs as the driver finishes
-  // them), so it never runs ahead of the work and never moves backward.
+  // Count streamed bytes, parsing and finished programs. Keep each high-water mark across retries.
   const progressBar = ui.querySelector("[data-world-progress]");
   const progressFill = { house: 0, coast: 0, room: 0, sirui: 0, view: 0 };
   function progress(step, fill) {
@@ -619,29 +617,30 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return bytes.buffer;
   }
 
-  // The arrival's files are requested together once the manifest is in (initialize), the house and
-  // coast first and the rest at low priority, so rooms, the avatar and the cached light download
-  // while the house is prepared. Their bytes wait here; parsing keeps its order, so decoding the
-  // furniture never queues ahead of the house in the shared Draco pool.
+  function modelTiming(url) {
+    return { asset: new URL(url).pathname.split("/").pop(), startMilliseconds: performance.now() - startupStart };
+  }
+
+  function modelReader(step, timing) {
+    return async (response) => {
+      timing.headersMilliseconds = performance.now() - startupStart;
+      const bytes = await (step ? readWithProgress(response, (fraction) => progress(step, 0.85 * fraction)) : response.arrayBuffer());
+      timing.downloadedMilliseconds = performance.now() - startupStart;
+      timing.bytes = bytes.byteLength;
+      return bytes;
+    };
+  }
+
+  // Fetch in parallel but decode in loadModel order so furniture never queues ahead of the house.
   const prefetched = new Map();
   function prefetch(url, { step = null, priority = "low" } = {}) {
     if (prefetched.has(url)) return;
     const abort = new AbortController();
-    const timing = { asset: new URL(url).pathname.split("/").pop(), startMilliseconds: performance.now() - startupStart, prefetched: true };
+    const timing = modelTiming(url);
+    timing.prefetched = true;
     modelRequests.add(abort);
-    const bytes = (async () => {
-      try {
-        const response = await fetch(url, { signal: abort.signal, priority });
-        if (!response.ok) throw new Error(`Model unavailable: ${response.status}`);
-        timing.headersMilliseconds = performance.now() - startupStart;
-        const body = step ? await readWithProgress(response, (fraction) => progress(step, 0.85 * fraction)) : await response.arrayBuffer();
-        timing.downloadedMilliseconds = performance.now() - startupStart;
-        return body;
-      } finally {
-        modelRequests.delete(abort);
-      }
-    })();
-    // A failed early request is repeated by the load that needs it.
+    const bytes = fetchModelBytes(url, { signal: abort.signal, priority }, modelReader(step, timing)).finally(() => modelRequests.delete(abort));
+    // Observe early failures until loadModel consumes the promise.
     bytes.catch(() => {});
     prefetched.set(url, { bytes, timing });
   }
@@ -656,30 +655,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     };
     const early = prefetched.get(url);
     prefetched.delete(url);
-    const bytes = early ? await early.bytes.catch(() => null) : null;
-    if (bytes) {
-      const timing = early.timing;
-      modelTimings.push(timing);
-      timing.bytes = bytes.byteLength;
-      timing.parseStartMilliseconds = performance.now() - startupStart;
-      if (step) progress(step, 0.85);
-      const model = await loader.parseAsync(bytes, new URL(".", url).href);
-      timing.parsedMilliseconds = performance.now() - startupStart;
-      if (step) progress(step, 1);
-      return bindAvatar(model, bytes);
-    }
     const abort = new AbortController();
-    const timing = { asset: new URL(url).pathname.split("/").pop(), startMilliseconds: performance.now() - startupStart };
+    const timing = early?.timing ?? modelTiming(url);
     modelTimings.push(timing);
     modelRequests.add(abort);
     try {
-      const response = await fetch(url, { signal: abort.signal });
-      if (!response.ok) throw new Error(`Model unavailable: ${response.status}`);
-      timing.headersMilliseconds = performance.now() - startupStart;
-      // Downloading is most of a model's share of the bar; parsing (Draco decoding) is the rest.
-      const bytes = step ? await readWithProgress(response, (fraction) => progress(step, 0.85 * fraction)) : await response.arrayBuffer();
-      timing.bytes = bytes.byteLength;
-      timing.downloadedMilliseconds = performance.now() - startupStart;
+      const bytes = await downloadModelBytes(url, abort.signal, modelReader(step, timing), early?.bytes);
+      timing.parseStartMilliseconds = performance.now() - startupStart;
       if (step) progress(step, 0.85);
       const model = await loader.parseAsync(bytes, new URL(".", url).href);
       timing.parsedMilliseconds = performance.now() - startupStart;
