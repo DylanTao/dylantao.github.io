@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                 | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Kept Duh clear of the mug and handle (M2). | December 28 | December 28    |
+| Who   | Machine    | Working on                                                 | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Followed the supper gallery stair in both directions (M3). | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -603,6 +603,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 - **Where a better model should look.** Paper cockling; liquid creeping under a slip; the mug dragged through the pool; the stain staying on the flat page for the rest of a visit; a version of the liquid for each look.
 
 ### M3. The architecture and the gardens
+
+- **December 28, the gallery stair.** [Which room is the ninth step in?](../artwork/concepts/coastal-home/2026-12-28-gallery-steps/README.md) The map followed the bedroom halfway up. Now it follows the 18 steps to supper and back to the patio. The room below still reads Speakeasy.
 
 The house was looked at as a whole on December 7 (forty-six views: from the sea, from above and from the land at three hours, every destination, every room by day and night) and the critique is written: [the architecture review](house/architecture-review-2026-12-07.md). Read it before designing anything for the house. In short:
 

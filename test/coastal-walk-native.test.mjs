@@ -446,8 +446,24 @@ test(
     const westTurn = [-9.87, height, -10.68];
     const dining = [-9.87, height, -7.83];
     const route = [patio, ...treads, upperTurn, westTurn, dining];
+    const galleryRoom = manifest.walk.places["supper-gallery"].room;
+    assert.equal(galleryRoom, "study");
+    for (const [x, foot, z] of treads) {
+      assert.equal(roomAt(manifest, x, z, foot, "sleep"), galleryRoom, `gallery at height ${foot}`);
+    }
+    assert.equal(roomAt(manifest, stairX, -7.72, 0), "outside", "lower floor under the ninth tread");
+    assert.equal(roomAt(manifest, dining[0], dining[2], 0), "outside", "listening room below the table keeps its parent");
+    assert.equal(roomAt(manifest, -8.48, -7.72, height / 2), "sleep", "outside the stair width the nearest room still applies");
     for (const points of [route, [...route].reverse()]) {
-      const crossing = traverse(field, points, { floorTolerance: 0.025 });
+      const rooms = [];
+      const crossing = traverse(field, points, {
+        floorTolerance: 0.025,
+        observe({ x, z, foot }) {
+          const next = roomAt(manifest, x, z, foot, rooms.at(-1));
+          if (next !== rooms.at(-1)) rooms.push(next);
+        },
+      });
+      assert.deepEqual(rooms, points[0] === patio ? ["outside", galleryRoom] : [galleryRoom, "outside"]);
       assert.ok(crossing.travelled > 11.2, "the route covers the full lower approach, staircase and dining aisle");
       assert.ok(crossing.maximumRise > 0.15 && crossing.maximumRise < 0.19, "a single decoded tread sets the largest rise");
     }

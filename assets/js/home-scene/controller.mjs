@@ -3399,7 +3399,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         [px, py, pz] = entry.portal;
       if (Math.abs(x - px) <= entry.stairWidth / 2 && Math.abs(y - py) < 0.5 && z >= pz && z <= gate[2] + 0.5) return "entrance";
     }
-    return pose.arrivalHall ? "arrival-hall" : namedWalkingPlace(pose.position);
+    return pose.stairPlace || namedWalkingPlace(pose.position);
   }
 
   function syncVisitorNavigation(pose = walkMode?.pose(), place = walkingPlace(pose)) {
@@ -3407,6 +3407,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     walkWater = pose?.active ? pose.waterStatus : null;
     syncThermalControls();
     const viewedDestination = walkPlace || freeLook?.destination || currentRoom;
+    // The open gallery faces the planted cliff even though it shares the
+    // study's room. A direct visit need never cross the patio below.
+    if (viewedDestination === "supper-gallery" && compositionReady && !floraLoad) loadCoast();
     const atGym = viewedDestination === "gym";
     gymDashboard?.setAvailable(atGym);
     if (listeningPanel) listeningPanel.hidden = viewedDestination !== "speakeasy" || !records.length;

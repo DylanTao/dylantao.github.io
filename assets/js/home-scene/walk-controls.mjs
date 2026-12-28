@@ -303,12 +303,38 @@ export function onArrivalStair(config, x, z, foot) {
   return Math.abs(foot - height) <= BODY.maxStep + WALK_CELL;
 }
 
+// The gallery rises over the listening room. Follow its own treads and
+// landings before looking for the nearest bedroom on the other storey.
+function stairPlace(config, x, z, foot) {
+  if (onArrivalStair(config, x, z, foot)) return "arrival-hall";
+  const gallery = config?.walk?.places?.["supper-gallery"];
+  if (!gallery?.room) return null;
+  const { bounds, stair } = gallery;
+  if (
+    bounds &&
+    x >= bounds.min[0] &&
+    x <= bounds.max[0] &&
+    z >= bounds.min[2] &&
+    z <= bounds.max[2] &&
+    foot >= bounds.min[1] &&
+    foot <= bounds.max[1]
+  )
+    return "supper-gallery";
+  if (!stair || x < stair.west || x > stair.east || z > stair.landingZ) return null;
+  const run = stair.startZ - z;
+  if (run > stair.steps * stair.going) return null;
+  const rise = gallery.position[1] / stair.steps;
+  const tread = clamp(Math.floor(run / stair.going) + 1, 0, stair.steps);
+  // A collision cell can pick the next step just before its visible edge.
+  return Math.abs(foot - tread * rise) <= rise + WALK_CELL / 2 ? "supper-gallery" : null;
+}
+
 // Which room the walker is in: the terrace region (or the sea side of the glass front) is the coast;
 // otherwise the nearest room on the walker's storey, with a little hysteresis; far above the upper
 // storey (the clifftop, an entrance stair's top) is the coast too.
 export function roomAt(config, x, z, foot, previous = null) {
-  if (onArrivalStair(config, x, z, foot)) return config.walk.places["arrival-hall"].room;
-  return roomOffStair(config, x, z, foot, previous);
+  const place = stairPlace(config, x, z, foot);
+  return place ? config.walk.places[place].room : roomOffStair(config, x, z, foot, previous);
 }
 
 function roomOffStair(config, x, z, foot, previous) {
@@ -469,7 +495,7 @@ export function createWalkControls({
   const keys = new Set();
   const state = { x: 0, z: 0, foot: 0, eye: WALK.eyeHeight, eyeVelocity: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, vy: 0, grounded: true, wet: false };
   let active = false,
-    arrivalHall = false,
+    stair = null,
     placed = false,
     provisional = false,
     plan = null,
@@ -720,10 +746,10 @@ export function createWalkControls({
 
   function updateRoom(force = false) {
     // Jumping over a tread cannot take the visitor into the room above.
-    if (!force && arrivalHall && !state.grounded) return;
+    if (!force && stair && !state.grounded) return;
     const config = getConfig();
-    arrivalHall = onArrivalStair(config, state.x, state.z, state.foot);
-    const next = arrivalHall ? config.walk.places["arrival-hall"].room : roomOffStair(config, state.x, state.z, state.foot, room);
+    stair = stairPlace(config, state.x, state.z, state.foot);
+    const next = stair ? config.walk.places[stair].room : roomOffStair(config, state.x, state.z, state.foot, room);
     if (next && (next !== room || force)) {
       room = next;
       onRoom(next);
@@ -1503,7 +1529,8 @@ export function createWalkControls({
     // Per-frame consumers need only the live capsule, not a scan of every collision column.
     pose: () => ({
       active,
-      arrivalHall: active && arrivalHall,
+      arrivalHall: active && stair === "arrival-hall",
+      stairPlace: active ? stair : null,
       waterStatus: waterStatus(state, swim),
       diving: Boolean(swim),
       pitch: state.pitch,
@@ -1518,7 +1545,8 @@ export function createWalkControls({
     evidence() {
       return {
         active,
-        arrivalHall: active && arrivalHall,
+        arrivalHall: active && stair === "arrival-hall",
+        stairPlace: active ? stair : null,
         swim: swim ? { ...swim } : null,
         inputSuspended,
         padNeedsNeutral,

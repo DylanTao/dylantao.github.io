@@ -19,6 +19,7 @@ LINEN = "Loggia · oatmeal sailcloth"
 HIDE = "bar saddle leather"
 LEVEL = 3.062
 START = 5.34
+LANDING = 4.39
 STEPS = 18
 GOING = 0.28
 WEST, EAST = -8.34, -7.12
@@ -166,7 +167,7 @@ def build_supper_gallery(scene, config):
     j = Joinery("core_listening_gallery_", "speakeasy")
     # Stone stringers start at the edge of the existing BBQ paving and finish
     # on the upper deck; every riser is below the guest's walk step height.
-    j.block("landing", STONE, (-8.60, 4.39, -0.245), (EAST, START, 0.001), 0.007)
+    j.block("landing", STONE, (-8.60, LANDING, -0.245), (EAST, START, 0.001), 0.007)
     for i in range(STEPS):
         y = START + i * GOING
         h = (i + 1) * LEVEL / STEPS
@@ -223,6 +224,7 @@ def build_supper_gallery(scene, config):
         "yaw": -0.68,
         "pitch": -0.10,
         "fov": 68,
+        "stair": {"west": WEST, "east": EAST, "landingZ": -LANDING, "startZ": -START, "steps": STEPS, "going": GOING},
         "bounds": {"min": [-12.44, 2.96, -11.4], "max": [-7.08, 4.96, -6.30]},
     }
     # Upper dining shares the listening room's receiver. Its earlier bounds
