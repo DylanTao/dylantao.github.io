@@ -1,0 +1,343 @@
+{
+  "stills": [
+    {
+      "view": "coast",
+      "eye": [-11.85690000000001, 17.157539999999997, -44.61359999999999],
+      "vfov": 38,
+      "diff": [
+        [91, 859, 29, 1006, 70],
+        [91, 8381, 53, 1006, 70],
+        [91, 21320, 203, 1006, 70],
+        [91, 859, 29, 1006, 70],
+        [1, 0, 0, 985, 368]
+      ]
+    },
+    {
+      "view": "far",
+      "eye": [-20.000000000000043, 27.000000000000004, -109.99999999999999],
+      "vfov": 38,
+      "diff": [
+        [57, 601, 9, 842, 282],
+        [57, 4408, 19, 842, 282],
+        [100, 10965, 85, 350, 442],
+        [57, 601, 9, 842, 282],
+        [1, 0, 0, 747, 448]
+      ]
+    },
+    {
+      "view": "great",
+      "eye": [-7.815970093361102e-14, 42.00000000000001, -153],
+      "vfov": 38,
+      "diff": [
+        [36, 373, 2, 813, 313],
+        [57, 2779, 9, 383, 480],
+        [54, 6726, 44, 601, 501],
+        [36, 373, 2, 813, 313],
+        [0, 0, 0, 0, 0]
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "key": "held/stone-out-21",
+      "meshes": ["coast_continuous_cliff_foundation_2"],
+      "eye": [-3.0000000000000266, 6.000000000000002, -41.5],
+      "px": [0.34371778156165766],
+      "delta": [18, 150, 0, 71, 578],
+      "noise": [1, 0, 0, 839, 347]
+    },
+    {
+      "key": "held/stone-out-24",
+      "meshes": ["core_carved_mainland002_2"],
+      "eye": [-3.000000000000026, 6, -43],
+      "px": [0.34437404275790917],
+      "delta": [17, 221, 0, 114, 436],
+      "noise": [1, 0, 0, 886, 375]
+    },
+    {
+      "key": "held/stone-in-25",
+      "meshes": ["core_carved_mainland002_2"],
+      "eye": [-3.0000000000000093, 6.000000000000001, -37.5],
+      "px": [0.45603118229297845],
+      "delta": [16, 22, 0, 1, 439],
+      "noise": [0, 0, 0, 0, 0]
+    },
+    {
+      "key": "held/stone-in-29",
+      "meshes": ["coast_continuous_cliff_foundation_2"],
+      "eye": [-3.0000000000000067, 6.000000000000002, -35.5],
+      "px": [0.45973806305931175],
+      "delta": [19, 79, 0, 1276, 643],
+      "noise": [0, 0, 0, 0, 0]
+    },
+    {
+      "key": "held/leaves-out-30",
+      "meshes": ["core_entry_landscape_leaf", "core_entry_landscape_leaf_light"],
+      "eye": [-5.0000000000000036, 14, 63],
+      "px": [0.3491708538866495, 0.3494754317585706],
+      "delta": [88, 321, 55, 734, 440],
+      "noise": [0, 0, 0, 0, 0]
+    },
+    {
+      "key": "held/leaves-in-22",
+      "meshes": ["core_entry_landscape_leaf", "core_entry_landscape_leaf_light"],
+      "eye": [-5.000000000000002, 14, 56],
+      "px": [0.4510093315021954, 0.4514868408911204],
+      "delta": [87, 550, 82, 732, 433],
+      "noise": [0, 0, 0, 0, 0]
+    }
+  ],
+  "cost": [
+    {
+      "view": "far",
+      "variant": 0,
+      "n": 140,
+      "median": 49.0,
+      "p95": 60,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 242,
+          "median": 0.600064
+        },
+        "core_carved_mainland002_2": {
+          "n": 242,
+          "median": 0.713728
+        },
+        "core_entry_landscape_leaf": {
+          "n": 242,
+          "median": 0.009216
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 242,
+          "median": 0.001024
+        }
+      }
+    },
+    {
+      "view": "far",
+      "variant": 1,
+      "n": 112,
+      "median": 49.0,
+      "p95": 61,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 198,
+          "median": 0.539648
+        },
+        "core_carved_mainland002_2": {
+          "n": 198,
+          "median": 0.651264
+        },
+        "core_entry_landscape_leaf": {
+          "n": 198,
+          "median": 0.007168
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 198,
+          "median": 0.001024
+        }
+      }
+    },
+    {
+      "view": "far",
+      "variant": 3,
+      "n": 84,
+      "median": 49.0,
+      "p95": 59,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 148,
+          "median": 0.371712
+        },
+        "core_carved_mainland002_2": {
+          "n": 148,
+          "median": 0.468992
+        },
+        "core_entry_landscape_leaf": {
+          "n": 148,
+          "median": 0.008192
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 148,
+          "median": 0.001024
+        }
+      }
+    },
+    {
+      "view": "great",
+      "variant": 0,
+      "n": 140,
+      "median": 49.0,
+      "p95": 64,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 244,
+          "median": 0.589824
+        },
+        "core_carved_mainland002_2": {
+          "n": 244,
+          "median": 0.655872
+        },
+        "core_entry_landscape_leaf": {
+          "n": 244,
+          "median": 0.0
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 244,
+          "median": 0.0
+        }
+      }
+    },
+    {
+      "view": "great",
+      "variant": 1,
+      "n": 112,
+      "median": 48.0,
+      "p95": 56,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 198,
+          "median": 0.550912
+        },
+        "core_carved_mainland002_2": {
+          "n": 198,
+          "median": 0.607232
+        },
+        "core_entry_landscape_leaf": {
+          "n": 198,
+          "median": 0.0
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 198,
+          "median": 0.0
+        }
+      }
+    },
+    {
+      "view": "great",
+      "variant": 3,
+      "n": 84,
+      "median": 48.0,
+      "p95": 52,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 144,
+          "median": 0.333824
+        },
+        "core_carved_mainland002_2": {
+          "n": 144,
+          "median": 0.393728
+        },
+        "core_entry_landscape_leaf": {
+          "n": 144,
+          "median": 0.0
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 144,
+          "median": 0.0
+        }
+      }
+    },
+    {
+      "view": "grove",
+      "variant": 0,
+      "n": 140,
+      "median": 48.0,
+      "p95": 56,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 248,
+          "median": 0.0
+        },
+        "core_carved_mainland002_2": {
+          "n": 248,
+          "median": 0.00512
+        },
+        "core_entry_landscape_leaf": {
+          "n": 248,
+          "median": 0.028672
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 248,
+          "median": 0.003072
+        }
+      }
+    },
+    {
+      "view": "grove",
+      "variant": 1,
+      "n": 112,
+      "median": 48.0,
+      "p95": 60,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 194,
+          "median": 0.0
+        },
+        "core_carved_mainland002_2": {
+          "n": 194,
+          "median": 0.001024
+        },
+        "core_entry_landscape_leaf": {
+          "n": 194,
+          "median": 0.003072
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 194,
+          "median": 0.001024
+        }
+      }
+    },
+    {
+      "view": "grove",
+      "variant": 3,
+      "n": 84,
+      "median": 48.0,
+      "p95": 51,
+      "draws": {
+        "coast_continuous_cliff_foundation_2": {
+          "n": 146,
+          "median": 0.0
+        },
+        "core_carved_mainland002_2": {
+          "n": 146,
+          "median": 0.001024
+        },
+        "core_entry_landscape_leaf": {
+          "n": 146,
+          "median": 0.003072
+        },
+        "core_entry_landscape_leaf_light": {
+          "n": 146,
+          "median": 0.001024
+        }
+      }
+    }
+  ],
+  "walk": {
+    "coast_continuous_cliff_foundation_2": {
+      "submitted": 124,
+      "reduced": 63,
+      "minimumProjectedError": 0.1717152253358745,
+      "maximumDistance": 25.81922061637576
+    },
+    "core_carved_mainland002_2": {
+      "submitted": 124,
+      "reduced": 57,
+      "minimumProjectedError": 0.1863394546799406,
+      "maximumDistance": 23.789999427795408
+    },
+    "core_entry_landscape_leaf": {
+      "submitted": 62,
+      "reduced": 0,
+      "minimumProjectedError": 0.5487914175073804,
+      "maximumDistance": 20.05488640929037
+    },
+    "core_entry_landscape_leaf_light": {
+      "submitted": 62,
+      "reduced": 0,
+      "minimumProjectedError": 0.5489764556498014,
+      "maximumDistance": 20.05484661738622
+    }
+  }
+}
