@@ -17,6 +17,35 @@ import {
   stays,
 } from "../assets/js/home-scene/deferred/thermal-physics.mjs";
 import { thermalSurface } from "../assets/js/home-scene/deferred/thermal-world.mjs";
+import { createThermalField } from "../assets/js/home-scene/deferred/thermal-field.mjs";
+
+test("thermal auto-range, viewfinder and pointer use the same displaced waterline", () => {
+  const printSubmerged = { value: false };
+  const tDepth = { value: null };
+  const field = createThermalField({ printUniforms: { printSubmerged, tDepth } });
+  const passes = [];
+  const renderer = {
+    getRenderTarget: () => null,
+    setRenderTarget() {},
+    getContext: () => ({}),
+    render(mesh) {
+      passes.push([mesh.material.name, mesh.material.uniforms.printSubmerged.value]);
+      if (mesh.material.uniforms.tDepth) assert.equal(mesh.material.uniforms.tDepth, tDepth);
+    },
+    readRenderTargetPixels() {},
+  };
+  for (const below of [false, true, false]) {
+    printSubmerged.value = below;
+    field.draw(renderer, { still: true });
+    field.temperatureAt(renderer, 10, 16, 32, 32);
+    assert.deepEqual(passes.splice(0), [
+      ["Thermal camera · meter", below],
+      ["Thermal camera · registered temperature plates", below],
+      ["Thermal camera · meter", below],
+    ]);
+  }
+  field.dispose();
+});
 
 test("a print cools fast at first, then slowly, and never warms", () => {
   const hold = 60;

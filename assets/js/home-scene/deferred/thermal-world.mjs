@@ -78,6 +78,8 @@ export const TEMPERATURE_GLSL = /* glsl */ `
   uniform sampler2D tStructure, tAlbedo;
   uniform vec2 printResolution;
   uniform vec4 printCamera, printSea, thermalSpan, thermalShade;
+  uniform bool printSubmerged, printOverWater;
+  uniform sampler2D tDepth;
   uniform vec2 thermalUnproject;
   uniform mat4 printWorld;
   uniform vec4 printPool, printPoolBox, printBath, printBathBox;
@@ -103,7 +105,21 @@ export const TEMPERATURE_GLSL = /* glsl */ `
     vec2 onLens = (uv - .5) * printResolution * printCamera.w;
     vec3 ray = normalize(mat3(printWorld) * vec3(onLens, -1.));
     float sea = step(ray.y, -.0004) * printSea.w * step(printSea.x, printWorld[3].y);
-    return mix(7. + 4. * exp(-abs(ray.y) * 13.), 17.8 + .32 * sin(ray.x * 19.), sea);
+    float water = 17.8 + .32 * sin(ray.x * 19.);
+    // A wave can cover the eye above mean sea level. Under it, a ray
+    // missing the solid pass meets water even when we look straight up.
+    // At the wave, the solid pass omits both the sea and the sky dome.
+    // Only the displaced ocean mesh writes depth between them.
+    if (printSubmerged || printOverWater) {
+      sea = printSubmerged ? 1. : 1. - step(.999995, texture2D(tDepth, uv).r);
+      // Keep the Pacific's narrow simulated range. Sample the drift in
+      // world space so a turn doesn't drag stripes across the water.
+      vec3 p = printWorld[3].xyz + ray * 2.8;
+      float surge = sin(1.0472 * printSea.y + .45 * p.z);
+      float band = 1.4 * p.y + .37 * p.z + .35 * surge + sin(.84 * p.x + .25 * p.z);
+      water = 17.8 + .32 * (.65 * sin(band) + .35 * sin(1.6 * band - .81 * p.x));
+    }
+    return mix(7. + 4. * exp(-abs(ray.y) * 13.), water, sea);
   }
   // How much of the source's share does not reach this pixel: a march across the sheet toward it,
   // through the view depth the structure pass left, looking for anything in front of the line.
@@ -204,6 +220,18 @@ export function createThermalDrawing(uniforms) {
         colour = mix(colour,vec3(.64,.135,.22),.52*ridge);
         float scan = .014 * cos(gl_FragCoord.y * 3.14159);
         float vignette = 1. - .27 * pow(min(length((sheet - .5) * vec2(1.25,1.4)), 1.), 2.);
+        // A relief line in the viewfinder lets a swimmer see a nearby
+        // blade even at the temperature of the surrounding water. Depth
+        // never enters the temperature, spot readings or automatic span.
+        if (printSubmerged) {
+          float d = texture2D(tDepth, sheet).r;
+          vec2 dx = vec2(px.x,0.), dy = vec2(0.,px.y);
+          float back = max(max(texture2D(tDepth, sheet + dx).r, texture2D(tDepth, sheet - dx).r),
+                           max(texture2D(tDepth, sheet + dy).r, texture2D(tDepth, sheet - dy).r));
+          float gap = (back - d) / max(1. - d, .00001);
+          float z = printCamera.x * printCamera.y / mix(printCamera.y, printCamera.x, d);
+          colour *= 1. - .48 * smoothstep(.04,.28,gap) * (1. - smoothstep(5.,12.,z));
+        }
         gl_FragColor = vec4(max(colour * (vignette + scan), 0.), 1.);
       }
     `,

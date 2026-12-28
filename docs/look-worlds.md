@@ -150,7 +150,7 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Duh.** A few thick dark strokes and two dabs of white, re-laid a little differently each time it stops.
 - **Sound.** _Copper in the Last Light_: viola and mandolin.
 - **Loading.** Block-in first with a broad brush, then smaller strokes.
-- **The 3D home.** Today: 396,000 strokes pinned to surfaces; the room at night is lovely. [At dusk](../artwork/concepts/looks/2026-12-27-ridge/README.md) the strokes reach the sky and the ridge holds its shape. What he sees wrong: "some details can still be improved, like the light, shadow". In the day view of the whole home the values sit too close and everything goes one orange-brown. Next: a clear value plan (lights, half-tones, darks), cooler shadows, cast shadows with painted edges, strokes that do not change colour abruptly as the light meter eases, plants, pool and bath painted.
+- **The 3D home.** Today: 396,000 strokes pinned to surfaces; the room at night is lovely. [At dusk](../artwork/concepts/looks/2026-12-27-ridge/README.md) the strokes reach the sky and the ridge holds its shape. [Underwater](../artwork/concepts/looks/2026-12-27-kelp-paint/README.md) the brush picks up the light reaching the swimmer. Strokes follow the blades of kelp and run across the swell. What he sees wrong: "some details can still be improved, like the light, shadow". In the day view of the whole home the values sit too close and everything goes one orange-brown. Next: a clear value plan (lights, half-tones, darks), cooler shadows, cast shadows with painted edges, strokes that do not change colour abruptly as the light meter eases, plants, pool and bath painted.
 - **A known tension.** Its rust ink is close to the identity orange.
 
 ### 6. Afterglow: what stays warm
@@ -168,7 +168,7 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Duh.** A warm body: brightest in the middle, cooler at the edge, leaving a short warm trail.
 - **Sound.** _Five Cuts in Pearwood_ pairs mandolin and guitar. With music and interaction sounds on, a tap plays a note from the current temperature scale.
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
-- **The 3D home.** Today: a temperature per material with the sun's response, and a few separate hot things on a uniform violet house. Next: a heat field in the room that sources feed, that spreads, and that fades, so the floor by the fire glows and the sofa remembers him; many more sources; the pointer as a spot meter.
+- **The 3D home.** The pointer reads the heat field that colours the house. A chair stays warm after the visitor gets up. At [the waterline](../artwork/concepts/looks/2026-12-27-kelp-paint/README.md), depth separates sky and sea. Below the surface, a fine line traces nearby blades of kelp without changing the reading.
 
 ## Typeface choices, December 26
 

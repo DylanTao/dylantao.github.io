@@ -1405,7 +1405,7 @@ export function createPaint({ glsl, uniforms: look, tools }) {
       if (queue.length && performance.now() < until) scatter(until - performance.now());
       return Boolean(floraQueue.length || queue.length);
     },
-    render(renderer, root, camera, { width, height, extent, centre, dials, still = false, sunHeight = 1, outdoors = false }) {
+    render(renderer, root, camera, { width, height, extent, centre, dials, still = false, sunHeight = 1, outdoors = false, cover = 1 }) {
       if (world !== root) begin(root, centre || camera.position, dials);
       adoptFlora(root);
       if (floraQueue.length) scatterFlora(still ? Infinity : dials.strokeScatter);
@@ -1422,7 +1422,7 @@ export function createPaint({ glsl, uniforms: look, tools }) {
       // Gouache lies flat; oil stands up from the picture.
       uniforms.paintStroke.value.set(
         STROKE_ASPECT,
-        dials.strokeOpacity,
+        dials.strokeOpacity * cover,
         dials.strokeSpill,
         dials.strokeImpasto * (outdoors ? between(0.2, 0.9, oil) : between(0.3, 0.6, oil))
       );

@@ -5,7 +5,7 @@ import { roomRoute } from "../navigation.mjs";
 import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=ambience-20261102";
 import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=gallery-20261227";
 import { thermalSeatLeather } from "../thermal-seat.mjs";
-import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=ink-range-20261225";
+import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=kelp-20261227";
 import {
   createThermalSpan,
   drawable,
@@ -392,6 +392,9 @@ export function createThermalField({ printUniforms, quality = "standard" } = {})
     printResolution: printUniforms.printResolution,
     printCamera: printUniforms.printCamera,
     printSea: printUniforms.printSea,
+    printSubmerged: printUniforms.printSubmerged,
+    printOverWater: printUniforms.printOverWater,
+    tDepth: printUniforms.tDepth,
     printWorld: printUniforms.printWorld,
     printPool: printUniforms.printPool,
     printPoolBox: printUniforms.printPoolBox,

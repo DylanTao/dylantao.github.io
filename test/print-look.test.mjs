@@ -209,6 +209,24 @@ test("Graphite follows the displaced waterline before a dive and reopens the sho
   drawing.dispose();
 });
 
+test("Brushwork can open underwater before any stroke meshes or room meter are ready", () => {
+  const drawing = createPrintLook({ look: "paint" });
+  const camera = new THREE.PerspectiveCamera(53, 1, 0.05, 300);
+  Object.assign(camera.userData, { pacificDepth: 3, pacificSubmerged: true });
+  drawing.prepare(camera, { scene: new THREE.Scene(), sea: -7.35 });
+  drawing.tap.render(null, null, { width: 128, height: 128 });
+  assert.equal(drawing.material.uniforms.printBrush.value, true);
+  const wet = drawing.evidence();
+  assert.equal(wet.textureReads, 6);
+  assert.equal(wet.meter, null);
+  assert.equal(wet.paint, null);
+  assert.equal(wet.renderTargets, 0);
+  drawing.setLook("thermal");
+  assert.equal(drawing.material.uniforms.printBrush.value, false);
+  assert.equal(drawing.material.uniforms.printSubmerged.value, true);
+  drawing.dispose();
+});
+
 test("a first view under a wave can print the reef without allocating the solid view", async () => {
   const drawing = createPrintLook({ look: "silkscreen" });
   await drawing.loadDrawing("silkscreen");
@@ -524,6 +542,31 @@ test("the cartoon draws the scene's structure; the woodblock and the render do n
   assert.equal(shore.structure.draws, pending + 2);
   assert.equal(shore.textureReads, 8);
   assert.equal(dip(3, false).structure.draws, pending + 3, "the dry cave still uses solid surfaces");
+  drawn.setLook("paint");
+  const crossing = dip(-0.147, false);
+  assert.equal(crossing.structure.draws, pending + 4);
+  assert.equal(crossing.textureReads, 58);
+  for (const depth of [-0.03, 0.03, 8]) {
+    const wet = dip(depth, depth > 0);
+    assert.equal(wet.structure.draws, crossing.structure.draws);
+    assert.equal(wet.meter, null);
+    assert.equal(wet.textureReads, 6);
+  }
+  const dry = dip(-0.5, false);
+  assert.equal(dry.textureReads, 53);
+  assert.ok(dry.meter);
+  assert.equal(dry.structure.draws, crossing.structure.draws + 1);
+  drawn.set({ debug: 1 });
+  assert.equal(dip(3, true).structure.draws, dry.structure.draws + 1, "the material inspector can still see the original objects");
+  drawn.setLook("thermal");
+  const trough = dip(-0.03, false);
+  assert.equal(trough.textureReads, 29);
+  assert.equal(calls.at(-1).dome, false, "near a crest, read the displaced ocean surface instead of the sky mesh");
+  assert.equal(drawn.material.uniforms.printSubmerged.value, false, "above the wet film");
+  assert.equal(dip(0.03, true).textureReads, 28);
+  assert.equal(drawn.material.uniforms.printOverWater.value, false);
+  assert.equal(dip(3, false).textureReads, 23);
+  assert.equal(calls.at(-1).dome, true, "a camera on dry ground below sea level keeps its surroundings");
   drawn.dispose();
 });
 

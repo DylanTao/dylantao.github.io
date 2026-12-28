@@ -384,7 +384,12 @@ test("the strokes are drawn over the coat, follow their things, and share the lo
   // The manner follows the sun unless the dials hold it: gouache lies flat, oil stands up.
   assert.equal(evidence.manner, 0, "a high sun by default");
   const flat = paint.material.uniforms.paintStroke.value.w;
+  paint.render(renderer, root, camera, { ...frame, cover: 0.25 });
+  for (const mesh of calls[0].scene.children)
+    assert.equal(mesh.material.uniforms.paintStroke.value.y, look.dials.strokeOpacity / 4, "sky and sea yield to the wave together");
+  assert.equal(paint.material.uniforms.paintStroke.value.y, look.dials.strokeOpacity / 4);
   paint.render(renderer, root, camera, { ...frame, sunHeight: 0.02 });
+  assert.equal(paint.material.uniforms.paintStroke.value.y, look.dials.strokeOpacity, "the dry view restores full strokes");
   assert.equal(paint.evidence().manner, 1);
   assert.ok(paint.material.uniforms.paintStroke.value.w > flat * 1.8);
   paint.render(renderer, root, camera, { ...frame, sunHeight: 0.02, dials: { ...look.dials, manner: 0 } });

@@ -10,7 +10,7 @@ import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } fro
 // initialize), fetches the public looks' code in the background after it, and waits for a chosen
 // look's code before showing it (prepareLook); test/fixtures/first-scene-transfer.json lists them.
 const LOOK_CODE = Object.freeze({
-  paint: () => import("./paint-strokes.mjs"),
+  paint: () => import("./paint-strokes.mjs?v=kelp-20261227"),
   watercolour: () => import("./watercolour-world.mjs"),
   "field-guide": () => import("./field-guide.mjs?v=after-dark-20261225"),
   silkscreen: () => import("./silkscreen-world.mjs?v=reef-20261227"),
@@ -1323,6 +1323,7 @@ uniform sampler2D tAlbedo;     // rgb the surface's own colour (square root of l
 uniform vec3 printHorizon;     // the horizon's height on the sheet, sheet heights per span of sky, 1 when the view has a sky
 uniform bool printHalftone;
 uniform float printWave;
+uniform bool printBrush;
 uniform vec2 printOver;        // the strength of the lines drawn over the paint, and how far a line takes a dark of the fill's own colour and not the ink
 uniform mat4 printWorld;       // the camera's place in the world
 varying vec2 vUv;
@@ -1410,6 +1411,73 @@ vec3 celReef(vec3 hdr, vec2 sheet, float scale) {
   return mix(fill, mix(vec3(.2,.68,.78), vec3(.02,.045,.17), day), edge * .33);
 }
 
+// Load one broken stroke on a surface. Long strokes run along the blade
+// or the swell, with a second staggered row filling the bristle gaps.
+vec2 scumble(vec2 p) {
+  float span = length(fwidth(p));
+  p.x += hash(vec2(floor(p.y),3.));
+  vec2 cell = floor(p);
+  float seed = hash(cell);
+  vec2 q = fract(p) - .5;
+  q.y += (seed - .5) * q.x * .64;
+  float ridge = .06 * sin(q.y * 28. + seed * 7.) * (1. - smoothstep(.08,.25,span));
+  float tip = 1. - smoothstep(.32, .54, length(q * vec2(1., 1.27)) + ridge);
+  return vec2(seed - .5, ridge + .15 * q.y) * tip * (1. - smoothstep(.34,.8,span));
+}
+
+vec2 swell(vec3 p) {
+  vec2 uv = vec2(p.x + .51*p.z,p.y + .36*p.z) / vec2(.58,.143);
+  uv.y += .6 * sin(uv.x * .73 + uv.y * .21);
+  return scumble(uv) + .68 * scumble(uv * vec2(1.6,1.27) + .49);
+}
+
+vec3 loadedBrush(vec3 hdr, vec2 at, float scale) {
+  float sun = clamp(printDay.x, 0., 1.);
+  float stock = mix(.017, .14, sun);
+  vec3 light = max(hdr, vec3(0.));
+  vec3 dye = sqrt(light / (light + stock));
+  float gold = smoothstep(.006, .13, dye.g - dye.b + .072*(1.-sun));
+  // Follow the relief of the lit frame. Let a narrow fin keep its colour
+  // even where a long stroke passes over it.
+  vec2 unit = vec2(max(1., 3.3 * scale)) / printResolution;
+  vec3 sum = dye;
+  float weight = 1.;
+  for (int i=0; i<4; i++) {
+    vec2 dir = i<2 ? vec2(1.,0.) : vec2(0.,1.);
+    vec2 stepUV = dir * (i%2==0 ? -unit : unit) * mix(vec2(1.8,.7),vec2(.7,1.8),gold);
+    vec3 hit = max(vec3(0.),texture2D(tDiffuse, at + stepUV).rgb);
+    vec3 paint = sqrt(hit / (hit + stock));
+    float w = 1. - smoothstep(.04,.25,length(paint - dye));
+    sum += w * paint;
+    weight += w;
+  }
+  dye = sum / weight;
+  // Paint on the geometry in metres. Rays beyond the last kelp carry
+  // broad marks on the water column, never a horizontal strip of sky.
+  float d = depthAt(at);
+  float z = printCamera.x * printCamera.y / mix(printCamera.y, printCamera.x, d);
+  vec3 ray = mat3(printWorld) * placed(at, 1.);
+  vec3 place = printWorld[3].xyz + ray * z;
+  vec2 stem = vec2(place.y + .35 * place.x, place.x - .48 * place.z) / vec2(.23,.075);
+  vec2 hand = scumble(stem) + .65*scumble(stem * 1.4 + 5.48);
+  vec2 bank = mix(swell(place),hand,gold);
+  float air = smoothstep(6.,12.,length(ray) * z);
+  vec2 mark = mix(bank,swell(normalize(ray)*11.),air) * mix(.78,1.,gold);
+  float tone = luma(dye);
+  float level = tone + .064 * mark.x;
+  vec3 water = mix(vec3(.094,.107,.23), vec3(.15,.48,.61),smoothstep(.21,.7,level));
+  water = mix(water,vec3(.89,.86,.81),smoothstep(.6,.94,level));
+  vec3 leaf = mix(vec3(.09,.16,.28),vec3(.84,.71,.30),smoothstep(.38,.87,level));
+  // Silver scales and wet tips catch the light on one side.
+  float glint = smoothstep(.075,.27,length(fwidth(dye))) * smoothstep(.3,.65,tone);
+  vec3 ink = mix(water,leaf,gold);
+  vec3 night = mix(vec3(.064,.052,.168),vec3(.28,.37,.56),smoothstep(.16,.78,level));
+  night = mix(night,vec3(.92,.55,.21),gold*smoothstep(.42,.94,level)*.78);
+  ink = mix(night,ink,sun);
+  ink += .41 * (dye - tone) + mark.x * vec3(.101,.088,.071) + mark.y * .22;
+  return clamp(mix(ink,vec3(.97,.84,.64),.27 * glint),0.,1.);
+}
+
 void main() {
   vec2 px = 1.0 / printResolution;
   vec2 sheet = vUv * printResolution;
@@ -1419,8 +1487,9 @@ void main() {
   vec2 at = vUv + printFlat.zw * px * scale;
   vec3 hdr0 = texture2D(tDiffuse, at).rgb;
   vec3 reef = vec3(0.);
-  if (printHalftone && printWave > 0.) {
-    reef = celReef(hdr0, sheet, scale);
+  bool brush = printBrush && printMore.y < .5;
+  if ((printHalftone || brush) && printWave > 0.) {
+    reef = brush ? loadedBrush(hdr0, at, scale) : celReef(hdr0, sheet, scale);
     if (printWave >= 1.) {
       gl_FragColor = vec4(reef, 1.);
       return;
@@ -1726,7 +1795,7 @@ void main() {
   // Over paint a line is a dark of the fill it bounds, the way a painter draws an edge back in.
   if (linesOnly) {
     vec3 edge = mix(printInk * printPaper, colour * colour * vec3(0.5, 0.42, 0.52), printOver.y);
-    gl_FragColor = vec4(edge, cut * printOver.x);
+    gl_FragColor = vec4(edge, cut * printOver.x * (printBrush ? 1. - printWave : 1.));
     return;
   }
   if (printHalftone && local) {
@@ -1744,7 +1813,7 @@ void main() {
   }
   colour = mix(colour, printInk * printPaper, cut * printLine.w);
 
-  if (printHalftone && printWave > 0.) colour = mix(colour, reef, printWave);
+  if ((printHalftone || brush) && printWave > 0.) colour = mix(colour, reef, printWave);
 
   // The lab's three readings of what the fill is made from.
   if (local && printMore.y > 0.5) {
@@ -1855,6 +1924,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printSkyLow: { value: new THREE.Vector3() },
     printHorizon: { value: new THREE.Vector3(-1, 0.5, 1) },
     printHalftone: { value: false },
+    printBrush: { value: false },
     printMore: { value: new THREE.Vector4() },
     printDeep: { value: new THREE.Vector4() },
     printNight: { value: 0 },
@@ -1877,6 +1947,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     printWorld: { value: new THREE.Matrix4() },
     printSea: { value: new THREE.Vector4(0, 0, 0, 0) },
     printSubmerged: { value: false },
+    printOverWater: { value: false },
     printWave: { value: 0 },
     printDive: { value: 0 },
     printSeaShallow: { value: new THREE.Vector4() },
@@ -1985,7 +2056,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   // Draw the lit reef directly once the wave fills the eye. Keep the
   // structure targets for resurfacing but skip their scene draw.
   const drawingReef = () => {
-    if (look === "cosmic") return uniforms.printWave.value === 1;
+    if (look === "cosmic" || uniforms.printBrush.value) return uniforms.printWave.value === 1;
     if (!lookCode[look]) return false;
     return (
       (look === "field-guide" && uniforms.printSubmerged.value) || ((look === "pencil" || look === "silkscreen") && uniforms.printWave.value === 1)
@@ -2009,8 +2080,9 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         mass: dials.shadowMass,
         // Only the atmosphere shader puts the dome at infinity. Its replacement
         // would cover the far ridge and fill Brushwork's empty sky. Other looks
-        // use the dome as a surface (e.g. Silkscreen's cool plate).
-        omitDome: look === "cosmic" || look === "paint",
+        // use the dome as a surface (e.g. Silkscreen's cool plate). At
+        // swimmer height it would give the wave the roof's temperature.
+        omitDome: look === "cosmic" || look === "paint" || (look === "thermal" && uniforms.printOverWater.value),
         paintFoliage: look === "paint" || look === "field-guide" || look === "thermal" || look === "silkscreen",
         heat: look === "thermal" ? thermalField : null,
       });
@@ -2044,6 +2116,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
   }
   function sync() {
     uniforms.printHalftone.value = look === "cosmic";
+    uniforms.printBrush.value = look === "paint" && !dials.debug;
     uniforms.printLine.value.set(dials.lineRadius, dials.lineThreshold, dials.lineSoftness, dials.lineStrength);
     uniforms.printLineFade.value.set(...dials.lineFade);
     uniforms.printWeight.value.set(dials.foldStrength, dials.outlineThreshold, dials.clutterStrength, dials.crossHue);
@@ -2096,7 +2169,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     thermalSeconds = 0,
     lastRenderer = null;
   function loadThermal() {
-    thermalLoad ||= import("./deferred/thermal-field.mjs?v=shared-lamps-20261225").then((module) => (thermalModule = module));
+    thermalLoad ||= import("./deferred/thermal-field.mjs?v=kelp-20261227").then((module) => (thermalModule = module));
     return thermalLoad;
   }
   function setThermalView() {
@@ -2211,6 +2284,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     // The painted look lays its strokes over that coat.
     if (dials.paint > 0 && uniforms.printKey.value.w > 0.5 && world && eye && strokes()) {
       paint.render(renderer, world, eye, {
+        cover: uniforms.printBrush.value ? 1 - uniforms.printWave.value : 1,
         width: readBuffer.width,
         height: readBuffer.height,
         extent,
@@ -2499,6 +2573,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
       // The first wave marks appear before the eye crosses the meniscus.
       // A dry camera beneath the bed must not pick up a wave from overhead.
       const depth = camera.userData?.pacificDepth;
+      uniforms.printOverWater.value = Number.isFinite(depth) && depth <= 0 && !uniforms.printSubmerged.value;
       uniforms.printDive.value = uniforms.printSubmerged.value && Number.isFinite(depth) ? Math.max(0, depth) : 0;
       uniforms.printWave.value = uniforms.printSubmerged.value
         ? 1
@@ -2555,14 +2630,17 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
         // Per pixel of the last pass. The woodblock reads the frame 13 times and its depth 10.
         // The cartoon reads the frame 13 times, the structure 26 and the scene's depth once, and
         // with fills from the surfaces' own colour, that colour 13 times more.
-        // Cosmic cel and Silkscreen use one reef tap, Field notes and Graphite five. Each pencil stroke in the narrow
-        // transition band can read four more neighbours than on the open sea.
+        // Brushwork takes five colour samples and depth. The thermal meter
+        // tests six ocean rays from above or marks five depth taps below.
         textureReads: drawingReef()
-          ? look === "cosmic" || look === "silkscreen"
-            ? 1
-            : 5
+          ? ({ paint: 6, cosmic: 1, silkscreen: 1 }[look] ?? 5)
           : structured
-            ? ({ thermal: 23, pencil: uniforms.printWave.value > 0 ? 12 : 8, "field-guide": 7, silkscreen: 8 }[look] ?? (own ? 53 : 40))
+            ? ({
+                thermal: uniforms.printSubmerged.value ? 28 : uniforms.printOverWater.value ? 29 : 23,
+                pencil: uniforms.printWave.value > 0 ? 12 : 8,
+                "field-guide": 7,
+                silkscreen: 8,
+              }[look] ?? (own ? 53 + (uniforms.printBrush.value && uniforms.printWave.value > 0 ? 5 : 0) : 40))
             : 23,
         // The structure's two targets and its map from above; then the meter's.
         renderTargets: own ? 3 : structured ? 2 : 0,
