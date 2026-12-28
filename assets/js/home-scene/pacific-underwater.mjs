@@ -382,7 +382,9 @@ function kelpGeometry(anchors, compact) {
         const t = s / steps;
         const w = width * (0.05 + 0.95 * Math.sin(Math.PI * t) ** 0.7) * (1 + 0.18 * Math.sin(13 * t + i));
         const offset = curl * Math.sin(t * 4.3) * t;
-        const lift = rise * t + 0.08 * Math.sin(t * 6.1 + i) * t;
+        // Turn the midrib below the swell. Leave room for both the wave
+        // along the blade and the full roll of its edges.
+        const lift = Math.min(rise * t, depth - h - 0.29 - w - 0.08 * t) + 0.08 * Math.sin(t * 6.1 + i) * t;
         const roll = Math.sin(t * 7 + i);
         const ring = count;
         const value = 0.76 + 0.24 * Math.sin(phase + i * 1.16 + t * 7.4) ** 2;
@@ -392,7 +394,7 @@ function kelpGeometry(anchors, compact) {
             .lerp(olive, 0.19 + q * 0.33 + (edge === 0 ? 0.31 : 0.02))
             .multiplyScalar(value);
           const cross = offset + w * edge * (1 - 0.55 * roll * roll);
-          const top = Math.min(depth - 0.29, h + lift + roll * w * edge - 0.04 * q * t * t);
+          const top = h + lift + roll * w * edge - 0.04 * q * t * t;
           add(px + dx * t * length - dz * cross, y + top, pz + dz * t * length + dx * cross, tint, h + 0.25 * t, phase);
         }
         if (s) {

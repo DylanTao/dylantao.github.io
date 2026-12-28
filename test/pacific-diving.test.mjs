@@ -389,7 +389,13 @@ test("kelp grows from sloping rock with fixed roots and attached blades within t
       }
       const xyz = (i) => new THREE.Vector3().fromBufferAttribute(p, i);
       assert.ok(xyz(base + 24).distanceTo(xyz(base + 51)) > 0.1, "canopy tips diverge");
-      for (let b = base + 55; b < base + stride; b += compact ? 18 : 30) {
+      const blade = compact ? 18 : 30;
+      for (let b = base + 55; b < base + stride; b += blade) {
+        for (let j = b; j < b + blade; j += 3) {
+          const lowEdge = Math.min(p.getY(j - 1), p.getY(j + 1));
+          assert.ok(lowEdge < SEA_LEVEL - 0.29001, "a whole blade section must never flatten against the surface limit");
+          assert.ok(Math.abs((p.getY(j - 1) + p.getY(j + 1)) / 2 - p.getY(j)) < 1e-6, "the edges roll around the midrib");
+        }
         let attached = false;
         for (let s = base; s < base + 54; s += 3) {
           if (m.getX(s) !== m.getX(b) || m.getY(s) !== m.getY(b)) continue;

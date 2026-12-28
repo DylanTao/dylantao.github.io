@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                  | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Measured the roofline after the stair hall. | December 28 | December 28    |
+| Who   | Machine    | Working on                             | Since       | Last confirmed |
+| ----- | ---------- | -------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Kept the curl at the tops of the kelp. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1219,6 +1219,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Size.** 0.5 to 1.0 for the sounds; 1.5 to 3 for the music. **Detail:** brief 6; takeover L3, L5.
 
 ### 9. La Jolla's sea under the surface
+
+**December 28, PC.** [A curl at the waterline](../artwork/concepts/coastal-home/2026-12-28-canopy/README.md) compares three ways to turn the tips below the surface. Bending the middle of each blade keeps the twist visible from the side. The full and compact test beds both lose the flat patches without adding a draw. The phone swim remains open.
 
 **December 28, PC.** [What holds the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-floor/README.md) follows the same plants from shallow water to a deeper shelf. The new bed and its stones still take one draw. A grain now settles on its own slope. Coming up with reduced motion leaves the sky clear. The crossing and both schools return after a dropped download.
 

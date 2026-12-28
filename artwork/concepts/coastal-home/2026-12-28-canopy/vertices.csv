@@ -1,0 +1,7 @@
+geometry,tier,kelp,vertices,changed_y,vertices_on_limit,full_sections_on_limit,triangles_on_limit,affected_blades
+as built,compact,80,23040,0,552,141,442,56
+scaled,compact,80,23040,1836,0,0,0,0
+as built,full,120,82080,0,1332,350,1161,113
+scaled,full,120,82080,5336,0,0,0,0
+turned,compact,80,23040,981,0,0,0,0
+turned,full,120,82080,2583,0,0,0,0
