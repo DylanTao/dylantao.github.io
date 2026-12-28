@@ -162,7 +162,7 @@ void main() {
   gl_FragColor = vec4(weight > 1e-7 ? lit / weight : 1.0, exp(-tauFog), fogSun, dustSun);
 }`;
 
-const compositeFragment = `
+const compositeFragment = (crown) => `
 precision highp float;
 #define ATMO_FAR_FIELD
 uniform sampler2D tDiffuse, tVolume;
@@ -198,6 +198,11 @@ vec4 hazeVolumeAt(vec2 uv, float viewDepth) {
 float hazePhase(float c, float g) {
   return (1.0 - g * g) / (4.0 * ATMO_PI * pow(max(1e-4, 1.0 + g * g - 2.0 * g * c), 1.5));
 }
+vec3 hazeAir(vec3 c, vec4 volume, float cosine) {
+  return c * volume.y + (1.0 - volume.y) * 0.92 * atmoAmbient * 1.15
+    + volume.z * hazeKeyLight * (0.55 * hazePhase(cosine, 0.72) + 0.45 * 0.24);
+}
+${crown?.resolve ?? ""}
 void main() {
   vec4 color = texture2D(tDiffuse, vUv);
   float depth = texture2D(tDepth, vUv).r;
@@ -213,8 +218,7 @@ void main() {
   vec3 c = sky ? color.rgb : sectionCut(color.rgb, vUv, hazeKeyLight * max(hazeLight.y, 0.0) * 0.3183 + atmoAmbient, eye + d * dist);
   // The marine fog: its own transmittance, sky-lit and sunlit (a forward lobe plus the isotropic
   // glow of the light it has scattered many times, which makes a thick bank white).
-  c = c * volume.y + (1.0 - volume.y) * 0.92 * atmoAmbient * 1.15
-    + volume.z * hazeKeyLight * (0.55 * hazePhase(cosine, 0.72) + 0.45 * 0.24);
+  c = hazeAir(c, volume, cosine);
   if (!sky) {
     c = atmoApplyHaze(c, d, heightM, dist, volume.x);
     vec2 dissolve = hazeDissolve;
@@ -231,6 +235,7 @@ void main() {
   }
   // Sunbeams in the house's dust, lit by the key light through the windows.
   c += volume.w * hazeKeyLight * hazePhase(cosine, 0.55);
+  ${crown ? "c = resolveCrown(c, depth, heightM, volume);" : ""}
   gl_FragColor = vec4(c, color.a);
 }`;
 
@@ -309,7 +314,7 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
       name: "Coastal haze",
       uniforms: compositeUniforms,
       vertexShader,
-      fragmentShader: compositeFragment,
+      fragmentShader: compositeFragment(),
       depthTest: false,
       depthWrite: false,
     });
@@ -317,6 +322,8 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
     quad = new FullScreenQuad(material);
   const pass = new Pass();
   pass.needsSwap = true;
+  let crown = null,
+    crownMaterial = null;
   let camera = null,
     fog = null,
     draws = 0,
@@ -340,6 +347,7 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
     compositeUniforms.hazeVolumeSize.value.set(w, h);
   }
   pass.render = (renderer, writeBuffer, readBuffer) => {
+    const useCrown = crown?.draw(renderer, readBuffer, camera);
     shared.tDepth.value = readBuffer.depthTexture;
     compositeUniforms.tDiffuse.value = readBuffer.texture;
     if (camera) {
@@ -379,12 +387,30 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
       compositeUniforms.sectionNight.value.set(...section.dials.night);
     } else compositeUniforms.sectionTone.value.w = 0;
     renderer.setRenderTarget(pass.renderToScreen ? null : writeBuffer);
-    quad.render(renderer);
+    if (useCrown) quad.material = crownMaterial;
+    try {
+      quad.render(renderer);
+    } finally {
+      quad.material = material;
+    }
     draws++;
   };
   return {
     pass,
     material,
+    installCrown(pass) {
+      // Keep the original shader and sampler count everywhere else. Both
+      // variants read the same live lighting, section and weather uniforms.
+      crownMaterial = new THREE.ShaderMaterial({
+        name: "Coastal haze with palm coverage",
+        uniforms: { ...compositeUniforms, ...pass.settings },
+        vertexShader,
+        fragmentShader: compositeFragment(pass),
+        depthTest: false,
+        depthWrite: false,
+      });
+      crown = pass;
+    },
     // Full-screen programs the first composed frame draws (program-warmup.mjs).
     programWarmup: [{ material }, { material: volumeMaterial }],
     // Before the beauty pass: three's fog steps aside (its distances become the dissolve's), and the
@@ -412,6 +438,7 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
       reason = marching ? "marching" : "analytic";
     },
     restore() {
+      crown?.restore();
       if (fog && scene.fog?.isFog) [scene.fog.near, scene.fog.far] = fog;
       fog = null;
     },
@@ -432,6 +459,7 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
     evidence: () => ({
       method:
         "exponential height haze from scene depth, horizon-lit; the modelled land and sea dissolve into the dome's far field before the far plane and the sea plane's edge",
+      crown: crown?.evidence() ?? null,
       dissolve: compositeUniforms.hazeDissolve.value.toArray(),
       density: atmosphere.uniforms.atmoHaze.value.x,
       scaleHeight: atmosphere.uniforms.atmoHaze.value.y,
@@ -450,6 +478,8 @@ export function createHaze(atmosphere, scene, light, { volume: volumeEnabled = t
       reason,
     }),
     dispose() {
+      crown?.release();
+      crownMaterial?.dispose();
       quad.dispose();
       volumeQuad.dispose();
       material.dispose();

@@ -118,7 +118,7 @@ import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";
-import { createHaze } from "./haze.mjs?v=glass-air-20261226";
+import { createHaze, HOUSE_INTERIOR } from "./haze.mjs?v=fronds-20261228";
 import { createInfinityPool } from "./infinity-pool.mjs";
 import { createArrivalRill } from "./arrival-rill.mjs?v=garden-20261119";
 import { createInteriorReflections } from "./interior-reflections.mjs";
@@ -1690,6 +1690,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
       const root = prepareModel(gltf.scene, { outdoor: true });
       root.name = "clifftop-flora";
+      palm = root.getObjectByName("core_flora_palm_fronds");
       // Foliage moves in the breeze, so it stays out of the static light field.
       root.traverse((o) => (o.userData.dynamic = true));
       root.visible = false;
@@ -4259,7 +4260,47 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const pinnedSamples = ["0", "2", "4"].includes(detailFlags.get("msaa")) ? Number(detailFlags.get("msaa")) : null;
   const embedDetailOnly = detailFlags.get("fullscreen-detail") === "embed";
   let detail = null;
+  let palm = null,
+    crown = null,
+    crownLoad = null;
+  const crownBudget = 1536 * 1536 * 12;
+  // The ordinary multisampled pipeline keeps its own shader, memory and requests.
+  // Only the full-size, single-sampled coast needs extra coverage on the fronds.
+  function prepareCrown(view, outside) {
+    if (
+      !palm ||
+      !outside ||
+      !finish?.haze ||
+      !fullscreen.mode ||
+      detail?.samples !== 0 ||
+      pinnedSamples !== null ||
+      quality?.tier === "low" ||
+      atmosphere?.state?.weather?.rain > 0
+    ) {
+      crown?.release();
+      return;
+    }
+    const { width, height } = renderer.domElement;
+    if (width * height <= 6000000) {
+      crown?.release();
+    } else if (crown) {
+      crown.begin(view, width, height, atmosphere?.state);
+    } else if (!crownLoad && highTierFits() && qualityMemory() + crownBudget <= QUALITY_TIERS.high.memoryBudget) {
+      crownLoad = import("./palm-crown.mjs")
+        .then(({ createPalmCrown }) => {
+          if (disposed) return;
+          const pass = createPalmCrown(scene, palm, HOUSE_INTERIOR);
+          finish.haze.installCrown(pass);
+          crown = pass;
+          if (visible && fullscreen.mode) requestFrame();
+        })
+        .catch(() => {
+          /* The ordinary full-resolution mesh stays visible. */
+        });
+    }
+  }
   function fullscreenChanged(mode) {
+    if (!mode) crown?.release();
     ui.querySelector("[data-world-places]").open = false;
     if (!mode) gymDashboard?.close();
     // A full-screen scene is visible even while an IntersectionObserver still
@@ -4641,7 +4682,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       width = screen.width * density * cap,
       height = screen.height * density * cap;
     const next = detailFor({ width, height, fullscreen: true, maxTextureSize, maxSamples, tier: high });
-    return targetMemory({ width, height, ...next, mirrorSize: high.mirrorSize }) <= high.memoryBudget;
+    const reserve = next.samples === 0 ? crownBudget : 0;
+    return targetMemory({ width, height, ...next, mirrorSize: high.mirrorSize }) + reserve <= high.memoryBudget;
   }
   // A tier change reallocates the drawing buffer and what follows it, once and while the view rests.
   // The first frame drawn after it, and the interval to the next, are kept as what the change cost.
@@ -4657,14 +4699,17 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const { width, height } = renderer.domElement,
       pixels = width * height;
     const hazeDivisor = Math.max(2, (pixels > 1.4e6 ? 4 : pixels > 5e5 ? 3 : 2) + qualitySettings().hazeDivisor);
-    return targetMemory({
-      width,
-      height,
-      ...detail,
-      shadowMapSize: sun.shadow.mapSize.x,
-      mirrorSize: interiorReflections?.evidence().size ?? 256,
-      hazeDivisor,
-    });
+    return (
+      (crown?.bytes ?? 0) +
+      targetMemory({
+        width,
+        height,
+        ...detail,
+        shadowMapSize: sun.shadow.mapSize.x,
+        mirrorSize: interiorReflections?.evidence().size ?? 256,
+        hazeDivisor,
+      })
+    );
   }
   // The numbers ?perf=1 shows and copies (perf-overlay.mjs).
   function perfSummary() {
@@ -5673,13 +5718,17 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         quality?.reduceSubmissions
       );
       walkPresence?.withoutHead(() => {
-        if (style === "realistic" && finish)
+        if (style === "realistic" && finish) {
+          prepareCrown(camera, currentRoom === "outside" && !animalFocus && !submerged && printLook.look === "realistic");
           finish.render(
             camera,
             (currentRoom === "outside" && !animalFocus) || Boolean(submerged),
             JSON.stringify([currentRoom, avatarId, routine?.minute, paused, reduced, consecutive, Boolean(submerged)])
           );
-        else renderer.render(scene, camera);
+        } else {
+          crown?.release();
+          renderer.render(scene, camera);
+        }
       });
     } finally {
       entranceCull?.end();
@@ -7204,6 +7253,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     },
     async setVisible(value) {
       visible = value;
+      if (!value) crown?.release();
       if (!value) cancelPendingRoom();
       if (!value) gymDashboard?.close();
       if (!value) companion.paused = false;

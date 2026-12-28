@@ -99,6 +99,10 @@ This site still ships three r164, custom GLSL materials and EffectComposer passe
 
 **December 28, PC.** [The last pass over the Pacific](../artwork/concepts/coastal-home/2026-12-28-pacific-display/README.md) ports the exterior display curve to WGSL in a local experiment. Across two views at 2560 × 1440 and 3840 × 2160, the WebGL replay reproduced every channel of the current site. The WebGPU result differed by one step at 38 to 131 pixels per frame. The first draw including device acquisition took 48.9–63.8 ms in WebGL and 157.2–314.7 ms in WebGPU. Repeated draws of the final pass took under 0.12 ms each by the median of each run. This leaves the cost of the materials, light field, reflections, remaining passes and full working set unanswered. The site keeps WebGL2.
 
+## Sampling the palm at 4K
+
+**December 28, PC.** In [A palm against the evening sky](../artwork/concepts/coastal-home/2026-12-28-palm-fronds/README.md), the 4K scene uses a 1536 × 1536 half-float colour and depth target for the distant crown alone. A 512 × 512 area of the air pass resolves it. The full-screen single-sample path reserves 27 MiB when checking high-tier headroom and counts it in the live estimate while allocated. Returning to 1280 × 800 or leaving full screen released the target in Chromium. The coast uses its original shader during the translucent reveal, in rain and through the house. The frozen reference and movement comparisons measure edge quality. The trial left whole-scene timing within the observed spread on the RTX 3080 Ti.
+
 ## October 18 hypotheses (history; current results below)
 
 1. Share identical materials between meshes, so grouped draws skip three's material refresh. The October 26 PC attempt failed still parity and was withdrawn; inspect per-draw receiver state before trying again (details below).

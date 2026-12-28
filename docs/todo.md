@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                      | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Compared the final colour pass. | December 28 | December 28    |
+| Who   | Machine    | Working on                         | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Smoothed the palm against the sky. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -625,6 +625,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 - **Where a better model should look.** Paper cockling; liquid creeping under a slip; the mug dragged through the pool; the stain staying on the flat page for the rest of a visit; a version of the liquid for each look.
 
 ### M3. The architecture and the gardens
+
+- **December 28, the sea view.** [A palm against the evening sky](../artwork/concepts/coastal-home/2026-12-28-palm-fronds/README.md). In the large full-screen view the thin ends of the leaves broke up. Giving the crown nine samples per pixel brought the mean difference from the reference down from 5.73 to 1.81 colour steps. The trial covers this tree on the RTX desktop. The wider garden and sea front remain in progress.
 
 - **December 28, PC.** [The post-hall survey](../artwork/concepts/coastal-home/2026-12-28-front-measures/README.md) closes the measurement check in Q2. The living room edge holds. Five rays through the stratum proposal caught the old curved header above the gym. The study now clears all five. The built house keeps the header. The window seats, lanterns and detailed stone are still design work.
 
