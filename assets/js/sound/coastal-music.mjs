@@ -73,6 +73,7 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
   let tail = null;
   let motifVoice = null;
   let cueGeneration = 0;
+  let filmGeneration = 0;
   let lastMotif = -Infinity;
 
   function getAsset(file) {
@@ -222,10 +223,30 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       });
   }
 
+  function quietReplies() {
+    cueGeneration++;
+    const voice = motifVoice;
+    motifVoice = null;
+    if (!voice) return;
+    if (context.state !== "running") return kill(voice);
+    // Silkscreen can be partway through an attack. Fade from the current level.
+    const at = context.currentTime;
+    const gain = voice.node.gain;
+    if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(at);
+    else {
+      const level = gain.value;
+      gain.cancelScheduledValues(at);
+      gain.setValueAtTime(level, at);
+    }
+    gain.linearRampToValueAtTime(0, at + 0.018);
+    voice.source.stop(at + 0.02);
+  }
+
   function pause({ hard = false, keepFile = null } = {}) {
     playing = false;
     film = null;
     record = null;
+    filmGeneration++;
     cueGeneration++;
     if (selection) selection.request = null;
     cancelDownloads((file) => !hard && (!isTheme(file) || file === keepFile));
@@ -344,6 +365,7 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     playFilm,
     playRecord,
     pause,
+    quietReplies,
     clear(options) {
       pause(options);
       selection = null;
@@ -354,9 +376,9 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       return getAsset(MANIFEST).then((metadata) => (metadata && ticket === cueGeneration ? getAsset(RESPONSES) : null));
     },
     async prepareFilmOpening() {
-      const ticket = cueGeneration;
+      const ticket = filmGeneration;
       const index = await getAsset(MANIFEST);
-      if (!index?.film || ticket !== cueGeneration || context.state !== "running") return;
+      if (!index?.film || ticket !== filmGeneration || context.state !== "running") return;
       const [opening] = Object.keys(index.film.cuts);
       if (index.film.cuts[opening]?.scored) await getAsset("film/" + opening + ".mp3");
     },

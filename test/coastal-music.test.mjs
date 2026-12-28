@@ -275,6 +275,45 @@ test("turning off replies while one loads keeps the theme and discards the note"
   assert.equal(started.at(-1).file, "responses.mp3");
 });
 
+test("muting a playing reply fades just that voice, once, without restarting the piece", async () => {
+  for (const look of ["realistic", "silkscreen"]) {
+    const { music, started, ended, api } = fixture();
+    music.select(look);
+    await next();
+    await music.motif(look, "arrival");
+    assert.equal(started.length, 2);
+    api.currentTime += 0.1;
+    music.quietReplies();
+    music.quietReplies();
+    assert.deepEqual(ended, [{ file: started[1].file, args: [api.currentTime + 0.02] }]);
+    started[1].voice.onended();
+    assert.equal(music.evidence().theme, look);
+    assert.equal(started.length, 2);
+  }
+});
+
+test("a mute and immediate unmute discards the pending reply without cancelling film preparation", async () => {
+  let release;
+  const { music, started, requested } = fixture({
+    delay: (file) => (file === "responses.mp3" ? new Promise((resolve) => (release = resolve)) : null),
+  });
+  music.select("realistic");
+  await next();
+  const pending = music.motif("realistic", "arrival");
+  await next();
+  const opening = music.prepareFilmOpening();
+  music.quietReplies();
+  release();
+  await Promise.all([pending, opening]);
+  assert.ok(requested.some(({ file }) => file.startsWith("film/")));
+  assert.deepEqual(
+    started.map(({ file }) => file),
+    ["realistic.mp3"]
+  );
+  await music.motif("realistic", "select");
+  assert.equal(started[1].file, "responses.mp3");
+});
+
 test("all motif choices use the authored offset and duration with a shared throttle", async () => {
   const { music, started, time } = fixture();
   await music.prepareMotifs();

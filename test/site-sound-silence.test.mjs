@@ -106,6 +106,48 @@ test("room replies respect quiet controls and motion settings while music keeps 
   });
 });
 
+test("the effects switch and motion pause silence an active reply while its score continues", { skip }, async () => {
+  await withPage(async (page) => {
+    await page.evaluate(async () => {
+      document.body.innerHTML = `<section data-home-artifact-stage data-desk-mode="3d">
+        <div data-home-desk-scene data-scene-state="ready"><button data-world-room>Room</button></div>
+      </section>`;
+      window.fx = true;
+      window.stops = [];
+      const stop = AudioBufferSourceNode.prototype.stop;
+      AudioBufferSourceNode.prototype.stop = function (when) {
+        window.stops.push({ duration: this.buffer.duration, delay: when - this.context.currentTime });
+        return stop.call(this, when);
+      };
+      const { createSiteSound } = await import("/assets/js/sound/site.mjs");
+      window.site = createSiteSound({ musicEnabled: () => true, effectsEnabled: () => window.fx });
+      await window.site.start();
+    });
+    await page.waitForFunction(() => window.site.evidence().coastal.theme === "realistic");
+    for (const gate of ["effects", "motion"]) {
+      await page.click("[data-world-room]");
+      await page.waitForFunction((count) => window.site.evidence().coastal.cues.select === count, gate === "effects" ? 1 : 2);
+      const reply = await page.evaluate((gate) => {
+        if (gate === "effects") {
+          window.fx = false;
+          window.site.refresh();
+          window.fx = true;
+          window.site.refresh();
+        } else {
+          window.siteMotion = { paused: true };
+          window.dispatchEvent(new Event("siteMotionChange"));
+        }
+        return { theme: window.site.evidence().coastal.theme, stops: window.stops.splice(0) };
+      }, gate);
+      assert.equal(reply.theme, "realistic");
+      assert.equal(reply.stops.length, 1);
+      assert.ok(reply.stops[0].duration < 20);
+      assert.ok(reply.stops[0].delay > 0 && reply.stops[0].delay <= 0.021);
+      if (gate === "effects") await page.waitForTimeout(1500);
+    }
+  });
+});
+
 test("opening, closing and navigating never start a generic button sound", { skip }, async () => {
   await withPage(async (page) => {
     await page.evaluate(() => import("/assets/js/site-sound.mjs"));

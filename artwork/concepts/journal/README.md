@@ -248,6 +248,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Words on moving glass](../looks/2026-12-28-glass-review/README.md)                                   | The small labels keep their contrast as the portrait and the coast move behind the panel.                        |
 | Dec 28       | [When the library stops downloading](../coastal-home/2026-12-28-changing-networks/README.md)          | One more request recovers an interrupted model. Seven views separate the first drawing from the playable room.   |
 | Dec 28       | [Two waits on the first drawing](../coastal-home/2026-12-28-first-draw/README.md)                     | Prepare both versions of the same shader ahead of the first frame. Let the bar finish with the room.             |
+| Dec 28       | [The reply after switching sound off](../looks/2026-12-28-quiet-replies/README.md)                    | Two recordings with the music continuing and the gesture fading.                                                 |
 
 ## What to keep from a job, where it goes, how it is named
 

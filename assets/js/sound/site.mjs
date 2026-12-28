@@ -188,8 +188,9 @@ export function createSiteSound({
     const cuesAllowed = () => musicAudible() && effectsAudible() && !reduced?.matches && !view.siteMotion?.paused;
     const available = () => musicAudible() && visible && visible3D();
     syncCoast = (seek, explicit = false) => {
-      if (!musicAudible()) coastal.pause({ hard: recordSelected() });
-      else if (!visible3D() || !visible) coastal.select(pageLook(), { explicit });
+      if (!musicAudible()) return coastal.pause({ hard: recordSelected() });
+      if (!cuesAllowed()) coastal.quietReplies();
+      if (!visible3D() || !visible) coastal.select(pageLook(), { explicit });
       else if (scene.dataset.sceneState !== "ready") coastal.pause();
       else if (onRail()) coastal.playFilm(filmClock, seek === true);
       else if (recordClock()) coastal.playRecord(recordClock, liftNeedle);
