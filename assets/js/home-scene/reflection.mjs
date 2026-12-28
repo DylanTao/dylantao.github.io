@@ -70,9 +70,12 @@ export function createSeaReflection(renderer, scene, ocean, material) {
     compile(shader);
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = "uniform mat4 coastalProjection; varying vec4 reflectionPoint;\n" + shader.vertexShader;
+    // The mirror eye is reflected about sea level. Reflect the wave point too
+    // so the fallback follows the same screen ray even beside a crest. Local
+    // y is height above the sea plane. Keep the real point for the bent ray.
     shader.vertexShader = shader.vertexShader.replace(
       "#include <project_vertex>",
-      "#include <project_vertex>\nreflectionPoint = coastalProjection * modelMatrix * vec4(transformed,1.0);"
+      "#include <project_vertex>\nreflectionPoint = coastalProjection * modelMatrix * vec4(transformed.x,-transformed.y,transformed.z,1.0);"
     );
     shader.fragmentShader =
       `uniform sampler2D coastalReflection, coastalReflectionDepth;

@@ -252,6 +252,9 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [While the house downloads](../coastal-home/2026-12-28-first-programs/README.md)                      | Submitting four programs earlier gave uneven results in three cold pairs. Kept the existing order.               |
 | Dec 28       | [The same button on both sides of a wave](../coastal-home/2026-12-28-pad-dive/README.md)              | A controller press dives, the next one surfaces, and holding the button keeps the heading.                       |
 | Dec 28       | [A stroke at the surface](../coastal-home/2026-12-28-surface-stroke/README.md)                        | The swimmer leans forward and reaches over the wave. Five pairs of wrists follow the same motion.                |
+| Dec 28       | [Water at the sides of the frame](../coastal-home/2026-12-28-surface-lines/README.md)                 | Reflect the wave height along with the eye so the swimmer keeps the sky at the edges.                            |
+| Dec 28       | [A lift belongs to one visit](../looks/2026-12-28-desk-reopen/README.md)                              | Close and reopen the desk while the mug is loading. It waits for a fresh lift.                                   |
+| Dec 28       | [The first keyboard stop](../looks/2026-12-28-first-focus/README.md)                                  | Duh waits for a seat before the visitor can Tab to the pet button.                                               |
 
 ## What to keep from a job, where it goes, how it is named
 

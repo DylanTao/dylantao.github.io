@@ -223,6 +223,42 @@ test("the visible water keeps a reflection margin even at the four beauty-viewpo
   }
 });
 
+test("a swimmer sees the same mirror margin over troughs and crests", () => {
+  const { camera, material, reflection } = fixture();
+  const shader = { uniforms: {}, vertexShader: "#include <project_vertex>", fragmentShader: "#include <lights_fragment_end>" };
+  material.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /modelMatrix \* vec4\(transformed.x,-transformed.y,transformed.z,1.0\)/);
+  assert.ok(shader.fragmentShader.includes("rainSurfaceWorld+ray*reach"), "wave-directed rays still start on the real surface");
+  camera.fov = 62;
+  camera.position.set(-6, SEA_LEVEL + 0.3, -33);
+  camera.lookAt(-6, SEA_LEVEL + 0.3 - Math.tan(0.86), -34);
+  try {
+    for (const aspect of [390 / 884, 1440 / 900]) {
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      reflection.update(camera, true);
+      const projection = shader.uniforms.coastalProjection.value;
+      for (const x of [-1, 1]) {
+        for (const y of [-1, 1]) {
+          const direction = new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+          const ray = new THREE.Ray(camera.position, direction);
+          for (const height of [-0.2, 0, 0.2]) {
+            const hit = ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -SEA_LEVEL - height), new THREE.Vector3());
+            const uv = new THREE.Vector4(hit.x, SEA_LEVEL - height, hit.z, 1).applyMatrix4(projection);
+            const u = uv.x / uv.w,
+              v = uv.y / uv.w;
+            assert.ok(Math.min(u, 1 - u, v, 1 - v) > 0.07);
+            // The mirror reverses horizontal handedness and covers 1.18 times the view.
+            assert.ok(Math.abs(u - (0.5 - x / 2 / 1.18)) < 1e-6 && Math.abs(v - (0.5 + y / 2 / 1.18)) < 1e-6);
+          }
+        }
+      }
+    }
+  } finally {
+    reflection.dispose();
+  }
+});
+
 test("the distant slope average needs open sky in both the planar and wave-directed samples", () => {
   const f = fixture();
   try {

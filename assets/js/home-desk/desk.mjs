@@ -460,7 +460,7 @@ function start() {
 
   // Picking up: a short press or a key shows the base and puts the mug back; holding or dragging keeps it in the hand.
   button.addEventListener("pointerdown", (event) => {
-    if (event.button) return;
+    if (event.button || press || !open || !playerOpen()) return;
     event.preventDefault();
     button.setPointerCapture?.(event.pointerId);
     press = { id: event.pointerId, x: event.clientX, y: event.clientY, grabbed: false, timer: 0 };
@@ -490,22 +490,27 @@ function start() {
     clearTimeout(press.timer);
     const grabbed = press.grabbed;
     press = null;
-    void ensureMug().then((ready) => {
-      if (!ready) return;
-      if (grabbed) ready.release();
-      else if (event.type === "pointerup") toggle(ready);
-    });
+    if (grabbed) mug.release();
+    else if (event.type === "pointerup") toggle();
   };
   button.addEventListener("pointerup", lift);
   button.addEventListener("pointercancel", lift);
-  function toggle(ready) {
-    if (lastEvidence?.peeking) ready.putDown();
-    else ready.peek();
+  button.addEventListener("lostpointercapture", lift);
+  function toggle() {
+    // A first tap on the drawing can outlive the visit that requested it.
+    // Keep the loaded mug for next time, but leave it on its ring.
+    const visit = open;
+    if (!visit) return;
+    void ensureMug().then((ready) => {
+      if (!ready || open !== visit || !playerOpen() || document.hidden) return;
+      if (lastEvidence?.peeking) ready.putDown();
+      else ready.peek();
+    });
   }
   // Keyboard and assistive activation arrive as a click with no pointer behind it.
   button.addEventListener("click", (event) => {
     if (event.detail !== 0) return;
-    void ensureMug().then((ready) => ready && toggle(ready));
+    toggle();
   });
   button.addEventListener("keydown", (event) => {
     // Escape with the mug in hand puts it down and leaves the desk open.

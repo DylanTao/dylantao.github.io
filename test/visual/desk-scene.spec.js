@@ -811,6 +811,48 @@ async function useRecipe(page, id) {
   expect(await page.evaluate(async (key) => (await window.homeDesk.ensureMug()).setDrink(key), id)).toBe(true);
 }
 
+test("home desk: a delayed first lift cannot pour into a later visit", async ({ page, isMobile }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "morning");
+  await page.addInitScript(() => sessionStorage.setItem("site-time", "450"));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let resume;
+  const pending = new Promise((resolve) => (resume = resolve));
+  const model = "**/home-desk/mug.mjs*";
+  await page.route(model, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const mug = page.locator("[data-home-desk-mug]");
+  const activate = () => (isMobile ? mug.tap() : mug.press("Enter"));
+  try {
+    await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+    await pressRecord(page);
+    await expect(mug).toBeVisible();
+    const requested = page.waitForRequest(model);
+    await activate();
+    await requested;
+    await page.keyboard.press("Escape");
+    await expect(mug).toBeHidden();
+    // The console can still be visible while closing. Open the record
+    // explicitly, using its semantic state rather than the fading panel.
+    const opener = page.locator("[data-home-record-open]");
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await opener.press("Enter");
+    await expect(opener).toHaveAttribute("aria-expanded", "true");
+    await expect(mug).toBeVisible();
+  } finally {
+    resume();
+  }
+  await page.waitForFunction(() => window.homeDesk.evidence().ready);
+  const desk = () => page.evaluate(() => window.homeDesk.evidence());
+  expect(await desk()).toMatchObject({ open: true, held: false, peeking: false, spilled: 0, volume: 0.9 });
+  await expect(mug).toHaveAttribute("aria-pressed", "false");
+  await activate();
+  await expect.poll(async () => (await desk()).spilled).toBeGreaterThan(0.8);
+  expect(errors).toEqual([]);
+});
+
 test("home desk: a click on the record plays it, tips the column into a desk and sets the mug down", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");

@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                        | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Matched the surface stroke to the wave and checked all five rigs. | December 28 | December 28    |
+| Who   | Machine    | Working on                                                            | Since       | Last confirmed |
+| ----- | ---------- | --------------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked the reflection, the first lift and Duh’s first keyboard stop. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -573,6 +573,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 
 ### M2. The spill
 
+- **December 28, PC.** [A lift belongs to one visit](../artwork/concepts/looks/2026-12-28-desk-reopen/README.md). The first tap or Enter can load the mug slowly. Closing the desk now cancels that lift. The full morning drink survived reopening and a lost drag, then poured on a new press.
+
 - **December 28, Duh at the mug.** [How close can Duh roll?](../artwork/concepts/looks/2026-12-28-ceramic-contact/README.md) Duh used to cut about four pixels into the belly. Across 18 throws with ice and pearls, the shell cleared both the wall and the handle. The slower computer and a real pour are still to come.
 
 - **December 27, the falling pieces.** [When the pearl clears the rim](../artwork/concepts/looks/2026-12-27-release/README.md) follows twelve pearls and five cubes on the way down. They could be 21 px ahead at 30 Hz. In the replay they now land on the same sampled frame at 30, 60 and 120 Hz. The liquid still needs a real pour and a slower device for comparison.
@@ -786,6 +788,8 @@ The director's order for the builders: the warm light pass with textures and nor
 | U7   | The crafts page: "I can barely see there's a secondary card underneath it, and there's no way I can tell there's a stack of card when I click it"; "the stack of card is not properly displayed to best leverage the empty space"                      | Done December 9 (`b4e87f611`; journal `8bed5bd41`): a closed deck shows its edges and its count, spreads its first cards into a free column and deals them out; an open card leaves no gap under its picture                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Its weak points: F35 to F38                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Found on December 8
+
+**December 28, F42.** [The first keyboard stop](../artwork/concepts/looks/2026-12-28-first-focus/README.md) stays out of reach until Duh appears. An early resize or scroll left no hidden focus target in the desktop and phone-width checks. The slow phone check remains.
 
 Found while merging and checking the day's work. F1, F4, F5, F7, F8, F9, F13, F14, F15, F16, F17, F18, F21 and F22 are fixed, and F19 is not a fault; F11 and F12 are fixed in part by Duh's round two; F23 needs no action unless it returns (it did, and is handled with F44).
 
@@ -1195,6 +1199,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **Size.** 0.5 to 1.0 for the sounds; 1.5 to 3 for the music. **Detail:** brief 6; takeover L3, L5.
 
 ### 9. La Jolla's sea under the surface
+
+**December 28, PC.** [Water at the sides of the frame](../artwork/concepts/coastal-home/2026-12-28-surface-lines/README.md) follows the reflection over a crest and into a trough. Both edges kept the sky in the matched view. The swimmer made the dive and return in daylight and after dark. The short ripples remain visible.
 
 **December 28, PC.** [A stroke at the surface](../artwork/concepts/coastal-home/2026-12-28-surface-stroke/README.md) moves the upright body out of the view down to the sand. Five rigs and two widths passed. The phone-width return shows horizontal streaks near the top when the eye looks forward over a wave. Check that surface and the physical phone next.
 

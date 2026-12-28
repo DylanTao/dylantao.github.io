@@ -43,6 +43,7 @@ function start() {
     canvas = el.querySelector("canvas"),
     shadow = el.querySelector(".duh-shadow"),
     status = el.querySelector(".duh-status");
+  hit.tabIndex = -1;
   const portrait = createDuhPortrait(canvas);
   el.dataset.fallback = String(!portrait);
   // Arms and legs, hanging and sitting on edges, toddling, and the page's look (December 2026).
@@ -187,7 +188,7 @@ function start() {
     // Which element each obstacle came from (for the evidence, and for the berth Duh keeps at rest).
     obstacleLabels = [],
     layoutDirty = true,
-    visible = true,
+    visible = false,
     readingLink = false;
   let gaze = [0, 0],
     cursor = null,
@@ -2195,6 +2196,12 @@ function start() {
       raf = 0;
       return;
     }
+    // A scroll or resize at startup defers the first placement. Keep the
+    // hidden companion out of the tab order until it has a seat.
+    if (!arrived && navigating()) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     if (!arrived && !still() && performance.now() - mountedAt < 320) {
       steady = entranceFrame !== null && now - entranceFrame <= 34 ? steady + 1 : 0;
       entranceFrame = now;
@@ -3008,10 +3015,10 @@ function start() {
       // Once the page moves under it, a hand-placed duh follows the ordinary reading rules again.
       placed = parked = false;
       navigationUntil = performance.now() + 180;
-      if (scrolled && !navigationPlacement) {
+      if (scrolled && arrived && !navigationPlacement) {
         // A resting companion stays fixed and dimmed until navigation ends. Keep
         // layoutDirty for that frame. Moving bodies still need live contacts.
-        const resting = arrived && s.state === "REST" && !outing && !slide && !act && !pieces.length && !displaced.length;
+        const resting = s.state === "REST" && !outing && !slide && !act && !pieces.length && !displaced.length;
         if (!resting) scan({ duringScroll: true });
         el.dataset.visible = String(visible);
         placeEl();

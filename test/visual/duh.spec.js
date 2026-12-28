@@ -2486,6 +2486,44 @@ test("duh never teleports: into a peek, called out of it and back, and out of it
   }
 });
 
+test("duh waits off the tab order when the viewport moves before placement", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page);
+  await page.addInitScript(() => {
+    const mounted = new MutationObserver(() => {
+      const el = document.querySelector(".duh-companion");
+      if (!el?.getDuhEvidence) return;
+      mounted.disconnect();
+      const hit = el.querySelector(".duh-hit");
+      const check = (window.firstSeat = { waiting: 0, early: false });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.scrollTo(0, 220);
+        window.dispatchEvent(new Event("scroll"));
+      } else window.dispatchEvent(new Event("resize"));
+      const sample = () => {
+        const state = el.getDuhEvidence();
+        if (state.arrived) return;
+        check.waiting++;
+        if (state.layoutScans || hit.tabIndex >= 0 || el.dataset.visible !== "false") check.early = true;
+        requestAnimationFrame(sample);
+      };
+      sample();
+    });
+    mounted.observe(document, { childList: true, subtree: true });
+  });
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(publicRouteUrl("/github-activity/"), { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector(".duh-companion")?.getDuhEvidence?.().arrived);
+    const check = await page.evaluate(() => window.firstSeat);
+    expect(check.waiting).toBeGreaterThan(0);
+    expect(check.early).toBe(false);
+    await expect(page.locator(".duh-hit")).toHaveJSProperty("tabIndex", 0);
+    await expect(page.locator(".duh-companion")).toHaveCSS("opacity", "1");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("duh never teleports: on a new page it makes a short entrance, or under reduced motion is simply there", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
   await page.addInitScript(stepWatcher);
