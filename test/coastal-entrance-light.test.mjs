@@ -2,11 +2,71 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
+import { createGlazing, glaze } from "../assets/js/home-scene/glazing.mjs";
+import { walkKind } from "../assets/js/home-scene/colliders.mjs";
 import { createLightInstallations, lineIrradiance } from "../assets/js/home-scene/light-installations.mjs";
 
 const config = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
 const source = config.installationLines.find((l) => l.id === "entry-b-apron-wash");
 const up = new THREE.Vector3(0, 1, 0);
+
+test("the four canopy leaves carry a filtered grain without moving the glass or changing the other windows", async () => {
+  const { scene } = await loadNativeModel("detail-entry-art.glb");
+  const pane = scene.getObjectByName("core_entry_leaf_laminated_glass__facade_low-iron_glass");
+  const base = createGlazing();
+  const g = pane.geometry;
+  const original = g.clone();
+  const bounds = new THREE.Box3().setFromObject(pane);
+  glaze(pane, base);
+  assert.equal(pane.geometry, g);
+  for (const name of ["position", "normal"]) assert.deepEqual(g.attributes[name].array, original.attributes[name].array);
+  assert.deepEqual(g.index.array, original.index.array);
+  assert.deepEqual(new THREE.Box3().setFromObject(pane), bounds);
+  const { leafSheet, position } = g.attributes;
+  assert.equal(leafSheet.count, position.count);
+  const centres = new Set();
+  for (let i = 0; i < leafSheet.count; i++) {
+    const u = leafSheet.getX(i),
+      v = leafSheet.getY(i);
+    assert.ok(Math.hypot(u, v) < 1.003);
+    const j = Math.round((31.8 - position.getZ(i) - v * 0.92) / 1.3);
+    assert.ok(Math.abs(position.getZ(i) - (31.8 - 1.3 * j - 0.92 * v)) < 0.0001);
+    if (Math.hypot(u, v) < 0.001) centres.add(j);
+  }
+  assert.deepEqual(centres, new Set([0, 1, 2, 3]));
+  const overhead = pane.material;
+  assert.notEqual(base.customProgramCacheKey(), overhead.customProgramCacheKey());
+  assert.equal(pane.castShadow, false);
+  assert.equal(pane.userData.noVolumeDepth, true);
+  assert.equal(walkKind(pane), "solid");
+  assert.equal(overhead.transmission, 0);
+  assert.equal(overhead.depthWrite, false);
+  const compile = (m) => {
+    const shader = { ...THREE.ShaderLib.physical, uniforms: {} };
+    m.onBeforeCompile(shader);
+    return shader;
+  };
+  const shader = compile(overhead);
+  assert.match(shader.vertexShader, /vLeafSheet=leafSheet/);
+  assert.match(shader.fragmentShader, /fwidth\(period\)/);
+  assert.doesNotMatch(compile(base).fragmentShader, /leafStrip/);
+  const other = new THREE.Mesh(original);
+  glaze(other, base);
+  assert.equal(other.material, base);
+  assert.equal(other.geometry.attributes.leafSheet, undefined);
+  other.name = pane.name;
+  other.geometry.attributes.position.setY(0, 0);
+  glaze(other, base);
+  assert.equal(other.material, base, "an unfamiliar canopy falls back to clear glass");
+  assert.equal(other.geometry.attributes.leafSheet, undefined);
+  let releases = 0;
+  overhead.addEventListener("dispose", () => releases++);
+  glaze(pane, base);
+  assert.equal(pane.material, overhead);
+  assert.equal(g.attributes.leafSheet, leafSheet);
+  base.dispose();
+  assert.equal(releases, 1);
+});
 
 test("the entrance diffuser follows the tilted bronze rim, clear of the rain glass", async (t) => {
   const lights = createLightInstallations(config);

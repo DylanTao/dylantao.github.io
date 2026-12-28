@@ -11,6 +11,10 @@ import * as THREE from "../three.module.min.js";
 export const GLASS_NAME = "facade low-iron glass";
 
 export function createGlazing() {
+  return glazingMaterial(false);
+}
+
+function glazingMaterial(entrance) {
   const material = new THREE.MeshPhysicalMaterial({
     name: GLASS_NAME,
     color: 0x000000,
@@ -30,23 +34,109 @@ export function createGlazing() {
     blendDstAlpha: THREE.OneFactor,
   });
   material.onBeforeCompile = (shader) => {
+    if (entrance) {
+      shader.vertexShader =
+        "attribute vec2 leafSheet; varying vec2 vLeafSheet;\n" +
+        shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLeafSheet=leafSheet;");
+      shader.fragmentShader = leafFunctions + "\n" + shader.fragmentShader;
+    }
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float glazingCos = clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0);
       float glazingFresnel = 0.01 + 0.99 * pow(1.0 - glazingCos, 5.0);
-      gl_FragColor = vec4(outgoingLight, clamp(glazingFresnel + 0.02, 0.0, 1.0));`
+      ${entrance ? leafFinish : "gl_FragColor = vec4(outgoingLight, clamp(glazingFresnel + 0.02, 0.0, 1.0));"}`
     );
     // Fog would add its colour at full strength over a premultiplied pane.
     shader.fragmentShader = shader.fragmentShader.replace("#include <fog_fragment>", "");
   };
-  material.customProgramCacheKey = () => "coastal-glazing-v2";
+  material.customProgramCacheKey = () => (entrance ? "coastal-entry-glazing-v1" : "coastal-glazing-v2");
   return material;
+}
+
+// The four entrance leaves share the same pitched ellipse. Recover a separate
+// grain direction on each pane from the model's two rings and centre. This is
+// the original glass, so the collision surface, rims and rain system stay put.
+const entranceName = "core_entry_leaf_laminated_glass__facade_low-iron_glass";
+const springHeights = [10.724, 10.503, 10.372, 9.661];
+function setLeafCoordinates(geometry) {
+  if (geometry.getAttribute("leafSheet")) return true;
+  const p = geometry.getAttribute("position");
+  if (!p || !p.count) return false;
+  const sheet = new Float32Array(p.count * 2);
+  let found = 0;
+  for (let i = 0; i < p.count; i++) {
+    const u = (p.getX(i) + 0.115) / 1.69;
+    let best = 0.003,
+      panel = -1;
+    // The leaves overlap along the run. Height disambiguates the rim of
+    // one leaf from the centre of the next. Allow 3 mm for compression.
+    for (let j = 0; j < springHeights.length; j++) {
+      const v = (31.8 - j * 1.3 - p.getZ(i)) / 0.92;
+      const r2 = u * u + v * v;
+      if (r2 > 1.006) continue;
+      const error = Math.abs(p.getY(i) - (springHeights[j] + 0.17 * u + 0.095 * (1 - r2)));
+      if (error < best) {
+        panel = j;
+        best = error;
+        sheet[2 * i] = u;
+        sheet[2 * i + 1] = v;
+      }
+    }
+    if (panel === -1) return false;
+    found |= 1 << panel;
+  }
+  if (found !== (1 << springHeights.length) - 1) return false;
+  geometry.setAttribute("leafSheet", new THREE.BufferAttribute(sheet, 2));
+  return true;
+}
+
+// Pixel coverage of a narrow strip. At a distance the fan becomes a single
+// tint instead of a row of dots. Only the overhead glass uses this program.
+const leafFunctions = `
+varying vec2 vLeafSheet;
+float leafStrip(float x, float width, float pixel) {
+  float h = .5 * pixel;
+  return max(0., min(x+h,width) - max(x-h,-width)) / pixel;
+}`;
+const leafFinish = `
+  vec2 sheet = vLeafSheet;
+  float period = 37. * sheet.x / (1. + .105 * sheet.y);
+  float pixel = max(fwidth(period), .00001);
+  float fine = leafStrip(fract(period+.5)-.5,.029,pixel);
+  fine = mix(fine,.058,smoothstep(.38,.94,pixel));
+  float bar = leafStrip((fract(period / 12. + .5)-.5)*12.,.126,pixel);
+  float seam = leafStrip(sheet.y,.011,max(fwidth(sheet.y),.00001));
+  float bronze = clamp(max(bar,seam)+fine*.63,0.,1.);
+  float day = 0.;
+  #if NUM_DIR_LIGHTS > 0
+    day = smoothstep(.08,1.8,directionalLights[0].color.g);
+  #endif
+  vec3 haze = mix(vec3(.036,.028,.026),vec3(.84,.74,.55),day)*(.83+.17*smoothstep(-.14,.15,sheet.y));
+  vec3 copper = mix(vec3(.025,.016,.006),vec3(.199,.092,.041),day);
+  float diffusePart = .16+.11*smoothstep(.38,1.,length(sheet));
+  float leafAlpha = mix(glazingFresnel,1.,diffusePart);
+  gl_FragColor = vec4(mix(outgoingLight+diffusePart*haze,copper,bronze),mix(leafAlpha,.97,bronze));`;
+
+// One sheet material per scene. The shared glazing owns it even when
+// streaming replaces the entry model before the visitor returns.
+const entrySheets = new WeakMap();
+function entryGlass(owner) {
+  if (entrySheets.has(owner)) return entrySheets.get(owner);
+  const sheet = glazingMaterial(true);
+  entrySheets.set(owner, sheet);
+  function release() {
+    owner.removeEventListener("dispose", release);
+    entrySheets.delete(owner);
+    sheet.dispose();
+  }
+  owner.addEventListener("dispose", release);
+  return sheet;
 }
 
 // The glass neither occludes the contact pass, the volume depth or the static light field, nor
 // casts a shadow; its frames do all of that.
 export function glaze(mesh, material) {
-  mesh.material = material;
+  mesh.material = mesh.name === entranceName && setLeafCoordinates(mesh.geometry) ? entryGlass(material) : material;
   mesh.castShadow = false;
   mesh.renderOrder = 2;
   Object.assign(mesh.userData, { fixedMaterial: true, noOcclusion: true, noContactOcclusion: true, noVolumeDepth: true, glazing: true });
