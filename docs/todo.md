@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                             | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Broke up the repeated reflections across the bay (U1). | December 27 | December 27    |
+| Who   | Machine    | Working on                         | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Linked Physion and Physion++ (Y8). | December 27 | December 27    |
 
 ## Decided without him (December 11)
 
@@ -893,6 +893,7 @@ A session each for any current model. Read-only, or one small change with its pr
   - **December 10, MacBook** (`node bin/count_one_off_values.cjs`, with tests; it reads the 52 files of `_sass/` and changes nothing). Written by hand into a property: 294 colours (196 different), 277 type sizes against 447 that go through `--type-*` (62% named), 223 corners against 157 through the shape scale (40% named; 98 of the 223 equal a step of the scale and could take its name with no visible change), 277 timings against 97 declarations through `--motion-*` or `--spring-*`, and 2,437 spacings in 207 different values, for which no scale exists. Worst files: `_home.scss` (70 colours, 59 type sizes), `_publications.scss` (46 type sizes, 40 corners) and `_components.scss` (45 colours, 32 corners). Run it again after a clean-up and the numbers should fall. The lowest fruit it shows is the 98 corners that already equal a step.
 - [ ] **Y8. What an assistant finds.** Ask three AI assistants the same five questions about his work (who he is, what DesignWeaver found, which paper to cite on a topic of his). For each answer record whether the site was found, whether the answer was right and what was cited. Keep the questions and the table under [SEO.md](SEO.md#measure-outcomes) and repeat monthly. The site already publishes `/ai/`, `llms.txt`, `llms-full.txt` and structured data. What is missing is a reading of whether they work. _Machine: any._
   - **December 24, partly. Three fresh sessions found the site for all five questions.** The [questions, sources and grades](SEO.md#five-discovery-questions-december-24-2026) share one search service. Compare across services and repeat monthly. Each found the Physion++ record last.
+  - **December 27, partly.** [Physion and Physion++](../artwork/concepts/journal/2026-12-27-contact-prediction/README.md) now link to each other in the notes and citation guides. The links explain what changed and which abstract to cite. Search results after publication still need an independent check.
 - [x] **Y9. The first-screen test for his three most read pages.** After the first screen, could a newcomer say what the work found and why it matters? Rewrite only those openings, in his voice (`$portfolio-writing-voice`), and show him each before and after. The pages come from the visitor report (item 2).
   - **December 12, Windows laptop.** [Three before and after pairs](../artwork/concepts/journal/2026-12-12-three-openings/README.md) compare the opening claim, an exercise and the decision to show the house portfolio first on the redesign. The study figure remains intact. This was an editorial check. No reader was tested.
 - [x] **Y10. Read the December 15 visitor report.**
@@ -947,6 +948,7 @@ Each deferred idea has a specific reason to revisit it. Keep the original refere
 - [ ] **Y25. NeDO live in the browser,** on WebGPU, with the baked or XPBD cloth for every other visitor. _Backlog. Wait for both a successful baked garment and a measured WebGPU view._
 - [ ] **Y26. A malleable, intelligent interface, and small local models.** First write down three things a visitor would do better with a small model in the page than with plain code. Then check what runs in an ordinary browser without a large download. The field moves fast, so check the browsers and libraries of that day and trust no list written today. _Backlog. Revisit when a browser has a model ready and a held-out query set can test the benefit._
   - **December 25, partly.** [Finding a paper, a measure or a remembered chair](../artwork/concepts/looks/2026-12-25-local-search/README.md). Neither test engine had a built-in language model available. Direct links in search helped with seven authored topic queries. No model was downloaded.
+  - **December 27, Windows.** [Three fresh browser profiles](../artwork/concepts/journal/2026-12-27-contact-prediction/README.md#on-device-search) still had no model ready to use. Keep search local and deterministic.
 - Parked by his own decision: quantized models as research (3D-E, K4).
 
 ### The cloth solver he sent (NeDO)

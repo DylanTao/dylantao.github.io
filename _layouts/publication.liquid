@@ -51,6 +51,14 @@ layout: page
     {% for item in paper.human.cues %}
       <p>{{ item | escape }}</p>
     {% endfor %}
+    {% if paper.human.comparison %}
+      {% assign comparison = paper.human.comparison %}
+      {% assign related = site.data.publication_catalog.by_key[comparison.key] %}
+      <p>
+        <a href="{{ related.links.citation_page_path | escape }}">{{ comparison.label | escape }}</a>
+        {{ comparison.text | escape }}
+      </p>
+    {% endif %}
   </section>
 
   <div class="publication-context-human-grid">

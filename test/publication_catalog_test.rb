@@ -16,13 +16,12 @@ class PublicationCatalogTest < Minitest::Test
   # bibliography without needing a full build, external plugins or network access.
   def with_catalog(baseurl)
     Dir.mktmpdir do |source|
-      %w[_bibliography _data _projects _includes _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
+      %w[_bibliography _data _projects _includes/publications _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
       files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid llms.txt]
+      files += %w[_layouts/publication.liquid _includes/publications/concept.liquid]
       files += (LOCAL + %w[hotspot physion]).map { |slug| "_projects/#{slug}.md" }
       files.each { |file| FileUtils.cp(File.join(ROOT, file), File.join(source, file)) }
-      %w[page publication].each do |layout|
-        File.write(File.join(source, "_layouts/#{layout}.html"), "---\n---\n<head>{% include metadata.liquid %}</head>")
-      end
+      File.write(File.join(source, "_layouts/page.html"), "---\n---\n<head>{% include metadata.liquid %}</head>{{ content }}")
       site = Jekyll::Site.new(Jekyll.configuration(
         "source" => source,
         "destination" => File.join(source, "_site"),
@@ -145,6 +144,22 @@ class PublicationCatalogTest < Minitest::Test
                            .select { |item| %w[ScholarlyArticle CreativeWork].include?(item["@type"]) }
           assert_equal ["ScholarlyArticle"], records.map { |item| item.fetch("@type") }
           assert_equal canonical, records.first["url"]
+          links = head.css(".publication-context-why a")
+          comparison = paper.dig("human", "comparison")
+          if comparison
+            assert_includes md, "[#{links.first.text}](https://dylantao.github.io#{links.first["href"]}) #{comparison.fetch("text")}"
+            assert_includes links.first.parent.text, comparison.fetch("text")
+          end
+          case slug
+          when "physion"
+            assert_equal ["#{baseurl}/publications/physion-plus-plus/"], links.map { |link| link["href"] }
+            assert_includes links.first.text, "Physion++ poster abstract (CogSci 2023)"
+          when "physion-plus-plus"
+            assert_equal ["#{baseurl}/publications/physion/"], links.map { |link| link["href"] }
+            assert_includes head.at_css(".publication-context-boundary").text, "separate NeurIPS paper"
+          else
+            assert_empty links
+          end
           next unless local
 
           assert_equal "page", article.data["layout"]

@@ -169,6 +169,10 @@ papers:
       fit: Can a model tell how springy an object is by watching it move?
       cues:
         - A bounce gives a clue about elasticity. The question is whether a person or a model can use that clue to predict what happens next.
+      comparison:
+        key: bear2021physion
+        label: Physion (2021)
+        text: asked whether two objects would touch. In Physion++, the answer can depend on how heavy an object is or how easily it slides.
       adds: Physion++ tests predictions that depend on mass, friction, elasticity or deformability. Most models’ predictions tracked human judgments poorly.
       limit: This note covers the CogSci abstract. The separate NeurIPS paper reports a different author list and more detailed results.
     why_cite:
@@ -218,6 +222,10 @@ papers:
       fit: Will these two objects touch?
       cues:
         - Watch the start of a simulated scene, then predict whether two objects will make contact. People and models get the same question.
+      comparison:
+        key: tung2023physion++
+        label: The Physion++ poster abstract (CogSci 2023)
+        text: asks how well people and models predict contact when they have to infer properties like mass from motion.
       adds: Physion compares predictions across eight kinds of scenes, from falling dominoes to draping cloth. People were more accurate than the vision models in the study.
       limit: The task asks a yes-or-no question about contact in a simulation. It leaves open how well a model can predict other events in the physical world.
     why_cite:

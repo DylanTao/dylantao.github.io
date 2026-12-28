@@ -218,6 +218,12 @@ module SiruiPublicationCatalog
         unless cues.is_a?(Array) && cues.length.between?(1, 2) && cues.all? { |item| present?(item) }
           raise CatalogError, "#{key}.human.cues must contain one or two non-empty strings"
         end
+        if (comparison = human["comparison"])
+          unless comparison.is_a?(Hash) && %w[key label text].all? { |field| present?(comparison[field]) } &&
+                 comparison["key"] != key && context_by_key.key?(comparison["key"])
+            raise CatalogError, "#{key}.human.comparison needs a different paper key, label and text"
+          end
+        end
 
         unless context["topics"].is_a?(Array) && !context["topics"].empty? && context["topics"].all? { |topic| present?(topic) }
           raise CatalogError, "#{key}.topics must be a non-empty list of non-empty strings"
@@ -558,7 +564,7 @@ module SiruiPublicationCatalog
           add_publication_page(site, paper)
         end
         slug = paper.fetch("slug")
-        add_raw_page(site, "/ai/papers/#{slug}.md", markdown_for(paper, catalog.fetch("canonical_profile")))
+        add_raw_page(site, "/ai/papers/#{slug}.md", markdown_for(paper, catalog))
         add_raw_page(site, "/ai/papers/#{slug}.bib", "#{paper.dig("citation", "bibtex")}\n")
         add_raw_page(site, "/ai/papers/#{slug}.ris", "#{paper.dig("citation", "ris")}\n")
       end
@@ -669,7 +675,8 @@ module SiruiPublicationCatalog
       site.pages << page
     end
 
-    def markdown_for(paper, profile)
+    def markdown_for(paper, catalog)
+      profile = catalog.fetch("canonical_profile")
       lines = [
         "# #{paper.fetch("title")}",
         "",
@@ -693,6 +700,10 @@ module SiruiPublicationCatalog
       lines << "- RIS: #{paper.dig("links", "ris")}"
       lines << "- Publications JSON: #{profile}ai/publications.json"
       lines.concat(["", "## In one sentence", "", paper.fetch("tldr")])
+      if (comparison = paper.dig("human", "comparison"))
+        related = catalog.fetch("by_key").fetch(comparison.fetch("key"))
+        lines.concat(["", "[#{comparison.fetch("label")}](#{related.dig("links", "citation_page")}) #{comparison.fetch("text")}"])
+      end
       if (example = paper.dig("why_cite", "example"))
         lines.concat(["", "## Example citation in context", "", example, "", paper.dig("why_cite", "locator")])
       end

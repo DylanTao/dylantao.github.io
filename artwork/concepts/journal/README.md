@@ -225,6 +225,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [When the pearl clears the rim](../looks/2026-12-27-release/README.md)                                | A pearl used to fall before it left the cup. Follow it down at three display rates.                              |
 | Dec 27       | [The bluff on Intel](../coastal-home/2026-12-27-intel-coast/README.md)                                | Four lighter meshes save little of the long wait between frames at sea.                                          |
 | Dec 27       | [The diamonds in the water](../coastal-home/2026-12-27-ocean-light/README.md)                         | The two longest ripples kept crossing at the same angle. Follow the reflected cliff as the crests bend.          |
+| Dec 27       | [Will they touch?](2026-12-27-contact-prediction/README.md)                                           | What changes between Physion and Physion++ when the same question depends on how heavy an object is?             |
 
 ## What to keep from a job, where it goes, how it is named
 
