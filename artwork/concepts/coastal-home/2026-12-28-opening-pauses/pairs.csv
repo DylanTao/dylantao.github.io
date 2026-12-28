@@ -1,0 +1,8 @@
+run,device,selection,settled,longest_gap,link,first_use,info_wait,longest_roof_render
+stock1,RTX,5120,5999,131,5446,5451,5,88
+warm1,RTX,5444,6344,163,62,5776,3,81
+stock2,RTX,5370,6373,124,5710,5715,5,72
+warm2,RTX,5100,5984,132,70,5454,8,81
+stock3,Intel,8640,11737,1603,10030,10365,334,1135
+warm3,Intel,8466,11537,1632,107,10246,21,1456
+warm4,Intel,11442,13595,6102,98,13032,13,909

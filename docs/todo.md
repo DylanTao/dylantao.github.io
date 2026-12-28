@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                         | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the Whole home retry during a moving roof. | December 28 | December 28    |
+| Who   | Machine    | Working on                                            | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Measured the first draw of the open roof on two GPUs. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [The first draw of the cut faces](../artwork/concepts/coastal-home/2026-12-28-opening-pauses/README.md) compares seven visits. Starting the roof shader early cut the first query wait on Intel UHD from 334 ms to 21 and 13 ms. The longest frame gap stayed above 1.6 s. The experiment stays out of the site.
 
 **December 28, PC.** [A frame after context loss](../artwork/concepts/coastal-home/2026-12-28-integrated-roof/README.md) caught a draw after WebGL stopped. The retry now finishes cleanly during a deliberate loss on Intel UHD 770 and RTX 3080 Ti. Five separate Intel visits finished with all details, but animation callbacks still paused for up to 8.13 s on standard and 9.09 s on low. Keep the starting quality. The cause of an unexpected loss remains open.
 
