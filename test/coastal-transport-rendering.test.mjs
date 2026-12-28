@@ -155,6 +155,7 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
       const stone = new T.DataTexture(new Uint8Array([232, 225, 216, 0]), 1, 1);
       structure.needsUpdate = true;
       const sun = new T.Vector4(0, 1, 0, 0);
+      const sea = new T.Vector4();
       const drawing = createPencilDrawing({
         tStructure: { value: structure },
         tDiffuse: { value: stone },
@@ -164,7 +165,7 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
         printResolution: { value: new T.Vector2(size, size) },
         printDay: { value: new T.Vector4(1, 0, 0, 0) },
         printSunDir: { value: sun },
-        printSea: { value: new T.Vector4() },
+        printSea: { value: sea },
         printWave: { value: 0 },
       });
       // Only bit five (open sky) and the low five sun bits vary at this one point.
@@ -180,6 +181,26 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
       const result = { inside: sample(0), shaded: sample(32), half: sample(48), open: sample(63) };
       sun.y = -1;
       result.afterDark = sample(32);
+      // The same pale material at the toe of a cliff. Roll the top into
+      // a seaward face, then turn the sun without changing the albedo.
+      sun.set(0, 1, 0, 0);
+      sea.set(-4, 0, 0, 1);
+      result.flat = sample(63);
+      structure.image.data[1] = -Math.SQRT1_2;
+      structure.needsUpdate = true;
+      result.side = sample(63);
+      result.insideWall = sample(31);
+      sun.set(0, 0.28, 0.96, 0);
+      result.facing = sample(63);
+      sun.set(0, -1, 0, 0);
+      result.nightWall = sample(63);
+      sun.set(0, 1, 0, 0);
+      sea.x = -15;
+      result.highWall = sample(63);
+      structure.image.data[3] = 40;
+      structure.needsUpdate = true;
+      sea.x = -30;
+      result.horizon = sample(63);
       drawing.dispose();
       for (const item of [structure, stone, target, renderer]) item.dispose();
       return result;
@@ -188,6 +209,12 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
     assert.ok(samples.shaded + 6 < samples.half && samples.half + 6 < samples.open, JSON.stringify(samples));
     assert.equal(samples.inside, samples.open);
     assert.equal(samples.afterDark, samples.inside);
+    assert.equal(samples.flat, samples.open);
+    assert.ok(samples.side + 16 < samples.facing, JSON.stringify(samples));
+    assert.equal(samples.insideWall, samples.open);
+    assert.equal(samples.nightWall, samples.open);
+    assert.equal(samples.highWall, samples.open);
+    assert.equal(samples.horizon, samples.open);
   } finally {
     await page.close();
   }

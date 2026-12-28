@@ -271,6 +271,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Three switches in sight](../looks/2026-12-28-year-space/README.md)                                   | Keeping the chart controls clear at intermediate widths.                                                         |
 | Dec 28       | [The second press of 3D](../looks/2026-12-28-opening-retry/README.md)                                 | A new request when the visitor tries again after a failed controller download.                                   |
 | Dec 28       | [What holds the kelp](../coastal-home/2026-12-28-reef-floor/README.md)                                | The slope under a drifting grain, the glass above the water and the path across the lawn.                        |
+| Dec 28       | [The white rock under the birds](../looks/2026-12-28-beach-path/README.md)                            | At the beach, a little graphite under two cormorants.                                                            |
 
 ## What to keep from a job, where it goes, how it is named
 

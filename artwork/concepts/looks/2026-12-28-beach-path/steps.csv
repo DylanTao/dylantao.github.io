@@ -1,0 +1,26 @@
+sample,look,region,median contrast (95th minus 5th),steps over 13 (%),largest step over 13 (%),largest step after pause over 13 (%),mean luminance
+observed,pencil,shelf,7.0,0.068,0.097,0.064,246.37
+observed,pencil,ledge,19.0,0.567,0.6,0.598,243.03
+observed,pencil,wall,5.0,0.033,0.045,0.039,243.79
+observed,pencil,landing,98.05,1.263,1.79,1.286,221.82
+observed,pencil,sand,2.0,0.0,0.0,0.0,247.61
+observed,field-guide,shelf,25.19,0.167,0.199,0.151,174.42
+observed,field-guide,ledge,37.78,0.714,0.743,0.724,161.4
+observed,field-guide,wall,7.0,0.014,0.023,0.013,157.33
+observed,field-guide,landing,78.56,0.839,1.318,0.948,125.97
+observed,field-guide,sand,4.0,0.0,0.0,0.0,201.71
+slopes,pencil,shelf,17.0,0.118,0.149,0.132,238.16
+slopes,pencil,ledge,22.0,0.612,0.659,0.638,239.08
+slopes,pencil,wall,11.0,0.05,0.061,0.057,238.12
+slopes,pencil,landing,97.05,1.275,1.806,1.298,221.43
+slopes,pencil,sand,2.0,0.0,0.0,0.0,247.61
+bluff,pencil,shelf,52.0,0.111,0.154,0.111,213.49
+bluff,pencil,ledge,65.0,0.867,0.924,0.906,216.23
+bluff,pencil,wall,44.0,0.011,0.02,0.012,198.99
+bluff,pencil,landing,78.0,1.28,1.786,1.286,198.01
+bluff,pencil,sand,1.0,0.0,0.0,0.0,247.6
+delivered,pencil,shelf,34.0,0.077,0.112,0.077,225.82
+delivered,pencil,ledge,44.0,0.666,0.698,0.695,226.18
+delivered,pencil,wall,29.0,0.015,0.026,0.019,216.61
+delivered,pencil,landing,82.05,1.28,1.79,1.286,206.95
+delivered,pencil,sand,1.0,0.0,0.0,0.0,247.6

@@ -15,7 +15,7 @@ const LOOK_CODE = Object.freeze({
   watercolour: "./watercolour-world.mjs",
   "field-guide": "./field-guide.mjs?v=palms-20261228",
   silkscreen: "./silkscreen-world.mjs?v=portrait-20261228",
-  pencil: "./pencil-world.mjs?v=palms-20261228",
+  pencil: "./pencil-world.mjs?v=bluff-20261228",
 });
 // Browsers remember failed module URLs for the rest of the document, even
 // when the visitor leaves and reopens 3D. Only a failed URL needs a new key.

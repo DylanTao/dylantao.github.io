@@ -164,6 +164,16 @@ const fragmentShader = /* glsl */ `
     float occluded = pale*(1.-smoothstep(.09,.93,sun))*smoothstep(.04,.26,printSunDir.y);
     ground += occluded*(.102+.012*grainBed);
     stroke += occluded*hatch.x*.082;
+    // Keep the toe of the bluff legible against the sand. Lay the side of
+    // the lead on inclined stone and spare its flat, sun-facing crown.
+    float height = p.y-printSea.x;
+    float bluff = solid*openSky*printSea.w*smoothstep(-.03,.24,height)*(1.-smoothstep(3.,8.,height));
+    float face = 1.-smoothstep(.55,.99,normal.y);
+    float shade = 1.-smoothstep(-.15,.94,dot(normal,printSunDir.xyz));
+    // Let the far headland fall back into the paper at the horizon.
+    float lead = bluff*face*(1.-smoothstep(12.,36.,s.w))*smoothstep(.37,.67,value)*smoothstep(.04,.26,printSunDir.y);
+    ground += lead*(.043+.17*shade+.048*(1.-sun));
+    stroke += lead*hatch.y*.036;
     float outline = edge*(.18+.55*pressure);
     float deposit = clamp(ground+(1.-ground)*stroke + outline,0.,1.);
     deposit *= .84+.16*grain;
