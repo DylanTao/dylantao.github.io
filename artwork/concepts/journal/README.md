@@ -265,6 +265,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A leaf crossing a pixel](../looks/2026-12-28-terrace-shade/README.md)                                | Keep a palm shadow legible while the eye moves beside the rail.                                                  |
 | Dec 28       | [A palm in pencil](../looks/2026-12-28-pencil-palms/README.md)                                        | Let the palm fall across pale stone without making the hatch sparkle.                                            |
 | Dec 28       | [Waiting for the lift](../coastal-home/2026-12-28-waiting-for-the-lift/README.md)                     | Leave the rock. Fix the wait and the first step into the car.                                                    |
+| Dec 28       | [Before the pen arrives](../looks/2026-12-28-first-marks/README.md)                                   | A house, a bluff and the sun show up with the first click.                                                       |
 
 ## What to keep from a job, where it goes, how it is named
 

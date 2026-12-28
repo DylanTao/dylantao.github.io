@@ -1492,10 +1492,18 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
     await expect(scene).toHaveAttribute("aria-busy", "true");
     await expect(page.locator("[data-world-status]")).toBeVisible();
     await expect(page.locator("[data-world-status]")).toHaveText("Opening the 3D scene.");
+    const coast = scene.locator(".home-coast-opening");
+    await expect(coast).toBeVisible();
+    await expect(coast).toHaveCSS("opacity", "1");
+    await expect(coast).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("[data-world-progress]")).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.locator("[data-world-fullscreen]")).toBeDisabled();
+    await expect(page.locator("[data-world-places]")).toHaveJSProperty("inert", true);
     await expect(page.locator("[data-world-view]")).toBeDisabled();
     await capture(testInfo, "coastal-module-loading", await page.locator(".home-hero-media").screenshot());
     await page.locator('[data-home-desk-mode="2d"]').click();
     await expect(scene).toHaveAttribute("aria-hidden", "true");
+    await expect(coast).toBeHidden();
     await expect(scene).not.toHaveAttribute("aria-busy", "true");
     expect(heldModuleRequests).toBe(1);
     expect(heldModuleUrl).toBeTruthy();
@@ -1511,6 +1519,9 @@ test("coastal loading: a delayed module shows status, cancels in 2D and retries 
     await page.locator('[data-home-desk-mode="3d"]').click();
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+    await expect(coast).toBeHidden();
+    await expect(page.locator("[data-world-fullscreen]")).toBeEnabled();
+    await expect(page.locator("[data-world-places]")).toHaveJSProperty("inert", false);
     const ready = await evidence(scene);
     // Playwright routing disables HTTP caching. Each activation gets one index,
     // even when the import and the controller both see the same opening.
@@ -1739,6 +1750,7 @@ test("coastal loading sketch: pen strokes fill the empty scene until the first f
     // The render waits, transparent, beneath the drawing.
     expect(await scene.locator(SCENE_CANVAS).evaluate((c) => getComputedStyle(c).opacity)).toBe("0");
     await page.waitForTimeout(1600);
+    await expect(scene.locator(".home-coast-opening")).toBeHidden();
     const drawing = PNG.sync.read(await sketch.screenshot());
     let ink = 0;
     for (let i = 0; i < drawing.data.length; i += 4) {

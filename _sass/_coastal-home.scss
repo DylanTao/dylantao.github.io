@@ -170,8 +170,74 @@ html[data-motion="paused"] .home-hero-media .home-desk-mode-switch::after {
   display: none;
 }
 
-.home-desk-corner-fallback {
+// The coast is part of the page. It can appear before the first scene
+// module arrives, without starting another request or advancing the pen.
+.home-coast-opening {
   display: none;
+  position: absolute;
+  inset: 0;
+  width: 75%;
+  height: auto;
+  margin: auto;
+  pointer-events: none;
+  color: var(--world-ink, var(--home-ink));
+
+  .coast-glow {
+    color: var(--silk-accent, var(--global-brand-orange-color));
+  }
+
+  .coast-break {
+    opacity: 0.65;
+  }
+
+  html[data-theme="dark"] & {
+    color: var(--world-lamp, var(--home-ink));
+  }
+
+  html[data-art-style="pencil"] & {
+    stroke-width: 1;
+
+    .coast-glow {
+      color: inherit;
+      opacity: 0.6;
+    }
+  }
+
+  html[data-art-style="cosmic"] & {
+    stroke-width: 2.25;
+  }
+
+  html[data-art-style="paint"] & {
+    stroke-width: 2;
+  }
+
+  html[data-art-style="silkscreen"] & {
+    stroke-width: 1.8;
+    stroke-linecap: butt;
+  }
+}
+
+// Give the drawing to the first strokes of the house, including a worker
+// that starts late. Returning to the album always hides it immediately.
+.home-desk-corner-scene.is-visible[data-scene-state="loading"]:is(
+    [data-loading-stage="modules"],
+    [data-loading-stage="home"],
+    [data-loading-stage="coast"]
+  ) {
+  .home-coast-opening {
+    display: block;
+    opacity: 1;
+  }
+
+  &:has(.home-world-sketch[data-sketch-drawn]:not([data-sketch-drawn="0"])) .home-coast-opening {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion="paused"]) & {
+        transition: opacity var(--motion-standard);
+      }
+    }
+  }
 }
 
 // The loading sketch: pen strokes over the empty scene until the first frame takes their place
@@ -299,6 +365,13 @@ html[data-motion="paused"] .home-hero-media .home-desk-mode-switch::after {
     }
   }
 
+  .home-world-status > .home-world-fullscreen:disabled,
+  .home-world-quiet-actions > button:disabled,
+  .home-world-places[inert] > summary {
+    opacity: 0.55;
+    cursor: progress;
+  }
+
   .home-world-status > .home-world-fullscreen {
     border-color: var(--home-ink);
     background: var(--home-ink);
@@ -309,7 +382,7 @@ html[data-motion="paused"] .home-hero-media .home-desk-mode-switch::after {
       color: inherit;
     }
 
-    &:hover {
+    &:enabled:hover {
       border-color: var(--home-accent-strong);
       background: var(--home-accent-strong);
       color: var(--home-paper);

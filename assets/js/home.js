@@ -971,6 +971,7 @@
             // not let their late completion create another inhabited world.
             if (ticket !== generation || !state.visible) return null;
             controller = module.createCoastalHome(container, records, artifacts, opening);
+            ui.querySelector("[data-world-fullscreen]").disabled = false;
             opening = null;
             controller.setCallbacks(state.callbacks);
             controller.setActiveRecord(state.index);
@@ -1016,6 +1017,10 @@
           container.dataset.loadingStage = "modules";
           container.setAttribute("aria-busy", "true");
           ui.querySelector("[data-world-status]").textContent = "Opening the 3D scene.";
+          // The status is live, but the scene controls have no listeners until
+          // the module mounts. The controller opens Rooms when the view is ready.
+          ui.querySelector("[data-world-fullscreen]").disabled = true;
+          ui.querySelector("[data-world-places]").inert = true;
           ui.querySelector("[data-world-view]").disabled = true;
           const ticket = generation;
           get().then((instance) => {

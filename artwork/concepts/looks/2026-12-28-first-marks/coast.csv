@@ -1,0 +1,15 @@
+look,elapsed_ms,pixels_changed_over_32
+realistic,861,12332
+cosmic,861,11566
+field-guide,860,7418
+pencil,858,6889
+silkscreen,849,8341
+paint,850,8722
+thermal,852,7419
+realistic-still,888,5753
+cosmic-still,848,4069
+field-guide-still,853,3426
+pencil-still,861,3317
+silkscreen-still,862,3715
+paint-still,863,6199
+thermal-still,868,3448
