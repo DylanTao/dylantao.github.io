@@ -551,7 +551,9 @@
     --desk-turntable-width: calc(min(19rem, 72vw) * 1.14);
   }
 
-  .home-hero-media.has-desk .home-record-player {
+  // Reserve the sleeve's room before the desk module attaches. The portrait
+  // stays centered in this same box during the handover.
+  .home-hero-media .home-record-player {
     width: 100%;
   }
 

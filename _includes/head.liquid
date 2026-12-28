@@ -110,6 +110,9 @@
 {% endif %}
 {% assign main_css_version = site.time | date: '%Y%m%d%H%M%S' %}
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ main_css_version }}">
+{% if page.openai_build_week %}
+  <link rel="stylesheet" href="{{ '/assets/css/build-week.css' | relative_url }}?v={{ main_css_version }}">
+{% endif %}
 {% if page.layout == 'post' or page.layout == 'distill' %}
   <link rel="stylesheet" href="{{ '/assets/css/long-post.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}

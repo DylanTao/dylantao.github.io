@@ -8,7 +8,8 @@
 // visitor (navigator.webdriver hidden, as bin/lab_page.cjs --visitor), and records the screen as it changes.
 //
 // From the recording it lays out one frame every 100 ms for --seconds, then one a second to --tail, and marks:
-//   blank    the frame is one flat colour
+//   unseen   no frame had been recorded by this sample
+//   blank    the recorded frame is one flat colour
 //   jump     a layout shift happened in the 100 ms before the frame (its value is shown)
 //   font     a font file arrived after the first text was painted, in the 100 ms before the frame
 // The numbers come from the browser's own timeline: first contentful paint, largest contentful paint, the
@@ -198,7 +199,7 @@ function layFrames(frames, zero, ticks) {
   const lastBlank = last ? isBlank(last) : true;
   return ticks.map((tick, k) => {
     const i = chosen[k];
-    if (i < 0) return { tick, frame: -1, blank: true, toLast: 1 };
+    if (i < 0) return { tick, frame: -1, blank: null, toLast: null };
     const p = picture(i);
     const blank = isBlank(p);
     return { tick, frame: i, blank, toLast: !last ? null : blank && !lastBlank ? 1 : lib.changedShare(p, last) };
@@ -236,18 +237,18 @@ async function loadOnce(base, route) {
       cells.map((c) => c.toLast ?? 1),
       SETTLED_LIMIT
     );
-    const firstPicture = cells.find((c) => c.blank === false);
     return {
       numbers: {
+        responseStart: data.nav?.responseStart ?? null,
+        firstPaint: data.d.paints["first-paint"] ?? null,
         fcp,
         lcp: lcp ? lcp.t : null,
         shift: shifts.reduce((a, s) => a + s.value, 0),
         shifts: shifts.length,
         blocked: longTasks.reduce((a, t) => a + Math.max(0, t.d - 50), 0),
         longestTask: longTasks.reduce((a, t) => Math.max(a, t.d), 0),
-        firstPicture: firstPicture ? firstPicture.tick : null,
+        ...lib.openingSamples(cells, seconds * 1000),
         settled: settled >= 0 ? cells[settled].tick : null,
-        blankFrames: cells.filter((c) => c.tick <= seconds * 1000 && c.blank).length,
         lateFonts: lateFonts.length,
         blockingFiles: blocking.length,
         blockingKb: blocking.reduce((a, r) => a + r.encoded, 0) / 1024,
@@ -354,7 +355,8 @@ const range = (values, format) => {
 function sheetHtml({ title, subtitle, run, shiftList = [], lateFontList = [], labelZero = "0.0" }) {
   const cell = (c, data, width) => {
     const marks = [];
-    if (c.blank) marks.push('<b class="blank">blank</b>');
+    if (c.frame < 0) marks.push('<b class="blank">unseen</b>');
+    else if (c.blank) marks.push('<b class="blank">blank</b>');
     const jump = shiftList.filter((s) => s.t > c.tick - 100 && s.t <= c.tick).reduce((a, s) => a + s.value, 0);
     if (jump >= 0.001) marks.push(`<b class="jump">jump ${jump.toFixed(3)}</b>`);
     if (lateFontList.some((f) => f.t > c.tick - 100 && f.t <= c.tick)) marks.push('<b class="font">font</b>');
@@ -388,7 +390,7 @@ function overviewHtml(rows, subtitle) {
         const k = row.run.cells.findIndex((c) => c.tick === tick);
         const data = k >= 0 ? row.run.frames[k] : null;
         const blank = k >= 0 && row.run.cells[k].blank;
-        return `<figure>${data ? `<img src="data:image/png;base64,${data}" width="${width}">` : `<div class="none" style="width:${width}px;height:${Math.round((width * VIEWPORT.height) / VIEWPORT.width)}px"></div>`}${blank ? "<b>blank</b>" : ""}</figure>`;
+        return `<figure>${data ? `<img src="data:image/png;base64,${data}" width="${width}">` : `<div class="none" style="width:${width}px;height:${Math.round((width * VIEWPORT.height) / VIEWPORT.width)}px"></div>`}${!data ? "<b>unseen</b>" : blank ? "<b>blank</b>" : ""}</figure>`;
       })
       .join("")}</div>`;
   return `<!doctype html><meta charset="utf-8"><style>
@@ -457,7 +459,7 @@ async function renderSheet(browser, html, file) {
         console.log(
           open3d
             ? `3D home opening, run ${run + 1}: ready ${ms(n.ready)}, first change ${ms(n.firstChange)}, blocked ${Math.round(n.blocked)} ms in ${n.longTasks} long tasks, ${n.requests} requests, ${n.kbFetched.toFixed(0)} KB`
-            : `${route.label}, run ${run + 1}: first paint ${ms(n.fcp)}, largest paint ${ms(n.lcp)}, shift ${n.shift.toFixed(3)}, blocked ${Math.round(n.blocked)} ms, settled ${ms(n.settled)}, ${n.blankFrames} blank frames, ${n.lateFonts} late fonts`
+            : `${route.label}, run ${run + 1}: first content ${ms(n.fcp)}, largest paint ${ms(n.lcp)}, shift ${n.shift.toFixed(3)}, blocked ${Math.round(n.blocked)} ms, settled ${ms(n.settled)}, ${n.blankFrames ?? "n/a"} blank samples, ${n.lateFonts} late fonts`
         );
       }
       // The sheet shows the run whose key number is the median.
@@ -514,11 +516,11 @@ async function renderSheet(browser, html, file) {
     );
   } else {
     md.push(
-      `| Page | First paint | Largest paint | Layout shift | Blocked by long tasks | Load event | Settled | Blank frames in ${seconds} s | Late fonts | Arrived by first paint | Arrived in ${tail} s |`,
+      `| Page | First content | Largest paint | Layout shift | Blocked by long tasks | Load event | Settled | Blank samples in ${seconds} s | Late fonts | Arrived by first content | Arrived in ${tail} s |`,
       `| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`
     );
     csv.push(
-      "page,run,fcp_ms,lcp_ms,layout_shift,shifts,blocked_ms,longest_task_ms,first_picture_ms,settled_ms,blank_frames,late_fonts,blocking_files,blocking_kb,kb_by_fcp,requests,kb_in_window,dom_content_loaded_ms,load_ms"
+      "page,run,fcp_ms,lcp_ms,layout_shift,shifts,blocked_ms,longest_task_ms,first_picture_ms,settled_ms,blank_frames,late_fonts,blocking_files,blocking_kb,kb_by_fcp,requests,kb_in_window,dom_content_loaded_ms,load_ms,response_start_ms,first_paint_ms,unobserved_samples"
     );
     for (const r of results) {
       md.push(
@@ -550,6 +552,9 @@ async function renderSheet(browser, html, file) {
             cell(n.kbInWindow, 1),
             cell(n.domContentLoaded),
             cell(n.load),
+            cell(n.responseStart),
+            cell(n.firstPaint),
+            n.unobserved,
           ].join(",")
         );
       });
@@ -558,6 +563,10 @@ async function renderSheet(browser, html, file) {
     for (const r of results) {
       const s = r.shown;
       md.push(`### ${r.label} (\`${r.path}\`)`, "");
+      const n = s.numbers;
+      md.push(`- The response began at ${ms(n.responseStart)}. First paint was at ${ms(n.firstPaint)}, first content at ${ms(n.fcp)}.`);
+      if (pictures)
+        md.push(`- First nonblank sample at ${ms(n.firstPicture)}. ${n.unobserved} samples in the first ${seconds} s had no recorded frame.`);
       md.push(`- Largest paint: \`${s.lcpNode || "n/a"}\`.`);
       md.push(
         `- Blocking first paint (${s.numbers.blockingFiles} files, ${s.numbers.blockingKb.toFixed(0)} KB): ${s.blockingList.map((b) => `\`${b.file}\` (${b.kb} KB, arrived ${ms(b.end)})`).join(", ") || "none"}.`
@@ -589,7 +598,7 @@ async function renderSheet(browser, html, file) {
         const n = r.shown.numbers;
         const subtitle = open3d
           ? `Ready ${ms(n.ready)} after the click, ${Math.round(n.blocked)} ms blocked by long tasks, ${Math.round(n.kbFetched)} KB fetched. ${conditionLine}`
-          : `First paint ${ms(n.fcp)}, largest paint ${ms(n.lcp)}, layout shift ${n.shift.toFixed(3)}, blocked ${Math.round(n.blocked)} ms, settled ${ms(n.settled)}. ${conditionLine}`;
+          : `First content ${ms(n.fcp)}, largest paint ${ms(n.lcp)}, layout shift ${n.shift.toFixed(3)}, blocked ${Math.round(n.blocked)} ms, settled ${ms(n.settled)}. ${conditionLine}`;
         await renderSheet(
           browser,
           sheetHtml({
@@ -607,7 +616,7 @@ async function renderSheet(browser, html, file) {
         await renderSheet(
           browser,
           overviewHtml(
-            results.map((r) => ({ label: r.label, note: `paint ${ms(r.shown.numbers.fcp)}, largest ${ms(r.shown.numbers.lcp)}`, run: r.shown })),
+            results.map((r) => ({ label: r.label, note: `content ${ms(r.shown.numbers.fcp)}, largest ${ms(r.shown.numbers.lcp)}`, run: r.shown })),
             conditionLine
           ),
           path.join(outDir, "overview.webp")

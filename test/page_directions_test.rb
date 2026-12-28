@@ -55,6 +55,7 @@ class PageDirectionsTest < Minitest::Test
       "/github-activity/" => %w[main page-tools finishes],
       "/roadmap/" => %w[main page-tools finishes],
       "/projects/" => %w[main finishes],
+      "/projects/openai-build-week/" => %w[main build-week finishes],
       "/projects/graphics-lab/" => %w[main finishes],
       "/projects/graphics-performance/" => %w[main finishes],
       "/projects/light-paths/" => %w[main page-tools finishes],
@@ -65,13 +66,16 @@ class PageDirectionsTest < Minitest::Test
     }
     sheets.each do |route, expected|
       styles = html(route).css('link[rel="stylesheet"]').filter_map do |link|
-        URI(link["href"]).path[%r{/assets/css/(main|house|papers|long-post|page-tools|finishes|paper-pages)\.css$}, 1]
+        URI(link["href"]).path[%r{/assets/css/(main|build-week|house|papers|long-post|page-tools|finishes|paper-pages)\.css$}, 1]
       end
       assert_equal expected, styles, route
     end
     sheets.values.flatten.uniq.each do |name|
       assert File.size?(File.join(ROOT, "assets/css/#{name}.css")), name
     end
+    selector = ".build-week-data-story"
+    refute_includes File.read(File.join(ROOT, "assets/css/main.css")), selector
+    assert_includes File.read(File.join(ROOT, "assets/css/build-week.css")), selector
   end
 
   def test_theme_download_precedes_the_inline_page_entry_hook

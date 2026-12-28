@@ -146,8 +146,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _includes/head.liquid
     upstream_sha256: f4e1a5a93ba324f05760652013eb0d44769ec932477a5a0afa70c271153b8278
-    local_sha256: 5be5da01d59af9a5bdddaf5c85ffec7d74b8ba2900e3987f2c39e1a36e5c2791
-    acknowledged_at: "2026-12-27"
+    local_sha256: b168a836ac71effd6bc159d27387dc6e4198b7527d772cf27551d71bbc9ae791
+    acknowledged_at: "2026-12-28"
   _includes/header.liquid:
     owner: al_folio_core
     gem_version: 1.0.11
@@ -482,8 +482,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: assets/css/main.scss
     upstream_sha256: 437c6c911c596391413e435dc0ea7095e682e85c572c1fd3fff69f9597455b3e
-    local_sha256: "383a79f35c6e99f4790244e759061ac933e921c097b5847ec4c19c39c8132ebf"
-    acknowledged_at: "2026-12-24"
+    local_sha256: e9ff785ebcb12fb34b90df12efda6b6fbcf5a2c114a054d617589bde0dc1b71e
+    acknowledged_at: "2026-12-28"
   assets/js/bibsearch.js:
     owner: al_folio_core
     gem_version: 1.0.11

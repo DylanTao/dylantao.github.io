@@ -67,6 +67,18 @@ function framesAtTicks(frames, ticks) {
   });
 }
 
+// A tick before the first screenshot tells us nothing about the pixels
+// on screen. Preserve that interval alongside the observed blank samples.
+function openingSamples(cells, limit) {
+  const ticks = cells.filter((c) => c.tick <= limit);
+  const seen = ticks.filter((c) => c.frame >= 0);
+  return {
+    firstPicture: cells.find((c) => c.frame >= 0 && c.blank === false)?.tick ?? null,
+    unobserved: ticks.length - seen.length,
+    blankFrames: seen.length ? seen.filter((c) => c.blank).length : null,
+  };
+}
+
 /**
  * Share of sampled pixels that sit within `tolerance` of the picture's commonest colour.
  * A frame is called blank when this is at least 0.995. data is RGBA.
@@ -225,6 +237,7 @@ module.exports = {
   parseArgs,
   median,
   framesAtTicks,
+  openingSamples,
   flatShare,
   changedShare,
   settledIndex,

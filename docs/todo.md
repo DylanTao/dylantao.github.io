@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                  | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Followed the wave in Brushwork and Thermal print (U1, L10). | December 27 | December 27    |
+| Who   | Machine    | Working on                                                        | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Kept the 2D and 3D switch in place as the portrait arrives (Y15). | December 27 | December 27    |
 
 ## Decided without him (December 11)
 
@@ -910,7 +910,8 @@ Each needs a measured reason from rung 1, a design decision and the visual check
   - **December 26, partly.** [Ten pairs of clicks and four pairs of house visits](../artwork/concepts/looks/2026-12-26-controls/README.md#waiting-for-the-house) on the current build. Publications loaded sooner at the median. The first page stayed close. The manifest came from cache in all four prepared openings, but the room was ready sooner in only two pairs. Hiding the tab or losing the connection now withdraws the hint. Check the remaining wait alongside W2.
   - **December 25, partly.** [Eight openings and six pairs of visits to Publications](../artwork/concepts/coastal-home/2026-12-25-idle/README.md) support warming the manifest and the likely page after intent. The first screen varied by tens of milliseconds. Keep the first-paint question with Y15 and the larger shader cost with W2.
 - [x] **Y14. Directions on every page.** [The closing links](../artwork/concepts/journal/2026-12-24-directions/README.md) cover 62 pages. The other pages keep their own continuation. Checked all 101 HTML entries in the sitemap and the roadmap.
-- [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3. [The December 24 captures](../artwork/concepts/looks/2026-12-24-page-type/README.md#what-a-cold-visit-showed) still show a blank interval on six routes.
+- [ ] **Y15. The loading moment, designed.** For each look: what shows in the first second, how it hands over to the page, and what a slow machine sees in place of a blank frame ([look-worlds.md](look-worlds.md) makes loading part of every look). Starts from Y3. [The December 24 captures](../artwork/concepts/looks/2026-12-24-page-type/README.md#what-a-cold-visit-showed) include time before the first recorded frame.
+  - **December 27, PC.** [The switch stays put](../artwork/concepts/looks/2026-12-27-opening/README.md) while the portrait and slips arrive. Less layout shift in all seven desktop pairs. Only Build Week fetches its story sheet. The probe separates the first paint, paper and first text or image. A real phone under load and the opening of each look still need review.
   - **December 27, PC.** [Two fewer requests per page](../artwork/concepts/looks/2026-12-27-turn-page/README.md#the-first-requests) on six pages in light and dark. Rouge blocks still get both colour schemes. The first text appeared earlier in some pairs and later in others. Keep the slow-device check open.
   - **December 25, partly.** [A second test of icon priority](../artwork/concepts/looks/2026-12-25-icon-priority/README.md) left the current links in place. The first text or image came later in 29 of 48 pairs, sooner in 18 and at the same time in one. Check the remaining blank interval with the page's own styles and fonts.
   - **December 25, PC.** [Requesting the theme earlier](../artwork/concepts/looks/2026-12-25-first-paint/README.md) brought first paint forward in 38 of 40 pairs. First contentful paint was mixed on narrow layouts. [Reserving the publication list and previews](../artwork/concepts/looks/2026-12-25-publication-loading/README.md) removed the observed jumps on eight cold visits. Check loading on other devices and connections.

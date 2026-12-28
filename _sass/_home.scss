@@ -684,6 +684,15 @@ html[data-theme-mode="evening"] .home-page {
   padding: 0.7rem 0.4rem 0.4rem;
 }
 
+// The heading can arrive a frame before the record and another before the
+// slips. Reserve their usual combined height and keep the switch at the top.
+@media (min-width: 992px) {
+  .home-hero-media:not(.is-desk-3d) {
+    min-height: 35rem;
+    align-content: start;
+  }
+}
+
 .home-desk-mode-switch {
   position: absolute;
   top: 0.08rem;

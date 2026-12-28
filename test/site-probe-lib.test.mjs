@@ -24,6 +24,15 @@ test("a filmstrip tick shows the newest frame that had been drawn by then", () =
   assert.deepEqual(lib.framesAtTicks([{ t: 120 }], [0, 100, 200]), [-1, -1, 0], "no frame before the first one");
 });
 
+test("the opening separates ticks before capture from observed blank samples", () => {
+  const waiting = { tick: 0, frame: -1, blank: null };
+  const white = { tick: 100, frame: 0, blank: true };
+  const ink = { tick: 200, frame: 1, blank: false };
+  assert.deepEqual(lib.openingSamples([waiting, white, ink], 300), { firstPicture: 200, unobserved: 1, blankFrames: 1 });
+  assert.deepEqual(lib.openingSamples([waiting], 300), { firstPicture: null, unobserved: 1, blankFrames: null });
+  assert.deepEqual(lib.openingSamples([ink, { ...white, tick: 400 }], 300), { firstPicture: 200, unobserved: 0, blankFrames: 0 });
+});
+
 test("a flat picture is blank, and one with content is not", () => {
   const white = picture(40, 30, () => [255, 255, 255]);
   const nearWhite = picture(40, 30, (x) => [252 + (x % 3), 253, 251]);

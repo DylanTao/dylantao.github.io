@@ -3863,6 +3863,24 @@ test("desk mode switch keeps two reachable controls and no origin speck", async 
   }
   expect(geometry.sameRow).toBe(true);
 
+  if (page.viewportSize().width >= 992) {
+    // Reproduce the first HTML chunk without depending on network timing.
+    const travel = await switcher.evaluate((control) => {
+      const media = control.closest(".home-hero-media");
+      const partial = media.cloneNode(false);
+      partial.classList.remove("has-desk");
+      partial.append(control.closest(".home-world-heading").cloneNode(true));
+      partial.style.cssText = `position:absolute;visibility:hidden;width:${media.getBoundingClientRect().width}px`;
+      media.after(partial);
+      const offset = (column) =>
+        column.querySelector("[data-home-desk-mode-switch]").getBoundingClientRect().top - column.getBoundingClientRect().top;
+      const distance = Math.abs(offset(partial) - offset(media));
+      partial.remove();
+      return distance;
+    });
+    expect(travel).toBeLessThan(1);
+  }
+
   const threeD = switcher.locator('[data-home-desk-mode="3d"]');
   await threeD.focus();
   await expect(threeD).toBeFocused();
