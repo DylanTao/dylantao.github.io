@@ -216,6 +216,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Six drawings under a brass light](../coastal-home/2026-12-27-study-reflection/README.md)             | How much of the sun reaches a shaded desk, and what to hang there.                                               |
 | Dec 27       | [A painted window on integrated graphics](../looks/2026-12-27-paint-on-intel/README.md)               | The shadow behind the hearth and the cost of keeping it there on an Intel UHD 770.                               |
 | Dec 27       | [What fits into a short fall?](../looks/2026-12-27-short-pour/README.md)                              | Two schedules for getting ready to draw the first drop. The 48 pours leave the current timing in place.          |
+| Dec 27       | [Which strokes reach the picture?](../looks/2026-12-27-cancel-hidden-dabs/README.md)                  | Moving a visibility check earlier in the paint shader and testing both orders on Intel.                          |
 
 ## What to keep from a job, where it goes, how it is named
 

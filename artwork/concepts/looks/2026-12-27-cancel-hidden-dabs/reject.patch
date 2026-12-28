@@ -1,0 +1,18 @@
+--- a/assets/js/home-scene/paint-strokes.mjs
++++ b/assets/js/home-scene/paint-strokes.mjs
+@@ -670,9 +670,13 @@
+   float lengthM = size * (0.72 + 0.56 * fract(hand.y * 13.7)) * paintManner.w${flora ? " * dabFloraScale * 1.14" : ""};
+   float px = lengthM * paintScale.x / (paintScale.y > 0.5 ? max(depth, 0.05) : 1.0);
+   // A stroke is drawn when its own point is what the picture shows there.
++  // Outside the lens or too small to leave a mark. Avoid reading the scene here.
++  if (!(clip.w > 0.0 && abs(ndc.x) < 1.02 && abs(ndc.y) < 1.02 && px > ${flora ? FLORA_STROKES.minPixels.toFixed(1) : "paintScale.z"})) {
++    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
++    return;
++  }
+   vec4 there = texture2D(tStructure, uv);
+-  bool seen = clip.w > 0.0 && abs(ndc.x) < 1.02 && abs(ndc.y) < 1.02 && px > ${flora ? FLORA_STROKES.minPixels.toFixed(1) : "paintScale.z"}
+-    && abs(there.z - dabId) < 0.5 && abs(there.w - depth) < ${flora ? "0.025 + 0.004 * depth" : "0.06 + 0.03 * depth"}
++  bool seen = abs(there.z - dabId) < 0.5 && abs(there.w - depth) < ${flora ? "0.025 + 0.004 * depth" : "0.06 + 0.03 * depth"}
+     // What lies under the sea is the sea's to paint.
+     && !(printSea.w > 0.5 && ${flora ? "world.y" : "(modelMatrix * vec4(dabPlace, 1.0)).y"} < printSea.x - 0.03)
+     // Nor what lies under the pool's water: the coat paints its surface.
