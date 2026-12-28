@@ -82,6 +82,16 @@
     letter-spacing: -0.045em;
   }
 }
+// Keep arrow-key travel in step with the grid. All years fills the last row
+// from its natural position, including after a new calendar year appears.
+@mixin rhythm-year-columns($columns) {
+  --year-columns: #{$columns};
+  @for $position from 1 through $columns {
+    button:last-child:nth-child(#{$columns}n + #{$position}) {
+      grid-column: #{$position} / -1;
+    }
+  }
+}
 .build-rhythm-year-picker {
   position: relative;
   grid-column: 3;
@@ -138,7 +148,7 @@
     inset-inline-end: 50%;
     z-index: 5;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--year-columns), minmax(0, 1fr));
     width: 17rem;
     gap: 0.35rem;
     padding: 0.8rem;
@@ -151,12 +161,7 @@
       color: var(--rhythm-ink);
       font-weight: 600;
     }
-    button:last-child:nth-child(3n + 2) {
-      grid-column: span 2;
-    }
-    button:last-child:nth-child(3n + 1) {
-      grid-column: span 3;
-    }
+    @include rhythm-year-columns(3);
   }
   #rhythm-years[hidden] {
     display: none;
@@ -388,13 +393,29 @@
     gap: 1.5rem 0.5rem;
   }
   .build-rhythm-year-picker {
-    grid-column: 2;
-    grid-row: 1;
+    // The chart switches now sit below the count. Give the years their own
+    // row so all three switches stay visible and usable while choosing.
+    display: contents;
     [data-rhythm-year] {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
       min-width: 0;
       padding-inline: 0.9rem;
       gap: 0.5rem;
       min-height: 44px;
+    }
+    #rhythm-years {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      position: static;
+      box-shadow: none;
+      width: auto;
+      gap: 0.25rem;
+      padding: 0.7rem;
+      @media (min-width: 481px) {
+        @include rhythm-year-columns(4);
+      }
     }
   }
   .github-activity-segments {
@@ -424,26 +445,6 @@
   }
   .build-rhythm-legend {
     font-size: var(--type-fine);
-  }
-}
-@media (max-width: 480px) {
-  // Give the years their own row so a small screen can still show the axes.
-  .build-rhythm-year-picker {
-    display: contents;
-  }
-  .build-rhythm-year-picker [data-rhythm-year] {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .build-rhythm-year-picker #rhythm-years {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    position: static;
-    box-shadow: none;
-    width: auto;
-    gap: 0.25rem;
-    padding: 0.7rem;
   }
 }
 @media (max-width: 379px) {

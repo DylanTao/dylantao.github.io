@@ -222,10 +222,22 @@ test("the year grid supports a keyboard, dismissal and narrow screens", async ({
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   }
   await choose(page, endYear);
+  for (const width of [320, 480, 481, 540, 640, 740, 741]) {
+    await page.setViewportSize({ width, height: 900 });
+    await toggle.click();
+    const menuBox = await grid.boundingBox();
+    const views = await page.locator(".github-activity-segments").boundingBox();
+    if (width <= 740) expect(menuBox.y + menuBox.height).toBeLessThan(views.y);
+    else expect(views.y + views.height).toBeLessThan(menuBox.y);
+    const step = width > 480 && width <= 740 ? 4 : 3;
+    await page.keyboard.press("ArrowDown");
+    await expect(grid.getByRole("button", { name: String(endYear - step) })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(active).toBeFocused();
+    await page.keyboard.press("Escape");
+  }
+  await page.setViewportSize({ width: 540, height: 900 });
   await toggle.click();
-  const menuBox = await grid.boundingBox();
-  const weeklyBox = await page.locator("[data-rhythm-view=weekly]").boundingBox();
-  expect(menuBox.y + menuBox.height).toBeLessThan(weeklyBox.y);
   await view(page, "weekly");
   await expect(grid).toBeHidden();
 });

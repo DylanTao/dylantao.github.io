@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                     | Since       | Last confirmed |
-| ----- | ---------- | ---------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Cleared duplicate room controls on a 3D retry. | December 28 | December 28    |
+| Who   | Machine    | Working on                                            | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Made room for the year grid above the activity chart. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1331,6 +1331,8 @@ Item 2's data says where to start.
   - **December 28, follow-up.** [One number from GitHub](../artwork/concepts/looks/2026-12-28-one-contribution-count/README.md) supersedes the comparison. One year selector, one chart, and the contribution count on the profile. The daily import includes the current day as of the snapshot. The public calendar and API agreed on all ten annual totals.
 
   - **December 28, PC.** [More room for the year](../artwork/concepts/looks/2026-12-28-year-picker/README.md) shows the single count, three-column year menu and taller history plot. The menu works with a pointer, touch and a keyboard.
+
+  - **December 28, PC.** [Three switches in sight](../artwork/concepts/looks/2026-12-28-year-space/README.md) checks the menu across nine widths. At 481 to 740 pixels, four columns sit above the chart controls so the open menu leaves Daily, Weekly and Cumulative in reach.
 
 - [x] **Every leftover PC worktree checked for unfinished work** (November 18, Claude, at Sirui's request: "check that branch is safe to remove with no remaining todos or half progress there"; each uncommitted file compared with `main`). Safe, nothing unique: the two research worktrees (an outdated note, a one-line note), `public-base-layout` (a browser log), the clean `coastal-physics-september` and `site-review-september`, `robot-performance-october` (four manifest lines), `coastal-models-september` (a September grip-targets module; hand grips landed differently in `lift-rig.mjs`), the QA mirrors `cqa1102` and `dqa1103` (all 1,500 of their new files are on `main` byte for byte; the rest are config, data and scene files `main` has changed since), `cqa1103` (its brand-production purgecss change landed on November 3 in `66e3ae1b5` and `db85127b4`), and `straight-arrival` (read; item 6). The two clean ones (`coastal-physics-september`, `site-review-september`) were removed the same day without force. Two carry work `main` never got, now listed below; with those recorded, every worktree and branch is safe to remove (by hand, without force where it is clean; the archive holds the rest).
 - [x] Reviewed the older coffee experiment against the current kitchen. Breakfast already includes picking up the cup, carrying it, drinking while seated, and returning it. The alternate chair choreography remains a separate design idea.

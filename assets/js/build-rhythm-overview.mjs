@@ -441,7 +441,8 @@ export function mountContributionOverview(overview, source) {
     }
     const index = yearOptions.indexOf(event.target);
     const last = yearOptions.length - 1;
-    const next = { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - 3, ArrowDown: index + 3 }[event.key];
+    const columns = Number(getComputedStyle(yearMenu).getPropertyValue("--year-columns")) || 3;
+    const next = { Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - columns, ArrowDown: index + columns }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     yearOptions[clamp(next, 0, last)].focus();

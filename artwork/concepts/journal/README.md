@@ -268,6 +268,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Before the pen arrives](../looks/2026-12-28-first-marks/README.md)                                   | A house, a bluff and the sun show up with the first click.                                                       |
 | Dec 28       | [Drawing again](../looks/2026-12-28-ink-retry/README.md)                                              | Keeping the study usable when a drawing fails to load.                                                           |
 | Dec 28       | [One marker for the study](../coastal-home/2026-12-28-room-return/README.md)                          | One room menu after a graphics retry.                                                                            |
+| Dec 28       | [Three switches in sight](../looks/2026-12-28-year-space/README.md)                                   | Keeping the chart controls clear at intermediate widths.                                                         |
 
 ## What to keep from a job, where it goes, how it is named
 
