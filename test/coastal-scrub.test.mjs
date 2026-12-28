@@ -75,6 +75,10 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.equal(coast.shader.uniforms.shellCover.value, 1);
   assert.match(landing.shader.fragmentShader, /float barnacles = shellCover/);
   assert.match(landing.shader.fragmentShader, /float tidalFilm = sandWet/);
+  assert.match(coast.shader.fragmentShader, /sandUp < \.72 \? mineralFrame .* : p\*95\./);
+  assert.match(coast.shader.fragmentShader, /rockGrain = bluff \* coastalSoil \* grain .*smoothstep\(\.005,\.016,sandFoot\)/);
+  assert.match(coast.shader.fragmentShader, /float sandHeight = .*rockGrain/);
+  assert.doesNotMatch(coast.shader.fragmentShader, /plasterGrain/);
   const scrub = finish("hinterland scrub canopy").shader;
   assert.match(scrub.vertexShader, /modelMatrix \* vec4\(transformed/);
   assert.match(scrub.fragmentShader, /dFdx\(crownPoint\)/);

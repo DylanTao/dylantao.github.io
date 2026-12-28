@@ -19,8 +19,11 @@ test("limewash and washed plaster receive the actual plaster finish", () => {
     const source = new THREE.MeshStandardMaterial({ name });
     const material = finishPhysicalMaterial(source, mesh);
     assert.equal(material.roughness, 0.62, name);
-    assert.match(compile(material), /plasterTrowel/, name);
-    assert.doesNotMatch(compile(material), /float growth =/, name);
+    const shader = compile(material);
+    assert.match(shader, /plasterTrowel/, name);
+    assert.match(shader, /plasterGrain = .*smoothstep\(\.003,\.011,plasterFoot\).*plasterBurnish/, name);
+    assert.match(shader, /float height = .*plasterGrain/, name);
+    assert.doesNotMatch(shader, /rockGrain|float growth =/, name);
     material.dispose();
     source.dispose();
   }

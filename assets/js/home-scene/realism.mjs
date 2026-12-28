@@ -388,6 +388,8 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
       float detail = stoneNoise(p * 3.2);
       float pores = grainNoise(p * 95.0);
       float pigment = 1.0;
+      // Rotate the noise lattice away from straight walls and horizontal beds.
+      const mat3 mineralFrame = mat3(2., 14., -5., -10., 5., 10., 11., 2., 10.) / 15.;
       ${
         kind === 1
           ? `
@@ -460,8 +462,14 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(earth, straw, grass) * (1. + .31*shoots), ground*.80);
       // A centimetre of grit beside the flags. Keep it fixed to the soil
       // and let it disappear as a pixel starts covering a whole grain.
-      float grit = .42 * (pores - .5) * (1. - smoothstep(.004, .012, sandFoot));
-      diffuseColor.rgb *= 1. + ground * grit;
+      // Share one noise sample between the soil and the exposed beds.
+      // Both weights go to zero on the slope where the grain changes direction.
+      float bluff = 1. - smoothstep(.60,.72,sandUp);
+      vec3 grainPoint = sandUp < .72 ? mineralFrame * (p * vec3(51.,72.,51.)) : p*95.;
+      float grain = grainNoise(grainPoint) - .5;
+      float grit = .42 * grain * (1. - smoothstep(.004, .012, sandFoot));
+      float rockGrain = bluff * coastalSoil * grain * (1. - smoothstep(.005,.016,sandFoot)) * (.56 + .55*bedShow + .38*tafoniZone);
+      diffuseColor.rgb *= 1. + ground * grit + .195*rockGrain;
         // The intertidal zone (mean sea level -7.35 m; La Jolla's tides range about 1.7 m): rock
         // the high tide reaches stays wet, darker and glossier; green-brown algae band the lower
         // rock and pale barnacles speckle the zone above it.
@@ -471,7 +479,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
-        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*(.006*shoots + .00085*grit);
+        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*(.006*shoots + .00085*grit) + .00087*rockGrain;
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
               : kind === 4
@@ -497,7 +505,12 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         float trowel = plasterAxes.x*plasterTrowel(p.zy, 1.3) + plasterAxes.y*plasterTrowel(p.xz, 2.9) + plasterAxes.z*plasterTrowel(p.xy, 4.7);
         float clouds = stoneNoise(p*.85 + 1.7)*.65 + stoneNoise(p*2.6 + 9.1)*.35;
         float plasterBurnish = smoothstep(.52, .86, trowel) * plasterFade * (.4 + .6*clouds);
-        diffuseColor.rgb *= .85 + .22*clouds + .1*(trowel - .5)*plasterFade;
+        // A burnished stroke smooths the small irregularities in the lime.
+        float plasterGrain = 0.;
+        if (plasterFoot < .011) {
+          plasterGrain = (grainNoise(mineralFrame * (p*94.)) - .5) * (1. - smoothstep(.003,.011,plasterFoot)) * (1. - .74*plasterBurnish);
+        }
+        diffuseColor.rgb *= .85 + .22*clouds + .15*(trowel - .5)*plasterFade + .103*plasterGrain;
         // Lime takes up a little warmth unevenly as it cures.
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.03,1.,.95), smoothstep(.45,.8,stoneNoise(p*.42 + 5.3))*.7);
       `
@@ -567,7 +580,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
             : kind === 3
               ? "stoneNoise(surfacePoint*3.0)*.022 + sandHeight"
               : kind === 5
-                ? "(trowel*.0007 + clouds*.0014)"
+                ? "(trowel*.0014 + clouds*.0014 + plasterGrain*.00024)"
                 : kind === 6
                   ? "stoneNoise(surfacePoint*40.0)*.00015"
                   : kind === 7
@@ -588,7 +601,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 10 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 11 : kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 
