@@ -1,4 +1,5 @@
 import * as THREE from "../three.module.min.js";
+import { createSwimStroke } from "./swim-stroke.mjs";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
 import { coastWindGLSL, windGLSLFloat } from "./wind-field.mjs";
@@ -425,6 +426,34 @@ function bindReefLight(shader, light) {
   shader.fragmentShader = reefLightGLSL + shader.fragmentShader;
 }
 
+// Refract the same ripples onto the moving skin. Take the position after
+// skinning so the light stays in the water as a hand sweeps through it.
+function swimmerMaterial(light) {
+  const mat = new THREE.MeshLambertMaterial();
+  mat.onBeforeCompile = (shader) => {
+    bindReefLight(shader, light);
+    shader.vertexShader =
+      "varying vec3 diveWorld;\n" +
+      shader.vertexShader.replace("#include <project_vertex>", "diveWorld=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>");
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `
+      vec3 n = inverseTransformDirection(normal, viewMatrix);
+      float beam = max(0., dot(n, diveRay)) * (1.+.39*reefFocus());
+      float depth = max(0.,${SEA_LEVEL}-diveWorld.y);
+      vec3 sky = vec3(.135,.24,.25)*(.84+.29*n.y);
+      vec3 sun = vec3(.64,.57,.54)*beam;
+      vec3 skin = diffuseColor.rgb*(sky+sun);
+      float edge = pow(1.-clamp(dot(normal, normalize(vViewPosition)),0.,1.),3.);
+      outgoingLight = (skin + vec3(.024,.076,.066)*edge)*(.12+.88*diveSun)*exp(-depth*vec3(.29,.075,.049));
+      #include <opaque_fragment>
+    `
+    );
+  };
+  mat.customProgramCacheKey = () => "pacific-swimmer";
+  return mat;
+}
+
 function bedMaterial(light) {
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -682,6 +711,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     power: { value: 0 },
     direction: { value: new THREE.Vector3(0, 1, 0) },
   };
+  const swimmer = new Map();
   const color = new THREE.Color(0x345f58),
     twilight = new THREE.Color(0x0a2028),
     midday = new THREE.Color(0x345f58);
@@ -788,6 +818,30 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   }
   return {
     color,
+    createSwimStroke,
+    // Only the two native primitives with arm weights enter the lens.
+    // Leave shared source materials and the other avatar's pose alone.
+    dressSwimmer(body) {
+      const saved = [];
+      body.traverseVisible((mesh) => {
+        if (!mesh.isMesh) return;
+        const source = mesh.material;
+        saved.push([mesh, source]);
+        if (mesh.name === "SiruiEyelids" || (source.name !== "skin" && source.name !== "Sirui shirt")) {
+          mesh.visible = false;
+          return;
+        }
+        if (!swimmer.has(source.name)) swimmer.set(source.name, swimmerMaterial(light));
+        mesh.material = swimmer.get(source.name);
+        mesh.material.color.copy(source.color);
+      });
+      return () => {
+        for (const [mesh, source] of saved) {
+          mesh.material = source;
+          mesh.visible = true;
+        }
+      };
+    },
     refreshBed() {
       dirty = true;
     },
@@ -842,6 +896,8 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     }),
     dispose() {
       retire();
+      for (const material of swimmer.values()) material.dispose();
+      swimmer.clear();
       habitat.removeFromParent();
     },
   };

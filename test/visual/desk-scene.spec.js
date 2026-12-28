@@ -3815,7 +3815,9 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     expect(below.fov).toBeLessThan(state.walk.fov);
     await page.keyboard.down("w");
     await page.clock.runFor(1100);
-    const kicking = (await evidence(scene)).walk;
+    const swimming = await evidence(scene);
+    const kicking = swimming.walk;
+    expect(swimming.walkPresence.stroke.effort).toBeGreaterThan(0);
     expect(kicking.velocity[1]).toBeLessThan(-0.15);
     expect(kicking.position[2]).toBeGreaterThan(below.position[2] - 0.35);
     await canvas.press("v");
@@ -3829,6 +3831,7 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     expect(resumed.walk.fov).toEqual(kicking.fov);
     expect(resumed.walk.position[2]).toBeCloseTo(kicking.position[2], 5);
     expect(resumed.underwater.submerged).toBe(true);
+    expect(resumed.walkPresence.stroke.effort).toBe(0);
     await expect(dive).toContainText("Surface");
     await capture(testInfo, "walk-resumed-dive", await page.screenshot());
     await canvas.press("c");
@@ -3841,6 +3844,7 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     const returned = await evidence(scene);
     expect(returned.walk.swim).toBeNull();
     expect(returned.underwater.submerged).toBe(false);
+    expect(returned.walkPresence.stroke).toBeNull();
     await expect(dive).toBeEnabled();
   }
   await sceneInputFrame(page, view, () => canvas.press("Escape"));

@@ -129,6 +129,11 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     mixer = null,
     idle = null,
     walk = null,
+    stroke = null,
+    swimming = false,
+    dress = null,
+    lastEye = 0,
+    lastPitch = 0,
     collar = null,
     collarFailure = null,
     active = false,
@@ -173,6 +178,9 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     headOwners.clear();
     body?.removeFromParent();
     body = head = mixer = idle = walk = null;
+    stroke = null;
+    dress = null;
+    swimming = false;
     opticalEyeOffset.set(0, 0, 0);
     headFree = { primitives: 0, triangles: 0 };
     prepared = false;
@@ -287,12 +295,24 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     active: requested = false,
     position = [0, 0, 0],
     yaw = 0,
+    reef = null,
+    pitch = 0,
+    eye = 0,
     velocity = [0, 0],
     elapsed = 0,
     reduced = false,
     paused = false,
   } = {}) {
     if (disposed) return false;
+    const wasSwimming = swimming;
+    if (swimming) {
+      stroke.restore();
+      body.visible = true;
+    }
+    if (requested && body && reef) stroke ??= reef.createSwimStroke(body);
+    swimming = Boolean(requested && reef && stroke);
+    dress = swimming ? reef.dressSwimmer : null;
+    if (!swimming && wasSwimming) stroke.reset();
     const nextActive = Boolean(requested && body);
     if (nextActive !== active) {
       active = nextActive;
@@ -313,17 +333,19 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     moving = distance > 1e-5 && Math.hypot(...velocity) > 1e-4;
     const priorIdle = idleTime,
       priorGait = gaitTime;
-    if (!reduced && !paused && !moving) idleTime += dt;
-    if (moving && walk) gaitTime += (distance / STRIDE) * (walk.getClip().duration / 2);
+    if (!swimming && !reduced && !paused && !moving) idleTime += dt;
+    if (!swimming && moving && walk) gaitTime += (distance / STRIDE) * (walk.getClip().duration / 2);
     if (idle) {
-      idle.time = idleTime % idle.getClip().duration;
-      idle.setEffectiveWeight(moving && walk ? 0 : 1);
+      idle.time = swimming ? 0 : idleTime % idle.getClip().duration;
+      idle.setEffectiveWeight(!swimming && moving && walk ? 0 : 1);
     }
     if (walk) {
       walk.time = gaitTime % walk.getClip().duration;
-      walk.setEffectiveWeight(moving ? 1 : 0);
+      walk.setEffectiveWeight(!swimming && moving ? 1 : 0);
     }
     const changed =
+      wasSwimming !== swimming ||
+      (swimming && (eye !== lastEye || pitch !== lastPitch || (stroke.effort > 0 && dt > 0))) ||
       !lastPosition ||
       nextPosition.distanceToSquared(lastPosition) > 1e-12 ||
       yaw !== lastYaw ||
@@ -334,12 +356,29 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     // Both Walk.forward and the authored avatar face +Z at zero yaw.
     object.rotation.y = yaw;
     mixer.update(0);
+    if (swimming) {
+      stroke.apply({
+        pitch,
+        eye: eye - position[1],
+        offset: Math.min(0.14, Math.max(0, opticalEyeOffset.z)),
+        distance: moving && wasSwimming ? Math.hypot(distance, eye - lastEye) : 0,
+        dt,
+        reduced: reduced || paused,
+      });
+      body.visible = stroke.effort > 0;
+      lastEye = eye;
+      lastPitch = pitch;
+    }
     object.updateWorldMatrix(true, true);
-    if (head) {
+    if (swimming) {
+      // The upright neck cut would slice through the reaching arms.
+      // Head-owned triangles still stay out of the primary view.
+      headClip.constant = eye + 2;
+    } else if (head) {
       head.getWorldPosition(headPosition);
       headClip.constant = headPosition.y + HEAD_CUT_ABOVE_NECK;
     } else headClip.constant = nextPosition.y + 1.4;
-    if (changed) collar?.update();
+    if (changed && !swimming) collar?.update();
     lastPosition = nextPosition;
     lastYaw = yaw;
     lastElapsed = elapsed;
@@ -351,12 +390,12 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
   // bones and shadow remain intact. Mirrors run outside this scope and see the whole person.
   // Reuse plane/array objects; the renderer changes only its normal clipping-program variant.
   function withoutHead(draw, preparing = false) {
-    if ((!active && !preparing) || !body || disposed) return draw();
+    if ((!active && !preparing) || !body || (!preparing && !body.visible) || disposed) return draw();
     // Style/receiver bindings can replace pointers after update; clip the actual draw materials.
     refreshMaterials();
     const localClipping = renderer.localClippingEnabled,
       saved = [];
-    const currentCollar = collar,
+    const currentCollar = swimming ? null : collar,
       priorCollarVisible = currentCollar?.group.visible;
     if (currentCollar) {
       currentCollar.syncMaterial();
@@ -376,7 +415,9 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     }
     renderer.localClippingEnabled = true;
     primaryView = true;
+    const undress = dress?.(body);
     const restore = () => {
+      undress?.();
       primaryView = false;
       for (const part of [...swapped.keys()]) restoreIndex(part);
       if (currentCollar) currentCollar.group.visible = priorCollarVisible;
@@ -551,6 +592,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
       sharedGeometryAndMaterials: true,
       position: object.position.toArray(),
       yaw: object.rotation.y,
+      stroke: swimming ? { phase: stroke.phase, effort: stroke.effort } : null,
       moving,
       idleTime,
       gaitTime,

@@ -210,6 +210,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 27       | [Where the light lands](../coastal-home/2026-12-27-paper-light/README.md)                             | The light through a paper lantern, the shadow behind the cups and a 55 mm fold over the stair.                   |
 | Dec 27       | [The four glass leaves](../coastal-home/2026-12-27-leaves/README.md)                                  | The entrance glass through seven looks, with the same pitch and a finer grain.                                   |
 | Dec 27       | [Where the detail changes](../coastal-home/2026-12-27-far-flight/README.md)                           | The cost of simplifying the cliff faces and the small ridge in a toyon leaf.                                     |
+| Dec 27       | [A stroke through the light](../coastal-home/2026-12-27-swim-stroke/README.md)                        | Five pairs of hands in the same sunlight as the reef.                                                            |
 
 ## What to keep from a job, where it goes, how it is named
 

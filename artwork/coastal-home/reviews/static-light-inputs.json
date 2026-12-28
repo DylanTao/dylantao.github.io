@@ -1,5 +1,5 @@
 {
-  "signature": "47121614a407df90e2677daf7646a048ad72d4515d9dcf162eb5d7b1f1648626",
+  "signature": "7199559461924f7531835d31f6c433f61d64622b92ba3ce9c4fd3005d21a00e3",
   "inputs": {
     "version": 1,
     "manifestSha256": "4f45f49858ab223875a2a7d2603c1302901494ad5739dba99c7ccf0808a4f9ad",
@@ -10,7 +10,7 @@
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
       "assets/js/home-scene/bedroom-curtains.mjs": "bd0baed9f8e76fc0ae03081b20e3845bdbb00ac3f1abada5374df3a39a25d641",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "fa26b9488a56608dfe000321fa9557414dc279875d720e3458e546e819d927e2",
+      "assets/js/home-scene/controller.mjs": "38c8734d60b0112aff31c35182538fd78df28cd7e387485045da331b6e71a121",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
       "assets/js/home-scene/furniture.mjs": "214cce4bf1319b1f9405c8e7666b7fe39232230fdad7180904a8a348b725d7d8",
       "assets/js/home-scene/gym-dashboard.mjs": "505b5e78a1ce46d6029ed5e8a48f9aa86b5ca7d5816102d5359d34e3fdc0af14",
@@ -30,7 +30,7 @@
       "assets/js/home-scene/static-light-cache-codec.mjs": "13c3b926eaaacb6a08ac1b20cac857f2e2c063f3847e5c7f80dc7695b6988fcf",
       "assets/js/home-scene/static-light-field.mjs": "46a8287a807a02cbd2f1b450c6329c258dd09b413101f58518d0a2341f33d7e3",
       "assets/js/home-scene/static-triangle-index.mjs": "7713ccb84b1b23fd99a95e352e563dd2a4febd448c33fd279c71293ecbfe8c1a",
-      "assets/js/home-scene/walk-presence.mjs": "adaa52cb80d4dd9295b2d4c4501f3cc35702cb74bfc209bf566461aff6a27501",
+      "assets/js/home-scene/walk-presence.mjs": "f1c842b3e105a66b67d64532f3f882caea099aebb62180d02ab9bc7273aeb20a",
       "assets/js/home-scene/warm-practicals.mjs": "bdba2ac5cb7ca08f966ff9376d693ab72810f0e5359d7936ac0011efaf4fe433",
       "assets/js/three.module.min.js": "6c2bfdf07626404916f34aef8cf57992926d849526bc6eb4556da96a3ba4e78c",
       "assets/js/vendor/three-r164/libs/draco/draco-worker.js": "218bfacb2e647189cbe2d756267f987bfd08f971fd6947345ff757e3e1a50ef9",

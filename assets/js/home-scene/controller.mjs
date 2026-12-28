@@ -2,7 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader } from "./model-loader.mjs";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=tide-20261225";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=stroke-20261227";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=shared-lamps-20261225";
@@ -116,7 +116,7 @@ import { createHaze } from "./haze.mjs?v=glass-air-20261226";
 import { createInfinityPool } from "./infinity-pool.mjs";
 import { createArrivalRill } from "./arrival-rill.mjs?v=garden-20261119";
 import { createInteriorReflections } from "./interior-reflections.mjs";
-import { createWalkPresence } from "./walk-presence.mjs?v=garden-20261224";
+import { createWalkPresence } from "./walk-presence.mjs?v=stroke-20261227";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
 import { createEstateDoors, nearDoor } from "./estate-doors.mjs";
 import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
@@ -5547,7 +5547,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     companion.paused = paused;
     worldCompanion?.update(Math.min(delta, 0.25), elapsed, camera, currentRoom, moving);
     orientProp();
-    walkPresence?.update({ ...walkPose, active: Boolean(walkPose?.active && !submerged), elapsed, reduced, paused });
+    walkPresence?.update({
+      ...walkPose,
+      active: Boolean(walkPose?.active && (!submerged || walkPose.diving)),
+      reef: submerged && walkPose?.diving ? pacific.reef : null,
+      elapsed,
+      reduced,
+      paused,
+    });
     if (actor && bindReceiver(actor, receiverAt(actor.position))) wardrobe();
     if (walkPresence?.object.visible && bindReceiver(walkPresence.object, receiverAt(walkPresence.object.position))) walkPresence.refreshMaterials();
     // The marine fog drifts with the coast's breeze on the scene's clock (haze.mjs).
