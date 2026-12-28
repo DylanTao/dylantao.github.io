@@ -153,24 +153,26 @@ export function createCrossing(root) {
   let below = false;
   let emerged = -Infinity;
   return {
-    update(column, time, camera, day, altitude, style, sunDirection, waterColor) {
+    update(column, time, camera, day, altitude, style, sunDirection, waterColor, reduced = false) {
       if (!column || style !== "realistic") {
         below = mesh.visible = false;
         emerged = -Infinity;
         return;
       }
       if (column.submerged && waterColor) uniforms.seaTint.value.copy(waterColor);
-      if (below && !column.submerged) {
+      // A reduced-motion swim moves the eye through a stationary wave.
+      // Keep the waterline, but never deposit drops that cannot drain.
+      if (below && !column.submerged && !reduced) {
         emerged = time;
         uniforms.release.value = (time * 13) % 64;
       }
       below = column.submerged;
-      if (below || time < emerged) emerged = -Infinity;
+      if (below || reduced || time < emerged) emerged = -Infinity;
       const drops = Math.max(0, 1 - (time - emerged) / 1.6);
+      uniforms.drops.value = drops;
       mesh.visible = Math.abs(column.depth) < CROSSING || drops > 0;
       if (!mesh.visible) return;
       uniforms.depth.value = column.depth / CROSSING;
-      uniforms.drops.value = drops;
       uniforms.clock.value = time;
       uniforms.day.value = day;
       uniforms.altitude.value = altitude;

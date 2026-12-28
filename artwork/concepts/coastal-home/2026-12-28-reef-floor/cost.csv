@@ -1,0 +1,5 @@
+detail,bed,draws,kelp,bed_triangles,new_map_bytes,source_gzip6_bytes,build_median_ms,build_p90_ms
+full,before,6,120,42840,0,13053,30.29,33.22
+full,with ledges,6,120,50832,311348,15035,21.07,25.59
+compact,before,6,80,12460,0,13053,9.15,10.77
+compact,with ledges,6,80,14872,175552,15035,7.66,9.57

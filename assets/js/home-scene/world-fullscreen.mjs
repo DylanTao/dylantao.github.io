@@ -94,6 +94,7 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     const was = mode;
     mode = null;
     clearTimeout(backTimer);
+    backTimer = 0;
     if (pointerLocked()) doc.exitPointerLock?.();
     Promise.resolve(keyboard()?.unlock?.()).catch(() => {});
     if (was === "popover") {
@@ -177,7 +178,7 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
   }
 
   function exit() {
-    if (!mode) return;
+    if (!mode || backTimer) return;
     if (mode === "native") {
       if (fullscreenElement() === stage && typeof exitNative === "function") {
         // The fullscreenchange that follows restores the page.
@@ -189,8 +190,8 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     }
     if (win.history.state?.[FULLSCREEN_HISTORY_KEY]) {
       // Going back pops the entry this view added, and popstate restores the page.
-      win.history.back();
       backTimer = setTimeout(hide, 600);
+      win.history.back();
       return;
     }
     hide();
@@ -223,6 +224,11 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     "keydown",
     (event) => {
       if (!mode || event.key !== "Escape" || event.isComposing) return;
+      // One press closes one layer. Leave the browser's long Escape intact.
+      if (event.repeat) {
+        event.stopPropagation();
+        return;
+      }
       if (mediaDock?.querySelector("[data-theme-menu]:not([hidden])")) {
         event.preventDefault();
         event.stopPropagation();
@@ -261,6 +267,7 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     if (event.target?.tagName !== "CANVAS" || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     if (event.key !== "f" && event.key !== "F") return;
     event.preventDefault();
+    if (event.repeat) return;
     if (mode) exit();
     else enter();
   });

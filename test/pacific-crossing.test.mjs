@@ -10,9 +10,9 @@ function fixture() {
   const overlay = scene.children[0];
   const sun = new THREE.Vector3(0, 0.6, -0.8);
   const water = new THREE.Color(0x345f58);
-  function draw(depth, seconds, style = "realistic") {
+  function draw(depth, seconds, style = "realistic", reduced = false) {
     camera.updateMatrixWorld();
-    crossing.update(depth == null ? null : { depth, submerged: depth > 0 }, seconds, camera, 0.82, sun.y, style, sun, water);
+    crossing.update(depth == null ? null : { depth, submerged: depth > 0 }, seconds, camera, 0.82, sun.y, style, sun, water, reduced);
   }
   return { camera, crossing, overlay, sun, water, draw, uniforms: overlay.material.uniforms };
 }
@@ -40,6 +40,23 @@ test("Pacific lens coordinates give round droplets on portrait and landscape scr
   draw(-0.2, 0.2);
   assert.ok(uniforms.sunRay.value.distanceTo(new THREE.Vector3(0, 0.6, 0.8)) < 1e-8);
   assert.equal(sun.z, -0.8);
+  crossing.dispose();
+});
+
+test("a reduced-motion swim keeps the waterline but clears the lens even when the wave clock never advances", () => {
+  const { draw, overlay, uniforms, crossing } = fixture();
+  for (const depth of [1, 0.06, -0.05, -0.46, -0.6]) {
+    draw(depth, 0, "realistic", true);
+    assert.equal(overlay.visible, Math.abs(depth) < 0.3);
+    assert.equal(uniforms.drops.value, 0);
+  }
+  draw(1, 1);
+  draw(-0.46, 2);
+  assert.equal(uniforms.drops.value, 1);
+  draw(-0.46, 2.2, "realistic", true);
+  draw(-0.46, 2.3);
+  assert.equal(overlay.visible, false);
+  assert.equal(uniforms.drops.value, 0);
   crossing.dispose();
 });
 

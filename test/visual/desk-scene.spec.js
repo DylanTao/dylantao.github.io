@@ -3230,7 +3230,20 @@ test("coastal home: full screen fills the screen, keeps its controls and returns
   expect(Math.abs((await page.evaluate(() => scrollY)) - scrollBefore)).toBeLessThanOrEqual(1);
   // F on the scene opens it again, and Back to the site closes it.
   await canvas.focus();
-  await inputFrame(() => canvas.press("f"));
+  await inputFrame(() => page.keyboard.down("f"));
+  await expect(stage).toHaveClass(/is-world-immersive/);
+  await page.keyboard.down("f");
+  await page.keyboard.up("f");
+  await page.clock.runFor(100);
+  await expect(stage).toHaveClass(/is-world-immersive/);
+  const rooms = ui.locator("[data-world-places]");
+  await rooms.locator("summary").click();
+  await expect(rooms).toHaveAttribute("open");
+  await page.keyboard.down("Escape");
+  await expect(rooms).not.toHaveAttribute("open");
+  await page.keyboard.down("Escape");
+  await page.keyboard.up("Escape");
+  await page.clock.runFor(100);
   await expect(stage).toHaveClass(/is-world-immersive/);
   await inputFrame(() => exit.click());
   await expect(stage).not.toHaveClass(/is-world-immersive/);
@@ -3501,6 +3514,13 @@ test("coastal home: public room navigation works in the embed and starts a safe 
   await summary.press("Escape");
   await expect(stage).toHaveClass(/is-world-immersive/);
   await expect(places).not.toHaveAttribute("open");
+  await summary.click();
+  const lawn = places.locator('[data-world-destination="garden"]');
+  await sceneInputFrame(page, view, () => lawn.click());
+  const gardenWalk = await enterClockedRoomWalk(page, view, "garden");
+  expect(gardenWalk.walk.room).toBe("outside");
+  await expect(ui.locator("[data-world-status]")).toHaveText("Walking · Workout garden");
+  await expect(lawn).toHaveAttribute("aria-pressed", "true");
   if (homeManifest().entrance?.straightDescent === true) {
     await summary.click();
     await sceneInputFrame(page, view, () => places.locator('[data-world-destination="entrance"]').click());
@@ -3821,6 +3841,51 @@ test("coastal home: a room shortcut supersedes a Walk still loading", async ({ p
       active: true,
     });
   await capture(testInfo, "fresh-walk-in-selected-room", await page.screenshot());
+  expect(errors).toEqual([]);
+});
+
+test("coastal home: a failed reef download recovers on the same swim", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "the module cache belongs to the document");
+  test.setTimeout(240000);
+  const errors = collectRuntimeErrors(page);
+  const requests = [];
+  const view = await openClockedHome(page, {
+    beforeOpen: () =>
+      page.route(/\/pacific-underwater\.mjs(?:\?|$)/, async (route) => {
+        requests.push(route.request().url());
+        if (requests.length > 1) return route.continue();
+        // A rejected module stays in the browser's module map. Fail during
+        // evaluation so that unexpected network and console errors still fail.
+        await route.fulfill({ contentType: "text/javascript", body: 'throw new Error("Interrupted reef download")' });
+      }),
+  });
+  await useSoftwareSceneCadence(page, { continuousHz: 10, force: true });
+  const { scene, canvas, ui } = view;
+  await sceneInputFrame(page, view, () => ui.locator("[data-world-fullscreen]").click());
+  await sceneInputFrame(page, view, () => canvas.press("v"));
+  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
+  expect(requests).toHaveLength(0);
+  expect(await scene.evaluate((el) => el.setLabWalk({ position: [-6, null, -22], yaw: Math.PI, pitch: -1.4 }))).toBe(true);
+  await page.clock.runFor(600);
+  await page.keyboard.down("w");
+  const dive = page.locator("[data-world-dive]");
+  for (let i = 0; i < 12 && !(await dive.isVisible()); i++) await page.clock.runFor(500);
+  await page.keyboard.up("w");
+  await expect(dive).toBeVisible();
+  await expect.poll(() => requests.length).toBe(1);
+  await canvas.press("c");
+  await page.clock.runFor(2600);
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(600);
+        return (await evidence(scene)).underwater;
+      },
+      { timeout: 30000 }
+    )
+    .toMatchObject({ submerged: true, draws: 6 });
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).not.toBe(requests[0]);
   expect(errors).toEqual([]);
 });
 
@@ -5522,7 +5587,10 @@ test("coastal home: album focus, playback, discovery, mode sharing, and paper na
   await expect(scene).toHaveAttribute("data-avatar", "simpsons");
   for (let i = 0; i < 4; i++) {
     await canvas.focus();
-    await canvas.press("d");
+    await page.keyboard.down("d");
+    await page.keyboard.down("d");
+    await page.keyboard.up("d");
+    await expect(stage).toHaveAttribute("data-dropped-records", Array.from({ length: i + 1 }, (_, index) => index).join(","));
   }
   await expect(stage).toHaveAttribute("data-dropped-records", "0,1,2,3");
   await page.locator('[data-home-desk-mode="2d"]').click();

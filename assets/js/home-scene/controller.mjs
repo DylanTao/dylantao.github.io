@@ -2,7 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=arrival-20261228";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=reef-20261228";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=retry-20261228";
@@ -100,8 +100,8 @@ import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227"
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
-import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hint-20261227";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=arrival-20261228";
+import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hold-20261228";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=lawn-20261228";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -3384,6 +3384,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         [px, py, pz] = entry.portal;
       if (Math.abs(x - px) <= entry.stairWidth / 2 && Math.abs(y - py) < 0.5 && z >= pz && z <= gate[2] + 0.5) return "entrance";
     }
+    if (pose.workoutLawn) return "garden";
     return pose.stairPlace || namedWalkingPlace(pose.position);
   }
 
@@ -3695,6 +3696,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     worldMenu = bindWorldMenu(ui, { stage, listen, hint: showHint });
     cleanup.push(worldMenu.dispose);
     listen(ui, "keydown", (event) => {
+      if (event.key === "Escape" && event.repeat) return;
       if (event.key === "Escape" && visit && !places.open) {
         event.preventDefault();
         event.stopPropagation();
@@ -4069,12 +4071,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       { passive: false }
     );
     listen(canvas, "keydown", (e) => {
+      // A held movement or zoom key still advances. Discrete actions, including
+      // dropping a record or visiting a neighbour, wait for a new key press.
+      if (e.repeat && /^(?:[tdln1-9]|Enter|Escape|Home)$/i.test(e.key)) return;
       if (visit) {
         if (e.key === "Escape") stopVisit();
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-      if (e.repeat && e.key.toLowerCase() === "t") return;
       // Shift+arrows move the viewpoint; in the whole house, number keys visit rooms in order.
       if (e.shiftKey && e.key.startsWith("Arrow")) {
         e.preventDefault();
@@ -5481,7 +5485,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
     }
     if (moving) pacific?.update(elapsed, delta);
-    const submerged = pacific?.updateUnderwater(camera, walking || (labEnabled && labFreeCamera && !tourPose));
+    const submerged = pacific?.updateUnderwater(camera, walking || (labEnabled && labFreeCamera && !tourPose), reduced);
     coastalRain?.update({
       seconds: elapsed,
       rain: atmosphere?.state?.weather?.rain ?? 0,

@@ -310,6 +310,25 @@ test("without the Fullscreen API the stage opens as a manual popover that the ba
   assert.equal(t.entries.length, 1);
 });
 
+test("leaving a fallback fullscreen twice before popstate only consumes one history entry", async () => {
+  const t = setup({ native: false });
+  const back = t.win.history.back.bind(t.win.history);
+  let calls = 0;
+  t.win.history.back = () => {
+    calls++;
+    queueMicrotask(back);
+  };
+  for (let visit = 1; visit <= 2; visit++) {
+    t.fullscreen.enter();
+    t.fullscreen.exit();
+    t.fullscreen.exit();
+    await t.flush();
+    assert.equal(calls, visit);
+    assert.equal(t.entries.length, 1);
+    assert.equal(t.fullscreen.mode, null);
+  }
+});
+
 test("Back to the site in the popover pops its own history entry instead of leaving one behind", async () => {
   const t = setup({ native: false });
   t.win.history.pushState({ page: "home" });
@@ -358,10 +377,14 @@ test("F on the scene toggles full screen; modified or composing presses and othe
   t.key(t.scene, "f");
   assert.equal(t.fullscreen.mode, null, "only the canvas takes the shortcut");
   assert.equal(t.key(t.canvas, "F").defaultPrevented, true);
+  await t.flush();
+  t.key(t.canvas, "F", { repeat: true });
+  await t.flush();
   assert.equal(t.fullscreen.mode, "native");
   await t.flush();
   t.key(t.canvas, "f");
   await t.flush();
+  t.key(t.canvas, "f", { repeat: true });
   assert.equal(t.fullscreen.mode, null);
 });
 
@@ -408,8 +431,12 @@ test("with the mouse captured the first Escape frees it, and the second leaves f
   assert.equal(t.doc.pointerLockElement, null);
   assert.equal(t.fullscreen.mode, "native", "still full screen");
   assert.ok(t.calls.some(([name]) => name === "keyboardUnlock"));
-  // Past the guard for the browser's own Escape, the next press leaves.
+  // Past the browser-release guard, a held Escape still belongs to the first press.
   await new Promise((resolve) => setTimeout(resolve, 320));
+  const repeat = t.key(t.canvas, "Escape", { repeat: true });
+  assert.equal(repeat.defaultPrevented, false, "leave a long Escape to the browser");
+  await t.flush();
+  assert.equal(t.fullscreen.mode, "native");
   t.key(t.canvas, "Escape");
   await t.flush();
   assert.equal(t.fullscreen.mode, null);

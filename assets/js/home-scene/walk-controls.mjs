@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING } from "./walk-entry.mjs?v=arrival-20261228";
+import { WALK, keyCode, readPinch, PREPARING } from "./walk-entry.mjs?v=lawn-20261228";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=arrival-20261228";
+export { createWalkMode } from "./walk-entry.mjs?v=lawn-20261228";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -327,6 +327,22 @@ function stairPlace(config, x, z, foot) {
   const tread = clamp(Math.floor(run / stair.going) + 1, 0, stair.steps);
   // A collision cell can pick the next step just before its visible edge.
   return Math.abs(foot - tread * rise) <= rise + WALK_CELL / 2 ? "supper-gallery" : null;
+}
+
+// The lawn shares the patio's storey. The turf has a curved edge and
+// the garden lighting receiver is on the roof, so let the supporting
+// triangle decide within one walk cell of the lawn's bounding box.
+export function onWorkoutLawn({ x, z, foot, grounded, wet }, field) {
+  return (
+    grounded &&
+    !wet &&
+    Math.abs(foot - 0.043) <= WALK_CELL &&
+    x >= 3.69 - WALK_CELL &&
+    x <= 9.93 + WALK_CELL &&
+    z >= -4.382 - WALK_CELL &&
+    z <= 1.87 + WALK_CELL &&
+    field?.supportMaterial(x, z, foot) === "grass"
+  );
 }
 
 // Which room the walker is in: the terrace region (or the sea side of the glass front) is the coast;
@@ -1569,6 +1585,7 @@ export function createWalkControls({
       active,
       arrivalHall: active && stair === "arrival-hall",
       stairPlace: active ? stair : null,
+      workoutLawn: active && onWorkoutLawn(state, builder?.field),
       waterStatus: waterStatus(state, swim),
       diving: Boolean(swim),
       pitch: state.pitch,

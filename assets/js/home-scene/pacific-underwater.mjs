@@ -5,7 +5,7 @@ import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
 import { coastWindGLSL, windGLSLFloat } from "./wind-field.mjs";
 import { bindOceanWind, oceanFieldGLSL, OCEAN_WIND, WATER_IOR } from "./ocean-spectrum.mjs";
-export { createCrossing } from "./undersea/crossing.mjs";
+export { createCrossing } from "./undersea/crossing.mjs?v=reef-20261228";
 
 // Original procedural geometry. Habitat notes and source credits are in docs/sea/underwater-runtime.md.
 const TAU = 2 * Math.PI;
@@ -56,6 +56,46 @@ function meshData() {
   };
 }
 
+function bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact) {
+  // A single, linearly filtered map for sediment and contact shade. Its grid
+  // coincides with the mesh vertices. RG stores depth in millimetres, B the
+  // footing, A valid bed. Never interpolate a particle over an excluded cell.
+  const step = compact ? 3 : 4;
+  const nx = (maxX - minX) * step + 1,
+    nz = (maxZ - minZ) * step + 1;
+  const pixels = new Uint8Array(nx * nz * 4);
+  for (let j = 0; j < nz; j++) {
+    for (let i = 0; i < nx; i++) {
+      const h = floorAt(minX + i / step, minZ + j / step, null);
+      if (h === null) continue;
+      const depth = clamp(Math.round((SEA_LEVEL - h) * 1000), 0, 65535);
+      const k = (j * nx + i) * 4;
+      pixels[k] = depth >>> 8;
+      pixels[k + 1] = depth & 255;
+      pixels[k + 3] = 255;
+    }
+  }
+  function contact(x, z, c, s, a, b) {
+    const dx = (x - minX) * step,
+      dz = (z - minZ) * step;
+    const extent = Math.ceil((Math.max(a, b) + 0.55) * step);
+    for (let j = Math.max(0, Math.floor(dz) - extent); j <= Math.min(nz - 1, dz + extent); j++) {
+      for (let i = Math.max(0, Math.floor(dx) - extent); i <= Math.min(nx - 1, dx + extent); i++) {
+        const u = ((i - dx) * c + (j - dz) * s) / (step * (a + 0.15));
+        const v = ((j - dz) * c - (i - dx) * s) / (step * (b + 0.15));
+        const k = (j * nx + i) * 4 + 2;
+        const dark = Math.max(0, 1 - 0.58 * (u * u + v * v));
+        pixels[k] = Math.max(pixels[k], Math.round(255 * dark));
+      }
+    }
+  }
+  const chart = new THREE.DataTexture(pixels, nx, nz);
+  chart.magFilter = chart.minFilter = THREE.LinearFilter;
+  chart.needsUpdate = true;
+  const mapping = new THREE.Vector4(minX - 0.5 / step, minZ - 0.5 / step, step / nx, step / nz);
+  return { chart, mapping, contact };
+}
+
 function makeBed(bedAt, excluded, compact, anchors) {
   const data = meshData();
   const size = compact ? 1 : 0.5;
@@ -88,12 +128,13 @@ function makeBed(bedAt, excluded, compact, anchors) {
         b = rows[j - 1][i],
         c = rows[j][i - 1],
         d = rows[j][i];
-      if ([a, b, c, d].every((v) => v !== null)) data.quad(a, b, c, d);
+      if (a !== null && b !== null && c !== null && d !== null) data.quad(a, b, c, d);
     }
   // Small hard pockets and surface stones carry the holdfasts. They sit on the
   // projected bed in the authored section of reef and share its material.
   // Interpolate on the same diagonal as data.quad. The coarse bed can sit
   // above or below the survey, particularly on a sloping shelf.
+  const height = (index) => data.position[index * 3 + 1];
   function floorAt(x, z, fallback) {
     const u = (x - minX) / size,
       v = (z - minZ) / size;
@@ -104,10 +145,71 @@ function makeBed(bedAt, excluded, compact, anchors) {
       c = rows[j + 1]?.[i],
       d = rows[j + 1]?.[i + 1];
     if (a == null || b == null || c == null || d == null) return fallback;
-    const height = (index) => data.position[index * 3 + 1];
     const s = u - i,
       t = v - j;
     return s + t <= 1 ? (1 - s - t) * height(a) + s * height(b) + t * height(c) : (s + t - 1) * height(d) + (1 - t) * height(b) + (1 - s) * height(c);
+  }
+  const { chart, mapping, contact } = bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact);
+  // Fractured shelves run across a stand. The occasional loose stone on the
+  // fringe breaks up the edge. Keep the sand channels between stands.
+  function ledge(chips, x, z, angle, length, width, height, tone) {
+    const level = floorAt(x, z, null);
+    if (level == null) return;
+    const start = data.position.length / 3;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    contact(x, z, c, s, length, width);
+    const sides = 6;
+    const roll = chips() - 0.5,
+      pitch = chips() - 0.5;
+    for (let i = 0; i < sides; i++) {
+      const a = (TAU * (i + 0.36 * chips())) / sides;
+      const u = Math.cos(a) * mix(0.76, 1.15, chips()),
+        v = Math.sin(a) * mix(0.8, 1.1, chips());
+      const dx = c * length * u - s * width * v,
+        dz = s * length * u + c * width * v;
+      const inset = mix(0.63, 0.89, chips());
+      const top = height * clamp(0.72 + pitch * u + roll * v, 0.15, 1);
+      shade.copy(stone).multiplyScalar(0.54);
+      data.add(x + dx, floorAt(x + dx, z + dz, level) - 0.055, z + dz, shade);
+      shade.copy(stone).lerp(sand, tone + 0.14 * chips());
+      data.add(x + inset * dx, floorAt(x + inset * dx, z + inset * dz, level) + top, z + inset * dz, shade);
+    }
+    const crown = data.add(x, level + height, z, shade);
+    for (let i = 0; i < sides; i++) {
+      const a = start + i * 2,
+        b = start + ((i + 1) % sides) * 2;
+      data.quad(a, b, a + 1, b + 1);
+      data.indices.push(crown, b + 1, a + 1);
+    }
+  }
+  for (const anchor of anchors) {
+    const { x, z } = anchor;
+    // Shared shelves keep their shape when compact mode omits smaller chips.
+    const chips = rng(Math.imul(Math.round(x * 1000), 3157) ^ Math.round(z * 1000));
+    const bearing = 0.62 * Math.sin(0.21 * x + 0.16 * z) + 0.26 * (chips() - 0.5);
+    const c = Math.cos(bearing),
+      s = Math.sin(bearing);
+    const span = mix(0.38, 1.23, chips()),
+      side = chips() < 0.5 ? 1 : -1;
+    const height = mix(0.08, 0.18, chips());
+    if (chips() < 0.73)
+      ledge(chips, x + side * c * span * 0.42, z + side * s * span * 0.42, bearing, span, span * mix(0.34, 0.64, chips()), height, 0.38);
+    for (let i = 0; i < (compact ? 1 : 3); i++) {
+      const along = span * (chips() * 2 - 1.1),
+        across = mix(0.28, 0.93, chips()) * (chips() < 0.54 ? -1 : 1);
+      const r = mix(0.07, 0.43, chips() ** 2);
+      ledge(
+        chips,
+        x + along * c - across * s,
+        z + along * s + across * c,
+        bearing + chips() * 0.8 - 0.4,
+        r,
+        r * mix(0.4, 0.96, chips()),
+        Math.min(0.134, r * mix(0.28, 0.66, chips())),
+        chips() * 0.59 + 0.11
+      );
+    }
   }
   const rocks = rng(98757);
   for (const anchor of anchors) {
@@ -118,6 +220,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
       sz = mix(0.17, 0.42, rocks());
     const crest = mix(0.1, 0.26, rocks()),
       slope = TAU * rocks();
+    contact(x, z, 1, 0, sx, sz);
     // Bury the roots in the crown. The rock and plant now share a height
     // even when the compact mesh samples a different part of the slope.
     anchor.root = y + crest * 0.45;
@@ -130,7 +233,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
           pz = z + Math.sin(a) * sz * r;
         const lift = j === 0 ? -0.056 : crest * (j === 1 ? 0.5 : 0.88) * (0.94 + 0.36 * Math.cos(a - slope) + 0.15 * rocks());
         const py = floorAt(px, pz, y);
-        shade.copy(stone).lerp(sand, 0.08 + 0.085 * j + 0.09 * rocks());
+        shade.copy(stone).lerp(sand, 0.02 + 0.22 * j + 0.14 * rocks());
         data.add(px, py + lift, pz, shade);
         if (j) data.quad(start + (j - 1) * 7 + i, start + (j - 1) * 7 + ((i + 1) % 7), start + j * 7 + i, start + j * 7 + ((i + 1) % 7));
       }
@@ -138,7 +241,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
     const center = data.add(x, y + crest, z, shade);
     for (let i = 0; i < 7; i++) data.indices.push(center, start + 14 + ((i + 1) % 7), start + 14 + i);
   }
-  return data.geometry();
+  return { geometry: data.geometry(), chart, mapping };
 }
 
 // Small stands at opposing ends of the cove. Seeded ribbons rise from the
@@ -190,8 +293,38 @@ function holdfasts(bedAt, excluded, compact) {
 }
 
 function kelpGeometry(anchors, compact) {
-  const data = meshData(),
-    random = rng(3227),
+  const blades = compact ? 13 : 21;
+  const steps = compact ? 5 : 9;
+  // The two stems and each strip use a fixed number of rings. Allocate the
+  // final arrays once, avoiding the grow-and-copy cost of thousands of strips.
+  const vertices = anchors.length * (54 + 3 * (steps + 1) * blades);
+  const quads = anchors.length * (48 + 2 * steps * blades);
+  const position = new Float32Array(vertices * 3),
+    color = new Float32Array(vertices * 3),
+    motion = new Float32Array(vertices * 2);
+  const indices = new (vertices > 65535 ? Uint32Array : Uint16Array)(quads * 6);
+  let count = 0,
+    next = 0;
+  function add(x, y, z, tint, height, phase) {
+    const i = count++;
+    position[3 * i] = x;
+    position[3 * i + 1] = y;
+    position[3 * i + 2] = z;
+    color[3 * i] = tint.r;
+    color[3 * i + 1] = tint.g;
+    color[3 * i + 2] = tint.b;
+    motion[2 * i] = height;
+    motion[2 * i + 1] = phase;
+  }
+  function quad(a, b, c, d) {
+    indices[next++] = a;
+    indices[next++] = c;
+    indices[next++] = b;
+    indices[next++] = b;
+    indices[next++] = c;
+    indices[next++] = d;
+  }
+  const random = rng(3227),
     tint = new THREE.Color();
   for (const { x, root: y, z } of anchors) {
     const depth = SEA_LEVEL - y;
@@ -215,18 +348,17 @@ function kelpGeometry(anchors, compact) {
         const across = bend * (Math.sin(q * 2.4) + 0.14 * Math.sin(q * 6.2 + phase) * q);
         const px = x + Math.cos(heading) * sweep - Math.sin(heading) * across;
         const pz = z + Math.sin(heading) * sweep + Math.cos(heading) * across;
-        const start = data.position.length / 3;
+        const start = count;
         stem.push({ px, pz, h });
         for (let j = 0; j < 3; j++) {
           const a = (j * TAU) / 3 + phase;
-          data.add(px + Math.cos(a) * w, y + h, pz + Math.sin(a) * w, brown, h, phase);
+          add(px + Math.cos(a) * w, y + h, pz + Math.sin(a) * w, brown, h, phase);
           const next = (j + 1) % 3;
-          if (i) data.quad(start - 3 + j, start - 3 + next, start + j, start + next);
+          if (i) quad(start - 3 + j, start - 3 + next, start + j, start + next);
         }
       }
       stems.push(stem);
     }
-    const blades = compact ? 13 : 21;
     for (let i = 0; i < blades; i++) {
       const side = i % 2,
         k = Math.floor(i / 2),
@@ -246,33 +378,37 @@ function kelpGeometry(anchors, compact) {
       const width = mix(0.041, 0.079, random());
       const curl = mix(-0.15, 0.18, random()),
         rise = mix(0.16, 0.5, random());
-      let previous = null;
-      const steps = compact ? 5 : 9;
       for (let s = 0; s <= steps; s++) {
         const t = s / steps;
         const w = width * (0.05 + 0.95 * Math.sin(Math.PI * t) ** 0.7) * (1 + 0.18 * Math.sin(13 * t + i));
         const offset = curl * Math.sin(t * 4.3) * t;
         const lift = rise * t + 0.08 * Math.sin(t * 6.1 + i) * t;
         const roll = Math.sin(t * 7 + i);
-        const ring = [];
+        const ring = count;
+        const value = 0.76 + 0.24 * Math.sin(phase + i * 1.16 + t * 7.4) ** 2;
         for (const edge of [-1, 0, 1]) {
           tint
             .copy(green)
             .lerp(olive, 0.19 + q * 0.33 + (edge === 0 ? 0.31 : 0.02))
-            .multiplyScalar(0.76 + 0.24 * Math.sin(phase + i * 1.16 + t * 7.4) ** 2);
+            .multiplyScalar(value);
           const cross = offset + w * edge * (1 - 0.55 * roll * roll);
           const top = Math.min(depth - 0.29, h + lift + roll * w * edge - 0.04 * q * t * t);
-          ring.push(data.add(px + dx * t * length - dz * cross, y + top, pz + dz * t * length + dx * cross, tint, h + 0.25 * t, phase));
+          add(px + dx * t * length - dz * cross, y + top, pz + dz * t * length + dx * cross, tint, h + 0.25 * t, phase);
         }
-        if (previous) {
-          data.quad(previous[0], previous[1], ring[0], ring[1]);
-          data.quad(previous[1], previous[2], ring[1], ring[2]);
+        if (s) {
+          quad(ring - 3, ring - 2, ring, ring + 1);
+          quad(ring - 2, ring - 1, ring + 1, ring + 2);
         }
-        previous = ring;
       }
     }
   }
-  return data.geometry();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute("color", new THREE.BufferAttribute(color, 3));
+  geometry.setAttribute("diveMotion", new THREE.BufferAttribute(motion, 2));
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 function fishGeometry(garibaldi) {
@@ -502,7 +638,18 @@ function swimmerMaterial(light) {
   return mat;
 }
 
-function bedMaterial(light) {
+const reefFloorGLSL = `
+  uniform sampler2D reefFloor;
+  uniform vec4 floorMapping;
+  vec4 survey(vec2 p) {
+    return texture2D(reefFloor,(p-floorMapping.xy)*floorMapping.zw);
+  }
+  float bedHeight(vec4 sampleAt) {
+    return ${SEA_LEVEL}-dot(sampleAt.rg,vec2(256.,1.))*.255;
+  }
+`;
+
+function bedMaterial(light, floor) {
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.96,
@@ -511,7 +658,9 @@ function bedMaterial(light) {
   });
   mat.onBeforeCompile = (shader) => {
     bindReefLight(shader, light);
-    shader.fragmentShader = shader.fragmentShader.replace(reefLightGLSL, reefLightGLSL + sandDetailGLSL);
+    shader.uniforms.reefFloor = { value: floor.chart };
+    shader.uniforms.floorMapping = { value: floor.mapping };
+    shader.fragmentShader = shader.fragmentShader.replace(reefLightGLSL, reefLightGLSL + sandDetailGLSL + reefFloorGLSL);
     shader.vertexShader = "varying vec3 diveWorld;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
@@ -538,6 +687,10 @@ function bedMaterial(light) {
       outgoingLight=outgoingLight*(vec3(.36,.63,.58)*(shadow+.15))+diffuseColor.rgb*vec3(.07,.175,.16);
       outgoingLight*= (1.+fine*.22)*(.18+.82*diveSun)*exp(-depth*vec3(.29,.075,.049));
       outgoingLight*=1.+focus*.43*shadow;
+      vec4 floorSample=survey(r);
+      float raised=smoothstep(.004,.075,diveWorld.y-bedHeight(floorSample));
+      outgoingLight*=1.-.54*floorSample.b*(1.-raised);
+      outgoingLight*=1.+raised*(.14+.67*sediment.y);
       #include <opaque_fragment>
       `
     );
@@ -685,7 +838,7 @@ export function settlingSpeed(diameter) {
   return (gravity * diameter ** 2) / (18 * 1.05e-6 + Math.sqrt(0.75 * gravity * diameter ** 3));
 }
 
-function makeDrift(time, compact) {
+function makeDrift(time, compact, floor) {
   const count = compact ? 64 : 136,
     random = rng(11992),
     near = compact ? 72 : 180,
@@ -695,9 +848,10 @@ function makeDrift(time, compact) {
     material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { diveTime: time, diveSurface: { value: SEA_LEVEL }, bedLevel: { value: SEA_LEVEL } },
+      uniforms: { diveTime: time, diveSurface: { value: SEA_LEVEL }, reefFloor: { value: floor.chart }, floorMapping: { value: floor.mapping } },
       vertexShader: `
-        uniform float diveTime,diveSurface,bedLevel;
+        ${reefFloorGLSL}
+        uniform float diveTime,diveSurface;
         attribute float settling;
         varying float fleck;
         void main(){
@@ -715,9 +869,12 @@ function makeDrift(time, compact) {
             float height=.20*(1.-exp(-age*6.))-fall;
             vec2 along=mod(position.xz-cameraPosition.xz+2.,4.)-2.;
             float surge=sin(diveTime*1.0472+.45*position.z)*.13;
-            vec3 sandPos=vec3(cameraPosition.x+along.x+.28*surge,bedLevel+max(0.,height),cameraPosition.z+along.y+surge);
+            vec2 xz=cameraPosition.xz+along+vec2(.28,1.)*surge;
+            vec4 bottom=survey(xz);
+            float bedLevel=bedHeight(bottom);
+            vec3 sandPos=vec3(xz.x,bedLevel+max(0.,height),xz.y);
             view=viewMatrix*vec4(sandPos,1.);
-            fleck=(1.-smoothstep(.7,1.76,length(along)))*smoothstep(.01,.046,height)
+            fleck=step(.999,bottom.a)*(1.-bottom.b)*(1.-smoothstep(.7,1.76,length(along)))*smoothstep(.01,.046,height)
               *(1.-smoothstep(5.,6.,age))*(1.-smoothstep(1.4,2.8,cameraPosition.y-bedLevel));
           }
           gl_Position=projectionMatrix*view;
@@ -792,7 +949,9 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   function breed() {
     retire();
     plants = holdfasts(bedAt, excluded, compact);
-    const bed = add(new THREE.Mesh(makeBed(bedAt, excluded, compact, plants), bedMaterial(light)));
+    const floor = makeBed(bedAt, excluded, compact, plants);
+    const bed = add(new THREE.Mesh(floor.geometry, bedMaterial(light, floor)));
+    bed.geometry.addEventListener("dispose", () => floor.chart.dispose());
     bed.receiveShadow = true;
     if (plants.length) {
       add(new THREE.Mesh(kelpGeometry(plants, compact), growthMaterial(light)));
@@ -836,7 +995,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     }
     fish = stock(true, compact ? 6 : 10);
     school = stock(false, compact ? 12 : 21);
-    drift = add(makeDrift(time, compact));
+    drift = add(makeDrift(time, compact, floor));
     drift.frustumCulled = false;
     dirty = false;
     lastClock = null;
@@ -906,7 +1065,6 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
         lastClock = seconds;
       }
       drift.material.uniforms.diveSurface.value = surface;
-      drift.material.uniforms.bedLevel.value = floor ?? surface;
       visibility = mix(7.5, 11.8, season) * mix(0.78, 1, daylight);
       // The red end of the spectrum fades fastest. Keep the background and
       // the last visible metre of fog at precisely the same radiance.

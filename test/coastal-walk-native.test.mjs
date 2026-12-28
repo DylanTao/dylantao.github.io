@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { BODY, createWalkField, walkKind, WATER_BLOCK } from "../assets/js/home-scene/colliders.mjs";
+import { BODY, createWalkField, surfaceId, walkKind, WATER_BLOCK } from "../assets/js/home-scene/colliders.mjs";
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
 import { createCliffLift } from "../assets/js/home-scene/cliff-lift.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
-import { findWalkStart, onArrivalStair, roomAt, spawnPlan } from "../assets/js/home-scene/walk-controls.mjs";
+import { findWalkStart, onWorkoutLawn, onArrivalStair, roomAt, spawnPlan } from "../assets/js/home-scene/walk-controls.mjs";
 
 const modelBase = process.env.COASTAL_MODELS_ROOT
   ? pathToFileURL(`${resolve(process.env.COASTAL_MODELS_ROOT)}/`)
@@ -31,6 +31,7 @@ async function deliveredField() {
         const kind = walkKind(object, root);
         if (!kind) return;
         field.addGeometry({
+          material: surfaceId(object, object.material),
           positions: object.geometry.attributes.position.array,
           index: object.geometry.index?.array || null,
           matrix: object.matrixWorld.elements,
@@ -41,6 +42,21 @@ async function deliveredField() {
     return field;
   })());
 }
+
+test("the Workout garden name follows turf on the outdoor floor and leaves the patio unnamed", async () => {
+  const field = await deliveredField();
+  const plan = spawnPlan(manifest, { room: "gym" }, { destination: "garden", entrance: false });
+  const hit = findWalkStart(manifest, field, plan);
+  assert.ok(hit);
+  const lawn = { ...hit, grounded: true, wet: false };
+  assert.equal(roomAt(manifest, hit.x, hit.z, hit.foot), "outside");
+  assert.equal(onWorkoutLawn(lawn, field), true);
+  assert.equal(onWorkoutLawn({ ...lawn, x: 3.12, z: -3.05, foot: 0.05 }, field), false);
+  assert.equal(onWorkoutLawn({ ...lawn, grounded: false }, field), false);
+  assert.equal(onWorkoutLawn({ ...lawn, wet: true }, field), false);
+  assert.equal(onWorkoutLawn(lawn, { supportMaterial: () => "stone" }), false);
+  assert.equal(onWorkoutLawn({ ...lawn, foot: 6 }, { supportMaterial: () => "grass" }), false);
+});
 
 test("Walk here finds support inside each selected room even across the shared study and library floor", async () => {
   const field = await deliveredField();

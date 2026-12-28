@@ -42,7 +42,7 @@ const SURFACE_MATERIAL = [
   [/\b(?:stone|sandstone|limestone|basalt|concrete|granite|pebbles?|gravel|slate|travertine|marble|pavers?|grit)\b/i, 1],
 ];
 
-function surfaceId(object, material) {
+export function surfaceId(object, material) {
   const authored = SURFACES.indexOf(object.userData?.walkSurface);
   if (authored > 0) return authored;
   const label = material?.name || "";

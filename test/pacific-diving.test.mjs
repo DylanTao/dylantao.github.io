@@ -302,6 +302,62 @@ test("neither school jumps or turns backwards while curving round a stationary s
   reef.dispose();
 });
 
+test("settling sand follows each point of the slope, skips holes and releases the survey when the bed changes", () => {
+  for (const compact of [true, false]) {
+    const root = new THREE.Group();
+    const bedAt = (x, z) => ({ height: -8.6 + 0.05 * z + 0.018 * x, rock: 0.7, reach: 10 });
+    const view = createPacificUnderwater(root, { compact, bedAt, excluded: (x, z) => Math.abs(x) < 1 && Math.abs(z + 30) < 1 });
+    const dive = () => view.view({ submerged: true, depth: 2, floor: -11, surface: SEA_LEVEL }, { seconds: 0.9, daylight: 1 });
+    const particles = () => root.children[0].children.find((el) => el.isPoints).material.uniforms;
+    dive();
+    const chart = particles().reefFloor.value;
+    const { width, height, data } = chart.image;
+    const map = particles().floorMapping.value;
+    assert.ok(data.byteLength <= (compact ? 176000 : 312000));
+    assert.equal(chart.minFilter, THREE.LinearFilter);
+    const at = (x, z) => {
+      const i = Math.round((x - map.x) * map.z * width - 0.5);
+      const j = Math.round((z - map.y) * map.w * height - 0.5);
+      const k = 4 * (j * width + i);
+      return { level: SEA_LEVEL - (data[k] * 256 + data[k + 1]) * 0.001, shadow: data[k + 2], valid: data[k + 3] };
+    };
+    for (const [x, z] of [
+      [-5, -40],
+      [-6, -40],
+      [-6, -39],
+      [-6, -41],
+    ]) {
+      const sample = at(x, z);
+      assert.equal(sample.valid, 255);
+      assert.ok(Math.abs(sample.level - (bedAt(x, z).height - 0.045)) <= 0.000501);
+    }
+    assert.equal(at(0, -30).valid, 0);
+    const bed = root.children[0].children[0].geometry;
+    const { position } = bed.attributes;
+    const { kelp, draws } = view.evidence();
+    assert.equal(draws, 6);
+    assert.ok(kelp > 0);
+    // Two triangles per cell and a crown plus at most four small ledges per root.
+    const grid = (2 * (width - 1) * (height - 1)) / (compact ? 9 : 4);
+    assert.ok(bed.index.count / 3 <= grid + kelp * (35 + 18 * (compact ? 2 : 4)));
+    for (let crown = position.count - 1; crown >= position.count - 22 * kelp; crown -= 22) {
+      assert.ok(at(position.getX(crown), position.getZ(crown)).shadow > 128);
+    }
+    let releases = 0;
+    chart.addEventListener("dispose", () => releases++);
+    dive();
+    assert.equal(particles().reefFloor.value, chart);
+    view.refreshBed();
+    dive();
+    assert.equal(releases, 1);
+    const replacement = particles().reefFloor.value;
+    assert.notEqual(replacement, chart);
+    replacement.addEventListener("dispose", () => releases++);
+    view.dispose();
+    assert.equal(releases, 2);
+  }
+});
+
 test("kelp grows from sloping rock with fixed roots and attached blades within the original budget", () => {
   for (const compact of [true, false]) {
     const root = new THREE.Group();

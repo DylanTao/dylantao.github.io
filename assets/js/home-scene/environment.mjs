@@ -168,7 +168,9 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     diveSurface,
     crossing,
     pendingDive,
-    retryDiveAt = 0;
+    diveRequests = 0,
+    diveFailures = 0,
+    diveRetry = 0;
   const diveFog = new THREE.Fog(0x345f58, 0.6, 10);
   let surfacedFog = null,
     surfacedBackground = null,
@@ -569,25 +571,44 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   // The ordinary house needs the collision floor but never draws a reef.
   // Load it on the approach to the water, before the view crosses the waves.
   function approachSea() {
-    if (pendingDive || disposed || performance.now() < retryDiveAt) return;
-    pendingDive = import("./pacific-underwater.mjs?v=shoal-20261228")
+    // A failed module URL stays in the document's module map. Allow one
+    // fresh request on this approach, then wait until the visitor returns.
+    if (pendingDive || disposed || diveFailures >= 2 || diveRetry) return;
+    const attempt = diveRequests++;
+    pendingDive = (attempt ? import(`./pacific-underwater.mjs?v=reef-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=reef-20261228"))
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
-        underwater = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
-        diveSurface = createDiveSurface({
-          time,
-          surfaceUniforms: surfMaterials?.uniforms,
-          surfaceShader: surfGLSL,
-          seaLight,
-          origin: ocean.position,
-          tint: underwater.color,
-        });
-        crossing = createCrossing(root);
+        const reef = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
+        let surface;
+        try {
+          surface = createDiveSurface({
+            time,
+            surfaceUniforms: surfMaterials?.uniforms,
+            surfaceShader: surfGLSL,
+            seaLight,
+            origin: ocean.position,
+            tint: reef.color,
+          });
+          crossing = createCrossing(root);
+        } catch (error) {
+          surface?.dispose();
+          reef.dispose();
+          throw error;
+        }
+        diveSurface = surface;
+        underwater = reef;
         requestFrame?.();
       })
       .catch(() => {
         pendingDive = null;
-        retryDiveAt = performance.now() + 5000;
+        if (disposed) return;
+        diveFailures++;
+        // A still visitor with reduced motion may get no more frames. Wake
+        // once and let the live camera decide whether to try again.
+        diveRetry = setTimeout(() => {
+          diveRetry = 0;
+          if (diveFailures === 1 && !disposed) requestFrame?.();
+        }, 5000);
       });
   }
   function renderedSpectrum(x, z, seconds, footprint, wind) {
@@ -632,11 +653,14 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     const floor = surface.floor ?? bathymetry.sample(x, z)?.height ?? SEA_LEVEL - 14;
     return { submerged: y < surface.y && y > floor, depth: surface.y - y, surface: surface.y, floor };
   }
-  function updateUnderwater(camera, enabled) {
+  function updateUnderwater(camera, enabled, reduced = false) {
     const { x, y, z } = camera.position;
     const nearby = enabled && insideDiveArea(x, z, DIVE.opticalMargin) && y < SEA_LEVEL + 2.5;
-    if (nearby && !underwater) approachSea();
-    if (!underwater) return false;
+    if (!underwater) {
+      if (nearby) approachSea();
+      else diveFailures = 0;
+      return false;
+    }
     const column = nearby && y < SEA_LEVEL + 1.3 && Number.isFinite(diveBedAt(x, z)?.height) ? classifyWaterAt(x, y, z) : null;
     const date = daylightNow?.dateKey;
     const month = date ? Number(date.slice(5, 7)) : 10;
@@ -655,7 +679,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       seaLight.seaSunDirection.value.y,
       style,
       seaLight.seaSunDirection.value,
-      underwater.color
+      underwater.color,
+      reduced
     );
     camera.userData.pacificSubmerged = below;
     // Signed depth at the displaced surface, including the approach from air.
@@ -1048,6 +1073,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   }
   function dispose() {
     disposed = true;
+    clearTimeout(diveRetry);
     rainEventTexture.dispose();
     rainBinTexture.dispose();
     disposeOceanFFT();
