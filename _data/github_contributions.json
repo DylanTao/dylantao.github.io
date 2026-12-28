@@ -1,0 +1,46 @@
+{
+  "starts_on": "2017-08-31",
+  "through": "2026-12-27",
+  "yearly": [
+    {
+      "year": 2017,
+      "contributions": 1
+    },
+    {
+      "year": 2018,
+      "contributions": 17
+    },
+    {
+      "year": 2019,
+      "contributions": 0
+    },
+    {
+      "year": 2020,
+      "contributions": 8
+    },
+    {
+      "year": 2021,
+      "contributions": 435
+    },
+    {
+      "year": 2022,
+      "contributions": 280
+    },
+    {
+      "year": 2023,
+      "contributions": 122
+    },
+    {
+      "year": 2024,
+      "contributions": 505
+    },
+    {
+      "year": 2025,
+      "contributions": 375
+    },
+    {
+      "year": 2026,
+      "contributions": 83818
+    }
+  ]
+}
