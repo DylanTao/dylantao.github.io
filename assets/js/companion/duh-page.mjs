@@ -17,7 +17,7 @@ import {
   DUH_RESTS,
   DUH_HOLD_LOOP,
   GLASS_HELLO,
-} from "./duh-acts.mjs?v=glass-20261225";
+} from "./duh-acts.mjs?v=sway-20261228";
 import { clearDuhBow, duhTravelClip, planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, duhSkidStance, DUH_TRAVEL } from "./duh-travel.mjs";
 
 const root = document.documentElement;
@@ -333,6 +333,9 @@ function start() {
   function applyLook() {
     look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
     obey(life.setLook(root.dataset.artStyle));
+    // A record can keep playing while the look changes. Keep the current beat
+    // and adjust only the rate at which we reach the next one.
+    if (musicPiece && act?.kind === "loop") player.options.bpm = loopBpm();
     shadow.hidden = look.shadow === false;
     shadow.style.background = look.colour ? "" : `radial-gradient(ellipse, rgb(${look.chalk ? "6,6,6" : "24,24,24"}) 0%, transparent 70%)`;
   }
@@ -1471,13 +1474,13 @@ function start() {
     !document.activeElement?.matches("input,textarea,[contenteditable='true']") &&
     s.time - lastActivity >= 3;
   // Free to start something: on the ground, at rest, nothing in hand or under way.
-  const atRest = () =>
+  const atRest = (allowLanding = false) =>
     visible &&
     !navigating() &&
     s.state === "REST" &&
     !outing &&
     !slide &&
-    !arrival &&
+    (allowLanding || !arrival) &&
     !hold &&
     !act &&
     pointerId === null &&
@@ -1772,7 +1775,6 @@ function start() {
       roamOn();
       return;
     }
-    if (done.kind === "music" && done.name === "music-out") musicPiece = null;
     life.finished(done.kind === "activity" ? done.name : null);
   }
   // Carry out what the life machine decided.
@@ -1812,7 +1814,7 @@ function start() {
       } else if (c.do === "walk") {
         if (!canAct() || !wander(c)) life.finished();
         else request();
-      } else if (c.do === "music") startMusic(c.piece, c.halfTime, c.change);
+      } else if (c.do === "music") startMusic(c.piece, c.change);
       else if (c.do === "music-end") endMusic();
       else if (c.do === "aside") goAside(c.side);
       else if (c.do === "roam") {
@@ -1824,8 +1826,8 @@ function start() {
   }
 
   // ---- Music: it drops what it is doing, takes up the instrument for the piece, and bows at the end.
-  function startMusic(piece, halfTime, change = false) {
-    musicPiece = { ...piece, halfTime };
+  function startMusic(piece, change = false) {
+    musicPiece = piece;
     if (hold) letGo({ hop: 60, fall: !still() });
     stopAct();
     if (outing && yields()) {
@@ -1835,27 +1837,33 @@ function start() {
     }
     notify(piece.title ? `duh listens to ${piece.title}.` : "duh listens.");
     // A change of piece goes straight to the new loop; a first piece starts with a beat of surprise.
-    if (canAct() || (still() && musicReady())) {
-      if (change || still()) startLoop();
+    // On a long trip back to the floor the landing is already an entrance.
+    if (still() ? musicReady() : atRest(true)) {
+      if (change || still() || arrival) startLoop();
       else playAct("music-in", "music", { tempo: 1, hold: piece.hold });
     }
   }
   // Under Pause motion or reduced motion the music pose is held, not played.
   const musicReady = () => visible && s.state === "REST" && !outing && !slide && !hold && pointerId === null;
   const playingMusic = () => act?.kind === "loop" || act?.kind === "music";
+  function loopBpm() {
+    return musicPiece.bpm / (life.temperament.halfTime ? 2 : 1);
+  }
   function startLoop() {
     if (!musicPiece) return;
     const loop = DUH_HOLD_LOOP[musicPiece.hold] || "music-deck";
-    playAct(loop, "loop", { hold: musicPiece.hold, bpm: musicPiece.bpm / (musicPiece.halfTime ? 2 : 1) });
+    playAct(loop, "loop", { hold: musicPiece.hold, bpm: loopBpm() });
   }
   function endMusic() {
     const piece = musicPiece;
+    // The bow owns its instrument. A new gesture may interrupt the bow
+    // before its final frame, but the record has already stopped.
+    musicPiece = null;
     if (act && (act.kind === "loop" || act.name === "music-in") && !still()) {
       stopAct();
       playAct("music-out", "music", { tempo: 1, hold: piece?.hold });
     } else {
       stopAct();
-      musicPiece = null;
       life.finished();
     }
   }

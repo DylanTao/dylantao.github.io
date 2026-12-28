@@ -121,6 +121,104 @@ const glanceReturn = [
   [0, 0, 0, 0],
 ];
 
+// The left page is the coast, the right a pressed frond. The eyes pick out
+// the next mark first. The neck follows over the rest of the move. Each
+// stop gives seconds from the start, then horizontal and vertical angles.
+const coast = [0.16, 0.008];
+const notes = [0.1, -0.105];
+const tip = [-0.15, 0.045];
+const stem = [-0.125, -0.108];
+const fold = [0, 0];
+const readingPaths = {
+  realistic: [
+    [0, fold],
+    [0.85, coast],
+    [2, coast],
+    [2.68, notes],
+    [4, notes],
+    [4.8, tip],
+    [5.4, tip],
+    [6.9, stem],
+    [8, stem],
+    [8.7, fold],
+  ],
+  cosmic: [
+    [0, fold],
+    [0.33, coast],
+    [2, coast],
+    [2.33, tip],
+    [3.67, tip],
+    [4, stem],
+    [5.4, stem],
+    [5.83, fold],
+  ],
+  "field-guide": [
+    [0, fold],
+    [0.7, notes],
+    [1.7, notes],
+    [2.5, tip],
+    [3.9, stem],
+    [4.9, stem],
+    [5.6, notes],
+    [6.15, notes],
+    [7, stem],
+    [8.1, fold],
+  ],
+  silkscreen: [
+    [0, fold],
+    [0.6, coast],
+    [2.7, coast],
+    [3.55, [-0.16, 0.008]],
+    [5.65, [-0.16, 0.008]],
+    [6.25, fold],
+  ],
+  pencil: [
+    [0, fold],
+    [1.2, notes],
+    [2.4, notes],
+    [3.2, stem],
+    [5, stem],
+    [5.9, notes],
+    [7.6, notes],
+    [8.7, fold],
+  ],
+  paint: [
+    [0, fold],
+    [1.4, coast],
+    [3.55, tip],
+    [5.8, stem],
+    [7.9, notes],
+    [9.4, fold],
+  ],
+  thermal: [
+    [0, fold],
+    [0.45, tip],
+    [1.35, tip],
+    [2.45, coast],
+    [3.55, coast],
+    [6.85, fold],
+  ],
+};
+
+function followPage(pose, look, seconds, weight) {
+  const path = readingPaths[look] || readingPaths.realistic;
+  const t = seconds % path.at(-1)[0];
+  let i = 1;
+  while (path[i][0] < t) i++;
+  const [from, a] = path[i - 1],
+    [to, b] = path[i];
+  const u = (t - from) / (to - from);
+  const eyes = smooth(u * (look === "paint" ? 1.3 : 2.6));
+  const follow = smooth(u);
+  for (let axis = 0; axis < 2; ++axis) {
+    const diff = b[axis] - a[axis];
+    const turn = weight * (a[axis] + follow * diff) * 0.38;
+    const gaze = weight * (a[axis] + eyes * diff);
+    pose.head[axis] += turn;
+    pose.eye[axis] = clamp(pose.eye[axis] + gaze - turn, -gazeRange[axis], gazeRange[axis]);
+  }
+}
+
 // A local authored attention score, not person detection. Eyes acknowledge an
 // invitation before the head; a short hold and habituation protect the routine.
 export function createCharacterMotion(seed = 0) {
@@ -128,6 +226,8 @@ export function createCharacterMotion(seed = 0) {
     nextBlink = 2.8 + (seed % 7) * 0.17,
     blinkStart = -10,
     blinkCount = 0;
+  let readTime = 0,
+    pageWeight = 0;
   let episode = null,
     cooldown = 0,
     eyeX = 0,
@@ -146,7 +246,8 @@ export function createCharacterMotion(seed = 0) {
       if (blinkCount % 2 === 0) nextBlink = Math.min(nextBlink, time + 0.1);
       return true;
     },
-    advance(delta, { active = true, clip = "idle" } = {}) {
+    advance(delta, { active = true, clip = "idle", look = "realistic" } = {}) {
+      if (!active || clip !== "reading") readTime = pageWeight = 0;
       if (!active) {
         episode = null;
         eyeX = eyeY = headX = headY = headZ = 0;
@@ -226,6 +327,13 @@ export function createCharacterMotion(seed = 0) {
         phase: protectedPose ? "routine" : episode ? (ageAttention < 0.25 ? "glance" : ageAttention < release ? "acknowledge" : "return") : "routine",
         seconds: time,
       };
+      if (clip === "reading") {
+        // Keep the place on the page while he acknowledges a visitor.
+        const lookingUp = ageAttention >= 0;
+        if (!lookingUp) readTime += dt;
+        pageWeight = clamp(pageWeight + (lookingUp ? -dt / 0.15 : dt / 0.55), 0, 1);
+        if (pageWeight) followPage(pose, look, readTime, smooth(pageWeight));
+      }
       return pose;
     },
     evidence: () => ({
@@ -284,9 +392,9 @@ export function createCharacterPerformance(actor, avatarId = "") {
       }
       applied = false;
     },
-    update(delta, { active, clip }) {
+    update(delta, { active, clip, look }) {
       canAttend = active && !protectedClip(clip);
-      const pose = motion.advance(delta, { active, clip });
+      const pose = motion.advance(delta, { active, clip, look });
       if (!canAttend) attentionTarget = null;
       for (const entry of bones) {
         const { bone, rotation, position } = entry;

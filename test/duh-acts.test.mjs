@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DUH_PIECES } from "../assets/js/companion/duh-life.mjs";
 import {
   DUH_ACTS,
   DUH_ACTIVITIES,
@@ -133,6 +134,26 @@ test("the player plays by name at its tempo, ends once, and loops music on the b
   for (let i = 0; i < 600; i++) pose = player.step(1 / 60);
   assert.ok(pose.loop && !pose.done);
   assert.ok(Math.abs(pose.beat - 20) < 1e-6);
+});
+
+test("the seated sway comes back to the same shoulder in one bar, with both feet planted", () => {
+  const act = DUH_ACTS["music-sway"];
+  const scores = Object.values(DUH_PIECES).filter((piece) => piece.hold === "sway");
+  assert.equal(new Set(scores.map((piece) => piece.title)).size, 2);
+  for (const { bpm, meter } of scores) {
+    assert.equal(act.beats, meter);
+    assert.equal(act.duration, meter);
+    const player = createDuhPlayer();
+    player.play(act, { bpm, hold: "sway" });
+    const start = player.step(0);
+    for (let i = 1; i <= 120; i++) {
+      const pose = player.step((60 * meter) / (120 * bpm));
+      assert.deepEqual(pose.legs, start.legs);
+      if (i === 60) assert.ok(pose.body[0] > 2.99);
+      if (i === 120) assert.ok(Math.abs(pose.body[0] - start.body[0]) < 1e-6);
+    }
+    assert.deepEqual(sampleDuhAct(act, 0).arms, sampleDuhAct(act, meter).arms);
+  }
 });
 
 test("the space each piece needs is known before it starts", () => {

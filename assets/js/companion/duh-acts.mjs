@@ -1301,9 +1301,9 @@ const LOOPS = {
       },
     ],
   },
-  // An easy sway for a mellow piece, seated, eyes closed, side to side across a bar.
+  // Both seated pieces are in three. Come back to the same shoulder on the downbeat.
   sway: {
-    beats: 4,
+    beats: 3,
     keys: [
       {
         t: 0,
@@ -1323,7 +1323,7 @@ const LOOPS = {
         p: null,
       },
       {
-        t: 1,
+        t: 0.75,
         b: [0, -1, 0, 0, 0],
         a: [
           [-32, 10, 0],
@@ -1331,7 +1331,7 @@ const LOOPS = {
         ],
       },
       {
-        t: 2,
+        t: 1.5,
         b: [3, 0, 0.12, 0.02, 0],
         a: [
           [-30, 14, 0],
@@ -1340,7 +1340,7 @@ const LOOPS = {
         e: [0.2, 0],
       },
       {
-        t: 3,
+        t: 2.25,
         b: [0, -1, 0, 0, 0],
         a: [
           [-32, 10, 0],
@@ -1348,7 +1348,7 @@ const LOOPS = {
         ],
       },
       {
-        t: 4,
+        t: 3,
         b: [-3, 0, -0.12, 0.02, 0],
         a: [
           [-34, 12, 0],

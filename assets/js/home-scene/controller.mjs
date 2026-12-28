@@ -1,3 +1,4 @@
+import { holdFieldBook, bookGrip, fieldBookTexture, openFieldBook, fitReading } from "./study-book.mjs";
 import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
@@ -77,7 +78,7 @@ import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
 import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-motion-20261228";
 import { createLightWell } from "./light-well.mjs";
 import { bindContactLighting, withoutContactLighting } from "./contact-occlusion.mjs";
-import { advanceCharacterMixer, createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=cel-20261228";
+import { advanceCharacterMixer, createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=reader-20261228";
 import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
 import { createOnsenWater } from "./onsen-water.mjs?v=bath-return-20261227";
@@ -1876,7 +1877,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       characterPerformance = createCharacterPerformance(actor, entry.id);
       world.add(actor);
       mixer = new THREE.AnimationMixer(actor);
-      actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(fitTyping(clip))]));
+      actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(fitReading(fitTyping(clip), entry.id))]));
       currentAction = null;
       selectedProp = null;
       avatarId = entry.id;
@@ -1984,6 +1985,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (pose.feet) plantedFeet?.apply(pose.feet, pose.plantedWeight || 0);
   }
 
+  let bookMap;
   function propFor(kind) {
     // The setting's own cutlery, cups and glasses replace the primitive props (dining.mjs).
     if (dining?.provides(kind)) kind = null;
@@ -2016,14 +2018,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         put(new THREE.CylinderGeometry(0.078, 0.078, 0.055, 18), material(0x333a38), [x, 0, 0]).rotation.z = Math.PI / 2;
       });
     } else if (kind === "book") {
-      const cover = material(0x7b955d),
-        pages = material(0xfff1d5);
-      for (const side of [-1, 1]) {
-        const half = put(new THREE.BoxGeometry(0.15, 0.018, 0.23), cover, [-0.14 + side * 0.075, 0, 0]);
-        half.rotation.z = side * 0.12;
-        const paper = put(new THREE.BoxGeometry(0.14, 0.018, 0.215), pages, [-0.14 + side * 0.075, 0.012, 0]);
-        paper.rotation.z = side * 0.12;
-      }
+      group.userData.grip = bookGrip(avatarId);
+      bookMap ??= own(fieldBookTexture());
+      openFieldBook(put, material(0x22565c), material(0xffffff, { map: bookMap }));
     } else if (kind === "fork") {
       put(new THREE.BoxGeometry(0.012, 0.14, 0.012), material(0xbdc1b2));
       put(new THREE.SphereGeometry(0.031, 12, 8), material(0xc4893c), [0, 0.075, 0]);
@@ -2074,18 +2071,16 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     vertical = new THREE.Vector3(0, 1, 0);
   function orientProp() {
     if (!selectedProp || !propHand || selectedProp.userData.kind === "dumbbell") return;
+    if (selectedProp.userData.kind === "book") return holdFieldBook(selectedProp, actor.rotation.y);
     // A wrist bone's Y axis points down the hand. Keep a carried cup upright,
     // then tip it toward the mouth near the top of the authored sipping arc.
     const nearMouth = Math.max(0, Math.min(1, (currentAction?.time || 0) / 4));
     const sip = routine?.clip === "drink" ? (1 - Math.cos(nearMouth * Math.PI * 2)) * 0.2 : 0;
-    propWorldRotation.setFromEuler(new THREE.Euler(selectedProp.userData.kind === "book" ? 0.5 : -sip, actor.rotation.y, 0, "YXZ"));
+    propWorldRotation.setFromEuler(new THREE.Euler(-sip, actor.rotation.y, 0, "YXZ"));
     propHand.getWorldQuaternion(propRotation).invert();
     // The stylized closed hand is wider than a human grip. Seat the object
-    // beyond the fingers so its cup/book surface is not buried in the fist.
-    propOffset
-      .set(0, selectedProp.userData.kind === "book" ? 0 : -0.025, 0.07)
-      .applyAxisAngle(vertical, actor.rotation.y)
-      .applyQuaternion(propRotation);
+    // beyond the fingers so its cup surface is not buried in the fist.
+    propOffset.set(0, -0.025, 0.07).applyAxisAngle(vertical, actor.rotation.y).applyQuaternion(propRotation);
     selectedProp.position.set(0, 0.035, -0.025).add(propOffset);
     selectedProp.quaternion.copy(propRotation.multiply(propWorldRotation));
   }
@@ -5484,6 +5479,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     // Reapply contact locks and pause resets even during a held drawing.
     characterPerformance?.update(faceDelta, {
       active: moving && !travel,
+      look: printLook.look,
       clip: liftThisFrame ? "workout" : meal?.protectHead ? "drink" : container.dataset.animation,
     });
     const holdActivityProps = paused && !reduced && Boolean(sequencePose);

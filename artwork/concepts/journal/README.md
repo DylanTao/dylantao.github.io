@@ -286,6 +286,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [All years in landscape](../looks/2026-12-28-year-landscape/README.md)                                | How to keep the total in sight when choosing the last year on a phone.                                           |
 | Dec 28       | [Looking west](../coastal-home/2026-12-28-west-light/README.md)                                       | Six views of the Pacific and what happened to the repeating diamonds in the evening light.                       |
 | Dec 28       | [Drawing the cliffs](../coastal-home/2026-12-28-hidden-coast/README.md)                               | How fine the grain of a cliff needs to be, from the shore and out at sea.                                        |
+| Dec 28       | [At 1:15](../looks/2026-12-28-figure-motion/README.md)                                                | Following a frond across an open book and keeping time with two songs in three.                                  |
 
 ## What to keep from a job, where it goes, how it is named
 

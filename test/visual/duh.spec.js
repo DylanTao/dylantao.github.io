@@ -1872,11 +1872,46 @@ test("duh: a pat on the head is answered apart from a poke, and music brings an 
   const playing = await evidence(page);
   expect(playing.life.state).toBe("music");
   expect(playing.pose.prop).toBe("mandolin");
+  const phone = page.viewportSize().width === 390;
+  if (phone) {
+    await expect(page.locator("[data-duh-studio-rock]")).toBeHidden();
+    await expect(page.locator('[data-duh-music=""]')).toBeInViewport({ ratio: 1 });
+  }
   await perform("");
   await page.clock.runFor(300);
   expect((await evidence(page)).act).toBe("music-out");
+  expect((await evidence(page)).music).toBeNull();
+  if (phone) await expect(page.locator("[data-duh-studio-rock]")).toBeHidden();
   await page.clock.runFor(2500);
   expect((await evidence(page)).life.state).toBe("rest");
+  expect(errors).toEqual([]);
+});
+
+test("duh: a song in three keeps its place as Graphite changes the sway to half time and back", async ({ page }) => {
+  const errors = await openStudio(page);
+  const windows = page.locator('[data-duh-music="all-the-windows-open"]');
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) await windows.tap();
+  else await windows.click();
+  await page.clock.runFor(2300);
+  const first = await evidence(page);
+  expect(first.act).toBe("music-sway");
+  expect(first.music.bpm).toBe(90);
+  let previous = first;
+  for (const [look, ms] of [
+    ["realistic", 2000],
+    ["pencil", 4000],
+    ["realistic", 2000],
+  ]) {
+    await page.evaluate((id) => window.siteArt.set(id), look);
+    await page.clock.runFor(ms);
+    const next = await evidence(page);
+    expect(next.life.look).toBe(look);
+    expect(next.act).toBe(first.act);
+    expect(next.actsPlayed).toBe(first.actsPlayed);
+    expect(Math.abs(next.actTime - previous.actTime - 3)).toBeLessThan(0.04);
+    expect(Math.abs(next.pose.body[0] - previous.pose.body[0])).toBeLessThan(0.2);
+    previous = next;
+  }
   expect(errors).toEqual([]);
 });
 
