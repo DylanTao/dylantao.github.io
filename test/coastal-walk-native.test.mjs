@@ -435,6 +435,23 @@ test("the delivered lift boards across the jamb and protects the unoccupied well
   }
 });
 
+test("the upper lift opens onto a walkable turn to the fire terrace", async () => {
+  const field = await deliveredField();
+  const [x, z] = manifest.cliffLift.center;
+  const floor = manifest.cliffLift.stops.top.height;
+  const route = [
+    [x + manifest.cliffLift.size[0] / 2 + 0.56, floor, z],
+    [-10.875, floor, z],
+    [-10.875, floor, -10.04],
+    [-10.875, floor, -10.65],
+  ];
+  for (const path of [route, [...route].reverse()]) {
+    const crossing = traverse(field, path);
+    assert.ok(crossing.travelled > 2.45);
+    assert.ok(crossing.maximumRise < 0.025);
+  }
+});
+
 test("the gym capsule walks through the diagonal garden opening and returns on the real sill", async () => {
   const field = await deliveredField();
   const route = [

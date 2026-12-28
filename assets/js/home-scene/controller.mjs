@@ -397,7 +397,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     barLabel,
     barSleeve,
     walkPlace = null,
-    walkWater = null,
+    walkCaption = null,
     displayedVinylRecord = -1,
     pendingVinylRecord = null,
     vinylTransfer = null,
@@ -3390,9 +3390,25 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return pose.stairPlace || namedWalkingPlace(pose.position);
   }
 
+  function walkingCaption(pose, place) {
+    if (!pose?.active) return null;
+    if (pose.waterStatus) return pose.waterStatus;
+    if (cliffLift?.boarded) return "In the lift";
+    if (place !== "speakeasy") return null;
+    const [x, y, z] = pose.position;
+    // The same edge of the paving separates the room from the fire in the sound mix.
+    if (listeningRoomBounds && z < listeningRoomBounds.min[2] && y < listeningRoomBounds.max[1]) return "Walking · Fire terrace";
+    // From the beach the doors open to the side. The old heading looks
+    // straight into a speaker. Let the rider turn the camera themselves.
+    const top = config.cliffLift?.stops.top;
+    if (!top || !pose.grounded || Math.cos(pose.yaw) < Math.cos(Math.PI / 9)) return null;
+    const { min, max } = top.pad;
+    return Math.abs(y - top.height) <= 0.1 && x >= min[0] && x <= max[0] && z >= min[1] && z <= max[1] ? "Terrace to your left" : null;
+  }
+
   function syncVisitorNavigation(pose = walkMode?.pose(), place = walkingPlace(pose)) {
     walkPlace = place;
-    walkWater = pose?.active ? pose.waterStatus : null;
+    walkCaption = walkingCaption(pose, place);
     syncThermalControls();
     const viewedDestination = walkPlace || freeLook?.destination || currentRoom;
     // The open gallery faces the planted cliff even though it shares the
@@ -3425,7 +3441,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             config?.rooms.find((r) => r.id === currentRoom)?.label ||
             (currentRoom === "overview" ? "Whole home" : "Patio & coast");
       const caption = walkMode?.active
-        ? walkWater || `Walking · ${label}`
+        ? walkCaption || `Walking · ${label}`
         : !freeLook?.destination && currentRoom === "gym" && routine?.sequence === "cardio"
           ? routine.label
           : label;
@@ -5193,7 +5209,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     syncCliffLiftControl();
     const walkPose = walking ? walkMode.pose() : null;
     const place = walkingPlace(walkPose);
-    if (walkPlace !== place || walkWater !== (walkPose?.waterStatus ?? null)) syncVisitorNavigation(walkPose, place);
+    if (walkPlace !== place || walkCaption !== walkingCaption(walkPose, place)) syncVisitorNavigation(walkPose, place);
     if (walking && walkPose) {
       // Native eyes sit slightly forward of the neck-root. Keep the optical origin within
       // the existing capsule; frame() resets it each draw so this offset cannot accumulate.

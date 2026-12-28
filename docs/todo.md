@@ -83,7 +83,7 @@ One row per model at work. Whoever starts or finishes a piece of work updates it
 
 | Who   | Machine    | Working on                                     | Since       | Last confirmed |
 | ----- | ---------- | ---------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Separated the chosen year from keyboard focus. | December 28 | December 28    |
+| Codex | Windows PC | Checked the turn from the lift to the terrace. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [A room arrived earlier. Could I walk sooner?](../artwork/concepts/coastal-home/2026-12-28-first-stride/README.md) compares three pairs of walks. Preparing textures earlier saved the listening room a second fade. The wait after pressing Walk grew in every pair. Keep the current order. Time the collision field and camera separately after the eleven details arrive.
 
 **December 28, PC.** [The house had not arrived yet](../artwork/concepts/coastal-home/2026-12-28-gate-entry/README.md) catches a lost graphics context before the room controls exist. A visitor can press Enter to retry from the portrait. The old queue stops checking the driver and the new bar starts at zero. Spontaneous losses and pauses while walking remain open.
 
@@ -1007,6 +1009,8 @@ The MacBook built the site and ran the first measurements. The Windows laptop ha
 - [x] **Three Python tests assumed a temporary folder that is not a link** (`test_ga4_report`, `test_kitchen_island`, `test_pavilion_breakfast`). Since December 11 they resolve the path themselves, and the plain command passes on macOS.
 
 ## What the audit of December 7 found
+
+**December 28, PC (A11).** [The turn from the lift](../artwork/concepts/coastal-home/2026-12-28-upper-turn/README.md) follows the upper landing out to the fire terrace. The location line now shows the way past the speaker and follows the edge of the paving. The grain across the back of the speaker still needs a closer look.
 
 He asked "what else did you miss?" An auditor read every one of his dated notes since November 3 (203 separate asks) against this file, the code and the deployed site. The whole ledger is [asks-audit-2026-12-07.md](asks-audit-2026-12-07.md). Its counts: 14 asks with no row here (below, A1 to A14); 17 of the 26 done rows it checked not fully borne out by the site (its section 2: each of those rows is to be corrected or reopened); 28 lines written down and never started, the oldest 25 days old (section 3); 25 asks he has made more than once (section 4: these come first); 16 questions waiting for him (section 5: to be put to him once, together). Since the audit ran: P8 and mug round seven were merged, Crafts, Duh and the study of Thiago Costa's site were started. The same audit runs at the end of every batch from now on.
 
