@@ -73,7 +73,20 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.equal(landing.shader.fragmentShader, coast.shader.fragmentShader);
   assert.equal(landing.shader.uniforms.shellCover.value, 0);
   assert.equal(coast.shader.uniforms.shellCover.value, 1);
-  assert.match(landing.shader.fragmentShader, /float barnacles = shellCover/);
+  assert.match(
+    landing.shader.fragmentShader,
+    /float barnacles = 0\.;\s*if \(p\.y > -6\.95 && p\.y < -6\.15 && sandFoot < \.012\) \{\s*barnacles = shellCover \* step/
+  );
+  const stone = coast.shader.fragmentShader;
+  // A detail still contributes until the last of its colour and relief weights vanishes.
+  assert.match(stone, /if \(sandUp < \.92\) bedShow = .*stoneNoise/);
+  assert.match(stone, /if \(sandUp < \.92\) stain = stoneNoise/);
+  assert.match(stone, /steep = 1\. - smoothstep\(\.6, \.92, sandUp\)/);
+  assert.match(stone, /if \(sandUp < \.75 && sandFoot < \.045\) tafoniZone = .*stoneNoise/);
+  assert.match(stone, /tafoniFade = 1\.-smoothstep\(\.012, \.045, sandFoot\)/);
+  assert.match(stone, /if \(sandUp < \.8\) varnish = .*smoothstep\(\.3, \.8, sandUp\)/);
+  assert.match(stone, /if \(ground > 0\.\) shoots = \(grainNoise/);
+  assert.match(stone, /if \(sandFoot < \.016\) grain = grainNoise/);
   assert.match(landing.shader.fragmentShader, /float tidalFilm = sandWet/);
   assert.match(coast.shader.fragmentShader, /sandUp < \.72 \? mineralFrame .* : p\*95\./);
   assert.match(coast.shader.fragmentShader, /rockGrain = bluff \* coastalSoil \* grain .*smoothstep\(\.005,\.016,sandFoot\)/);

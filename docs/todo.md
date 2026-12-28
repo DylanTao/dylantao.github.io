@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                              | Since       | Last confirmed |
-| ----- | ---------- | --------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the light across six sea views. | December 28 | December 28    |
+| Who   | Machine    | Working on                                     | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Measured the cost of drawing the cliffs at 2K. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1330,7 +1330,9 @@ Item 2's data says where to start.
 
 ### 15. Research and speed
 
-- [ ] Reduce the cost of the outside view at 2K (E1). At 2560 × 1440 the [December 13 desktop run](evidence/pc-review-2026-12-13/README.md) found 8.8–9.6 fps. Turning the reflection off saved about 26 ms outside. The [mirror scan](../artwork/concepts/looks/2026-12-27-plates/README.md#the-reflected-coast) now skips the same glass in less CPU time. [A shorter draw list](../artwork/concepts/looks/2026-12-27-plates/README.md#what-we-would-lose-in-the-water) lost colour and depth at one of 31 views even at a one-texel radius. [December 28, the view from below](../artwork/concepts/looks/2026-12-28-mirror-floor/README.md). The reflected eye can skip complete objects behind four solid floors. Standard quality saved 147 to 222 draws at the three measured stops. The 31 views kept colour and depth. Keep checking long offshore frames on slower hardware under W2.
+- [x] Reduced the cost of the outside view at 2K on the desktop (E1). [Drawing the cliffs](../artwork/concepts/coastal-home/2026-12-28-hidden-coast/README.md) follows the moving camera through 256 pairs of frames per view. The median GPU time dropped from 44.40 to 43.11 ms offshore and 42.45 to 41.11 ms near shore. The cove changed little. Slow frames still need attention under W2. All 31 views kept their depth.
+
+  At 2560 × 1440 the [December 13 desktop run](evidence/pc-review-2026-12-13/README.md) found 8.8–9.6 fps. Turning the reflection off saved about 26 ms outside. The [mirror scan](../artwork/concepts/looks/2026-12-27-plates/README.md#the-reflected-coast) now skips the same glass in less CPU time. [A shorter draw list](../artwork/concepts/looks/2026-12-27-plates/README.md#what-we-would-lose-in-the-water) lost colour and depth at one of 31 views even at a one-texel radius. [December 28, the view from below](../artwork/concepts/looks/2026-12-28-mirror-floor/README.md). The reflected eye can skip complete objects behind four solid floors. Standard quality saved 147 to 222 draws at the three measured stops. The 31 views kept colour and depth. Keep checking long offshore frames on slower hardware under W2.
 
 - [x] [Checked ten walking views](../artwork/concepts/coastal-home/2026-12-28-walk-glass/README.md) at a fixed 2560 by 1440. The extra pass took 6.63 to 19.61 ms. Eight views had water or glass in front of the opaque surfaces. The tea garden angle had no colour change in three comparisons. Check the whole view before skipping a pass.
 - [x] [Timed the extra refraction pass](../artwork/concepts/looks/2026-12-27-plates/README.md#looking-through-glass) separately at 2560 by 1440 on the RTX 3080 Ti. The two offshore medians were 19.48 and 19.07 ms. The walking comparison above follows the same pass through the house.

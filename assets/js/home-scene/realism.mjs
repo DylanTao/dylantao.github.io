@@ -423,7 +423,10 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         bed += .35*sin(bed*1.9 + 1.3) + .2*sin(bed*4.1);
         float bedDistance = abs(fract(bed + .5) - .5);
         float bedWidth = sandFoot / .26;
-        float bedShow = smoothstep(.45, .75, stoneNoise(vec3(p.x*.46, floor(bed+.5)*2.3, p.z*.38)));
+        // Only skip noise where every use has faded to zero. The grain on
+        // exposed rock fades sooner than the bedding. Keep fwidth unconditional.
+        float bedShow = 0.;
+        if (sandUp < .92) bedShow = smoothstep(.45, .75, stoneNoise(vec3(p.x*.46, floor(bed+.5)*2.3, p.z*.38)));
         float steep = 1. - smoothstep(.6, .92, sandUp);
         float bedResolved = 1. - smoothstep(.075,.39,bedWidth);
         float bedLine = (1.-smoothstep(.025 + .35*bedWidth,.22 + .70*bedWidth,bedDistance)) * bedResolved * steep * (.12+.88*bedShow);
@@ -432,11 +435,13 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         float finePhase = bed*16. + 8.*erosion + 1.3*detail;
         float lamina = .5*cos(finePhase) * smoothstep(.48,.70,layers) * bedShow * steep
                      * (1. - smoothstep(.6,2.6,fwidth(finePhase)));
-        float stain = stoneNoise(vec3(p.x*.12, floor(bed)*1.37, p.z*.12));
+        float stain = 0.;
+        if (sandUp < .92) stain = stoneNoise(vec3(p.x*.12, floor(bed)*1.37, p.z*.12));
         // Honeycomb weathering (tafoni), the pitted cells of La Jolla's sandstone, in patches on
         // steep faces: rounded cavities worn into individual patches of a bed.
         vec2 sandFace = abs(sandFlat.x) > abs(sandFlat.z) ? p.zy : p.xy;
-        float tafoniZone = smoothstep(.6, .74, stoneNoise(vec3(p.x*.17, p.y*.23, p.z*.17))) * (1. - smoothstep(.35, .75, sandUp));
+        float tafoniZone = 0.;
+        if (sandUp < .75 && sandFoot < .045) tafoniZone = smoothstep(.6, .74, stoneNoise(vec3(p.x*.17, p.y*.23, p.z*.17))) * (1. - smoothstep(.35, .75, sandUp));
         float sandPit = 0.;
         float tafoniFade = 1.-smoothstep(.012, .045, sandFoot);
         if (tafoniZone * tafoniFade > 0.) {
@@ -445,7 +450,8 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
           sandPit = (1.-smoothstep(.09,.47,cells.x)) * smoothstep(.035,.38,cells.y-cells.x) * tafoniZone * tafoniFade;
         }
         // Desert varnish: dark streaks where runoff stains the faces.
-        float varnish = smoothstep(.6, .86, stoneNoise(vec3(p.x*1.4, p.y*.06, p.z*1.4))) * (1. - smoothstep(.3, .8, sandUp));
+        float varnish = 0.;
+        if (sandUp < .8) varnish = smoothstep(.6, .86, stoneNoise(vec3(p.x*1.4, p.y*.06, p.z*1.4))) * (1. - smoothstep(.3, .8, sandUp));
         diffuseColor.rgb *= pigment * (1. - .22*bedLine + .036*lamina) * (1. - .15*sandPit);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.06,.96,.84), smoothstep(.5,.85,erosion)*.18);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.08,.93,.78), smoothstep(.55,.8,stain)*.42*steep);
@@ -454,7 +460,8 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
       // distance, but small shoots and their relief fade to their local average.
       float ground = smoothstep(.72, .92, sandUp) * smoothstep(4.5, 5.5, p.y) * coastalSoil;
       float cover = grainNoise(vec3(p.x*.6, 7.7, p.z*.6));
-      float shoots = (grainNoise(vec3(p.x*13. + p.z*5., p.y*8., p.z*6.)) - .5)
+      float shoots = 0.;
+      if (ground > 0.) shoots = (grainNoise(vec3(p.x*13. + p.z*5., p.y*8., p.z*6.)) - .5)
         * (1. - smoothstep(.018, .080, sandFoot));
       float grass = smoothstep(.36, .68, cover*.56 + erosion*.31 + detail*.13 + .40*shoots);
       vec3 earth = vec3(.38,.255,.136) * (.76 + .48*detail);
@@ -466,7 +473,8 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
       // Both weights go to zero on the slope where the grain changes direction.
       float bluff = 1. - smoothstep(.60,.72,sandUp);
       vec3 grainPoint = sandUp < .72 ? mineralFrame * (p * vec3(51.,72.,51.)) : p*95.;
-      float grain = grainNoise(grainPoint) - .5;
+      float grain = 0.;
+      if (sandFoot < .016) grain = grainNoise(grainPoint) - .5;
       float grit = .42 * grain * (1. - smoothstep(.004, .012, sandFoot));
       float rockGrain = bluff * coastalSoil * grain * (1. - smoothstep(.005,.016,sandFoot)) * (.56 + .55*bedShow + .38*tafoniZone);
       diffuseColor.rgb *= 1. + ground * grit + .195*rockGrain;
@@ -475,7 +483,11 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
         // rock and pale barnacles speckle the zone above it.
         float sandWet = 1.-smoothstep(-6.55, -6.1, p.y + .15*(detail-.5));
         float algae = 1.-smoothstep(.0, .22, abs(p.y + 6.95 + .1*(detail-.5)));
-        float barnacles = shellCover * step(.82, grainNoise(p*58.)) * smoothstep(-6.95, -6.7, p.y) * (1.-smoothstep(-6.4, -6.15, p.y)) * (1.-smoothstep(.004, .012, sandFoot));
+        float barnacles = 0.;
+        if (p.y > -6.95 && p.y < -6.15 && sandFoot < .012) {
+          barnacles = shellCover * step(.82, grainNoise(p*58.)) * smoothstep(-6.95, -6.7, p.y)
+            * (1.-smoothstep(-6.4, -6.15, p.y)) * (1.-smoothstep(.004, .012, sandFoot));
+        }
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
@@ -601,7 +613,7 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 11 : kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 12 : kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 

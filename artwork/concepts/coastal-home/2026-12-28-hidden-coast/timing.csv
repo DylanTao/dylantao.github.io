@@ -1,0 +1,7 @@
+view,draws,pairs,median_before_ms,median_after_ms,p95_before_ms,p95_after_ms,median_paired_saving_ms,faster_pairs
+outside,all,256,44.402,43.112,51.672,51.925,1.241,164
+outside,same,253,44.39,43.119,51.672,51.925,1.239,161
+lagoon,all,256,42.204,42.105,53.297,49.912,0.336,144
+lagoon,same,244,42.078,41.983,53.297,49.912,0.4,140
+shore,all,256,42.447,41.112,48.253,49.776,1.002,177
+shore,same,256,42.447,41.112,48.253,49.776,1.002,177
