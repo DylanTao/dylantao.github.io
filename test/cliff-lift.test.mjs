@@ -168,6 +168,36 @@ test("a visitor can call an empty cab from the opposite dry pad without boarding
   assert.equal(lift.control(waiting), null);
 });
 
+test("a called lift confirms the destination through the last opening frame at both landings", () => {
+  const lift = createCliffLift(plan);
+  const stand = standOn(padField());
+  const top = poseAt([-9.45, 0.001, -11.87]);
+  const beach = poseAt([-9.45, -6.45, -15.03]);
+  for (const [waiting, other] of [
+    [beach, top],
+    [top, beach],
+  ]) {
+    assert.deepEqual(lift.control(waiting), { label: "Call lift", disabled: false });
+    assert.ok(lift.requestRide(waiting, stand));
+    const phases = new Set();
+    for (let i = 0; i < 200 && lift.busy; i++) {
+      phases.add(lift.evidence().phase);
+      assert.deepEqual(lift.control(waiting), { label: "Lift on its way", disabled: true });
+      assert.equal(lift.requestRide(waiting, stand), false);
+      assert.equal(lift.control(other), null);
+      assert.equal(lift.control({ ...waiting, wet: true }), null);
+      assert.equal(lift.control({ ...waiting, grounded: false }), null);
+      assert.equal(lift.control({ ...waiting, active: false }), null);
+      assert.equal(lift.control(poseAt([-7, waiting.position[1], waiting.position[2]])), null);
+      lift.update(0.04);
+    }
+    assert.deepEqual([...phases], ["closing", "travelling", "opening"]);
+    assert.equal(lift.busy, false);
+    assert.equal(lift.control(waiting), null);
+  }
+  assert.ok(board(lift, "top", stand));
+});
+
 test("the embedded lift boards from the bar on X, exits to the shore gallery on Z and returns", () => {
   const { cliffLift: layout } = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
   assert.equal(layout.stops.top.axis, "x");

@@ -174,12 +174,15 @@ export function createCliffLift(plan, { paint = () => {}, requestFrame = () => {
     );
   }
 
-  function canCall(pose) {
-    if (phase !== "docked" || boarded || !pose?.active || !pose.grounded || pose.wet) return false;
-    const dock = stops[otherStop(stop)];
+  function atCallButton(pose, dock) {
+    if (boarded || !pose?.active || !pose.grounded || pose.wet) return false;
     const [px, py, pz] = pose.position;
     const approach = dock.side * (pose.position[dock.along] - dock.edge);
     return pointInside(px, pz, dock.pad) && Math.abs(py - dock.height) <= DECK_TOLERANCE && approach >= 0 && approach <= 1.1;
+  }
+
+  function canCall(pose) {
+    return phase === "docked" && atCallButton(pose, stops[otherStop(stop)]);
   }
 
   function requestRide(pose, stand) {
@@ -198,6 +201,9 @@ export function createCliffLift(plan, { paint = () => {}, requestFrame = () => {
   function control(pose) {
     if (rider) return { label: "Lift to " + stops[target].label, disabled: true };
     if (canRide(pose)) return { label: "Ride lift to " + stops[otherStop(stop)].label, disabled: false };
+    // The car reaches its stop before the doors finish opening. Keep the
+    // caller's acknowledgement at the destination until they can board.
+    if (target && phase !== "docked" && atCallButton(pose, stops[target])) return { label: "Lift on its way", disabled: true };
     if (canCall(pose)) return { label: "Call lift", disabled: false };
     return null;
   }

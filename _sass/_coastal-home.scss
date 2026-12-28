@@ -1492,6 +1492,14 @@ html.is-world-immersive {
   }
 }
 
+.home-world-cliff-lift:disabled {
+  cursor: default;
+
+  kbd {
+    display: none;
+  }
+}
+
 // Context buttons arrive with a reason (the hint says it once a visit: world-menu.mjs).
 .home-world-jump,
 .home-world-dive,
@@ -1531,12 +1539,19 @@ html.is-world-immersive {
   }
 
   .home-world-jump,
-  .home-world-dive {
+  .home-world-dive,
+  .home-world-cliff-lift {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right, 0px));
     bottom: calc(6.9rem + clamp(6.5rem, 26vmin, 9rem) + env(safe-area-inset-bottom, 0px));
     padding-inline: 0.85rem;
     @include chrome-glass(var(--md-lite-glass-tint-strong));
+  }
+
+  // Keep the top bar still as Call becomes a longer wait or destination.
+  .home-world-cliff-lift {
+    right: auto;
+    left: max(1rem, env(safe-area-inset-left, 0px));
   }
 
   .has-world-dive .home-world-jump {
@@ -1822,7 +1837,8 @@ html[data-motion="paused"] {
     }
 
     .home-world-jump,
-    .home-world-dive {
+    .home-world-dive,
+    .home-world-cliff-lift {
       bottom: calc(var(--walk-lift) + clamp(6.5rem, 26vmin, 9rem) + 0.75rem);
     }
   }
@@ -1899,9 +1915,18 @@ html[data-motion="paused"] {
       }
 
       .home-world-jump,
-      .home-world-dive {
+      .home-world-dive,
+      .home-world-cliff-lift {
         bottom: calc(var(--walk-foot) + var(--walk-pad) + 2.1rem);
+      }
+
+      .home-world-jump,
+      .home-world-dive {
         right: var(--walk-edge);
+      }
+
+      .home-world-cliff-lift {
+        left: var(--walk-edge);
       }
 
       &:has(.home-world-sticks:not([hidden])) {

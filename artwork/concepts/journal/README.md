@@ -264,6 +264,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Waiting for a temperature](../looks/2026-12-28-thermal-arrival/README.md)                            | Keep the study in view while Thermal loads and through a failed request.                                         |
 | Dec 28       | [A leaf crossing a pixel](../looks/2026-12-28-terrace-shade/README.md)                                | Keep a palm shadow legible while the eye moves beside the rail.                                                  |
 | Dec 28       | [A palm in pencil](../looks/2026-12-28-pencil-palms/README.md)                                        | Let the palm fall across pale stone without making the hatch sparkle.                                            |
+| Dec 28       | [Waiting for the lift](../coastal-home/2026-12-28-waiting-for-the-lift/README.md)                     | Leave the rock. Fix the wait and the first step into the car.                                                    |
 
 ## What to keep from a job, where it goes, how it is named
 

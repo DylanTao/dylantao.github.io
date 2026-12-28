@@ -3988,6 +3988,19 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     await expect(page.locator("[data-world-jump]")).toBeHidden();
     await capture(testInfo, "walk-controller-surface", await page.screenshot());
     await padA(false);
+
+    // A pointer call must give the keyboard back to Walk before the visitor boards.
+    const { center, size, stops } = manifest.cliffLift;
+    const landing = [center[0], stops.beach.height, center[1] - size[1] / 2 - 0.8];
+    expect(await scene.evaluate((el, position) => el.setLabWalk({ position, yaw: 0 }), landing)).toBe(true);
+    await page.clock.runFor(400);
+    const lift = page.locator("[data-world-cliff-lift]");
+    await expect(lift).toHaveAccessibleName("Call lift");
+    await sceneInputFrame(page, view, () => lift.click());
+    await expect(canvas).toBeFocused();
+    await expect(lift).toBeDisabled();
+    await expect(lift).toHaveAccessibleName("Lift on its way");
+    await expect(lift.locator("kbd")).toBeHidden();
   }
   await sceneInputFrame(page, view, () => canvas.press("Escape"));
   await expect(stage).not.toHaveClass(/is-world-immersive/);
@@ -4170,6 +4183,21 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
   expect(during.joysticks).toBe(true);
   expect(Math.hypot(after.position[0] - before.position[0], after.position[2] - before.position[2])).toBeGreaterThan(0.15);
   expect(after.yaw).toBeLessThan(before.yaw - 0.1);
+  const { center, size, stops } = homeManifest().cliffLift;
+  const landing = [center[0], stops.beach.height, center[1] - size[1] / 2 - 0.8];
+  const topRow = await walkSwitch.boundingBox();
+  expect(await scene.evaluate((el, position) => el.setLabWalk({ position, yaw: 0 }), landing)).toBe(true);
+  await page.clock.runFor(400);
+  const lift = stage.locator("[data-world-cliff-lift]");
+  await expect(lift).toHaveAccessibleName("Call lift");
+  await sceneInputFrame(page, view, () => lift.tap());
+  await expect(lift).toHaveAccessibleName("Lift on its way");
+  expect((await walkSwitch.boundingBox()).y).toBeCloseTo(topRow.y, 1);
+  const waiting = await lift.boundingBox();
+  expect(waiting.height).toBeGreaterThanOrEqual(44);
+  expect(waiting.y + waiting.height).toBeLessThan(move.y);
+  expect(waiting.x + waiting.width).toBeLessThan((await page.locator("[data-world-jump]").boundingBox()).x);
+  await capture(testInfo, "walk-touch-lift", await page.screenshot());
   // Turn the same phone during Walk. The caption used to cover the lower
   // part of both pads and the top of the map could leave the screen.
   for (const width of [480, 568]) {
@@ -4192,6 +4220,7 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
       const look = box('[data-world-stick="look"]');
       const bar = box("[data-home-world-controls]");
       const jump = box("[data-world-jump]");
+      const lift = box("[data-world-cliff-lift]");
       const targets = [
         ...el.querySelectorAll("[data-world-stick], [data-world-walk], [data-world-jump], [data-world-places] > summary, [data-world-view]"),
       ];
@@ -4202,7 +4231,7 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
       return {
         left: bar.left - move.right,
         right: look.left - bar.right,
-        above: look.top - jump.bottom,
+        above: Math.min(look.top - jump.bottom, move.top - lift.bottom, jump.left - lift.right),
         missed: missed.map((node) => node.outerHTML.slice(0, 100)),
       };
     });

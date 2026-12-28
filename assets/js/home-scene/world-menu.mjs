@@ -2,7 +2,7 @@
 
 const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 const REASONS = {
-  "data-world-cliff-lift": "The cliff lift is here: ride it down to the shore",
+  "data-world-cliff-lift": "The lift connects the beach and the speakeasy",
   "data-world-ladder": "The library ladder is beside you: roll it along the shelves",
 };
 

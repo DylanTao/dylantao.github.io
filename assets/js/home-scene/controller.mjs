@@ -129,8 +129,8 @@ import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
 import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
-import { bindCliffLift } from "./cliff-lift.mjs?v=lamp-ride-20261225";
-import { bindWorldMenu } from "./world-menu.mjs?v=dive-20261228";
+import { bindCliffLift } from "./cliff-lift.mjs?v=call-20261228";
+import { bindWorldMenu } from "./world-menu.mjs?v=landing-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
 manifestUrl.searchParams.set("v", new URL(import.meta.url).searchParams.get("v") || "diffuse-20261103");
@@ -3620,7 +3620,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const control = walkMode?.liftControl();
     if (cliffLiftButton.hidden !== !control) cliffLiftButton.hidden = !control;
     if (control) {
-      cliffLiftButton.disabled = control.disabled;
+      if (cliffLiftButton.disabled !== control.disabled) cliffLiftButton.disabled = control.disabled;
       if (cliffLiftLabel.textContent !== control.label) cliffLiftLabel.textContent = control.label;
     }
   }
@@ -3667,7 +3667,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   }
 
   function bindControls() {
-    if (cliffLiftButton) listen(cliffLiftButton, "click", () => walkMode?.useCliffLift());
+    if (cliffLiftButton)
+      listen(cliffLiftButton, "click", () => {
+        // Walk listens on the canvas. The button loses focus when the car starts.
+        if (walkMode?.useCliffLift()) renderer.domElement.focus({ preventScroll: true });
+      });
     if (recordSelect) {
       recordSelect.add(new Option("A Pocketful of Sky", "house"));
       records.forEach((record, index) => recordSelect.add(new Option(record.title, String(index))));
