@@ -360,7 +360,7 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       const [opening] = Object.keys(index.film.cuts);
       if (index.film.cuts[opening]?.scored) await getAsset("film/" + opening + ".mp3");
     },
-    motif(look, action) {
+    motif(look, action, allowed = () => true) {
       if (film || record || !playing || !isCoastalRecording(look) || !MOTIFS.includes(action) || now() - lastMotif < MOTIF_GAP) return;
       const age = now(),
         ticket = ++cueGeneration;
@@ -370,6 +370,8 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       return Promise.all([getAsset(MANIFEST), recording]).then(([metadata, buffer]) => {
         if (!playing || ticket !== cueGeneration || now() - age > MOTIF_EXPIRY || context.state !== "running" || now() - lastMotif < MOTIF_GAP)
           return;
+        // The listener can mute just the replies while a sample is decoding.
+        if (!allowed()) return;
         const range = silk ? SILK_CUES[action] : metadata?.cues[look === GRAPHITE ? "realistic" : look][action];
         if (!range || !buffer || range[0] + range[1] > buffer.duration + 0.001) return;
         kill(motifVoice);

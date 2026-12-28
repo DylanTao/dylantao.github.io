@@ -183,6 +183,36 @@ test("the only headline and chart follow the GitHub year, including zero and all
   expect(errors).toEqual([]);
 });
 
+test("only deliberate inspections of active dates can play a reply", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    window.replies = [];
+    document.addEventListener("rhythm:inspect", ({ detail }) => window.replies.push(detail.beats));
+  });
+  const inspector = page.locator('[data-rhythm-inspector="detail"]');
+  const replies = () => page.evaluate(() => window.replies);
+  const active = page.locator('[data-rhythm-slot][data-evidence="recorded"]').first();
+  await inspector.scrollIntoViewIfNeeded();
+  const box = await active.boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await inspector.click({ position: { x: 2, y: 2 } });
+  expect(await replies()).toEqual([]);
+  await page.mouse.click(x, y);
+  expect(await replies()).toEqual([
+    await active.evaluate((mark) => {
+      const slots = Array.from(mark.parentElement.children);
+      return slots.slice(slots.indexOf(mark), slots.indexOf(mark) + 3).map((slot) => slot.dataset.evidence === "recorded");
+    }),
+  ]);
+  await inspector.press("Home");
+  const atStart = await replies();
+  await inspector.press("Home");
+  await inspector.press("ArrowUp");
+  expect(await replies()).toEqual(atStart);
+});
+
 test("invalid or incomplete GitHub data never falls back to commits", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   for (const calendar of [

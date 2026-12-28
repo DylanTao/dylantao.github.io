@@ -61,6 +61,51 @@ const start = (page, instrumentLab) =>
 const settle = (page) => page.waitForTimeout(70);
 const played = (page) => page.evaluate(() => window.site.evidence().played);
 
+test("room replies respect quiet controls and motion settings while music keeps playing", { skip }, async () => {
+  await withPage(async (page) => {
+    await page.evaluate(async () => {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<section data-home-artifact-stage data-desk-mode="3d">
+        <div data-home-desk-scene data-scene-state="ready">
+          <button data-world-room>Room</button>
+          <button data-world-view data-sound="none">Quiet view</button>
+          <button data-world-visit-start="boat">Boat</button>
+        </div>
+      </section>`
+      );
+      const { createSiteSound } = await import("/assets/js/sound/site.mjs");
+      window.fx = false;
+      window.site = createSiteSound({ musicEnabled: () => true, effectsEnabled: () => window.fx });
+      await window.site.start();
+    });
+    await page.waitForFunction(() => window.site.evidence().coastal.theme === "realistic");
+    const select = async (selector, expected = 0) => {
+      await page.click(selector);
+      await settle(page);
+      const { theme, cues } = await page.evaluate(() => window.site.evidence().coastal);
+      assert.equal(theme, "realistic");
+      assert.equal(cues.select ?? 0, expected, selector);
+    };
+    await select("[data-world-room]");
+    await page.evaluate(() => {
+      window.fx = true;
+      window.site.refresh();
+      window.siteMotion = { paused: true };
+    });
+    await select("[data-world-room]");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => (window.siteMotion.paused = false));
+    await select("[data-world-room]");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await select("[data-world-view]");
+    await select("[data-world-visit-start]");
+    await page.click("[data-world-room]");
+    await page.waitForFunction(() => window.site.evidence().coastal.cues.select === 1);
+    await select("[data-world-room]", 1);
+  });
+});
+
 test("opening, closing and navigating never start a generic button sound", { skip }, async () => {
   await withPage(async (page) => {
     await page.evaluate(() => import("/assets/js/site-sound.mjs"));

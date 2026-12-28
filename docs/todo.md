@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                   | Since       | Last confirmed |
-| ----- | ---------- | -------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Simplified Build rhythm to one GitHub total. | December 28 | December 28    |
+| Who   | Machine    | Working on                                           | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Quieted empty calendar taps and muted room controls. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1178,10 +1178,13 @@ The house film now holds the entrance in view while it prepares the coast. On th
 - **References.** rewind's walk with sound, https://x.com/rewind02/status/2121933776884269192; Abyssal Garden's live-synthesised sea, https://noniv.github.io/abyssal-garden/.
 - **Next.**
   - [x] Recorded steps by surface, foliage, water entry, swimming and returning to dry ground. A deliberate page or room interaction can receive one short instrumental response after Sound is enabled.
+
+  - [x] [Calendar and room replies](../artwork/concepts/looks/2026-12-28-room-cues/README.md) follow the selection and respect Interaction sounds, reduced motion and Pause motion, even while a note loads.
   - [x] Five solo violin drafts informed five original two-player pieces and fifteen short recorded responses. Sirui asked for fewer attacks, time to recognize the opening before the reveal, and more forward motion. [Scores, intent and listening notes](house/world-music.md).
   - [x] The speakeasy's original pressing plays from the physical needle. The separate stereo instruments keep their place as a visitor turns or crosses the room. [Cover and design record](../artwork/concepts/coastal-home/2026-11-20/README.md).
   - [x] All five media have an original page soundtrack and subtle responses to deliberate interactions. The two horizontal controls choose Style and shared Volume even on ordinary reading pages. Fullscreen moves the same button to the house’s upper right. [Drawings and controls](../artwork/concepts/coastal-home/2026-11-20/README.md#the-house-under-glass).
   - [x] Four original recordings play from the homepage sleeves. Arrows flank the portrait and the seek bar shows the actual playhead. Moving to 3D or muting saves the position. [Listening notes](house/world-music.md#playing-a-record-at-the-desk).
+
 - Codex composes and renders locally. The five latest ensembles remain open to Sirui’s musical judgment.
 - **Size.** 0.5 to 1.0 for the sounds; 1.5 to 3 for the music. **Detail:** brief 6; takeover L3, L5.
 

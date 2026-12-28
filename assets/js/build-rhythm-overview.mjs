@@ -416,6 +416,13 @@ export function mountContributionOverview(overview, source) {
       updateHistorySelection();
     }
   }
+  // The inspector spans the axes and gutters too. Only a real mark can answer.
+  function signalInspection(event, mark) {
+    if (!event.isTrusted || !mark || detailChart.dataset.transitioning === "true") return;
+    const index = detailPainted.indexOf(mark);
+    const beats = detailPainted.slice(index, index + 3).map(({ day, week }) => (day ?? week).commits > 0);
+    if (beats[0]) detailInspector.dispatchEvent(new CustomEvent("rhythm:inspect", { bubbles: true, detail: { beats } }));
+  }
   function inspectDetail(event) {
     const p = point(event, detailChart);
     // Weekly bars may be only a few pixels tall. The column remains a full-height target.
@@ -425,6 +432,7 @@ export function mountContributionOverview(overview, source) {
     if (hit) {
       detailDate = hit.date;
       updateDetailSelection();
+      if (event.type === "pointerdown" && event.isPrimary && event.button === 0) signalInspection(event, hit);
     }
   }
   // The snapshot date gives way to the exact value on inspection. Touch
@@ -478,9 +486,11 @@ export function mountContributionOverview(overview, source) {
     }[event.key];
     if (target === undefined || (target < 0 && ["Home", "End"].includes(event.key))) return;
     event.preventDefault();
-    const selected = entries[clamp(target, 0, entries.length - 1)];
+    const next = clamp(target, 0, entries.length - 1);
+    const selected = entries[next];
     detailDate = view === "daily" ? selected.date : (selected.coveredThrough ?? selected.days.find((day) => day.inYear).date);
     updateDetailSelection();
+    if (next !== index && !event.repeat) signalInspection(event, selectedDetail());
   });
   recordsDisclosure.addEventListener("toggle", renderTable);
   const finishMotion = () => {

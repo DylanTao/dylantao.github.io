@@ -255,6 +255,26 @@ test("pausing retains one playhead, completion stays silent and a new selection 
   assert.equal(started[2].args[1], 0, "a later intentional visit starts once from the beginning");
 });
 
+test("turning off replies while one loads keeps the theme and discards the note", async () => {
+  let release;
+  const { music, started } = fixture({ delay: (file) => (file === "responses.mp3" ? new Promise((resolve) => (release = resolve)) : null) });
+  music.select("realistic");
+  await next();
+  let enabled = true;
+  const pending = music.motif("realistic", "select", () => enabled);
+  await next();
+  enabled = false;
+  release();
+  await pending;
+  assert.deepEqual(
+    started.map(({ file }) => file),
+    ["realistic.mp3"]
+  );
+  enabled = true;
+  await music.motif("realistic", "select", () => enabled);
+  assert.equal(started.at(-1).file, "responses.mp3");
+});
+
 test("all motif choices use the authored offset and duration with a shared throttle", async () => {
   const { music, started, time } = fixture();
   await music.prepareMotifs();

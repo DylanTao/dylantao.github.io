@@ -218,8 +218,9 @@ export function createSiteSound({
     listen(view, "siteArtChange", syncCoast);
     if (scene) listen(scene, "coastal:record", syncCoast);
     if (reduced?.addEventListener) listen(reduced, "change", syncCoast);
+    const repliesAllowed = () => cuesAllowed() && !onRail();
     const cue = (type, selected = look()) => {
-      if (cuesAllowed() && !onRail()) coastal.motif(recordingFor(selected), type);
+      if (repliesAllowed()) coastal.motif(recordingFor(selected), type, repliesAllowed);
     };
     const route = "button[data-world-room], button[data-world-destination], button[data-world-view], button[data-world-visit-start]";
     if (stage)
@@ -232,7 +233,7 @@ export function createSiteSound({
           if (!available() || onRail()) return;
           // Use the guest's choice to prepare the first pick while the coast opens.
           if (target.dataset.worldVisitStart === "film") coastal.prepareFilmOpening();
-          else coastal.motif(look(), "select");
+          else if (!isSilentControl(target)) cue("select");
         },
         true
       );
@@ -240,7 +241,7 @@ export function createSiteSound({
     // Only a deliberate inspection gets a note. Hover, chart animation and automatic scene changes stay silent.
     let inspectedAt = -Infinity;
     const answer = (name, detail) => {
-      if (!cuesAllowed() || onRail()) return;
+      if (!repliesAllowed()) return;
       const cuedAt = performance.now();
       if (cuedAt - inspectedAt < 360) return;
       if (sound.play(name, detail)) inspectedAt = cuedAt;
@@ -252,22 +253,9 @@ export function createSiteSound({
         const level = detail?.level;
         if (Number.isFinite(level)) answer("thermal", { level });
       });
-    const calendar = root.querySelector('[data-rhythm-inspector="detail"]');
-    if (calendar) {
-      const inspect = (event) => {
-        if (!event.isTrusted || !cuesAllowed() || isSilentControl(calendar)) return;
-        if (event.type === "keydown" && (!event.defaultPrevented || event.repeat)) return;
-        if (event.type === "pointerdown" && (!event.isPrimary || event.button !== 0)) return;
-        const index = Number(calendar.getAttribute("aria-valuenow"));
-        const chart = calendar.closest("[data-rhythm-detail-chart]");
-        if (!chart || chart.dataset.transitioning === "true") return;
-        const slots = chart.querySelectorAll("[data-rhythm-slot]");
-        const beats = [0, 1, 2].map((i) => slots[index + i]?.dataset.evidence === "recorded");
-        if (beats[0]) answer("rhythm", { beats });
-      };
-      listen(calendar, "pointerdown", inspect);
-      listen(calendar, "keydown", inspect);
-    }
+    listen(root, "rhythm:inspect", ({ target, detail }) => {
+      if (!isSilentControl(target)) answer("rhythm", detail);
+    });
     // Following links, revealing text and turning a shelf do not add a sound to the music.
     listen(root, "click", (event) => {
       if (!event.isTrusted || event.target.closest?.("[data-home-artifact-stage], [data-theme-control]")) return;
