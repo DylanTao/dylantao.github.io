@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "_data/code_activity.json"
+      - "_data/github_contributions.json"
       - "_data/code_activity_sources/**"
       - "bin/import_code_activity.py"
       - "test/test_import_code_activity.py"
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - "_data/code_activity.json"
+      - "_data/github_contributions.json"
       - "_data/code_activity_sources/**"
       - "bin/import_code_activity.py"
       - "test/test_import_code_activity.py"
@@ -73,6 +75,7 @@ jobs:
         run: |
           if git grep -nEi '(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|sk-(proj-)?[A-Za-z0-9_-]{20,}|access[_-]?token|refresh[_-]?token|account[_-]?id|authorization|bearer[[:space:]]+[A-Za-z0-9._-]{16,})' -- \
             _data/code_activity.json \
+            _data/github_contributions.json \
             _data/code_activity_sources; then
             echo "Generated metrics contain a forbidden credential-shaped field." >&2
             exit 1
@@ -85,6 +88,7 @@ jobs:
           # as "authored_commits" is not mistaken for commit-author identity.
           if git grep -niE '"(repository|repo[_-]?name|employer|organization|account[_-]?(id|name|login)|author|email|host|sha|message|timestamp)"' -- \
             _data/code_activity.json \
+            _data/github_contributions.json \
             _data/code_activity_sources; then
             echo "Code activity contains forbidden source metadata." >&2
             exit 1

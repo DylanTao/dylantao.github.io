@@ -144,11 +144,15 @@ class BuildRhythmStoryTests(unittest.TestCase):
         for phrase in ('I wanted the logs to show where the work bunches up.',
                        'Intern work is a separate source and is not added to this chart.',
                        'Dates are not rebinned into the visitor',
-                       'Only verified dates contribute;',
+                       'Only verified dates contribute.',
                        'stops at the last verified date in the range.',
-                       'rebased from zero; earlier work is excluded',
+                       'Each range starts at zero and excludes earlier work.',
                        'changes independently of the upper history',
-                       'Daily and Weekly replace the same lower slot'):
+                       'Daily and Weekly share the same space.',
+                       'The GitHub column sums my',
+                       'over the same dates.',
+                       'Many commits appear in both columns.',
+                       'public and private repositories, including merges.'):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.page)
         for retired in ('PERSONAL AGENT TOKENS', 'Recent agent history is unavailable.',

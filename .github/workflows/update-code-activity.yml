@@ -78,7 +78,7 @@ jobs:
           # "authored_commits" count is not mistaken for commit-author
           # identity; credential shapes stay matched anywhere in the file.
           if grep -nEi '("(repository|repo[_-]?name|employer|organization|account[_-]?(id|name|login)|author|email|host|sha|message|timestamp)"|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|access[_-]?token|refresh[_-]?token|authorization|bearer[[:space:]]+[A-Za-z0-9._-]{16,})' -- \
-            _data/code_activity.json; then
+            _data/code_activity.json _data/github_contributions.json; then
             echo "Code activity violates the public privacy contract." >&2
             exit 1
           fi
@@ -90,7 +90,7 @@ jobs:
         working-directory: site
         shell: bash
         run: |
-          git add -- _data/code_activity.json
+          git add -- _data/code_activity.json _data/github_contributions.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

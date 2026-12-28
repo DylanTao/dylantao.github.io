@@ -296,7 +296,8 @@ test("continuous range days retain leap dates, verified zero and missing or futu
 
 test("a range's last partial week stops at the exact verified source date", () => {
   const source = JSON.parse(fs.readFileSync(new URL("../_data/code_activity.json", import.meta.url), "utf8"));
-  const range = createCommitRange(createCommitHistory(source), 2024, 2026);
+  const history = createCommitHistory(source);
+  const range = createCommitRange(history, 2024, history.years.at(-1).year);
   const last = range.weeks.findLast((week) => week.recorded);
   const points = personalPoints(source),
     cutoff = points.at(-1).date,
@@ -308,7 +309,26 @@ test("a range's last partial week stops at the exact verified source date", () =
   assert.equal(last.coveredThrough, cutoff);
   assert.equal(last.lifetime, sourceTotal(source));
   if (lastWeek.length < 7) assert.equal(last.days[lastWeek.length].lifetime, null);
-  assert.equal(range.weeks.at(-1).lifetime, null);
+  // The Sunday containing the cutoff can already be the year's final week.
+  const closing = range.weeks.at(-1);
+  assert.equal(closing.lifetime, closing.startsOn <= cutoff ? sourceTotal(source) : null);
+  for (const day of closing.days) {
+    if (day.date > cutoff) assert.equal(day.lifetime, null);
+  }
+});
+
+test("the final Sunday starts a new verified week without filling in later days", () => {
+  for (const [end, count] of [
+    ["2026-12-26", null],
+    ["2026-12-27", 625],
+    ["2026-12-31", 629],
+  ]) {
+    const source = fixture("2026-12-25", end, (date) => (date === "2026-12-27" ? 625 : 1));
+    const closing = createCommitRange(createCommitHistory(source), 2026, 2026).weeks.at(-1);
+    assert.equal(closing.commits, count);
+    assert.equal(closing.lifetime, count === null ? null : count + 2);
+    assert.equal(closing.days.at(-1).commits, null);
+  }
 });
 
 test("range bounds must be ordered whole years within the verified history", () => {

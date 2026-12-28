@@ -83,7 +83,7 @@ One row per model at work. Whoever starts or finishes a piece of work updates it
 
 | Who   | Machine    | Working on                                      | Since       | Last confirmed |
 | ----- | ---------- | ----------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Kept full detail on the bluff and trees (3D-C). | December 28 | December 28    |
+| Codex | Windows PC | Compared Build rhythm with GitHub year by year. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1280,6 +1280,8 @@ Item 2's data says where to start.
 - [ ] Follow AGENTS.md's standing rules: the end-of-batch code activity refresh, Google Scholar freshness, and never pushing during the nightly metrics run.
 - [ ] Known CI flakes: takeover G.
 - [x] The November 20 metrics scan reconciled the public contribution calendar and published the profile. Build Rhythm received the verified activity. The previous night’s parity failure is resolved.
+  - **December 28.** [Do the years add up?](../artwork/concepts/looks/2026-12-28-github-by-year/README.md) The annual list shows recorded commits alongside GitHub contributions through the same completed date. Select a year to inspect the chart. The existing daily import checks each calendar year before publishing its count.
+
 - [x] **Every leftover PC worktree checked for unfinished work** (November 18, Claude, at Sirui's request: "check that branch is safe to remove with no remaining todos or half progress there"; each uncommitted file compared with `main`). Safe, nothing unique: the two research worktrees (an outdated note, a one-line note), `public-base-layout` (a browser log), the clean `coastal-physics-september` and `site-review-september`, `robot-performance-october` (four manifest lines), `coastal-models-september` (a September grip-targets module; hand grips landed differently in `lift-rig.mjs`), the QA mirrors `cqa1102` and `dqa1103` (all 1,500 of their new files are on `main` byte for byte; the rest are config, data and scene files `main` has changed since), `cqa1103` (its brand-production purgecss change landed on November 3 in `66e3ae1b5` and `db85127b4`), and `straight-arrival` (read; item 6). The two clean ones (`coastal-physics-september`, `site-review-september`) were removed the same day without force. Two carry work `main` never got, now listed below; with those recorded, every worktree and branch is safe to remove (by hand, without force where it is clean; the archive holds the rest).
 - [x] Reviewed the older coffee experiment against the current kitchen. Breakfast already includes picking up the cup, carrying it, drinking while seated, and returning it. The alternate chair choreography remains a separate design idea.
 - [x] Reviewed the older cliff builder. Preserve the current native coast. A future terrain cut starts from a named visual defect in the current house.

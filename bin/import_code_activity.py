@@ -839,6 +839,61 @@ def publish_atomically(path: Path, payload: dict[str, Any]) -> bool:
     return True
 
 
+def github_years(document: Any, start: str, cutoff: str) -> dict[str, Any]:
+    """Verify the public calendar, then project just the comparable annual counts."""
+    snapshot = _exact_dict(
+        document, {"schema", "source", "generatedAt", "calendar", "yearly", "points"},
+        "GitHub calendar",
+    )
+    if _count(snapshot["schema"], "calendar schema") != 1 or snapshot["source"] != {
+        "id": "github-calendar",
+        "label": "GitHub contributions",
+        "basis": "github_public_contribution_calendar",
+    }:
+        raise ActivityError("Unrecognized GitHub calendar")
+    first, last = _iso_date(start, "start"), _iso_date(cutoff, "cutoff")
+    stamp = _timestamp(snapshot["generatedAt"], "calendar generation").astimezone(timezone.utc)
+    through = stamp.date()
+    day = first.replace(month=1, day=1)
+    if last < first or through <= last or snapshot["calendar"] != {
+        "date_basis": "github_public_calendar_labels",
+        "snapshot_timezone": "UTC",
+        "starts_on": day.isoformat(),
+        "through": through.isoformat(),
+        "coverage": "snapshot",
+        "current_day_complete": False,
+    }:
+        raise ActivityError("GitHub calendar does not cover the completed dates")
+
+    points = snapshot["points"]
+    if not isinstance(points, list) or len(points) != (through - day).days + 1:
+        raise ActivityError("Incomplete GitHub calendar")
+    full: dict[int, int] = {}
+    aligned: dict[int, int] = {}
+    for raw in points:
+        point = _exact_dict(raw, {"date", "contributions"}, "calendar day")
+        if point["date"] != day.isoformat():
+            raise ActivityError("Missing or out-of-order GitHub calendar day")
+        count = _count(point["contributions"], "contributions")
+        full[day.year] = full.get(day.year, 0) + count
+        if first <= day <= last:
+            aligned[day.year] = aligned.get(day.year, 0) + count
+        day += timedelta(days=1)
+    years = snapshot["yearly"]
+    if not isinstance(years, list) or len(years) != len(full):
+        raise ActivityError("Missing GitHub calendar year")
+    for (year, total), raw in zip(full.items(), years):
+        row = _exact_dict(raw, {"year", "contributions"}, "calendar year")
+        if _count(row["year"], "year") != year or _count(row["contributions"], "year total") != total:
+            raise ActivityError("GitHub contributions disagree with the yearly total")
+    _count(sum(aligned.values()), "contribution total")
+    return {
+        "starts_on": start,
+        "through": cutoff,
+        "yearly": [{"year": year, "contributions": n} for year, n in aligned.items()],
+    }
+
+
 def load_contributed_sources(directory: Path) -> list[Any]:
     """Read every contributed snapshot, in stable id order."""
 
@@ -892,7 +947,23 @@ def main() -> int:
             contributed=contributed,
             previous=previous,
         )
+        # The profile publishes both records. Validate both before replacing either.
+        # A legacy checkout with neither comparison file remains commits-only.
+        calendar_path = args.personal_repo / "docs" / "github-contributions.json"
+        annual_path = output.with_name("github_contributions.json")
+        annual = None
+        if calendar_path.exists() or annual_path.exists():
+            calendar = json.loads(calendar_path.read_text(encoding="utf-8"))
+            personal = next(s for s in payload["sources"] if s["id"] == PERSONAL_SOURCE_ID)
+            annual = github_years(calendar, personal["starts_on"], personal["complete_through"])
+            if _timestamp(calendar["generatedAt"], "calendar date").date() != _timestamp(
+                profile["generatedAt"], "profile date"
+            ).date():
+                raise ActivityError("Calendar and commit snapshots are from different days")
+            changed |= not annual_path.exists() or json.loads(annual_path.read_text(encoding="utf-8")) != annual
         if changed and not args.check:
+            if annual is not None:
+                publish_atomically(annual_path, annual)
             publish_atomically(output, payload)
     except StaleProfileError as error:
         print(

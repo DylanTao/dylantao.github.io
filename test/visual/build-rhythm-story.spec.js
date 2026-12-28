@@ -2,9 +2,12 @@ const { test, expect } = require("@playwright/test");
 const { collectRuntimeErrors, preparePage, screenshotDiffRatio } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const recorded = require("../../_data/code_activity.json");
+const github = require("../../_data/github_contributions.json");
 const sum = (points) => points.reduce((total, point) => total + (point.personal?.commits ?? 0), 0);
 const personalPoints = recorded.points.filter((point) => point.personal);
 const cutoff = personalPoints.at(-1).date;
+const endYear = Number(cutoff.slice(0, 4));
+const yearDays = (Date.UTC(endYear + 1, 0, 1) - Date.UTC(endYear, 0, 1)) / 86400000;
 const cutoffCount = personalPoints.at(-1).personal.commits;
 const rangeTotal = (start, end) =>
   sum(
@@ -25,7 +28,7 @@ const sunday = (date) => {
   day.setUTCDate(day.getUTCDate() - day.getUTCDay());
   return day.toISOString().slice(0, 10);
 };
-const latestWeekPoints = personalPoints.filter((point) => point.date >= sunday(cutoff));
+const latestWeekPoints = personalPoints.filter((point) => point.date.startsWith(String(endYear)) && point.date >= sunday(cutoff));
 const nextDate = new Date(Date.parse(cutoff) + 86_400_000).toISOString().slice(0, 10);
 const evidence = (page) => page.evaluate(() => window.getCommitOverviewEvidence());
 
@@ -33,16 +36,21 @@ async function settled(page) {
   for (const selector of ["[data-rhythm-chart]", "[data-rhythm-detail-chart]"])
     await expect(page.locator(selector)).toHaveAttribute("data-transitioning", "false");
 }
-async function open(page, { activity = recorded, theme = "light", reduced = false } = {}) {
+async function open(page, { activity = recorded, calendar = github, theme = "light", reduced = false } = {}) {
   await preparePage(page, theme);
   if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
   const url = publicRouteUrl("/github-activity/");
   const response = await page.request.get(url);
   expect(response.ok()).toBe(true);
-  const html = (await response.text()).replace(
-    /<script id="code-activity-data" type="application\/json">[\s\S]*?<\/script>/,
-    `<script id="code-activity-data" type="application/json">${JSON.stringify(activity)}</script>`
-  );
+  const html = (await response.text())
+    .replace(
+      /<script id="github-annual-data" type="application\/json">[\s\S]*?<\/script>/,
+      `<script id="github-annual-data" type="application/json">${JSON.stringify(calendar)}</script>`
+    )
+    .replace(
+      /<script id="code-activity-data" type="application\/json">[\s\S]*?<\/script>/,
+      `<script id="code-activity-data" type="application/json">${JSON.stringify(activity)}</script>`
+    );
   await page.route(url, (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-github-activity]")).toHaveAttribute("data-state", /^(ready|unavailable)$/);
@@ -139,26 +147,59 @@ async function panelPalette(page) {
   });
 }
 
+test("the two totals sum separate columns over the same years and a year button isolates its row", async ({ page }) => {
+  await open(page, { reduced: true });
+  const table = page.locator("[data-rhythm-annual]");
+  const total = page.locator("[data-rhythm-github-total]");
+  const all = github.yearly.reduce((sum, row) => sum + row.contributions, 0);
+  await expect(total).toHaveText(all.toLocaleString("en-US"));
+  await expect(page.locator("[data-rhythm-cutoff]")).toContainText(dateLabel(cutoff));
+  await expect(table.locator("tbody tr")).toHaveCount(github.yearly.length);
+  for (const { year, contributions } of github.yearly) {
+    const select = page.getByRole("button", { name: String(year), exact: true });
+    const commits = rangeTotal(year, year).toLocaleString("en-US");
+    await expect(table.locator("tr").filter({ has: select }).locator("td")).toHaveText([commits, contributions.toLocaleString("en-US")]);
+    if (year === 2019 || year === github.yearly.at(-1).year) {
+      await select.press("Enter");
+      await expect(select).toHaveAttribute("aria-pressed", "true");
+      await expect(total).toHaveText(contributions.toLocaleString("en-US"));
+      await expect(page.locator("[data-rhythm-total]")).toHaveText(commits);
+      await expect(page.locator("[data-rhythm-year]")).toHaveValue(String(year));
+      await expect(page.locator("[data-rhythm-profile]")).toHaveAttribute("href", new RegExp("from=" + year));
+    }
+  }
+  await page.locator("[data-rhythm-range-reset]").click();
+  await expect(total).toHaveText(all.toLocaleString("en-US"));
+  await expect(page.locator("[data-rhythm-total]")).toHaveText(sum(personalPoints).toLocaleString("en-US"));
+});
+
+test("a stale contribution snapshot leaves the verified commits available on their own", async ({ page }) => {
+  await open(page, { calendar: { ...github, through: "2000-01-01" } });
+  await expect(page.locator("[data-rhythm-github]")).toBeHidden();
+  await expect(page.locator("[data-rhythm-compare]")).toBeHidden();
+  await expect(page.locator("[data-rhythm-total]")).toHaveText(sum(personalPoints).toLocaleString("en-US"));
+});
+
 test("one panel keeps full history visible while the independent year detail changes", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await open(page);
   await expect(page.locator("[data-build-rhythm-overview]")).toHaveCount(1);
   await expect(page.locator("[data-build-rhythm-overview] svg")).toHaveCount(2);
-  await expect(page.locator("[data-rhythm-slot]")).toHaveCount(365);
+  await expect(page.locator("[data-rhythm-slot]")).toHaveCount(yearDays);
   await expect(page.locator("[data-rhythm-summary]")).toContainText(sum(personalPoints).toLocaleString("en-US"));
   await expect(page.locator("[data-rhythm-range-start]")).toHaveValue("2017");
-  await expect(page.locator("[data-rhythm-range-end]")).toHaveValue("2026");
+  await expect(page.locator("[data-rhythm-range-end]")).toHaveValue(String(endYear));
   const palette = await panelPalette(page);
   for (const label of palette.text)
     expect(label.contrast, `${label.text} must remain readable on the active theme surface`).toBeGreaterThanOrEqual(4.5);
   expect(await evidence(page)).toMatchObject({
-    years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    years: Array.from({ length: endYear - 2017 + 1 }, (_, i) => 2017 + i),
     total: sum(recorded.points),
     recordedDays: personalPoints.length,
     canonicalWeeks: new Set(personalPoints.map((point) => sunday(point.date))).size,
     sourceCutoff: cutoff,
     tabStops: 2,
-    year: 2026,
+    year: endYear,
     view: "daily",
     cumulativeBasis: "selectedRangeRecorded",
   });
@@ -166,7 +207,7 @@ test("one panel keeps full history visible while the independent year detail cha
   await page.locator("[data-rhythm-year]").selectOption("2024");
   await view(page, "weekly");
   expect(await page.locator("[data-rhythm-cumulative-line]").getAttribute("d")).toBe(original);
-  expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: 2026, rangeTotal: sum(personalPoints), year: 2024, view: "weekly" });
+  expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: endYear, rangeTotal: sum(personalPoints), year: 2024, view: "weekly" });
   await expect(page.locator("[data-rhythm-year] option")).toHaveCount(10);
   expect(errors).toEqual([]);
 });
@@ -323,7 +364,7 @@ test("selected ranges rebase the headline and line together and constrain only t
   await open(page);
   await view(page, "weekly");
   for (const [start, end, total, lastDate] of [
-    [2026, 2026, rangeTotal(2026, 2026), cutoff],
+    [endYear, endYear, rangeTotal(endYear, endYear), cutoff],
     [2024, 2025, rangeTotal(2024, 2025), "2025-12-31"],
     [2017, 2017, rangeTotal(2017, 2017), "2017-12-31"],
   ]) {
@@ -337,7 +378,7 @@ test("selected ranges rebase the headline and line together and constrain only t
   }
   await page.locator("[data-rhythm-range-reset]").click();
   await settled(page);
-  expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: 2026, rangeTotal: sum(personalPoints), year: 2017, view: "weekly" });
+  expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: endYear, rangeTotal: sum(personalPoints), year: 2017, view: "weekly" });
   expect(errors).toEqual([]);
 });
 
@@ -364,7 +405,7 @@ test("the cumulative path conserves exact dates and totals without annual resets
   let accumulated = 0;
   points.forEach((point, index) => {
     accumulated += point.personal.commits;
-    const fraction = (Date.parse(point.date) - Date.parse("2017-01-01")) / (Date.parse("2027-01-01") - Date.parse("2017-01-01"));
+    const fraction = (Date.parse(point.date) - Date.parse("2017-01-01")) / (Date.UTC(endYear + 1, 0, 1) - Date.parse("2017-01-01"));
     expect(coordinates[index].x).toBeCloseTo(plot.left + fraction * plot.width, 2);
     expect(coordinates[index].y).toBeCloseTo(plot.top + plot.height - (accumulated / plot.maximum) * plot.height, 2);
   });
@@ -396,7 +437,7 @@ test("Daily and Weekly replace one fixed detail slot without moving the history"
   expect(screenshotDiffRatio(daily, weekly)).toBeGreaterThan(0.025);
   expect(await documentBox(stage)).toEqual(before);
   expect(await documentBox(history)).toEqual(historyBefore);
-  await expect(page.locator("[data-rhythm-slot]")).toHaveCount(53);
+  await expect(page.locator("[data-rhythm-slot]")).toHaveCount(Math.ceil((yearDays + new Date(Date.UTC(endYear, 0, 1)).getUTCDay()) / 7));
   const inspector = page.locator('[data-rhythm-inspector="detail"]');
   await inspector.focus();
   await page.keyboard.press("End");
@@ -407,7 +448,7 @@ test("Daily and Weekly replace one fixed detail slot without moving the history"
   else await expect(page.locator("[data-rhythm-readout]")).not.toContainText("dates verified");
   await view(page, "daily");
   expect(await documentBox(stage)).toEqual(before);
-  await expect(page.locator("[data-rhythm-slot]")).toHaveCount(365);
+  await expect(page.locator("[data-rhythm-slot]")).toHaveCount(yearDays);
   await testInfo.attach("concept-a-daily-detail", { body: daily, contentType: "image/png" });
   await testInfo.attach("concept-a-weekly-detail", { body: weekly, contentType: "image/png" });
   expect(errors).toEqual([]);
@@ -432,16 +473,24 @@ test("keyboard explorers distinguish verified zero, missing dates, leap day and 
   await page.locator("[data-rhythm-year]").selectOption("2020");
   await settled(page);
   await expect(page.locator('[data-rhythm-slot][data-date="2020-02-29"]')).toHaveAttribute("data-evidence", "zero");
-  await page.locator("[data-rhythm-year]").selectOption("2026");
+  await page.locator("[data-rhythm-year]").selectOption(String(endYear));
   await settled(page);
   await inspector.focus();
   await page.keyboard.press("End");
   await expect(page.locator("[data-rhythm-readout]")).toContainText(dateLabel(cutoff));
   await expect(page.locator("[data-rhythm-readout]")).toContainText(`${cutoffCount.toLocaleString("en-US")} recorded commits`);
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator("[data-rhythm-readout]")).toContainText("Unverified after the cutoff");
-  await expect(page.locator(`[data-rhythm-slot][data-date="${nextDate}"]`)).toHaveAttribute("data-evidence", "unverified");
-  await expect(page.locator('[data-rhythm-slot][data-date="2026-12-31"]')).toHaveAttribute("data-evidence", "future");
+  if (nextDate.startsWith(String(endYear))) {
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator("[data-rhythm-readout]")).toContainText("Unverified after the cutoff");
+    await expect(page.locator(`[data-rhythm-slot][data-date="${nextDate}"]`)).toHaveAttribute("data-evidence", "unverified");
+  }
+  // Exercise the future-day state even if the live snapshot reaches December 31.
+  const yearEnd = `${endYear}-12-31`;
+  const today = await page.evaluate(() =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
+  );
+  const expected = yearEnd <= cutoff ? (cutoffCount ? "recorded" : "zero") : yearEnd > today ? "future" : "unverified";
+  await expect(page.locator(`[data-rhythm-slot][data-date="${yearEnd}"]`)).toHaveAttribute("data-evidence", expected);
   expect(errors).toEqual([]);
 });
 
@@ -481,13 +530,13 @@ test("interrupted range changes retarget from the painted frame and update count
   });
   expect(result.painted.historyTransitioning).toBe(true);
   expect(result.retargeted.historyTransform).toEqual(result.painted.historyTransform);
-  expect(result.retargeted.rangeTotal).toBe(rangeTotal(2024, 2026));
-  expect(result.retargeted.summary).toContain(rangeTotal(2024, 2026).toLocaleString("en-US"));
+  expect(result.retargeted.rangeTotal).toBe(rangeTotal(2024, endYear));
+  expect(result.retargeted.summary).toContain(rangeTotal(2024, endYear).toLocaleString("en-US"));
   expect(result.latest.rangeTotal).toBe(sum(personalPoints));
   expect(result.latest.summary).toContain(sum(personalPoints).toLocaleString("en-US"));
   await page.clock.runFor(300);
   await settled(page);
-  expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: 2026, view: "daily", transitioning: false });
+  expect(await evidence(page)).toMatchObject({ rangeStart: 2017, rangeEnd: endYear, view: "daily", transitioning: false });
   expect((await evidence(page)).retargets).toBeGreaterThanOrEqual(3);
   await expect(page.locator("[data-rhythm-cumulative-line]")).toHaveCount(1);
   await expect(page.locator("[data-build-rhythm-overview] svg")).toHaveCount(2);
@@ -502,7 +551,7 @@ test("hit testing follows the actual rendered detail marks during interrupted mo
     document.querySelector('[data-rhythm-view="weekly"]').click();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     document.querySelector('[data-rhythm-view="daily"]').click();
-    const mark = document.querySelector('[data-rhythm-slot][data-key="2026-09-27"]');
+    const mark = document.querySelector('[data-rhythm-slot][data-key$="-09-27"]');
     const svg = document.querySelector("[data-rhythm-detail-chart]");
     const p = svg.createSVGPoint();
     p.x = Number(mark.getAttribute("x")) + Number(mark.getAttribute("width")) / 2;
@@ -536,22 +585,26 @@ test("reduced motion is immediate and the deferred native table follows the inde
   await open(page, { reduced: true, theme: "dark" });
   await page.evaluate(() => {
     const start = document.querySelector("[data-rhythm-range-start]");
-    start.value = "2026";
+    start.value = start.options[start.options.length - 1].value;
     start.dispatchEvent(new Event("change"));
     document.querySelector('[data-rhythm-view="weekly"]').click();
   });
   expect((await evidence(page)).transitioning).toBe(false);
-  expect((await evidence(page)).rangeTotal).toBe(rangeTotal(2026, 2026));
+  expect((await evidence(page)).rangeTotal).toBe(rangeTotal(endYear, endYear));
   await expect(page.locator("[data-rhythm-table-body] tr")).toHaveCount(0);
   await page.locator("[data-rhythm-method] > summary").click();
   await page.locator("[data-rhythm-records] > summary").click();
-  await expect(page.locator("[data-rhythm-table-body] tr")).toHaveCount(personalPoints.filter((point) => point.date.startsWith("2026-")).length);
+  await expect(page.locator("[data-rhythm-table-body] tr")).toHaveCount(
+    personalPoints.filter((point) => point.date.startsWith(String(endYear))).length
+  );
   const final = page.locator("[data-rhythm-table-body] tr").last();
   await expect(final.locator("th")).toHaveText(cutoff);
   await expect(final.locator("td").first()).toHaveText(cutoffCount.toLocaleString("en-US"));
   await expect(final.locator("td").last()).toHaveText(personalPoints.at(-1).personal.authored_commits.toLocaleString("en-US"));
   await page.locator("[data-rhythm-range-reset]").click();
-  await expect(page.locator("[data-rhythm-table-body] tr")).toHaveCount(personalPoints.filter((point) => point.date.startsWith("2026-")).length);
+  await expect(page.locator("[data-rhythm-table-body] tr")).toHaveCount(
+    personalPoints.filter((point) => point.date.startsWith(String(endYear))).length
+  );
   await page.locator("[data-rhythm-year]").selectOption("2017");
   await expect(page.locator("[data-rhythm-table-body] tr")).toHaveCount(123);
   await expect(page.locator("[data-rhythm-table-body] tr").first().locator("th")).toHaveText("2017-08-31");
@@ -594,7 +647,7 @@ test("touch inspects exact dates in both half-year blocks and narrow layouts kee
     await open(page, { reduced: true });
     await expect(page.locator("[data-rhythm-detail-chart]")).toHaveAttribute("data-calendar-blocks", "2");
     for (const [date, count] of [
-      ["2026-02-03", null],
+      [`${endYear}-02-03`, null],
       [cutoff, cutoffCount],
     ]) {
       const mark = page.locator(`[data-rhythm-slot][data-date="${date}"]`);
@@ -602,7 +655,7 @@ test("touch inspects exact dates in both half-year blocks and narrow layouts kee
       const box = await mark.boundingBox();
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page.locator("[data-rhythm-readout]")).toContainText(
-        count === null ? "Feb 3, 2026" : `${count.toLocaleString("en-US")} recorded commits`
+        count === null ? dateLabel(date) : `${count.toLocaleString("en-US")} recorded commits`
       );
     }
     for (const width of [320, 350, 390]) {

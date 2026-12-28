@@ -30,6 +30,27 @@ const text = (parent, value, x, y, anchor = "start") => {
 };
 const abbreviated = (value) => (value >= 1000 ? `${number.format(value / 1000)}k` : number.format(value));
 
+// Calendar credits and repository commits overlap. Only compare snapshots
+// with exactly the same coverage. A missing comparison never turns into zero.
+function calendarCredits(history) {
+  let data;
+  try {
+    data = JSON.parse(document.getElementById("github-annual-data")?.textContent ?? "null");
+  } catch {
+    return null;
+  }
+  if (data?.starts_on !== history.startsOn || data.through !== history.completeThrough) return null;
+  if (!Array.isArray(data.yearly) || data.yearly.length !== history.years.length) return null;
+  const credits = new Map();
+  let sum = 0;
+  for (const [i, row] of data.yearly.entries()) {
+    if (row?.year !== history.years[i].year || !Number.isSafeInteger(row.contributions) || row.contributions < 0) return null;
+    credits.set(row.year, row.contributions);
+    sum += row.contributions;
+  }
+  return Number.isSafeInteger(sum) ? credits : null;
+}
+
 export function mountCommitOverview(overview, source) {
   const history = createCommitHistory(source);
   const freshness = coverageFreshness(history);
@@ -67,6 +88,27 @@ export function mountCommitOverview(overview, source) {
     yearPicker.value = String(year.year);
   };
   syncYearPicker();
+
+  const credits = calendarCredits(history);
+  const annual = overview.querySelector("[data-rhythm-annual] tbody");
+  const rows = new Map();
+  for (const entry of [...history.years].reverse()) {
+    const row = annual.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = String(entry.year);
+    button.addEventListener("click", () => chooseRange(entry.year, entry.year));
+    heading.append(button);
+    row.append(heading);
+    row.insertCell().textContent = number.format(entry.total);
+    if (credits) row.insertCell().textContent = number.format(credits.get(entry.year));
+    rows.set(entry.year, { row, button });
+  }
+  for (const part of overview.querySelectorAll("[data-rhythm-github], [data-rhythm-github-column], [data-rhythm-compare]")) {
+    part.hidden = !credits;
+  }
 
   const coverage = overview.querySelector("[data-rhythm-coverage]");
   coverage.dataset.stale = String(freshness.stale);
@@ -217,7 +259,20 @@ export function mountCommitOverview(overview, source) {
     endPicker.value = String(range.endYear);
     yearPicker.value = String(year.year);
     overview.querySelector("[data-rhythm-total]").textContent = number.format(range.total);
-    overview.querySelector("[data-rhythm-total-label]").textContent = `Recorded commits · ${rangeLabel()}`;
+    overview.querySelector("[data-rhythm-total-label]").textContent = credits ? "Recorded commits" : `Recorded commits · ${rangeLabel()}`;
+    for (const [y, { row, button }] of rows) {
+      row.classList.toggle("in-range", y >= range.startYear && y <= range.endYear);
+      button.setAttribute("aria-pressed", String(y === range.startYear && y === range.endYear));
+    }
+    if (credits) {
+      const total = range.years.reduce((sum, entry) => sum + credits.get(entry.year), 0);
+      overview.querySelector("[data-rhythm-github-total]").textContent = number.format(total);
+      const start = range.years[0].coveredFrom;
+      const end = range.coveredThrough;
+      overview.querySelector("[data-rhythm-cutoff]").textContent = `${label(start)} – ${label(end)}.`;
+      overview.querySelector("[data-rhythm-profile]").href =
+        "https://github.com/DylanTao" + (range.startYear === range.endYear ? `?tab=overview&from=${start}&to=${end}` : "");
+    }
     overview.querySelector("[data-rhythm-detail-note]").textContent =
       `${number.format(year.total)} recorded commits in ${year.year} · ${view === "daily" ? "Each square is one source date" : "Sunday-start weeks; only dates in this year"}.`;
     controls.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.rhythmView === view)));
@@ -263,10 +318,14 @@ export function mountCommitOverview(overview, source) {
       ])
         text(historyAxis, name, target.x(`${range.startYear}-${String(month + 1).padStart(2, "0")}-01`), height - 5);
     } else {
-      const step = Math.max(1, Math.ceil((range.years.length - 1) / (width < 280 ? 2 : width < 500 ? 3 : 9)));
+      const span = target.plot.right - target.plot.left;
+      const step = Math.max(1, Math.ceil((range.years.length * 52) / span));
+      const lastX = target.x(`${range.endYear}-01-01`);
       range.years.forEach((row, index) => {
-        if (index % step === 0 || index === range.years.length - 1)
-          text(historyAxis, row.year, target.x(`${row.year}-01-01`), height - 5, index === range.years.length - 1 ? "end" : "start");
+        const x = target.x(`${row.year}-01-01`);
+        const last = row.year === range.endYear;
+        if (!last && (index % step !== 0 || lastX - x < 52)) return;
+        text(historyAxis, row.year, x, height - 5, last && x + 36 > width ? "end" : "start");
       });
     }
     line.dataset.firstDate = range.coveredFrom;

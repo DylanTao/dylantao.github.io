@@ -59,6 +59,87 @@
   color: var(--rhythm-text);
   background: var(--rhythm-surface);
 }
+.build-rhythm-years {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(18rem, 30%, 23rem);
+  align-items: start;
+  column-gap: clamp(1.25rem, 3vw, 3rem);
+}
+.build-rhythm-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.build-rhythm-compare {
+  max-width: 74ch;
+  font-size: var(--type-compact);
+  line-height: 1.55;
+  margin: 1.25rem 0 0;
+  [data-rhythm-cutoff] {
+    font-weight: 600;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+.build-rhythm-year-list {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.build-rhythm-annual {
+  width: 100%;
+  font-size: var(--type-compact);
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  color: inherit;
+  margin: 0;
+  th,
+  td {
+    text-align: right;
+    padding: 0.3rem 0.6rem;
+    border: 0;
+    border-bottom: 1px solid var(--rhythm-divider);
+  }
+  th {
+    text-align: left;
+    font-weight: 500;
+  }
+  thead th {
+    color: var(--rhythm-muted);
+    font-size: var(--type-label);
+    &:not(:first-child) {
+      text-align: right;
+    }
+  }
+  tbody th {
+    padding: 0;
+  }
+  button {
+    min-height: 2.375rem;
+    padding: 0.25rem 0.6rem;
+    background: transparent;
+    border: 0;
+    color: var(--rhythm-ink);
+    font: inherit;
+    cursor: pointer;
+    &:focus-visible {
+      outline: var(--md-lite-focus-ring);
+      outline-offset: -2px;
+    }
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  tbody tr:has(button:is(:hover, :focus-visible, [aria-pressed="true"])) {
+    background: color-mix(in srgb, var(--rhythm-ink) 9%, transparent);
+    box-shadow: inset 3px 0 var(--rhythm-ink);
+  }
+  tbody tr:not(.in-range) td {
+    color: var(--rhythm-muted);
+  }
+}
 .build-rhythm-toolbar,
 .build-rhythm-detail-toolbar {
   display: flex;
@@ -350,7 +431,34 @@
     text-align: right;
   }
 }
+@media (max-width: 980px) {
+  .build-rhythm-years {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .build-rhythm-year-list {
+    grid-area: auto;
+    button {
+      min-height: 44px;
+    }
+  }
+}
 @media (max-width: 550px) {
+  .build-rhythm-overview {
+    padding: 1.2rem 1rem;
+  }
+  .build-rhythm-annual :is(th, td, button) {
+    padding-inline: 0.4rem;
+  }
+  .build-rhythm-totals {
+    width: 100%;
+    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    strong {
+      font-size: clamp(1.65rem, 8vw, 2.3rem);
+    }
+  }
   .github-activity-hero {
     align-items: start;
     flex-direction: column;
@@ -369,6 +477,8 @@
     select {
       width: 100%;
       min-width: 0;
+      // The native disclosure arrow reserves its own space.
+      padding-inline: 0.4rem;
     }
   }
   .build-rhythm-range-reset {

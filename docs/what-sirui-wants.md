@@ -1,5 +1,11 @@
 # What Sirui wants, and how to judge work for him
 
+## Can I add up the years? December 28
+
+Sirui wants to see the number for each year, add them up and check the result against GitHub. Keep the history current automatically. Can a reader see which dates each total covers and why the repository count and GitHub profile might differ?
+
+When a project page teaches a concept well, bring the reading interaction back to the portfolio. Can someone find the original example behind a finding, then return to the same point in the explanation? Keep unpublished material out of the public site.
+
 ## Does the detail hold up when I look closer? December 26
 
 Sirui wants the project pages and posts to share the left chapter list and the steady reading width of the paper stories. Keep the original research figures. A reader or a search agent should be able to find the original publication, its venue and how to cite it.

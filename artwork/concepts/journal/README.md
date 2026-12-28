@@ -236,6 +236,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Where did “no legs” come from?](../looks/2026-12-28-chair-links/README.md)                           | Follow the finding to its study example. Try the three interface details on a phone.                             |
 | Dec 28       | [One arrow, one view](../coastal-home/2026-12-28-one-view/README.md)                                  | Reach the next still in one press. Keep the warm windows and their reflection in the phone frame.                |
 | Dec 28       | [Where can the coast lose triangles?](../coastal-home/2026-12-28-mesh-choice/README.md)               | Four unchanged surfaces, six switches and the cost of a second set of meshes.                                    |
+| Dec 28       | [Do the years add up?](../looks/2026-12-28-github-by-year/README.md)                                  | The commit history and the contribution calendar now share a date range. Each year opens both totals.            |
 
 ## What to keep from a job, where it goes, how it is named
 

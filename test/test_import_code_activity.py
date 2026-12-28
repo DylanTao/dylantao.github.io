@@ -561,6 +561,41 @@ class PublishTests(unittest.TestCase):
             publish.assert_not_called()
             self.assertEqual(output.getvalue().strip(), "code activity valid (would update)")
 
+    def test_github_years_align_the_same_dates_and_drop_the_partial_day(self) -> None:
+        points = [
+            {"date": (date(2024, 1, 1) + timedelta(days=i)).isoformat(), "contributions": 1}
+            for i in range(368)
+        ]
+        calendar = {
+            "schema": 1,
+            "generatedAt": "2025-01-02T10:00:00+00:00",
+            "source": {"id": "github-calendar", "label": "GitHub contributions", "basis": "github_public_contribution_calendar"},
+            "calendar": {
+                "date_basis": "github_public_calendar_labels", "snapshot_timezone": "UTC",
+                "starts_on": "2024-01-01", "through": "2025-01-02", "coverage": "snapshot", "current_day_complete": False,
+            },
+            "yearly": [{"year": 2024, "contributions": 366}, {"year": 2025, "contributions": 2}],
+            "points": points,
+        }
+        def project():
+            return importer.github_years(calendar, "2024-02-29", "2025-01-01")
+        self.assertEqual(project(), {
+            "starts_on": "2024-02-29", "through": "2025-01-01",
+            "yearly": [{"year": 2024, "contributions": 307}, {"year": 2025, "contributions": 1}],
+        })
+        for field, new_value in (
+            ("date", "2024-01-02"), ("contributions", -1), ("contributions", True),
+            ("contributions", 0), ("extra", "unexpected"),
+        ):
+            with self.subTest(field=field, value=new_value):
+                with patch.dict(points[0], {field: new_value}), self.assertRaises(importer.ActivityError):
+                    project()
+        with self.assertRaises(importer.ActivityError):
+            importer.github_years(calendar, "2024-01-01", "2025-01-02")
+        points.pop()
+        with self.assertRaises(importer.ActivityError):
+            project()
+
     def test_publish_is_atomic_and_idempotent(self) -> None:
         payload, _ = importer.build_public_snapshot(profile_snapshot(), now=NOW)
         with tempfile.TemporaryDirectory() as directory:

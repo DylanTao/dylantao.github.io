@@ -23,7 +23,8 @@ const rawCount = (date) => points.find((point) => point.date === date)?.personal
 const nextDate = new Date(Date.parse(cutoff) + 86_400_000).toISOString().slice(0, 10);
 const weekStart = new Date(cutoff);
 weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay());
-const lastWeek = points.filter((point) => point.date >= weekStart.toISOString().slice(0, 10));
+const endYear = Number(cutoff.slice(0, 4));
+const lastWeek = points.filter((point) => point.date.startsWith(String(endYear)) && point.date >= weekStart.toISOString().slice(0, 10));
 const history = createCommitHistory(source);
 const year = (value) => history.years.find((row) => row.year === value);
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.000001, `${actual} != ${expected}`);
@@ -70,7 +71,7 @@ test("the headline and cumulative endpoint share the selected-range metric", () 
 });
 
 test("full-history date spacing has no annual reset or extension beyond the verified cutoff", () => {
-  const geometry = historyGeometry(createCommitRange(history, 2017, 2026), 1000, 220);
+  const geometry = historyGeometry(createCommitRange(history, 2017, endYear), 1000, 220);
   assert.equal(geometry.points.length, points.length);
   const lookup = new Map(geometry.points.map((point) => [point.date, point]));
   const gap = geometry.points.at(-1).x - geometry.points.at(-2).x;
@@ -80,10 +81,10 @@ test("full-history date spacing has no annual reset or extension beyond the veri
 });
 
 test("an interrupted range tween starts exactly at its painted affine date/value scale", () => {
-  const full = historyGeometry(createCommitRange(history, 2017, 2026), 1000, 220);
-  const single = historyGeometry(createCommitRange(history, 2026, 2026), 1000, 220);
+  const full = historyGeometry(createCommitRange(history, 2017, endYear), 1000, 220);
+  const single = historyGeometry(createCommitRange(history, endYear, endYear), 1000, 220);
   const partial = interpolateHistoryTransform(full.transform, single.transform, 0.43);
-  const latest = historyGeometry(createCommitRange(history, 2024, 2026), 1000, 220);
+  const latest = historyGeometry(createCommitRange(history, 2024, endYear), 1000, 220);
   const restarted = interpolateHistoryTransform(partial, latest.transform, 0);
   assert.deepEqual(restarted, partial);
   const common = latest.points.find((point) => point.date === cutoff);
@@ -110,11 +111,13 @@ test("desktop and split mobile calendars retain source evidence and stay inside 
     [266, 260, true],
     [196, 260, true],
   ]) {
-    const geometry = calendarGeometry(year(2026), width, height, split);
+    const geometry = calendarGeometry(year(endYear), width, height, split);
     assert.equal(geometry.blocks, split ? 2 : 1);
-    assert.equal(geometry.marks.length, 365);
+    assert.equal(geometry.marks.length, (Date.UTC(endYear + 1, 0, 1) - Date.UTC(endYear, 0, 1)) / 86400000);
     assert.equal(geometry.marks.find((mark) => mark.date === cutoff).day.commits, rawCount(cutoff));
-    assert.equal(geometry.marks.find((mark) => mark.date === nextDate).day.commits, null);
+    const next = geometry.marks.find((mark) => mark.date === nextDate);
+    if (nextDate.startsWith(String(endYear))) assert.equal(next.day.commits, null);
+    else assert.equal(next, undefined);
     assert.ok(
       geometry.marks.every(
         (mark) => mark.width > 0 && mark.height > 0 && mark.x >= 0 && mark.x + mark.width <= width && mark.y + mark.height <= height
@@ -137,10 +140,10 @@ test("wide daily calendars span the detail slot while dates stay square and mont
 });
 
 test("weekly detail conserves one year's totals and preserves the last partial week", () => {
-  const geometry = weeklyGeometry(year(2026), 1000, 180);
+  const geometry = weeklyGeometry(year(endYear), 1000, 180);
   assert.equal(
     geometry.marks.reduce((sum, mark) => sum + (mark.week.commits ?? 0), 0),
-    rawTotal(2026, 2026)
+    rawTotal(endYear, endYear)
   );
   const latest = geometry.marks.find((mark) => mark.week.startsOn === weekStart.toISOString().slice(0, 10));
   assert.equal(
@@ -149,7 +152,9 @@ test("weekly detail conserves one year's totals and preserves the last partial w
   );
   assert.equal(latest.week.knownDays, lastWeek.length);
   assert.equal(latest.date, cutoff);
-  assert.equal(geometry.marks.at(-1).week.commits, null);
+  const closing = geometry.marks.at(-1).week;
+  const known = points.filter((point) => point.date >= closing.startsOn);
+  assert.equal(closing.commits, known.length ? known.reduce((sum, p) => sum + p.personal.commits, 0) : null);
 });
 
 test("date-keyed detail retargeting retains the partially painted positions and latest payload", () => {
