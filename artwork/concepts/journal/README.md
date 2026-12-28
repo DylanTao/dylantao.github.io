@@ -255,6 +255,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Water at the sides of the frame](../coastal-home/2026-12-28-surface-lines/README.md)                 | Reflect the wave height along with the eye so the swimmer keeps the sky at the edges.                            |
 | Dec 28       | [A lift belongs to one visit](../looks/2026-12-28-desk-reopen/README.md)                              | Close and reopen the desk while the mug is loading. It waits for a fresh lift.                                   |
 | Dec 28       | [The first keyboard stop](../looks/2026-12-28-first-focus/README.md)                                  | Duh waits for a seat before the visitor can Tab to the pet button.                                               |
+| Dec 28       | [A frame after context loss](../coastal-home/2026-12-28-integrated-roof/README.md)                    | On both GPUs the moving roof can be interrupted and the whole house reopened without a shader error.             |
 
 ## What to keep from a job, where it goes, how it is named
 

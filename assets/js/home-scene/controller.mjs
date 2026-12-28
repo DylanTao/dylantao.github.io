@@ -4998,6 +4998,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   function render(now) {
     frame = 0;
     if (!visible || !inViewport || disposed || document.hidden) return;
+    // A queued frame can run after the driver stops but before the
+    // webglcontextlost event returns the visitor to the desk.
+    if (renderer.getContext().isContextLost()) return;
     // Hold the last complete entrance frame while the coast and its shaders arrive. Drawing
     // half-attached rooms in the sea mirror would synchronously link their unfinished programs.
     // Readiness, cancellation and a fullscreen change each request a frame of their own.
