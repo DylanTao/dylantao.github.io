@@ -293,6 +293,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A shirt in seven drawings](../looks/2026-12-28-guide-cloth/README.md)                                | The stripes followed the pencil. Where did the screen print lose them?                                           |
 | Dec 28       | [Looking up from the shallows](../looks/2026-12-28-dive-helm/README.md)                               | The light on the sand seen again in the underside of a wave.                                                     |
 | Dec 28       | [Waiting at the gate](../coastal-home/2026-12-28-step-timing/README.md)                               | Three changes to shader preparation and nine walks.                                                              |
+| Dec 28       | [Which day did the work happen?](../looks/2026-12-28-roadmap-date/README.md)                          | The date on the roadmap after midnight UTC.                                                                      |
 
 ## What to keep from a job, where it goes, how it is named
 

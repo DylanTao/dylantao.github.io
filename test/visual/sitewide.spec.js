@@ -1153,6 +1153,8 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     // The counts are also the no-script filters. Include the ladder and audit in the same denominator.
     expect(await page.locator(".roadmap-tile").count()).toBeGreaterThanOrEqual(4);
     await expect(page.locator(".roadmap-now-card").first()).toBeVisible();
+    await expect(page.locator(".roadmap-eyebrow")).toHaveText("Site journal");
+    await expect(page.locator(".roadmap-now-dates").first()).toHaveText(/Last check\s*·\s*\w+ \d+/);
     await expect(page.locator(".roadmap-rung")).toHaveCount(4);
     const rows = page.locator(".roadmap-lists .roadmap-row");
     const options = page.locator(".roadmap-tile input");

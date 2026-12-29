@@ -488,10 +488,8 @@ if defined?(Jekyll::Hooks)
     if File.file?(source)
       begin
         titles = site.data["roadmap_titles"].is_a?(Hash) ? site.data["roadmap_titles"] : {}
-        built = site.time
-        roadmap = SiruiSite::Roadmap.parse(File.read(source, encoding: "UTF-8"), titles: titles, today: built.to_date)
-        roadmap["built"] = built.strftime("%B %-d, %Y")
-        site.data["roadmap"] = roadmap
+        # The build clock helps calculate age. Only a dated entry records a check.
+        site.data["roadmap"] = SiruiSite::Roadmap.parse(File.read(source, encoding: "UTF-8"), titles: titles, today: site.time.to_date)
       rescue StandardError => e
         Jekyll.logger.warn "Roadmap:", "docs/todo.md could not be read (#{e.class}: #{e.message}); /roadmap/ shows the link only."
       end
