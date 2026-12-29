@@ -50,6 +50,9 @@
   data-publication-group="{{ publication_work_group }}"
   data-publication-role="{{ publication_role_group }}"
   data-publication-citations="{{ publication_citations }}"
+  {% if publication_lens_entry.scholar_pub_id %}
+    data-publication-indexed
+  {% endif %}
   data-entry
 >
   {% if entry_has_preview %}
@@ -154,7 +157,7 @@
       {% endif %}
       <!-- Title -->
       {% assign entry_title_url = null %}
-      {% if shared_paper %}
+      {% if publication_context_entry.links.citation_page_path %}
         {% assign entry_title_url = publication_context_entry.links.citation_page_path %}
       {% elsif entry.html %}
         {% if entry.html contains '://' %}
@@ -164,8 +167,6 @@
         {% endif %}
       {% elsif entry.website %}
         {% assign entry_title_url = entry.website %}
-      {% elsif entry.pdf contains '://' %}
-        {% assign entry_title_url = entry.pdf %}
       {% endif %}
       <div class="title" data-entry-title>
         {% if entry_title_url %}

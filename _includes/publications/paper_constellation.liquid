@@ -1,7 +1,6 @@
 {% assign constellation = site.data.publication_constellation %}
 {% assign publication_catalog = site.data.publication_catalog.by_key %}
 {% assign publication_lens = site.data.publication_lens %}
-{% assign rejection_wall = site.data.wall_of_rejection %}
 
 {% if constellation and constellation.papers and publication_catalog %}
   <section class="paper-constellation" data-paper-constellation aria-labelledby="paper-constellation-title">
@@ -42,7 +41,7 @@
       {% endfor %}
     </div>
 
-    <div class="paper-constellation-legend" aria-label="Constellation legend">
+    <div class="paper-constellation-legend" data-duh-protect aria-label="Constellation legend">
       {% for thread_pair in constellation.threads %}
         {% assign thread_id = thread_pair[0] %}
         {% assign thread = thread_pair[1] %}
@@ -53,7 +52,7 @@
       {% endfor %}
       <span class="paper-constellation-legend-halo">
         <i aria-hidden="true"></i>
-        Citation halo
+        Larger rings mean more citations
       </span>
       <span class="paper-constellation-legend-future">
         <i aria-hidden="true">?</i>
@@ -61,7 +60,9 @@
       </span>
     </div>
 
-    <p id="paper-constellation-future-note" class="paper-constellation-future-note">{{ constellation.metadata.future_note }}</p>
+    <p id="paper-constellation-future-note" class="paper-constellation-future-note">
+      Curves connect papers that share a question or build on earlier work. {{ constellation.metadata.future_note }}
+    </p>
 
     <div class="paper-constellation-workspace">
       <div
@@ -104,7 +105,7 @@
             {% assign control_y = source_y | plus: target_y | divided_by: 2 %}
             <path
               class="paper-constellation-edge paper-constellation-edge-{{ edge.relation }}"
-              d="M {{ source_position.x }} {{ source_y }} C {{ source_position.x }} {{ control_y }}, {{ target_position.x }} {{ control_y }}, {{ target_position.x }} {{ target_y }}"
+              d="M {{ source_position.x }} {{ source_y }} C {{ source_position.x }} {{ control_y }}, {% if edge.target.kind == 'paper' %}{{ source_position.x }} {{ target_y }}{% else %}{{ target_position.x }} {{ control_y }}{% endif %}, {{ target_position.x }} {{ target_y }}"
               style="--i: {{ forloop.index0 }};"
               {% unless edge.relation == 'bridge' or edge.relation == 'future' %}
                 pathLength="1"
@@ -116,19 +117,26 @@
               data-edge-target-kind="{{ edge.target.kind }}"
             ></path>
           {% endfor %}
-          <text class="paper-constellation-era-label" x="2" y="7">In progress</text>
-          <text class="paper-constellation-year-label" x="2" y="38">2027</text>
-          <text class="paper-constellation-year-label" x="2" y="51">2026</text>
-          <text class="paper-constellation-year-label" x="2" y="63">2025</text>
-          <text class="paper-constellation-year-label" x="2" y="76">2023</text>
-          <text class="paper-constellation-year-label" x="2" y="89">2021</text>
         </svg>
+        <div class="paper-constellation-axis" aria-hidden="true">
+          <span class="paper-constellation-era-label">In progress</span>
+          {% assign last_year = '' %}
+          {% for paper_pair in constellation.papers %}
+            {% assign axis_key = paper_pair[0] %}
+            {% assign year = publication_catalog[axis_key].year %}
+            {% if year != last_year %}
+              <span class="paper-constellation-year-label" style="top: {{ paper_pair[1].position.y }}%">{{ year }}</span>
+              {% assign last_year = year %}
+            {% endif %}
+          {% endfor %}
+        </div>
 
         {% for thread_pair in constellation.threads %}
           {% assign thread_id = thread_pair[0] %}
           {% assign thread = thread_pair[1] %}
           <div
             class="paper-constellation-thread-label paper-constellation-tone-{{ thread_id }}"
+            data-duh-protect
             style="--node-x: {{ thread.position.x }}%;"
           >
             <strong>{{ thread.label }}</strong>
@@ -162,7 +170,7 @@
               style="--node-x: {{ paper_record.position.x }}%; --node-y: {{ paper_record.position.y }}%; --i: {{ forloop.index0 }};"
             >
               <button
-                class="paper-constellation-paper paper-constellation-citation-{{ citation_band }} paper-constellation-format-{{ lens_record.work_group }}"
+                class="paper-constellation-paper paper-constellation-tone-{{ paper_record.mobile_thread }} paper-constellation-citation-{{ citation_band }} paper-constellation-format-{{ lens_record.work_group }}"
                 type="button"
                 data-constellation-paper
                 data-publication-key="{{ paper_key }}"
@@ -175,9 +183,10 @@
               >
                 <span class="paper-constellation-citation-halo" aria-hidden="true"></span>
                 <span class="paper-constellation-paper-core" aria-hidden="true"></span>
-                <span class="paper-constellation-paper-copy">
+                <span class="paper-constellation-paper-copy" data-duh-protect>
                   <strong>{{ paper_record.display_label }}</strong>
                   <small>{{ paper.year }} · {{ paper.abbreviation }}</small>
+                  <small data-paper-share-for="{{ paper_key }}" hidden></small>
                 </span>
               </button>
             </li>
@@ -189,11 +198,6 @@
             {% assign future_thread = constellation.threads[future_record.thread] %}
             {% capture future_aria %}
             Unannounced {{ future_record.size }} future work on the {{ future_thread.label }} thread.
-            {%- for rejection_id in future_record.rejection_records -%}
-              {%- for badge in rejection_wall.badges -%}
-                {%- if badge.id == rejection_id %} Rejected at {{ badge.venue }} {{ badge.year }}.{% endif -%}
-              {%- endfor -%}
-            {%- endfor -%}
           {% endcapture %}
             <li
               class="paper-constellation-node-position paper-constellation-future-position"
@@ -204,22 +208,11 @@
             >
               <div
                 class="paper-constellation-future paper-constellation-future-{{ future_record.size }} paper-constellation-tone-{{ future_record.thread }}"
+                data-duh-protect
                 role="img"
                 aria-label="{{ future_aria | strip | normalize_whitespace }}"
               >
                 <span class="paper-constellation-future-mark" aria-hidden="true">{{ future_record.label }}</span>
-                {% if future_record.rejection_records %}
-                  <span class="paper-constellation-rejection-tags" aria-hidden="true">
-                    {% for rejection_id in future_record.rejection_records %}
-                      {% for badge in rejection_wall.badges %}
-                        {% if badge.id == rejection_id %}
-                          {% assign badge_year = badge.year | append: '' %}
-                          <span>{{ badge.venue }} ’{{ badge_year | slice: -2, 2 }} · rejected</span>
-                        {% endif %}
-                      {% endfor %}
-                    {% endfor %}
-                  </span>
-                {% endif %}
               </div>
             </li>
           {% endfor %}
@@ -268,7 +261,7 @@
             {% endfor %}
           </svg>
 
-          <section class="paper-constellation-mobile-future-field" aria-labelledby="paper-constellation-mobile-future-title">
+          <section class="paper-constellation-mobile-future-field" data-duh-protect aria-labelledby="paper-constellation-mobile-future-title">
             <header>
               <p class="paper-constellation-kicker" id="paper-constellation-mobile-future-title">In progress</p>
               <p>{{ constellation.metadata.future_note }}</p>
@@ -294,11 +287,6 @@
                 {% assign future_thread = constellation.threads[future_record.thread] %}
                 {% capture future_mobile_aria %}
                 Unannounced {{ future_record.size }} future work on the {{ future_thread.label }} thread.
-                {%- for rejection_id in future_record.rejection_records -%}
-                  {%- for badge in rejection_wall.badges -%}
-                    {%- if badge.id == rejection_id %} Rejected at {{ badge.venue }} {{ badge.year }}.{% endif -%}
-                  {%- endfor -%}
-                {%- endfor -%}
               {% endcapture %}
                 <li
                   class="paper-constellation-mobile-future paper-constellation-mobile-future-{{ future_record.size }} paper-constellation-tone-{{ future_record.thread }}"
@@ -319,24 +307,6 @@
                 </li>
               {% endfor %}
             </ol>
-            {% for future_pair in constellation.future %}
-              {% assign future_record = future_pair[1] %}
-              {% if future_record.rejection_records %}
-                <aside class="paper-constellation-mobile-rejection-callout" aria-label="Public rejection receipts">
-                  <p>Two submissions along this path were rejected.</p>
-                  <div>
-                    {% for rejection_id in future_record.rejection_records %}
-                      {% for badge in rejection_wall.badges %}
-                        {% if badge.id == rejection_id %}
-                          {% assign badge_year = badge.year | append: '' %}
-                          <span>{{ badge.venue }} ’{{ badge_year | slice: -2, 2 }} · rejected</span>
-                        {% endif %}
-                      {% endfor %}
-                    {% endfor %}
-                  </div>
-                </aside>
-              {% endif %}
-            {% endfor %}
           </section>
 
           <div class="paper-constellation-mobile-published-divider">
@@ -431,22 +401,45 @@
                   {{ paper.year }} · {{ paper.abbreviation }} ·
                   {% if lens_record.scholar_pub_id %}{{ lens_record.citation_total }} citations{% else %}Accepted{% endif %}
                 </p>
-                <h3>{{ paper.title }}</h3>
+                <span class="paper-constellation-share" data-paper-share-for="{{ paper_key }}" hidden></span>
+                <h3>
+                  <a href="{{ paper.links.citation_page_path }}">{{ paper.title }}</a>
+                </h3>
                 <p>{{ paper.tldr }}</p>
                 {% if paper_record.qualifier %}
                   <p class="paper-constellation-detail-qualifier">{{ paper_record.qualifier }}</p>
                 {% endif %}
               </div>
               <div class="paper-constellation-detail-actions">
-                <a href="{{ paper.links.citation_page_path }}">
-                  {%- if paper.related_project == paper.links.citation_page %}Read the paper{% else %}Paper notes{% endif -%}
-                </a>
-                {% if paper.related_project and paper.related_project != paper.links.citation_page %}
-                  <a href="{{ paper.related_project }}">
-                    {%- if paper.related_project == paper.links.pdf %}PDF{% else %}Project{% endif -%}
-                  </a>
+                <a href="{{ paper.links.citation_page_path }}">Paper page</a>
+                {% if paper.links.pdf %}
+                  <a href="{{ paper.links.pdf }}">PDF</a>
+                {% endif %}
+                {% if paper.links.website
+                  and paper.related_project != paper.links.citation_page
+                  and paper.links.website != paper.links.citation_page
+                %}
+                  <a href="{{ paper.links.website }}">External site ↗</a>
                 {% endif %}
               </div>
+              {% for pair in site.data.publication_catalog.connections %}
+                {% if pair.earlier == paper_key or pair.later == paper_key %}
+                  {% assign peer = pair.earlier %}
+                  {% assign relation = 'Shared question' %}
+                  {% if pair.earlier == paper_key %}
+                    {% assign peer = pair.later %}
+                    {% if pair.relation == 'extends' %}{% assign relation = 'Extended by' %}{% endif %}
+                  {% elsif pair.relation == 'extends' %}
+                    {% assign relation = 'Builds on' %}
+                  {% endif %}
+                  <a class="paper-constellation-peer" href="{{ publication_catalog[peer].links.citation_page_path }}">
+                    <span>
+                      {{- relation }} · <strong>{{ constellation.papers[peer].display_label }}</strong></span
+                    >
+                    <span>{{ pair.topic }}</span>
+                  </a>
+                {% endif %}
+              {% endfor %}
             </article>
           {% endfor %}
           <button type="button" class="paper-constellation-zoom" data-constellation-zoom aria-pressed="false" hidden>Zoom to connections</button>
@@ -455,13 +448,13 @@
       </div>
     </div>
     <p class="paper-constellation-credit">
-      Interaction approach inspired by
+      Inspired by
       <a href="{{ constellation.metadata.inspiration.url }}" target="_blank" rel="noopener noreferrer">
-        {{ constellation.metadata.inspiration.label }} by {{ constellation.metadata.inspiration.creator }} </a
-      >; thanks to
+        {{- constellation.metadata.inspiration.label -}}
+      </a>
+      by Nadieh Bremer. Thanks to
       <a href="{{ constellation.metadata.shared_by.url }}" target="_blank" rel="noopener noreferrer">{{ constellation.metadata.shared_by.label }}</a>
-      for sharing the reference. Read the
-      <a href="{{ constellation.metadata.inspiration.process_url }}" target="_blank" rel="noopener noreferrer">original process story</a>.
+      for sharing <a href="{{ constellation.metadata.inspiration.process_url }}" target="_blank" rel="noopener noreferrer">the process story</a>.
     </p>
   </section>
 {% endif %}

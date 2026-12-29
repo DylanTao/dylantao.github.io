@@ -135,6 +135,7 @@ module SiruiPublicationCatalog
         "last_reviewed" => papers.map { |paper| paper.dig("provenance", "reviewed_on") }.compact.max,
         "source_note" => "Bibliographic facts come from _bibliography/papers.bib; source-reviewed editorial context comes from _data/publication_context.yml; display classifications and authorship-role cross-checks use _data/publication_lens.yml. Volatile citation counts and Google Scholar publication IDs are intentionally excluded.",
         "papers" => papers,
+        "connections" => public_connections(papers),
         "by_key" => papers.to_h { |paper| [paper.fetch("key"), paper] },
         "schema_org" => {
           "collection" => publication_collection_schema(papers),
@@ -144,6 +145,21 @@ module SiruiPublicationCatalog
     end
 
     private
+
+    # Connections describe a reading order, never a citation or authorship claim.
+    # Project only public endpoints and reviewed fields into the machine-readable catalog.
+    def public_connections(papers)
+      keys = papers.map { |paper| paper.fetch("key") }
+      edges = @site.data.dig("publication_constellation", "edges") || []
+      edges.filter_map do |edge|
+        from, to = edge.values_at("source", "target")
+        next unless [from, to].all? { |node| node["kind"] == "paper" && keys.include?(node["id"]) }
+        next unless %w[bridge extends].include?(edge["relation"])
+
+        { "earlier" => from.fetch("id"), "later" => to.fetch("id"),
+          "relation" => edge.fetch("relation"), "topic" => edge.fetch("topic") }
+      end
+    end
 
     def validate_schema_version!(context_root)
       return if context_root["schema_version"] == 1

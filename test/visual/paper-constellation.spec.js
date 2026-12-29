@@ -2,6 +2,69 @@ const { test, expect } = require("@playwright/test");
 const { attachScreenshot, collectRuntimeErrors, preparePage, stabilizeVisuals } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 
+test("paper links stay in HTML and the wall has room in both views", async ({ page }) => {
+  await openConstellation(page);
+  const workbench = page.locator("[data-publication-workbench]");
+  const wall = page.locator(".wall-of-rejection");
+  const gap = async () => {
+    const box = await workbench.boundingBox();
+    return (await wall.boundingBox()).y - box.y - box.height;
+  };
+  expect(await gap()).toBeGreaterThanOrEqual(36);
+  await expect(page.locator(".paper-constellation-year-label")).toHaveText(["2027", "2026", "2025", "2023", "2021"]);
+  await page.locator('[data-publication-view-button="list"]').click();
+  expect(await gap()).toBeGreaterThanOrEqual(36);
+  const catalog = await (await page.request.get(publicRouteUrl("/ai/publications.json"))).json();
+  expect(catalog.connections).toHaveLength(4);
+  const entries = page.locator(".publication-lens-entry[data-publication-key]");
+  await expect(entries).toHaveCount(catalog.papers.length);
+  for (const paper of catalog.papers) {
+    const path = paper.links.citation_page_path;
+    const row = entries.and(page.locator(`[data-publication-key="${paper.key}"]`));
+    const article = page.locator(`[data-constellation-detail-paper="${paper.key}"]`);
+    await expect(row.locator("[data-entry-title] a")).toHaveAttribute("href", path);
+    await expect(article.locator("h3 a")).toHaveAttribute("href", path);
+    const primary = article.locator(".paper-constellation-detail-actions a").first();
+    await expect(primary).toHaveText("Paper page");
+    await expect(primary).toHaveAttribute("href", path);
+    if (paper.links.pdf) await expect(article.getByText("PDF", { exact: true })).toHaveAttribute("href", paper.links.pdf);
+    const peers = catalog.connections.filter((pair) => [pair.earlier, pair.later].includes(paper.key));
+    await expect(article.locator("a.paper-constellation-peer")).toHaveCount(peers.length);
+    expect((await page.request.get(path)).headers()["content-type"]).toContain("text/html");
+  }
+});
+
+test("a pinned paper survives hover, keyboard preview, and the return from a year", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Desktop chart and map");
+  await openConstellation(page, "dark");
+  const map = page.locator("[data-constellation-desktop]");
+  const paper = (key) => map.locator(`[data-publication-key="${key}"]`);
+  const pin = paper("tao2024designweaver");
+  const peer = paper("bear2021physion");
+  const stats = page.locator("[data-scholar-active-year]");
+  const total = Number(await page.locator('[data-scholar-stat="citations"]').innerText());
+  const percent = async (node) =>
+    Number(((100 * Number(await node.getAttribute("data-publication-citations"))) / total).toFixed(1)) + "% of " + total + " citations";
+  await pin.hover();
+  await expect(stats).toContainText(await percent(pin));
+  await pin.click();
+  await peer.hover();
+  await expect(stats).toContainText(await percent(peer));
+  await expect(peer.locator("[data-paper-share-for]")).toBeVisible();
+  await expect(pin).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-constellation-detail-paper="tao2024designweaver"]')).toBeVisible();
+  await page.mouse.move(1, 1);
+  await expect(stats).toContainText(await percent(pin));
+  await peer.focus();
+  await expect(stats).toContainText(await percent(peer));
+  await paper("han2027proactive").focus();
+  await expect(stats).toContainText("Not indexed yet");
+  await page.locator("[data-scholar-year-bar]").last().focus();
+  await page.locator("[data-constellation-clear]").focus();
+  await expect(stats).toContainText(await percent(pin));
+  await page.keyboard.press("Escape");
+  await expect(stats).toHaveText("All papers");
+});
 const PUBLICATIONS_URL = publicRouteUrl("/publications/");
 
 test("the project opens the map directly and history restores each publication view", async ({ page }) => {
@@ -125,9 +188,7 @@ test("zoom to connections preserves the overview, keyboard access and the filter
     const fits = await map.evaluate((root) => {
       const box = root.getBoundingClientRect();
       const items = Array.from(
-        root.querySelectorAll(
-          ".paper-constellation-paper-copy,.paper-constellation-rejection-tags,.paper-constellation-future-mark,.paper-constellation-paper-core"
-        ),
+        root.querySelectorAll(".paper-constellation-paper-copy,.paper-constellation-future-mark,.paper-constellation-paper-core"),
         (el) => el.getBoundingClientRect()
       ).filter((r) => r.width);
       return items.every(
@@ -393,12 +454,11 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
   for (const node of renderedFutureNodes) {
     expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
     expect(node.thread).toMatch(/^(design|situate)$/);
-    expect(node.text).toMatch(/^\?(?: CHI ’26 · rejected UIST ’26 · rejected)?$/);
-    expect(node.label).toMatch(/^Unannounced (major|minor) future work on the (Design|Situate) thread\.(?: Rejected at (CHI|UIST) 2026\.)*$/);
+    expect(node.text).toBe("?");
+    expect(node.label).toMatch(/^Unannounced (major|minor) future work on the (Design|Situate) thread\.$/);
     expect(node.controls).toBe(0);
   }
-  await expect(page.locator("[data-constellation-desktop] .paper-constellation-rejection-tags")).toHaveCount(1);
-  await expect(page.locator("[data-constellation-desktop] .paper-constellation-rejection-tags span")).toHaveCount(2);
+  await expect(page.locator("[data-constellation-desktop] .paper-constellation-rejection-tags")).toHaveCount(0);
 
   const mobileFutureNodes = await page.locator("[data-constellation-mobile] [data-constellation-future]").evaluateAll((nodes) =>
     nodes.map((node) => ({
@@ -414,11 +474,10 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
     expect(node.thread).toMatch(/^(design|situate)$/);
     expect(node.text).toBe("?");
-    expect(node.label).toMatch(/^Unannounced (major|minor) future work on the (Design|Situate) thread\.(?: Rejected at (CHI|UIST) 2026\.)*$/);
+    expect(node.label).toMatch(/^Unannounced (major|minor) future work on the (Design|Situate) thread\.$/);
     expect(node.controls).toBe(0);
   }
-  await expect(page.locator("[data-constellation-mobile] .paper-constellation-mobile-rejection-callout")).toHaveCount(1);
-  await expect(page.locator("[data-constellation-mobile] .paper-constellation-mobile-rejection-callout span")).toHaveCount(2);
+  await expect(page.locator("[data-constellation-mobile] .paper-constellation-mobile-rejection-callout")).toHaveCount(0);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, `${testInfo.project.name} Paper Constellation has horizontal overflow`).toBeLessThanOrEqual(1);

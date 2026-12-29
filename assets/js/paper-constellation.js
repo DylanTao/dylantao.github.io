@@ -36,6 +36,7 @@
   let currentView = "list";
   let pinnedKey = null;
   let lastPinnedControl = null;
+  let restoringFocus = false;
   let mobileGeometryFrame = 0;
   let visiblePaperKeys = new Set(paperButtons.map((button) => button.dataset.publicationKey));
 
@@ -197,7 +198,7 @@
       markers = [];
     if (pinnedKey && !mobileQuery.matches) {
       const { related } = connectedState([pinnedKey]);
-      // Keep the left-to-right order of the authored map, including the rejection tags.
+      // Keep the left-to-right order of the authored map.
       for (const node of mapNodes) {
         const id = node.dataset.constellationNodeId;
         if (!related.has(id)) continue;
@@ -317,15 +318,22 @@
         (button) => button.dataset.publicationKey === previousKey
       );
     }
-    // Keep preview listeners suppressed while focus returns from the inspector.
-    if (restoreFocus && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
+    // A programmatic focus return is not a new preview.
+    if (restoreFocus && focusTarget?.isConnected) {
+      restoringFocus = true;
+      focusTarget.focus({ preventScroll: true });
+      restoringFocus = false;
+    }
     pinnedKey = null;
     lastPinnedControl = null;
     updateZoom(false);
     hideDetail();
     restoreDetailDock();
     updateGraphFocus();
-    if (broadcast) broadcastClear();
+    if (broadcast) {
+      if (currentView === "constellation" && readingKeys().length) broadcastFocus(readingKeys(), "Reading path");
+      else broadcastClear();
+    }
   };
 
   const pinPaper = (key, control) => {
@@ -343,15 +351,18 @@
   };
 
   const previewPaper = (key) => {
-    if (pinnedKey) return;
+    if (restoringFocus || !visiblePaperKeys.has(key)) return;
     updateGraphFocus([key]);
     broadcastFocus([key], paperLabel(key));
   };
 
+  // Previewing another paper leaves the inspector, zoom and pressed state alone.
   const clearPreview = () => {
-    if (pinnedKey) return;
-    updateGraphFocus();
-    broadcastClear();
+    if (pinnedKey) return previewPaper(pinnedKey);
+    const keys = readingKeys();
+    updateGraphFocus(keys);
+    if (keys.length) broadcastFocus(keys, "Reading path");
+    else broadcastClear();
   };
 
   const applyFilter = (keys) => {
@@ -377,7 +388,7 @@
     });
     if (pinnedKey && !visiblePaperKeys.has(pinnedKey)) clearPinned();
     else if (pinnedKey) updateZoom();
-    updateGraphFocus(pinnedKey ? [pinnedKey] : readingKeys());
+    if (currentView === "constellation") clearPreview();
   };
 
   const currentFilterKeys = () => {
@@ -484,13 +495,13 @@
   });
 
   document.addEventListener("publication:focus", (event) => {
-    if (event.detail?.source === "paper-constellation" || pinnedKey) return;
+    if (event.detail?.source === "paper-constellation" || currentView !== "constellation") return;
     updateGraphFocus(event.detail?.paperKeys || []);
   });
 
   document.addEventListener("publication:clear", (event) => {
-    if (event.detail?.source === "paper-constellation" || pinnedKey) return;
-    updateGraphFocus();
+    if (event.detail?.source === "paper-constellation" || currentView !== "constellation") return;
+    clearPreview();
   });
 
   document.addEventListener("publication:filter", (event) => {

@@ -17,7 +17,7 @@ class PublicationCatalogTest < Minitest::Test
   def with_catalog(baseurl)
     Dir.mktmpdir do |source|
       %w[_bibliography _data _projects _includes/publications _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
-      files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid llms.txt]
+      files = %w[_bibliography/papers.bib _data/publication_constellation.yml _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid llms.txt]
       files += %w[_layouts/publication.liquid _includes/publications/concept.liquid _includes/publications/workshop.liquid _includes/icon.liquid]
       files += %w[_data/publication_preview_sizes.yml _data/publication_preview_alt.yml]
       files += %w[_data/chi2027_workshop.yml _data/coauthors.yml _includes/publications/author.liquid _includes/publications/byline.liquid]
@@ -43,6 +43,22 @@ class PublicationCatalogTest < Minitest::Test
       site.render
       site.write
       yield site
+    end
+  end
+
+  def test_only_public_reading_connections_reach_the_catalog
+    with_catalog("/al-folio") do |site|
+      catalog = JSON.parse(File.read(File.join(site.dest, "ai/publications.json")))
+      known = catalog.fetch("papers").map { |paper| paper.fetch("key") }
+      connections = catalog.fetch("connections")
+      assert_equal 4, connections.size
+      connections.each do |pair|
+        assert_equal %w[earlier later relation topic], pair.keys.sort
+        %w[earlier later].each { |field| assert_includes known, pair.fetch(field) }
+        assert_includes %w[bridge extends], pair.fetch("relation")
+        refute_empty pair.fetch("topic")
+      end
+      refute_match(/future-(major|minor)|rejection_records/, catalog.to_json)
     end
   end
 

@@ -2,8 +2,8 @@ schema_version: 1
 
 metadata:
   title: Paper Constellation
-  summary: Choose a question to see how two papers connect, or start with a paper on the map.
-  future_note: Larger question marks hint at nearer-term work. Smaller marks hold space for earlier-stage directions.
+  summary: Start with a question, or choose a paper to trace its connections.
+  future_note: Larger question marks show work that’s further along.
   inspiration:
     label: Royal Constellations
     creator: Nadieh Bremer / Visual Cinnamon
@@ -137,9 +137,6 @@ future:
     position:
       x: 25
       y: 20
-    rejection_records:
-      - chi-rejection
-      - uist-rejection
   future-major-02:
     label: "?"
     size: major
@@ -188,10 +185,12 @@ edges:
     source: { kind: paper, id: tao2026whw }
     target: { kind: paper, id: han2027proactive }
     relation: bridge
+    topic: When feedback helps a designer
   - id: edge-11
     source: { kind: paper, id: tao2024designweaver }
     target: { kind: paper, id: li2027authorship }
     relation: bridge
+    topic: Who steers a creative decision
   - id: edge-01
     source:
       kind: paper
@@ -200,6 +199,7 @@ edges:
       kind: paper
       id: tung2023physion++
     relation: extends
+    topic: Predicting physical events
   - id: edge-02
     source:
       kind: paper
@@ -208,6 +208,7 @@ edges:
       kind: paper
       id: tao2026whw
     relation: bridge
+    topic: How designers explain a choice
   - id: edge-03
     source:
       kind: paper

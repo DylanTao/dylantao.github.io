@@ -10,6 +10,7 @@
   const typeInputs = Array.from(lens.querySelectorAll('input[name="publication-type-filter"]'));
   const typeSelect = lens.querySelector("select[data-scholar-type-filter]");
   const activeYearLabel = lens.querySelector("[data-scholar-active-year]");
+  const shareLabels = workbench.querySelectorAll("[data-paper-share-for]");
   const stats = {
     papers: lens.querySelector('[data-scholar-stat="papers"]'),
     citations: lens.querySelector('[data-scholar-stat="citations"]'),
@@ -113,7 +114,7 @@
       bar.style.setProperty("--paper-share-ratio", `${paperShareRatio}%`);
       bar.style.setProperty("--paper-share-height", `${paperShareHeight}%`);
       if (label) label.textContent = `${contribution}`;
-      bar.title = shareLabel;
+      bar.title = `${shareLabel} (${roundedShare}%)`;
       setYearBarName(bar, `of ${visibleTotal} ${citationWord(visibleTotal)} in the active lens for`, `from ${title}, ${roundedShare}% of the year`);
       activeCitations += contribution;
     });
@@ -137,6 +138,16 @@
       return entry && paperMatches(entry) ? sum + contribution.citations : sum;
     }, 0);
 
+  // Use the filtered lifetime total. The bars represent an older, separate series.
+  const lifetimeShare = (entry, total) => {
+    if (!entry.hasAttribute("data-publication-indexed")) return "Not indexed yet";
+    if (!total) return "No citations in this view";
+    const count = Number(entry.dataset.publicationCitations);
+    const pct = (100 * count) / total;
+    const display = pct && pct < 0.1 ? "<0.1" : Number(pct.toFixed(1));
+    return `${display}% of ${total} citations`;
+  };
+
   const updateStats = () => {
     const selected = matchingEntries();
     const citations = selected.reduce((sum, entry) => sum + Number(entry.dataset.publicationCitations || 0), 0);
@@ -145,6 +156,13 @@
     const fullPapers = selected.filter((entry) => entry.dataset.publicationGroup === "full-paper").length;
     const shortPapers = selected.filter((entry) => entry.dataset.publicationGroup === "short-form").length;
 
+    shareLabels.forEach((label) => {
+      const entry = entryByKey.get(label.dataset.paperShareFor);
+      if (entry) {
+        label.textContent = lifetimeShare(entry, citations);
+        label.hidden = false;
+      }
+    });
     setStatText(stats.papers, selected.length);
     setStatText(stats.citations, citations);
     setStatText(stats.firstAuthor, firstAuthor.length);
@@ -231,7 +249,11 @@
       const count = applyPaperShares(paper);
       // These are the annual snapshot counts, not the lifetime totals.
       // An accepted paper without a series shouldn't look like a measured zero.
-      if (activeYearLabel) activeYearLabel.textContent = count ? `${label} · ${count} in snapshot` : `${label} · No annual data`;
+      if (activeYearLabel) {
+        const series = count ? `${count} in snapshot` : "No annual data";
+        const share = lifetimeShare(paper, Number(stats.citations.textContent));
+        activeYearLabel.textContent = `${label} · ${series}\n${share}`;
+      }
       if (!count) yearBars.forEach((bar) => bar.classList.remove("scholar-lens-year-muted-by-link"));
     } else if (activeYearLabel && sourceLabel) {
       activeYearLabel.textContent = sourceLabel;
@@ -297,6 +319,13 @@
         return entry && paperMatches(entry) && contribution.citations > 0;
       });
       if (!firstContribution) return;
+      if (workbench.dataset.publicationView === "constellation") {
+        const target = Array.from(workbench.querySelectorAll("[data-constellation-paper]")).find(
+          (button) => button.dataset.publicationKey === firstContribution.key && button.getClientRects().length
+        );
+        target?.focus();
+        return;
+      }
       const entry = document.querySelector(`.publication-lens-entry[data-publication-key="${cssEscape(firstContribution.key)}"]`);
       if (!entry) return;
       entry.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -312,7 +341,7 @@
   document.addEventListener("publication:focus", (event) => {
     if (event.detail?.source !== "paper-constellation") return;
     const paperKeys = event.detail.paperKeys || [];
-    const paperEntry = entryByKey.get(paperKeys[0]);
+    const paperEntry = paperKeys.length === 1 ? entryByKey.get(paperKeys[0]) : null;
     setLinkedPapers(paperKeys, event.detail.label, null, { paperEntry, broadcast: false });
   });
 

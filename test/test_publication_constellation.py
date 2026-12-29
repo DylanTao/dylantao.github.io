@@ -48,7 +48,7 @@ THREAD_POSITION_FIELDS = {"x", "anchor_y"}
 PAPER_FIELDS = {"display_label", "memberships", "position", "mobile_thread", "qualifier"}
 MEMBERSHIP_FIELDS = {"thread", "relation"}
 POSITION_FIELDS = {"x", "y"}
-FUTURE_FIELDS = {"label", "size", "thread", "position", "rejection_records"}
+FUTURE_FIELDS = {"label", "size", "thread", "position"}
 EDGE_FIELDS = {"id", "source", "target", "relation"}
 ENDPOINT_FIELDS = {"kind", "id"}
 
@@ -131,8 +131,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
 
         for node_id, node in future.items():
             with self.subTest(node=node_id):
-                self.assertLessEqual(set(node), FUTURE_FIELDS)
-                self.assertEqual(FUTURE_FIELDS - {"rejection_records"} - set(node), set())
+                self.assertEqual(set(node), FUTURE_FIELDS)
                 self.assertEqual(node["label"], "?")
                 self.assertIn(node["size"], {"major", "minor"})
                 self.assertIn(node["thread"], {"design", "situate"})
@@ -142,12 +141,10 @@ class PublicationConstellationContractTest(unittest.TestCase):
                     self.assertGreaterEqual(value, 0)
                     self.assertLessEqual(value, 100)
 
-    def test_only_one_future_node_carries_the_two_public_rejection_records(self) -> None:
-        future = self.constellation["future"]
-        tagged = [node for node in future.values() if node.get("rejection_records")]
-        self.assertEqual(len(tagged), 1)
-        self.assertEqual(set(tagged[0]["rejection_records"]), EXPECTED_REJECTION_RECORDS)
-
+    def test_rejection_records_stay_separate_from_anonymous_markers(self) -> None:
+        include = CONSTELLATION_INCLUDE_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("rejection_records", include)
+        self.assertNotIn("wall_of_rejection", include)
         wall_badge_ids = {badge["id"] for badge in self.wall["badges"]}
         self.assertTrue(EXPECTED_REJECTION_RECORDS <= wall_badge_ids)
 
@@ -159,7 +156,13 @@ class PublicationConstellationContractTest(unittest.TestCase):
         future_targets: list[str] = []
         for edge in edges:
             with self.subTest(edge=edge["id"]):
-                self.assertEqual(set(edge), EDGE_FIELDS)
+                public_pair = edge["source"]["kind"] == edge["target"]["kind"] == "paper"
+                self.assertEqual(set(edge), EDGE_FIELDS | ({"topic"} if public_pair else set()))
+                if public_pair:
+                    self.assertTrue(edge["topic"].strip())
+                    self.assertNotEqual(edge["relation"], "future")
+                else:
+                    self.assertEqual(edge["relation"], "future")
                 self.assertRegex(edge["id"], r"^edge-\d{2}$")
                 self.assertIn(edge["relation"], {"extends", "bridge", "future"})
                 for endpoint_name in ("source", "target"):
@@ -255,8 +258,6 @@ class PublicationConstellationContractTest(unittest.TestCase):
             "minor",
             "design",
             "situate",
-            "chi-rejection",
-            "uist-rejection",
         }
 
         def string_values(value) -> set[str]:
