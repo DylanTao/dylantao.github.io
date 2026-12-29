@@ -578,6 +578,16 @@ ${COTTON_GLSL}
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.06,.96,.84), smoothstep(.5,.85,erosion)*.18);
         diffuseColor.rgb *= 1. - vec3(.13,.24,.34)*iron;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.72,.68,.64), varnish*.45);
+      // The high cut above the upper glass runs along the 16.1 m plane.
+      // Fade into the returns and keep the natural headlands untouched.
+      float shelf = coastalSoil * steep * smoothstep(5.7, 6.7, p.y)
+                  * (1. - smoothstep(.12, 1.4, abs(p.z - 16.1)));
+      float resolved = 1. - smoothstep(.08,.32,sandFoot);
+      if (shelf * resolved > 0.) {
+        float level = p.y + .135*erosion + .05*detail;
+        float seam = grainNoise(vec3(p.x*.38, level*2.85, p.z*.4)) - .5;
+        diffuseColor.rgb *= 1. + shelf*resolved * (.85*seam + .24*(layers - .5) - .11*iron);
+      }
       // Wind-combed dry grass breaks up the clifftop. Broad patches survive at
       // distance, but small shoots and their relief fade to their local average.
       float ground = smoothstep(.72, .92, sandUp) * smoothstep(4.5, 5.5, p.y) * coastalSoil;
@@ -762,7 +772,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 13 : kind === 1 || kind === 4 || kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 14 : kind === 1 || kind === 4 || kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 

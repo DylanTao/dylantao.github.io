@@ -104,6 +104,18 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.match(stone, /diffuseColor\.rgb \*= .*\*iron/);
   assert.match(stone, /float sandHeight = .*iron/);
 
+  // Only the high cut seen from the sea should gain the wider beds. Check
+  // the support against the measured face and the ground above the room.
+  const cut = stone.match(
+    /float shelf = coastalSoil \* steep \* smoothstep\(([.\d]+), ([.\d]+), p\.y\)\s*\* \(1\. - smoothstep\(([.\d]+), ([.\d]+), abs\(p\.z - ([.\d]+)\)\)\)/
+  );
+  assert.ok(cut);
+  const [bottom, top, flat, fade, plane] = cut.slice(1).map(Number);
+  assert.ok(bottom >= 5.7 && bottom < top && top < 8.26);
+  assert.ok(Math.abs(16.099 - plane) < flat && flat < fade && fade <= 1.4);
+  assert.match(stone, /resolved = 1\. - smoothstep\(\.08,\.32,sandFoot\)/);
+  assert.match(stone, /if \(shelf \* resolved > 0\.\) \{[^}]*float seam = grainNoise/);
+
   assert.doesNotMatch(coast.shader.fragmentShader, /plasterGrain/);
   const scrub = finish("hinterland scrub canopy").shader;
   assert.match(scrub.vertexShader, /modelMatrix \* vec4\(transformed/);
