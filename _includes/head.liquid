@@ -121,7 +121,7 @@
 {% endif %}
 {% if page.home_experience or page.layout == 'home' %}
   {% comment %}The controller's version does not propagate to imports. Keep one fresh URL per shared module, including the ocean used by both water and wildlife.{% endcomment %}
-  {% assign scene_imports = 'ocean-spectrum,room-journey,planted-feet,glazing,interior-exposure,materials,realism,print-look,guide-cloth,colliders'
+  {% assign scene_imports = 'ocean-spectrum,room-journey,planted-feet,glazing,interior-exposure,materials,realism,volume-depth,print-look,guide-cloth,colliders'
     | split: ','
   %}
   <script type="importmap">
