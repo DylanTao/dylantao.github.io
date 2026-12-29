@@ -28,3 +28,65 @@ test("volume warmup includes the pool's displaced custom depth program before it
     object.customDepthMaterial?.dispose();
   }
 });
+
+test("onsen captures keep both depth textures in order and use only one scratch colour channel each", () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshPhysicalMaterial({ transmission: 1 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial());
+  glass.customDepthMaterial = new THREE.MeshDepthMaterial();
+  scene.add(glass, wall);
+
+  const draws = [];
+  let bound = null;
+  const renderer = {
+    shadowMap: { autoUpdate: true },
+    autoClear: true,
+    getRenderTarget: () => bound,
+    setRenderTarget(target) {
+      bound = target;
+    },
+    getClearColor() {},
+    getClearAlpha: () => 1,
+    setClearColor() {},
+    clear() {},
+    render() {
+      draws.push({ target: bound, wall: wall.visible, glass: glass.visible });
+    },
+  };
+  const depth = createVolumeDepth(renderer, scene);
+  for (const size of [128, 93]) {
+    draws.length = 0;
+    depth.resize(size, 64);
+    let textures;
+    depth.render(camera, {
+      setDepth(opaque, transmission, activeCamera) {
+        assert.equal(activeCamera, camera);
+        textures = [opaque, transmission];
+      },
+    });
+    assert.deepEqual(
+      draws.map(({ wall, glass }) => [wall, glass]),
+      [
+        [true, false],
+        [false, true],
+      ]
+    );
+    assert.equal(textures[0], draws[0].target.depthTexture);
+    assert.equal(textures[1], draws[1].target.depthTexture);
+    assert.notEqual(textures[0], textures[1]);
+    for (const { target } of draws) {
+      assert.equal(target.width, size);
+      assert.equal(target.height, 64);
+      assert.equal(target.texture.format, THREE.RedFormat);
+      assert.equal(target.texture.type, THREE.UnsignedByteType);
+      assert.equal(target.depthTexture.type, THREE.UnsignedIntType);
+    }
+  }
+  depth.dispose();
+  glass.customDepthMaterial.dispose();
+  for (const mesh of [glass, wall]) {
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  }
+});
