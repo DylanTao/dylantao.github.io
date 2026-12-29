@@ -52,6 +52,80 @@ export const physicalTime = { value: 0 };
 // Look-lab surface options (look.mjs), set before any room loads; the shipped look turns sheen on.
 export const surfaceLook = { sheen: false };
 
+// Lizard's swept-back scalp is continuous. Its 24 nearly coplanar flow ribbons turn
+// into dark pinstripes over the temples (bin/coastal_hair.py). Keep the scalp and
+// both collar layers for every pass, including shadows. Leave the GLB, vertex positions,
+// animation and the other portraits (whose brows share this material) untouched.
+export function prepareGuideHair(mesh) {
+  if (!mesh.isSkinnedMesh || mesh.material?.name !== "long black hair") return;
+  const { geometry } = mesh;
+  const {
+    index,
+    attributes: { position, normal },
+  } = geometry;
+  // Each grid in bin/coastal_hair.py gets a second side from SOLIDIFY.
+  // The 24 ribbon grids are 3 × 21, the collar panels 49 × 23 and the scalp 80 × 23.
+  const ribbons = 24,
+    ribbon = 2 * 3 * 21,
+    collar = 2 * 49 * 23,
+    scalp = 2 * 80 * 23;
+  const vertices = ribbons * ribbon + 2 * collar + scalp;
+  // The closed ribbons and panels each have 2V - 4 triangles. The scalp wraps around (2V).
+  const triangles = 2 * vertices - 4 * (ribbons + 2);
+  if (position.count !== vertices || index?.count !== triangles * 3 || geometry.groups.length || !normal) return;
+  // Identify connected sheets by topology, independent of Draco's vertex order.
+  // A root stores the negative size of its connected sheet, its children store a parent id.
+  const parts = new Int16Array(vertices).fill(-1);
+  const root = (i) => {
+    while (parts[i] >= 0) i = parts[i];
+    return i;
+  };
+  const join = (a, b) => {
+    a = root(a);
+    b = root(b);
+    if (a === b) return;
+    if (parts[a] > parts[b]) [a, b] = [b, a];
+    parts[a] += parts[b];
+    parts[b] = a;
+  };
+  const src = index.array;
+  for (let i = 0; i < src.length; i += 3) {
+    join(src[i], src[i + 1]);
+    join(src[i], src[i + 2]);
+  }
+  if (parts.filter((x) => x === -ribbon).length !== ribbons || parts.filter((x) => x === -collar).length !== 2 || !parts.includes(-scalp)) return;
+  const kept = new Uint16Array(src.length - ribbons * (2 * ribbon - 4) * 3);
+  let n = 0;
+  for (let i = 0; i < src.length; i += 3) {
+    if (parts[root(src[i])] === -ribbon) continue;
+    kept[n++] = src[i];
+    kept[n++] = src[i + 1];
+    kept[n++] = src[i + 2];
+  }
+  if (n !== kept.length) return;
+  geometry.setIndex(new THREE.BufferAttribute(kept, 1));
+
+  // Carry the scalp's curvature into the two upper collar sheets. The solidified
+  // edge turns sharply at the temple, where the locks should sweep down together.
+  // Heights and offsets are measured in metres in the delivered bind pose.
+  const target = new THREE.Vector3(),
+    actual = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    const count = -parts[root(i)];
+    if (count === ribbon) continue;
+    target.fromBufferAttribute(position, i);
+    let weight = THREE.MathUtils.smoothstep(target.y, 1.53, 1.64);
+    if (count === scalp) weight *= THREE.MathUtils.smoothstep(-target.z, 0.012, 0.064) * (1 - THREE.MathUtils.smoothstep(target.y, 1.757, 1.822));
+    if (!weight) continue;
+    target.set(target.x, (target.y - 1.65) * 0.55, target.z + 0.018).normalize();
+    actual.fromBufferAttribute(normal, i);
+    if (actual.dot(target) < 0) target.negate();
+    actual.lerp(target, weight).normalize();
+    normal.setXYZ(i, actual.x, actual.y, actual.z);
+  }
+  normal.needsUpdate = true;
+}
+
 // Hair reads as hair through its highlights. Light leaving a strand's cuticle forms a cone around
 // the strand, so the highlight is a band running across the strands (Kajiya & Kay, SIGGRAPH 1989):
 // a near-white primary shifted toward the tips and a broader, hair-tinted secondary shifted toward
@@ -105,7 +179,7 @@ function strandHighlights(material, mesh) {
         // The hairline's fine modeled detail turns the strand direction faster than a pixel, which
         // sparkled. The lobe widens by the normal's variance across the pixel and keeps its energy
         // (geometric specular antialiasing: Kaplanyan et al. 2016, Tokuyoshi & Kaplanyan 2019).
-        float hairKernel;
+        float hairKernel, hairClump;
         float hairLobe(vec3 T, vec3 H, float exponent) {
           float TdotH = dot(T, H);
           float widened = max(2.0, 2.0 / (2.0 / (exponent + 2.0) + hairKernel) - 2.0);
@@ -118,15 +192,14 @@ function strandHighlights(material, mesh) {
           if (strandLength < 1e-6) return;
           T /= strandLength;
           // Clumps of strands shift the band a little: slow along a strand, faster across.
-          vec3 q = hairPoint / hairSpan;
-          float clump = hairNoise(vec3(q.x * 34.0, q.y * 3.0, q.z * 34.0));
+          float clump = hairClump;
           float shift = (clump - 0.5) * 0.24;
           vec3 H = normalize(directLight.direction + geometryViewDir);
           float primary = hairLobe(normalize(T + geometryNormal * (0.08 + shift)), H, 72.0);
           float secondary = hairLobe(normalize(T + geometryNormal * (-0.12 + shift)), H, 16.0) * smoothstep(0.25, 0.75, clump);
           float facing = smoothstep(0.0, 0.4, dot(geometryNormal, directLight.direction));
           vec3 tint = material.diffuseColor / max(1e-3, max(material.diffuseColor.r, max(material.diffuseColor.g, material.diffuseColor.b)));
-          reflectedLight.directSpecular += directLight.color * facing * (0.1 * primary + 0.06 * secondary * mix(vec3(1.0), tint, 0.75));
+          reflectedLight.directSpecular += directLight.color * facing * (0.072 * primary + 0.05 * secondary * mix(vec3(1.0), tint, 0.75));
         }
         #undef RE_Direct
         #define RE_Direct RE_Direct_Hair`
@@ -134,11 +207,18 @@ function strandHighlights(material, mesh) {
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
+        // The crown sweeps back, the nape drops. Bend the clumps along this
+        // path in bind space. Unresolved locks merge into the mean as we pull out.
+        vec3 q = hairPoint / hairSpan;
+        vec3 locks = vec3(q.x + .025 * sin(6.0*q.y + 5.0*q.z), .12*q.y, q.z + .09*q.y);
+        float width = max(length(dFdx(locks)), length(dFdy(locks)));
+        hairClump = mix(hairNoise(locks * 43.), .5, smoothstep(.009,.026,width));
+        diffuseColor.rgb *= .78 + .44*hairClump;
         vec3 hairDx = dFdx(normal), hairDy = dFdy(normal);
         hairKernel = min(0.5 * (dot(hairDx, hairDx) + dot(hairDy, hairDy)), 0.18);`
       );
   };
-  material.customProgramCacheKey = () => `${cacheKey}|strand-highlights-v1`;
+  material.customProgramCacheKey = () => `${cacheKey}|strand-highlights-v2`;
   material.needsUpdate = true;
   return material;
 }
