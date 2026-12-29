@@ -1554,16 +1554,16 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   }
   if (route.id === "project-paper-constellation") {
     const comparison = page.locator(".paper-constellation-evidence-pair").first();
-    await expect(comparison).toHaveAttribute("data-desktop-checkpoint", "04f40daafd3e419c8be18dfd9744f27ee061191c");
-    await expect(comparison).toHaveAttribute("data-desktop-capture-date", "2026-12-28");
+    await expect(comparison).toHaveAttribute("data-desktop-checkpoint", "60036789bee7cb447ba949fb51bd642318fc9c1f");
+    await expect(comparison).toHaveAttribute("data-desktop-capture-date", "2026-12-29");
     await expect(comparison).toHaveAttribute("data-desktop-source-viewport", "1440x1000");
     await expect(comparison).toHaveAttribute("data-desktop-device-pixel-ratio", "1");
     await expect(comparison).toHaveAttribute("data-desktop-theme", "light");
     await expect(comparison).toHaveAttribute("data-desktop-view", "constellation-active");
     await expect(comparison).toHaveAttribute("data-desktop-state", "no-paper-pinned");
     await expect(comparison).toHaveAttribute("data-desktop-artifact-size", "978x908");
-    await expect(comparison).toHaveAttribute("data-mobile-checkpoint", "04f40daafd3e419c8be18dfd9744f27ee061191c");
-    await expect(comparison).toHaveAttribute("data-mobile-capture-date", "2026-12-28");
+    await expect(comparison).toHaveAttribute("data-mobile-checkpoint", "60036789bee7cb447ba949fb51bd642318fc9c1f");
+    await expect(comparison).toHaveAttribute("data-mobile-capture-date", "2026-12-29");
     await expect(comparison).toHaveAttribute("data-mobile-source-viewport", "390x1000");
     await expect(comparison).toHaveAttribute("data-mobile-theme", "light");
     await expect(comparison).toHaveAttribute("data-mobile-view", "constellation-active");
@@ -1575,8 +1575,8 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     const images = figures.locator("img");
     await expect(images).toHaveCount(2);
     const expectedImagePaths = [
-      "assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png",
-      "assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png",
+      "assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-29.png",
+      "assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-29.png",
     ].map((path) => new URL(path, publicRouteUrl("/")).pathname);
     expect(await images.evaluateAll((elements) => elements.map((element) => new URL(element.src).pathname))).toEqual(expectedImagePaths);
     await expect.poll(() => images.evaluateAll((elements) => elements.every((element) => element.complete && element.naturalWidth > 0))).toBe(true);

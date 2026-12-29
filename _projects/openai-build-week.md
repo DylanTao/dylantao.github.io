@@ -265,11 +265,11 @@ The Build Week version started with five papers. These December views show the s
 
 <section class="project-story-comparison build-week-constellation-pair" aria-labelledby="build-week-two-shapes">
   <figure class="project-case-media site-experiment-evidence-figure">
-    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png' | relative_url }}" alt="Desktop Paper Constellation atlas arranging accepted papers and anonymous future nodes across three research threads" loading="lazy" width="978" height="908">
+    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-29.png' | relative_url }}" alt="Desktop Paper Constellation atlas arranging accepted papers and anonymous future nodes across three research threads" loading="lazy" width="978" height="908">
     <figcaption><strong>Desktop atlas.</strong> Follow the curves between papers, or read across a year.</figcaption>
   </figure>
   <figure class="project-case-media site-experiment-evidence-figure build-week-mobile-evidence">
-    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png' | relative_url }}" alt="Mobile Paper Constellation trail preserving three thread rails, accepted papers, and anonymous future nodes in chronological order" loading="lazy" width="360" height="270">
+    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-29.png' | relative_url }}" alt="Mobile Paper Constellation trail preserving three thread rails, accepted papers, and anonymous future nodes in chronological order" loading="lazy" width="360" height="270">
     <figcaption><strong>Mobile trail.</strong> The same record becomes a chronological path with readable labels and visible thread rails.</figcaption>
   </figure>
 </section>

@@ -29,13 +29,13 @@ Validate every coordinate as an integer from 0 through 100. Validate every paper
 
 ## 3. Treat future work as a privacy schema
 
-Do not store private names and then hide them with CSS. Never place private titles, collaborators, draft venues, descriptive hints, or codenames in source, comments, generated HTML, downloads, analytics, alt text, or commit messages.
+Do not store private names and then hide them with CSS. Never place private titles, collaborators, unannounced submission plans, descriptive hints, or codenames in source, comments, generated HTML, downloads, analytics, alt text, or commit messages.
 
 Use neutral identifiers such as `future-major-01`. Render a question mark on its thread. A solid outline means ongoing work and a dashed outline means planned work. Keep rejection receipts off the map, including alt text and screenshots. They can link anonymous markers to public records.
 
 Before release, inspect the YAML, Liquid, JavaScript, built HTML, download files, analytics calls, and outgoing commit messages. A screenshot that looks anonymous is not enough.
 
-A workshop can connect earlier and later papers if each brings a distinct question. Describe whose interpretation it is. Keep the event and rejected drafts out of the bibliography and citation totals. This map identifies the two drafts only by venue and year. It never links one to an anonymous future marker.
+A workshop can connect earlier and later papers if each brings a distinct question. Describe whose interpretation it is. Keep the event and rejected drafts out of the bibliography and citation totals. This map identifies the two drafts only by venue and year. The first draft leads to the second. Both have visible links to anonymous work. Keep titles, reviews, correspondence and files outside the public project.
 
 ## 4. Project existing evidence instead of copying it
 
@@ -60,12 +60,14 @@ Narrow-screen interaction:
 
 - replace the plotted desktop atlas with one chronological vertical trail;
 - draw three visible Design, Evaluate, and Situate rails behind the rows;
-- render seven accepted-paper buttons, seven anonymous future nodes, seven secondary-membership stubs, and all eleven canonical edges in the trail SVG;
+- render seven accepted-paper buttons, eight anonymous future nodes, seven secondary-membership stubs, and all eighteen canonical edges in the trail SVG;
 - derive every SVG path from measured anchors, then recompute after layout or font changes with `ResizeObserver`; do not use force simulation or move nodes at runtime;
 - place detail for the selected paper immediately below its row; Escape clears the selection, restores focus to that paper button, and returns the detail panel to its neutral dock;
 - preserve the same filtering, Scholar Lens synchronization, major/minor sizing, and privacy boundary.
 
-Future nodes remain noninteractive and expose only the privacy-safe fields described above. The narrow layout changes the reading order, not the publication, filtering, citation or privacy schemas.
+Future nodes remain noninteractive on the phone trail. The 2D desktop map lets you trace the four related projects as a group. Both layouts draw the same paths between the same anonymous endpoints.
+
+On wide screens, load the optional 3D view on demand. Project each point onto a triangle using editorial weights for the three questions and use the publication year for height. Keep the original paths as the sole source of neighbors. After projecting, separate the labels and draw a short line back to each displaced point. An anonymous card can list its connections by number and thread. Do not attach a thumbnail, URL or identifying copy to it.
 
 For reduced motion, render the final map immediately, remove transitions, and keep every state change understandable through text, color, and focus—not animation alone.
 
@@ -83,10 +85,10 @@ The ordinary totals updater should update only the lifetime totals date. Do not 
 At minimum, verify:
 
 - exactly seven accepted-paper records project from the bibliography;
-- exactly seven anonymous future records: five Design, two Situate; three major, four minor;
+- exactly eight anonymous future records across Design (3), Evaluate (1) and Situate (4), with six ongoing projects and two plans. Two markers are major and six are minor.
 - no future record contains a receipt, a link or an identifying hint;
-- eleven paths on the mobile trail and seventeen on the desktop map. The additional six trace the workshop to four papers and two anonymous drafts. The phone shows the same history when you select the workshop.
-- the narrow trail exposes three visible rails, seven nonzero secondary-membership stubs, and eleven nonzero relationship paths;
+- eighteen paths on the mobile trail and twenty-four on the desktop map. The additional six trace the workshop to four papers and two anonymous drafts. The phone shows the same history when you select the workshop.
+- the narrow trail exposes three visible rails, seven nonzero secondary-membership stubs, and eighteen nonzero relationship paths;
 - the narrow trail keeps seven accepted-paper controls at least 44px tall with readable copy, and pins detail directly below the selected row;
 - font and container resizing recompute the measured paths without moving the chronological rows;
 - Paper List is the initial JavaScript state and the only visible no-JavaScript state;

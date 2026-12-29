@@ -3203,7 +3203,7 @@ a.publication-lens-chip-venue:focus-visible {
   background: transparent;
   line-height: 1.18;
   font-size: var(--type-meta);
-  font-weight: 550;
+  font-weight: 500;
   text-wrap: balance;
   color: var(--global-text-color);
   cursor: pointer;
@@ -3293,7 +3293,7 @@ a.publication-lens-chip-venue:focus-visible {
 }
 .constellation-space [data-space-card] h3 {
   font-size: var(--type-body);
-  font-weight: 650;
+  font-weight: 600;
   margin: 0.4rem 0 0.6rem;
   letter-spacing: normal;
 }
@@ -3375,7 +3375,7 @@ a.publication-lens-chip-venue:focus-visible {
 
 .constellation-space svg text {
   font-size: var(--type-meta);
-  font-weight: 580;
+  font-weight: 600;
 }
 .constellation-space svg .space-bundle {
   fill: var(--constellation-situate);

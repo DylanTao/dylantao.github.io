@@ -615,7 +615,7 @@ class SiteExperimentsTests(unittest.TestCase):
         source = (PROJECTS_DIR / "paper-constellation.md").read_text(encoding="utf-8")
         self.assertIn('class="project-case-media site-experiment-evidence-figure paper-constellation-case-hero-media"', source)
         self.assertIn('media="(max-width: 520px)"', source)
-        self.assertEqual(source.count("paper-constellation-mobile-trail-390-light-2026-12-28.png"), 2)
+        self.assertEqual(source.count("paper-constellation-mobile-trail-390-light-2026-12-29.png"), 2)
         self.assertIn("Follow a thread across the map, or read down the timeline on a phone.", source)
 
     def test_reproduction_guides_and_case_study_routes_exist(self) -> None:
@@ -723,13 +723,13 @@ class SiteExperimentsTests(unittest.TestCase):
         self.assertIn('class="project-story-disclosure', source)
         for phrase in (
             "seven accepted papers",
-            "seven anonymous future nodes",
-            "eleven connections",
+            "eight anonymous future nodes",
+            "eighteen connections",
             "Nadieh Bremer",
             "Visual Cinnamon",
             "John Thompson",
             "6832a6a05b5ff2b6c692bb3f5e3654a535e4401e",
-            'data-desktop-capture-date="2026-12-28"',
+            'data-desktop-capture-date="2026-12-29"',
             'data-desktop-source-viewport="1440x1000"',
             'data-desktop-device-pixel-ratio="1"',
             'data-desktop-theme="light"',
@@ -743,10 +743,10 @@ class SiteExperimentsTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, source)
 
-        desktop_asset = REPO_ROOT / "assets" / "img" / "project_pics" / "paper-constellation" / "paper-constellation-desktop-1440-light-2026-12-28.png"
+        desktop_asset = REPO_ROOT / "assets" / "img" / "project_pics" / "paper-constellation" / "paper-constellation-desktop-1440-light-2026-12-29.png"
         desktop_payload = desktop_asset.read_bytes()
         self.assertEqual((int.from_bytes(desktop_payload[16:20], "big"), int.from_bytes(desktop_payload[20:24], "big")), (978, 908))
-        self.assertEqual(hashlib.sha256(desktop_payload).hexdigest(), "99e05a2e2af004cb9dbc35c5a2c9f41898bf54a662601aea003b00fb11472a64")
+        self.assertEqual(hashlib.sha256(desktop_payload).hexdigest(), "4b0f2cab602df8b95e53a19eae6c9c25ba66b9ebe058e2e768a1a7919d40c648")
 
     def test_story_primitives_keep_prose_and_evidence_on_separate_measures(self) -> None:
         components = STORY_COMPONENTS.read_text(encoding="utf-8")
@@ -769,7 +769,7 @@ class SiteExperimentsTests(unittest.TestCase):
 
     def test_truthful_teasers_are_tracked_for_newest_visual_experiments(self) -> None:
         for relative_path in (
-            "assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png",
+            "assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-29.png",
             "assets/img/project_pics/site-experiments/build-rhythm-commits-2026-09-29-1440-light.png",
             "assets/img/project_pics/site-experiments/homepage-desk-coast-2026-10-19.jpg",
             "assets/img/project_pics/graphics-performance/teaser.jpg",
@@ -787,14 +787,14 @@ class SiteExperimentsTests(unittest.TestCase):
         relative_path = project_cards["paper-constellation"]["mobile_teaser"].lstrip("/")
         self.assertEqual(
             relative_path,
-            "assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png",
+            "assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-29.png",
         )
 
         payload = (REPO_ROOT / relative_path).read_bytes()
         self.assertEqual(payload[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual((int.from_bytes(payload[16:20], "big"), int.from_bytes(payload[20:24], "big")), (360, 270))
         blob_hash = hashlib.sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()
-        self.assertEqual(blob_hash, "bc7726bea79daddc94e3aa606957969d9c8b0e57")
+        self.assertEqual(blob_hash, "ec78e1d66be9fed49253987b109217b8f12214d6")
 
         card_include = PROJECT_CARD_INCLUDE.read_text(encoding="utf-8")
         self.assertEqual(card_include.count("data-project-card-mobile-teaser"), 1)
@@ -840,9 +840,9 @@ class SiteExperimentsTests(unittest.TestCase):
             "one chronological vertical trail",
             "three visible Design, Evaluate, and Situate rails",
             "seven accepted-paper buttons",
-            "seven anonymous future nodes",
+            "eight anonymous future nodes",
             "seven secondary-membership stubs",
-            "all eleven canonical edges",
+            "all eighteen canonical edges",
             "measured anchors",
             "`ResizeObserver`",
             "immediately below its row",
