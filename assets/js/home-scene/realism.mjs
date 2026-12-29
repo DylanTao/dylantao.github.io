@@ -459,6 +459,7 @@ ${COTTON_GLSL}
       // threshold clear of the shell growth on the adjacent natural rock.
       shader.uniforms.shellCover = { value: mesh.userData.embeddedLiftThreshold ? 0 : 1 };
     }
+    if (kind === 4) shader.uniforms.dryBeach = { value: name === "dry beach sand" };
     const boardUniform = kind === 1 ? "uniform bool arrivalTread;\n" : "";
     if (kind === 1) shader.uniforms.arrivalTread = { value: /^core_arrival_B_treads__pale[ _]oak$/.test(mesh.name) };
     shader.vertexShader = boardUniform + "varying vec3 surfacePoint;\n" + shader.vertexShader;
@@ -478,6 +479,7 @@ ${COTTON_GLSL}
     );
     shader.fragmentShader =
       boardUniform +
+      (kind === 4 ? "uniform bool dryBeach;\n" : "") +
       `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -612,6 +614,31 @@ ${COTTON_GLSL}
         float wetSand = 1.0-smoothstep(-7.30,-7.03,p.y + (detail-.5)*.045);
         diffuseColor.rgb = mix(vec3(.76,.64,.45),vec3(.43,.37,.27),wetSand);
         diffuseColor.rgb *= .92 + .08*detail + .025*pores;
+        // A single program serves both primitives. Keep the wet edge intact.
+        float shoreStep = max(length(dFdx(p)),length(dFdy(p)));
+        float beachRelief;
+        if (dryBeach) {
+          float loose = smoothstep(-7.05,-6.79,p.y+.045*(detail-.5));
+          loose *= 1.-smoothstep(.035,.14,shoreStep);
+          beachRelief = .0005;
+          if (loose>0.) {
+            // The wider wind streaks survive after the flecks of shell disappear.
+            // Both colour and relief follow the same deposits, in metres.
+            vec2 bank = mat2(.947,.321,-.321,.947)*p.xz;
+            float sweep = grainNoise(vec3(bank*vec2(1.4,6.2)+detail*.9,2.1))-.5;
+            float trail = grainNoise(vec3(bank*vec2(7.7,27.)+sweep*.88,4.9))-.5;
+            trail *= 1.-smoothstep(.009,.042,shoreStep);
+            float grit = (pores-.5)*(1.-smoothstep(.003,.019,shoreStep));
+            float drift = (detail-.5)*.38+sweep*.245+trail*.27;
+            float shell = smoothstep(.245,.43,grit+.21*trail);
+            vec3 deposit = diffuseColor.rgb*vec3(1.28,1.,.78)*(1.+drift+.52*grit);
+            deposit += vec3(.27,.23,.19)*shell;
+            diffuseColor.rgb = mix(diffuseColor.rgb,min(vec3(.99),deposit),loose);
+            beachRelief += loose*(drift*.012+grit*.0013);
+          }
+        } else {
+          beachRelief = stoneNoise(p*32.)*.001;
+        }
       `
                 : kind === 5
                   ? `
@@ -704,13 +731,15 @@ ${COTTON_GLSL}
             ? "grainNoise(surfacePoint*140.0)*.0004"
             : kind === 3
               ? "stoneNoise(surfacePoint*3.0)*.022 + sandHeight"
-              : kind === 5
-                ? "(trowel*.0014 + clouds*.0014 + plasterGrain*.00024)"
-                : kind === 6
-                  ? "stoneNoise(surfacePoint*40.0)*.00015"
-                  : kind === 7
-                    ? "stoneNoise(surfacePoint*24.0)*.0006 - travPores*.0012"
-                    : "stoneNoise(surfacePoint*32.0)*.001"
+              : kind === 4
+                ? "beachRelief"
+                : kind === 5
+                  ? "(trowel*.0014 + clouds*.0014 + plasterGrain*.00024)"
+                  : kind === 6
+                    ? "stoneNoise(surfacePoint*40.0)*.00015"
+                    : kind === 7
+                      ? "stoneNoise(surfacePoint*24.0)*.0006 - travPores*.0012"
+                      : "stoneNoise(surfacePoint*32.0)*.001"
       };
       vec3 eyeX = dFdx(-vViewPosition), eyeY = dFdy(-vViewPosition);
       float xScale = max(length(eyeX), 1e-10);
@@ -726,7 +755,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 13 : kind === 1 || kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 13 : kind === 1 || kind === 4 || kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 
