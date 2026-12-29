@@ -2,12 +2,13 @@
  * Publication and bibliography styles
  ******************************************************************************/
 
+@use "variables" as v;
+
 // Focus often moves between the switcher, map, and inspector. A pending smooth
 // scroll can pull a newly previewed paper out from under the pointer.
 html:has(.publication-workbench[data-publication-view="constellation"]) {
   scroll-behavior: auto;
 }
-@use "variables" as v;
 
 .publication-workshop {
   max-width: 61rem;
