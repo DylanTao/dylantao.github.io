@@ -311,6 +311,9 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Which buffers need depth?](../coastal-home/2026-12-28-bloom-depth/README.md)                         | Eleven passes for the glow around the pool lights give up their depth buffers.                                   |
 | Dec 28       | [What the steam reads](../coastal-home/2026-12-28-onsen-depth/README.md)                              | One colour channel per depth capture, checked against the steam at the pool.                                     |
 | Dec 28       | [The shadow under the chair](../coastal-home/2026-12-28-contact-depth/README.md)                      | The study and lounge keep the same soft shadows in two smaller buffers.                                          |
+| Dec 28       | [The bend below the lift](../coastal-home/2026-12-28-shore-passage/README.md)                         | A turn toward the beach on the way out, a turn toward the lift on the way back.                                  |
+| Dec 28       | [Halfway through the kelp](../coastal-home/2026-12-28-shelf-shoal/README.md)                          | A few of the silver fish now cross the gap between the two schools.                                              |
+| Dec 28       | [Light through the kelp](../coastal-home/2026-12-28-reef-visit/README.md)                             | The sand takes its shade from the stands above it. The reef grows during the walk to the water.                  |
 
 ## What to keep from a job, where it goes, how it is named
 

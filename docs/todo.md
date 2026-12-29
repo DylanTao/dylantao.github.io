@@ -83,7 +83,7 @@ One row per model at work. Whoever starts or finishes a piece of work updates it
 
 | Who   | Machine    | Working on                                      | Since       | Last confirmed |
 | ----- | ---------- | ----------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the workshop, the coast and the stairs. | December 28 | December 28    |
+| Codex | Windows PC | Followed the passage from the lift to the reef. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [The walk to the water](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) now gives the reef time to grow. In seven full-detail Chromium trials, the largest preparation step took a median 2 ms. Diving immediately took 38 ms, down from 42 ms. These are CPU measurements. The Intel context loss and the first walk at the gate remain open.
 
 **December 28, PC.** [The shadow under the chair](../artwork/concepts/coastal-home/2026-12-28-contact-depth/README.md) uses two single-channel buffers on supported GPUs. At 4K that trims another 18.43 MiB of nominal storage. The study and lounge matched pixel for pixel after warmup. Earlier captures varied even with unchanged settings. The fallback keeps the original colour format.
 
@@ -1257,6 +1259,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 
 ### 9. La Jolla's sea under the surface
 
+**December 28, PC.** [The bend below the lift](../artwork/concepts/coastal-home/2026-12-28-shore-passage/README.md) points to the beach on the way out and the lift on the way back. The route through the open sand beside the spotted seals worked in both browser widths. Underwater, [shade follows the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) and [silver fish cross the middle shelf](../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md). The physical phone swim still needs a timing and steering check.
+
 **December 28, PC.** [A curl at the waterline](../artwork/concepts/coastal-home/2026-12-28-canopy/README.md) compares three ways to turn the tips below the surface. Bending the middle of each blade keeps the twist visible from the side. The full and compact test beds both lose the flat patches without adding a draw. The phone swim remains open.
 
 **December 28, PC.** [What holds the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-floor/README.md) follows the same plants from shallow water to a deeper shelf. The new bed and its stones still take one draw. A grain now settles on its own slope. Coming up with reduced motion leaves the sky clear. The crossing and both schools return after a dropped download.
@@ -1281,6 +1285,10 @@ The house film now holds the entrance in view while it prepares the coast. On th
   - [x] [Break up the rectangular light on the sand](../artwork/concepts/coastal-home/2026-12-28-sand-light/README.md) at the start of a dive. The same sun still crosses the swimmer, fish and reef.
 
   - [x] [Anchor the kelp on a slope](../artwork/concepts/coastal-home/2026-12-28-kelp-stands/README.md) and let each pair of stems rise to different heights. Checked both levels of detail against the previous geometry budget.
+
+  - [x] [Follow the turn under the cliff](../artwork/concepts/coastal-home/2026-12-28-shore-passage/README.md) from the lift to the beach and back. Walked the route at desktop and phone widths without jumping.
+
+  - [x] [Cast shade from the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) and [bring the silver fish into view halfway out](../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md). The submerged scene still uses six draws at both detail levels.
 
 - **Size.** 2 to 4; 4 to 8 weeks; the study in a day. **Detail:** brief 7; takeover U.
 
