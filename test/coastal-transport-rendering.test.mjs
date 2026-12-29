@@ -65,6 +65,68 @@ async function fixturePage() {
   return { page, errors };
 }
 
+test("The cliff shades the shallow bed once and the water column at the wave", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const samples = await page.evaluate(async (origin) => {
+      const { seaOpticsGLSL, seawaterIOPs, shallowReflectance, aboveSurface } = await import(`${origin}/assets/js/home-scene/sea-optics.mjs`);
+      const T = window.transportThree;
+      const renderer = window.transportRenderer(4);
+      const target = window.transportTarget(4);
+      const material = new T.ShaderMaterial({
+        vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
+        fragmentShader: `
+          float oceanWindLocal = 0.;
+          vec2 oceanTurn(vec2 d){return d;}
+          ${seaOpticsGLSL()}
+          void main(){
+            // Either ray can be in shadow independently of the other.
+            float wave=gl_FragCoord.x<2.?1.:.2;
+            float entry=mod(gl_FragCoord.x,2.)<1.?1.:.2;
+            float depth=gl_FragCoord.y<1.?.18:gl_FragCoord.y<2.?1.8:5.;
+            vec3 rho=gl_FragCoord.y<3.?vec3(.57):vec3(0.);
+            vec3 water;
+            vec3 full=seaReflectance(depth,rho,.91,.85,vec3(entry),0.,water);
+            vec3 leaving=seaLeavingRadiance(full,water,vec3(wave),vec3(1.-wave));
+            // Independently exercise the shoreline blend in the spare channel.
+            float d=gl_FragCoord.y<1.?.008:gl_FragCoord.y<2.?.084:gl_FragCoord.y<3.?.16:1.;
+            float surf=gl_FragCoord.x<3.?1.:0.;
+            float rock=gl_FragCoord.x<1.?0.:gl_FragCoord.x<2.?.5:gl_FragCoord.x<3.?1.:0.;
+            gl_FragColor=vec4(leaving*6.,seaWetSandWeight(d,surf,rock));
+          }`,
+        toneMapped: false,
+      });
+      const geometry = new T.PlaneGeometry(2, 2);
+      const plane = new T.Mesh(geometry, material);
+      const bytes = window.transportRead(renderer, target, plane, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1));
+      const { u, kappa } = seawaterIOPs();
+      const rows = [];
+      for (const [y, depth] of [0.18, 1.8, 5, 5].entries()) {
+        for (let x = 0; x < 4; x++)
+          for (let i = 0; i < 3; i++) {
+            const rho = y === 3 ? 0 : 0.57,
+              wave = x < 2 ? 1 : 0.2,
+              light = x % 2 ? 0.2 : 1;
+            const at = (albedo) =>
+              aboveSurface(shallowReflectance({ u: u[i], kappa: kappa[i], depth, rho: albedo, light, cosSun: 0.91, cosView: 0.85 }));
+            const column = at(0),
+              bed = at(rho) - column;
+            rows.push([bytes[4 * (4 * y + x) + i], Math.round(255 * 6 * (bed + column * wave))]);
+          }
+      }
+      for (const item of [geometry, material, target, renderer]) item.dispose();
+      return { rows, film: Array.from(bytes.filter((_, index) => index % 4 === 3)) };
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    assert.equal(samples.rows.length, 48);
+    for (const [actual, expected] of samples.rows) assert.ok(Math.abs(actual - expected) <= 1, `read ${actual} instead of ${expected}`);
+    // Sand, half rock, solid rock and offshore at the edge, halfway, 16 cm and 1 m.
+    assert.deepEqual(samples.film, [204, 102, 0, 0, 102, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  } finally {
+    await page.close();
+  }
+});
+
 test("Thermal print separates a near silhouette from the water without moving the thermometer", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {

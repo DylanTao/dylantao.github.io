@@ -319,9 +319,20 @@ float seaFresnel(float cosine) {
   float s = (c - ${f(WATER_IOR)} * t) / (c + ${f(WATER_IOR)} * t), q = (${f(WATER_IOR)} * c - t) / (${f(WATER_IOR)} * c + t);
   return .5 * (s * s + q * q);
 }
+// The reflected bottom already includes the shadow at the refracted
+// entry point. Restore only the wave's missing direct irradiance to
+// that term. The water column remains in the local surface shadow.
+vec3 seaLeavingRadiance(vec3 combined, vec3 waterColumn, vec3 incident, vec3 blocked) {
+  return combined*incident + (combined-waterColumn)*blocked;
+}
+// Near the run-up edge the water becomes a film over wet sand.
+// Retain some water even at the 8 mm cut-off and exclude offshore shoals.
+float seaWetSandWeight(float depth, float swash, float rock) {
+  return .8*swash*(1.-clamp(rock,0.,1.))*(1.-smoothstep(.008,.16,depth));
+}
 // Lee et al. (1998) equation 21 per band, with the upward factors stretched by 1 / cos(view in water).
 // silt adds spectrally flat backscattering (1/m) from sand the surf stirs up.
-vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 light, float silt) {
+vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 light, float silt, out vec3 waterColumn) {
   vec3 kappa = seaKappa + silt;
   vec3 u = (seaU * seaKappa + silt) / kappa;
   vec3 deep = (.07 + .155 * pow(u, vec3(.752))) * u;
@@ -329,10 +340,15 @@ vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 lig
   vec3 column = 1.2 * sqrt(1. + 2. * u) * view;
   vec3 bottom = 1.1 * sqrt(1. + 4.9 * u) * view;
   float h = max(depth, 0.);
-  vec3 rrs = deep * (1. - 1.03 * exp(-(down + column) * kappa * h)) + .31 * rho * light * exp(-(down + bottom) * kappa * h);
+  vec3 water = deep * (1. - 1.03 * exp(-(down + column) * kappa * h));
+  vec3 rrs = water + .31 * rho * light * exp(-(down + bottom) * kappa * h);
   // Lee et al.'s conversion below diverges as r_rs nears 2/3, where focused caustics over bright sand
   // could push it; r_rs stops at 0.3 (R_rs 0.27), above any unfocused seabed's.
   rrs = clamp(rrs, vec3(0.), vec3(${f(SHALLOW_RRS_LIMIT)}));
+  // Separate the bottom contribution *after* the nonlinear conversion.
+  // When there is no bottom return the two values agree exactly.
+  water = clamp(water, vec3(0.), vec3(${f(SHALLOW_RRS_LIMIT)}));
+  waterColumn = .5 * water / (1. - 1.5 * water);
   return .5 * rrs / (1. - 1.5 * rrs);
 }
 ${seaCausticsGLSL}

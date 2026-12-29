@@ -34,6 +34,7 @@ const SEA_GLINT_FACET = 0.03;
 // lays down the diffuse light as RE_Direct_Physical does and keeps the GGX lobe, shadow included.
 const SEA_SUN_GLSL = `
 vec3 seaSunSpecular = vec3(0.);
+vec3 blockedSun = vec3(0.);
 void RE_Direct_SeaSun(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {
   vec3 irradiance = saturate(dot(geometryNormal, directLight.direction)) * directLight.color;
   seaSunSpecular += irradiance * BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, material);
@@ -44,7 +45,11 @@ export const SEA_LIGHTS_BEGIN = (() => {
   const chunk = THREE.ShaderChunk.lights_fragment_begin,
     at = chunk.indexOf(DIRECTIONAL_LIGHTS);
   // Unpatched (another three release), the sun stays in the ordinary lobe and the glitter is dark.
-  return at < 0 ? chunk : chunk.slice(0, at) + chunk.slice(at).replace("RE_Direct( directLight", "RE_Direct_SeaSun( directLight");
+  // In the directional loop Three keeps the incident and shadowed colours.
+  // Save only the irradiance lost to the sun's shadow at the wave.
+  const sun =
+    "if ( UNROLLED_LOOP_INDEX == 0 ) blockedSun += saturate(dot(geometryNormal, directLight.direction)) * max(directionalLight.color - directLight.color, vec3(0.));";
+  return at < 0 ? chunk : chunk.slice(0, at) + chunk.slice(at).replace("RE_Direct( directLight", sun + "\nRE_Direct_SeaSun( directLight");
 })();
 // Lamps the water can mirror as streaks.
 const SEA_LAMPS = 8;
@@ -461,7 +466,15 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       // In the surf zone the breakers keep fine sand in suspension, so the water there turns milky.
       float silt=.006*(1.-smoothstep(1.,9.,distanceToBeach))*(.45+.55*max(crest,compression))*smoothstep(-.3,.3,distanceToBeach);
       silt=mix(silt,.009*swashState.b*(1.-smoothstep(.55,1.45,swashState.g)),swashWeight);
-      vec3 waterLeaving=seaReflectance(bedDepth,rho,cosSun,cosView,bottomLight,silt)*PI*lambert*(1.-seaFresnel(cosEye))/.98;
+      vec3 waterColumn;
+      vec3 combined=seaReflectance(bedDepth,rho,cosSun,cosView,bottomLight,silt,waterColumn);
+      float transmission=1.-seaFresnel(cosEye);
+      vec3 waterLeaving=seaLeavingRadiance(combined,waterColumn,PI*lambert,blockedSun)*transmission/.98;
+      // In the last centimetres of run-up the view converges on the wet
+      // beach material. Leave the wave's specular reflection and foam intact.
+      float film=seaWetSandWeight(bedDepth,swashWeight,bed.y);
+      vec3 wetSand=rho*vec3(.92,.82,.72)*lambert*transmission;
+      waterLeaving=mix(waterLeaving,wetSand,film);
       // Glitter: the sun's (or the moon's) path is made of single facets tilted to mirror its disc. A
       // patch of sea (9 cm, or the pixel's footprint in power-of-two steps) holds on average glints =
       // (patch / 3 cm)^2 facets times the share of them the lobe's own GGX distribution aims at the
@@ -516,7 +529,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     `
     );
   };
-  physicalWater.customProgramCacheKey = () => `pacific-optics-footprint-20261120${surf ? ":swash" : ""}${seaDebug ? `:${seaDebugMode}` : ""}`;
+  physicalWater.customProgramCacheKey = () => `pacific-optics-cliff-20261228${surf ? ":swash" : ""}${seaDebug ? `:${seaDebugMode}` : ""}`;
   const modelWater = new THREE.MeshStandardMaterial({ color: 0x8db9bb, roughness: 0.95 });
   const printWater = new THREE.MeshToonMaterial({ color: 0x287b8a });
   if (surf)

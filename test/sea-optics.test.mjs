@@ -223,6 +223,9 @@ test("the water's sun keeps the scene light's brightness and takes the low sun's
 test("the sea keeps the sun's mirror lobe apart from the other lights' for its glitter", () => {
   const directional = SEA_LIGHTS_BEGIN.slice(SEA_LIGHTS_BEGIN.indexOf("#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )"));
   assert.ok(directional.includes("RE_Direct_SeaSun( directLight"), "the directional loop calls the sea's own sun term");
+  assert.ok(directional.indexOf("blockedSun +=") > directional.indexOf("directLight.color *="));
+  assert.ok(directional.indexOf("blockedSun +=") < directional.indexOf("RE_Direct_SeaSun("));
+  assert.ok(directional.includes("directionalLight.color - directLight.color"));
   // Point and spot lights keep three's RE_Direct.
   assert.equal(SEA_LIGHTS_BEGIN.split("RE_Direct( directLight").length - 1, 2);
 });
