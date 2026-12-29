@@ -404,12 +404,13 @@ export function mountSpace(surface, map) {
   // Use last frame's separation as a starting point. Neighbouring labels slide
   // past each other, while a leader retains the point's exact perspective position.
   function arrange(boxes, bounds, motion) {
+    const threadGap = clamp((bounds.right - bounds.left - 210) / 14, 22, 52);
     for (const b of boxes) {
       b.oldX = b.x;
       b.oldY = b.y;
       b.lo = bounds.left + b.half;
       b.hi = bounds.right - b.half;
-      b.top = bounds.top + 19;
+      b.top = bounds.top + (b.thread ? 37 : 19);
       b.bottom = bounds.bottom - b.below;
       if (motion) {
         // Bound screen travel in pixels per degree, even if two labels exchange depth.
@@ -439,7 +440,7 @@ export function mountSpace(surface, map) {
           const dx = a.x - b.x,
             dy = a.y - b.y + (a.below - b.below) * 0.5;
           // Leave daylight between the two outlines when space permits.
-          const gap = a.thread && b.thread && a.thread !== b.thread ? 52 : 0;
+          const gap = a.thread && b.thread && a.thread !== b.thread ? threadGap : 0;
           const ox = a.half + b.half + 4 + gap - Math.abs(dx),
             oy = (a.below + b.below) * 0.5 + 24 + gap - Math.abs(dy);
           if (ox <= 0 || oy <= 0) continue;
@@ -513,7 +514,8 @@ export function mountSpace(surface, map) {
     const left = n && cardLeft ? cardW : 0,
       right = w - (cardLeft ? 0 : cardW);
     output.classList.toggle("on-left", Boolean(n && cardLeft));
-    const yaw = angle * radians,
+    // Equivalent turns must start the collision solver with identical coordinates.
+    const yaw = wrap(angle) * radians,
       pitch = tilt * radians,
       c = Math.cos(yaw),
       s = Math.sin(yaw),
