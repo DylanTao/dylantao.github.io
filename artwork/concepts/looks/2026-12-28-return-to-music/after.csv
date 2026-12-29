@@ -1,0 +1,92 @@
+kind,pair,ms,before,atSwitch,quiet,resumed,level
+pause,realistic,1200,0,0,0,0,0.093573809
+change,realistic to paint,24,0,0,0,0,0.127383858
+third,realistic to paint to watercolour,24,0,0,,0,0.068006389
+change,realistic to paint,96,0,0,0,0,0.127383858
+third,realistic to paint to watercolour,96,0,0,,0,0.068006389
+change,realistic to paint,224,0,0,0,0,0.127383858
+third,realistic to paint to watercolour,224,0,0,,0,0.068006389
+change,realistic to paint,360,0,0,0,0,0.127383858
+third,realistic to paint to watercolour,360,0,0,,0,0.068006389
+change,realistic to paint,520,7e-9,0,0,0,0.127383858
+third,realistic to paint to watercolour,520,7e-9,0,,0,0.068006389
+change,realistic to paint,696,0,0,0,0,0.110558569
+third,realistic to paint to watercolour,696,0,0,,0,0.021069637
+pause,paint,1200,0,0,0,0,0.101456493
+change,paint to watercolour,24,0,0,0,0,0.068006389
+third,paint to watercolour to print,24,0,0,,0,0.23578155
+change,paint to watercolour,96,0,0,0,0,0.068006389
+third,paint to watercolour to print,96,0,0,,0,0.23578155
+change,paint to watercolour,224,7e-9,7e-9,0,0,0.068006389
+third,paint to watercolour to print,224,0,1.5e-8,,0,0.077547796
+change,paint to watercolour,360,0,0,0,0,0.068006389
+third,paint to watercolour to print,360,0,0,,0,0.077547796
+change,paint to watercolour,520,0,0,0,0,0.068006389
+third,paint to watercolour to print,520,0,0,,0,0.077547796
+change,paint to watercolour,696,1.5e-8,0,0,0,0.068006389
+third,paint to watercolour to print,696,0,0,,0,0.077547796
+pause,watercolour,1200,0,0,0,0,0.06010741
+change,watercolour to print,24,0,0,0,0,0.077547796
+third,watercolour to print to toon,24,0,0,,0,0.201897353
+change,watercolour to print,96,0,0,0,0,0.077547796
+third,watercolour to print to toon,96,0,0,,0,0.201897353
+change,watercolour to print,224,0,0,0,0,0.065914147
+third,watercolour to print to toon,224,0,0,,0,0.201897353
+change,watercolour to print,360,0,0,0,0,0.05811888
+third,watercolour to print to toon,360,0,0,,0,0.201897353
+change,watercolour to print,520,3e-8,0,0,0,0.042305142
+third,watercolour to print to toon,520,0,0,,0,0.201897353
+change,watercolour to print,696,0,0,0,0,0.028821815
+third,watercolour to print to toon,696,0,0,,0,0.035384987
+pause,print,1200,0,0,0,0,0.23578155
+change,print to toon,24,0,0,0,0,0.201897353
+third,print to toon to all-the-windows-open,24,0,0,,0,0.126301393
+change,print to toon,96,0,0,0,0,0.201897353
+third,print to toon to all-the-windows-open,96,0,0,,0,0.126301393
+change,print to toon,224,0,0,0,0,0.201897353
+third,print to toon to all-the-windows-open,224,4e-9,0,,0,0.126301393
+change,print to toon,360,7e-9,1e-9,0,0,0.201897353
+third,print to toon to all-the-windows-open,360,7e-9,1e-9,,0,0.126301393
+change,print to toon,520,1.5e-8,2e-9,0,0,0.201897353
+third,print to toon to all-the-windows-open,520,0,0,,0,0.118735634
+change,print to toon,696,0,0,0,0,0.201897353
+third,print to toon to all-the-windows-open,696,0,0,,0,0.077765286
+pause,toon,1200,0,0,0,0,0.269313931
+change,toon to all-the-windows-open,24,0,0,0,0,0.126301393
+third,toon to all-the-windows-open to silkscreen,24,0,0,,0,0.151462317
+change,toon to all-the-windows-open,96,0,0,0,0,0.126301393
+third,toon to all-the-windows-open to silkscreen,96,0,0,,0,0.151462317
+change,toon to all-the-windows-open,224,0,0,0,0,0.126301393
+third,toon to all-the-windows-open to silkscreen,224,0,0,,0,0.151462317
+change,toon to all-the-windows-open,360,4e-9,0,0,0,0.126301393
+third,toon to all-the-windows-open to silkscreen,360,4e-9,0,,0,0.151462317
+change,toon to all-the-windows-open,520,0,2e-9,0,0,0.126301393
+third,toon to all-the-windows-open to silkscreen,520,0,2e-9,,0,0.151462317
+change,toon to all-the-windows-open,696,0,0,0,0,0.126301393
+third,toon to all-the-windows-open to silkscreen,696,0,0,,0,0.151462317
+pause,all-the-windows-open,1200,0,0,0,0,0.098385394
+change,all-the-windows-open to silkscreen,24,7e-9,2e-9,0,0,0.151462317
+third,all-the-windows-open to silkscreen to realistic,24,0,0,,0,0.043992028
+change,all-the-windows-open to silkscreen,96,7e-9,2e-9,0,0,0.151462317
+third,all-the-windows-open to silkscreen to realistic,96,0,0,,0,0.043992028
+change,all-the-windows-open to silkscreen,224,0,0,0,0,0.132628828
+third,all-the-windows-open to silkscreen to realistic,224,0,0,,0,0.043992028
+change,all-the-windows-open to silkscreen,360,0,0,0,0,0.106497556
+third,all-the-windows-open to silkscreen to realistic,360,1.5e-8,1e-9,,0,0.043992028
+change,all-the-windows-open to silkscreen,520,0,0,0,0,0.106497556
+third,all-the-windows-open to silkscreen to realistic,520,0,0,,0,0.042777333
+change,all-the-windows-open to silkscreen,696,0,0,0,0,0.082802176
+third,all-the-windows-open to silkscreen to realistic,696,1.5e-8,4e-9,,0,0.03737757
+pause,silkscreen,1200,0,0,0,0,0.155267075
+change,silkscreen to realistic,24,0,0,0,0,0.043992028
+third,silkscreen to realistic to paint,24,0,0,,0,0.127383858
+change,silkscreen to realistic,96,0,0,0,0,0.043992028
+third,silkscreen to realistic to paint,96,0,0,,0,0.127383858
+change,silkscreen to realistic,224,0,2e-9,0,0,0.043992028
+third,silkscreen to realistic to paint,224,1.5e-8,1e-9,,0,0.127383858
+change,silkscreen to realistic,360,0,0,0,0,0.043992028
+third,silkscreen to realistic to paint,360,0,0,,0,0.127383858
+change,silkscreen to realistic,520,0,1e-9,0,0,0.043992028
+third,silkscreen to realistic to paint,520,0,1e-9,,0,0.127383858
+change,silkscreen to realistic,696,1.5e-8,0,0,0,0.043992028
+third,silkscreen to realistic to paint,696,1.5e-8,0,,0,0.127383858

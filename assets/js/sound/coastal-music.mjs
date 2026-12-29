@@ -24,6 +24,7 @@ export const COASTAL_THEME_LEVELS = Object.freeze({
 const MOTIF_LEVEL = 0.32;
 const FILM_LEVEL = 0.62;
 const FADE = 0.72;
+const FADE_STEPS = 12;
 const REPEAT_GAP = 95000;
 const MOTIF_GAP = 850;
 const MOTIF_EXPIRY = 650;
@@ -71,6 +72,7 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
   let playing = false;
   let current = null;
   let tail = null;
+  let older = null;
   let motifVoice = null;
   let cueGeneration = 0;
   let filmGeneration = 0;
@@ -132,23 +134,27 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
   }
 
   function fade(voice, to, seconds) {
-    const at = context.currentTime;
+    const at = Math.max(context.currentTime, voice.start);
     const { from, level, start, end } = voice.envelope;
-    const prior = weight(from, level, end > start ? clamp((at - start) / (end - start)) : 1);
+    // Web Audio joins the twelve equal-power points with straight lines. A pause
+    // inside the first segment must start on that line to avoid a jump.
+    const phase = end > start ? clamp((at - start) / (end - start)) * FADE_STEPS : FADE_STEPS;
+    const index = Math.min(FADE_STEPS - 1, Math.floor(phase));
+    const a = weight(from, level, index / FADE_STEPS);
+    const prior = a + (weight(from, level, (index + 1) / FADE_STEPS) - a) * (phase - index);
     const gain = voice.node.gain;
     gain.cancelScheduledValues(at);
     gain.setValueAtTime(prior, at);
-    for (let i = 1; i <= 12; i++) {
-      const u = i / 12;
+    for (let i = 1; i <= FADE_STEPS; i++) {
+      const u = i / FADE_STEPS;
       gain.linearRampToValueAtTime(weight(prior, to, u), at + seconds * u);
     }
     voice.envelope = { from: prior, level: to, start: at, end: at + seconds };
   }
 
-  function createVoice(buffer, offset, level, length = null, destination = dry) {
+  function createVoice(buffer, offset, level, length = null, destination = dry, start = context.currentTime) {
     const source = context.createBufferSource();
     const node = context.createGain();
-    const start = context.currentTime;
     source.buffer = buffer;
     node.gain.setValueAtTime(level, start);
     source.connect(node).connect(destination);
@@ -157,18 +163,52 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     return { source, node, start, offset, envelope: { from: level, level, start, end: start } };
   }
 
-  function retire(seconds) {
-    kill(tail);
-    tail = current;
-    current = null;
-    if (!tail) return;
-    const previous = tail;
+  function release(previous, seconds) {
     fade(previous, 0, seconds);
     previous.source.onended = () => {
       if (tail === previous) tail = null;
+      if (older === previous) older = null;
       disconnect(previous);
     };
-    previous.source.stop(context.currentTime + seconds + 0.01);
+    previous.source.stop(previous.envelope.end + 0.01);
+  }
+
+  function retire(seconds) {
+    // Pause during a change of style releases both instruments from the levels
+    // that are actually sounding. Never extend a release that's nearly over.
+    const at = context.currentTime;
+    if (tail && tail.envelope.end > at + seconds) release(tail, seconds);
+    if (!current) return;
+    if (current.start > at) {
+      kill(current);
+      current = null;
+      return;
+    }
+    older = tail;
+    tail = current;
+    current = null;
+    release(tail, seconds);
+  }
+
+  // A third selection needs a free slot. Give the oldest audible track up
+  // to 18 ms to reach zero before the next one starts, on the same clock.
+  function trackStart() {
+    const at = context.currentTime;
+    if (!older) return at;
+    if (!older.envelope.from || older.envelope.end <= at) {
+      kill(older);
+      older = null;
+      return at;
+    }
+    // An immediate film seek or style reversal can replace a silent voice.
+    if (!tail?.envelope.from || tail.envelope.end <= at) {
+      kill(tail);
+      tail = older;
+      older = null;
+      return at;
+    }
+    if (older.envelope.end > at + 0.018) release(older, 0.018);
+    return older.envelope.end;
   }
 
   function attempt() {
@@ -207,7 +247,7 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
           return;
         }
         if (current) retire(FADE);
-        const voice = createVoice(buffer, target.offset, 0);
+        const voice = createVoice(buffer, target.offset, 0, null, dry, trackStart());
         voice.session = target;
         current = voice;
         fade(voice, COASTAL_THEME_LEVELS[target.look], FADE);
@@ -249,16 +289,17 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     filmGeneration++;
     if (selection) selection.request = null;
     cancelDownloads((file) => !hard && (!isTheme(file) || file === keepFile));
-    if (current?.session === selection) selection.offset = current.offset + context.currentTime - current.start;
+    if (current?.session === selection) selection.offset = current.offset + Math.max(0, context.currentTime - current.start);
     if (hard || context.state !== "running") {
+      kill(older);
       kill(tail);
       kill(current);
-      tail = current = null;
+      older = tail = current = null;
       cueGeneration++;
       kill(motifVoice);
       motifVoice = null;
     } else {
-      if (current) retire(0.23);
+      retire(0.23);
       quietReplies();
     }
   }
@@ -286,10 +327,11 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       if (film !== take || !buffer || context.state !== "running") return;
       const live = readClock();
       if (!live?.playing || live.shot !== take.shot || !Number.isFinite(live.shotSeconds)) return;
-      const offset = Math.max(0, live.shotSeconds);
+      const start = trackStart();
+      const offset = Math.max(0, live.shotSeconds) + Math.max(0, start - context.currentTime);
       const remaining = Math.min(buffer.duration, cut.seconds) - offset;
       if (remaining < 0.04) return;
-      const voice = createVoice(buffer, offset, 0, remaining);
+      const voice = createVoice(buffer, offset, 0, remaining, dry, start);
       voice.film = take;
       current = voice;
       fade(voice, FILM_LEVEL, Math.min(0.09, remaining));
@@ -332,10 +374,12 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       if (record !== take || !buffer || context.state !== "running") return;
       const live = readClock();
       if (!live) return;
-      const remaining = buffer.duration - live.seconds;
+      const start = trackStart();
+      const offset = live.seconds + Math.max(0, start - context.currentTime);
+      const remaining = buffer.duration - offset;
       if (remaining < 0.04) return liftNeedle();
       placeCabinet(live);
-      const voice = createVoice(buffer, live.seconds, 0, remaining, cabinetBus.filter);
+      const voice = createVoice(buffer, offset, 0, remaining, cabinetBus.filter, start);
       voice.record = true;
       current = voice;
       fade(voice, 1, 0.15);
@@ -370,7 +414,8 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     pause,
     get remainingFadeMs() {
       // Read the audio clock. A busy frame can outlast a wall-clock timer.
-      return tail && context.state === "running" ? Math.max(0, tail.envelope.end - context.currentTime) * 1000 : 0;
+      const end = Math.max(tail?.envelope.end ?? 0, older?.envelope.end ?? 0);
+      return context.state === "running" ? Math.max(0, end - context.currentTime) * 1000 : 0;
     },
     quietReplies,
     clear(options) {

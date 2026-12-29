@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { COASTAL_LOOKS, createCoastalMusic, validateCoastalRecording } from "../assets/js/sound/coastal-music.mjs";
+import { COASTAL_LOOKS, COASTAL_THEME_LEVELS, createCoastalMusic, validateCoastalRecording } from "../assets/js/sound/coastal-music.mjs";
 import { visitorRailShots } from "../assets/js/home-scene/visitor-rail-shots.mjs";
 import { createListeningRecord, HOUSE_SIDE_SECONDS, listeningPerspective } from "../assets/js/home-scene/listening-record.mjs";
 import { RECORD_RPM } from "../assets/js/home-scene/record-motion.mjs";
@@ -39,8 +39,11 @@ function fixture({ delay } = {}) {
   const ended = [];
   const automation = {};
   const parameter = (name) => ({
+    sets: [],
     cancelScheduledValues() {},
-    setValueAtTime() {},
+    setValueAtTime(value, at) {
+      this.sets.push([value, at]);
+    },
     linearRampToValueAtTime() {},
     setTargetAtTime(value) {
       automation[name] = value;
@@ -74,6 +77,7 @@ function fixture({ delay } = {}) {
     createBufferSource() {
       return {
         connect(gain) {
+          this.level = gain.gain;
           return gain;
         },
         disconnect() {},
@@ -295,6 +299,72 @@ test("Pause releases the music and its reply once, following the audio clock", a
   assert.ok(music.remainingFadeMs < 0.01);
   music.pause({ hard: true });
   assert.equal(music.remainingFadeMs, 0);
+});
+
+test("Pause inside a style change follows both live ramps and returns to the new piece at the paused beat", async () => {
+  const looks = Object.keys(COASTAL_THEME_LEVELS);
+  for (const [i, first] of looks.entries()) {
+    const second = looks[(i + 1) % looks.length];
+    const { music, started, ended, api } = fixture();
+    music.select(first);
+    await next();
+    api.currentTime += 1.2;
+    music.select(second);
+    await next();
+    // 24 ms into the first 60 ms linear segment between two equal-power points.
+    api.currentTime += 0.024;
+    music.pause();
+    const gains = [COASTAL_THEME_LEVELS[first] * (0.6 + 0.4 * Math.sqrt(11 / 12)), COASTAL_THEME_LEVELS[second] * 0.4 * Math.sqrt(1 / 12)];
+    for (const [index, { voice, file }] of started.entries()) {
+      const [level, at] = voice.level.sets.at(-1);
+      assert.equal(at, api.currentTime);
+      assert.ok(Math.abs(level - gains[index]) < 1e-8, file);
+      assert.deepEqual(ended.filter((item) => item.file === file).at(-1).args, [api.currentTime + 0.23 + 0.01]);
+    }
+    assert.ok(Math.abs(music.remainingFadeMs - 230) < 1e-6);
+    api.currentTime += 0.384;
+    music.select(second);
+    await next();
+    assert.equal(started.at(-1).file, started[1].file);
+    assert.ok(Math.abs(started.at(-1).args[1] - 0.024) < 1e-8);
+  }
+});
+
+test("a third piece waits for the oldest to go quiet and cancelling that start cannot skip its first note", async () => {
+  for (const hard of [true, false]) {
+    const { music, started, ended, api } = fixture();
+    music.select("realistic");
+    await next();
+    api.currentTime += 1;
+    music.select("paint");
+    await next();
+    api.currentTime += 0.12;
+    music.select("silkscreen");
+    await next();
+    assert.deepEqual(started.at(-1).args, [api.currentTime + 0.018, 0]);
+    assert.equal(
+      ended.some(({ args }) => !args.length),
+      false
+    );
+    api.currentTime += 0.01;
+    music.pause({ hard });
+    if (hard) {
+      assert.equal(music.remainingFadeMs, 0);
+      assert.deepEqual(
+        ended
+          .filter(({ args }) => !args.length)
+          .map(({ file }) => file)
+          .sort(),
+        started.map(({ file }) => file).sort()
+      );
+    } else {
+      assert.ok(Math.abs(music.remainingFadeMs - 230) < 1e-6);
+      api.currentTime += 0.4;
+      music.select("silkscreen");
+      await next();
+      assert.deepEqual(started.at(-1).args, [api.currentTime, 0]);
+    }
+  }
 });
 
 test("muting a playing reply fades just that voice, once, without restarting the piece", async () => {
