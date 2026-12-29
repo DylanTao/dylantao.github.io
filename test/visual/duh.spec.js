@@ -166,9 +166,21 @@ nearby: ${JSON.stringify(nearby)}`;
   expect(errors).toEqual([]);
 });
 
+// A peeking or compact Duh stays a dot to keep the reading surface clear.
+// The archive has room beside the year even when the coast fills the foot.
+async function clearArchiveSeat(page) {
+  const seat = await evidence(page);
+  if (seat.peek || seat.compact) {
+    await page.locator(".duh-companion").evaluate((el) => el.duhPlace(innerWidth - 62, 160));
+    await settle(page);
+  }
+  expect(await evidence(page)).toMatchObject({ peek: false, compact: false });
+}
+
 test("duh: switching looks clears the previous idle silhouette without waiting for movement", async ({ page }) => {
   await page.clock.install();
-  const errors = await open(page, "/projects/designweaver/?look=field-guide");
+  const errors = await open(page, "/blog/2024/?look=field-guide");
+  await clearArchiveSeat(page);
   await page.clock.runFor(6200);
   expect((await evidence(page)).form).toBe("leaf");
   await page.evaluate(() => window.siteArt.set("thermal", false));
@@ -463,14 +475,7 @@ test("duh: impact affects only decorative clones and idle tidying restores them"
 test("duh: lifecycle suspends rendering and refresh restores the intact default", async ({ page }) => {
   await page.clock.install();
   const errors = await open(page, "/blog/2024/");
-  // At phone width the coast fills the foot of this short archive. A
-  // peeking Duh deliberately stays a dot. Invite him into the clear margin
-  // beside the year so the same autonomous shape change can run on both.
-  if ((await evidence(page)).peek) {
-    await page.locator(".duh-companion").evaluate((el) => el.duhPlace(innerWidth - 62, 160));
-    await settle(page);
-    expect((await evidence(page)).peek).toBe(false);
-  }
+  await clearArchiveSeat(page);
   await page.clock.runFor(6200);
   expect((await evidence(page)).form).toBe("apple");
   await page.evaluate(() => {
@@ -625,7 +630,9 @@ test("duh: dropped on a project card, it stays grabbable, hops clear, and the ca
   const card = page.locator(".projects [data-project-card]").nth(isMobile ? 0 : 1);
   await card.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.clock.runFor(1600);
-  await expect.poll(() => evidence(page).then((e) => e.visible && e.state === "REST" && !e.navigating)).toBe(true);
+  // Polling a frozen clock leaves the last slide frame pending on laptops.
+  await settle(page);
+  expect(await evidence(page)).toMatchObject({ visible: true, state: "REST", navigating: false, journey: null });
   const box = await card.boundingBox();
   const drop = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.3 };
   await dropDuhOn(page, isMobile, drop);
