@@ -31,6 +31,26 @@ test("limewash and washed plaster receive the actual plaster finish", () => {
   mesh.material.dispose();
 });
 
+test("rubbing back the entrance leaves the same plaster elsewhere at full relief", () => {
+  const base = new THREE.MeshStandardMaterial({ name: "bar umber lime plaster" });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), base);
+  for (const [part, strength] of [
+    ["core_speakeasy_gable__bar_umber_lime_plaster001", 0.48],
+    ["core_speakeasy_walls__bar_umber_lime_plaster", 0.48],
+    ["core_study_walls__bar_umber_lime_plaster", 1],
+  ]) {
+    mesh.name = part;
+    const m = finishPhysicalMaterial(base, mesh);
+    const shader = { uniforms: {}, vertexShader: "", fragmentShader: "#include <color_fragment>" };
+    m.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.trowelStrength.value, strength);
+    assert.match(shader.fragmentShader, /\* trowelStrength/);
+    m.dispose();
+  }
+  mesh.geometry.dispose();
+  base.dispose();
+});
+
 test("the current washi diffusers retain their authored finish rather than acquiring wood grain", () => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
   for (const name of ["private living washi diffuser", "washi lantern paper"]) {

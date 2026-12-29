@@ -31,6 +31,25 @@ export function dressListeningSeat(root) {
   return true;
 }
 
+// The delivered shell maps the entire vault in plan. At a vertical cut
+// both ends of each edge then sample the same texel. Project those faces
+// like the neighbouring jambs, leaving the carved ceiling and its top alone.
+// See stone_uv in bin/coastal_listening_joinery.py. glTF inverts V.
+export function mapVaultCuts(shell) {
+  const vault = shell?.getObjectByName("core_speakeasy_cut_vault__listening_room_sedimentary_stone");
+  if (vault?.material?.name !== "listening room sedimentary stone") return false;
+  const { position, normal, uv } = vault.geometry.attributes;
+  if (!uv || !normal || !position || position.count !== 1016 || normal.count !== position.count || uv.count !== position.count) return false;
+  for (let i = 0; i < position.count; i++) {
+    if (Math.abs(normal.getY(i)) > 0.001) continue;
+    const u = Math.abs(normal.getX(i)) > 0.999 ? -position.getZ(i) : position.getX(i);
+    const v = position.getY(i);
+    uv.setXY(i, (u + 0.056 * Math.sin(v * 1.14)) / 1.81, 1 - (v + 0.052 * Math.sin(u * 1.47)) / 1.67);
+  }
+  uv.needsUpdate = true;
+  return true;
+}
+
 // The glass has a 9 mm reveal at either end of each panel. The copper
 // capping above it should meet at each bend. Fit the decoded decagons once,
 // before upload. Keep the straight runs and the joints over the posts.

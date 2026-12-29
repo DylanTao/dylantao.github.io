@@ -105,7 +105,9 @@ def map_finish(obj):
         axis = max(range(3), key=lambda i: abs(face.normal[i]))
         for loop in face.loop_indices:
             x, y, z = data.vertices[data.loops[loop].vertex_index].co
-            if surface == CUT_ROCK and obj.name.startswith("core_speakeasy_cut_vault"):
+            # Only map the carved ceiling and lid in plan. The vertical
+            # returns need height, just like the jambs immediately below.
+            if surface == CUT_ROCK and obj.name.startswith("core_speakeasy_cut_vault") and abs(face.normal.z) > 0.001:
                 u, v = y, x
             elif axis == 2:
                 u, v = x, y

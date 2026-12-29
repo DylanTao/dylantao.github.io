@@ -1,7 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadNativeModel, THREE } from "./helpers/coastal-native-avatar.mjs";
-import { dressListeningSeat, joinLoggiaRail } from "../assets/js/home-scene/deferred/listening-seat.mjs";
+import { dressListeningSeat, joinLoggiaRail, mapVaultCuts } from "../assets/js/home-scene/deferred/listening-seat.mjs";
+
+test("the four cut faces take the wall's texture at scale without stretching the ceiling", async () => {
+  const { scene } = await loadNativeModel("home-shell.glb");
+  const { geometry } = scene.getObjectByName("core_speakeasy_cut_vault__listening_room_sedimentary_stone");
+  const { position, normal, uv } = geometry.attributes;
+  const before = uv.clone();
+  const points = position.array.slice();
+  const faces = geometry.index.array.slice();
+  assert.ok(mapVaultCuts(scene));
+  assert.deepEqual(position.array, points);
+  assert.deepEqual(geometry.index.array, faces);
+  const cuts = new Set();
+  let ends = 0;
+  for (let i = 0; i < position.count; i++) {
+    if (Math.abs(normal.getY(i)) > 0.001) {
+      assert.equal(uv.getX(i), before.getX(i));
+      assert.equal(uv.getY(i), before.getY(i));
+      continue;
+    }
+    const across = Math.abs(normal.getX(i)) > 0.999;
+    cuts.add(across ? Math.sign(normal.getX(i)) : 2 * Math.sign(normal.getZ(i)));
+    const u = across ? -position.getZ(i) : position.getX(i);
+    const v = position.getY(i);
+    // Reverse the jamb mapping. The offsets due to the beds in the stone
+    // are bounded by 56 mm horizontally and 52 mm vertically.
+    assert.ok(Math.abs(uv.getX(i) * 1.81 - u) < 0.0561);
+    assert.ok(Math.abs((1 - uv.getY(i)) * 1.67 - v) < 0.0521);
+    ends++;
+  }
+  assert.equal(cuts.size, 4);
+  assert.equal(ends, 212);
+  assert.equal(mapVaultCuts(new THREE.Group()), false);
+});
 
 test("the listening banquette keeps the aisle, light bake and neighbouring finishes", async () => {
   const { scene } = await loadNativeModel("detail-listening-bar.glb");

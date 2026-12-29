@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, under the supper stair.** [At the bar door and below the pool](../artwork/concepts/coastal-home/2026-12-29-supper-stair/README.md) the stone, plaster and concrete have different finishes. Keep the lighting group on the parent when the loader splits one object into several materials. Check the study pivot before adding the proposed seat.
+
 **December 29, the beach from the lift.** [A slow turn in Pencil](../artwork/concepts/looks/2026-12-29-ink-turn/README.md) exposed the crack between two grids in the sandstone. Keep the outlines. Check the metal rim of the lift canopy on the same turn.
 
 **December 29, from the listening bench.** [Two lamps in the window](../artwork/concepts/coastal-home/2026-12-29-terrace/README.md) compares the uncovered opening, the original sheet and the softer reflection. Keep the lift on its axis and the passage open. Look back toward the horns from the supper gallery next.

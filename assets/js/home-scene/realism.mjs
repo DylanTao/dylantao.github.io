@@ -433,7 +433,8 @@ ${COTTON_GLSL}
   const plaster = /chalk limestone|plaster|limewash/i.test(name);
   const marble = /marble/i.test(name);
   const travertine = /travertine/i.test(name);
-  const rock = plaster || marble || /sandstone|sediment|limestone|stone|sand/i.test(name);
+  const formwork = name === "warm board-formed concrete";
+  const rock = formwork || plaster || marble || /sandstone|sediment|limestone|stone|sand/i.test(name);
   const water = /water|turquoise/i.test(name);
   if (water) {
     // The environment map is the open sky; under the bath's vault it only whitened the water.
@@ -465,7 +466,10 @@ ${COTTON_GLSL}
                 : 0;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.surfaceOctaves = surfaceOctaves;
-    if (kind === 0) shader.uniforms.listeningPaving = { value: listeningPaving };
+    if (kind === 0) {
+      shader.uniforms.listeningPaving = { value: listeningPaving };
+      shader.uniforms.formwork = { value: formwork };
+    }
     if (kind === 3) {
       shader.uniforms.coastalSoil = { value: /golden coastal sandstone|La Jolla bluff sandstone/i.test(name) ? 1 : 0 };
       // The cut stone at the beach landing can get wet. Keep the walked
@@ -473,6 +477,12 @@ ${COTTON_GLSL}
       shader.uniforms.shellCover = { value: mesh.userData.embeddedLiftThreshold ? 0 : 1 };
     }
     if (kind === 4) shader.uniforms.dryBeach = { value: name === "dry beach sand" };
+    // The umber entrance is rubbed back. Ease the relief, colour and
+    // polished patches together, keeping the aggregate at arm's length.
+    if (kind === 5) {
+      const rubbed = name === "bar umber lime plaster" && /^core_speakeasy_(walls|gable)__/.test(mesh.name);
+      shader.uniforms.trowelStrength = { value: rubbed ? 0.48 : 1 };
+    }
     const boardUniform = kind === 1 ? "uniform bool arrivalTread;\n" : "";
     if (kind === 1) shader.uniforms.arrivalTread = { value: /^core_arrival_B_treads__pale[ _]oak$/.test(mesh.name) };
     shader.vertexShader = boardUniform + "varying vec3 surfacePoint;\n" + shader.vertexShader;
@@ -492,7 +502,7 @@ ${COTTON_GLSL}
     );
     shader.fragmentShader =
       boardUniform +
-      (kind === 0 ? "uniform bool listeningPaving;\n" : "") +
+      (kind === 0 ? "uniform bool listeningPaving, formwork;\n" : "") +
       (kind === 4 ? "uniform bool dryBeach;\n" : "") +
       `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
@@ -680,6 +690,7 @@ ${COTTON_GLSL}
         float plasterFade = 1.0 - smoothstep(.005, .03, plasterFoot);
         float trowel = plasterAxes.x*plasterTrowel(p.zy, 1.3) + plasterAxes.y*plasterTrowel(p.xz, 2.9) + plasterAxes.z*plasterTrowel(p.xy, 4.7);
         float clouds = stoneNoise(p*.85 + 1.7)*.65 + stoneNoise(p*2.6 + 9.1)*.35;
+        trowel = .5 + (trowel - .5) * trowelStrength;
         float plasterBurnish = smoothstep(.52, .86, trowel) * plasterFade * (.4 + .6*clouds);
         // A burnished stroke smooths the small irregularities in the lime.
         float plasterGrain = 0.;
@@ -720,7 +731,21 @@ ${COTTON_GLSL}
                       : `
         diffuseColor.rgb *= .86 + .20*detail + .045*pores;
         float joint = 0.;
-        if (listeningPaving) {
+        if (formwork) {
+          // Timber shuttering left its print in the cast concrete. Keep the
+          // courses level as they wrap onto the returns below the terrace.
+          float h = -p.y - .1;
+          float span = max(.0001, fwidth(h));
+          float edge = abs(fract(h / .15 + .5) - .5) * .15;
+          float up = abs(normalize(cross(dFdx(p), dFdy(p))).y);
+          float fade = (1. - up * up) * (1. - smoothstep(.018, .085, span));
+          joint = fade * clamp((.5 * span + .0015 - edge) / span, 0., min(1., .003 / span));
+          float board = grainNoise(vec3(floor(h / .15), 3.1, 8.)) - .5;
+          float grain = grainNoise(vec3(p.x + p.z, h * 79. + detail * 2., 4. * board)) - .5;
+          float printGrain = grain * (1. - smoothstep(.006, .018, span));
+          float stamp = 1. + fade * (.17 * board + .115 * printGrain) - .41 * joint;
+          diffuseColor.rgb *= vec3(1.11, .99, .87) * stamp;
+        } else if (listeningPaving) {
           // Meet the two threshold cuts in coastal_listening_finishes.py.
           // Eight courses run from the loggia to the back wall.
           vec2 size = vec2(1.27, 4.129 / 8.);
@@ -797,7 +822,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 14 : kind === 0 || kind === 1 || kind === 4 || kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 14 : kind === 0 || kind === 5 ? 10 : kind === 1 || kind === 4 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 
@@ -805,6 +830,7 @@ ${COTTON_GLSL}
 // stroke directions, bent into gentle arcs by a bounded warp, with each patch of wall taking its
 // own direction, as overlapping passes of a trowel do.
 const plasterGLSL = `
+uniform float trowelStrength;
 float plasterStreak(vec2 q, vec2 d, float seed) {
   vec2 n = vec2(-d.y, d.x);
   return grainNoise(vec3(dot(q, d)*3.1, dot(q, n)*15.0, seed));

@@ -34,19 +34,26 @@ test("the picture window softens the lamp reflections without frosting the rest 
   assert.equal(disposals, 1);
 });
 
-test("only the listening room paving gets joints, even when a slab shares its stone and shader", async () => {
+test("the listening room paving, plain stone and cast concrete share one shader and keep distinct finishes", async () => {
   const { scene } = await loadNativeModel("home-shell.glb", base);
   const floor = scene.getObjectByName("core_speakeasy_paving__bar_green_limestone");
   const original = floor.material.color.clone();
   const other = new THREE.Mesh(floor.geometry, floor.material);
-  const shaders = [floor, other].map((mesh) => {
+  const beam = scene.getObjectByName("core_finish_pool_front_box_girder");
+  const shaders = [floor, other, beam].map((mesh) => {
     const material = finishPhysicalMaterial(mesh.material, mesh);
     const { vertexShader, fragmentShader } = THREE.ShaderLib.standard;
     const shader = { vertexShader, fragmentShader, uniforms: {} };
     material.onBeforeCompile(shader);
     return { material, shader };
   });
-  const [paving, stone] = shaders;
+  const [paving, stone, concrete] = shaders;
+  assert.equal(concrete.shader.uniforms.formwork.value, true);
+  assert.equal(concrete.shader.uniforms.listeningPaving.value, false);
+  assert.equal(stone.shader.uniforms.formwork.value, false);
+  assert.equal(paving.shader.uniforms.formwork.value, false);
+  assert.equal(concrete.shader.fragmentShader, stone.shader.fragmentShader);
+  assert.equal(concrete.material.customProgramCacheKey(), stone.material.customProgramCacheKey());
   assert.equal(paving.shader.uniforms.listeningPaving.value, true);
   assert.equal(stone.shader.uniforms.listeningPaving.value, false);
   assert.equal(paving.shader.fragmentShader, stone.shader.fragmentShader);

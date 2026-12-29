@@ -1123,7 +1123,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         const support = root.getObjectByName(name) || world.getObjectByName(name);
         if (support) cutawayPlantSupports.push({ plant: o, support });
       }
-      if (o.isMesh && o.name.startsWith("core_") && !o.userData.installationGroup) {
+      // GLTFLoader splits a multi-material node into meshes. bindModel
+      // inherits the node's lights unless a mesh supplies its own group.
+      if (o.isMesh && o.name.startsWith("core_") && !o.userData.installationGroup && !o.parent?.userData.installationGroup) {
         if (
           /^core_estate_(terrace|pool|pavilion|garden|portal|sink)/.test(o.name) ||
           /^core_retreat_(clifftop|private_arrival|arrival)/.test(o.name) ||
@@ -1424,7 +1426,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (timing) detailTimings.set(entry.file, timing);
     // Fetch the optional finish alongside the terrace GLB. Keep the original
     // planting if the module is unavailable and leave other rooms untouched.
-    const seating = entry.file === "detail-listening-bar.glb" ? import("./deferred/listening-seat.mjs?v=rail-20261229").catch(() => null) : null;
+    const seating = entry.file === "detail-listening-bar.glb" ? import("./deferred/listening-seat.mjs?v=vault-20261229").catch(() => null) : null;
     const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=joint-20261229").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
@@ -1436,6 +1438,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             if (!disposed && seat) {
               seat.dressListeningSeat(root);
               seat.joinLoggiaRail(root);
+              seat.mapVaultCuts(shellRoot);
             }
             const finish = await garden;
             if (!disposed) await finish?.dressWorkoutGarden(root, shellRoot, () => disposed);
