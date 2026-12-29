@@ -16,7 +16,7 @@ const LOOK_CODE = Object.freeze({
   watercolour: "./watercolour-world.mjs",
   "field-guide": "./field-guide.mjs?v=palms-20261228",
   silkscreen: "./silkscreen-world.mjs?v=portrait-20261228",
-  pencil: "./pencil-world.mjs?v=bluff-20261228",
+  pencil: "./pencil-world.mjs?v=editor-20261228",
 });
 // Browsers remember failed module URLs for the rest of the document, even
 // when the visitor leaves and reopens 3D. Only a failed URL needs a new key.
@@ -781,7 +781,8 @@ void main() {
   const floraProfiles = new WeakMap();
   // The thermal look's heat field brings its own fragment stage (its declarations and the
   // temperature it writes) and its own per-object uniforms; it is built the first time it is used.
-  let temperature = null,
+  let pencilEditor = false,
+    temperature = null,
     heatMaterial = null,
     heatField = null,
     active = material;
@@ -809,9 +810,10 @@ void main() {
   material.onBeforeRender = (_renderer, _scene, _camera, _geometry, object, group) => {
     const index = group?.materialIndex ?? 0,
       source = Array.isArray(object.material) ? object.material[index] : object.material,
-      // A face that shows lettering (the gym's training screen) gives its picture as its own
-      // colour, so each drawn look letters it as ink on its surface instead of averaging it away.
-      picture = source?.userData?.structurePicture || null,
+      // Pencil takes its graphite value from the surface colour. Give the study screens
+      // their editor image there, just as the gym display supplies its own lettering.
+      editor = pencilEditor && source?.name === "monitor screen glass" ? source.emissiveMap : null,
+      picture = source?.userData?.structurePicture || editor,
       kind = picture ? 0 : structureKind(source);
     let profile = source && floraProfiles.get(source);
     if (source && !profile) {
@@ -822,12 +824,15 @@ void main() {
     uniforms.structureLand.value = outdoors && isLand(object, source) ? 1 : 0;
     const warm = temperature ? temperature.object(object, source) : null;
     uniforms.structureObject.value.set(
-      structureId(object.id, index),
+      // Half floats hold one more exact integer above the hashed IDs. Pencil alone
+      // reserves it for the editor, so chalk can follow its lettering after dark.
+      editor ? STRUCTURE_IDS + 1 : structureId(object.id, index),
       (warm?.opaque ? source?.visible === false || source?.colorWrite === false : structureSkips(source)) ? 1 : 0,
       kind === 0 ? (object.isSkinnedMesh ? 2 : 0) : kind < 1 ? 1 : 3,
       source?.vertexColors ? 1 : 0
     );
-    if (kind < 1) uniforms.structureTint.value.copy(source.color);
+    // Sampling the editor needs no tint. Keep the fallback colour for the next mapped face.
+    if (kind < 1 && !editor) uniforms.structureTint.value.copy(source.color);
     uniforms.structureShirt.value = object.isSkinnedMesh && !picture && source?.name === "Sirui shirt" ? shirtPrint.value : 0;
     uniforms.structureUsesPicture.value = Boolean(picture);
     if (picture) {
@@ -949,6 +954,7 @@ void main() {
     render(renderer, scene, camera, key = null, options = {}) {
       const { mass = 0, heat = null } = options;
       outdoors = Boolean(options.outdoors);
+      pencilEditor = Boolean(options.pencilEditor && !heat);
       temperature = null;
       active = material;
       const shadow = key?.shadow,
@@ -2132,6 +2138,7 @@ export function createPrintLook({ shirtPrint, look: startLook = "realistic", ena
         // swimmer height it would give the wave the roof's temperature.
         omitDome: look === "cosmic" || look === "paint" || (look === "thermal" && uniforms.printOverWater.value),
         paintFoliage: look === "paint" || look === "field-guide" || look === "thermal" || look === "silkscreen",
+        pencilEditor: look === "pencil",
         heat: look === "thermal" ? thermalField : null,
       });
       uniforms.tStructure.value = structure.target.textures[0];
