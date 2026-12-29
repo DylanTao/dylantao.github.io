@@ -10,6 +10,13 @@
   const paperButtons = Array.from(constellation.querySelectorAll("[data-constellation-paper]"));
   const graphNodes = Array.from(constellation.querySelectorAll("[data-constellation-node-id]"));
   const graphEdges = Array.from(constellation.querySelectorAll("[data-constellation-edge]"));
+  const desktop = constellation.querySelector("[data-constellation-desktop]");
+  const overviewLabel = desktop?.getAttribute("aria-label") || "Paper constellation";
+  const zoomButton = constellation.querySelector("[data-constellation-zoom]");
+  const mapNodes = graphNodes
+    .filter((node) => desktop?.contains(node))
+    .sort((a, b) => parseFloat(a.style.getPropertyValue("--node-x")) - parseFloat(b.style.getPropertyValue("--node-x")));
+  const mapPaths = graphEdges.filter((edge) => desktop?.contains(edge)).map((edge) => [edge, edge.getAttribute("d")]);
   const mobileSurface = constellation.querySelector("[data-constellation-mobile]");
   const mobileTrail = constellation.querySelector("[data-constellation-mobile-trail]");
   const mobileGraph = constellation.querySelector("[data-constellation-mobile-graph]");
@@ -166,6 +173,71 @@
     return { active, related, activeEdges };
   };
 
+  // Only the desktop map changes scale. The phone layout keeps its chronological list.
+  // Put the anonymous markers above the selected paper. One peer fits alongside it,
+  // two fit below it. Their labels always have half a map's width to themselves.
+  const neighborhood = (key, papers, markers) => {
+    const positions = new Map();
+    const row = (items, y) => {
+      items.forEach((id, i) => positions.set(id, { x: ((i + 0.5) * 100) / items.length, y }));
+    };
+    row(markers, 19);
+    if (papers.length < 2) {
+      row([key, ...papers], markers.length ? 59 : 44);
+    } else {
+      row([key], markers.length ? 41 : 26);
+      row(papers, 70);
+    }
+    return positions;
+  };
+
+  const updateZoom = (requested = desktop?.hasAttribute("data-constellation-zoomed")) => {
+    if (!zoomButton || !desktop) return;
+    const papers = [],
+      markers = [];
+    if (pinnedKey && !mobileQuery.matches) {
+      const { related } = connectedState([pinnedKey]);
+      // Keep the left-to-right order of the authored map, including the rejection tags.
+      for (const node of mapNodes) {
+        const id = node.dataset.constellationNodeId;
+        if (!related.has(id)) continue;
+        if (node.hasAttribute("data-constellation-future")) markers.push(id);
+        else if (visiblePaperKeys.has(id)) papers.push(id);
+      }
+    }
+    zoomButton.hidden = !papers.length && !markers.length;
+    const zoomed = requested && !zoomButton.hidden;
+    zoomButton.setAttribute("aria-pressed", String(zoomed));
+    zoomButton.textContent = zoomed ? "Show full map" : "Zoom to connections";
+    if (!zoomed && !desktop.hasAttribute("data-constellation-zoomed")) return;
+
+    desktop.toggleAttribute("data-constellation-zoomed", zoomed);
+    desktop.setAttribute("aria-label", zoomed ? `Connections to ${paperLabel(pinnedKey)}` : overviewLabel);
+    const positions = zoomed ? neighborhood(pinnedKey, papers, markers) : null;
+    for (const node of mapNodes) {
+      const point = positions?.get(node.dataset.constellationNodeId);
+      node.hidden = zoomed && !point;
+      // The original --node-x and --node-y remain intact when the offsets clear.
+      node.style.left = point ? point.x + "%" : "";
+      node.style.top = point ? point.y + "%" : "";
+    }
+    for (const [edge, original] of mapPaths) {
+      if (!positions) {
+        edge.setAttribute("d", original);
+        continue;
+      }
+      const { edgeSource, edgeTarget } = edge.dataset;
+      const peer = edgeSource === pinnedKey ? edgeTarget : edgeTarget === pinnedKey ? edgeSource : null;
+      const from = positions.get(pinnedKey),
+        to = positions.get(peer);
+      // Leave sideways so a descending connection clears the selected paper's title.
+      edge.setAttribute(
+        "d",
+        !to ? "" : to.y < from.y ? mobileCurve(from, to) : `M ${from.x} ${from.y} C ${to.x} ${from.y}, ${to.x} ${from.y}, ${to.x} ${to.y}`
+      );
+    }
+  };
+
   const updateGraphFocus = (paperKeys = readingKeys()) => {
     const keys = paperKeys.filter((key) => visiblePaperKeys.has(key));
     const hasFocus = keys.length > 0;
@@ -239,18 +311,20 @@
     const previousKey = pinnedKey;
     let focusTarget = lastPinnedControl;
     if (restoreFocus && previousKey) {
-      const preferredSurface = mobileQuery.matches ? mobileSurface : constellation.querySelector("[data-constellation-desktop]");
+      const preferredSurface = mobileQuery.matches ? mobileSurface : desktop;
       focusTarget = Array.from(preferredSurface?.querySelectorAll("[data-constellation-paper]") || []).find(
         (button) => button.dataset.publicationKey === previousKey
       );
     }
+    // Keep preview listeners suppressed while focus returns from the inspector.
+    if (restoreFocus && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
     pinnedKey = null;
     lastPinnedControl = null;
+    updateZoom(false);
     hideDetail();
     restoreDetailDock();
     updateGraphFocus();
     if (broadcast) broadcastClear();
-    if (restoreFocus && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
   };
 
   const pinPaper = (key, control) => {
@@ -262,6 +336,7 @@
     lastPinnedControl = control;
     updateGraphFocus([key]);
     showDetail(key);
+    updateZoom();
     placeMobileDetail(key);
     broadcastFocus([key], paperLabel(key));
   };
@@ -300,6 +375,7 @@
       membership.classList.toggle("paper-constellation-mobile-membership-filtered", !visiblePaperKeys.has(membership.dataset.membershipPaper));
     });
     if (pinnedKey && !visiblePaperKeys.has(pinnedKey)) clearPinned();
+    else if (pinnedKey) updateZoom();
     updateGraphFocus(pinnedKey ? [pinnedKey] : readingKeys());
   };
 
@@ -388,10 +464,20 @@
     });
   });
 
+  zoomButton?.addEventListener("click", () => updateZoom(!desktop?.hasAttribute("data-constellation-zoomed")));
+
+  // A click on the background, including the SVG curves, returns to the whole map.
+  // Never intercept links, controls or a touch inside the mobile reading panel.
+  constellation.addEventListener("click", (event) => {
+    if (!pinnedKey || !event.target.closest("[data-constellation-desktop], [data-constellation-mobile]")) return;
+    if (event.target.closest("button, a, [data-constellation-future], [data-constellation-detail]")) return;
+    clearPinned();
+  });
+
   clearButton?.addEventListener("click", () => clearPinned({ restoreFocus: true }));
 
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || currentView !== "constellation" || !pinnedKey) return;
+    if (event.defaultPrevented || event.key !== "Escape" || currentView !== "constellation" || !pinnedKey) return;
     event.preventDefault();
     clearPinned({ restoreFocus: true });
   });
@@ -411,6 +497,7 @@
   });
 
   const handleMobileBreakpoint = () => {
+    updateZoom(false);
     if (pinnedKey) {
       placeMobileDetail(pinnedKey);
     } else {

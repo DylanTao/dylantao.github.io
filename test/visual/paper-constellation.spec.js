@@ -79,6 +79,95 @@ async function openConstellation(page, theme = "light") {
   return { constellationPanel, listPanel, switcher };
 }
 
+test("zoom to connections preserves the overview, keyboard access and the filtered mobile trail", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "one resizing window exercises the map and its handoff to the mobile list");
+  const errors = collectRuntimeErrors(page);
+  await openConstellation(page);
+  const map = page.locator("[data-constellation-desktop]");
+  const zoom = page.locator("[data-constellation-zoom]");
+  const paper = (key) => map.locator('[data-constellation-paper][data-publication-key="' + key + '"]');
+  const designWeaver = paper("tao2024designweaver");
+  const layout = () =>
+    map.evaluate((root) => ({
+      positions: Array.from(root.querySelectorAll("[data-constellation-node-id]"), (node) => [node.offsetLeft, node.offsetTop, node.hidden]),
+      curves: Array.from(root.querySelectorAll("[data-constellation-edge]"), (edge) => edge.getAttribute("d")),
+    }));
+  await page.evaluate(() => document.fonts.ready);
+  const original = await layout();
+  await expect(zoom).toBeHidden();
+  await designWeaver.press("Enter");
+  await expect(zoom).toHaveAccessibleName("Zoom to connections");
+  await zoom.press("Space");
+  await expect(zoom).toHaveAttribute("aria-pressed", "true");
+  await expect(zoom).toHaveAccessibleName("Show full map");
+  await expect(map.locator("[data-constellation-paper]:visible")).toHaveCount(3);
+  await expect(map.locator("[data-constellation-future] .paper-constellation-future-mark:visible")).toHaveCount(4);
+  await expect(paper("li2027authorship")).toBeVisible();
+  await expect(paper("tao2026whw")).toBeVisible();
+  await expect(paper("han2027proactive")).toBeHidden();
+  expect((await layout()).curves.filter(Boolean)).toHaveLength(6);
+
+  for (const width of [1440, 850]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const fits = await map.evaluate((root) => {
+      const box = root.getBoundingClientRect();
+      const items = Array.from(
+        root.querySelectorAll(
+          ".paper-constellation-paper-copy,.paper-constellation-rejection-tags,.paper-constellation-future-mark,.paper-constellation-paper-core"
+        ),
+        (el) => el.getBoundingClientRect()
+      ).filter((r) => r.width);
+      return items.every(
+        (r, i) =>
+          r.left >= box.left &&
+          r.right <= box.right &&
+          r.top >= box.top &&
+          r.bottom <= box.bottom &&
+          items.slice(i + 1).every((s) => r.right <= s.left || s.right <= r.left || r.bottom <= s.top || s.bottom <= r.top)
+      );
+    });
+    expect(fits, "visible labels and markers must fit the map without touching at " + width).toBe(true);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await zoom.click();
+  expect(await layout()).toEqual(original);
+  await expect(designWeaver).toHaveAttribute("aria-pressed", "true");
+  await zoom.click();
+  await page.keyboard.press("Escape");
+  await expect(designWeaver).toBeFocused();
+  await expect(zoom).toBeHidden();
+  await expect(map.locator(".paper-constellation-node-active")).toHaveCount(0);
+  expect(await layout()).toEqual(original);
+
+  await designWeaver.click();
+  await map.locator(".paper-constellation-lines").click({ position: { x: 9, y: 9 } });
+  await expect(designWeaver).toHaveAttribute("aria-pressed", "false");
+  await designWeaver.click();
+  await zoom.click();
+  await map.locator("[data-constellation-edge].paper-constellation-edge-active").first().dispatchEvent("click");
+  await expect(zoom).toBeHidden();
+  expect(await layout()).toEqual(original);
+
+  await designWeaver.click();
+  await zoom.click();
+  await page.locator('input[name="publication-role-filter"][value="first-author"]').check();
+  await expect(paper("li2027authorship")).toBeHidden();
+  await expect(map.locator("[data-constellation-paper]:visible")).toHaveCount(2);
+  await paper("tao2026whw").press("Enter");
+  await expect(paper("tao2026whw")).toHaveAttribute("aria-pressed", "true");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(zoom).toBeHidden();
+  await expect(map).not.toHaveAttribute("data-constellation-zoomed", "");
+  const mobile = page.locator("[data-constellation-mobile]");
+  const selected = mobile.locator('[data-constellation-paper][data-publication-key="tao2026whw"]');
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await expect(mobile.locator('[data-constellation-paper][data-publication-key="li2027authorship"]')).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
 test("Paper Constellation projects the bibliography, filters accessibly, and keeps selection recoverable", async ({ page, context }, testInfo) => {
   const runtimeErrors = collectRuntimeErrors(page);
   const { constellationPanel } = await openConstellation(page, "light");
