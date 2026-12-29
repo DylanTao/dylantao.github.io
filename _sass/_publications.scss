@@ -3165,11 +3165,16 @@ a.publication-lens-chip-venue:focus-visible {
   --constellation-meta: color-mix(in srgb, var(--global-text-color-light) 86%, var(--global-text-color));
   --constellation-information-stroke: var(--global-text-color-light);
   --constellation-information-opacity: 0.9;
+  --constellation-link-opacity: 0.83;
 
   min-width: 0;
 
+  html[data-art-style="pencil"] & {
+    --constellation-link-opacity: 0.65;
+  }
   html:is([data-theme="dark"], [data-theme-mode="evening"]) & {
     --constellation-design: #b7b2e3;
+    --constellation-link-opacity: 0.53;
   }
   html:is([data-art-style="pencil"], [data-art-style="silkscreen"]) & {
     --constellation-design: var(--global-text-color);

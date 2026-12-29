@@ -695,7 +695,7 @@ The house was looked at as a whole on December 7 (forty-six views: from the sea,
 
 ## December 7: every look a whole world
 
-**December 29, PC.** [The line by Physion++](../artwork/concepts/looks/2026-12-29-thread-ink/README.md) stays visible on the morning map. The walkthrough across four hours and seven looks also caught disappearing dates on the CV, the label in the Crafts trail and faint afternoon captions. Keep the Silkscreen checks with the desktop and phone tests.
+**December 29, PC.** [The line by Physion++](../artwork/concepts/looks/2026-12-29-thread-ink/README.md) stays visible on the morning map. The walkthrough across four hours and seven looks also caught disappearing dates on the CV, the label in the Crafts trail and faint afternoon captions. [Before choosing a paper](../artwork/concepts/looks/2026-12-29-thread-ink/README.md#before-choosing-a-paper), the weakest daytime link in 3D rose from 2.06 to 3.37 against the sheet. All seven evening pictures matched. Keep the Silkscreen checks with the desktop and phone tests.
 
 **December 28, PC.** [Which year is selected?](../artwork/concepts/looks/2026-12-28-year-inks/README.md) follows the keyboard across Build rhythm. The grid uses the same spacing in every look. At 320 px the regular focus ring now clears the neighbouring year by 3 px and the chart keeps four date labels. [Pressing a year](../artwork/concepts/looks/2026-12-28-calendar-touch/README.md) follows its rounded edge. Switching from touch to arrows in WebKit keeps the keyboard target visible. The roadmap gives Duh room beside the latest entry.
 

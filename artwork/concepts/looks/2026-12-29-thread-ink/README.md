@@ -22,6 +22,23 @@ The browser followed La Jolla time through morning, noon, afternoon and evening.
 
 The clearest failure was easy to miss in a single palette. The CV dates and the box beneath them had the same ink in Silkscreen. In the Crafts trail, the label took its color from the page even when it was on a yellow button. The date now prints on the paper, and the trail label follows the button.
 
+## Before choosing a paper
+
+Turning the map with DesignWeaver selected made its connections easy to follow. Opening the same view with no selection gave me a different answer. I could barely follow the line from Physion to Physion++ in afternoon light.
+
+![In afternoon light the diagonal between the two Physion papers stays visible with the whole map at rest.](afternoon.png)
+
+The daylight opacity now follows the paper. Pencil needs less ink. Evening keeps the previous values. I compared the weakest link among twenty visible connections in each of seven looks. These ratios describe the stroke color composited on the sheet. A thin line still has softer pixels along its edges.
+
+| Light     | Before | After |
+| --------- | -----: | ----: |
+| Morning   |   2.13 |  3.55 |
+| Noon      |   2.14 |  3.59 |
+| Afternoon |   2.06 |  3.37 |
+| Evening   |   3.27 |  3.27 |
+
+All seven evening pictures matched byte for byte. The [browser test](../../../../test/visual/paper-constellation.spec.js) also changes the time and look with the 3D view still open. The PC keeps the captures in `.jekyll-cache/visual-qa/space-contrast/`.
+
 ## Record
 
 Local `main` on the PC. Original frames, browser scripts and measurements are in `C:/dev/site-takeover-worktrees/tools/out/2026-12-29-thread-ink/`.

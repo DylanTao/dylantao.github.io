@@ -882,6 +882,90 @@ test("paper labels share the map surface and thread colors stay distinct through
   await expect(map.locator(".paper-constellation-format-short-form .paper-constellation-paper-core").first()).toHaveCSS("border-radius", "28%");
 });
 
+function measureLinkContrast(surface, spatial) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const parseColor = (value) => {
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = "rgba(0, 0, 0, 0)";
+    context.fillStyle = value;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  };
+  const resolveToken = (token) => {
+    const probe = document.createElement("i");
+    probe.style.color = `var(${token})`;
+    surface.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  };
+  const linear = (channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = (color) => 0.2126 * linear(color[0]) + 0.7152 * linear(color[1]) + 0.0722 * linear(color[2]);
+  const contrast = (first, second) => {
+    const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+    return (lighter + 0.05) / (darker + 0.05);
+  };
+  const backgrounds = (
+    spatial ? [getComputedStyle(surface).backgroundColor] : [resolveToken("--global-card-bg-color"), resolveToken("--global-bg-color")]
+  ).map(parseColor);
+  const roles = spatial
+    ? [["edge", '.space-links path:not([d=""])']]
+    : [
+        ["rail", "[data-constellation-mobile-rail]"],
+        ["edge", "[data-constellation-mobile-edge]"],
+        ["membership", "[data-constellation-mobile-membership]"],
+      ];
+
+  return roles.flatMap(([role, selector]) =>
+    Array.from(surface.querySelectorAll(selector)).map((element, index) => {
+      const style = getComputedStyle(element);
+      const stroke = parseColor(style.stroke);
+      const effectiveAlpha = (stroke[3] / 255) * Number.parseFloat(style.opacity || "1") * Number.parseFloat(style.strokeOpacity || "1");
+      const ratios = backgrounds.map((background) => {
+        const composited = stroke
+          .slice(0, 3)
+          .map((channel, channelIndex) => channel * effectiveAlpha + background[channelIndex] * (1 - effectiveAlpha));
+        return contrast(composited, background);
+      });
+      return {
+        index,
+        minContrast: Math.min(...ratios),
+        opacity: effectiveAlpha,
+        role,
+        stroke: style.stroke,
+      };
+    })
+  );
+}
+
+test("unselected 3D links clear 3:1 as the light changes without a redraw", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "The spatial view is available on larger screens");
+  const errors = collectRuntimeErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openConstellation(page, "morning");
+  await page.getByRole("button", { name: "3D view", exact: true }).click();
+  const space = page.locator("[data-space]");
+  await expect(space.locator("[data-space-id]")).toHaveCount(19);
+  for (const mode of ["morning", "noon", "afternoon", "evening"]) {
+    await chooseCoastalMode(page, mode);
+    await expect(space).not.toHaveClass(/is-tracing/);
+    for (const look of ["realistic", "cosmic", "silkscreen", "field-guide", "pencil", "thermal", "paint"]) {
+      await page.evaluate((style) => (document.documentElement.dataset.artStyle = style), look);
+      const links = await space.evaluate(measureLinkContrast, true);
+      expect(links).toHaveLength(20);
+      const faintest = Math.min(...links.map((edge) => edge.minContrast));
+      expect(faintest, mode + " / " + look).toBeGreaterThanOrEqual(3);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 test("mobile constellation information strokes clear 3:1 in every coastal mode", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-390", "the mobile trail exposes rails, graph edges, and secondary memberships together");
 
@@ -901,63 +985,7 @@ test("mobile constellation information strokes clear 3:1 in every coastal mode",
       )
       .toBe(true);
 
-    const contrastEvidence = await page.locator("[data-constellation-mobile]").evaluate((surface) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1;
-      canvas.height = 1;
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      const parseColor = (value) => {
-        context.clearRect(0, 0, 1, 1);
-        context.fillStyle = "rgba(0, 0, 0, 0)";
-        context.fillStyle = value;
-        context.fillRect(0, 0, 1, 1);
-        return Array.from(context.getImageData(0, 0, 1, 1).data);
-      };
-      const resolveToken = (token) => {
-        const probe = document.createElement("i");
-        probe.style.color = `var(${token})`;
-        surface.append(probe);
-        const color = getComputedStyle(probe).color;
-        probe.remove();
-        return color;
-      };
-      const linear = (channel) => {
-        const normalized = channel / 255;
-        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-      };
-      const luminance = (color) => 0.2126 * linear(color[0]) + 0.7152 * linear(color[1]) + 0.0722 * linear(color[2]);
-      const contrast = (first, second) => {
-        const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
-        return (lighter + 0.05) / (darker + 0.05);
-      };
-      const backgrounds = [resolveToken("--global-card-bg-color"), resolveToken("--global-bg-color")].map(parseColor);
-      const roles = [
-        ["rail", "[data-constellation-mobile-rail]"],
-        ["edge", "[data-constellation-mobile-edge]"],
-        ["membership", "[data-constellation-mobile-membership]"],
-      ];
-
-      return roles.flatMap(([role, selector]) =>
-        Array.from(surface.querySelectorAll(selector)).map((element, index) => {
-          const style = getComputedStyle(element);
-          const stroke = parseColor(style.stroke);
-          const effectiveAlpha = (stroke[3] / 255) * Number.parseFloat(style.opacity || "1") * Number.parseFloat(style.strokeOpacity || "1");
-          const ratios = backgrounds.map((background) => {
-            const composited = stroke
-              .slice(0, 3)
-              .map((channel, channelIndex) => channel * effectiveAlpha + background[channelIndex] * (1 - effectiveAlpha));
-            return contrast(composited, background);
-          });
-          return {
-            index,
-            minContrast: Math.min(...ratios),
-            opacity: effectiveAlpha,
-            role,
-            stroke: style.stroke,
-          };
-        })
-      );
-    });
+    const contrastEvidence = await page.locator("[data-constellation-mobile]").evaluate(measureLinkContrast, false);
 
     expect(contrastEvidence.filter((item) => item.role === "rail")).toHaveLength(3);
     expect(contrastEvidence.filter((item) => item.role === "edge")).toHaveLength(20);

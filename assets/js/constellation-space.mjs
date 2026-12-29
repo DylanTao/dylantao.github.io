@@ -241,7 +241,7 @@ export function mountSpace(surface, map, connectedState, dock) {
     return el;
   };
   const grid = shape("g", {}),
-    links = shape("g", {});
+    links = shape("g", { class: "space-links" });
   const axes = ["Design", "Evaluate", "Situate"];
   const inks = axes.map((k) => "var(--constellation-" + k.toLowerCase() + ")");
   const families = [
@@ -440,7 +440,11 @@ export function mountSpace(surface, map, connectedState, dock) {
       const emphasis = preview ? 0 : e.family?.emphasis || 0;
       const direct = preview?.active.has(e.a) || preview?.active.has(e.b);
       e.path.setAttribute("stroke", active ? point.ink : nodes.get(e.a).ink);
-      e.path.setAttribute("opacity", active ? (direct ? 1 : 0.86) : preview ? 0.065 : 0.53 + emphasis * 0.37);
+      // Let the sheet follow the hour without reading computed styles during
+      // a turn. As an outline folds away its own links rise to 90% opacity.
+      const rest = "var(--constellation-link-opacity, 0.53)";
+      const idle = emphasis ? `calc(${rest} + (0.9 - ${rest}) * ${emphasis})` : rest;
+      e.path.style.opacity = active ? (direct ? 1 : 0.86) : preview ? 0.065 : idle;
       e.path.setAttribute("stroke-width", active ? 2 : 1.25 + emphasis * 0.8);
     }
     reset.hidden = wrap(angle) === 0 && tilt === homeTilt;

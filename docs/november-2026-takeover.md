@@ -16,7 +16,7 @@
 
 **December 29, at the gate.** [Four pairs of walks](../artwork/concepts/coastal-home/2026-12-29-one-fade/README.md) separated the cost of a second fade from driver and worker time. Keep the short wait within a single shader batch. Check the stone under the path from the landing before changing the slope mask again.
 
-**December 29, a cloudy morning.** [The two map views](../artwork/concepts/looks/2026-12-29-thread-ink/README.md) use a faint dotted contour around each thread. In a future palette change, compare Physion++ at dawn and the CV dates in Silkscreen at night. Follow the keyboard focus around a group and turn the map all the way back.
+**December 29, a cloudy morning.** [The two map views](../artwork/concepts/looks/2026-12-29-thread-ink/README.md) use a faint dotted contour around each thread. In a future palette change, compare Physion++ at dawn and the CV dates in Silkscreen at night. Follow the keyboard focus around a group and turn the map all the way back. Check 3D again with no selection. Selecting a paper made the faintest links easy to miss in the comparison.
 
 **December 29, the turning bookcase.** [The new shelf light](../artwork/concepts/coastal-home/2026-12-29-window-books/README.md) follows the patio pendants. The return seat is a fitting study. Keep the sill and the pivot separate and preserve the bend into the passage for a reader standing up.
 
