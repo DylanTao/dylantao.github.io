@@ -294,6 +294,8 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Looking up from the shallows](../looks/2026-12-28-dive-helm/README.md)                               | The light on the sand seen again in the underside of a wave.                                                     |
 | Dec 28       | [Waiting at the gate](../coastal-home/2026-12-28-step-timing/README.md)                               | Three changes to shader preparation and nine walks.                                                              |
 | Dec 28       | [Which day did the work happen?](../looks/2026-12-28-roadmap-date/README.md)                          | The date on the roadmap after midnight UTC.                                                                      |
+| Dec 28       | [How many messages does it take to walk?](../coastal-home/2026-12-28-field-start/README.md)           | Two maps compared byte for byte across 14 replays.                                                               |
+| Dec 28       | [Which screen am I looking at?](../looks/2026-12-28-typing/README.md)                                 | Five pairs of eyes, one monitor and two camera positions.                                                        |
 
 ## What to keep from a job, where it goes, how it is named
 

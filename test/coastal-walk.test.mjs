@@ -528,6 +528,77 @@ test("Walk here keeps a visitor's last look at the selected standing place", () 
   assert.deepEqual([newPlace.yaw, newPlace.pitch], [place.portrait.yaw, place.pitch]);
 });
 
+test("grouped Walk transfers reproduce both collision maps and stop progress at the first", async (t) => {
+  const oldWorker = globalThis.Worker,
+    oldSelf = globalThis.self;
+  const messages = [];
+  let replies = [],
+    worker,
+    builder;
+  t.after(() => {
+    builder?.dispose();
+    globalThis.Worker = oldWorker;
+    if (oldSelf === undefined) delete globalThis.self;
+    else globalThis.self = oldSelf;
+  });
+  globalThis.Worker = class {
+    constructor(url, options) {
+      assert.equal(options.type, "module");
+      worker = this;
+      this.url = url;
+    }
+    postMessage(data, transfer) {
+      messages.push(structuredClone(data, { transfer }));
+    }
+    terminate() {}
+  };
+  globalThis.self = {
+    postMessage(data, transfer) {
+      replies.push(structuredClone(data, { transfer }));
+    },
+  };
+  builder = createWalkFieldBuilder({ bounds: { min: [-1, -1, -1], max: [23, 3, 1] }, focus: [0, 0] });
+  await import(worker.url);
+  const root = new THREE.Group();
+  const cube = new THREE.BoxGeometry(1, 0.1, 1);
+  const plain = cube.toNonIndexed();
+  const material = new THREE.MeshStandardMaterial({ name: "oak" });
+  for (let i = 0; i < 186; i++) {
+    const block = new THREE.Mesh(i % 2 ? cube : plain, material);
+    block.position.set(i < 56 ? i * 0.2 : 19 + (i - 56) * 0.02, -0.05, 0);
+    root.add(block);
+  }
+  assert.equal(builder.addRoots([root], root), 186);
+  assert.deepEqual(
+    messages.map((m) => m.jobs?.length ?? m.type),
+    ["init", 56, "snapshot", 64, 64, 2, "snapshot"]
+  );
+  assert.ok(cube.index.array.byteLength && plain.attributes.position.array.byteLength);
+  const feed = (data) => globalThis.self.onmessage({ data });
+  messages.forEach(feed);
+  const grouped = replies;
+  assert.deepEqual(
+    grouped.map((r) => (r.type === "progress" ? r.meshes : r.type)),
+    [24, 48, "field", "field"]
+  );
+  replies = [];
+  for (const data of messages) {
+    if (data.jobs) data.jobs.forEach(feed);
+    else feed(data);
+  }
+  assert.deepEqual(replies, grouped, "legacy single-mesh transfers give identical cells, materials and stats");
+  const [near, full] = grouped.filter((m) => m.type === "field");
+  assert.equal(builder.ready, false);
+  worker.onmessage({ data: near });
+  assert.equal(builder.ready, true);
+  assert.equal(builder.field.supportMaterial(0, 0, 0), "oak");
+  assert.ok(Number.isNaN(builder.field.standAt(20, 0, 0)));
+  worker.onmessage({ data: full });
+  worker.onmessage({ data: near });
+  assert.ok(Math.abs(builder.field.standAt(20, 0, 0)) < 1e-6);
+  assert.equal(builder.field.supportMaterial(20, 0, 0), "oak");
+});
+
 test("a collision worker failure replays native geometry and restores walking in fallback slices", async () => {
   const previousWorker = globalThis.Worker;
   let worker;
@@ -536,7 +607,9 @@ test("a collision worker failure replays native geometry and restores walking in
       assert.equal(options.type, "module");
       worker = this;
     }
-    postMessage() {}
+    postMessage(data, transfer) {
+      structuredClone(data, { transfer });
+    }
     terminate() {}
   };
   let builder;

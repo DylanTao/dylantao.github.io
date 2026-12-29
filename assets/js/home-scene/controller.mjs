@@ -79,7 +79,7 @@ import { coastalDaylight, LA_JOLLA } from "./daylight.mjs";
 import { createLoadingSketch } from "./loading-sketch.mjs?v=pen-motion-20261228";
 import { createLightWell } from "./light-well.mjs";
 import { bindContactLighting, withoutContactLighting } from "./contact-occlusion.mjs";
-import { advanceCharacterMixer, createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=reader-20261228";
+import { advanceCharacterMixer, createCharacterPerformance, fitTyping } from "./character-performance.mjs?v=typing-20261228";
 import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
 import { createOnsenWater } from "./onsen-water.mjs?v=bath-return-20261227";

@@ -1,0 +1,15 @@
+run,transport,total_messages,send_ms,nearby_ms,all_ms
+1,single,868,6,80,848
+2,group,17,3,71,907
+3,single,868,3,60,1033
+4,group,17,2,67,933
+5,group,17,1,55,822
+6,single,868,3,55,941
+7,group,17,3,57,860
+8,single,868,3,63,1014
+9,single,868,3,62,972
+10,group,17,3,62,934
+11,group,17,3,51,851
+12,single,868,7,61,946
+13,single,868,8,60,854
+14,group,17,1,51,734

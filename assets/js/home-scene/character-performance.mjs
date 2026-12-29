@@ -14,7 +14,7 @@ export function advanceCharacterMixer(mixer, elapsed, delta, drawn, look) {
 // then collapses the ring of vertices shared by hand and forearm. Share
 // a quarter-turn with the forearm instead. The palm sits on its local Y
 // axis, so the inverse on the hand preserves finger poses between keys
-// too. Only the mixer's copy of these four tracks changes.
+// too. Adjust the mixer's copy, never the source animation.
 export function fitTyping(clip) {
   if (clip.name !== "typing") return clip;
   const tracks = clip.tracks.slice();
@@ -34,6 +34,22 @@ export function fitTyping(clip) {
     for (let i = 0; i < forearm.length; i += 4) q.fromArray(forearm, i).multiply(roll).toArray(forearm, i);
     roll.invert();
     for (let i = 0; i < hand.length; i += 4) q.fromArray(hand, i).premultiply(roll).toArray(hand, i);
+  }
+  // The exported sweep centres 0.48 radians to one side, sometimes
+  // missing the glass. Leave 0.11 toward the end of the current line.
+  // The code is 751 mm ahead of the neck and the upper lines are 130 mm
+  // higher. Account for the different eye heights above that pivot.
+  const h = tracks.findIndex((t) => t.name === "Head.quaternion");
+  const eye = tracks.find((t) => t.name === "EyeL.position");
+  if (h >= 0 && eye) {
+    const pitch = Math.asin(eye.values[1] / Math.hypot(0.751, 0.13)) - Math.atan2(0.13, 0.751);
+    if (pitch > 0 && pitch < 0.5) {
+      const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.37);
+      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), pitch - 0.12);
+      tracks[h] = tracks[h].clone();
+      const head = tracks[h].values;
+      for (let i = 0; i < head.length; i += 4) q.fromArray(head, i).premultiply(yaw).multiply(tilt).toArray(head, i);
+    }
   }
   return new THREE.AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
 }
@@ -200,7 +216,7 @@ const readingPaths = {
   ],
 };
 
-function followPage(pose, look, seconds, weight) {
+function followPage(pose, look, seconds, weight, typing) {
   const path = readingPaths[look] || readingPaths.realistic;
   const t = seconds % path.at(-1)[0];
   let i = 1;
@@ -212,8 +228,11 @@ function followPage(pose, look, seconds, weight) {
   const follow = smooth(u);
   for (let axis = 0; axis < 2; ++axis) {
     const diff = b[axis] - a[axis];
-    const turn = weight * (a[axis] + follow * diff) * 0.38;
-    const gaze = weight * (a[axis] + eyes * diff);
+    // At the desk the mixer already turns the neck. Scan a line, drop
+    // a row or two and backtrack in the same rhythm as the printed page.
+    const turn = typing ? 0 : weight * (a[axis] + follow * diff) * 0.38;
+    const extent = typing && axis === 1 ? 0.6 : 1;
+    const gaze = weight * (a[axis] + eyes * diff) * extent;
     pose.head[axis] += turn;
     pose.eye[axis] = clamp(pose.eye[axis] + gaze - turn, -gazeRange[axis], gazeRange[axis]);
   }
@@ -226,7 +245,8 @@ export function createCharacterMotion(seed = 0) {
     nextBlink = 2.8 + (seed % 7) * 0.17,
     blinkStart = -10,
     blinkCount = 0;
-  let readTime = 0,
+  let lastClip,
+    readTime = 0,
     pageWeight = 0;
   let episode = null,
     cooldown = 0,
@@ -247,7 +267,8 @@ export function createCharacterMotion(seed = 0) {
       return true;
     },
     advance(delta, { active = true, clip = "idle", look = "realistic" } = {}) {
-      if (!active || clip !== "reading") readTime = pageWeight = 0;
+      if (!active || clip !== lastClip) readTime = pageWeight = 0;
+      lastClip = clip;
       if (!active) {
         episode = null;
         eyeX = eyeY = headX = headY = headZ = 0;
@@ -327,12 +348,12 @@ export function createCharacterMotion(seed = 0) {
         phase: protectedPose ? "routine" : episode ? (ageAttention < 0.25 ? "glance" : ageAttention < release ? "acknowledge" : "return") : "routine",
         seconds: time,
       };
-      if (clip === "reading") {
+      if (clip === "reading" || clip === "typing") {
         // Keep the place on the page while he acknowledges a visitor.
         const lookingUp = ageAttention >= 0;
         if (!lookingUp) readTime += dt;
         pageWeight = clamp(pageWeight + (lookingUp ? -dt / 0.15 : dt / 0.55), 0, 1);
-        if (pageWeight) followPage(pose, look, readTime, smooth(pageWeight));
+        if (pageWeight) followPage(pose, look, readTime, smooth(pageWeight), clip === "typing");
       }
       return pose;
     },

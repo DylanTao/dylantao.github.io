@@ -5,18 +5,23 @@
 import { createWalkField } from "./colliders.mjs";
 
 let field = null,
-  meshes = 0;
+  meshes = 0,
+  preparing = false;
 
 self.onmessage = ({ data }) => {
   if (data.type === "init") {
     field = createWalkField(data.bounds);
     meshes = 0;
+    preparing = true;
   } else if (!field) return;
-  else if (data.type === "mesh") {
-    field.addGeometry(data);
-    // A few progress notes a build, for the walk's loading line.
-    if (++meshes % 24 === 0) self.postMessage({ type: "progress", meshes });
+  else if (data.type === "batch" || data.type === "mesh") {
+    // An older cached builder still sends individual meshes.
+    for (const job of data.jobs || [data]) {
+      field.addGeometry(job);
+      if (preparing && ++meshes % 24 === 0) self.postMessage({ type: "progress", meshes });
+    }
   } else if (data.type === "snapshot") {
+    preparing = false;
     const snapshot = field.snapshot();
     self.postMessage({ type: "field", version: data.version, ...snapshot }, [
       snapshot.lo.buffer,

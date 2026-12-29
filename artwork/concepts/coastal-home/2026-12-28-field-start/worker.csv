@@ -1,0 +1,5 @@
+case,press_ms,launch_ms,worker_origin_ms,module_ms,init_ms,nearby_ms,delivery_ms,worker_to_page_ms,all_meshes_ms,standing_ms,distance_m,links,repeat,meshes
+timed1,2342,9652,159,11,139,59,151,520,1819,10174,3.066,41,0,1005
+group1,1791,10855,320,6,90,57,48,521,1412,11378,2.866,37,0,1005
+group2,1494,10422,155,9,84,59,36,343,1135,10772,2.866,37,0,1005
+timed2,1815,11996,424,13,98,65,44,644,1597,12647,3.000,41,0,1005

@@ -718,7 +718,7 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress 
   if (typeof Worker === "function")
     try {
       let module = false;
-      const next = new Worker(new URL("./walk-field-worker.mjs", import.meta.url), {
+      const next = new Worker(new URL("./walk-field-worker.mjs?v=groups-20261228", import.meta.url), {
         get type() {
           module = true;
           return "module";
@@ -836,13 +836,23 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress 
       firstBase = 0;
       firstWanted = nearCount && nearCount < fresh.length ? nearCount : fresh.length;
     }
-    fresh.forEach(([, source], i) => {
-      if (worker) {
-        const job = packedJob(source);
-        worker.postMessage(job, job.index ? [job.positions.buffer, job.index.buffer] : [job.positions.buffer]);
-        if (i + 1 === nearCount && nearCount < fresh.length) worker.postMessage({ type: "snapshot", version: ++version });
-      } else queue.push(source);
-    });
+    if (worker) {
+      // One transfer per group instead of one per mesh. End the group
+      // exactly at the near boundary, even in the middle of a batch.
+      for (let i = 0; i < fresh.length; ) {
+        const end = Math.min(i + 64, i < nearCount ? nearCount : fresh.length);
+        const jobs = [],
+          transfer = [];
+        for (; i < end; i++) {
+          const job = packedJob(fresh[i][1]);
+          jobs.push(job);
+          transfer.push(job.positions.buffer);
+          if (job.index) transfer.push(job.index.buffer);
+        }
+        worker.postMessage({ type: "batch", jobs }, transfer);
+        if (end === nearCount && end < fresh.length) worker.postMessage({ type: "snapshot", version: ++version });
+      }
+    } else fresh.forEach(([, source]) => queue.push(source));
     if (!sent) {
       // Worker jobs are not in the main-thread queue. A later empty/effect root must not mark its
       // still-pending first snapshot ready, or Walk briefly starts against an empty collision map.

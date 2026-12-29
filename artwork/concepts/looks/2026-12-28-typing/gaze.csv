@@ -1,0 +1,11 @@
+model,fit,samples,misses,height_min_m,height_max_m,z_min_m,z_max_m
+ghibli,before,96,22,1.2245,1.2362,4.3836,4.5497
+ghibli,after,96,0,1.2366,1.2882,4.7568,4.9466
+lizard,before,96,22,1.3725,1.3900,4.3831,4.5494
+lizard,after,96,0,1.2422,1.2887,4.7414,4.9214
+simpsons,before,96,22,1.3321,1.3521,4.3833,4.5495
+simpsons,after,96,0,1.2374,1.2881,4.7480,4.9321
+south-park,before,96,22,1.2298,1.2483,4.3836,4.5497
+south-park,after,96,0,1.2410,1.2875,4.7447,4.9274
+rick-and-morty,before,96,22,1.3366,1.3478,4.3833,4.5495
+rick-and-morty,after,96,0,1.2415,1.2882,4.7481,4.9319
