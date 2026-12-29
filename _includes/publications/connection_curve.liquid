@@ -3,6 +3,11 @@
 {%- assign y1 = include.end.y | default: include.end.anchor_y -%}
 {%- assign dx = include.end.x | minus: include.start.x | times: 0.23 -%}
 {%- assign dy = y1 | minus: y0 | times: 0.46 -%}
+{%- comment -%}A flatter tangent separates the long diagonal from the shorter paths to its left.{%- endcomment -%}
+{%- if include.edge.id == 'edge-09' -%}
+  {%- assign dx = include.end.x | minus: include.start.x | times: 0.48 -%}
+  {%- assign dy = y1 | minus: y0 | times: 0.12 -%}
+{%- endif -%}
 M {{ include.start.x }}
 {{ y0 }} C {{ include.start.x | plus: dx }}
 {{ y0 | plus: dy }}

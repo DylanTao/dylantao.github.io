@@ -54,19 +54,21 @@
     </div>
 
     <div class="paper-constellation-legend" data-duh-protect aria-label="Constellation legend">
-      {% for thread_pair in constellation.threads %}
-        {% assign thread_id = thread_pair[0] %}
-        {% assign thread = thread_pair[1] %}
-        <span class="paper-constellation-legend-thread paper-constellation-tone-{{ thread_id }}">
-          <i aria-hidden="true"></i>
-          {{ thread.label }}
-        </span>
-      {% endfor %}
+      <div class="paper-constellation-topics">
+        {% for thread_pair in constellation.threads %}
+          {% assign thread_id = thread_pair[0] %}
+          {% assign thread = thread_pair[1] %}
+          <span class="paper-constellation-legend-thread paper-constellation-tone-{{ thread_id }}">
+            <i aria-hidden="true"></i>
+            {{ thread.label }}
+          </span>
+        {% endfor %}
+      </div>
       <span class="paper-constellation-legend-halo">
         <i aria-hidden="true"></i>
         Larger rings mean more citations
       </span>
-      <span class="paper-constellation-legend-brief"><i aria-hidden="true"></i>Short paper or abstract</span>
+      <span class="paper-constellation-legend-brief"><i aria-hidden="true"></i>Short paper</span>
       <span class="paper-constellation-legend-event"><i aria-hidden="true"></i>Workshop</span>
       <span class="paper-constellation-legend-draft"><i aria-hidden="true"></i>Rejected draft</span>
       <span class="paper-constellation-legend-future"><i aria-hidden="true">?</i> Ongoing</span>
@@ -74,10 +76,23 @@
     </div>
 
     <p id="paper-constellation-future-note" class="paper-constellation-future-note">
-      A solid line marks an extension. Dashes connect shared questions. Dots lead to ongoing work and plans.
+      Solid lines trace revisions and extensions. Dashes connect shared questions. Dots lead to work in progress or plans.
     </p>
 
     <div class="paper-constellation-workspace">
+      <div class="constellation-mode" hidden data-space-mode="{{ '/assets/js/constellation-space.mjs' | relative_url | bust_file_cache }}">
+        <button type="button" aria-pressed="true">2D timeline</button>
+        <button type="button" aria-pressed="false">3D view</button>
+      </div>
+      <div class="constellation-space" data-space hidden aria-label="Research emphasis in three dimensions" role="group">
+        <svg aria-hidden="true"></svg>
+        <div data-space-names></div>
+        <div data-space-card aria-live="polite" hidden></div>
+        <div class="constellation-turn">
+          <label>Rotate <input type="range" min="-180" max="180" value="0" step="1"></label>
+          <button type="button" data-space-reset>Reset</button>
+        </div>
+      </div>
       <div
         class="paper-constellation-map"
         data-constellation-desktop
@@ -85,6 +100,13 @@
         aria-label="Papers, drafts and a workshop grouped by year and research thread. Work in progress is anonymous."
         aria-describedby="paper-constellation-future-note"
       >
+        <button
+          type="button"
+          class="paper-constellation-family"
+          data-trace-group="future-minor-03 future-minor-04 future-minor-05 future-minor-06"
+          aria-label="Trace the four related projects. Two are ongoing and two are planned."
+          aria-pressed="false"
+        ></button>
         <svg class="paper-constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <line class="paper-constellation-future-boundary" x1="7" y1="28" x2="94" y2="28"></line>
           {% for thread_pair in constellation.threads %}
@@ -99,21 +121,33 @@
             ></line>
           {% endfor %}
           {% for edge in constellation.edges %}
-            {% if edge.relation == 'future' %}
-              {% comment %}At overview scale the upper canopy starts at the three thread labels. Zoom traces the individual paper instead.{% endcomment %}
-              {% assign thread_id = edge.source.id %}
-              {% if edge.source.kind == 'paper' %}
-                {% assign thread_id = constellation.papers[edge.source.id].mobile_thread %}
-              {% endif %}
-              {% assign start = constellation.threads[thread_id].position %}
-              {% assign finish = constellation.future[edge.target.id].position %}
-            {% else %}
-              {% assign start = constellation.papers[edge.source.id].position %}
-              {% assign finish = constellation.papers[edge.target.id].position %}
-            {% endif %}
+            {% assign first_draft = workshop.drafts[0].position %}
+            {% assign second_draft = workshop.drafts[1].position %}
+            {% assign start = constellation.papers[edge.source.id].position %}
+            {% assign finish = constellation.papers[edge.target.id].position %}
+            {% case edge.source.kind %}
+              {% when 'draft' %}
+                {% if edge.source.id == 'draft-1' %}
+                  {% assign start = first_draft %}
+                {% else %}
+                  {% assign start = second_draft %}
+                {% endif %}
+              {% when 'future' %}
+                {% assign start = constellation.future[edge.source.id].position %}
+            {% endcase %}
+            {% case edge.target.kind %}
+              {% when 'future' %}
+                {% assign finish = constellation.future[edge.target.id].position %}
+              {% when 'draft' %}
+                {% if edge.target.id == 'draft-1' %}
+                  {% assign finish = first_draft %}
+                {% else %}
+                  {% assign finish = second_draft %}
+                {% endif %}
+            {% endcase %}
             <path
               class="paper-constellation-edge paper-constellation-edge-{{ edge.relation }}"
-              d="{% include publications/connection_curve.liquid start=start end=finish %}"
+              d="{% include publications/connection_curve.liquid start=start end=finish edge=edge %}"
               style="--i: {{ forloop.index0 }};"
               data-constellation-edge
               data-edge-source="{{ edge.source.id }}"
@@ -170,16 +204,18 @@
 
         {{ map_workshop }}
         {% for draft in workshop.drafts %}
-          <span
+          <button
+            type="button"
             class="paper-constellation-draft"
-            role="img"
+            data-trace-group="draft-{{ forloop.index }}"
+            aria-pressed="false"
             aria-label="{{ draft.venue }} 2026 rejected draft"
             data-constellation-node-id="draft-{{ forloop.index }}"
             style="--node-x: {{ draft.position.x }}%; --node-y: {{ draft.position.y }}%;"
           >
             <i aria-hidden="true"></i>
-            <span>{{ draft.venue }} ’26</span>
-          </span>
+            <span>{{ draft.venue }} ’26 · Rejected</span>
+          </button>
         {% endfor %}
         <ol class="paper-constellation-node-layer">
           {% for paper_pair in constellation.papers %}
@@ -210,6 +246,9 @@
                 class="paper-constellation-paper paper-constellation-tone-{{ paper_record.mobile_thread }} paper-constellation-citation-{{ citation_band }} paper-constellation-format-{{ lens_record.work_group }}"
                 type="button"
                 data-constellation-paper
+                {% if paper.preview %}
+                  data-space-preview="{{ paper.preview | replace: '.gif', '-poster.png' | prepend: '/assets/img/publication_preview/' | relative_url }}"
+                {% endif %}
                 data-publication-key="{{ paper_key }}"
                 data-publication-role="{{ lens_record.role }}"
                 data-publication-group="{{ lens_record.work_group }}"
@@ -318,7 +357,7 @@
                 </span>
               {% endfor %}
             </div>
-            <ol aria-label="Seven anonymous future-work nodes">
+            <ol aria-label="Eight anonymous future-work nodes">
               {% for future_pair in constellation.future %}
                 {% assign future_id = future_pair[0] %}
                 {% assign future_record = future_pair[1] %}
@@ -363,6 +402,13 @@
 
           {{ map_workshop }}
           <div class="paper-constellation-mobile-detail-slot" data-constellation-detail-slot="workshop"></div>
+          <div class="paper-constellation-draft-sequence" aria-label="Two rejected drafts, in order">
+            {% for draft in workshop.drafts %}
+              <span data-constellation-node-id="draft-{{ forloop.index }}" data-constellation-mobile-node-id="draft-{{ forloop.index }}">
+                <i data-constellation-mobile-anchor aria-hidden="true"></i>{{ draft.venue }} ’26 · Rejected
+              </span>
+            {% endfor %}
+          </div>
           <ol class="paper-constellation-mobile-papers" aria-label="Published papers, newest first">
             {% for paper_pair in constellation.papers %}
               {% assign paper_key = paper_pair[0] %}
@@ -448,7 +494,8 @@
               </a>
             {% endfor %}
             <p class="paper-constellation-detail-qualifier">
-              Two drafts rejected at CHI and UIST in 2026 shaped the questions I brought to the workshop. I’m still working on both ideas.
+              After CHI ’26 rejected the first draft, I revised it for UIST ’26. That version was rejected too. Both shaped my questions for this
+              workshop.
             </p>
           </article>
           {% for paper_pair in constellation.papers %}

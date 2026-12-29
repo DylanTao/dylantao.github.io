@@ -3,7 +3,7 @@ schema_version: 1
 metadata:
   title: Paper Constellation
   summary: Choose a paper or the workshop to see how the questions connect.
-  future_note: Question marks with solid outlines show ongoing work. Dashed outlines show plans.
+  future_note: Solid rings show ongoing work. Dashed rings show plans. Four related projects share an outline.
   inspiration:
     label: Royal Constellations
     creator: Nadieh Bremer / Visual Cinnamon
@@ -58,8 +58,8 @@ papers:
       - thread: design
         relation: bridge
     position:
-      x: 69
-      y: 39
+      x: 39
+      y: 36
     mobile_thread: evaluate
   li2027authorship:
     display_label: The Authorship Line
@@ -69,8 +69,8 @@ papers:
       - thread: situate
         relation: bridge
     position:
-      x: 14
-      y: 37
+      x: 13
+      y: 35
     mobile_thread: design
   tao2026whw:
     display_label: What Happened and Why?
@@ -81,8 +81,8 @@ papers:
       - thread: design
         relation: bridge
     position:
-      x: 58
-      y: 51
+      x: 39
+      y: 50
     mobile_thread: evaluate
   wang2025hotspot:
     display_label: HotSpot
@@ -104,8 +104,8 @@ papers:
       - thread: evaluate
         relation: bridge
     position:
-      x: 29
-      y: 64
+      x: 26
+      y: 65
     mobile_thread: design
   tung2023physion++:
     display_label: Physion++
@@ -135,7 +135,7 @@ workshop:
   title: Breaking the Mold
   venue: CHI 2027 workshop
   url: https://chiaicreativity.github.io/workshop/
-  position: { x: 41, y: 34 }
+  position: { x: 68, y: 35 }
   papers:
     tao2024designweaver: Can naming design dimensions help people explore different ideas?
     li2027authorship: Which creative decisions do people want to keep?
@@ -143,9 +143,9 @@ workshop:
     han2027proactive: When does feedback open up a new direction?
   drafts:
     - venue: CHI
-      position: { x: 28, y: 50 }
+      position: { x: 26, y: 57 }
     - venue: UIST
-      position: { x: 42, y: 49 }
+      position: { x: 26, y: 50 }
 
 future:
   future-major-01:
@@ -153,57 +153,49 @@ future:
     size: major
     status: ongoing
     thread: design
-    position:
-      x: 22
-      y: 19
+    position: { x: 38, y: 14 }
   future-major-02:
     label: "?"
     size: major
     status: ongoing
     thread: design
-    position:
-      x: 37
-      y: 10
-  future-major-03:
-    label: "?"
-    size: major
-    status: planned
-    thread: design
-    position:
-      x: 56
-      y: 10
+    position: { x: 22, y: 8 }
   future-minor-01:
     label: "?"
     size: minor
     status: ongoing
     thread: design
-    position:
-      x: 12
-      y: 10
+    position: { x: 11, y: 17 }
   future-minor-02:
     label: "?"
     size: minor
     status: ongoing
-    thread: design
-    position:
-      x: 45
-      y: 19
+    thread: evaluate
+    position: { x: 55, y: 20 }
   future-minor-03:
     label: "?"
     size: minor
     status: ongoing
     thread: situate
-    position:
-      x: 70
-      y: 18
+    position: { x: 72, y: 18 }
   future-minor-04:
+    label: "?"
+    size: minor
+    status: ongoing
+    thread: situate
+    position: { x: 88, y: 18 }
+  future-minor-05:
     label: "?"
     size: minor
     status: planned
     thread: situate
-    position:
-      x: 85
-      y: 10
+    position: { x: 72, y: 7 }
+  future-minor-06:
+    label: "?"
+    size: minor
+    status: planned
+    thread: situate
+    position: { x: 88, y: 7 }
 
 edges:
   - id: edge-10
@@ -235,58 +227,58 @@ edges:
     relation: bridge
     topic: How designers explain a choice
   - id: edge-03
-    source:
-      kind: paper
-      id: tao2024designweaver
-    target:
-      kind: future
-      id: future-major-01
-    relation: future
+    source: { kind: paper, id: tao2024designweaver }
+    target: { kind: draft, id: draft-1 }
+    relation: revision
   - id: edge-04
-    source:
-      kind: paper
-      id: tao2024designweaver
-    target:
-      kind: future
-      id: future-major-02
-    relation: future
+    source: { kind: draft, id: draft-1 }
+    target: { kind: draft, id: draft-2 }
+    relation: revision
   - id: edge-05
-    source:
-      kind: paper
-      id: tao2026whw
-    target:
-      kind: future
-      id: future-major-03
+    source: { kind: draft, id: draft-1 }
+    target: { kind: future, id: future-minor-01 }
     relation: future
   - id: edge-06
-    source:
-      kind: paper
-      id: tao2024designweaver
-    target:
-      kind: future
-      id: future-minor-01
+    source: { kind: draft, id: draft-2 }
+    target: { kind: future, id: future-major-01 }
     relation: future
   - id: edge-07
-    source:
-      kind: paper
-      id: tao2024designweaver
-    target:
-      kind: future
-      id: future-minor-02
+    source: { kind: draft, id: draft-2 }
+    target: { kind: future, id: future-major-02 }
     relation: future
   - id: edge-08
-    source:
-      kind: thread
-      id: situate
-    target:
-      kind: future
-      id: future-minor-03
+    source: { kind: paper, id: tao2026whw }
+    target: { kind: future, id: future-minor-02 }
     relation: future
   - id: edge-09
-    source:
-      kind: thread
-      id: situate
-    target:
-      kind: future
-      id: future-minor-04
+    source: { kind: paper, id: tao2024designweaver }
+    target: { kind: future, id: future-minor-03 }
+    relation: future
+  - id: edge-12
+    source: { kind: future, id: future-major-01 }
+    target: { kind: future, id: future-minor-03 }
+    relation: future
+  - id: edge-13
+    source: { kind: future, id: future-major-02 }
+    target: { kind: future, id: future-minor-03 }
+    relation: future
+  - id: edge-14
+    source: { kind: future, id: future-minor-03 }
+    target: { kind: future, id: future-minor-04 }
+    relation: future
+  - id: edge-15
+    source: { kind: future, id: future-minor-04 }
+    target: { kind: future, id: future-minor-05 }
+    relation: future
+  - id: edge-16
+    source: { kind: future, id: future-minor-04 }
+    target: { kind: future, id: future-minor-06 }
+    relation: future
+  - id: edge-17
+    source: { kind: future, id: future-major-01 }
+    target: { kind: future, id: future-minor-02 }
+    relation: future
+  - id: edge-18
+    source: { kind: future, id: future-minor-02 }
+    target: { kind: future, id: future-minor-03 }
     relation: future

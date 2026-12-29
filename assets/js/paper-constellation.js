@@ -125,7 +125,7 @@
       target: mobileEndpoint(edge.dataset.edgeTargetKind, edge.dataset.edgeTarget, rootRect),
     }));
     const branches = links
-      .filter(({ edge, target }) => target && edge.dataset.edgeSourceKind === "paper" && edge.dataset.edgeTargetKind === "future")
+      .filter(({ edge, target }) => target && ["paper", "draft"].includes(edge.dataset.edgeSourceKind) && edge.dataset.edgeTargetKind === "future")
       .sort((a, b) => a.target.x - b.target.x);
     for (const link of links) {
       const { edge, source, target } = link;
@@ -188,6 +188,65 @@
     document.dispatchEvent(new CustomEvent("publication:clear", { detail: { source: "paper-constellation" } }));
   };
 
+  // Use the measured viewBox, including after the sidebar or the type changes.
+  // The overview stays fixed. Only extra paths revealed by focus need detours.
+  function routeFocusPaths() {
+    if (!desktop || mobileQuery.matches || desktop.hasAttribute("data-constellation-zoomed")) return;
+    const box = desktop.querySelector("svg").getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    // Titles already mask the paths beneath them. Treat only markers as
+    // obstacles so a caption can't force a curve through another paper.
+    const obstacles = [];
+    for (const node of mapNodes) {
+      for (const mark of node.querySelectorAll(
+        ".paper-constellation-paper-core, .paper-constellation-future-mark, .paper-constellation-diamond, .paper-constellation-draft > i"
+      )) {
+        const r = mark.getBoundingClientRect();
+        if (!r.width) continue;
+        obstacles.push({
+          id: node.dataset.constellationNodeId,
+          left: r.left - box.left - 10,
+          right: r.right - box.left + 10,
+          top: r.top - box.top - 10,
+          bottom: r.bottom - box.top + 10,
+        });
+      }
+    }
+    for (const [path, original] of mapPaths) {
+      const { edgeSource, edgeTarget } = path.dataset;
+      if (edgeTarget !== "workshop") continue;
+      const coords = original.match(/[\d.]+/g).map(Number);
+      const [x, y] = coords,
+        [endX, endY] = coords.slice(-2);
+      const dx = endX - x,
+        dy = endY - y;
+      const nearby = obstacles.filter((o) => o.id !== edgeSource && o.id !== edgeTarget);
+      // Search both sides, starting with a straight line. Prefer a single bend
+      // with the least displacement. A shared endpoint is never an obstacle.
+      for (let step = 0; step <= 32; step++) {
+        const bend = Math.ceil(step / 2) * (step % 2 ? 0.045 : -0.045);
+        const cx = x + dx / 2 - dy * bend,
+          cy = y + dy / 2 + dx * bend;
+        if (cx < 1 || cy < 1 || cx > 99 || cy > 99) continue;
+        let clear = true;
+        for (let i = 1; i < 100; i++) {
+          const t = i / 100,
+            u = 1 - t;
+          const px = ((x + dx * t - 2 * u * t * dy * bend) * box.width) / 100;
+          const py = ((y + dy * t + 2 * u * t * dx * bend) * box.height) / 100;
+          if (nearby.some((o) => px > o.left && px < o.right && py > o.top && py < o.bottom)) {
+            clear = false;
+            break;
+          }
+        }
+        if (clear) {
+          path.setAttribute("d", `M ${x} ${y} Q ${cx} ${cy} ${endX} ${endY}`);
+          break;
+        }
+      }
+    }
+  }
+
   const connectedState = (paperKeys) => {
     const active = new Set(paperKeys);
     const related = new Set();
@@ -238,7 +297,7 @@
       for (const node of mapNodes) {
         const id = node.dataset.constellationNodeId;
         if (!related.has(id)) continue;
-        if (node.hasAttribute("data-constellation-future") || id === "workshop") markers.push(id);
+        if (node.hasAttribute("data-constellation-future") || id.startsWith("draft-") || id === "workshop") markers.push(id);
         else if (visiblePaperKeys.has(id)) papers.push(id);
       }
     }
@@ -269,10 +328,11 @@
         to = positions.get(peer);
       edge.setAttribute("d", to ? mobileCurve(from, to) : "");
     }
+    if (!zoomed) routeFocusPaths();
   };
 
   const updateGraphFocus = (paperKeys = readingKeys()) => {
-    const keys = paperKeys.filter(isAvailable);
+    const keys = paperKeys.filter((key) => isAvailable(key) || key.startsWith("draft-") || key.startsWith("future-"));
     const hasFocus = keys.length > 0;
     const { active, related, activeEdges } = connectedState(keys);
 
@@ -371,6 +431,7 @@
       clearPinned({ restoreFocus: true });
       return;
     }
+    clearTrace();
     pinnedKey = key;
     lastPinnedControl = control;
     updateGraphFocus([key]);
@@ -391,9 +452,9 @@
   // Previewing another paper leaves the inspector, zoom and pressed state alone.
   const clearPreview = () => {
     if (pinnedKey) return previewPaper(pinnedKey);
-    const keys = readingKeys();
+    const keys = traceKeys();
     updateGraphFocus(keys);
-    if (keys.length) broadcastFocus(keys, "Reading path");
+    if (!trace && keys.length) broadcastFocus(keys, "Reading path");
     else broadcastClear();
   };
 
@@ -463,6 +524,24 @@
     }
   };
 
+  let trace = null;
+  const traceKeys = () => trace?.dataset.traceGroup.split(" ") ?? readingKeys();
+  const clearTrace = () => {
+    trace?.setAttribute("aria-pressed", "false");
+    trace = null;
+  };
+  for (const button of constellation.querySelectorAll("[data-trace-group]")) {
+    button.addEventListener("click", () => {
+      if (pinnedKey) clearPinned();
+      const wasSelected = button === trace;
+      clearTrace();
+      if (!wasSelected) {
+        trace = button;
+        trace.setAttribute("aria-pressed", "true");
+      }
+      updateGraphFocus(traceKeys());
+    });
+  }
   nodeButtons.forEach((button) => {
     const key = nodeKey(button);
     button.addEventListener("mouseenter", () => previewPaper(key));
@@ -499,10 +578,12 @@
   readingStarts.forEach((route) => {
     route.addEventListener("toggle", () => {
       if (currentView !== "constellation") return;
+      if (space && !space.hidden && route.open) setSpatial(false);
       if (pinnedKey) clearPinned();
+      clearTrace();
       updateGraphFocus();
       const keys = readingKeys();
-      if (keys.length) broadcastFocus(keys, "Reading path");
+      if (!trace && keys.length) broadcastFocus(keys, "Reading path");
       else broadcastClear();
       scheduleMobileGeometry();
     });
@@ -513,15 +594,17 @@
   // A click on the background, including the SVG curves, returns to the whole map.
   // Never intercept links, controls or a touch inside the mobile reading panel.
   constellation.addEventListener("click", (event) => {
-    if (!pinnedKey || !event.target.closest("[data-constellation-desktop], [data-constellation-mobile]")) return;
+    if ((!pinnedKey && !trace) || !event.target.closest("[data-constellation-desktop], [data-constellation-mobile]")) return;
     if (event.target.closest("button, a, [data-constellation-future], [data-constellation-detail]")) return;
+    clearTrace();
     clearPinned();
   });
 
   clearButton?.addEventListener("click", () => clearPinned({ restoreFocus: true }));
 
   document.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.key !== "Escape" || currentView !== "constellation" || !pinnedKey) return;
+    if (event.defaultPrevented || event.key !== "Escape" || currentView !== "constellation" || (!pinnedKey && !trace)) return;
+    clearTrace();
     event.preventDefault();
     clearPinned({ restoreFocus: true });
   });
@@ -569,11 +652,56 @@
         mobileGeometryObserver.observe(node);
       });
   }
+  if (desktop && "ResizeObserver" in window) new ResizeObserver(routeFocusPaths).observe(desktop);
+  document.fonts?.ready.then(routeFocusPaths);
   document.fonts?.ready.then(scheduleMobileGeometry);
 
   // Keep the same inspector and controls when crossing the mobile breakpoint.
   // The mobile slot is inline, while the desktop dock shares the Scholar rail.
   if (sidebar && detailDock) sidebar.prepend(detailDock);
+  const mode = constellation.querySelector("[data-space-mode]");
+  const space = constellation.querySelector("[data-space]");
+  const explanation = constellation.querySelector(".paper-constellation-future-note");
+  const overview = explanation.textContent;
+  let drawSpace,
+    request = 0;
+  async function setSpatial(enabled) {
+    const ticket = ++request;
+    if (enabled && !drawSpace) {
+      const { mountSpace } = await import(mode.dataset.spaceMode);
+      if (ticket !== request) return;
+      drawSpace = mountSpace(space, desktop);
+    }
+    if (mobileQuery.matches) enabled = false;
+    if (pinnedKey) clearPinned();
+    clearTrace();
+    updateGraphFocus();
+    desktop.hidden = enabled;
+    space.hidden = !enabled;
+    explanation.textContent = enabled
+      ? "The closer a paper sits to a corner, the more I think it leans that way. Newer work sits higher. Drag to turn the map or choose a point to see its connections."
+      : overview;
+    [...mode.children].forEach((b, i) => b.setAttribute("aria-pressed", String(enabled === Boolean(i))));
+    if (enabled) drawSpace();
+  }
+  if (mode && space && desktop && "ResizeObserver" in window) {
+    mode.hidden = false;
+    [...mode.children].forEach(
+      (b, i) =>
+        (b.onclick = () =>
+          setSpatial(Boolean(i)).catch(() => {
+            mode.hidden = true;
+            desktop.hidden = false;
+            space.hidden = true;
+          }))
+    );
+    mobileQuery.addEventListener("change", () => {
+      if (mobileQuery.matches && !space.hidden) setSpatial(false);
+    });
+    document.addEventListener("publication:filter", () => {
+      if (!space.hidden) drawSpace?.();
+    });
+  }
   switcher.hidden = false;
   syncView();
   applyFilter(currentFilterKeys());
