@@ -1,5 +1,5 @@
 import { CUP, FORM, surfaceDistance, wallRadius } from "./mug-physics.mjs?v=slosh-20261227";
-import { exitYaw } from "./ice.mjs?v=lip-20261227";
+import { exitYaw } from "./ice.mjs?v=pin-20261228";
 
 // The drink travels with the mug. The same colour controls the liquid, the
 // stream and the stain. Ice and pearls use a single small instance batch.

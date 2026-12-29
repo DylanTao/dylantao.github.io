@@ -111,6 +111,22 @@ export function deskRoll(input, patch, effects) {
   }
   // Test the same vertical clearance we draw during the landing bounce.
   const hop = () => Math.max(0, age * (landing * 0.29 - 900 * age));
+  // A spinning cube can keep pushing after the feet stop. Resolve this
+  // without picking up more liquid. If the mug or lip blocks the recoil,
+  // pass that small residual back to the loose piece.
+  function brace(reaction) {
+    const lift = hop();
+    for (let pass = 0; pass < 4; pass++) {
+      const shift = pass === 0 && reaction ? reaction : effects.brace?.(x, z, radius, lift);
+      if (!shift) return;
+      x += shift.x ?? 0;
+      z += shift.z ?? 0;
+      const desiredX = x,
+        desiredZ = z;
+      clearCup(lift);
+      if (Math.abs(x - desiredX) + Math.abs(z - desiredZ) < 1e-6) return;
+    }
+  }
   function touch(impact) {
     const result = effects.contact(x, z, radius, vx, vz, impact, hop());
     wet = Math.min(1, wet + result.picked / 85);
@@ -120,9 +136,7 @@ export function deskRoll(input, patch, effects) {
       const r = result.reaction;
       vx += r.vx ?? 0;
       vz += r.vz ?? 0;
-      x += r.x ?? 0;
-      z += r.z ?? 0;
-      clearCup(hop());
+      brace(r);
     }
     const damping = result.wet ? 0.941 : 0.955;
     vx *= damping;
@@ -137,10 +151,11 @@ export function deskRoll(input, patch, effects) {
     // Transfer the incoming shove before Duh braces at the lip. The
     // little feet can catch the edge, a cube or a pearl keeps going.
     if (Math.hypot(vx, vz) > 8) touch(0);
+    else brace();
     if ((x <= limit.left && vx < 0) || (x >= limit.right && vx > 0)) vx *= -0.33;
     if ((z <= 0 && vz < 0) || (z >= limit.front && vz > 0)) vz *= -0.33;
     angle += (x - lastX + (z - lastZ) * 0.32) / radius;
-    if (Math.hypot(vx, vz) < 16 || age >= 0.88) {
+    if ((Math.hypot(vx, vz) < 16 && !hop()) || age >= 0.88) {
       end = age;
       restAngle = angle;
       returnTime = end + (wet ? 1.07 : 0.63);
@@ -184,8 +199,12 @@ export function deskRoll(input, patch, effects) {
         pending = 0;
         age += step;
         if (!end) roll();
+        else if (age < returnTime) brace();
       }
-      if (dt > 0) effects.advance?.(dt);
+      // The mug can keep the fraction until the next shared contact.
+      // Otherwise a rotating corner is drawn one partial tick ahead of
+      // the shell, even though the two just separated.
+      if (dt > 0) effects.advance?.(dt, !end || age < returnTime);
       pending += dt;
       if (!end) {
         pose("roll", 0, Math.max(0, 1 - age * 9), hop());
