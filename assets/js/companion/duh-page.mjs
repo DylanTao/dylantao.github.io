@@ -6,7 +6,7 @@ import { companion } from "./bridge.mjs";
 import { createDuhRig, createDuhPendulum, createDuhGait, walkProfile, DUH_LIMB } from "./duh-limbs.mjs";
 import { collectDuhBoxes, findDuhEdges, nearestHold, inkUnder, hangZone, sitZone, DUH_HOLD } from "./duh-edges.mjs";
 import { duhLook } from "./duh-looks.mjs";
-import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING, glassVisit } from "./duh-life.mjs?v=glass-20261225";
+import { createDuhLife, duhPieceFor, DUH_PIECES, DUH_LIFE_TIMING, glassVisit } from "./duh-life.mjs?v=day-20261229";
 import {
   createDuhPlayer,
   blendDuhPoses,
@@ -2012,6 +2012,18 @@ function start() {
     }
     tidyAt = s.time + 3;
   }
+  // Only read the house clock when the next activity is due, never on a frame
+  // tick. The sun control also previews uncommitted hours while it is dragged.
+  let previewMinute = window.siteTime?.preview;
+  window.addEventListener("siteTimeChange", ({ detail }) => {
+    if (detail?.committed) previewMinute = detail.preview;
+  });
+  let pacific;
+  function activityMinute() {
+    if (Number.isFinite(previewMinute)) return previewMinute;
+    pacific ??= new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hourCycle: "h23", hour: "2-digit" });
+    return Number(pacific.format(new Date())) * 60;
+  }
   // The life machine's clock is Duh's own (s.time), which also runs on the slow idle tick, so a
   // quiet minute counts while the frame loop sleeps.
   function live(dt) {
@@ -2031,6 +2043,9 @@ function start() {
         resting: near && !cursor.overBody && s.time - cursor.at > 0.3,
         phone: narrow(),
         // Worked out only when an activity is due.
+        get minute() {
+          return activityMinute();
+        },
         get available() {
           return available();
         },

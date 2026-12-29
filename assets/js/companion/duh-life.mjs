@@ -130,6 +130,18 @@ export const DUH_TEMPERAMENTS = Object.freeze({
     halfTime: true,
   }),
 });
+// These are first choices at night, before lunch, in the afternoon and after
+// supper in La Jolla. The room on the page and the unseen pieces still win.
+const firstPiece = {
+  realistic: ["body-wave", "cooking", "workout", "street-dance"],
+  cosmic: ["heel-toe", "workout", "climb", "street-dance"],
+  "field-guide": ["muse", "climb", "body-wave", "cooking"],
+  pencil: ["muse", "climb", "muse", "ballet"],
+  paint: ["body-wave", "ballet", "muse", "cooking"],
+  thermal: ["street-dance", "workout", "climb", "workout"],
+  silkscreen: ["muse", "heel-toe", "ballet", "heel-toe"],
+};
+
 export const duhTemperament = (look) => DUH_TEMPERAMENTS[look] || DUH_TEMPERAMENTS.realistic;
 
 // What is known of each piece, from its score (bin/coastal_world_scores.py, bin/render_desk_records.py),
@@ -247,7 +259,7 @@ export function createDuhLife({ look = "realistic", random = Math.random, local 
 
   // Pick an activity: the first in the temperament's order not yet seen this visit, of those the page
   // can do here. Once all have been seen the round starts again, never with the one just done.
-  function chooseActivity(available) {
+  function chooseActivity(available, minute) {
     const offered = temper.activities.filter((name) => available.includes(name));
     if (!offered.length) return null;
     let fresh = offered.filter((name) => !seen.includes(name));
@@ -255,6 +267,11 @@ export function createDuhLife({ look = "realistic", random = Math.random, local 
       seen = [];
       fresh = offered.filter((name) => name !== lastActivity);
       if (!fresh.length) fresh = offered;
+    }
+    if (Number.isFinite(minute)) {
+      const period = minute < 360 ? 0 : minute < 720 ? 1 : minute < 1140 ? 2 : 3;
+      const choice = firstPiece[temper.id][period];
+      if (fresh.includes(choice)) return choice;
     }
     return fresh[0];
   }
@@ -287,7 +304,7 @@ export function createDuhLife({ look = "realistic", random = Math.random, local 
       dwell = 0;
       return [{ do: "rest", pose: temper.rest }];
     },
-    // ctx: { still, hidden, busy, quiet, near, resting, available: [names], phone }
+    // ctx: { still, hidden, busy, quiet, near, resting, available: [names], minute, phone }
     step(dt, ctx = {}) {
       const out = [];
       // A hidden tab is not time Duh lives through; nothing advances.
@@ -321,7 +338,7 @@ export function createDuhLife({ look = "realistic", random = Math.random, local 
           started = time;
           out.push({ do: "gesture", name, tempo: temper.tempo });
         } else if (quietEnough && idle >= T.activityIdle && time >= nextActivity) {
-          const name = chooseActivity(ctx.available || []);
+          const name = chooseActivity(ctx.available || [], ctx.minute);
           if (name) {
             go("activity");
             started = time;

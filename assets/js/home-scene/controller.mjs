@@ -7,12 +7,12 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=glide-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=ink-20261229";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=day-20261229";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
 import { createRoofLift } from "./roof-lift.mjs?v=upper-roofs-20261224";
-import { createExplorationState, resolveRoutine, routineRoom, formatMinute, chooseArrivalAvatar, pacificClock } from "./routine.mjs";
+import { createExplorationState, resolveRoutine, routineRoom, formatMinute, chooseArrivalAvatar, pacificClock } from "./routine.mjs?v=day-20261229";
 
 import { createFootContacts } from "./locomotion.mjs";
 import { createResolutionGovernor, detailFor } from "./resolution.mjs";
@@ -236,6 +236,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     // A drawn look's own code arrives after the frame that wanted it (print-look.mjs LOOK_CODE).
     onCode: (name) => name === printLook.look && requestFrame(),
   });
+  // A staged style may still be cancelled. Its schedule changes only on commit.
+  let dayLook = printLook.look;
   const seatHeat = createSeatHeat();
   const heatSeatButton = ui.querySelector("[data-world-heat-seat]");
   const heatSwingTools = ui.querySelector("[data-world-heat-swing-tools]");
@@ -2482,7 +2484,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
 
   function updateRoutine(force = false, composeOnChange = false) {
     if (!config) return;
-    const next = resolveRoutine(config, new Date(), visitPreview ?? explore.preview);
+    const next = resolveRoutine(config, new Date(), visitPreview ?? explore.preview, visit ? "realistic" : dayLook);
     // Scrubbing the preview clock within a session restarts it from the chosen minute.
     if (routine && next.sequence === "session" && !next.live && routine.minute !== next.minute) sequenceStart = elapsed;
     if (gymProps && config.training) queueMicrotask(() => refreshTrainingScreen());
@@ -3878,7 +3880,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         closePlaces();
       }
       if (b.hasAttribute("data-world-follow")) {
-        const details = loadDestinationDetail(resolveRoutine(config).room);
+        const details = loadDestinationDetail(resolveRoutine(config, new Date(), null, dayLook).room);
         if (details) {
           const selection = ++roomSelection;
           setRoomFinishing(true);
@@ -6655,6 +6657,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   let pageFollows = false;
   function publishDrawing() {
     const chosen = printLook.look;
+    if (chosen !== dayLook) {
+      dayLook = chosen;
+      if (!visit && !travel && routine?.room === "study" && !explore.preview?.activity) updateRoutine(false, true);
+    }
     if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
     refreshHourShot();
     writeDrawnLook(chosen, lookStorage);

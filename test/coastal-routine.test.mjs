@@ -147,3 +147,64 @@ test("evening drinks rotate reproducibly and selected times keep exact minutes",
   }
   assert.equal(drinks.size, 4);
 });
+
+const worlds = ["realistic", "cosmic", "field-guide", "pencil", "paint", "thermal", "silkscreen"];
+
+test("the same study has seven work and night rhythms without moving the household", () => {
+  for (const [day, start, end] of [
+    ["2026-09-11", 870, 1080],
+    ["2026-09-12", 1020, 1140],
+  ]) {
+    const date = at("12:00", day);
+    for (const [from, to, task] of [
+      [start, end, "work"],
+      [0, 180, "coding"],
+    ]) {
+      const rhythms = new Set();
+      for (const world of worlds) {
+        const sequence = [];
+        for (let minute = from; minute < to; minute += 5) {
+          const activity = resolveRoutine(config, date, { minute }, world);
+          assert.equal(activity.room, "study");
+          assert.equal(activity.minute, minute);
+          if (activity.id === "reading") {
+            assert.equal(activity.prop, "book");
+            assert.equal(activity.clip, "reading");
+            assert.notEqual(world, "realistic");
+          } else {
+            assert.equal(activity.id, task);
+            assert.equal(activity.clip, "typing");
+          }
+          sequence.push(activity.id);
+        }
+        assert.ok(sequence.includes(task));
+        rhythms.add(sequence.join("|"));
+      }
+      assert.equal(rhythms.size, worlds.length);
+    }
+    for (const minute of [250, 690, 750, 795, 840, start - 1, end, 1200, 1230, 1290, 1380, 1439]) {
+      const photo = resolveRoutine(config, date, { minute });
+      for (const world of worlds) assert.deepEqual(resolveRoutine(config, date, { minute }, world), photo);
+    }
+  }
+});
+
+test("committed previews follow local time, but an explicit activity always wins", () => {
+  const when = at("17:00");
+  const book = resolveRoutine(config, when, null, "pencil");
+  assert.equal(book.live, true);
+  assert.equal(book.id, "reading");
+  assert.equal(resolveRoutine(config, when, { minute: 999 }, "pencil").id, "work");
+  assert.equal(resolveRoutine(config, when, { minute: 1000 }, "pencil").id, "reading");
+  assert.equal(resolveRoutine(config, when, { minute: 1039 }, "pencil").id, "reading");
+  assert.equal(resolveRoutine(config, when, { minute: 1040 }, "pencil").id, "work");
+  assert.equal(resolveRoutine(config, when, null, "unknown").id, "work");
+  for (const id of Object.keys(config.activities)) {
+    const forced = { minute: 1020, activity: id };
+    assert.deepEqual(resolveRoutine(config, when, forced, "pencil"), resolveRoutine(config, when, forced));
+  }
+  for (const world of worlds) {
+    assert.equal(resolveRoutine(config, at("13:15"), null, world).id, "reading");
+    assert.equal(resolveRoutine(config, at("16:00"), null, world).id, "work");
+  }
+});

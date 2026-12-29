@@ -1,6 +1,6 @@
 import { ORBIT_DIRECTION } from "./camera.mjs";
 import { coastalDaylight } from "./daylight.mjs";
-import { pacificClock } from "./routine.mjs";
+import { pacificClock } from "./routine.mjs?v=day-20261229";
 import { SEA_LEVEL } from "./sea-optics.mjs";
 
 const anchor = (name, offset) => ({ anchor: name, offset });

@@ -1,5 +1,5 @@
 import * as THREE from "../../three.module.min.js";
-import { resolveRoutine, routineRoom } from "../routine.mjs";
+import { resolveRoutine, routineRoom } from "../routine.mjs?v=day-20261229";
 import { coastalDaylight } from "../daylight.mjs";
 import { roomRoute } from "../navigation.mjs";
 import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=lamp-20261228";
@@ -492,7 +492,7 @@ export function createThermalField({ printUniforms, quality = "standard" } = {})
       const minute = wrap(routine.minute - k);
       let at;
       try {
-        at = k === 0 ? routine : remembered(`routine|${routine.dateKey}|${minute}`, () => resolveRoutine(config, date, { minute }));
+        at = k === 0 ? routine : remembered(`routine|${routine.dateKey}|${minute}`, () => resolveRoutine(config, date, { minute }, "thermal"));
       } catch {
         at = routine;
       }

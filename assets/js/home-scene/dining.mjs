@@ -2,7 +2,7 @@ import * as THREE from "../three.module.min.js";
 import { menuFor, courseFor, DRINKS } from "./dining-menu.mjs";
 import { planMeal, mealPose, eveningPose, stillTime, hashString } from "./dining-motion.mjs?v=counter-20261227";
 import { COFFEE_TIMELINE, coffeeTableClock } from "./activities.mjs?v=counter-20261227";
-import { resolveRoutine, routineRoom } from "./routine.mjs";
+import { resolveRoutine, routineRoom } from "./routine.mjs?v=day-20261229";
 
 // Meals and drinks at their settings (Sirui, 2026-10-24: "i don't even see food, you should prep
 // differnt gormetn food and drink and deserts for differnt day and design better aniaiton").

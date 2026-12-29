@@ -24,7 +24,65 @@ export function pacificClock(date, timeZone = "America/Los_Angeles") {
   };
 }
 
-export function resolveRoutine(config, date = new Date(), preview = null) {
+// Minutes from the start of desk work, or from midnight. The visitor sees a
+// different way of using the same study. Meals, gym sessions and room changes
+// keep their authored times. Photoreal keeps the original day.
+const studyBreaks = {
+  // A quick reference check between sprints.
+  cosmic: { work: [[60, 70]], coding: [[50, 60]] },
+  // Compare a specimen against the guide, write, then look it up again.
+  "field-guide": {
+    work: [
+      [5, 30],
+      [100, 115],
+    ],
+    coding: [[15, 30]],
+  },
+  // Leave a long reading stretch before dusk and another in the quiet hour.
+  pencil: { work: [[130, 170]], weekend: [[5, 45]], coding: [[60, 100]] },
+  // Two studies with a return to the screen in between.
+  paint: {
+    work: [
+      [15, 45],
+      [105, 135],
+    ],
+    weekend: [
+      [10, 40],
+      [75, 105],
+    ],
+    coding: [[20, 50]],
+  },
+  // Put the keyboard aside as the day cools.
+  thermal: { work: [[175, 210]], weekend: [[95, 120]], coding: [[140, 180]] },
+  // Three short passes in register.
+  silkscreen: {
+    work: [
+      [15, 25],
+      [75, 85],
+      [135, 145],
+    ],
+    weekend: [
+      [15, 25],
+      [55, 65],
+      [95, 105],
+    ],
+    coding: [
+      [15, 25],
+      [75, 85],
+      [135, 145],
+    ],
+  },
+};
+
+function studyActivity(look, id, clock, minute, start) {
+  const score = studyBreaks[look];
+  if (!score || (id !== "work" && id !== "coding")) return id;
+  const windows = id === "work" && clock.weekend && score.weekend ? score.weekend : score[id];
+  const at = id === "coding" ? minute : minute - start;
+  return windows?.some(([from, to]) => at >= from && at < to) ? "reading" : id;
+}
+
+export function resolveRoutine(config, date = new Date(), preview = null, look = "realistic") {
   const clock = pacificClock(date, config.timeZone);
   const minute = preview?.minute == null ? clock.minute : Math.max(0, Math.min(1439, Number(preview.minute) || 0));
   const schedule = clock.weekend ? config.weekend : config.weekday;
@@ -50,6 +108,9 @@ export function resolveRoutine(config, date = new Date(), preview = null) {
     }
   }
   if (asked) id = preview.activity;
+  else if (config.activities.reading && config.activities.reading.room === config.activities[id]?.room) {
+    id = studyActivity(look, id, clock, minute, schedule[slot][0]);
+  }
   const activity = config.activities[id];
   const dayHash = [...clock.dateKey].reduce((sum, char) => sum * 31 + char.charCodeAt(0), 0) >>> 0;
   const drink = ["whiskey", "cocktail", "beer", "coffee"][dayHash % 4];

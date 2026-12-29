@@ -281,3 +281,52 @@ test("changing looks begins a new gesture sequence without skipping the existing
   assert.deepEqual(run(life, T.attendCooldown - 1, hover), []);
   assert.equal(first(run(life, 2, hover), "gesture").name, "glance");
 });
+
+test("the clock suggests only a fresh piece the page has room for in each look", () => {
+  const orders = new Set();
+  for (const [look, temper] of Object.entries(DUH_TEMPERAMENTS)) {
+    const choices = [];
+    for (const minute of [0, 360, 720, 1140]) {
+      const life = createDuhLife({ look, random: () => 0 });
+      const ctx = { minute, available: [...DUH_ACTIVITIES] };
+      const choose = () => first(life.step(220, ctx), "activity")?.name;
+      const name = choose();
+      assert.ok(temper.activities.includes(name), look + " " + minute);
+      choices.push(name);
+      life.finished(name);
+      const next = choose();
+      assert.ok(temper.activities.includes(next));
+      assert.notEqual(next, name);
+      life.finished(next);
+      const other = temper.activities.find((n) => n !== name && n !== next);
+      ctx.available = [other];
+      assert.equal(choose(), other, "never force a piece through the page");
+    }
+    assert.ok(new Set(choices).size >= 3);
+    orders.add(choices.join("|"));
+  }
+  assert.equal(orders.size, 7);
+});
+
+test("the calendar does not wake Duh, advance the visit or interrupt a piece", () => {
+  const life = createDuhLife({ look: "pencil", random: () => 0 });
+  let times = 0;
+  const ctx = {
+    get minute() {
+      times++;
+      return 1010;
+    },
+    available: [...DUH_ACTIVITIES],
+  };
+  for (const flag of ["hidden", "busy", "still", "near"]) {
+    ctx[flag] = true;
+    life.step(220, ctx);
+    delete ctx[flag];
+    assert.equal(times, 0);
+  }
+  assert.equal(first(life.step(1, ctx), "activity").name, "muse");
+  assert.equal(times, 1);
+  assert.deepEqual(life.step(1, { minute: 1140, available: [...DUH_ACTIVITIES] }), []);
+  life.finished("muse");
+  assert.equal(first(life.step(240, { minute: 1140, available: [...DUH_ACTIVITIES] }), "activity").name, "ballet");
+});

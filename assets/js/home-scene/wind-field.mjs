@@ -1,4 +1,4 @@
-import { pacificClock } from "./routine.mjs";
+import { pacificClock } from "./routine.mjs?v=day-20261229";
 
 // Original finite curl-potential construction, informed by Bridson et al.:
 // https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph2007-curlnoise.pdf
