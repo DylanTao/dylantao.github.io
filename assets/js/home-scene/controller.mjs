@@ -1424,7 +1424,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (timing) detailTimings.set(entry.file, timing);
     // Fetch the optional finish alongside the terrace GLB. Keep the original
     // planting if the module is unavailable and leave other rooms untouched.
-    const seating = entry.file === "detail-listening-bar.glb" ? import("./deferred/listening-seat.mjs?v=nap-20261229").catch(() => null) : null;
+    const seating = entry.file === "detail-listening-bar.glb" ? import("./deferred/listening-seat.mjs?v=rail-20261229").catch(() => null) : null;
     const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=joint-20261229").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
@@ -1433,7 +1433,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if ((garden || seating) && !disposed) {
           try {
             const seat = await seating;
-            if (!disposed) seat?.dressListeningSeat(root);
+            if (!disposed && seat) {
+              seat.dressListeningSeat(root);
+              seat.joinLoggiaRail(root);
+            }
             const finish = await garden;
             if (!disposed) await finish?.dressWorkoutGarden(root, shellRoot, () => disposed);
             if (!disposed) finish?.knitGarden(root, shellRoot);
