@@ -122,7 +122,7 @@ import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze, HOUSE_INTERIOR } from "./haze.mjs?v=fronds-20261228";
 import { createInfinityPool } from "./infinity-pool.mjs";
-import { createArrivalRill } from "./arrival-rill.mjs?v=cascade-20261228";
+import { createArrivalRill } from "./arrival-rill.mjs?v=gravel-20261228";
 import { createInteriorReflections } from "./interior-reflections.mjs";
 import { createWalkPresence } from "./walk-presence.mjs?v=swim-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
@@ -133,7 +133,7 @@ import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=call-20261228";
-import { settleNorthCap } from "./north-cap.mjs";
+import { settleNorthCap } from "./north-cap.mjs?v=cap-20261228";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -1418,7 +1418,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (timing) detailTimings.set(entry.file, timing);
     // Fetch the optional finish alongside the terrace GLB. Keep the original
     // planting if the module is unavailable and leave other rooms untouched.
-    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=cascade-20261228").catch(() => null) : null;
+    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=gravel-20261228").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
         if (timing) timing.parsed = performance.now() - startupStart;
