@@ -580,16 +580,15 @@ function fishGeometry(garibaldi) {
 
 // Follow a ray back to the mean sea plane. The same seven wind-driven ripples focus
 // light on the bed and the moving animals. Filter the footprint before the branch.
-const reefLightGLSL = `
+const reefFocusGLSL = `
   uniform float diveTime,diveSun;
   uniform vec3 diveRay;
   uniform vec2 oceanWindOrigin;
-  varying vec3 diveWorld;
   ${coastWindGLSL}
   ${oceanFieldGLSL}
   float oceanWindLocal;
   ${seaCausticsGLSL}
-  float reefFocus() {
+  float reefFocusAt(vec3 diveWorld, float visibility) {
     float path = max(0., ${SEA_LEVEL} - diveWorld.y) / max(diveRay.y, .08);
     vec2 entry = diveWorld.xz + diveRay.xz * path;
     // Bend the two strongest crossing ripples before they can form a grid.
@@ -600,11 +599,16 @@ const reefLightGLSL = `
     vec2 frontB = mat2(.94, .342, -.342, .94) * entry * 10.7 + drift + 17.1;
     entry += .084 * (vec2(seaNoise(frontA), seaNoise(frontB)) - .5);
     float footprint = max(length(dFdx(entry)), length(dFdy(entry)));
-    if (path > 14. || footprint >= .3 || diveSun <= .06) return 0.;
+    if (visibility <= 0. || path > 14. || footprint >= .3 || diveSun <= .06) return 0.;
     oceanWindLocal = coastWindState.z * coastWindGust(entry, ${windGLSLFloat(OCEAN_WIND.rippleLag)});
     float gain = seaCaustics(entry - oceanWindOrigin, diveTime, path, footprint);
     return (min(gain, 3.6) - 1.) * smoothstep(.06,.64,diveSun) * exp(-.105*path);
   }
+`;
+const reefLightGLSL = `
+  varying vec3 diveWorld;
+  ${reefFocusGLSL}
+  float reefFocus() { return reefFocusAt(diveWorld, 1.); }
 `;
 function bindReefLight(shader, light) {
   bindOceanWind(shader);
@@ -934,7 +938,18 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     surface = null,
     lastClock = null,
     visibility = 0;
+  // The underside reuses the bed survey and light. Hold the uniforms
+  // across a rebuild so a swimmer never samples a retired chart.
+  const reflectedBed = {
+    reefFloor: { value: null },
+    floorMapping: { value: new THREE.Vector4() },
+    diveTime: light.time,
+    diveSun: light.power,
+    diveRay: light.ray,
+    ...light.caustics,
+  };
   function retire() {
+    reflectedBed.reefFloor.value = null;
     for (const object of [...habitat.children]) {
       object.geometry.dispose();
       object.material.dispose();
@@ -952,6 +967,8 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     retire();
     plants = holdfasts(bedAt, excluded, compact);
     const floor = makeBed(bedAt, excluded, compact, plants);
+    reflectedBed.reefFloor.value = floor.chart;
+    reflectedBed.floorMapping.value.copy(floor.mapping);
     const bed = add(new THREE.Mesh(floor.geometry, bedMaterial(light, floor)));
     bed.geometry.addEventListener("dispose", () => floor.chart.dispose());
     bed.receiveShadow = true;
@@ -1004,6 +1021,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   }
   return {
     color,
+    reflectedBed,
     createSwimStroke,
     // Only the two native primitives with arm weights enter the lens.
     // Leave shared source materials and the other avatar's pose alone.
@@ -1104,7 +1122,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
 // The same displaced triangles face the swimmer from below. Keeping the
 // underside in its own small program leaves the surface look and its warmup
 // intact. Snell's window transmits a sky approximation through the water.
-export function createDiveSurface({ time, surfaceUniforms, surfaceShader, seaLight, origin, tint }) {
+export function createDiveSurface({ time, reflectedBed, surfaceUniforms, surfaceShader, seaLight, origin, tint }) {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     uniforms: {
@@ -1112,8 +1130,9 @@ export function createDiveSurface({ time, surfaceUniforms, surfaceShader, seaLig
       diveTint: { value: tint },
       diveOpenSwell: { value: 1 },
       diveLight: seaLight.seaSunColor,
-      diveSun: seaLight.seaSunDirection,
+      diveSkySun: seaLight.seaSunDirection,
       ...surfaceUniforms,
+      ...reflectedBed,
     },
     vertexShader: `
       uniform float pacificTime, diveOpenSwell;
@@ -1132,27 +1151,62 @@ export function createDiveSurface({ time, surfaceUniforms, surfaceShader, seaLig
     `,
     fragmentShader: `
       uniform float pacificTime;
-      uniform vec3 diveTint,diveLight,diveSun;
+      uniform vec3 diveTint,diveLight,diveSkySun;
       varying vec3 divePoint, diveNormal;
       ${surfaceShader}
+      ${reefFocusGLSL}
+      ${reefFloorGLSL}
       void main(){
         ${surfaceShader ? "if (coastalPool(divePoint.xz)) discard; float wave; vec4 swash=coastalSurfAt(divePoint.xz,wave); if(wave>.995 && swash.g<.008) discard;" : ""}
         vec3 ray=normalize(divePoint-cameraPosition);
         vec3 waveNormal=normalize(diveNormal);
         waveNormal*=waveNormal.y<0.?-1.:1.;
         vec2 s=divePoint.xz;
-        waveNormal=normalize(waveNormal+vec3(.085*sin(s.x*5.1+s.y*6.8-pacificTime*1.4),0.,.068*cos(s.y*7.-s.x*3.+pacificTime*1.2)));
+        // Use the longer ripples that focus the bed. Shorter ones fall below
+        // a pixel in the reflection well before they disappear from the sand.
+        vec2 slope = vec2(0.);
+        float pixel = max(length(dFdx(s)),length(dFdy(s)));
+        for (int i = 0; i < 3; i++) {
+          vec4 w = seaCausticWave[i], h = seaCausticShape[i];
+          vec2 dir = oceanTurn(w.xy);
+          float phase = w.z * dot(dir, s-oceanWindOrigin) - w.w*diveTime + h.y;
+          slope += dir * (h.x/w.z) * cos(phase) * (1.-smoothstep(.3,2.,w.z*pixel));
+        }
+        waveNormal=normalize(waveNormal-vec3(slope.x,0.,slope.y)*.43);
         float cosine=clamp(dot(ray,waveNormal),0.,1.);
         float window=smoothstep(.647,.678,cosine);
         vec3 airRay=refract(ray,-waveNormal,1.333);
         vec3 sky=mix(vec3(.39,.47,.44),vec3(.28,.43,.60),clamp(airRay.y,0.,1.));
         float lightEnergy=clamp(length(diveLight)*.22,.018,1.);
-        float glimmer=pow(max(dot(airRay,normalize(diveSun)),0.),150.)*.42*lightEnergy;
+        float glimmer=pow(max(dot(airRay,normalize(diveSkySun)),0.),150.)*.42*lightEnergy;
         float mottling=.83+.17*sin(s.x*2.6+cos(s.y*3.2+pacificTime*.7))*sin(s.y*4.3+pacificTime*.9);
         float path=length(divePoint-cameraPosition);
-        float sunHeight=smoothstep(.02,.65,diveSun.y);
+        float sunHeight=smoothstep(.02,.65,diveSkySun.y);
         sky*=mix(vec3(1.,.56,.38),vec3(1.),sunHeight)*(.3+.7*sunHeight);
-        vec3 overhead=mix(diveTint*(.78+.57*mottling),sky*lightEnergy,window*.83)+glimmer*window;
+        // Outside Snell's window a tilted facet reflects the shallows.
+        // Project to the bed below the facet, then correct for the local slope.
+        vec3 reflected = reflect(ray,waveNormal);
+        float down = max(.08,-reflected.y);
+        vec4 startCell = survey(s);
+        float reach = clamp((divePoint.y-bedHeight(startCell)) / down,0.,12.);
+        vec2 first = s + reflected.xz * reach;
+        vec4 chart = survey(first);
+        float corrected = clamp((divePoint.y-bedHeight(chart)) / down,0.,12.);
+        vec2 hit = s + reflected.xz * corrected;
+        vec4 floorSample = survey(hit);
+        float height = bedHeight(floorSample);
+        float error = abs(divePoint.y - down * corrected - height);
+        float visibility = smoothstep(.04,.42,-reflected.y) * (1.-smoothstep(4.,10.,corrected));
+        visibility *= smoothstep(.92,1.,startCell.a * chart.a * floorSample.a) * (1.-smoothstep(.14,.85,error));
+        vec2 uv = (hit - floorMapping.xy)*floorMapping.zw;
+        visibility *= smoothstep(.0,.03,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
+        // Evaluate derivatives across the whole quad before dropping a
+        // hidden reflection. A dry chart cell must never reflect as sand.
+        float focus = reefFocusAt(vec3(hit.x,height,hit.y), visibility);
+        vec3 water = diveTint*(.78+.57*mottling);
+        vec3 sand = vec3(.214,.282,.228) * (.07 + .93*diveSun) * (1.+.46*focus) * (1.-.47*floorSample.b);
+        water = mix(water,sand,visibility*exp(-corrected*vec3(.46,.126,.1)));
+        vec3 overhead=mix(water,sky*lightEnergy,window*.83)+glimmer*window;
         gl_FragColor=vec4(mix(diveTint,overhead,exp(-path*vec3(.46,.126,.1))),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

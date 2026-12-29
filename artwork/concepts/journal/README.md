@@ -291,6 +291,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [What belongs in the first view?](../coastal-home/2026-12-28-study-entry/README.md)                   | Six arrivals, the bath’s missing stone rim and two papers on the desk.                                           |
 | Dec 28       | [Light around the windows](../coastal-home/2026-12-28-pacific-bloom/README.md)                        | Is the softer light around the house the same when WebGPU draws it?                                              |
 | Dec 28       | [A shirt in seven drawings](../looks/2026-12-28-guide-cloth/README.md)                                | The stripes followed the pencil. Where did the screen print lose them?                                           |
+| Dec 28       | [Looking up from the shallows](../looks/2026-12-28-dive-helm/README.md)                               | The light on the sand seen again in the underside of a wave.                                                     |
 
 ## What to keep from a job, where it goes, how it is named
 

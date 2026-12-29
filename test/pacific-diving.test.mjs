@@ -7,7 +7,13 @@ import { createWalkField } from "../assets/js/home-scene/colliders.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
 import { WALK, walkDirection, unitDisc } from "../assets/js/home-scene/walk-controls.mjs";
 import { canDive, DIVE, diveDepth, diveHasSurfaced, diveTuck, insideDiveArea } from "../assets/js/home-scene/pacific-diving.mjs";
-import { settlingSpeed, continuousDiveBed, createPacificUnderwater, createCrossing } from "../assets/js/home-scene/pacific-underwater.mjs";
+import {
+  settlingSpeed,
+  continuousDiveBed,
+  createPacificUnderwater,
+  createCrossing,
+  createDiveSurface,
+} from "../assets/js/home-scene/pacific-underwater.mjs";
 
 const position = {
   x: 0,
@@ -311,6 +317,16 @@ test("settling sand follows each point of the slope, skips holes and releases th
     const particles = () => root.children[0].children.find((el) => el.isPoints).material.uniforms;
     dive();
     const chart = particles().reefFloor.value;
+    const reflection = createDiveSurface({
+      reflectedBed: view.reflectedBed,
+      time: { value: 0 },
+      surfaceShader: "",
+      seaLight: { seaSunColor: { value: new THREE.Color() }, seaSunDirection: { value: new THREE.Vector3(0, 1, 0) } },
+      tint: view.color,
+    });
+    assert.equal(reflection.uniforms.reefFloor.value, chart);
+    assert.ok(reflection.uniforms.floorMapping.value.equals(particles().floorMapping.value));
+    assert.ok(reflection.fragmentShader.includes(seaCausticsGLSL));
     const { width, height, data } = chart.image;
     const map = particles().floorMapping.value;
     assert.ok(data.byteLength <= (compact ? 176000 : 312000));
@@ -352,9 +368,12 @@ test("settling sand follows each point of the slope, skips holes and releases th
     assert.equal(releases, 1);
     const replacement = particles().reefFloor.value;
     assert.notEqual(replacement, chart);
+    assert.equal(reflection.uniforms.reefFloor.value, replacement);
     replacement.addEventListener("dispose", () => releases++);
     view.dispose();
     assert.equal(releases, 2);
+    assert.equal(reflection.uniforms.reefFloor.value, null);
+    reflection.dispose();
   }
 });
 

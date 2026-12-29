@@ -575,13 +575,16 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     // fresh request on this approach, then wait until the visitor returns.
     if (pendingDive || disposed || diveFailures >= 2 || diveRetry) return;
     const attempt = diveRequests++;
-    pendingDive = (attempt ? import(`./pacific-underwater.mjs?v=tips-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=tips-20261228"))
+    pendingDive = (
+      attempt ? import(`./pacific-underwater.mjs?v=shallows-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=shallows-20261228")
+    )
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
         const reef = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
         let surface;
         try {
           surface = createDiveSurface({
+            reflectedBed: reef.reflectedBed,
             time,
             surfaceUniforms: surfMaterials?.uniforms,
             surfaceShader: surfGLSL,

@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=arrival-20261228";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=swim-20261228";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=arrival-20261228";
+export { createWalkMode } from "./walk-entry.mjs?v=swim-20261228";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
 import { stepFlight } from "./walk-flight.mjs";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -790,12 +790,14 @@ export function createWalkControls({
     // Gone after the first steps, or after a while without any.
     hintTimer = win.setTimeout(() => hint(null), 12000);
   }
+  const diveGuide = "Look down and swim forward to go deeper";
   function showSwimHelp() {
-    const rise = pad.connected ? "A" : coarse?.matches || touchSeen ? "Surface" : "C or Space";
-    hint(`Move and look to swim · ${rise} to rise`, 4500);
+    win.clearTimeout(hintTimer);
+    const rise = pad.connected ? "Press A" : coarse?.matches || touchSeen ? "Tap Surface" : "Press C or Space";
+    hint(`${diveGuide} · ${rise} to rise`, 4500);
   }
   function firstMove() {
-    if (moved) return;
+    if (moved || swim) return;
     moved = true;
     win.clearTimeout(hintTimer);
     hintTimer = win.setTimeout(() => hint(null), 1600);
@@ -823,6 +825,8 @@ export function createWalkControls({
     const label = swim?.mode === "surface" ? "Surfacing…" : swim ? "Surface" : "Dive";
     if (diveLabel.textContent !== label) {
       diveLabel.textContent = label;
+      if (swim?.mode === "dive") diveButton.setAttribute("aria-description", diveGuide);
+      else diveButton.removeAttribute("aria-description");
       diveButton.title = swim ? "Return to the surface (C or Space)" : "Dive below the Pacific (C)";
       diveButton.setAttribute("aria-keyshortcuts", swim ? "C Space" : "C");
     }

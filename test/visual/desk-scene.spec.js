@@ -4122,6 +4122,7 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     await canvas.press("Equal");
     await page.clock.runFor(2600);
     const below = (await evidence(scene)).walk;
+    await expect(dive).toHaveAttribute("aria-description", "Look down and swim forward to go deeper");
     expect(below.swim.mode).toBe("dive");
     expect(below.fov).toBeLessThan(state.walk.fov);
     await page.keyboard.down("w");
@@ -4154,6 +4155,7 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     await page.clock.runFor(2800);
     const returned = await evidence(scene);
     expect(returned.walk.swim).toBeNull();
+    await expect(dive).not.toHaveAttribute("aria-description", /.+/);
     expect(returned.underwater.submerged).toBe(false);
     expect(returned.walkPresence.stroke).toBeNull();
     await expect(dive).toBeEnabled();
@@ -4161,6 +4163,9 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
     await padA(true);
     await page.clock.runFor(2200);
     const submerged = await evidence(scene);
+    const help = scene.locator(".home-world-hint");
+    await expect(help).toHaveAttribute("data-visible", "true");
+    await expect(help).toHaveText("Look down and swim forward to go deeper · Press A to rise");
     await capture(testInfo, "walk-controller-dive", await page.screenshot());
     expect(submerged.walk.swim?.mode).toBe("dive");
     expect(submerged.underwater.submerged).toBe(true);
