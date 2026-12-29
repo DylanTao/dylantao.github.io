@@ -573,6 +573,8 @@ The hero flow after its merge, for whoever improves it next (the builder named m
 
 The panel after its merge: in the 3D card at 1440 the Full screen button wraps to a line of its own when the worst case of buttons shows (the menu brief moves it onto the status line); the Style header repeats the chosen name beside the selected tile.
 
+**December 29, PC.** [The last visual run](https://github.com/DylanTao/dylantao.github.io/actions/runs/52509983471) stopped before the scene checks. I assigned the 19 missing cases to their groups. Playwright registered all 218 cases exactly once at each of the four widths. This checks registration only.
+
 **December 27, PC.** The scene test inventory had drifted again. Added eleven missing cases for the mug, Duh, loading, looks and coast, removed an obsolete landmark title and registered the new Walk check. The live Playwright lists now agree with the groups at all four widths, 199 cases each with no omissions, extras or duplicates. This checks registration only.
 
 A finding about the checks, the same morning: every 3D shard of the "Visual checkpoints" workflow had been stopping at its first step since November 22, because a homepage test added on November 21 was never put in a shard and the gym screen test was renamed on December 6 (`test/visual/scene-groups.json`). So the 3D checks have not really run on GitHub for two weeks. The list is fixed (`50d6a67a5`); the run after that push is the first real one, and whatever it reports is two weeks of drift to sort through, not one change. When a test in `test/visual/` is added or renamed, run `node bin/run_visual_scene_group.cjs scene-gym --project all --verify-only` before pushing.

@@ -1,5 +1,5 @@
 {
-  "head": "5bb3255617c696634f724f906aa77515ab6a33ec",
+  "head": "21c421133981167ed3ea27e2abf2b2c09fddb2d5",
   "manifestOrder": [
     "companion.spec.js",
     "duh.spec.js",
@@ -266,6 +266,18 @@
       {
         "file": "duh.spec.js",
         "title": "duh: seven page looks keep distinct bodies, and leave no motion marks in reduced motion"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh: switching looks clears the previous idle silhouette without waiting for movement"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh: a song in three keeps its place as Graphite changes the sway to half time and back"
+      },
+      {
+        "file": "duh.spec.js",
+        "title": "duh waits off the tab order when the viewport moves before placement"
       }
     ],
     "scene-core-2": [
@@ -412,6 +424,14 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal loading: returning to 2D during the index request holds all models until re-entry"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: a delayed first lift cannot pour into a later visit"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal loading: a change of activity during the download opens the new room furnished"
       }
     ],
     "scene-exploration": [
@@ -526,6 +546,14 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: the page and a settled drawing share one fade, including a reversed choice"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: one Walk press during a room opening starts from that room"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a failed reef download recovers on the same swim"
       }
     ],
     "scene-rooms": [
@@ -576,6 +604,22 @@
       {
         "file": "architecture-finish.spec.js",
         "title": "finished house: public gym visits light the lifting bay by day and the bags by night"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a slow thermal field keeps the room until a complete drawing can replace it (style change)"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a slow thermal field keeps the room until a complete drawing can replace it (direct link)"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a slow pencil drawing keeps the room until a complete drawing can replace it (direct link)"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: the study papers are reachable by keyboard and by touching the sheets"
       }
     ],
     "scene-gym": [
@@ -640,6 +684,18 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: an adaptive resolution step is drawn in the frame that makes it, never as a blank canvas"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a failed controller restores 2D and a retry creates one set of controls"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: graphics loss while the shell is loading returns to the desk and restarts progress"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: retry after graphics loss keeps one map marker, station list and record shelf"
       }
     ],
     "scene-journey": [
@@ -654,6 +710,14 @@
       {
         "file": "estate-redesign.spec.js",
         "title": "estate thresholds: real leaves open before the body, cross both ways and close after leaving"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: Back from a craft restores its room only for that history entry"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: Rooms follows the visitor from the shelves to the coast"
       }
     ],
     "scene-circulation": [
@@ -830,6 +894,18 @@
       {
         "file": "footer-coast.spec.js",
         "title": "the coast changes plates in place and returns to the original lighting"
+      },
+      {
+        "file": "footer-coast.spec.js",
+        "title": "La Jolla guide: tap the model to visit each place, drag to turn, Home to return"
+      },
+      {
+        "file": "footer-coast.spec.js",
+        "title": "La Jolla guide: if the picking module fails, keep orbit and the text guide"
+      },
+      {
+        "file": "loading-drawing.spec.js",
+        "title": "coastal loading drawing: reducing motion during loading skips the first-frame dissolve"
       }
     ]
   }
