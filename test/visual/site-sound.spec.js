@@ -136,6 +136,38 @@ test("site sound: a failed idle FX download leaves the first real gesture availa
   expect(audioRequests).toEqual([]);
 });
 
+test("Style retries a missing preview on reopen without changing the selected look", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  await preparePage(page, "noon");
+  const pictures = [];
+  await page.route("**/assets/img/media-controls/looks/*.webp", (route) => {
+    pictures.push(new URL(route.request().url()).pathname.split("/").pop());
+    return pictures.length === 1 ? route.abort() : route.continue();
+  });
+  await page.goto(publicRouteUrl("/blog/?look=thermal&sound=0"), { waitUntil: "load" });
+  const toggle = page.locator("[data-theme-toggle]:visible").first();
+  const panel = page.locator("[data-theme-menu]:visible").first();
+  const preview = panel.locator(".coastal-look-picture[data-shown]");
+  const style = panel.getByRole("slider", { name: "Style" });
+  await toggle.click();
+  // The other six requests start once the first image has failed to decode.
+  await expect.poll(() => new Set(pictures).size).toBe(7);
+  expect(pictures[0]).toBe("thermal.webp");
+  expect(pictures).toHaveLength(7);
+  await expect(preview).toHaveCount(0);
+  await expect(style).toHaveAttribute("aria-valuetext", "Thermal print");
+
+  for (let visit = 0; visit < 2; visit++) {
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await toggle.click();
+    await expect(preview).toHaveAttribute("src", /\/thermal\.webp$/);
+    await expect(style).toHaveAttribute("aria-valuetext", "Thermal print");
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", "thermal");
+    expect(pictures.slice(7)).toEqual(["thermal.webp"]);
+  }
+});
+
 test("site sound: effects unlock while transport and all recordings stay paused until Play", async ({ page }, testInfo) => {
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
   const errors = collectRuntimeErrors(page);

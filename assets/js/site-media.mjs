@@ -281,6 +281,9 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
       },
       () => {
         if (mine !== ticket) return;
+        // Retry this preview when the visitor reopens the panel. Leave the
+        // selected look alone and never loop on a broken image while open.
+        pictured = null;
         // A look without a picture shows the bare window, never another look's picture.
         under.removeAttribute("data-shown");
         fetchPictures(id, ids);
