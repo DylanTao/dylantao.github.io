@@ -1,20 +1,34 @@
 import { SEA_LEVEL } from "../sea-optics.mjs";
 
+// The two ends of the kelp forest are farther apart than twice the
+// clearest visibility. Share the existing silver fish across three depths.
+const shoals = [
+  { x: -4.1, z: -41.3, drop: 0 },
+  { x: -5.4, z: -55.7, drop: 3 },
+  { x: -6.1, z: -69.9, drop: 6.95 },
+];
+
 export function swim(stock, seconds, eye, transform, bedAt, excluded) {
   const { mesh, tracks, orange } = stock;
+  const rate = orange ? 0.38 : 0.5;
+  const driftX = orange ? 0 : Math.sin(seconds * 0.19) * 1.45;
+  const driftZ = orange ? 0 : Math.sin(seconds * 0.16) * 1.12;
+  const speedX = orange ? 0 : 1.45 * 0.19 * Math.cos(seconds * 0.19);
+  const speedZ = orange ? 0 : 1.12 * 0.16 * Math.cos(seconds * 0.16);
   for (let i = 0; i < tracks.length; i++) {
     const a = tracks[i],
-      t = seconds * (orange ? 0.38 : 0.5) + (orange ? a.phase : i * 0.115),
-      deep = !orange && i % 3 === 2,
-      x = (orange ? a.x : (deep ? -6.1 : -4.1) + Math.sin(seconds * 0.19) * 1.45) + Math.cos(t) * a.radius,
-      z = (orange ? a.z : (deep ? -69.9 : -41.3) + Math.sin(seconds * 0.16) * 1.12) + Math.sin(t) * a.radius * 0.83;
+      t = seconds * rate + (orange ? a.phase : i * 0.115),
+      origin = orange ? a : shoals[i % shoals.length],
+      x = origin.x + driftX + Math.cos(t) * a.radius,
+      z = origin.z + driftZ + Math.sin(t) * a.radius * 0.83;
     const bed = bedAt(x, z);
     const show = bed && !excluded(x, z) && bed.height < SEA_LEVEL - 1.02;
-    const y = show ? Math.max(bed.height + 0.23, SEA_LEVEL - a.depth - (deep ? 6.95 : 0) + Math.sin(t * 1.4 + a.phase) * 0.13) : SEA_LEVEL - 18;
+    const y = show
+      ? Math.max(bed.height + 0.23, SEA_LEVEL - a.depth - (orange ? 0 : origin.drop) + Math.sin(t * 1.4 + a.phase) * 0.13)
+      : SEA_LEVEL - 18;
     // Face the tangent of the moving school, including its drift and rise.
-    const rate = orange ? 0.38 : 0.5;
-    let vx = -Math.sin(t) * a.radius * rate + (orange ? 0 : 1.45 * 0.19 * Math.cos(seconds * 0.19));
-    let vz = Math.cos(t) * a.radius * rate * 0.83 + (orange ? 0 : 1.12 * 0.16 * Math.cos(seconds * 0.16));
+    let vx = -Math.sin(t) * a.radius * rate + speedX;
+    let vz = Math.cos(t) * a.radius * rate * 0.83 + speedZ;
     let vy = show && y > bed.height + 0.23 ? Math.cos(t * 1.4 + a.phase) * 0.13 * 1.4 * rate : 0;
     const p = transform.position.set(x, y, z);
     const dx = eye ? x - eye.x : Infinity;
