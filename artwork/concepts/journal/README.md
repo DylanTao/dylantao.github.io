@@ -319,6 +319,13 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [A school in Thermal print](../looks/2026-12-28-reef-thermal/README.md)                               | The edge of a fish catches the light. The temperature stays the same.                                            |
 | Dec 28       | [One shadow under the cliff](../coastal-home/2026-12-28-swash-light/README.md)                        | The dark patch beneath the house came from shading the same grains of sand twice.                                |
 | Dec 28       | [A leopard shark over the sand](../coastal-home/2026-12-28-tide-bend/README.md)                       | The tail swings closer than the nose. The swimmer can wait in the bend and let the shark pass.                   |
+| Dec 28       | [Reading the map](../looks/2026-12-28-reading-the-map/README.md)                                      | Four papers and two anonymous drafts meet at one workshop.                                                       |
+| Dec 28       | [The last chapter](../looks/2026-12-28-current-chapter/README.md)                                     | On a short screen, the active chapter stays in view.                                                             |
+| Dec 28       | [The length of an edge](../coastal-home/2026-12-28-walk-edges/README.md)                              | The same floor map takes fewer measurements.                                                                     |
+| Dec 28       | [The courtyard cascade](../coastal-home/2026-12-28-courtyard-cascade/README.md)                       | The falling sheet meets the ripples in the basin.                                                                |
+| Dec 28       | [River stones](../coastal-home/2026-12-28-river-stones/README.md)                                     | Six stones clear the rim and the sedge.                                                                          |
+| Dec 28       | [Light on the cliff](../coastal-home/2026-12-28-cliff-light/README.md)                                | Two renderers agree on the light and expose an overlap.                                                          |
+| Dec 28       | [The north cliff](../coastal-home/2026-12-28-cliff-end/README.md)                                     | Keeping every vertex and changing the triangles removed the stripes.                                             |
 
 ## What to keep from a job, where it goes, how it is named
 

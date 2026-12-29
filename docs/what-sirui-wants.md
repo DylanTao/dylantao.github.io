@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Can I compare two papers without losing my place? December 28
+
+Keep the paper I chose in view. Let me point at another paper or focus it to see its connections and citation share. On leaving, give me back the first one. The label on a link should tell me whether it opens a paper page or a PDF.
+
+“It feels a bit squished.” Check the type on the narrowest map as well as the widest. Stretch the curves and keep the letters in the same proportions as the page. Leave a visible break before the Wall of Rejection.
+
+“The line can go under the title text.” Let the curves follow their endpoints symmetrically. Give work in the same year a little vertical room. Show a workshop as a meeting point for questions, including earlier papers when they contribute a distinct idea. Distinguish a full paper, a workshop paper or extended abstract, the workshop itself and a rejected draft. Keep unpublished identities private.
+
 ## Can I find the person and the paper? December 28
 
 “Maybe just highlight where my name is.” The reader should be able to pick Sirui out of a long byline in one glance. Keep other authors readable in the same ink. Does the link reveal itself under a pointer and a keyboard without a row of dashed lines? Can I tell the year from the venue, and a workshop invitation from an accepted paper? Match the exact author list to the version that Sirui worked on.
