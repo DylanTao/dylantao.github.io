@@ -133,7 +133,7 @@
       if (!source || !target) {
         edge.setAttribute("d", "");
       } else if (lane >= 0 && boundary && gutter) {
-        const x = gutter * (0.31 + lane * 0.18);
+        const x = gutter * (0.31 + (0.9 * lane) / Math.max(1, branches.length - 1));
         const turn = boundary - 22;
         const elbowY = turn - (turn - target.y) * 0.54;
         edge.setAttribute(
@@ -192,7 +192,7 @@
   // The overview stays fixed. Only extra paths revealed by focus need detours.
   function routeFocusPaths() {
     if (!desktop || mobileQuery.matches || desktop.hasAttribute("data-constellation-zoomed")) return;
-    const box = desktop.querySelector("svg").getBoundingClientRect();
+    const box = desktop.querySelector(".paper-constellation-lines").getBoundingClientRect();
     if (!box.width || !box.height) return;
     // Titles already mask the paths beneath them. Treat only markers as
     // obstacles so a caption can't force a curve through another paper.
@@ -221,10 +221,26 @@
       const dx = endX - x,
         dy = endY - y;
       const nearby = obstacles.filter((o) => o.id !== edgeSource && o.id !== edgeTarget);
-      // Search both sides, starting with a straight line. Prefer a single bend
-      // with the least displacement. A shared endpoint is never an obstacle.
-      for (let step = 0; step <= 32; step++) {
-        const bend = Math.ceil(step / 2) * (step % 2 ? 0.045 : -0.045);
+      // Enter the diamond in angular order. The outer arcs pass above
+      // the corresponding inner questions. Recheck clearance against actual
+      // marker sizes on each resize before using the preferred bend.
+      const preferred =
+        {
+          "future-minor-01": -0.025,
+          "future-major-01": 0.125,
+          "future-major-02": 0.13,
+          "future-minor-02": 0.065,
+          "future-minor-07": -0.055,
+          "future-minor-03": -0.1,
+          li2027authorship: -0.14,
+          han2027proactive: -0.015,
+          "draft-2": -0.112,
+          "draft-1": -0.071,
+          tao2026whw: 0.105,
+          tao2024designweaver: 0.3,
+        }[edgeSource] ?? 0;
+      for (let step = 0; step <= 48; step++) {
+        const bend = preferred + Math.ceil(step / 2) * (step % 2 ? 0.04 : -0.04);
         const cx = x + dx / 2 - dy * bend,
           cy = y + dy / 2 + dx * bend;
         if (cx < 1 || cy < 1 || cx > 99 || cy > 99) continue;
@@ -255,6 +271,7 @@
     graphEdges.forEach((edge) => {
       const source = edge.dataset.edgeSource;
       const target = edge.dataset.edgeTarget;
+      if (edge.hasAttribute("data-workshop-question") && !active.has(target)) return;
       if (!active.has(source) && !active.has(target)) return;
       activeEdges.add(edge);
       if (!active.has(source)) related.add(source);
@@ -749,7 +766,9 @@
     updateGraphFocus();
     desktop.hidden = enabled;
     space.hidden = !enabled;
-    explanation.textContent = enabled ? "Newer work sits higher. Each corner shows a research emphasis. Drag to rotate." : overview;
+    const halo = constellation.querySelector(".paper-constellation-legend-halo");
+    if (halo) halo.hidden = enabled;
+    explanation.textContent = enabled ? "Newer work sits higher. Drag sideways to turn, up or down to tilt." : overview;
     [...mode.children].forEach((b, i) => b.setAttribute("aria-pressed", String(enabled === Boolean(i))));
     if (enabled) drawSpace();
   }

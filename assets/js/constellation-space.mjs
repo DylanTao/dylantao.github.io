@@ -16,6 +16,7 @@ export function mountSpace(surface, map) {
     "future-major-02": [52, 43, 5],
     "future-minor-01": [83, 10, 7],
     "future-minor-02": [10, 46, 44],
+    "future-minor-07": [18, 73, 9],
     "future-minor-03": [33, 32, 35],
     "future-minor-04": [27, 34, 39],
     "future-minor-05": [29, 21, 50],
@@ -29,6 +30,7 @@ export function mountSpace(surface, map) {
   const edgeData = [...map.querySelectorAll("[data-constellation-edge]")].map((edge) => ({
     a: edge.dataset.edgeSource,
     b: edge.dataset.edgeTarget,
+    workshopQuestion: edge.hasAttribute("data-workshop-question"),
     dash: edge.classList.contains("paper-constellation-edge-bridge")
       ? "5 5"
       : edge.classList.contains("paper-constellation-edge-future")
@@ -118,6 +120,7 @@ export function mountSpace(surface, map) {
   }
   for (const edge of edgeData) edge.path = shape("path", { "stroke-dasharray": edge.dash, "stroke-linecap": "round" }, links);
   function select(id) {
+    clearTimeout(settleTimer);
     selected = selected === id ? null : id;
     const n = nodes.get(selected);
     output.replaceChildren();
@@ -149,7 +152,7 @@ export function mountSpace(surface, map) {
           ["a", "b", "Leads to"],
         ]) {
           const peers = edgeData
-            .filter((e) => e[from] === n.id)
+            .filter((e) => e[from] === n.id && !e.workshopQuestion)
             .map((e) => nodes.get(e[to])?.title)
             .filter(Boolean);
           if (!peers.length) continue;
@@ -177,185 +180,396 @@ export function mountSpace(surface, map) {
       for (const a of n.article?.querySelectorAll(".paper-constellation-detail-actions a[href]") || []) {
         const link = make("a", output, a.textContent.trim());
         link.href = a.href;
+        if (a.target === "_blank") {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
       }
     }
     render();
   }
-  function render() {
-    const w = surface.clientWidth,
-      h = surface.clientHeight;
-    if (w === 0 || h === 0) return;
-    const n = nodes.get(selected);
-    const close = new Set([selected]);
-    if (n)
-      for (const e of edgeData) {
-        if (e.a === selected) close.add(e.b);
-        if (e.b === selected) close.add(e.a);
-      }
-    const c = Math.cos(angle),
-      s = Math.sin(angle);
-    const project = ([x, z], t) => {
-      const X = x * c - z * s,
-        Z = x * s + z * c;
-      return { x: w * (0.5 + 0.435 * X), y: h * (0.8 - 0.54 * t + 0.113 * Z), depth: Z };
-    };
-    const focus = n ? project(n.floor, n.height) : null;
-    const side = cardLeft && n;
-    output.classList.toggle("on-left", side);
-    const cardW = n ? output.offsetWidth + 35 : 0;
-    const minX = side ? cardW : 0,
-      maxX = n && !side ? w - cardW : w;
-    const base = [
-        [-0.866, 0.5],
-        [0.866, 0.5],
-        [0, -1],
-      ],
-      cornersAtBase = base.map((p) => project(p, 0));
-    const pair = ({ x, y }) => x.toFixed(1) + "," + y.toFixed(1);
-    const join = (a, b) => {
-      const dx = (b.x - a.x) * 0.18,
-        dy = (b.y - a.y) * 0.46;
-      return "M" + pair(a) + "C" + pair({ x: a.x + dx, y: a.y + dy }) + " " + pair({ x: b.x - dx, y: b.y - dy }) + " " + pair(b);
-    };
-    grid.replaceChildren();
-    if (!n) {
-      // One floor and three dotted axes give depth without a stack of wire boxes.
-      shape(
-        "polygon",
-        {
-          points: cornersAtBase.map(pair).join(" "),
-          fill: "currentColor",
-          "fill-opacity": 0.035,
-          stroke: "currentColor",
-          "stroke-opacity": 0.19,
-        },
-        grid
-      );
-      cornersAtBase.forEach((low, i) => {
-        const high = project(base[i], 1.22);
-        shape(
-          "path",
-          { d: "M" + pair(low) + "L" + pair(high), stroke: inks[i], "stroke-opacity": 0.4, "stroke-dasharray": "1 7", "stroke-linecap": "round" },
-          grid
-        );
-        shape("circle", { cx: low.x, cy: low.y, r: 3.5, fill: inks[i] }, grid);
-        const label = shape("text", { x: low.x, y: low.y + 24, fill: inks[i], "text-anchor": "middle" }, grid);
-        label.textContent = axes[i];
-      });
+  // Build the drawing once. The projected coordinates never participate in label layout.
+  const base = [
+    [-Math.sqrt(3) / 2, 0.5],
+    [Math.sqrt(3) / 2, 0.5],
+    [0, -1],
+  ];
+  const ground = shape("polygon", { fill: "currentColor", "fill-opacity": 0.036, stroke: "currentColor", "stroke-opacity": 0.22 }, grid);
+  const lattice = shape("path", { stroke: "currentColor", "stroke-opacity": 0.115 }, grid);
+  const guides = base.map((_, i) => {
+    const axis = shape("path", { stroke: inks[i], "stroke-opacity": 0.44, "stroke-dasharray": "1 6", "stroke-linecap": "round" }, grid);
+    const foot = shape("circle", { r: 3.5, fill: inks[i] }, grid);
+    const label = shape("text", { fill: inks[i], "text-anchor": "middle" }, grid);
+    label.textContent = axes[i];
+    return { axis, foot, label };
+  });
+  const stems = shape("g", {}),
+    leaders = shape("g", {});
+  for (const m of nodes.values()) {
+    m.stem = shape("path", { stroke: m.ink, "stroke-dasharray": "2 4" }, stems);
+    m.shadow = shape("ellipse", { fill: m.ink, rx: 4, ry: 2 }, stems);
+    m.leader = shape("path", { stroke: m.ink, "stroke-opacity": 0.55 }, leaders);
+    m.anchor = shape("circle", { fill: m.ink, r: 3 }, leaders);
+  }
+  const pair = ({ x, y }) => x.toFixed(2) + "," + y.toFixed(2);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const place = (el, p) => {
+    el.setAttribute("cx", p.x);
+    el.setAttribute("cy", p.y);
+  };
+  const radians = Math.PI / 180;
+  const homeTilt = 17;
+  let tilt = homeTilt,
+    previous = null,
+    hot = null;
+  function highlight(id) {
+    if (hot === id) return;
+    hot = id;
+    for (const m of nodes.values()) {
+      const active = m.id === hot || m.id === selected;
+      m.stem.setAttribute("opacity", active ? 0.72 : 0.085);
+      m.shadow.setAttribute("opacity", active ? 0.92 : 0.23);
     }
-    const points = [...nodes.values()].map((m) => {
-      const p = project(m.floor, m.height);
-      const near = !n || close.has(m.id);
-      const hidden = !near || m.el.classList.contains("paper-constellation-node-filtered");
-      m.button.hidden = hidden;
-      m.button.setAttribute("aria-pressed", String(m === n));
-      m.button.style.setProperty("--depth", (0.89 + 0.15 * p.depth).toFixed(3));
-      m.button.style.zIndex = m === n ? 8 : Math.round(4 + 2 * p.depth);
-      const x = n ? (minX + maxX) / 2 + (p.x - focus.x) * 1.55 : p.x;
-      const y = n ? h * 0.48 + (p.y - focus.y) * 1.39 : p.y;
-      return Object.assign(m, { x, y, hidden });
+    for (const e of edgeData) {
+      const active = hot === e.a || hot === e.b;
+      e.path.setAttribute("opacity", active ? 0.98 : selected ? 0.72 : hot ? 0.18 : 0.53);
+      e.path.setAttribute("stroke-width", active ? 2 : 1.25);
+    }
+  }
+  for (const m of nodes.values()) {
+    m.button.addEventListener("pointerenter", () => {
+      if (!drag) highlight(m.id);
     });
-    const visible = points.filter((m) => !m.hidden);
-    for (const m of visible) {
-      m.half = Math.max(22, m.button.offsetWidth / 2) + 5;
-      m.below = m.button.offsetHeight - 11;
+    m.button.addEventListener("pointerleave", () => highlight(null));
+    m.button.addEventListener("focus", () => highlight(m.id));
+    m.button.addEventListener("blur", () => highlight(null));
+  }
+  // Use last frame's separation as a starting point. Neighbouring labels slide
+  // past each other, while a leader retains the point's exact perspective position.
+  function arrange(boxes, bounds, motion) {
+    for (const b of boxes) {
+      b.oldX = b.x;
+      b.oldY = b.y;
+      b.lo = bounds.left + b.half;
+      b.hi = bounds.right - b.half;
+      b.top = bounds.top + 19;
+      b.bottom = bounds.bottom - b.below;
+      if (motion) {
+        // Bound screen travel in pixels per degree, even if two labels exchange depth.
+        const step = b.button ? 7.5 * motion : Infinity;
+        b.lo = Math.max(b.lo, b.x - step);
+        b.hi = Math.min(b.hi, b.x + step);
+        b.top = Math.max(b.top, b.y - step);
+        b.bottom = Math.min(b.bottom, b.y + step);
+        const spring = Math.min(0.8, 0.26 + motion * 0.024);
+        b.x += (b.p.x - b.x) * spring;
+        b.y += (b.p.y - b.y) * spring;
+      } else {
+        b.x = b.p.x;
+        b.y = b.p.y;
+      }
+      b.x = clamp(b.x, b.lo, b.hi);
+      b.y = clamp(b.y, b.top, b.bottom);
     }
-    // Keep tap areas and labels apart while preserving their projected order.
-    for (let pass = 0; pass < 42; pass++) {
-      if (!n)
-        for (const m of visible)
-          for (const c of cornersAtBase) {
-            if (Math.abs(m.x - c.x) > m.half + 35) continue;
-            if (m.y + m.below > c.y + 5 && m.y < c.y + 49) m.y = m.y < c.y + 26 ? c.y + 5 - m.below : c.y + 49;
-          }
-      for (let i = 0; i < visible.length; i++) {
-        const a = visible[i];
+    for (let pass = 0; pass < 64; pass++) {
+      let error = 0;
+      for (let i = 0; i < boxes.length; i++) {
+        const a = boxes[i];
+        a.x = clamp(a.x, a.lo, a.hi);
+        a.y = clamp(a.y, a.top, a.bottom);
         for (let j = 0; j < i; j++) {
-          const b = visible[j],
-            dx = a.x - b.x,
-            dy = a.y - b.y;
-          const ox = a.half + b.half - Math.abs(dx),
-            oy = 26 + (dy < 0 ? a : b).below - Math.abs(dy);
+          const b = boxes[j];
+          const dx = a.x - b.x,
+            dy = a.y - b.y + (a.below - b.below) * 0.5;
+          const ox = a.half + b.half + 4 - Math.abs(dx),
+            oy = (a.below + b.below) * 0.5 + 24 - Math.abs(dy);
           if (ox <= 0 || oy <= 0) continue;
-          const key = ox < oy ? "x" : "y";
-          const jump = (key === "x" ? Math.sign(dx) || 1 : Math.sign(dy) || 1) * Math.min(ox, oy) * 0.55;
-          a[key] += jump;
-          b[key] -= jump;
+          error = Math.max(error, Math.min(ox, oy));
+          const horizontal = ox < oy;
+          const key = horizontal ? "x" : "y",
+            lo = horizontal ? "lo" : "top",
+            hi = horizontal ? "hi" : "bottom";
+          const sign = (horizontal ? dx : dy) < 0 ? -1 : 1;
+          const d = horizontal ? ox : oy;
+          const first = sign > 0 ? a : b,
+            second = sign > 0 ? b : a;
+          const use = Math.min(Math.max(0, first[hi] - first[key]), Math.max(d / 2, d - (second[key] - second[lo])));
+          first[key] += use;
+          second[key] -= Math.min(d - use, Math.max(0, second[key] - second[lo]));
         }
       }
-      for (const m of visible) {
-        m.x = Math.min(maxX - m.half - 5, Math.max(minX + m.half + 5, m.x));
-        m.y = Math.min(h - 54 - m.below, Math.max(42, m.y));
-      }
+      if (error < 0.05) return;
     }
-    // A near edge-on projection can compress a whole row into one column.
-    // Give any residual collisions the closest free slot along a box edge.
-    const placed = n ? [] : cornersAtBase.map(({ x, y }) => ({ x, y: y + 28, half: 35, below: 7 }));
-    for (const m of visible.sort((a, b) => Number(b === n) - Number(a === n))) {
-      const fits = (x, y) => placed.every((p) => Math.abs(x - p.x) >= m.half + p.half - 4 || y >= p.y + p.below + 19 || y + m.below + 19 <= p.y);
-      if (!fits(m.x, m.y)) {
-        const xs = [m.x],
-          ys = [m.y];
-        for (const p of placed) {
-          xs.push(p.x - p.half - m.half, p.x + p.half + m.half);
-          ys.push(p.y - m.below - 24, p.y + p.below + 24);
+    // When a strand turns edge-on, project the remaining collisions onto
+    // free box edges. During a drag reserve the prior seats of points that
+    // are still waiting so no label has to jump to another row.
+    const clear = (b, x, y, p) => Math.abs(x - p.x) >= b.half + p.half + 1 || y >= p.y + p.below + 20 || p.y >= y + b.below + 20;
+    if (boxes.every((b, i) => boxes.slice(0, i).every((p) => clear(b, b.x, b.y, p)))) return;
+    const waiting = motion ? boxes.filter((b) => b.button).map((b) => ({ ...b, x: b.oldX, y: b.oldY })) : [];
+    const placed = [];
+    for (const b of boxes) {
+      if (motion && b.button) waiting.shift();
+      const obstacles = placed.concat(waiting);
+      const fits = (x, y) => obstacles.every((p) => clear(b, x, y, p));
+      if (!fits(b.x, b.y)) {
+        const xs = [b.x, b.lo, b.hi],
+          ys = [b.y, b.top, b.bottom];
+        for (const p of obstacles) {
+          xs.push(p.x - b.half - p.half - 2, p.x + b.half + p.half + 2);
+          ys.push(p.y - b.below - 21, p.y + p.below + 21);
         }
         let best = Infinity;
-        const x0 = m.x,
-          y0 = m.y;
+        if (motion && b.button) {
+          xs.push(b.oldX);
+          ys.push(b.oldY);
+        }
         for (const x of xs) {
-          if (x < minX + m.half || x > maxX - m.half) continue;
+          if (x < b.lo || x > b.hi) continue;
           for (const y of ys) {
-            if (y < 38 || y > h - 52 - m.below) continue;
-            const cost = (x - x0) ** 2 + (y - y0) ** 2;
-            if (cost < best && fits(x, y)) {
-              best = cost;
-              m.x = x;
-              m.y = y;
+            if (y < b.top || y > b.bottom) continue;
+            const distance = (x - b.p.x) ** 2 + (y - b.p.y) ** 2;
+            if (distance < best && fits(x, y)) {
+              b.x = x;
+              b.y = y;
+              best = distance;
             }
           }
         }
       }
-      placed.push(m);
+      placed.push(b);
     }
-    if (!n)
-      for (const family of families) {
-        const d = family.edges
-          .map(({ a, b }) => {
-            const from = nodes.get(a),
-              to = nodes.get(b);
-            return from.hidden || to.hidden ? "" : join(from, to);
-          })
-          .join("");
-        if (d) shape("path", { class: "space-bundle", d, stroke: family.ink }, grid);
+  }
+  function render(settled = false) {
+    const w = surface.clientWidth,
+      h = surface.clientHeight;
+    if (!w || !h) return;
+    const n = nodes.get(selected),
+      close = new Set([selected]);
+    if (n)
+      for (const e of edgeData) {
+        if (e.a === selected && !e.workshopQuestion) close.add(e.b);
+        if (e.b === selected) close.add(e.a);
       }
+    const cardW = n ? output.offsetWidth + 28 : 0;
+    const left = n && cardLeft ? cardW : 0,
+      right = w - (cardLeft ? 0 : cardW);
+    output.classList.toggle("on-left", Boolean(n && cardLeft));
+    const yaw = angle * radians,
+      pitch = tilt * radians,
+      c = Math.cos(yaw),
+      s = Math.sin(yaw),
+      up = Math.sin(pitch),
+      flat = Math.cos(pitch);
+    // Perspective orbit around the midpoint of the time axis. Keep the
+    // horizon level. Foreshortening applies to both position and apparent size.
+    const radius = Math.min((right - left - 88) * 0.467, (h - 102) * 0.525);
+    const rise = (h - 164) * 0.62;
+    function projectRaw([x, z], t) {
+      const side = (x * c - z * s) * radius,
+        forward = (x * s + z * c) * radius,
+        above = (t - 0.61) * rise;
+      const depth = (forward * flat + above * up) / Math.max(1, radius);
+      const k = 5.7 / (5.7 - depth);
+      return { x: (right + left) / 2 + k * side, y: (h - 54) * 0.5 + k * (forward * up - above * flat), depth, k };
+    }
+    // Fit the enclosing prism as the near corner swings towards the viewer.
+    const raw = base.flatMap((p) => [projectRaw(p, 0), projectRaw(p, 1.21)]);
+    const xs = raw.map((p) => p.x),
+      ys = raw.map((p) => p.y);
+    const lo = Math.min(...ys),
+      hi = Math.max(...ys);
+    const scale = Math.min(1, (h - 118) / (hi - lo), (right - left - 76) / (Math.max(...xs) - Math.min(...xs)));
+    const center = (h - 54) / 2;
+    const offset = clamp(0, 30 - center - (lo - center) * scale, h - 83 - center - (hi - center) * scale);
+    function project(p, t) {
+      const point = projectRaw(p, t);
+      const mid = (left + right) * 0.5;
+      return { ...point, x: mid + (point.x - mid) * scale, y: center + (point.y - center) * scale + offset };
+    }
+    const visible = [];
+    for (const m of nodes.values()) {
+      const hidden = (n && !close.has(m.id)) || m.el.classList.contains("paper-constellation-node-filtered");
+      m.button.hidden = !!hidden;
+      m.button.setAttribute("aria-pressed", String(m === n));
+      m.p = project(m.floor, m.height);
+      m.base = project(m.floor, 0);
+      m.stem.style.display = m.shadow.style.display = m.anchor.style.display = m.leader.style.display = hidden ? "none" : "";
+      if (!hidden) visible.push(m);
+    }
+    // A focus card reserves its own column. Fit the entire neighbourhood
+    // with one camera transform instead of stretching individual links.
+    const bounds = { left: left + 9, right: right - 9, top: 12, bottom: h - 63 };
+    if (n) {
+      const xs = visible.map((b) => b.p.x),
+        ys = visible.map((b) => b.p.y);
+      const cx = (Math.min(...xs) + Math.max(...xs)) * 0.5,
+        cy = (Math.min(...ys) + Math.max(...ys)) * 0.5;
+      const fit = Math.min(
+        2.1,
+        (right - left - 130) / Math.max(1, Math.max(...xs) - Math.min(...xs)),
+        (h - 195) / Math.max(1, Math.max(...ys) - Math.min(...ys))
+      );
+      for (const b of visible) {
+        b.p.x = (right + left) * 0.5 + (b.p.x - cx) * fit;
+        b.p.y = (h - 99) * 0.5 + (b.p.y - cy) * fit;
+      }
+    }
+    const key = w + "/" + h + "/" + selected + "/" + visible.map((m) => m.id).join(" ");
+    const motion = !settled && previous?.key === key ? Math.hypot(angle - previous.angle, tilt - previous.tilt) : 0;
+    previous = { key, angle, tilt };
+    const floors = base.map((p) => project(p, 0));
+    grid.style.display = n ? "none" : "";
+    stems.style.display = n ? "none" : "";
+    if (!n) {
+      ground.setAttribute("points", floors.map(pair).join(" "));
+      let lines = "";
+      for (const [i, p] of floors.entries()) {
+        const { axis, foot, label } = guides[i];
+        axis.setAttribute("d", "M" + pair(p) + "L" + pair(project(base[i], 1.19)));
+        place(foot, p);
+        const outer = project(
+          base[i].map((v) => v * 1.15),
+          0
+        );
+        label.setAttribute("x", clamp(outer.x, 42, w - 42));
+        label.setAttribute("y", clamp(outer.y + 18, 24, h - 60));
+        for (const f of [0.25, 0.5, 0.75]) {
+          const cut = (j) =>
+            project(
+              base[i].map((v, a) => v + f * (base[(i + j) % 3][a] - v)),
+              0
+            );
+          lines += "M" + pair(cut(1)) + "L" + pair(cut(2));
+        }
+      }
+      lattice.setAttribute("d", lines);
+    }
     for (const m of visible) {
-      m.button.style.left = m.x + "px";
-      m.button.style.top = m.y + "px";
+      m.half = Math.ceil(m.button.offsetWidth / 2);
+      m.below = m.button.offsetHeight - 19;
+    }
+    const labels = n
+      ? []
+      : guides.map(({ label }) => ({
+          half: Math.ceil(label.getComputedTextLength() / 2) + 2,
+          below: 4,
+          p: { x: +label.getAttribute("x"), y: +label.getAttribute("y") },
+          x: +label.getAttribute("x"),
+          y: +label.getAttribute("y"),
+        }));
+    // Keep the floor labels clear of titles, even when the rear corner is edge-on.
+    arrange([...visible, ...labels], bounds, motion && motion < 28 ? motion : 0);
+    labels.forEach(({ x, y }, i) => {
+      guides[i].label.setAttribute("x", x);
+      guides[i].label.setAttribute("y", y);
+    });
+    const segment = (a, b) => "M" + pair(a.p) + "L" + pair(b.p);
+    for (const family of families) {
+      if (n) {
+        family.path?.remove();
+        family.path = null;
+        continue;
+      }
+      family.path ??= shape("path", { class: "space-bundle", stroke: family.ink }, grid);
+      family.path.setAttribute(
+        "d",
+        family.edges
+          .map(({ a, b }) => {
+            const first = nodes.get(a),
+              last = nodes.get(b);
+            return first.button.hidden || last.button.hidden ? "" : segment(first, last);
+          })
+          .join("")
+      );
+    }
+    for (const m of visible) {
+      m.button.style.left = m.x.toFixed(2) + "px";
+      m.button.style.top = m.y.toFixed(2) + "px";
+      m.button.style.setProperty("--depth", clamp(m.p.k, 0.72, 1.27).toFixed(3));
+      m.button.style.zIndex = m === n ? 8 : Math.round(4 + 2 * m.p.depth);
+      const distance = Math.hypot(m.x - m.p.x, m.y - m.p.y);
+      // At an occlusion the true point carries the colour. Let the label
+      // yield gradually rather than trailing a line across the whole map.
+      const transfer = motion ? clamp((distance - 60) / 46, 0, 1) : 0;
+      m.button.style.opacity = 1 - transfer;
+      m.button.style.pointerEvents = transfer > 0.8 ? "none" : "";
+      m.leader.setAttribute("d", distance > 10 && transfer < 1 ? "M" + pair(m.p) + "L" + pair(m) : "");
+      m.leader.setAttribute("stroke-opacity", 0.5 * (1 - transfer));
+      m.anchor.setAttribute("opacity", clamp((distance - 13) / 8, 0, 1));
+      m.anchor.setAttribute("r", 3 + transfer * 6);
+      if (settled === true && Number.isFinite(m.oldX) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const x = m.oldX - m.x,
+          y = m.oldY - m.y;
+        const travel = Math.hypot(x, y);
+        if (travel > 1) {
+          const from = travel > 78 ? { opacity: 0 } : { translate: x + "px " + y + "px" };
+          m.glide = m.button.animate([from, { opacity: 1, translate: "0 0" }], { duration: 170, easing: "ease-out" });
+        }
+      }
+      place(m.anchor, m.p);
+      if (!n) {
+        m.stem.setAttribute("d", "M" + pair(m.p) + "L" + pair(m.base));
+        place(m.shadow, m.base);
+      }
     }
     for (const e of edgeData) {
       const a = nodes.get(e.a),
         b = nodes.get(e.b);
-      const show = a && b && !a.hidden && !b.hidden && (n ? e.a === selected || e.b === selected : e.b !== "workshop");
-      e.path.setAttribute("d", show ? join(a, b) : "");
+      const show = a && b && !a.button.hidden && !b.button.hidden && (n ? e.a === selected || e.b === selected : e.b !== "workshop");
+      e.path.setAttribute("d", show ? segment(a, b) : "");
       e.path.setAttribute("stroke", n ? n.ink : a.ink);
-      e.path.setAttribute("opacity", n ? 0.78 : 0.47);
     }
-    reset.disabled = !n && angle === 0;
+    const lastHot = hot;
+    hot = undefined;
+    highlight(lastHot);
+    reset.disabled = !n && wrap(angle) === 0 && tilt === homeTilt;
   }
-  let frame = 0;
-  function rotate(deg) {
-    turn.value = String(deg);
-    angle = (Number(turn.value) * Math.PI) / 180;
+  let frame = 0,
+    settleTimer = 0,
+    drag = null;
+  // Resolve the final drawing from the camera alone. This also returns a
+  // complete revolution to the exact same layout, independent of drag speed.
+  function settle() {
+    clearTimeout(settleTimer);
+    if (surface.hidden) return;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    render(true);
+  }
+  const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
+  function rotate(deg, pitch = tilt) {
+    for (const m of nodes.values()) {
+      m.glide?.cancel();
+      m.glide = null;
+    }
+    clearTimeout(settleTimer);
+    if (!drag) settleTimer = setTimeout(settle, 165);
+    angle = deg;
+    tilt = clamp(pitch, 6, 52);
+    turn.value = String(Math.round(wrap(angle) === -180 && angle > 0 ? 180 : wrap(angle)));
+    turn.setAttribute("aria-valuetext", Math.round(wrap(angle)) + "° rotation, " + Math.round(tilt) + "° tilt");
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
         render();
       });
   }
-  turn.oninput = () => rotate(turn.value);
+  turn.oninput = () => rotate(angle + wrap(+turn.value - angle));
+  turn.onkeydown = (e) => {
+    const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: -1, ArrowUp: 1 }[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const step = delta * (e.shiftKey ? 10 : 1);
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") rotate(angle, tilt + step);
+    else rotate(angle + step);
+  };
   reset.onclick = () => {
-    rotate(0);
+    clearTimeout(settleTimer);
+    previous = null;
+    angle = 0;
+    tilt = homeTilt;
+    turn.value = "0";
+    turn.removeAttribute("aria-valuetext");
     select(null);
   };
   surface.addEventListener("keydown", (ev) => {
@@ -366,23 +580,32 @@ export function mountSpace(surface, map) {
       button.focus({ preventScroll: true });
     }
   });
-  let drag;
   surface.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest("button,a,input,[data-space-card]")) return;
-    drag = { x: e.clientX, angle: +turn.value };
+    if (!e.isPrimary || e.button !== 0 || e.target.closest("button,a,input,[data-space-card],.constellation-turn")) return;
+    drag = { x: e.clientX, y: e.clientY, angle, tilt, moved: false };
     surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener("pointermove", (e) => {
-    if (drag && surface.hasPointerCapture(e.pointerId)) rotate(drag.angle + (e.clientX - drag.x) * 0.45);
+    if (!drag || !surface.hasPointerCapture(e.pointerId)) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    rotate(drag.angle + dx * 0.35, drag.tilt + dy * 0.19);
   });
   surface.addEventListener("pointerup", (e) => {
-    if (drag && Math.abs(drag.x - e.clientX) < 4 && selected) select(null);
+    if (drag && !drag.moved && selected) select(null);
+    if (drag?.moved) settle();
     drag = null;
   });
-  surface.addEventListener("pointercancel", () => (drag = null));
-  new ResizeObserver(render).observe(surface);
+  surface.addEventListener("lostpointercapture", () => {
+    if (drag?.moved) settle();
+    drag = null;
+  });
+  new ResizeObserver(() => render()).observe(surface);
   render();
   return () => {
+    previous = null;
     if (nodes.get(selected)?.el.classList.contains("paper-constellation-node-filtered")) select(null);
     else render();
   };

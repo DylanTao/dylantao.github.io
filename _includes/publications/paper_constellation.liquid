@@ -64,11 +64,8 @@
           </span>
         {% endfor %}
       </div>
+      <span class="paper-constellation-legend-halo"><i aria-hidden="true"></i>Larger rings mean more citations</span>
       <div class="paper-constellation-symbols">
-        <span class="paper-constellation-legend-halo">
-          <i aria-hidden="true"></i>
-          Larger rings mean more citations
-        </span>
         <span class="paper-constellation-legend-brief"><i aria-hidden="true"></i>Short paper</span>
         <span class="paper-constellation-legend-event"><i aria-hidden="true"></i>Workshop</span>
         <span class="paper-constellation-legend-draft"><i aria-hidden="true"></i>Rejected draft</span>
@@ -83,10 +80,16 @@
       </p>
       <div class="constellation-mode" hidden data-space-mode="{{ '/assets/js/constellation-space.mjs' | relative_url | bust_file_cache }}">
         <button type="button" aria-label="2D timeline" title="2D timeline" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>2D
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+          </svg>
+          2D
         </button>
         <button type="button" aria-label="3D view" title="3D view" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg>3D
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/>
+          </svg>
+          3D
         </button>
       </div>
     </div>
@@ -96,8 +99,11 @@
         <div data-space-names></div>
         <div data-space-card aria-live="polite" hidden></div>
         <div class="constellation-turn">
-          <label>Rotate <input type="range" min="-180" max="180" value="0" step="1"></label>
+          <label
+            >Rotate <input aria-label="Rotate horizontally" aria-describedby="orbit-hint" type="range" min="-180" max="180" value="0" step="1"
+          ></label>
           <button type="button" data-space-reset>Reset</button>
+          <span id="orbit-hint">Drag to turn or tilt. Arrow keys adjust the view.</span>
         </div>
       </div>
       <div
@@ -113,7 +119,11 @@
           data-trace-group="future-minor-03 future-minor-04 future-minor-05 future-minor-06"
           aria-label="Trace the four related projects. Two are ongoing and two are planned."
           aria-pressed="false"
-        ></button>
+        >
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path vector-effect="non-scaling-stroke" d="M 3 71 C 3 48 14 44 17 25 C 20 4 29 0 43 4 C 60 10 71 -4 87 4 C 101 11 101 48 94 65 C 87 82 70 79 54 86 C 32 99 3 107 3 71 Z"></path>
+          </svg>
+        </button>
         <svg class="paper-constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <line class="paper-constellation-future-boundary" x1="7" y1="28" x2="94" y2="28"></line>
           {% for thread_pair in constellation.threads %}
@@ -169,6 +179,13 @@
             <path class="paper-constellation-edge paper-constellation-edge-bridge"
               d="{% include publications/connection_curve.liquid start=point end=workshop.position %}"
               data-constellation-edge data-edge-source="{{ key }}" data-edge-source-kind="paper"
+              data-edge-target="workshop" data-edge-target-kind="workshop"></path>
+          {% endfor %}
+          {% for key in workshop.questions %}
+            {% assign point = constellation.future[key].position %}
+            <path class="paper-constellation-edge paper-constellation-edge-bridge"
+              d="{% include publications/connection_curve.liquid start=point end=workshop.position %}"
+              data-constellation-edge data-edge-source="{{ key }}" data-edge-source-kind="future" data-workshop-question data-question-thread="{{ constellation.future[key].thread }}"
               data-edge-target="workshop" data-edge-target-kind="workshop"></path>
           {% endfor %}
           {% for draft in workshop.drafts %}
@@ -287,8 +304,16 @@
                   <small data-paper-share-for="{{ paper_key }}" hidden></small>
                 </span>
               </button>
-              <button type="button" class="constellation-lens" aria-label="Zoom in on {{ paper_record.display_label | escape }}" title="Zoom to connections" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10h7"/><path d="M10 6.5v7"/></svg>
+              <button
+                type="button"
+                class="constellation-lens"
+                aria-label="Zoom in on {{ paper_record.display_label | escape }}"
+                title="Zoom to connections"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10h7"/><path d="M10 6.5v7"/>
+                </svg>
               </button>
             </li>
           {% endfor %}
@@ -381,7 +406,7 @@
                 </span>
               {% endfor %}
             </div>
-            <ol aria-label="Eight anonymous future-work nodes">
+            <ol aria-label="Nine anonymous future-work nodes">
               {% for future_pair in constellation.future %}
                 {% assign future_id = future_pair[0] %}
                 {% assign future_record = future_pair[1] %}
@@ -504,9 +529,9 @@
           <article data-constellation-detail-paper="workshop" hidden>
             <p class="paper-constellation-detail-kicker">{{ workshop.venue }} · Co-organizer</p>
             <h3>{{ workshop.title }}</h3>
-            <p>How can we tell when AI helps people explore genuinely different ideas? I see four ways into that question.</p>
+            <p>How can we tell when AI helps people explore genuinely different ideas? These four papers each ask part of that question.</p>
             <div class="paper-constellation-detail-actions">
-              <a href="{{ workshop.url }}">Workshop site ↗</a>
+              <a href="{{ workshop.url }}" target="_blank" rel="noopener noreferrer">Workshop site ↗</a>
             </div>
             {% for pair in workshop.papers %}
               {% assign key = pair[0] %}
@@ -519,7 +544,7 @@
             {% endfor %}
             <p class="paper-constellation-detail-qualifier">
               After CHI ’26 rejected the first draft, I revised it for UIST ’26. That version was rejected too. Both shaped my questions for this
-              workshop.
+              workshop. The other six links show where I’m still exploring the question, including one shared link for the group of four.
             </p>
           </article>
           {% for paper_pair in constellation.papers %}

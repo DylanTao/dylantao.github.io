@@ -141,6 +141,8 @@ workshop:
     li2027authorship: Which creative decisions do people want to keep?
     tao2026whw: What traces of exploration can we use to explain a choice?
     han2027proactive: When does feedback open up a new direction?
+  # Thematic links appear on the workshop only. The first point represents the group of four.
+  questions: [future-minor-01, future-major-01, future-major-02, future-minor-02, future-minor-07, future-minor-03]
   drafts:
     - venue: CHI
       position: { x: 26, y: 57 }
@@ -171,7 +173,13 @@ future:
     size: minor
     status: ongoing
     thread: evaluate
-    position: { x: 55, y: 20 }
+    position: { x: 49, y: 19 }
+  future-minor-07:
+    label: "?"
+    size: minor
+    status: ongoing
+    thread: evaluate
+    position: { x: 58, y: 22 }
   future-minor-03:
     label: "?"
     size: minor
@@ -281,6 +289,10 @@ edges:
   - id: edge-19
     source: { kind: paper, id: han2027proactive }
     target: { kind: future, id: future-minor-02 }
+    relation: future
+  - id: edge-20
+    source: { kind: paper, id: tao2026whw }
+    target: { kind: future, id: future-minor-07 }
     relation: future
   - id: edge-18
     source: { kind: future, id: future-minor-02 }

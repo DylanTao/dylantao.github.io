@@ -41,6 +41,7 @@ EXPECTED_FUTURE_IDS = {
     "future-minor-04",
     "future-minor-05",
     "future-minor-06",
+    "future-minor-07",
 }
 EXPECTED_REJECTION_RECORDS = {"chi-rejection", "uist-rejection"}
 
@@ -126,9 +127,9 @@ class PublicationConstellationContractTest(unittest.TestCase):
     def test_future_nodes_are_anonymous_and_allowlisted(self) -> None:
         future = self.constellation["future"]
         self.assertEqual(set(future), EXPECTED_FUTURE_IDS)
-        self.assertEqual(Counter(n["size"] for n in future.values()), {"major": 2, "minor": 6})
-        self.assertEqual(Counter(n["thread"] for n in future.values()), {"design": 3, "evaluate": 1, "situate": 4})
-        self.assertEqual(Counter(n["status"] for n in future.values()), {"ongoing": 6, "planned": 2})
+        self.assertEqual(Counter(n["size"] for n in future.values()), {"major": 2, "minor": 7})
+        self.assertEqual(Counter(n["thread"] for n in future.values()), {"design": 3, "evaluate": 2, "situate": 4})
+        self.assertEqual(Counter(n["status"] for n in future.values()), {"ongoing": 7, "planned": 2})
 
         for node_id, node in future.items():
             with self.subTest(node=node_id):
@@ -145,7 +146,11 @@ class PublicationConstellationContractTest(unittest.TestCase):
 
     def test_workshop_traces_four_papers_and_two_anonymous_drafts(self) -> None:
         event = self.constellation["workshop"]
-        self.assertEqual(set(event), {"title", "venue", "url", "position", "papers", "drafts"})
+        self.assertEqual(set(event), {"title", "venue", "url", "position", "papers", "drafts", "questions"})
+        self.assertEqual(set(event["questions"]), {
+            "future-minor-01", "future-major-01", "future-major-02",
+            "future-minor-02", "future-minor-07", "future-minor-03",
+        })
         self.assertEqual(event["venue"], "CHI 2027 workshop")
         self.assertEqual(event["url"], "https://chiaicreativity.github.io/workshop/")
         self.assertEqual(set(event["papers"]), {"tao2024designweaver", "li2027authorship", "han2027proactive", "tao2026whw"})
@@ -166,8 +171,8 @@ class PublicationConstellationContractTest(unittest.TestCase):
 
     def test_edges_show_revisions_and_keep_future_connections_anonymous(self) -> None:
         edges = self.constellation["edges"]
-        self.assertEqual(len(edges), 19)
-        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 20)})
+        self.assertEqual(len(edges), 20)
+        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 21)})
 
         connections = set()
         for edge in edges:
@@ -209,6 +214,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
                 ("draft-2", "future-major-01"),
                 ("draft-2", "future-major-02"),
                 ("tao2026whw", "future-minor-02"),
+                ("tao2026whw", "future-minor-07"),
                 ("tao2024designweaver", "future-minor-03"),
                 ("future-major-01", "future-minor-03"),
                 ("future-major-01", "future-minor-02"),
@@ -285,7 +291,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
         self.assertIn("data-constellation-mobile-paper-row", include)
         self.assertIn("data-constellation-detail-slot", include)
         self.assertIn("data-constellation-detail-dock", include)
-        self.assertIn('aria-label="Eight anonymous future-work nodes"', include)
+        self.assertIn('aria-label="Nine anonymous future-work nodes"', include)
         self.assertIn('aria-label="Published papers, newest first"', include)
         self.assertIn("mobileCurve", script)
         self.assertIn("placeMobileDetail", script)
