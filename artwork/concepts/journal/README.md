@@ -288,6 +288,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Drawing the cliffs](../coastal-home/2026-12-28-hidden-coast/README.md)                               | How fine the grain of a cliff needs to be, from the shore and out at sea.                                        |
 | Dec 28       | [At 1:15](../looks/2026-12-28-figure-motion/README.md)                                                | Following a frond across an open book and keeping time with two songs in three.                                  |
 | Dec 28       | [Pressing a year](../looks/2026-12-28-calendar-touch/README.md)                                       | A square flash on a round button and a disappearing focus ring.                                                  |
+| Dec 28       | [What belongs in the first view?](../coastal-home/2026-12-28-study-entry/README.md)                   | Six arrivals, the bath’s missing stone rim and two papers on the desk.                                           |
 
 ## What to keep from a job, where it goes, how it is named
 

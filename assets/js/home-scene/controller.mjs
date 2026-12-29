@@ -168,6 +168,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const cliffLiftLabel = cliffLiftButton?.querySelector("span");
   const stationPanel = ui?.querySelector("[data-world-gym-stations]");
   const stationSelect = stationPanel?.querySelector("[data-world-station]");
+  const papers = ui.querySelector("[data-world-papers]");
+  const paperLinks = new Map(Array.from(papers?.querySelectorAll("a") || [], (link) => [link.getAttribute("href"), link]));
+  const openPaper = ui.querySelector("[data-world-open-paper]");
   const listeningPanel = ui?.querySelector("[data-world-listening]");
   const recordSelect = listeningPanel?.querySelector("select");
   const spinButton = listeningPanel?.querySelector("button");
@@ -693,52 +696,52 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return object;
   }
 
-  function labelTexture(title, subtitle, color = "#283735") {
+  function labelTexture(artifact, link) {
     const c = document.createElement("canvas");
     c.width = 640;
     c.height = 800;
     const ctx = c.getContext("2d");
     ctx.fillStyle = "#fffdf5";
-    ctx.fillRect(0, 0, 640, 800);
+    ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = "#b7613e";
-    ctx.font = "22px sans-serif";
-    ctx.fillText(subtitle.toUpperCase(), 52, 78);
-    ctx.fillStyle = color;
-    ctx.font = "600 44px Inter, sans-serif";
-    let y = 152,
-      line = "";
+    ctx.fillRect(0, 0, c.width, 22);
+    ctx.font = "600 30px sans-serif";
+    ctx.fillText(artifact.label.toUpperCase(), 48, 94, 545);
+    ctx.fillStyle = "#283735";
+    ctx.font = "700 74px sans-serif";
+    const title = link?.textContent.trim() || artifact.title;
+    let line = "";
+    let y = 196;
     for (const word of title.split(" ")) {
-      if (ctx.measureText(line + word).width > 535 && line) {
-        ctx.fillText(line, 52, y);
-        y += 54;
-        line = "";
-      }
-      line += word + " ";
+      const next = line ? line + " " + word : word;
+      if (line && ctx.measureText(next).width > 550) {
+        ctx.fillText(line, 48, y, 550);
+        y += 84;
+        line = word;
+      } else line = next;
     }
-    ctx.fillText(line, 52, y);
-    ctx.strokeStyle = "#c1c6ba";
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 7; i++) {
-      ctx.beginPath();
-      ctx.moveTo(52, 440 + i * 34);
-      ctx.lineTo(520 - (i % 3) * 45, 440 + i * 34);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = "#719380";
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(150, 354, 38, 0, 6.28);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(200, 354);
-    ctx.lineTo(340, 354);
-    ctx.lineTo(319, 338);
-    ctx.moveTo(340, 354);
-    ctx.lineTo(319, 372);
-    ctx.stroke();
-    ctx.strokeRect(382, 318, 105, 72);
+    ctx.fillText(line, 48, y, 550);
     const tex = own(new THREE.CanvasTexture(c));
     tex.colorSpace = THREE.SRGBColorSpace;
+
+    // Print the same mark as the project page. Give the detached SVG its
+    // own inks, since a canvas image doesn't inherit the page's CSS.
+    const mark = link?.querySelector("svg")?.cloneNode(true);
+    if (mark) {
+      mark.setAttribute("width", "360");
+      mark.setAttribute("height", "360");
+      mark.setAttribute("color", "#283735");
+      mark.querySelector(".paper-mark__orange")?.setAttribute("fill", "#ed803f");
+      mark.style.setProperty("--global-bg-color", "#fffdf5");
+      const image = new Image();
+      image.onload = () => {
+        if (disposed) return;
+        ctx.drawImage(image, 140, 380);
+        tex.needsUpdate = true;
+        requestFrame();
+      };
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(mark));
+    }
     return tex;
   }
 
@@ -836,7 +839,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       sleeves.push(sleeve);
     }
     artifacts.forEach((a, index) => {
-      const face = material(0xffffff, { map: labelTexture(a.title, a.label) });
+      const face = material(0xffffff, { map: labelTexture(a, paperLinks.get(a.url)) });
       const at = local(desk.papers?.[index], [-0.72 + index * 0.35, 0.884, -2.16]);
       const paper = mesh(new THREE.BoxGeometry(0.29, 0.4, 0.009), [cream, cream, cream, cream, face, cream], at, {
         type: "artifact",
@@ -1562,6 +1565,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         })
       )
     );
+  }
+
+  function firstDetails(id) {
+    return (config.streamedDetails || []).filter((entry) => entry.firstFrame?.includes(id));
   }
 
   function loadDestinationDetail(destination, timing = null) {
@@ -2636,6 +2643,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     }
     focused = null;
     animalFocus = null;
+    if (openPaper) {
+      openPaper.hidden = true;
+      openPaper.removeAttribute("href");
+    }
     container.removeAttribute("data-focused-desk-object");
     container.removeAttribute("data-coastal-neighbour");
     container.dataset.deskView = currentRoom === "outside" ? "outside" : "room";
@@ -3259,6 +3270,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     clearFocus();
     setRoom("study");
     focused = o;
+    const { type, index } = o.userData.action;
+    const link = type === "artifact" && paperLinks.get(artifacts[index].url);
+    if (link && openPaper) {
+      openPaper.href = link.href;
+      openPaper.textContent = link.textContent.trim() + "\u00a0→";
+      openPaper.hidden = false;
+    }
     o.position.fromArray(deskLayout().desk.focus || roomPoint("study", [0.05, 1.45, -0.7]));
     o.scale.setScalar(2.4);
     o.quaternion.copy(camera.quaternion);
@@ -3307,6 +3325,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       cancelPendingRoom();
       explore.explore();
       followClock = false;
+    }
+    // Following the clock into a different room can reveal a detail that
+    // wasn't needed for the first view. Manual visits load the full destination.
+    if (!manual && compositionReady && id !== currentRoom) {
+      for (const entry of firstDetails(id)) loadSceneDetail(entry).catch(() => {});
     }
     currentRoom = id;
     if (manual && compositionReady && !detailRequested) loadDestinationDetail(id)?.catch(() => {});
@@ -3413,6 +3436,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     // The open gallery faces the planted cliff even though it shares the
     // study's room. A direct visit need never cross the patio below.
     if (viewedDestination === "supper-gallery" && compositionReady && !floraLoad) loadCoast();
+    if (papers) papers.hidden = viewedDestination !== "study" || !paperLinks.size;
     const atGym = viewedDestination === "gym";
     gymDashboard?.setAvailable(atGym);
     if (listeningPanel) listeningPanel.hidden = viewedDestination !== "speakeasy" || !records.length;
@@ -3714,6 +3738,14 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     cleanup.push(worldMenu.dispose);
     listen(ui, "keydown", (event) => {
       if (event.key === "Escape" && event.repeat) return;
+      if (event.key === "Escape" && event.target === openPaper && !places.open) {
+        event.preventDefault();
+        event.stopPropagation();
+        clearFocus();
+        renderer.domElement.focus({ preventScroll: true });
+        requestFrame();
+        return;
+      }
       if (event.key === "Escape" && visit && !places.open) {
         event.preventDefault();
         event.stopPropagation();
@@ -6390,11 +6422,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       const lift = canPreparePrograms(renderer) ? roofLift.warmupRoot(shellRoot) : null;
       if (lift) wholeHomeWarmup = { copies: lift.children.length, ready: false };
       compilePrograms(null, { wait: false, lift });
-      // The avatar has not arrived to set the camera yet. Predict its first room using the
-      // same rule as updateRoutine, without changing the initial model download list.
+      // The camera still says study until the avatar arrives. Start the
+      // scheduled room's transfers beside the furniture, without attaching
+      // its detail to a room that may not have arrived yet.
       sketchRoom = explore.following && followClock ? (routineRoom(config, routine)?.id ?? currentRoom) : currentRoom;
       loadingStage("room", "Furnishing the home.");
-      const initialDetail = (config.streamedDetails || []).filter((entry) => entry.firstFrame?.includes(currentRoom));
+      for (const entry of firstDetails(sketchRoom)) prefetch(new URL(entry.file, manifestUrl).href);
       let furnishedRooms = 0;
       // The cutaway shows adjacent rooms too. Loading only the occupied room left a visibly
       // unfinished house, then populated it and changed the whole light field after the reveal.
@@ -6405,10 +6438,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         }),
         setAvatar(avatarId, "sirui"),
         ...(sketchRoom === "outside" || sketchRoom === "overview" ? [pacific.loadNeighbours()] : []),
-        ...initialDetail.filter((entry) => !entry.room).map((entry) => loadSceneDetail(entry)),
       ]);
       if (disposed) return;
-      await Promise.all(initialDetail.filter((entry) => entry.room).map((entry) => loadSceneDetail(entry)));
+      // setAvatar reads the clock again. A change of activity during the
+      // download must show the details for the view that actually opens.
+      await Promise.all(firstDetails(currentRoom).map((entry) => loadSceneDetail(entry)));
       if (disposed) return;
       if (currentRoom === "sleep" || routine?.room === "sleep") await loadBedding(routine?.clip === "sleep" ? avatarId : "empty");
       if (disposed) return;
@@ -7317,6 +7351,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     },
     dispose() {
       disposed = true;
+      if (openPaper) openPaper.hidden = true;
+      if (papers) papers.hidden = true;
       resumeOpening?.();
       opening?.cancel();
       avatarTicket++;

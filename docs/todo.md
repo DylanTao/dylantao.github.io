@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                       | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------------------------ | ----------- | -------------- |
-| Codex | Windows PC | Checked the year grid with touch and a keyboard. | December 28 | December 28    |
+| Who   | Machine    | Working on                           | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------------ | ----------- | -------------- |
+| Codex | Windows PC | Matched the first view to six rooms. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -191,6 +191,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 28, PC.** [While the house downloads](../artwork/concepts/coastal-home/2026-12-28-first-programs/README.md) tried starting the haze and drawing programs before the house arrived. The pictures matched. The longest pause grew in two of three pairs, so the existing order stays.
 
 **December 28, PC.** [Two waits on the first drawing](../artwork/concepts/coastal-home/2026-12-28-first-draw/README.md) came from the meter and display versions of the same shader. Queuing both cut the longest pause from 4.08 to 1.22 seconds in Brushwork and from 3.23 to 0.93 in Cosmic cel in two cold pairs. The first visit still takes about 20 seconds. The progress bar now finishes with the first frame.
+
+**December 28, PC.** [The missing stones at the bath](../artwork/concepts/coastal-home/2026-12-28-study-entry/README.md) turned up in a comparison of six arrivals. The house had asked for the library every time. It now checks the room on arrival, even if the hour changed during the download. The detail files arrived about a second earlier. The whole wait still measured about 20 seconds on this PC. W2 stays open.
 
 **December 26, review of earlier desktop measurements.** N22 and 3D-M close the audit and the Whole home comparison. The [nine programs](evidence/pc-review-2026-12-13/control-b1-and-c1.md#3-the-missing-keys) belonged to seven roof copies and two garden materials. They blocked two frames for 6,576 ms in all. The [paired visits](evidence/pc-review-2026-12-13/b1-candidate-desktop.md#2-numbers) still missed the 1.5 s target from press to settled lift. When testing the next change include time to ready and time from the first 3D click, along with the lift itself.
 
@@ -690,6 +692,8 @@ His words are in the takeover notes; the proposal is “Where the worlds fit” 
 | B1   | Keep the story design of tcosta's site (“from the 3D modeling to how you interact with the mini worlds”) “as a note and remember that as a to do” | Later. The site is Thiago Costa's, `https://tcosta.com/interfaces/` (sent December 7, seen the same night; notes in creative-direction.md, The bar, item 10). When it is time: a small world per craft, opened from the house, and a post per world that explains it with live figures |
 | B2   | “Maybe we change projects to like crafts, and then research and fun ... under fun we can have like, I guess, worlds and interface”                | Done December 25. [Worlds and Interfaces](/projects/#fun) link to all 17 projects in Fun. Back restores the open lists. The decks still show how each piece grew.                                                                                                                      |
 | B3   | “Some of the 2D animation for project showcasing ... the site also a bit wider ... visual storytelling to tell what each project is about”        | Done December 26. [The figures](../artwork/concepts/journal/2026-12-26-projects/README.md) cover all 17 Fun projects. A cab puts two people in one car. The La Jolla guide moves closer to each building. The lab shows what a shorter wait means.                                     |
+
+**B1, December 28, PC.** [The two papers on the desk](../artwork/concepts/coastal-home/2026-12-28-study-entry/README.md#the-papers-on-the-desk) lead to their published projects by touch or keyboard. In Cave study, open Rooms or pick up a sheet. The separate craft worlds and their posts remain open.
 
 ### What was seen in the six looks that morning
 

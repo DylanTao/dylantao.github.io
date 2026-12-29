@@ -241,6 +241,11 @@ test("coastal transport: cold onsen arrival waits for a delayed avatar before fi
   // The camera opens in the occupied bath, where its silhouette and water are inspected.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.setFixedTime(new Date("2026-10-02T20:10:00-07:00"));
+  const details = [];
+  page.on("request", (request) => {
+    const file = path.basename(new URL(request.url()).pathname);
+    if (/^detail-.*\.glb$/.test(file)) details.push(file);
+  });
   let releaseAvatar;
   const avatarHeld = new Promise((resolve) => (releaseAvatar = resolve));
   await page.route("**/assets/models/home/sirui-*.glb", async (route) => {
@@ -256,6 +261,9 @@ test("coastal transport: cold onsen arrival waits for a delayed avatar before fi
     const waiting = await evidence(scene);
     expect(waiting.activity).toBe("soak");
     expect(waiting.actorCount).toBe(0);
+    // Before the avatar sets the camera the study is only a placeholder.
+    // Fetch the bath surround now, without a second copy or the library.
+    await expect.poll(() => details).toEqual(["detail-onsen.glb"]);
     await scene.locator(SCENE_CANVAS).screenshot({ path: testInfo.outputPath("onsen-awaiting-avatar.png") });
     expect(errors).toEqual([]);
     releaseAvatar();
@@ -263,6 +271,11 @@ test("coastal transport: cold onsen arrival waits for a delayed avatar before fi
     await expect.poll(async () => (await evidence(scene)).simulation.onsen.obstacle).not.toBeNull();
     const arrived = await evidence(scene);
     expect(arrived.currentRoom).toBe("onsen");
+    expect(details).toEqual(["detail-onsen.glb"]);
+    expect(arrived.loading.streamedDetails.ready).toContain("detail-onsen.glb");
+    const surround = arrived.loading.models.find((model) => model.asset === "detail-onsen.glb");
+    expect(surround.prefetched).toBe(true);
+    expect(surround.parsedMilliseconds).toBeLessThan(arrived.loading.firstFrameMilliseconds);
     expect(arrived.actorCount).toBe(1);
     expect(arrived.simulation.onsen.obstacle.radius).toBe(0.17);
     expect(Math.abs(arrived.simulation.onsen.relativeMassError)).toBeLessThan(1e-10);
@@ -1584,6 +1597,30 @@ test("coastal loading: returning to 2D during the index request holds all models
   }
 });
 
+test("coastal loading: a change of activity during the download opens the new room furnished", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2026-09-12T16:10:00-07:00"));
+  // Hold the avatar while the bath is requested, then cross into lounge time.
+  const bath = page.waitForRequest("**/detail-onsen.glb", { timeout: SCENE_READY_TIMEOUT });
+  await page.route("**/sirui-*.glb", async (route) => {
+    await bath;
+    await page.clock.setFixedTime(new Date("2026-09-12T20:45:00-07:00"));
+    await route.continue();
+  });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
+  await page.locator('[data-home-desk-mode="3d"]').click();
+  await bath;
+  const scene = page.locator("[data-home-desk-scene]");
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+  const ready = await evidence(scene);
+  expect(ready.currentRoom).toBe("lounge");
+  expect(ready.loading.streamedDetails.ready).toEqual(expect.arrayContaining(["detail-firewood.glb", "detail-library.glb"]));
+  expect(ready.loading.streamedDetails.ready).not.toContain("detail-onsen.glb");
+  expect(errors).toEqual([]);
+});
+
 test("coastal loading: the occupied room and avatar precede the first ready frame", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
@@ -1658,7 +1695,10 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
       .streamedDetails.filter((entry) => entry.firstFrame?.includes("study"))
       .map((entry) => entry.file);
     expect(studyDetails.length).toBeGreaterThan(0);
-    for (const file of studyDetails) expect(ready.loading.streamedDetails.ready).toContain(file);
+    for (const file of studyDetails) {
+      expect(ready.loading.streamedDetails.ready).toContain(file);
+      expect(ready.loading.models.filter((model) => model.asset === file)).toEqual([expect.objectContaining({ prefetched: true })]);
+    }
     await expect(page.locator("[data-world-status]")).toHaveText("Reading & research");
     // The room he occupies and his figure are parsed before the first frame that shows them.
     for (const name of ["room-study.glb", `sirui-${ready.avatarId}.glb`]) {
@@ -5624,6 +5664,53 @@ test("coastal home: composed activities and previews survive clock changes until
   // Friday 17:47: the afternoon's work, before the 18:00 workout.
   await expect(scene).toHaveAttribute("data-activity", "work");
   await expect(scene).toHaveAttribute("data-room", "study");
+});
+
+test("coastal home: the study papers are reachable by keyboard and by touching the sheets", async ({ page, hasTouch }, testInfo) => {
+  const errors = collectRuntimeErrors(page);
+  const { canvas, ui, scene } = await openHome(page, { time: "2026-10-02T13:20:00-07:00", lab: false, nativeStartup: true });
+  const rooms = ui.locator("[data-world-places]");
+  const toggle = rooms.locator("summary");
+  const links = rooms.getByRole("group", { name: "Papers on the desk" }).getByRole("link");
+  const open = ui.locator("[data-world-open-paper]");
+  await expect(ui.locator("[data-world-lab]")).toBeHidden();
+  await toggle.focus();
+  await toggle.press("Enter");
+  await expect(links).toHaveText(["DesignWeaver", "What Happened and Why?"]);
+  expect(await rooms.locator(".home-world-places-panel").evaluate((panel) => panel.scrollWidth <= panel.clientWidth)).toBe(true);
+  await capture(testInfo, "study-papers", await page.screenshot());
+  for (const [index, slug] of ["designweaver", "what-happened-and-why"].entries()) {
+    await page.keyboard.press("Tab");
+    const link = links.nth(index);
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ ratio: 0.99 });
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await link.evaluate((a) => a.href)).toBe(publicRouteUrl(`/projects/${slug}/`));
+  }
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  const box = await canvas.boundingBox();
+  const sheets = (await evidence(scene)).targets.filter((target) => target.type === "artifact");
+  expect(sheets).toHaveLength(2);
+  for (const { x, y, index } of sheets) {
+    const position = { x: x * box.width, y: y * box.height };
+    if (hasTouch) await canvas.tap({ position });
+    else await canvas.click({ position });
+    await expect(scene).toHaveAttribute("data-focused-desk-object", `artifact-${index}`);
+    await expect(open).toBeVisible();
+    await expect(open).toHaveText(index === 0 ? "DesignWeaver →" : "What Happened and Why? →");
+    expect(await open.evaluate((a) => a.href)).toBe(publicRouteUrl(index === 0 ? "/projects/designweaver/" : "/projects/what-happened-and-why/"));
+    await capture(testInfo, `study-paper-${index}`, await page.screenshot());
+    await open.press("Escape");
+    await expect(open).toBeHidden();
+    await expect(canvas).toBeFocused();
+  }
+  await toggle.click();
+  await rooms.locator('[data-world-destination="supper-gallery"]').click();
+  await expect(rooms).not.toHaveAttribute("open");
+  await toggle.click();
+  await expect(rooms.locator("[data-world-papers]")).toBeHidden();
+  expect(errors).toEqual([]);
 });
 
 test("coastal home: album focus, playback, discovery, mode sharing, and paper navigation", async ({ page, hasTouch }, testInfo) => {

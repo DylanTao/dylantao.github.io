@@ -1,0 +1,13 @@
+room,version,first_details,detail_glb_bytes,last_detail_received_ms,lighting_ms,from_click_ms,longest_gap_ms,mean_rgb_difference
+study,before,library,127836,3208,3456,20329,942,0
+study,trial,library,127836,1824,2552,18873,955,0.0
+sleep,before,library,127836,2926,3006,19938,1056,0
+sleep,trial,library,127836,1906,2672,19555,799,0.0
+kitchen,before,library,127836,2893,3102,20487,1559,0
+kitchen,trial,firewood,82236,1957,2789,20964,1448,0.0
+gym,before,library,127836,2825,2937,20150,1139,0
+gym,trial,pool-relief,196408,1968,2786,20135,878,0.0
+lounge,before,library,127836,2825,2906,19984,790,0
+lounge,trial,firewood library,210072,1796,2483,20340,1035,0.085
+onsen,before,library,127836,2921,3023,20553,965,0
+onsen,trial,onsen,40720,1949,2638,20386,1088,2.979

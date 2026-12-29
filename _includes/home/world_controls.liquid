@@ -50,6 +50,7 @@
         ><span data-progress-step="sirui"></span><span data-progress-step="view"></span>
       </div>
       <span class="home-world-clock" data-world-clock>San Diego time</span>
+      <a class="home-world-open-paper" data-world-open-paper hidden></a>
     </div>
     {% comment %} Full screen stands on the status's own line, so it never wraps alone under the other buttons. {% endcomment %}
     <button type="button" class="home-world-fullscreen" data-world-fullscreen aria-label="Full screen" title="Full screen (F)">
@@ -72,6 +73,17 @@
       {% endcomment %}
       <nav class="home-world-places-panel" aria-labelledby="home-world-places-title">
         <p class="home-world-places-title" id="home-world-places-title">Find your way</p>
+        <div class="home-world-papers" data-world-papers role="group" aria-label="Papers on the desk" hidden>
+          {% for sheet in page.hero.artifacts limit: 2 %}
+            {% assign study_paper = site.projects | where: 'url', sheet.url | first %}
+            {% if study_paper.status == 'Published' %}
+              <a href="{{ study_paper.url | relative_url }}">
+                {% include figures/paper-mark.liquid slug=study_paper.slug %}
+                <span>{{ study_paper.title | escape }}</span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
         {% include home/world_map.liquid %}
         <p class="home-world-map-caption" data-world-map-caption></p>
         <div class="home-world-listening" data-world-listening hidden>

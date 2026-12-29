@@ -971,6 +971,50 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
   gap: 0.35rem;
 }
 
+// Keep the papers above the long list of rooms on touch screens.
+.home-world-papers:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  border-bottom: 1px solid var(--sheet-line);
+
+  .paper-mark {
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    --global-bg-color: var(--home-paper);
+  }
+  .paper-mark__orange {
+    fill: var(--global-brand-orange-color);
+  }
+}
+
+.home-world-status-text:has([data-world-open-paper]:not([hidden])) > :is(p, .home-world-clock) {
+  display: none;
+}
+
+.home-world-papers a,
+.home-world-open-paper:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  color: var(--home-accent-strong);
+  font: 600 var(--type-compact) / 1.25 var(--font-ui);
+  text-underline-offset: 0.2em;
+  text-wrap: balance;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    border-radius: 0.35rem;
+  }
+}
+
 // A narrow sheet (a phone, or full screen on a narrow window) cannot carry nineteen 44 px cells across:
 // the map stays at the top as a locator (it lights the place on view and Sirui's room), and the places
 // are short lists by level below it, one 44 px row each. The width is where the narrowest cell of the
@@ -979,6 +1023,16 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
 @container places (max-width: 35rem) {
   .home-world-places-title {
     display: none;
+  }
+  .home-world-papers:not([hidden]) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.85rem;
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.3rem;
+    @container places (max-width: 17rem) {
+      grid-template-columns: 1fr;
+    }
   }
   .home-world-map {
     height: auto;
