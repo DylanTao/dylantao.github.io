@@ -1,5 +1,156 @@
 // A triangular base represents the balance of the three questions. Years
 // lift the plane. The placements are editorial judgements, not study data.
+
+// A screen-space outline follows each thread through the orbit. Sample only
+// the area occupied by its markers and links. Neighbouring papers cut into
+// the field so a point passing in front never appears to join the thread.
+function threadOutline(family, visible) {
+  const members = visible.filter((m) => family.ids.has(m.id));
+  if (members.length < 2) return "";
+  const step = 8;
+  const margin = 8 * step; // Empty border beyond the largest member radius.
+  const xs = members.map((m) => m.x);
+  const ys = members.map((m) => m.y);
+  const x0 = Math.floor(Math.min(...xs) / step) * step - margin;
+  const y0 = Math.floor(Math.min(...ys) / step) * step - margin;
+  const cols = Math.ceil((Math.max(...xs) - x0 + margin) / step) + 1;
+  const rows = Math.ceil((Math.max(...ys) - y0 + margin) / step) + 1;
+  const field = new Float32Array(cols * rows);
+  const cut = 0.32;
+  function stamp(a, b, r, exclude = false) {
+    const dx = b.x - a.x,
+      dy = b.y - a.y;
+    const length2 = dx * dx + dy * dy;
+    const first = Math.max(0, Math.ceil((Math.min(a.x, b.x) - r - x0) / step));
+    const last = Math.min(cols - 1, Math.floor((Math.max(a.x, b.x) + r - x0) / step));
+    const start = Math.max(0, Math.ceil((Math.min(a.y, b.y) - r - y0) / step));
+    const end = Math.min(rows - 1, Math.floor((Math.max(a.y, b.y) + r - y0) / step));
+    for (let j = start; j <= end; j++) {
+      for (let i = first; i <= last; i++) {
+        const u = i * step + x0 - a.x,
+          v = j * step + y0 - a.y;
+        const t = length2 ? Math.max(0, Math.min(1, (u * dx + v * dy) / length2)) : 0;
+        const d2 = ((u - dx * t) ** 2 + (v - dy * t) ** 2) / (r * r);
+        if (d2 >= 1) continue;
+        const k = j * cols + i;
+        const value = (1 - d2) ** 2;
+        if (exclude) field[k] = Math.min(field[k], 1 - value);
+        else field[k] += value * (1 - field[k]);
+      }
+    }
+  }
+  for (const m of members) stamp(m, m, m.draft ? 40 : 54);
+  // Bridge the open questions above a fork with a common crown. These
+  // strokes contribute to the wash only, never to the relationship lines.
+  const tips = members.filter((m) => m.future);
+  if (tips.length > 1) {
+    const middle = {
+      x: tips.reduce((sum, p) => sum + p.x, 0) / tips.length,
+      y: tips.reduce((sum, p) => sum + p.y, 0) / tips.length,
+    };
+    for (const tip of tips) stamp(tip, middle, 56);
+    for (const parent of members.filter((m) => m.draft)) stamp(middle, parent, 54);
+  }
+  for (const { a, b } of family.edges) {
+    const start = members.find((m) => m.id === a);
+    const end = members.find((m) => m.id === b);
+    if (start && end) stamp(start, end, 43);
+  }
+  // Fill enclosed gaps between branches before subtracting other papers.
+  // The empty first and last rows and columns are outside the thread.
+  const stack = [0];
+  field[0] = -1;
+  function visit(k) {
+    if (field[k] >= 0 && field[k] < cut) {
+      field[k] = -1 - field[k];
+      stack.push(k);
+    }
+  }
+  while (stack.length) {
+    const k = stack.pop();
+    visit(k - cols);
+    visit(k + cols);
+    visit(k - 1);
+    visit(k + 1);
+  }
+  for (let k = 0; k < field.length; k++) if (field[k] < cut) field[k] = field[k] < 0 ? -1 - field[k] : 1;
+  for (const m of visible) if (!family.ids.has(m.id)) stamp(m, m, 66, true);
+
+  // Each grid edge has a stable number. Pair crossings inside each cell
+  // and walk them as closed quadratic curves, including any cutouts.
+  const points = new Map(),
+    next = new Map(),
+    back = new Map();
+  function link(a, b) {
+    for (const [i, j] of [
+      [a, b],
+      [b, a],
+    ])
+      (next.has(i) ? back : next).set(i, j);
+  }
+  for (let j = 0; j < rows - 1; j++) {
+    for (let i = 0; i < cols - 1; i++) {
+      const k = j * cols + i;
+      const a = field[k],
+        b = field[k + 1],
+        c = field[k + cols + 1],
+        d = field[k + cols];
+      const nw = a >= cut,
+        ne = b >= cut,
+        se = c >= cut,
+        sw = d >= cut;
+      if (nw === ne && ne === se && se === sw) continue;
+      const x = x0 + i * step,
+        y = y0 + j * step;
+      const top = 2 * k,
+        right = top + 3,
+        bottom = top + cols * 2,
+        left = top + 1;
+      const side = [];
+      if (nw !== ne) {
+        points.set(top, [x + (step * (cut - a)) / (b - a), y]);
+        side.push(top);
+      }
+      if (ne !== se) {
+        points.set(right, [x + step, y + (step * (cut - b)) / (c - b)]);
+        side.push(right);
+      }
+      if (se !== sw) side.push(bottom);
+      if (sw !== nw) {
+        points.set(left, [x, y + (step * (cut - a)) / (d - a)]);
+        side.push(left);
+      }
+      if (side.length === 4) {
+        if (a + b + c + d >= 4 * cut !== nw) side.push(side.shift());
+        link(side[2], side[3]);
+      }
+      link(side[0], side[1]);
+    }
+  }
+  let path = "";
+  for (const start of next.keys()) {
+    let last = -1,
+      edge = start;
+    const curve = [];
+    do {
+      curve.push(points.get(edge));
+      const other = next.get(edge) === last ? back.get(edge) : next.get(edge);
+      next.delete(edge);
+      last = edge;
+      edge = other;
+    } while (edge !== start);
+    const round = (n) => Math.round(n * 10) / 10;
+    const midpoint = ([x, y], [u, v]) => round((x + u) / 2) + "," + round((y + v) / 2);
+    path += "M" + midpoint(curve.at(-1), curve[0]);
+    for (let i = 0; i < curve.length; i++) {
+      const [x, y] = curve[i];
+      path += "Q" + round(x) + "," + round(y) + " " + midpoint(curve[i], curve[(i + 1) % curve.length]);
+    }
+    path += "Z";
+  }
+  return path;
+}
+
 export function mountSpace(surface, map) {
   const weights = {
     tao2024designweaver: [78, 18, 4],
@@ -113,6 +264,7 @@ export function mountSpace(surface, map) {
       article,
       height,
       floor,
+      thread: future && families.find(({ ids }) => ids.has(id)),
       draft,
       future,
     });
@@ -229,6 +381,11 @@ export function mountSpace(surface, map) {
       const active = m.id === hot || m.id === selected;
       m.stem.setAttribute("opacity", active ? 0.72 : 0.085);
       m.shadow.setAttribute("opacity", active ? 0.92 : 0.23);
+      m.shadow.setAttribute("rx", active ? 8 : 4);
+      m.shadow.setAttribute("ry", active ? 4 : 2);
+    }
+    for (const family of families) {
+      family.path?.classList.toggle("is-traced", family.ids.has(hot));
     }
     for (const e of edgeData) {
       const active = hot === e.a || hot === e.b;
@@ -281,8 +438,10 @@ export function mountSpace(surface, map) {
           const b = boxes[j];
           const dx = a.x - b.x,
             dy = a.y - b.y + (a.below - b.below) * 0.5;
-          const ox = a.half + b.half + 4 - Math.abs(dx),
-            oy = (a.below + b.below) * 0.5 + 24 - Math.abs(dy);
+          // Leave daylight between the two outlines when space permits.
+          const gap = a.thread && b.thread && a.thread !== b.thread ? 52 : 0;
+          const ox = a.half + b.half + 4 + gap - Math.abs(dx),
+            oy = (a.below + b.below) * 0.5 + 24 + gap - Math.abs(dy);
           if (ox <= 0 || oy <= 0) continue;
           error = Math.max(error, Math.min(ox, oy));
           const horizontal = ox < oy;
@@ -470,17 +629,8 @@ export function mountSpace(surface, map) {
         family.path = null;
         continue;
       }
-      family.path ??= shape("path", { class: "space-bundle", stroke: family.ink }, grid);
-      family.path.setAttribute(
-        "d",
-        family.edges
-          .map(({ a, b }) => {
-            const first = nodes.get(a),
-              last = nodes.get(b);
-            return first.button.hidden || last.button.hidden ? "" : segment(first, last);
-          })
-          .join("")
-      );
+      family.path ??= shape("path", { class: "space-bundle", stroke: family.ink, fill: family.ink, "fill-rule": "evenodd" }, grid);
+      family.path.setAttribute("d", threadOutline(family, visible));
     }
     for (const m of visible) {
       m.button.style.left = m.x.toFixed(2) + "px";
@@ -495,7 +645,7 @@ export function mountSpace(surface, map) {
       m.button.style.pointerEvents = transfer > 0.8 ? "none" : "";
       m.leader.setAttribute("d", distance > 10 && transfer < 1 ? "M" + pair(m.p) + "L" + pair(m) : "");
       m.leader.setAttribute("stroke-opacity", 0.5 * (1 - transfer));
-      m.anchor.setAttribute("opacity", clamp((distance - 13) / 8, 0, 1));
+      m.anchor.setAttribute("opacity", clamp((distance - 22) / 8, 0, 1));
       m.anchor.setAttribute("r", 3 + transfer * 6);
       if (settled === true && Number.isFinite(m.oldX) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const x = m.oldX - m.x,

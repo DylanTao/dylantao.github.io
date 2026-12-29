@@ -76,7 +76,8 @@
 
     <div class="constellation-guide">
       <p id="paper-constellation-future-note" class="paper-constellation-future-note">
-        Solid lines trace revisions and extensions. Dashes connect shared questions. Dots lead to work in progress or plans.
+        Each outline marks a research thread. Solid lines trace revisions and extensions. Dashes link shared questions. Dots lead to ongoing or
+        planned work.
       </p>
       <div class="constellation-mode" hidden data-space-mode="{{ '/assets/js/constellation-space.mjs' | relative_url | bust_file_cache }}">
         <button type="button" aria-label="2D timeline" title="2D timeline" aria-pressed="true">
@@ -94,7 +95,14 @@
       </div>
     </div>
     <div class="paper-constellation-workspace">
-      <div class="constellation-space" data-space hidden aria-label="Research emphasis in three dimensions" role="group">
+      <div
+        class="constellation-space"
+        data-space
+        hidden
+        aria-label="Research emphasis in three dimensions"
+        aria-describedby="paper-constellation-future-note"
+        role="group"
+      >
         <svg aria-hidden="true"></svg>
         <div data-space-names></div>
         <div data-space-card aria-live="polite" hidden></div>
@@ -219,7 +227,7 @@
             {% if year != last_year %}
               <span
                 class="paper-constellation-year-label"
-                style="top: {% case year %}{% when 2027 %}37{% when 2025 %}63{% else %}{{ paper_pair[1].position.y }}{% endcase %}%"
+                style="top: {% case year %}{% when 2027 %}35.5{% when 2025 %}63{% else %}{{ paper_pair[1].position.y }}{% endcase %}%"
               >
                 {{- year -}}
               </span>

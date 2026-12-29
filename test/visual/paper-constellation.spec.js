@@ -1086,6 +1086,8 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   await expect(space).toBeVisible();
   await expect(space.locator("[data-space-id]")).toHaveCount(19);
   await expect(space.locator("path.space-bundle")).toHaveCount(2);
+  await expect(page.locator("#paper-constellation-future-note")).toContainText("research thread");
+  await expect(space.locator("path.space-bundle").first()).not.toHaveCSS("fill", "none");
   expect(modules).toHaveLength(1);
   const unknowns = space.locator('[data-space-id^="future-"]');
   await expect(unknowns).toHaveText(Array(9).fill("?"));
@@ -1103,6 +1105,24 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
     const input = el.querySelector("input");
     const points = () => Array.from(el.querySelectorAll("[data-space-id]"), (n) => n.getBoundingClientRect());
     const floor = el.querySelector("polygon");
+    const marks = Array.from(el.querySelectorAll("[data-space-id] i"));
+    const outlines = Array.from(el.querySelectorAll(".space-bundle"));
+    const ids = [".paper-constellation-design-family", ".paper-constellation-family"].map(
+      (selector) => new Set(document.querySelector(selector).dataset.traceGroup.split(" "))
+    );
+    const misses = [];
+    function checkThreads(degree) {
+      const origin = el.querySelector("svg").getBoundingClientRect();
+      for (const mark of marks) {
+        const { x, y, width, height } = mark.getBoundingClientRect();
+        const center = new DOMPoint(x + width / 2 - origin.x, y + height / 2 - origin.y);
+        const id = mark.parentElement.dataset.spaceId;
+        outlines.forEach((outline, i) => {
+          if (outline.isPointInFill(center) !== ids[i].has(id)) misses.push({ degree, id, i });
+        });
+      }
+    }
+    checkThreads(0);
     const before = floor.getAttribute("points");
     const origin = points();
     let turned = false;
@@ -1114,6 +1134,7 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
       input.dispatchEvent(new Event("input"));
       await new Promise(requestAnimationFrame);
       const now = points();
+      if (i % 10 === 0) checkThreads(i);
       if (i === 90) turned = floor.getAttribute("points") !== before;
       now.forEach((a, j) => {
         peak = Math.max(peak, Math.hypot(a.x - prev[j].x, a.y - prev[j].y));
@@ -1124,9 +1145,10 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
     }
     await new Promise((r) => setTimeout(r, 400));
     const drift = Math.max(...points().map((p, i) => Math.hypot(p.x - origin[i].x, p.y - origin[i].y)));
-    return { peak, overlaps, drift, stable: turned && floor === el.querySelector("polygon") };
+    return { peak, overlaps, drift, misses, stable: turned && floor === el.querySelector("polygon") };
   });
   expect(sweep.stable).toBe(true);
+  expect(sweep.misses).toEqual([]);
   expect(sweep.drift).toBeLessThan(1);
   expect(sweep.peak).toBeLessThan(12);
   expect(sweep.overlaps).toBe(0);

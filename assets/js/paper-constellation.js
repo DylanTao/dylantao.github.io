@@ -768,7 +768,9 @@
     space.hidden = !enabled;
     const halo = constellation.querySelector(".paper-constellation-legend-halo");
     if (halo) halo.hidden = enabled;
-    explanation.textContent = enabled ? "Newer work sits higher. Drag sideways to turn, up or down to tilt." : overview;
+    explanation.textContent = enabled
+      ? "Each outline marks a research thread. Newer work sits higher. Drag sideways to turn, up or down to tilt."
+      : overview;
     [...mode.children].forEach((b, i) => b.setAttribute("aria-pressed", String(enabled === Boolean(i))));
     if (enabled) drawSpace();
   }
