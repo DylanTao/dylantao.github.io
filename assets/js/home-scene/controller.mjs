@@ -84,7 +84,7 @@ import { createOcclusionRegion } from "./occlusion-region.mjs";
 import { createSkinDiffusion } from "./skin-diffusion.mjs";
 import { createOnsenWater } from "./onsen-water.mjs?v=bath-return-20261227";
 import { measurePoolGeometry } from "./pool-geometry.mjs";
-import { createPoolStroke } from "./pool-stroke.mjs";
+import { createPoolStroke } from "./pool-stroke.mjs?v=skim-20261228";
 import { createPoolActivity, poolActivityRoom } from "./pool-activity.mjs";
 import { createCoastalWind } from "./coastal-wind.mjs?v=olive-twigs-20261119";
 import { coastWind, livePacificMinute, COAST_SHELTER } from "./wind-field.mjs";
@@ -5592,6 +5592,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       const contacts = occupied
         ? poolStroke?.update(delta, {
             active: moving,
+            look: printLook.look,
             surfaceY: onsenWater.uniforms.poolSolidElevation.value + onsenWater.surfaceY,
             depth: onsenWater.depth,
             elapsed,

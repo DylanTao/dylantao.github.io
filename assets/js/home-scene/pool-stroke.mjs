@@ -6,12 +6,65 @@ const ease = (t) => {
   return u * u * u * (10 + u * (-15 + 6 * u));
 };
 
-// Original slow, prescribed gesture. Only the existing anatomical arm joints
-// change; the water receives measured effector velocities, never this curve.
-export function samplePoolStroke(seconds) {
+// Time (s) and inward reach (m) while the hand is in the water. Every stroke
+// starts and ends at the same wrist position. Equal reaches hold a pose while
+// the ripples keep travelling. Keep even the drawn strokes continuous so the
+// water gets measured palm velocities, including between held body drawings.
+const strokes = {
+  cosmic: [
+    [3.8, 0.18],
+    [4.35, 0.18],
+    [5.55, 0.048],
+    [5.88, 0.048],
+    [6.5, 0.094],
+    [7.6, 0],
+  ], // Hold, recoil, echo.
+  "field-guide": [
+    [3.3, 0.072],
+    [4.08, 0.02],
+    [4.42, 0.02],
+    [5.94, 0.18],
+    [7.6, 0],
+  ], // Test the water before reaching across.
+  silkscreen: [
+    [4.32, 0.156],
+    [5.68, 0.156],
+    [7.6, 0],
+  ], // Let the two edges register.
+  pencil: [
+    [3.8, 0.15],
+    [4.7, 0.066],
+    [5.76, 0.154],
+    [7.6, 0],
+  ], // Retrace the last mark.
+  paint: [
+    [4.25, 0.18],
+    [7.6, 0],
+  ], // Drag on the way back.
+  thermal: [
+    [3.9, 0.16],
+    [7.6, 0],
+  ],
+};
+
+export function samplePoolStroke(seconds, look = "realistic") {
   const t = ((seconds % 10) + 10) % 10;
   if (t < 1.2) return { phase: "rest", lift: 0, sweep: 0 };
   if (t < 2.4) return { phase: "lift", lift: ease((t - 1.2) / 1.2), sweep: 0 };
+  if (t < 7.6 && Object.hasOwn(strokes, look)) {
+    let start = 2.4,
+      from = 0;
+    for (const [end, to] of strokes[look]) {
+      if (t < end) {
+        const u = (t - start) / (end - start);
+        // A cooling print fades quickly at first and lingers near rest.
+        const progress = look === "thermal" && to === 0 ? u * (2 - u) : u;
+        return { phase: to < from ? "return" : "skim", lift: 1, sweep: from + (to - from) * ease(progress) };
+      }
+      start = end;
+      from = to;
+    }
+  }
   if (t < 5) return { phase: "skim", lift: 1, sweep: 0.18 * ease((t - 2.4) / 2.6) };
   if (t < 7.6) return { phase: "return", lift: 1, sweep: 0.18 * (1 - ease((t - 5) / 2.6)) };
   if (t < 8.8) return { phase: "lower", lift: 1 - ease((t - 7.6) / 1.2), sweep: 0 };
@@ -45,6 +98,7 @@ export function createPoolStroke(actor, { side = "L", palmOffset = 0.045, spread
     inward = null,
     previousPalm = null,
     seconds = 0,
+    strokeLook = "realistic",
     phase = "rest",
     lastElapsed = null,
     latestContacts = [],
@@ -63,12 +117,13 @@ export function createPoolStroke(actor, { side = "L", palmOffset = 0.045, spread
     restore();
     restPalm = inward = previousPalm = null;
     seconds = 0;
+    strokeLook = "realistic";
     phase = "rest";
     lastElapsed = null;
     latestContacts = [];
     wristError = 0;
   }
-  function update(delta, { active = true, surfaceY, depth = 0.2, elapsed = null } = {}) {
+  function update(delta, { active = true, surfaceY, depth = 0.2, elapsed = null, look = "realistic" } = {}) {
     if (
       !Number.isFinite(delta) ||
       delta < 0 ||
@@ -86,6 +141,7 @@ export function createPoolStroke(actor, { side = "L", palmOffset = 0.045, spread
     restore();
     actor.updateMatrixWorld(true);
     hand.localToWorld(palm.copy(palmLocal));
+    const previousSeconds = seconds;
     if (!restPalm) {
       restPalm = palm.clone();
       otherHand.getWorldPosition(other);
@@ -105,7 +161,11 @@ export function createPoolStroke(actor, { side = "L", palmOffset = 0.045, spread
       otherHand.getWorldPosition(other);
       inward = other.sub(palm).setY(0).normalize();
     }
-    const pose = samplePoolStroke(seconds),
+    // Finish the current gesture when a look changes. A long frame may skip
+    // over a whole resting interval, so also check whether a new cycle began.
+    if (seconds === 0 || (active && (seconds % 10 < 1.2 || seconds % 10 >= 8.8 || Math.floor(seconds / 10) !== Math.floor(previousSeconds / 10))))
+      strokeLook = Object.hasOwn(strokes, look) ? look : "realistic";
+    const pose = samplePoolStroke(seconds, strokeLook),
       fade = ease(seconds / 2);
     phase = pose.phase;
     // At rest all joint transforms remain exactly the authored clip. The palm
@@ -154,6 +214,7 @@ export function createPoolStroke(actor, { side = "L", palmOffset = 0.045, spread
       method: "prescribed anatomical IK / measured submerged palm velocity",
       available,
       side,
+      look: strokeLook,
       phase,
       seconds,
       restPalm: restPalm?.toArray() || null,

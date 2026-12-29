@@ -69,10 +69,11 @@ function nativeRig(file, clipName = "soak") {
 }
 const world = (bone) => bone.getWorldPosition(new THREE.Vector3()).toArray();
 const close = (a, b, epsilon = 1e-10) => assert.ok(Math.abs(a - b) < epsilon, `${a} differs from ${b}`);
-const frame = (rig, stroke, seconds, delta = 1 / 60, active = true) => {
+const looks = ["realistic", "cosmic", "field-guide", "silkscreen", "pencil", "paint", "thermal"];
+const frame = (rig, stroke, seconds, delta = 1 / 60, active = true, look) => {
   stroke.restore();
   rig.pose(seconds);
-  return stroke.update(delta, { active, elapsed: seconds, surfaceY: 3.0128 });
+  return stroke.update(delta, { active, elapsed: seconds, surfaceY: 3.0128, look });
 };
 
 test("all five native soak clips have stationary wrists before added motion", () => {
@@ -121,6 +122,75 @@ test("native single-hand skim reaches its measured surface, preserves opposite h
     stroke.reset();
     assert.deepEqual(world(rig.hand("L")), restLeft);
   }
+});
+
+test("each look traces a distinct skim with the same arrival, depth, opposite hand and release on all five rigs", (t) => {
+  for (const avatar of manifest.avatars) {
+    const rig = nativeRig(avatar.file),
+      signatures = new Set();
+    const right = world(rig.hand("R")),
+      left = world(rig.hand("L"));
+    let peak = 0,
+      error = 0;
+    for (const look of looks) {
+      const stroke = createPoolStroke(rig.actor);
+      const distances = [];
+      for (let i = 0; i <= 300; i++) {
+        const seconds = i / 30;
+        const contacts = frame(rig, stroke, seconds, 1 / 30, true, look);
+        const e = stroke.evidence();
+        assert.equal(e.look, look);
+        assert.deepEqual(world(rig.hand("R")), right);
+        const reach = Math.hypot(e.palm[0] - e.restPalm[0], e.palm[2] - e.restPalm[2]);
+        if (seconds >= 2.4 && seconds <= 7.6) {
+          close(e.palm[1], 3.0128 - 0.008, 1e-5);
+          distances.push(Math.round(1000 * reach));
+        } else {
+          assert.deepEqual(samplePoolStroke(seconds, look), samplePoolStroke(seconds));
+        }
+        if (seconds < 1.2) assert.deepEqual(contacts, []);
+        assert.ok(reach < 0.18001 && e.wristError < 1e-5);
+        error = Math.max(error, e.wristError);
+        assert.equal(e.suppressedSamples, 0);
+        peak = Math.max(peak, e.maximumSpeed);
+      }
+      signatures.add(distances.join(","));
+      assert.deepEqual(world(rig.hand("L")), left);
+      assert.ok(stroke.evidence().sampledContacts > 90);
+    }
+    assert.equal(signatures.size, looks.length);
+    assert.ok(peak < 0.25);
+    t.diagnostic(JSON.stringify({ avatar: avatar.id, peak, error }));
+  }
+  assert.deepEqual(samplePoolStroke(4, "unknown"), samplePoolStroke(4));
+});
+
+test("a look change waits for rest even across a pause, a stall skips safely to the latest look", () => {
+  const rig = nativeRig("sirui-ghibli.glb"),
+    stroke = createPoolStroke(rig.actor);
+  const step = (s, look, dt = 1 / 60, active = true) => frame(rig, stroke, s, dt, active, look);
+  step(0, "cosmic");
+  for (let i = 1; i <= 240; i++) step(i / 60, "cosmic");
+  const held = stroke.evidence().palm;
+  assert.deepEqual(step(4, "pencil", 0, false), []);
+  assert.deepEqual(stroke.evidence().palm, held);
+  assert.equal(stroke.evidence().look, "cosmic");
+  for (let i = 241; i <= 540; i++) {
+    step(i / 60, "thermal");
+    const e = stroke.evidence();
+    if (i / 60 < 8.8) assert.equal(e.look, "cosmic");
+    const reach = Math.hypot(e.palm[0] - e.restPalm[0], e.palm[2] - e.restPalm[2]);
+    close(reach, samplePoolStroke(i / 60, "cosmic").sweep, 1e-5);
+  }
+  assert.equal(stroke.evidence().look, "thermal");
+  assert.equal(stroke.evidence().suppressedSamples, 0);
+  assert.deepEqual(step(14, "thermal", 5), []);
+  assert.deepEqual(step(24, "paint", 10), []);
+  assert.equal(stroke.evidence().look, "paint");
+  stroke.reset();
+  assert.deepEqual(step(25, "silkscreen"), []);
+  assert.equal(stroke.evidence().look, "silkscreen");
+  assert.equal(stroke.evidence().seconds, 0);
 });
 
 test("hold after restore, reset, stalled input and resumed samples cannot inject placement kicks", () => {
@@ -252,30 +322,32 @@ test("dry and stationary contacts never manufacture fluid energy", () => {
 });
 
 test("actual animated palm wakes converge across ordinary render cadences", (t) => {
-  const runs = [30, 60, 144].map((hz) => {
-    const rig = nativeRig("sirui-ghibli.glb"),
-      stroke = createPoolStroke(rig.actor),
-      water = createHeightfieldWater({ depth: 0.12747, obstacle: { x: 0, z: -0.1, radius: 0.17 } });
-    frame(rig, stroke, 0, 1 / hz);
-    for (let i = 1; i <= hz * 7; i++) {
-      const contacts = frame(rig, stroke, i / hz, 1 / hz).map((c) => ({
-        ...c,
-        x: c.x - 3.17,
-        z: c.z - 3.18 - (manifest.retreat?.setbackMetres || 0),
-      }));
-      water.advance(1 / hz, { contacts });
+  for (const look of looks) {
+    const runs = [30, 60, 144].map((hz) => {
+      const rig = nativeRig("sirui-ghibli.glb"),
+        stroke = createPoolStroke(rig.actor),
+        water = createHeightfieldWater({ depth: 0.12747, obstacle: { x: 0, z: -0.1, radius: 0.17 } });
+      frame(rig, stroke, 0, 1 / hz, true, look);
+      for (let i = 1; i <= hz * 7; i++) {
+        const contacts = frame(rig, stroke, i / hz, 1 / hz, true, look).map((c) => ({
+          ...c,
+          x: c.x - 3.17,
+          z: c.z - 3.18 - (manifest.retreat?.setbackMetres || 0),
+        }));
+        water.advance(1 / hz, { contacts });
+      }
+      return { hz, water, palm: stroke.evidence().palm };
+    });
+    const reference = runs.at(-1);
+    for (const { hz, water, palm } of runs) {
+      palm.forEach((v, i) => close(v, reference.palm[i], 1e-12));
+      const e = water.evidence(),
+        rms = Math.sqrt(water.state.h.reduce((sum, h, i) => sum + (h - reference.water.state.h[i]) ** 2, 0) / water.state.h.length);
+      assert.ok(rms < 0.0001, `${hz} Hz wake differs by ${rms} m RMS`);
+      assert.ok(Math.abs(e.relativeMassError) < 1e-11 && e.boundarySpeed === 0);
+      assert.ok(e.finite && e.minimumDepth > 0);
+      assert.ok(e.maximumDepth - e.minimumDepth > 0.0005);
+      t.diagnostic(JSON.stringify({ look, hz, surfaceRange: e.maximumDepth - e.minimumDepth, rmsVersus144: rms, massError: e.relativeMassError }));
     }
-    return { hz, water, palm: stroke.evidence().palm };
-  });
-  const reference = runs.at(-1);
-  for (const { hz, water, palm } of runs) {
-    palm.forEach((v, i) => close(v, reference.palm[i], 1e-12));
-    const e = water.evidence(),
-      rms = Math.sqrt(water.state.h.reduce((sum, h, i) => sum + (h - reference.water.state.h[i]) ** 2, 0) / water.state.h.length);
-    assert.ok(rms < 0.0001, `${hz} Hz wake differs by ${rms} m RMS`);
-    assert.ok(Math.abs(e.relativeMassError) < 1e-11 && e.boundarySpeed === 0);
-    assert.ok(e.finite && e.minimumDepth > 0);
-    assert.ok(e.maximumDepth - e.minimumDepth > 0.0005);
-    t.diagnostic(JSON.stringify({ hz, surfaceRange: e.maximumDepth - e.minimumDepth, rmsVersus144: rms, massError: e.relativeMassError }));
   }
 });
