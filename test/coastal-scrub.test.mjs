@@ -91,6 +91,19 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.match(coast.shader.fragmentShader, /sandUp < \.72 \? mineralFrame .* : p\*95\./);
   assert.match(coast.shader.fragmentShader, /rockGrain = bluff \* coastalSoil \* grain .*smoothstep\(\.005,\.016,sandFoot\)/);
   assert.match(coast.shader.fragmentShader, /float sandHeight = .*rockGrain/);
+  // For a spacing adjustment y + a sin(by+c) + d sin(ey), keeping
+  // |ab| + |de| below one preserves the order of every layer.
+  // Read both frequencies and amplitudes directly from the shader.
+  const spacing = stone.match(/bed \+= ([.\d]+)\*sin\(bed\*([.\d]+) \+ [.\d]+\) \+ ([.\d]+)\*sin\(bed\*([.\d]+)\);/);
+  assert.ok(spacing);
+  const [a, b, d, e] = spacing.slice(1).map(Number);
+  assert.ok(a * b + d * e < 1, "the thickness variation cannot reverse the order of the beds");
+  assert.match(stone, /bedWidth = max\(sandFoot \/ \.26, fwidth\(bed\)\)/);
+  assert.match(stone, /float face = smoothstep\(0\., .*bedDistance\) \* steep \* bedResolved/);
+  assert.match(stone, /float iron = .*stain.* \* face/);
+  assert.match(stone, /diffuseColor\.rgb \*= .*\*iron/);
+  assert.match(stone, /float sandHeight = .*iron/);
+
   assert.doesNotMatch(coast.shader.fragmentShader, /plasterGrain/);
   const scrub = finish("hinterland scrub canopy").shader;
   assert.match(scrub.vertexShader, /modelMatrix \* vec4\(transformed/);
