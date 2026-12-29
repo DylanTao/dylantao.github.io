@@ -48,12 +48,11 @@ const PICTURE = { width: 736, height: 216 };
 // height). Scaled down, Graphite noir's pencil lines and Thermal's dots thin and blur away.
 const FRAME = { width: 1920, height: 1080 };
 // A weekday on the San Diego clock (the routine places people by the hour) with a clear sky in the
-// scene's weather model, at 1:30 pm. The sun then stands south-west of the cliff: the outer rock is
-// lit and the notch with the house is in shade, so every look shows how it draws both light and
-// shadow, and the lit rooms read against the shaded notch. Later the low sun lights the whole face
-// evenly and the drawn looks lose their shadow shapes (Brushwork goes one orange-brown).
+// scene's weather model, at 5:30 pm. Low light picks out the house in Thermal and Cosmic cel
+// while the rooms, grass and pool still read separately in Field notes. See the four-hour
+// comparison in artwork/concepts/looks/2026-12-28-look-retry/.
 const date = option("date", "2026-10-23T12:00:00-07:00");
-const minute = Number(option("minute", String(13 * 60 + 30)));
+const minute = Number(option("minute", String(17 * 60 + 30)));
 // Three.js world coordinates: x north, y up, z inland (east); the sea lies toward -z. From the sea,
 // north is on the left. yaw = pi puts the camera straight out to sea from the house, 80 m away and
 // about 18 m up, high enough to see the lawn and the pool on the terrace.

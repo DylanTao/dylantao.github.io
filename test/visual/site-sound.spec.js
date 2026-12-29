@@ -539,6 +539,41 @@ test("Style fonts: paired headings and labels arrive together without moving the
   expect(errors).toEqual([]);
 });
 
+test("Style fonts: returning to Field notes recovers from a failed Latin font request", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let offline = true;
+  let attempts = 0;
+  await page.route("**/assets/fonts/newsreader/Newsreader-Latin.woff2", (route) => {
+    attempts++;
+    return offline ? route.abort() : route.continue();
+  });
+  await page.goto(publicRouteUrl("/blog/?look=realistic&sound=0"), { waitUntil: "load" });
+  await page.locator("[data-theme-toggle]:visible").first().click();
+  const style = page.locator("[data-theme-menu]:visible").first().getByRole("slider", { name: "Style" });
+  const selectField = async () => {
+    await style.press("ArrowRight");
+    await style.press("ArrowRight");
+    await expect(page.locator("html")).toHaveAttribute("data-art-style", "field-guide");
+    await expect(style).toBeFocused();
+  };
+  const face = () =>
+    page.evaluate(() => Array.from(document.fonts).find((font) => font.family.includes("Newsreader") && /U\+0*20-/i.test(font.unicodeRange))?.status);
+  await selectField();
+  await expect.poll(face).toBe("error");
+  await style.press("Home");
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "realistic");
+  const failed = attempts;
+  expect(failed).toBeGreaterThan(0);
+  expect(failed).toBeLessThanOrEqual(2);
+  offline = false;
+  await selectField();
+  await expect.poll(face).toBe("loaded");
+  expect(attempts).toBe(failed + 1);
+  expect(await page.evaluate(() => document.fonts.check('600 1em "Newsreader"', "Aa"))).toBe(true);
+});
+
 test("Style fonts: an unavailable font can be retried and a hung load cannot hold the look past 400 ms", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440");
   const errors = collectRuntimeErrors(page);

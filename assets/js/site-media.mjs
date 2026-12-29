@@ -49,12 +49,39 @@ const lookFaces = new Map([
   ["thermal", ['400 1em "B612 Mono"']],
 ]);
 const prepared = new Map();
+// Retrying fonts.load on the same failed CSS face just returns its rejected
+// promise. On the next request replace only that subset, in its original sheet
+// so the URL, weight range and any other subsets stay intact.
+function resetFailedFaces(fonts) {
+  const failed = Array.from(document.fonts).filter(
+    (face) => face.status === "error" && fonts.some((font) => font.includes('"' + face.family.replace(/["']/g, "") + '"'))
+  );
+  if (!failed.length) return;
+  for (const sheet of document.styleSheets) {
+    if (!sheet.href || new URL(sheet.href).origin !== location.origin) continue;
+    try {
+      const rules = sheet.cssRules;
+      for (let i = 0; i < rules.length; i++) {
+        const rule = rules[i];
+        if (rule.type !== CSSRule.FONT_FACE_RULE) continue;
+        if (!failed.some((face) => face.family === rule.style.fontFamily && face.unicodeRange === rule.style.unicodeRange)) continue;
+        sheet.insertRule(rule.cssText, i + 1);
+        sheet.deleteRule(i);
+      }
+    } catch {
+      // An inaccessible or read-only sheet can still use the fallback.
+    }
+  }
+}
 export function prepareLook(id) {
   const fonts = lookFaces.get(id);
   if (!fonts || !document.fonts?.load) return Promise.resolve(id);
   if (!prepared.has(id)) {
     const ready = Promise.resolve()
-      .then(() => Promise.all(fonts.map((font) => document.fonts.load(font, "Aa"))))
+      .then(() => {
+        resetFailedFaces(fonts);
+        return Promise.all(fonts.map((font) => document.fonts.load(font, "Aa")));
+      })
       .catch(() => [])
       .then((faces) => {
         // Missing CSS or an unavailable font leaves the fallback usable. Allow a later retry.
