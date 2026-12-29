@@ -246,8 +246,6 @@ else:
         "core_listening_gallery_beams",
         "core_listening_gallery_lintel",
         "core_listening_gallery_ceiling_slats",
-        "core_listening_gallery_handrail",
-        "core_listening_gallery_bronze",
         "core_estate_pavilion__brushed brass",
         "core_estate_pavilion__festoon",
         "core_estate_terrace__brushed brass",
@@ -319,9 +317,11 @@ else:
         return parts
 
     def terrace_edges():
+        # Keep the built stair rails and the return around the upper landing.
+        # End the lower glass at the existing post instead of glazing over
+        # the approach. See coastal_supper_approach.py and coastal_supper_gallery.py.
         return (
-            frameless("terrace edge", [(-8.4, 4.78), (7.9, 4.78)], 0.0, 1.05)
-            + frameless("gallery edge", [(-12.3, 11.32), (-7.13, 11.32), (-7.13, 6.3)], 3.06, 4.1)
+            frameless("terrace edge", [(-7.23, 4.78), (7.9, 4.78)], 0.0, 1.05)
             + frameless("loggia edge", [(-11.94, 12.24), (-8.42, 12.24)], -0.02, 0.95)
         )
 
@@ -332,8 +332,8 @@ else:
             box("bar front above window", "rock", (-10.24, 10.16, 1.84), (-8.4, 10.32, 2.95)),
             box("bar front below window", "rock", (-10.24, 10.16, -0.05), (-8.4, 10.32, 0.8)),
             box("bar front pier", "rock", (-8.74, 10.16, 0.8), (-8.4, 10.32, 1.84)),
-            box("bar flank, cut rock", "rock", (-8.4, 6.0, -0.05), (-8.24, 10.32, 2.95)),
-            box("bar parapet", "rock", (-12.7, 6.0, 2.95), (-7.12, 6.3, 3.06)),
+            box("bar flank, cut rock", "rock", (-8.56, 6.0, -0.05), (-8.4, 10.32, 2.95)),
+            box("bar parapet", "rock", (-12.7, 6.0, 2.95), (-8.4, 6.3, 3.06)),
         ]
 
     def windows(*parts):

@@ -115,7 +115,7 @@ To render again: `blender -b --python-exit-code 1 --python bin/render_sea_front_
 
 ## Triangles added and removed
 
-The light bake stands at 746,286 of 750,000 triangles, about 3,700 to spare.
+On December 7 the light bake used 746,286 of 750,000 triangles. The table records the drawings from that day. See [the revised counts](../../artwork/concepts/coastal-home/2026-12-29-supper-rail/README.md#what-changed-in-the-model) for the December 29 studies.
 
 | Option      | Removed (hidden objects) | Massing as drawn | Built, estimated | Net, estimated   |
 | ----------- | ------------------------ | ---------------- | ---------------- | ---------------- |
@@ -148,7 +148,7 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 - **Measured again after the stair hall, December 28.** [The survey and the opening seen from inside](../../artwork/concepts/coastal-home/2026-12-28-front-measures/README.md) confirm the terrace edge and locate the low end of the gym shelf at 2.57 m. The stratum study now omits the curved header that belongs to the old window. This adds 576 triangles to the 21,564 removed in the original study. The December 7 sheets and estimates above remain as drawn.
 - The gym shelf at 3.3 to 3.7 governs any level line across the front. The stratum removes it; the lantern and the wing are fitted under it.
 - Do not let level rock read as concrete: every long cut face needs its bed lines, small jogs and worn edges. The beds in these massings are random but deterministic; a builder should place them by eye from the sea view.
-- The supper gallery loses its walnut pergola and rails in every option. It still needs a rail; it should be thin bronze, and the terrace's frameless glass edge should continue round it.
+- **At the stair, December 29.** [The view from the table](../../artwork/concepts/coastal-home/2026-12-29-supper-rail/README.md) shows why the terrace glass must stop at the foot of the stair. Keep the existing walnut handrails and bronze uprights around the landing. The pergola comes off in all three drawings.
 - **From the sofa, December 29.** [Five seats and the return from the pool](../../artwork/concepts/coastal-home/2026-12-29-sofa/README.md) favor the taller brow. Keep the lower doors and their head. Above them, [five panes](../../artwork/concepts/coastal-home/2026-12-29-sofa/README.md#above-the-doors) let each upper post meet a lower one. The original seven equal bays would run through both openings.
 - In the lantern and the wing drawings the north end (the two cave arches over the bedroom and the bath wing, and the pale edge of the lawn) is left as it is now. Only the stratum re-draws it. A built lantern or wing must carry its language to that end too.
 - The night image depends on the rooms' lights, which here are flat emissive glass. Light the cedar soffit or the frames' insides in the real scene and look again at dusk (move J).
