@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, in the upper garden.** [The three roof studies](../artwork/concepts/coastal-home/2026-12-29-high-light/README.md) put the bedroom light on one piece of stone, above the path to the chair. The roof stays closed in the house. Check what reaches the desk through a lined opening before changing it.
+
 **December 29, a foreground check and a sleeve trial.** [The depth at thirteen pixels](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md#behind-the-shore) puts them all behind the beach. Keep the isolated test and its threshold. [The right sleeve](../artwork/concepts/coastal-home/2026-12-29-sleeves/README.md) moves further than the hem when he takes a drink. Use that motion to test the next cloth solver.
 
 **December 29, the bedside light.** [Two views of the linen](../artwork/concepts/coastal-home/2026-12-29-bedside/README.md) show where the light reaches the table. Keep the brightness of the shade tied to the lamp and check the wall at full power. The clock, curtains and furniture stay in place.
