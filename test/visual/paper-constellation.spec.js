@@ -16,7 +16,7 @@ test("paper links stay in HTML and the wall has room in both views", async ({ pa
   await workshop.press("Enter");
   await expect(detail).toBeVisible();
   await expect(detail.locator(".paper-constellation-peer")).toHaveCount(4);
-  await expect(detail).toContainText("Two drafts rejected at CHI and UIST");
+  await expect(detail).toContainText("After CHI ’26 rejected the first draft, I revised it for UIST ’26. That version was rejected too.");
   const externalLink = detail.getByRole("link", { name: /Workshop site/ });
   await expect(externalLink).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
   if (await workshopInList.count()) {
@@ -29,7 +29,7 @@ test("paper links stay in HTML and the wall has room in both views", async ({ pa
   await expect(page.locator("[data-workshop-link]")).toHaveCount(4);
   for (const surface of ["desktop", "mobile"]) {
     const nodes = page.locator("[data-constellation-" + surface + "] [data-constellation-future]");
-    await expect(nodes.and(page.locator('[data-work-status="ongoing"]'))).toHaveCount(5);
+    await expect(nodes.and(page.locator('[data-work-status="ongoing"]'))).toHaveCount(6);
     await expect(nodes.and(page.locator('[data-work-status="planned"]'))).toHaveCount(2);
   }
   const gap = async () => {
@@ -149,12 +149,14 @@ test("reading starts: two sourced pairs highlight the graph and retain direct li
   expect(errors).toEqual([]);
 });
 
+const MAP_WIDTHS = [1440, 1280, 1024, 900, 850, 821];
+
 test("mirrored curves stay behind titles and separate outside the rings", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "One sweep includes the narrow desktop boundary");
   await openConstellation(page);
   const map = page.locator("[data-constellation-desktop]");
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [1440, 1280, 1024, 900, 850, 821]) {
+  for (const width of MAP_WIDTHS) {
     await page.setViewportSize({ width, height: 1000 });
     const issues = await map.evaluate((root) => {
       const texts = [
@@ -166,17 +168,29 @@ test("mirrored curves stay behind titles and separate outside the rings", async 
         range.selectNodeContents(label);
         return Array.from(range.getClientRects(), (r) => ({ t: label.textContent.trim(), r }));
       });
-      const curves = [...root.querySelectorAll("[data-constellation-edge]")].map((path) => {
+      const visible = [...root.querySelectorAll("[data-constellation-edge]")].filter((path) => getComputedStyle(path).display !== "none");
+      const curves = visible.map((path) => {
         const length = path.getTotalLength();
         const matrix = path.getScreenCTM();
         const points = Array.from({ length: 241 }, (_, i) => path.getPointAtLength((i * length) / 240).matrixTransform(matrix));
         return { id: path.dataset.edgeSource + " to " + path.dataset.edgeTarget, p: points };
       });
       const issues = new Set();
+      if (curves.length !== 12) issues.add("expected 12 overview paths, saw " + curves.length);
+      if (visible.some((path) => path.hasAttribute("data-focus-edge") || path.dataset.edgeTarget === "workshop"))
+        issues.add("focus-only path in overview");
       const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
       const layer = root.querySelector(".paper-constellation-node-layer");
       if (+getComputedStyle(layer).zIndex <= +getComputedStyle(root.querySelector("svg")).zIndex) issues.add("line layer above titles");
-      if (getComputedStyle(root.querySelector(".paper-constellation-paper-copy")).textShadow === "none") issues.add("no title contrast");
+      for (const copy of root.querySelectorAll(".paper-constellation-paper-copy")) {
+        const mask = getComputedStyle(copy, "::before");
+        if (!mask.maskImage.includes("radial-gradient(") || mask.backgroundColor === "rgba(0, 0, 0, 0)" || mask.pointerEvents !== "none")
+          issues.add("missing title backing or blocked interaction");
+        for (const label of copy.querySelectorAll("strong,small")) {
+          const style = getComputedStyle(label);
+          if (style.textShadow !== "none" || parseFloat(style.webkitTextStrokeWidth) !== 0) issues.add("outlined title or year");
+        }
+      }
       if (getComputedStyle(root.querySelector(".paper-constellation-edge-extends")).strokeDasharray !== "none") issues.add("broken extension");
       for (const [i, { id, p }] of curves.entries()) {
         for (const axis of ["x", "y"]) {
@@ -200,8 +214,94 @@ test("mirrored curves stay behind titles and separate outside the rings", async 
       }
       return [...issues];
     });
-    expect(issues, String(width)).toEqual([]);
+    expect.soft(issues, String(width)).toEqual([]);
   }
+});
+
+test("the six workshop paths appear on selection and clear unrelated dots", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "One sweep includes the narrow desktop boundary");
+  await openConstellation(page);
+  const map = page.locator("[data-constellation-desktop]");
+  const workshop = map.locator("[data-constellation-workshop]");
+  // A straight horizontal or vertical SVG path can have a zero-sized bounding box on one axis.
+  const visibleRoutes = () =>
+    map.locator('[data-edge-target="workshop"]').evaluateAll((paths) => paths.filter((path) => getComputedStyle(path).display !== "none").length);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of MAP_WIDTHS) {
+    await page.mouse.move(1, 1);
+    await page.setViewportSize({ width, height: 1000 });
+    await expect.poll(visibleRoutes).toBe(0);
+    await workshop.click();
+    await expect(workshop).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(visibleRoutes).toBe(6);
+    // Sample settled positions. Entry transforms must not leave a path crossing a dot.
+    const result = await map.evaluate(async (root) => {
+      const opening = root.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations !== Infinity);
+      await Promise.allSettled(opening.map((animation) => animation.finished));
+      const dots = Array.from(root.querySelectorAll("[data-constellation-node-id]"), (node) => {
+        const marker = node.querySelector(
+          ".paper-constellation-paper-core,.paper-constellation-diamond,.paper-constellation-future-mark,.paper-constellation-draft i"
+        );
+        const box = marker.getBoundingClientRect();
+        return { id: node.dataset.constellationNodeId, x: box.x + box.width / 2, y: box.y + box.height / 2, r: Math.min(box.width, box.height) / 2 };
+      });
+      const sources = [];
+      const issues = [];
+      for (const path of root.querySelectorAll('[data-edge-target="workshop"]')) {
+        const source = path.dataset.edgeSource;
+        const style = getComputedStyle(path);
+        if (style.display === "none" || +style.opacity === 0 || style.visibility !== "visible") issues.push(source + " hidden");
+        const halfStroke = parseFloat(style.strokeWidth) / 2;
+        sources.push(source);
+        const matrix = path.getScreenCTM();
+        const length = path.getTotalLength();
+        const points = Array.from({ length: 481 }, (_, i) => path.getPointAtLength((i * length) / 480).matrixTransform(matrix));
+        for (const dot of dots) {
+          const distance = (p) => Math.hypot(p.x - dot.x, p.y - dot.y);
+          if (dot.id === source || dot.id === "workshop") {
+            if (distance(dot.id === source ? points[0] : points.at(-1)) > dot.r) issues.push(source + " misses " + dot.id);
+          } else if (points.some((p) => distance(p) < dot.r + halfStroke)) issues.push(source + " crosses " + dot.id);
+        }
+      }
+      return { sources: sources.sort(), markers: dots.filter(({ r }) => r > 0).length, issues };
+    });
+    expect.soft(result, String(width)).toEqual({
+      sources: ["draft-1", "draft-2", "han2027proactive", "li2027authorship", "tao2024designweaver", "tao2026whw"],
+      markers: 18,
+      issues: [],
+    });
+    await page.keyboard.press("Escape");
+    await expect.poll(visibleRoutes).toBe(0);
+  }
+});
+
+test("tracing a revision or the four related projects reveals only their connections", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Desktop trace controls");
+  await openConstellation(page);
+  const map = page.locator("[data-constellation-desktop]");
+  const family = map.locator(".paper-constellation-family");
+  const first = map.locator('[data-trace-group="draft-1"]');
+  const second = map.locator('[data-trace-group="draft-2"]');
+  const active = map.locator(".paper-constellation-edge-active");
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(active).toHaveCount(4);
+  await expect(active.and(map.locator('[data-edge-target="future-minor-01"]'))).toHaveCount(1);
+  await second.press("Enter");
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  await expect(active).toHaveCount(4);
+  await expect(active.and(map.locator('[data-edge-target^="future-major-"]'))).toHaveCount(2);
+  await family.click();
+  await expect(second).toHaveAttribute("aria-pressed", "false");
+  await expect(family).toHaveAttribute("aria-pressed", "true");
+  await expect(active).toHaveCount(6);
+  await expect(active.and(map.locator('[data-edge-target="future-minor-03"]'))).toHaveCount(3);
+  await expect(map.locator(".paper-constellation-node-active[data-constellation-future]")).toHaveCount(4);
+  await expect(page.locator("[data-constellation-detail]")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(family).toHaveAttribute("aria-pressed", "false");
+  await expect(active).toHaveCount(0);
 });
 
 async function openConstellation(page, theme = "light") {
@@ -258,12 +358,22 @@ test("zoom to connections preserves the overview, keyboard access and the filter
   await expect(zoom).toHaveAttribute("aria-pressed", "true");
   await expect(zoom).toHaveAccessibleName("Show full map");
   await expect(map.locator("[data-constellation-paper]:visible")).toHaveCount(3);
-  await expect(map.locator("[data-constellation-future] .paper-constellation-future-mark:visible")).toHaveCount(4);
+  await expect(map.locator("[data-constellation-future] .paper-constellation-future-mark:visible")).toHaveCount(1);
+  await expect(map.locator('[data-constellation-node-id="future-minor-03"] .paper-constellation-future-mark')).toBeVisible();
+  await expect(map.locator('[data-constellation-node-id="draft-1"]')).toBeVisible();
+  await expect(map.locator('[data-constellation-node-id="draft-2"]')).toBeHidden();
   await expect(paper("li2027authorship")).toBeVisible();
   await expect(paper("tao2026whw")).toBeVisible();
   await expect(paper("han2027proactive")).toBeHidden();
   await expect(map.locator("[data-constellation-workshop]")).toBeVisible();
-  expect((await layout()).curves.filter(Boolean)).toHaveLength(7);
+  expect((await layout()).curves.filter(Boolean)).toHaveLength(5);
+  const visiblePeers = await map.locator("[data-constellation-edge]").evaluateAll((paths) =>
+    paths
+      .filter((path) => path.getAttribute("d") && getComputedStyle(path).display !== "none")
+      .map((path) => path.dataset.edgeTarget)
+      .sort()
+  );
+  expect(visiblePeers).toEqual(["draft-1", "future-minor-03", "li2027authorship", "tao2026whw", "workshop"]);
 
   for (const width of [1440, 850]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -296,7 +406,7 @@ test("zoom to connections preserves the overview, keyboard access and the filter
   expect(await layout()).toEqual(original);
 
   await designWeaver.click();
-  await map.locator(".paper-constellation-lines").click({ position: { x: 9, y: 9 } });
+  await map.click({ position: { x: 9, y: 9 } });
   await expect(designWeaver).toHaveAttribute("aria-pressed", "false");
   await designWeaver.click();
   await zoom.click();
@@ -332,10 +442,10 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
 
   await expect(page.locator("[data-constellation-desktop] [data-constellation-paper]")).toHaveCount(7);
   await expect(page.locator("[data-constellation-mobile] [data-constellation-paper]")).toHaveCount(7);
-  await expect(page.locator("[data-constellation-desktop] [data-constellation-future]")).toHaveCount(7);
-  await expect(page.locator("[data-constellation-mobile] [data-constellation-future]")).toHaveCount(7);
-  await expect(page.locator("[data-constellation-desktop] [data-constellation-edge]")).toHaveCount(17);
-  await expect(page.locator("[data-constellation-mobile] [data-constellation-mobile-edge]")).toHaveCount(11);
+  await expect(page.locator("[data-constellation-desktop] [data-constellation-future]")).toHaveCount(8);
+  await expect(page.locator("[data-constellation-mobile] [data-constellation-future]")).toHaveCount(8);
+  await expect(page.locator("[data-constellation-desktop] [data-constellation-edge]")).toHaveCount(22);
+  await expect(page.locator("[data-constellation-mobile] [data-constellation-mobile-edge]")).toHaveCount(16);
   await expect(page.locator("[data-constellation-mobile-rail]")).toHaveCount(3);
   await expect(page.locator("[data-constellation-mobile-membership]")).toHaveCount(7);
   await expect(activeSurface).toBeVisible();
@@ -372,7 +482,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       )
       .toEqual(
         expect.arrayContaining(
-          Array.from({ length: 11 }, () => expect.objectContaining({ d: expect.stringMatching(/^M /), length: expect.any(Number) }))
+          Array.from({ length: 16 }, () => expect.objectContaining({ d: expect.stringMatching(/^M /), length: expect.any(Number) }))
         )
       );
 
@@ -391,7 +501,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     }));
     expect(mobileGeometry.rails).toHaveLength(3);
     expect(mobileGeometry.rails.every((rail) => rail.length > 1 && rail.opacity > 0 && rail.stroke !== "none")).toBe(true);
-    expect(mobileGeometry.edges).toHaveLength(11);
+    expect(mobileGeometry.edges).toHaveLength(16);
     expect(mobileGeometry.edges.every((length) => length > 1)).toBe(true);
     expect(mobileGeometry.memberships).toHaveLength(7);
     expect(mobileGeometry.memberships.every((length) => length > 1)).toBe(true);
@@ -438,7 +548,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
   if (testInfo.project.name === "desktop-1440") {
     await designWeaver.hover();
     await expect(designWeaver.locator("..")).toHaveClass(/paper-constellation-node-active/);
-    await expect(activeSurface.locator('[data-constellation-node-id="future-major-01"]')).toHaveClass(/paper-constellation-node-related/);
+    await expect(activeSurface.locator('[data-constellation-node-id="future-minor-03"]')).toHaveClass(/paper-constellation-node-related/);
     await expect(designWeaverDetail).toBeHidden();
     const years = page.locator("[data-scholar-year-bar]");
     const counts = await years.evaluateAll((bars) =>
@@ -483,7 +593,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
   await designWeaver.focus();
   await expect(designWeaver).toBeFocused();
   await expect(designWeaver.locator("..")).toHaveClass(/paper-constellation-node-active/);
-  await expect(activeSurface.locator('[data-constellation-node-id="future-major-01"]')).toHaveClass(/paper-constellation-node-related/);
+  await expect(activeSurface.locator('[data-constellation-node-id="future-minor-03"]')).toHaveClass(/paper-constellation-node-related/);
   await expect(designWeaverEntry).toHaveClass(/publication-lens-linked/);
   await expect(designWeaverCitationChip).toHaveClass(/publication-lens-citation-linked/);
   await expect
@@ -528,16 +638,17 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       controls: node.querySelectorAll("a, button, input, select, textarea, [tabindex]").length,
     }))
   );
-  expect(renderedFutureNodes).toHaveLength(7);
-  expect(renderedFutureNodes.filter((node) => node.id.startsWith("future-major-"))).toHaveLength(3);
-  expect(renderedFutureNodes.filter((node) => node.id.startsWith("future-minor-"))).toHaveLength(4);
-  expect(renderedFutureNodes.filter((node) => node.thread === "design")).toHaveLength(5);
-  expect(renderedFutureNodes.filter((node) => node.thread === "situate")).toHaveLength(2);
+  expect(renderedFutureNodes).toHaveLength(8);
+  expect(renderedFutureNodes.filter((node) => node.id.startsWith("future-major-"))).toHaveLength(2);
+  expect(renderedFutureNodes.filter((node) => node.id.startsWith("future-minor-"))).toHaveLength(6);
+  expect(renderedFutureNodes.filter((node) => node.thread === "design")).toHaveLength(3);
+  expect(renderedFutureNodes.filter((node) => node.thread === "evaluate")).toHaveLength(1);
+  expect(renderedFutureNodes.filter((node) => node.thread === "situate")).toHaveLength(4);
   for (const node of renderedFutureNodes) {
     expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
-    expect(node.thread).toMatch(/^(design|situate)$/);
+    expect(node.thread).toMatch(/^(design|evaluate|situate)$/);
     expect(node.text).toBe("?");
-    expect(node.label).toMatch(/^(Ongoing|Planned) work on the (Design|Situate) thread\.$/);
+    expect(node.label).toMatch(/^(Ongoing|Planned) work on the (Design|Evaluate|Situate) thread\.$/);
     expect(node.controls).toBe(0);
   }
   await expect(page.locator("[data-constellation-desktop] .paper-constellation-rejection-tags")).toHaveCount(0);
@@ -551,14 +662,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       controls: node.querySelectorAll("a, button, input, select, textarea, [tabindex]").length,
     }))
   );
-  expect(mobileFutureNodes).toHaveLength(7);
-  for (const node of mobileFutureNodes) {
-    expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
-    expect(node.thread).toMatch(/^(design|situate)$/);
-    expect(node.text).toBe("?");
-    expect(node.label).toMatch(/^(Ongoing|Planned) work on the (Design|Situate) thread\.$/);
-    expect(node.controls).toBe(0);
-  }
+  expect(mobileFutureNodes).toEqual(renderedFutureNodes);
   await expect(page.locator("[data-constellation-mobile] .paper-constellation-mobile-rejection-callout")).toHaveCount(0);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -606,7 +710,7 @@ test("mobile constellation information strokes clear 3:1 in every coastal mode",
         page
           .locator("[data-constellation-mobile-rail], [data-constellation-mobile-edge], [data-constellation-mobile-membership]")
           .evaluateAll(
-            (elements) => elements.length === 3 + 11 + 7 && elements.every((element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.899)
+            (elements) => elements.length === 3 + 16 + 7 && elements.every((element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.899)
           )
       )
       .toBe(true);
@@ -670,7 +774,7 @@ test("mobile constellation information strokes clear 3:1 in every coastal mode",
     });
 
     expect(contrastEvidence.filter((item) => item.role === "rail")).toHaveLength(3);
-    expect(contrastEvidence.filter((item) => item.role === "edge")).toHaveLength(11);
+    expect(contrastEvidence.filter((item) => item.role === "edge")).toHaveLength(16);
     expect(contrastEvidence.filter((item) => item.role === "membership")).toHaveLength(7);
     for (const evidence of contrastEvidence) {
       expect(evidence.opacity, `${mode} ${evidence.role} ${evidence.index} has no visible composited stroke`).toBeGreaterThan(0);
@@ -729,7 +833,7 @@ test("mobile trail recomputes at DPR2 with 200% root text reflow", async ({ brow
   const pathsAreReady = (state) =>
     state.graphFitsTrail &&
     state.railPaths.length === 3 &&
-    state.edgePaths.length === 11 &&
+    state.edgePaths.length === 16 &&
     state.membershipPaths.length === 7 &&
     [...state.railPaths, ...state.edgePaths, ...state.membershipPaths].every((path) => path.d.startsWith("M ") && path.length > 1);
 
@@ -760,7 +864,7 @@ test("mobile trail recomputes at DPR2 with 200% root text reflow", async ({ brow
     expect(zoomedGeometry.paperTargets.every((target) => target.height >= 44)).toBe(true);
     expect(zoomedGeometry.copyWidths).toHaveLength(7);
     expect(zoomedGeometry.copyWidths.every((width) => width >= 220)).toBe(true);
-    expect(zoomedGeometry.futureCount).toBe(7);
+    expect(zoomedGeometry.futureCount).toBe(8);
     expect(zoomedGeometry.futureControlCount).toBe(0);
 
     const designWeaverRow = mobileSurface.locator('[data-constellation-mobile-paper-row][data-constellation-node-id="tao2024designweaver"]');

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import unittest
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -34,11 +35,12 @@ EXPECTED_THREADS = {"design", "evaluate", "situate"}
 EXPECTED_FUTURE_IDS = {
     "future-major-01",
     "future-major-02",
-    "future-major-03",
     "future-minor-01",
     "future-minor-02",
     "future-minor-03",
     "future-minor-04",
+    "future-minor-05",
+    "future-minor-06",
 }
 EXPECTED_REJECTION_RECORDS = {"chi-rejection", "uist-rejection"}
 
@@ -124,10 +126,9 @@ class PublicationConstellationContractTest(unittest.TestCase):
     def test_future_nodes_are_anonymous_and_allowlisted(self) -> None:
         future = self.constellation["future"]
         self.assertEqual(set(future), EXPECTED_FUTURE_IDS)
-        self.assertEqual(sum(node["size"] == "major" for node in future.values()), 3)
-        self.assertEqual(sum(node["size"] == "minor" for node in future.values()), 4)
-        self.assertEqual(sum(node["thread"] == "design" for node in future.values()), 5)
-        self.assertEqual(sum(node["thread"] == "situate" for node in future.values()), 2)
+        self.assertEqual(Counter(n["size"] for n in future.values()), {"major": 2, "minor": 6})
+        self.assertEqual(Counter(n["thread"] for n in future.values()), {"design": 3, "evaluate": 1, "situate": 4})
+        self.assertEqual(Counter(n["status"] for n in future.values()), {"ongoing": 6, "planned": 2})
 
         for node_id, node in future.items():
             with self.subTest(node=node_id):
@@ -135,7 +136,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
                 self.assertEqual(node["label"], "?")
                 self.assertIn(node["size"], {"major", "minor"})
                 self.assertIn(node["status"], {"ongoing", "planned"})
-                self.assertIn(node["thread"], {"design", "situate"})
+                self.assertIn(node["thread"], EXPECTED_THREADS)
                 self.assertEqual(set(node["position"]), POSITION_FIELDS)
                 for value in node["position"].values():
                     self.assertIsInstance(value, int)
@@ -163,38 +164,59 @@ class PublicationConstellationContractTest(unittest.TestCase):
         wall_badge_ids = {badge["id"] for badge in self.wall["badges"]}
         self.assertTrue(EXPECTED_REJECTION_RECORDS <= wall_badge_ids)
 
-    def test_edges_are_neutral_valid_and_cover_each_future_node_once(self) -> None:
+    def test_edges_show_revisions_and_keep_future_connections_anonymous(self) -> None:
         edges = self.constellation["edges"]
-        self.assertEqual(len(edges), 11)
-        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 12)})
+        self.assertEqual(len(edges), 16)
+        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 17)})
 
-        future_targets: list[str] = []
+        connections = set()
         for edge in edges:
             with self.subTest(edge=edge["id"]):
                 public_pair = edge["source"]["kind"] == edge["target"]["kind"] == "paper"
                 self.assertEqual(set(edge), EDGE_FIELDS | ({"topic"} if public_pair else set()))
                 if public_pair:
                     self.assertTrue(edge["topic"].strip())
-                    self.assertNotEqual(edge["relation"], "future")
+                    self.assertIn(edge["relation"], {"extends", "bridge"})
+                elif edge["target"]["kind"] == "draft":
+                    self.assertEqual(edge["relation"], "revision")
                 else:
+                    self.assertEqual(edge["target"]["kind"], "future")
                     self.assertEqual(edge["relation"], "future")
                 self.assertRegex(edge["id"], r"^edge-\d{2}$")
-                self.assertIn(edge["relation"], {"extends", "bridge", "future"})
                 for endpoint_name in ("source", "target"):
                     endpoint = edge[endpoint_name]
                     self.assertEqual(set(endpoint), ENDPOINT_FIELDS)
-                    self.assertIn(endpoint["kind"], {"paper", "thread", "future"})
+                    self.assertIn(endpoint["kind"], {"paper", "draft", "future"})
                     valid_ids = {
                         "paper": self.paper_keys,
-                        "thread": EXPECTED_THREADS,
+                        "draft": {"draft-1", "draft-2"},
                         "future": EXPECTED_FUTURE_IDS,
                     }[endpoint["kind"]]
                     self.assertIn(endpoint["id"], valid_ids)
-                if edge["target"]["kind"] == "future":
-                    future_targets.append(edge["target"]["id"])
+                connections.add((edge["source"]["id"], edge["target"]["id"]))
 
-        self.assertEqual(set(future_targets), EXPECTED_FUTURE_IDS)
-        self.assertEqual(len(future_targets), len(set(future_targets)))
+        self.assertEqual(len(connections), len(edges))
+        self.assertEqual(
+            connections,
+            {
+                ("bear2021physion", "tung2023physion++"),
+                ("tao2024designweaver", "li2027authorship"),
+                ("tao2024designweaver", "tao2026whw"),
+                ("tao2026whw", "han2027proactive"),
+                ("tao2024designweaver", "draft-1"),
+                ("draft-1", "draft-2"),
+                ("draft-1", "future-minor-01"),
+                ("draft-2", "future-major-01"),
+                ("draft-2", "future-major-02"),
+                ("tao2026whw", "future-minor-02"),
+                ("tao2024designweaver", "future-minor-03"),
+                ("future-major-01", "future-minor-03"),
+                ("future-major-02", "future-minor-03"),
+                ("future-minor-03", "future-minor-04"),
+                ("future-minor-04", "future-minor-05"),
+                ("future-minor-04", "future-minor-06"),
+            },
+        )
 
     def test_lifetime_and_annual_citation_freshness_are_truthfully_separate(self) -> None:
         metadata = self.lens["metadata"]
@@ -260,7 +282,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
         self.assertIn("data-constellation-mobile-paper-row", include)
         self.assertIn("data-constellation-detail-slot", include)
         self.assertIn("data-constellation-detail-dock", include)
-        self.assertIn('aria-label="Seven anonymous future-work nodes"', include)
+        self.assertIn('aria-label="Eight anonymous future-work nodes"', include)
         self.assertIn('aria-label="Published papers, newest first"', include)
         self.assertIn("mobileCurve", script)
         self.assertIn("placeMobileDetail", script)
@@ -273,8 +295,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
             "minor",
             "ongoing",
             "planned",
-            "design",
-            "situate",
+            *EXPECTED_THREADS,
         }
 
         def string_values(value) -> set[str]:
