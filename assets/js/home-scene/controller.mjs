@@ -131,6 +131,7 @@ import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
 import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
+import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=call-20261228";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
@@ -313,6 +314,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     libraryLadder = null,
     studyArm = null,
     cliffLift = null,
+    shorePassage = null,
     shellRoot = null;
   let frame = 0,
     lastFrame = 0,
@@ -3433,9 +3435,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   }
 
   function walkingCaption(pose, place) {
+    const passage = shorePassage?.(cliffLift?.boarded ? null : pose);
     if (!pose?.active) return null;
     if (pose.waterStatus) return pose.waterStatus;
     if (cliffLift?.boarded) return "In the lift";
+    if (passage) return passage;
     if (place !== "speakeasy") return null;
     const [x, y, z] = pose.position;
     // The same edge of the paving separates the room from the fire in the sound mix.
@@ -6206,6 +6210,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       shellRoot = shell.scene;
       bindBarRecords(shellRoot);
       cliffLift = bindCliffLift(shellRoot, config.cliffLift, requestFrame, lightInstallations.setCliffLiftOffset);
+      shorePassage = cliffLift ? createShorePassage(config.cliffLift) : null;
       estateDoors = createEstateDoors(shellRoot, config.estateDoors || []);
       cleanup.push(() => estateDoors?.dispose());
       cameraField?.addRoot(shell.scene);
