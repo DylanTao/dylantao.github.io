@@ -168,7 +168,7 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Duh.** A warm body: brightest in the middle, cooler at the edge, leaving a short warm trail.
 - **Sound.** _Five Cuts in Pearwood_ pairs mandolin and guitar. With music and interaction sounds on, a tap plays a note from the current temperature scale.
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
-- **The 3D home.** The pointer reads the heat field that colours the house. A chair stays warm after the visitor gets up. At [the waterline](../artwork/concepts/looks/2026-12-27-kelp-paint/README.md), depth separates sky and sea. Below the surface, a fine line traces nearby blades of kelp without changing the reading.
+- **The 3D home.** The pointer reads the heat field that colours the house. A chair stays warm after the visitor gets up. At [the waterline](../artwork/concepts/looks/2026-12-27-kelp-paint/README.md), depth separates sky and sea. Underwater, [light and dark edges](../artwork/concepts/looks/2026-12-28-reef-thermal/README.md) trace nearby fish and kelp without changing the reading.
 
 ## Typeface choices, December 26
 

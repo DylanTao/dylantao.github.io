@@ -314,6 +314,10 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [The bend below the lift](../coastal-home/2026-12-28-shore-passage/README.md)                         | A turn toward the beach on the way out, a turn toward the lift on the way back.                                  |
 | Dec 28       | [Halfway through the kelp](../coastal-home/2026-12-28-shelf-shoal/README.md)                          | A few of the silver fish now cross the gap between the two schools.                                              |
 | Dec 28       | [Light through the kelp](../coastal-home/2026-12-28-reef-visit/README.md)                             | The sand takes its shade from the stands above it. The reef grows during the walk to the water.                  |
+| Dec 28       | [The last step before silence](../coastal-home/2026-12-28-coast-sound/README.md)                      | How long does a step need to fade when I turn the sound off?                                                     |
+| Dec 28       | [Sand in the shade](../coastal-home/2026-12-28-beach-sand/README.md)                                  | A few flecks and the direction of the wind make the path among the rocks easier to read.                         |
+| Dec 28       | [A school in Thermal print](../looks/2026-12-28-reef-thermal/README.md)                               | The edge of a fish catches the light. The temperature stays the same.                                            |
+| Dec 28       | [One shadow under the cliff](../coastal-home/2026-12-28-swash-light/README.md)                        | The dark patch beneath the house came from shading the same grains of sand twice.                                |
 
 ## What to keep from a job, where it goes, how it is named
 

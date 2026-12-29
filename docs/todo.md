@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                      | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Followed the passage from the lift to the reef. | December 28 | December 28    |
+| Who   | Machine    | Working on                      | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Drew the reef in Thermal print. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -498,6 +498,8 @@ Sirui looked at the December 6 desk and asked for a different order of events. H
 | H5   | The mug-moving sound and the click on the vinyl are annoying                                            | Done on `main`: the opener and the album controls are silent, the mug's set-down is low and soft, the press is quieter. Needs his ear on `/sound-lab/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | H6   | "make sure the sound and musci design is great, and itertaively imrpove"                                | In progress. [Pausing the music](../artwork/concepts/looks/2026-12-28-music-pause/README.md) lets the last note fade even when effects are muted. [Seven clicks](../artwork/concepts/looks/2026-12-25-quieter-controls/README.md) stay silent. The lab plays only the last selection. [Coffee](../artwork/concepts/looks/2026-12-26-pour-sound/README.md) takes less time to synthesize. A [wet landing](../artwork/concepts/looks/2026-12-26-duh-desk/README.md) gets one quiet cue. [Switching effects off](../artwork/concepts/looks/2026-12-28-quiet-replies/README.md) fades the reply in 18 ms and keeps the music playing. [Duh sways in three](../artwork/concepts/looks/2026-12-28-figure-motion/README.md#two-songs-in-three) on the two slow pieces and keeps his place when Graphite halves the tempo. The music still needs his ear. |
 
+**December 28, H6.** [The last step before silence](../artwork/concepts/coastal-home/2026-12-28-coast-sound/README.md). Muting a step or pour gives it 18 milliseconds to fade. If the recordings fail to load, a later step can try again. The browser stayed silent until I turned effects on. Listening on a phone is still open.
+
 ### The design: three beats
 
 The hero tells one small story, and each beat adds one thing. Nothing from a later beat shows early.
@@ -641,6 +643,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 - **Where a better model should look.** Paper cockling; liquid creeping under a slip; the mug dragged through the pool; the stain staying on the flat page for the rest of a visit; a version of the liquid for each look.
 
 ### M3. The architecture and the gardens
+
+- **December 28, below the lift.** [Wind marks and shell flecks](../artwork/concepts/coastal-home/2026-12-28-beach-sand/README.md) make it easier to see the dry path among the rocks. The marks taper off before the water reaches them. I checked the walk out and back at four widths.
 
 - **December 28, the entrance stair (A11).** [The edge of each board](../artwork/concepts/coastal-home/2026-12-28-stair-grain/README.md) is easier to see looking down. A narrow grip line follows the oak across each tread and softens in the distance. The wide and phone-width walks reached the living floor through both doors. The landings and the walking surface stayed in place.
 
@@ -1259,6 +1263,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 
 ### 9. La Jolla's sea under the surface
 
+**December 28, PC.** At noon, a dark blue patch cut across the beach beneath the house. [The cliff was shading the bottom twice](../artwork/concepts/coastal-home/2026-12-28-swash-light/README.md). The wave and the sand now take their shade from their own paths to the sun. I checked seven views at each of four widths. The walk on a physical phone and the older laptop performance check remain open.
+
 **December 28, PC.** [The bend below the lift](../artwork/concepts/coastal-home/2026-12-28-shore-passage/README.md) points to the beach on the way out and the lift on the way back. The route through the open sand beside the spotted seals worked in both browser widths. Underwater, [shade follows the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) and [silver fish cross the middle shelf](../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md). The physical phone swim still needs a timing and steering check.
 
 **December 28, PC.** [A curl at the waterline](../artwork/concepts/coastal-home/2026-12-28-canopy/README.md) compares three ways to turn the tips below the surface. Bending the middle of each blade keeps the twist visible from the side. The full and compact test beds both lose the flat patches without adding a draw. The phone swim remains open.
@@ -1289,6 +1295,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
   - [x] [Follow the turn under the cliff](../artwork/concepts/coastal-home/2026-12-28-shore-passage/README.md) from the lift to the beach and back. Walked the route at desktop and phone widths without jumping.
 
   - [x] [Cast shade from the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) and [bring the silver fish into view halfway out](../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md). The submerged scene still uses six draws at both detail levels.
+  - [x] [Follow the school in Thermal print](../artwork/concepts/looks/2026-12-28-reef-thermal/README.md). The two sides of a nearby fish pick up light and dark edges. All 500 paired temperature readings agreed.
+  - [x] [Soften the waterline in the cliff shadow](../artwork/concepts/coastal-home/2026-12-28-swash-light/README.md). The shallow bed now gets one shadow. The deep water keeps its own.
 
 - **Size.** 2 to 4; 4 to 8 weeks; the study in a day. **Detail:** brief 7; takeover U.
 
