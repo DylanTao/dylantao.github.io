@@ -135,7 +135,7 @@ function createPierLamps(model) {
   };
 }
 
-export async function mountCoast(host, { posterFrameHeight } = {}) {
+export async function mountCoast(host, { posterFrameHeight, createPlaceGuide } = {}) {
   const miniature = host.hasAttribute("data-miniature");
   const canvas = host.querySelector("canvas");
   const surface = host.querySelector(".footer-coast__scene");
@@ -698,75 +698,12 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   }
 
   const placeMarker = host.querySelector(".coast-place-marker");
-  const placeCorners = new Map();
-  if (placeMarker) {
-    model.scene.updateMatrixWorld(true);
-    ["DIB", "Geisel", "Salk", "ScrippsPier"].forEach((name) => {
-      const object = model.scene.getObjectByName(name);
-      if (!object) return;
-      const bounds = new THREE.Box3().setFromObject(object);
-      const corners = [];
-      for (const x of [bounds.min.x, bounds.max.x]) {
-        for (const y of [bounds.min.y, bounds.max.y]) {
-          for (const z of [bounds.min.z, bounds.max.z]) corners.push(new THREE.Vector3(x, y, z));
-        }
-      }
-      placeCorners.set(name, corners);
-    });
-  }
-  // Frame the actual building bounds. Translating eye and target together
-  // preserves a visitor's orbit, even when a different place is chosen.
-  const focusOffset = new THREE.Vector3(),
-    desiredOffset = new THREE.Vector3();
-  let desiredZoom = 1;
-  function selectPlace() {
-    const corners = placeCorners.get(host.dataset.selectedPlace);
-    if (corners) {
-      desiredOffset.copy(corners[0]).lerp(corners[7], 0.5).sub(target);
-      desiredZoom = clamp(18 / corners[0].distanceTo(corners[7]), 1.43, 2.65);
-    } else {
-      desiredOffset.set(0, 0, 0);
-      desiredZoom = 1;
-    }
+  const guide = createPlaceGuide?.({ host, surface, camera, model: model.scene, target });
+  const selectPlace = () => {
     if (!running || stopped || reduced.matches) draw();
-  }
-  function focusPlace(dt) {
-    if (!placeMarker) return;
-    const follow = dt == null ? 1 : 1 - Math.exp(-7 * dt);
-    focusOffset.lerp(desiredOffset, follow);
-    if (focusOffset.distanceToSquared(desiredOffset) < 0.000001) focusOffset.copy(desiredOffset);
-    if (camera.zoom !== desiredZoom) {
-      camera.zoom += (desiredZoom - camera.zoom) * follow;
-      if (Math.abs(camera.zoom - desiredZoom) < 0.0005) camera.zoom = desiredZoom;
-      camera.updateProjectionMatrix();
-    }
-  }
-  const markerPoint = new THREE.Vector3();
-  function updatePlaceMarker() {
-    if (!placeMarker) return;
-    const corners = placeCorners.get(host.dataset.selectedPlace);
-    placeMarker.hidden = !corners || lost;
-    if (!corners || lost) return;
-    let left = 1,
-      top = 1,
-      right = 0,
-      bottom = 0;
-    corners.forEach((corner) => {
-      markerPoint.copy(corner).project(camera);
-      const x = (markerPoint.x + 1) / 2;
-      const y = (1 - markerPoint.y) / 2;
-      left = Math.min(left, x);
-      top = Math.min(top, y);
-      right = Math.max(right, x);
-      bottom = Math.max(bottom, y);
-    });
-    placeMarker.style.left = `${clamp(left) * 100}%`;
-    placeMarker.style.top = `${clamp(top) * 100}%`;
-    placeMarker.style.width = `${(clamp(right) - clamp(left)) * 100}%`;
-    placeMarker.style.height = `${(clamp(bottom) - clamp(top)) * 100}%`;
-  }
+  };
 
-  function draw() {
+  function draw(dt = 0) {
     // Nothing draws while the programs compile in the background (observers may ask before then).
     if (disposed || lost || warming) return;
     camera.position.copy(cameraBase);
@@ -788,10 +725,7 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
       camera.position.copy(target).add(orbitOffset.setFromSpherical(orbitSphere));
     }
     camera.lookAt(target);
-    if (placeMarker) {
-      if (!running || reduced.matches || stopped) focusPlace();
-      camera.position.add(focusOffset);
-    }
+    guide?.frame(!running || reduced.matches || stopped || drag ? null : dt);
     placeSky();
     poseBoards();
     // Every frame poses the people against the current boards, courts and theme; a still
@@ -810,7 +744,6 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     if (mounted) water.update(scene, camera, { size: renderer.getDrawingBufferSize(bufferSize), live: running });
     if (noir || printed) graphite.render(camera, elapsed);
     else finish.render(camera, false);
-    updatePlaceMarker();
     host.dataset.frames = String(++frameCount);
   }
 
@@ -847,11 +780,10 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     currentY = motion.step("parallaxY", currentY, inputY, dt, false, 8);
     renderedOrbitX = clamp(motion.step("orbitX", renderedOrbitX, orbitX, dt, false, drag ? 28 : 16), -Math.PI / 6, Math.PI / 6);
     renderedOrbitY = clamp(motion.step("orbitY", renderedOrbitY, orbitY, dt, false, drag ? 28 : 16), -Math.PI / 18, Math.PI / 18);
-    focusPlace(dt);
     sky?.tick(elapsed, peopleLive());
     splash?.update(Math.min(dt, 0.1), elapsed);
     poseCrowns();
-    draw();
+    draw(dt);
   }
 
   // The palms sway a little. In Graphite noir an onshore wind leans them all one way and they
@@ -901,7 +833,9 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     water.invalidate();
     draw();
   };
+  let press = null;
   const onDown = (event) => {
+    if (guide) press = event.button === 0 && event.isPrimary ? { x: event.clientX, y: event.clientY, id: event.pointerId } : null;
     if (event.pointerType === "touch") {
       touchStart = event.isPrimary === false ? null : { x: event.clientX, y: event.clientY, id: event.pointerId };
       if (event.isPrimary === false) return;
@@ -914,6 +848,10 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   };
   const onPointer = (event) => {
     if (drag && drag.id === event.pointerId) {
+      if (press) {
+        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < 7) return;
+        press = null;
+      }
       const dx = event.clientX - drag.x;
       if (miniature) {
         orbitX = clamp(orbitX - dx * 0.006, -Math.PI / 6, Math.PI / 6);
@@ -936,6 +874,16 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
     pointerY = 1 - clamp((event.clientY - r.top) / r.height) * 2;
   };
   const onLeave = (event) => {
+    if (
+      press &&
+      press.id === event.pointerId &&
+      event.type === "pointerup" &&
+      !lost &&
+      !warming &&
+      Math.hypot(event.clientX - press.x, event.clientY - press.y) < 7
+    )
+      guide.pick(event);
+    press = null;
     const touch = event.type === "pointerup" && event.pointerType === "touch" && touchStart?.id === event.pointerId ? touchStart : null;
     const dx = touch ? Math.abs(event.clientX - touch.x) : 0;
     const dy = touch ? Math.abs(event.clientY - touch.y) : 0;
@@ -949,8 +897,10 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
   const onKey = (event) => {
     if (miniature && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(event.key)) {
       event.preventDefault();
-      if (event.key === "Home") orbitX = orbitY = 0;
-      else if (event.key === "ArrowLeft" || event.key === "ArrowRight")
+      if (event.key === "Home") {
+        orbitX = orbitY = 0;
+        guide?.reset();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight")
         orbitX = clamp(orbitX + (event.key === "ArrowLeft" ? -0.08 : 0.08), -Math.PI / 6, Math.PI / 6);
       else orbitY = clamp(orbitY + (event.key === "ArrowUp" ? -0.04 : 0.04), -Math.PI / 18, Math.PI / 18);
       draw();
@@ -1166,7 +1116,10 @@ export async function mountCoast(host, { posterFrameHeight } = {}) {
       : undefined,
     landmarkFrames: projectLandmarks
       ? Object.fromEntries(
-          ["GeiselCoast", "SalkCoast", "BrocktonVilla", "LaValencia", "ChildrensPool", "Surfer1"].map((name) => [name, landmarkFrame(name)])
+          (guide
+            ? ["DIB", "Geisel", "Salk", "ScrippsPier"]
+            : ["GeiselCoast", "SalkCoast", "BrocktonVilla", "LaValencia", "ChildrensPool", "Surfer1"]
+          ).map((name) => [name, landmarkFrame(name)])
         )
       : undefined,
   });

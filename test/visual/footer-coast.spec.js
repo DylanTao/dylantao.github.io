@@ -98,6 +98,61 @@ test("La Jolla guide: selecting a landmark moves closer and keeps the chosen orb
   await page.locator(".studio-print-pair").screenshot({ path: testInfo.outputPath("coastal-print-studies.png") });
 });
 
+test("La Jolla guide: tap the model to visit each place, drag to turn, Home to return", async ({ page, hasTouch }) => {
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/projects/la-jolla/"));
+  const viewer = page.locator("[data-miniature]");
+  const surface = viewer.locator(".footer-coast__scene");
+  await viewer.scrollIntoViewIfNeeded();
+  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(page.locator(".coast-place-live")).toBeVisible();
+  const frames = await viewer.evaluate((e) => e.getCoastEvidence({ projectLandmarks: true }).landmarkFrames);
+  for (const name of ["DIB", "Geisel", "Salk", "ScrippsPier"]) {
+    const box = await surface.boundingBox();
+    const { left, right, top, bottom } = frames[name];
+    const position = { x: ((left + right) * box.width) / 2, y: ((top + bottom) * box.height) / 2 };
+    if (hasTouch) await surface.tap({ position });
+    else await surface.click({ position });
+    await expect(viewer).toHaveAttribute("data-selected-place", name);
+    await expect(page.locator("[data-coast-place][open]")).toHaveAttribute("data-coast-place", name);
+    const frame = await viewer.locator(".coast-place-marker").boundingBox();
+    expect(Math.abs(frame.x + frame.width / 2 - box.x - box.width / 2)).toBeLessThan(2);
+    expect(Math.abs(frame.y + frame.height / 2 - box.y - box.height / 2)).toBeLessThan(2);
+    expect((await evidence(viewer)).placeZoom).toBeGreaterThan(1.35);
+    await surface.press("Home");
+    await expect(page.locator("[data-coast-place][open]")).toHaveCount(0);
+    await expect.poll(async () => (await evidence(viewer)).placeZoom).toBe(1);
+  }
+  // End on the same point we pressed. The excursion must still count as a drag.
+  const box = await surface.boundingBox();
+  const x = box.x + ((frames.DIB.left + frames.DIB.right) * box.width) / 2;
+  const y = box.y + ((frames.DIB.top + frames.DIB.bottom) * box.height) / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 75, y);
+  expect(Math.abs((await evidence(viewer)).orbit[0])).toBeGreaterThan(0.2);
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+  await expect(page.locator("[data-coast-place][open]")).toHaveCount(0);
+});
+
+test("La Jolla guide: if the picking module fails, keep orbit and the text guide", async ({ page }) => {
+  await preparePage(page, "noon");
+  await page.route("**/footer-coast/place-guide.mjs*", (route) => route.abort());
+  await page.goto(publicRouteUrl("/projects/la-jolla/"));
+  const viewer = page.locator("[data-miniature]");
+  await viewer.scrollIntoViewIfNeeded();
+  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(page.locator(".coast-place-live")).toBeHidden();
+  await expect(page.locator(".coast-place-static")).toBeVisible();
+  await viewer.locator(".footer-coast__scene").press("ArrowRight");
+  expect((await evidence(viewer)).orbit[0]).toBeGreaterThan(0);
+  await page.locator('[data-coast-place="DIB"] summary').click();
+  await expect(page.locator('[data-coast-place="DIB"] a')).toBeVisible();
+  await expect(viewer.locator(".coast-place-marker")).toBeHidden();
+});
+
 test("La Jolla guide: sources and notes remain usable when WebGL is unavailable", async ({ page }) => {
   await preparePage(page, "noon");
   await page.route("**/assets/models/la-jolla/*.glb*", (route) => route.abort());
@@ -106,6 +161,8 @@ test("La Jolla guide: sources and notes remain usable when WebGL is unavailable"
   await place.locator("summary").click();
   await expect(place.locator("p")).toContainText("stepped crown");
   await expect(place.locator("a")).toBeVisible();
+  await expect(page.locator(".coast-place-live")).toBeHidden();
+  await expect(page.locator(".coast-place-static")).toBeVisible();
   await expect(page.locator("[data-miniature] .coast-place-marker")).toBeHidden();
 });
 async function open(page, theme = "noon") {

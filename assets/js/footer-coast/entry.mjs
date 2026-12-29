@@ -38,8 +38,11 @@ document.querySelectorAll("[data-footer-coast]").forEach((host) => {
     if (started) return;
     started = true;
     try {
-      const { mountCoast } = await import(host.dataset.coastModule || new URL("./scene.mjs", import.meta.url).href);
-      await mountCoast(host);
+      const [{ mountCoast }, places] = await Promise.all([
+        import(host.dataset.coastModule || new URL("./scene.mjs", import.meta.url).href),
+        guide && host.dataset.placeModule ? import(host.dataset.placeModule).catch(() => null) : null,
+      ]);
+      await mountCoast(host, { createPlaceGuide: places?.createPlaceGuide });
     } catch {
       host.dataset.state = "fallback";
     }

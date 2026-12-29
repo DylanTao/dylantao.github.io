@@ -1,7 +1,9 @@
 <aside class="coast-place-guide" aria-labelledby="coast-place-guide-title" data-coast-guide>
-  <p class="project-case-kicker">A few familiar places</p>
   <h2 id="coast-place-guide-title">Look a little closer.</h2>
-  <p>Choose a place for a closer view. Close it to see the whole coast again.</p>
+  <p>
+    <span class="coast-place-static">Choose a place to read about it.</span>
+    <span class="coast-place-live">Choose a landmark here or on the model. Choose it again to see the whole coast.</span>
+  </p>
   {% for place in site.data.la_jolla_places %}
     <details name="coast-places" data-coast-place="{{ place.id }}">
       <summary>{{ place.name }}</summary>
@@ -11,5 +13,4 @@
       </div>
     </details>
   {% endfor %}
-  <p class="coast-place-guide__note">An artistic arrangement; distances are compressed.</p>
 </aside>
