@@ -80,6 +80,53 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
+test("a short desktop keeps the current chapter in view without moving links under focus", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "laptop-1280", "margin rail at laptop width");
+  await preparePage(page, "dark");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/blog/2026/prototyping-to-understand-humans/"), { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready);
+  const rail = page.locator('[data-chapter-rail][data-mode="margin"]');
+  const links = rail.locator(".chapter-rail-link");
+  const first = links.first();
+  const last = links.last();
+  const jump = (link) => link.evaluate((a) => document.getElementById(a.hash.slice(1)).scrollIntoView({ behavior: "instant" }));
+  await jump(last);
+  await expect(last).toHaveAttribute("aria-current", "location");
+  await page.setViewportSize({ width: 1280, height: 540 });
+  await expect(first).toBeInViewport({ ratio: 0.99 });
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await page.setViewportSize({ width: 1280, height: 460 });
+  await expect.poll(() => rail.evaluate((nav) => nav.scrollTop)).toBeGreaterThan(0);
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+
+  await last.focus();
+  await jump(first);
+  await expect(first).toHaveAttribute("aria-current", "location");
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await last.blur();
+  await expect(first).toBeInViewport({ ratio: 0.99 });
+  await expect(first).toHaveAttribute("aria-current", "location");
+  // Observe a modified click after the link handler, then stop the browser
+  // from actually opening a new tab in this test.
+  const intercepted = await last.evaluate((link) => {
+    let canceled;
+    document.addEventListener(
+      "click",
+      (event) => {
+        canceled = event.defaultPrevented;
+        event.preventDefault();
+      },
+      { once: true }
+    );
+    link.dispatchEvent(new MouseEvent("click", { ctrlKey: true, bubbles: true, cancelable: true }));
+    return canceled;
+  });
+  expect(intercepted).toBe(false);
+  expect(new URL(page.url()).hash).toBe("");
+});
+
 test("theme stops remain available during comparisons and Escape returns focus", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");

@@ -541,8 +541,13 @@ html[data-motion="paused"] {
 // with its text and the scrollable list stays inside the available margin.
 :is(.project-detail:not(.paper-story), .blog-post) > .chapter-rail[data-mode="margin"] {
   --rail-row: 2.55rem;
+  --rail-ceiling: calc(var(--site-top-bar-height) + var(--site-top-bar-extra, 0px) + 0.75rem);
 
+  // Keep short lists centered. A tall list can use the space below it
+  // before it needs to scroll, with one gap clear of the fixed header.
   max-width: min(14.5rem, calc(var(--paper-margin) - 3rem));
+  max-height: calc(100dvh - var(--rail-ceiling) - 0.75rem);
+  transform: translate(-50%, max(-50%, var(--rail-ceiling) - 50dvh));
 
   .chapter-rail-list {
     grid-auto-rows: auto;

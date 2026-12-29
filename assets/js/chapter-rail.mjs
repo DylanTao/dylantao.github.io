@@ -136,6 +136,8 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   if (brand || paperOpening) nav.before(home);
   let current = -1;
   let open = false;
+  let revealPending = false;
+  let landingLine;
   // The pill tucks away while the reader scrolls down through the text themselves (wheel, touch or a
   // scroll key), so it never sits over the line being read. A jump from the rail or a script's scroll
   // does not tuck it; scrolling up, the end of the page, focus or an open list bring it back.
@@ -171,6 +173,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   const setCurrent = (index) => {
     if (index === current) return;
     current = index;
+    revealPending = true;
     links.forEach((link, i) => {
       if (i === index) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -186,6 +189,18 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     if (paperOpening) nav.style.setProperty("--chapter-current", String(shown));
   };
 
+  // A long chapter list can exceed the height of a short desktop window.
+  // Move just the rail, and never shift a link out from under a reader.
+  const revealChapter = () => {
+    if (!revealPending || compact.matches || nav.matches(":focus-within, :hover")) return;
+    revealPending = false;
+    if (nav.scrollHeight <= nav.clientHeight) return;
+    const bounds = nav.getBoundingClientRect();
+    const row = links[Math.max(0, current)].getBoundingClientRect();
+    if (row.top < bounds.top) nav.scrollTop += Math.floor(row.top - bounds.top);
+    else if (row.bottom > bounds.bottom) nav.scrollTop += Math.ceil(row.bottom - bounds.bottom);
+  };
+
   const update = () => {
     if (inline()) return;
     if (activeIndex) {
@@ -194,7 +209,14 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
       return;
     }
     const vh = window.innerHeight;
-    const threshold = Math.min(vh * 0.34, 260);
+    // On short screens the document's scroll padding plus the heading's
+    // margin can put a jump below the usual reading line. Allow for rounding.
+    if (landingLine === undefined) {
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const margin = parseFloat(getComputedStyle(sections[0].target).scrollMarginTop) || 0;
+      landingLine = padding + margin + 1;
+    }
+    const threshold = Math.min(Math.max(vh * 0.34, landingLine), vh * 0.6, 260);
     const y = window.scrollY;
     const atEnd = y + vh >= document.documentElement.scrollHeight - 4;
     const held = open || nav.matches(":focus-within");
@@ -205,6 +227,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     let index = paperOpening || firstTop <= line ? 0 : -1;
     while (index >= 0 && index + 1 < sections.length && sections[index + 1].target.getBoundingClientRect().top <= line) index++;
     setCurrent(index);
+    revealChapter();
 
     // Accumulate small trackpad movements. A script jump after the reader stops resets the origin.
     const dy = y - lastY;
@@ -237,6 +260,11 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
       update();
     });
   };
+  const onResize = () => {
+    revealPending = true;
+    landingLine = undefined;
+    request();
+  };
 
   toggle.addEventListener("click", () => setOpen(!open));
   nav.addEventListener("keydown", (event) => {
@@ -266,6 +294,7 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
         setOpen(false);
         return;
       }
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       const target = sections[index].target;
       const wasCompact = compact.matches;
@@ -311,8 +340,9 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
   };
   compact.addEventListener("change", onModeChange);
   if (!activeIndex) {
+    nav.addEventListener("pointerleave", request);
     window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
+    window.addEventListener("resize", onResize);
     if (!paperOpening) {
       window.addEventListener("wheel", markReaderScroll, { passive: true });
       window.addEventListener("touchmove", markReaderScroll, { passive: true });
@@ -331,8 +361,9 @@ export function createChapterRail({ sections, watch, mount, label = "Chapters", 
     },
     destroy() {
       compact.removeEventListener("change", onModeChange);
+      nav.removeEventListener("pointerleave", request);
       window.removeEventListener("scroll", request);
-      window.removeEventListener("resize", request);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("wheel", markReaderScroll);
       window.removeEventListener("touchmove", markReaderScroll);
       window.removeEventListener("keydown", onScrollKey);
