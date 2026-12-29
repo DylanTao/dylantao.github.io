@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs";
+import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=edges-20261228";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
 import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=swim-20261228";

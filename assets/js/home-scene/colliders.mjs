@@ -718,7 +718,7 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress 
   if (typeof Worker === "function")
     try {
       let module = false;
-      const next = new Worker(new URL("./walk-field-worker.mjs?v=groups-20261228", import.meta.url), {
+      const next = new Worker(new URL("./walk-field-worker.mjs?v=edges-20261228", import.meta.url), {
         get type() {
           module = true;
           return "module";

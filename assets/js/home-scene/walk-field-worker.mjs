@@ -2,7 +2,7 @@
 // its rooms and the nearby coast takes a few hundred milliseconds that would otherwise stall the
 // view while Walk mode starts. Meshes arrive from colliders.mjs createWalkFieldBuilder; each
 // "snapshot" request answers with a transferable copy of the field so far.
-import { createWalkField } from "./colliders.mjs";
+import { createWalkField } from "./colliders.mjs?v=edges-20261228";
 
 let field = null,
   meshes = 0,

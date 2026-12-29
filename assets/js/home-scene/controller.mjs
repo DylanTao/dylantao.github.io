@@ -103,7 +103,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hold-20261228";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=swim-20261228";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=edges-20261228";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -122,7 +122,7 @@ import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze, HOUSE_INTERIOR } from "./haze.mjs?v=fronds-20261228";
 import { createInfinityPool } from "./infinity-pool.mjs";
-import { createArrivalRill } from "./arrival-rill.mjs?v=falls-20261228";
+import { createArrivalRill } from "./arrival-rill.mjs?v=cascade-20261228";
 import { createInteriorReflections } from "./interior-reflections.mjs";
 import { createWalkPresence } from "./walk-presence.mjs?v=swim-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
@@ -1417,7 +1417,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (timing) detailTimings.set(entry.file, timing);
     // Fetch the optional finish alongside the terrace GLB. Keep the original
     // planting if the module is unavailable and leave other rooms untouched.
-    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=sedge-20261228").catch(() => null) : null;
+    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=cascade-20261228").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
         if (timing) timing.parsed = performance.now() - startupStart;

@@ -1,4 +1,4 @@
-import { createChapterRail } from "./chapter-rail.mjs?v=20261212-book";
+import { createChapterRail } from "./chapter-rail.mjs?v=20261228-rail";
 
 // The page is a complete, printable set of spreads before the reader starts.
 (() => {
