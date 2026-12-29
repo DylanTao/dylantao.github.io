@@ -1,8 +1,8 @@
 ---
 layout: page
 title: Paper Constellation
-description: "A second way to browse my publications: five accepted papers connected by three recurring research threads, with future work kept anonymous."
-img: assets/img/project_pics/paper-constellation/paper-constellation-desktop-surface-6832a6a05-1440-light.png
+description: "Follow the questions that connect seven papers across design, evaluation and the settings where people work."
+img: assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png
 image_aspect: 4 / 3
 card_avoid_scaling: true
 importance: -31
@@ -24,10 +24,10 @@ hide_title: true
       Paper Constellation is a second way to browse my publications. I wanted to show how one question leads to another. How do designers explore alternatives, for instance, and what can a record of their actions tell us about the choices they made?
     </p>
     <div class="project-case-facts">
-      <span>5 accepted papers</span>
+      <span>7 accepted papers</span>
       <span>3 research threads</span>
       <span>7 anonymous future nodes</span>
-      <span>9 reviewed connections</span>
+      <span>1 workshop</span>
     </div>
     <div class="project-case-actions">
       <a href="{{ '/publications/' | relative_url }}#paper-constellation">Explore the constellation</a>
@@ -38,12 +38,12 @@ hide_title: true
     <picture>
       <source
         media="(max-width: 520px)"
-        srcset="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-07-16.png' | relative_url }}"
+        srcset="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png' | relative_url }}"
         type="image/png"
       >
-      <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-surface-6832a6a05-1440-light.png' | relative_url }}" alt="Paper Constellation connecting five accepted papers and seven anonymous future nodes across Design, Evaluate, and Situate, arranged as a desktop atlas or chronological mobile trail" loading="eager" width="1012" height="753">
+      <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png' | relative_url }}" alt="Paper Constellation with seven papers, a workshop, two anonymous drafts and seven open questions across Design, Evaluate, and Situate, arranged as a desktop atlas or chronological mobile trail" loading="eager" width="978" height="908">
     </picture>
-    <figcaption>The desktop atlas keeps the three threads spatially stable; this hero switches to the purpose-built chronological trail on a narrow phone.</figcaption>
+    <figcaption>Follow a thread across the map, or read down the timeline on a phone.</figcaption>
   </figure>
 </section>
 
@@ -54,7 +54,7 @@ hide_title: true
   </div>
   <div>
     <span>What</span>
-    <p>I reviewed nine connections across five accepted papers and added seven anonymous future nodes.</p>
+    <p>Seven papers trace three questions. One workshop brings four of those papers and two rejected drafts together.</p>
   </div>
   <div>
     <span>How</span>
@@ -78,7 +78,7 @@ hide_title: true
   <li class="project-story-beat" data-story-beat="now">
     <p class="project-case-kicker">Current version</p>
     <h3>Desktop stays an atlas; mobile becomes a trail.</h3>
-    <p>The chronological vertical thread trail keeps the same papers, memberships, nine edges, and privacy boundary, but gives titles enough room to read.</p>
+    <p>On a phone, the threads run down the margin. Tap the workshop to see which ideas came together there.</p>
   </li>
 </ol>
 
@@ -92,7 +92,7 @@ I placed each paper against three questions I keep asking:
 
 Citation counts affect only a quiet halo. These are reading aids, not rankings; position does not encode prestige, venue, author order, or impact.
 
-I reviewed the coordinates, thread memberships, and nine connections by hand. Their positions stay fixed, so DesignWeaver, Physion, and HotSpot do not wander between visits or screenshots.
+Four lines connect pairs of papers and seven lead to open questions. The six lines that meet at the workshop show which papers and drafts shaped my thinking. On a phone I tell that part of the story in the workshop notes.
 
 The ordinary bibliography still loads first and keeps every title, author, venue, and link. The constellation is an extra way to read that same record.
 
@@ -102,7 +102,7 @@ The ordinary bibliography still loads first and keeps every title, author, venue
 
 [What Happened and Why?]({{ '/projects/what-happened-and-why/' | relative_url }}) asks how traces of creative work might locate consequential moments, then pair those moments with in-flow explanations from the person doing the work. It moves toward Evaluate while keeping a Design bridge. The line between the papers marks a question I kept: **what evidence helps a designer make the next iteration more deliberate?** It is not evidence that one paper caused the other.
 
-Try hovering or focusing a paper to see its neighbors. Select it to keep that path open and highlight the same paper in [Scholar Lens]({{ '/projects/scholar-lens/' | relative_url }}). Filters travel in the other direction too, so the list and map stay on the same paper.
+Hover over a paper or focus it with the keyboard to see its neighbors and its share of lifetime citations in [Scholar Lens]({{ '/projects/scholar-lens/' | relative_url }}). Select it to keep its notes open while you look at another paper.
 
 ## One record, two reading shapes
 
@@ -110,16 +110,16 @@ The first phone version simply compressed the atlas. Labels fought for the sides
 
 <section
   class="project-story-comparison paper-constellation-evidence-pair"
-  data-desktop-checkpoint="6832a6a05b5ff2b6c692bb3f5e3654a535e4401e"
-  data-desktop-capture-date="2026-07-16"
+  data-desktop-checkpoint="04f40daafd3e419c8be18dfd9744f27ee061191c"
+  data-desktop-capture-date="2026-12-28"
   data-desktop-source-viewport="1440x1000"
   data-desktop-device-pixel-ratio="1"
   data-desktop-theme="light"
   data-desktop-view="constellation-active"
   data-desktop-state="no-paper-pinned"
-  data-desktop-artifact-size="1012x753"
-  data-mobile-checkpoint="6832a6a05b5ff2b6c692bb3f5e3654a535e4401e"
-  data-mobile-capture-date="2026-07-16"
+  data-desktop-artifact-size="978x908"
+  data-mobile-checkpoint="04f40daafd3e419c8be18dfd9744f27ee061191c"
+  data-mobile-capture-date="2026-12-28"
   data-mobile-source-viewport="390x1000"
   data-mobile-theme="light"
   data-mobile-view="constellation-active"
@@ -128,21 +128,23 @@ The first phone version simply compressed the atlas. Labels fought for the sides
   aria-label="Desktop atlas and mobile trail comparison"
 >
   <figure class="project-case-media site-experiment-evidence-figure">
-    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-surface-6832a6a05-1440-light.png' | relative_url }}" alt="Desktop publication atlas with Design, Evaluate, and Situate columns, five accepted-paper controls, seven anonymous future nodes, and connecting paths" loading="lazy" width="1012" height="753">
-    <figcaption><strong>Desktop atlas.</strong> Stable horizontal positions support scanning across threads and tracing nearby relationships. This 1012 × 753 crop comes from a 1440 × 1000 light-theme runtime at checkpoint <code>6832a6a05</code>, with the constellation active and no paper pinned.</figcaption>
+    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png' | relative_url }}" alt="Desktop publication atlas with Design, Evaluate, and Situate columns, seven papers, the workshop diamond, two draft markers and seven open questions" loading="lazy" width="978" height="908">
+    <figcaption><strong>Desktop atlas.</strong> Read across a year to compare papers, then follow a curve to an earlier question.</figcaption>
   </figure>
   <figure class="project-case-media site-experiment-evidence-figure paper-constellation-mobile-evidence">
-    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-07-16.png' | relative_url }}" alt="Mobile teaser crop showing three vertical research-thread rails, four anonymous question-mark nodes, two public rejection receipts, and the first accepted-paper row" loading="lazy" width="360" height="270">
+    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png' | relative_url }}" alt="Mobile view of the three research threads and seven anonymous question marks above the papers" loading="lazy" width="360" height="270">
     <figcaption><strong>Mobile trail.</strong> Chronological rows gain three persistent thread rails, membership stubs, and paths that keep the constellation visible without squeezing the copy.</figcaption>
   </figure>
 </section>
 
-On the live page, select a paper to open its details below; press Escape to close it. The mobile trail keeps the same five papers, seven future nodes, and nine connections.
+Select the two-colour diamond for [Breaking the Mold](https://chiaicreativity.github.io/workshop/). I wanted to see how a question about the range of ideas people explore connects to decisions about authorship and feedback. Two earlier drafts helped me frame that question, even though neither was accepted.
+
+On a wide screen the notes open beside the map. On a phone they sit under the selected paper. Press Escape or choose an empty spot on the map to close them.
 
 <aside class="project-story-note project-story-note--privacy site-experiment-privacy-note" aria-labelledby="constellation-privacy-title">
   <p class="project-case-kicker">Privacy boundary</p>
   <h2 id="constellation-privacy-title">Seven anonymous future directions</h2>
-  <p>A question mark exposes only a neutral ID, broad thread, relative size, and allowlisted public rejection receipts. Its title, collaborators, venue, description, and route stay private.</p>
+  <p>A solid outline marks ongoing work. A dashed outline marks a plan. Each question mark sits on a research thread. The project and the people working on it stay private.</p>
 </aside>
 
 ## Credit and adaptation
@@ -157,13 +159,13 @@ I carried over those interaction principles, not the royal-family data, visual l
     <ul>
       <li><strong>Privacy-safe data contract:</strong> <code>855f1bce857fc739bf16f206a0d19de10741c0f7</code>, authored <time datetime="2026-07-15T04:10:52-07:00">July 15, 2026 at 4:10 AM PDT</time>.</li>
       <li><strong>Desktop implementation and card chronology:</strong> <code>eeb0a57641795897999f822519b390e2c30a7a3b</code>, authored <time datetime="2026-07-15T16:51:26-07:00">July 15, 2026 at 4:51 PM PDT</time>.</li>
-      <li><strong>Desktop capture:</strong> checkpoint <code>6832a6a05</code>, captured July 16 from a 1440 × 1000 Chromium viewport at device-pixel ratio 1, light theme, constellation active, no paper pinned; cropped to a 1012 × 753 artifact without moving nodes.</li>
+      <li><strong>Desktop capture</strong> · December 28, 2026 at <code>04f40daaf</code>. The map occupied 978 × 908 pixels in a 1440 × 1000 Chromium window. Both captures used the light theme at pixel ratio 1 with no paper selected.</li>
       <li><strong>Mobile trail checkpoint:</strong> <code>6832a6a05b5ff2b6c692bb3f5e3654a535e4401e</code>, authored <time datetime="2026-07-16T15:48:53-07:00">July 16, 2026 at 3:48 PM PDT</time>.</li>
-      <li><strong>Mobile capture:</strong> checkpoint <code>6832a6a05</code>, 390 × 1000 source viewport, light theme, constellation active, no paper pinned; cropped to a 360 × 270 card artifact.</li>
-      <li><strong>Graph contract:</strong> five accepted papers, seven anonymous future nodes (three major and four minor), three thread rails, five secondary memberships, and nine explicit nonzero edges.</li>
+      <li><strong>Mobile capture</strong> · A 360 × 270 crop from a 390 × 1000 window at the same revision.</li>
+      <li><strong>Graph contract:</strong> seven accepted papers, seven anonymous future nodes (three major and four minor), three thread rails, seven secondary memberships and eleven connections in the phone view. Six additional lines on the desktop trace the workshop back to four papers and two drafts.</li>
       <li><strong>Edge semantics:</strong> relationships mark reviewed conceptual or technical adjacency. HotSpot's Design–Situate bridge records graphics adjacency rather than an interaction-study claim.</li>
       <li><strong>Interaction contract:</strong> hover and focus preview; click or activation pins; Escape clears and restores focus; Scholar Lens filtering, citation-chip focus, and annual-bar focus stay synchronized.</li>
-      <li><strong>Layout contract:</strong> reviewed desktop coordinates and measured mobile anchors; controls are at least 44 pixels, and a <code>ResizeObserver</code> redraws paths after layout or font changes without force simulation, random placement, or moving-node animation.</li>
+      <li><strong>Layout contract:</strong> reviewed desktop coordinates and measured mobile anchors; controls are at least 44 pixels, and a <code>ResizeObserver</code> redraws paths after layout or font changes without a force simulation or random placement.</li>
     </ul>
   </div>
 </details>

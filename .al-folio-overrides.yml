@@ -279,8 +279,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: _layouts/bib.liquid
     upstream_sha256: 430311d9b94adf6fb1c2fab7609f6e726efc98e2b50e7b1c4cde0ad654c04506
-    local_sha256: de106918833c38a94b90fe65245fa0014050038bfcd2c543ab80ffcfd4c3f919
-    acknowledged_at: "2026-12-28"
+    local_sha256: ac5388f31f42400448dd7d281b1730bef8df4b45b081096848fd0fc5457340f6
+    acknowledged_at: "2026-12-29"
   _layouts/book-review.liquid:
     owner: al_folio_core
     gem_version: 1.0.10

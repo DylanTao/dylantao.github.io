@@ -1512,6 +1512,11 @@ html.site-motion-ready .hoverable.site-visible:hover {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   list-style: none;
   counter-reset: project-storyboard;
+
+  // Four steps read as two pairs in a prose column, with one step per row on a phone.
+  &:where(ol):has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
 }
 
 .project-storyboard-step {

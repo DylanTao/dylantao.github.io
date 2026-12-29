@@ -23,7 +23,7 @@ Create one reviewed data file with these concepts:
 - explicit paper memberships such as `primary`, `bridge`, or `adjacent`;
 - bounded x/y coordinates rather than runtime force simulation;
 - a short, explicit edge list whose endpoints must resolve;
-- anonymous future markers with only neutral IDs, size, thread, position, and allowlisted public receipts.
+- anonymous future markers with neutral IDs, size, status, thread and position.
 
 Validate every coordinate as an integer from 0 through 100. Validate every paper and edge endpoint against the canonical sources. Keeping geometry deterministic makes comparison, debugging, screenshots, and explanation easier.
 
@@ -31,15 +31,17 @@ Validate every coordinate as an integer from 0 through 100. Validate every paper
 
 Do not store private names and then hide them with CSS. Never place private titles, collaborators, draft venues, descriptive hints, or codenames in source, comments, generated HTML, downloads, analytics, alt text, or commit messages.
 
-Use neutral identifiers such as `future-major-01`. Render a question mark plus a coarse size and public research thread. If an external receipt is shown, resolve only an allowlisted public record already present elsewhere on the site.
+Use neutral identifiers such as `future-major-01`. Render a question mark on its thread. A solid outline means ongoing work and a dashed outline means planned work. Keep rejection receipts off the map, including alt text and screenshots. They can link anonymous markers to public records.
 
 Before release, inspect the YAML, Liquid, JavaScript, built HTML, download files, analytics calls, and outgoing commit messages. A screenshot that looks anonymous is not enough.
+
+A workshop can connect earlier and later papers if each brings a distinct question. Describe whose interpretation it is. Keep the event and rejected drafts out of the bibliography and citation totals. This map identifies the two drafts only by venue and year. It never links one to an anonymous future marker.
 
 ## 4. Project existing evidence instead of copying it
 
 Let the publication filter remain the source of truth. Dispatch a small local event containing only accepted-paper keys when its role or format changes. The constellation should disable and remove filtered papers from the tab order while leaving their dimmed positions visible as context.
 
-When someone previews or pins an accepted paper in the constellation, send its canonical key back to the existing citation lens. Do not create another citation table or fetch path. Clearing either surface should restore the shared neutral state.
+When someone previews or pins an accepted paper in the constellation, send its canonical key back to the existing citation lens. Do not create another citation table or fetch path. Moving away restores the pinned paper or the open reading path. The percentage divides the paper’s lifetime citations by the lifetime total for the current selection. The yearly bars use a separate snapshot.
 
 No event needs future-work details, and no analytics event should carry them.
 
@@ -47,21 +49,23 @@ No event needs future-work details, and no analytics event should carry them.
 
 Desktop interaction:
 
-- hover or focus previews immediate neighbors;
+- hover or focus previews immediate neighbors even when a different paper is pinned,
+- select a paper title or Paper page for HTML and PDF for the document,
+- publish only paper-to-paper bridges and extensions in the catalog, with both keys and the shared topic,
 - click or Enter pins the paper and opens its detail;
-- clicking the selected paper, using the clear control, or pressing Escape clears it;
+- clicking the selected paper, clicking the background, using the clear control, or pressing Escape clears it,
 - focus returns to the control that created the pinned state.
 
 Narrow-screen interaction:
 
 - replace the plotted desktop atlas with one chronological vertical trail;
 - draw three visible Design, Evaluate, and Situate rails behind the rows;
-- render five accepted-paper buttons, seven anonymous future nodes, five secondary-membership stubs, and all nine canonical edges in the trail SVG;
+- render seven accepted-paper buttons, seven anonymous future nodes, seven secondary-membership stubs, and all eleven canonical edges in the trail SVG;
 - derive every SVG path from measured anchors, then recompute after layout or font changes with `ResizeObserver`; do not use force simulation or move nodes at runtime;
 - place detail for the selected paper immediately below its row; Escape clears the selection, restores focus to that paper button, and returns the detail panel to its neutral dock;
-- preserve the same filtering, Scholar Lens synchronization, rejection receipts, major/minor sizing, and privacy boundary.
+- preserve the same filtering, Scholar Lens synchronization, major/minor sizing, and privacy boundary.
 
-Future nodes remain noninteractive and expose only the privacy-safe fields described above. The narrow layout changes the reading order, not the publication, filtering, citation, rejection-receipt, or privacy schemas.
+Future nodes remain noninteractive and expose only the privacy-safe fields described above. The narrow layout changes the reading order, not the publication, filtering, citation or privacy schemas.
 
 For reduced motion, render the final map immediately, remove transitions, and keep every state change understandable through text, color, and focus—not animation alone.
 
@@ -78,12 +82,12 @@ The ordinary totals updater should update only the lifetime totals date. Do not 
 
 At minimum, verify:
 
-- exactly five accepted-paper records project from the bibliography;
+- exactly seven accepted-paper records project from the bibliography;
 - exactly seven anonymous future records: five Design, two Situate; three major, four minor;
-- only one future record exposes the two allowlisted public rejection tags;
-- exactly nine valid edges;
-- the narrow trail exposes three visible rails, five nonzero secondary-membership stubs, and nine nonzero relationship paths;
-- the narrow trail keeps five accepted-paper controls at least 44px tall with readable copy, and pins detail directly below the selected row;
+- no future record contains a receipt, a link or an identifying hint;
+- eleven paths on the mobile trail and seventeen on the desktop map. The additional six trace the workshop to four papers and two anonymous drafts. The phone shows the same history when you select the workshop.
+- the narrow trail exposes three visible rails, seven nonzero secondary-membership stubs, and eleven nonzero relationship paths;
+- the narrow trail keeps seven accepted-paper controls at least 44px tall with readable copy, and pins detail directly below the selected row;
 - font and container resizing recompute the measured paths without moving the chronological rows;
 - Paper List is the initial JavaScript state and the only visible no-JavaScript state;
 - filtered nodes are disabled, have `tabindex=-1`, and are absent from the accessibility tree;

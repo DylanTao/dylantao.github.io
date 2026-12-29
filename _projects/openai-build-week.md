@@ -261,15 +261,15 @@ Follow the changes by date. Each checkpoint links to the commit behind a public 
 
 <h2 id="build-week-two-shapes">One record, two reading shapes</h2>
 
-Paper Constellation is the clearest before-and-after within the Build Week extension. Both views use the same five papers, seven anonymous future nodes, three threads, and nine connections. Desktop makes comparison spatial; mobile puts chronology and readable titles first.
+The Build Week version started with five papers. These December views show the same idea with seven papers. The desktop map gives each question a place. On a phone, the papers run in date order alongside three colored lines.
 
 <section class="project-story-comparison build-week-constellation-pair" aria-labelledby="build-week-two-shapes">
   <figure class="project-case-media site-experiment-evidence-figure">
-    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-surface-6832a6a05-1440-light.png' | relative_url }}" alt="Desktop Paper Constellation atlas arranging accepted papers and anonymous future nodes across three research threads" loading="lazy" width="1012" height="753">
-    <figcaption><strong>Desktop atlas.</strong> Stable, reviewed coordinates support relationship tracing; position encodes thread membership.</figcaption>
+    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png' | relative_url }}" alt="Desktop Paper Constellation atlas arranging accepted papers and anonymous future nodes across three research threads" loading="lazy" width="978" height="908">
+    <figcaption><strong>Desktop atlas.</strong> Follow the curves between papers, or read across a year.</figcaption>
   </figure>
   <figure class="project-case-media site-experiment-evidence-figure build-week-mobile-evidence">
-    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-07-16.png' | relative_url }}" alt="Mobile Paper Constellation trail preserving three thread rails, accepted papers, and anonymous future nodes in chronological order" loading="lazy" width="360" height="270">
+    <img src="{{ '/assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png' | relative_url }}" alt="Mobile Paper Constellation trail preserving three thread rails, accepted papers, and anonymous future nodes in chronological order" loading="lazy" width="360" height="270">
     <figcaption><strong>Mobile trail.</strong> The same record becomes a chronological path with readable labels and visible thread rails.</figcaption>
   </figure>
 </section>
@@ -280,7 +280,7 @@ Each page now answers four practical questions: why did I make this, what change
 
 <ul class="build-week-receipts" aria-labelledby="build-week-receipts">
   <li><a href="{{ '/projects/build-rhythm/' | relative_url }}"><strong>Build Rhythm</strong><span>See when building arrived in bursts.</span></a></li>
-  <li><a href="{{ '/projects/paper-constellation/' | relative_url }}"><strong>Paper Constellation</strong><span>Trace five papers across three questions.</span></a></li>
+  <li><a href="{{ '/projects/paper-constellation/' | relative_url }}"><strong>Paper Constellation</strong><span>Trace seven papers across three questions.</span></a></li>
   <li><a href="{{ '/projects/homepage-desk-scene/' | relative_url }}"><strong>Homepage desk</strong><span>Step from the paper desk into the same room.</span></a></li>
   <li><a href="{{ '/projects/ikea-project-cards/' | relative_url }}"><strong>Project cards</strong><span>Expand a project without losing its place.</span></a></li>
   <li><a href="{{ '/projects/scholar-lens/' | relative_url }}"><strong>Scholar Lens</strong><span>Follow one paper through its citation history.</span></a></li>

@@ -27,7 +27,7 @@ TEASER_PATH = (
     / "img"
     / "project_pics"
     / "paper-constellation"
-    / "paper-constellation-desktop-surface-6832a6a05-1440-light.png"
+    / "paper-constellation-desktop-1440-light-2026-12-28.png"
 )
 
 EXPECTED_THREADS = {"design", "evaluate", "situate"}
@@ -42,13 +42,13 @@ EXPECTED_FUTURE_IDS = {
 }
 EXPECTED_REJECTION_RECORDS = {"chi-rejection", "uist-rejection"}
 
-ROOT_FIELDS = {"schema_version", "metadata", "reading_starts", "threads", "papers", "future", "edges"}
+ROOT_FIELDS = {"schema_version", "metadata", "reading_starts", "threads", "papers", "workshop", "future", "edges"}
 THREAD_FIELDS = {"label", "summary", "position"}
 THREAD_POSITION_FIELDS = {"x", "anchor_y"}
-PAPER_FIELDS = {"display_label", "memberships", "position", "mobile_thread", "qualifier"}
+PAPER_FIELDS = {"display_label", "memberships", "position", "mobile_thread", "qualifier", "format"}
 MEMBERSHIP_FIELDS = {"thread", "relation"}
 POSITION_FIELDS = {"x", "y"}
-FUTURE_FIELDS = {"label", "size", "thread", "position"}
+FUTURE_FIELDS = {"label", "size", "status", "thread", "position"}
 EDGE_FIELDS = {"id", "source", "target", "relation"}
 ENDPOINT_FIELDS = {"kind", "id"}
 
@@ -108,7 +108,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
         for paper_key, paper in papers.items():
             with self.subTest(paper=paper_key):
                 self.assertLessEqual(set(paper), PAPER_FIELDS)
-                self.assertEqual(PAPER_FIELDS - {"qualifier"} - set(paper), set())
+                self.assertEqual(PAPER_FIELDS - {"qualifier", "format"} - set(paper), set())
                 self.assertEqual(set(paper["position"]), POSITION_FIELDS)
                 self.assertIn(paper["mobile_thread"], EXPECTED_THREADS)
                 self.assertGreater(len(paper["memberships"]), 0)
@@ -134,12 +134,27 @@ class PublicationConstellationContractTest(unittest.TestCase):
                 self.assertEqual(set(node), FUTURE_FIELDS)
                 self.assertEqual(node["label"], "?")
                 self.assertIn(node["size"], {"major", "minor"})
+                self.assertIn(node["status"], {"ongoing", "planned"})
                 self.assertIn(node["thread"], {"design", "situate"})
                 self.assertEqual(set(node["position"]), POSITION_FIELDS)
                 for value in node["position"].values():
                     self.assertIsInstance(value, int)
                     self.assertGreaterEqual(value, 0)
                     self.assertLessEqual(value, 100)
+
+    def test_workshop_traces_four_papers_and_two_anonymous_drafts(self) -> None:
+        event = self.constellation["workshop"]
+        self.assertEqual(set(event), {"title", "venue", "url", "position", "papers", "drafts"})
+        self.assertEqual(event["venue"], "CHI 2027 workshop")
+        self.assertEqual(event["url"], "https://chiaicreativity.github.io/workshop/")
+        self.assertEqual(set(event["papers"]), {"tao2024designweaver", "li2027authorship", "han2027proactive", "tao2026whw"})
+        self.assertEqual([d["venue"] for d in event["drafts"]], ["CHI", "UIST"])
+        for draft in event["drafts"]:
+            self.assertEqual(set(draft), {"venue", "position"})
+            self.assertEqual(set(draft["position"]), POSITION_FIELDS)
+            self.assertTrue(all(type(n) is int and 0 <= n <= 100 for n in draft["position"].values()))
+        for key, record in self.constellation["papers"].items():
+            self.assertEqual("format" in record, self.lens["papers"][key]["work_group"] == "short-form")
 
     def test_rejection_records_stay_separate_from_anonymous_markers(self) -> None:
         include = CONSTELLATION_INCLUDE_PATH.read_text(encoding="utf-8")
@@ -256,6 +271,8 @@ class PublicationConstellationContractTest(unittest.TestCase):
             "?",
             "major",
             "minor",
+            "ongoing",
+            "planned",
             "design",
             "situate",
         }
@@ -293,7 +310,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
         guide = REPRODUCTION_GUIDE_PATH.read_text(encoding="utf-8")
         self.assertIn("{{ '/publications/' | relative_url }}", project)
         self.assertNotIn("?view=constellation", project)
-        self.assertIn("assets/img/project_pics/paper-constellation/paper-constellation-desktop-surface-6832a6a05-1440-light.png", project)
+        self.assertIn("assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png", project)
         self.assertEqual(TEASER_PATH.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
         self.assertIn("totals_last_synced", guide)
         self.assertIn("yearly_snapshot_as_of", guide)

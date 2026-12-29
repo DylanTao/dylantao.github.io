@@ -77,8 +77,8 @@ paper-constellation:
   evolution_line: "I mapped three recurring research questions on desktop; mobile follows the same papers through time instead of shrinking the map."
   icon: constellation
   teaser_alt: Paper Constellation preview showing accepted papers and anonymous future nodes across the Design, Evaluate, and Situate research threads
-  # Literal crop from the 390x1000 light runtime capture on 2026-07-16.
-  mobile_teaser: /assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-07-16.png
+  # Literal crop from the 390x1000 light runtime capture on 2026-12-28.
+  mobile_teaser: /assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png
   takeaways:
     - "Readers can follow one research question across papers instead of reading the bibliography year by year."
     - "Mobile follows time instead of shrinking the desktop map."

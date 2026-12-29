@@ -1532,18 +1532,30 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     expect(reproduceMeasure.paragraphWidth, "Build Rhythm reproduction paragraph is too wide").toBeLessThanOrEqual(800);
   }
 
+  if (["project-wall-of-rejection", "project-dogtor-portal"].includes(route.id)) {
+    const steps = page.locator("ol.project-storyboard > li");
+    await expect(steps).toHaveCount(4);
+    const rows = await steps.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    if (page.viewportSize().width < 600) {
+      expect(new Set(rows).size).toBe(4);
+    } else {
+      expect(rows[0]).toBe(rows[1]);
+      expect(rows[2]).toBe(rows[3]);
+      expect(rows[2]).toBeGreaterThan(rows[0]);
+    }
+  }
   if (route.id === "project-paper-constellation") {
     const comparison = page.locator(".paper-constellation-evidence-pair").first();
-    await expect(comparison).toHaveAttribute("data-desktop-checkpoint", "6832a6a05b5ff2b6c692bb3f5e3654a535e4401e");
-    await expect(comparison).toHaveAttribute("data-desktop-capture-date", "2026-07-16");
+    await expect(comparison).toHaveAttribute("data-desktop-checkpoint", "04f40daafd3e419c8be18dfd9744f27ee061191c");
+    await expect(comparison).toHaveAttribute("data-desktop-capture-date", "2026-12-28");
     await expect(comparison).toHaveAttribute("data-desktop-source-viewport", "1440x1000");
     await expect(comparison).toHaveAttribute("data-desktop-device-pixel-ratio", "1");
     await expect(comparison).toHaveAttribute("data-desktop-theme", "light");
     await expect(comparison).toHaveAttribute("data-desktop-view", "constellation-active");
     await expect(comparison).toHaveAttribute("data-desktop-state", "no-paper-pinned");
-    await expect(comparison).toHaveAttribute("data-desktop-artifact-size", "1012x753");
-    await expect(comparison).toHaveAttribute("data-mobile-checkpoint", "6832a6a05b5ff2b6c692bb3f5e3654a535e4401e");
-    await expect(comparison).toHaveAttribute("data-mobile-capture-date", "2026-07-16");
+    await expect(comparison).toHaveAttribute("data-desktop-artifact-size", "978x908");
+    await expect(comparison).toHaveAttribute("data-mobile-checkpoint", "04f40daafd3e419c8be18dfd9744f27ee061191c");
+    await expect(comparison).toHaveAttribute("data-mobile-capture-date", "2026-12-28");
     await expect(comparison).toHaveAttribute("data-mobile-source-viewport", "390x1000");
     await expect(comparison).toHaveAttribute("data-mobile-theme", "light");
     await expect(comparison).toHaveAttribute("data-mobile-view", "constellation-active");
@@ -1555,8 +1567,8 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     const images = figures.locator("img");
     await expect(images).toHaveCount(2);
     const expectedImagePaths = [
-      "assets/img/project_pics/paper-constellation/paper-constellation-desktop-surface-6832a6a05-1440-light.png",
-      "assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-07-16.png",
+      "assets/img/project_pics/paper-constellation/paper-constellation-desktop-1440-light-2026-12-28.png",
+      "assets/img/project_pics/paper-constellation/paper-constellation-mobile-trail-390-light-2026-12-28.png",
     ].map((path) => new URL(path, publicRouteUrl("/")).pathname);
     expect(await images.evaluateAll((elements) => elements.map((element) => new URL(element.src).pathname))).toEqual(expectedImagePaths);
     await expect.poll(() => images.evaluateAll((elements) => elements.every((element) => element.complete && element.naturalWidth > 0))).toBe(true);
