@@ -18,7 +18,21 @@ Could I see the bright opening reflected in the screens? I found the faces of th
 
 The [screen check](screens.mjs) allows the eyes to move 12 cm either way along and across the desk from the centre of the chair, between 1.10 and 1.60 m above the floor. The distances are vertical, measured on each screen's extended plane. The check rules out a direct image of the opening from those positions. A bright patch of paper or light scattered by a matte surface could still make the screen harder to read.
 
-I'd keep the reading lamp. Before cutting through the garden I'd try a way to soften only the midday sun.
+## Shade for a summer afternoon
+
+The page corners matter. I used both 29 by 40 cm rectangles, including their different angles on the desk. The first sheet can see the ceiling opening only at elevations of at least 68.65°, the second at 71.21° or higher. A reflection off a vertical wall of the well reverses one horizontal component and preserves that elevation.
+
+I'd try a retractable opal panel across the bottom of the shaft. Have it in place when the sun reaches 68°. That gives the model a little room for the width of the sun. The opening can stay clear all winter, including the two December paths to the high shelves.
+
+| Control                     | Minutes covered in 2026 | Diffuse contribution kept at the first page | Second page |
+| --------------------------- | ----------------------: | ------------------------------------------: | ----------: |
+| Permanent opal panel        |                 263,584 |                                       39.9% |       38.4% |
+| Above 68°                   |                  18,686 |                                       95.7% |       95.6% |
+| Angle and compass direction |                  12,332 |                                       97.2% |       97.1% |
+
+The last rule also checks whether a ray with the sun's direction could reach either page along both horizontal axes. It saves time with the panel down, but gains only about 1.5 percentage points of diffuse light over the simpler rule. I'd keep the reading lamp and try the simpler control in a model first.
+
+The [year check](shade.mjs) samples every minute from 4 am to 9 pm on the site's La Jolla clock. I allowed 0.4° around the centre of the sun and assumed an ideal diffuser that blocks the direct image. [The monthly counts](shade.csv) include only minutes with the sun above the horizon. The percentages give each daylight minute the same uniform sky, with the earlier pane and diffuser losses. They describe the well's contribution at the two centres with the sheets in their original positions. They cannot forecast room brightness, screen glare or energy use in real weather. I have left space for the mechanism out of this calculation.
 
 ## How to repeat the comparison
 

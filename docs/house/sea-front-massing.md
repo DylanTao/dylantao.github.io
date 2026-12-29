@@ -140,7 +140,7 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 
 ## Before building
 
-- **At the desk, December 29.** [The three screens](../../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#from-the-chair) miss the reflection of the proposed roof light, even with a small lean. A reflective lining admits June sun to both papers. Try shade at the top before giving up the winter light on the high shelves. Keep the reading lamp.
+- **At the desk, December 29.** [The three screens](../../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#from-the-chair) miss the reflection of the proposed roof light, even with a small lean. A reflective lining admits June sun to both papers. [The year study](../../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#shade-for-a-summer-afternoon) favors a retractable diffuser at the ceiling when the sun reaches 68°. Keep the reading lamp.
 
 - **Above the three rooms, December 29.** [Measured in the current house](../../artwork/concepts/coastal-home/2026-12-29-high-light/README.md), the study lantern floats and the bedroom lantern sits across a joint. The revised positions fit a smaller pitched roof. Test a lined opening above the desk before cutting the cliff.
 

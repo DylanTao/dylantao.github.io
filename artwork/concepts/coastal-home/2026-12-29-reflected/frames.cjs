@@ -3,6 +3,7 @@ const { chromium } = require("playwright"),
   path = require("node:path"),
   assert = require("node:assert/strict");
 const out = path.join(process.env.OUT, "captures");
+const geometry = process.argv.includes("--geometry");
 assert(out && !fs.existsSync(out));
 fs.mkdirSync(out, { recursive: true });
 (async () => {
@@ -15,6 +16,7 @@ fs.mkdirSync(out, { recursive: true });
       deviceScaleFactor: 1,
     });
 
+    if (geometry) await p.addInitScript({ path: path.resolve(__dirname, "../2026-12-29-mirror-geometry/capture.js") });
     const errors = [];
     p.on("console", (m) => {
       if (m.type() === "error") console.log(m.text().slice(0, 140));
@@ -57,7 +59,8 @@ fs.mkdirSync(out, { recursive: true });
         contentType: "text/javascript",
         body: ref.replace(
           "renderer.render(scene, mirror);",
-          "$& window.realMirror={frame:captures+1, target,proj:textureMatrix.toArray(), back:worldFromClip.toArray(), eye:camera.position.toArray(), clip:new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).toArray(), mix:uniforms.reflectionStrength.value};"
+          (geometry ? "window.captureMirror(renderer,scene,mirror,target);" : "$&") +
+            " window.realMirror={frame:captures+1, target,proj:textureMatrix.toArray(), back:worldFromClip.toArray(), eye:camera.position.toArray(), clip:new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).toArray(), mix:uniforms.reflectionStrength.value};"
         ),
       })
     );
@@ -154,6 +157,7 @@ fs.mkdirSync(out, { recursive: true });
           const solid = depth.reduce((count, d) => count + (d < 0.99998), 0);
           if (!depth.every((v) => v >= 0 && v <= 1) || !solid) throw Error("Empty or invalid depth");
           request.ok({
+            snapshot: request.snapshot,
             ...meta,
             w: target.width,
             h: target.height,
@@ -173,6 +177,7 @@ fs.mkdirSync(out, { recursive: true });
     const check = process.argv.includes("--check");
     const count = check ? 17 : 8;
     for (let i = 0; i < count; i++) {
+      if (geometry && !(check ? [0, 16] : [0, 2, 7]).includes(i)) continue;
       const phase = i / (count - 1),
         seconds = check ? 3 + phase * 2 : 1.5 + phase * 1.4;
       const eye = check ? [5.8 - 12 * phase, -5.8 + 0.92 * phase, -36.7 - 2 * phase] : [10 - 4 * phase, -5.1 - 0.8 * phase, -42 + 5 * phase],
@@ -187,7 +192,7 @@ fs.mkdirSync(out, { recursive: true });
         { seconds, cam: { target: focus, radius, fov: 48, yaw: Math.atan2(x, z), pitch: Math.asin(y / radius) } }
       );
       await frame(i ? 3 : 17);
-      const { full, hdr, depth, ...meta } = await host.evaluate(
+      const { full, hdr, depth, snapshot, ...meta } = await host.evaluate(
         (e) =>
           new Promise((ok, fail) => {
             const req = (window.readReflection = { ok, fail, after: window.realMirror?.frame || 0 });
@@ -204,6 +209,19 @@ fs.mkdirSync(out, { recursive: true });
           })
       );
       for (const [ext, src] of Object.entries({ png: full, hdr, depth })) fs.writeFileSync(path.join(out, i + "." + ext), Buffer.from(src, "base64"));
+      if (geometry) {
+        for (const [key, field] of [
+          ["calls", "dc"],
+          ["triangles", "dt"],
+        ])
+          assert.equal(
+            snapshot[key],
+            snapshot.draws.reduce((sum, d) => sum + d[field], 0),
+            key
+          );
+        fs.writeFileSync(path.join(out, i + ".json"), JSON.stringify({ w: meta.w, h: meta.h, ...snapshot }));
+        console.log(snapshot.calls, snapshot.triangles, snapshot.arrays.length);
+      }
       console.log(i, meta.w, meta.h, meta.frame, meta.solid, meta.eye, meta.nearest);
       assert(Math.hypot(...eye.map((v, j) => v - meta.eye[j])) < 0.001 && meta.mix === 1 && meta.nearest);
       assert(/NVIDIA/.test(meta.backend));

@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, the mirror and the study.** [Five views reflected in the bay](../artwork/concepts/coastal-home/2026-12-29-mirror-geometry/README.md) favor keeping WebGL2. Check the silhouette against the live draw when porting materials. [A movable panel](../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#shade-for-a-summer-afternoon) can soften the midday sun and keep winter light on the shelves in the study model. The roof stays closed in the house.
+
 **December 29, after the screen went dark.** [The cup and its reflection](../artwork/concepts/coastal-home/2026-12-29-intel-gate/README.md#back-at-the-desk) return with the spill, even on a paused desk. The retry keeps its lower ceiling. Compare the first step at the gate on a different Intel configuration before more forced runs. Keep all eight merged PC branches. Each holds local work or evidence absent from main history.
 
 **December 29, the study chair.** [The reflection](../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#from-the-chair) clears the laptop by 33 cm. The June sun reaches both papers through the lined shaft. Try selective shade before cutting the roof.
