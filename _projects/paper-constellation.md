@@ -92,9 +92,11 @@ I placed each paper against three questions I keep asking:
 
 Citation counts affect only a quiet halo. These are reading aids, not rankings; position does not encode prestige, venue, author order, or impact.
 
-Start at DesignWeaver and follow the solid line through two rejected drafts. The dotted lines split again. One question can grow into several projects, and several questions can meet in one project. The outline around four question marks groups a sequence of work. Select it to trace what fed into it.
+Start at DesignWeaver and follow the solid line through two rejected drafts. Select the outline to see where those drafts led. At the upper right, four paths converge on one question. That question feeds into a second project, which branches into two planned studies.
 
-On a wide screen, choose **3D view** and turn the map. I put each paper closer to the corners that matter most to its question. Those distances reflect my reading of the work. Newer papers sit higher. Select a point to bring its neighbors into view and read the card without leaving the map.
+On a wide screen, double-click a paper or focus it and press **+**. Its teaser appears in the map, alongside the work it connects to. Press **−** to zoom out or **Esc** to clear the selection.
+
+Choose **3D** and drag to turn the map. Newer papers sit higher. The corners show how much I think each paper leans toward design, evaluation or the setting where the work takes place.
 
 The ordinary bibliography still loads first and keeps every title, author, venue, and link. The constellation is an extra way to read that same record.
 
@@ -112,7 +114,7 @@ The first phone version simply compressed the atlas. Labels fought for the sides
 
 <section
   class="project-story-comparison paper-constellation-evidence-pair"
-  data-desktop-checkpoint="60036789bee7cb447ba949fb51bd642318fc9c1f"
+  data-desktop-checkpoint="4557d3c02fc0d518fa23966ea6abb900eac674cf"
   data-desktop-capture-date="2026-12-29"
   data-desktop-source-viewport="1440x1000"
   data-desktop-device-pixel-ratio="1"
@@ -120,7 +122,7 @@ The first phone version simply compressed the atlas. Labels fought for the sides
   data-desktop-view="constellation-active"
   data-desktop-state="no-paper-pinned"
   data-desktop-artifact-size="978x908"
-  data-mobile-checkpoint="60036789bee7cb447ba949fb51bd642318fc9c1f"
+  data-mobile-checkpoint="4557d3c02fc0d518fa23966ea6abb900eac674cf"
   data-mobile-capture-date="2026-12-29"
   data-mobile-source-viewport="390x1000"
   data-mobile-theme="light"
@@ -161,10 +163,10 @@ I carried over those interaction principles, not the royal-family data, visual l
     <ul>
       <li><strong>Privacy-safe data contract:</strong> <code>855f1bce857fc739bf16f206a0d19de10741c0f7</code>, authored <time datetime="2026-07-15T04:10:52-07:00">July 15, 2026 at 4:10 AM PDT</time>.</li>
       <li><strong>Desktop implementation and card chronology:</strong> <code>eeb0a57641795897999f822519b390e2c30a7a3b</code>, authored <time datetime="2026-07-15T16:51:26-07:00">July 15, 2026 at 4:51 PM PDT</time>.</li>
-      <li><strong>Desktop capture</strong> · December 29, 2026 at <code>60036789b</code>. The map occupied 978 × 908 pixels in a 1440 × 1000 Chromium window. Both captures used the light theme at pixel ratio 1 with no paper selected.</li>
+      <li><strong>Desktop capture</strong> · December 29, 2026 at <code>4557d3c02</code>. The map occupied 978 × 908 pixels in a 1440 × 1000 Chromium window. Both captures used the light theme at pixel ratio 1 with no paper selected.</li>
       <li><strong>First mobile trail</strong> · <code>6832a6a05b5ff2b6c692bb3f5e3654a535e4401e</code>, authored <time datetime="2026-07-16T15:48:53-07:00">July 16, 2026 at 3:48 PM PDT</time>.</li>
       <li><strong>Mobile capture</strong> · A 360 × 270 crop from a 390 × 1000 window at the same revision.</li>
-      <li><strong>What the map includes</strong> · seven accepted papers, eight anonymous future nodes (two major and six minor), three thread rails, seven secondary memberships and eighteen connections in the phone view. Six additional lines on the desktop trace the workshop back to four papers and two drafts.</li>
+      <li><strong>What the map includes</strong> · seven accepted papers, eight anonymous future nodes (two major and six minor), three thread rails, seven secondary memberships and nineteen connections in the phone view. Six additional lines on the desktop trace the workshop back to four papers and two drafts.</li>
       <li><strong>Edge semantics:</strong> relationships mark reviewed conceptual or technical adjacency. HotSpot's Design–Situate bridge records graphics adjacency rather than an interaction-study claim.</li>
       <li><strong>Interaction contract:</strong> hover and focus preview; click or activation pins; Escape clears and restores focus; Scholar Lens filtering, citation-chip focus, and annual-bar focus stay synchronized.</li>
       <li><strong>Layout contract:</strong> reviewed desktop coordinates and measured mobile anchors; controls are at least 44 pixels, and a <code>ResizeObserver</code> redraws paths after layout or font changes without a force simulation or random placement.</li>

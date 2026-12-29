@@ -724,7 +724,7 @@ class SiteExperimentsTests(unittest.TestCase):
         for phrase in (
             "seven accepted papers",
             "eight anonymous future nodes",
-            "eighteen connections",
+            "nineteen connections",
             "Nadieh Bremer",
             "Visual Cinnamon",
             "John Thompson",
@@ -746,7 +746,7 @@ class SiteExperimentsTests(unittest.TestCase):
         desktop_asset = REPO_ROOT / "assets" / "img" / "project_pics" / "paper-constellation" / "paper-constellation-desktop-1440-light-2026-12-29.png"
         desktop_payload = desktop_asset.read_bytes()
         self.assertEqual((int.from_bytes(desktop_payload[16:20], "big"), int.from_bytes(desktop_payload[20:24], "big")), (978, 908))
-        self.assertEqual(hashlib.sha256(desktop_payload).hexdigest(), "4b0f2cab602df8b95e53a19eae6c9c25ba66b9ebe058e2e768a1a7919d40c648")
+        self.assertEqual(hashlib.sha256(desktop_payload).hexdigest(), "a732692f2506af148f04649eddb46b7f9f622130edb84541b79d2bd950168b61")
 
     def test_story_primitives_keep_prose_and_evidence_on_separate_measures(self) -> None:
         components = STORY_COMPONENTS.read_text(encoding="utf-8")
@@ -794,7 +794,7 @@ class SiteExperimentsTests(unittest.TestCase):
         self.assertEqual(payload[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual((int.from_bytes(payload[16:20], "big"), int.from_bytes(payload[20:24], "big")), (360, 270))
         blob_hash = hashlib.sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()
-        self.assertEqual(blob_hash, "ec78e1d66be9fed49253987b109217b8f12214d6")
+        self.assertEqual(blob_hash, "451d87bbcd14f9d948119923c37bc7e8fa0c760c")
 
         card_include = PROJECT_CARD_INCLUDE.read_text(encoding="utf-8")
         self.assertEqual(card_include.count("data-project-card-mobile-teaser"), 1)
@@ -842,7 +842,7 @@ class SiteExperimentsTests(unittest.TestCase):
             "seven accepted-paper buttons",
             "eight anonymous future nodes",
             "seven secondary-membership stubs",
-            "all eighteen canonical edges",
+            "all nineteen canonical edges",
             "measured anchors",
             "`ResizeObserver`",
             "immediately below its row",
