@@ -84,6 +84,27 @@
             {% endif %}
           {% endfor %}
         </div>
+        <a class="home-world-craft" data-world-craft="library" href="{{ '/publications/' | relative_url }}#paper-constellation" hidden>
+          <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 10 7 5m2 0 3 3m-7 4 6-2" />
+            <circle cx="3" cy="12" r="2" />
+            <circle cx="8" cy="3.5" r="1.5" />
+            <circle cx="13" cy="9" r="1.5" />
+          </svg>
+          Paper Constellation <span aria-hidden="true">→</span>
+        </a>
+        <a class="home-world-craft" data-world-craft="gym" href="{{ '/github-activity/' | relative_url }}" hidden>
+          <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M2 13.5V11m4 2.5V7m4 6.5V9m4 4.5V2" />
+          </svg>
+          Build Rhythm <span aria-hidden="true">→</span>
+        </a>
+        <a class="home-world-craft" data-world-craft="outside" href="{{ '/projects/la-jolla/' | relative_url }}" hidden>
+          <svg class="home-world-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M3.5 8a4.5 4.5 0 0 1 9 0M1 9c4-2 9 2 14 0m-12 3c3-1 6 1 10 0" />
+          </svg>
+          A little La Jolla <span aria-hidden="true">→</span>
+        </a>
         {% include home/world_map.liquid %}
         <p class="home-world-map-caption" data-world-map-caption></p>
         <div class="home-world-listening" data-world-listening hidden>

@@ -83,6 +83,7 @@ function bindPanelPlacement(ui, stage, listen) {
 export function bindWorldMenu(ui, { stage, listen, hint }) {
   bindPanelPlacement(ui, stage, listen);
   const map = ui.querySelector("[data-world-map]");
+  const crafts = ui.querySelectorAll("[data-world-craft]");
   const caption = ui.querySelector("[data-world-map-caption]");
   const cells = map ? [...map.querySelectorAll("[data-world-destination]")] : [];
   const cellOf = new Map(cells.map((cell) => [cell.dataset.worldDestination, cell]));
@@ -216,6 +217,7 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
       for (const box of boxes.values()) box.classList.remove("is-sirui", "is-current");
       slider?.dispose();
       slider = null;
+      for (const link of crafts) link.hidden = true;
       toggle?.setAttribute("aria-expanded", "false");
       if (picker) picker.hidden = true;
       ui.querySelector("[data-world-places]").open = false;
@@ -243,6 +245,7 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
       }
       if (nextViewed !== viewed) {
         viewed = nextViewed;
+        for (const link of crafts) link.hidden = link.dataset.worldCraft !== viewed;
         for (const [id, box] of boxes) box.classList.toggle("is-current", id === viewed);
       }
       const where = sirui ? nameOf(sirui) : "";

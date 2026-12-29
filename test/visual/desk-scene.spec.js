@@ -5732,6 +5732,45 @@ test("coastal home: the study papers are reachable by keyboard and by touching t
   expect(errors).toEqual([]);
 });
 
+test("coastal home: Rooms follows the visitor from the shelves to the coast", async ({ page, hasTouch }, testInfo) => {
+  const errors = collectRuntimeErrors(page);
+  const { ui } = await openHome(page, { time: "2026-10-02T13:20:00-07:00", lab: false, nativeStartup: true });
+  const rooms = ui.locator("[data-world-places]");
+  const toggle = rooms.locator("summary");
+  const links = rooms.locator("[data-world-craft]:visible");
+  const press = (control) => (hasTouch ? control.tap() : control.click());
+  await press(toggle);
+  for (const [id, label, href] of [
+    ["library", "Paper Constellation", "/publications/#paper-constellation"],
+    ["gym", "Build Rhythm", "/github-activity/"],
+    ["outside", "A little La Jolla", "/projects/la-jolla/"],
+    ["supper-gallery"],
+    ["study"],
+  ]) {
+    const cell = rooms.locator(`[data-world-destination="${id}"]`);
+    await press(cell);
+    await expect(rooms).not.toHaveAttribute("open");
+    await expect(cell).toHaveAttribute("aria-pressed", "true", { timeout: SCENE_READY_TIMEOUT });
+    await press(toggle);
+    await expect(rooms.locator("[data-world-papers]")).toBeVisible({ visible: id === "study" });
+    await expect(links).toHaveCount(href ? 1 : 0);
+    if (!href) continue;
+    await expect(links).toHaveAccessibleName(label);
+    expect(await links.evaluate((link) => link.href)).toBe(publicRouteUrl(href));
+    // Measure before tabbing. A closed sheet can retain a previous room's scroll offset.
+    await expect(links).toBeInViewport({ ratio: 0.99 });
+    expect((await links.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await toggle.focus();
+    await page.keyboard.press("Tab");
+    await expect(links).toBeFocused();
+    await capture(testInfo, `room-craft-${id}`, await page.screenshot());
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await press(toggle);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("coastal home: album focus, playback, discovery, mode sharing, and paper navigation", async ({ page, hasTouch }, testInfo) => {
   // Linux software WebGL can spend the five-minute test window on the
   // avatar switch and the four drops alone. Keep the individual state deadlines.

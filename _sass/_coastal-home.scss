@@ -993,6 +993,11 @@ body:has(.is-desk-3d :is([data-world-places], [data-world-lab])[open]) :is(.duh-
   display: none;
 }
 
+.home-world-craft:not([hidden]) {
+  justify-self: start;
+}
+
+.home-world-craft:not([hidden]),
 .home-world-papers a,
 .home-world-open-paper:not([hidden]) {
   display: inline-flex;
