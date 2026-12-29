@@ -677,7 +677,8 @@ test("a surface says what colour it is, unless a picture or a shader holds it", 
   };
   const scene = new THREE.Scene();
   drawn.prepare(new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 300), { scene, minute: 780 });
-  drawn.tap.render(renderer, null, { depthTexture: {}, width: 800, height: 450, texture: {} });
+  const frame = { depthTexture: {}, width: 800, height: 450, texture: {} };
+  drawn.tap.render(renderer, null, frame);
   const structure = calls[0],
     object = structure.uniforms.structureObject.value;
   const lamp = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ emissive: 0xffcc88, emissiveIntensity: 2 }));
@@ -691,6 +692,33 @@ test("a surface says what colour it is, unless a picture or a shader holds it", 
   structure.onBeforeRender(null, null, null, null, poster, null);
   assert.equal(object.z, 3);
   assert.equal(structure.vertexColors, true);
+
+  // The desk and gym already supply UVs. Only Pencil needs the editor texture
+  // from monitor glass. The same structure pass survives changes of look.
+  const editor = new THREE.Texture();
+  editor.offset.set(0.5, 0.125);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial({ name: "monitor screen glass", emissiveMap: editor }));
+  const { structureUsesPicture, structurePicture, structurePictureUv, structureTint } = structure.uniforms;
+  const previous = structureTint.value.clone();
+  for (const look of ["pencil", "thermal", "paint", "pencil", "field-guide"]) {
+    drawn.setLook(look);
+    drawn.tap.render(renderer, null, frame);
+    structure.onBeforeRender(null, null, null, null, glass, null);
+    assert.equal(structureUsesPicture.value, look === "pencil", look);
+    assert.equal(object.z, look === "pencil" ? 0 : 3);
+    assert.equal(object.x, look === "pencil" ? 2048 : structureId(glass.id));
+    if (look === "pencil") {
+      assert.equal(structurePicture.value, editor);
+      assert.deepEqual(structurePictureUv.value.elements.slice(6, 8), [0.5, 0.125]);
+    }
+    structure.onBeforeRender(null, null, null, null, poster, null);
+    assert.equal(structureUsesPicture.value, false);
+    assert.ok(structureTint.value.equals(previous), "the glass cannot change a neighbouring face's fallback colour");
+  }
+  poster.material.userData.structurePicture = poster.material.map;
+  structure.onBeforeRender(null, null, null, null, poster, null);
+  assert.equal(structurePicture.value, poster.material.map, "explicit display lettering still works in other looks");
+  assert.equal(structureUsesPicture.value, true);
   drawn.dispose();
 });
 

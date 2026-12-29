@@ -198,6 +198,9 @@ const fragmentShader = /* glsl */ `
     float laid = rubbedIn*.56 + (1.-rubbedIn)*(smoothstep(.06,.42,glow)*chalkHatch.x*.6 + smoothstep(.32,.72,glow)*chalkHatch.y*.32);
     float dust = clamp(laid*mix(.45,1.,solid) + edge*(chalkTone.z + chalkTone.w*glow), 0., 1.);
     dust = min(1.,dust+reflected*(.29+.24*edge)+.12*firelight*edge);
+    // The editor has the one remaining exact ID above the 2047 ordinary surfaces
+    // in print-look.mjs. Lay down the letters before the paper grain breaks them up.
+    if (s.z == 2048.) dust = max(dust, .045 + .73*smoothstep(.18,.82,local));
     dust *= (.9+.1*grain)*(.9+.1*grainBed);
     // The structure layer sees the seabed through water. Intersect the real tide
     // level first, so the same sheet retains its shore, gulls, boat and window frames.
