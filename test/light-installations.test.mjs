@@ -135,6 +135,43 @@ test("a gym visit uses the existing workout pendants and leaves unrelated spaces
   }
 });
 
+test("the study window shelf lights the books at supper without reaching the grill or staying on overnight", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
+  const lights = createLightInstallations(manifest);
+  const before = createLightInstallations({
+    ...manifest,
+    installationLines: manifest.installationLines.filter((line) => line.id !== "window-books"),
+  });
+  try {
+    const change = (at, group) => {
+      const up = v(0, 1, 0);
+      return lights.irradianceAt(at, up, group).r - before.irradianceAt(at, up, group).r;
+    };
+    for (const [minute, daylight, lit] of [
+      [912, 0.85, false],
+      [1188, 0, true],
+      [40, 0, false],
+    ]) {
+      for (const rig of [before, lights]) rig.update({ minute, daylight, activity: "reading", visit: "study" });
+      for (const group of ["library", "exterior"]) {
+        const books = change(v(-11.671, 1.4, -0.21), group);
+        const seat = change(v(-11.6, 0.476, -0.31), group);
+        if (lit) {
+          assert.ok(books > seat && seat > 0, "books take the main light and the cushion gets a little");
+        } else {
+          assert.equal(books, 0);
+          assert.equal(seat, 0);
+        }
+        assert.equal(change(v(-11.69, 0.943, -1.46), group), 0, "outside the fixed screen");
+        assert.equal(change(v(-11.49, 1.3, 0.8), group), 0, "beyond the closed bookcase");
+      }
+    }
+  } finally {
+    lights.dispose();
+    before.dispose();
+  }
+});
+
 test("the private reading light welcomes a visit and rests outside the occupied room", () => {
   const day = darkness(0.95),
     night = darkness(0);

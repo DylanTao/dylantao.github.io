@@ -6150,8 +6150,8 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "86d70a0aef0ccf6dbabd50bc45c9438e0408b730b10490b1a98ff68c7a9f1011",
-    "sha256": "453cc06747f3553a9a8596a3ddf9d58d710983e8f47f6f22a82502c5b92f9418",
+    "signature": "eee3c208e9e353ab52505994ce0416cea5151f59b09a09e74b7b58d6ccb6e83a",
+    "sha256": "f6b6a88dd66231b0bd605abc19940be84b2c5cb2126526c83898fca4ddfd75d1",
     "loungeSolar": "lounge-solar.json",
     "loungeSolarSha256": "effdd1a3c596624ae1441684c53fdc2e6fa8ffa05d8b314fbd35ff60dda0ca0a",
     "loungeSolarGeometry": "c538a91dbf262374495edbb0b41ab39e7f280c9ca226f091cc94fa4257765836"
@@ -8155,6 +8155,21 @@
       "region": {
         "min": [-2.2, 2.6, 14.4],
         "max": [2.2, 5.0, 15.65]
+      }
+    },
+    {
+      "id": "window-books",
+      "a": [-11.676, 1.754, -0.87],
+      "b": [-11.676, 1.754, 0.425],
+      "diffuserWidth": 0.012,
+      "intensity": 0.58,
+      "color": [1, 0.714, 0.44],
+      "schedule": "festoon",
+      "transport": false,
+      "edgeFade": 0.23,
+      "region": {
+        "min": [-11.937, 0.02, -1.39],
+        "max": [-10.52, 1.776, 0.72]
       }
     }
   ],

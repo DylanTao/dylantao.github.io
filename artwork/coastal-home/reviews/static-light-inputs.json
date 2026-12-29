@@ -1,8 +1,8 @@
 {
-  "signature": "86d70a0aef0ccf6dbabd50bc45c9438e0408b730b10490b1a98ff68c7a9f1011",
+  "signature": "eee3c208e9e353ab52505994ce0416cea5151f59b09a09e74b7b58d6ccb6e83a",
   "inputs": {
     "version": 1,
-    "manifestSha256": "a0ce1c8fcf9bbfcfd0502bf1d5431177f5e2cd38c6f9509f39c4c7ad1934fd8e",
+    "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
     "dependencies": {
       "Gemfile.lock": "c65febf05c7df8c13d4b3e167f5880d144e6bf780d7cf0c8ef4d8057ef72da46",
       "_plugins/site_module_assets.rb": "fe93afacf8a3cc996297d2b354b999885351d64515c00e33a456b73f41af5d75",
