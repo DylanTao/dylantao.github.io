@@ -1,6 +1,16 @@
 # What Sirui wants, and how to judge work for him
 
+## What did the click add? December 29
+
+Open a paper from the map. Can I recognize the figure, read its question and open the paper without scrolling inside another pane? Keep the larger citation rings in both views. A paper’s topical balance and its citation count answer different questions. Show the balance at the three corners and leave the counts in Scholar. Resetting the view should leave the paper where I can read it.
+
+## Does the curve follow the picture? December 29
+
+Give paper teasers the same gentle corners wherever they appear. “Check the image so you don’t, like, mix the round too much, that it is into the actual image content.” Check wide figures, dense labels and the first frame of each animation at the sizes readers see. Rounding an empty frame can leave the picture square inside it.
+
 ## Can I follow an idea before I know its name? December 29
+
+“In 3D we also dim things down. We don’t need to, like, just hide everything.” Pin a point and check whether the other papers still make good landmarks. Can I compare another thread from here? The lines show how anonymous projects relate. A list of numbered questions tells me little. Use the space to name the published work I can read.
 
 Keep the connections to a question mark. A reader should see when two drafts grew out of one paper, where they branched, and where those ideas came together again. Use the same paths and type in the local review. Only that copy can name the projects. Keep draft files, correspondence, reviews and working titles private pending a separate release decision after acceptance. Only final papers belong in the bibliography.
 

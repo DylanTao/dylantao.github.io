@@ -96,7 +96,11 @@ Start at DesignWeaver and follow the solid line through two rejected drafts. Sel
 
 On a wide screen, double-click a paper or focus it and press **+**. Its teaser appears in the map, alongside the work it connects to. Press **−** to zoom out or **Esc** to clear the selection.
 
-Choose **3D** and drag sideways to turn the map or up and down to tilt it. Each outline follows one research thread as the points move. Newer work sits higher. The floor shows how much I think each paper leans toward design, evaluation or the setting where the work takes place. Hover over a paper or focus it with Tab to follow its position down to the floor.
+Choose **3D** and drag sideways to turn the map or up and down to tilt it. The arrow keys do the same. Press Home to reset the view and keep the selection. Each outline follows one research thread as the points move. Newer work sits higher.
+
+I divide 100 points between design, evaluation and the setting where the work takes place. For DesignWeaver, I gave design 78 points because the tags help people write their next prompt. The study of how people used those tags accounts for 18, and the product design setting for 4. The percentages at the corners show my reading of the work. The rings show citations.
+
+Hover over a paper or focus it with Tab to follow its position down to the floor. Select a point to keep its connections in view. The rest of the map dims so you can still see where the thread sits.
 
 The ordinary bibliography still loads first and keeps every title, author, venue, and link. The constellation is an extra way to read that same record.
 

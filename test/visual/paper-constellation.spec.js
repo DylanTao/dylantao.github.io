@@ -343,7 +343,7 @@ test("question marks trace back to earlier papers without opening a project", as
   await expect(map.locator("[data-constellation-future] :is(a,img,[title],[data-publication-key])")).toHaveCount(0);
   for (const mark of await map.locator("[data-trace-question]").all()) {
     await mark.focus();
-    await expect(mark).toHaveAttribute("aria-description", /^Earlier papers include (DesignWeaver|What Happened and Why\?|Proactive feedback)/);
+    await expect(mark).toHaveAttribute("aria-description", /^This work builds on (DesignWeaver|What Happened and Why\?|Proactive feedback)/);
     await expect(active).not.toHaveCount(0);
     await expect(map.locator(".paper-constellation-node-active [data-trace-question]")).toHaveCount(1);
     await expect(active.and(map.locator('[data-edge-target="workshop"]'))).toHaveCount(0);
@@ -411,6 +411,39 @@ async function openConstellation(page, theme = "light") {
   return { constellationPanel, listPanel, switcher };
 }
 
+test("the last paper opens below the navbar without moving the map or adding a nested scroll", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "One laptop window checks both projections");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openConstellation(page, "dark");
+  await page.evaluate(() => document.fonts.ready);
+  const rail = page.locator("[data-publication-sidebar]");
+  const totals = rail.locator(".scholar-lens-stats");
+  for (const spatial of [false, true]) {
+    if (spatial) await page.getByRole("button", { name: "3D view", exact: true }).click();
+    const point = page.locator(
+      spatial ? '[data-space-id="bear2021physion"]' : '[data-constellation-desktop] [data-publication-key="bear2021physion"]'
+    );
+    await expect(point).toBeVisible();
+    await point.evaluate((node) => scrollTo({ top: scrollY + node.getBoundingClientRect().bottom - innerHeight + 130, behavior: "instant" }));
+    const before = await point.boundingBox();
+    await point.click();
+    const inspector = rail.locator(spatial ? "[data-space-card]" : "[data-constellation-detail]");
+    await expect(inspector).toBeVisible();
+    await inspector.locator("img:visible").evaluate((image) => image.decode());
+    await expect(inspector).toBeInViewport({ ratio: 1 });
+    const nav = await page.locator("#navbar").boundingBox();
+    expect((await inspector.boundingBox()).y).toBeGreaterThanOrEqual(nav.y + nav.height);
+    expect(Math.abs((await point.boundingBox()).y - before.y)).toBeLessThan(1);
+    await expect(rail).toHaveCSS("overflow-y", "visible");
+    await expect(rail.locator(".scholar-lens-controls")).toBeVisible();
+    await expect(totals).toBeHidden();
+    await inspector.getByRole("button", { name: spatial ? "Close card" : "Clear selection" }).click();
+    await expect(inspector).toBeHidden();
+    await expect(totals).toBeVisible();
+  }
+});
+
 test("zoom to connections preserves the overview, keyboard access and the filtered mobile trail", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "one resizing window exercises the map and its handoff to the mobile list");
   const errors = collectRuntimeErrors(page);
@@ -437,6 +470,10 @@ test("zoom to connections preserves the overview, keyboard access and the filter
   await expect(zoom).toBeHidden();
   await designWeaver.press("Enter");
   await expect(inspector).toBeVisible();
+  await expect(rail).toHaveCSS("overflow-y", "visible");
+  await expect(inspector).not.toContainText(/citations/i);
+  await expectFittedTeaser(inspector.locator("article:visible .constellation-teaser"));
+  await expect(inspector.locator("article:visible .paper-constellation-peer:visible")).toHaveCount(0);
   const selectedBox = await inspector.boundingBox();
   expect(Math.abs(selectedBox.x - railLeft)).toBeLessThan(2);
   expect(selectedBox.x).toBeGreaterThan((await map.boundingBox()).x + (await map.boundingBox()).width - 1);
@@ -445,6 +482,7 @@ test("zoom to connections preserves the overview, keyboard access and the filter
   await zoom.press("Space");
   await expect(zoom).toHaveAttribute("aria-pressed", "true");
   await expect(zoom).toHaveAccessibleName("Show full map");
+  await expect(inspector.locator("article:visible .paper-constellation-peer:visible")).toHaveCount(3);
   await expect(map.locator("[data-constellation-paper]:visible")).toHaveCount(3);
   await expect(map.locator("[data-constellation-future] .paper-constellation-future-mark:visible")).toHaveCount(1);
   await expect(map.locator('[data-constellation-node-id="future-minor-03"] .paper-constellation-future-mark')).toBeVisible();
@@ -1099,6 +1137,28 @@ test("reduced motion reveals the settled constellation without transitional stat
   expect(motionState.membershipTransition).toBe("0s");
 });
 
+async function expectFittedTeaser(image) {
+  const frame = await image.evaluate(async (el) => {
+    await el.decode();
+    const css = getComputedStyle(el);
+    const inset = parseFloat(css.paddingLeft);
+    const w = el.clientWidth - 2 * inset;
+    const h = el.clientHeight - 2 * inset;
+    const radius = parseFloat(css.borderTopLeftRadius);
+    return {
+      radius,
+      inset,
+      // A rounded box with a smaller, square-cornered image inside it
+      // will have a different aspect ratio from the original artwork.
+      gap: Math.abs(h - (w * el.naturalHeight) / el.naturalWidth),
+    };
+  });
+  expect(frame.gap).toBeLessThan(1);
+  expect(frame.radius).toBeGreaterThan(0);
+  expect(frame.inset).toBeGreaterThanOrEqual(frame.radius * (1 - Math.SQRT1_2));
+  return frame.radius;
+}
+
 test("semantic zoom on a paper reveals its figure and context without navigating", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "Desktop map");
   await openConstellation(page);
@@ -1129,7 +1189,8 @@ test("semantic zoom on a paper reveals its figure and context without navigating
   for (const paper of await map.locator("[data-constellation-paper]").all()) {
     await paper.press("=");
     const preview = paper.locator(".constellation-figure");
-    await preview.evaluate((el) => el.decode());
+    await expectFittedTeaser(preview);
+    await expect(map.locator('.constellation-lens[aria-pressed="true"]')).toHaveCount(1);
     const safe = await preview.evaluate((el) => {
       const root = el.closest("[data-constellation-desktop]");
       const box = root.getBoundingClientRect();
@@ -1138,6 +1199,7 @@ test("semantic zoom on a paper reveals its figure and context without navigating
       return (
         r.width > 100 &&
         r.width < box.width / 3 &&
+        root.querySelector(".constellation-lens[aria-pressed=true]").getBoundingClientRect().left >= r.right + 4 &&
         r.top >= box.top &&
         r.bottom <= box.bottom &&
         r.left >= box.left &&
@@ -1153,7 +1215,7 @@ test("semantic zoom on a paper reveals its figure and context without navigating
   }
 });
 
-test("the optional 3D view keeps the same lineage and opens cards in place", async ({ page }, testInfo) => {
+test("3D traces a thread without hiding or moving other papers", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "Rotates the desktop view and returns to the phone trail");
   const modules = [];
   page.on("request", (r) => {
@@ -1163,7 +1225,7 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   expect(modules).toHaveLength(0);
   const url = page.url(),
     space = page.locator("[data-space]"),
-    card = space.locator("[data-space-card]");
+    card = page.locator("[data-constellation-detail-dock] [data-space-card]");
   await page.getByRole("button", { name: "3D view" }).press("Enter");
   await expect(space).toBeVisible();
   await expect(space.locator("[data-space-id]")).toHaveCount(19);
@@ -1179,24 +1241,79 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   await expect(branches).toHaveCount(5);
   await expect(origin).toHaveAttribute("aria-description", /DesignWeaver/);
   await expect(space.locator('[data-space-id="bear2021physion"]')).toHaveClass(/space-muted/);
+  const positions = () =>
+    space.locator("[data-space-id]").evaluateAll((buttons) => buttons.map((b) => [b.dataset.spaceId, b.style.left, b.style.top]));
+  const original = await positions();
+  const muted = space.locator(".space-muted");
+  const physion = space.locator('[data-space-id="bear2021physion"]');
+  const allPoints = space.locator("[data-space-id]:visible");
   await origin.press("Enter");
-  await expect(card).toContainText("Earlier papers");
+  await expect(allPoints).toHaveCount(19);
+  expect(await positions()).toEqual(original);
+  await expect(physion).toHaveClass(/space-muted/);
+  await expect(space.locator("polygon")).toBeVisible();
+  await expect(space.locator("path.space-bundle")).toHaveCount(2);
+  const surface = await space.boundingBox();
+  expect((await card.boundingBox()).x).toBeGreaterThanOrEqual(surface.x + surface.width);
+  await expect(card).toContainText("Work in progress");
+  await expect(card).not.toContainText(/Question \d|Draws on|Leads to|Research emphasis/);
   await expect(card).toContainText("DesignWeaver");
   await expect(branches).toHaveCount(5);
+  await expect(physion).toHaveCSS("opacity", "0.26");
+  await expect(space.locator(".space-percent")).toHaveText(["66%", "25%", "9%"]);
   await expect(space.locator('[data-space-id="tao2024designweaver"]')).toBeVisible();
-  await page.keyboard.press("Escape");
+  await physion.hover();
+  await expect(physion).not.toHaveClass(/space-muted/);
+  await expect(card).toContainText("Work in progress");
+  await space.hover({ position: { x: 14, y: 14 } });
+  await expect(physion).toHaveClass(/space-muted/);
+  await expect(branches).toHaveCount(5);
+  await physion.click();
+  await expect(card.locator("h3")).toHaveText("Physion");
+  await expect(origin).toHaveClass(/space-muted/);
+  await expectFittedTeaser(card.locator("img"));
+  await expect(allPoints).toHaveCount(19);
+  expect(await positions()).toEqual(original);
+  await card.getByRole("link").first().press("Escape");
+  await expect(physion).toBeFocused();
+  await expect(muted).toHaveCount(0);
+  await expect(card).toBeHidden();
+  await origin.click();
+  await space.click({ position: { x: 14, y: 14 } });
+  await expect(card).toBeHidden();
+  await expect(muted).toHaveCount(0);
   expect(new Set(await unknowns.evaluateAll((ns) => ns.map((n) => n.getAttribute("aria-label")))).size).toBe(9);
   await page.evaluate(() => document.fonts.ready);
   await page.setViewportSize({ width: 850, height: 950 });
-  const slider = space.getByRole("slider");
-  await slider.press("ArrowRight");
-  await expect(slider).toHaveValue("1");
-  await slider.press("ArrowUp");
-  await expect(slider).toHaveAttribute("aria-valuetext", /18° tilt/);
-  await space.locator("[data-space-reset]").click();
+  const totals = page.locator("[data-publication-sidebar] .scholar-lens-stats");
+  expect(await totals.evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length)).toBe(2);
+  await expect(space.getByRole("slider")).toHaveCount(0);
+  await expect(page.locator(".paper-constellation-legend-halo")).toBeVisible();
+  const haloSizes = await space.evaluate((surface) => {
+    const bands = [];
+    for (const paper of document.querySelectorAll("[data-constellation-desktop] [data-constellation-paper]")) {
+      const mark = surface.querySelector('[data-space-id="' + paper.dataset.publicationKey + '"] i');
+      const band = paper.className.match(/paper-constellation-citation-(\w+)/)[1];
+      const ring = getComputedStyle(mark, "::after");
+      bands.push([band, mark.dataset.citationBand || "none", parseFloat(ring.borderLeftWidth)]);
+    }
+    return bands;
+  });
+  expect(haloSizes).toHaveLength(7);
+  for (const [band, actual, width] of haloSizes) {
+    expect(actual).toBe(band);
+    expect(width).toBe({ none: 0, low: 2, medium: 3, high: 4 }[band]);
+  }
+  const reset = space.locator("[data-space-reset]");
+  await expect(reset).toBeHidden();
+  await space.press("ArrowRight");
+  await space.press("ArrowUp");
+  await expect(space.locator("[data-orbit-status]")).toHaveText("1° rotation, 18° tilt");
+  await reset.click();
+  await expect(space).toBeFocused();
+  await expect(reset).toBeHidden();
   // One-degree steps should move the projection continuously even when papers pass each other.
   const sweep = await space.evaluate(async (el) => {
-    const input = el.querySelector("input");
     const points = () => Array.from(el.querySelectorAll("[data-space-id]"), (n) => n.getBoundingClientRect());
     const floor = el.querySelector("polygon");
     const marks = Array.from(el.querySelectorAll("[data-space-id] i"));
@@ -1244,8 +1361,7 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
       peak = 0,
       overlaps = 0;
     for (let i = 1; i <= 360; i++) {
-      input.value = String(i > 180 ? i - 360 : i);
-      input.dispatchEvent(new Event("input"));
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
       await new Promise(requestAnimationFrame);
       const now = points();
       if (i % 10 === 0) checkThreads(i);
@@ -1270,10 +1386,10 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   expect(sweep.overlaps).toBe(0);
   const collisions = await space.evaluate(async (el) => {
     const bad = [];
-    const control = el.querySelector("input");
+    const press = (key) => el.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey: true }));
     for (const angle of [90, -90, 0]) {
-      control.value = angle;
-      control.dispatchEvent(new Event("input"));
+      press("Home");
+      for (let step = 0; step < Math.abs(angle); step += 10) press(angle < 0 ? "ArrowLeft" : "ArrowRight");
       await new Promise((r) => requestAnimationFrame(r));
       const boxes = Array.from(el.querySelectorAll("[data-space-id]"), (b) => b.getBoundingClientRect());
       for (const [i, x] of boxes.entries())
@@ -1285,7 +1401,22 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   });
   expect(collisions).toEqual([]);
   await space.locator('[data-space-id="workshop"]').press("Enter");
-  await expect(space.locator("[data-space-id]:visible")).toHaveCount(13);
+  await expect(allPoints).toHaveCount(19);
+  await expect(muted).toHaveCount(6);
+  await expect(branches).toHaveCount(12);
+  // Let the floor projection show position, but meet the visible workshop
+  // diamond even if it had to move clear of another label.
+  const miss = await space.evaluate((el) => {
+    const mark = el.querySelector(".diamond").getBoundingClientRect();
+    const svg = el.querySelector("svg").getBoundingClientRect();
+    return Math.max(
+      ...Array.from(el.querySelectorAll('path[stroke-width="2"]:not([d=""])'), (path) => {
+        const p = path.getPointAtLength(path.getTotalLength());
+        return Math.hypot(p.x + svg.x - mark.x - mark.width / 2, p.y + svg.y - mark.y - mark.height / 2);
+      })
+    );
+  });
+  expect(miss).toBeLessThan(1);
   const eventSite = card.getByRole("link", { name: /Workshop site/ });
   await expect(eventSite).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
   await expect(eventSite).toHaveAttribute("rel", "noopener noreferrer");
@@ -1297,13 +1428,31 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   await space.locator('[data-space-id="future-minor-02"]').press("Enter");
   await expect(card).toContainText("Proactive feedback");
   await expect(card).toContainText("What Happened and Why?");
-  await expect(space.locator(".space-bundle")).toHaveCount(0);
+  await expect(space.locator(".space-bundle")).toHaveCount(2);
+  const activeLines = await branches.count();
+  const camera = space.locator("polygon");
+  const home = await camera.getAttribute("points");
+  await space.scrollIntoViewIfNeeded();
+  const bounds = await space.boundingBox();
+  await page.mouse.move(bounds.x + 15, bounds.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 205, bounds.y + 390, { steps: 9 });
+  await expect(camera).not.toHaveAttribute("points", home);
+  await expect(branches).toHaveCount(activeLines);
+  await expect(physion).toHaveClass(/space-muted/);
+  await page.mouse.up();
+  await expect(allPoints).toHaveCount(19);
+  await reset.click();
+  await expect(camera).toHaveAttribute("points", home);
+  await expect(card).toBeVisible();
+  await expect(branches).toHaveCount(activeLines);
   await page.keyboard.press("Escape");
   const focus = space.locator('[data-space-id="future-minor-03"]');
   await focus.press("Enter");
   await expect(card).toContainText("DesignWeaver");
   await expect(card.locator("a,img")).toHaveCount(0);
-  const seen = await space.locator("[data-space-id]:visible").evaluateAll((ns) => ns.map((n) => n.dataset.spaceId).sort());
+  await expect(allPoints).toHaveCount(19);
+  const seen = await space.locator("[data-space-id]:visible:not(.space-muted)").evaluateAll((ns) => ns.map((n) => n.dataset.spaceId).sort());
   expect(seen).toEqual([
     "draft-1",
     "draft-2",
@@ -1320,12 +1469,42 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   await expect(card).toBeHidden();
   await expect(focus).toBeFocused();
   await space.locator('[data-space-id="tao2024designweaver"]').click();
-  await card.locator("img").evaluate((img) => img.decode());
+  await expectFittedTeaser(card.locator("img"));
+  await expect(space.locator(".space-percent")).toHaveText(["78%", "18%", "4%"]);
+  // None of DesignWeaver's five highlighted links should appear to
+  // connect to an unrelated marker at the default viewing angle.
+  const falseLinks = await space.evaluate((el) => {
+    const svg = el.querySelector("svg").getBoundingClientRect();
+    const others = Array.from(el.querySelectorAll(".space-muted i"), (node) => node.getBoundingClientRect());
+    return Array.from(el.querySelectorAll('path[stroke-width="2"]:not([d=""])')).filter((path) => {
+      const length = path.getTotalLength();
+      for (let s = 0; s <= length; s += 3) {
+        const p = path.getPointAtLength(s);
+        if (others.some((r) => Math.hypot(p.x + svg.left - r.left - r.width / 2, p.y + svg.top - r.top - r.height / 2) < 14)) return true;
+      }
+      return false;
+    }).length;
+  });
+  expect(falseLinks).toBe(0);
   await expect(card.getByRole("link", { name: "PDF" })).toBeVisible();
   await card.getByRole("button", { name: "Close card" }).click();
   await expect(card).toBeHidden();
   expect(page.url()).toBe(url);
+  await origin.press("Enter");
+  await page.locator("[data-space-mode] button").first().click();
+  await expect(card).toBeHidden();
+  await page.getByRole("button", { name: "3D view" }).click();
+  await expect(muted).toHaveCount(0);
+  await origin.press("Enter");
+  await expect(card).toBeVisible();
+  await page.locator('[data-publication-view-button="list"]').click();
+  await expect(card).toBeHidden();
+  await page.locator('[data-publication-view-button="constellation"]').click();
+  await expect(muted).toHaveCount(0);
+  await origin.press("Enter");
+  await expect(card).toBeVisible();
   await page.setViewportSize({ width: 390, height: 900 });
+  await expect(card).toBeHidden();
   await expect(space).toBeHidden();
   await expect(page.locator("[data-constellation-mobile]")).toBeVisible();
 });

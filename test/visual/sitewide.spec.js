@@ -1074,6 +1074,13 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     if (featured) {
       await expect(rows.locator(".publication-lens-chip-venue")).toHaveText(["CHI ’27", "CHI ’25", "CVPR ’25", "NeurIPS ’21"]);
     }
+    // The first video frame and the still under it must share the same
+    // corners as the surrounding paper and workshop teasers.
+    const previews = page.locator(".publication-figure img.preview, .publication-figure video.preview-motion-video, .publication-workshop > img");
+    const radii = await previews.evaluateAll((media) => media.map((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)));
+    expect(radii.length).toBeGreaterThan(await rows.count());
+    expect(new Set(radii).size).toBe(1);
+    expect(radii[0]).toBeGreaterThan(0);
     const misplaced = await page.locator(".publication-lens-entry.has-preview, .publication-workshop").evaluateAll((entries) =>
       entries.flatMap((entry) => {
         const figure = entry.querySelector(":scope > img, :scope > .publication-figure").getBoundingClientRect();

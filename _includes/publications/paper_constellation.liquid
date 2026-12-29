@@ -100,19 +100,21 @@
         data-space
         hidden
         aria-label="Research emphasis in three dimensions"
-        aria-describedby="paper-constellation-future-note"
+        aria-describedby="paper-constellation-future-note orbit-hint"
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"
+        tabindex="0"
         role="group"
       >
         <svg aria-hidden="true"></svg>
         <div data-space-names></div>
-        <div data-space-card aria-live="polite" hidden></div>
-        <div class="constellation-turn">
-          <label
-            >Rotate <input aria-label="Rotate horizontally" aria-describedby="orbit-hint" type="range" min="-180" max="180" value="0" step="1"
-          ></label>
-          <button type="button" data-space-reset>Reset</button>
-          <span id="orbit-hint">Drag to turn or tilt. Arrow keys adjust the view.</span>
-        </div>
+        <button class="constellation-reset" type="button" data-space-reset title="Reset view (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2.1 7"/>
+          </svg>
+          Reset view
+        </button>
+        <span id="orbit-hint">Arrow keys rotate the view. Hold Shift for larger steps. Home resets the view. Escape clears the selection.</span>
+        <span data-orbit-status aria-live="polite"></span>
       </div>
       <div
         class="paper-constellation-map"
@@ -284,10 +286,11 @@
               {{ constellation.threads[membership.thread].label }} {{ membership.relation }}{% unless forloop.last %}, {% endunless %}
             {%- endfor -%}
           {% endcapture %}
+            {% assign preview_size = site.data.publication_preview_sizes[paper.preview] %}
             <li
               class="paper-constellation-node-position paper-constellation-paper-position"
               data-constellation-node-id="{{ paper_key }}"
-              style="--node-x: {{ paper_record.position.x }}%; --node-y: {{ paper_record.position.y }}%; --i: {{ forloop.index0 }};"
+              style="--node-x: {{ paper_record.position.x }}%; --node-y: {{ paper_record.position.y }}%; --i: {{ forloop.index0 }};{% if preview_size %} --preview-ratio: {{ preview_size.height | times: 1.0 | divided_by: preview_size.width | round: 5 }};{% endif %}"
             >
               <button
                 class="paper-constellation-paper paper-constellation-tone-{{ paper_record.mobile_thread }} paper-constellation-citation-{{ citation_band }} paper-constellation-format-{{ lens_record.work_group }}"
@@ -309,7 +312,9 @@
                 <span class="paper-constellation-paper-copy" data-duh-protect>
                   <strong>{{ paper_record.display_label }}</strong>
                   <small>{{ paper.year }} · {{ paper_record.format | default: paper.abbreviation }}</small>
-                  <small data-paper-share-for="{{ paper_key }}" hidden></small>
+                  {% if citation_total > 0 %}
+                    <small data-paper-share-for="{{ paper_key }}" hidden></small>
+                  {% endif %}
                 </span>
               </button>
               <button
@@ -539,47 +544,64 @@
       </div>
 
       <div class="paper-constellation-detail-dock" data-constellation-detail-dock>
+        <div id="paper-space-card" data-space-card aria-live="polite" hidden></div>
         <section id="paper-constellation-detail" class="paper-constellation-detail" data-constellation-detail aria-live="polite" hidden>
           <article data-constellation-detail-paper="workshop" hidden>
             <p class="paper-constellation-detail-kicker">{{ workshop.venue }} · Co-organizer</p>
             <h3>{{ workshop.title }}</h3>
-            <p>How can we tell when AI helps people explore genuinely different ideas? These four papers each ask part of that question.</p>
+            <img
+              class="constellation-teaser"
+              loading="lazy"
+              decoding="async"
+              width="1200"
+              height="630"
+              src="{{ '/assets/img/publication_preview/breaking-the-mold.png' | relative_url }}"
+              alt=""
+            >
+            <p>How can we tell when AI helps people explore genuinely different ideas?</p>
             <div class="paper-constellation-detail-actions">
               <a href="{{ workshop.url }}" target="_blank" rel="noopener noreferrer">Workshop site ↗</a>
             </div>
-            {% for pair in workshop.papers %}
-              {% assign key = pair[0] %}
-              <a class="paper-constellation-peer" href="{{ publication_catalog[key].links.citation_page_path }}">
-                <span
-                  ><strong>{{ constellation.papers[key].display_label }}</strong></span
-                >
-                <span>{{ pair[1] }}</span>
-              </a>
-            {% endfor %}
-            <p class="paper-constellation-detail-qualifier">
-              After CHI ’26 rejected the first draft, I revised it for UIST ’26. That version was rejected too. Both shaped my questions for this
-              workshop. The other six links show where I’m still exploring the question, including one shared link for the group of four.
-            </p>
+            <details class="constellation-related">
+              <summary>How the papers connect</summary>
+              {% for pair in workshop.papers %}
+                {% assign key = pair[0] %}
+                <a class="paper-constellation-peer" href="{{ publication_catalog[key].links.citation_page_path }}">
+                  <span
+                    ><strong>{{ constellation.papers[key].display_label }}</strong></span
+                  >
+                  <span>{{ pair[1] }}</span>
+                </a>
+              {% endfor %}
+              <p class="paper-constellation-detail-qualifier">
+                After CHI ’26 rejected the first draft, I revised it for UIST ’26. That version was rejected too. Both shaped my questions for this
+                workshop. The other six links show where I’m still exploring the question, including one shared link for the group of four.
+              </p>
+            </details>
           </article>
           {% for paper_pair in constellation.papers %}
             {% assign paper_key = paper_pair[0] %}
             {% assign paper_record = paper_pair[1] %}
             {% assign paper = publication_catalog[paper_key] %}
-            {% assign lens_record = publication_lens.papers[paper_key] %}
+            {% assign preview_size = site.data.publication_preview_sizes[paper.preview] %}
             <article data-constellation-detail-paper="{{ paper_key }}" hidden>
               <div>
-                <p class="paper-constellation-detail-kicker">
-                  {{ paper.year }} · {{ paper_record.format | default: paper.abbreviation }} ·
-                  {% if lens_record.scholar_pub_id %}{{ lens_record.citation_total }} citations{% else %}Accepted{% endif %}
-                </p>
-                <span class="paper-constellation-share" data-paper-share-for="{{ paper_key }}" hidden></span>
+                <p class="paper-constellation-detail-kicker">{{ paper.year }} · {{ paper_record.format | default: paper.abbreviation }}</p>
                 <h3>
-                  <a href="{{ paper.links.citation_page_path }}">{{ paper.title }}</a>
+                  <a href="{{ paper.links.citation_page_path }}" aria-label="{{ paper.title | escape }}">{{ paper_record.display_label }}</a>
                 </h3>
-                <p>{{ paper.tldr }}</p>
-                {% if paper_record.qualifier %}
-                  <p class="paper-constellation-detail-qualifier">{{ paper_record.qualifier }}</p>
+                {% if paper.preview %}
+                  <img
+                    class="constellation-teaser"
+                    src="{{ paper.preview | replace: '.gif', '-poster.png' | prepend: '/assets/img/publication_preview/' | relative_url }}"
+                    width="{{ preview_size.width }}"
+                    height="{{ preview_size.height }}"
+                    loading="lazy"
+                    decoding="async"
+                    alt="{{ site.data.publication_preview_alt[paper.preview] | escape }}"
+                  >
                 {% endif %}
+                <p>{{ paper.human.fit | escape }}</p>
               </div>
               <div class="paper-constellation-detail-actions">
                 <a href="{{ paper.links.citation_page_path }}">Paper page</a>
@@ -622,7 +644,9 @@
             </article>
           {% endfor %}
           <button type="button" class="paper-constellation-zoom" data-constellation-zoom aria-pressed="false" hidden>Zoom to connections</button>
-          <button class="paper-constellation-clear" type="button" data-constellation-clear hidden>Clear selection</button>
+          <button class="paper-constellation-clear" type="button" aria-label="Clear selection" data-constellation-clear hidden>
+            <span aria-hidden="true">×</span><span>Clear selection</span>
+          </button>
         </section>
       </div>
     </div>

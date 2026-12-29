@@ -190,7 +190,7 @@ function threadOutline(sample) {
   return path;
 }
 
-export function mountSpace(surface, map, connectedState) {
+export function mountSpace(surface, map, connectedState, dock) {
   const weights = {
     tao2024designweaver: [78, 18, 4],
     li2027authorship: [84, 9, 7],
@@ -214,14 +214,13 @@ export function mountSpace(surface, map, connectedState) {
   };
   const svg = surface.querySelector("svg");
   const legend = surface.querySelector("[data-space-names]");
-  const output = surface.querySelector("[data-space-card]");
-  const turn = surface.querySelector("input");
+  const output = dock.querySelector("[data-space-card]");
+  const status = surface.querySelector("[data-orbit-status]");
   const reset = surface.querySelector("[data-space-reset]");
   const edgeData = [...map.querySelectorAll("[data-constellation-edge]")].map((edge) => ({
     edge,
     a: edge.dataset.edgeSource,
     b: edge.dataset.edgeTarget,
-    workshopQuestion: edge.hasAttribute("data-workshop-question"),
     dash: edge.classList.contains("paper-constellation-edge-bridge")
       ? "5 5"
       : edge.classList.contains("paper-constellation-edge-future")
@@ -255,8 +254,7 @@ export function mountSpace(surface, map, connectedState) {
   for (const family of families) for (const edge of family.edges) edge.family = family;
   let selected = null,
     selection = null,
-    angle = 0,
-    cardLeft = false;
+    angle = 0;
   let question = 0;
   for (const el of map.querySelectorAll("[data-constellation-node-id]")) {
     const id = el.dataset.constellationNodeId,
@@ -277,15 +275,20 @@ export function mountSpace(surface, map, connectedState) {
     const button = make("button", legend);
     button.type = "button";
     button.dataset.spaceId = id;
+    button.setAttribute("aria-controls", output.id);
     const ink = inks[values.indexOf(Math.max(...values))];
     button.style.setProperty("--ink", ink);
     const title = label === "?" ? axes[values.indexOf(Math.max(...values))] + " · Question " + ++question : label;
     button.setAttribute("aria-label", title + " · " + meta + " · Focus connections");
     const origins = el.querySelector("[data-trace-question]")?.getAttribute("aria-description");
-    if (origins) button.setAttribute("aria-description", origins);
+    const balance = axes.map((axis, i) => axis + " " + values[i] + "%").join(", ");
+    button.setAttribute("aria-description", [origins, "Estimated emphasis. " + balance + "."].filter(Boolean).join(" "));
     const symbol = make("i", button, future ? "?" : "");
     const brief = !!el.querySelector(".paper-constellation-format-short-form");
     symbol.className = id === "workshop" ? "diamond" : future ? el.dataset.workStatus : draft ? "rejected" : brief ? "brief" : "paper";
+    // Use the same live Scholar bands as the 2D map, independent of depth.
+    const band = el.querySelector("[data-constellation-paper]")?.className.match(/paper-constellation-citation-(low|medium|high)\b/)?.[1];
+    if (band) symbol.dataset.citationBand = band;
     if (future && families.some(({ ids }) => ids.has(id))) symbol.classList.add("series");
     if (label !== "?") make("span", button, label);
     const year = meta.match(/20\d\d/)?.[0];
@@ -299,11 +302,12 @@ export function mountSpace(surface, map, connectedState) {
     const floor = [(values[1] - values[0]) * 0.00866, (values[0] + values[1]) * 0.005 - values[2] * 0.01];
     nodes.set(id, {
       el,
-      values,
       id,
       button,
       ink,
-      title,
+      label,
+      origins,
+      values,
       meta,
       article,
       height,
@@ -315,74 +319,47 @@ export function mountSpace(surface, map, connectedState) {
     button.onclick = () => select(id);
   }
   for (const edge of edgeData) edge.path = shape("path", { "stroke-dasharray": edge.dash, "stroke-linecap": "round" }, links);
+  function closeCard() {
+    const button = nodes.get(selected)?.button;
+    select(null);
+    button?.focus({ preventScroll: true });
+    // Returning keyboard focus should not immediately preview the dismissed thread.
+    highlight(null);
+  }
   function select(id) {
-    clearTimeout(settleTimer);
     selected = selected === id ? null : id;
     selection = selected ? connectedState([selected]) : null;
     const n = nodes.get(selected);
     output.replaceChildren();
     output.hidden = !n;
     if (n) {
-      cardLeft = n.x > surface.clientWidth / 2;
       const close = make("button", output, "×");
       close.type = "button";
       close.setAttribute("aria-label", "Close card");
-      close.onclick = () => {
-        select(null);
-        n.button.focus({ preventScroll: true });
-      };
-      make("small", output, n.id === "workshop" ? n.meta + " · Co-organizer" : n.meta);
-      make("h3", output, n.title);
-      const image = n.el.querySelector("[data-space-preview]")?.dataset.spacePreview;
+      close.onclick = closeCard;
+      if (n.label === "?") {
+        make("h3", output, n.meta === "Planned" ? "Planned work" : "Work in progress");
+      } else {
+        if (!n.draft) make("small", output, n.id === "workshop" ? n.meta + " · Co-organizer" : n.meta);
+        make("h3", output, n.label);
+      }
+      if (n.future && n.origins) make("p", output, n.origins);
+      if (n.draft) {
+        make(
+          "p",
+          output,
+          n.id === "draft-1" ? "I developed this draft from DesignWeaver." : "I revised the CHI draft for UIST. Both drafts informed the workshop."
+        );
+      }
+      const preview = n.article?.querySelector(".constellation-teaser");
+      const image = preview?.src || n.el.querySelector("[data-space-preview]")?.dataset.spacePreview;
       if (image) {
         const img = make("img", output);
-        img.alt = "";
+        img.alt = preview?.alt || "";
         img.src = image;
       }
       const summary = n.article?.querySelector("p:not([class])")?.textContent;
       if (summary) make("p", output, summary);
-      const qualifier = n.article?.querySelector(".paper-constellation-detail-qualifier")?.textContent.trim();
-      if (qualifier) make("p", output, qualifier);
-      if (n.future || n.draft) {
-        for (const [from, to, heading] of [
-          ["b", "a", "Draws on"],
-          ["a", "b", "Leads to"],
-        ]) {
-          const peers = edgeData
-            .filter((e) => e[from] === n.id && !e.workshopQuestion)
-            .map((e) => nodes.get(e[to])?.title)
-            .filter(Boolean);
-          if (!peers.length) continue;
-          make("div", output, heading).className = "space-caption";
-          for (const peer of peers) make("div", output, peer);
-        }
-        // Name indirect published sources, without repeating the immediate parents above.
-        const earlier = [...selection.related].filter((key) => {
-          const peer = nodes.get(key);
-          return peer?.article && key !== "workshop" && !edgeData.some((e) => e.a === key && e.b === n.id);
-        });
-        if (earlier.length) {
-          make("div", output, "Earlier papers").className = "space-caption";
-          for (const key of earlier) make("div", output, nodes.get(key).title);
-        }
-      }
-      make("div", output, "Research emphasis").className = "space-caption";
-      const bar = make("div", output);
-      bar.className = "space-bar";
-      for (const [i, weight] of n.values.entries()) {
-        const band = make("span", bar);
-        band.style.flex = weight;
-        band.style.background = inks[i];
-      }
-      make(
-        "small",
-        output,
-        axes
-          .map((k, i) => ({ k, w: n.values[i] }))
-          .sort((a, b) => b.w - a.w)
-          .map((o) => o.k)
-          .join(" · ")
-      );
       for (const a of n.article?.querySelectorAll(".paper-constellation-detail-actions a[href]") || []) {
         const link = make("a", output, a.textContent.trim());
         link.href = a.href;
@@ -392,7 +369,9 @@ export function mountSpace(surface, map, connectedState) {
         }
       }
     }
-    render();
+    // A pin changes emphasis only. Keep even a mid-orbit layout intact.
+    for (const m of nodes.values()) m.button.setAttribute("aria-pressed", String(m === n));
+    highlight(null, true);
   }
   // Build the drawing once. The projected coordinates never participate in label layout.
   const base = [
@@ -407,7 +386,8 @@ export function mountSpace(surface, map, connectedState) {
     const foot = shape("circle", { r: 3.5, fill: inks[i] }, grid);
     const label = shape("text", { fill: inks[i], "text-anchor": "middle" }, grid);
     label.textContent = axes[i];
-    return { axis, foot, label };
+    const percent = shape("text", { fill: inks[i], "text-anchor": "middle", class: "space-percent" }, grid);
+    return { axis, foot, label, percent };
   });
   const stems = shape("g", {}),
     leaders = shape("g", {});
@@ -428,27 +408,42 @@ export function mountSpace(surface, map, connectedState) {
   let tilt = homeTilt,
     previous = null,
     hot = null;
-  function highlight(id) {
-    if (hot === id) return;
+  function highlight(id, force = false) {
+    if (!force && hot === id) return;
     hot = id;
     const preview = hot && hot !== selected ? connectedState([hot]) : selection;
+    const point = nodes.get(hot ?? selected);
+    surface.classList.toggle("is-tracing", !!preview);
+    for (const [i, guide] of guides.entries()) {
+      const value = point ? point.values[i] + "%" : "";
+      if (guide.percent.textContent !== value) guide.percent.textContent = value;
+    }
     for (const m of nodes.values()) {
       const active = m.id === hot || m.id === selected;
-      m.button.classList.toggle("space-muted", !selection && !!preview && !active && !preview.related.has(m.id));
-      m.stem.setAttribute("opacity", active ? 0.72 : 0.085);
-      m.shadow.setAttribute("opacity", active ? 0.92 : 0.23);
+      const muted = !!preview && !active && !preview.related.has(m.id);
+      m.button.classList.toggle("space-muted", muted);
+      m.leader.setAttribute("opacity", muted ? 0.12 : 1);
+      m.anchor.setAttribute("fill-opacity", muted ? 0.12 : 1);
+      m.stem.setAttribute("opacity", active ? 0.55 : preview ? 0.025 : 0.085);
+      m.shadow.setAttribute("opacity", active ? 0.92 : preview ? 0.075 : 0.23);
       m.shadow.setAttribute("rx", active ? 8 : 4);
       m.shadow.setAttribute("ry", active ? 4 : 2);
     }
     for (const family of families) {
-      family.path?.classList.toggle("is-traced", family.ids.has(hot));
+      family.path?.classList.toggle("is-traced", family.ids.has(hot ?? selected));
     }
     for (const e of edgeData) {
       const active = preview?.activeEdges.has(e.edge);
-      const emphasis = selected || hot ? 0 : e.family?.emphasis || 0;
-      e.path.setAttribute("opacity", active ? 0.98 : selected ? 0.72 : hot ? 0.18 : 0.53 + emphasis * 0.37);
+      // The workshop has many shared questions. Reveal just the relevant
+      // connections while leaving the rest of the timeline in context.
+      if (e.b === "workshop") e.path.setAttribute("d", active ? e.segment : "");
+      const emphasis = preview ? 0 : e.family?.emphasis || 0;
+      const direct = preview?.active.has(e.a) || preview?.active.has(e.b);
+      e.path.setAttribute("stroke", active ? point.ink : nodes.get(e.a).ink);
+      e.path.setAttribute("opacity", active ? (direct ? 1 : 0.86) : preview ? 0.065 : 0.53 + emphasis * 0.37);
       e.path.setAttribute("stroke-width", active ? 2 : 1.25 + emphasis * 0.8);
     }
+    reset.hidden = wrap(angle) === 0 && tilt === homeTilt;
   }
   for (const m of nodes.values()) {
     m.button.addEventListener("pointerenter", () => {
@@ -560,11 +555,6 @@ export function mountSpace(surface, map, connectedState) {
     const w = surface.clientWidth,
       h = surface.clientHeight;
     if (!w || !h) return;
-    const n = nodes.get(selected);
-    const cardW = n ? output.offsetWidth + 28 : 0;
-    const left = n && cardLeft ? cardW : 0,
-      right = w - (cardLeft ? 0 : cardW);
-    output.classList.toggle("on-left", Boolean(n && cardLeft));
     // Equivalent turns must start the collision solver with identical coordinates.
     const yaw = wrap(angle) * radians,
       pitch = tilt * radians,
@@ -574,7 +564,7 @@ export function mountSpace(surface, map, connectedState) {
       flat = Math.cos(pitch);
     // Perspective orbit around the midpoint of the time axis. Keep the
     // horizon level. Foreshortening applies to both position and apparent size.
-    const radius = Math.min((right - left - 88) * 0.467, (h - 102) * 0.525);
+    const radius = Math.min((w - 88) * 0.467, (h - 102) * 0.525);
     const rise = (h - 164) * 0.62;
     function projectRaw([x, z], t) {
       const side = (x * c - z * s) * radius,
@@ -582,7 +572,7 @@ export function mountSpace(surface, map, connectedState) {
         above = (t - 0.61) * rise;
       const depth = (forward * flat + above * up) / Math.max(1, radius);
       const k = 5.7 / (5.7 - depth);
-      return { x: (right + left) / 2 + k * side, y: (h - 54) * 0.5 + k * (forward * up - above * flat), depth, k };
+      return { x: w / 2 + k * side, y: (h - 54) * 0.5 + k * (forward * up - above * flat), depth, k };
     }
     // Fit the enclosing prism as the near corner swings towards the viewer.
     const raw = base.flatMap((p) => [projectRaw(p, 0), projectRaw(p, 1.21)]);
@@ -590,100 +580,124 @@ export function mountSpace(surface, map, connectedState) {
       ys = raw.map((p) => p.y);
     const lo = Math.min(...ys),
       hi = Math.max(...ys);
-    const scale = Math.min(1, (h - 118) / (hi - lo), (right - left - 76) / (Math.max(...xs) - Math.min(...xs)));
+    const scale = Math.min(1, (h - 118) / (hi - lo), (w - 76) / (Math.max(...xs) - Math.min(...xs)));
     const center = (h - 54) / 2;
     const offset = clamp(0, 30 - center - (lo - center) * scale, h - 83 - center - (hi - center) * scale);
     function project(p, t) {
       const point = projectRaw(p, t);
-      const mid = (left + right) * 0.5;
+      const mid = w / 2;
       return { ...point, x: mid + (point.x - mid) * scale, y: center + (point.y - center) * scale + offset };
     }
     const visible = [];
     for (const m of nodes.values()) {
-      const hidden = (selection && m.id !== selected && !selection.related.has(m.id)) || m.el.classList.contains("paper-constellation-node-filtered");
-      m.button.hidden = !!hidden;
-      m.button.setAttribute("aria-pressed", String(m === n));
+      const hidden = m.el.classList.contains("paper-constellation-node-filtered");
+      m.button.hidden = hidden;
+      m.button.setAttribute("aria-pressed", String(m.id === selected));
       m.p = project(m.floor, m.height);
       m.base = project(m.floor, 0);
       m.stem.style.display = m.shadow.style.display = m.anchor.style.display = m.leader.style.display = hidden ? "none" : "";
       if (!hidden) visible.push(m);
     }
-    // A focus card reserves its own column. Fit the entire neighbourhood
-    // with one camera transform instead of stretching individual links.
-    const bounds = { left: left + 9, right: right - 9, top: 12, bottom: h - 63 };
-    if (n) {
-      const xs = visible.map((b) => b.p.x),
-        ys = visible.map((b) => b.p.y);
-      const cx = (Math.min(...xs) + Math.max(...xs)) * 0.5,
-        cy = (Math.min(...ys) + Math.max(...ys)) * 0.5;
-      const fit = Math.min(
-        2.1,
-        (right - left - 130) / Math.max(1, Math.max(...xs) - Math.min(...xs)),
-        (h - 195) / Math.max(1, Math.max(...ys) - Math.min(...ys))
-      );
-      for (const b of visible) {
-        b.p.x = (right + left) * 0.5 + (b.p.x - cx) * fit;
-        b.p.y = (h - 99) * 0.5 + (b.p.y - cy) * fit;
-      }
-    }
-    const key = w + "/" + h + "/" + selected + "/" + visible.map((m) => m.id).join(" ");
+    const bounds = { left: 9, right: w - 9, top: 12, bottom: h - 63 };
+    const key = w + "/" + h + "/" + visible.map((m) => m.id).join(" ");
     const motion = !settled && previous?.key === key ? Math.hypot(angle - previous.angle, tilt - previous.tilt) : 0;
     previous = { key, angle, tilt };
     const floors = base.map((p) => project(p, 0));
-    grid.style.display = n ? "none" : "";
-    stems.style.display = n ? "none" : "";
-    if (!n) {
-      ground.setAttribute("points", floors.map(pair).join(" "));
-      let lines = "";
-      for (const [i, p] of floors.entries()) {
-        const { axis, foot, label } = guides[i];
-        axis.setAttribute("d", "M" + pair(p) + "L" + pair(project(base[i], 1.19)));
-        place(foot, p);
-        const outer = project(
-          base[i].map((v) => v * 1.15),
-          0
-        );
-        label.setAttribute("x", clamp(outer.x, 42, w - 42));
-        label.setAttribute("y", clamp(outer.y + 18, 24, h - 60));
-        for (const f of [0.25, 0.5, 0.75]) {
-          const cut = (j) =>
-            project(
-              base[i].map((v, a) => v + f * (base[(i + j) % 3][a] - v)),
-              0
-            );
-          lines += "M" + pair(cut(1)) + "L" + pair(cut(2));
-        }
+    ground.setAttribute("points", floors.map(pair).join(" "));
+    let lines = "";
+    for (const [i, p] of floors.entries()) {
+      const { axis, foot, label } = guides[i];
+      axis.setAttribute("d", "M" + pair(p) + "L" + pair(project(base[i], 1.19)));
+      place(foot, p);
+      const outer = project(
+        base[i].map((v) => v * 1.15),
+        0
+      );
+      label.setAttribute("x", clamp(outer.x, 42, w - 42));
+      label.setAttribute("y", clamp(outer.y + 18, 24, h - 60));
+      for (const f of [0.25, 0.5, 0.75]) {
+        const cut = (j) =>
+          project(
+            base[i].map((v, a) => v + f * (base[(i + j) % 3][a] - v)),
+            0
+          );
+        lines += "M" + pair(cut(1)) + "L" + pair(cut(2));
       }
-      lattice.setAttribute("d", lines);
     }
+    lattice.setAttribute("d", lines);
     for (const m of visible) {
       m.half = Math.ceil(m.button.offsetWidth / 2);
       m.below = m.button.offsetHeight - 19;
     }
-    const labels = n
-      ? []
-      : guides.map(({ label }) => ({
-          half: Math.ceil(label.getComputedTextLength() / 2) + 2,
-          below: 4,
-          p: { x: +label.getAttribute("x"), y: +label.getAttribute("y") },
-          x: +label.getAttribute("x"),
-          y: +label.getAttribute("y"),
-        }));
+    const labels = guides.map(({ label }) => ({
+      half: Math.ceil(label.getComputedTextLength() / 2) + 2,
+      below: 22,
+      p: { x: +label.getAttribute("x"), y: +label.getAttribute("y") },
+      x: +label.getAttribute("x"),
+      y: +label.getAttribute("y"),
+    }));
     // Keep the floor labels clear of titles, even when the rear corner is edge-on.
     arrange([...visible, ...labels], bounds, motion && motion < 28 ? motion : 0);
     labels.forEach(({ x, y }, i) => {
       guides[i].label.setAttribute("x", x);
       guides[i].label.setAttribute("y", y);
+      guides[i].percent.setAttribute("x", x);
+      guides[i].percent.setAttribute("y", y + 17);
     });
-    const segment = (a, b) => "M" + pair(a.p) + "L" + pair(b.p);
-    const fields = n ? [] : families.map((family) => threadField(family, visible));
+    // At a shallow angle a corner can land inside the lettering. Fade the
+    // small dot through the label margin without shifting the projection.
+    floors.forEach(({ x, y }, i) => {
+      let opacity = 1;
+      for (const label of labels) {
+        const gap = Math.max(Math.abs(x - label.x) - label.half, label.y - 13 - y, y - label.y - label.below);
+        opacity = Math.min(opacity, clamp((gap - 3) / 8, 0, 1));
+      }
+      guides[i].foot.setAttribute("opacity", opacity);
+    });
+    // Bend crowded links around visible markers with a single arc. Work
+    // along the normal to the chord. At fraction t a quadratic reaches
+    // 4t(1-t) of its midpoint offset. A small bias separates coincident
+    // workshop and research paths. Limit curvature changes during a drag.
+    function segment(a, b, edge) {
+      const p = a.point,
+        q = b.point;
+      const length = Math.hypot(q.x - p.x, q.y - p.y);
+      if (length < 1) return "";
+      const ux = (q.x - p.x) / length,
+        uy = (q.y - p.y) / length;
+      const limit = Math.min(44, length * 0.16);
+      const obstacles = [];
+      for (const other of visible) {
+        if (other === a || other === b) continue;
+        const dx = other.point.x - p.x,
+          dy = other.point.y - p.y;
+        const t = (ux * dx + uy * dy) / length,
+          d = ux * dy - uy * dx;
+        if (t <= 0 || t >= 1 || Math.abs(d) > limit + 25) continue;
+        obstacles.push({ d, factor: 4 * t * (1 - t) });
+      }
+      let best = Infinity,
+        bend = 0;
+      const sign = edge.b === "workshop" ? -1 : 1;
+      if (obstacles.length)
+        for (let i = 0; i <= 12; i++) {
+          const offset = (sign * (i % 2 ? 1 : -1) * Math.ceil(i / 2) * limit) / 6;
+          let cost = offset * offset * (sign * offset >= 0 ? 0.022 : 0.05);
+          for (const { d, factor } of obstacles) cost += Math.max(0, 23 - Math.abs(d - factor * offset)) ** 2;
+          if (cost < best) {
+            best = cost;
+            bend = offset;
+          }
+          if (best === 0) break;
+        }
+      if (motion && motion < 28 && edge.bend !== undefined) bend = clamp(bend, edge.bend - motion, edge.bend + motion);
+      edge.bend = bend;
+      const mid = { x: (p.x + q.x) * 0.5 - 2 * uy * bend, y: (p.y + q.y) * 0.5 + 2 * ux * bend };
+      return "M" + pair(p) + "Q" + pair(mid) + " " + pair(q);
+    }
+    const fields = families.map((family) => threadField(family, visible));
     separateThreads(...fields);
     for (const [i, family] of families.entries()) {
-      if (n) {
-        family.path?.remove();
-        family.path = null;
-        continue;
-      }
       family.path ??= shape("path", { class: "space-bundle", stroke: family.ink, fill: family.ink, "fill-rule": "evenodd" }, grid);
       // As the labels lag behind their points in a crowded turn, shift
       // emphasis from the outline to the actual projected connections.
@@ -699,12 +713,16 @@ export function mountSpace(surface, map, connectedState) {
       m.button.style.left = m.x.toFixed(2) + "px";
       m.button.style.top = m.y.toFixed(2) + "px";
       m.button.style.setProperty("--depth", clamp(m.p.k, 0.72, 1.27).toFixed(3));
-      m.button.style.zIndex = m === n ? 8 : Math.round(4 + 2 * m.p.depth);
+      m.button.style.setProperty("--layer", Math.round(4 + 2 * m.p.depth));
       const distance = Math.hypot(m.x - m.p.x, m.y - m.p.y);
       // At an occlusion the true point carries the colour. Let the label
       // yield gradually rather than trailing a line across the whole map.
       const transfer = motion ? clamp((distance - 60) / 46, 0, 1) : 0;
-      m.button.style.opacity = transfer ? 1 - transfer : "";
+      // Draw links to the visible mark, even where a label has yielded.
+      // Move their endpoints back to the projected point as it takes over.
+      m.point = { x: m.x + (m.p.x - m.x) * transfer, y: m.y + (m.p.y - m.y) * transfer };
+      if (transfer) m.button.style.setProperty("--visibility", 1 - transfer);
+      else m.button.style.removeProperty("--visibility");
       m.button.style.pointerEvents = transfer > 0.8 ? "none" : "";
       m.leader.setAttribute("d", distance > 10 && transfer < 1 ? "M" + pair(m.p) + "L" + pair(m) : "");
       m.leader.setAttribute("stroke-opacity", 0.5 * (1 - transfer));
@@ -716,26 +734,21 @@ export function mountSpace(surface, map, connectedState) {
         const travel = Math.hypot(x, y);
         if (travel > 1) {
           const from = travel > 78 ? { opacity: 0 } : { translate: x + "px " + y + "px" };
-          m.glide = m.button.animate([from, { opacity: 1, translate: "0 0" }], { duration: 170, easing: "ease-out" });
+          m.glide = m.button.animate([from, { translate: "0 0" }], { duration: 170, easing: "ease-out" });
         }
       }
       place(m.anchor, m.p);
-      if (!n) {
-        m.stem.setAttribute("d", "M" + pair(m.p) + "L" + pair(m.base));
-        place(m.shadow, m.base);
-      }
+      m.stem.setAttribute("d", "M" + pair(m.p) + "L" + pair(m.base));
+      place(m.shadow, m.base);
     }
+    links.classList.toggle("is-settling", settled === true);
     for (const e of edgeData) {
       const a = nodes.get(e.a),
         b = nodes.get(e.b);
-      const show = a && b && !a.button.hidden && !b.button.hidden && (selection ? selection.activeEdges.has(e.edge) : e.b !== "workshop");
-      e.path.setAttribute("d", show ? segment(a, b) : "");
-      e.path.setAttribute("stroke", n ? n.ink : a.ink);
+      e.segment = a && b && !a.button.hidden && !b.button.hidden ? segment(a, b, e) : "";
+      if (e.b !== "workshop") e.path.setAttribute("d", e.segment);
     }
-    const lastHot = hot;
-    hot = undefined;
-    highlight(lastHot);
-    reset.disabled = !n && wrap(angle) === 0 && tilt === homeTilt;
+    highlight(hot, true);
   }
   let frame = 0,
     settleTimer = 0,
@@ -758,43 +771,57 @@ export function mountSpace(surface, map, connectedState) {
     clearTimeout(settleTimer);
     if (!drag) settleTimer = setTimeout(settle, 165);
     angle = deg;
-    tilt = clamp(pitch, 6, 52);
-    turn.value = String(Math.round(wrap(angle) === -180 && angle > 0 ? 180 : wrap(angle)));
-    turn.setAttribute("aria-valuetext", Math.round(wrap(angle)) + "° rotation, " + Math.round(tilt) + "° tilt");
+    tilt = clamp(pitch, -18, 72);
     if (!frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
         render();
       });
   }
-  turn.oninput = () => rotate(angle + wrap(+turn.value - angle));
-  turn.onkeydown = (e) => {
-    const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: -1, ArrowUp: 1 }[e.key];
-    if (!delta) return;
-    e.preventDefault();
-    const step = delta * (e.shiftKey ? 10 : 1);
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") rotate(angle, tilt + step);
-    else rotate(angle + step);
-  };
-  reset.onclick = () => {
+  function describeView() {
+    status.textContent = Math.round(wrap(angle)) + "° rotation, " + Math.round(tilt) + "° tilt";
+  }
+  function resetView() {
     clearTimeout(settleTimer);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
     previous = null;
     angle = 0;
     tilt = homeTilt;
-    turn.value = "0";
-    turn.removeAttribute("aria-valuetext");
-    select(null);
+    highlight(null);
+    render();
+    describeView();
+  }
+  reset.onclick = () => {
+    resetView();
+    surface.focus({ preventScroll: true });
   };
-  surface.addEventListener("keydown", (ev) => {
+  surface.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === "Home") {
+      event.preventDefault();
+      resetView();
+      return;
+    }
+    const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: -1, ArrowUp: 1 }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const step = delta * (event.shiftKey ? 10 : 1);
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") rotate(angle, tilt + step);
+    else rotate(angle + step);
+    describeView();
+  });
+  function dismiss(ev) {
     if (ev.key === "Escape" && selected) {
       ev.stopPropagation();
-      const button = nodes.get(selected).button;
-      select(null);
-      button.focus({ preventScroll: true });
+      closeCard();
     }
-  });
+  }
+  surface.addEventListener("keydown", dismiss);
+  output.addEventListener("keydown", dismiss);
   surface.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest("button,a,input,[data-space-card],.constellation-turn")) return;
+    if (!e.isPrimary || e.button !== 0 || e.target.closest("button,a")) return;
+    highlight(null);
     drag = { x: e.clientX, y: e.clientY, angle, tilt, moved: false };
     surface.setPointerCapture(e.pointerId);
   });
@@ -804,7 +831,7 @@ export function mountSpace(surface, map, connectedState) {
       dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     drag.moved = true;
-    rotate(drag.angle + dx * 0.35, drag.tilt + dy * 0.19);
+    rotate(drag.angle + (dx * 360) / Math.max(640, surface.clientWidth), drag.tilt + dy * 0.22);
   });
   surface.addEventListener("pointerup", (e) => {
     if (drag && !drag.moved && selected) select(null);
@@ -817,9 +844,12 @@ export function mountSpace(surface, map, connectedState) {
   });
   new ResizeObserver(() => render()).observe(surface);
   render();
-  return () => {
-    previous = null;
-    if (nodes.get(selected)?.el.classList.contains("paper-constellation-node-filtered")) select(null);
-    else render();
+  return {
+    clear: () => select(null),
+    refresh() {
+      previous = null;
+      if (nodes.get(selected)?.el.classList.contains("paper-constellation-node-filtered")) select(null);
+      render();
+    },
   };
 }

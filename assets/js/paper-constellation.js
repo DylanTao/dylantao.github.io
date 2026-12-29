@@ -344,6 +344,7 @@
       if (!lens) continue;
       const current = !zoomButton.hidden && node.dataset.constellationNodeId === pinnedKey;
       lens.hidden = !current;
+      lens.setAttribute("aria-pressed", String(current && zoomed));
       if (!current) {
         node.querySelector(".constellation-figure")?.remove();
         continue;
@@ -351,7 +352,6 @@
       const target = node.querySelector("[data-constellation-paper]");
       lens.title = zoomButton.textContent;
       lens.setAttribute("aria-label", zoomed ? "Show full map" : "Zoom in on " + paperLabel(pinnedKey));
-      lens.setAttribute("aria-pressed", String(zoomed));
       if (!zoomed) node.querySelector(".constellation-figure")?.remove();
       else if (target.dataset.spacePreview && !node.querySelector(".constellation-figure")) {
         const image = new Image();
@@ -453,7 +453,6 @@
   const showDetail = (key) => {
     if (!detail) return;
     detail.hidden = false;
-    if (sidebar && !mobileQuery.matches) sidebar.scrollTop = 0;
     detailArticles.forEach((article) => {
       article.hidden = article.dataset.constellationDetailPaper !== key;
     });
@@ -594,6 +593,7 @@
       scheduleMobileGeometry();
     } else {
       clearPinned();
+      spaceView?.clear();
     }
   };
 
@@ -629,8 +629,10 @@
       const key = button.dataset.traceGroup;
       const labels = Array.from(questionOrigins(key)).filter(isAvailable).map(paperLabel);
       if (labels.length) {
+        // End with a question title so its punctuation can close the sentence.
+        labels.sort((a, b) => Number(a.endsWith("?")) - Number(b.endsWith("?")));
         const titles = new Intl.ListFormat("en").format(labels);
-        button.setAttribute("aria-description", "Earlier papers include " + titles + (titles.endsWith("?") ? "" : "."));
+        button.setAttribute("aria-description", "This work builds on " + titles + (titles.endsWith("?") ? "" : "."));
       }
       const preview = () => {
         updateGraphFocus([key]);
@@ -792,19 +794,33 @@
 
   // Keep the same inspector and controls when crossing the mobile breakpoint.
   // The mobile slot is inline, while the desktop dock shares the Scholar rail.
-  if (sidebar && detailDock) sidebar.prepend(detailDock);
+  if (sidebar && detailDock) {
+    sidebar.prepend(detailDock);
+    // A sticky column stops at the bottom of the map. When a reader picks a
+    // low node, reserve the distance already travelled so even a late-loading
+    // figure can grow downwards. Don't chase the reader as they scroll away.
+    const column = sidebar.parentElement;
+    new MutationObserver(() => {
+      if (mobileQuery.matches || !detailDock.querySelector(":scope > :not([hidden])")) {
+        column.style.removeProperty("--inspector-travel");
+        return;
+      }
+      const travel = parseFloat(getComputedStyle(sidebar).top) - column.getBoundingClientRect().top;
+      column.style.setProperty("--inspector-travel", Math.max(0, Math.ceil(travel)) + "px");
+    }).observe(detailDock, { subtree: true, attributes: true, attributeFilter: ["hidden"], childList: true });
+  }
   const mode = constellation.querySelector("[data-space-mode]");
   const space = constellation.querySelector("[data-space]");
   const explanation = constellation.querySelector(".paper-constellation-future-note");
   const overview = explanation.textContent;
-  let drawSpace,
+  let spaceView,
     request = 0;
   async function setSpatial(enabled) {
     const ticket = ++request;
-    if (enabled && !drawSpace) {
+    if (enabled && !spaceView) {
       const { mountSpace } = await import(mode.dataset.spaceMode);
       if (ticket !== request) return;
-      drawSpace = mountSpace(space, desktop, connectedState);
+      spaceView = mountSpace(space, desktop, connectedState, detailDock);
     }
     if (mobileQuery.matches) enabled = false;
     if (pinnedKey) clearPinned();
@@ -812,13 +828,12 @@
     updateGraphFocus();
     desktop.hidden = enabled;
     space.hidden = !enabled;
-    const halo = constellation.querySelector(".paper-constellation-legend-halo");
-    if (halo) halo.hidden = enabled;
     explanation.textContent = enabled
-      ? "Each outline marks a research thread. Newer work sits higher. Drag sideways to turn, up or down to tilt."
+      ? "Each outline marks a research thread. Newer work sits higher. Percentages show my estimates. Drag or use the arrow keys to rotate."
       : overview;
     [...mode.children].forEach((b, i) => b.setAttribute("aria-pressed", String(enabled === Boolean(i))));
-    if (enabled) drawSpace();
+    if (enabled) spaceView.refresh();
+    else spaceView?.clear();
   }
   if (mode && space && desktop && "ResizeObserver" in window) {
     mode.hidden = false;
@@ -835,7 +850,7 @@
       if (mobileQuery.matches && !space.hidden) setSpatial(false);
     });
     document.addEventListener("publication:filter", () => {
-      if (!space.hidden) drawSpace?.();
+      if (!space.hidden) spaceView?.refresh();
     });
   }
   switcher.hidden = false;
