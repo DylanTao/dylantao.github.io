@@ -1,4 +1,4 @@
-import { BODY } from "./colliders.mjs?v=edges-20261228";
+import { BODY } from "./colliders.mjs?v=aisle-20261229";
 
 // Plan short walks over the same layered collision field that moves the visitor.
 // An edge must reach its requested point; the manual solver's wall-slide is
@@ -27,9 +27,15 @@ const SAME_FLOOR = 0.095;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const dry = (point, waterAt) => (waterAt(point.x, point.z)?.y ?? -Infinity) <= point.foot + 0.002;
 
-function admitted(field, from, x, z, dynamic, waterAt) {
+function admitted(field, from, x, z, dynamic, waterAt, allowAdjustment = false) {
   const next = field.move(from.x, from.z, from.foot, x - from.x, z - from.z, BODY, dynamic);
-  return !next.blocked && Math.hypot(next.x - x, next.z - z) <= EDGE_ERROR && dry(next, waterAt) ? next : null;
+  const miss = Math.hypot(next.x - x, next.z - z);
+  if (!next.blocked && miss <= EDGE_ERROR) return dry(next, waterAt) ? next : null;
+  // A grid point can fall just inside a cabinet while the aisle beside it
+  // fits the visitor. Let the solver suggest a point within half a stride,
+  // then require a fresh, direct sweep to it. Never adjust the tap itself.
+  if (!allowAdjustment || miss > field.cell || distance(from, next) <= EDGE_ERROR) return null;
+  return admitted(field, from, next.x, next.z, dynamic, waterAt);
 }
 
 // A visible floor hit supplies the intended story height, rather than asking
@@ -76,10 +82,11 @@ export function planWalkDestination(field, from, hit, { dynamic = [], waterAt = 
     for (const [di, dj] of NEIGHBOURS) {
       const ix = node.ix + di;
       const iz = node.iz + dj;
-      const length = node.length + Math.hypot(di, dj) * stride;
-      if (length > TAP_WALK.pathLength || Math.hypot(ix * stride, iz * stride) > TAP_WALK.distance + 1.4) continue;
-      const point = admitted(field, node.point, from.x + ix * stride, from.z + iz * stride, dynamic, waterAt);
+      if (Math.hypot(ix * stride, iz * stride) > TAP_WALK.distance + 1.4) continue;
+      const point = admitted(field, node.point, from.x + ix * stride, from.z + iz * stride, dynamic, waterAt, true);
       if (!point) continue;
+      const length = node.length + distance(node.point, point);
+      if (length > TAP_WALK.pathLength) continue;
       const key = layerKey(ix, iz, point.foot);
       if (length >= (best.get(key) ?? Infinity)) continue;
       best.set(key, length);

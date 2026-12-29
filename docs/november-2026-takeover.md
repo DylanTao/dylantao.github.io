@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, by the bedroom window.** [The two walks](../artwork/concepts/coastal-home/2026-12-29-window-chair/README.md) cover the full coast and the smaller house grid. Keep both in the test. Only the wider field turned a stem into a wall. The cabinet and the rail leave too little room for a shortcut.
+
 **December 29, the reflected house.** [The two mirror paths](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md) include the depth before the waves bend the reflected ray. Preserve the projection before clipping and the inverse after it. The thirteen edge pixels belong to the water silhouette in the isolated pass. Check where land covers them in the complete view.
 
 **December 29, at the gate.** [Four pairs of walks](../artwork/concepts/coastal-home/2026-12-29-one-fade/README.md) separated the cost of a second fade from driver and worker time. Keep the short wait within a single shader batch. Check the stone under the path from the landing before changing the slope mask again.

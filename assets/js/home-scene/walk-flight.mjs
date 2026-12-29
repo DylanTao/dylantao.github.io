@@ -1,4 +1,4 @@
-import { BODY } from "./colliders.mjs?v=edges-20261228";
+import { BODY } from "./colliders.mjs?v=aisle-20261229";
 import { DIVE, diveAcceleration, diveDepth, diveWater, insideDiveArea } from "./pacific-diving.mjs";
 
 export const FLIGHT = Object.freeze({ gravity: 9.80665, jumpSpeed: 5.1, tick: 1 / 120, maxFrame: 0.25 });

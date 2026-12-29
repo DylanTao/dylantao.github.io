@@ -7,7 +7,8 @@ import { BODY, createWalkField, surfaceId, walkKind, WATER_BLOCK } from "../asse
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
 import { createCliffLift } from "../assets/js/home-scene/cliff-lift.mjs";
 import { stepFlight } from "../assets/js/home-scene/walk-flight.mjs";
-import { findWalkStart, onWorkoutLawn, onArrivalStair, roomAt, spawnPlan } from "../assets/js/home-scene/walk-controls.mjs";
+import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "../assets/js/home-scene/walk-destination.mjs";
+import { findWalkStart, onWorkoutLawn, onArrivalStair, roomAt, spawnPlan, walkFieldBounds } from "../assets/js/home-scene/walk-controls.mjs";
 
 const modelBase = process.env.COASTAL_MODELS_ROOT
   ? pathToFileURL(`${resolve(process.env.COASTAL_MODELS_ROOT)}/`)
@@ -15,32 +16,34 @@ const modelBase = process.env.COASTAL_MODELS_ROOT
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", modelBase)));
 let delivered;
 async function deliveredField() {
-  return (delivered ??= (async () => {
-    const field = createWalkField(manifest.walk.region);
-    const files = [manifest.shell, manifest.coast, ...manifest.rooms.map((room) => room.file), manifest.flora, manifest.hinterland?.file].filter(
-      Boolean
-    );
-    for (const file of files) {
-      const root = await nativeHouseGeometry(file, manifest, modelBase);
-      // Full screen commonly opens from an interior cutaway. Hide the actual native roof nodes as
-      // the controller does, then prove their static triangles still carry a visitor outside.
-      root.traverse((object) => {
-        if (object.userData.caveRoof) object.visible = false;
+  return (delivered ??= buildField(manifest.walk.region));
+}
+
+async function buildField(bounds) {
+  const field = createWalkField(bounds);
+  const files = [manifest.shell, manifest.coast, ...manifest.rooms.map((room) => room.file), manifest.flora, manifest.hinterland?.file].filter(
+    Boolean
+  );
+  for (const file of files) {
+    const root = await nativeHouseGeometry(file, manifest, modelBase);
+    // Full screen commonly opens from an interior cutaway. Hide the actual native roof nodes as
+    // the controller does, then prove their static triangles still carry a visitor outside.
+    root.traverse((object) => {
+      if (object.userData.caveRoof) object.visible = false;
+    });
+    root.traverse((object) => {
+      const kind = walkKind(object, root);
+      if (!kind) return;
+      field.addGeometry({
+        material: surfaceId(object, object.material),
+        positions: object.geometry.attributes.position.array,
+        index: object.geometry.index?.array || null,
+        matrix: object.matrixWorld.elements,
+        extrude: kind === "water" ? WATER_BLOCK : 0,
       });
-      root.traverse((object) => {
-        const kind = walkKind(object, root);
-        if (!kind) return;
-        field.addGeometry({
-          material: surfaceId(object, object.material),
-          positions: object.geometry.attributes.position.array,
-          index: object.geometry.index?.array || null,
-          matrix: object.matrixWorld.elements,
-          extrude: kind === "water" ? WATER_BLOCK : 0,
-        });
-      });
-    }
-    return field;
-  })());
+    });
+  }
+  return field;
 }
 
 test("the Workout garden name follows turf on the outdoor floor and leaves the patio unnamed", async () => {
@@ -502,6 +505,54 @@ test(
     }
   }
 );
+
+test("the spiral landing connects to the window chair around the inland side of the bed", async (t) => {
+  // The larger field used by Walk includes the beach and coarsens the cells
+  // just enough for the trailing plant to seal the gap beside the mattress.
+  const full = await buildField(walkFieldBounds(manifest));
+  const route = [
+    [-8.02, 1.5, 6.25],
+    [-8.02, 1.5, 8.1],
+    [-5.74, 1.5, 8.1],
+    [-5.74, 1.5, 5.31],
+    [-5.76, 1.5, 5.15],
+    [-6.1, 1.5, 5.15],
+    manifest.walk.places.sleep.position,
+    [-7.15, 1.5, 4.24],
+  ];
+  for (const field of [await deliveredField(), full]) {
+    for (const path of [route, [...route].reverse()]) {
+      const { travelled, maximumRise } = traverse(field, path, { floorTolerance: 0.04 });
+      assert.ok(travelled > 9 && travelled < 10);
+      assert.ok(maximumRise < 0.02, "stay on the bedroom floor, including the edge of the rug");
+      t.diagnostic(JSON.stringify({ cell: field.cell, travelled, maximumRise }));
+
+      // The tap only knows the two ends. Run the resulting path through the
+      // same frame-by-frame body and gravity as a keyboard walk.
+      const [x, foot, z] = path[0];
+      const [tx, y, tz] = path.at(-1);
+      const start = field.findStand(x, z, foot, { reach: 0.08, tolerance: 0.04 });
+      const plan = planWalkDestination(field, start, { x: tx, y, z: tz });
+      assert.ok(plan, "find the turn even when the tap grid misses the aisle centre");
+      assert.ok(plan.points.some((p) => p.z > 8) && plan.points.some((p) => p.x > -5.8), "go around the bed");
+      for (const hz of [15, 30, 60, 120]) {
+        const state = { ...start, grounded: true, wet: false, vy: 0 };
+        const walk = { ...plan };
+        const dt = 1 / hz;
+        for (let frame = 0; frame < hz * 11; frame++) {
+          const next = nextWalkDestinationStep(walk, field, state, dt);
+          if (next.status === "arrived") break;
+          assert.equal(next.status, "walking");
+          const step = stepFlight(state, field, { dt, dx: next.dx, dz: next.dz });
+          assert.equal(step.blocked, false);
+          assert.ok(state.grounded && !state.wet && Math.abs(state.foot - foot) < 0.02);
+        }
+        assert.ok(Math.hypot(state.x - tx, state.z - tz) <= TAP_WALK.arrival, "reach the requested floor point");
+      }
+    }
+    assert.equal(field.findStand(-7.68, 5.49, 1.5, { reach: 0, tolerance: 0.04 }), null, "the shorter wardrobe gap is still too narrow");
+  }
+});
 
 test("the tea garden reaches the pool promenade and the study in both directions", async (t) => {
   const field = await deliveredField();

@@ -655,7 +655,9 @@ export function walkKind(object, root) {
       return null;
     if (sectionPiece) cutawayStructure = true;
     if (data.glazing) glazing = true;
-    if (data.flora) flora = true;
+    // The bedroom vine hangs into the aisle at shoulder height. Only its
+    // flexible parts share the outdoor foliage rule. The clay pot stays solid.
+    if (data.flora || /^sleep_fit_niche_trailing_(?:leaves|stem)(?: primitive \d+)?$/.test(data.name || node.name || "")) flora = true;
     if (data.noOcclusion) ghost = true;
   }
   if (authored === "through") return null;
@@ -718,7 +720,7 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress 
   if (typeof Worker === "function")
     try {
       let module = false;
-      const next = new Worker(new URL("./walk-field-worker.mjs?v=edges-20261228", import.meta.url), {
+      const next = new Worker(new URL("./walk-field-worker.mjs?v=aisle-20261229", import.meta.url), {
         get type() {
           module = true;
           return "module";

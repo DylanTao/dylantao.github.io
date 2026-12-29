@@ -254,6 +254,13 @@ test("walkKind keeps glass and static cutaway roofs, skips doors, props and char
     ...extra,
   });
   assert.equal(walkKind(mesh()), "solid");
+  for (const name of ["sleep_fit_niche_trailing_leaves", "sleep_fit_niche_trailing_stem"]) {
+    assert.equal(walkKind(mesh({ name })), null);
+    assert.equal(walkKind(mesh({}, undefined, { name: name + " primitive 0" })), null);
+    assert.equal(walkKind(mesh({ name, walk: "solid" })), "solid");
+  }
+  for (const name of ["sleep_fit_niche_planter", "sleep_fit_niche_sill", "sleep_fit_reading_book_ledge"])
+    assert.equal(walkKind(mesh({ name })), "solid");
   assert.equal(walkKind(mesh({ glazing: true, noOcclusion: true })), "solid");
   assert.equal(walkKind(mesh({ glazing: true }, { transmission: 1 })), "solid", "transmissive glass is a surface, not extruded pool water");
   for (const tag of ["facadeDoor", "shadowOnly", "activityProp", "action"]) assert.equal(walkKind(mesh({ [tag]: true })), null, tag);
