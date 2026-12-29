@@ -1,0 +1,495 @@
+{
+  "hashes": {
+    "controller.mjs": "ac956653fb297aeae2cc080eb0e9751855e45b3fb5828cfe7aa2085b6840ef76",
+    "ocean-spectrum.mjs": "c16755db73f26c1fbc5bf411202ddd9f5eab305698b82e4c0e3a2b7ce44f6f4e",
+    "environment.mjs": "04331526e9d2c508a0b01b8bad05c8ea48c9f3ddc79045ec5d90582fe25471f1",
+    "sea-optics.mjs": "b729af9f337022490fe9a56a94895904d369c70ff3e818a9c08701aef4bef7bd",
+    "pacific-underwater.mjs": "e14cc8860752abe4b86fcfc90d9e6befc15677edacd0f84943e3d64323df30c5"
+  },
+  "browser": "145.0.7632.6",
+  "results": {
+    "offshore": {
+      "width": 1600,
+      "height": 900,
+      "stats": [
+        {
+          "mode": "original",
+          "calls": {
+            "waves-original": 1
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 598822,
+          "draws": 55,
+          "eye": [-2.0000000000000018, -3.55, -43],
+          "submerged": false
+        },
+        {
+          "mode": "original",
+          "calls": {
+            "waves-original": 1
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 598822,
+          "draws": 55,
+          "eye": [-2.0000000000000018, -3.55, -43],
+          "submerged": false
+        },
+        {
+          "mode": "coherent",
+          "calls": {
+            "waves-coherent": 1
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 835079,
+          "draws": 131,
+          "eye": [-2.0000000000000018, -3.55, -43],
+          "submerged": false
+        },
+        {
+          "mode": "coherent",
+          "calls": {
+            "waves-coherent": 1
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 835079,
+          "draws": 131,
+          "eye": [-2.0000000000000018, -3.55, -43],
+          "submerged": false
+        },
+        {
+          "mode": "boundary",
+          "calls": {
+            "waves-boundary": 1
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 835079,
+          "draws": 131,
+          "eye": [-2.0000000000000018, -3.55, -43],
+          "submerged": false
+        },
+        {
+          "mode": "original",
+          "calls": {
+            "waves-original": 1
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 835079,
+          "draws": 131,
+          "eye": [-2.0000000000000018, -3.55, -43],
+          "submerged": false
+        }
+      ],
+      "controls": [
+        {
+          "changed": 0,
+          "inBand": 0,
+          "over2": 0,
+          "peak": 0,
+          "at": [0, 0],
+          "mae": 0
+        },
+        {
+          "changed": 0,
+          "inBand": 0,
+          "over2": 0,
+          "peak": 0,
+          "at": [0, 0],
+          "mae": 0
+        },
+        {
+          "changed": 152,
+          "inBand": 152,
+          "over2": 0,
+          "peak": 1,
+          "at": [394, 10],
+          "mae": 0.00003518518518518518
+        }
+      ],
+      "diff": {
+        "changed": 414,
+        "inBand": 8,
+        "over2": 4,
+        "peak": 13,
+        "at": [699, 815],
+        "mae": 0.00011481481481481481
+      },
+      "band": {
+        "changed": 2238,
+        "inBand": 2238,
+        "over2": 1087,
+        "peak": 111,
+        "at": [63, 380],
+        "mae": 0.01082523148148148
+      },
+      "stable": {
+        "excluded": 152,
+        "changed": 414,
+        "over2": 4,
+        "inBand": 4,
+        "peak": 13,
+        "at": [699, 815],
+        "original": [0, 36, 32],
+        "coherent": [0, 49, 38],
+        "boundary": [0, 39, 33]
+      }
+    },
+    "bay": {
+      "width": 1600,
+      "height": 900,
+      "stats": [
+        {
+          "mode": "original",
+          "calls": {
+            "waves-original": 2
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 5904536,
+          "draws": 4378,
+          "eye": [9.999999999999996, -5.1, -42],
+          "depth": null,
+          "submerged": false
+        },
+        {
+          "mode": "original",
+          "calls": {
+            "waves-original": 2
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 5904536,
+          "draws": 4378,
+          "eye": [9.999999999999996, -5.1, -42],
+          "depth": null,
+          "submerged": false
+        },
+        {
+          "mode": "coherent",
+          "calls": {
+            "waves-coherent": 2
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 5904536,
+          "draws": 4378,
+          "eye": [9.999999999999996, -5.1, -42],
+          "depth": null,
+          "submerged": false
+        },
+        {
+          "mode": "coherent",
+          "calls": {
+            "waves-coherent": 2
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 5904536,
+          "draws": 4378,
+          "eye": [9.999999999999996, -5.1, -42],
+          "depth": null,
+          "submerged": false
+        },
+        {
+          "mode": "boundary",
+          "calls": {
+            "waves-boundary": 2
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 5904536,
+          "draws": 4378,
+          "eye": [9.999999999999996, -5.1, -42],
+          "depth": null,
+          "submerged": false
+        },
+        {
+          "mode": "original",
+          "calls": {
+            "waves-original": 2
+          },
+          "materials": 1,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 5904536,
+          "draws": 4378,
+          "eye": [9.999999999999996, -5.1, -42],
+          "depth": null,
+          "submerged": false
+        }
+      ],
+      "controls": [
+        {
+          "changed": 0,
+          "inBand": 0,
+          "over2": 0,
+          "peak": 0,
+          "at": [0, 0],
+          "mae": 0
+        },
+        {
+          "changed": 2,
+          "inBand": 1,
+          "over2": 0,
+          "peak": 1,
+          "at": [818, 246],
+          "mae": 4.6296296296296297e-7
+        },
+        {
+          "changed": 4,
+          "inBand": 1,
+          "over2": 0,
+          "peak": 1,
+          "at": [818, 246],
+          "mae": 9.259259259259259e-7
+        }
+      ],
+      "diff": {
+        "changed": 628,
+        "inBand": 8,
+        "over2": 5,
+        "peak": 25,
+        "at": [1587, 764],
+        "mae": 0.00016944444444444445
+      },
+      "band": {
+        "changed": 1553,
+        "inBand": 1553,
+        "over2": 785,
+        "peak": 119,
+        "at": [1367, 877],
+        "mae": 0.005538657407407407
+      },
+      "stable": {
+        "excluded": 5,
+        "changed": 628,
+        "over2": 5,
+        "inBand": 5,
+        "peak": 25,
+        "at": [1587, 764],
+        "original": [40, 63, 41],
+        "coherent": [30, 38, 22],
+        "boundary": [39, 61, 40]
+      }
+    },
+    "reef": {
+      "width": 1600,
+      "height": 900,
+      "stats": [
+        {
+          "mode": "original",
+          "calls": {
+            "reef-original": 5
+          },
+          "materials": 6,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 920412,
+          "draws": 122,
+          "eye": [-4, -8.94, -39],
+          "depth": 1.456972107302163,
+          "submerged": true
+        },
+        {
+          "mode": "original",
+          "calls": {
+            "reef-original": 5
+          },
+          "materials": 6,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 920412,
+          "draws": 122,
+          "eye": [-4, -8.94, -39],
+          "depth": 1.456972107302163,
+          "submerged": true
+        },
+        {
+          "mode": "coherent",
+          "calls": {
+            "reef-coherent": 5
+          },
+          "materials": 6,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 920412,
+          "draws": 122,
+          "eye": [-4, -8.94, -39],
+          "depth": 1.456972107302163,
+          "submerged": true
+        },
+        {
+          "mode": "coherent",
+          "calls": {
+            "reef-coherent": 5
+          },
+          "materials": 6,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 920412,
+          "draws": 122,
+          "eye": [-4, -8.94, -39],
+          "depth": 1.456972107302163,
+          "submerged": true
+        },
+        {
+          "mode": "boundary",
+          "calls": {
+            "reef-boundary": 5
+          },
+          "materials": 6,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 920412,
+          "draws": 122,
+          "eye": [-4, -8.94, -39],
+          "depth": 1.456972107302163,
+          "submerged": true
+        },
+        {
+          "mode": "original",
+          "calls": {
+            "reef-original": 5
+          },
+          "materials": 6,
+          "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "triangles": 920412,
+          "draws": 122,
+          "eye": [-4, -8.94, -39],
+          "depth": 1.456972107302163,
+          "submerged": true
+        }
+      ],
+      "controls": [
+        {
+          "changed": 0,
+          "inBand": 0,
+          "over2": 0,
+          "peak": 0,
+          "at": [0, 0],
+          "mae": 0
+        },
+        {
+          "changed": 0,
+          "inBand": 0,
+          "over2": 0,
+          "peak": 0,
+          "at": [0, 0],
+          "mae": 0
+        },
+        {
+          "changed": 0,
+          "inBand": 0,
+          "over2": 0,
+          "peak": 0,
+          "at": [0, 0],
+          "mae": 0
+        }
+      ],
+      "diff": {
+        "changed": 442,
+        "inBand": 8,
+        "over2": 4,
+        "peak": 21,
+        "at": [233, 375],
+        "mae": 0.00013726851851851853
+      },
+      "band": {
+        "changed": 7482,
+        "inBand": 7482,
+        "over2": 4730,
+        "peak": 44,
+        "at": [1478, 166],
+        "mae": 0.02507662037037037
+      },
+      "stable": {
+        "excluded": 0,
+        "changed": 442,
+        "over2": 4,
+        "inBand": 4,
+        "peak": 21,
+        "at": [233, 375],
+        "original": [50, 68, 42],
+        "coherent": [68, 89, 57],
+        "boundary": [78, 100, 66]
+      }
+    }
+  },
+  "compiled": [
+    {
+      "mode": "original",
+      "label": "waves",
+      "chars": 123736
+    },
+    {
+      "mode": "coherent",
+      "label": "waves",
+      "chars": 123757
+    },
+    {
+      "mode": "boundary",
+      "label": "waves",
+      "chars": 123828
+    },
+    {
+      "mode": "original",
+      "label": "reef",
+      "chars": 14458
+    },
+    {
+      "mode": "original",
+      "label": "reef",
+      "chars": 88179
+    },
+    {
+      "mode": "original",
+      "label": "reef",
+      "chars": 24372
+    },
+    {
+      "mode": "original",
+      "label": "reef",
+      "chars": 22399
+    },
+    {
+      "mode": "coherent",
+      "label": "reef",
+      "chars": 14479
+    },
+    {
+      "mode": "coherent",
+      "label": "reef",
+      "chars": 88200
+    },
+    {
+      "mode": "coherent",
+      "label": "reef",
+      "chars": 24393
+    },
+    {
+      "mode": "coherent",
+      "label": "reef",
+      "chars": 22420
+    },
+    {
+      "mode": "boundary",
+      "label": "reef",
+      "chars": 14550
+    },
+    {
+      "mode": "boundary",
+      "label": "reef",
+      "chars": 88271
+    },
+    {
+      "mode": "boundary",
+      "label": "reef",
+      "chars": 24464
+    },
+    {
+      "mode": "boundary",
+      "label": "reef",
+      "chars": 22491
+    }
+  ],
+  "errors": []
+}
