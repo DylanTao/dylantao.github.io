@@ -12,6 +12,8 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 
 EXPECTED_KEYS = [
+    "han2027proactive",
+    "li2027authorship",
     "tao2026whw",
     "wang2025hotspot",
     "tao2024designweaver",
@@ -20,6 +22,8 @@ EXPECTED_KEYS = [
 ]
 
 EXPECTED_AUTHOR_COUNTS = {
+    "proactive-design-feedback": 6,
+    "the-authorship-line": 5,
     "what-happened-and-why": 3,
     "hotspot": 6,
     "designweaver": 6,
@@ -436,7 +440,7 @@ def validate(site_dir: Path) -> None:
             raise AssertionError(f"{label} is missing the content-safety note")
 
     if set(ai_signals.publication_keys) != set(EXPECTED_KEYS):
-        raise AssertionError("AI profile must render all five publication keys")
+        raise AssertionError("AI profile must render all seven publication keys")
     if set(ai_signals.project_slugs) != EXPECTED_PROJECT_SLUGS:
         raise AssertionError("AI profile must render every project anchor")
     for anchor in ('id="projects"', 'id="project-website-revamp"', 'id="project-build-rhythm"', 'id="writing"', 'id="cv"'):
@@ -450,7 +454,7 @@ def validate(site_dir: Path) -> None:
     if 'href=""' in ai_html or "Public example:  —" in llms_full or "Public example: —" in llms_full:
         raise AssertionError("AI-readable profiles must not emit an empty research-mode link")
     if set(publication_signals.why_cite_keys) != set(EXPECTED_KEYS):
-        raise AssertionError("publications page must render five keyed why-cite disclosures")
+        raise AssertionError("publications page must render seven keyed why-cite disclosures")
     for label, signals in (("AI profile", ai_signals), ("publications page", publication_signals)):
         if signals.canonical_links != 1:
             raise AssertionError(f"{label} must render exactly one canonical link")
@@ -462,8 +466,8 @@ def validate(site_dir: Path) -> None:
     nodes = collection_graph["@graph"]
     articles = [node for node in nodes if node.get("@type") == "ScholarlyArticle"]
     item_lists = [node for node in nodes if node.get("@type") == "ItemList"]
-    if len(articles) != 5 or len(item_lists) != 1 or item_lists[0].get("numberOfItems") != 5:
-        raise AssertionError("publication JSON-LD must contain one five-item list and five ScholarlyArticle nodes")
+    if len(articles) != len(EXPECTED_KEYS) or len(item_lists) != 1 or item_lists[0].get("numberOfItems") != len(EXPECTED_KEYS):
+        raise AssertionError("publication JSON-LD must contain one seven-item list and seven ScholarlyArticle nodes")
 
     profile = publications_json["canonical_profile"]
     for paper in papers:
@@ -479,7 +483,17 @@ def validate(site_dir: Path) -> None:
             raise AssertionError(f"{slug} must render one canonical URL shared by its social card")
         if citation_page_signals.meta.get("citation_author") != [author["bibtex_name"] for author in paper["authors"]]:
             raise AssertionError(f"{slug} citation authors drifted from the catalog")
-        if citation_page_signals.meta.get("citation_title") != [paper["title"]] or citation_page_signals.meta.get("citation_pdf_url") != [paper["links"]["pdf"]]:
+        # The Authorship Line links to the author's case study. An HTML page must never be advertised as a PDF.
+        if slug == "the-authorship-line":
+            if paper["links"].get("pdf") or paper["links"].get("record") != "https://janelisite.github.io/case-authorship-line.html":
+                raise AssertionError("The Authorship Line must link to the case study without a PDF claim")
+            expected_pdf = []
+        else:
+            pdf = paper["links"]["pdf"]
+            if not pdf or (slug == "proactive-design-feedback" and pdf != "https://howardhan.com/papers/han-chi27-proactive-feedback.pdf"):
+                raise AssertionError(f"{slug} is missing its manuscript")
+            expected_pdf = [pdf]
+        if citation_page_signals.meta.get("citation_title") != [paper["title"]] or citation_page_signals.meta.get("citation_pdf_url", []) != expected_pdf:
             raise AssertionError(f"{slug} citation title or PDF URL drifted from the catalog")
         if slug in LOCAL_PAPERS:
             date_string, width, height = LOCAL_PAPERS[slug]

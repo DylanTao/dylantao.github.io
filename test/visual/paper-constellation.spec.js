@@ -85,14 +85,14 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
   const viewportWidth = page.viewportSize()?.width || 1440;
   const activeSurface = viewportWidth <= 820 ? page.locator("[data-constellation-mobile]") : page.locator("[data-constellation-desktop]");
 
-  await expect(page.locator("[data-constellation-desktop] [data-constellation-paper]")).toHaveCount(5);
-  await expect(page.locator("[data-constellation-mobile] [data-constellation-paper]")).toHaveCount(5);
+  await expect(page.locator("[data-constellation-desktop] [data-constellation-paper]")).toHaveCount(7);
+  await expect(page.locator("[data-constellation-mobile] [data-constellation-paper]")).toHaveCount(7);
   await expect(page.locator("[data-constellation-desktop] [data-constellation-future]")).toHaveCount(7);
   await expect(page.locator("[data-constellation-mobile] [data-constellation-future]")).toHaveCount(7);
-  await expect(page.locator("[data-constellation-desktop] [data-constellation-edge]")).toHaveCount(9);
-  await expect(page.locator("[data-constellation-mobile] [data-constellation-mobile-edge]")).toHaveCount(9);
+  await expect(page.locator("[data-constellation-desktop] [data-constellation-edge]")).toHaveCount(11);
+  await expect(page.locator("[data-constellation-mobile] [data-constellation-mobile-edge]")).toHaveCount(11);
   await expect(page.locator("[data-constellation-mobile-rail]")).toHaveCount(3);
-  await expect(page.locator("[data-constellation-mobile-membership]")).toHaveCount(5);
+  await expect(page.locator("[data-constellation-mobile-membership]")).toHaveCount(7);
   await expect(activeSurface).toBeVisible();
 
   if (viewportWidth <= 820) {
@@ -107,6 +107,8 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       }))
     );
     expect(mobilePaperOrder).toEqual([
+      { key: "han2027proactive", year: "2027" },
+      { key: "li2027authorship", year: "2027" },
       { key: "tao2026whw", year: "2026" },
       { key: "wang2025hotspot", year: "2025" },
       { key: "tao2024designweaver", year: "2025" },
@@ -125,7 +127,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       )
       .toEqual(
         expect.arrayContaining(
-          Array.from({ length: 9 }, () => expect.objectContaining({ d: expect.stringMatching(/^M /), length: expect.any(Number) }))
+          Array.from({ length: 11 }, () => expect.objectContaining({ d: expect.stringMatching(/^M /), length: expect.any(Number) }))
         )
       );
 
@@ -144,11 +146,11 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     }));
     expect(mobileGeometry.rails).toHaveLength(3);
     expect(mobileGeometry.rails.every((rail) => rail.length > 1 && rail.opacity > 0 && rail.stroke !== "none")).toBe(true);
-    expect(mobileGeometry.edges).toHaveLength(9);
+    expect(mobileGeometry.edges).toHaveLength(11);
     expect(mobileGeometry.edges.every((length) => length > 1)).toBe(true);
-    expect(mobileGeometry.memberships).toHaveLength(5);
+    expect(mobileGeometry.memberships).toHaveLength(7);
     expect(mobileGeometry.memberships.every((length) => length > 1)).toBe(true);
-    expect(mobileGeometry.papers).toHaveLength(5);
+    expect(mobileGeometry.papers).toHaveLength(7);
     expect(mobileGeometry.papers.every((paper) => paper.height >= 44 && paper.copyWidth >= 220)).toBe(true);
   }
 
@@ -157,7 +159,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
 
   await page.locator('input[name="publication-role-filter"][value="first-author"]').check();
   const filteredNodes = page.locator("[data-constellation-node-id].paper-constellation-node-filtered");
-  await expect(filteredNodes).toHaveCount(6);
+  await expect(filteredNodes).toHaveCount(10); // Five coauthored papers, each on both surfaces.
   await expect(filteredNodes.locator("[data-constellation-paper]:enabled")).toHaveCount(0);
   await expect(filteredNodes.locator('[data-constellation-paper]:not([tabindex="-1"])')).toHaveCount(0);
   expect(await filteredNodes.evaluateAll((nodes) => nodes.every((node) => node.getAttribute("aria-hidden") === "true"))).toBe(true);
@@ -409,8 +411,8 @@ test("mobile constellation information strokes clear 3:1 in every coastal mode",
     });
 
     expect(contrastEvidence.filter((item) => item.role === "rail")).toHaveLength(3);
-    expect(contrastEvidence.filter((item) => item.role === "edge")).toHaveLength(9);
-    expect(contrastEvidence.filter((item) => item.role === "membership")).toHaveLength(5);
+    expect(contrastEvidence.filter((item) => item.role === "edge")).toHaveLength(11);
+    expect(contrastEvidence.filter((item) => item.role === "membership")).toHaveLength(7);
     for (const evidence of contrastEvidence) {
       expect(evidence.opacity, `${mode} ${evidence.role} ${evidence.index} has no visible composited stroke`).toBeGreaterThan(0);
       expect(
@@ -468,8 +470,8 @@ test("mobile trail recomputes at DPR2 with 200% root text reflow", async ({ brow
   const pathsAreReady = (state) =>
     state.graphFitsTrail &&
     state.railPaths.length === 3 &&
-    state.edgePaths.length === 9 &&
-    state.membershipPaths.length === 5 &&
+    state.edgePaths.length === 11 &&
+    state.membershipPaths.length === 7 &&
     [...state.railPaths, ...state.edgePaths, ...state.membershipPaths].every((path) => path.d.startsWith("M ") && path.length > 1);
 
   try {
@@ -495,9 +497,9 @@ test("mobile trail recomputes at DPR2 with 200% root text reflow", async ({ brow
       .toBe(true);
 
     const zoomedGeometry = await readGeometry();
-    expect(zoomedGeometry.paperTargets).toHaveLength(5);
+    expect(zoomedGeometry.paperTargets).toHaveLength(7);
     expect(zoomedGeometry.paperTargets.every((target) => target.height >= 44)).toBe(true);
-    expect(zoomedGeometry.copyWidths).toHaveLength(5);
+    expect(zoomedGeometry.copyWidths).toHaveLength(7);
     expect(zoomedGeometry.copyWidths.every((width) => width >= 220)).toBe(true);
     expect(zoomedGeometry.futureCount).toBe(7);
     expect(zoomedGeometry.futureControlCount).toBe(0);
@@ -593,7 +595,7 @@ test("Paper List is the complete no-JavaScript publication view", async ({ brows
     await expect(page.locator("[data-publication-view-switcher]")).toBeHidden();
     await expect(page.locator('[data-publication-view-panel="list"]')).toBeVisible();
     await expect(page.locator('[data-publication-view-panel="constellation"]')).toBeHidden();
-    await expect(page.locator(".publications ol.bibliography > li")).toHaveCount(5);
+    await expect(page.locator(".publications ol.bibliography > li")).toHaveCount(7);
     await expect(page.locator(".publications")).toContainText("DesignWeaver");
     await expect(page.locator(".publications")).toContainText("Physion");
   } finally {

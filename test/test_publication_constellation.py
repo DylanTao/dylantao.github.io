@@ -153,8 +153,8 @@ class PublicationConstellationContractTest(unittest.TestCase):
 
     def test_edges_are_neutral_valid_and_cover_each_future_node_once(self) -> None:
         edges = self.constellation["edges"]
-        self.assertEqual(len(edges), 9)
-        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 10)})
+        self.assertEqual(len(edges), 11)
+        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 12)})
 
         future_targets: list[str] = []
         for edge in edges:

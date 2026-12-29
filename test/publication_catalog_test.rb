@@ -10,7 +10,7 @@ require_relative "../_plugins/project_catalog"
 class PublicationCatalogTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   LOCAL = %w[designweaver what-happened-and-why].freeze
-  EXTERNAL = %w[hotspot physion physion-plus-plus].freeze
+  EXTERNAL = %w[hotspot physion physion-plus-plus proactive-design-feedback the-authorship-line].freeze
 
   # Exercise Jekyll's real collection URLs, generated destinations and the site's
   # bibliography without needing a full build, external plugins or network access.
@@ -18,7 +18,7 @@ class PublicationCatalogTest < Minitest::Test
     Dir.mktmpdir do |source|
       %w[_bibliography _data _projects _includes/publications _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
       files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid llms.txt]
-      files += %w[_layouts/publication.liquid _includes/publications/concept.liquid]
+      files += %w[_layouts/publication.liquid _includes/publications/concept.liquid _includes/publications/workshop.liquid _includes/icon.liquid]
       files += (LOCAL + %w[hotspot physion]).map { |slug| "_projects/#{slug}.md" }
       files.each { |file| FileUtils.cp(File.join(ROOT, file), File.join(source, file)) }
       File.write(File.join(source, "_layouts/page.html"), "---\n---\n<head>{% include metadata.liquid %}</head>{{ content }}")
@@ -40,6 +40,32 @@ class PublicationCatalogTest < Minitest::Test
       site.render
       site.write
       yield site
+    end
+  end
+
+  def test_workshop_deadlines_are_independent_of_the_seven_papers
+    link = "https://chiaicreativity.github.io/workshop/"
+    %w[_includes/home/news_publications.liquid _pages/publications.md].each do |path|
+      assert_includes File.read(File.join(ROOT, path)), "include publications/workshop.liquid"
+    end
+    announcement = File.read(File.join(ROOT, "_news/announcement_7.md"))
+    assert_includes announcement, "](#{link})"
+    assert_includes announcement, "](#{link}#submission)"
+    with_catalog("") do |site|
+      template = Liquid::Template.parse(File.read(File.join(site.source, "_includes/publications/workshop.liquid")))
+      render = lambda do |day|
+        html = template.render!({ "site" => { "time" => Time.local(2027, *day, 12) } }, registers: { site: site, page: {} })
+        Nokogiri::HTML.fragment(html)
+      end
+      open = render.call([2, 5])
+      assert_equal [link, "#{link}#submission"], open.css("aside.publication-workshop a").map { |a| a["href"] }
+      assert_equal "2027-02-05", open.at_css("time")["datetime"]
+      assert_includes open.text, "W16"
+      assert_includes open.text, "Co-organizer"
+      [[2, 6], [5, 14]].each do |day|
+        assert_equal [link], render.call(day).css("aside.publication-workshop a").map { |a| a["href"] }
+      end
+      assert_empty render.call([5, 15]).css(".publication-workshop")
     end
   end
 
@@ -116,7 +142,7 @@ class PublicationCatalogTest < Minitest::Test
         catalog = site.data.fetch("publication_catalog")
         pages = site.pages.to_h { |page| [page.url, page] }
         assert_equal EXTERNAL.sort, pages.values.filter_map { |page| page.data.dig("publication", "slug") }.sort
-        assert_equal 5, JSON.parse(pages.fetch("/ai/publications.json").content).fetch("papers").size
+        assert_equal LOCAL.size + EXTERNAL.size, JSON.parse(pages.fetch("/ai/publications.json").content).fetch("papers").size
         catalog.fetch("papers").each do |paper|
           slug = paper.fetch("slug")
           local = LOCAL.include?(slug)
@@ -134,11 +160,24 @@ class PublicationCatalogTest < Minitest::Test
           article = local ? site.collections.fetch("projects").docs.find { |doc| doc.url == path } : note
           assert_equal paper, article.data["publication"]
           assert_equal paper.fetch("authors").map { |author| author.fetch("bibtex_name") }, article.data["citation_authors"]
-          assert_equal paper.dig("links", "pdf"), article.data["citation_pdf_url"]
+          if slug == "the-authorship-line"
+            assert_nil article.data["citation_pdf_url"]
+          else
+            assert_equal paper.fetch("links").fetch("pdf"), article.data["citation_pdf_url"]
+          end
           head = Nokogiri::HTML(File.read(article.destination(site.dest)))
           assert_equal [canonical], head.css("link[rel=canonical]").map { |element| element["href"] }
           assert_equal [canonical], head.css('meta[property="og:url"]').map { |element| element["content"] }
           assert_equal article.data["citation_authors"], head.css('meta[name="citation_author"]').map { |element| element["content"] }
+          assert_equal Array(paper.dig("links", "pdf")), head.css('meta[name="citation_pdf_url"]').map { |element| element["content"] }
+          actions = head.css(".publication-context-actions a").to_h { |link| [link.text.strip, link["href"]] }
+          case slug
+          when "the-authorship-line"
+            assert_equal "https://janelisite.github.io/case-authorship-line.html", actions["Paper site"]
+            refute actions.key?("Read PDF")
+          when "proactive-design-feedback"
+            assert_equal "https://howardhan.com/papers/han-chi27-proactive-feedback.pdf", actions["Read PDF"]
+          end
           schemas = head.css('script[type="application/ld+json"]').map { |element| JSON.parse(element.text) }
           records = schemas.flat_map { |schema| schema.fetch("@graph", [schema]) }
                            .select { |item| %w[ScholarlyArticle CreativeWork].include?(item["@type"]) }
