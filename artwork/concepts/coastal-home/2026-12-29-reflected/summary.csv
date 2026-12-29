@@ -1,0 +1,17 @@
+track,kind,first,api,firstDrawMs,perDraw8Ms,p95PerDraw8Ms,perDraw1Ms,overTwo,coverageMiss,maxError,mirrorBytes,geometryBytes
+approach,native,gl,gl,176.2,0.1125,0.1625,0.4,387,13,86,14155776,618252
+approach,native,gl,gpu,218.1,0.475,0.5625,3,387,13,86,14155776,618252
+approach,native,gpu,gpu,270.5,0.4875,0.625,3,387,13,86,14155776,618252
+approach,native,gpu,gl,117,0.125,0.175,0.4,387,13,86,14155776,618252
+approach,mm,gl,gl,175.7,0.125,0.175,0.4,342,0,26,14155776,618252
+approach,mm,gl,gpu,225.7,0.5,0.625,3.1,342,0,26,14155776,618252
+approach,mm,gpu,gpu,310.9,0.5,0.7,3,342,0,26,14155776,618252
+approach,mm,gpu,gl,119.5,0.1375,0.2,0.4,342,0,26,14155776,618252
+crossing,native,gl,gl,167,0.11875,0.2375,0.4,578,0,73,30081024,618252
+crossing,native,gl,gpu,252.6,0.475,0.625,3,578,0,73,30081024,618252
+crossing,native,gpu,gpu,254.4,0.45625,0.5125,3,578,0,73,30081024,618252
+crossing,native,gpu,gl,122.3,0.1125,0.175,0.3,578,0,73,30081024,618252
+crossing,mm,gl,gl,156.6,0.125,0.175,0.4,507,0,56,30081024,618252
+crossing,mm,gl,gpu,231.2,0.4875,0.6375,3,507,0,56,30081024,618252
+crossing,mm,gpu,gpu,229.7,0.45625,0.525,3,507,0,56,30081024,618252
+crossing,mm,gpu,gl,123.6,0.125,0.175,0.4,507,0,56,30081024,618252

@@ -93,6 +93,8 @@ Tried and set aside: a GPU-occlusion gate for three's transmission copy (correct
 
 ## WebGPU
 
+**December 29, PC.** [The light under the cliff](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md) replays 25 real mirror captures. At 720p with one readback per eight draws, the median time per draw ranged from 0.113 to 0.125 ms in WebGL2 and 0.456 to 0.488 ms in WebGPU. One frame missed the coverage check. Millimeter rounding changed the reflected image in both APIs. Keep full precision. The timings exclude scene capture.
+
 Rechecked against official documentation on October 26: [WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) supports WebGPU with a WebGL 2 fallback. Its existence is not a performance measurement for this scene. The earlier blanket recommendation against it, version/status claims and issue-based speed comparison are withdrawn; none was re-measured on this PC.
 
 This site still ships three r164, custom GLSL materials and EffectComposer passes. Three's [Material documentation](https://threejs.org/docs/pages/Material.html#onBeforeCompile) explicitly limits `onBeforeCompile` to WebGLRenderer and recommends NodeMaterial/TSL for WebGPURenderer. A useful trial therefore requires a real material and postprocessing port, including the source-bound light field, reflections and contact lighting. First port one representative outside view in isolation; compare matched 2K/4K stills, startup, frame costs and memory on both backends before replacing the visitor renderer. Batching the many static draws remains a separate, measurable hypothesis on either API.
