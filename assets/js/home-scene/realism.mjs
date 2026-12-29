@@ -459,12 +459,25 @@ ${COTTON_GLSL}
       // threshold clear of the shell growth on the adjacent natural rock.
       shader.uniforms.shellCover = { value: mesh.userData.embeddedLiftThreshold ? 0 : 1 };
     }
-    shader.vertexShader = "varying vec3 surfacePoint;\n" + shader.vertexShader;
+    const boardUniform = kind === 1 ? "uniform bool arrivalTread;\n" : "";
+    if (kind === 1) shader.uniforms.arrivalTread = { value: /^core_arrival_B_treads__pale[ _]oak$/.test(mesh.name) };
+    shader.vertexShader = boardUniform + "varying vec3 surfacePoint;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <project_vertex>",
-      "#include <project_vertex>\nsurfacePoint = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+      "#include <project_vertex>\nsurfacePoint = (modelMatrix * vec4(transformed, 1.0)).xyz;" +
+        (kind === 1
+          ? `
+      // The 48 oak caps in coastal_arrival_straight_b.py span the width of the stair.
+      // Measure from the downhill lip. Each landing shares the preceding step's height.
+      if (arrivalTread) {
+        float rise = floor(position.y * (48.0/8.3) + .5);
+        float lip = 14.422 + .28*(rise-1.0) + 1.4*(step(15.5,rise) + step(31.5,rise));
+        surfacePoint = vec3(position.z-lip, position.y, position.x);
+      }`
+          : "")
     );
     shader.fragmentShader =
+      boardUniform +
       `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -486,6 +499,12 @@ ${COTTON_GLSL}
         float grainFade = 1.-smoothstep(.003,.025,max(length(dFdx(p)),length(dFdy(p))));
         pigment = .86 + .025*growth*grainFade + .07*fibers*grainFade + .08*warp;
         diffuseColor.rgb *= pigment;
+        // Integrate the flush grip strip over the pixel footprint along the tread.
+        if (arrivalTread) {
+          float pixel = max(.0005, fwidth(p.x));
+          float width = max(0., min(.033,p.x+.5*pixel) - max(.017,p.x-.5*pixel));
+          diffuseColor.rgb *= 1. - .46 * (width/pixel) * (1. - smoothstep(.05,.13,pixel));
+        }
       `
           : kind === 2
             ? `
@@ -707,7 +726,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 13 : kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 13 : kind === 1 || kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 
