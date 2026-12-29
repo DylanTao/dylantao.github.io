@@ -79,6 +79,15 @@ test("the bluff and the garden share the sandstone program and keep different gr
     /float barnacles = 0\.;\s*if \(p\.y > -6\.95 && p\.y < -6\.15 && sandFoot < \.012\) \{\s*barnacles = shellCover \* step/
   );
   const stone = coast.shader.fragmentShader;
+  // The two faces of the gate rise at the same angle. Only the top can
+  // carry soil. Bedding on the exposed edge still uses unsigned steepness.
+  const gate = finish("La Jolla bluff sandstone");
+  assert.equal(gate.shader.uniforms.coastalSoil.value, 1);
+  assert.equal(gate.shader.fragmentShader, stone);
+  assert.match(stone, /float sandUp = abs\(sandFlat\.y\)/);
+  assert.match(stone, /float ground = smoothstep\(\.72, \.92, sandFlat\.y\) .*coastalSoil/);
+  assert.match(stone, /float soffit = smoothstep\(\.72,\.92,-sandFlat\.y\) \* coastalSoil/);
+  assert.match(stone, /ground\*\(\.006\*shoots .*rockGrain \+ \.00060\*soffit\*grit/);
   // A detail still contributes until the last of its colour and relief weights vanishes.
   assert.match(stone, /if \(sandUp < \.92\) bedShow = .*stoneNoise/);
   assert.match(stone, /if \(sandUp < \.92\) stain = stoneNoise/);
@@ -91,7 +100,7 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.match(landing.shader.fragmentShader, /float tidalFilm = sandWet/);
   assert.match(coast.shader.fragmentShader, /sandUp < \.72 \? mineralFrame .* : p\*95\./);
   assert.match(coast.shader.fragmentShader, /rockGrain = bluff \* coastalSoil \* grain .*smoothstep\(\.005,\.016,sandFoot\)/);
-  assert.match(coast.shader.fragmentShader, /float sandHeight = .*rockGrain/);
+  assert.match(coast.shader.fragmentShader, /float sandHeight = [^;]*rockGrain/);
   // For a spacing adjustment y + a sin(by+c) + d sin(ey), keeping
   // |ab| + |de| below one preserves the order of every layer.
   // Read both frequencies and amplitudes directly from the shader.

@@ -607,7 +607,8 @@ ${COTTON_GLSL}
       }
       // Wind-combed dry grass breaks up the clifftop. Broad patches survive at
       // distance, but small shoots and their relief fade to their local average.
-      float ground = smoothstep(.72, .92, sandUp) * smoothstep(4.5, 5.5, p.y) * coastalSoil;
+      // A cut through the bluff has two faces. Only the upper one grows grass.
+      float ground = smoothstep(.72, .92, sandFlat.y) * smoothstep(4.5, 5.5, p.y) * coastalSoil;
       float cover = grainNoise(vec3(p.x*.6, 7.7, p.z*.6));
       float shoots = 0.;
       if (ground > 0.) shoots = (grainNoise(vec3(p.x*13. + p.z*5., p.y*8., p.z*6.)) - .5)
@@ -618,15 +619,16 @@ ${COTTON_GLSL}
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(earth, straw, grass) * (1. + .31*shoots), ground*.80);
       // A centimetre of grit beside the flags. Keep it fixed to the soil
       // and let it disappear as a pixel starts covering a whole grain.
-      // Share one noise sample between the soil and the exposed beds.
-      // Both weights go to zero on the slope where the grain changes direction.
+      // The dressed underside of the gate keeps fine stone grain. All three
+      // weights reach zero where the grain changes direction on the slope.
+      float soffit = smoothstep(.72,.92,-sandFlat.y) * coastalSoil;
       float bluff = 1. - smoothstep(.60,.72,sandUp);
       vec3 grainPoint = sandUp < .72 ? mineralFrame * (p * vec3(51.,72.,51.)) : p*95.;
       float grain = 0.;
       if (sandFoot < .016) grain = grainNoise(grainPoint) - .5;
       float grit = .42 * grain * (1. - smoothstep(.004, .012, sandFoot));
       float rockGrain = bluff * coastalSoil * grain * (1. - smoothstep(.005,.016,sandFoot)) * (.56 + .55*bedShow + .38*tafoniZone);
-      diffuseColor.rgb *= 1. + ground * grit + .195*rockGrain;
+      diffuseColor.rgb *= 1. + ground * grit + .195*rockGrain + soffit*(.75*grit + .12*(layers-.5) + .08*(detail-.5));
         // The intertidal zone (mean sea level -7.35 m; La Jolla's tides range about 1.7 m): rock
         // the high tide reaches stays wet, darker and glossier; green-brown algae band the lower
         // rock and pale barnacles speckle the zone above it.
@@ -640,7 +642,8 @@ ${COTTON_GLSL}
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
-        float sandHeight = -.012*iron - .006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*(.006*shoots + .00085*grit) + .00087*rockGrain;
+        float sandHeight = -.012*iron - .006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles
+                         + ground*(.006*shoots + .00085*grit) + .00087*rockGrain + .00060*soffit*grit;
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
               : kind === 4

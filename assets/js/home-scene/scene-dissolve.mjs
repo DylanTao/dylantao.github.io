@@ -9,6 +9,9 @@
 
 // How far the picture may move, in pixels a frame, and still count as nearly still.
 const STILL_PIXELS = 0.75;
+// Check for sibling uploads while measuring stillness. A failed or slow
+// texture must never keep the other rooms waiting through an entire fade.
+const GROUP_WAIT_MS = 400;
 
 export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCount, isReduced }) {
   let overlay = null,
@@ -184,13 +187,13 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
 
   // Late detail: queued reveals run together, under one dissolve, once the view is nearly still.
   // A view that keeps moving past `patience` gets them without a dissolve.
-  function reveal(change, { milliseconds = 750, patience = 1500 } = {}) {
+  function reveal(change, { milliseconds = 750, patience = 1500, groupReady } = {}) {
     return new Promise((resolve) => {
       queue.push(() => {
         change();
         resolve();
       });
-      if (!flushing) flush(milliseconds, patience);
+      if (!flushing) flush(milliseconds, patience, groupReady);
     });
   }
   function runQueued() {
@@ -207,7 +210,7 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
     if (index !== -1) waiting.splice(index, 1)[0].resolve(false);
     runQueued();
   }
-  function flush(milliseconds, patience) {
+  function flush(milliseconds, patience, groupReady) {
     const generation = revealGeneration;
     flushing = true;
     if (isReduced()) {
@@ -229,7 +232,8 @@ export function createSceneDissolve({ canvas, getCamera, requestFrame, frameCoun
       lastAt = now;
       frames++;
       const busy = now < fadingUntil;
-      if (frames >= 2 && !busy && speed <= STILL_PIXELS) {
+      const gathering = groupReady && now - started < GROUP_WAIT_MS && !groupReady();
+      if (frames >= 2 && !busy && speed <= STILL_PIXELS && !gathering) {
         after(runQueued, { milliseconds }).then(() => {
           if (generation !== revealGeneration) return;
           flushing = false;

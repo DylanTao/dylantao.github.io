@@ -98,7 +98,7 @@ import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=compact-20261229";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=loss-20261228";
-import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227";
+import { createSceneDissolve } from "./scene-dissolve.mjs?v=arrival-20261229";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
@@ -1321,13 +1321,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // Late arrivals come in under one soft dissolve once the view is nearly still (scene-dissolve.mjs);
   // with reduced or paused motion they appear at once, as before.
   let sceneDissolve = null;
-  function revealSoftly(change) {
+  function revealSoftly(change, groupReady) {
     if (!sceneDissolve || holdingVisitFrame() || reduced || paused || window.siteMotion?.paused || document.hidden) {
       change();
       requestFrame();
       return Promise.resolve();
     }
-    return sceneDissolve.reveal(change);
+    return sceneDissolve.reveal(change, { groupReady });
   }
   const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
   // Details that arrive together compile together: the driver works on all of their programs at
@@ -1335,7 +1335,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   let arrivalBatch = null;
   function compileArrival(root) {
     if (!arrivalBatch) {
-      const batch = { roots: [] };
+      const batch = { roots: [], prepared: 0 };
       // A short gather: models requested together finish parsing within a few hundred ms.
       batch.promise = programQueue
         .then(() => new Promise((resolve) => setTimeout(resolve, 180)))
@@ -1346,7 +1346,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       arrivalBatch = batch;
     }
     arrivalBatch.roots.push(root);
-    return arrivalBatch.promise;
+    return arrivalBatch;
   }
 
   // The extra transparent programs used to link synchronously in the first
@@ -1510,7 +1510,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           if (timing) timing.queued = performance.now() - startupStart;
           // Prepare finishes while the new geometry joins its batch. No donor
           // is left on a visible mesh until its room is ready.
-          const arrival = compileArrival(root);
+          const batch = compileArrival(root);
+          const arrival = batch.promise;
           const finishing = restyled.size && canPreparePrograms(renderer) ? prepareFinishes(restyled) : null;
           const ready = finishing ? Promise.all([arrival, finishing]) : arrival;
           if (cutawayPlantSupports.length > supportsBefore) {
@@ -1528,10 +1529,16 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           if (disposed) return null;
           if (timing) timing.prepared = performance.now() - startupStart;
           detailReports.get(entry.file)?.forEach((hear) => hear("prepared"));
-          await revealSoftly(() => {
-            for (const [material, { donor }] of restyled) applyDonor(material, donor);
-            root.visible = true;
-          });
+          // A room with more textures can miss its siblings' fade by a frame.
+          // Only count models already in this compile, never later downloads.
+          batch.prepared++;
+          await revealSoftly(
+            () => {
+              for (const [material, { donor }] of restyled) applyDonor(material, donor);
+              root.visible = true;
+            },
+            () => batch.prepared === batch.roots.length
+          );
           if (disposed) return null;
           if (timing) timing.revealed = performance.now() - startupStart;
         }

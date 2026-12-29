@@ -174,6 +174,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
+**December 29, PC.** [One fade at the gate](../artwork/concepts/coastal-home/2026-12-29-one-fade/README.md). All four RTX trials brought the eleven models in together. Previously three of four visits waited for a second fade. Median full screen to standing fell from 7.00 to 6.30 s. One pair was slower. Keep the Intel failure and the separate shader cost open.
+
 **December 29, PC.** [Seven visits to the gate](../artwork/concepts/coastal-home/2026-12-29-intel-gate/README.md) opened the house on Intel UHD 770. WebGL stopped before I could walk. Reducing the shader queue and resting between draws both failed. Keep the current schedule. Trace the GPU process before entering full screen.
 
 **December 28, PC.** [Walk map construction](../artwork/concepts/coastal-home/2026-12-28-walk-edges/README.md) skips repeated length calculations. On 28 paired replays, the median for the complete map fell from 734 to 645 ms. Both maps were byte-identical. This measures worker preparation. Check the first step on slower devices separately.
@@ -651,6 +653,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 - **Where a better model should look.** Paper cockling; liquid creeping under a slip; the mug dragged through the pool; the stain staying on the flat page for the rest of a visit; a version of the liquid for each look.
 
 ### M3. The architecture and the gardens
+
+- **December 29, the entrance stair.** [Looking up](../artwork/concepts/coastal-home/2026-12-29-one-fade/README.md#looking-up), the stone under the garden path had the same grass as the top. The downward face now has a fine mineral grain. Three rays checked the stone and the slope. The planting above stays in place.
 
 - **December 29, under the terrace.** [From the two original positions](../artwork/concepts/coastal-home/2026-12-29-supper-stair/README.md#looking-back-from-the-water) the ceramic panels stand clear of the concrete. The bar has a walnut seat and the bedroom a chair. At the centre of the proposed study bay a ray reaches the back of the pivot door.
 

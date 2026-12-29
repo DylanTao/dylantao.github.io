@@ -5,8 +5,10 @@ import { createSceneDissolve } from "../assets/js/home-scene/scene-dissolve.mjs"
 
 // Hold the browser's animation clock independently of actual WebGL draws,
 // exactly as the first Film or Boat request holds the entrance frame.
-function rig(t) {
-  const saved = ["requestAnimationFrame", "document"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+function rig(t, reduced = false) {
+  const saved = ["requestAnimationFrame", "document", "performance"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  let now = 1000;
+  Object.defineProperty(globalThis, "performance", { configurable: true, value: { now: () => now } });
   const callbacks = [],
     changes = [];
   let overlays = 0,
@@ -21,7 +23,7 @@ function rig(t) {
   };
   const scene = createSceneDissolve({
     canvas: { clientHeight: 800, after() {} },
-    isReduced: () => false,
+    isReduced: () => reduced,
     frameCount: () => draws,
     getCamera: () => camera,
     requestFrame: () => {},
@@ -32,12 +34,11 @@ function rig(t) {
       if (descriptor) Object.defineProperty(globalThis, k, descriptor);
       else delete globalThis[k];
   });
-  let now = performance.now();
   return {
     scene,
     changes,
     overlays: () => overlays,
-    add: (name) => scene.reveal(() => changes.push(name)),
+    add: (name, groupReady) => scene.reveal(() => changes.push(name), { groupReady }),
     tick(n = 1) {
       while (n--) {
         now += 16.7;
@@ -99,3 +100,53 @@ test("normal room details still share one dissolve at the next drawn frame", asy
   assert.deepEqual(changes, ["shelf", "lamp"]);
   assert.equal(overlays(), 1);
 });
+
+test("a sibling finishing its uploads after the still frames joins the same dissolve", async (t) => {
+  const { changes, add, tick, draw, overlays } = rig(t);
+  let ready = false;
+  const first = add("stair", () => ready);
+  tick(15);
+  draw();
+  assert.deepEqual(changes, []);
+  assert.equal(overlays(), 0);
+  ready = true;
+  const last = add("bar", () => ready);
+  tick();
+  draw();
+  await Promise.all([first, last]);
+  assert.deepEqual(changes, ["stair", "bar"]);
+  assert.equal(overlays(), 1);
+});
+
+test("a failed sibling costs at most 400 ms before the next draw", async (t) => {
+  const { changes, add, tick, draw, overlays } = rig(t);
+  const first = add("stair", () => false);
+  tick(23);
+  draw();
+  assert.deepEqual(changes, []);
+  tick();
+  draw();
+  await first;
+  assert.deepEqual(changes, ["stair"]);
+  assert.equal(overlays(), 1);
+  const solo = add("lamp", () => true);
+  tick(2);
+  draw();
+  await solo;
+  assert.deepEqual(changes, ["stair", "lamp"]);
+});
+
+for (const reduced of [false, true])
+  test((reduced ? "reduced motion" : "a guided visit") + " bypasses unfinished uploads", async (t) => {
+    const { scene, changes, add, tick, draw, overlays } = rig(t, reduced);
+    const first = add("stair", () => false);
+    if (!reduced) {
+      tick(5);
+      scene.finishReveals();
+    }
+    await first;
+    tick(30);
+    draw();
+    assert.deepEqual(changes, ["stair"]);
+    assert.equal(overlays(), 0);
+  });
