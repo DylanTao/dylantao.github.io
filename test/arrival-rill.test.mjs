@@ -25,12 +25,15 @@ test("arrival water retains native geometry and the shared clock while chaining 
   };
   const positions = root.children.map((m) => [...m.geometry.attributes.position.array]);
   const water = createArrivalRill(root, descriptor(), time);
+  water.setPencil(true);
+  assert.equal(water.evidence().pencil, false, "the drawing only belongs to the garden");
   assert.equal(water.evidence().meshes.length, 2);
   for (const mesh of root.children) {
     const shader = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "#include <normal_fragment_maps>" };
     mesh.material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.rillTime, time);
     assert.equal(shader.uniforms.rillKind.value, 0);
+    assert.equal(shader.uniforms.rillPencil.value, false);
     assert.match(shader.fragmentShader, /rillPhase/);
     assert.match(shader.vertexShader, /vRillWorld/);
     assert.equal(mesh.userData.walk, "through");
@@ -102,6 +105,30 @@ test("terrace water distinguishes the catching basin from the falling sheet in o
     [1, 2]
   );
   assert.equal(shaders[0].fragmentShader, shaders[1].fragmentShader);
+  const encoder = shaders[1].fragmentShader.match(/gl_FragColor.a = -([\d.]+)\*min\(1\.,rillPressure\)/);
+  const pencil = readFileSync(new URL("../assets/js/home-scene/pencil-world.mjs", import.meta.url), "utf8");
+  const decoder = pencil.match(/cascade = clamp\(-colour.a\/([\d.]+),0\.,1\.\)/);
+  assert.ok(encoder && decoder, "the drawing reads the signed pressure of the visible water");
+  assert.ok(Number(encoder[1]) >= 64, "one unit of additive bloom alpha shifts pressure by at most 1/64");
+  assert.equal(Number(encoder[1]), Number(decoder[1]));
+  assert.equal(shaders[0].uniforms.rillPencil, shaders[1].uniforms.rillPencil);
+  const versions = root.children.map(({ material }) => material.version);
+  assert.equal(shaders[1].uniforms.rillPencil.value, false);
+  rill.setPencil(true);
+  assert.equal(shaders[1].uniforms.rillPencil.value, true);
+  assert.equal(rill.evidence().pencil, true);
+  rill.setPencil(false);
+  assert.equal(shaders[0].uniforms.rillPencil.value, false);
+  assert.equal(rill.evidence().pencil, false);
+  assert.deepEqual(
+    root.children.map(({ material }) => material.version),
+    versions,
+    "switching looks leaves the programs intact"
+  );
+  assert.deepEqual(
+    root.children.map(({ material }) => material.transmission),
+    [0.91, 0.96]
+  );
   assert.equal(shaders[0].vertexShader, shaders[1].vertexShader);
   assert.equal(root.children[0].material.customProgramCacheKey(), root.children[1].material.customProgramCacheKey());
   assert.equal(rill.evidence().sourceWaterlineUnchanged, true);

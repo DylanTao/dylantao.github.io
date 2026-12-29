@@ -419,7 +419,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     portraitMaterial;
   let poolOccupied = false,
     infinityPool = null,
-    arrivalRill = null;
+    arrivalRill = null,
+    gardenRill = null;
   let steamReady = false,
     steamSetupMilliseconds = 0;
   const touches = new Map();
@@ -5760,6 +5761,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       });
       renderer.toneMappingExposure = (style === "realistic" ? 1.05 * exposureGain : 1.18) * TONE_EXPOSURE[look.tone];
       // The drawn looks cut their cast shadows from the key light's own shadow map.
+      gardenRill?.setPencil(printLook.look === "pencil");
       printLook.prepare(camera, {
         scene,
         minute: routine?.minute,
@@ -6230,10 +6232,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       infinityPool = createInfinityPool(shellRoot, { waterSky: () => pacific?.waterSky(), requestFrame });
       cleanup.push(() => infinityPool?.dispose());
       arrivalRill = createArrivalRill(shellRoot, config.entrance?.rill, physicalTime);
-      const gardenRill = createArrivalRill(shellRoot, config.estateOutdoors?.gardenRill, physicalTime, [
-        "garden collecting water",
-        "garden falling water",
-      ]);
+      gardenRill = createArrivalRill(shellRoot, config.estateOutdoors?.gardenRill, physicalTime, ["garden collecting water", "garden falling water"]);
       cleanup.push(() => {
         arrivalRill?.dispose();
         gardenRill?.dispose();
@@ -7142,6 +7141,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     roofLift: roofLift.evidence(),
     simulation: {
       arrivalRill: arrivalRill?.evidence(),
+      gardenRill: gardenRill?.evidence(),
       rain: { ...coastalRain?.evidence(), ocean: pacific?.rainEvidence() },
       infinityPool: infinityPool
         ? {

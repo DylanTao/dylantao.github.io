@@ -239,12 +239,18 @@ const fragmentShader = /* glsl */ `
   }
   void main(){
     vec2 stepPx = 1./printResolution;
-    vec3 hdr = max(texture2D(tDiffuse,sheet).rgb,vec3(0));
+    vec4 colour = texture2D(tDiffuse,sheet);
+    vec3 hdr = max(colour.rgb,vec3(0));
     float grain = tooth(floor(gl_FragCoord.xy));
     vec2 marks = vec2(0.);
     if (printWave < 1.) marks = aboveWater(stepPx,hdr,grain);
     if (printWave > 0.) marks = mix(marks,reef(stepPx,hdr,grain),printWave);
     float deposit = marks.x, dust = marks.y;
+    // The garden cascade writes a negative pressure in the HDR target.
+    // Keep the stone's lines underneath and the paper's tooth on top.
+    float cascade = clamp(-colour.a/128.,0.,1.)*(.78+.22*grain);
+    deposit += (1.-deposit)*cascade;
+    dust += (1.-dust)*cascade;
     // The edge of the sheet (Graphite noir's picture edge, docs/look-worlds.md section 4): toward the
     // border the drawing gives out, its lines lighter and then broken into the paper's tooth, and the
     // last band is bare paper. Off in full screen, where the screen's edge is the sheet's edge.

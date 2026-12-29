@@ -38,6 +38,7 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
     throw new TypeError("Arrival flow requires its surveyed basis and positive speed");
   const uniforms = {
       rillTime: time,
+      rillPencil: { value: false },
       rillOrigin: { value: new THREE.Vector2(...origin) },
       rillAxis: { value: new THREE.Vector2(...direction) },
       rillSpeed: { value: speed },
@@ -96,7 +97,8 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
           }
           vRillWorld = (modelMatrix * vec4(transformed, 1.)).xyz;`
         );
-        shader.fragmentShader = terraceFlow + "varying vec3 vRillWorld;\nuniform float rillSpeed;\n" + shader.fragmentShader;
+        shader.fragmentShader =
+          terraceFlow + "varying vec3 vRillWorld;\nuniform float rillSpeed;\nuniform bool rillPencil;\n" + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
@@ -107,6 +109,7 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
           vec3 rillAlongView = normalize(mat3(viewMatrix)*vec3(rillAxis.x,0.,rillAxis.y));
           float rillFall = 1.-smoothstep(.42,.78,abs(dot(normal,rillUpView)));
           float rillAir = 0.;
+          float rillPressure = 0.;
           float rillSlope, rillCrossSlope;
           if (rillKind > 1.5) {
             // Travel time measured from the spout, in seconds. Stretch the
@@ -131,6 +134,17 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
             float streak = max(0.,.67*rib+.33*fine);
             rillAir = .012 + (.18+.16*bend)*streak*streak*taper
                       + .16*edge + landing*(.42+.078*fine*taper);
+            if (rillPencil) {
+              // A broken nib follows the accelerating flutes. The side edge
+              // survives a longer view after the fine marks have faded.
+              float nib = clamp(fwidth(t),.001,.014);
+              float rim = smoothstep(.323-2.*nib,.323,abs(t));
+              float line = 1.-smoothstep(.08,.12+fwidth(rib),abs(rib));
+              float weight = smoothstep(-.54,.46,bend)*taper;
+              float salt = .5+.5*fine*taper;
+              rillPressure = .043 + .54*rim + .40*line*weight
+                           + .09*streak*taper + .27*landing*salt;
+            }
           } else if (rillKind > .5) {
             // Signed offset from the finite contact line. Wave fronts wrap
             // around both ends of the sheet and attenuate into the trough.
@@ -177,6 +191,10 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
             float foam = mix(1.-smoothstep(-size*.5,size*.5,bubble),.068,smoothstep(.32,.74,size));
             rillAir = (1.-smoothstep(.005,.044+.018*chop,d))*(.45+.18*chop)
                     + (1.-smoothstep(.025,.097+.03*chop,d))*foam*.38;
+            if (rillPencil) {
+              float arc = smoothstep(.74,1.,cos(phase))*exp(-10.*d);
+              rillPressure = .35*rillAir+.18*arc*(1.-smoothstep(.01,.04,fwidth(d)));
+            }
           } else {
             float rillAlong = mix(rillS, vRillWorld.y, rillFall);
             float rillPhase = rillAlong+rillTime*rillSpeed;
@@ -198,15 +216,28 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
             totalDiffuse = mix(totalDiffuse, aerated, rillAir);
           }`
         );
+        // Transmissive water leaves the structure pass clear for the stone
+        // behind it. Use signed alpha in the half-float beauty target to
+        // carry the visible sheet's pencil pressure to pencil-world.mjs.
+        // Scale it above the additive bloom pass's ~1 alpha offset.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <dithering_fragment>",
+          `#include <dithering_fragment>
+          if (rillPencil && rillKind > .5) gl_FragColor.a = -128.*min(1.,rillPressure);`
+        );
       };
-      material.customProgramCacheKey = () => key + "/arrival-rill-v4";
+      material.customProgramCacheKey = () => key + "/arrival-rill-v5";
       material.needsUpdate = true;
       bound.push({ mesh: mesh.name, material: material.name, falling });
     }
   });
   if (bound.length !== 2) throw new Error("Arrival channel and spill surfaces must both be delivered");
   return {
+    setPencil(enabled) {
+      uniforms.rillPencil.value = finishes[0] === "garden collecting water" && enabled;
+    },
     evidence: () => ({
+      pencil: uniforms.rillPencil.value,
       meshes: bound.map((row) => ({ ...row })),
       origin: [...origin],
       direction: [...direction],
