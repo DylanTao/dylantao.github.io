@@ -1,0 +1,564 @@
+[
+  {
+    "key": "1280-gl",
+    "coherent": true,
+    "browser": "145.0.7632.6",
+    "errors": [],
+    "w": 1280,
+    "h": 720,
+    "inputs": {
+      "positions": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "states": "6012485f31f9eaf6c2b8bc684d6d5e04b784ec89c181c84c08735e291bd8ec6c",
+      "vs": "25bb18f3ff355dc882c9057a6cb5bb554c40e5a29a2c323a6d42480f1140ba30",
+      "fs": "4fef4448dd310e09049250f53bccf98597a7759ba0d7e18567abcefc83cc83d6",
+      "wgsl": "60ec8d181644072511bd2a093a49f1f94f1020702ca82edb24a899ff652622dd"
+    },
+    "vertices": 25921,
+    "triangles": 51200,
+    "buffers": {
+      "positions": 311052,
+      "indices": 307200,
+      "state": 864,
+      "color": 3686400
+    },
+    "timings": [
+      {
+        "api": "gl",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "depth": 24,
+        "first": 202.7,
+        "warm": {
+          "median": 0.14375,
+          "p95": 0.1875,
+          "samples": [
+            0.1375, 0.1375, 0.125, 0.125, 0.1875, 0.15, 0.15, 0.1375, 0.1375, 0.15, 0.15, 0.1625, 0.125, 0.1625, 0.175, 0.1375, 0.1375, 0.1375,
+            0.1875, 0.1375, 0.15, 0.175, 0.175, 0.1375
+          ]
+        },
+        "serial": {
+          "median": 0.4,
+          "p95": 0.6,
+          "samples": [0.4, 0.3, 0.3, 0.3, 0.4, 0.5, 0.6, 0.3, 0.4, 0.4, 0.3, 0.3, 0.4, 0.3, 0.6, 0.4, 0.4, 0.3, 0.4, 0.4, 0.6, 0.6, 0.6, 0.4]
+        }
+      },
+      {
+        "api": "gpu",
+        "device": "nvidia ampere",
+        "depth": "depth24plus",
+        "first": 210.9,
+        "warm": {
+          "median": 0.5,
+          "p95": 0.65,
+          "samples": [
+            0.4625, 0.2125, 0.65, 0.6875, 0.4875, 0.3625, 0.5, 0.3875, 0.425, 0.4875, 0.5125, 0.6125, 0.5, 0.5, 0.5, 0.5125, 0.5, 0.5, 0.5, 0.625,
+            0.2125, 0.5, 0.4875, 0.4875
+          ]
+        },
+        "serial": {
+          "median": 3.1,
+          "p95": 4.1,
+          "samples": [3, 3, 3, 3, 3.1, 3.9, 2.8, 2.9, 3.8, 3.9, 3.1, 3.1, 2.9, 3, 3, 3.9, 3.1, 3.4, 4.1, 3.4, 4.3, 2.8, 3, 3.2]
+        }
+      }
+    ],
+    "summary": {
+      "worst": {
+        "id": 32,
+        "covered": 921600,
+        "miss": 0,
+        "at": [329, 33],
+        "gl": [155, 145, 135],
+        "gpu": [170, 156, 142],
+        "mae": 0.002953,
+        "peak": 15,
+        "over": 2,
+        "motion": 18.169398,
+        "deltaMae": 0.005759,
+        "deltaPeak": 15,
+        "deltaOver": 2
+      },
+      "pairs": 52,
+      "minCoverage": 1,
+      "maxMiss": 0,
+      "maxMae": 0.003404,
+      "peak": 15,
+      "maxOver": 4,
+      "fractionOver": 0.000004,
+      "minMotion": 17.362599,
+      "maxDeltaMae": 0.006719,
+      "deltaPeak": 15,
+      "maxDeltaOver": 3,
+      "timeOnly": 29.926647,
+      "windOnly": 28.943273,
+      "pass": true
+    }
+  },
+  {
+    "key": "1280-gpu",
+    "coherent": true,
+    "browser": "145.0.7632.6",
+    "errors": [],
+    "w": 1280,
+    "h": 720,
+    "inputs": {
+      "positions": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "states": "6012485f31f9eaf6c2b8bc684d6d5e04b784ec89c181c84c08735e291bd8ec6c",
+      "vs": "25bb18f3ff355dc882c9057a6cb5bb554c40e5a29a2c323a6d42480f1140ba30",
+      "fs": "4fef4448dd310e09049250f53bccf98597a7759ba0d7e18567abcefc83cc83d6",
+      "wgsl": "60ec8d181644072511bd2a093a49f1f94f1020702ca82edb24a899ff652622dd"
+    },
+    "vertices": 25921,
+    "triangles": 51200,
+    "buffers": {
+      "positions": 311052,
+      "indices": 307200,
+      "state": 864,
+      "color": 3686400
+    },
+    "timings": [
+      {
+        "api": "gpu",
+        "device": "nvidia ampere",
+        "depth": "depth24plus",
+        "first": 389.3,
+        "warm": {
+          "median": 0.55,
+          "p95": 0.675,
+          "samples": [
+            0.6125, 0.75, 0.5, 0.2625, 0.2875, 0.5875, 0.5625, 0.5125, 0.675, 0.425, 0.525, 0.55, 0.5625, 0.6375, 0.65, 0.4875, 0.575, 0.45, 0.525,
+            0.6375, 0.4875, 0.55, 0.625, 0.5125
+          ]
+        },
+        "serial": {
+          "median": 3.2,
+          "p95": 4.5,
+          "samples": [3.6, 4.9, 3.2, 1.1, 2.9, 3.9, 4.2, 3.7, 4, 2.9, 2.9, 3.7, 3.5, 3.2, 4.5, 3, 2.6, 2.8, 3, 2.8, 4.1, 2.8, 2.7, 4.1]
+        }
+      },
+      {
+        "api": "gl",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "depth": 24,
+        "first": 67.3,
+        "warm": {
+          "median": 0.15,
+          "p95": 0.2,
+          "samples": [
+            0.175, 0.15, 0.15, 0.2, 0.2125, 0.15, 0.175, 0.1375, 0.125, 0.125, 0.1375, 0.1625, 0.1625, 0.125, 0.15, 0.125, 0.15, 0.125, 0.15, 0.1375,
+            0.1875, 0.125, 0.1625, 0.125
+          ]
+        },
+        "serial": {
+          "median": 0.4,
+          "p95": 0.6,
+          "samples": [0.5, 0.4, 0.4, 0.4, 0.5, 0.4, 0.5, 0.4, 0.4, 0.4, 0.4, 0.3, 0.6, 0.3, 0.5, 0.3, 0.4, 0.4, 0.4, 0.6, 0.5, 0.4, 0.3, 0.3]
+        }
+      }
+    ],
+    "summary": {
+      "worst": {
+        "id": 32,
+        "covered": 921600,
+        "miss": 0,
+        "at": [329, 33],
+        "gl": [155, 145, 135],
+        "gpu": [170, 156, 142],
+        "mae": 0.002953,
+        "peak": 15,
+        "over": 2,
+        "motion": 18.169398,
+        "deltaMae": 0.005759,
+        "deltaPeak": 15,
+        "deltaOver": 2
+      },
+      "pairs": 52,
+      "minCoverage": 1,
+      "maxMiss": 0,
+      "maxMae": 0.003404,
+      "peak": 15,
+      "maxOver": 4,
+      "fractionOver": 0.000004,
+      "minMotion": 17.362599,
+      "maxDeltaMae": 0.006719,
+      "deltaPeak": 15,
+      "maxDeltaOver": 3,
+      "timeOnly": 29.926647,
+      "windOnly": 28.943273,
+      "pass": true
+    }
+  },
+  {
+    "key": "2560-gl",
+    "coherent": true,
+    "browser": "145.0.7632.6",
+    "errors": [],
+    "w": 2560,
+    "h": 1440,
+    "inputs": {
+      "positions": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "states": "6012485f31f9eaf6c2b8bc684d6d5e04b784ec89c181c84c08735e291bd8ec6c",
+      "vs": "25bb18f3ff355dc882c9057a6cb5bb554c40e5a29a2c323a6d42480f1140ba30",
+      "fs": "4fef4448dd310e09049250f53bccf98597a7759ba0d7e18567abcefc83cc83d6",
+      "wgsl": "60ec8d181644072511bd2a093a49f1f94f1020702ca82edb24a899ff652622dd"
+    },
+    "vertices": 25921,
+    "triangles": 51200,
+    "buffers": {
+      "positions": 311052,
+      "indices": 307200,
+      "state": 864,
+      "color": 14745600
+    },
+    "timings": [
+      {
+        "api": "gl",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "depth": 24,
+        "first": 143.4,
+        "warm": {
+          "median": 0.575,
+          "p95": 1.425,
+          "samples": [
+            0.5375, 0.5875, 0.775, 0.575, 0.5875, 0.5, 0.575, 0.5375, 0.525, 0.5875, 0.5375, 0.625, 1.65, 0.55, 0.7, 0.525, 0.8625, 0.525, 0.55,
+            0.575, 0.55, 1.0125, 0.7125, 1.425
+          ]
+        },
+        "serial": {
+          "median": 1.6,
+          "p95": 3.7,
+          "samples": [1.4, 1.5, 1.7, 1.4, 1.5, 1.6, 1.4, 1.1, 1.5, 1.1, 2, 2, 2.2, 4.5, 2.1, 3.7, 1.6, 1.4, 1.6, 2.9, 1.9, 1.2, 1.9, 1.3]
+        }
+      },
+      {
+        "api": "gpu",
+        "device": "nvidia ampere",
+        "depth": "depth24plus",
+        "first": 374.8,
+        "warm": {
+          "median": 0.7625,
+          "p95": 0.9375,
+          "samples": [
+            0.95, 0.9375, 0.7625, 0.55, 0.7625, 0.875, 0.825, 0.6625, 0.8125, 0.7, 0.6375, 0.8, 0.775, 0.8, 0.825, 0.7625, 0.675, 0.6875, 0.6875,
+            0.6875, 0.6125, 0.6625, 0.7375, 0.825
+          ]
+        },
+        "serial": {
+          "median": 4.35,
+          "p95": 5.4,
+          "samples": [4, 4.9, 3.9, 4.8, 3.9, 4.5, 4.5, 5.1, 4.4, 3.9, 4.3, 4.7, 5.4, 4.1, 3.9, 5.5, 4, 4.4, 3.9, 5, 5, 4.1, 3.6, 2]
+        }
+      }
+    ],
+    "summary": {
+      "worst": {
+        "id": 0,
+        "covered": 3686400,
+        "miss": 0,
+        "at": [1837, 51],
+        "gl": [169, 155, 141],
+        "gpu": [165, 152, 139],
+        "mae": 0.003573,
+        "peak": 4,
+        "over": 1
+      },
+      "pairs": 6,
+      "minCoverage": 1,
+      "maxMiss": 0,
+      "maxMae": 0.005232,
+      "peak": 4,
+      "maxOver": 1,
+      "fractionOver": 0,
+      "minMotion": 31.579969,
+      "maxDeltaMae": 0.00973,
+      "deltaPeak": 4,
+      "maxDeltaOver": 0,
+      "timeOnly": 33.07052,
+      "windOnly": 31.579969,
+      "pass": true
+    }
+  },
+  {
+    "key": "2560-gpu",
+    "coherent": true,
+    "browser": "145.0.7632.6",
+    "errors": [],
+    "w": 2560,
+    "h": 1440,
+    "inputs": {
+      "positions": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "states": "6012485f31f9eaf6c2b8bc684d6d5e04b784ec89c181c84c08735e291bd8ec6c",
+      "vs": "25bb18f3ff355dc882c9057a6cb5bb554c40e5a29a2c323a6d42480f1140ba30",
+      "fs": "4fef4448dd310e09049250f53bccf98597a7759ba0d7e18567abcefc83cc83d6",
+      "wgsl": "60ec8d181644072511bd2a093a49f1f94f1020702ca82edb24a899ff652622dd"
+    },
+    "vertices": 25921,
+    "triangles": 51200,
+    "buffers": {
+      "positions": 311052,
+      "indices": 307200,
+      "state": 864,
+      "color": 14745600
+    },
+    "timings": [
+      {
+        "api": "gpu",
+        "device": "nvidia ampere",
+        "depth": "depth24plus",
+        "first": 539.4,
+        "warm": {
+          "median": 0.78125,
+          "p95": 0.9375,
+          "samples": [
+            0.925, 0.875, 1, 0.875, 0.85, 0.6625, 0.75, 0.9375, 0.6125, 0.7625, 0.75, 0.775, 0.8, 0.625, 0.8625, 0.8125, 0.6375, 0.7, 0.8375, 0.6875,
+            0.6375, 0.675, 0.925, 0.7875
+          ]
+        },
+        "serial": {
+          "median": 4,
+          "p95": 5,
+          "samples": [4, 4.3, 4, 4.2, 3.6, 3.9, 3.9, 4.6, 4.1, 3.8, 3.5, 3.9, 3.5, 5.1, 3.5, 4.1, 3.4, 5, 3.6, 5, 4.4, 4, 4.6, 3.9]
+        }
+      },
+      {
+        "api": "gl",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "depth": 24,
+        "first": 91.7,
+        "warm": {
+          "median": 0.5,
+          "p95": 0.625,
+          "samples": [
+            0.65, 0.475, 0.5625, 0.475, 0.4875, 0.575, 0.5875, 0.575, 0.5125, 0.5375, 0.4875, 0.5, 0.5625, 0.4625, 0.5, 0.4375, 0.475, 0.525, 0.5,
+            0.4875, 0.6, 0.45, 0.625, 0.475
+          ]
+        },
+        "serial": {
+          "median": 1.2,
+          "p95": 1.4,
+          "samples": [1, 1, 1.2, 1.2, 1.1, 1.2, 1.4, 1.1, 1.3, 1.1, 1.2, 1.2, 1.4, 1, 1.6, 1.2, 1.2, 1.1, 1.2, 1.1, 1.2, 1.2, 1.3, 1.2]
+        }
+      }
+    ],
+    "summary": {
+      "worst": {
+        "id": 0,
+        "covered": 3686400,
+        "miss": 0,
+        "at": [1837, 51],
+        "gl": [169, 155, 141],
+        "gpu": [165, 152, 139],
+        "mae": 0.003573,
+        "peak": 4,
+        "over": 1
+      },
+      "pairs": 6,
+      "minCoverage": 1,
+      "maxMiss": 0,
+      "maxMae": 0.005232,
+      "peak": 4,
+      "maxOver": 1,
+      "fractionOver": 0,
+      "minMotion": 31.579969,
+      "maxDeltaMae": 0.00973,
+      "deltaPeak": 4,
+      "maxDeltaOver": 0,
+      "timeOnly": 33.07052,
+      "windOnly": 31.579969,
+      "pass": true
+    }
+  },
+  {
+    "key": "3840-gl",
+    "coherent": true,
+    "browser": "145.0.7632.6",
+    "errors": [],
+    "w": 3840,
+    "h": 2160,
+    "inputs": {
+      "positions": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "states": "6012485f31f9eaf6c2b8bc684d6d5e04b784ec89c181c84c08735e291bd8ec6c",
+      "vs": "25bb18f3ff355dc882c9057a6cb5bb554c40e5a29a2c323a6d42480f1140ba30",
+      "fs": "4fef4448dd310e09049250f53bccf98597a7759ba0d7e18567abcefc83cc83d6",
+      "wgsl": "60ec8d181644072511bd2a093a49f1f94f1020702ca82edb24a899ff652622dd"
+    },
+    "vertices": 25921,
+    "triangles": 51200,
+    "buffers": {
+      "positions": 311052,
+      "indices": 307200,
+      "state": 864,
+      "color": 33177600
+    },
+    "timings": [
+      {
+        "api": "gl",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "depth": 24,
+        "first": 220.5,
+        "warm": {
+          "median": 0.8875,
+          "p95": 1,
+          "samples": [
+            0.925, 0.85, 0.8875, 0.9, 0.95, 0.8875, 1, 0.8875, 0.925, 0.9, 0.8625, 0.9125, 0.925, 0.825, 0.925, 0.7875, 0.875, 0.8625, 0.875, 0.8625,
+            0.8625, 0.8125, 1, 0.8
+          ]
+        },
+        "serial": {
+          "median": 1.2,
+          "p95": 1.5,
+          "samples": [1.4, 1.1, 1.2, 1, 1.1, 1.2, 1.4, 1.1, 1.4, 1.3, 1.2, 1.1, 3.4, 1.2, 1.5, 1.1, 1.2, 0.9, 1, 0.9, 1, 1.3, 1.3, 1.1]
+        }
+      },
+      {
+        "api": "gpu",
+        "device": "nvidia ampere",
+        "depth": "depth24plus",
+        "first": 274.3,
+        "warm": {
+          "median": 1.2,
+          "p95": 1.3,
+          "samples": [
+            1.275, 1.275, 1.2625, 1.15, 1.1875, 1.3, 1.2875, 1.2375, 1.125, 1.025, 1.2, 1.0875, 1.25, 1.0625, 1.2625, 1.2, 1.5, 1.3, 1.15, 1.2,
+            1.0625, 1, 1.05, 1.2625
+          ]
+        },
+        "serial": {
+          "median": 4,
+          "p95": 5,
+          "samples": [3.5, 4, 3.3, 3.9, 4, 3.6, 4, 4, 5.2, 3.4, 4.6, 3.7, 4.2, 3.9, 4.4, 4, 4, 3.9, 3.5, 3.9, 4, 3.4, 4.1, 5]
+        }
+      }
+    ],
+    "summary": {
+      "worst": {
+        "id": 48,
+        "covered": 8294400,
+        "miss": 0,
+        "at": [1896, 7],
+        "gl": [167, 155, 144],
+        "gpu": [172, 159, 146],
+        "mae": 0.004894,
+        "peak": 5,
+        "over": 2,
+        "motion": 37.071784,
+        "deltaMae": 0.010365,
+        "deltaPeak": 5,
+        "deltaOver": 1
+      },
+      "pairs": 6,
+      "minCoverage": 1,
+      "maxMiss": 0,
+      "maxMae": 0.006542,
+      "peak": 5,
+      "maxOver": 2,
+      "fractionOver": 0,
+      "minMotion": 32.423167,
+      "maxDeltaMae": 0.012751,
+      "deltaPeak": 5,
+      "maxDeltaOver": 1,
+      "timeOnly": 34.264866,
+      "windOnly": 32.423167,
+      "pass": true
+    }
+  },
+  {
+    "key": "3840-gpu",
+    "coherent": true,
+    "browser": "145.0.7632.6",
+    "errors": [],
+    "w": 3840,
+    "h": 2160,
+    "inputs": {
+      "positions": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "states": "6012485f31f9eaf6c2b8bc684d6d5e04b784ec89c181c84c08735e291bd8ec6c",
+      "vs": "25bb18f3ff355dc882c9057a6cb5bb554c40e5a29a2c323a6d42480f1140ba30",
+      "fs": "4fef4448dd310e09049250f53bccf98597a7759ba0d7e18567abcefc83cc83d6",
+      "wgsl": "60ec8d181644072511bd2a093a49f1f94f1020702ca82edb24a899ff652622dd"
+    },
+    "vertices": 25921,
+    "triangles": 51200,
+    "buffers": {
+      "positions": 311052,
+      "indices": 307200,
+      "state": 864,
+      "color": 33177600
+    },
+    "timings": [
+      {
+        "api": "gpu",
+        "device": "nvidia ampere",
+        "depth": "depth24plus",
+        "first": 320.3,
+        "warm": {
+          "median": 1.11875,
+          "p95": 1.3,
+          "samples": [
+            1.1, 1.0625, 1.3625, 1.1125, 1.2625, 1.075, 1.3, 1.3, 1.275, 1.2625, 1.125, 1.05, 1.2, 1.275, 1.05, 1.125, 1.0125, 1.25, 1.075, 1.1375,
+            1.0125, 1.05, 1.0625, 1.1125
+          ]
+        },
+        "serial": {
+          "median": 3.45,
+          "p95": 4.1,
+          "samples": [3.6, 3, 3, 3.3, 3, 3, 4, 3.5, 4, 3.4, 2.9, 3.1, 3, 4.1, 4.1, 3.9, 2.9, 3.1, 4.1, 3.9, 3.9, 4.1, 4.1, 2.9]
+        }
+      },
+      {
+        "api": "gl",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "depth": 24,
+        "first": 71.1,
+        "warm": {
+          "median": 0.85625,
+          "p95": 0.925,
+          "samples": [
+            0.8625, 0.7875, 0.7875, 0.7875, 0.925, 0.8125, 0.9125, 0.8875, 0.7875, 0.8875, 0.8125, 0.875, 0.825, 0.85, 0.8625, 0.8375, 0.875, 0.8625,
+            0.85, 0.8875, 0.85, 0.8625, 0.925, 0.8125
+          ]
+        },
+        "serial": {
+          "median": 1.1,
+          "p95": 1.5,
+          "samples": [1.1, 1.3, 1.5, 1.1, 1.2, 1.1, 1.2, 1.2, 1.1, 1.1, 1.1, 1.2, 1.5, 1.1, 1.4, 1, 1.2, 1, 1.1, 1, 1, 1.5, 1.1, 1]
+        }
+      }
+    ],
+    "summary": {
+      "worst": {
+        "id": 48,
+        "covered": 8294400,
+        "miss": 0,
+        "at": [1896, 7],
+        "gl": [167, 155, 144],
+        "gpu": [172, 159, 146],
+        "mae": 0.004894,
+        "peak": 5,
+        "over": 2,
+        "motion": 37.071784,
+        "deltaMae": 0.010365,
+        "deltaPeak": 5,
+        "deltaOver": 1
+      },
+      "pairs": 6,
+      "minCoverage": 1,
+      "maxMiss": 0,
+      "maxMae": 0.006542,
+      "peak": 5,
+      "maxOver": 2,
+      "fractionOver": 0,
+      "minMotion": 32.423167,
+      "maxDeltaMae": 0.012751,
+      "deltaPeak": 5,
+      "maxDeltaOver": 1,
+      "timeOnly": 34.264866,
+      "windOnly": 32.423167,
+      "pass": true
+    }
+  }
+]

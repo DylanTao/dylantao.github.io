@@ -1,0 +1,83 @@
+[
+  {
+    "samples": {
+      "position": [
+        [33, 215, 50],
+        [33, 215, 50]
+      ],
+      "ripple": [
+        [33, 134, 88],
+        [33, 134, 88]
+      ],
+      "footprint": [
+        [33, 62, 85],
+        [33, 62, 85]
+      ],
+      "phase": [
+        [33, 142, 66],
+        [33, 142, 66]
+      ],
+      "normal": [
+        [33, 128, 170],
+        [33, 128, 170]
+      ]
+    },
+    "w": 1280,
+    "id": 4,
+    "at": [399, 250],
+    "gl": {
+      "red": 33,
+      "triangle": 5595,
+      "originalIndices": [2975, 2976, 2815]
+    },
+    "gpu": {
+      "red": 33,
+      "triangle": 5595,
+      "originalIndices": [2975, 2976, 2815]
+    },
+    "mismatchedIDs": 3,
+    "redOver": 1,
+    "redOverWithDifferentID": 1,
+    "peakSame": 1
+  },
+  {
+    "samples": {},
+    "w": 2560,
+    "id": 0,
+    "at": [2067, 637],
+    "gl": {
+      "red": 134,
+      "triangle": 5945,
+      "originalIndices": [3151, 3152, 2991]
+    },
+    "gpu": {
+      "red": 134,
+      "triangle": 5945,
+      "originalIndices": [3151, 3152, 2991]
+    },
+    "mismatchedIDs": 6,
+    "redOver": 1,
+    "redOverWithDifferentID": 1,
+    "peakSame": 1
+  },
+  {
+    "samples": {},
+    "w": 3840,
+    "id": 48,
+    "at": [1334, 1050],
+    "gl": {
+      "red": 31,
+      "triangle": 5915,
+      "originalIndices": [3136, 3137, 2976]
+    },
+    "gpu": {
+      "red": 31,
+      "triangle": 5915,
+      "originalIndices": [3136, 3137, 2976]
+    },
+    "mismatchedIDs": 3,
+    "redOver": 2,
+    "redOverWithDifferentID": 2,
+    "peakSame": 1
+  }
+]
