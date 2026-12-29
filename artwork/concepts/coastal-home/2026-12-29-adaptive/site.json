@@ -1,0 +1,698 @@
+{
+  "shore": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "rows": [
+      {
+        "mode": "full",
+        "ms": 39,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 3709659,
+        "calls": 2976
+      },
+      {
+        "mode": "tile",
+        "ms": 38,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 3564577,
+        "calls": 2976
+      },
+      {
+        "mode": "tile",
+        "ms": 38,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 3564577,
+        "calls": 2976
+      },
+      {
+        "mode": "full",
+        "ms": 34,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 3709659,
+        "calls": 2976
+      },
+      {
+        "mode": "full",
+        "ms": 33,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 3216722,
+        "calls": 2510
+      },
+      {
+        "mode": "tile",
+        "ms": 34,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 3071640,
+        "calls": 2510
+      },
+      {
+        "mode": "tile",
+        "ms": 33,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 3071640,
+        "calls": 2510
+      },
+      {
+        "mode": "full",
+        "ms": 34,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 3216722,
+        "calls": 2510
+      },
+      {
+        "mode": "full",
+        "ms": 34,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 3216722,
+        "calls": 2510
+      },
+      {
+        "mode": "tile",
+        "ms": 29,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 3071640,
+        "calls": 2510
+      },
+      {
+        "mode": "tile",
+        "ms": 61,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4402030,
+        "calls": 2911
+      },
+      {
+        "mode": "full",
+        "ms": 39,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 4547112,
+        "calls": 2911
+      },
+      {
+        "mode": "full",
+        "ms": 41,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 4547112,
+        "calls": 2911
+      },
+      {
+        "mode": "tile",
+        "ms": 39,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4402030,
+        "calls": 2911
+      },
+      {
+        "mode": "tile",
+        "ms": 35,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4402030,
+        "calls": 2911
+      },
+      {
+        "mode": "full",
+        "ms": 38,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5040049,
+        "calls": 3377
+      },
+      {
+        "mode": "full",
+        "ms": 35,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 4546716,
+        "calls": 2910
+      },
+      {
+        "mode": "tile",
+        "ms": 41,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4401634,
+        "calls": 2910
+      },
+      {
+        "mode": "tile",
+        "ms": 37,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4401634,
+        "calls": 2910
+      },
+      {
+        "mode": "full",
+        "ms": 32,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 4546716,
+        "calls": 2910
+      },
+      {
+        "mode": "full",
+        "ms": 37,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 4546716,
+        "calls": 2910
+      },
+      {
+        "mode": "tile",
+        "ms": 36,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4401634,
+        "calls": 2910
+      },
+      {
+        "mode": "tile",
+        "ms": 33,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 37292,
+        "all": 4401634,
+        "calls": 2910
+      },
+      {
+        "mode": "full",
+        "ms": 32,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 4546716,
+        "calls": 2910
+      }
+    ],
+    "camera": [6.999999999999994, -1.0000000000000004, -21.999999999999996],
+    "sizes": [45843, 125, 63865, 74, 13, 16],
+    "shadow": {
+      "enabled": true,
+      "auto": true
+    },
+    "diff": {
+      "changed": 0,
+      "peak": 0,
+      "mean": 0
+    }
+  },
+  "bay": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "rows": [
+      {
+        "mode": "full",
+        "ms": 41,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 6162004,
+        "calls": 4457
+      },
+      {
+        "mode": "tile",
+        "ms": 44,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 6926040,
+        "calls": 5576
+      },
+      {
+        "mode": "tile",
+        "ms": 42,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 41,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 41,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 40,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 41,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 39,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 40,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 42,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 40,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 47,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 43,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 43,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 50,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 44,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 50,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 49,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 48,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 49,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 41,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 40,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "tile",
+        "ms": 41,
+        "passes": 1,
+        "skips": 0,
+        "triangles": 82647,
+        "all": 5896334,
+        "calls": 4393
+      },
+      {
+        "mode": "full",
+        "ms": 41,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 5950912,
+        "calls": 4393
+      }
+    ],
+    "camera": [14.000000000000007, 5, -52.99999999999999],
+    "sizes": [45843, 125, 63865, 74, 13, 16],
+    "shadow": {
+      "enabled": true,
+      "auto": true
+    },
+    "diff": {
+      "changed": 3,
+      "peak": 2,
+      "mean": 0.0000017361111111111112
+    }
+  },
+  "pencil": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "rows": [
+      {
+        "mode": "full",
+        "ms": 57,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 58,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 62,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 57,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 49,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 53,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 63,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 53,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 51,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 54,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 52,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 52,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 51,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 55,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 49,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 53,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 52,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 54,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 53,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 56,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 57,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 54,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "tile",
+        "ms": 52,
+        "passes": 2,
+        "skips": 0,
+        "triangles": 165294,
+        "all": 7327542,
+        "calls": 5637
+      },
+      {
+        "mode": "full",
+        "ms": 60,
+        "passes": 0,
+        "skips": 0,
+        "triangles": 0,
+        "all": 7409409,
+        "calls": 5637
+      }
+    ],
+    "camera": [14.000000000000007, 5, -52.99999999999999],
+    "sizes": [45843, 125, 63865, 74, 13, 16],
+    "shadow": {
+      "enabled": true,
+      "auto": true
+    },
+    "diff": {
+      "changed": 2,
+      "peak": 1,
+      "mean": 8.680555555555556e-7
+    }
+  }
+}
