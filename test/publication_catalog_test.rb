@@ -19,6 +19,8 @@ class PublicationCatalogTest < Minitest::Test
       %w[_bibliography _data _projects _includes/publications _layouts].each { |dir| FileUtils.mkdir_p(File.join(source, dir)) }
       files = %w[_bibliography/papers.bib _data/publication_context.yml _data/publication_lens.yml _includes/metadata.liquid llms.txt]
       files += %w[_layouts/publication.liquid _includes/publications/concept.liquid _includes/publications/workshop.liquid _includes/icon.liquid]
+      files += %w[_data/publication_preview_sizes.yml _data/publication_preview_alt.yml]
+      files += %w[_data/chi2027_workshop.yml _data/coauthors.yml _includes/publications/author.liquid _includes/publications/byline.liquid]
       files += (LOCAL + %w[hotspot physion]).map { |slug| "_projects/#{slug}.md" }
       files.each { |file| FileUtils.cp(File.join(ROOT, file), File.join(source, file)) }
       File.write(File.join(source, "_layouts/page.html"), "---\n---\n<head>{% include metadata.liquid %}</head>{{ content }}")
@@ -27,6 +29,7 @@ class PublicationCatalogTest < Minitest::Test
         "destination" => File.join(source, "_site"),
         "url" => "https://dylantao.github.io",
         "baseurl" => baseurl,
+        "scholar" => { "last_name" => ["Tao"], "first_name" => ["Sirui"] },
         "serve_og_meta" => true,
         "serve_schema_org" => true,
         "permalink" => "/blog/:year/:title/",
@@ -54,16 +57,27 @@ class PublicationCatalogTest < Minitest::Test
     with_catalog("") do |site|
       template = Liquid::Template.parse(File.read(File.join(site.source, "_includes/publications/workshop.liquid")))
       render = lambda do |day|
-        html = template.render!({ "site" => { "time" => Time.local(2027, *day, 12) } }, registers: { site: site, page: {} })
+        payload = { "time" => Time.local(2027, *day, 12), "data" => site.data, "scholar" => site.config["scholar"] }
+        html = template.render!({ "site" => payload }, registers: { site: site, page: {} })
         Nokogiri::HTML.fragment(html)
       end
       open = render.call([2, 5])
-      assert_equal [link, "#{link}#submission"], open.css("aside.publication-workshop a").map { |a| a["href"] }
+      actions = ".publication-workshop-title, .publication-workshop-invite a"
+      assert_equal [link, "#{link}#submission"], open.css(actions).map { |a| a["href"] }
+      assert_equal link, open.at_css("a.publication-workshop-code")["href"]
+      organizers = open.at_css(".publication-workshop-organizers")
+      assert_equal ["Yaqing Yang", "Sirui Tao", "Vikram Mohanty", "Matthew K. Hong", "Sitong Wang",
+                    "Tom Hope", "Dafna Shahaf", "Lingfei Wu", "Kosa Goucher-Lambert", "Chenhao Tan",
+                    "Xiaojuan Ma", "Steven P. Dow", "Aniket (Niki) Kittur"], organizers.css("a, strong").map(&:text)
+      assert_equal ["Sirui Tao"], organizers.css("strong").map(&:text)
+      assert_equal 12, organizers.css("a[href^='https://']").map { |a| a["href"] }.uniq.size
       assert_equal "2027-02-05", open.at_css("time")["datetime"]
       assert_includes open.text, "W16"
       assert_includes open.text, "Co-organizer"
       [[2, 6], [5, 14]].each do |day|
-        assert_equal [link], render.call(day).css("aside.publication-workshop a").map { |a| a["href"] }
+        closed = render.call(day)
+        assert_equal [link], closed.css(actions).map { |a| a["href"] }
+        assert_equal organizers.text, closed.at_css(".publication-workshop-organizers").text
       end
       assert_empty render.call([5, 15]).css(".publication-workshop")
     end
@@ -171,11 +185,23 @@ class PublicationCatalogTest < Minitest::Test
           assert_equal article.data["citation_authors"], head.css('meta[name="citation_author"]').map { |element| element["content"] }
           assert_equal Array(paper.dig("links", "pdf")), head.css('meta[name="citation_pdf_url"]').map { |element| element["content"] }
           actions = head.css(".publication-context-actions a").to_h { |link| [link.text.strip, link["href"]] }
+          if %w[the-authorship-line proactive-design-feedback].include?(slug)
+            preview = head.at_css(".paper-sketch img")
+            assert_equal "#{baseurl}/assets/img/publication_preview/#{paper.fetch("preview")}", preview["src"]
+            assert_operator preview["width"].to_i, :>, 0
+            refute_empty preview["alt"]
+            assert_empty head.css(".paper-sketch svg")
+            assert_equal ["Sirui Tao"], head.css(".publication-context-byline strong").map(&:text)
+          end
           case slug
           when "the-authorship-line"
             assert_equal "https://janelisite.github.io/case-authorship-line.html", actions["Paper site"]
             refute actions.key?("Read PDF")
           when "proactive-design-feedback"
+            authors = head.css(".publication-context-byline a").to_h { |link| [link.text.strip, link["href"]] }
+            assert_equal "https://jpan82.github.io/", authors["Jingwen Pan"]
+            assert_equal "https://medium.com/@dsongger", authors["Seung Heon Song"]
+            assert_includes paper.dig("provenance", "sources"), authors["Jingwen Pan"]
             assert_equal "https://howardhan.com/papers/han-chi27-proactive-feedback.pdf", actions["Read PDF"]
           end
           schemas = head.css('script[type="application/ld+json"]').map { |element| JSON.parse(element.text) }

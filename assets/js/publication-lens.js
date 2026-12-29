@@ -118,6 +118,16 @@
       activeCitations += contribution;
     });
 
+    // A hover is a single series. Keep the faint full-height bars for scale
+    // but never mix all-paper counts and one paper's counts in the same row.
+    if (activeCitations) {
+      for (const bar of yearBars) {
+        if (bar.dataset.paperShare) continue;
+        const label = bar.querySelector("[data-year-total-label]");
+        if (label) label.textContent = "0";
+        setYearBarName(bar, "citations in", `from ${title}`);
+      }
+    }
     return activeCitations;
   };
 
@@ -216,9 +226,13 @@
     });
 
     if (options.paperEntry) {
-      const activeCitations = applyPaperShares(options.paperEntry);
-      if (activeYearLabel)
-        activeYearLabel.textContent = `${paperTitle(options.paperEntry)}: ${activeCitations} visible ${citationWord(activeCitations)}`;
+      const paper = options.paperEntry;
+      const label = paper.dataset.publicationLabel || paperTitle(paper);
+      const count = applyPaperShares(paper);
+      // These are the annual snapshot counts, not the lifetime totals.
+      // An accepted paper without a series shouldn't look like a measured zero.
+      if (activeYearLabel) activeYearLabel.textContent = count ? `${label} · ${count} in snapshot` : `${label} · No annual data`;
+      if (!count) yearBars.forEach((bar) => bar.classList.remove("scholar-lens-year-muted-by-link"));
     } else if (activeYearLabel && sourceLabel) {
       activeYearLabel.textContent = sourceLabel;
     }

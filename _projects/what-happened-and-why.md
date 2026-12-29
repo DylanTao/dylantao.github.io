@@ -28,8 +28,7 @@ citation_conference_title: "Herding CATs: Making Sense of Creative Activity Trac
 citation_pdf_url: "https://dylantao.github.io/projects/what-happened-and-why/what-happened-and-why.pdf"
 ---
 
-{% capture authors %}<a href="{{ '/' | relative_url }}">Sirui Tao</a>, <a href="https://wpmccarthy.com/">William P. McCarthy</a>, <a href="https://spdow.ucsd.edu/">Steven P. Dow</a>{% endcapture %}
-{% include publications/story_header.liquid byline=authors lead="A designer presses Undo. The log records the click. Could one question help the designer keep what they liked and show the team which control was missing?" %}
+{% include publications/story_header.liquid lead="A designer presses Undo. The log records the click. Could one question help the designer keep what they liked and show the team which control was missing?" %}
 
 <h2 id="when-to-cite-heading" data-chapter-title="Undo">The same Undo can mean two different things</h2>
 <p>You ask for a variation on a round green desk lamp. The tool gives you a flared copper shade. You press Undo. Try giving two different reasons and watch what happens to the next sketch.</p>

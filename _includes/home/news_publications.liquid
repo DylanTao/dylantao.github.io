@@ -14,10 +14,11 @@
         All publications <span aria-hidden="true">→</span>
       </a>
     </div>
+    {% include publications/workshop.liquid %}
     {% if page.selected_paper_order %}
       {% comment %}
-        An explicit reading order (DesignWeaver first, Sirui 2026-10-12) instead of bibliography-file
-        order. test_selected_paper_order.py keeps the list in sync with the `selected` flags.
+        Newest year first. Within a year, keep the reading order chosen for Home.
+        test_selected_paper_order.py keeps the list in sync with the `selected` flags.
       {% endcomment %}
       <div class="publications">
         {% for key in page.selected_paper_order -%}

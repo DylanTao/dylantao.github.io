@@ -1,0 +1,4 @@
+{%- for author in include.authors -%}
+  {%- include publications/author.liquid first=author.given_name last=author.family_name link_home=true -%}
+  {%- unless forloop.last %}, {% endunless -%}
+{%- endfor -%}

@@ -29,7 +29,7 @@ def selected_bibliography_keys() -> set[str]:
 
 
 class SelectedPaperOrderTests(unittest.TestCase):
-    """DesignWeaver leads the homepage papers and the research projects (Sirui, 2026-10-12).
+    """Selected papers run newest first. DesignWeaver still leads the research projects.
 
     The homepage lists selected papers in an explicit order instead of bibliography-file order,
     and the order must stay in sync with the bibliography's selected flags.
@@ -39,7 +39,14 @@ class SelectedPaperOrderTests(unittest.TestCase):
         order = front_matter(HOMEPAGE).get("selected_paper_order") or []
         self.assertEqual(len(order), len(set(order)), "selected_paper_order repeats a key")
         self.assertEqual(set(order), selected_bibliography_keys())
-        self.assertEqual(order[0], "tao2024designweaver")
+        entries = BIBLIOGRAPHY.read_text(encoding="utf-8")
+        years = {
+            key.strip(): int(year)
+            for key, year in re.findall(r"@\w+\{([^,]+),[^@]*?\byear\s*=\s*\{(\d{4})\}", entries)
+        }
+        # Citation keys can predate the publication year.
+        published = [years[key] for key in order]
+        self.assertEqual(published, sorted(published, reverse=True))
 
     def test_homepage_renders_selected_papers_in_the_declared_order(self) -> None:
         source = HOME_PUBLICATIONS.read_text(encoding="utf-8")

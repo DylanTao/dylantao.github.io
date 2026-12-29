@@ -94,8 +94,21 @@ test("zoom to connections preserves the overview, keyboard access and the filter
     }));
   await page.evaluate(() => document.fonts.ready);
   const original = await layout();
+  const rail = page.locator("[data-publication-sidebar]");
+  const inspector = rail.locator("[data-constellation-detail]");
+  const scholar = rail.locator(".scholar-lens-card");
+  await expect(scholar).toBeVisible();
+  await expect(inspector).toBeHidden();
+  await designWeaver.hover();
+  await expect(inspector).toBeHidden();
+  const railLeft = (await scholar.boundingBox()).x;
   await expect(zoom).toBeHidden();
   await designWeaver.press("Enter");
+  await expect(inspector).toBeVisible();
+  const selectedBox = await inspector.boundingBox();
+  expect(Math.abs(selectedBox.x - railLeft)).toBeLessThan(2);
+  expect(selectedBox.x).toBeGreaterThan((await map.boundingBox()).x + (await map.boundingBox()).width - 1);
+  expect((await scholar.boundingBox()).y).toBeGreaterThanOrEqual(selectedBox.y + selectedBox.height);
   await expect(zoom).toHaveAccessibleName("Zoom to connections");
   await zoom.press("Space");
   await expect(zoom).toHaveAttribute("aria-pressed", "true");
@@ -284,7 +297,23 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     await expect(designWeaver.locator("..")).toHaveClass(/paper-constellation-node-active/);
     await expect(activeSurface.locator('[data-constellation-node-id="future-major-01"]')).toHaveClass(/paper-constellation-node-related/);
     await expect(designWeaverDetail).toBeHidden();
+    const years = page.locator("[data-scholar-year-bar]");
+    const counts = await years.evaluateAll((bars) =>
+      bars.map((bar) => ({
+        label: Number(bar.querySelector("[data-year-total-label]").innerText),
+        share: Number(bar.dataset.paperShare || 0),
+      }))
+    );
+    expect(counts.length).toBeGreaterThan(0);
+    for (const year of counts) expect(year.label).toBe(year.share);
+    await expect(page.locator("[data-scholar-active-year]")).toContainText("DesignWeaver");
     await page.mouse.move(0, 0);
+    await expect(page.locator("[data-scholar-active-year]")).toHaveText("All papers");
+    expect(
+      await years.evaluateAll((bars) =>
+        bars.every((bar) => Number(bar.querySelector("[data-year-total-label]").innerText) === Number(bar.dataset.visibleTotal))
+      )
+    ).toBe(true);
     await expect(page.locator(".paper-constellation-node-active")).toHaveCount(0);
     await expect(designWeaverEntry).not.toHaveClass(/publication-lens-linked/);
   }
@@ -339,7 +368,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
 
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-constellation-detail-paper="tao2024designweaver"]')).toBeHidden();
-  await expect(page.locator("[data-constellation-detail-empty]")).toBeVisible();
+  await expect(page.locator("[data-constellation-detail]")).toBeHidden();
   await expect(designWeaver).toBeFocused();
   await expect(page.locator("[data-constellation-detail-dock] > [data-constellation-detail]")).toHaveCount(1);
   await expect(page.locator(".paper-constellation-node-active")).toHaveCount(0);
@@ -436,7 +465,7 @@ test("mobile constellation information strokes clear 3:1 in every coastal mode",
         page
           .locator("[data-constellation-mobile-rail], [data-constellation-mobile-edge], [data-constellation-mobile-membership]")
           .evaluateAll(
-            (elements) => elements.length === 17 && elements.every((element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.899)
+            (elements) => elements.length === 3 + 11 + 7 && elements.every((element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.899)
           )
       )
       .toBe(true);

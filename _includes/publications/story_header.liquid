@@ -16,7 +16,7 @@
         <span>{{ page.title | escape }}</span>
       </h1>
       <p class="paper-subtitle">{{ paper.title | remove_first: page.title | remove_first: ': ' | strip | escape }}</p>
-      <p class="paper-byline">{{ include.byline | strip }}</p>
+      <p class="paper-byline">{% include publications/byline.liquid authors=paper.authors %}</p>
     </div>
     <nav class="paper-actions" aria-label="Paper and resources">
       {% if paper.slug == 'what-happened-and-why' %}

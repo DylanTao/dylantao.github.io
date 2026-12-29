@@ -1,6 +1,83 @@
 schema_version: 1
 
 papers:
+  han2027proactive:
+    slug: proactive-design-feedback
+    abstract: >-
+      A suggestion can help a designer and still arrive at a bad moment. In a Wizard-of-Oz study, a researcher watched 20 designers work and chose when to send AI-generated feedback. Designers rated the timing and usefulness of 81 interventions separately. Their ratings show why a system needs to consider both the content of a suggestion and the designer’s current activity.
+    tldr: Designers sometimes welcomed an idea while wishing it had come at a different moment.
+    human:
+      fit: Can a useful suggestion come at the wrong time?
+      cues:
+        - A designer might want a new perspective while weighing alternatives and find the same prompt distracting while finishing a drawing.
+      adds: A researcher chose when to send feedback to 20 designers. After each of 81 suggestions, designers rated how useful it was and how well the moment fit. The two ratings often differed.
+      limit: A person chose what to send and when. The study leaves open how an autonomous system would make those choices.
+    why_cite:
+      statement: Cite this study for evidence that designers can judge the timing and usefulness of the same suggestion differently.
+      cite_when:
+        - Studying interruptions during design work or evaluating proactive AI feedback.
+      contributions:
+        - The study records two judgments for each intervention and connects them to what the designer was doing.
+      evidence:
+        - A human researcher mediated 81 interventions across 20 designers in a Wizard-of-Oz study.
+      boundaries:
+        - These are designers’ judgments of feedback. They do not establish that an autonomous timing policy improves design quality.
+    authorship:
+      role: coauthor
+      role_label: Second author
+      statement: Howard Ziyu Han is first author. Sirui Tao is listed second. Jingwen Pan’s publication list credits Sirui Tao, Jingwen Pan, and Seung Heon Song with equal contributions.
+    topics:
+      - proactive AI
+      - design feedback
+      - interruption timing
+      - mixed-initiative interaction
+    related_project: https://howardhan.com/papers/han-chi27-proactive-feedback.pdf
+    provenance:
+      reviewed_on: "2026-12-28"
+      basis: Howard Han’s manuscript describes the study. Jingwen Pan’s publication list confirms CHI 2027 acceptance and credits Sirui Tao, Jingwen Pan, and Seung Heon Song with equal contributions.
+      sources:
+        - https://howardhan.com/
+        - https://jpan82.github.io/
+        - https://howardhan.com/papers/han-chi27-proactive-feedback.pdf
+
+  li2027authorship:
+    slug: the-authorship-line
+    abstract: >-
+      What a creative professional delegates to AI can change from one project to the next. Interviews with 16 practitioners across eight fields trace that difference to the decisions each person is responsible for making. An AI reference can clarify a client’s existing brief or settle a question the creator was hired to explore.
+    tldr: Who sets the direction of a project helps explain which decisions a creator will delegate to AI.
+    human:
+      fit: When does a reference image take over a creative decision?
+      cues:
+        - A client can bring an image to show a decision they have made or ask the designer to find a direction.
+      adds: Interviews with 16 creative professionals showed why the same person might welcome an AI reference on a client project and keep AI out of their own work.
+      limit: These interviews describe how people reason about their projects. They do not estimate how often creators use AI across professions.
+    why_cite:
+      statement: Cite this interview study when discussing how creative responsibility shapes which decisions practitioners will delegate to generative AI.
+      cite_when:
+        - Comparing creative agency across personal work and client commissions.
+      contributions:
+        - The authorship line describes the decisions a practitioner wants to retain and how that boundary moves between roles.
+      evidence:
+        - The team interviewed 16 professionals from eight creative fields and examined accounts of real projects.
+      boundaries:
+        - This qualitative study does not establish a universal boundary for acceptable AI use or adjudicate copyright.
+    authorship:
+      role: coauthor
+      role_label: Third author
+      statement: Jane Hanqi Li led the study. Sirui Tao is third of five authors.
+    topics:
+      - creative agency
+      - generative AI
+      - delegation
+      - creative work
+    related_project: https://janelisite.github.io/case-authorship-line.html
+    provenance:
+      reviewed_on: "2026-12-28"
+      basis: Jane Hanqi Li’s research list and case study document the byline, acceptance, participants and findings.
+      sources:
+        - https://janelisite.github.io/research.html
+        - https://janelisite.github.io/case-authorship-line.html
+
   tao2026whw:
     slug: what-happened-and-why
     abstract: >-
@@ -196,7 +273,7 @@ papers:
     authorship:
       role: coauthor
       role_label: Coauthor
-      statement: Sirui Tao is a coauthor on the 11-author CogSci record. This guide does not assign an unverified individual task contribution.
+      statement: Sirui Tao is fourth author on the CogSci 2023 extended abstract. The separate NeurIPS 2023 paper has a different author list and does not include him.
     topics:
       - intuitive physics
       - latent physical properties

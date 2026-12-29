@@ -35,21 +35,43 @@ threads:
     summary: Make alternatives and useful dimensions easier to see and work with.
     position:
       x: 24
-      anchor_y: 31
+      anchor_y: 28
   evaluate:
     label: Evaluate
     summary: Use evidence from people, artifacts, and traces to sharpen the next question.
     position:
       x: 50
-      anchor_y: 31
+      anchor_y: 28
   situate:
     label: Situate
     summary: Fit representations and assistance to the physical or practical context.
     position:
       x: 76
-      anchor_y: 31
+      anchor_y: 28
 
 papers:
+  han2027proactive:
+    display_label: Proactive feedback
+    memberships:
+      - thread: evaluate
+        relation: primary
+      - thread: design
+        relation: bridge
+    position:
+      x: 58
+      y: 37
+    mobile_thread: evaluate
+  li2027authorship:
+    display_label: The Authorship Line
+    memberships:
+      - thread: design
+        relation: primary
+      - thread: situate
+        relation: bridge
+    position:
+      x: 16
+      y: 37
+    mobile_thread: design
   tao2026whw:
     display_label: What Happened and Why?
     memberships:
@@ -58,8 +80,8 @@ papers:
       - thread: design
         relation: bridge
     position:
-      x: 47
-      y: 38
+      x: 43
+      y: 50
     mobile_thread: evaluate
   wang2025hotspot:
     display_label: HotSpot
@@ -70,7 +92,7 @@ papers:
         relation: adjacent
     position:
       x: 70
-      y: 55
+      y: 62
     mobile_thread: situate
     qualifier: Technical graphics adjacency, not an interaction-study claim.
   tao2024designweaver:
@@ -82,7 +104,7 @@ papers:
         relation: bridge
     position:
       x: 28
-      y: 55
+      y: 62
     mobile_thread: design
   tung2023physion++:
     display_label: Physion++
@@ -92,8 +114,8 @@ papers:
       - thread: situate
         relation: bridge
     position:
-      x: 59
-      y: 72
+      x: 65
+      y: 75
     mobile_thread: evaluate
   bear2021physion:
     display_label: Physion
@@ -113,8 +135,8 @@ future:
     size: major
     thread: design
     position:
-      x: 18
-      y: 25
+      x: 25
+      y: 20
     rejection_records:
       - chi-rejection
       - uist-rejection
@@ -123,15 +145,15 @@ future:
     size: major
     thread: design
     position:
-      x: 31
-      y: 17
+      x: 34
+      y: 16
   future-major-03:
     label: "?"
     size: major
     thread: design
     position:
       x: 43
-      y: 24
+      y: 20
   future-minor-01:
     label: "?"
     size: minor
@@ -162,6 +184,14 @@ future:
       y: 10
 
 edges:
+  - id: edge-10
+    source: { kind: paper, id: tao2026whw }
+    target: { kind: paper, id: han2027proactive }
+    relation: bridge
+  - id: edge-11
+    source: { kind: paper, id: tao2024designweaver }
+    target: { kind: paper, id: li2027authorship }
+    relation: bridge
   - id: edge-01
     source:
       kind: paper

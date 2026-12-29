@@ -25,7 +25,7 @@
   const mobileMemberships = Array.from(constellation.querySelectorAll("[data-constellation-mobile-membership]"));
   const detail = constellation.querySelector("[data-constellation-detail]");
   const detailDock = constellation.querySelector("[data-constellation-detail-dock]");
-  const detailEmpty = constellation.querySelector("[data-constellation-detail-empty]");
+  const sidebar = workbench.querySelector("[data-publication-sidebar]");
   const detailArticles = Array.from(constellation.querySelectorAll("[data-constellation-detail-paper]"));
   const clearButton = constellation.querySelector("[data-constellation-clear]");
   const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -287,7 +287,8 @@
 
   const showDetail = (key) => {
     if (!detail) return;
-    if (detailEmpty) detailEmpty.hidden = true;
+    detail.hidden = false;
+    if (sidebar && !mobileQuery.matches) sidebar.scrollTop = 0;
     detailArticles.forEach((article) => {
       article.hidden = article.dataset.constellationDetailPaper !== key;
     });
@@ -298,7 +299,7 @@
 
   const hideDetail = () => {
     if (!detail) return;
-    if (detailEmpty) detailEmpty.hidden = false;
+    detail.hidden = true;
     detailArticles.forEach((article) => {
       article.hidden = true;
     });
@@ -523,6 +524,9 @@
   }
   document.fonts?.ready.then(scheduleMobileGeometry);
 
+  // Keep the same inspector and controls when crossing the mobile breakpoint.
+  // The mobile slot is inline, while the desktop dock shares the Scholar rail.
+  if (sidebar && detailDock) sidebar.prepend(detailDock);
   switcher.hidden = false;
   syncView();
   applyFilter(currentFilterKeys());

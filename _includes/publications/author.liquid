@@ -1,0 +1,23 @@
+{%- assign family = include.last | regex_replace: '[*∗†‡§¶‖&^]', '' -%}
+{%- assign surname = family | downcase | remove_accents -%}
+{%- assign profile = null -%}
+{%- assign is_sirui = false -%}
+{%- if site.scholar.last_name contains family and site.scholar.first_name contains include.first -%}
+  {%- assign is_sirui = true -%}
+  {%- if include.link_home -%}{%- assign profile = '/' | relative_url -%}{%- endif -%}
+{%- else -%}
+  {%- for person in site.data.coauthors[surname] -%}
+    {%- if person.firstname contains include.first -%}
+      {%- assign profile = person.url -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- capture full_name -%}{{ include.first | escape }} {{ include.last | regex_replace: '([*∗†‡§¶‖&^]+)', '<sup>\1</sup>' }}{%- endcapture -%}
+{%- if is_sirui -%}<strong class="publication-author-self">{%- endif -%}
+{%- if profile -%}
+  <a href="{{ profile | escape }}">{{ full_name }}</a>
+{%- else -%}
+  {{ full_name }}
+{%- endif -%}
+{%- if is_sirui -%}</strong>{%- endif -%}

@@ -32,3 +32,177 @@
 "planck":
   - firstname: ["Max"]
     url: https://en.wikipedia.org/wiki/Max_Planck
+
+"bear":
+  - firstname: ["Daniel"]
+    url: https://neuroscience.stanford.edu/people/daniel-bear
+
+"binder":
+  - firstname: ["Felix"]
+    url: https://felixbinder.net/
+
+"chen":
+  - firstname: ["Yuval"]
+    url: https://protolab.ucsd.edu/people/yuval-chen/
+  - firstname: ["Zhenfang"]
+    url: https://zfchenunique.github.io/
+
+"ding":
+  - firstname: ["Mingyu"]
+    url: https://dingmyu.github.io/
+
+"dow":
+  - firstname: ["Steven P.", "Steven"]
+    url: https://spdow.ucsd.edu/
+
+"eguchi":
+  - firstname: ["Amy"]
+    url: https://eds.ucsd.edu/people/faculty/eguchi.html
+
+"fan":
+  - firstname: ["Judith"]
+    url: https://profiles.stanford.edu/judith-fan
+
+"fu":
+  - firstname: ["Ziyang"]
+    url: https://people.mpi-inf.mpg.de/~ziyangfu/
+
+"gan":
+  - firstname: ["Chuang"]
+    url: https://people.csail.mit.edu/ganchuang/
+
+"goucher-lambert":
+  - firstname: ["Kosa"]
+    url: https://www.kosagl.com/
+
+"han":
+  - firstname: ["Howard Ziyu"]
+    url: https://howardhan.com/
+
+"holdaway":
+  - firstname: ["Cameron"]
+    url: https://dblp.org/pid/295/8966.html
+
+"hong":
+  - firstname: ["Matthew K."]
+    url: https://matthewkhong.com/
+
+"hope":
+  - firstname: ["Tom"]
+    url: https://tomhoper.github.io/
+
+"kanwisher":
+  - firstname: ["Nancy"]
+    url: https://bcs.mit.edu/directory/nancy-kanwisher
+
+"kittur":
+  - firstname: ["Aniket (Niki)"]
+    url: https://kittur.org/
+
+"lad":
+  - firstname: ["Vedang"]
+    url: https://www.vedanglad.com/
+
+"li":
+  - firstname: ["Jane Hanqi"]
+    url: https://janeli.site/
+  - firstname: ["Tzu-Mao"]
+    url: https://cseweb.ucsd.edu/~tzli/
+  - firstname: ["Fei-Fei"]
+    url: https://profiles.stanford.edu/fei-fei-li
+
+"liang":
+  - firstname: ["Ivan"]
+    url: https://www.linkedin.com/in/ivan-liang-537967155
+
+"ma":
+  - firstname: ["Xiaojuan"]
+    url: https://www.cse.ust.hk/~mxj/
+
+"martelaro":
+  - firstname: ["Nikolas"]
+    url: https://nikmartelaro.com/
+
+"mccarthy":
+  - firstname: ["William P."]
+    url: https://wpmccarthy.com/
+
+"mohanty":
+  - firstname: ["Vikram"]
+    url: https://vikrammohanty.com/
+
+"mrowca":
+  - firstname: ["Damian"]
+    url: https://dblp.org/pid/170/0020.html
+
+"palani":
+  - firstname: ["Srishti"]
+    url: https://srishtipalani.com/
+
+"pan":
+  - firstname: ["Jingwen"]
+    url: https://jpan82.github.io/
+
+"peng":
+  - firstname: ["Cindy"]
+    url: https://www.linkedin.com/in/cindy-peng-45a6131bb/
+
+"rt":
+  - firstname: ["Pramod"]
+    url: https://bcs.mit.edu/directory/pramod-rt
+
+"shahaf":
+  - firstname: ["Dafna"]
+    url: https://pages.cs.huji.ac.il/adi-benaharon1/ai-hub/en/faculty/dafna-shahaf/
+
+"smith":
+  - firstname: ["Kevin"]
+    url: https://www.mit.edu/~k2smith/
+
+"song":
+  - firstname: ["Seung Heon"]
+    url: https://medium.com/@dsongger
+
+"sun":
+  - firstname: ["Fan-Yun"]
+    url: https://cs.stanford.edu/~sunfanyun/
+
+"tan":
+  - firstname: ["Chenhao"]
+    url: https://chenhaot.com/
+
+"tenenbaum":
+  - firstname: ["Josh"]
+    url: https://www.csail.mit.edu/person/joshua-tenenbaum
+
+"tung":
+  - firstname: ["Hsiao-Yu"]
+    url: https://sfish0101.bitbucket.io/
+
+"wang":
+  - firstname: ["Sitong"]
+    url: https://sitong-wang.github.io/
+  - firstname: ["Zhiqing"]
+    url: https://www.zhiqingwang.me/
+  - firstname: ["Zimo"]
+    url: https://zeamoxwang.github.io/homepage/
+  - firstname: ["Cheng"]
+    url: https://galaxeaaa.github.io/
+  - firstname: ["Elias"]
+    url: https://neuroscience.stanford.edu/people/elias-wang
+
+"wu":
+  - firstname: ["Lingfei"]
+    url: https://lingfeiwu.github.io/
+
+"yamins":
+  - firstname: ["Dan", "Daniel"]
+    url: https://stanford.edu/~yamins/
+
+"yang":
+  - firstname: ["Yaqing"]
+    url: https://yyqbeatrice.github.io/yaqing/#/
+
+"yoshino":
+  - firstname: ["Taiki"]
+    url: https://tayoshino31.github.io/CG-Projects/

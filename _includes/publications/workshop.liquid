@@ -1,0 +1,40 @@
+{% assign workshop_today = site.time | date: '%Y%m%d' | plus: 0 %}
+{% if workshop_today <= 20270514 %}
+  <aside class="publication-workshop" aria-label="CHI 2027 workshop">
+    <img
+      src="{{ '/assets/img/publication_preview/breaking-the-mold.png' | relative_url }}"
+      alt="The workshop title breaks into a field of colorful squares."
+      loading="lazy"
+      decoding="async"
+      width="1200"
+      height="630"
+    >
+    <div class="publication-body">
+      <div class="publication-summary">
+        <div class="publication-lens-chips">
+          <span class="publication-lens-chip publication-lens-chip-venue">CHI ’27</span>
+          <a class="publication-lens-chip publication-workshop-code" href="https://chiaicreativity.github.io/workshop/">Workshop W16</a>
+          <span class="publication-lens-chip">Co-organizer</span>
+        </div>
+        <div class="title">
+          <a class="publication-workshop-title" href="https://chiaicreativity.github.io/workshop/">
+            Breaking the Mold: Evaluating and Fostering Idea Diversity and Creativity with Generative AI
+          </a>
+        </div>
+        <div class="author publication-workshop-organizers">
+          <span class="sr-only">Organizers </span>
+          {%- for organizer in site.data.chi2027_workshop -%}
+            {%- include publications/author.liquid first=organizer.given_name last=organizer.family_name -%}
+            {%- unless forloop.last %}, {% endunless -%}
+          {%- endfor -%}
+        </div>
+      </div>
+      <p class="publication-workshop-invite">
+        {% if workshop_today <= 20270205 %}
+          <a href="https://chiaicreativity.github.io/workshop/#submission">Apply by <time datetime="2027-02-05">Feb 5, 2027</time></a>
+        {% endif %}
+        <span>Join us in Pittsburgh.</span>
+      </p>
+    </div>
+  </aside>
+{% endif %}

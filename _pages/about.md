@@ -277,6 +277,7 @@ announcements:
 
 selected_papers: true
 selected_paper_order:
+  - han2027proactive
   - tao2024designweaver
   - wang2025hotspot
   - bear2021physion

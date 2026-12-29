@@ -3068,6 +3068,7 @@ html[data-theme="dark"] .home-artifact-mark {
 // follow in a smaller, lighter voice. Only the venue keeps its pill; the links lose their outlines.
 // (Sirui, December 6, 2026: "the text hierarchy for selected publication is a bit too busy".) The full
 // publications page keeps the denser entry, where filtering and comparing need every field.
+.home-publications-wrap .publication-workshop,
 .home-publications-wrap .publications ol.bibliography li {
   .publication-lens-chips {
     gap: 0;
@@ -3076,12 +3077,15 @@ html[data-theme="dark"] .home-artifact-mark {
   }
 
   .publication-lens-chip:not(.publication-lens-chip-venue) {
-    min-height: 0;
     padding: 0;
     background: none;
     color: var(--global-text-color-light);
     font-size: var(--type-fine);
     font-weight: 500;
+
+    &:not(a) {
+      min-height: 0;
+    }
 
     &::before {
       margin-inline: 0.45rem;
@@ -3114,12 +3118,6 @@ html[data-theme="dark"] .home-artifact-mark {
     color: var(--global-text-color-light);
     font-size: calc(var(--type-compact) * 1.05);
     line-height: 1.5;
-
-    > em {
-      border-bottom-color: color-mix(in srgb, var(--global-text-color) 45%, transparent);
-      color: var(--global-text-color);
-      font-weight: 600;
-    }
   }
 
   .periodical {

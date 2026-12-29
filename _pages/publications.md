@@ -17,7 +17,9 @@ design_story_class: publications-page
 
 <div class="publication-workbench" data-publication-workbench data-publication-view="list">
   <div class="publication-lens-column">
-    {% include publications/scholar_lens.liquid %}
+    <div class="publication-sidebar" data-publication-sidebar>
+      {% include publications/scholar_lens.liquid %}
+    </div>
   </div>
 
   <div class="publication-list-column">
@@ -53,7 +55,10 @@ design_story_class: publications-page
 
       <div class="publications">
 
-      {% bibliography %}
+      {% capture papers_by_year %}{% bibliography %}{% endcapture %}
+      {% assign workshop_year = '<h2 class="bibliography">2027</h2>' %}
+      {% capture workshop_group %}{{ workshop_year }}{% include publications/workshop.liquid %}{% endcapture %}
+      {{ papers_by_year | replace_first: workshop_year, workshop_group }}
 
       </div>
     </div>

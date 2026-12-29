@@ -4,6 +4,68 @@
 
 @use "variables" as v;
 
+.publication-workshop {
+  max-width: 61rem;
+  padding-block: 0.35rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+  color: var(--global-text-color-light);
+
+  img {
+    width: 100%;
+    height: auto;
+    max-width: 15rem;
+    border: 1px solid var(--md-lite-outline-variant, var(--global-divider-color));
+    border-radius: var(--md-lite-radius-md);
+  }
+
+  .publication-workshop-code {
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+  }
+
+  .publication-workshop-invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0 0;
+    font-size: var(--type-compact);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25em;
+      min-height: 2.75rem;
+      padding: 0.45rem 1rem;
+      border-radius: var(--md-lite-radius-pill);
+      background: var(--global-text-color);
+      color: var(--global-bg-color);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+    }
+  }
+}
+
+.home-publications-wrap .publication-workshop {
+  margin-top: 1.25rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.publications h2.bibliography:is(.unloaded, [hidden]) + .publication-workshop {
+  display: none;
+}
+
 .wall-of-rejection {
   --spooder-red: #dc5d4d;
   --spooder-red-dark: #8c2f29;
@@ -1166,7 +1228,7 @@ body.rejection-meme-viewer-open {
   }
 }
 
-.publication-scholar-lens {
+.publication-sidebar {
   position: sticky;
   top: 5rem;
   z-index: 2;
@@ -1252,16 +1314,6 @@ html[data-theme="dark"] .scholar-lens-card {
   flex: 0 0 auto;
   gap: 0.35rem;
   align-items: center;
-}
-
-.scholar-lens-kicker {
-  margin: 0;
-  color: var(--global-theme-color);
-  font-family: var(--font-mono);
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .scholar-lens-sync,
@@ -1379,10 +1431,7 @@ html[data-theme="dark"] .scholar-lens-card {
 
   div {
     min-width: 0;
-    border: 1px solid color-mix(in srgb, var(--global-divider-color) 72%, transparent);
-    border-radius: 0.45rem;
-    background: color-mix(in srgb, var(--global-card-bg-color) 48%, transparent);
-    padding: 0.5rem;
+    padding: 0.4rem 0;
   }
 
   dt {
@@ -1414,22 +1463,17 @@ html[data-theme="dark"] .scholar-lens-card {
 }
 
 .scholar-lens-chart-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.7rem;
-  color: var(--global-text-color-light);
-  font-family: var(--font-mono);
-  font-size: var(--type-fine);
+  display: grid;
+  gap: 0.2rem;
+  font-size: var(--type-label);
+  color: var(--global-text-color);
   font-weight: 600;
-  line-height: 1.2;
-  text-transform: uppercase;
+  line-height: 1.35;
 
   span:last-child {
-    max-width: 62%;
-    overflow: hidden;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 500;
+    font-size: var(--type-fine);
+    color: var(--global-text-color-light);
   }
 }
 
@@ -1566,7 +1610,6 @@ html[data-theme="dark"] .scholar-lens-card {
   &.scholar-lens-year-linked {
     color: var(--global-text-color);
     outline: none;
-    transform: translateY(-0.05rem);
   }
 }
 
@@ -1584,12 +1627,12 @@ html[data-theme="dark"] .scholar-lens-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.45rem;
+  min-width: 0;
   min-height: 1rem;
   padding: 0.05rem 0.12rem;
-  border-radius: 999px;
+  border: 0;
+  background: none;
   transition:
-    min-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color var(--motion-standard),
     border-color var(--motion-standard),
     color var(--motion-standard),
@@ -1649,18 +1692,8 @@ html[data-theme="dark"] .scholar-lens-card {
 }
 
 .scholar-lens-year-paper-share .scholar-lens-year-count {
-  min-width: 2.25rem;
-  border: 1px solid color-mix(in srgb, var(--global-theme-color) 32%, var(--global-divider-color));
-  background: color-mix(in srgb, var(--global-card-bg-color) 88%, var(--global-accent-soft));
-  color: var(--global-theme-color);
-  font-size: var(--type-fine);
+  color: var(--global-text-color);
   font-weight: 600;
-  box-shadow: 0 0.18rem 0.46rem rgba(var(--global-shadow-rgb), 0.08);
-}
-
-.scholar-lens-year-paper-share:hover .scholar-lens-year-count,
-.scholar-lens-year-paper-share:focus-visible .scholar-lens-year-count {
-  transform: translateY(-0.04rem);
 }
 
 .scholar-lens-year-paper-share .scholar-lens-year-share {
@@ -1668,7 +1701,7 @@ html[data-theme="dark"] .scholar-lens-card {
 }
 
 .scholar-lens-year-muted-by-link {
-  opacity: 0.34;
+  opacity: 0.68;
 }
 
 .scholar-lens-year-active .scholar-lens-year-track,
@@ -1721,10 +1754,6 @@ html[data-theme="dark"] .scholar-lens-card {
         filter var(--motion-standard);
 
       // Pointer movement alone should leave nearby titles legible.
-      &.publication-lens-muted-by-link {
-        opacity: 0.88;
-      }
-
       &.publication-lens-dimmed {
         opacity: 0.48;
       }
@@ -1749,34 +1778,7 @@ html[data-theme="dark"] .scholar-lens-card {
         object-fit: contain;
       }
 
-      // The title is the largest line in an entry; who wrote it, where it appeared and any note
-      // step down beneath it (the homepage section sets its own, calmer sizes over these).
-      .title {
-        font-size: 1.0625rem;
-        font-weight: 600;
-        line-height: 1.32;
-        overflow-wrap: anywhere;
-      }
-
       .author {
-        font-size: 0.9375rem;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
-
-        a {
-          border-bottom: 1px dashed var(--global-theme-color);
-
-          &:hover {
-            border-bottom-style: solid;
-            text-decoration: none;
-          }
-        }
-
-        > em {
-          border-bottom: 1px solid;
-          font-style: normal;
-        }
-
         > span.more-authors {
           color: var(--global-text-color-light);
           border-bottom: 1px dashed var(--global-text-color-light);
@@ -1891,10 +1893,27 @@ html[data-theme="dark"] .scholar-lens-card {
   }
 }
 
+.publication-summary {
+  .title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.32;
+    overflow-wrap: anywhere;
+  }
+
+  .author {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: var(--global-text-color-light);
+  }
+}
+
 // One entry, one unit (2026-10-19, _layouts/bib.liquid). The preview keeps a column at the size it
 // is shown, never a quarter of a wide page (at a 2560 px window the old 25% column was 482 px for a
 // 240 px figure); the venue leads the chips row; the words keep a reading measure however wide the
-// window. Phones stack the figure above the words, both on the section heading's edge.
+// window. Phones center the figure above the words.
+.publication-workshop,
 .publication-lens-entry {
   --publication-figure-width: 15rem;
   --publication-measure: 44rem;
@@ -1903,21 +1922,10 @@ html[data-theme="dark"] .scholar-lens-card {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   align-items: start;
-  // The selected and linked states draw a 3 px rule and a tint just outside the words, so the
-  // entry's content keeps the heading's left edge.
-  margin-right: 0;
-  margin-left: calc(-0.7rem - 3px);
-  border-left: 3px solid transparent;
-  border-radius: var(--md-lite-radius-md);
-  padding-left: 0.7rem;
-  transition:
-    background-color var(--motion-standard),
-    border-color var(--motion-standard);
-
-  &.publication-lens-selected,
-  &.publication-lens-linked {
-    border-left-color: color-mix(in srgb, var(--global-theme-color) 72%, var(--global-divider-color));
-    background: color-mix(in srgb, var(--global-text-color) 3%, transparent);
+  // Keep the paper flat. The chart can trace a citation without raising
+  // or outlining its entire row on pointer movement.
+  &.publication-lens-selected .title a {
+    color: var(--global-theme-color);
   }
 }
 
@@ -1943,9 +1951,45 @@ html[data-theme="dark"] .scholar-lens-card {
 }
 
 @media (min-width: 576px) {
-  .publication-lens-entry.has-preview {
+  .publication-lens-entry.has-preview,
+  .publication-workshop {
     grid-template-columns: min(var(--publication-figure-width), 32%) minmax(0, 1fr);
     column-gap: clamp(1rem, 2.4vw, 1.75rem);
+
+    // Align with the bibliographic record alone. Expanding notes or BibTeX
+    // grows the second row without moving the figure away from the title.
+    @supports (grid-template-rows: subgrid) {
+      row-gap: 0;
+
+      > .publication-figure,
+      > img {
+        align-self: center;
+        grid-row: 1;
+      }
+
+      > .publication-body {
+        display: grid;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        // A collapsed BibTeX block still has long, unbroken lines.
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: subgrid;
+        align-self: stretch;
+        row-gap: 0;
+      }
+
+      .publication-summary {
+        align-self: center;
+      }
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .publication-figure,
+  .publication-workshop > img {
+    width: min(100%, var(--publication-figure-width));
+    justify-self: center;
   }
 }
 
@@ -2308,6 +2352,7 @@ a.publication-lens-chip-venue:focus-visible {
 }
 
 .paper-sketch {
+  min-width: 0;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -2315,6 +2360,12 @@ a.publication-lens-chip-venue:focus-visible {
   font-size: var(--type-compact);
   font-weight: 600;
   text-underline-offset: 0.22em;
+
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--md-lite-radius-md);
+  }
 }
 
 .publication-context-section {
@@ -2465,10 +2516,34 @@ a.publication-lens-chip-venue:focus-visible {
   }
 }
 
-.publication-lens-citation-linked {
-  border-color: color-mix(in srgb, var(--global-theme-color) 42%, var(--global-divider-color));
-  background: var(--md-lite-surface-tonal-strong);
-  color: var(--global-theme-color);
+.publication-workshop .publication-body .author,
+.publications .publication-body .author,
+.publication-context-byline,
+.paper-opening .paper-byline {
+  color: var(--global-text-color-light);
+
+  a,
+  a:visited {
+    color: inherit;
+    border: 0;
+    box-shadow: none;
+    text-decoration: none;
+    background: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--global-text-color);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+    }
+  }
+
+  .publication-author-self {
+    color: var(--global-text-color);
+    font-weight: 700;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 767px) {
@@ -2761,7 +2836,7 @@ a.publication-lens-chip-venue:focus-visible {
       "list";
   }
 
-  .publication-scholar-lens {
+  .publication-sidebar {
     position: static;
   }
 
@@ -2907,9 +2982,110 @@ a.publication-lens-chip-venue:focus-visible {
   color: var(--global-theme-color);
 }
 
-.publication-workbench[data-publication-view="constellation"] {
-  grid-template-columns: minmax(0, 1.28fr) minmax(16.5rem, 18.5rem);
-  gap: clamp(1rem, 1.8vw, 1.4rem);
+// Keep a single, stable rail for the paper inspector and Scholar. Selecting
+// a paper leaves every node at its previous position in the map.
+@media (min-width: 821px) {
+  .publication-workbench[data-publication-view="constellation"] {
+    grid-template-areas: "list lens";
+    grid-template-columns: minmax(0, 1fr) clamp(14.5rem, 23vw, 20.5rem);
+    gap: clamp(1rem, 1.8vw, 1.5rem);
+
+    .publication-sidebar {
+      position: sticky;
+      top: 5rem;
+      max-height: calc(100dvh - 6rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    .publication-scholar-lens {
+      position: static;
+    }
+    .scholar-lens-card {
+      max-height: none;
+      padding: 1rem;
+    }
+    .scholar-lens-control-group {
+      gap: 0.35rem;
+    }
+  }
+
+  .paper-constellation-detail-dock {
+    .paper-constellation-detail {
+      padding: 1rem;
+      margin: 0 0 0.8rem;
+      min-height: 0;
+    }
+
+    .paper-constellation-detail article {
+      grid-template-columns: 1fr;
+      margin-bottom: 0.65rem;
+    }
+
+    .paper-constellation-detail h3 {
+      font-size: 1.125rem;
+    }
+
+    .paper-constellation-detail-actions {
+      justify-content: flex-start;
+    }
+
+    .paper-constellation-clear,
+    .paper-constellation-zoom {
+      position: static;
+      padding: 0.5rem 0;
+      margin-right: 0.7rem;
+      font: inherit;
+      font-size: var(--type-meta);
+      color: var(--global-theme-color);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 0.22em;
+      }
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .paper-constellation-map:not([data-constellation-zoomed]) .paper-constellation-rejection-tags {
+      right: calc(100% + 0.25rem);
+      span {
+        font-size: 0.7rem;
+      }
+    }
+  }
+
+  .paper-constellation-map[data-constellation-zoomed] {
+    .paper-constellation-era-label,
+    .paper-constellation-year-label,
+    .paper-constellation-thread-line,
+    .paper-constellation-future-boundary,
+    .paper-constellation-thread-label {
+      display: none;
+    }
+
+    .paper-constellation-paper-copy {
+      width: min(12rem, 30vw);
+
+      strong {
+        font-size: 1rem;
+      }
+      small {
+        font-size: 0.875rem;
+      }
+    }
+
+    .paper-constellation-rejection-tags {
+      top: auto;
+      right: auto;
+      bottom: calc(100% + 0.5rem);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
 }
 
 .paper-constellation {
@@ -3020,7 +3196,7 @@ a.publication-lens-chip-venue:focus-visible {
 
 .paper-constellation-map {
   position: relative;
-  min-height: clamp(39rem, 53vw, 47rem);
+  min-height: clamp(46rem, 62vw, 55rem);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--global-divider-color) 82%, transparent);
   border-radius: 1rem;
@@ -3142,7 +3318,7 @@ a.publication-lens-chip-venue:focus-visible {
 .paper-constellation-thread-label {
   position: absolute;
   z-index: 1;
-  top: 31%;
+  top: 28%;
   left: var(--node-x);
   display: inline-flex;
   transform: translate(-50%, -50%);
@@ -3442,25 +3618,6 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   }
 }
 
-.paper-constellation-detail-empty {
-  display: grid;
-  min-height: 5.25rem;
-  place-content: center;
-  text-align: center;
-
-  span {
-    color: var(--global-text-color);
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  p {
-    margin: 0.2rem 0 0;
-    color: var(--global-text-color-light);
-    font-size: var(--type-compact);
-  }
-}
-
 .paper-constellation-detail-qualifier {
   padding-left: 0.55rem;
   border-left: 2px solid color-mix(in srgb, var(--global-theme-color) 45%, transparent);
@@ -3519,7 +3676,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   }
 }
 
-@media (max-width: 991px) {
+@media (max-width: 820px) {
   .publication-workbench[data-publication-view="constellation"] {
     grid-template-areas:
       "list"
@@ -4076,7 +4233,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
 // natural height, and give the shared home and bibliography actions room to tap.
 @media (pointer: coarse), (max-width: 575px) {
   .publications ol.bibliography li .links a.btn,
-  .publications .publication-body > .title > a {
+  .publication-summary > .title > a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4089,6 +4246,7 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
   }
 
   a.publication-lens-chip-venue,
+  .publication-workshop a.publication-workshop-code,
   .publication-spooder-cta a,
   .scholar-lens-controls span {
     justify-content: center;
@@ -4106,8 +4264,10 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
 
 // Give the paper title and the PDF priority over the metadata and secondary links.
 // These styles apply to the publication index as well as selected papers on Home.
+.publication-workshop .publication-body,
 .publications ol.bibliography li .publication-body {
   .title a {
+    text-decoration: none;
     color: var(--global-text-color);
     &:hover,
     &:focus-visible {
@@ -4169,4 +4329,28 @@ html[data-theme-mode="morning"] .publications-page {
   --global-on-primary-fill-color: var(--global-bg-color);
   --global-accent-rgb: 60, 69, 76;
   --md-lite-surface-tonal: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color));
+}
+
+// Present the Scholar filters and totals as one sheet, with a shared chart.
+.publication-scholar-lens .scholar-lens-card {
+  background: var(--global-card-bg-color);
+  border: 1px solid var(--global-divider-color);
+  box-shadow: none;
+  padding: clamp(1rem, 1.3vw, 1.3rem);
+
+  .scholar-lens-stats {
+    padding-block: 0.6rem;
+    border-block: 1px solid var(--global-divider-color);
+    font-variant-numeric: tabular-nums;
+  }
+  .scholar-lens-heading {
+    align-items: center;
+    h2 {
+      margin: 0;
+    }
+  }
+  .scholar-lens-year-chart {
+    border: 0;
+    padding-top: 0;
+  }
 }

@@ -1035,6 +1035,24 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
   if (route.id === "publications" || route.id === "home") {
     const featured = route.id === "home";
     const rows = page.locator(".publication-lens-entry[data-publication-key]");
+    const bylines = rows.locator(".author");
+    await expect(bylines.locator(".publication-author-self")).toHaveCount(featured ? 4 : 7);
+    const profiles = await bylines.locator("a").evaluateAll((links) =>
+      links.map((link) => {
+        const style = getComputedStyle(link);
+        return { href: link.href, decoration: style.textDecorationLine, border: style.borderBottomWidth };
+      })
+    );
+    expect(profiles.length).toBeGreaterThan(20);
+    for (const profile of profiles) {
+      expect(profile.href).toMatch(/^https:\/\//);
+      expect(profile.decoration).toBe("none");
+      expect(profile.border).toBe("0px");
+    }
+    if (!featured) {
+      await expect(page.locator("#tao2026whw .author a").first()).toHaveAttribute("href", "https://wpmccarthy.com/");
+      await expect(page.locator("#li2027authorship .author a")).toHaveCount(4);
+    }
     const accepted = ["han2027proactive", ...(featured ? [] : ["li2027authorship"])];
     await expect(rows).toHaveCount(featured ? 4 : 7);
     await expect(rows.locator("[data-publication-citation-chip]")).toHaveCount(featured ? 3 : 5);
@@ -1046,13 +1064,36 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       await expect(paper.locator(".publication-lens-chip-venue")).toHaveText("CHI ’27");
     }
     if (featured) {
-      await expect(rows.locator(".publication-lens-chip-venue")).toHaveText(["CHI ’25", "CHI ’27", "CVPR ’25", "NeurIPS ’21"]);
+      await expect(rows.locator(".publication-lens-chip-venue")).toHaveText(["CHI ’27", "CHI ’25", "CVPR ’25", "NeurIPS ’21"]);
     }
+    const misplaced = await page.locator(".publication-lens-entry.has-preview, .publication-workshop").evaluateAll((entries) =>
+      entries.flatMap((entry) => {
+        const figure = entry.querySelector(":scope > img, :scope > .publication-figure").getBoundingClientRect();
+        const summary = entry.querySelector(".publication-summary").getBoundingClientRect();
+        const distance = matchMedia("(min-width: 576px)").matches
+          ? (figure.top + figure.bottom - summary.top - summary.bottom) / 2
+          : (figure.left + figure.right - summary.left - summary.right) / 2;
+        return Math.abs(distance) > 1 || summary.right > innerWidth + 1 ? [entry.dataset.publicationKey || "workshop"] : [];
+      })
+    );
+    expect(misplaced).toEqual([]);
     // The Jekyll test checks both cutoff dates with a fixed build clock.
     const workshop = page.locator("aside.publication-workshop");
     if (await workshop.count()) {
       await expect(workshop).toBeVisible();
+      await expect(workshop.locator("img")).toHaveAttribute("src", /breaking-the-mold\.png/);
+      if (!featured) await expect(page.locator("h2.bibliography:has(+ .publication-workshop)")).toHaveText("2027");
       await expect(workshop.locator(".publication-workshop-title")).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
+      await expect(workshop.locator(".publication-workshop-code")).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
+      await expect(workshop.locator(".publication-workshop-organizers a")).toHaveCount(12);
+      await expect(workshop.locator(".publication-workshop-organizers strong")).toHaveText("Sirui Tao");
+      for (const selector of [".title", ".author", ".publication-lens-chip-venue"]) {
+        const size = await rows
+          .first()
+          .locator(selector)
+          .evaluate((el) => getComputedStyle(el).fontSize);
+        await expect(workshop.locator(selector)).toHaveCSS("font-size", size);
+      }
       await expect(rows.locator(".publication-workshop")).toHaveCount(0);
     }
   }

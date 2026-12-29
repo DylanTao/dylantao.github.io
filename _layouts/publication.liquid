@@ -14,10 +14,7 @@ layout: page
       </p>
       <h1>{{ paper.title | escape }}</h1>
       <p class="publication-context-byline">
-        {% for author in paper.authors %}
-          {{ author.name | escape -}}
-          {%- unless forloop.last %}, {% endunless %}
-        {% endfor %}
+        {% include publications/byline.liquid authors=paper.authors %}
       </p>
       <p class="publication-context-venue">
         {{ paper.venue | escape -}}
@@ -43,7 +40,21 @@ layout: page
         <a href="#citation-heading">Cite</a>
       </nav>
     </div>
-    <div class="paper-sketch">{% include publications/concept.liquid slug=paper.slug %}</div>
+    <div class="paper-sketch">
+      {% assign figure_alt = site.data.publication_preview_alt[paper.preview] %}
+      {% if paper.slug == 'proactive-design-feedback' or paper.slug == 'the-authorship-line' %}
+        {% assign figure_size = site.data.publication_preview_sizes[paper.preview] %}
+        <img
+          src="{{ '/assets/img/publication_preview/' | append: paper.preview | relative_url }}"
+          width="{{ figure_size.width }}"
+          height="{{ figure_size.height }}"
+          alt="{{ figure_alt | escape }}"
+          decoding="async"
+        >
+      {% else %}
+        {% include publications/concept.liquid slug=paper.slug %}
+      {% endif %}
+    </div>
   </header>
 
   <section class="publication-context-section publication-context-why" aria-labelledby="when-to-cite-heading">

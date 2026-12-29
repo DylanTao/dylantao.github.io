@@ -12,6 +12,16 @@ metadata:
       label: friend Howard
       url: https://howardhan.com/
 papers:
+  han2027proactive:
+    work_type: full-paper
+    work_group: full-paper
+    role: coauthor
+    citation_total: 0
+  li2027authorship:
+    work_type: full-paper
+    work_group: full-paper
+    role: coauthor
+    citation_total: 0
   tao2026whw:
     scholar_pub_id: W6vF-VcAAAAJ:8k81kl-MbHgC
     work_type: workshop-paper
