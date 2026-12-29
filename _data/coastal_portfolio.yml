@@ -81,6 +81,22 @@
   source: /projects/house-in-the-cliff/#diary-retreat
   link: October walk-through
   layout: paired
+- key: gym
+  section: Architecture
+  name: The gym garden
+  title: From the rack
+  text: Look between the weights and the bike. Two bronze lines cross the stone at an angle. They mark where the glass doors close.
+  image: coastal-book/gym-rack.webp
+  alt: Red and yellow plates on a rack beside the folded glass doors, with the lawn and sea beyond
+  caption: Bottom to top · 25 and 20 kg, 15 and 10 kg, then the white 2.5 kg pair
+  facing: coastal-book/gym-garden.webp
+  facing_alt: The lawn curves past a small waterfall toward the gym, with six glass doors folded to the right under the arch
+  facing_caption: A metal strip separates grass from stone
+  note: From the lawn
+  detail: Follow the straight rail beneath the arch. Six doors unfold from the right until the leading edge slips into the left jamb. The glass above the rail stays put.
+  source: /assets/pdf/coastal-gym-review.pdf
+  link: Gym design review (PDF)
+  layout: paired
 - key: window
   section: Architecture
   name: The north window

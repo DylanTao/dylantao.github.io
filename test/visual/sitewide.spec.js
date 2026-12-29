@@ -87,7 +87,7 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   const spread = page.locator("#folio .spread:visible");
   await expect(spread).toHaveId("light");
   // The rendered scene plates and the drawings share the same in-place viewer.
-  await expect(page.locator("#folio .inspect")).toHaveCount(34);
+  await expect(page.locator("#folio .inspect")).toHaveCount(36);
   const plate = spread.locator(".inspect").first();
   await plate.click();
   const viewer = page.getByRole("dialog");
@@ -101,10 +101,10 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await expect(page).toHaveURL(/#light$/);
   await page.getByRole("button", { name: "Print" }).click();
   // A cold print fetches and decodes the original artwork on every hidden leaf.
-  await expect.poll(() => page.evaluate(() => window.printedPlates), { timeout: 45000 }).toBe(34);
+  await expect.poll(() => page.evaluate(() => window.printedPlates), { timeout: 45000 }).toBe(36);
   await expect(page.locator("[data-print-status]")).toBeEmpty();
   await page.emulateMedia({ media: "print" });
-  await expect(spread).toHaveCount(18);
+  await expect(spread).toHaveCount(19);
   await page.emulateMedia({ media: "screen" });
   await expect(spread).toHaveId("light");
   await page.keyboard.press("ArrowLeft");
@@ -170,6 +170,14 @@ test("the coastal portfolio opens at a chapter and prints both halves from that 
   await expect(page.locator('[data-step="1"]')).toBeDisabled();
   await page.keyboard.press("Home");
   await expect(spread).toHaveId("contents");
+  await page.locator('.index .entry[href="#gym"]').click();
+  await expect(spread).toHaveId("gym");
+  await expect(spread.locator(".recto img")).toHaveAttribute("src", /coastal-book\/gym-rack\.webp$/);
+  if (narrow) await page.keyboard.press("ArrowRight");
+  await expect(spread.locator(".verso img")).toHaveAttribute("src", /coastal-book\/gym-garden\.webp$/);
+  const review = spread.getByRole("link", { name: "Gym design review (PDF)" });
+  await expect(review).toBeVisible();
+  await expect(review).toHaveAttribute("href", /\/assets\/pdf\/coastal-gym-review\.pdf$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
 });
