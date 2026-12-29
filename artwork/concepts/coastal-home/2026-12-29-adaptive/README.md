@@ -2,7 +2,17 @@
 
 December 29, 2026 · [Coast asset](../../../../assets/models/home/coast.glb) · [Earlier representation studies](../../../../docs/graphics-representation-review-2026-10.md)
 
-**Keep the mesh. Try tile culling and selective refinement in the complete scene next.** Seven nearby patches picked up a little curvature around the rocks. At this camera, rendering that detail required 63,317 triangles. Refining the whole cliff required 211,100. Only six color channel values differed between those two frames. The largest difference was six steps out of 255. Despite the 70% reduction, the selective draw took slightly longer here.
+**Keep the mesh.** Seven nearby patches picked up a little curvature around the rocks. At this camera, rendering that detail required 63,317 triangles. Refining the whole cliff required 211,100. Only six color channel values differed between those two frames. The largest difference was six steps out of 255. Despite the 70% reduction, the selective draw took slightly longer here. In the [full house and water comparison](SCENE.md), rejecting cliff tiles outside the view saved 3.2% of submitted triangles at the shore. None of the three views showed a speed gain.
+
+## Why the lighting calculation has its own limit
+
+The [light collector](../../../../assets/js/home-scene/static-light-field.mjs) counts faces that can affect the baked light. It reserves nine 32-bit numbers for positions and three for color per retained triangle. At 750,000 faces those two arrays alone use 36 MB. The ray tracer needs working memory and a spatial index as well. The guard checks capacity before building the index. If the scene exceeds the limit, the calculation stops and leaves the existing indirect light in place.
+
+On December 29 the collector visited 867,590 candidate triangles and kept 748,383. The finished field is 307,665 bytes. A visitor downloads that field. The renderer can still submit millions of triangles across the camera, shadow and reflection passes. A hidden wall can cast a shadow, so camera visibility alone is a poor way to reduce the geometry in the lighting calculation. The gym uses [simpler volumes for lighting](../2026-12-28-low-rooms/README.md) while keeping the detailed equipment in view.
+
+## What the trial borrows
+
+[Nanite](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine) chooses among hierarchical clusters as the camera moves. This test uses a fixed grid with a few levels per patch. The [3D Gaussian Splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/) and [2D Gaussian Splatting](https://surfsplatting.github.io/) projects learn a representation from images. Here the existing cliff supplies the oriented disks directly. [SuGaR](https://anttwo.github.io/sugar/) studies how to recover a mesh from a learned representation. Our conversion test keeps the original face basis, so it gives an optimistic cost for reconstruction and says little about the quality of a trained model.
 
 ![Equal crops show the effect on the foreground boulders, the edge of the sandstone shelf and the distant silhouette. Broad Gaussian footprints bleed beyond the rock.](comparison.png)
 

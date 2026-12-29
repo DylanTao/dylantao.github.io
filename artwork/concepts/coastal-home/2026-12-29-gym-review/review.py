@@ -1,4 +1,4 @@
-"""Make the four-sheet downloadable gym review from the public drawing archive.
+"""Make the five-sheet downloadable gym review from the public drawing archive.
 
 Run with Python 3.10+ from any directory. Requires ReportLab, Pillow with
 WebP support and fonttools[woff]. Use --source for a separate checkout of
@@ -155,7 +155,7 @@ class Review:
         self.line(L,793,R,793)
         self.text(L,811,"Sirui Tao",8.5,"Semibold")
         self.text(L+51,811,source,8.1,"Sans",SECOND,width=385)
-        self.text(R,811,f"0{number}   /   04",8.5,"Semibold",TEAL,right=True)
+        self.text(R,811,f"0{number}   /   05",8.5,"Semibold",TEAL,right=True)
         c.linkURL("https://dylantao.github.io/",(L,H-815,L+40,H-801),relative=0,thickness=0)
 
     def introduction(self):
@@ -248,9 +248,9 @@ class Review:
         self.caption(L,684,SPAN,"A timber screen fits in the 30 mm gap behind the basalt. The sloping stone border follows the 38 corners of the lawn, leaving the exercise mat clear.")
         self.line(L,719,R,719)
         self.tag(L,740,"RENDERING COST")
-        self.tag(B,740,"NEXT CHECK")
+        self.tag(B,740,"IN PENCIL")
         self.paragraph(L,757,COL,"One mesh adds 2,788 triangles. Across six views it added three or four draw calls per frame.",9.5,13,2)
-        self.paragraph(B,757,COL,"Check the horizon from the rower. In the Pencil style, the falling water needs more contrast.",9.5,13,2)
+        self.paragraph(B,757,COL,"The first pencil drawing lost the falling water against pale stone. See the comparison on page 5.",9.5,13,2)
         self.c.showPage()
 
     def equipment(self):
@@ -275,8 +275,25 @@ class Review:
             self.text(L,y,label,10.1,"Semibold")
             self.text(L+205,y,f"{a} mm",10.1,right=True)
             self.text(L+275,y,f"{b} mm",10.1,right=True)
-        self.caption(L,741,278,"The hand and foot targets clear the new parts. The tail still crosses the near rail. Check the whole figure through a full rowing stroke next.",3)
+        self.caption(L,741,278,"The hands and feet cleared the new parts. A low view of the first stroke caught the tail passing through the near rail.",3)
         self.photo("equipment/using.webp",R-214,637,214,(598,2,1190,402))
+        self.c.showPage()
+
+    def follow_up(self):
+        self.page(5, "In use", "What the still missed",
+                  "Moving the seat revealed a collision beneath the rower. Switching the terrace to Pencil made the water disappear against the stone.",
+                  "Matched views   /   Rowing stroke and garden cascade, 29 December 2026")
+        self.tag(L,166,"FIRST STROKE")
+        self.tag(B,166,"AFTER ADJUSTING TWO JOINTS")
+        self.photo("tail-row/row.webp",L,175,SPAN)
+        self.text(L,379,"Clear of the sliding seat",18,"Display",TEAL)
+        self.paragraph(L,398,SPAN,"The tail dipped 28 mm below the floor. It now lifts at the hip and uncurls at the tip as the seat slides forward. We checked 121 samples over one stroke. The tail kept at least 5 mm of clearance throughout those 2.5 seconds.",10.2,14.2,3)
+        self.line(L,450,R,450)
+        self.tag(L,474,"STONE THROUGH WATER")
+        self.tag(B,474,"PENCIL FOLLOWING THE FLOW")
+        self.photo("ink-flow/flow.png",L,483,SPAN)
+        self.text(L,708,"Keeping the wall visible",18,"Display",TEAL)
+        self.paragraph(L,727,SPAN,"The pencil followed the joint between the stones straight through the falling water. The new strokes follow the folds in the sheet and the ripples where it lands. Switch back to the sunlit terrace and the same camera gives a pixel-for-pixel match.",10.2,14.2,3)
         self.c.showPage()
 
     def write(self):
@@ -284,6 +301,7 @@ class Review:
         self.glazing()
         self.garden()
         self.equipment()
+        self.follow_up()
         self.c.save()
 
 

@@ -4,6 +4,12 @@
 
 Keep the connections to a question mark. A reader should see when two drafts grew out of one paper, where they branched, and where those ideas came together again. Use the same paths and type in the local review. Only that copy can name the projects. Keep draft files, correspondence, reviews and working titles private pending a separate release decision after acceptance. Only final papers belong in the bibliography.
 
+“Try to be kind of thoughtful about what you add and what you remove.” A closer view of a paper should teach me something. Bring in the figure and the reasons the nearby papers connect. Keep switching dimensions as small as the choice itself. If the legend already explains a symbol, check whether the map needs another heading for it.
+
+## Did the extra detail pay for itself? December 29
+
+“You need to actually experiment and test it out.” Compare one view at a time, then put the water, the rooms and the shadows back. Check the silhouette in motion and time the whole draw. Count the triangles in a lighting calculation separately from the ones visitors see.
+
 ## Would the room work if I lived in it? December 29
 
 Walk the route before asking Sirui what looks wrong. Look down at the threshold, close a door against its opening, follow a drain to the bed, read a weight from the bench and watch the rider use the pedals. Review the built view against the drawing. Keep the comparison in the portfolio, including any gap still visible.
