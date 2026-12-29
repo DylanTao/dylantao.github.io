@@ -33,3 +33,11 @@ Choose Library clock beside Paper Constellation. The link opens the experiment a
 ![The onsen menu at 390 pixels and the pool floor comparison reached from it.](bath.webp)
 
 The onsen leads to [Light Paths](../../../../_projects/light-paths.md). Choose Light through water in Rooms to compare two ways of finding the bright patch on the pool floor. With reduced motion, the reader first sees the finished frames. The link measured 44 pixels high at 390 and 1440 pixels. The phone tap and keyboard checks both landed with the heading in view.
+
+## Back to the bath
+
+![Before, the portrait replaced the bath. After, Back opens the room again with the lantern lit.](back.webp)
+
+December 29. Follow a craft in the same tab. The home entry in browser history remembers which room you came from. If the browser restores the live document, leave its camera alone. If it builds a new one, wait until the scene is ready, then use the same control as a visitor opening the room. That restores the room, without saving an exact camera pose or reopening fullscreen.
+
+[The test](../../../../test/visual/desk-scene.spec.js) took the link by keyboard at 1440 px and by touch at 390 px. Both came back to the onsen and reloaded to the portrait. The browser clock stays native for this test because the simulated clock removes the navigation timing entry. A physical phone still needs a check.

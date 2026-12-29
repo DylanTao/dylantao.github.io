@@ -1945,8 +1945,12 @@ async function openHome(
   await beforeOpen?.();
   if (retainedP) await useRetainedPFixture(page);
   await page.emulateMedia({ reducedMotion: motion });
-  if (nativeStartup) await page.clock.setFixedTime(new Date(time));
-  else await page.clock.install({ time: new Date(time) });
+  // History restoration relies on the native PerformanceNavigationTiming
+  // entry. Both Playwright clock modes replace it, including setFixedTime.
+  if (time !== null) {
+    if (nativeStartup) await page.clock.setFixedTime(new Date(time));
+    else await page.clock.install({ time: new Date(time) });
+  }
   const url = new URL(publicRouteUrl("/"));
   if (lab) url.searchParams.set("scene-lab", "1");
   if (cinematic) url.searchParams.set("cinematic", "live");
@@ -5730,6 +5734,32 @@ test("coastal home: the study papers are reachable by keyboard and by touching t
   await expect(rooms).not.toHaveAttribute("open");
   await toggle.click();
   await expect(rooms.locator("[data-world-papers]")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("coastal home: Back from a craft restores its room only for that history entry", async ({ page, hasTouch }, testInfo) => {
+  const errors = collectRuntimeErrors(page);
+  const { ui } = await openHome(page, { time: null, lab: false });
+  const rooms = ui.locator("[data-world-places]");
+  const toggle = rooms.locator("summary");
+  const bath = rooms.locator('[data-world-destination="onsen"]');
+  const enter = (link) => (hasTouch ? link.tap() : link.click());
+  await enter(toggle);
+  await enter(bath);
+  await expect(bath).toHaveAttribute("aria-pressed", "true", { timeout: 40000 });
+  await enter(toggle);
+  const link = rooms.getByRole("link", { name: "Light through water" });
+  if (hasTouch) await link.tap();
+  else await link.press("Enter");
+  await expect(page.locator("#light-lab-title")).toBeInViewport();
+  await page.goBack({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "3d");
+  await expect(bath).toHaveAttribute("aria-pressed", "true", { timeout: 110000 });
+  await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 110000 });
+  await capture(testInfo, "return-onsen", await page.screenshot());
+  expect(await page.evaluate(() => history.state?.coastalRoom)).toBeUndefined();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
   expect(errors).toEqual([]);
 });
 

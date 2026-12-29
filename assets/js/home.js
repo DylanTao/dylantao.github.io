@@ -2297,6 +2297,45 @@
       deskModeButtons.find((button) => button.dataset.homeDeskMode === "3d"),
       deskScene
     );
+    // A visit to a craft belongs to this history entry. Opening another tab,
+    // a fresh visit or a reload should not summon a 3D room. On a live
+    // back/forward-cache restore the original camera already survives.
+    const takeRoom = () => {
+      const { coastalRoom, ...other } = history.state || {};
+      if (!coastalRoom) return null;
+      try {
+        history.replaceState(other, "");
+      } catch {
+        return null;
+      }
+      return coastalRoom;
+    };
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const a = event.target.closest?.("a[href]");
+      if (!a || (a.target && a.target !== "_self") || a.origin !== location.origin || a.hasAttribute("download")) return;
+      const room = a.closest("[data-world-craft]")?.dataset.worldCraft;
+      if (!room || stage?.dataset.deskMode !== "3d") return;
+      try {
+        history.replaceState({ ...history.state, coastalRoom: room }, "");
+      } catch {
+        /* Navigation still works. */
+      }
+    });
+    const backTo = takeRoom();
+    if (backTo && deskSceneElement && performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
+      initialDeskMode = "3d";
+      const observer = new MutationObserver(() => {
+        if (stage.dataset.deskMode !== "3d" || deskSceneElement.dataset.sceneState === "failed") return observer.disconnect();
+        if (deskSceneElement.dataset.sceneState !== "ready") return;
+        observer.disconnect();
+        // Use the same lazy detail loader as the Rooms menu.
+        const cell = [...document.querySelectorAll("[data-world-destination]")].find((b) => b.dataset.worldDestination === backTo);
+        cell?.click();
+      });
+      observer.observe(stage, { attributes: true, attributeFilter: ["data-desk-mode"] });
+      observer.observe(deskSceneElement, { attributes: true, attributeFilter: ["data-scene-state"] });
+    }
     // A project link can open the house directly without changing the default for later visits.
     setDeskMode(window.location.hash === "#home-3d" ? "3d" : initialDeskMode);
     window.addEventListener("hashchange", () => {
@@ -2539,6 +2578,7 @@
     });
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) {
+        takeRoom();
         syncRecordVisualState();
         recordScene.setVisible(stage?.dataset.deskMode !== "3d" && (isRecordEngaged || isSpinning));
       }
