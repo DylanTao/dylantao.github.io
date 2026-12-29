@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, the bedside light.** [Two views of the linen](../artwork/concepts/coastal-home/2026-12-29-bedside/README.md) show where the light reaches the table. Keep the brightness of the shade tied to the lamp and check the wall at full power. The clock, curtains and furniture stay in place.
+
 **December 29, by the bedroom window.** [The two walks](../artwork/concepts/coastal-home/2026-12-29-window-chair/README.md) cover the full coast and the smaller house grid. Keep both in the test. Only the wider field turned a stem into a wall. The cabinet and the rail leave too little room for a shortcut.
 
 **December 29, the reflected house.** [The two mirror paths](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md) include the depth before the waves bend the reflected ray. Preserve the projection before clipping and the inverse after it. The thirteen edge pixels belong to the water silhouette in the isolated pass. Check where land covers them in the complete view.

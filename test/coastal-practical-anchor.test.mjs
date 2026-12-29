@@ -148,3 +148,71 @@ test("only the native bedside diffuser follows the existing sleep power, includi
     replacement?.dispose();
   }
 });
+
+test("the bedside shade keeps the linen UVs and its own light profile through relighting and disposal", () => {
+  const material = new THREE.MeshStandardMaterial({ name: "sleep bedside linen diffuser" });
+  material.userData.practicalSourceId = "sleep";
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 12).scale(1, 0.19 / 0.14, 1).translate(0, 0.4, 0), material);
+  const { geometry } = mesh;
+  const uv = geometry.attributes.uv.array.slice();
+  const lamps = createWarmPracticals(new THREE.Scene());
+  lamps.bindModel(mesh);
+  const profile = material.emissiveMap;
+  assert.equal(profile.channel, 1);
+  assert.equal(profile.generateMipmaps, true);
+  const samples = profile.image.data;
+  assert.ok(samples[128 * 4] > 2 * samples[0], "the middle lets more light through than the cap");
+  assert.ok(Math.abs(samples.at(-4) - samples[0]) < 2);
+  assert.equal(geometry.attributes.uv1.count, geometry.attributes.position.count);
+  assert.deepEqual(geometry.attributes.uv.array, uv);
+  const version = material.version;
+  const schedule = [
+    [0, "sleep"],
+    [480, "breakfast"],
+  ];
+  const light = (minute) => {
+    lamps.update(0, { minute, id: "sleep", schedule });
+    return material.emissiveIntensity * material.emissive.r;
+  };
+  const day = light(600),
+    sleeping = light(360),
+    wake = light(480);
+  assert.ok(day > 0 && day < sleeping && sleeping < wake);
+  assert.equal(light(480), wake);
+  assert.equal(material.version, version, "no shader recompile on dimmer changes");
+  mesh.material = material.clone();
+  mesh.material.emissiveMap = null;
+  lamps.bindModel(mesh);
+  assert.equal(mesh.material.emissiveMap, profile);
+  let releases = 0;
+  profile.addEventListener("dispose", () => releases++);
+  lamps.dispose();
+  assert.equal(releases, 1);
+  assert.equal(material.emissiveMap, null);
+  assert.equal(mesh.material.emissiveMap, null);
+  assert.equal(geometry.attributes.uv1, undefined);
+  assert.deepEqual(geometry.attributes.uv.array, uv);
+  geometry.dispose();
+  material.dispose();
+  mesh.material.dispose();
+});
+
+test("the shade preserves an authored second UV set or emission map", () => {
+  const lamps = createWarmPracticals(new THREE.Scene());
+  for (const channel of ["uv1", "map"]) {
+    const geometry = new THREE.SphereGeometry();
+    const material = new THREE.MeshStandardMaterial({ name: "sleep bedside linen diffuser" });
+    material.userData.practicalSourceId = "sleep";
+    if (channel === "uv1") geometry.setAttribute("uv1", geometry.getAttribute("uv").clone());
+    else material.emissiveMap = new THREE.Texture();
+    const secondary = geometry.attributes.uv1,
+      map = material.emissiveMap;
+    lamps.bindModel(new THREE.Mesh(geometry, material));
+    assert.equal(geometry.attributes.uv1, secondary);
+    assert.equal(material.emissiveMap, map);
+    material.dispose();
+    geometry.dispose();
+    map?.dispose();
+  }
+  lamps.dispose();
+});

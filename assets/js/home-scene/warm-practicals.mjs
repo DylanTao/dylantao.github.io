@@ -11,7 +11,8 @@ import { dimmerStep } from "./dimmer.mjs";
 export const PRACTICAL_SOURCES = [
   // The task lamp at the seaward end of the office desk (bin/coastal_office.py build_lamp).
   { id: "study", position: [-0.97, 3.88, 2.42], night: 5.5, day: 0.9, distance: 6 },
-  { id: "sleep", position: [-4.13, 3.47, 2.47], night: 2.7, day: 0.7, distance: 4.8, anyHour: true },
+  // Power leaving the linen. Both the point light and its indirect field use it.
+  { id: "sleep", position: [-4.13, 3.47, 2.47], night: 1.08, day: 0.28, distance: 4.8, anyHour: true },
   // The picture light over the capybara print, on the cave wall above the breakfast nook's banquette
   // since the kitchen opened (manifest wallArt.light, bin/coastal_kitchen.py PICTURE_LIGHT).
   { id: "kitchen", position: [-4.99, 1.95, -3.1], night: 2.7, day: 0.7, distance: 4.8 },
@@ -120,6 +121,36 @@ export function practicalSourcesFor(config) {
   });
 }
 
+// An interior bulb cannot light the outward normals of a closed shade. Give
+// the linen a transmission profile along its height, independent of its own
+// texture coordinates. The middle of the oval is closest to the filament.
+function linenProfile(geometry) {
+  const p = geometry.getAttribute("position");
+  if (!p || geometry.getAttribute("uv1")) return;
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox;
+  if (!(max.y > min.y)) return;
+  const uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2);
+  for (let i = 0; i < p.count; i++) uv.setX(i, (p.getY(i) - min.y) / (max.y - min.y));
+  geometry.setAttribute("uv1", uv);
+  const pixels = new Uint8Array(256 * 4);
+  for (let i = 0; i < 256; i++) {
+    const y = (i + 0.5) / 128 - 1;
+    // Soft horizontal folds. Mipmaps average them into warm ivory at a distance.
+    const rib = 20 * y - Math.round(20 * y);
+    const value = Math.round((255 * (1 - 0.19 * Math.exp(-110 * rib * rib))) / (1 + 0.95 * y * y) ** 2);
+    pixels.set([value, value, value, 255], 4 * i);
+  }
+  const map = new THREE.DataTexture(pixels, 256, 1);
+  map.name = "Bedside linen transmission";
+  map.channel = 1;
+  map.generateMipmaps = true;
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.needsUpdate = true;
+  return { map, geometry, uv, owners: new Set() };
+}
+
 export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTICAL_SOURCES } = {}) {
   const root = new THREE.Group();
   root.name = "Warm architectural fixtures";
@@ -144,7 +175,7 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
     ),
     housings = [],
     diffusers = [];
-  const nativeDiffusers = new Set();
+  const nativeDiffusers = new Map();
   const nativeSleepSource = lights.findIndex((light, index) => sources[index].id === "sleep");
   const isNativeDiffuser = (m) => m?.name === "sleep bedside linen diffuser" && m.userData?.practicalSourceId === "sleep" && m.emissive;
   let deskShade;
@@ -155,10 +186,19 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
     // Visible shade radiance is an art-directed raster approximation. It
     // follows the existing lamp's power; it adds no light or transport source.
     const intensity = 0.65 * THREE.MathUtils.clamp(lights[nativeSleepSource].intensity / source.night, 0, 1);
-    for (const mesh of nativeDiffusers)
+    for (const [mesh, profile] of nativeDiffusers)
       for (const m of [mesh.material].flat())
         if (isNativeDiffuser(m)) {
           m.emissive.copy(color);
+          if (profile && (!m.emissiveMap || m.emissiveMap === profile.map)) {
+            if (!m.emissiveMap) {
+              m.emissiveMap = profile.map;
+              m.needsUpdate = true;
+            }
+            profile.owners.add(m);
+            // Keep a little of the weave visible even at the top of the dimmer.
+            m.emissive.multiplyScalar(10 / (1 + 1.5 * Math.max(0, intensity - 0.17)));
+          }
           m.emissiveIntensity = intensity;
         }
   }
@@ -219,7 +259,8 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
     },
     bindModel(model) {
       model?.traverse((mesh) => {
-        if (mesh.isMesh && [mesh.material].flat().some(isNativeDiffuser)) nativeDiffusers.add(mesh);
+        if (!mesh.isMesh || nativeDiffusers.has(mesh) || ![mesh.material].flat().some(isNativeDiffuser)) return;
+        nativeDiffusers.set(mesh, mesh.material.emissiveMap || Array.isArray(mesh.material) ? null : linenProfile(mesh.geometry));
       });
       updateNativeDiffusers();
       return nativeDiffusers.size;
@@ -275,6 +316,17 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
       diffuser.dispose();
       root.removeFromParent();
       deskShade?.dispose();
+      for (const profile of nativeDiffusers.values()) {
+        if (!profile) continue;
+        for (const m of profile.owners) {
+          if (m.emissiveMap !== profile.map) continue;
+          m.emissiveMap = null;
+          m.emissive.copy(color);
+          m.needsUpdate = true;
+        }
+        if (profile.geometry.getAttribute("uv1") === profile.uv) profile.geometry.deleteAttribute("uv1");
+        profile.map.dispose();
+      }
       nativeDiffusers.clear();
     },
   };
