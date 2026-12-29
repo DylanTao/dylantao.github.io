@@ -1,5 +1,15 @@
 # What Sirui wants, and how to judge work for him
 
+## Can I find the person and the paper? December 28
+
+“Maybe just highlight where my name is.” The reader should be able to pick Sirui out of a long byline in one glance. Keep other authors readable in the same ink. Does the link reveal itself under a pointer and a keyboard without a row of dashed lines? Can I tell the year from the venue, and a workshop invitation from an accepted paper? Match the exact author list to the version that Sirui worked on.
+
+“The order of things in selected publication should also make sense.” Newest year first, including the workshop while it’s current. Can I find all the organizers, follow the workshop number and see how to apply from either the publication list or the news? Check the workshop beside the paper that follows. Do they read at the same size? Do their figures still belong with their titles after I open the notes?
+
+“They can both go to the right side.” Keep Scholar in place while I explore the constellation. Show the summary once I choose a paper. Can I look more closely at its connections and then clear it by clicking empty space? The map should stay put.
+
+Zoom in on the study lamp, the hair around the glasses, the grass and the falling water. Can I tell what each is made of by the way light passes through, scatters or catches an edge? Keep the character cartoonish. A different drawing style still needs to show what is on the screen.
+
 ## Can I add up the years? December 28
 
 “I just need the one number, and it’s just a number that’s in GitHub.” Use the contribution count on the profile. Select a year or add all years together. Keep it current automatically and show when the snapshot was taken. Does the page open with one number and let the reader look closer without having to sort through competing totals?

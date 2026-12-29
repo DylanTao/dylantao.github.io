@@ -296,6 +296,16 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Which day did the work happen?](../looks/2026-12-28-roadmap-date/README.md)                          | The date on the roadmap after midnight UTC.                                                                      |
 | Dec 28       | [How many messages does it take to walk?](../coastal-home/2026-12-28-field-start/README.md)           | Two maps compared byte for byte across 14 replays.                                                               |
 | Dec 28       | [Which screen am I looking at?](../looks/2026-12-28-typing/README.md)                                 | Five pairs of eyes, one monitor and two camera positions.                                                        |
+| Dec 28       | [Let the last note go](../looks/2026-12-28-music-pause/README.md)                                     | A quiet pause with sound effects off.                                                                            |
+| Dec 28       | [Where does the ice go?](../looks/2026-12-28-spill-deep/README.md)                                    | Five throw rates, a moving companion and the edge of the spill.                                                  |
+| Dec 28       | [Who can see the turn coming?](2026-12-28-craft-deep/README.md)                                       | One VRChat road from the driver, passenger and lookout.                                                          |
+| Dec 28       | [Light through linen](../looks/2026-12-28-study-lamp/README.md)                                       | The open shade above the desk, viewed by day and at night.                                                       |
+| Dec 28       | [At the temples](../coastal-home/2026-12-28-temple-hair/README.md)                                    | The join between two hair surfaces beside the glasses.                                                           |
+| Dec 28       | [A section through the cliff](../coastal-home/2026-12-28-sandstone-beds/README.md)                    | The same beds across the exterior and the gym.                                                                   |
+| Dec 28       | [The workout garden](../coastal-home/2026-12-28-workout-garden/README.md)                             | Grass tips and stone chips at four distances.                                                                    |
+| Dec 28       | [At the foot of the cascade](../coastal-home/2026-12-28-sedge/README.md)                              | The falling sheet and its contact with the trough at seven in the morning.                                       |
+| Dec 28       | [Two screens at the desk](../looks/2026-12-28-pencil-editor/README.md)                                | Tracing the actual editor in pencil and chalk.                                                                   |
+| Dec 28       | [What belongs in 2027?](../looks/2026-12-28-chi-papers/README.md)                                     | A workshop, two accepted papers and one place to inspect a connection.                                           |
 
 ## What to keep from a job, where it goes, how it is named
 
