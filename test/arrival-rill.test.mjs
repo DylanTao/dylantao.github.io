@@ -28,6 +28,7 @@ test("arrival water retains native geometry and the shared clock while chaining 
     const shader = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "#include <normal_fragment_maps>" };
     mesh.material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.rillTime, time);
+    assert.equal(shader.uniforms.rillKind.value, 0);
     assert.match(shader.fragmentShader, /rillPhase/);
     assert.match(shader.vertexShader, /vRillWorld/);
     assert.equal(mesh.userData.walk, "through");
@@ -70,4 +71,35 @@ test("arrival water rejects missing surfaces, nonphysical finishes and invalid s
     mesh.geometry.dispose();
     mesh.material.dispose();
   }
+});
+
+test("terrace water distinguishes the catching basin from the falling sheet in one shared physical program", () => {
+  const root = fixture(),
+    names = ["garden collecting water", "garden falling water"];
+  root.children.forEach((mesh, i) => {
+    mesh.material.name = names[i];
+  });
+  const time = { value: 1.25 };
+  const rill = createArrivalRill(root, { origin: [10.66, 0.34], direction: [-1, 0], speed: 0.26 }, time, names);
+  const shaders = root.children.map(({ material }) => {
+    const shader = { ...THREE.ShaderLib.physical, uniforms: {} };
+    material.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.rillTime, time);
+    assert.match(shader.fragmentShader, /float flight = .*19.62/);
+    assert.match(shader.fragmentShader, /offset.*clamp/);
+    assert.match(shader.fragmentShader, /transmission_fragment>[\s\S]*totalDiffuse = mix\(totalDiffuse, aerated, rillAir\)/);
+    return shader;
+  });
+  assert.deepEqual(
+    shaders.map((s) => s.uniforms.rillKind.value),
+    [1, 2]
+  );
+  assert.equal(shaders[0].fragmentShader, shaders[1].fragmentShader);
+  assert.equal(root.children[0].material.customProgramCacheKey(), root.children[1].material.customProgramCacheKey());
+  assert.equal(rill.evidence().sourceWaterlineUnchanged, true);
+  rill.dispose();
+  root.children.forEach(({ geometry, material }) => {
+    geometry.dispose();
+    material.dispose();
+  });
 });

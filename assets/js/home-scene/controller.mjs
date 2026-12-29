@@ -92,7 +92,7 @@ import { syncOceanWind } from "./ocean-spectrum.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
 import { createCurtainRig } from "./curtain-rig.mjs?v=chalk-air-20261225";
 import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=shared-cloth-20261225";
-import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=ambience-20261102";
+import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=lamp-20261228";
 import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
@@ -122,7 +122,7 @@ import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze, HOUSE_INTERIOR } from "./haze.mjs?v=fronds-20261228";
 import { createInfinityPool } from "./infinity-pool.mjs";
-import { createArrivalRill } from "./arrival-rill.mjs?v=garden-20261119";
+import { createArrivalRill } from "./arrival-rill.mjs?v=falls-20261228";
 import { createInteriorReflections } from "./interior-reflections.mjs";
 import { createWalkPresence } from "./walk-presence.mjs?v=swim-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
@@ -1175,6 +1175,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           release(gltf.scene);
           return null;
         }
+        if (id === "study") warmPracticals.bindStudy(gltf.scene);
         const root = prepareModel(gltf.scene, { group: receiverForRoom(id) });
         root.name = `room-${id}`;
         world.add(root);
@@ -1412,10 +1413,22 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (detailPending.has(entry.file)) return detailPending.get(entry.file);
     const timing = detailTimings && { requested: performance.now() - startupStart };
     if (timing) detailTimings.set(entry.file, timing);
+    // Fetch the optional finish alongside the terrace GLB. Keep the original
+    // planting if the module is unavailable and leave other rooms untouched.
+    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=sedge-20261228").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
         if (timing) timing.parsed = performance.now() - startupStart;
         detailReports.get(entry.file)?.forEach((hear) => hear("loaded"));
+        if (garden && !disposed) {
+          try {
+            const finish = await garden;
+            if (!disposed) await finish?.dressWorkoutGarden(root, shellRoot, () => disposed);
+          } catch (error) {
+            release(root);
+            throw error;
+          }
+        }
         const host = entry.room ? rooms.get(entry.room) : shellRoot;
         if (disposed || !host) {
           release(root);
