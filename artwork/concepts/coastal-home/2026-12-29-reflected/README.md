@@ -37,6 +37,14 @@ Rounding displaced vertices to a millimeter brought both devices into agreement 
 
 [Timings and memory](summary.csv) · [Per-frame differences](frames.csv)
 
+## Behind the shore
+
+Do those thirteen pixels reach the eye? I went back to the third view at the same time and checked that the camera matrix matched exactly. At 1280 × 720 they sit in one row, at y = 380 and x = 1022 through 1034.
+
+I drew the scene twice, first without the ocean and then with it. Both depth images put the shore between 30.19 and 30.90 m along the viewing axis. A second WebGPU pass wrote the waves’ depth in millimeters at the same pixels. The far edge of the water is more than 216 m behind the shore at every one. [The thirteen measurements](coverage.csv) explain why that particular difference disappears in the complete view.
+
+The original result still stands for the isolated pass. We still need to time the house and its mirror in WebGPU. The local scripts `land.cjs`, `depth.cjs` and `compare-depth.cjs` and both readbacks are with the raw frames below.
+
 ## Repeat
 
 Use the site at 127.0.0.1 on port 8080 from local `bac44d522`. The archive uses the earlier water study from this checkout. Choose two new capture folders. Run each pair even if the coverage check fails. The program writes the measurements before checking the limit. A new version of Chromium or of the compiled controller can change the results.
