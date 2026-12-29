@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { finishPhysicalMaterial } from "./realism.mjs";
+import { finishPhysicalMaterial, prepareGuideHair } from "./realism.mjs";
 
 // The two monitors and tilted laptop share one glass mesh. Locate the broad faces of each display by its horizontal
 // edge and height. The exporter can reorder their vertices.
@@ -227,6 +227,7 @@ export function createArtDirection({ surfaceInk = false, shirtPrint } = {}) {
       if (o.isMesh && !o.userData.outline && !o.userData.fixedMaterial) meshes.push(o);
     });
     for (const mesh of meshes) {
+      if (mesh.isSkinnedMesh) prepareGuideHair(mesh);
       const base = (mesh.userData.baseMaterial ||= mesh.material);
       const cache = (mesh.userData.styleMaterials ||= {});
       if (!cache[style]) {
