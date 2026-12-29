@@ -30,7 +30,17 @@ async function capture({ webAudio }) {
   const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   try {
     const page = await browser.newPage();
-    if (!webAudio)
+    if (webAudio)
+      await page.addInitScript(() => {
+        // Observe the clock that actually drives this record, without opening a second device.
+        const createSource = AudioContext.prototype.createMediaElementSource;
+        AudioContext.prototype.createMediaElementSource = function (element) {
+          const source = createSource.call(this, element);
+          if (element.id === "record") window.recordClock = source.context;
+          return source;
+        };
+      });
+    else
       await page.addInitScript(() => {
         delete window.AudioContext;
         delete window.webkitAudioContext;
@@ -46,12 +56,29 @@ async function capture({ webAudio }) {
     });
     await page.goto("http://sound.test/");
     await page.waitForFunction(() => window.siteSound && document.getElementById("record").readyState >= 3);
-    return await page.evaluate(async () => {
+    // Chromium can report "running" and fire "playing" before the first audio block.
+    // Isolate device startup from the fade. Keep timing the fade from the play() call.
+    const { attached, first } = await page.evaluate(async () => {
+      const attached = await window.siteSound.attachMediaElement(document.getElementById("record"));
+      return { attached, first: window.recordClock?.currentTime };
+    });
+    const warmup = performance.now();
+    if (webAudio && attached) await page.waitForFunction((t) => window.recordClock.currentTime > t, first, { polling: 10, timeout: 5000 });
+    const clockWaitMs = Math.round(performance.now() - warmup);
+    const result = await page.evaluate(async () => {
       const element = document.getElementById("record");
       const level = () => window.siteSound.evidence().recordLevel;
       const samples = [];
       let origin = 0;
-      const sample = (phase) => samples.push({ phase, t: Math.round(performance.now() - origin), level: level(), paused: element.paused });
+      const sample = (phase) =>
+        samples.push({
+          phase,
+          t: Math.round(performance.now() - origin),
+          level: level(),
+          paused: element.paused,
+          mediaTime: element.currentTime,
+          audioTime: window.recordClock?.currentTime,
+        });
       const watch = (phase, ms) =>
         new Promise((resolve) => {
           const until = performance.now() + ms;
@@ -62,7 +89,6 @@ async function capture({ webAudio }) {
           };
           tick();
         });
-      const attached = await window.siteSound.attachMediaElement(element);
       origin = performance.now();
       await element.play();
       await watch("start", 700);
@@ -71,6 +97,7 @@ async function capture({ webAudio }) {
       await watch("pause", 450);
       // A new record while one plays (home.js selectRecord): pause, drop the source and load, then
       // the next source and play, all in one task. The new record must start.
+      origin = performance.now();
       await element.play();
       await watch("again", 600);
       const source = element.src;
@@ -81,8 +108,9 @@ async function capture({ webAudio }) {
       element.src = source;
       await element.play().catch(() => {});
       await watch("replaced", 700);
-      return { attached, route: window.siteSound.evidence().recordRoute, samples };
+      return { route: window.siteSound.evidence().recordRoute, samples };
     });
+    return { attached, clockWaitMs, ...result };
   } finally {
     await browser.close();
   }
