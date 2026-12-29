@@ -1,8 +1,23 @@
 import * as THREE from "../three.module.min.js";
 
-// The native channel and ballistic spill sheets carry the water's actual shape.
-// These sub-centimetre travelling normals keep its surveyed level and clear
-// walking lane fixed. This is prescribed flow, not a free-surface fluid solver.
+// The entrance keeps the native spill sheets. The terrace sheet contracts
+// between the fixed bronze outlet and the basin. Both use prescribed flow.
+const terraceFlow = `
+  uniform float rillTime, rillKind;
+  uniform vec2 rillOrigin, rillAxis;
+  // The spout in coastal_workout_garden.py runs from z = 0 to .646.
+  // Its centre is 17 mm toward -Z from the origin.
+  const float rillCenter = -.017;
+  const float halfMouth = .323;
+  const float halfFoot = .300;
+  float rillFlight(float drop) {
+    return (sqrt(.04 + 19.62*drop) - .2)/9.81;
+  }
+  float rillFlutter(float t, float phase) {
+    return .005*sin(t*47.+phase) + .003*sin(t*81.-phase*.68);
+  }
+`;
+
 export function createArrivalRill(root, descriptor, time, finishes = ["arrival flowing spring water", "arrival spring rill spill"]) {
   if (!descriptor) return null;
   const origin = descriptor.origin,
@@ -46,6 +61,11 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
       material.color.setRGB(0.58, 0.78, 0.74);
       material.transmission = 0.88;
       material.thickness = falling ? 0.001 : 0.01;
+      if (terrace) {
+        material.color.setRGB(0.86, 0.94, 0.92);
+        material.thickness = falling ? 0.009 : 0.055;
+        material.transmission = falling ? 0.96 : 0.91;
+      }
       material.attenuationColor = new THREE.Color(0.55, 0.82, 0.76);
       material.attenuationDistance = 2;
       material.roughness = 0.075;
@@ -56,13 +76,25 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
       material.onBeforeCompile = (shader, renderer) => {
         before?.call(material, shader, renderer);
         Object.assign(shader.uniforms, uniforms, { rillKind: { value: terrace ? (falling ? 2 : 1) : 0 } });
-        shader.vertexShader = "varying vec3 vRillWorld;\n" + shader.vertexShader;
+        shader.vertexShader = terraceFlow + "varying vec3 vRillWorld;\n" + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nvRillWorld = (modelMatrix * vec4(position, 1.)).xyz;"
+          `#include <begin_vertex>
+          if (rillKind > 1.5) {
+            // The delivered sheet's vertices are in world metres. Keep the lip
+            // pinned, then bring the final row through the 3 mm air gap.
+            vec2 across = vec2(rillAxis.y, -rillAxis.x);
+            float t = dot(position.xz-rillOrigin, across)-rillCenter;
+            float drop = clamp(.618-position.y,0.,.503);
+            float weight = drop/.503;
+            float phase = (rillFlight(drop)-rillTime)*22.;
+            transformed.xz += weight*(rillAxis*rillFlutter(t,phase)
+                             - across*t*((halfMouth-halfFoot)/halfMouth));
+            transformed.y -= .004*smoothstep(.315,.503,drop);
+          }
+          vRillWorld = (modelMatrix * vec4(transformed, 1.)).xyz;`
         );
-        shader.fragmentShader =
-          "varying vec3 vRillWorld;\nuniform float rillTime, rillSpeed, rillKind;\nuniform vec2 rillOrigin, rillAxis;\n" + shader.fragmentShader;
+        shader.fragmentShader = terraceFlow + "varying vec3 vRillWorld;\nuniform float rillSpeed;\n" + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
@@ -70,6 +102,7 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
           float rillS = dot(vRillWorld.xz-rillOrigin, rillAxis);
           float rillT = dot(vRillWorld.xz-rillOrigin, rillAcross);
           vec3 rillUpView = normalize(mat3(viewMatrix)*vec3(0.,1.,0.));
+          vec3 rillAlongView = normalize(mat3(viewMatrix)*vec3(rillAxis.x,0.,rillAxis.y));
           float rillFall = 1.-smoothstep(.42,.78,abs(dot(normal,rillUpView)));
           float rillAir = 0.;
           float rillSlope, rillCrossSlope;
@@ -77,32 +110,52 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
             // Travel time measured from the spout, in seconds. Stretch the
             // flutes as the sheet accelerates through its half-metre drop.
             float drop = max(.618 - vRillWorld.y, 0.);
-            float flight = (sqrt(.04 + 19.62*drop) - .2)/9.81;
+            float flight = rillFlight(drop);
             float phase = (flight-rillTime)*22.;
-            float bend = sin(43.*rillT + phase)*.48 + sin(phase*1.57 - 17.*rillT)*.36;
-            float rib = sin(rillT*146. + 1.7*bend);
-            float fine = sin(rillT*321. + phase*1.14 + bend);
-            float taper = 1.-smoothstep(.004,.018,fwidth(rillT));
-            float edge = smoothstep(.304,.323,abs(rillT-.017));
-            float landing = smoothstep(.417,.51,drop);
-            rillCrossSlope = (.081+drop*.27)*rib + .057*fine*taper;
-            rillSlope = .055*cos(phase*2.+rillT*29.) + .068*bend;
-            rillAir = .025 + (.12+.095*bend)*pow(max(rib,0.),4.)
-                      + .145*edge + landing*(.51+.24*fine);
+            // The native sheet has only four flat facets down the drop.
+            // Follow the tangent of its trajectory between those rows.
+            vec3 sheet = normalize(rillAlongView + rillUpView*(.245/(.2+9.81*flight)));
+            normal = dot(normal,sheet)<0. ? -sheet : sheet;
+            rillFall = 1.;
+            float t = (rillT-rillCenter)*halfMouth/mix(halfMouth,halfFoot,drop/.507);
+            float bend = sin(43.*t + phase)*.6 + sin(phase*1.57 - 17.*t)*.4;
+            float rib = sin(t*116. + 2.7*bend + sin(37.*t)*1.87);
+            float fine = sin(t*418. + phase*1.14 + 2.*rib);
+            float taper = 1.-smoothstep(.002,.010,fwidth(t));
+            float edge = smoothstep(.308,.323,abs(t));
+            float landing = smoothstep(.458+.022*bend+.008*rib,.51,drop);
+            rillCrossSlope = (.14+drop*.32)*rib + .129*fine*taper + edge*sign(t)*.37;
+            rillSlope = .064*cos(phase*2.+t*29.) + .097*bend;
+            float streak = max(0.,.67*rib+.33*fine);
+            rillAir = .012 + (.18+.16*bend)*streak*streak*taper
+                      + .16*edge + landing*(.42+.078*fine*taper);
           } else if (rillKind > .5) {
             // Signed offset from the finite contact line. Wave fronts wrap
             // around both ends of the sheet and attenuate into the trough.
-            float t = rillT-.017;
-            vec2 offset = vec2(rillS-.19, t-clamp(t,-.323,.323));
+            float t = rillT-rillCenter;
+            float foot = clamp(t,-halfFoot,halfFoot)*halfMouth/halfFoot;
+            // Six folds across the native lower edge, half-width .323 m.
+            float landing = .19+.0104*sin(foot*(6.*3.141593/halfMouth))+rillFlutter(foot,(rillFlight(.503)-rillTime)*22.);
+            vec2 offset = vec2(rillS-landing, t-clamp(t,-halfFoot,halfFoot));
             float d = length(offset);
             vec2 radial = offset/max(d,.005);
             float drift = rillTime*rillSpeed;
             float phase = (d-drift)*72. + .48*sin(39.*rillT + 6.*rillTime);
-            float chop = sin(113.*rillT + 11.*rillTime) * cos(157.*d-5.*rillTime);
+            float chop = sin(113.*t + 11.*rillTime+2.*sin(t*53.)) * cos(157.*d-5.*rillTime+phase);
             float swell = (.18*cos(phase) + .054*cos(phase*1.87 + rillT*16.))*exp(-6.*d);
             rillSlope = radial.x*swell + .019*cos(28.*rillT - drift*29.);
             rillCrossSlope = radial.y*swell + .021*sin(34.*rillS+25.*rillT-drift*39.);
-            rillAir = (1.-smoothstep(.006,.064+.023*chop,d))*(.66+.24*chop);
+            // Fine pockets of air advect away from the contact. Resolve their
+            // average rather than sparkling when each cell is subpixel.
+            vec2 cell = vec2(t,d-.31*drift)*92.;
+            vec3 hash = fract(floor(cell).xyx*vec3(.1031,.1030,.0973));
+            hash += dot(hash,hash.yzx+33.33);
+            vec3 seed = fract((hash.xxy+hash.yzz)*hash.zyx);
+            float size = clamp(fwidth(cell.x)+fwidth(cell.y),.06,.8);
+            float bubble = length(fract(cell)-.5-(seed.xy-.5)*.53)-.07-.13*seed.z;
+            float foam = mix(1.-smoothstep(-size*.5,size*.5,bubble),.068,smoothstep(.32,.74,size));
+            rillAir = (1.-smoothstep(.005,.044+.018*chop,d))*(.45+.18*chop)
+                    + (1.-smoothstep(.025,.097+.03*chop,d))*foam*.38;
           } else {
             float rillAlong = mix(rillS, vRillWorld.y, rillFall);
             float rillPhase = rillAlong+rillTime*rillSpeed;
@@ -110,7 +163,6 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
                        +.028*cos(rillPhase*202.68-rillT*18.3);
             rillCrossSlope = .023*cos(rillT*67.4+rillPhase*21.7);
           }
-          vec3 rillAlongView = normalize(mat3(viewMatrix)*vec3(rillAxis.x,0.,rillAxis.y));
           vec3 rillAcrossView = normalize(mat3(viewMatrix)*vec3(rillAcross.x,0.,rillAcross.y));
           vec3 rillTangent = normalize(mix(rillAlongView,rillUpView,rillFall));
           normal = normalize(normal-rillTangent*rillSlope-rillAcrossView*rillCrossSlope);`
@@ -126,7 +178,7 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
           }`
         );
       };
-      material.customProgramCacheKey = () => key + "/arrival-rill-v2";
+      material.customProgramCacheKey = () => key + "/arrival-rill-v3";
       material.needsUpdate = true;
       bound.push({ mesh: mesh.name, material: material.name, falling });
     }
@@ -141,7 +193,10 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
       time: time.value,
       ior: 1.333,
       sourceWaterlineUnchanged: true,
-      model: "Native shallow channel and gravity spill sheets with travelling sub-centimetre normals",
+      model:
+        finishes[0] === "garden collecting water"
+          ? "A contracting sheet from the bronze lip to the fixed basin, with travelling ripples at its foot"
+          : "Native shallow channel and gravity spill sheets with travelling sub-centimetre normals",
     }),
     dispose: () => (bound.length = 0),
   };

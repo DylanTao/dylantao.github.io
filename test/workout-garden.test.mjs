@@ -10,6 +10,49 @@ const beds = detail.getObjectByName("core_workout_garden_gravel_beds__garden_riv
 const sedges = ["coastal_sedge_leaf", "salt_meadow_leaf"].map((name) => detail.getObjectByName("core_workout_garden_sedge__" + name));
 const leaves = () => sedges.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
 
+test("cut blocks and river stones share one grain without changing the bench or flattening a facet", async () => {
+  const copy = (source, name) => {
+    const mesh = source.getObjectByName("core_workout_garden_" + name + "__garden_flamed_basalt");
+    const own = new THREE.Mesh(mesh.geometry.clone(), mesh.material.clone());
+    own.name = mesh.name;
+    return own;
+  };
+  const blocks = copy(shell, "rill");
+  const stones = copy(detail, "river_stones");
+  const shared = blocks.material;
+  const physical = shared.clone();
+  blocks.userData = { baseMaterial: shared, styleMaterials: { realistic: physical } };
+  blocks.material = physical;
+  const native = [blocks, stones].map(({ geometry }) => geometry.toNonIndexed());
+  await dressWorkoutGarden(new THREE.Group().add(stones), new THREE.Group().add(blocks));
+  assert.equal(shared.map, null);
+  const map = physical.map;
+  assert.ok(map?.isDataTexture);
+  assert.equal(map, stones.material.map);
+  assert.equal(map.generateMipmaps, true);
+  for (const [i, mesh] of [blocks, stones].entries()) {
+    const rendered = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    const { position: p, uv } = rendered.attributes;
+    for (const key of Object.keys(native[i].attributes)) assert.deepEqual(rendered.attributes[key].array, native[i].attributes[key].array);
+    for (let k = 0; k < p.count; k += 3) {
+      const [a, b, c] = [0, 1, 2].map((offset) => new THREE.Vector3().fromBufferAttribute(p, k + offset));
+      const [u, v, w] = [0, 1, 2].map((offset) => new THREE.Vector2().fromBufferAttribute(uv, k + offset));
+      const area = b.sub(a).cross(c.sub(a)).length();
+      const projected = Math.abs(v.sub(u).cross(w.sub(u))) * 0.49 ** 2;
+      assert.ok(projected > 0.55 * area && projected < 1.01 * area, "no grazing projection");
+    }
+    rendered.dispose();
+    native[i].dispose();
+  }
+  let releases = 0;
+  map.addEventListener("dispose", () => releases++);
+  physical.dispose();
+  assert.equal(releases, 1);
+  stones.material.dispose();
+  shared.dispose();
+  blocks.geometry.dispose();
+});
+
 test("streaming the garden keeps the walk surfaces and the existing two foliage batches", async () => {
   const before = leaves();
   const surfaces = [lawn, beds].map((m) => m.geometry.attributes.position.array.slice());

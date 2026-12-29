@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
 import { createArrivalRill } from "../assets/js/home-scene/arrival-rill.mjs";
+import { loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
+import { readFileSync } from "node:fs";
 
 function fixture() {
   const root = new THREE.Group();
@@ -85,7 +87,12 @@ test("terrace water distinguishes the catching basin from the falling sheet in o
     const shader = { ...THREE.ShaderLib.physical, uniforms: {} };
     material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.rillTime, time);
-    assert.match(shader.fragmentShader, /float flight = .*19.62/);
+    for (const source of [shader.vertexShader, shader.fragmentShader]) {
+      assert.match(source, /float rillFlight\(float drop\)[\s\S]*19.62\*drop/);
+      assert.match(source, /rillFlutter\(/);
+    }
+    assert.match(shader.fragmentShader, /float flight = rillFlight\(drop\)/);
+    assert.match(shader.vertexShader, /if \(rillKind > 1.5\)[\s\S]*transformed\.xz/);
     assert.match(shader.fragmentShader, /offset.*clamp/);
     assert.match(shader.fragmentShader, /transmission_fragment>[\s\S]*totalDiffuse = mix\(totalDiffuse, aerated, rillAir\)/);
     return shader;
@@ -95,6 +102,7 @@ test("terrace water distinguishes the catching basin from the falling sheet in o
     [1, 2]
   );
   assert.equal(shaders[0].fragmentShader, shaders[1].fragmentShader);
+  assert.equal(shaders[0].vertexShader, shaders[1].vertexShader);
   assert.equal(root.children[0].material.customProgramCacheKey(), root.children[1].material.customProgramCacheKey());
   assert.equal(rill.evidence().sourceWaterlineUnchanged, true);
   rill.dispose();
@@ -102,4 +110,34 @@ test("terrace water distinguishes the catching basin from the falling sheet in o
     geometry.dispose();
     material.dispose();
   });
+});
+
+test("the terrace contraction fits the delivered bronze lip, and its last row ends inside the water", async () => {
+  const { scene } = await loadNativeModel("home-shell.glb");
+  const { gardenRill } = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url))).estateOutdoors;
+  assert.deepEqual(gardenRill.direction, [-1, 0]);
+  const names = ["garden collecting water", "garden falling water"];
+  const pool = scene.getObjectByName("core_workout_garden_rill__garden_collecting_water");
+  const sheet = scene.getObjectByName("core_workout_garden_fall_sheet__garden_falling_water");
+  scene.updateMatrixWorld();
+  assert.ok(sheet.matrixWorld.equals(new THREE.Matrix4()), "the shader works in world metres");
+  for (const surface of [pool, sheet]) surface.material = new THREE.MeshPhysicalMaterial({ name: surface.material.name });
+  const shader = { ...THREE.ShaderLib.physical, uniforms: {} };
+  const rill = createArrivalRill(scene, gardenRill, { value: 0 }, names);
+  sheet.material.onBeforeCompile(shader);
+  const constant = (name) => Number(shader.vertexShader.match(new RegExp("const float " + name + " = ([^;]+)"))[1]);
+  const center = gardenRill.origin[1] + constant("rillCenter");
+  const halfMouth = constant("halfMouth"),
+    halfFoot = constant("halfFoot");
+  const spout = new THREE.Box3().setFromObject(sheet);
+  const basin = new THREE.Box3().setFromObject(pool);
+  assert.ok(Math.abs(spout.min.z - (center - halfMouth)) < 0.0001 && Math.abs(spout.max.z - (center + halfMouth)) < 0.0001);
+  assert.ok(halfFoot < halfMouth && halfFoot > halfMouth * 0.9);
+  assert.ok(basin.min.z < center - halfFoot && basin.max.z > center + halfFoot);
+  assert.ok(Math.abs(spout.max.y - 0.618) < 0.0001 && Math.abs(spout.min.y - 0.115) < 0.0001);
+  const landing = spout.min.y - Number(shader.vertexShader.match(/transformed\.y -= ([.\d]+)\*smoothstep/)[1]);
+  assert.ok(landing > basin.min.y && landing < basin.max.y);
+  assert.ok(spout.min.x - 0.008 > basin.min.x && spout.max.x + 0.008 < basin.max.x, "full flutter stays inside");
+  rill.dispose();
+  for (const surface of [pool, sheet]) surface.material.dispose();
 });

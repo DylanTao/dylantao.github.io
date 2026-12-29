@@ -64,6 +64,77 @@ function cutGrass(owner) {
   return map;
 }
 
+// Fine pits and paler mineral grains in the flamed basalt. One tile shared
+// by the cut faces and the stones lying in the gravel. Both are metre scale.
+async function dressBasalt(root, shellRoot, isDisposed) {
+  const blocks = shellRoot?.getObjectByName("core_workout_garden_rill__garden_flamed_basalt");
+  const stones = root.getObjectByName("core_workout_garden_river_stones__garden_flamed_basalt");
+  // The native finish is shared with the bench. Only touch the rill's
+  // per-mesh physical copy. The stones have their own deferred material.
+  const basalt = blocks?.userData.styleMaterials?.realistic;
+  if (!basalt || !stones || dressed.has(blocks) || basalt.map || stones.material.map) return;
+  const rng = random(991);
+  const body = field(4, rng),
+    patches = field(16, rng),
+    pits = field(82, rng);
+  const size = 256;
+  const bytes = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      const u = x / size,
+        v = y / size;
+      const grain = pits(u, v);
+      const tint = body(u, v) + patches(u, v) * 0.6;
+      const flake = grain > 0.35 ? 22 : grain < -0.35 ? -15 : 0;
+      const shade = 166 + 23 * tint + 21 * grain + 46 * (rng() - 0.5) + flake;
+      bytes[i] = Math.min(255, shade + 11 * tint);
+      bytes[i + 1] = Math.min(255, shade);
+      bytes[i + 2] = Math.min(255, shade - 12 * tint);
+      bytes[i + 3] = 255;
+    }
+  // Don't put both texture generators in the same task. No changes to the
+  // live shell or GPU resources before the final disposal check.
+  await yieldToPage();
+  if (isDisposed()) return;
+  const map = tile(basalt, bytes, size);
+  // Split only the small, smooth river stones for box projection. Projecting
+  // through every face in one direction smears the grain on steep edges.
+  const indexed = stones.geometry;
+  if (indexed.index) {
+    stones.geometry = indexed.toNonIndexed();
+    indexed.dispose();
+  }
+  for (const mesh of [blocks, stones]) {
+    const p = mesh.geometry.attributes.position;
+    const uv = new Float32Array(p.count * 2);
+    const a = new THREE.Vector3(),
+      b = new THREE.Vector3(),
+      c = new THREE.Vector3();
+    const index = mesh.geometry.index;
+    for (let i = 0; i < (index?.count ?? p.count); i += 3) {
+      const corners = index ? [index.getX(i), index.getX(i + 1), index.getX(i + 2)] : [i, i + 1, i + 2];
+      a.fromBufferAttribute(p, corners[0]);
+      b.fromBufferAttribute(p, corners[1]).sub(a);
+      c.fromBufferAttribute(p, corners[2]).sub(a);
+      const n = b.cross(c);
+      const x = Math.abs(n.x),
+        y = Math.abs(n.y),
+        z = Math.abs(n.z);
+      for (const j of corners) {
+        uv[2 * j] = (x >= y && x >= z ? p.getZ(j) : p.getX(j)) / 0.49;
+        uv[2 * j + 1] = (y > x && y >= z ? p.getZ(j) : p.getY(j)) / 0.49;
+      }
+    }
+    mesh.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    const m = mesh === blocks ? basalt : stones.material;
+    m.color.setHex(mesh === blocks ? 0xa4a8a0 : 0xb5b0a4);
+    m.map = map;
+    m.needsUpdate = true;
+  }
+  dressed.add(blocks);
+}
+
 const lawnMesh = (root) => root?.getObjectByName("core_workout_garden_lawn__coastal_bentgrass_turf");
 
 export function bindWorkoutLawn(shellRoot) {
@@ -269,8 +340,9 @@ export async function dressWorkoutGarden(root, shellRoot, isDisposed = () => fal
     mesh.geometry.dispose();
     mesh.geometry = g;
   }
-  // Commit the sole change to the live shell after the last cancellation point.
   await yieldToPage();
+  if (isDisposed()) return;
+  await dressBasalt(root, shellRoot, isDisposed);
   if (isDisposed()) return;
   bindWorkoutLawn(shellRoot);
   dressed.add(root);
