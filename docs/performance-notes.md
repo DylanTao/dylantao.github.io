@@ -103,6 +103,14 @@ This site still ships three r164, custom GLSL materials and EffectComposer passe
 
 **December 28, PC.** [Light around the windows](../artwork/concepts/coastal-home/2026-12-28-pacific-bloom/README.md) moves the comparison back to the half-float buffer after the haze. Both paths reset that buffer from a captured frame for each iteration. The fixture measures the reset, five scales of glow and display together. It excludes the house, water, lighting and haze. The comparison at 1440p failed the exact WebGL replay check. Only the 4K views qualify.
 
+**December 29, PC.** [Across the bay and back](../artwork/concepts/coastal-home/2026-12-29-shore-cost/README.md) gives the WebGL2 baseline for a moving camera. Requested storage rose from 266.04 to 321.12 MB as the static shadow map and more of the house loaded. Peak requested storage was 323.17 MB. The camera returned to the rocks with the house still loaded. This measures allocations by handle and format. Actual VRAM residency and the matching WebGPU pass remain open.
+
+### How much geometry to draw
+
+The [cliff comparison](../artwork/concepts/coastal-home/2026-12-29-adaptive/README.md) tests two projected error thresholds, curved refinement, Gaussian disks and two hybrids. The best distant mesh used 62,462 of 110,598 triangles. Near the rocks, frustum culling alone reproduced the source exactly with 40,137 triangles. Refining visible patches preserved nearly all the detail of a uniformly refined cliff at 30% of its submitted triangles. Neither result predicts the cost of a whole frame.
+
+In the [complete scene](../artwork/concepts/coastal-home/2026-12-29-adaptive/SCENE.md) near the shore, cutting 145,082 triangle submissions left 2,910 draw calls and the same visible image. None of the three camera and style pairs showed a speed gain. Keep the shipping geometry until a change improves the time as well as the count.
+
 ## Sampling the palm at 4K
 
 **December 28, PC.** In [A palm against the evening sky](../artwork/concepts/coastal-home/2026-12-28-palm-fronds/README.md), the 4K scene uses a 1536 × 1536 half-float colour and depth target for the distant crown alone. A 512 × 512 area of the air pass resolves it. The full-screen single-sample path reserves 27 MiB when checking high-tier headroom and counts it in the live estimate while allocated. Returning to 1280 × 800 or leaving full screen released the target in Chromium. The coast uses its original shader during the translucent reveal, in rain and through the house. The frozen reference and movement comparisons measure edge quality. The trial left whole-scene timing within the observed spread on the RTX 3080 Ti.

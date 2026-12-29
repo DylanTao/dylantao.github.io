@@ -1,0 +1,85 @@
+{
+  "source": "9538bd6936dc281e888b088f7170a863102d1d0b206dd373213e790622267010",
+  "proxy": {
+    "ready": true,
+    "triangles": 748383,
+    "sourceTriangles": 867590,
+    "allocatedTriangles": 748383,
+    "meshes": 933,
+    "skippedMeshes": 302,
+    "skippedTriangles": 119207,
+    "geometryMs": 3843,
+    "acceleratorMs": 4263,
+    "transportMs": 17664,
+    "bakeMs": 25770,
+    "maxTaskMs": 59,
+    "relocatedProbes": 1,
+    "rejectedProbes": 4,
+    "secondarySurfaces": 113294,
+    "secondaryEscapes": 4728,
+    "absorbedBackfaces": 696,
+    "acceleratorBytes": 62864512,
+    "trace": {
+      "rays": 319198,
+      "triangleTests": 34692636,
+      "boxTests": 135218058
+    }
+  },
+  "full": {
+    "ready": true,
+    "triangles": 758399,
+    "sourceTriangles": 877606,
+    "allocatedTriangles": 758399,
+    "meshes": 933,
+    "skippedMeshes": 300,
+    "skippedTriangles": 119207,
+    "geometryMs": 2105,
+    "acceleratorMs": 1942,
+    "transportMs": 11403,
+    "bakeMs": 15450,
+    "maxTaskMs": 12,
+    "relocatedProbes": 1,
+    "rejectedProbes": 4,
+    "secondarySurfaces": 113298,
+    "secondaryEscapes": 4723,
+    "absorbedBackfaces": 695,
+    "acceleratorBytes": 63705856,
+    "trace": {
+      "rays": 319205,
+      "triangleTests": 34689613,
+      "boxTests": 134079307
+    }
+  },
+  "probes": 128,
+  "transport": {
+    "length": 47616,
+    "changed": 144,
+    "probes": 5,
+    "peak": 0.0028625528140228673,
+    "mean": 7.528553918662402e-7
+  },
+  "moments": {
+    "length": 32768,
+    "changed": 67,
+    "probes": 4,
+    "peak": 0.016620874404907227,
+    "mean": 0.000004484687451622449
+  },
+  "images": {
+    "rack": {
+      "changed": 1415,
+      "peak": 1,
+      "mean": 0.0008188657407407408
+    },
+    "bike": {
+      "changed": 1156,
+      "peak": 1,
+      "mean": 0.0006689814814814814
+    },
+    "row": {
+      "changed": 686,
+      "peak": 1,
+      "mean": 0.0003969907407407407
+    }
+  }
+}

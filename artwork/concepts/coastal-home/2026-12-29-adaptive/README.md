@@ -8,7 +8,24 @@ December 29, 2026 · [Coast asset](../../../../assets/models/home/coast.glb) · 
 
 The [light collector](../../../../assets/js/home-scene/static-light-field.mjs) counts faces that can affect the baked light. It reserves nine 32-bit numbers for positions and three for color per retained triangle. At 750,000 faces those two arrays alone use 36 MB. The ray tracer needs working memory and a spatial index as well. The guard checks capacity before building the index. If the scene exceeds the limit, the calculation stops and leaves the existing indirect light in place.
 
-On December 29 the collector visited 867,590 candidate triangles and kept 748,383. The finished field is 307,665 bytes. A visitor downloads that field. The renderer can still submit millions of triangles across the camera, shadow and reflection passes. A hidden wall can cast a shadow, so camera visibility alone is a poor way to reduce the geometry in the lighting calculation. The gym uses [simpler volumes for lighting](../2026-12-28-low-rooms/README.md) while keeping the detailed equipment in view.
+On December 29 the collector visited 867,590 candidate triangles and kept 748,383. The first field was 307,665 bytes. A visitor downloads that field. The renderer can still submit millions of triangles across the camera, shadow and reflection passes. A hidden wall can cast a shadow, so camera visibility alone is a poor way to reduce the geometry in the lighting calculation. The gym uses [simpler volumes for lighting](../2026-12-28-low-rooms/README.md) while keeping the detailed equipment in view.
+
+### Does a higher limit improve the gym?
+
+I ran [two fresh bakes](bake.cjs) with the same visible equipment. For the second one I raised the guard to 800,000 in an isolated browser and sent the detailed geometry to the ray tracer. That added 10,016 retained triangles. In three views, every RGB value stayed within one step out of 255. The same bound held on a repeat. The 750,000 setting leaves only 1,617 spare faces today. It is a working memory precaution. There is no performance cliff at that number.
+
+![Left, the lighting calculation uses a simplified shape. Right, it uses all the equipment faces. The three rows show the rack, bike and free floor.](bake-pairs.jpg)
+
+| Geometry for indirect light | Candidate triangles | Retained | Geometry and index bytes |
+| --------------------------- | ------------------: | -------: | -----------------------: |
+| Simplified equipment        |             867,590 |  748,383 |               62,864,512 |
+| Full equipment              |             877,606 |  758,399 |               63,705,856 |
+
+All 128 samples stayed in place. On the [repeat](bake.json) five samples changed their light response and four changed their visibility estimates. In the 960 × 600 PNGs, 1,415 color values changed at the rack, 1,156 at the bike and 686 on the floor, out of 1,728,000 per image. Small differences between runs also occur in the ray counts. These comparisons cover one early-afternoon sun angle. These bakes ran in a fixed order with other work on the machine, so the bake durations cannot establish a faster method.
+
+The collector used to copy both arrays before building the index, even after it had counted the retained triangles exactly. Passing the filled arrays straight through avoids copying 35,922,384 bytes here. Rebuilding the real cache with this change preserved all packed light values, sample positions, visibility data and the lounge geometry fingerprint. A browser using the resulting 307,675-byte cache skipped tracing. The saving applies when calculating the light.
+
+Run `node artwork/concepts/coastal-home/2026-12-29-adaptive/bake.cjs` from the repository root with the local site on port 8080. The script writes its snapshots, lossless captures and result to `.jekyll-cache/visual-qa/geometry-bake/`. Both inputs come from the checkout. The alternate limit and geometry apply only to the test page.
 
 ## What the trial borrows
 

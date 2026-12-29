@@ -2,7 +2,7 @@
 
 December 29, 2026 · [The cliff experiment](../2026-12-29-adaptive/SCENE.md) · [65 frame records](motion.json)
 
-Look back at the house from the water. The ocean reflection renders almost as many triangles as the main image. Several meshes from the character inside the house still draw in the reflection. Start there before simplifying the visible cliff.
+Look back at the house from the water. The ocean reflection renders almost as many triangles as the main image. Several meshes from the character inside the house still draw in the reflection. The [reflection test](REFLECTION.md) asks whether those draws affect the image.
 
 ![The camera leaves the rocks, crosses the water and returns on the same route.](route.jpg)
 
@@ -20,7 +20,7 @@ The main camera moves from (7, −1, −22) to (14, 5, −53) and back, with a 4
 
 Across 65 frames, 259,339 calls submitted 344,987,534 triangles. Four character meshes among the twelve largest contributors accounted for 35,725,481 triangles. The largest single mesh, `shaped_adult_face002`, submitted 62,115 triangles to the reflection every frame. The two main cliff primitives contributed 23,806,636 triangles together. The numbers indicate repeated work. They do not establish how many pixels each object contributes or how long it takes on the GPU.
 
-**Next test.** For distant views, compare a lower-detail character in the reflection alone against the current image while moving past the windows. Preserve cast shadows. Check the reflected silhouette, frame time and switching artifacts before considering an integrated change. The two main camera passes also warrant a closer look. Their similar counts alone do not imply they serve the same purpose.
+**Follow-up.** Skipping the indoor character saved 106,476 triangles in each of two wide views. Every reflection pixel matched. The frame time rose in one and fell in the other. Keep the character visible to the water camera. An outdoor pose could change the reflection.
 
 ## What stayed allocated
 
