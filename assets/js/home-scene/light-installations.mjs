@@ -443,7 +443,9 @@ void reflectInstallationLamp(int i, float radius, vec3 p, vec3 n, vec3 v, Physic
   vec3 towardRay = ray * max(dot(toLamp, ray), 0.0) - toLamp;
   vec3 representative = toLamp + towardRay * min(1.0, radius / max(length(towardRay), 0.0001));
   vec3 l = representative * inversesqrt(max(dot(representative, representative), 0.000001));
-  float alpha = max(0.01, surface.roughness * surface.roughness);
+  // Use the same width as BRDF_GGX. Three has already bounded roughness.
+  // Flooring alpha a second time overexposes the lamp on clear glass.
+  float alpha = surface.roughness * surface.roughness;
   float normalization = alpha / (alpha + 0.5 * radius * inverseDistance);
   vec3 irradiance = installPointColor[i].rgb * (aperture / distanceSquared) * max(dot(n, l), 0.0);
   specular += irradiance * (normalization * normalization) * BRDF_GGX(l, v, n, surface);

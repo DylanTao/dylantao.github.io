@@ -1,5 +1,5 @@
 {
-  "signature": "d19300709451d6d623c3fe79901d1a026d55db083367a80c891585a054679748",
+  "signature": "986bfa4977797c6d4b94473d36dc8294939352f517268d38e20e3604506c90da",
   "inputs": {
     "version": 1,
     "manifestSha256": "a0ce1c8fcf9bbfcfd0502bf1d5431177f5e2cd38c6f9509f39c4c7ad1934fd8e",
@@ -23,14 +23,14 @@
       "assets/js/home-scene/gym-props.mjs": "3ed58a605f769c72210ef695a4f1d2a4ac9d00116a41f564fb497bc772abedca",
       "assets/js/home-scene/interior-exposure.mjs": "7bd2a24b361cbdf32f7e4bd5539b7bdba5e7017e127e8ff184a7418c55b20041",
       "assets/js/home-scene/interior-reflections.mjs": "acb049575c604df7e7c960d87cd58b6817a8b30801d4530a88f38664c77ef14d",
-      "assets/js/home-scene/light-installations.mjs": "e9dd9d0597b71ce0c76c095030c9e6c5b5a5403f2d3cc5bb4017bf3623b02e10",
+      "assets/js/home-scene/light-installations.mjs": "ab810944fa749967e6fa84c6363b1cbfbd1ff4f69da5fd6f43fdf66dcbfe0198",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
       "assets/js/home-scene/materials.mjs": "e3447c89e4d6f807edb14e0a58519a000cff72d36d1ebcf38694c522ef1ec80b",
       "assets/js/home-scene/model-loader.mjs": "611d8960d121fa328fe5c9fe81204404a974e3352402bdc81c321f2860915141",
       "assets/js/home-scene/planted-feet.mjs": "7fe4c24cfe850a622ca9f218e81733fe9722aa65dcf001cddd92e780f2fccc5c",
       "assets/js/home-scene/program-lifetime.mjs": "a5a9fa46b99e26b9854926ff69d91300e48221b8a1058f1de5880b73588e7f3b",
       "assets/js/home-scene/program-warmup.mjs": "c31657c580913d6f3904cd6112c9704c0bcd2870f9e15293d9de72ad3a19d9b5",
-      "assets/js/home-scene/realism.mjs": "a77f12ee421fe8d5a411727fedcefec94796a724db0ce32732d22c7ed19b143a",
+      "assets/js/home-scene/realism.mjs": "a935f9eca7115c8ee56f0fcbcda515acae576d6ceda66b14dce63ba824fbd261",
       "assets/js/home-scene/room-journey.mjs": "88920c50a5cc8088be7d3045d70e8e905e47a8590d3e6421c9bb385b89cd2632",
       "assets/js/home-scene/seat-surface.mjs": "37b69e69d227e2522edb3563934fc52d52d3af493d8e09ef4a97e36893a6e216",
       "assets/js/home-scene/static-light-cache-codec.mjs": "13c3b926eaaacb6a08ac1b20cac857f2e2c063f3847e5c7f80dc7695b6988fcf",

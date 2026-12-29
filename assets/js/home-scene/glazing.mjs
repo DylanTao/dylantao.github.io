@@ -117,16 +117,20 @@ const leafFinish = `
   float leafAlpha = mix(glazingFresnel,1.,diffusePart);
   gl_FragColor = vec4(mix(outgoingLight+diffusePart*haze,copper,bronze),mix(leafAlpha,.97,bronze));`;
 
-// One sheet material per scene. The shared glazing owns it even when
+// One material per finish per scene. The shared glazing owns it even when
 // streaming replaces the entry model before the visitor returns.
 const entrySheets = new WeakMap();
-function entryGlass(owner) {
-  if (entrySheets.has(owner)) return entrySheets.get(owner);
-  const sheet = glazingMaterial(true);
-  entrySheets.set(owner, sheet);
+const panoramaSheets = new WeakMap();
+function finishedSheet(owner, sheets) {
+  if (sheets.has(owner)) return sheets.get(owner);
+  const sheet = glazingMaterial(sheets === entrySheets);
+  // Spread the two reflected shades over a soft lobe. Transmission through
+  // the listening room's picture window and the low-iron coating stay clear.
+  if (sheets === panoramaSheets) sheet.roughness = 0.17;
+  sheets.set(owner, sheet);
   function release() {
     owner.removeEventListener("dispose", release);
-    entrySheets.delete(owner);
+    sheets.delete(owner);
     sheet.dispose();
   }
   owner.addEventListener("dispose", release);
@@ -136,7 +140,9 @@ function entryGlass(owner) {
 // The glass neither occludes the contact pass, the volume depth or the static light field, nor
 // casts a shadow; its frames do all of that.
 export function glaze(mesh, material) {
-  mesh.material = mesh.name === entranceName && setLeafCoordinates(mesh.geometry) ? entryGlass(material) : material;
+  mesh.material = material;
+  if (mesh.name === entranceName && setLeafCoordinates(mesh.geometry)) mesh.material = finishedSheet(material, entrySheets);
+  if (mesh.name === "core_speakeasy_panorama__facade_low-iron_glass") mesh.material = finishedSheet(material, panoramaSheets);
   mesh.castShadow = false;
   mesh.renderOrder = 2;
   Object.assign(mesh.userData, { fixedMaterial: true, noOcclusion: true, noContactOcclusion: true, noVolumeDepth: true, glazing: true });

@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, from the listening bench.** [Two lamps in the window](../artwork/concepts/coastal-home/2026-12-29-terrace/README.md) compares the uncovered opening, the original sheet and the softer reflection. Keep the lift on its axis and the passage open. Look back toward the horns from the supper gallery next.
+
 **December 29, map and sea front.** [Keep the landmarks](../artwork/concepts/looks/2026-12-29-constellation-focus/README.md) compares five paths through a turn. Leave the camera alone when a reader selects a point. The percentages belong to the floor, the citations to the rings. [The sea camera](../artwork/concepts/coastal-home/2026-12-29-evening-front/README.md) shows the cut above the glass with the roof lifted. Select Outside first to see the closed arch. Check the window seats next.
 
 **December 25, the desk and the reef.** Start at [Remaining](/roadmap/). [The mug and the spill](../artwork/concepts/looks/2026-12-25-coffee-light/README.md) show the new light, the receding edge correction and the first desktop costs. The [Field notes dive](../artwork/concepts/looks/2026-12-25-drawn-material/README.md) now shows the reef through ink and wash. The [gate profile](../artwork/concepts/coastal-home/2026-12-25-gate-draw/README.md) isolates the lighting comparison cost. Continue with the laptop’s first spill, the physical phone swim and steady movement through the entrance.

@@ -1,0 +1,11 @@
+pass,file,area,x,y,mean,peak,over215
+first,late,horizon,806,387,115.1,249.2,363
+first,late,cushion,1118,496,196.2,231.8,1532
+pane,noWindow,horizon,806,387,39.4,67.8,0
+pane,noWindow,cushion,1118,496,50.2,120.6,0
+alpha,at0.035,horizon,806,387,62.8,199.5,0
+alpha,at0.035,cushion,1118,496,106.8,154.8,0
+live,late,horizon,806,387,58.4,105.1,0
+live,late,cushion,1118,496,83.2,130.8,0
+baked,late,horizon,806,387,58.4,105.1,0
+baked,late,cushion,1118,496,83.2,130.8,0

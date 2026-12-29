@@ -135,6 +135,7 @@ test("a polished surface reflects the finite lamps assigned to its room", () => 
     polished.onBeforeCompile(scene, {});
     assert.equal((scene.fragmentShader.match(/reflectInstallationLamp\(\d+, 0\.1000/g) || []).length, 2);
     assert.match(scene.fragmentShader, /distanceSquared <= radius \* radius/);
+    assert.match(scene.fragmentShader, /float alpha = surface\.roughness \* surface\.roughness;/);
     assert.match(scene.fragmentShader, /BRDF_GGX\(l, v, n, surface\)/);
     for (const receiver of [lights.bindMaterial(matte, "speakeasy"), lights.bindMaterial(material, "architecture")]) {
       const other = shader();

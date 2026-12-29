@@ -1,0 +1,8 @@
+run,conditions,viewport,ready_ms,context,longest_callback_gap_within_batch_ms,max_waiting_after_poll,standing_at_ms,distance_m
+1,pinned standard,1920x1080,23590,lost,,,,
+2,pinned low,1440x1000,20272,lost,1954,15,,
+3,auto,1440x1000,20128,lost,,,,
+4,two at a time,1440x1000,20565,lost,4130,3,,
+5,previous stone,1440x1000,21586,lost,1776,11,,
+6,rest between frames,1440x1000,21933,lost,5090,11,,
+7,default raster,1440x1000,20140,lost,,,,

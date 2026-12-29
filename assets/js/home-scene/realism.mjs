@@ -443,6 +443,11 @@ ${COTTON_GLSL}
   m.roughness = wood ? 0.48 : cloth ? 0.96 : plaster ? 0.62 : marble ? 0.24 : travertine ? 0.62 : rock ? 0.89 : m.roughness;
   m.envMapIntensity = cloth ? 0.35 : plaster ? 0.55 : 0.7;
   if (!wood && !cloth && !rock) return bindContactLighting(m, contactLighting);
+  const listeningPaving = name === "bar green limestone" && mesh.name.startsWith("core_speakeasy_paving__");
+  if (listeningPaving) {
+    m.color.setRGB(0.32, 0.235, 0.117);
+    m.roughness = 0.68;
+  }
   const kind = wood
     ? 1
     : cloth
@@ -460,6 +465,7 @@ ${COTTON_GLSL}
                 : 0;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.surfaceOctaves = surfaceOctaves;
+    if (kind === 0) shader.uniforms.listeningPaving = { value: listeningPaving };
     if (kind === 3) {
       shader.uniforms.coastalSoil = { value: /golden coastal sandstone|La Jolla bluff sandstone/i.test(name) ? 1 : 0 };
       // The cut stone at the beach landing can get wet. Keep the walked
@@ -486,6 +492,7 @@ ${COTTON_GLSL}
     );
     shader.fragmentShader =
       boardUniform +
+      (kind === 0 ? "uniform bool listeningPaving;\n" : "") +
       (kind === 4 ? "uniform bool dryBeach;\n" : "") +
       `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
@@ -710,7 +717,25 @@ ${COTTON_GLSL}
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.05,.98,.9), smoothstep(.55,.8,travBands)*.35);
         diffuseColor.rgb *= 1. - .3*travPores;
       `
-                      : `diffuseColor.rgb *= .86 + .20*detail + .045*pores;`
+                      : `
+        diffuseColor.rgb *= .86 + .20*detail + .045*pores;
+        float joint = 0.;
+        if (listeningPaving) {
+          // Meet the two threshold cuts in coastal_listening_finishes.py.
+          // Eight courses run from the loggia to the back wall.
+          vec2 size = vec2(1.27, 4.129 / 8.);
+          vec2 tile = (p.xz + vec2(10.85, 10.16)) / size;
+          tile.x += mod(floor(tile.y), 2.) * .43;
+          vec2 edge = abs(fract(tile + .5) - .5) * size;
+          // Integrate a 4 mm joint using the unwrapped pixel footprint.
+          vec2 span = max(fwidth(p.xz), vec2(.0001));
+          vec2 coverage = clamp((.5*span + .002 - edge) / span, 0., 1.)
+                        - clamp((.5*span - .002 - edge) / span, 0., 1.);
+          joint = max(coverage.x, coverage.y);
+          float slab = grainNoise(vec3(floor(tile), 9.)) - .5;
+          float bed = stoneNoise(vec3(p.x*2.2, 7.*slab, p.z*9. + detail*3.)) - .5;
+          diffuseColor.rgb *= (1. + .12*slab + .20*bed) * (1. - .42*joint);
+        }`
       }
     `
     );
@@ -756,7 +781,7 @@ ${COTTON_GLSL}
                     ? "stoneNoise(surfacePoint*40.0)*.00015"
                     : kind === 7
                       ? "stoneNoise(surfacePoint*24.0)*.0006 - travPores*.0012"
-                      : "stoneNoise(surfacePoint*32.0)*.001"
+                      : "(stoneNoise(surfacePoint*32.0)*.001 - joint*.00085)"
       };
       vec3 eyeX = dFdx(-vViewPosition), eyeY = dFdy(-vViewPosition);
       float xScale = max(length(eyeX), 1e-10);
@@ -772,7 +797,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 14 : kind === 1 || kind === 4 || kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 14 : kind === 0 || kind === 1 || kind === 4 || kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 

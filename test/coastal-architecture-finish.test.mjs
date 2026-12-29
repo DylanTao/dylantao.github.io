@@ -6,11 +6,54 @@ import { pathToFileURL } from "node:url";
 import * as THREE from "../assets/js/three.module.min.js";
 import { nativeGeometry } from "./helpers/coastal-native-geometry.mjs";
 import { loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
+import { createGlazing, glaze } from "../assets/js/home-scene/glazing.mjs";
+import { finishPhysicalMaterial } from "../assets/js/home-scene/realism.mjs";
 
 const base = process.env.COASTAL_MODELS_ROOT
   ? pathToFileURL(`${resolve(process.env.COASTAL_MODELS_ROOT)}/`)
   : new URL("../assets/models/home/", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("manifest.json", base), "utf8"));
+
+test("the picture window softens the lamp reflections without frosting the rest of the facade", async () => {
+  const { scene } = await loadNativeModel("home-shell.glb", base);
+  const window = scene.getObjectByName("core_speakeasy_panorama__facade_low-iron_glass");
+  const glass = createGlazing();
+  const neighbour = new THREE.Mesh();
+  glaze(neighbour, glass);
+  glaze(window, glass);
+  const sheet = window.material;
+  assert.equal(neighbour.material, glass);
+  assert.ok(sheet.roughness > glass.roughness && sheet.roughness < 0.2);
+  assert.equal(sheet.specularIntensity, glass.specularIntensity);
+  assert.equal(sheet.customProgramCacheKey(), glass.customProgramCacheKey());
+  let disposals = 0;
+  sheet.addEventListener("dispose", () => disposals++);
+  glaze(window, glass);
+  assert.equal(window.material, sheet);
+  glass.dispose();
+  assert.equal(disposals, 1);
+});
+
+test("only the listening room paving gets joints, even when a slab shares its stone and shader", async () => {
+  const { scene } = await loadNativeModel("home-shell.glb", base);
+  const floor = scene.getObjectByName("core_speakeasy_paving__bar_green_limestone");
+  const original = floor.material.color.clone();
+  const other = new THREE.Mesh(floor.geometry, floor.material);
+  const shaders = [floor, other].map((mesh) => {
+    const material = finishPhysicalMaterial(mesh.material, mesh);
+    const { vertexShader, fragmentShader } = THREE.ShaderLib.standard;
+    const shader = { vertexShader, fragmentShader, uniforms: {} };
+    material.onBeforeCompile(shader);
+    return { material, shader };
+  });
+  const [paving, stone] = shaders;
+  assert.equal(paving.shader.uniforms.listeningPaving.value, true);
+  assert.equal(stone.shader.uniforms.listeningPaving.value, false);
+  assert.equal(paving.shader.fragmentShader, stone.shader.fragmentShader);
+  assert.equal(paving.material.customProgramCacheKey(), stone.material.customProgramCacheKey());
+  assert.ok(stone.material.color.equals(original));
+  assert.ok(floor.material.color.equals(original));
+});
 
 test("the two walnut horns meet at the wrap without changing the window or the tables", async () => {
   const { scene } = await loadNativeModel("detail-listening-bar.glb", base);
