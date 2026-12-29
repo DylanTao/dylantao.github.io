@@ -1,0 +1,5 @@
+visit,ready_ms,root_gap_ms,furniture_ms,overlap_ms,walk_p95_ms,standing_ms,click_ms,queued_ms,rooms,fades,batch_ms,prepared_spread_ms,first_fade_ms,last_fade_ms,attached_spread_ms,programs_to_attached_ms,worker_ms,multi_links,duplicate_links,p95_ms,max_ms,distance_m,meshes,triangles,captures,errors
+current1,21657,1037,938,0,155,6795,2203,4592,11,1,4418,78,121,121,73,198,232,16,0,97,214,2.69,1001,967264,58,0
+overlap1,20675,64,1802,1585,214,8722,4388,4334,11,1,6762,32,91,91,75,171,210,20,0,192,479,2.46,1001,967264,55,0
+overlap2,21822,104,1206,949,181,6997,3320,3677,11,1,5561,64,112,112,70,190,202,21,0,184,437,2.67,1001,967264,54,0
+current2,20902,1203,1105,0,215,6597,1908,4689,11,1,4016,97,133,133,52,185,186,18,0,98,201,2.76,1001,967264,55,0

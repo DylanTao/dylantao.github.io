@@ -243,9 +243,9 @@ export const SCHEDULES = {
 // The office's screens and RGB (no light of their own, so not an installation above): awake while
 // Sirui works at the desk, a glow otherwise.
 export const deskLevel = (activity) => (["work", "coding", "reading"].includes(activity) ? 1 : 0.25);
-// The living room's paper floor lantern (bin/coastal_living.py) glows once the house is dim,
-// brightest while Sirui is on the sofa; its light itself is the "lounge" warm practical.
-export const lanternLevel = ({ dark, activity }) => dark.inside * (activity === "lounge" ? 1 : 0.4);
+// Thin paper transmits a little of the window light even with the lamp off.
+// Only the shade uses this approximation. The bulb follows the lounge dimmer.
+export const lanternLevel = ({ dark, activity }) => THREE.MathUtils.lerp(0.12, activity === "lounge" ? 1 : 0.4, dark.inside);
 const LANTERN_MATERIAL = "washi lantern paper";
 // Fixtures that glow with an installation: the dining lantern's paper, the downlights' diffusers.
 const INSTALLATION_GLOW = { "dining lantern paper": "pendant", "downlight diffuser": "downlights" };
@@ -973,6 +973,7 @@ export function createLightInstallations(config, { bind = (m) => m } = {}) {
     }
     const compile = material.onBeforeCompile,
       cache = material.customProgramCacheKey;
+    const paper = material.name === LANTERN_MATERIAL;
     const lampReflections = [];
     if (material.roughness <= 0.65) {
       for (const [index, point] of pack.points.entries()) {
@@ -1023,6 +1024,15 @@ ${reflectedLamps}
 }
 #include <aomap_fragment>`
         );
+      // At grazing angles the longer path through the fibres softens the
+      // light. Keep the authored ribs and the reflected room light intact.
+      if (paper)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+float paperFacing = abs(dot(normal, normalize(vViewPosition)));
+totalEmissiveRadiance *= mix(0.18, 1.12, paperFacing * paperFacing);`
+        );
       if (lampReflections.length)
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <lights_physical_pars_fragment>",
@@ -1030,7 +1040,7 @@ ${reflectedLamps}
         );
     };
     material.customProgramCacheKey = function () {
-      return `${cache.call(this)}|light-installations-v2${pack.uniforms.installShadeTransmission ? "-shade" : ""}${pack.pointShadow ? "-point-shadow" : ""}${lampReflections.length ? "|lamp-reflections:" + lampReflections.join("|") : ""}`;
+      return `${cache.call(this)}|light-installations-v2${paper ? "-washi" : ""}${pack.uniforms.installShadeTransmission ? "-shade" : ""}${pack.pointShadow ? "-point-shadow" : ""}${lampReflections.length ? "|lamp-reflections:" + lampReflections.join("|") : ""}`;
     };
     material.needsUpdate = true;
     bindings.set(material, { group: pack.name, compile, cache, origin: sourceMaterial });

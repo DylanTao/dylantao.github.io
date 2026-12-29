@@ -25,6 +25,7 @@ import { localSceneOffset, localSceneWind } from "./local-scene-frame.mjs";
 // instanced mesh whose matrices change only while a panel is drawn or gathered. Two draws in all.
 export function createCurtainRig({
   scene,
+  tracks = [],
   coast = coastWind,
   startTime = 0,
   reduced = false,
@@ -46,7 +47,14 @@ export function createCurtainRig({
     profile: true,
     reducedMotion: reduced,
     panels: { openFractions: initial?.fractions ?? {} },
-    draft: { coast: localSceneWind(coast, translation.toArray()) },
+    draft: {
+      coast: localSceneWind(coast, translation.toArray()),
+      // The air enters from the side the moving panel actually uncovers.
+      doors: CURTAIN_FACADE.doors.map((door) => ({
+        ...door,
+        slideX: tracks.find((track) => track.id === door.id)?.slideX ?? door.slideX,
+      })),
+    },
   });
   const cloth = curtains.cloth;
   const group = new THREE.Group(),

@@ -7,7 +7,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs?v=glide-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=linen-20261229";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=washi-20261229";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -98,9 +98,10 @@ import { createCoastalWind } from "./coastal-wind.mjs?v=olive-twigs-20261119";
 import { coastWind, livePacificMinute, COAST_SHELTER } from "./wind-field.mjs";
 import { syncOceanWind } from "./ocean-spectrum.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
-import { createCurtainRig } from "./curtain-rig.mjs?v=chalk-air-20261225";
+import { createCurtainRig } from "./curtain-rig.mjs?v=tracks-20261229";
+import { fitTerraceTracks } from "./terrace-tracks.mjs";
 import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=shared-cloth-20261225";
-import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=linen-20261229";
+import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=washi-20261229";
 import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=compact-20261229";
@@ -123,7 +124,7 @@ import {
   shotTransition,
   wantsHourShot,
 } from "./hour-shots.mjs?v=framing-20261227";
-import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=gallery-20261227";
+import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=washi-20261229";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=counter-20261227";
@@ -6243,6 +6244,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         release(shell.scene);
         return;
       }
+      fitTerraceTracks(shell.scene);
       world.add(prepareModel(shell.scene));
       shellRoot = shell.scene;
       bindBarRecords(shellRoot);
@@ -6468,6 +6470,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       if (facadeDoors.length)
         curtainRig = createCurtainRig({
           scene,
+          tracks: facadeDoors,
           offset: [0, 0, Number(config.retreat?.setbackMetres) || 0],
           startTime: elapsed,
           reduced,

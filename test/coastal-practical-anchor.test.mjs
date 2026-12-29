@@ -5,6 +5,43 @@ import * as THREE from "../assets/js/three.module.min.js";
 import { PRACTICAL_SOURCES, practicalSourcesFor, createWarmPracticals } from "../assets/js/home-scene/warm-practicals.mjs";
 import { roomLightSources } from "../assets/js/home-scene/light-installations.mjs";
 import { createStaticLightField, staticLightRegions } from "../assets/js/home-scene/static-light-field.mjs";
+import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
+
+test("the lounge bulb sits inside the shipped paper globe and the west lamp stands beside the olive", async () => {
+  const base = new URL("../assets/models/home/", import.meta.url);
+  const config = JSON.parse(readFileSync(new URL("manifest.json", base)));
+  const sources = practicalSourcesFor(config);
+  const source = (id) => sources.find((lamp) => lamp.id === id);
+  const bulb = new THREE.Vector3(...source("lounge").position);
+  const room = await nativeHouseGeometry("room-lounge.glb", config, base);
+  const globe = new THREE.Box3();
+  const v = new THREE.Vector3();
+  room.traverse((mesh) => {
+    if (mesh.material?.name !== "washi lantern paper") return;
+    const positions = mesh.geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      v.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
+      if (v.x > 0) continue; // The reading light shares this batch.
+      globe.expandByPoint(v);
+      assert.ok(v.distanceTo(bulb) <= source("lounge").emitterRadius);
+    }
+  });
+  assert.ok(!globe.isEmpty() && globe.getCenter(v).distanceTo(bulb) < 0.01);
+
+  const kitchen = await nativeHouseGeometry("room-kitchen.glb", config, base);
+  const [x, y, z] = source("terrace-west").position;
+  const ray = new THREE.Raycaster();
+  const down = new THREE.Vector3(0, -1, 0);
+  // Check the topmost surface under the centre and rim of the brass foot.
+  for (let i = 0; i <= 48; i++) {
+    const angle = (i * Math.PI) / 24;
+    const radius = i === 48 ? 0 : 0.135;
+    ray.set(v.set(x + radius * Math.cos(angle), y + 0.16, z + radius * Math.sin(angle)), down);
+    const [hit] = ray.intersectObject(kitchen);
+    assert.equal(hit?.object.material.name, "pale oak");
+    assert.ok(Math.abs(hit.point.y - (y - 0.1675)) < 0.001);
+  }
+});
 
 const position = [-5.770000457763672, 2.330000162124634, 5.950000524520874];
 const region = { min: [-8.53, 1.45, 3.3], max: [-5.15, 5.25, 8.62] };

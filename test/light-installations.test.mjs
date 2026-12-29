@@ -502,6 +502,39 @@ test("the office's RGB drifts through the hues only while the scene moves, and i
   lights.dispose();
 });
 
+test("only the washi globe softens at the edges and transmits daylight between evening visits", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
+  const lights = createLightInstallations(manifest);
+  const globe = new THREE.MeshStandardMaterial({ name: "washi lantern paper", emissive: 0xffcc88, emissiveIntensity: 0.6 });
+  const brass = new THREE.MeshStandardMaterial({ name: "brass" });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(), globe);
+  try {
+    lights.bindModel(mesh);
+    const paper = lights.bindMaterial(mesh.material);
+    const housing = lights.bindMaterial(brass);
+    assert.notEqual(paper.customProgramCacheKey(), housing.customProgramCacheKey());
+    for (const material of [paper, housing]) {
+      const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+      material.onBeforeCompile(shader);
+      assert.equal(shader.fragmentShader.includes("float paperFacing"), material === paper);
+    }
+    const level = (daylight, activity) => {
+      lights.update({ minute: daylight ? 720 : 1190, daylight, activity });
+      return paper.emissiveIntensity;
+    };
+    const day = level(1, "work");
+    const dim = level(0, "work");
+    const bright = level(0, "lounge");
+    assert.ok(day > 0 && day < dim && dim < bright);
+    assert.equal(level(1, "lounge"), day);
+  } finally {
+    lights.dispose();
+    mesh.geometry.dispose();
+    globe.dispose();
+    brass.dispose();
+  }
+});
+
 test("the dining lantern, the kitchen's downlights and its shelf line follow the meals and fit the shader's arrays", () => {
   const manifest = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url), "utf8"));
   const lights = createLightInstallations(manifest);

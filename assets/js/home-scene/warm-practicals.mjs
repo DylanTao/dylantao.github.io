@@ -16,9 +16,9 @@ export const PRACTICAL_SOURCES = [
   // The picture light over the capybara print, on the cave wall above the breakfast nook's banquette
   // since the kitchen opened (manifest wallArt.light, bin/coastal_kitchen.py PICTURE_LIGHT).
   { id: "kitchen", position: [-4.99, 1.95, -3.1], night: 2.7, day: 0.7, distance: 4.8 },
-  // The paper floor lantern (bin/coastal_living.py build_lamp): its closed washi globe, up to 0.24 m
+  // The paper floor lantern (bin/coastal_living.py build_lantern): its closed washi globe, up to 0.24 m
   // from the bulb, is the emitter, so the static light bake must not let the shade hide its own lamp.
-  { id: "lounge", position: [-1.2, 1.42, -3.55], night: 2.7, day: 0.7, distance: 4.8, emitterRadius: 0.26 },
+  { id: "lounge", position: [-0.72, 1, -2.18], night: 2.7, day: 0.7, distance: 4.8, emitterRadius: 0.26 },
   { id: "bath", position: [3.68, 3.388, 2.2], night: 2.8, day: 0.6, distance: 3.3 },
   {
     id: "gym",
@@ -30,7 +30,8 @@ export const PRACTICAL_SOURCES = [
     anyHour: true,
     emission: { direction: [0, -1, 0], angle: Math.PI / 2, penumbra: 0.35 },
   },
-  { id: "terrace-west", position: [-4.75, 0.170405, -4.12], night: 1.8, day: 0.15, distance: 3.8 },
+  // On the recessed oak floor between the olive and the banquette, clear of both.
+  { id: "terrace-west", position: [-4.32, -0.2497, -4.12], night: 0.45, day: 0.15, distance: 3.8 },
   { id: "terrace-east", position: [3.9, 0.170405, -4.12], night: 1.8, day: 0.15, distance: 3.8 },
 ];
 

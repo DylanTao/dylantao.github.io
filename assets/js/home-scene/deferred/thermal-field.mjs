@@ -2,8 +2,8 @@ import * as THREE from "../../three.module.min.js";
 import { resolveRoutine, routineRoom } from "../routine.mjs?v=day-20261229";
 import { coastalDaylight } from "../daylight.mjs";
 import { roomRoute } from "../navigation.mjs";
-import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=linen-20261229";
-import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=gallery-20261227";
+import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=washi-20261229";
+import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=washi-20261229";
 import { thermalSeatLeather } from "../thermal-seat.mjs";
 import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=tide-20261228";
 import {
