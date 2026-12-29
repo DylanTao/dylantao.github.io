@@ -12,7 +12,7 @@ import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } fro
 // look's code before showing it (prepareLook); test/fixtures/first-scene-transfer.json lists them.
 const LOOK_CODE = Object.freeze({
   paint: "./paint-strokes.mjs?v=kelp-20261227",
-  thermal: "./deferred/thermal-field.mjs?v=cloth-20261228",
+  thermal: "./deferred/thermal-field.mjs?v=tide-20261228",
   watercolour: "./watercolour-world.mjs",
   "field-guide": "./field-guide.mjs?v=palms-20261228",
   silkscreen: "./silkscreen-world.mjs?v=portrait-20261228",

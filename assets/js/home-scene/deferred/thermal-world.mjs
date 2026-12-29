@@ -226,11 +226,23 @@ export function createThermalDrawing(uniforms) {
         if (printSubmerged) {
           float d = texture2D(tDepth, sheet).r;
           vec2 dx = vec2(px.x,0.), dy = vec2(0.,px.y);
-          float back = max(max(texture2D(tDepth, sheet + dx).r, texture2D(tDepth, sheet - dx).r),
-                           max(texture2D(tDepth, sheet + dy).r, texture2D(tDepth, sheet - dy).r));
-          float gap = (back - d) / max(1. - d, .00001);
-          float z = printCamera.x * printCamera.y / mix(printCamera.y, printCamera.x, d);
-          colour *= 1. - .48 * smoothstep(.04,.28,gap) * (1. - smoothstep(5.,12.,z));
+          vec4 around = vec4(texture2D(tDepth, sheet + dx).r, texture2D(tDepth, sheet - dx).r,
+                             texture2D(tDepth, sheet + dy).r, texture2D(tDepth, sheet - dy).r);
+          float back = max(max(around.x,around.y),max(around.z,around.w));
+          float front = min(min(around.x,around.y),min(around.z,around.w));
+          float closest = min(d, front);
+          float z = printCamera.x * printCamera.y / mix(printCamera.y, printCamera.x, closest);
+          float visible = 1. - smoothstep(4.,10.5,z);
+          // Window depth varies linearly across a projected plane. Opposite
+          // steps cancel on a slope, leaving the break at a fin or leaf.
+          float bend = (back - d) - (d - front);
+          float gap = bend / max(1. - closest,.00001);
+          float face = smoothstep(.06,.36,gap);
+          float reverse = smoothstep(.06,.36,-gap);
+          // A pale lip on the near side and a dark cut on the far side.
+          float lit = smoothstep(-.22,.22,((around.y-around.x)+(around.z-around.w))/max(1.-closest,.00001));
+          colour *= 1. - .69 * visible * reverse;
+          colour = mix(colour, vec3(.96,.76,.89), visible * face * (.43 + .24*lit));
         }
         gl_FragColor = vec4(max(colour * (vignette + scan), 0.), 1.);
       }

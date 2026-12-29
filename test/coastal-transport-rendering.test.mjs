@@ -65,6 +65,86 @@ async function fixturePage() {
   return { page, errors };
 }
 
+test("Thermal print separates a near silhouette from the water without moving the thermometer", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const sample = await page.evaluate(async (origin) => {
+      const { createThermalDrawing, createThermalMeter } = await import(`${origin}/assets/js/home-scene/deferred/thermal-world.mjs`);
+      const T = window.transportThree;
+      const side = 32,
+        mid = side / 2,
+        near = 0.05,
+        far = 200;
+      const renderer = window.transportRenderer(side);
+      const target = window.transportTarget(side);
+      const bytes = new Uint8Array(side * side * 4);
+      const values = new Float32Array(side * side);
+      const depth = new T.DataTexture(values, side, side, T.RedFormat, T.FloatType);
+      const water = new T.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+      water.needsUpdate = true;
+      const uniforms = {
+        printCamera: { value: new T.Vector4(near, far, 1, 0.02) },
+        printWorld: { value: new T.Matrix4().makeTranslation(0, -10, -46) },
+        printResolution: { value: new T.Vector2(side, side) },
+        printSubmerged: { value: true },
+        printOverWater: { value: false },
+        printSea: { value: new T.Vector4(-7.35, 1, 0, 1) },
+        thermalSpan: { value: new T.Vector4(14.6, 1 / 6.36, 0, 0) },
+        thermalUnproject: { value: new T.Vector2(0.32, 0.32) },
+        thermalShade: { value: new T.Vector4(0, 0, 0, 0) },
+        tStructure: { value: water },
+        tAlbedo: { value: water },
+        tDepth: { value: depth },
+      };
+      const view = createThermalDrawing(uniforms);
+      const meter = createThermalMeter(uniforms, { width: 4, height: 4 });
+      // Same water, lens, dot screen and spot for each reading. Only the
+      // projected depth of one vertical strip changes as a fish passes.
+      function frame(distance, slope = 0) {
+        for (let y = 0; y < side; y++)
+          for (let x = 0; x < side; x++) {
+            const z = slope ? 1 / (0.4 - slope * (x - mid)) : x >= mid && x < mid + 4 ? distance : far;
+            values[y * side + x] = (far * (1 - near / z)) / (far - near);
+          }
+        depth.needsUpdate = true;
+        renderer.setRenderTarget(target);
+        view.render(renderer);
+        renderer.readRenderTargetPixels(target, 0, 0, side, side, bytes);
+        const luma = Array.from({ length: side }, (_, x) => {
+          const at = (mid * side + x) * 4;
+          return Math.round(0.2126 * bytes[at] + 0.7152 * bytes[at + 1] + 0.0722 * bytes[at + 2]);
+        });
+        const spot = meter.at(renderer, (mid + 0.5) / side, (mid + 0.5) / side);
+        const temperatures = meter.measure(renderer, { still: true });
+        return { luma, spot, temperatures };
+      }
+      const results = { empty: frame(far), close: frame(3), distant: frame(16), ramp: frame(0, 0.021) };
+      uniforms.printSubmerged.value = false;
+      results.dry = frame(far);
+      results.dryNear = frame(3);
+      for (const item of [view, meter, water, depth, target, renderer]) item.dispose();
+      return results;
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    const { empty, close, distant, ramp, dry, dryNear } = sample;
+    assert.ok(close.spot > 17.47 && close.spot < 18.13);
+    for (const frame of [close, distant, ramp]) {
+      assert.equal(frame.spot, empty.spot);
+      assert.deepEqual(frame.temperatures, empty.temperatures);
+    }
+    assert.deepEqual(dryNear, dry);
+    assert.deepEqual(distant.luma, empty.luma);
+    assert.deepEqual(ramp.luma.slice(2, -2), empty.luma.slice(2, -2));
+    const change = close.luma.map((v, i) => v - empty.luma[i]);
+    assert.ok(change[15] * change[16] < 0 && Math.abs(change[16] - change[15]) > 48, JSON.stringify(change));
+    assert.ok(change[19] * change[20] < 0 && Math.abs(change[19] - change[20]) > 48, JSON.stringify(change));
+    assert.equal(change[17], 0);
+    assert.equal(change[18], 0);
+  } finally {
+    await page.close();
+  }
+});
+
 test("Field notes softens fine bevels and shadows but keeps silhouettes and seams", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {

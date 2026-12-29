@@ -2,10 +2,10 @@ import * as THREE from "../../three.module.min.js";
 import { resolveRoutine, routineRoom } from "../routine.mjs";
 import { coastalDaylight } from "../daylight.mjs";
 import { roomRoute } from "../navigation.mjs";
-import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=ambience-20261102";
+import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=lamp-20261228";
 import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=gallery-20261227";
 import { thermalSeatLeather } from "../thermal-seat.mjs";
-import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=kelp-20261227";
+import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=tide-20261228";
 import {
   createThermalSpan,
   drawable,
