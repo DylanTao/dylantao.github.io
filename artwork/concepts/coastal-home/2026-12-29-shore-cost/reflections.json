@@ -1,0 +1,3517 @@
+{
+  "bay": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "actor": "lizard",
+    "position": [14.000000000000007, 5, -52.99999999999999],
+    "rows": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2565,
+          "tris": 2742346,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 95,
+          "tris": 373380,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1244,
+          "tris": 1261748,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 41,
+        "calls": 3920,
+        "tris": 4377490
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2565,
+          "tris": 2742346,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 95,
+          "tris": 373380,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1234,
+          "tris": 1155272,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 51,
+        "calls": 3910,
+        "tris": 4271014
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 64,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 40,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 44,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 42,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 60,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 51,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 42,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 41,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 51,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 43,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 45,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 43,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 45,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 46,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 47,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 48,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 52,
+        "calls": 4437,
+        "tris": 5720912
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 48,
+        "calls": 4447,
+        "tris": 5827388
+      }
+    ],
+    "proof": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 52,
+        "calls": 4447,
+        "tris": 5827388
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 186,
+          "tris": 728659,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 1386,
+          "tris": 1524741,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 50,
+        "calls": 4437,
+        "tris": 5720912
+      }
+    ],
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "halfFloat": true,
+      "nz": 442368,
+      "changed": 0,
+      "peak": 0
+    },
+    "diff": {
+      "changed": 0,
+      "peak": 0
+    }
+  },
+  "water": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "actor": "lizard",
+    "position": [-10.638685304576779, 0.5499999999999998, -25.999999999999993],
+    "rows": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 47,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 44,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 40,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 37,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 42,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 39,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 38,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 43,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 42,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 38,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 40,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 40,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 42,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 44,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 45,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 52,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 48,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 51,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 42,
+        "calls": 3826,
+        "tris": 4991797
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 48,
+        "calls": 3836,
+        "tris": 5098273
+      }
+    ],
+    "proof": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 995,
+          "tris": 1443340,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 39,
+        "calls": 3836,
+        "tris": 5098273
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2723,
+          "tris": 3212058,
+          "actorCalls": 20,
+          "actorTris": 212952
+        },
+        "sun": {
+          "calls": 102,
+          "tris": 442859,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 985,
+          "tris": 1336864,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 10,
+        "ms": 38,
+        "calls": 3826,
+        "tris": 4991797
+      }
+    ],
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "halfFloat": true,
+      "nz": 442368,
+      "changed": 0,
+      "peak": 0
+    },
+    "diff": {
+      "changed": 0,
+      "peak": 0
+    }
+  },
+  "window": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "actor": "lizard",
+    "position": [7.599999999999988, 1.1, -13],
+    "rows": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 22,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 27,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 28,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 25,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 41,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 29,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 25,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 63,
+          "tris": 301913,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1999,
+        "tris": 3467501
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 644,
+          "tris": 1111707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2580,
+        "tris": 4277295
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 26,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 25,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 25,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 22,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 1997,
+        "tris": 3466693
+      }
+    ],
+    "proof": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 26,
+        "calls": 1997,
+        "tris": 3466693
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1679,
+          "tris": 2469040,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "sun": {
+          "calls": 61,
+          "tris": 301105,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 241,
+          "tris": 696532,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 29,
+        "calls": 1997,
+        "tris": 3466693
+      }
+    ],
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "halfFloat": true,
+      "nz": 442368,
+      "changed": 0,
+      "peak": 0
+    },
+    "diff": {
+      "changed": 0,
+      "peak": 0
+    }
+  },
+  "terrace": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "actor": "lizard",
+    "position": [0.1999999999999882, 0.9, -11],
+    "rows": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 29,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 25,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 22,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 27,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 22,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 22,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 25,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 22,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 31,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 28,
+        "calls": 2201,
+        "tris": 3706336
+      }
+    ],
+    "proof": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 23,
+        "calls": 2201,
+        "tris": 3706336
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 1936,
+          "tris": 2709250,
+          "actorCalls": 2,
+          "actorTris": 93088
+        },
+        "sun": {
+          "calls": 94,
+          "tris": 424363,
+          "actorCalls": 10,
+          "actorTris": 106476
+        },
+        "mirror": {
+          "calls": 155,
+          "tris": 572707,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 24,
+        "calls": 2201,
+        "tris": 3706336
+      }
+    ],
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "halfFloat": true,
+      "nz": 442368,
+      "changed": 0,
+      "peak": 0
+    },
+    "diff": {
+      "changed": 0,
+      "peak": 0
+    }
+  },
+  "check": {
+    "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "actor": "lizard",
+    "position": [14.000000000000007, 5, -52.99999999999999],
+    "rows": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 44,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 42,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 41,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 42,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 48,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 55,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 47,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 47,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 47,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 61,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 55,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 47,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 49,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 46,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 47,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 53,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 52,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 51,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 46,
+        "calls": 4378,
+        "tris": 5518129
+      },
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 60,
+        "calls": 4383,
+        "tris": 5616296
+      }
+    ],
+    "proof": [
+      {
+        "omit": false,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1396,
+          "tris": 1631217,
+          "actorCalls": 5,
+          "actorTris": 98167
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 0,
+        "ms": 57,
+        "calls": 4383,
+        "tris": 5616296
+      },
+      {
+        "omit": true,
+        "primary": {
+          "calls": 2849,
+          "tris": 3467496,
+          "actorCalls": 10,
+          "actorTris": 196334
+        },
+        "sun": {
+          "calls": 122,
+          "tris": 517567,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "mirror": {
+          "calls": 1391,
+          "tris": 1533050,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "other": {
+          "calls": 16,
+          "tris": 16,
+          "actorCalls": 0,
+          "actorTris": 0
+        },
+        "skips": 5,
+        "ms": 51,
+        "calls": 4378,
+        "tris": 5518129
+      }
+    ],
+    "mirror": {
+      "width": 384,
+      "height": 384,
+      "halfFloat": true,
+      "nz": 442368,
+      "changed": 82020,
+      "peak": 0.4193878173828125
+    },
+    "diff": {
+      "changed": 238850,
+      "peak": 94
+    }
+  }
+}
