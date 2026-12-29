@@ -877,6 +877,13 @@ export function createFinish(
     gpuTimer = createGpuTimer(renderer.getContext(), profileGPU),
     volumeDepth = createVolumeDepth(renderer, scene),
     temporal = temporalFactory?.(renderer, scene);
+  // These scratch targets only see a single full-screen triangle per clear. Keep depth
+  // on the scene buffers, where the haze and print passes read it.
+  if (bloom) {
+    for (const target of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) {
+      target.depthBuffer = false;
+    }
+  }
   // The shaded rooms lose the fabric and wood grain at the foot of the
   // display curve. Scale RGB together, after tone mapping but before sRGB,
   // and leave black and bright sources alone. Use the existing output pass.

@@ -357,6 +357,72 @@ test("Silkscreen separates nearby hands and clothing while a far figure stays in
   }
 });
 
+test("the glow survives resizing without allocating depth on its scratch targets", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    const frames = await page.evaluate(async (origin) => {
+      const T = window.transportThree;
+      const { createFinish } = await import(`${origin}/assets/js/home-scene/realism.mjs`);
+      const { UnrealBloomPass } = await import(`${origin}/assets/js/vendor/three-r164/postprocessing/UnrealBloomPass.js`);
+      const renderer = window.transportRenderer(128);
+      const gl = renderer.getContext();
+      const scene = new T.Scene();
+      const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 4);
+      camera.position.z = 1;
+      const lamp = new T.Mesh(new T.PlaneGeometry(0.25, 0.25), new T.MeshBasicMaterial({ color: new T.Color(8, 4, 1) }));
+      scene.add(lamp);
+      const results = [];
+      let targets;
+      class Probe extends UnrealBloomPass {
+        render(active, write, read, ...rest) {
+          super.render(active, write, read, ...rest);
+          targets = [this.renderTargetBright, ...this.renderTargetsHorizontal, ...this.renderTargetsVertical];
+        }
+      }
+      for (const enabled of [true, false]) {
+        const bloom = enabled ? { Pass: Probe, threshold: 1.6, radius: 0.42, strength: 0.28 } : null;
+        const finish = createFinish(renderer, scene, camera, { bloom });
+        for (const [size, samples] of [
+          [128, 0],
+          [93, 2],
+        ]) {
+          renderer.setSize(size, size);
+          finish.setDetail({ samples });
+          finish.resize(size, size);
+          targets = [];
+          finish.render(camera, true);
+          const pixel = new Uint8Array(4);
+          // Outside the lamp's silhouette, only the bloom pass can light this pixel.
+          gl.readPixels(Math.floor(size * 0.6), Math.floor(size * 0.5), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          for (const target of targets) {
+            renderer.setRenderTarget(target);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("Incomplete bloom target");
+            const type = gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE);
+            if (type !== gl.NONE) throw new Error("Unexpected depth on " + target.texture.name);
+          }
+          renderer.setRenderTarget(null);
+          if (gl.getError()) throw new Error("Bloom readback failed");
+          results.push([targets.length, pixel[0] > 0]);
+        }
+        finish.dispose();
+      }
+      lamp.geometry.dispose();
+      lamp.material.dispose();
+      renderer.dispose();
+      return results;
+    }, baseURL);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(frames, [
+      [11, true],
+      [11, true],
+      [0, false],
+      [0, false],
+    ]);
+  } finally {
+    await page.close();
+  }
+});
+
 test("indoor dust stops at the glass or nearer geometry and integrates shadowed segments", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {
