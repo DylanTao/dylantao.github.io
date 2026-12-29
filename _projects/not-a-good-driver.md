@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Not A Good Driver
-description: "A small VRChat world where one person drives, one rides along, and everyone else watches the chaos."
+description: "Drive a winding road in VRChat, ride beside a friend or watch from a lookout."
 img: assets/img/project_pics/not-a-good-driver/not-a-good-driver-teaser.png
 image_aspect: 3 / 2
 card_image_fit: contain
@@ -15,20 +15,14 @@ hide_title: true
 
 <section class="project-case-hero">
   <div class="project-case-copy">
-    <p class="project-case-kicker">VRChat world - social play experiment</p>
+    <p class="project-case-kicker">VRChat world · 2024</p>
     <h1>Not A Good Driver</h1>
     <p class="project-case-lede">
-      I built a small VRChat world around three ways into one joke: drive the road, share the ride, or watch the chaos unfold.
+      I built a winding road in VRChat so friends could drive together or watch from a lookout.
     </p>
-    <div class="project-case-facts">
-      <span>Driver</span>
-      <span>Passenger</span>
-      <span>Spectator</span>
-      <span>Live VRChat world</span>
-    </div>
     <div class="project-case-actions">
       <a href="https://vrchat.com/home/launch?worldId=wrld_ef581bd6-9d93-457e-b6a3-7d7f297f1cab" target="_blank" rel="noopener noreferrer">Try it in VRChat</a>
-      <a href="{{ '/assets/downloads/site-experiments/not-a-good-driver-reproduction.md' | relative_url }}" download>Download the role-map brief</a>
+      <a href="{{ '/assets/downloads/site-experiments/not-a-good-driver-reproduction.md' | relative_url }}" download>Download the design brief</a>
     </div>
   </div>
   <div class="project-case-media">
@@ -39,34 +33,54 @@ hide_title: true
 <section class="project-case-summary" aria-label="Not A Good Driver summary">
   <div>
     <span>Why</span>
-    <p>Driving badly is funnier when a friend can ride along and someone else can watch the failure coming.</p>
+    <p>I wanted friends to have something to do together even when only one person could steer.</p>
   </div>
   <div>
     <span>What</span>
-    <p>A small VRChat world with a winding road, a shared cab, and a lookout for three ways into the same joke.</p>
+    <p>A two-seat car, a suspended road and a spot on the ridge to watch the drive.</p>
   </div>
   <div>
     <span>How</span>
-    <p>I placed the road, passenger seat, and spectator view so all three roles could follow the same mishap.</p>
+    <p>I put the passenger beside the driver and gave the lookout a clear view of the bends.</p>
   </div>
 </section>
 
-## One road, three ways into the joke
+## Who can see the turn coming?
 
-The world does not need a long tutorial. Pick a role: cause the trouble, ride through it, or watch it become a show.
+This sketch shows the same bend from both seats and the ridge.
+
+<figure class="driver-ride" aria-label="Illustrated drive around a bend" hidden>
+  <fieldset>
+    <legend class="sr-only">Choose a viewpoint</legend>
+    <label><input type="radio" name="driver-view" value="driver"><span>Driver</span></label>
+    <label><input type="radio" name="driver-view" value="passenger"><span>Passenger</span></label>
+    <label><input type="radio" name="driver-view" value="spectator" checked><span>Spectator</span></label>
+    <label><input type="radio" name="driver-view" value="map"><span>Map</span></label>
+  </fieldset>
+  <div class="driver-ride-frame">
+    <canvas width="1440" height="720" role="img" aria-label="A car takes a bend on a raised road above the sea" aria-describedby="driver-ride-caption"></canvas>
+    <label class="driver-ride-route">
+      <span>Approach</span>
+      <input type="range" min="0" max="100" value="46" aria-label="Car position through the bend">
+      <span>Exit</span>
+    </label>
+  </div>
+  <figcaption id="driver-ride-caption" aria-live="polite"></figcaption>
+</figure>
+<script type="module" src="{{ '/assets/js/driver-ride.mjs' | relative_url | bust_file_cache }}"></script>
 
 <div class="project-storyboard" data-driver-role-story role="list" aria-label="Driver passenger spectator story">
   <article class="project-storyboard-step" role="listitem">
-    <h3>Driver · create the action</h3>
-    <p>The driver commits to the road and gives everyone else something to react to. The route needs to read fast enough that steering, surprise, and recovery can all happen in public.</p>
+    <h3>Driver</h3>
+    <p>Watch the roadside arrows and decide when to steer.</p>
   </article>
   <article class="project-storyboard-step" role="listitem">
-    <h3>Passenger · share the ride</h3>
-    <p>The passenger joins the action without choosing the route. Sitting next to the driver leaves room for conversation and for watching someone else's bad decision arrive.</p>
+    <h3>Passenger</h3>
+    <p>Ride beside the driver and point out the turn.</p>
   </article>
   <article class="project-storyboard-step" role="listitem">
-    <h3>Spectator · make it a show</h3>
-    <p>The spectator sees enough of the road to understand the setup and spot trouble early. They can join the laugh without getting in the vehicle.</p>
+    <h3>Spectator</h3>
+    <p>Look down from the ridge to see the car and the bend together.</p>
   </article>
 </div>
 
@@ -96,14 +110,14 @@ The world does not need a long tutorial. Pick a role: cause the trouble, ride th
     </g>
   </svg>
   <div class="driver-role-labels" aria-hidden="true"><span>Driver + passenger</span><span>Spectator</span></div>
-  <figcaption>Only one person steers. The passenger sees the bend from inside the car. From up on the ridge, a friend can see what’s about to go wrong.</figcaption>
+  <figcaption>The driver and passenger share the car. A friend on the ridge can see the road ahead of them.</figcaption>
 </figure>
 
 ## What I designed
 
-I placed the route, shared cab, and lookout so a newcomer could find the action and choose a role without reading much. The scenery supports that choice, then leaves the actual social moment unscripted.
+From the passenger seat, I wanted a friend to be able to call out a turn. From the ridge, I wanted someone who’d just arrived to see where the car was headed before deciding whether to join.
 
-AI helped me block out rough world assets. I decided where people could drive, ride, watch, and what stayed unscripted.
+I used AI to rough out some of the scenery. I chose where the road went, where people sat and what they could see.
 
 <aside
   class="project-story-note"
@@ -112,16 +126,15 @@ AI helped me block out rough world assets. I decided where people could drive, r
   data-driver-historical-comparison="not-supported"
   aria-labelledby="driver-evidence-boundary-title"
 >
-  <p class="project-case-kicker">Evidence boundary</p>
-  <h2 id="driver-evidence-boundary-title">What the surviving evidence supports</h2>
-  <p>The teaser is illustrative concept art, and the linked VRChat world is the current artifact. Because no historical runtime capture survives, the role story describes design intent rather than observed player behavior.</p>
+  <h2 id="driver-evidence-boundary-title">About the illustrations</h2>
+  <p>The teaser and the sketch are illustrations. They show how I designed each view. I don’t have a recording of the original world, so the sketch can’t tell us how people actually played. You can try the current version in VRChat.</p>
 </aside>
 
 <details class="project-story-disclosure">
-  <summary id="driver-technical-summary">Artifact and provenance notes</summary>
+  <summary id="driver-technical-summary">Project files and credits</summary>
   <div class="project-story-disclosure-body" aria-labelledby="driver-technical-summary">
     <ul>
-      <li><strong>Live artifact:</strong> the page links to VRChat world <code>wrld_ef581bd6-9d93-457e-b6a3-7d7f297f1cab</code>.</li>
+      <li><strong>VRChat world:</strong> the page links to VRChat world <code>wrld_ef581bd6-9d93-457e-b6a3-7d7f297f1cab</code>.</li>
       <li><strong>Teaser:</strong> <code>not-a-good-driver-teaser.png</code> is 1536 × 1024 illustrative concept artwork, added to this repository at <code>9dcac07f0</code> on May 25, 2026.</li>
       <li><strong>Missing history:</strong> no exact historical world commit, runtime capture state, viewport, theme, or comparable earlier version is preserved in this repository.</li>
       <li><strong>AI scope:</strong> “AI-assisted prototyping” records the author's workflow description. No retained model, prompt, or controlled comparison supports a stronger causal claim.</li>
@@ -132,8 +145,8 @@ AI helped me block out rough world assets. I decided where people could drive, r
 <aside class="site-experiment-reproduce" aria-labelledby="driver-reproduce-title">
   <p class="project-case-kicker">Reproduce the pattern</p>
   <h2 id="driver-reproduce-title">Design the view around the roles.</h2>
-  <p>The brief starts with driving, riding, and watching before it asks for scenery. It keeps this role map conceptual, requires validation in the live world, and does not invent a version history.</p>
+  <p>The brief walks through where to put the seats and lookout, then how to check each view in VRChat.</p>
   <div class="project-case-actions">
-    <a href="{{ '/assets/downloads/site-experiments/not-a-good-driver-reproduction.md' | relative_url }}" download>Download the coding-agent brief</a>
+    <a href="{{ '/assets/downloads/site-experiments/not-a-good-driver-reproduction.md' | relative_url }}" download>Download the design brief</a>
   </div>
 </aside>

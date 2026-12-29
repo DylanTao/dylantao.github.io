@@ -1587,6 +1587,129 @@ html.site-motion-ready .hoverable.site-visible:hover {
   }
 }
 
+.driver-ride {
+  margin: 1.5rem 0 2.25rem;
+  color: var(--global-text-color);
+
+  fieldset {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: auto;
+    padding: 0.2rem;
+    border: 1px solid var(--global-divider-color);
+    background: var(--md-lite-surface-tonal);
+    border-radius: var(--md-lite-radius-lg);
+  }
+  @media (max-width: 23rem) {
+    fieldset {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  label {
+    margin: 0;
+    cursor: pointer;
+    font-size: var(--type-label);
+  }
+  fieldset label {
+    position: relative;
+  }
+  input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: clamp(0.32rem, 1.8vw, 1.2rem);
+    border-radius: var(--md-lite-radius-md);
+    font-weight: 600;
+  }
+  input:hover + span {
+    background: color-mix(in srgb, var(--global-theme-color) 10%, transparent);
+  }
+  input:checked + span {
+    color: var(--global-theme-color);
+    background: var(--global-card-bg-color);
+    outline: 1px solid color-mix(in srgb, currentColor 62%, transparent);
+    outline-offset: -1px;
+  }
+  input[type="radio"]:focus-visible + span,
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 1px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.1rem auto 0.35rem;
+    border-radius: var(--md-lite-radius-lg);
+  }
+  .driver-ride-route {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--global-text-color-light);
+    span {
+      padding: 0;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 2.75rem;
+      accent-color: var(--global-theme-color);
+      cursor: ew-resize;
+      @media (forced-colors: none) {
+        appearance: none;
+        background: linear-gradient(to right, var(--global-theme-color) var(--bend), color-mix(in srgb, currentColor 46%, transparent) 0) no-repeat
+          center / 100% 0.22rem;
+        color: var(--global-text-color-light);
+        @each $thumb in ("-webkit-slider-thumb", "-moz-range-thumb") {
+          &::#{$thumb} {
+            appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border-radius: 50%;
+            background: var(--global-theme-color);
+            border: 3px solid var(--global-bg-color);
+            box-shadow: 0 0 0 1px var(--global-theme-color);
+          }
+        }
+      }
+    }
+  }
+  figcaption {
+    color: var(--global-text-color-light);
+    font-size: var(--type-compact);
+    line-height: 1.5;
+    margin: 0.45rem 0 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+  &[data-view="map"] {
+    margin-bottom: 0;
+  }
+}
+@media screen {
+  .driver-ride:not([hidden]) ~ [data-driver-role-story],
+  .driver-ride:not([hidden], [data-view="map"]) ~ .driver-role-map {
+    display: none;
+  }
+}
+@media print {
+  .driver-ride {
+    display: none;
+  }
+}
+
 .driver-role-map {
   margin: 1.8rem 0 2.2rem;
   padding: clamp(0.75rem, 2vw, 1.15rem);

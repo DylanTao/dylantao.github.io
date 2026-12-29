@@ -594,16 +594,16 @@ class SiteExperimentsTests(unittest.TestCase):
         source = (PROJECTS_DIR / "not-a-good-driver.md").read_text(encoding="utf-8")
         self.assertEqual(source.count('class="project-storyboard-step"'), 3)
         for phrase in (
-            "Driver · create the action",
-            "Passenger · share the ride",
-            "Spectator · make it a show",
+            "<h3>Driver</h3>",
+            "<h3>Passenger</h3>",
+            "<h3>Spectator</h3>",
             'data-driver-teaser-kind="illustrative-concept-art"',
             'data-driver-runtime-capture="not-preserved"',
             'data-driver-historical-comparison="not-supported"',
             'data-evidence-kind="conceptual-role-and-sightline-anatomy"',
-            "What the surviving evidence supports",
-            "The teaser is illustrative concept art",
-            "the role story describes design intent rather than observed player behavior",
+            "About the illustrations",
+            "The teaser and the sketch are illustrations",
+            "They show how I designed each view.",
             "Design the view around the roles",
             "not-a-good-driver-reproduction.md",
         ):

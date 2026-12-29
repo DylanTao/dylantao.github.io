@@ -20,7 +20,7 @@ PROJECT_OPENINGS = {
     "ikea-project-cards.md": "Click a project card and it opens right where it was.",
     "website-revamp.md": "My old site listed papers and projects. It took a lot of reading to find out what I was curious about.",
     "dogtor-portal.md": "There is a small dog next to the blog title.",
-    "not-a-good-driver.md": "I built a small VRChat world around three ways into one joke",
+    "not-a-good-driver.md": "I built a winding road in VRChat so friends could drive together or watch from a lookout.",
 }
 
 EDITORIAL_STORIES = {"build-rhythm.md", "website-revamp.md"}
