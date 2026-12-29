@@ -1,0 +1,7 @@
+variant,detail,peak_degrees,fish_index,frame_end_s,min_horizontal_mps,peak_pass_cm
+previous,full,87.882,1,4.3667,0.00081,3.059
+previous,compact,77.022,1,4.3667,0.00094,1.421
+wider,full,1.806,10,99.9000,0.11140,3.590
+wider,compact,1.612,5,100.9667,0.12559,1.532
+slower,full,1.443,10,2.3500,0.07396,3.428
+slower,compact,1.434,1,35.8500,0.07282,2.036

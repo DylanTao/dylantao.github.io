@@ -10,6 +10,41 @@ const bedAt = (x, z) => ({ height: SEA_LEVEL - Math.max(1.5, 6 - (z + 55) * 0.25
 const column = { submerged: true, depth: 4.3, floor: bedAt(-5, -55).height, surface: SEA_LEVEL };
 
 for (const compact of [true, false]) {
+  test(`drift cannot reverse the silver fish mid-turn (${compact ? "compact" : "full"})`, () => {
+    // Open water isolates the turn from seabed corrections and swimmer avoidance.
+    const root = new THREE.Group();
+    const reef = createPacificUnderwater(root, {
+      compact,
+      bedAt: () => ({ height: SEA_LEVEL - 12, rock: 0, reach: 10 }),
+      excluded: () => false,
+    });
+    reef.view(column, { seconds: 0 });
+    const mesh = root.children[0].children.find((m) => m.isInstancedMesh && m.count === reef.evidence().silverFish);
+    const directions = Array.from({ length: mesh.count }, () => new THREE.Vector3());
+    const positions = directions.map(() => new THREE.Vector3());
+    const forward = new THREE.Vector3();
+    const point = new THREE.Vector3();
+    let worstTurn = 0;
+    let slowest = Infinity;
+    // At 4.35 s the old drift cancelled the second fish's orbital velocity.
+    for (let tick = 0; tick <= 120 * 60; tick++) {
+      reef.view(column, { seconds: tick / 60 });
+      for (let i = 0; i < mesh.count; i++) {
+        forward.fromArray(mesh.instanceMatrix.array, 16 * i).normalize();
+        point.fromArray(mesh.instanceMatrix.array, 16 * i + 12);
+        if (tick) {
+          worstTurn = Math.max(worstTurn, forward.angleTo(directions[i]));
+          slowest = Math.min(slowest, 60 * Math.hypot(point.x - positions[i].x, point.z - positions[i].z));
+        }
+        directions[i].copy(forward);
+        positions[i].copy(point);
+      }
+    }
+    reef.dispose();
+    assert.ok(worstTurn < THREE.MathUtils.degToRad(3), `turn reached ${THREE.MathUtils.radToDeg(worstTurn)} degrees in 1/60 s`);
+    assert.ok(slowest > 0.04, `horizontal speed fell to ${slowest} m/s`);
+  });
+
   test(`silver fish stay within sight at all three reef stops (${compact ? "compact" : "full"})`, () => {
     const root = new THREE.Group();
     const reef = createPacificUnderwater(root, { compact, bedAt, excluded: () => false });

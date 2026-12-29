@@ -11,10 +11,16 @@ const shoals = [
 export function swim(stock, seconds, eye, transform, bedAt, excluded) {
   const { mesh, tracks, orange } = stock;
   const rate = orange ? 0.38 : 0.5;
-  const driftX = orange ? 0 : Math.sin(seconds * 0.19) * 1.45;
-  const driftZ = orange ? 0 : Math.sin(seconds * 0.16) * 1.12;
-  const speedX = orange ? 0 : 1.45 * 0.19 * Math.cos(seconds * 0.19);
-  const speedZ = orange ? 0 : 1.12 * 0.16 * Math.cos(seconds * 0.16);
+  // Keep the whole shoal's drift slower than the smallest fish's turn.
+  // In circular coordinates (z / 0.83), drift peaks at 0.175 m/s and
+  // the tightest orbit travels at 0.45 × 0.5 = 0.225 m/s. Otherwise
+  // opposing velocities can cancel and flip the nose in a single frame.
+  const driftRateX = 0.095;
+  const driftRateZ = 0.08;
+  const driftX = orange ? 0 : Math.sin(seconds * driftRateX) * 1.45;
+  const driftZ = orange ? 0 : Math.sin(seconds * driftRateZ) * 1.12;
+  const speedX = orange ? 0 : 1.45 * driftRateX * Math.cos(seconds * driftRateX);
+  const speedZ = orange ? 0 : 1.12 * driftRateZ * Math.cos(seconds * driftRateZ);
   for (let i = 0; i < tracks.length; i++) {
     const a = tracks[i],
       t = seconds * rate + (orange ? a.phase : i * 0.115),
