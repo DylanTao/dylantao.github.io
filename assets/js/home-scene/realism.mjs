@@ -903,6 +903,13 @@ export function createFinish(
       target.depthBuffer = false;
     }
   }
+  // Both full-screen passes store scalar visibility. Only the geometry pass
+  // needs depth. Keep RGBA16F where R16F rendering isn't guaranteed.
+  const singleChannel = renderer.extensions.has("EXT_color_buffer_float");
+  for (const layer of [contact.ssaoRenderTarget, contact.blurRenderTarget]) {
+    layer.depthBuffer = false;
+    if (singleChannel) layer.texture.format = THREE.RedFormat;
+  }
   // The shaded rooms lose the fabric and wood grain at the foot of the
   // display curve. Scale RGB together, after tone mapping but before sRGB,
   // and leave black and bright sources alone. Use the existing output pass.
