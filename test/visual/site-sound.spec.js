@@ -116,7 +116,7 @@ test("site sound: a failed idle FX download leaves the first real gesture availa
   page.on("request", (request) => {
     if (new URL(request.url()).pathname.includes("/assets/audio/")) audioRequests.push(request.url());
   });
-  await page.route("**/assets/js/sound/gesture-foley.mjs", (route) => {
+  await page.route(/\/assets\/js\/sound\/gesture-foley\.mjs(?:\?|$)/, (route) => {
     leafRequests.push(route.request().resourceType());
     return leafRequests.length === 1 ? route.abort() : route.continue();
   });

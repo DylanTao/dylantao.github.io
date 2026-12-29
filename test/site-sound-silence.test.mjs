@@ -269,3 +269,62 @@ test("Style gives one step per burst, and none while the slider is rubbing", { s
     assert.deepEqual(counts, [1, 1, 1, 1, 1, 1, 2, 2, 3]);
   });
 });
+
+test("a muted step and an active pour release from their current sample and stay silent", { skip }, async () => {
+  await withPage(async (page) => {
+    const checks = await page.evaluate(async () => {
+      const { createFoley } = await import("/assets/js/sound/foley.mjs");
+      const { createGestureFoley } = await import("/assets/js/sound/gesture-foley.mjs");
+      const rate = 48000;
+      const cut = 128 * 12;
+      const results = [];
+      // The two contexts share a seed and a start time. Only one gets muted.
+      async function render(kind, mute) {
+        const c = new OfflineAudioContext(1, rate / 5, rate);
+        const context = new Proxy(c, {
+          get(target, key) {
+            if (key === "state") return "running";
+            const value = target[key];
+            return typeof value === "function" ? value.bind(target) : value;
+          },
+        });
+        const graph = { context, dry: c.destination };
+        const foley = kind === "pour" ? createGestureFoley(graph) : createFoley(graph);
+        await foley.prepare?.();
+        const random = Math.random;
+        try {
+          Math.random = () => 0.18;
+          foley.play(kind, 0.86);
+        } finally {
+          Math.random = random;
+        }
+        const stopped = c.suspend(cut / rate);
+        const out = c.startRendering();
+        await stopped;
+        if (mute) foley.quiet();
+        await c.resume();
+        return (await out).getChannelData(0);
+      }
+      for (const kind of ["wade", "pour"]) {
+        const ref = await render(kind, false),
+          muted = await render(kind, true);
+        let before = 0,
+          during = 0,
+          after = 0;
+        for (let i = 0; i < ref.length; i++) {
+          if (i < cut) before = Math.max(before, Math.abs(ref[i] - muted[i]));
+          else if (i >= cut + 0.02 * rate) after = Math.max(after, Math.abs(muted[i]));
+          else during = Math.max(during, Math.abs(muted[i]));
+        }
+        results.push({ kind, before, during, after, jump: Math.abs(ref[cut] - muted[cut]) });
+      }
+      return results;
+    });
+    for (const { kind, before, during, after, jump } of checks) {
+      assert.equal(before, 0, kind);
+      assert.ok(during > 0.001, kind);
+      assert.ok(jump < 0.0001, kind);
+      assert.equal(after, 0, kind);
+    }
+  });
+});

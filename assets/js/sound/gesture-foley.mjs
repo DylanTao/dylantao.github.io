@@ -1,3 +1,5 @@
+import { contactVoices } from "./foley.mjs?v=contact-20261228";
+
 // The site's interface and object sounds: a style slider on a wooden rail, a soft body
 // against paper or glass, and the mug on the homepage desk. Resonances are frequencies in Hz, weights
 // and decay times in seconds. Render each short contact once per context; movement reuses one
@@ -119,7 +121,8 @@ const unit = (n) => Math.max(0, Math.min(1, n));
 export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
   const { materials, levels } = tuning;
   const samples = new Map(),
-    active = new Set(),
+    contacts = contactVoices(context),
+    active = contacts.playing,
     history = new Map(),
     counts = {};
   let friction = null,
@@ -386,15 +389,19 @@ export function createGestureFoley({ context, dry }, { tuning = TUNING } = {}) {
     counts[kind] = (counts[kind] || 0) + 1;
   }
 
-  function quiet() {
+  function quiet(options) {
     friction = null;
     stream = null;
-    for (const { source, gain } of active) {
-      gain.gain.cancelScheduledValues(context.currentTime);
-      gain.gain.value = 0;
-      source.stop();
-    }
+    contacts.quiet(options);
     history.clear();
   }
-  return { play, preparePour, quiet, evidence: () => ({ cues: { ...counts }, active: active.size }) };
+  return {
+    play,
+    preparePour,
+    quiet,
+    get remainingFadeMs() {
+      return contacts.remainingFadeMs;
+    },
+    evidence: () => ({ cues: { ...counts }, active: active.size }),
+  };
 }
