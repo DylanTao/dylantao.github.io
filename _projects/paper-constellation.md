@@ -92,7 +92,7 @@ I placed each paper against three questions I keep asking:
 
 Citation counts affect only a quiet halo. These are reading aids, not rankings; position does not encode prestige, venue, author order, or impact.
 
-Start at DesignWeaver and follow the solid line through two rejected drafts. Select the outline to see where those drafts led. At the upper right, four paths converge on one question. That question feeds into a second project, which branches into two planned studies.
+Start at DesignWeaver and follow the solid line through two rejected drafts. Select the outline to see where those drafts led. Hover over a question mark or focus it to trace a project back to earlier papers. Tap to keep the path in view. At the upper right, four paths converge on one question. That question feeds into a second project, which branches into two planned studies.
 
 On a wide screen, double-click a paper or focus it and press **+**. Its teaser appears in the map, alongside the work it connects to. Press **−** to zoom out or **Esc** to clear the selection.
 

@@ -2,7 +2,7 @@ schema_version: 1
 
 metadata:
   title: Paper Constellation
-  summary: Choose a paper or the workshop to see how the questions connect.
+  summary: Choose a paper or the workshop, or trace a question mark back to earlier work.
   future_note: Solid rings show ongoing work. Dashed rings show plans. Outlines group related work.
   inspiration:
     label: Royal Constellations

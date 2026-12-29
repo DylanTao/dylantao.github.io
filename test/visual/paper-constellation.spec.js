@@ -328,6 +328,70 @@ test("tracing a revision or the four related projects reveals only their connect
   await expect(active).toHaveCount(0);
 });
 
+test("question marks trace back to earlier papers without opening a project", async ({ page }, testInfo) => {
+  const mobile = testInfo.project.name === "mobile-390";
+  test.skip(!mobile && testInfo.project.name !== "desktop-1440", "Both map layouts");
+  await openConstellation(page);
+  const map = page.locator(mobile ? "[data-constellation-mobile]" : "[data-constellation-desktop]");
+  const question = (id) => map.locator(`[data-trace-question][data-trace-group="${id}"]`);
+  const active = map.locator(".paper-constellation-edge-active");
+  const first = question("future-major-01");
+  const paper = map.locator('[data-constellation-paper][data-publication-key="tao2024designweaver"]');
+  const earlier = map.locator('.paper-constellation-node-related[data-constellation-node-id="tao2024designweaver"]');
+  const url = page.url();
+  await expect(map.locator("[data-trace-question]")).toHaveCount(9);
+  await expect(map.locator("[data-constellation-future] :is(a,img,[title],[data-publication-key])")).toHaveCount(0);
+  for (const mark of await map.locator("[data-trace-question]").all()) {
+    await mark.focus();
+    await expect(mark).toHaveAttribute("aria-description", /^Earlier papers include (DesignWeaver|What Happened and Why\?|Proactive feedback)/);
+    await expect(active).not.toHaveCount(0);
+    await expect(map.locator(".paper-constellation-node-active [data-trace-question]")).toHaveCount(1);
+    await expect(active.and(map.locator('[data-edge-target="workshop"]'))).toHaveCount(0);
+  }
+  await question("future-minor-07").focus();
+  await expect(active).toHaveCount(1);
+  await expect(active).toHaveAttribute("data-edge-source", "tao2026whw");
+  await question("future-minor-05").focus();
+  for (const id of ["tao2024designweaver", "tao2026whw", "han2027proactive", "future-minor-03", "future-minor-04"]) {
+    await expect(map.locator(`.paper-constellation-node-related[data-constellation-node-id="${id}"]`)).toHaveCount(1);
+  }
+  await expect(map.locator('.paper-constellation-node-related[data-constellation-node-id="future-minor-06"]')).toHaveCount(0);
+  if (!mobile) {
+    await paper.press("Enter");
+    await first.hover();
+    await expect(earlier).toHaveCount(1);
+    await expect(paper).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-constellation-detail]")).toBeVisible();
+    await page.mouse.move(2, 2);
+    await expect(earlier).toHaveCount(0);
+    await expect(paper).toHaveAttribute("aria-pressed", "true");
+    await first.press("Enter");
+  } else {
+    await first.tap();
+  }
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-constellation-detail]")).toBeHidden();
+  await expect(active).toHaveCount(5);
+  for (const id of ["draft-1", "draft-2", "future-major-01", "future-minor-02", "future-minor-03"]) {
+    await expect(active.and(map.locator(`[data-edge-target="${id}"]`))).toHaveCount(1);
+  }
+  await expect(earlier).toHaveCount(1);
+  expect(page.url()).toBe(url);
+  if (mobile) {
+    await first.tap();
+  } else {
+    await page.keyboard.press("Escape");
+    await expect(active).toHaveCount(0);
+    await first.click();
+    await page.setViewportSize({ width: 390, height: 1000 });
+    const twin = page.locator('[data-constellation-mobile] [data-trace-group="future-major-01"]');
+    await expect(twin).toHaveAttribute("aria-pressed", "true");
+    await twin.click();
+  }
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(active).toHaveCount(0);
+});
+
 async function openConstellation(page, theme = "light") {
   await preparePage(page, theme);
   await page.goto(PUBLICATIONS_URL, { waitUntil: "networkidle" });
@@ -658,7 +722,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       id: node.dataset.constellationNodeId,
       thread: node.dataset.constellationThread,
       text: node.innerText.replace(/\s+/g, " ").trim(),
-      label: node.querySelector("[role='img']")?.getAttribute("aria-label"),
+      label: node.querySelector("button[type='button'][data-trace-question]")?.getAttribute("aria-label"),
       controls: node.querySelectorAll("a, button, input, select, textarea, [tabindex]").length,
     }))
   );
@@ -672,8 +736,8 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
     expect(node.thread).toMatch(/^(design|evaluate|situate)$/);
     expect(node.text).toBe("?");
-    expect(node.label).toMatch(/^(Ongoing|Planned) work on the (Design|Evaluate|Situate) thread\.$/);
-    expect(node.controls).toBe(0);
+    expect(node.label).toMatch(/^Trace question [1-9]\. (Ongoing|Planned) work on the (Design|Evaluate|Situate) thread\.$/);
+    expect(node.controls).toBe(1);
   }
   await expect(page.locator("[data-constellation-desktop] .paper-constellation-rejection-tags")).toHaveCount(0);
 
@@ -682,7 +746,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
       id: node.dataset.constellationNodeId,
       thread: node.dataset.constellationThread,
       text: node.innerText.replace(/\s+/g, " ").trim(),
-      label: node.querySelector("[role='img']")?.getAttribute("aria-label"),
+      label: node.querySelector("button[type='button'][data-trace-question]")?.getAttribute("aria-label"),
       controls: node.querySelectorAll("a, button, input, select, textarea, [tabindex]").length,
     }))
   );
@@ -889,7 +953,7 @@ test("mobile trail recomputes at DPR2 with 200% root text reflow", async ({ brow
     expect(zoomedGeometry.copyWidths).toHaveLength(7);
     expect(zoomedGeometry.copyWidths.every((width) => width >= 220)).toBe(true);
     expect(zoomedGeometry.futureCount).toBe(9);
-    expect(zoomedGeometry.futureControlCount).toBe(0);
+    expect(zoomedGeometry.futureControlCount).toBe(9);
 
     const designWeaverRow = mobileSurface.locator('[data-constellation-mobile-paper-row][data-constellation-node-id="tao2024designweaver"]');
     const designWeaver = designWeaverRow.locator("[data-constellation-paper]");
@@ -1091,6 +1155,18 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   expect(modules).toHaveLength(1);
   const unknowns = space.locator('[data-space-id^="future-"]');
   await expect(unknowns).toHaveText(Array(9).fill("?"));
+  const origin = space.locator('[data-space-id="future-major-01"]');
+  await origin.focus();
+  const branches = space.locator('path[stroke-width="2"]:not([d=""])');
+  await expect(branches).toHaveCount(5);
+  await expect(origin).toHaveAttribute("aria-description", /DesignWeaver/);
+  await expect(space.locator('[data-space-id="bear2021physion"]')).toHaveClass(/space-muted/);
+  await origin.press("Enter");
+  await expect(card).toContainText("Earlier papers");
+  await expect(card).toContainText("DesignWeaver");
+  await expect(branches).toHaveCount(5);
+  await expect(space.locator('[data-space-id="tao2024designweaver"]')).toBeVisible();
+  await page.keyboard.press("Escape");
   expect(new Set(await unknowns.evaluateAll((ns) => ns.map((n) => n.getAttribute("aria-label")))).size).toBe(9);
   await page.evaluate(() => document.fonts.ready);
   await page.setViewportSize({ width: 850, height: 950 });
@@ -1110,8 +1186,28 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
     const ids = [".paper-constellation-design-family", ".paper-constellation-family"].map(
       (selector) => new Set(document.querySelector(selector).dataset.traceGroup.split(" "))
     );
-    const misses = [];
+    const misses = [],
+      merged = [];
+    // The marker centres can all be correct while the two envelopes overlap
+    // between them. Check the actual paths, even when a turn softens the fill.
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(el.clientWidth / 2);
+    canvas.height = Math.ceil(el.clientHeight / 2);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.scale(0.5, 0.5);
     function checkThreads(degree) {
+      ctx.clearRect(0, 0, el.clientWidth, el.clientHeight);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fill(new Path2D(outlines[0].getAttribute("d")), "evenodd");
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fill(new Path2D(outlines[1].getAttribute("d")), "evenodd");
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] > 127) {
+          merged.push(degree);
+          break;
+        }
+      }
       const origin = el.querySelector("svg").getBoundingClientRect();
       for (const mark of marks) {
         const { x, y, width, height } = mark.getBoundingClientRect();
@@ -1145,10 +1241,12 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
     }
     await new Promise((r) => setTimeout(r, 400));
     const drift = Math.max(...points().map((p, i) => Math.hypot(p.x - origin[i].x, p.y - origin[i].y)));
-    return { peak, overlaps, drift, misses, stable: turned && floor === el.querySelector("polygon") };
+    return { peak, overlaps, drift, misses, merged, stable: turned && floor === el.querySelector("polygon") };
   });
   expect(sweep.stable).toBe(true);
   expect(sweep.misses).toEqual([]);
+  expect(sweep.merged).toEqual([]);
+  for (const path of await space.locator("path.space-bundle").all()) await expect(path).toHaveCSS("opacity", "1");
   expect(sweep.drift).toBeLessThan(1);
   expect(sweep.peak).toBeLessThan(12);
   expect(sweep.overlaps).toBe(0);
@@ -1188,7 +1286,18 @@ test("the optional 3D view keeps the same lineage and opens cards in place", asy
   await expect(card).toContainText("DesignWeaver");
   await expect(card.locator("a,img")).toHaveCount(0);
   const seen = await space.locator("[data-space-id]:visible").evaluateAll((ns) => ns.map((n) => n.dataset.spaceId).sort());
-  expect(seen).toEqual(["future-major-01", "future-major-02", "future-minor-02", "future-minor-03", "future-minor-04", "tao2024designweaver"]);
+  expect(seen).toEqual([
+    "draft-1",
+    "draft-2",
+    "future-major-01",
+    "future-major-02",
+    "future-minor-02",
+    "future-minor-03",
+    "future-minor-04",
+    "han2027proactive",
+    "tao2024designweaver",
+    "tao2026whw",
+  ]);
   await page.keyboard.press("Escape");
   await expect(card).toBeHidden();
   await expect(focus).toBeFocused();

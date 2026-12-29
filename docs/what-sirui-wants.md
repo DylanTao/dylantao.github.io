@@ -32,6 +32,8 @@ Keep the paper I chose in view. Let me point at another paper or focus it to see
 
 “They can both go to the right side.” Keep Scholar in place while I explore the constellation. Show the summary once I choose a paper. Can I look more closely at its connections and then clear it by clicking empty space? The map should stay put.
 
+Can I trace a question mark back to the papers it grew out of, even through another question or a rejected draft? Keep the names private and the connections visible on hover, focus and tap.
+
 Can I follow one point through a full turn without the label jumping to another branch? Let me tilt the map to see where the point falls among the three questions. Explain that each outline groups a research thread and keep it around those same projects as the map turns. Keep both outlines soft, the citation key between the legend rows, and the names of unfinished projects on my machine. Show the workshop’s shared questions when I choose the workshop.
 
 Zoom in on the study lamp, the hair around the glasses, the grass and the falling water. Can I tell what each is made of by the way light passes through, scatters or catches an edge? Keep the character cartoonish. A different drawing style still needs to show what is on the screen.

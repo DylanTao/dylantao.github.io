@@ -3314,6 +3314,12 @@ a.publication-lens-chip-venue:focus-visible {
   max-width: 9rem;
   min-width: 2.75rem;
   min-height: 2.75rem;
+  &.space-muted {
+    opacity: 0.48;
+  }
+  &:has(i:only-child) {
+    border-radius: 50%;
+  }
 }
 .constellation-space [data-space-id] i {
   display: grid;
@@ -3505,6 +3511,9 @@ a.publication-lens-chip-venue:focus-visible {
   fill-opacity: 0.055;
   stroke-width: 1;
   stroke-opacity: 0.44;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 150ms ease-out;
+  }
   &.is-traced {
     fill-opacity: 0.1;
     stroke-opacity: 0.86;
@@ -4258,6 +4267,53 @@ html.cinematic-live .paper-constellation-entered .paper-constellation-paper-posi
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
+}
+
+// Keep the marker's centre fixed for path routing, including in the phone trail.
+[data-trace-question] {
+  padding: 0;
+  cursor: pointer;
+  color: var(--thread-color);
+  font: inherit;
+  touch-action: manipulation;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    border-radius: 50%;
+  }
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 4px;
+  }
+}
+
+button.paper-constellation-future {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.paper-constellation-node-active :is(.paper-constellation-future-mark, .paper-constellation-mobile-future-mark) {
+  background: var(--thread-color);
+  color: var(--global-card-bg-color);
+  border-color: var(--thread-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--thread-color) 18%, transparent);
+}
+
+.paper-constellation-node-active[data-work-status="planned"] :is(.paper-constellation-future-mark, .paper-constellation-mobile-future-mark) {
+  background: var(--global-card-bg-color);
+  color: var(--thread-color);
+}
+
+// Stagger the entrance only. Previewing and restoring a branch should happen together.
+.paper-constellation-interactive :is(.paper-constellation-node-position, .paper-constellation-edge) {
+  transition-delay: 0s;
+  transition-duration: 160ms;
 }
 
 .paper-constellation-future {

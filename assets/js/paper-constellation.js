@@ -263,16 +263,33 @@
     }
   }
 
+  // Only revisions and open questions carry lineage backwards. Stop at
+  // published work so a shared topic never becomes an inferred ancestor.
+  function questionOrigins(id) {
+    const origins = new Set();
+    if (!id?.startsWith("future-")) return origins;
+    origins.add(id);
+    for (const target of origins) {
+      if (!target.startsWith("future-") && !target.startsWith("draft-")) continue;
+      for (const [edge] of mapPaths) {
+        if (edge.dataset.edgeTarget === target) origins.add(edge.dataset.edgeSource);
+      }
+    }
+    return origins;
+  }
+
   const connectedState = (paperKeys) => {
     const active = new Set(paperKeys);
     const related = new Set();
     const activeEdges = new Set();
+    const origins = questionOrigins(paperKeys.length === 1 ? paperKeys[0] : null);
 
     graphEdges.forEach((edge) => {
       const source = edge.dataset.edgeSource;
       const target = edge.dataset.edgeTarget;
       if (edge.hasAttribute("data-workshop-question") && !active.has(target)) return;
-      if (!active.has(source) && !active.has(target)) return;
+      const earlier = origins.has(target) && origins.has(source) && (target.startsWith("future-") || target.startsWith("draft-"));
+      if (!active.has(source) && !active.has(target) && !earlier) return;
       activeEdges.add(edge);
       if (!active.has(source)) related.add(source);
       if (!active.has(target)) related.add(target);
@@ -390,6 +407,7 @@
     const hasFocus = keys.length > 0;
     const { active, related, activeEdges } = connectedState(keys);
 
+    if (hasFocus) constellation.classList.add("paper-constellation-interactive");
     constellation.classList.toggle("paper-constellation-has-focus", hasFocus);
     graphNodes.forEach((node) => {
       const nodeId = node.dataset.constellationNodeId;
@@ -552,6 +570,7 @@
 
   const setView = (view) => {
     if (!viewPanels.some((panel) => panel.dataset.publicationViewPanel === view)) return;
+    if (view !== currentView) clearTrace();
     currentView = view;
     workbench.dataset.publicationView = view;
     viewPanels.forEach((panel) => {
@@ -579,20 +598,39 @@
   };
 
   let trace = null;
-  const traceKeys = () => trace?.dataset.traceGroup.split(" ") ?? readingKeys();
-  const clearTrace = () => {
-    trace?.setAttribute("aria-pressed", "false");
-    trace = null;
+  const traceButtons = constellation.querySelectorAll("[data-trace-group]");
+  const traceKeys = () => trace?.split(" ") ?? readingKeys();
+  const setTrace = (group) => {
+    trace = group;
+    // The map and phone trail have separate controls for the same project.
+    for (const button of traceButtons) {
+      button.setAttribute("aria-pressed", String(group === button.dataset.traceGroup));
+    }
   };
-  for (const button of constellation.querySelectorAll("[data-trace-group]")) {
+  const clearTrace = () => setTrace(null);
+  for (const button of traceButtons) {
+    if (button.hasAttribute("data-trace-question")) {
+      const key = button.dataset.traceGroup;
+      const labels = Array.from(questionOrigins(key)).filter(isAvailable).map(paperLabel);
+      if (labels.length) {
+        const titles = new Intl.ListFormat("en").format(labels);
+        button.setAttribute("aria-description", "Earlier papers include " + titles + (titles.endsWith("?") ? "" : "."));
+      }
+      const preview = () => {
+        updateGraphFocus([key]);
+        broadcastClear();
+      };
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") preview();
+      });
+      button.addEventListener("pointerleave", clearPreview);
+      button.addEventListener("focus", preview);
+      button.addEventListener("blur", clearPreview);
+    }
     button.addEventListener("click", () => {
       if (pinnedKey) clearPinned();
-      const wasSelected = button === trace;
-      clearTrace();
-      if (!wasSelected) {
-        trace = button;
-        trace.setAttribute("aria-pressed", "true");
-      }
+      const group = button.dataset.traceGroup;
+      setTrace(trace === group ? null : group);
       updateGraphFocus(traceKeys());
     });
   }
@@ -758,7 +796,7 @@
     if (enabled && !drawSpace) {
       const { mountSpace } = await import(mode.dataset.spaceMode);
       if (ticket !== request) return;
-      drawSpace = mountSpace(space, desktop);
+      drawSpace = mountSpace(space, desktop, connectedState);
     }
     if (mobileQuery.matches) enabled = false;
     if (pinnedKey) clearPinned();

@@ -45,3 +45,19 @@ The timeline has 20 links. Selecting the workshop reveals 12 more. They mark sha
 ![The workshop selected on the timeline, showing the questions that connect it to other work.](workshop.webp)
 
 The [previous desktop](previous/paper-constellation-desktop-1440-light-2026-12-29-second.png) and [phone](previous/paper-constellation-mobile-trail-390-light-2026-12-29-second.png) captures show the earlier eight questions. The new pair comes from `e2a5fbd0e`. The phone crop starts 52 pixels below the trail origin.
+
+## What grew out of this paper?
+
+A question mark used to end the conversation. Focus the first question in the purple group and follow the line down through two drafts to DesignWeaver. The same five connections appear on the phone. The trace stops when it reaches a published paper, so work that merely shares a topic stays quiet.
+
+![A question above the drafts highlights its three earlier connections and two immediate successors.](lineage.webp)
+
+The first 3D check asked whether every point sat inside the right outline. All 19 points passed, even when the two fills crossed between them.
+
+![The earlier outlines enter each other near the two planned projects.](overlap.webp)
+
+The two outlines now share a grid. Where they compete for the same patch of screen, a narrow strip of background separates them. During a fast turn, the links take over as labels fall behind their points. Both outlines return when the view settles.
+
+![The starting view with a gap between the purple and green research threads.](separated.webp)
+
+In Chromium I sampled a full turn in five-degree steps at four tilts (6°, 17°, 38° and 52°) and two viewport widths (850 and 1440 pixels). I drew both SVG paths into a canvas at 40% scale and counted shared pixels, ignoring the fades. The earlier version overlapped in 332 of 576 views. The revised version overlapped in none of those views. The browser test checks for intersections during a full turn alongside the point and label checks.

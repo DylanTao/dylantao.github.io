@@ -4,10 +4,11 @@
 // A screen-space outline follows each thread through the orbit. Sample only
 // the area occupied by its markers and links. Neighbouring papers cut into
 // the field so a point passing in front never appears to join the thread.
-function threadOutline(family, visible) {
+const step = 8;
+const cut = 0.32;
+function threadField(family, visible) {
   const members = visible.filter((m) => family.ids.has(m.id));
-  if (members.length < 2) return "";
-  const step = 8;
+  if (members.length < 2) return null;
   const margin = 8 * step; // Empty border beyond the largest member radius.
   const xs = members.map((m) => m.x);
   const ys = members.map((m) => m.y);
@@ -16,7 +17,7 @@ function threadOutline(family, visible) {
   const cols = Math.ceil((Math.max(...xs) - x0 + margin) / step) + 1;
   const rows = Math.ceil((Math.max(...ys) - y0 + margin) / step) + 1;
   const field = new Float32Array(cols * rows);
-  const cut = 0.32;
+
   function stamp(a, b, r, exclude = false) {
     const dx = b.x - a.x,
       dy = b.y - a.y;
@@ -39,43 +40,81 @@ function threadOutline(family, visible) {
       }
     }
   }
+  // Each fork spans a triangle. Rasterize only its interior, leaving the
+  // rounded edge to the stamps. A flood fill would pop when branches touch.
+  function fillFork(a, b, c) {
+    const first = Math.ceil((Math.min(a.y, b.y, c.y) - y0) / step);
+    const end = Math.ceil((Math.max(a.y, b.y, c.y) - y0) / step);
+    const sides = [
+      [a, b],
+      [b, c],
+      [c, a],
+    ];
+    for (let j = first; j < end; j++) {
+      const y = y0 + j * step;
+      let left = Infinity,
+        right = -Infinity;
+      for (const [u, v] of sides) {
+        if (u.y > y === v.y > y) continue;
+        const x = u.x + ((y - u.y) * (v.x - u.x)) / (v.y - u.y);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+      if (left < right) field.fill(1, j * cols + Math.ceil((left - x0) / step), j * cols + Math.ceil((right - x0) / step));
+    }
+  }
   for (const m of members) stamp(m, m, m.draft ? 40 : 54);
   // Bridge the open questions above a fork with a common crown. These
   // strokes contribute to the wash only, never to the relationship lines.
   const tips = members.filter((m) => m.future);
+  let middle;
   if (tips.length > 1) {
-    const middle = {
+    middle = {
       x: tips.reduce((sum, p) => sum + p.x, 0) / tips.length,
       y: tips.reduce((sum, p) => sum + p.y, 0) / tips.length,
     };
     for (const tip of tips) stamp(tip, middle, 56);
-    for (const parent of members.filter((m) => m.draft)) stamp(middle, parent, 54);
+    for (const parent of members.filter((m) => m.draft)) stamp(middle, parent, 46);
   }
   for (const { a, b } of family.edges) {
     const start = members.find((m) => m.id === a);
     const end = members.find((m) => m.id === b);
-    if (start && end) stamp(start, end, 43);
+    if (!start || !end) continue;
+    stamp(start, end, 40);
+    if (middle && (start.draft || start.future)) fillFork(start, end, middle);
   }
-  // Fill enclosed gaps between branches before subtracting other papers.
-  // The empty first and last rows and columns are outside the thread.
-  const stack = [0];
-  field[0] = -1;
-  function visit(k) {
-    if (field[k] >= 0 && field[k] < cut) {
-      field[k] = -1 - field[k];
-      stack.push(k);
-    }
-  }
-  while (stack.length) {
-    const k = stack.pop();
-    visit(k - cols);
-    visit(k + cols);
-    visit(k - 1);
-    visit(k + 1);
-  }
-  for (let k = 0; k < field.length; k++) if (field[k] < cut) field[k] = field[k] < 0 ? -1 - field[k] : 1;
   for (const m of visible) if (!family.ids.has(m.id)) stamp(m, m, 66, true);
 
+  return { members, field, x0, y0, cols, rows };
+}
+
+// The two fields share a screen grid. Reserve an empty strip where the two
+// compete, so even the space between markers can belong to only one thread.
+function separateThreads(a, b) {
+  if (!a || !b) return;
+  // A neutral band just under half the cutoff leaves about one grid
+  // cell of air between touching outlines at this sampling resolution.
+  const gap = 0.145;
+  const dx = (a.x0 - b.x0) / step,
+    dy = (a.y0 - b.y0) / step;
+  const x0 = Math.max(0, -dx),
+    x1 = Math.min(a.cols, b.cols - dx);
+  const y0 = Math.max(0, -dy),
+    y1 = Math.min(a.rows, b.rows - dy);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = x + y * a.cols,
+        j = x + dx + (y + dy) * b.cols;
+      const delta = (a.field[i] - b.field[j]) * 0.5;
+      a.field[i] = Math.min(a.field[i], cut + delta - gap);
+      b.field[j] = Math.min(b.field[j], cut - delta - gap);
+    }
+  }
+}
+
+function threadOutline(sample) {
+  if (!sample) return "";
+  const { field, x0, y0, cols, rows } = sample;
   // Each grid edge has a stable number. Pair crossings inside each cell
   // and walk them as closed quadratic curves, including any cutouts.
   const points = new Map(),
@@ -151,7 +190,7 @@ function threadOutline(family, visible) {
   return path;
 }
 
-export function mountSpace(surface, map) {
+export function mountSpace(surface, map, connectedState) {
   const weights = {
     tao2024designweaver: [78, 18, 4],
     li2027authorship: [84, 9, 7],
@@ -179,6 +218,7 @@ export function mountSpace(surface, map) {
   const turn = surface.querySelector("input");
   const reset = surface.querySelector("[data-space-reset]");
   const edgeData = [...map.querySelectorAll("[data-constellation-edge]")].map((edge) => ({
+    edge,
     a: edge.dataset.edgeSource,
     b: edge.dataset.edgeTarget,
     workshopQuestion: edge.hasAttribute("data-workshop-question"),
@@ -212,7 +252,9 @@ export function mountSpace(surface, map) {
     const ids = new Set(map.querySelector(selector).dataset.traceGroup.split(" "));
     return { ink, ids, edges: edgeData.filter(({ a, b }) => ids.has(a) && ids.has(b)) };
   });
+  for (const family of families) for (const edge of family.edges) edge.family = family;
   let selected = null,
+    selection = null,
     angle = 0,
     cardLeft = false;
   let question = 0;
@@ -239,6 +281,8 @@ export function mountSpace(surface, map) {
     button.style.setProperty("--ink", ink);
     const title = label === "?" ? axes[values.indexOf(Math.max(...values))] + " · Question " + ++question : label;
     button.setAttribute("aria-label", title + " · " + meta + " · Focus connections");
+    const origins = el.querySelector("[data-trace-question]")?.getAttribute("aria-description");
+    if (origins) button.setAttribute("aria-description", origins);
     const symbol = make("i", button, future ? "?" : "");
     const brief = !!el.querySelector(".paper-constellation-format-short-form");
     symbol.className = id === "workshop" ? "diamond" : future ? el.dataset.workStatus : draft ? "rejected" : brief ? "brief" : "paper";
@@ -274,6 +318,7 @@ export function mountSpace(surface, map) {
   function select(id) {
     clearTimeout(settleTimer);
     selected = selected === id ? null : id;
+    selection = selected ? connectedState([selected]) : null;
     const n = nodes.get(selected);
     output.replaceChildren();
     output.hidden = !n;
@@ -310,6 +355,15 @@ export function mountSpace(surface, map) {
           if (!peers.length) continue;
           make("div", output, heading).className = "space-caption";
           for (const peer of peers) make("div", output, peer);
+        }
+        // Name indirect published sources, without repeating the immediate parents above.
+        const earlier = [...selection.related].filter((key) => {
+          const peer = nodes.get(key);
+          return peer?.article && key !== "workshop" && !edgeData.some((e) => e.a === key && e.b === n.id);
+        });
+        if (earlier.length) {
+          make("div", output, "Earlier papers").className = "space-caption";
+          for (const key of earlier) make("div", output, nodes.get(key).title);
         }
       }
       make("div", output, "Research emphasis").className = "space-caption";
@@ -377,8 +431,10 @@ export function mountSpace(surface, map) {
   function highlight(id) {
     if (hot === id) return;
     hot = id;
+    const preview = hot && hot !== selected ? connectedState([hot]) : selection;
     for (const m of nodes.values()) {
       const active = m.id === hot || m.id === selected;
+      m.button.classList.toggle("space-muted", !selection && !!preview && !active && !preview.related.has(m.id));
       m.stem.setAttribute("opacity", active ? 0.72 : 0.085);
       m.shadow.setAttribute("opacity", active ? 0.92 : 0.23);
       m.shadow.setAttribute("rx", active ? 8 : 4);
@@ -388,9 +444,10 @@ export function mountSpace(surface, map) {
       family.path?.classList.toggle("is-traced", family.ids.has(hot));
     }
     for (const e of edgeData) {
-      const active = hot === e.a || hot === e.b;
-      e.path.setAttribute("opacity", active ? 0.98 : selected ? 0.72 : hot ? 0.18 : 0.53);
-      e.path.setAttribute("stroke-width", active ? 2 : 1.25);
+      const active = preview?.activeEdges.has(e.edge);
+      const emphasis = selected || hot ? 0 : e.family?.emphasis || 0;
+      e.path.setAttribute("opacity", active ? 0.98 : selected ? 0.72 : hot ? 0.18 : 0.53 + emphasis * 0.37);
+      e.path.setAttribute("stroke-width", active ? 2 : 1.25 + emphasis * 0.8);
     }
   }
   for (const m of nodes.values()) {
@@ -503,13 +560,7 @@ export function mountSpace(surface, map) {
     const w = surface.clientWidth,
       h = surface.clientHeight;
     if (!w || !h) return;
-    const n = nodes.get(selected),
-      close = new Set([selected]);
-    if (n)
-      for (const e of edgeData) {
-        if (e.a === selected && !e.workshopQuestion) close.add(e.b);
-        if (e.b === selected) close.add(e.a);
-      }
+    const n = nodes.get(selected);
     const cardW = n ? output.offsetWidth + 28 : 0;
     const left = n && cardLeft ? cardW : 0,
       right = w - (cardLeft ? 0 : cardW);
@@ -549,7 +600,7 @@ export function mountSpace(surface, map) {
     }
     const visible = [];
     for (const m of nodes.values()) {
-      const hidden = (n && !close.has(m.id)) || m.el.classList.contains("paper-constellation-node-filtered");
+      const hidden = (selection && m.id !== selected && !selection.related.has(m.id)) || m.el.classList.contains("paper-constellation-node-filtered");
       m.button.hidden = !!hidden;
       m.button.setAttribute("aria-pressed", String(m === n));
       m.p = project(m.floor, m.height);
@@ -625,14 +676,24 @@ export function mountSpace(surface, map) {
       guides[i].label.setAttribute("y", y);
     });
     const segment = (a, b) => "M" + pair(a.p) + "L" + pair(b.p);
-    for (const family of families) {
+    const fields = n ? [] : families.map((family) => threadField(family, visible));
+    separateThreads(...fields);
+    for (const [i, family] of families.entries()) {
       if (n) {
         family.path?.remove();
         family.path = null;
         continue;
       }
       family.path ??= shape("path", { class: "space-bundle", stroke: family.ink, fill: family.ink, "fill-rule": "evenodd" }, grid);
-      family.path.setAttribute("d", threadOutline(family, visible));
+      // As the labels lag behind their points in a crowded turn, shift
+      // emphasis from the outline to the actual projected connections.
+      // Average across the group so one passing label cannot flash it off.
+      const members = fields[i]?.members;
+      const shift = motion && members ? Math.sqrt(members.reduce((sum, m) => sum + (m.x - m.p.x) ** 2 + (m.y - m.p.y) ** 2, 0) / members.length) : 0;
+      const t = clamp((shift - 42) / 56, 0, 1);
+      family.emphasis = t * t * (3 - 2 * t);
+      family.path.style.opacity = 1 - family.emphasis;
+      family.path.setAttribute("d", threadOutline(fields[i]));
     }
     for (const m of visible) {
       m.button.style.left = m.x.toFixed(2) + "px";
@@ -643,7 +704,7 @@ export function mountSpace(surface, map) {
       // At an occlusion the true point carries the colour. Let the label
       // yield gradually rather than trailing a line across the whole map.
       const transfer = motion ? clamp((distance - 60) / 46, 0, 1) : 0;
-      m.button.style.opacity = 1 - transfer;
+      m.button.style.opacity = transfer ? 1 - transfer : "";
       m.button.style.pointerEvents = transfer > 0.8 ? "none" : "";
       m.leader.setAttribute("d", distance > 10 && transfer < 1 ? "M" + pair(m.p) + "L" + pair(m) : "");
       m.leader.setAttribute("stroke-opacity", 0.5 * (1 - transfer));
@@ -667,7 +728,7 @@ export function mountSpace(surface, map) {
     for (const e of edgeData) {
       const a = nodes.get(e.a),
         b = nodes.get(e.b);
-      const show = a && b && !a.button.hidden && !b.button.hidden && (n ? e.a === selected || e.b === selected : e.b !== "workshop");
+      const show = a && b && !a.button.hidden && !b.button.hidden && (selection ? selection.activeEdges.has(e.edge) : e.b !== "workshop");
       e.path.setAttribute("d", show ? segment(a, b) : "");
       e.path.setAttribute("stroke", n ? n.ink : a.ink);
     }

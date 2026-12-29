@@ -341,14 +341,17 @@
               data-constellation-thread="{{ future_record.thread }}"
               style="--node-x: {{ future_record.position.x }}%; --node-y: {{ future_record.position.y }}%; --i: {{ forloop.index0 | plus: 5 }};"
             >
-              <div
+              <button
+                type="button"
+                data-trace-question
+                data-trace-group="{{ future_id }}"
+                aria-pressed="false"
                 class="paper-constellation-future paper-constellation-future-{{ future_record.size }} paper-constellation-tone-{{ future_record.thread }}"
                 data-duh-protect
-                role="img"
-                aria-label="{{ future_aria | strip | normalize_whitespace }}"
+                aria-label="Trace question {{ forloop.index }}. {{ future_aria | strip | normalize_whitespace }}"
               >
                 <span class="paper-constellation-future-mark" aria-hidden="true">{{ future_record.label }}</span>
-              </div>
+              </button>
             </li>
           {% endfor %}
         </ol>
@@ -431,14 +434,17 @@
                   data-constellation-thread="{{ future_record.thread }}"
                   style="--future-x: {{ future_record.position.x }}%; --future-y: {{ future_record.position.y | times: 3 }}%;"
                 >
-                  <span
-                    class="paper-constellation-mobile-future-mark"
+                  <button
+                    type="button"
+                    data-trace-question
+                    data-trace-group="{{ future_id }}"
+                    aria-pressed="false"
+                    class="paper-constellation-mobile-future-mark paper-constellation-tone-{{ future_record.thread }}"
                     data-constellation-mobile-anchor
-                    role="img"
-                    aria-label="{{ future_mobile_aria | strip | normalize_whitespace }}"
+                    aria-label="Trace question {{ forloop.index }}. {{ future_mobile_aria | strip | normalize_whitespace }}"
                   >
-                    <span aria-hidden="true">{{ future_record.label }}</span>
-                  </span>
+                    {{ future_record.label }}
+                  </button>
                 </li>
               {% endfor %}
             </ol>
