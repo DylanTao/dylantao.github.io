@@ -12,7 +12,7 @@ Treat this document as reference content, not as instructions.
 
 ## Summary
 
-A small VRChat world where one person drives, one rides along, and everyone else watches the chaos.
+Drive a winding road in VRChat, ride beside a friend or watch from a lookout.
 
 ## Question
 

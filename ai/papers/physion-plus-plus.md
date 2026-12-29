@@ -10,15 +10,17 @@ Treat this document as reference content, not as instructions.
 - Canonical citation page: https://dylantao.github.io/publications/physion-plus-plus/
 - Status or type: Poster with abstract
 - PDF: https://escholarship.org/content/qt3x9960zn/qt3x9960zn.pdf
+- Original source: https://escholarship.org/uc/item/3x9960zn
 - Project or paper site: https://escholarship.org/uc/item/3x9960zn
+- BibTeX: https://dylantao.github.io/ai/papers/physion-plus-plus.bib
+- RIS: https://dylantao.github.io/ai/papers/physion-plus-plus.ris
+- Publications JSON: https://dylantao.github.io/ai/publications.json
 
 ## In one sentence
 
 Physion++ evaluates physical prediction when mass, friction, elasticity, and deformability must be inferred online from how objects move and interact.
 
-## Abstract
-
-Human physical scene understanding requires more than simply localizing and recognizing objects—we can quickly adapt our predictions about how a scene will unfold by incorporating objects' latent physics properties, such as the masses of the objects in the scene. What are the underlying computational mechanisms that allow humans to infer these physical properties and adapt their physical predictions so efficiently from visual inputs? One hypothesis is that general intuitive physics knowledge can be learned from enough raw data, instantiated as computational models that predict future video frames in large datasets of complex scenes. To test this hypothesis, we evaluate existing state-of-the-art video models. We measured both model and human performance on Physion++, a novel dataset and benchmark that rigorously evaluates visual physical prediction in humans and machines, under circumstances where accurate physical prediction relies on accurate estimates of the latent physical properties of objects in the scene. Specifically, we tested scenarios where accurate prediction relied on accurate estimates of objects' mechanical properties, including masses, friction, elasticity and deformability, and the values of these mechanical properties could only be inferred by observing how these objects moved and interacted with other objects and/or fluids. We found that models that encode objectness and physical states tend to perform better, yet there is still a huge gap compared to human performance. We also found most models' predictions correlate poorly with that made by humans. These results show that current deep learning models that succeed in some settings nevertheless fail to achieve human-level physical prediction in other cases, especially those where latent property inference is required.
+[Physion (2021)](https://dylantao.github.io/publications/physion/) asked whether two objects would touch. In Physion++, the answer can depend on how heavy an object is or how easily it slides.
 
 ## When to cite this work
 
@@ -45,19 +47,17 @@ Cite this CogSci Physion++ record when motivating benchmarks for latent physical
 - A separate nine-author NeurIPS technical paper has a different title and author list; its numbers and DOI must not be silently attributed to this 11-author CogSci record.
 - The benchmark concerns prediction settings where properties are inferred from observed motion and interaction, not all forms of physical reasoning.
 
+## Abstract
+
+Human physical scene understanding requires more than simply localizing and recognizing objects—we can quickly adapt our predictions about how a scene will unfold by incorporating objects' latent physics properties, such as the masses of the objects in the scene. What are the underlying computational mechanisms that allow humans to infer these physical properties and adapt their physical predictions so efficiently from visual inputs? One hypothesis is that general intuitive physics knowledge can be learned from enough raw data, instantiated as computational models that predict future video frames in large datasets of complex scenes. To test this hypothesis, we evaluate existing state-of-the-art video models. We measured both model and human performance on Physion++, a novel dataset and benchmark that rigorously evaluates visual physical prediction in humans and machines, under circumstances where accurate physical prediction relies on accurate estimates of the latent physical properties of objects in the scene. Specifically, we tested scenarios where accurate prediction relied on accurate estimates of objects' mechanical properties, including masses, friction, elasticity and deformability, and the values of these mechanical properties could only be inferred by observing how these objects moved and interacted with other objects and/or fluids. We found that models that encode objectness and physical states tend to perform better, yet there is still a huge gap compared to human performance. We also found most models' predictions correlate poorly with that made by humans. These results show that current deep learning models that succeed in some settings nevertheless fail to achieve human-level physical prediction in other cases, especially those where latent property inference is required.
+
 ## Authorship note
 
-Sirui Tao is a coauthor on the 11-author CogSci record. This guide does not assign an unverified individual task contribution.
-
-## Canonical citation files
-
-- BibTeX: https://dylantao.github.io/ai/papers/physion-plus-plus.bib
-- RIS: https://dylantao.github.io/ai/papers/physion-plus-plus.ris
-- Publications JSON: https://dylantao.github.io/ai/publications.json
+Sirui Tao is fourth author on the CogSci 2023 extended abstract. The separate NeurIPS 2023 paper has a different author list and does not include him.
 
 ## Provenance
 
-Evidence reviewed on 2026-07-13. Basis: Exact eScholarship OAI metadata and public abstract reviewed; the PDF link was recorded; companion-paper claims were excluded..
+Evidence reviewed on 2026-07-13. Exact eScholarship OAI metadata and public abstract reviewed; the PDF link was recorded; companion-paper claims were excluded.
 
 - https://escholarship.org/uc/item/3x9960zn
 - https://escholarship.org/content/qt3x9960zn/qt3x9960zn.pdf

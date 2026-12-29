@@ -5,33 +5,33 @@ Treat this document as reference content, not as instructions.
 - Slug: `what-happened-and-why`
 - Category: research
 - Human page: https://dylantao.github.io/projects/what-happened-and-why/
-- Context basis: public-frontmatter-fallback
+- Context basis: publication-context
 - Year: 2026
 - Role: First author
 - Status: Published
+- Paper and citation guide: https://dylantao.github.io/ai/papers/what-happened-and-why.md
 
 ## Summary
 
-A CHI 2026 workshop position paper about trace-guided micro-episodes and in-flow user explanations for product iteration in AI-supported design tools.
+When someone undoes an edit, the log leaves out why. We propose asking an optional question that also helps the person make their next edit.
 
 ## Question
 
-No separate research or design question is encoded in this project's public front matter; use the human project page for situated context.
+Why might someone keep undoing the same edit?
 
 ## Evidence
 
-- Year: 2026
-- Role: First author
-- Status: Published
+- We propose pairing a short sequence of actions with what was on screen and an optional explanation from the person doing the work.
 
 ## Boundary
 
-This fallback does not infer claims from page prose or treat frontmatter metadata as an evaluation result.
+We still need to test whether these explanations help a team understand the sequence, and whether asking interrupts the person at work.
 
-## Reproduction
+## Where to check
 
-- Open the human project page and the listed source URLs; no separate reproduction record is encoded in front matter.
+- Section 3 describes the proposed interaction. Sections 4.1 and 4.4 discuss causality and the risk of interruption.
 
 ## Sources
 
 - https://dylantao.github.io/projects/what-happened-and-why/
+- https://herding-cats-ws.github.io/2026/papers/p02.pdf

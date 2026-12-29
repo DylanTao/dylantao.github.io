@@ -28,7 +28,7 @@ Use this brief to build your own equal-time race between path tracing and Metrop
 - Measure error as the luminance RMSE on a coarse grid (here 80 × 60), divided by the reference's mean. Above 100%, the typical error exceeds the average brightness.
 - Plot that error against time on log–log axes. Plain averaging is then a straight line with slope −1/2, so draw that line as a guide, and draw what an all-black frame scores (here 393%) so a reader can see when fireflies cost more than drawing nothing. Project how long the slower method would need only along that slope, and say that it is a projection.
 - Magnify the region where the methods differ (here the pool floor) and expose it for its own brightness, with the reference beside it at the same exposure.
-- Never start a run automatically. Pause after each minute, when the lab scrolls away, and when the tab is hidden. Show still frames from the same renderer before a run and when module workers are unavailable.
+- Start once at half visibility when the tab is visible, motion is allowed, data saving is off and at least four logical cores are available. Leave the start to the reader on other devices. Pause after each minute, when the lab scrolls away, and when the tab is hidden. Show still frames from the same renderer before a run and when module workers are unavailable.
 
 ## Build the reference with different tools
 

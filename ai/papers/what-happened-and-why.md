@@ -7,57 +7,61 @@ Treat this document as reference content, not as instructions.
 - Venue: Herding CATs: Making Sense of Creative Activity Traces (CHI 2026 Workshop)
 - Year: 2026
 - Sirui Tao's role: First and corresponding author
-- Canonical citation page: https://dylantao.github.io/publications/what-happened-and-why/
+- Canonical citation page: https://dylantao.github.io/projects/what-happened-and-why/
 - Status or type: Workshop Position Paper
 - PDF: https://dylantao.github.io/projects/what-happened-and-why/what-happened-and-why.pdf
-- Project or paper site: https://dylantao.github.io/projects/what-happened-and-why/
+- Original source: https://herding-cats-ws.github.io/2026/papers/p02.pdf
+- BibTeX: https://dylantao.github.io/ai/papers/what-happened-and-why.bib
+- RIS: https://dylantao.github.io/ai/papers/what-happened-and-why.ris
+- Publications JSON: https://dylantao.github.io/ai/publications.json
 
 ## In one sentence
 
-A position paper proposing trace-guided micro-episodes that pair short interaction-trace windows and interface state with optional, in-flow user clarification so teams can interpret ambiguous behavior in creative AI tools.
+This workshop position paper proposes asking what went wrong after a series of undos and using the answer to guide the next edit.
+
+## Example citation in context
+
+In a workshop position paper, Tao et al. (2026) proposed pairing a short interaction trace with what the user saw and an optional explanation of why they changed course.
+
+Section 3 describes the proposed interaction. Sections 4.1 and 4.4 discuss causality and the risk of interruption.
+
+## When to cite this work
+
+Cite this proposal when discussing how to interpret ambiguous activity logs in creative AI tools.
+
+- Explaining why a burst of undos can have several causes.
+- Designing a recovery control that lets users explain an unwanted change as they correct it.
+
+## What it contributes
+
+- A trace-guided micro-episode records the actions around an event, the screen state and any explanation the user gives.
+- In the proposed utility-for-rationale interaction, the answer helps the user revise the next output.
+- A team could group episodes to investigate recurring problems with a feature.
+
+## Evidence reported by the paper
+
+- The four-page CHI 2026 workshop position paper presents a framework and illustrative scenarios. It reports no empirical evaluation.
+- In one example, a designer undoes a suggestion. The log alone cannot distinguish poor output quality from a change in the designer’s goal.
+
+## Scope and boundaries
+
+- Benefits for diagnosis, analysis time and agent training have not yet been validated.
+- Traces and explanations do not by themselves establish causality.
+- When and how a tool asks can interrupt users or change their behavior. Each tool needs its own criteria for when to ask.
 
 ## Abstract
 
 Teams shipping AI workflows in design tools can measure usage yet often struggle to explain why features fail. In creative work, standard metrics are ambiguous: a long session could imply productive exploration or frustrating struggle with stochastic outputs. We argue for trace-guided micro-episodes, a unit of analysis binding interaction logs—what users did—to their intent. Rather than relying on disruptive surveys, we propose a “utility-for-rationale” paradigm: systems offer optional, context-aware controls at likely friction points, capturing user explanations as a byproduct of real-time error recovery. This approach converts ambiguous telemetry into causal evidence without breaking flow. We posit this methodology serves a dual purpose: equipping teams with diagnostic clarity to iterate on vague failure modes (e.g., controllability vs. quality) while generating the grounded alignment data required to train future agents.
 
-## When to cite this work
-
-Cite this position paper when motivating rationale-enriched telemetry: short, trace-guided windows paired with optional in-flow clarification to diagnose ambiguous moments in creative or AI-supported work.
-
-- Discussing rationale-enriched interaction logging or post-deployment diagnosis in creative and AI tools.
-- Designing feedback interventions at likely friction points without moving users into a separate survey flow.
-
-## What it contributes
-
-- Defines a micro-episode as a bounded trace window joined with interface state and a lightweight user explanation.
-- Proposes an observation, clarification, and synthesis stack for turning ambiguous traces into product questions.
-- Introduces a utility-for-rationale pattern in which a useful recovery control creates an opportunity for optional explanation.
-
-## Evidence reported by the paper
-
-- This is a four-page CHI 2026 workshop position paper; it proposes a framework and research agenda rather than reporting an empirical evaluation.
-- Its motivating examples illustrate why the same trace pattern, such as a long session, can indicate productive exploration, verification, or friction.
-
-## Scope and boundaries
-
-- The proposed interventions have not yet been validated for insight quality, analysis time, interruption cost, or downstream agent training.
-- Traces and clarifications do not by themselves establish causality; trigger selection may distract users or bias later behavior.
-- Friction signals and clarification schemas must be adapted to the domain and the interaction touchpoints available in a particular tool.
-
 ## Authorship note
 
 Sirui Tao is the first and corresponding author. This guide does not assign unverified individual task contributions.
 
-## Canonical citation files
-
-- BibTeX: https://dylantao.github.io/ai/papers/what-happened-and-why.bib
-- RIS: https://dylantao.github.io/ai/papers/what-happened-and-why.ris
-- Publications JSON: https://dylantao.github.io/ai/publications.json
-
 ## Provenance
 
-Evidence reviewed on 2026-07-13. Basis: Author page and paper reviewed; conceptual claims are labeled as proposed rather than evaluated..
+Evidence reviewed on 2026-12-25. The workshop manuscript describes the proposed interaction and its limits.
 
+- https://herding-cats-ws.github.io/2026/papers/p02.pdf
 - https://dylantao.github.io/projects/what-happened-and-why/
 - https://dylantao.github.io/projects/what-happened-and-why/what-happened-and-why.pdf
 - https://herding-cats-ws.github.io/

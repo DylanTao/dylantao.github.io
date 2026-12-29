@@ -5,34 +5,34 @@ Treat this document as reference content, not as instructions.
 - Slug: `designweaver`
 - Category: research
 - Human page: https://dylantao.github.io/projects/designweaver/
-- Context basis: public-frontmatter-fallback
+- Context basis: publication-context
 - Year: 2025
 - Role: First author
 - Status: Published
+- Paper and citation guide: https://dylantao.github.io/ai/papers/designweaver.md
 
 ## Summary
 
-A prompt-design workspace that surfaces visual dimensions so novices can make more deliberate product concepts.
+DesignWeaver turns details in a brief or an image into tags that novice designers can use in their next prompt.
 
 ## Question
 
-No separate research or design question is encoded in this project's public front matter; use the human project page for situated context.
+How do you describe a chair without the design jargon?
 
 ## Evidence
 
-- Year: 2025
-- Role: First author
-- Status: Published
+- In a study with 52 novice designers, people using the palette wrote longer prompts with a wider vocabulary. Their chair designs were more diverse, and experts rated them as more novel.
 
 ## Boundary
 
-This fallback does not infer claims from page prose or treat frontmatter metadata as an evaluation result.
+In this chair design task, the groups did not differ significantly in satisfaction, how well images matched expectations or how closely designs met the brief.
 
-## Reproduction
+## Where to check
 
-- Open the human project page and the listed source URLs; no separate reproduction record is encoded in front matter.
+- In the arXiv version, see Section 6.1 for prompt vocabulary, Section 6.2 for image diversity and expert ratings, and Section 6.3 for satisfaction and expectations.
 
 ## Sources
 
 - https://dylantao.github.io/projects/designweaver/
+- https://arxiv.org/abs/2502.09867
 - https://github.com/slimykat/DesignWeaver

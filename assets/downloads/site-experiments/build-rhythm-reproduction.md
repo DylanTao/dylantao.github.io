@@ -2,7 +2,17 @@
 
 Use this brief to create a site-native activity story from your own aggregate data. Adapt the reasoning, not Sirui Tao's data, layout, palette, or code.
 
-## Visitor problem
+## Reading the current explorer
+
+Choose a year or all years. The number comes from the public GitHub contribution calendar. For a single year, Daily, Weekly and Cumulative show the same contributions. Point to a day or use the arrow keys. Open About the data and then Daily contributions for the exact counts. The site checks daily, so the most recent day can change.
+
+To reproduce this version, start with the public contribution counts for every calendar date from January 1 of the first year through the snapshot date. Check each annual sum against GitHub. Keep the last day even if it is still in progress. Leave later days blank. The older design below documents the September experiment.
+
+## September 2026 design
+
+The original brief below describes the comparison preserved in the September screenshot. Its source selector and Readable and Literal scales belong to that version.
+
+### Visitor problem
 
 Help a reader understand code cadence without implying it measures productivity, quality, or cause.
 

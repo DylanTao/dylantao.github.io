@@ -12,7 +12,7 @@ Treat this document as reference content, not as instructions.
 
 ## Summary
 
-A page for seeing when I build: daily code activity by source, read for cadence and change rather than as a score.
+I use my GitHub calendar to see when work bunches up and when it goes quiet.
 
 ## Question
 
@@ -20,8 +20,8 @@ What can a daily code trace reveal about the cadence of making without turning a
 
 ## Evidence
 
-- Code history reports daily commits by named source and separates total commits from authored commits, merges, and deploys.
-- A taller commit plot and labeled square-root steps keep large bursts distinguishable without hiding ordinary days.
+- The live explorer shows GitHub contributions. The September screenshot preserves an earlier comparison of sources.
+- The calendar, weekly bars and cumulative line all use the same daily counts.
 
 ## Boundary
 

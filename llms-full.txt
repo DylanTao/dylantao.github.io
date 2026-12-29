@@ -60,7 +60,7 @@ People already have ways of working together. I want to understand whose judgmen
 
 ## Crafts
 
-Crafts is the site's section for projects; each entry below is one project. Base project records are derived from public project front matter. Website Revamp and Build Rhythm carry deliberately reviewed question, evidence, boundary, and reproduction fields; other entries declare their conservative fallback basis.
+Project summaries come from public project metadata. Local paper projects share reviewed questions, evidence and limits with their citation guides. Other projects identify their context source in context_basis.
 
 
 ### A little La Jolla
@@ -69,6 +69,7 @@ Crafts is the site's section for projects; each entry below is one project. Base
 - Human page: https://dylantao.github.io/projects/la-jolla/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/la-jolla.md
 - Context basis: public-frontmatter-fallback
+
 
 A few places from my everyday orbit, compressed into a coastal miniature.
 
@@ -99,7 +100,8 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/build-rhythm.md
 - Context basis: curated-project-context
 
-A page for seeing when I build: daily code activity by source, read for cadence and change rather than as a score.
+
+I use my GitHub calendar to see when work bunches up and when it goes quiet.
 
 #### Question
 
@@ -107,8 +109,8 @@ What can a daily code trace reveal about the cadence of making without turning a
 
 #### Evidence
 
-- Code history reports daily commits by named source and separates total commits from authored commits, merges, and deploys.
-- A taller commit plot and labeled square-root steps keep large bursts distinguishable without hiding ordinary days.
+- The live explorer shows GitHub contributions. The September screenshot preserves an earlier comparison of sources.
+- The calendar, weekly bars and cumulative line all use the same daily counts.
 
 
 #### Boundary
@@ -128,6 +130,7 @@ The rhythm shows bunching, scale, and quiet stretches; it does not establish pro
 - Human page: https://dylantao.github.io/projects/dogtor-portal/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/dogtor-portal.md
 - Context basis: public-frontmatter-fallback
+
 
 Find the dog by the blog title, choose a fruit, and see whether it lets you through—without exposing what waits behind it.
 
@@ -159,6 +162,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/pip.md
 - Context basis: public-frontmatter-fallback
 
+
 A soft black dot, a curious little robot, and an experiment in making room for play.
 
 #### Question
@@ -188,6 +192,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/graphics-lab/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/graphics-lab.md
 - Context basis: public-frontmatter-fallback
+
 
 The rendering and simulation papers I have tried in the 3D coastal home, in one place: each experiment with its sources, its limits and newer papers to try.
 
@@ -219,6 +224,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/hci-spooder-man.md
 - Context basis: public-frontmatter-fallback
 
+
 How two paper rejections became a Steam-style lab meme, a remix gallery, and a downloadable prompt-and-image kit.
 
 #### Question
@@ -248,6 +254,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/light-paths/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/light-paths.md
 - Context basis: public-frontmatter-fallback
+
 
 Sunlight through the onsen's light well, rendered twice in your browser: path tracing against Metropolis light transport, with the same minute each.
 
@@ -279,6 +286,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/graphics-performance.md
 - Context basis: public-frontmatter-fallback
 
+
 Where each frame of the 3D coastal home went, the five changes that cut it, each measured on its own, and what I would try next.
 
 #### Question
@@ -309,7 +317,8 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/paper-constellation.md
 - Context basis: public-frontmatter-fallback
 
-A second way to browse my publications: five accepted papers connected by three recurring research threads, with future work kept anonymous.
+
+Follow the questions that connect seven papers across design, evaluation and the settings where people work.
 
 #### Question
 
@@ -338,6 +347,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/openai-build-week/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/openai-build-week.md
 - Context basis: public-frontmatter-fallback
+
 
 What I added to an existing research portfolio during OpenAI Build Week, with a clear cutoff, linked commits, and reusable project guides.
 
@@ -369,6 +379,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/scholar-lens.md
 - Context basis: public-frontmatter-fallback
 
+
 Filters and linked highlights that help readers follow one paper across my bibliography, citation total, and annual citation bars.
 
 #### Question
@@ -398,6 +409,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/homepage-desk-scene/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/homepage-desk-scene.md
 - Context basis: public-frontmatter-fallback
+
 
 How the homepage's paper collage became an inhabited coastal home while keeping its records, research papers, and discoveries.
 
@@ -429,6 +441,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/house-in-the-cliff.md
 - Context basis: public-frontmatter-fallback
 
+
 How the 3D home's house moved from a room on a rock to a two-floor home cut into a sandstone cliff, one review at a time.
 
 #### Question
@@ -459,6 +472,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/ikea-project-cards.md
 - Context basis: public-frontmatter-fallback
 
+
 Click a project card, read the full preview in place, then close it without losing your spot in the collection.
 
 #### Question
@@ -488,6 +502,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/website-revamp/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/website-revamp.md
 - Context basis: curated-project-context
+
 
 How I rebuilt an academic archive so visitors can find the research question, inspect the work, and reuse the design lessons.
 
@@ -520,6 +535,7 @@ The before/after artifacts document design history, not an A/B test or usability
 - Machine-readable project context: https://dylantao.github.io/ai/projects/wall-of-rejection.md
 - Context basis: public-frontmatter-fallback
 
+
 The Steam-style rejection meme I turned into a small public wall of badges, receipts, and deliberately silly Failure XP.
 
 #### Question
@@ -550,7 +566,8 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/not-a-good-driver.md
 - Context basis: public-frontmatter-fallback
 
-A small VRChat world where one person drives, one rides along, and everyone else watches the chaos.
+
+Drive a winding road in VRChat, ride beside a friend or watch from a lookout.
 
 #### Question
 
@@ -578,28 +595,28 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Category: research
 - Human page: https://dylantao.github.io/projects/what-happened-and-why/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/what-happened-and-why.md
-- Context basis: public-frontmatter-fallback
+- Context basis: publication-context
+- Paper and citation guide: https://dylantao.github.io/ai/papers/what-happened-and-why.md
 
-A CHI 2026 workshop position paper about trace-guided micro-episodes and in-flow user explanations for product iteration in AI-supported design tools.
+
+When someone undoes an edit, the log leaves out why. We propose asking an optional question that also helps the person make their next edit.
 
 #### Question
 
-No separate research or design question is encoded in this project's public front matter; use the human project page for situated context.
+Why might someone keep undoing the same edit?
 
 #### Evidence
 
-- Year: 2026
-- Role: First author
-- Status: Published
+- We propose pairing a short sequence of actions with what was on screen and an optional explanation from the person doing the work.
 
 
 #### Boundary
 
-This fallback does not infer claims from page prose or treat frontmatter metadata as an evaluation result.
+We still need to test whether these explanations help a team understand the sequence, and whether asking interrupts the person at work.
 
-#### Reproduction
+#### Where to check
 
-- Open the human project page and the listed source URLs; no separate reproduction record is encoded in front matter.
+- Section 3 describes the proposed interaction. Sections 4.1 and 4.4 discuss causality and the risk of interruption.
 
 
 
@@ -608,28 +625,28 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Category: research
 - Human page: https://dylantao.github.io/projects/designweaver/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/designweaver.md
-- Context basis: public-frontmatter-fallback
+- Context basis: publication-context
+- Paper and citation guide: https://dylantao.github.io/ai/papers/designweaver.md
 
-A prompt-design workspace that surfaces visual dimensions so novices can make more deliberate product concepts.
+
+DesignWeaver turns details in a brief or an image into tags that novice designers can use in their next prompt.
 
 #### Question
 
-No separate research or design question is encoded in this project's public front matter; use the human project page for situated context.
+How do you describe a chair without the design jargon?
 
 #### Evidence
 
-- Year: 2025
-- Role: First author
-- Status: Published
+- In a study with 52 novice designers, people using the palette wrote longer prompts with a wider vocabulary. Their chair designs were more diverse, and experts rated them as more novel.
 
 
 #### Boundary
 
-This fallback does not infer claims from page prose or treat frontmatter metadata as an evaluation result.
+In this chair design task, the groups did not differ significantly in satisfaction, how well images matched expectations or how closely designs met the brief.
 
-#### Reproduction
+#### Where to check
 
-- Open the human project page and the listed source URLs; no separate reproduction record is encoded in front matter.
+- In the arXiv version, see Section 6.1 for prompt vocabulary, Section 6.2 for image diversity and expert ratings, and Section 6.3 for satisfaction and expectations.
 
 
 
@@ -639,6 +656,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/hotspot/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/hotspot.md
 - Context basis: public-frontmatter-fallback
+
 
 A neural SDF optimization framework with a screened Poisson objective for more stable surface reconstruction.
 
@@ -670,6 +688,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/context-aware-encoding.md
 - Context basis: public-frontmatter-fallback
 
+
 A language model starts with a summary and can follow one branch back to the original passage.
 
 #### Question
@@ -699,6 +718,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Human page: https://dylantao.github.io/projects/graphhscn/
 - Machine-readable project context: https://dylantao.github.io/ai/projects/graphhscn.md
 - Context basis: public-frontmatter-fallback
+
 
 We added one virtual node per cluster so distant parts of a graph could exchange messages over a shorter path.
 
@@ -730,6 +750,7 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 - Machine-readable project context: https://dylantao.github.io/ai/projects/physion.md
 - Context basis: public-frontmatter-fallback
 
+
 A benchmark for testing whether vision models predict physical scene dynamics the way people do.
 
 #### Question
@@ -757,6 +778,110 @@ This fallback does not infer claims from page prose or treat frontmatter metadat
 
 Bibliographic facts are derived from `_bibliography/papers.bib`. Interpretation is source-reviewed context for choosing and scoping a citation; it does not replace reading the paper.
 
+### Related papers by question
+
+These reading suggestions pair papers by topic. A shared question alone does not establish that one paper cites or extends the other.
+
+- **When feedback helps a designer.** Compare [Tao et al. (2026)](https://dylantao.github.io/projects/what-happened-and-why/) with [Han et al. (2027)](https://dylantao.github.io/publications/proactive-design-feedback/).
+- **Who steers a creative decision.** Compare [Tao et al. (2025)](https://dylantao.github.io/projects/designweaver/) with [Li et al. (2027)](https://dylantao.github.io/publications/the-authorship-line/).
+- **Predicting physical events.** [Tung et al. (2023)](https://dylantao.github.io/publications/physion-plus-plus/) extends [Bear et al. (2021)](https://dylantao.github.io/publications/physion/).
+- **How designers explain a choice.** Compare [Tao et al. (2025)](https://dylantao.github.io/projects/designweaver/) with [Tao et al. (2026)](https://dylantao.github.io/projects/what-happened-and-why/).
+
+[Publications and connections as JSON](https://dylantao.github.io/ai/publications.json)
+
+
+### Investigating How Designers Perceive the Timing and Content of Proactive AI-generated Feedback
+
+- BibTeX key: `han2027proactive`
+- Authors: Howard Ziyu Han; Sirui Tao; Jingwen Pan; Seung Heon Song; Steven P. Dow; Nikolas Martelaro
+- Venue: Proceedings of the 2027 CHI Conference on Human Factors in Computing Systems
+- Year: 2027
+- Status or type: Accepted
+- Sirui Tao's role: Second author
+- Citation page: https://dylantao.github.io/publications/proactive-design-feedback/
+- Paper context as Markdown: https://dylantao.github.io/ai/papers/proactive-design-feedback.md
+- BibTeX: https://dylantao.github.io/ai/papers/proactive-design-feedback.bib
+- RIS: https://dylantao.github.io/ai/papers/proactive-design-feedback.ris
+- PDF: https://howardhan.com/papers/han-chi27-proactive-feedback.pdf
+- Original source: https://howardhan.com/papers/han-chi27-proactive-feedback.pdf
+
+
+#### In one sentence
+
+Designers sometimes welcomed an idea while wishing it had come at a different moment.
+
+#### When to cite this work
+
+Cite this study for evidence that designers can judge the timing and usefulness of the same suggestion differently.
+
+- Studying interruptions during design work or evaluating proactive AI feedback.
+
+
+#### What it contributes
+
+- The study records two judgments for each intervention and connects them to what the designer was doing.
+
+
+#### Evidence reported by the paper
+
+- A human researcher mediated 81 interventions across 20 designers in a Wizard-of-Oz study.
+
+
+#### Scope and boundaries
+
+- These are designers’ judgments of feedback. They do not establish that an autonomous timing policy improves design quality.
+
+
+#### Authorship note
+
+Howard Ziyu Han is first author. Sirui Tao is listed second. Jingwen Pan’s publication list credits Sirui Tao, Jingwen Pan, and Seung Heon Song with equal contributions.
+
+
+### The Authorship Line: How Creative Agency Shapes Delegation to Generative AI
+
+- BibTeX key: `li2027authorship`
+- Authors: Jane Hanqi Li; Yuval Chen; Sirui Tao; Amy Eguchi; Steven P. Dow
+- Venue: Proceedings of the 2027 CHI Conference on Human Factors in Computing Systems
+- Year: 2027
+- Status or type: Accepted
+- Sirui Tao's role: Third author
+- Citation page: https://dylantao.github.io/publications/the-authorship-line/
+- Paper context as Markdown: https://dylantao.github.io/ai/papers/the-authorship-line.md
+- BibTeX: https://dylantao.github.io/ai/papers/the-authorship-line.bib
+- RIS: https://dylantao.github.io/ai/papers/the-authorship-line.ris
+- Original source: https://janelisite.github.io/case-authorship-line.html
+
+
+#### In one sentence
+
+Who sets the direction of a project helps explain which decisions a creator will delegate to AI.
+
+#### When to cite this work
+
+Cite this interview study when discussing how creative responsibility shapes which decisions practitioners will delegate to generative AI.
+
+- Comparing creative agency across personal work and client commissions.
+
+
+#### What it contributes
+
+- The authorship line describes the decisions a practitioner wants to retain and how that boundary moves between roles.
+
+
+#### Evidence reported by the paper
+
+- The team interviewed 16 professionals from eight creative fields and examined accounts of real projects.
+
+
+#### Scope and boundaries
+
+- This qualitative study does not establish a universal boundary for acceptable AI use or adjudicate copyright.
+
+
+#### Authorship note
+
+Jane Hanqi Li led the study. Sirui Tao is third of five authors.
+
 
 ### What Happened and Why? Trace-Guided Micro-Episodes with Elicited User Explanations for Product Iteration
 
@@ -766,43 +891,50 @@ Bibliographic facts are derived from `_bibliography/papers.bib`. Interpretation 
 - Year: 2026
 - Status or type: Workshop Position Paper
 - Sirui Tao's role: First and corresponding author
-- Citation page: https://dylantao.github.io/publications/what-happened-and-why/
+- Citation page: https://dylantao.github.io/projects/what-happened-and-why/
 - Paper context as Markdown: https://dylantao.github.io/ai/papers/what-happened-and-why.md
 - BibTeX: https://dylantao.github.io/ai/papers/what-happened-and-why.bib
 - RIS: https://dylantao.github.io/ai/papers/what-happened-and-why.ris
 - PDF: https://dylantao.github.io/projects/what-happened-and-why/what-happened-and-why.pdf
+- Original source: https://herding-cats-ws.github.io/2026/papers/p02.pdf
 
 
 #### In one sentence
 
-A position paper proposing trace-guided micro-episodes that pair short interaction-trace windows and interface state with optional, in-flow user clarification so teams can interpret ambiguous behavior in creative AI tools.
+This workshop position paper proposes asking what went wrong after a series of undos and using the answer to guide the next edit.
+
+#### Example citation in context
+
+In a workshop position paper, Tao et al. (2026) proposed pairing a short interaction trace with what the user saw and an optional explanation of why they changed course.
+
+Section 3 describes the proposed interaction. Sections 4.1 and 4.4 discuss causality and the risk of interruption.
 
 #### When to cite this work
 
-Cite this position paper when motivating rationale-enriched telemetry: short, trace-guided windows paired with optional in-flow clarification to diagnose ambiguous moments in creative or AI-supported work.
+Cite this proposal when discussing how to interpret ambiguous activity logs in creative AI tools.
 
-- Discussing rationale-enriched interaction logging or post-deployment diagnosis in creative and AI tools.
-- Designing feedback interventions at likely friction points without moving users into a separate survey flow.
+- Explaining why a burst of undos can have several causes.
+- Designing a recovery control that lets users explain an unwanted change as they correct it.
 
 
 #### What it contributes
 
-- Defines a micro-episode as a bounded trace window joined with interface state and a lightweight user explanation.
-- Proposes an observation, clarification, and synthesis stack for turning ambiguous traces into product questions.
-- Introduces a utility-for-rationale pattern in which a useful recovery control creates an opportunity for optional explanation.
+- A trace-guided micro-episode records the actions around an event, the screen state and any explanation the user gives.
+- In the proposed utility-for-rationale interaction, the answer helps the user revise the next output.
+- A team could group episodes to investigate recurring problems with a feature.
 
 
 #### Evidence reported by the paper
 
-- This is a four-page CHI 2026 workshop position paper; it proposes a framework and research agenda rather than reporting an empirical evaluation.
-- Its motivating examples illustrate why the same trace pattern, such as a long session, can indicate productive exploration, verification, or friction.
+- The four-page CHI 2026 workshop position paper presents a framework and illustrative scenarios. It reports no empirical evaluation.
+- In one example, a designer undoes a suggestion. The log alone cannot distinguish poor output quality from a change in the designer’s goal.
 
 
 #### Scope and boundaries
 
-- The proposed interventions have not yet been validated for insight quality, analysis time, interruption cost, or downstream agent training.
-- Traces and clarifications do not by themselves establish causality; trigger selection may distract users or bias later behavior.
-- Friction signals and clarification schemas must be adapted to the domain and the interaction touchpoints available in a particular tool.
+- Benefits for diagnosis, analysis time and agent training have not yet been validated.
+- Traces and explanations do not by themselves establish causality.
+- When and how a tool asks can interrupt users or change their behavior. Each tool needs its own criteria for when to ask.
 
 
 #### Authorship note
@@ -825,6 +957,7 @@ Sirui Tao is the first and corresponding author. This guide does not assign unve
 - DOI: https://doi.org/10.1109/CVPR52734.2025.00127
 - arXiv: https://arxiv.org/abs/2411.14628
 - PDF: https://openaccess.thecvf.com/content/CVPR2025/papers/Wang_HotSpot_Signed_Distance_Function_Optimization_with_an_Asymptotically_Sufficient_Condition_CVPR_2025_paper.pdf
+- Original source: https://openaccess.thecvf.com/content/CVPR2025/html/Wang_HotSpot_Signed_Distance_Function_Optimization_with_an_Asymptotically_Sufficient_Condition_CVPR_2025_paper.html
 
 
 #### In one sentence
@@ -872,7 +1005,7 @@ Sirui Tao is a coauthor; the first two authors are marked as equal contributors.
 - Venue: Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems
 - Year: 2025
 - Sirui Tao's role: First and corresponding author
-- Citation page: https://dylantao.github.io/publications/designweaver/
+- Citation page: https://dylantao.github.io/projects/designweaver/
 - Paper context as Markdown: https://dylantao.github.io/ai/papers/designweaver.md
 - BibTeX: https://dylantao.github.io/ai/papers/designweaver.bib
 - RIS: https://dylantao.github.io/ai/papers/designweaver.ris
@@ -883,35 +1016,42 @@ Sirui Tao is a coauthor; the first two authors are marked as equal contributors.
 
 #### In one sentence
 
-DesignWeaver turns dimensions derived from design briefs and generated images into a selectable palette that helps novice product designers write richer prompts and explore a broader text-to-image design space.
+DesignWeaver turns details from a design brief or generated image into tags that novices can reuse in the next text-to-image prompt.
+
+#### Example citation in context
+
+Tao et al. (2025) compared DesignWeaver with a text box in a study of 52 novices designing chairs. The DesignWeaver group used more distinct design terms per prompt and received higher novelty ratings from experts.
+
+In the arXiv version, see Section 6.1 for prompt vocabulary, Section 6.2 for image diversity and expert ratings, and Section 6.3 for satisfaction and expectations.
 
 #### When to cite this work
 
-Cite DesignWeaver when discussing dimensional scaffolding, novice prompt construction, or interface support for richer and more varied exploration in text-to-image product design.
+Cite DesignWeaver for evidence about how dimensional scaffolding affects novice designers’ prompts and the images they generate.
 
-- Designing interfaces that externalize product-design dimensions instead of relying on a blank prompt box.
-- Studying how prompt scaffolds change vocabulary, iteration, visual diversity, novelty, and user expectations.
+- Comparing a tag palette with a text box for text-to-image product design.
+- Distinguishing visual variety and novelty from satisfaction and fit to a brief.
 
 
 #### What it contributes
 
-- Reports a formative study with 12 experienced product designers about how experts and clients communicate across a design space.
-- Introduces a dimension-palette interface that derives and recirculates product attributes from briefs and generated images.
-- Evaluates the interface with 52 novice designers using prompt, image, log, survey, expert-rating, and interview evidence.
+- A formative study with 12 experienced product designers explored how they use visual references with clients.
+- The interface groups tags by design dimension so people can carry a detail from one image into another prompt.
+- A controlled study compared the two interfaces using prompts, images, logs, expert ratings, surveys and interviews.
 
 
 #### Evidence reported by the paper
 
-- Participants wrote longer prompts (48.22 versus 23.73 words) and used more unique terms per prompt (24.48 versus 10.59); both Mann-Whitney comparisons report p < .001.
-- Generated images were more diverse by CLIP similarity (0.863 versus 0.903, where lower means more diverse; p < .001), and expert-rated novelty was higher (4.09 versus 3.54; p = .002).
-- Requirement alignment (p = .059), image satisfaction (p = .579), and expectation alignment (p = .1314) were not significantly different, so the paper does not claim benefits on those outcomes.
+- DesignWeaver prompts averaged 48.22 words and 24.48 distinct design terms. Text box prompts averaged 23.73 words and 10.59 distinct design terms (both p < .001).
+- Over a session, the DesignWeaver group used more distinct terms outside the brief (34.6 versus 16.2, Figure 11, p < .001). Participants also rated the tool higher for helping them get started on a prompt (6.19 versus 3.92 out of 7, Figure 13, p < .001).
+- Although prompts changed more in wording (mean Levenshtein distance 174.49 versus 68.21), their meanings stayed closer across rounds (CLIP similarity 0.964 versus 0.916, Figures 15 and 16, both p < .001).
+- DesignWeaver images were more diverse by CLIP similarity (0.863 versus 0.903, lower means more diverse, p < .001). Experts rated final designs higher for novelty (4.09 versus 3.54, p = .002).
+- The groups did not differ significantly in fit to the brief (p = .059), image satisfaction (p = .579) or alignment with expectations (p = .1314).
 
 
 #### Scope and boundaries
 
-- The controlled study involved 52 novices, ages 19–31, completing a chair-design task; experienced-designer, collaborative, and other-domain use remain open questions.
-- Preset dimensions may constrain creativity as well as scaffold it.
-- Richer prompts can raise expectations beyond what current text-to-image models deliver reliably.
+- The comparison involved 52 novices aged 19–31 on one chair design task. It leaves open how experts or teams would use the tool in other domains.
+- Preset dimensions may narrow exploration. Participants also described difficulty getting the model to honor all their selected details.
 
 
 #### Authorship note
@@ -932,6 +1072,7 @@ Sirui Tao is the first and corresponding author. This guide does not assign unve
 - BibTeX: https://dylantao.github.io/ai/papers/physion-plus-plus.bib
 - RIS: https://dylantao.github.io/ai/papers/physion-plus-plus.ris
 - PDF: https://escholarship.org/content/qt3x9960zn/qt3x9960zn.pdf
+- Original source: https://escholarship.org/uc/item/3x9960zn
 
 
 #### In one sentence
@@ -969,7 +1110,7 @@ Cite this CogSci Physion++ record when motivating benchmarks for latent physical
 
 #### Authorship note
 
-Sirui Tao is a coauthor on the 11-author CogSci record. This guide does not assign an unverified individual task contribution.
+Sirui Tao is fourth author on the CogSci 2023 extended abstract. The separate NeurIPS 2023 paper has a different author list and does not include him.
 
 
 ### Physion: Evaluating Physical Prediction from Vision in Humans and Machines
@@ -985,6 +1126,7 @@ Sirui Tao is a coauthor on the 11-author CogSci record. This guide does not assi
 - RIS: https://dylantao.github.io/ai/papers/physion.ris
 - arXiv: https://arxiv.org/abs/2106.08261
 - PDF: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/d09bf41544a3365a46c9077ebb5e35c3-Paper-round1.pdf
+- Original source: https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/d09bf41544a3365a46c9077ebb5e35c3-Abstract-round1.html
 
 
 #### In one sentence
@@ -1049,6 +1191,6 @@ Sirui Tao is a coauthor. This guide does not assign an unverified individual tas
 
 ## Provenance and limits
 
-Publication context was last evidence-reviewed on 2026-07-13. Citation counts are a separate Google Scholar snapshot and can change. This machine-readable profile can make retrieved material easier to interpret accurately; it does not guarantee search ranking, model inclusion, or scholarly citations.
+Publication context was last evidence-reviewed on 2026-12-28. Citation counts are a separate Google Scholar snapshot and can change. This machine-readable profile can make retrieved material easier to interpret accurately; it does not guarantee search ranking, model inclusion, or scholarly citations.
 
 Format inspiration: Paxel's Human/Machine mode, demonstrated by YC Head of Design Eve Bouffard with Aaron Epstein in Y Combinator's “YC's Head of Design Shows You How To Design With AI” (2026): https://youtu.be/VbqaL_eHhKY?t=433

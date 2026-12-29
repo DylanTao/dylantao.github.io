@@ -12,7 +12,7 @@ Treat this document as reference content, not as instructions.
 
 ## Summary
 
-A second way to browse my publications: five accepted papers connected by three recurring research threads, with future work kept anonymous.
+Follow the questions that connect seven papers across design, evaluation and the settings where people work.
 
 ## Question
 
