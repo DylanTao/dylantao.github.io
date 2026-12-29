@@ -1,0 +1,7123 @@
+{
+  "passes": {
+    "other camera · target 1 384×384": {
+      "texture": "",
+      "material": "MeshBasicMaterial",
+      "sunCamera": false,
+      "renderer": "world"
+    },
+    "depth · target 2 2048×2048": {
+      "texture": ".shadowMap",
+      "material": "MeshDepthMaterial",
+      "sunCamera": true,
+      "renderer": "auxiliary"
+    },
+    "primary · target 3 960×600": {
+      "texture": "",
+      "material": "MeshBasicMaterial",
+      "sunCamera": false,
+      "renderer": "world"
+    },
+    "primary · target 4 960×600": {
+      "texture": "EffectComposer.rt2",
+      "material": "MeshBasicMaterial",
+      "sunCamera": false,
+      "renderer": "world"
+    },
+    "auxiliary · target 5 320×200": {
+      "texture": "",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 6 960×600": {
+      "texture": "",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 7 480×300": {
+      "texture": "UnrealBloomPass.bright",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 8 480×300": {
+      "texture": "UnrealBloomPass.h0",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 9 480×300": {
+      "texture": "UnrealBloomPass.v0",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 10 240×150": {
+      "texture": "UnrealBloomPass.h1",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 11 240×150": {
+      "texture": "UnrealBloomPass.v1",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 12 120×75": {
+      "texture": "UnrealBloomPass.h2",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 13 120×75": {
+      "texture": "UnrealBloomPass.v2",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 14 60×38": {
+      "texture": "UnrealBloomPass.h3",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 15 60×38": {
+      "texture": "UnrealBloomPass.v3",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 16 30×19": {
+      "texture": "UnrealBloomPass.h4",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · target 17 30×19": {
+      "texture": "UnrealBloomPass.v4",
+      "material": "ShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "auxiliary · canvas": {
+      "texture": "",
+      "material": "RawShaderMaterial",
+      "sunCamera": false,
+      "renderer": "auxiliary"
+    },
+    "depth · target 18 2048×2048": {
+      "texture": "Static sun shadow cache",
+      "material": "MeshDepthMaterial",
+      "sunCamera": true,
+      "renderer": "auxiliary"
+    }
+  },
+  "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "start": {
+    "objects": 6137,
+    "bytes": 266038079,
+    "peak": 266038079,
+    "unknown": {},
+    "buckets": {
+      "renderbuffer RGBA16F": {
+        "count": 3,
+        "bytes": 55296000
+      },
+      "mutable base RGBA8": {
+        "count": 1,
+        "bytes": 16777216
+      },
+      "texture SRGB8_ALPHA8": {
+        "count": 33,
+        "bytes": 50231864
+      },
+      "renderbuffer DEPTH_COMPONENT24": {
+        "count": 11,
+        "bytes": 39384582
+      },
+      "mutable base RGBA16F": {
+        "count": 27,
+        "bytes": 39052976
+      },
+      "texture RGBA8": {
+        "count": 7,
+        "bytes": 5242876
+      },
+      "texture DEPTH_COMPONENT24": {
+        "count": 3,
+        "bytes": 3898368
+      },
+      "texture RGBA16F": {
+        "count": 4,
+        "bytes": 1971784
+      },
+      "buffer indices": {
+        "count": 1184,
+        "bytes": 14700204
+      },
+      "texture DEPTH24_STENCIL8": {
+        "count": 1,
+        "bytes": 576000
+      },
+      "buffer attributes": {
+        "count": 4814,
+        "bytes": 37909161
+      },
+      "mutable base R16F": {
+        "count": 2,
+        "bytes": 576000
+      },
+      "texture RGBA32F": {
+        "count": 39,
+        "bytes": 375840
+      },
+      "texture R8": {
+        "count": 3,
+        "bytes": 45056
+      },
+      "texture R16F": {
+        "count": 1,
+        "bytes": 116
+      },
+      "mutable base RGBA": {
+        "count": 4,
+        "bytes": 36
+      }
+    },
+    "largest": [
+      {
+        "kind": "renderbuffer",
+        "format": "RGBA16F",
+        "width": 960,
+        "height": 600,
+        "depth": 4,
+        "levels": 1,
+        "bytes": 18432000
+      },
+      {
+        "kind": "renderbuffer",
+        "format": "RGBA16F",
+        "width": 960,
+        "height": 600,
+        "depth": 4,
+        "levels": 1,
+        "bytes": 18432000
+      },
+      {
+        "kind": "renderbuffer",
+        "format": "RGBA16F",
+        "width": 960,
+        "height": 600,
+        "depth": 4,
+        "levels": 1,
+        "bytes": 18432000
+      },
+      {
+        "kind": "mutable base",
+        "format": "RGBA8",
+        "width": 2048,
+        "height": 2048,
+        "depth": 1,
+        "levels": 1,
+        "bytes": 16777216
+      },
+      {
+        "kind": "texture",
+        "format": "SRGB8_ALPHA8",
+        "width": 2048,
+        "height": 1392,
+        "depth": 1,
+        "levels": 12,
+        "bytes": 15204044
+      },
+      {
+        "kind": "renderbuffer",
+        "format": "DEPTH_COMPONENT24",
+        "width": 2048,
+        "height": 2048,
+        "depth": 1,
+        "levels": 1,
+        "bytes": 12582912
+      },
+      {
+        "kind": "renderbuffer",
+        "format": "DEPTH_COMPONENT24",
+        "width": 960,
+        "height": 600,
+        "depth": 4,
+        "levels": 1,
+        "bytes": 6912000
+      },
+      {
+        "kind": "renderbuffer",
+        "format": "DEPTH_COMPONENT24",
+        "width": 960,
+        "height": 600,
+        "depth": 4,
+        "levels": 1,
+        "bytes": 6912000
+      },
+      {
+        "kind": "renderbuffer",
+        "format": "DEPTH_COMPONENT24",
+        "width": 960,
+        "height": 600,
+        "depth": 4,
+        "levels": 1,
+        "bytes": 6912000
+      },
+      {
+        "kind": "mutable base",
+        "format": "RGBA16F",
+        "width": 768,
+        "height": 1024,
+        "depth": 1,
+        "levels": 1,
+        "bytes": 6291456
+      },
+      {
+        "kind": "mutable base",
+        "format": "RGBA16F",
+        "width": 768,
+        "height": 1024,
+        "depth": 1,
+        "levels": 1,
+        "bytes": 6291456
+      },
+      {
+        "kind": "mutable base",
+        "format": "RGBA16F",
+        "width": 960,
+        "height": 600,
+        "depth": 1,
+        "levels": 1,
+        "bytes": 4608000
+      }
+    ]
+  },
+  "frames": [
+    {
+      "position": [6.999999999999994, -1.0000000000000004, -21.999999999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 822,
+          "triangles": 1109261
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 520,
+          "triangles": 764726
+        },
+        "primary · target 3 960×600": {
+          "calls": 783,
+          "triangles": 911166
+        },
+        "primary · target 4 960×600": {
+          "calls": 836,
+          "triangles": 936620
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 104,
+      "calls": 2977,
+      "triangles": 3721789,
+      "remainingCalls": 0,
+      "remainingTriangles": 0,
+      "memory": {
+        "objects": 6137,
+        "bytes": 266038079,
+        "peak": 266038079,
+        "unknown": {},
+        "buckets": {
+          "renderbuffer RGBA16F": {
+            "count": 3,
+            "bytes": 55296000
+          },
+          "mutable base RGBA8": {
+            "count": 1,
+            "bytes": 16777216
+          },
+          "texture SRGB8_ALPHA8": {
+            "count": 33,
+            "bytes": 50231864
+          },
+          "renderbuffer DEPTH_COMPONENT24": {
+            "count": 11,
+            "bytes": 39384582
+          },
+          "mutable base RGBA16F": {
+            "count": 27,
+            "bytes": 39052976
+          },
+          "texture RGBA8": {
+            "count": 7,
+            "bytes": 5242876
+          },
+          "texture DEPTH_COMPONENT24": {
+            "count": 3,
+            "bytes": 3898368
+          },
+          "texture RGBA16F": {
+            "count": 4,
+            "bytes": 1971784
+          },
+          "buffer indices": {
+            "count": 1184,
+            "bytes": 14700204
+          },
+          "texture DEPTH24_STENCIL8": {
+            "count": 1,
+            "bytes": 576000
+          },
+          "buffer attributes": {
+            "count": 4814,
+            "bytes": 37909161
+          },
+          "mutable base R16F": {
+            "count": 2,
+            "bytes": 576000
+          },
+          "texture RGBA32F": {
+            "count": 39,
+            "bytes": 375840
+          },
+          "texture R8": {
+            "count": 3,
+            "bytes": 45056
+          },
+          "texture R16F": {
+            "count": 1,
+            "bytes": 116
+          },
+          "mutable base RGBA": {
+            "count": 4,
+            "bytes": 36
+          }
+        },
+        "largest": [
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "texture",
+            "format": "SRGB8_ALPHA8",
+            "width": 2048,
+            "height": 1392,
+            "depth": 1,
+            "levels": 12,
+            "bytes": 15204044
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 768,
+            "height": 1024,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 6291456
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 768,
+            "height": 1024,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 6291456
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 4608000
+          }
+        ]
+      },
+      "three": {
+        "geometries": 1215,
+        "textures": 121
+      }
+    },
+    {
+      "position": [7.218749999999999, -0.8125, -22.968749999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 829,
+          "triangles": 1120845
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 809,
+          "triangles": 926749
+        },
+        "primary · target 4 960×600": {
+          "calls": 864,
+          "triangles": 952579
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 133,
+      "calls": 3642,
+      "triangles": 4295001,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.437499999999997, -0.625, -23.937499999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 856,
+          "triangles": 1138735
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 823,
+          "triangles": 937231
+        },
+        "primary · target 4 960×600": {
+          "calls": 880,
+          "triangles": 963685
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 137,
+      "calls": 3699,
+      "triangles": 4334479,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.6562500000000036, -0.4375, -24.90625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 873,
+          "triangles": 1150664
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 840,
+          "triangles": 951879
+        },
+        "primary · target 4 960×600": {
+          "calls": 901,
+          "triangles": 978969
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 122,
+      "calls": 3754,
+      "triangles": 4376340,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.874999999999998, -0.25, -25.875000000000004],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 879,
+          "triangles": 1152378
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 865,
+          "triangles": 979684
+        },
+        "primary · target 4 960×600": {
+          "calls": 926,
+          "triangles": 1006774
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 134,
+      "calls": 3810,
+      "triangles": 4433664,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.093749999999993, -0.0625, -26.84375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 894,
+          "triangles": 1176087
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 900,
+          "triangles": 1164623
+        },
+        "primary · target 4 960×600": {
+          "calls": 961,
+          "triangles": 1191713
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 123,
+      "calls": 3895,
+      "triangles": 4827251,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.312499999999988, 0.125, -27.8125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 907,
+          "triangles": 1177220
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 923,
+          "triangles": 1191856
+        },
+        "primary · target 4 960×600": {
+          "calls": 986,
+          "triangles": 1218950
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 109,
+      "calls": 3956,
+      "triangles": 4882854,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.531249999999998, 0.3125, -28.78125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 929,
+          "triangles": 1184394
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1124,
+          "triangles": 1294812
+        },
+        "primary · target 3 960×600": {
+          "calls": 939,
+          "triangles": 1201255
+        },
+        "primary · target 4 960×600": {
+          "calls": 1002,
+          "triangles": 1228349
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 115,
+      "calls": 4010,
+      "triangles": 4908826,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.749999999999991, 0.5, -29.75],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 944,
+          "triangles": 1186904
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 959,
+          "triangles": 1207905
+        },
+        "primary · target 4 960×600": {
+          "calls": 1026,
+          "triangles": 1238831
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 113,
+      "calls": 4167,
+      "triangles": 5003886,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.96874999999999, 0.6875, -30.718749999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 961,
+          "triangles": 1188720
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 974,
+          "triangles": 1227936
+        },
+        "primary · target 4 960×600": {
+          "calls": 1041,
+          "triangles": 1258862
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 118,
+      "calls": 4214,
+      "triangles": 5045764,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.1875, 0.875, -31.687500000000004],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1003,
+          "triangles": 1204034
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 985,
+          "triangles": 1255213
+        },
+        "primary · target 4 960×600": {
+          "calls": 1052,
+          "triangles": 1286139
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 126,
+      "calls": 4278,
+      "triangles": 5115632,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.406249999999995, 1.0625, -32.65625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1041,
+          "triangles": 1215780
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 989,
+          "triangles": 1263405
+        },
+        "primary · target 4 960×600": {
+          "calls": 1056,
+          "triangles": 1294331
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 80,
+      "calls": 4324,
+      "triangles": 5143762,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.624999999999984, 1.25, -33.625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1058,
+          "triangles": 1225630
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 999,
+          "triangles": 1273273
+        },
+        "primary · target 4 960×600": {
+          "calls": 1068,
+          "triangles": 1307191
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 62,
+      "calls": 4363,
+      "triangles": 5176340,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.843749999999993, 1.4375, -34.59375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1092,
+          "triangles": 1246056
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 1013,
+          "triangles": 1274857
+        },
+        "primary · target 4 960×600": {
+          "calls": 1082,
+          "triangles": 1308775
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 82,
+      "calls": 4425,
+      "triangles": 5199934,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.062500000000004, 1.625, -35.5625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1114,
+          "triangles": 1268768
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 1019,
+          "triangles": 1275289
+        },
+        "primary · target 4 960×600": {
+          "calls": 1090,
+          "triangles": 1309647
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 64,
+      "calls": 4461,
+      "triangles": 5223950,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.281249999999991, 1.8125, -36.53125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1136,
+          "triangles": 1283064
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 1222,
+          "triangles": 1370230
+        },
+        "primary · target 3 960×600": {
+          "calls": 1029,
+          "triangles": 1280597
+        },
+        "primary · target 4 960×600": {
+          "calls": 1100,
+          "triangles": 1314955
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 76,
+      "calls": 4503,
+      "triangles": 5248862,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.499999999999977, 2, -37.49999999999999],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1160,
+          "triangles": 1293938
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 1125,
+          "triangles": 928550
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1038,
+          "triangles": 1292559
+        },
+        "primary · target 4 960×600": {
+          "calls": 1109,
+          "triangles": 1326917
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 68,
+      "calls": 4545,
+      "triangles": 5283660,
+      "remainingCalls": 0,
+      "remainingTriangles": 0,
+      "memory": {
+        "objects": 6139,
+        "bytes": 295398207,
+        "peak": 295398207,
+        "unknown": {},
+        "buckets": {
+          "renderbuffer RGBA16F": {
+            "count": 3,
+            "bytes": 55296000
+          },
+          "mutable base RGBA8": {
+            "count": 2,
+            "bytes": 33554432
+          },
+          "texture SRGB8_ALPHA8": {
+            "count": 33,
+            "bytes": 50231864
+          },
+          "renderbuffer DEPTH_COMPONENT24": {
+            "count": 12,
+            "bytes": 51967494
+          },
+          "mutable base RGBA16F": {
+            "count": 27,
+            "bytes": 39052976
+          },
+          "texture RGBA8": {
+            "count": 7,
+            "bytes": 5242876
+          },
+          "texture DEPTH_COMPONENT24": {
+            "count": 3,
+            "bytes": 3898368
+          },
+          "texture RGBA16F": {
+            "count": 4,
+            "bytes": 1971784
+          },
+          "buffer indices": {
+            "count": 1184,
+            "bytes": 14700204
+          },
+          "texture DEPTH24_STENCIL8": {
+            "count": 1,
+            "bytes": 576000
+          },
+          "buffer attributes": {
+            "count": 4814,
+            "bytes": 37909161
+          },
+          "mutable base R16F": {
+            "count": 2,
+            "bytes": 576000
+          },
+          "texture RGBA32F": {
+            "count": 39,
+            "bytes": 375840
+          },
+          "texture R8": {
+            "count": 3,
+            "bytes": 45056
+          },
+          "texture R16F": {
+            "count": 1,
+            "bytes": 116
+          },
+          "mutable base RGBA": {
+            "count": 4,
+            "bytes": 36
+          }
+        },
+        "largest": [
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "texture",
+            "format": "SRGB8_ALPHA8",
+            "width": 2048,
+            "height": 1392,
+            "depth": 1,
+            "levels": 12,
+            "bytes": 15204044
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 768,
+            "height": 1024,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 6291456
+          }
+        ]
+      },
+      "three": {
+        "geometries": 1215,
+        "textures": 122
+      }
+    },
+    {
+      "position": [10.718750000000014, 2.1875, -38.46875000000001],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1176,
+          "triangles": 1299264
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1059,
+          "triangles": 1298416
+        },
+        "primary · target 4 960×600": {
+          "calls": 1134,
+          "triangles": 1332894
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 63,
+      "calls": 3482,
+      "triangles": 4372270,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.93749999999999, 2.375000000000001, -39.4375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1187,
+          "triangles": 1301296
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1066,
+          "triangles": 1306490
+        },
+        "primary · target 4 960×600": {
+          "calls": 1141,
+          "triangles": 1340968
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 60,
+      "calls": 3507,
+      "triangles": 4390450,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.15624999999997, 2.5625, -40.40625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1195,
+          "triangles": 1307140
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1082,
+          "triangles": 1330982
+        },
+        "primary · target 4 960×600": {
+          "calls": 1157,
+          "triangles": 1365460
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 48,
+      "calls": 3547,
+      "triangles": 4445278,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.375000000000007, 2.75, -41.375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1206,
+          "triangles": 1319865
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1103,
+          "triangles": 1342666
+        },
+        "primary · target 4 960×600": {
+          "calls": 1182,
+          "triangles": 1377224
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 41,
+      "calls": 3604,
+      "triangles": 4481451,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.593750000000007, 2.9375, -42.34375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1213,
+          "triangles": 1322816
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1125,
+          "triangles": 1364402
+        },
+        "primary · target 4 960×600": {
+          "calls": 1204,
+          "triangles": 1398960
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 43,
+      "calls": 3655,
+      "triangles": 4527874,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.812499999999972, 3.124999999999999, -43.3125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1216,
+          "triangles": 1321458
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1142,
+          "triangles": 1376758
+        },
+        "primary · target 4 960×600": {
+          "calls": 1221,
+          "triangles": 1411316
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 44,
+      "calls": 3692,
+      "triangles": 4551228,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.031249999999998, 3.3125, -44.28125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1219,
+          "triangles": 1330244
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1163,
+          "triangles": 1393932
+        },
+        "primary · target 4 960×600": {
+          "calls": 1244,
+          "triangles": 1428506
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 41,
+      "calls": 3739,
+      "triangles": 4594378,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.249999999999986, 3.5, -45.25],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1224,
+          "triangles": 1330338
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1177,
+          "triangles": 1394754
+        },
+        "primary · target 4 960×600": {
+          "calls": 1266,
+          "triangles": 1429424
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 44,
+      "calls": 3780,
+      "triangles": 4596212,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.468749999999993, 3.6875, -46.21875],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1229,
+          "triangles": 1330748
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1185,
+          "triangles": 1403886
+        },
+        "primary · target 4 960×600": {
+          "calls": 1276,
+          "triangles": 1438700
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 48,
+      "calls": 3803,
+      "triangles": 4615030,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.68749999999998, 3.875, -47.1875],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1232,
+          "triangles": 1331264
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1199,
+          "triangles": 1407354
+        },
+        "primary · target 4 960×600": {
+          "calls": 1302,
+          "triangles": 1442312
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 43,
+      "calls": 3846,
+      "triangles": 4622626,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.90625, 4.0625, -48.15625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1235,
+          "triangles": 1337522
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1212,
+          "triangles": 1413198
+        },
+        "primary · target 4 960×600": {
+          "calls": 1319,
+          "triangles": 1448204
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 47,
+      "calls": 3879,
+      "triangles": 4640620,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.125000000000018, 4.25, -49.125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1232,
+          "triangles": 1336026
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1218,
+          "triangles": 1413786
+        },
+        "primary · target 4 960×600": {
+          "calls": 1331,
+          "triangles": 1448864
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 47,
+      "calls": 3894,
+      "triangles": 4640372,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.343750000000012, 4.4375, -50.09375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1238,
+          "triangles": 1336088
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 97,
+          "triangles": 441680
+        },
+        "primary · target 3 960×600": {
+          "calls": 1221,
+          "triangles": 1415158
+        },
+        "primary · target 4 960×600": {
+          "calls": 1336,
+          "triangles": 1450260
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 43,
+      "calls": 3908,
+      "triangles": 4643202,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.562499999999961, 4.625, -51.0625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1390,
+          "triangles": 1697202
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 1125,
+          "triangles": 928550
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1365,
+          "triangles": 1777931
+        },
+        "primary · target 4 960×600": {
+          "calls": 1482,
+          "triangles": 1813141
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 66,
+      "calls": 5574,
+      "triangles": 7049596,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.781249999999966, 4.8125, -52.03125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1393,
+          "triangles": 1698484
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1367,
+          "triangles": 1783083
+        },
+        "primary · target 4 960×600": {
+          "calls": 1484,
+          "triangles": 1818293
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 49,
+      "calls": 4456,
+      "triangles": 6132632,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [14.000000000000007, 5, -52.99999999999999],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1398,
+          "triangles": 1699517
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1368,
+          "triangles": 1784443
+        },
+        "primary · target 4 960×600": {
+          "calls": 1485,
+          "triangles": 1819653
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 49,
+      "calls": 4463,
+      "triangles": 6136385,
+      "remainingCalls": 0,
+      "remainingTriangles": 0,
+      "memory": {
+        "objects": 7193,
+        "bytes": 321121612,
+        "peak": 323169612,
+        "unknown": {},
+        "buckets": {
+          "renderbuffer RGBA16F": {
+            "count": 3,
+            "bytes": 55296000
+          },
+          "mutable base RGBA8": {
+            "count": 2,
+            "bytes": 33554432
+          },
+          "texture SRGB8_ALPHA8": {
+            "count": 33,
+            "bytes": 50231864
+          },
+          "renderbuffer DEPTH_COMPONENT24": {
+            "count": 12,
+            "bytes": 51967494
+          },
+          "mutable base RGBA16F": {
+            "count": 27,
+            "bytes": 39052976
+          },
+          "texture RGBA8": {
+            "count": 7,
+            "bytes": 5242876
+          },
+          "texture DEPTH_COMPONENT24": {
+            "count": 3,
+            "bytes": 3898368
+          },
+          "texture RGBA16F": {
+            "count": 4,
+            "bytes": 1971784
+          },
+          "buffer indices": {
+            "count": 1409,
+            "bytes": 20109102
+          },
+          "buffer attributes": {
+            "count": 5643,
+            "bytes": 58223668
+          },
+          "texture DEPTH24_STENCIL8": {
+            "count": 1,
+            "bytes": 576000
+          },
+          "mutable base R16F": {
+            "count": 2,
+            "bytes": 576000
+          },
+          "texture RGBA32F": {
+            "count": 39,
+            "bytes": 375840
+          },
+          "texture R8": {
+            "count": 3,
+            "bytes": 45056
+          },
+          "texture R16F": {
+            "count": 1,
+            "bytes": 116
+          },
+          "mutable base RGBA": {
+            "count": 4,
+            "bytes": 36
+          }
+        },
+        "largest": [
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "texture",
+            "format": "SRGB8_ALPHA8",
+            "width": 2048,
+            "height": 1392,
+            "depth": 1,
+            "levels": 12,
+            "bytes": 15204044
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 768,
+            "height": 1024,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 6291456
+          }
+        ]
+      },
+      "three": {
+        "geometries": 1445,
+        "textures": 122
+      }
+    },
+    {
+      "position": [13.781249999999966, 4.8125, -52.03125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1393,
+          "triangles": 1698484
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1367,
+          "triangles": 1783083
+        },
+        "primary · target 4 960×600": {
+          "calls": 1484,
+          "triangles": 1818293
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 48,
+      "calls": 4456,
+      "triangles": 6132632,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.562500000000004, 4.625, -51.0625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1390,
+          "triangles": 1697202
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1365,
+          "triangles": 1777931
+        },
+        "primary · target 4 960×600": {
+          "calls": 1482,
+          "triangles": 1813141
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 51,
+      "calls": 4449,
+      "triangles": 6121046,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.343750000000012, 4.4375, -50.09375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1389,
+          "triangles": 1704576
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1362,
+          "triangles": 1777679
+        },
+        "primary · target 4 960×600": {
+          "calls": 1479,
+          "triangles": 1812889
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 51,
+      "calls": 4442,
+      "triangles": 6127916,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [13.124999999999975, 4.25, -49.125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1383,
+          "triangles": 1704514
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1359,
+          "triangles": 1776307
+        },
+        "primary · target 4 960×600": {
+          "calls": 1474,
+          "triangles": 1811493
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 50,
+      "calls": 4428,
+      "triangles": 6125086,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.90625, 4.0625, -48.15625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1386,
+          "triangles": 1706010
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1353,
+          "triangles": 1775719
+        },
+        "primary · target 4 960×600": {
+          "calls": 1462,
+          "triangles": 1810833
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 43,
+      "calls": 4413,
+      "triangles": 6125334,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.68749999999998, 3.875, -47.1875],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1383,
+          "triangles": 1699752
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1340,
+          "triangles": 1769875
+        },
+        "primary · target 4 960×600": {
+          "calls": 1445,
+          "triangles": 1804941
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 49,
+      "calls": 4380,
+      "triangles": 6107340,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.468749999999993, 3.6875, -46.21875],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1380,
+          "triangles": 1699236
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1325,
+          "triangles": 1766279
+        },
+        "primary · target 4 960×600": {
+          "calls": 1418,
+          "triangles": 1801201
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 54,
+      "calls": 4335,
+      "triangles": 6099488,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.249999999999986, 3.5, -45.25],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1375,
+          "triangles": 1698826
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 196,
+          "triangles": 832756
+        },
+        "primary · target 3 960×600": {
+          "calls": 1317,
+          "triangles": 1757147
+        },
+        "primary · target 4 960×600": {
+          "calls": 1408,
+          "triangles": 1791925
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 46,
+      "calls": 4312,
+      "triangles": 6080670,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [12.031249999999998, 3.3125, -44.28125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1370,
+          "triangles": 1698732
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 1125,
+          "triangles": 928550
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1303,
+          "triangles": 1756325
+        },
+        "primary · target 4 960×600": {
+          "calls": 1386,
+          "triangles": 1791007
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 56,
+      "calls": 5388,
+      "triangles": 6971589,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.812499999999972, 3.124999999999999, -43.3125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1367,
+          "triangles": 1689946
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1282,
+          "triangles": 1739151
+        },
+        "primary · target 4 960×600": {
+          "calls": 1363,
+          "triangles": 1773817
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 46,
+      "calls": 4216,
+      "triangles": 5999889,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.593749999999972, 2.9375, -42.34375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1363,
+          "triangles": 1689740
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1265,
+          "triangles": 1726795
+        },
+        "primary · target 4 960×600": {
+          "calls": 1346,
+          "triangles": 1761461
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 47,
+      "calls": 4178,
+      "triangles": 5974971,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.375000000000007, 2.75, -41.375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1356,
+          "triangles": 1686789
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1243,
+          "triangles": 1705059
+        },
+        "primary · target 4 960×600": {
+          "calls": 1324,
+          "triangles": 1739725
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 49,
+      "calls": 4127,
+      "triangles": 5928548,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [11.156250000000004, 2.5625, -40.40625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1345,
+          "triangles": 1674064
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1222,
+          "triangles": 1693375
+        },
+        "primary · target 4 960×600": {
+          "calls": 1299,
+          "triangles": 1727961
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 48,
+      "calls": 4070,
+      "triangles": 5892375,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.93749999999999, 2.375000000000001, -39.4375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1336,
+          "triangles": 1666931
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1206,
+          "triangles": 1668883
+        },
+        "primary · target 4 960×600": {
+          "calls": 1283,
+          "triangles": 1703469
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 44,
+      "calls": 4029,
+      "triangles": 5836258,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.718749999999984, 2.1875, -38.46875000000001],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1325,
+          "triangles": 1664899
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1199,
+          "triangles": 1660809
+        },
+        "primary · target 4 960×600": {
+          "calls": 1276,
+          "triangles": 1695395
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 49,
+      "calls": 4004,
+      "triangles": 5818078,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.499999999999977, 2, -37.49999999999999],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1309,
+          "triangles": 1659573
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1178,
+          "triangles": 1654952
+        },
+        "primary · target 4 960×600": {
+          "calls": 1251,
+          "triangles": 1689418
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 46,
+      "calls": 3942,
+      "triangles": 5800918,
+      "remainingCalls": 0,
+      "remainingTriangles": 0,
+      "memory": {
+        "objects": 7193,
+        "bytes": 321121612,
+        "peak": 323169612,
+        "unknown": {},
+        "buckets": {
+          "renderbuffer RGBA16F": {
+            "count": 3,
+            "bytes": 55296000
+          },
+          "mutable base RGBA8": {
+            "count": 2,
+            "bytes": 33554432
+          },
+          "texture SRGB8_ALPHA8": {
+            "count": 33,
+            "bytes": 50231864
+          },
+          "renderbuffer DEPTH_COMPONENT24": {
+            "count": 12,
+            "bytes": 51967494
+          },
+          "mutable base RGBA16F": {
+            "count": 27,
+            "bytes": 39052976
+          },
+          "texture RGBA8": {
+            "count": 7,
+            "bytes": 5242876
+          },
+          "texture DEPTH_COMPONENT24": {
+            "count": 3,
+            "bytes": 3898368
+          },
+          "texture RGBA16F": {
+            "count": 4,
+            "bytes": 1971784
+          },
+          "buffer indices": {
+            "count": 1409,
+            "bytes": 20109102
+          },
+          "buffer attributes": {
+            "count": 5643,
+            "bytes": 58223668
+          },
+          "texture DEPTH24_STENCIL8": {
+            "count": 1,
+            "bytes": 576000
+          },
+          "mutable base R16F": {
+            "count": 2,
+            "bytes": 576000
+          },
+          "texture RGBA32F": {
+            "count": 39,
+            "bytes": 375840
+          },
+          "texture R8": {
+            "count": 3,
+            "bytes": 45056
+          },
+          "texture R16F": {
+            "count": 1,
+            "bytes": 116
+          },
+          "mutable base RGBA": {
+            "count": 4,
+            "bytes": 36
+          }
+        },
+        "largest": [
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "texture",
+            "format": "SRGB8_ALPHA8",
+            "width": 2048,
+            "height": 1392,
+            "depth": 1,
+            "levels": 12,
+            "bytes": 15204044
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 768,
+            "height": 1024,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 6291456
+          }
+        ]
+      },
+      "three": {
+        "geometries": 1445,
+        "textures": 122
+      }
+    },
+    {
+      "position": [10.281249999999991, 1.8125, -36.53125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1285,
+          "triangles": 1648699
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1169,
+          "triangles": 1642990
+        },
+        "primary · target 4 960×600": {
+          "calls": 1242,
+          "triangles": 1677456
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 47,
+      "calls": 3900,
+      "triangles": 5766120,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [10.062500000000004, 1.625, -35.5625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1263,
+          "triangles": 1634403
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1156,
+          "triangles": 1635690
+        },
+        "primary · target 4 960×600": {
+          "calls": 1229,
+          "triangles": 1670156
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 51,
+      "calls": 3852,
+      "triangles": 5737224,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.843749999999993, 1.4375, -34.59375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1241,
+          "triangles": 1611691
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 188,
+          "triangles": 796959
+        },
+        "primary · target 3 960×600": {
+          "calls": 1144,
+          "triangles": 1633917
+        },
+        "primary · target 4 960×600": {
+          "calls": 1215,
+          "triangles": 1667943
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 49,
+      "calls": 3804,
+      "triangles": 5710526,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.62500000000001, 1.25, -33.625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1207,
+          "triangles": 1591265
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 1123,
+          "triangles": 928490
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1130,
+          "triangles": 1632333
+        },
+        "primary · target 4 960×600": {
+          "calls": 1201,
+          "triangles": 1666359
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 46,
+      "calls": 4861,
+      "triangles": 6602469,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.406249999999995, 1.0625, -32.65625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1188,
+          "triangles": 1581283
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1118,
+          "triangles": 1621925
+        },
+        "primary · target 4 960×600": {
+          "calls": 1187,
+          "triangles": 1652959
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 40,
+      "calls": 3693,
+      "triangles": 5640189,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [9.187499999999975, 0.875, -31.687500000000004],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1149,
+          "triangles": 1569057
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1107,
+          "triangles": 1610036
+        },
+        "primary · target 4 960×600": {
+          "calls": 1176,
+          "triangles": 1641070
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 41,
+      "calls": 3632,
+      "triangles": 5604185,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.96874999999999, 0.6875, -30.718749999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1106,
+          "triangles": 1553683
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1093,
+          "triangles": 1581523
+        },
+        "primary · target 4 960×600": {
+          "calls": 1162,
+          "triangles": 1612557
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 46,
+      "calls": 3561,
+      "triangles": 5531785,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.749999999999991, 0.5, -29.75],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1086,
+          "triangles": 1551361
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1074,
+          "triangles": 1557681
+        },
+        "primary · target 4 960×600": {
+          "calls": 1143,
+          "triangles": 1588715
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 40,
+      "calls": 3503,
+      "triangles": 5481779,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.531249999999998, 0.3125, -28.78125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1071,
+          "triangles": 1548851
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1054,
+          "triangles": 1551031
+        },
+        "primary · target 4 960×600": {
+          "calls": 1119,
+          "triangles": 1578233
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 41,
+      "calls": 3444,
+      "triangles": 5462137,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.312499999999988, 0.125, -27.8125],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1047,
+          "triangles": 1541137
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 184,
+          "triangles": 784006
+        },
+        "primary · target 3 960×600": {
+          "calls": 1036,
+          "triangles": 1538820
+        },
+        "primary · target 4 960×600": {
+          "calls": 1101,
+          "triangles": 1566022
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 37,
+      "calls": 3384,
+      "triangles": 5430001,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [8.093749999999993, -0.0625, -26.84375],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1034,
+          "triangles": 1540004
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 1183,
+          "triangles": 1126629
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 124,
+          "triangles": 585867
+        },
+        "primary · target 3 960×600": {
+          "calls": 1009,
+          "triangles": 1492488
+        },
+        "primary · target 4 960×600": {
+          "calls": 1072,
+          "triangles": 1519686
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 46,
+      "calls": 4438,
+      "triangles": 6264690,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.874999999999998, -0.25, -25.875000000000004],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1019,
+          "triangles": 1515027
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 1082,
+          "triangles": 1074048
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 108,
+          "triangles": 518412
+        },
+        "primary · target 3 960×600": {
+          "calls": 974,
+          "triangles": 1307549
+        },
+        "primary · target 4 960×600": {
+          "calls": 1037,
+          "triangles": 1334747
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 42,
+      "calls": 4236,
+      "triangles": 5749799,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.656249999999985, -0.4375, -24.90625],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 1010,
+          "triangles": 1512812
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 108,
+          "triangles": 518412
+        },
+        "primary · target 3 960×600": {
+          "calls": 948,
+          "triangles": 1279124
+        },
+        "primary · target 4 960×600": {
+          "calls": 1011,
+          "triangles": 1306322
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 39,
+      "calls": 3093,
+      "triangles": 4616686,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.437499999999997, -0.625, -23.937499999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 987,
+          "triangles": 1496278
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 108,
+          "triangles": 518412
+        },
+        "primary · target 3 960×600": {
+          "calls": 931,
+          "triangles": 1264476
+        },
+        "primary · target 4 960×600": {
+          "calls": 990,
+          "triangles": 1291038
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 39,
+      "calls": 3032,
+      "triangles": 4570220,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [7.218749999999999, -0.8125, -22.968749999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 959,
+          "triangles": 1478024
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 108,
+          "triangles": 518412
+        },
+        "primary · target 3 960×600": {
+          "calls": 917,
+          "triangles": 1254271
+        },
+        "primary · target 4 960×600": {
+          "calls": 974,
+          "triangles": 1280209
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 36,
+      "calls": 2974,
+      "triangles": 4530932,
+      "remainingCalls": 0,
+      "remainingTriangles": 0
+    },
+    {
+      "position": [6.999999999999994, -1.0000000000000004, -21.999999999999996],
+      "passes": {
+        "other camera · target 1 384×384": {
+          "calls": 950,
+          "triangles": 1466128
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 108,
+          "triangles": 518412
+        },
+        "primary · target 3 960×600": {
+          "calls": 891,
+          "triangles": 1237469
+        },
+        "primary · target 4 960×600": {
+          "calls": 946,
+          "triangles": 1263031
+        },
+        "auxiliary · target 5 320×200": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 7 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 2,
+          "triangles": 2
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 1,
+          "triangles": 1
+        },
+        "auxiliary · canvas": {
+          "calls": 1,
+          "triangles": 1
+        }
+      },
+      "drawMs": 35,
+      "calls": 2911,
+      "triangles": 4485056,
+      "remainingCalls": 0,
+      "remainingTriangles": 0,
+      "memory": {
+        "objects": 7193,
+        "bytes": 321121612,
+        "peak": 323169612,
+        "unknown": {},
+        "buckets": {
+          "renderbuffer RGBA16F": {
+            "count": 3,
+            "bytes": 55296000
+          },
+          "mutable base RGBA8": {
+            "count": 2,
+            "bytes": 33554432
+          },
+          "texture SRGB8_ALPHA8": {
+            "count": 33,
+            "bytes": 50231864
+          },
+          "renderbuffer DEPTH_COMPONENT24": {
+            "count": 12,
+            "bytes": 51967494
+          },
+          "mutable base RGBA16F": {
+            "count": 27,
+            "bytes": 39052976
+          },
+          "texture RGBA8": {
+            "count": 7,
+            "bytes": 5242876
+          },
+          "texture DEPTH_COMPONENT24": {
+            "count": 3,
+            "bytes": 3898368
+          },
+          "texture RGBA16F": {
+            "count": 4,
+            "bytes": 1971784
+          },
+          "buffer indices": {
+            "count": 1409,
+            "bytes": 20109102
+          },
+          "buffer attributes": {
+            "count": 5643,
+            "bytes": 58223668
+          },
+          "texture DEPTH24_STENCIL8": {
+            "count": 1,
+            "bytes": 576000
+          },
+          "mutable base R16F": {
+            "count": 2,
+            "bytes": 576000
+          },
+          "texture RGBA32F": {
+            "count": 39,
+            "bytes": 375840
+          },
+          "texture R8": {
+            "count": 3,
+            "bytes": 45056
+          },
+          "texture R16F": {
+            "count": 1,
+            "bytes": 116
+          },
+          "mutable base RGBA": {
+            "count": 4,
+            "bytes": 36
+          }
+        },
+        "largest": [
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "RGBA16F",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 18432000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA8",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 16777216
+          },
+          {
+            "kind": "texture",
+            "format": "SRGB8_ALPHA8",
+            "width": 2048,
+            "height": 1392,
+            "depth": 1,
+            "levels": 12,
+            "bytes": 15204044
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 2048,
+            "height": 2048,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 12582912
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "renderbuffer",
+            "format": "DEPTH_COMPONENT24",
+            "width": 960,
+            "height": 600,
+            "depth": 4,
+            "levels": 1,
+            "bytes": 6912000
+          },
+          {
+            "kind": "mutable base",
+            "format": "RGBA16F",
+            "width": 768,
+            "height": 1024,
+            "depth": 1,
+            "levels": 1,
+            "bytes": 6291456
+          }
+        ]
+      },
+      "three": {
+        "geometries": 1445,
+        "textures": 122
+      }
+    }
+  ],
+  "largestObjects": [
+    {
+      "name": "shaped_adult_face002",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 4037475
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 64,
+          "triangles": 3975360
+        },
+        "primary · target 3 960×600": {
+          "calls": 55,
+          "triangles": 3416325
+        },
+        "primary · target 4 960×600": {
+          "calls": 55,
+          "triangles": 3416325
+        }
+      },
+      "calls": 239,
+      "triangles": 14845485
+    },
+    {
+      "name": "coast_continuous_cliff_foundation_2",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 4151225
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 16,
+          "triangles": 1021840
+        },
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 4151225
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 4151225
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 6,
+          "triangles": 383190
+        }
+      },
+      "calls": 217,
+      "triangles": 13858705
+    },
+    {
+      "name": "core_carved_mainland002_2",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 4084340
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 16,
+          "triangles": 1005376
+        },
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 4084340
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 4084340
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 6,
+          "triangles": 377016
+        }
+      },
+      "calls": 217,
+      "triangles": 13635412
+    },
+    {
+      "name": "coast_continuous_cliff_foundation",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 2979795
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 16,
+          "triangles": 733488
+        },
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 2979795
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 2979795
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 6,
+          "triangles": 275058
+        }
+      },
+      "calls": 217,
+      "triangles": 9947931
+    },
+    {
+      "name": "shaped_adult_face002_6",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 2408640
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 64,
+          "triangles": 2371584
+        },
+        "primary · target 3 960×600": {
+          "calls": 55,
+          "triangles": 2038080
+        },
+        "primary · target 4 960×600": {
+          "calls": 55,
+          "triangles": 2038080
+        }
+      },
+      "calls": 239,
+      "triangles": 8856384
+    },
+    {
+      "name": "core_carved_mainland002",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 2181465
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 16,
+          "triangles": 536976
+        },
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 2181465
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 2181465
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 6,
+          "triangles": 201366
+        }
+      },
+      "calls": 217,
+      "triangles": 7282737
+    },
+    {
+      "name": "shaped_adult_face002_5",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 1891240
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 64,
+          "triangles": 1862144
+        },
+        "primary · target 3 960×600": {
+          "calls": 55,
+          "triangles": 1600280
+        },
+        "primary · target 4 960×600": {
+          "calls": 55,
+          "triangles": 1600280
+        }
+      },
+      "calls": 239,
+      "triangles": 6953944
+    },
+    {
+      "name": "Pacific environment",
+      "stages": {
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 3328000
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 3328000
+        }
+      },
+      "calls": 130,
+      "triangles": 6656000
+    },
+    {
+      "name": "hinterland_flora_10_09_source-bound_cleared_mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 35,
+          "triangles": 1619555
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 29,
+          "triangles": 1341917
+        },
+        "primary · target 3 960×600": {
+          "calls": 35,
+          "triangles": 1619555
+        },
+        "primary · target 4 960×600": {
+          "calls": 35,
+          "triangles": 1619555
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 2,
+          "triangles": 92546
+        }
+      },
+      "calls": 136,
+      "triangles": 6293128
+    },
+    {
+      "name": "kitchen__pale_oak",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 1649700
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 16,
+          "triangles": 406080
+        },
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 1649700
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 1649700
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 6,
+          "triangles": 152280
+        }
+      },
+      "calls": 217,
+      "triangles": 5507460
+    },
+    {
+      "name": "gym__barbell_brushed_steel",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 1518920
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 16,
+          "triangles": 373888
+        },
+        "primary · target 3 960×600": {
+          "calls": 65,
+          "triangles": 1518920
+        },
+        "primary · target 4 960×600": {
+          "calls": 65,
+          "triangles": 1518920
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 6,
+          "triangles": 140208
+        }
+      },
+      "calls": 217,
+      "triangles": 5070856
+    },
+    {
+      "name": "shaped_adult_face002_7",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 65,
+          "triangles": 1378780
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 64,
+          "triangles": 1357568
+        },
+        "primary · target 3 960×600": {
+          "calls": 55,
+          "triangles": 1166660
+        },
+        "primary · target 4 960×600": {
+          "calls": 55,
+          "triangles": 1166660
+        }
+      },
+      "calls": 239,
+      "triangles": 5069668
+    }
+  ],
+  "byCalls": [
+    {
+      "name": "Mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 390,
+          "triangles": 780
+        },
+        "primary · target 3 960×600": {
+          "calls": 342,
+          "triangles": 684
+        },
+        "primary · target 4 960×600": {
+          "calls": 342,
+          "triangles": 684
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 48,
+          "triangles": 96
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 30,
+          "triangles": 60
+        }
+      },
+      "calls": 1152,
+      "triangles": 2304
+    },
+    {
+      "name": "Mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 390,
+          "triangles": 780
+        },
+        "primary · target 3 960×600": {
+          "calls": 330,
+          "triangles": 660
+        },
+        "primary · target 4 960×600": {
+          "calls": 330,
+          "triangles": 660
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 48,
+          "triangles": 96
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 30,
+          "triangles": 60
+        }
+      },
+      "calls": 1128,
+      "triangles": 2256
+    },
+    {
+      "name": "Mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 390,
+          "triangles": 780
+        },
+        "primary · target 3 960×600": {
+          "calls": 330,
+          "triangles": 660
+        },
+        "primary · target 4 960×600": {
+          "calls": 330,
+          "triangles": 660
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 48,
+          "triangles": 96
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 30,
+          "triangles": 60
+        }
+      },
+      "calls": 1128,
+      "triangles": 2256
+    },
+    {
+      "name": "Mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 390,
+          "triangles": 780
+        },
+        "primary · target 3 960×600": {
+          "calls": 318,
+          "triangles": 636
+        },
+        "primary · target 4 960×600": {
+          "calls": 318,
+          "triangles": 636
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 48,
+          "triangles": 96
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 30,
+          "triangles": 60
+        }
+      },
+      "calls": 1104,
+      "triangles": 2208
+    },
+    {
+      "name": "Mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 390,
+          "triangles": 780
+        },
+        "primary · target 3 960×600": {
+          "calls": 318,
+          "triangles": 636
+        },
+        "primary · target 4 960×600": {
+          "calls": 318,
+          "triangles": 636
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 48,
+          "triangles": 96
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 30,
+          "triangles": 60
+        }
+      },
+      "calls": 1104,
+      "triangles": 2208
+    },
+    {
+      "name": "Mesh",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 390,
+          "triangles": 780
+        },
+        "primary · target 3 960×600": {
+          "calls": 306,
+          "triangles": 612
+        },
+        "primary · target 4 960×600": {
+          "calls": 306,
+          "triangles": 612
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 48,
+          "triangles": 96
+        },
+        "depth · target 18 2048×2048": {
+          "calls": 30,
+          "triangles": 60
+        }
+      },
+      "calls": 1080,
+      "triangles": 2160
+    },
+    {
+      "name": "Mesh",
+      "stages": {
+        "auxiliary · target 7 480×300": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 8 480×300": {
+          "calls": 130,
+          "triangles": 130
+        },
+        "auxiliary · target 9 480×300": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 10 240×150": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 11 240×150": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 12 120×75": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 13 120×75": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 14 60×38": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 15 60×38": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 16 30×19": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 17 30×19": {
+          "calls": 65,
+          "triangles": 65
+        },
+        "auxiliary · target 6 960×600": {
+          "calls": 65,
+          "triangles": 65
+        }
+      },
+      "calls": 845,
+      "triangles": 845
+    },
+    {
+      "name": "bath-bedroom__bathroom_clear_shower_glass",
+      "stages": {
+        "other camera · target 1 384×384": {
+          "calls": 130,
+          "triangles": 14040
+        },
+        "primary · target 4 960×600": {
+          "calls": 130,
+          "triangles": 14040
+        },
+        "depth · target 2 2048×2048": {
+          "calls": 64,
+          "triangles": 6912
+        }
+      },
+      "calls": 324,
+      "triangles": 34992
+    }
+  ]
+}
