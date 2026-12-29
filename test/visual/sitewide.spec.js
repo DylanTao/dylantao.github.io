@@ -1084,7 +1084,16 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       await expect(workshop.locator("img")).toHaveAttribute("src", /breaking-the-mold\.png/);
       if (!featured) await expect(page.locator("h2.bibliography:has(+ .publication-workshop)")).toHaveText("2027");
       await expect(workshop.locator(".publication-workshop-title")).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
-      await expect(workshop.locator(".publication-workshop-code")).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
+      const code = workshop.getByRole("link", { name: "Workshop W16", exact: true });
+      await expect(code).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
+      // The dot between the venue and workshop belongs to the unlinked wrapper.
+      expect(await code.evaluate((el) => getComputedStyle(el, "::before").content)).toBe("none");
+      const apply = workshop.locator(".publication-workshop-invite a");
+      if (await apply.count()) {
+        await expect(apply).toHaveAccessibleName("Apply by Feb 5, 2027");
+        await expect(apply).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+        expect((await apply.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      }
       await expect(workshop.locator(".publication-workshop-organizers a")).toHaveCount(12);
       await expect(workshop.locator(".publication-workshop-organizers strong")).toHaveText("Sirui Tao");
       for (const selector of [".title", ".author", ".publication-lens-chip-venue"]) {

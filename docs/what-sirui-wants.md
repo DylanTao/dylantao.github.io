@@ -6,6 +6,8 @@
 
 “The order of things in selected publication should also make sense.” Newest year first, including the workshop while it’s current. Can I find all the organizers, follow the workshop number and see how to apply from either the publication list or the news? Check the workshop beside the paper that follows. Do they read at the same size? Do their figures still belong with their titles after I open the notes?
 
+“It also covers the dot.” Check where each underline starts and ends on hover and keyboard focus. Separators sit outside the link. Can I spot the application deadline without a filled button drawing my eye away from the title? Can I still tap the date easily?
+
 “They can both go to the right side.” Keep Scholar in place while I explore the constellation. Show the summary once I choose a paper. Can I look more closely at its connections and then clear it by clicking empty space? The map should stay put.
 
 Zoom in on the study lamp, the hair around the glasses, the grass and the falling water. Can I tell what each is made of by the way light passes through, scatters or catches an edge? Keep the character cartoonish. A different drawing style still needs to show what is on the screen.

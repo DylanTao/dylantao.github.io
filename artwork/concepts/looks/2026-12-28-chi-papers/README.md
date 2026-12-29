@@ -18,6 +18,12 @@ At 768 pixels a long line of hidden BibTeX pushed the page 206 pixels past the w
 
 [Howard Han](https://howardhan.com/) supplies the figure and public PDF. [Jane Li’s case study](https://janelisite.github.io/case-authorship-line.html) supplies the other figure and a destination for the title. Sirui confirmed the acceptances. Howard’s public copy was still the anonymous manuscript at review. [Jingwen Pan](https://jpan82.github.io/) lists the acceptance and the three equal contributions. No speculative DOI, page numbers or Scholar identifiers were added. Links to coauthors share the byline’s ink until someone points or tabs to a name. Sirui’s is the only bold name.
 
+## How much emphasis does the deadline need?
+
+![Hovering Workshop W16 before and after moving the separator outside the link and reducing the weight of the invitation](detail.webp)
+
+On the homepage the dot came from a pseudo-element inside the link. A plain wrapper now owns that dot. In both lists the deadline follows the invitation in a single line when space allows. The link keeps a 44 px tap area even when it wraps onto its own line at 320 px. I checked the underline against both backgrounds, including the gap before the arrow.
+
 ## Inspect one connection
 
 ![Desktop overview and the same map after choosing DesignWeaver](selection.webp)

@@ -20,6 +20,12 @@
   }
 
   .publication-workshop-code {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+
     &:hover,
     &:focus-visible {
       text-decoration: underline;
@@ -31,24 +37,27 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
-    margin: 0.75rem 0 0;
+    gap: 0 0.7rem;
+    margin: 0.2rem 0 0;
     font-size: var(--type-compact);
+    color: var(--global-text-color-light);
+    font-weight: 400;
 
     a {
       display: inline-flex;
       align-items: center;
-      gap: 0.25em;
+      gap: 0.35em;
       min-height: 2.75rem;
-      padding: 0.45rem 1rem;
-      border-radius: var(--md-lite-radius-pill);
-      background: var(--global-text-color);
-      color: var(--global-bg-color);
+      color: var(--global-theme-color);
       font-weight: 600;
       text-decoration: none;
 
-      &:hover,
-      &:focus-visible {
+      span {
+        color: inherit;
+        font: inherit;
+      }
+
+      &:is(:hover, :focus-visible) > span:first-child {
         text-decoration: underline;
         text-underline-offset: 0.18em;
       }

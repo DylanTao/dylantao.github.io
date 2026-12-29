@@ -13,7 +13,9 @@
       <div class="publication-summary">
         <div class="publication-lens-chips">
           <span class="publication-lens-chip publication-lens-chip-venue">CHI ’27</span>
-          <a class="publication-lens-chip publication-workshop-code" href="https://chiaicreativity.github.io/workshop/">Workshop W16</a>
+          <span class="publication-lens-chip">
+            <a class="publication-workshop-code" href="https://chiaicreativity.github.io/workshop/">Workshop W16</a>
+          </span>
           <span class="publication-lens-chip">Co-organizer</span>
         </div>
         <div class="title">
@@ -30,10 +32,13 @@
         </div>
       </div>
       <p class="publication-workshop-invite">
+        Join us in Pittsburgh.
         {% if workshop_today <= 20270205 %}
-          <a href="https://chiaicreativity.github.io/workshop/#submission">Apply by <time datetime="2027-02-05">Feb 5, 2027</time></a>
+          <a href="https://chiaicreativity.github.io/workshop/#submission">
+            <span>Apply by <time datetime="2027-02-05">Feb 5, 2027</time></span>
+            <span aria-hidden="true">→</span>
+          </a>
         {% endif %}
-        <span>Join us in Pittsburgh.</span>
       </p>
     </div>
   </aside>
