@@ -1,0 +1,277 @@
+import * as THREE from "../../three.module.min.js";
+
+const turn = Math.PI * 2;
+const dressed = new WeakSet();
+
+function random(seed) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+
+// A repeating field of variation in the cut, from broad swathes to individual tufts.
+function field(n, rng) {
+  const a = Float32Array.from({ length: n * n }, () => rng() - 0.5);
+  const at = (x, y) => a[((y + n) % n) * n + ((x + n) % n)];
+  return (u, v) => {
+    const x = Math.floor(u * n),
+      y = Math.floor(v * n);
+    const r = u * n - x,
+      s = v * n - y;
+    const i = r * r * (3 - 2 * r),
+      j = s * s * (3 - 2 * s);
+    return ((1 - i) * at(x, y) + i * at(x + 1, y)) * (1 - j) + ((1 - i) * at(x, y + 1) + i * at(x + 1, y + 1)) * j;
+  };
+}
+
+function tile(owner, pixels, size) {
+  const map = new THREE.DataTexture(pixels, size, size);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  owner.addEventListener("dispose", () => map.dispose());
+  return map;
+}
+
+function cutGrass(owner) {
+  const rng = random(3131);
+  const swath = field(5, rng),
+    scatter = field(16, rng),
+    tuft = field(48, rng);
+  const size = 320;
+  const bytes = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    let last = 0;
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      const u = x / size,
+        v = y / size;
+      const clump = tuft(u, v);
+      const dry = swath(u + 0.006 * clump, v + 0.006 * clump) + scatter(u, v) * 0.6;
+      const blade = (rng() - 0.5) * 44;
+      const value = 23 * clump + blade + 0.34 * last;
+      last = blade;
+      bytes[i] = 93 + 29 * dry + value;
+      bytes[i + 1] = 114 + 20 * dry + value;
+      bytes[i + 2] = 69 + 9 * dry + 0.75 * value;
+      bytes[i + 3] = 255;
+    }
+  }
+  const map = tile(owner, bytes, size);
+  // The authored UVs repeat every 70 cm. Let individual cuts pool over 2.8 m.
+  map.repeat.set(0.25, 0.25);
+  return map;
+}
+
+const lawnMesh = (root) => root?.getObjectByName("core_workout_garden_lawn__coastal_bentgrass_turf");
+
+export function bindWorkoutLawn(shellRoot) {
+  const lawn = lawnMesh(shellRoot);
+  if (!lawn || dressed.has(lawn)) return lawn;
+  const base = lawn.userData.baseMaterial || lawn.material;
+  if (!base.map) return lawn;
+  const map = cutGrass(base);
+  for (const m of new Set([lawn.material, ...Object.values(lawn.userData.styleMaterials || {})])) {
+    if (m !== base && m?.map === base.map) m.map = map;
+  }
+  base.map.dispose();
+  base.map = map;
+  dressed.add(lawn);
+  return lawn;
+}
+
+function gravel(mesh) {
+  const rng = random(241),
+    size = 256;
+  const bytes = new Uint8Array(size * size * 4);
+  // A sub-centimetre bedding course peeks between larger, overlapping rounded chips.
+  for (let i = 0; i < bytes.length; i += 4) {
+    const v = 112 + rng() * 62;
+    bytes[i] = bytes[i + 1] = bytes[i + 2] = v;
+    bytes[i + 3] = 255;
+  }
+  for (let i = 0; i < 2200; i++) {
+    const x = Math.floor(rng() * size),
+      y = Math.floor(rng() * size),
+      angle = rng() * turn,
+      c = Math.cos(angle),
+      s = Math.sin(angle);
+    const r = 1.5 + rng() * 5,
+      w = r * (0.45 + 0.55 * rng());
+    const light = 140 + 92 * rng(),
+      ochre = 24 * (rng() - 0.3);
+    for (let j = -Math.ceil(r); j <= r; j++)
+      for (let k = -Math.ceil(r); k <= r; k++) {
+        const d = ((j * c + k * s) / r) ** 2 + ((k * c - j * s) / w) ** 2;
+        if (d >= 1) continue;
+        const idx = 4 * (((y + k + size) % size) * size + ((x + j + size) % size));
+        const shade = light * (1 - 0.33 * d * d * d) - (j / r) * 12;
+        bytes[idx] = Math.min(255, shade + ochre);
+        bytes[idx + 1] = Math.min(255, shade);
+        bytes[idx + 2] = Math.min(255, shade - ochre);
+      }
+  }
+  const p = mesh.geometry.attributes.position;
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    // Project obliquely to keep chips finite on the narrow, vertical edge.
+    uv[i * 2] = (p.getX(i) + p.getY(i) * 0.8) / 0.6;
+    uv[i * 2 + 1] = (p.getZ(i) + p.getY(i) * 0.67) / 0.6;
+  }
+  mesh.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  mesh.material.map = tile(mesh.material, bytes, size);
+  mesh.material.color.setHex(0xb5b4ac);
+}
+
+// Grow from the artist's crowns. Each glTF leaf has coincident base vertices on the bed.
+function crowns(p, stones) {
+  const roots = [];
+  for (let i = 0; i < p.count; i++) {
+    if (p.getY(i) > 0.054) continue;
+    const x = p.getX(i),
+      z = p.getZ(i);
+    const root = roots.find((r) => (r.x - x) ** 2 + (r.z - z) ** 2 < 0.055 ** 2);
+    if (!root) roots.push({ x, z, n: 1 });
+    else {
+      root.n++;
+      root.x += (x - root.x) / root.n;
+      root.z += (z - root.z) / root.n;
+    }
+  }
+  // Some original crowns were buried by later basalt placement. A blade emerging
+  // through the top looks like a scratch on stone. Test once in garden coordinates.
+  if (!stones) return roots;
+  const ray = new THREE.Raycaster();
+  ray.ray.direction.set(0, -1, 0);
+  return roots.filter(({ x, z }) => {
+    ray.ray.origin.set(x, 1, z);
+    return ray.intersectObject(stones, false).length === 0;
+  });
+}
+
+function sedges(batch, roots, rng, sage) {
+  const { position, color, index } = batch;
+  for (const root of roots) {
+    const scale = 0.83 + 0.26 * rng();
+    const leaves = sage ? 8 : 34;
+    for (let i = 0; i < leaves; i++) {
+      const a = i * 2.4 + rng() * 0.85,
+        dx = Math.cos(a),
+        dz = Math.sin(a);
+      const outer = Math.sqrt(rng()),
+        width = 0.003 + 0.005 * rng();
+      const height = (0.21 + 0.195 * rng()) * scale * (1 - 0.18 * outer);
+      const reach = (0.055 + 0.19 * outer) * scale;
+      const straw = rng() < 0.12;
+      const tint = 0.66 + 0.54 * rng();
+      for (let s = 0; s <= 4; s++) {
+        const t = s / 4,
+          radius = 0.041 * outer + reach * t * (0.32 + 0.68 * t);
+        const x = root.x + dx * radius - 0.047 * t * t,
+          z = root.z + dz * radius;
+        const y = 0.046 + height * t * (1.87 - (0.82 + 0.68 * outer) * t);
+        const w = width * (1.04 - t * t);
+
+        const v = position.length / 3;
+        for (const sign of [-1, 1]) {
+          position.push(x + sign * w * dz, y, z - sign * w * dx);
+          const c = tint * (0.16 + 1.26 * t) * (1 + 0.13 * sign);
+          color.push(c * (straw ? 1.56 : 1), c * (straw ? 0.85 : 1), c * (straw ? 0.65 : 1), 1);
+        }
+        if (s) index.push(v - 2, v - 1, v, v, v - 1, v + 1);
+      }
+    }
+  }
+}
+
+// Random barycentric coordinates on the original top faces follow both curved edges.
+// A clear strip under the cork mat prevents tips poking through the roll and binding.
+function tips(batch, geometry, rng) {
+  const { position, color, index } = batch;
+  const { position: p, normal } = geometry.attributes,
+    ids = geometry.index.array;
+  for (let i = 0; i < ids.length; i += 3) {
+    const a = ids[i],
+      b = ids[i + 1],
+      c = ids[i + 2];
+    if (normal.getY(a) < 0.95) continue;
+    const x = p.getX(a),
+      z = p.getZ(a);
+    const ux = p.getX(b) - x,
+      uz = p.getZ(b) - z,
+      vx = p.getX(c) - x,
+      vz = p.getZ(c) - z;
+    const tufts = Math.floor(Math.abs(ux * vz - uz * vx) * 27 + rng());
+    for (let j = 0; j < tufts; j++) {
+      let u = rng(),
+        v = rng();
+      if (u + v > 1) {
+        u = 1 - u;
+        v = 1 - v;
+      }
+      const cx = x + u * ux + v * vx,
+        cz = z + u * uz + v * vz,
+        cy = p.getY(a);
+      if (cx > 5.1 && cx < 5.87 && cz < -1.51 && cz > -3.51) continue;
+      const brightness = 0.71 + rng() * 0.45;
+      for (let k = 0; k < 2; k++) {
+        const a = rng() * turn,
+          dx = Math.cos(a),
+          dz = Math.sin(a);
+        const h = 0.011 + 0.017 * rng(),
+          w = 0.002 + 0.0025 * rng(),
+          b = brightness * (0.83 + 0.4 * rng());
+        const n = position.length / 3;
+        position.push(
+          cx - dz * w,
+          cy - 0.001,
+          cz + dx * w,
+          cx + dz * w,
+          cy - 0.001,
+          cz - dx * w,
+          cx + dx * h * 0.9 - 0.006,
+          cy + h,
+          cz + dz * h * 0.9
+        );
+        color.push(0.43, 0.49, 0.39, 1, 0.43, 0.49, 0.39, 1, b * 1.17, b * 1.06, b * 0.89, 1);
+        index.push(n, n + 2, n + 1);
+      }
+    }
+  }
+}
+
+// Yield between the chip texture, foliage batches and lawn tile during streaming.
+const yieldToPage = () => globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0));
+
+export async function dressWorkoutGarden(root, shellRoot, isDisposed = () => false) {
+  if (dressed.has(root) || isDisposed()) return;
+  const lawn = lawnMesh(shellRoot);
+  const beds = root.getObjectByName("core_workout_garden_gravel_beds__garden_river_gravel");
+  if (beds) gravel(beds);
+  // Reuse the two double-sided foliage batches. No per-frame work or additional draws.
+  for (const sage of [false, true]) {
+    await yieldToPage();
+    if (isDisposed()) return;
+    const name = sage ? "salt_meadow_leaf" : "coastal_sedge_leaf";
+    const mesh = root.getObjectByName("core_workout_garden_sedge__" + name);
+    if (!mesh) continue;
+    const roots = crowns(mesh.geometry.attributes.position, root.getObjectByName("core_workout_garden_river_stones__garden_flamed_basalt"));
+    if (!roots.length) continue;
+    const batch = { position: [], color: [], index: [] };
+    sedges(batch, roots, random(sage ? 421 : 840), sage);
+    if (!sage && lawn) tips(batch, lawn.geometry, random(317));
+    const g = new THREE.BufferGeometry();
+    g.setIndex(batch.index);
+    g.setAttribute("position", new THREE.Float32BufferAttribute(batch.position, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(batch.color, 4));
+    g.computeVertexNormals();
+    mesh.geometry.dispose();
+    mesh.geometry = g;
+  }
+  // Commit the sole change to the live shell after the last cancellation point.
+  await yieldToPage();
+  if (isDisposed()) return;
+  bindWorkoutLawn(shellRoot);
+  dressed.add(root);
+}
