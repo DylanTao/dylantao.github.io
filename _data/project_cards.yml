@@ -260,7 +260,7 @@ dogtor-portal:
     - "Precise location appears only after consent."
 
 not-a-good-driver:
-  origin_line: "I wanted three people to share one VR joke: one steers badly, one rides along, and one watches from outside."
+  origin_line: "I wanted friends to be able to join a drive in VRChat even when only one person could steer."
   icon: wheel
   teaser_alt: Low-poly driving scene with drivers on a winding suspended road while spectators watch from a cliff
   accents:
@@ -269,8 +269,8 @@ not-a-good-driver:
     afternoon: "#a08fae"
     evening: "#b8d4e8"
   takeaways:
-    - "Driver, passenger, and spectator get different parts of the same joke."
-    - "The goal is shared performance, not driving mastery."
+    - "The passenger sits close enough to point out a turn."
+    - "From the ridge, a friend can see both the car and the road ahead."
 
 hci-spooder-man:
   origin_line: "The same paper was rejected by CHI and UIST, then became a Steam-style image passed around the lab."

@@ -367,3 +367,46 @@ test("the artwork strip can be browsed independently of the selected picture", a
   await thumbs.nth(7).click();
   await expect(thumbs.nth(7)).toHaveAttribute("aria-current", "true");
 });
+
+test("one bend keeps the car in place across three views and the original map", async ({ page, isMobile }) => {
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const errors = collectRuntimeErrors(page);
+  await page.goto(publicRouteUrl("/projects/not-a-good-driver/"), { waitUntil: "domcontentloaded" });
+  const ride = page.locator(".driver-ride");
+  const view = (name) => ride.getByRole("radio", { name });
+  const slider = ride.getByRole("slider");
+  const map = page.locator(".driver-role-map");
+  const frame = () =>
+    ride.locator("canvas").evaluate((canvas) => {
+      const rgba = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let sum = 0;
+      for (let i = 0; i < rgba.length; i += 128) sum = (sum * 31 + rgba[i]) >>> 0;
+      return sum;
+    });
+  await expect(view("Spectator")).toBeChecked();
+  await expect(map).toBeHidden();
+  const initial = await frame();
+  if (isMobile) {
+    await slider.scrollIntoViewIfNeeded();
+    const box = await slider.boundingBox();
+    await slider.tap({ position: { x: box.width * 0.84, y: box.height / 2 } });
+  } else await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", /leaving the bend/);
+  const position = await slider.inputValue(),
+    ridge = await frame();
+  expect(ridge).not.toEqual(initial);
+  if (isMobile) await view("Passenger").tap();
+  else await view("Spectator").press("ArrowLeft");
+  await expect(view("Passenger")).toBeChecked();
+  const seat = await frame();
+  await view("Driver").check();
+  expect(new Set([ridge, seat, await frame()]).size).toBe(3);
+  await view("Map").check();
+  await expect(map).toBeVisible();
+  await expect(slider).toBeHidden();
+  await view("Spectator").check();
+  await expect(slider).toHaveValue(position);
+  expect(await frame()).toEqual(ridge);
+  expect(errors).toEqual([]);
+});
