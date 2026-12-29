@@ -306,6 +306,11 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [At the foot of the cascade](../coastal-home/2026-12-28-sedge/README.md)                              | The falling sheet and its contact with the trough at seven in the morning.                                       |
 | Dec 28       | [Two screens at the desk](../looks/2026-12-28-pencil-editor/README.md)                                | Tracing the actual editor in pencil and chalk.                                                                   |
 | Dec 28       | [What belongs in 2027?](../looks/2026-12-28-chi-papers/README.md)                                     | A workshop, two accepted papers and one place to inspect a connection.                                           |
+| Dec 28       | [From the patio to the pier](../coastal-home/2026-12-28-room-crafts/README.md)                        | Three rooms lead to three crafts. A tap on the coast brings the library closer.                                  |
+| Dec 28       | [Where does the next step begin?](../coastal-home/2026-12-28-stair-grain/README.md)                   | Oak runs across the stair and the edge stays clear on the way down.                                              |
+| Dec 28       | [Which buffers need depth?](../coastal-home/2026-12-28-bloom-depth/README.md)                         | Eleven passes for the glow around the pool lights give up their depth buffers.                                   |
+| Dec 28       | [What the steam reads](../coastal-home/2026-12-28-onsen-depth/README.md)                              | One colour channel per depth capture, checked against the steam at the pool.                                     |
+| Dec 28       | [The shadow under the chair](../coastal-home/2026-12-28-contact-depth/README.md)                      | The study and lounge keep the same soft shadows in two smaller buffers.                                          |
 
 ## What to keep from a job, where it goes, how it is named
 

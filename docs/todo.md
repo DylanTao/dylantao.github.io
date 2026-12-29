@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                      | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Checked the map and the garden. | December 28 | December 28    |
+| Who   | Machine    | Working on                                      | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Checked the workshop, the coast and the stairs. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -171,6 +171,10 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 28, PC.** [The shadow under the chair](../artwork/concepts/coastal-home/2026-12-28-contact-depth/README.md) uses two single-channel buffers on supported GPUs. At 4K that trims another 18.43 MiB of nominal storage. The study and lounge matched pixel for pixel after warmup. Earlier captures varied even with unchanged settings. The fallback keeps the original colour format.
+
+**December 28, PC.** [Eleven glow passes](../artwork/concepts/coastal-home/2026-12-28-bloom-depth/README.md) gave up depth storage. [Two bath captures](../artwork/concepts/coastal-home/2026-12-28-onsen-depth/README.md) now store one colour channel each and keep their depth textures. The respective differences at 3840 × 2160 were 21.74 and 47.46 MiB of nominal attachment data. The matched frames were identical. Frame time and physical memory remain unmeasured. The Intel and entrance checks remain open.
 
 **December 28, PC.** [The worker receives 17 messages at the gate](../artwork/concepts/coastal-home/2026-12-28-field-start/README.md), down from 868. Both collision maps matched byte for byte across 14 replays. The complete map took a median 860 ms, down from 946. The part I need for my first step took 57 ms, down from 61. Opening the rest of the house still takes seconds.
 
@@ -636,6 +640,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 
 ### M3. The architecture and the gardens
 
+- **December 28, the entrance stair (A11).** [The edge of each board](../artwork/concepts/coastal-home/2026-12-28-stair-grain/README.md) is easier to see looking down. A narrow grip line follows the oak across each tread and softens in the distance. The wide and phone-width walks reached the living floor through both doors. The landings and the walking surface stayed in place.
+
 - **December 28, the sea view.** [A palm against the evening sky](../artwork/concepts/coastal-home/2026-12-28-palm-fronds/README.md). In the large full-screen view the thin ends of the leaves broke up. Giving the crown nine samples per pixel brought the mean difference from the reference down from 5.73 to 1.81 colour steps. The trial covers this tree on the RTX desktop. The wider garden and sea front remain in progress.
 
 - **December 28, PC.** [The post-hall survey](../artwork/concepts/coastal-home/2026-12-28-front-measures/README.md) closes the measurement check in Q2. The living room edge holds. Five rays through the stratum proposal caught the old curved header above the gym. The study now clears all five. The built house keeps the header. The window seats, lanterns and detailed stone are still design work.
@@ -700,6 +706,8 @@ His words are in the takeover notes; the proposal is “Where the worlds fit” 
 | B1   | Keep the story design of tcosta's site (“from the 3D modeling to how you interact with the mini worlds”) “as a note and remember that as a to do” | In progress. [One bend](../artwork/concepts/journal/2026-12-28-craft-deep/README.md) keeps the car at the chosen spot while the reader changes viewpoints. The site is Thiago Costa's, `https://tcosta.com/interfaces/` (sent December 7, seen the same night; notes in creative-direction.md, The bar, item 10). When it is time: a small world per craft, opened from the house, and a post per world that explains it with live figures |
 | B2   | “Maybe we change projects to like crafts, and then research and fun ... under fun we can have like, I guess, worlds and interface”                | Done December 25. [Worlds and Interfaces](/projects/#fun) link to all 17 projects in Fun. Back restores the open lists. The decks still show how each piece grew.                                                                                                                                                                                                                                                                          |
 | B3   | “Some of the 2D animation for project showcasing ... the site also a bit wider ... visual storytelling to tell what each project is about”        | Done December 26. [The figures](../artwork/concepts/journal/2026-12-26-projects/README.md) cover all 17 Fun projects. A cab puts two people in one car. The La Jolla guide moves closer to each building. The lab shows what a shorter wait means.                                                                                                                                                                                         |
+
+**B1, December 28, PC.** [From the patio to the pier](../artwork/concepts/coastal-home/2026-12-28-room-crafts/README.md) connects three rooms to the coast, the paper map and Build Rhythm. On the large coast, tap a building or the pier to see it up close. The four places also open by name. I followed the links and checked orbit, return, keyboard, reduced motion and the guide without WebGL. Other worlds and their posts remain open.
 
 **B1, December 28, PC.** [The two papers on the desk](../artwork/concepts/coastal-home/2026-12-28-study-entry/README.md#the-papers-on-the-desk) lead to their published projects by touch or keyboard. In Cave study, open Rooms or pick up a sheet. The separate craft worlds and their posts remain open.
 
