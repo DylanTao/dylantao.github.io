@@ -2,7 +2,7 @@
 // instrument lab keeps the synthesized gestures in the current hour's key.
 import { createSound } from "./engine.mjs?v=contact-20261228";
 import { createGestureFoley } from "./gesture-foley.mjs?v=contact-20261228";
-import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs?v=pause-20261228";
+import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs?v=return-20261228";
 
 const PRESSABLE = "a[href], button, summary, [role='button'], [role='option'], [role='tab']";
 // Rule 1 (gesture-foley.mjs): the thing that starts music is silent. An element with

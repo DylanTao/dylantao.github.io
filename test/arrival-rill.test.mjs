@@ -131,6 +131,12 @@ test("the terrace contraction fits the delivered bronze lip, and its last row en
     halfFoot = constant("halfFoot");
   const spout = new THREE.Box3().setFromObject(sheet);
   const basin = new THREE.Box3().setFromObject(pool);
+  const edge = (name) => Number(shader.fragmentShader.match(new RegExp("const float " + name + " = ([^;]+)"))[1]);
+  const inner = 0.002;
+  assert.ok(Math.abs(gardenRill.origin[0] - edge("front") - (basin.min.x + inner)) < 0.0001);
+  const middle = gardenRill.origin[1] + edge("middle");
+  assert.ok(Math.abs(middle - edge("ends") - (basin.min.z + inner)) < 0.0001);
+  assert.ok(Math.abs(middle + edge("ends") - (basin.max.z - inner)) < 0.0001);
   const basalt = scene.getObjectByName("core_workout_garden_rill__garden_flamed_basalt");
   const probe = new THREE.Raycaster(new THREE.Vector3(10.4, basin.max.y, 0.3), new THREE.Vector3(0, -1, 0));
   const floor = probe.intersectObject(basalt, false)[0];

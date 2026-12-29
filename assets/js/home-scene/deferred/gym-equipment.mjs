@@ -61,10 +61,12 @@ function transfers() {
 
 // Static finishes share a single vertex-colour draw. The plate tree, bike
 // and rower are authored in room metres, with Y up and the sea towards −Z.
-function kit() {
+function kit(transport = false) {
   const components = [],
     decals = [];
   function add(g, color, at) {
+    // Retain the outer rim of the fan, which sets the rower’s front extent.
+    if (transport && g.type === "TorusGeometry" && g.parameters.radius < 0.218) return;
     const c = new T.Color(color),
       values = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < values.length; i += 3) c.toArray(values, i);
@@ -74,9 +76,10 @@ function kit() {
     components.push(g);
   }
   function rod(a, b, r, color, n = 12) {
+    if (transport && r < 0.01) return;
     const dir = v(...b).sub(v(...a)),
       axis = dir.length();
-    const g = new T.CylinderGeometry(r, r, axis, n);
+    const g = new T.CylinderGeometry(r, r, axis, transport ? (r > 0.15 ? 16 : 8) : n);
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(v(0, 1, 0), dir.normalize()));
     add(
       g,
@@ -87,13 +90,14 @@ function kit() {
     );
   }
   function pod(at, dims, color, pitch = 0) {
-    const g = new T.SphereGeometry(1, 16, 8);
+    const g = new T.SphereGeometry(1, transport ? 8 : 16, transport ? 4 : 8);
     add(g.scale(...dims).rotateX(pitch), color, at);
   }
   function box(at, dims, color, pitch = 0) {
     add(new T.BoxGeometry(...dims).rotateX(pitch), color, at);
   }
   function mark(slot, at, width, turn = 0, pitch = 0) {
+    if (transport) return;
     const g = new T.PlaneGeometry(width, width / 2);
     const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++)
@@ -109,14 +113,36 @@ function kit() {
     const mesh = new T.Mesh(mergeGeometries(geometries), material);
     mesh.name = name;
     root.add(mesh);
+    return mesh;
   }
   function finish(root, ink) {
     const stock = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.57, metalness: 0.12 });
     stock.name = "Gym mouldings";
-    mount(root, components, stock, "Equipment finish");
+    mount(root, components, stock, "Equipment finish").staticLightProxy = equipmentProxy;
     mount(root, decals, ink, "Plate weights and standby keys");
   }
-  return { add, rod, pod, box, mark, finish };
+  return { add, rod, pod, box, mark, finish, components };
+}
+
+// The indirect field sees the volume of each stack, not the grooves between
+// discs. The grille wires and lettering are finer than its sample spacing.
+// Build this CPU-only proxy on collection, never when displaying a cached room.
+function equipmentProxy() {
+  const parts = kit(true);
+  for (const [kg, y, sign, , end, color] of stacks) {
+    parts.rod([6.95, y, 5.05 + sign * 0.035], [6.95, y, end], kg === 2.5 ? 0.083 : 0.225, color);
+  }
+  cycle(parts);
+  rower(parts);
+  // A vertex-colour material has a white multiplier. Use the actual finishes
+  // for transport so the black drive casing doesn't bounce white light.
+  const geometry = mergeGeometries(parts.components, true);
+  const material = parts.components.map((g) => ({
+    color: new T.Color().fromBufferAttribute(g.attributes.color, 0),
+    metalness: 0.12,
+    opacity: 1,
+  }));
+  return { geometry, material };
 }
 
 function weights({ rod, add, mark }) {

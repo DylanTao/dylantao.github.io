@@ -147,6 +147,25 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
             float swell = (.18*cos(phase) + .054*cos(phase*1.87 + rillT*16.))*exp(-6.*d);
             rillSlope = radial.x*swell + .019*cos(28.*rillT - drift*29.);
             rillCrossSlope = radial.y*swell + .021*sin(34.*rillS+25.*rillT-drift*39.);
+            // The first return from the bronze edge. Mirror the finite line
+            // of impact across the lip, reverse only the normal component
+            // of travel, and attenuate over the *whole* reflected path.
+            // Coordinates of the three exposed inner faces, allowing 2 mm
+            // of overlap into the surveyed rectangle.
+            const float front = .368;
+            const float ends = .848;
+            const float middle = -.03;
+            vec2 echo = vec2(2.*front-rillS-landing, offset.y);
+            float pathLength = length(echo);
+            float returnWave = .109*cos((pathLength-drift)*72.+.48*sin(39.*rillT+6.*rillTime))*exp(-6.*pathLength);
+            vec2 slope = vec2(-echo.x,echo.y)*(returnWave/max(pathLength,.005));
+            // The water curves up the last few millimetres of the metal.
+            // Fade this narrow highlight before it becomes subpixel.
+            vec2 edge = vec2(front-rillS, ends-abs(rillT-middle));
+            vec2 curl = exp(-max(edge,vec2(0.))*350.)*(1.-smoothstep(vec2(.002),vec2(.012),fwidth(edge)));
+            slope += curl*vec2(.46,.46*sign(rillT-middle));
+            rillSlope += slope.x;
+            rillCrossSlope += slope.y;
             // Fine pockets of air advect away from the contact. Resolve their
             // average rather than sparkling when each cell is subpixel.
             vec2 cell = vec2(t,d-.31*drift)*92.;
@@ -180,7 +199,7 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
           }`
         );
       };
-      material.customProgramCacheKey = () => key + "/arrival-rill-v3";
+      material.customProgramCacheKey = () => key + "/arrival-rill-v4";
       material.needsUpdate = true;
       bound.push({ mesh: mesh.name, material: material.name, falling });
     }

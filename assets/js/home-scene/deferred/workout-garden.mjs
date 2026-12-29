@@ -1,4 +1,6 @@
 import * as THREE from "../../three.module.min.js";
+export { knitGarden } from "./garden-joint.mjs?v=joint-20261229";
+import { fitGymGlazing } from "./gym-glazing.mjs?v=arch-20261229";
 
 const turn = Math.PI * 2;
 const dressed = new WeakSet();
@@ -32,6 +34,68 @@ function tile(owner, pixels, size) {
   map.needsUpdate = true;
   owner.addEventListener("dispose", () => map.dispose());
   return map;
+}
+
+// The collecting sheet ends 7 mm above a flat plinth. Fold a low return
+// around its perimeter using the outlet's bronze, in the same draw. Both
+// parts of the model use world metres. Keep the plinth and water intact.
+function rim(spout, water) {
+  if (!spout || !water) return;
+  const g = spout.geometry;
+  const { min, max } = new THREE.Box3().setFromBufferAttribute(water.geometry.attributes.position);
+  // Millimetres out from the water edge, millimetres above the waterline.
+  // The foot enters the stone, the inner face overlaps the water by 2 mm.
+  const profile = [
+    [9, -8],
+    [9, 5],
+    [8, 8],
+    [5, 10],
+    [1, 10],
+    [-2, 8],
+    [-2, -8],
+  ];
+  const ring = profile.map(([width, height]) => {
+    const w = 0.001 * width;
+    const h = max.y + 0.001 * height;
+    return [
+      new THREE.Vector3(min.x - w, h, min.z - w),
+      new THREE.Vector3(min.x - w, h, max.z + w),
+      new THREE.Vector3(max.x + w, h, max.z + w),
+      new THREE.Vector3(max.x + w, h, min.z - w),
+    ];
+  });
+  const count = g.attributes.position.count;
+  const result = new THREE.BufferGeometry();
+  const indices = Array.from(g.index.array);
+  // Keep the original attribute formats (including the second light set).
+  for (const [name, attribute] of Object.entries(g.attributes)) {
+    const { array, itemSize, normalized } = attribute;
+    const data = new array.constructor((count + 16 * ring.length) * itemSize);
+    data.set(array);
+    const dst = new THREE.BufferAttribute(data, itemSize, normalized);
+    for (let i = count; i < dst.count; i++) dst.copyAt(i, attribute, 0);
+    result.setAttribute(name, dst);
+  }
+  const { position, normal } = result.attributes;
+  let next = count;
+  const face = new THREE.Triangle();
+  const n = new THREE.Vector3();
+  for (const [i, row] of ring.entries()) {
+    const other = ring[(i + 1) % ring.length];
+    for (let j = 0; j < 4; j++) {
+      const k = (j + 1) % 4;
+      face.set(row[j], row[k], other[k]).getNormal(n);
+      indices.push(next, next + 1, next + 2, next, next + 2, next + 3);
+      for (const p of [row[j], row[k], other[k], other[j]]) {
+        position.setXYZ(next, p.x, p.y, p.z);
+        normal.setXYZ(next, n.x, n.y, n.z);
+        next++;
+      }
+    }
+  }
+  result.setIndex(new THREE.BufferAttribute(new g.index.array.constructor(indices), 1));
+  spout.geometry = result;
+  g.dispose();
 }
 
 function cutGrass(owner) {
@@ -456,6 +520,11 @@ export async function dressWorkoutGarden(root, shellRoot, isDisposed = () => fal
   if (isDisposed()) return;
   await dressBasalt(root, shellRoot, isDisposed);
   if (isDisposed()) return;
+  rim(
+    root.getObjectByName("core_workout_garden_spout__dark_bronze"),
+    shellRoot?.getObjectByName("core_workout_garden_rill__garden_collecting_water")
+  );
   bindWorkoutLawn(shellRoot);
+  if (shellRoot) fitGymGlazing(shellRoot);
   dressed.add(root);
 }

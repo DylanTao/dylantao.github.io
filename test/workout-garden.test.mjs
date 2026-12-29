@@ -10,6 +10,68 @@ const beds = detail.getObjectByName("core_workout_garden_gravel_beds__garden_riv
 const sedges = ["coastal_sedge_leaf", "salt_meadow_leaf"].map((name) => detail.getObjectByName("core_workout_garden_sedge__" + name));
 const leaves = () => sedges.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
 
+test("a continuous bronze edge holds the terrace water below the spout without changing the walk mesh", async () => {
+  const source = detail.getObjectByName("core_workout_garden_spout__dark_bronze");
+  const pool = shell.getObjectByName("core_workout_garden_rill__garden_collecting_water");
+  const plinth = shell.getObjectByName("core_workout_garden_rill__garden_flamed_basalt");
+  const spout = source.clone();
+  spout.geometry = source.geometry.clone();
+  const original = spout.geometry;
+  const floor = plinth.geometry,
+    water = pool.geometry;
+  let releases = 0;
+  original.addEventListener("dispose", () => releases++);
+  const garden = new THREE.Group().add(spout);
+  const model = new THREE.Group().add(pool.clone());
+  await dressWorkoutGarden(garden, model);
+  const g = spout.geometry;
+  await dressWorkoutGarden(garden, model);
+  assert.equal(spout.geometry, g);
+  assert.equal(releases, 1);
+  assert.equal(garden.children.length, 1);
+  assert.equal(spout.material, source.material);
+  assert.equal(plinth.geometry, floor);
+  assert.equal(pool.geometry, water);
+  const first = original.index.count;
+  assert.deepEqual(g.index.array.slice(0, first), original.index.array);
+  assert.ok(g.index.count - first <= 60 * 3);
+  for (const [key, attr] of Object.entries(original.attributes)) {
+    const result = g.attributes[key];
+    assert.deepEqual(result.array.slice(0, attr.array.length), attr.array);
+    assert.equal(result.count, g.attributes.position.count);
+    assert.equal(result.normalized, attr.normalized);
+  }
+
+  const { min, max } = new THREE.Box3().setFromObject(pool);
+  // Shoot rays along the surface through the ends and across the trough.
+  // All four faces should stop them before they reach the edge of the water.
+  const probe = new THREE.Raycaster();
+  const axes = ["x", "z"];
+  for (const axis of axes) {
+    const cross = axis === "x" ? "z" : "x";
+    for (const sign of [-1, 1]) {
+      for (let j = 0; j <= 20; j++) {
+        const point = min.clone().lerp(max, 0.5);
+        point[cross] = THREE.MathUtils.lerp(min[cross] + 0.004, max[cross] - 0.004, j / 20);
+        const dir = new THREE.Vector3();
+        dir[axis] = sign;
+        for (const height of [min.y, max.y, max.y + 0.004]) {
+          point.y = height;
+          probe.set(point, dir);
+          const hit = probe.intersectObject(spout, false)[0];
+          assert.ok(hit && hit.faceIndex >= first / 3);
+          const boundary = sign === 1 ? max[axis] : min[axis];
+          assert.ok(Math.abs(hit.point[axis] - (boundary - sign * 0.002)) < 0.0001);
+        }
+        point.y = max.y + 0.012;
+        probe.set(point, dir);
+        assert.equal(probe.intersectObject(spout, false).length, 0);
+      }
+    }
+  }
+  g.dispose();
+});
+
 test("the six stones stay in the gravel, clear of the basin, each other and the apron", async () => {
   const clone = (mesh) => {
     const m = new THREE.Mesh(mesh.geometry.clone(), mesh.material.clone());

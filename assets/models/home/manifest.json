@@ -6150,11 +6150,11 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "c579096b040e9e6d32cd407153cbb4f60da3e34e7c8682285beb4d420f82b573",
-    "sha256": "668f426ea2a27bb5487d7246ebf6c6aae7eeb030cebf1d7b6b48132225300818",
+    "signature": "f2f329da80776a1481045099ad67a46fbcafd149b10a376d7b366cd28f5e3042",
+    "sha256": "edbb0154dc028e2e014aac2a0896e00f8131fb2baa8c8d8b2c794622489a28fe",
     "loungeSolar": "lounge-solar.json",
-    "loungeSolarSha256": "489333b4e000c64bb77f5dbef61b733b6d9e35a9ffd3220f3ab6b29934d816c7",
-    "loungeSolarGeometry": "796f29206f0a83f04679c85a342b5a5391063a3c7ea850fd5f4e83fa8befaa16"
+    "loungeSolarSha256": "1fc7ae214b6bbd99a24d96539d5ad0755ba3869e10f8e53f43a73fdba96f90b8",
+    "loungeSolarGeometry": "cb990797221474d7ccf2bcc4e43c689478a87e72ec4cef2763b3537521042ffe"
   },
   "estateDoors": [
     {

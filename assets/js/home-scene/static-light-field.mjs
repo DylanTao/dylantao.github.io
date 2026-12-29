@@ -349,15 +349,16 @@ export function createStaticLightField({
             a.userData.estateDoor ||
             a.userData.walkPresence ||
             (a.userData.renderStyle && a.userData.renderStyle !== "realistic");
-        const geometry = mesh.geometry,
+        const source = (!excluded && mesh.staticLightProxy?.()) || mesh;
+        const geometry = source.geometry,
           position = geometry?.attributes.position;
         if (excluded || !position) {
           statistics.skippedMeshes++;
           return;
         }
-        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const materials = Array.isArray(source.material) ? source.material : [source.material];
         const count = geometry.index ? geometry.index.count : position.count,
-          groups = Array.isArray(mesh.material) ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
+          groups = Array.isArray(source.material) ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
         const drawStart = Math.max(0, geometry.drawRange.start),
           drawEnd = Math.min(count, drawStart + geometry.drawRange.count);
         const accepted = groups
@@ -367,7 +368,7 @@ export function createStaticLightField({
             return { ...g, start, count: Math.max(0, end - start) };
           })
           .filter((g) => {
-            const m = materials[Array.isArray(mesh.material) ? g.materialIndex || 0 : 0];
+            const m = materials[g.materialIndex || 0];
             return g.count >= 3 && m && !m.transparent && m.opacity >= 0.999 && !(m.transmission > 0) && !(m.alphaTest > 0);
           });
         if (!accepted.length) {
@@ -402,7 +403,7 @@ export function createStaticLightField({
           }
         }
         for (const group of groups) {
-          const material = materials[Array.isArray(mesh.material) ? group.materialIndex || 0 : 0],
+          const material = materials[group.materialIndex || 0],
             diffuse = 1 - clamp(material.metalness ?? 0, 0, 1),
             color = positions && rgb(material.color, [1, 1, 1]).map((x) => clamp(x * diffuse, 0, 0.95));
           for (let i = group.start; i < Math.min(group.start + group.count, geometry.index?.count || position.count) - 2; i += 3) {

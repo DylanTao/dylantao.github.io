@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=palm-20261228";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=glide-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=palm-20261228";
@@ -95,7 +95,7 @@ import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=shared-cloth-202
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=lamp-20261228";
 import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
-import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
+import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=transport-20261229";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=loss-20261228";
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227";
@@ -122,7 +122,7 @@ import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze, HOUSE_INTERIOR } from "./haze.mjs?v=fronds-20261228";
 import { createInfinityPool } from "./infinity-pool.mjs";
-import { createArrivalRill } from "./arrival-rill.mjs?v=gravel-20261228";
+import { createArrivalRill } from "./arrival-rill.mjs?v=lip-20261228";
 import { createInteriorReflections } from "./interior-reflections.mjs";
 import { createWalkPresence } from "./walk-presence.mjs?v=palm-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
@@ -132,7 +132,7 @@ import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
-import { bindCliffLift } from "./cliff-lift.mjs?v=call-20261228";
+import { bindCliffLift } from "./cliff-lift.mjs?v=sills-20261229";
 import { settleNorthCap } from "./north-cap.mjs?v=cap-20261228";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
@@ -1172,12 +1172,15 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const entry = config.rooms.find((r) => r.id === id);
     if (!entry) return null;
     const furnished = furniture?.load(id);
+    const equipment = id === "gym" ? import("./deferred/gym-equipment.mjs?v=transport-20261229").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href, step)
       .then(async (gltf) => {
+        const gym = equipment ? await equipment : null;
         if (disposed) {
           release(gltf.scene);
           return null;
         }
+        gym?.dressGymEquipment(gltf.scene);
         if (id === "study") warmPracticals.bindStudy(gltf.scene);
         const root = prepareModel(gltf.scene, { group: receiverForRoom(id) });
         root.name = `room-${id}`;
@@ -1418,15 +1421,19 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (timing) detailTimings.set(entry.file, timing);
     // Fetch the optional finish alongside the terrace GLB. Keep the original
     // planting if the module is unavailable and leave other rooms untouched.
-    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=gravel-20261228").catch(() => null) : null;
+    const seating = entry.file === "detail-listening-bar.glb" ? import("./deferred/listening-seat.mjs?v=nap-20261229").catch(() => null) : null;
+    const garden = entry.file === "detail-ocean-baths.glb" ? import("./deferred/workout-garden.mjs?v=joint-20261229").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href)
       .then(async ({ scene: root }) => {
         if (timing) timing.parsed = performance.now() - startupStart;
         detailReports.get(entry.file)?.forEach((hear) => hear("loaded"));
-        if (garden && !disposed) {
+        if ((garden || seating) && !disposed) {
           try {
+            const seat = await seating;
+            if (!disposed) seat?.dressListeningSeat(root);
             const finish = await garden;
             if (!disposed) await finish?.dressWorkoutGarden(root, shellRoot, () => disposed);
+            if (!disposed) finish?.knitGarden(root, shellRoot);
           } catch (error) {
             release(root);
             throw error;

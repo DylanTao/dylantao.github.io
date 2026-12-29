@@ -73,6 +73,19 @@ test("each weight faces its own peg and the heaviest two pairs share the low lev
   assert.ok(triangles < 15000);
   assert.ok(finish.geometry.attributes.position.array.every(Number.isFinite));
   t.diagnostic(JSON.stringify({ count, final, triangles }));
+  const proxy = finish.staticLightProxy();
+  const faces = proxy.geometry.index.count / 3;
+  assert.ok(faces > 300 && faces < 2500);
+  const bounds = (g) => {
+    g.computeBoundingBox();
+    return g.boundingBox;
+  };
+  const outer = bounds(finish.geometry),
+    reduced = bounds(proxy.geometry);
+  t.diagnostic(JSON.stringify({ outer, reduced, faces }));
+  for (const edge of ["min", "max"]) assert.ok(outer[edge].distanceTo(reduced[edge]) < 0.02);
+  assert.equal(proxy.geometry.groups.length, proxy.material.length);
+  assert.ok(proxy.material.every((m) => m.color.isColor && m.color.r < 1));
   let released = 0;
   graphics.material.map.addEventListener("dispose", () => released++);
   graphics.material.dispose();

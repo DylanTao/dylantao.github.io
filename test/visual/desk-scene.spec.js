@@ -5738,11 +5738,12 @@ test("coastal home: Rooms follows the visitor from the shelves to the coast", as
   const { ui } = await openHome(page, { time: "2026-10-02T13:20:00-07:00", lab: false, nativeStartup: true });
   const rooms = ui.locator("[data-world-places]");
   const toggle = rooms.locator("summary");
-  const links = rooms.locator("[data-world-craft]:visible");
+  const links = rooms.locator("a[data-world-craft]:visible, [data-world-craft] a:visible");
   const press = (control) => (hasTouch ? control.tap() : control.click());
   await press(toggle);
   for (const [id, label, href] of [
     ["library", "Paper Constellation", "/publications/#paper-constellation"],
+    ["onsen", "Light through water", "/projects/light-paths/#light-lab"],
     ["gym", "Build Rhythm", "/github-activity/"],
     ["outside", "A little La Jolla", "/projects/la-jolla/"],
     ["entrance", "Drive the cliff road", "/projects/not-a-good-driver/#who-can-see-the-turn-coming"],
@@ -5755,16 +5756,23 @@ test("coastal home: Rooms follows the visitor from the shelves to the coast", as
     await expect(cell).toHaveAttribute("aria-pressed", "true", { timeout: SCENE_READY_TIMEOUT });
     await press(toggle);
     await expect(rooms.locator("[data-world-papers]")).toBeVisible({ visible: id === "study" });
-    await expect(links).toHaveCount(href ? 1 : 0);
-    if (!href) continue;
-    await expect(links).toHaveAccessibleName(label);
-    expect(await links.evaluate((link) => link.href)).toBe(publicRouteUrl(href));
-    // Measure before tabbing. A closed sheet can retain a previous room's scroll offset.
-    await expect(links).toBeInViewport({ ratio: 0.99 });
-    expect((await links.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const destinations = href ? [[label, href]] : [];
+    if (id === "library") destinations.push(["Library clock", "/projects/context-aware-encoding/#what-a-summary-can-hide"]);
+    await expect(links).toHaveCount(destinations.length);
+    if (!destinations.length) continue;
+    for (const [i, [name, path]] of destinations.entries()) {
+      const link = links.nth(i);
+      await expect(link).toHaveAccessibleName(name);
+      expect(await link.evaluate((a) => a.href)).toBe(publicRouteUrl(path));
+      // Measure before tabbing. A closed sheet can retain a previous room's scroll offset.
+      await expect(link).toBeInViewport({ ratio: 0.99 });
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
     await toggle.focus();
-    await page.keyboard.press("Tab");
-    await expect(links).toBeFocused();
+    for (let i = 0; i < destinations.length; i++) {
+      await page.keyboard.press("Tab");
+      await expect(links.nth(i)).toBeFocused();
+    }
     await capture(testInfo, `room-craft-${id}`, await page.screenshot());
     await page.keyboard.press("Escape");
     await expect(toggle).toBeFocused();

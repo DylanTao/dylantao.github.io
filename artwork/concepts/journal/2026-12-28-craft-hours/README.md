@@ -21,3 +21,15 @@ The first phone version wrapped the third choice onto another line and left two 
 The [interaction test](../../../../test/visual/navigation-motion.spec.js) crossed both closing times by keyboard, compared the three passages and tapped the phone controls. Four Chromium widths passed. Light and dark captures at 390, 768, 1280 and 1440 px had no horizontal overflow. The doors slide for 320 ms and snap into place with reduced motion. Print and a missing module leave the explanation and the original route drawing.
 
 The local preview served the production Jekyll fragment and compiled stylesheet over the existing article on port 8080. It omitted live reload and the WebGL footer. Full captures and measurements stay in `C:/dev/site-takeover-worktrees/tools/out/2026-12-28-craft-hours`.
+
+## From the library
+
+![The Rooms menu at 390 pixels and the clock after following its link.](door.webp)
+
+Choose Library clock beside Paper Constellation. The link opens the experiment at the two Fridays. In the desktop and phone checks the two targets remained separate and the heading cleared the bar at the top.
+
+## From the onsen
+
+![The onsen menu at 390 pixels and the pool floor comparison reached from it.](bath.webp)
+
+The onsen leads to [Light Paths](../../../../_projects/light-paths.md). Choose Light through water in Rooms to compare two ways of finding the bright patch on the pool floor. With reduced motion, the reader first sees the finished frames. The link measured 44 pixels high at 390 and 1440 pixels. The phone tap and keyboard checks both landed with the heading in view.

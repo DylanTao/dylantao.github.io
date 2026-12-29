@@ -310,6 +310,13 @@ export function finishPhysicalMaterial(source, mesh, contactLighting, shirtPrint
           ? sheenFabric(source)
           : source.clone();
   shareVertexColorProgram(m, mesh);
+  // A brushed edge on the spillway and the narrow upstand catches the sky
+  // even when the outlet is in shade. The garden bench keeps its own finish.
+  if (mesh.name === "core_workout_garden_spout__dark_bronze") {
+    m.color.setHex(0x917258);
+    m.metalness = 0.75;
+    m.roughness = 0.32;
+  }
   // Opaque powder coat is a dielectric finish over metal.
   if (name === "powder coated gym steel") {
     m.metalness = 0;

@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Can I follow an idea before I know its name? December 29
+
+Keep the connections to a question mark. A reader should see when two drafts grew out of one paper, where they branched, and where those ideas came together again. Use the same paths and type in the local review. Only that copy can name the projects. Keep draft files, correspondence, reviews and working titles private pending a separate release decision after acceptance. Only final papers belong in the bibliography.
+
+## Would the room work if I lived in it? December 29
+
+Walk the route before asking Sirui what looks wrong. Look down at the threshold, close a door against its opening, follow a drain to the bed, read a weight from the bench and watch the rider use the pedals. Review the built view against the drawing. Keep the comparison in the portfolio, including any gap still visible.
+
 ## Can I compare two papers without losing my place? December 28
 
 Keep the paper I chose in view. Let me point at another paper or focus it to see its connections and citation share. On leaving, give me back the first one. The label on a link should tell me whether it opens a paper page or a PDF.

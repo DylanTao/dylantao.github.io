@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { swim } from "./undersea/fish-path.mjs?v=shelf-20261228";
+import { swim } from "./undersea/fish-path.mjs?v=glide-20261229";
 import { leopardBody, leopardGLSL, leopardSeason, leopardSkinGLSL, moveLeopard } from "./undersea/leopard.mjs?v=sand-20261228";
 import { createSwimStroke } from "./swim-stroke.mjs?v=palm-20261228";
 import { DIVE } from "./pacific-diving.mjs";
