@@ -1,3 +1,4 @@
+import { bindStudyLamp } from "./study-lamp.mjs";
 import * as THREE from "../three.module.min.js";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { normalizeEmission } from "./light-trace-core.mjs";
@@ -146,7 +147,9 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
   const nativeDiffusers = new Set();
   const nativeSleepSource = lights.findIndex((light, index) => sources[index].id === "sleep");
   const isNativeDiffuser = (m) => m?.name === "sleep bedside linen diffuser" && m.userData?.practicalSourceId === "sleep" && m.emissive;
+  let deskShade;
   function updateNativeDiffusers() {
+    deskShade?.update();
     if (nativeSleepSource < 0) return;
     const source = sources[nativeSleepSource];
     // Visible shade radiance is an art-directed raster approximation. It
@@ -208,6 +211,12 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
     root,
     lights,
     sources: sources.map((source, i) => ({ ...source, color: color.toArray(), light: lights[i] })),
+    bindStudy(model) {
+      deskShade ??= bindStudyLamp(
+        model,
+        lights.find((_, i) => sources[i].id === "study")
+      );
+    },
     bindModel(model) {
       model?.traverse((mesh) => {
         if (mesh.isMesh && [mesh.material].flat().some(isNativeDiffuser)) nativeDiffusers.add(mesh);
@@ -254,7 +263,7 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
         pointLights: lights.filter((light) => light.isPointLight).length,
         spotLights: lights.filter((light) => light.isSpotLight).length,
         newFixtures: 3,
-        fixtureDraws: 2,
+        fixtureDraws: deskShade ? 3 : 2,
         nativeDiffuserMeshes: nativeDiffusers.size,
         levels: { ...levels },
         sources: lights.map((l) => ({ position: l.position.toArray(), intensity: l.intensity })),
@@ -265,6 +274,7 @@ export function createWarmPracticals(scene, bind = (m) => m, { sources = PRACTIC
       brass.dispose();
       diffuser.dispose();
       root.removeFromParent();
+      deskShade?.dispose();
       nativeDiffusers.clear();
     },
   };
