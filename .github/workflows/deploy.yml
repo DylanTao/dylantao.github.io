@@ -23,6 +23,7 @@ on:
       - "Gemfile.lock"
       - "llms*.txt"
       - "test/validate_publication_outputs.py"
+      - "bin/version_stylesheets.py"
       - "!.github/workflows/axe.yml"
       - "!.github/workflows/broken-links.yml"
       - "!.github/workflows/deploy-docker-tag.yml"
@@ -58,6 +59,7 @@ on:
       - "Gemfile.lock"
       - "llms*.txt"
       - "test/validate_publication_outputs.py"
+      - "bin/version_stylesheets.py"
       - "!.github/workflows/axe.yml"
       - "!.github/workflows/broken-links.yml"
       - "!.github/workflows/deploy-docker-tag.yml"
@@ -135,9 +137,10 @@ jobs:
           export JEKYLL_ENV=production
           bundle exec jekyll build
           python test/validate_publication_outputs.py _site
-      - name: Purge unused CSS 🧹
+      - name: Purge unused CSS and version the resulting stylesheets 🧹
         run: |
           npx --no-install purgecss -c purgecss.config.js
+          python bin/version_stylesheets.py _site
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
