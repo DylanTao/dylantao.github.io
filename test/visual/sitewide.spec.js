@@ -1032,6 +1032,30 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
     for (const heading of marks) expect(heading).not.toContain("##");
   }
 
+  if (route.id === "publications" || route.id === "home") {
+    const featured = route.id === "home";
+    const rows = page.locator(".publication-lens-entry[data-publication-key]");
+    const accepted = ["han2027proactive", ...(featured ? [] : ["li2027authorship"])];
+    await expect(rows).toHaveCount(featured ? 4 : 7);
+    await expect(rows.locator("[data-publication-citation-chip]")).toHaveCount(featured ? 3 : 5);
+    await expect(rows.locator(".publication-lens-chip-status")).toHaveCount(accepted.length);
+    for (const key of accepted) {
+      const paper = page.locator('.publication-lens-entry[data-publication-key="' + key + '"]');
+      await expect(paper.locator(".publication-lens-chip-status")).toHaveText("Accepted");
+      await expect(paper.locator("[data-publication-citation-chip]")).toHaveCount(0);
+      await expect(paper.locator(".publication-lens-chip-venue")).toHaveText("CHI ’27");
+    }
+    if (featured) {
+      await expect(rows.locator(".publication-lens-chip-venue")).toHaveText(["CHI ’25", "CHI ’27", "CVPR ’25", "NeurIPS ’21"]);
+    }
+    // The Jekyll test checks both cutoff dates with a fixed build clock.
+    const workshop = page.locator("aside.publication-workshop");
+    if (await workshop.count()) {
+      await expect(workshop).toBeVisible();
+      await expect(workshop.locator(".publication-workshop-title")).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
+      await expect(rows.locator(".publication-workshop")).toHaveCount(0);
+    }
+  }
   let githubActivityState = null;
   if (route.id === "home") {
     const sections = await page.locator("[data-home-section]").evaluateAll((nodes) => nodes.map((node) => node.dataset.homeSection));
@@ -1072,9 +1096,9 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
 
   if (route.id === "publications") {
     const guides = page.locator("[data-publication-why-cite]");
-    await expect(guides).toHaveCount(5);
+    await expect(guides).toHaveCount(7);
     const questions = await guides.locator(".publication-why-cite-title").allTextContents();
-    expect(new Set(questions).size).toBe(5);
+    expect(new Set(questions).size).toBe(7);
     for (const guide of await guides.all()) {
       await expect(guide.locator("summary")).toHaveAccessibleName(/\?$/);
       const label = guide.locator(".publication-why-cite-title");
@@ -1898,7 +1922,7 @@ async function exercisePublicRoute(page, route, theme, testInfo) {
       expect(paperTop, "mobile publications should place papers before the Scholar lens").toBeLessThan(lensTop);
     }
     if (route.id === "ai-profile") {
-      await expect(page.locator("[data-publication-key]")).toHaveCount(5);
+      await expect(page.locator("[data-publication-key]")).toHaveCount(7);
       await expect(page.locator('.site-format-link[aria-current="page"]')).toHaveText("AI");
     }
     if (route.id === "github-activity") {

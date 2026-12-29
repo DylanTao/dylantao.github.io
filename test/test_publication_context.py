@@ -14,6 +14,8 @@ BIB_PATH = REPO_ROOT / "_bibliography" / "papers.bib"
 LENS_PATH = REPO_ROOT / "_data" / "publication_lens.yml"
 
 EXPECTED_KEYS = {
+    "han2027proactive",
+    "li2027authorship",
     "tao2026whw",
     "wang2025hotspot",
     "tao2024designweaver",

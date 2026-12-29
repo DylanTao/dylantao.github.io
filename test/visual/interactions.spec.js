@@ -529,10 +529,11 @@ test("publication filter and citation card survive a native return", async ({ pa
 
   for (const [fragment, value, count] of [
     ["filter=DesignWeaver", "DesignWeaver", 1],
+    ["2027", "2027", 2],
     ["2025", "2025", 2],
     ["10.1145%2F3706598.3714211", "10.1145/3706598.3714211", 1],
     ["filter=HotSpot", "HotSpot", 1],
-    ["tao2024designweaver", "", 5],
+    ["tao2024designweaver", "", 7],
   ]) {
     await page.goto(index + "#" + fragment);
     await expect(filter).toHaveValue(value);
@@ -543,8 +544,8 @@ test("publication filter and citation card survive a native return", async ({ pa
   await filter.fill("hotspot");
   await expect(rows).toHaveCount(1);
   await filter.fill("");
-  await expect(rows).toHaveCount(5);
-  await expect(status).toHaveText("5 papers shown");
+  await expect(rows).toHaveCount(7);
+  await expect(status).toHaveText("7 papers shown");
   await expect(page).toHaveURL(index + "#tao2024designweaver");
 });
 
@@ -555,7 +556,7 @@ test("publication why-cite guides are shared and keyboard-native", async ({ page
   await stabilizeVisuals(page);
 
   const guides = page.locator("[data-publication-why-cite]");
-  await expect(guides).toHaveCount(5);
+  await expect(guides).toHaveCount(7);
 
   const firstGuide = guides.first();
   const summary = firstGuide.locator("summary");
@@ -574,7 +575,7 @@ test("publication why-cite guides are shared and keyboard-native", async ({ page
 
   await page.goto(publicRouteUrl("/"), { waitUntil: "networkidle" });
   await stabilizeVisuals(page);
-  await expect(page.locator("[data-publication-why-cite]")).toHaveCount(3);
+  await expect(page.locator("[data-publication-why-cite]")).toHaveCount(4);
   expect(runtimeErrors).toEqual([]);
 });
 
@@ -594,7 +595,7 @@ test("AI profile is server-rendered and can copy canonical Markdown", async ({ p
   await page.goto(publicRouteUrl("/ai/"), { waitUntil: "networkidle" });
   await stabilizeVisuals(page);
 
-  await expect(page.locator("[data-publication-key]")).toHaveCount(5);
+  await expect(page.locator("[data-publication-key]")).toHaveCount(7);
   await expect(page.locator('.site-format-link[aria-current="page"]')).toHaveText("AI");
   await expect(page.getByRole("link", { name: "Concise index .txt" })).toBeVisible();
 
