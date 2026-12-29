@@ -298,8 +298,9 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
       structure.needsUpdate = true;
       const sun = new T.Vector4(0, 1, 0, 0);
       const sea = new T.Vector4();
+      const tStructure = { value: structure };
       const drawing = createPencilDrawing({
-        tStructure: { value: structure },
+        tStructure,
         tDiffuse: { value: stone },
         tAlbedo: { value: stone },
         printCamera: { value: new T.Vector4(0.05, 200, 1, 0.001) },
@@ -343,6 +344,34 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
       structure.needsUpdate = true;
       sea.x = -30;
       result.horizon = sample(63);
+
+      // Approach the centre pixel first at a corner, then across the
+      // whole of one side. Both diagonals should lay the same light stroke.
+      const field = new Float32Array(size * size * 4);
+      for (let i = 0; i < field.length; i += 4) field.set([0, Math.SQRT1_2, 1, 4], i);
+      const patch = new T.DataTexture(field, size, size, T.RGBAFormat, T.FloatType);
+      tStructure.value = patch;
+      const boundary = (points) => {
+        for (const [x, y] of points) field[4 * ((8 + y) * size + 8 + x) + 3] = 5;
+        patch.needsUpdate = true;
+        const value = sample(63);
+        for (const [x, y] of points) field[4 * ((8 + y) * size + 8 + x) + 3] = 4;
+        return value;
+      };
+      result.paper = boundary([]);
+      result.left = boundary([[-1, 1]]);
+      result.right = boundary([[1, 1]]);
+      result.vertical = boundary([
+        [1, -1],
+        [1, 0],
+        [1, 1],
+      ]);
+      result.horizontal = boundary([
+        [-1, 1],
+        [0, 1],
+        [1, 1],
+      ]);
+      patch.dispose();
       drawing.dispose();
       for (const item of [structure, stone, target, renderer]) item.dispose();
       return result;
@@ -357,6 +386,9 @@ test("Pencil catches passing shade on pale outdoor stone and leaves the indoor p
     assert.equal(samples.nightWall, samples.open);
     assert.equal(samples.highWall, samples.open);
     assert.equal(samples.horizon, samples.open);
+    assert.equal(samples.left, samples.right);
+    assert.equal(samples.vertical, samples.horizontal);
+    assert.ok(samples.vertical + 5 < samples.left && samples.left + 2 < samples.paper, JSON.stringify(samples));
   } finally {
     await page.close();
   }

@@ -96,6 +96,15 @@ const fragmentShader = /* glsl */ `
     vec2 contour = vec2(.41,.44)*edge;
     return clamp((vec2(lead,chalk)+contour)*(.84+.16*grain),0.,1.);
   }
+  float pencilBoundary(vec4 s, vec2 delta) {
+    vec4 other = texture2D(tStructure,sheet + delta);
+    float depthBreak = smoothstep(.018,.085,abs(s.w-other.w)/max(s.w*.25,1.));
+    float fold = smoothstep(.19,.65,length(s.xy-other.xy));
+    return max(depthBreak,.52*fold)*step(.5,max(s.z,other.z));
+  }
+  float acrossSheet(vec4 s, vec2 delta) {
+    return max(pencilBoundary(s,delta),pencilBoundary(s,-delta));
+  }
   vec2 aboveWater(vec2 stepPx,vec3 hdr,float grain) {
     vec4 s = texture2D(tStructure,sheet);
     vec4 material = texture2D(tAlbedo,sheet);
@@ -142,13 +151,14 @@ const fragmentShader = /* glsl */ `
     float broad = 1.-smoothstep(.25,.72,value);
     float cross = 1.-smoothstep(.14,.38,value);
     float deepest = 1.-smoothstep(.10,.29,value);
-    float edge = 0.;
-    vec2 directions[4] = vec2[4](vec2(1,0),vec2(0,1),vec2(-1,0),vec2(0,-1));
-    for (int i=0;i<4;i++) {
-      vec4 other = texture2D(tStructure,sheet + directions[i]*stepPx);
-      float depthBreak = smoothstep(.018,.085,abs(s.w-other.w)/max(s.w*.25,1.));
-      float fold = smoothstep(.19,.65,length(s.xy-other.xy));
-      edge = max(edge, max(depthBreak,.52*fold)*max(solid,step(.5,other.z)));
+    float edge = max(acrossSheet(s,vec2(stepPx.x,0.)),acrossSheet(s,vec2(0.,stepPx.y)));
+    // A sloping rail can pass through the corner of a pixel before it
+    // touches an axial neighbour. Share the graphite between those pixels.
+    // Straight edges keep their full weight. Leave the chalk pass alone.
+    float rim = edge;
+    if (chalkNight < 1.) {
+      float diagonals = acrossSheet(s,stepPx) + acrossSheet(s,vec2(stepPx.x,-stepPx.y));
+      rim = .58*edge + .21*diagonals;
     }
     // Reserved paper is the largest value. Cast shade and the dark mouth of the fire
     // bring the harder pencil and its cross-hatch out, only where each is called for.
@@ -174,7 +184,7 @@ const fragmentShader = /* glsl */ `
     float lead = bluff*face*(1.-smoothstep(12.,36.,s.w))*smoothstep(.37,.67,value)*smoothstep(.04,.26,printSunDir.y);
     ground += lead*(.043+.17*shade+.048*(1.-sun));
     stroke += lead*hatch.y*.036;
-    float outline = edge*(.18+.55*pressure);
+    float outline = rim*(.18+.55*pressure);
     float deposit = clamp(ground+(1.-ground)*stroke + outline,0.,1.);
     deposit *= .84+.16*grain;
     deposit *= mix(.21,1.,solid);

@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, the outline of the lift.** [Pencil now picks up a diagonal](../artwork/concepts/looks/2026-12-29-rail-turn/README.md) when it crosses the corner of a pixel. Preserve the full stroke at the verticals and the four original samples in chalk. Check the phone under L1.
+
 **December 29, under the supper stair.** [At the bar door and below the pool](../artwork/concepts/coastal-home/2026-12-29-supper-stair/README.md) the stone, plaster and concrete have different finishes. Keep the lighting group on the parent when the loader splits one object into several materials. Check the study pivot before adding the proposed seat.
 
 **December 29, the beach from the lift.** [A slow turn in Pencil](../artwork/concepts/looks/2026-12-29-ink-turn/README.md) exposed the crack between two grids in the sandstone. Keep the outlines. Check the metal rim of the lift canopy on the same turn.
