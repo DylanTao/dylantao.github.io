@@ -5942,7 +5942,9 @@ test("coastal home: the gym frames the face and full exercise poses, then restor
   const view = await openClockedHome(page, { time: "2026-10-15T13:20:00-07:00" });
   const { scene, canvas, ui } = view;
   const gym = await gymSession("2026-10-15", 1080);
-  const gymFov = gym.config.rooms.find((r) => r.id === "gym").camera.fov;
+  // The workout uses the occupied room's composition, including during rest.
+  const { roomArrival } = await import(pathToFileURL(path.resolve(__dirname, "../../assets/js/home-scene/hour-shots.mjs")).href);
+  const gymFov = roomArrival("gym", "gym").fov;
   await explore(ui);
   await ui.locator("[data-world-avatar]").selectOption("ghibli");
   await settleAvatarLoad(ui, page);
