@@ -49,11 +49,16 @@ export function mountSpace(surface, map) {
     return el;
   };
   const grid = shape("g", {}),
-    links = shape("g", {}),
-    stems = shape("g", {}),
-    dots = shape("g", {});
+    links = shape("g", {});
   const axes = ["Design", "Evaluate", "Situate"];
   const inks = axes.map((k) => "var(--constellation-" + k.toLowerCase() + ")");
+  const families = [
+    [".paper-constellation-design-family", inks[0]],
+    [".paper-constellation-family", inks[2]],
+  ].map(([selector, ink]) => {
+    const ids = new Set(map.querySelector(selector).dataset.traceGroup.split(" "));
+    return { ink, ids, edges: edgeData.filter(({ a, b }) => ids.has(a) && ids.has(b)) };
+  });
   let selected = null,
     angle = 0,
     cardLeft = false;
@@ -84,13 +89,15 @@ export function mountSpace(surface, map) {
     const symbol = make("i", button, future ? "?" : "");
     const brief = !!el.querySelector(".paper-constellation-format-short-form");
     symbol.className = id === "workshop" ? "diamond" : future ? el.dataset.workStatus : draft ? "rejected" : brief ? "brief" : "paper";
-    if (id.match(/^future-minor-0[3-6]$/)) symbol.classList.add("series");
+    if (future && families.some(({ ids }) => ids.has(id))) symbol.classList.add("series");
     if (label !== "?") make("span", button, label);
     const year = meta.match(/20\d\d/)?.[0];
+    // Carry the slight time offset within each group into the rotating view.
+    const row = Number.parseFloat(el.style.getPropertyValue("--node-y"));
     const height = future
-      ? { ongoing: 1.04, planned: 1.21 }[el.dataset.workStatus]
+      ? 1.21 - (row - 6) * 0.014
       : draft
-        ? 0.62
+        ? 0.69 - (row - 50) * 0.019
         : ({ 2021: 0, 2023: 0.23, 2025: 0.43, 2026: 0.62, 2027: 0.82 }[year] ?? 0.82);
     const floor = [(values[1] - values[0]) * 0.00866, (values[0] + values[1]) * 0.005 - values[2] * 0.01];
     nodes.set(id, {
@@ -106,8 +113,6 @@ export function mountSpace(surface, map) {
       floor,
       draft,
       future,
-      stem: shape("path", { stroke: ink, "stroke-opacity": 0.38 }, stems),
-      anchor: shape("circle", { r: 2.2, fill: ink }, dots),
     });
     button.onclick = () => select(id);
   }
@@ -192,7 +197,7 @@ export function mountSpace(surface, map) {
     const project = ([x, z], t) => {
       const X = x * c - z * s,
         Z = x * s + z * c;
-      return { x: w * (0.5 + 0.435 * X), y: h * (0.793 - 0.499 * t + 0.135 * Z), depth: Z };
+      return { x: w * (0.5 + 0.435 * X), y: h * (0.8 - 0.54 * t + 0.113 * Z), depth: Z };
     };
     const focus = n ? project(n.floor, n.height) : null;
     const side = cardLeft && n;
@@ -206,35 +211,40 @@ export function mountSpace(surface, map) {
         [0, -1],
       ],
       cornersAtBase = base.map((p) => project(p, 0));
-    const pair = ({ x, y }) => x + "," + y;
+    const pair = ({ x, y }) => x.toFixed(1) + "," + y.toFixed(1);
+    const join = (a, b) => {
+      const dx = (b.x - a.x) * 0.18,
+        dy = (b.y - a.y) * 0.46;
+      return "M" + pair(a) + "C" + pair({ x: a.x + dx, y: a.y + dy }) + " " + pair({ x: b.x - dx, y: b.y - dy }) + " " + pair(b);
+    };
     grid.replaceChildren();
-    for (const t of [0, 0.43, 0.82, 1.2]) {
-      const corners = base.map((p) => project(p, t));
+    if (!n) {
+      // One floor and three dotted axes give depth without a stack of wire boxes.
       shape(
         "polygon",
         {
-          points: corners.map(pair).join(" "),
+          points: cornersAtBase.map(pair).join(" "),
           fill: "currentColor",
-          "fill-opacity": t === 0 ? 0.045 : 0.012,
+          "fill-opacity": 0.035,
           stroke: "currentColor",
-          "stroke-opacity": t === 0 ? 0.28 : 0.115,
-          "stroke-dasharray": t === 0 ? "none" : "3 6",
+          "stroke-opacity": 0.19,
         },
         grid
       );
-    }
-    base.forEach((p, i) => {
-      const low = project(p, 0),
-        high = project(p, 1.2);
-      shape("path", { d: "M" + pair(low) + "L" + pair(high), stroke: inks[i], "stroke-opacity": 0.53 }, grid);
-      if (!n) {
+      cornersAtBase.forEach((low, i) => {
+        const high = project(base[i], 1.22);
+        shape(
+          "path",
+          { d: "M" + pair(low) + "L" + pair(high), stroke: inks[i], "stroke-opacity": 0.4, "stroke-dasharray": "1 7", "stroke-linecap": "round" },
+          grid
+        );
+        shape("circle", { cx: low.x, cy: low.y, r: 3.5, fill: inks[i] }, grid);
         const label = shape("text", { x: low.x, y: low.y + 24, fill: inks[i], "text-anchor": "middle" }, grid);
         label.textContent = axes[i];
-      }
-    });
+      });
+    }
     const points = [...nodes.values()].map((m) => {
       const p = project(m.floor, m.height);
-      m.orig = p;
       const near = !n || close.has(m.id);
       const hidden = !near || m.el.classList.contains("paper-constellation-node-filtered");
       m.button.hidden = hidden;
@@ -250,7 +260,7 @@ export function mountSpace(surface, map) {
       m.half = Math.max(22, m.button.offsetWidth / 2) + 5;
       m.below = m.button.offsetHeight - 11;
     }
-    // Keep tap areas and labels apart. A hairline leads displaced labels back to their projected point.
+    // Keep tap areas and labels apart while preserving their projected order.
     for (let pass = 0; pass < 42; pass++) {
       if (!n)
         for (const m of visible)
@@ -308,30 +318,28 @@ export function mountSpace(surface, map) {
       }
       placed.push(m);
     }
-    const related = visible.filter((m) => m.button.querySelector(".series"));
-    if (related.length > 1) {
-      const left = Math.min(...related.map((m) => m.x - m.half)),
-        right = Math.max(...related.map((m) => m.x + m.half)),
-        top = Math.min(...related.map((m) => m.y)) - 23,
-        bottom = Math.max(...related.map((m) => m.y + m.below));
-      shape("rect", { class: "space-bundle", x: left, y: top, width: right - left, height: bottom - top, rx: 24 }, grid);
-    }
-    for (const m of points) {
-      const { orig: p } = m;
+    if (!n)
+      for (const family of families) {
+        const d = family.edges
+          .map(({ a, b }) => {
+            const from = nodes.get(a),
+              to = nodes.get(b);
+            return from.hidden || to.hidden ? "" : join(from, to);
+          })
+          .join("");
+        if (d) shape("path", { class: "space-bundle", d, stroke: family.ink }, grid);
+      }
+    for (const m of visible) {
       m.button.style.left = m.x + "px";
       m.button.style.top = m.y + "px";
-      m.anchor.setAttribute("cx", p.x);
-      m.anchor.setAttribute("cy", p.y);
-      m.anchor.setAttribute("opacity", m.hidden ? 0 : n ? 0.16 : 0.65);
-      m.stem.setAttribute("d", m.hidden || n || Math.hypot(p.x - m.x, p.y - m.y) < 13 ? "" : "M" + pair(p) + "L" + pair(m));
     }
     for (const e of edgeData) {
       const a = nodes.get(e.a),
         b = nodes.get(e.b);
       const show = a && b && !a.hidden && !b.hidden && (n ? e.a === selected || e.b === selected : e.b !== "workshop");
-      e.path.setAttribute("d", show ? "M" + pair(a) + "L" + pair(b) : "");
-      e.path.setAttribute("stroke", n ? n.ink : "currentColor");
-      e.path.setAttribute("opacity", n ? 0.75 : 0.25);
+      e.path.setAttribute("d", show ? join(a, b) : "");
+      e.path.setAttribute("stroke", n ? n.ink : a.ink);
+      e.path.setAttribute("opacity", n ? 0.78 : 0.47);
     }
     reset.disabled = !n && angle === 0;
   }

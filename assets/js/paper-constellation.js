@@ -301,17 +301,54 @@
         else if (visiblePaperKeys.has(id)) papers.push(id);
       }
     }
-    zoomButton.hidden = !papers.length && !markers.length;
+    zoomButton.hidden = !pinnedKey || pinnedKey === "workshop" || mobileQuery.matches;
     const zoomed = requested && !zoomButton.hidden;
     zoomButton.setAttribute("aria-pressed", String(zoomed));
-    zoomButton.textContent = zoomed ? "Show full map" : "Zoom to connections";
+    zoomButton.textContent = zoomed ? "Show full map" : papers.length || markers.length ? "Zoom to connections" : "Zoom to paper";
+    for (const node of mapNodes) {
+      const lens = node.querySelector(".constellation-lens");
+      if (!lens) continue;
+      const current = !zoomButton.hidden && node.dataset.constellationNodeId === pinnedKey;
+      lens.hidden = !current;
+      if (!current) {
+        node.querySelector(".constellation-figure")?.remove();
+        continue;
+      }
+      const target = node.querySelector("[data-constellation-paper]");
+      lens.title = zoomButton.textContent;
+      lens.setAttribute("aria-label", zoomed ? "Show full map" : "Zoom in on " + paperLabel(pinnedKey));
+      lens.setAttribute("aria-pressed", String(zoomed));
+      if (!zoomed) node.querySelector(".constellation-figure")?.remove();
+      else if (target.dataset.spacePreview && !node.querySelector(".constellation-figure")) {
+        const image = new Image();
+        image.className = "constellation-figure";
+        image.alt = "";
+        image.src = target.dataset.spacePreview;
+        target.append(image);
+      }
+    }
     if (!zoomed && !desktop.hasAttribute("data-constellation-zoomed")) return;
 
     desktop.toggleAttribute("data-constellation-zoomed", zoomed);
     desktop.setAttribute("aria-label", zoomed ? `Connections to ${paperLabel(pinnedKey)}` : overviewLabel);
     const positions = zoomed ? neighborhood(pinnedKey, papers, markers) : null;
     for (const node of mapNodes) {
-      const point = positions?.get(node.dataset.constellationNodeId);
+      const id = node.dataset.constellationNodeId;
+      const point = positions?.get(id);
+      node.querySelector(".constellation-relation")?.remove();
+      if (point && id !== pinnedKey && id !== "workshop" && !id.startsWith("draft-")) {
+        const path = graphEdges.find(
+          ({ dataset: d }) => (d.edgeSource === id && d.edgeTarget === pinnedKey) || (d.edgeTarget === id && d.edgeSource === pinnedKey)
+        );
+        if (path) {
+          const caption = document.createElement("span");
+          caption.className = "constellation-relation";
+          if (node.dataset.workStatus) caption.textContent = node.dataset.workStatus === "ongoing" ? "Ongoing" : "Planned";
+          else if (path.classList.contains("paper-constellation-edge-bridge")) caption.textContent = "Shared question";
+          else caption.textContent = path.dataset.edgeSource === id ? "Earlier work" : "Builds on this";
+          node.append(caption);
+        }
+      }
       node.hidden = zoomed && !point;
       // The original --node-x and --node-y remain intact when the offsets clear.
       node.style.left = point ? point.x + "%" : "";
@@ -548,7 +585,41 @@
     button.addEventListener("mouseleave", clearPreview);
     button.addEventListener("focus", () => previewPaper(key));
     button.addEventListener("blur", clearPreview);
-    button.addEventListener("click", () => pinPaper(key, button));
+    const magnify = (enabled) => {
+      if (!desktop.contains(button) || key === "workshop") return;
+      if (key !== pinnedKey) pinPaper(key, button);
+      updateZoom(enabled);
+    };
+    button.addEventListener("click", (event) => {
+      if (event.detail === 2 && desktop.contains(button) && key !== "workshop") magnify(true);
+      else pinPaper(key, button);
+    });
+    if (desktop.contains(button) && key !== "workshop") {
+      button.setAttribute("aria-keyshortcuts", "+ -");
+      button.parentElement.querySelector(".constellation-lens").addEventListener("click", () => {
+        magnify(!desktop.hasAttribute("data-constellation-zoomed"));
+        button.focus({ preventScroll: true });
+      });
+      button.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || !["+", "=", "-"].includes(event.key)) return;
+        if (event.key === "-" && pinnedKey !== key) return;
+        event.preventDefault();
+        magnify(event.key !== "-");
+      });
+      button.addEventListener(
+        "wheel",
+        (event) => {
+          // A single step on a paper. Leave page scrolling and browser zoom alone elsewhere.
+          if (event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
+          const closer = event.deltaY < 0;
+          if (closer === desktop.hasAttribute("data-constellation-zoomed")) return;
+          if (!closer && key !== pinnedKey) return;
+          event.preventDefault();
+          magnify(closer);
+        },
+        { passive: false }
+      );
+    }
   });
 
   // Anchor the switcher so the way back to the list stays in view on phones.
@@ -678,9 +749,7 @@
     updateGraphFocus();
     desktop.hidden = enabled;
     space.hidden = !enabled;
-    explanation.textContent = enabled
-      ? "The closer a paper sits to a corner, the more I think it leans that way. Newer work sits higher. Drag to turn the map or choose a point to see its connections."
-      : overview;
+    explanation.textContent = enabled ? "Newer work sits higher. Each corner shows a research emphasis. Drag to rotate." : overview;
     [...mode.children].forEach((b, i) => b.setAttribute("aria-pressed", String(enabled === Boolean(i))));
     if (enabled) drawSpace();
   }

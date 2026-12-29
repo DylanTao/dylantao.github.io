@@ -166,8 +166,8 @@ class PublicationConstellationContractTest(unittest.TestCase):
 
     def test_edges_show_revisions_and_keep_future_connections_anonymous(self) -> None:
         edges = self.constellation["edges"]
-        self.assertEqual(len(edges), 18)
-        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 19)})
+        self.assertEqual(len(edges), 19)
+        self.assertEqual({edge["id"] for edge in edges}, {f"edge-{index:02d}" for index in range(1, 20)})
 
         connections = set()
         for edge in edges:
@@ -214,6 +214,7 @@ class PublicationConstellationContractTest(unittest.TestCase):
                 ("future-major-01", "future-minor-02"),
                 ("future-minor-02", "future-minor-03"),
                 ("future-major-02", "future-minor-03"),
+                ("han2027proactive", "future-minor-02"),
                 ("future-minor-03", "future-minor-04"),
                 ("future-minor-04", "future-minor-05"),
                 ("future-minor-04", "future-minor-06"),

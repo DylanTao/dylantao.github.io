@@ -64,26 +64,33 @@
           </span>
         {% endfor %}
       </div>
-      <span class="paper-constellation-legend-halo">
-        <i aria-hidden="true"></i>
-        Larger rings mean more citations
-      </span>
-      <span class="paper-constellation-legend-brief"><i aria-hidden="true"></i>Short paper</span>
-      <span class="paper-constellation-legend-event"><i aria-hidden="true"></i>Workshop</span>
-      <span class="paper-constellation-legend-draft"><i aria-hidden="true"></i>Rejected draft</span>
-      <span class="paper-constellation-legend-future"><i aria-hidden="true">?</i> Ongoing</span>
-      <span class="paper-constellation-legend-future is-planned"><i aria-hidden="true">?</i> Planned</span>
+      <div class="paper-constellation-symbols">
+        <span class="paper-constellation-legend-halo">
+          <i aria-hidden="true"></i>
+          Larger rings mean more citations
+        </span>
+        <span class="paper-constellation-legend-brief"><i aria-hidden="true"></i>Short paper</span>
+        <span class="paper-constellation-legend-event"><i aria-hidden="true"></i>Workshop</span>
+        <span class="paper-constellation-legend-draft"><i aria-hidden="true"></i>Rejected draft</span>
+        <span class="paper-constellation-legend-future"><i aria-hidden="true">?</i> Ongoing</span>
+        <span class="paper-constellation-legend-future is-planned"><i aria-hidden="true">?</i> Planned</span>
+      </div>
     </div>
 
-    <p id="paper-constellation-future-note" class="paper-constellation-future-note">
-      Solid lines trace revisions and extensions. Dashes connect shared questions. Dots lead to work in progress or plans.
-    </p>
-
-    <div class="paper-constellation-workspace">
+    <div class="constellation-guide">
+      <p id="paper-constellation-future-note" class="paper-constellation-future-note">
+        Solid lines trace revisions and extensions. Dashes connect shared questions. Dots lead to work in progress or plans.
+      </p>
       <div class="constellation-mode" hidden data-space-mode="{{ '/assets/js/constellation-space.mjs' | relative_url | bust_file_cache }}">
-        <button type="button" aria-pressed="true">2D timeline</button>
-        <button type="button" aria-pressed="false">3D view</button>
+        <button type="button" aria-label="2D timeline" title="2D timeline" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>2D
+        </button>
+        <button type="button" aria-label="3D view" title="3D view" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg>3D
+        </button>
       </div>
+    </div>
+    <div class="paper-constellation-workspace">
       <div class="constellation-space" data-space hidden aria-label="Research emphasis in three dimensions" role="group">
         <svg aria-hidden="true"></svg>
         <div data-space-names></div>
@@ -171,8 +178,23 @@
               data-edge-target="workshop" data-edge-target-kind="workshop"></path>
           {% endfor %}
         </svg>
+        <button
+          type="button"
+          class="paper-constellation-design-family"
+          data-trace-group="tao2024designweaver draft-1 draft-2 future-minor-01 future-major-01 future-major-02"
+          aria-label="Trace DesignWeaver through two rejected drafts and three ongoing projects"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              vector-effect="non-scaling-stroke"
+              d="M 5 16 C 5 10 13 3 22 3 C 32 3 44 6 44 14 C 44 22 34 19 32 29
+                C 29 42 31 52 34 62 C 36 69 32 74 26 74 C 18 74 15 70 16 63
+                C 17 57 12 50 17 46 C 21 43 22 39 21 32 C 19 22 5 27 5 16 Z"
+            ></path>
+          </svg>
+        </button>
         <div class="paper-constellation-axis" aria-hidden="true">
-          <span class="paper-constellation-era-label">Next questions</span>
           {% assign last_year = '' %}
           {% for paper_pair in constellation.papers %}
             {% assign axis_key = paper_pair[0] %}
@@ -214,7 +236,7 @@
             style="--node-x: {{ draft.position.x }}%; --node-y: {{ draft.position.y }}%;"
           >
             <i aria-hidden="true"></i>
-            <span>{{ draft.venue }} ’26 · Rejected</span>
+            <span>{{ draft.venue }} ’26 <span>Rejected</span></span>
           </button>
         {% endfor %}
         <ol class="paper-constellation-node-layer">
@@ -264,6 +286,9 @@
                   <small>{{ paper.year }} · {{ paper_record.format | default: paper.abbreviation }}</small>
                   <small data-paper-share-for="{{ paper_key }}" hidden></small>
                 </span>
+              </button>
+              <button type="button" class="constellation-lens" aria-label="Zoom in on {{ paper_record.display_label | escape }}" title="Zoom to connections" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10h7"/><path d="M10 6.5v7"/></svg>
               </button>
             </li>
           {% endfor %}
@@ -338,9 +363,8 @@
             {% endfor %}
           </svg>
 
-          <section class="paper-constellation-mobile-future-field" data-duh-protect aria-labelledby="paper-constellation-mobile-future-title">
+          <section class="paper-constellation-mobile-future-field" data-duh-protect aria-label="Ongoing and planned work">
             <header>
-              <p class="paper-constellation-kicker" id="paper-constellation-mobile-future-title">Next questions</p>
               <p>{{ constellation.metadata.future_note }}</p>
             </header>
             <div class="paper-constellation-mobile-rail-key" aria-label="Research thread rails">
