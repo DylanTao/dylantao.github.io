@@ -1,0 +1,10 @@
+visit,variant,from_fullscreen_ms,from_click_ms,median_frame_ms,p95_frame_ms,longest_frame_ms,linked,linked_twice,last_attachment_to_builder_ms,last_attachment_to_first_reply_ms,last_attachment_to_standing_ms,worker_launch_to_reply_ms,field_init_to_post_ms
+base1,Current order,6973,5328,57,157,209,38,0,5,220,541,214,58
+base2,Current order,7686,5873,65,220,453,41,0,3,612,615,608,65
+base3,Current order,8095,6059,69,180,422,34,0,8,359,887,350,85
+together1,Combine furniture and rooms,7460,4270,55,195,272,43,0,6,202,573,195,54
+together2,Combine furniture and rooms,7398,5618,65,191,328,41,0,2,499,501,496,43
+hot1,Larger batches in the last pass,7988,5891,67,186,528,41,0,3,663,666,660,51
+hot2,Larger batches in the last pass,7516,5863,67,195,475,41,0,2,864,867,861,59
+roots1,Limit the last pass to arrivals,8648,6807,95,240,548,41,0,3,1145,1147,1140,114
+roots2,Limit the last pass to arrivals,8723,7268,98,208,374,34,0,4,737,739,732,85
