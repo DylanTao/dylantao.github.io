@@ -462,10 +462,11 @@ export function createIce() {
       vz *= 650 / speed;
     }
     const mass = 2 * Math.max(17, radius) ** 3;
+    const y = radius + Math.max(0, hop);
     let struck = false;
     for (const p of pieces) {
       if (!p.grounded) continue;
-      const contact = sphereContact(x, radius + Math.max(0, hop), z, radius, p, vx, vz);
+      const contact = sphereContact(x, y, z, radius, p, vx, vz);
       if (!contact) {
         p.touching = false;
         continue;
@@ -484,29 +485,36 @@ export function createIce() {
       }
       if (overlap) p.settled = false;
       const closing = (vx - p.vx) * nx + (vz - p.vz) * nz - p.spin * lever;
-      if (closing <= 0) {
-        clearCeramic(p, cup);
-        continue;
+      if (closing > 0) {
+        // I = mass * side^2 / 6 about the cube's vertical axis.
+        const twist = (6 * lever) / (p.size * p.size);
+        const bounce = p.touching ? 0 : p.pearl ? 0.1 : 0.22;
+        const delta = (closing * (1 + bounce)) / (1 + ratio + twist * lever);
+        p.vx += delta * nx;
+        p.vz += delta * nz;
+        p.spin = clamp(p.spin + delta * twist, -28, 28);
+        p.settled = false;
+        vx -= delta * ratio * nx;
+        vz -= delta * ratio * nz;
+        if (reaction) {
+          reaction.vx -= delta * ratio * nx;
+          reaction.vz -= delta * ratio * nz;
+        }
+        if (!p.touching) {
+          struck = p.touching = true;
+          if (p.pearl) pearls.impacts++;
+          else impacts++;
+        }
       }
-      // I = mass * side^2 / 6 about the cube's vertical axis.
-      const twist = (6 * lever) / (p.size * p.size);
-      const bounce = p.touching ? 0 : p.pearl ? 0.1 : 0.22;
-      const delta = (closing * (1 + bounce)) / (1 + ratio + twist * lever);
-      p.vx += delta * nx;
-      p.vz += delta * nz;
-      p.spin = clamp(p.spin + delta * twist, -28, 28);
-      p.settled = false;
-      vx -= delta * ratio * nx;
-      vz -= delta * ratio * nz;
-      if (reaction) {
-        reaction.vx -= delta * ratio * nx;
-        reaction.vz -= delta * ratio * nz;
-      }
-      clearCeramic(p, cup);
-      if (!p.touching) {
-        struck = p.touching = true;
-        if (p.pearl) pearls.impacts++;
-        else impacts++;
+      // If the foot pushed this piece back into Duh, only the shell has
+      // room to give. Resolve the remaining depth without a second hit.
+      if (clearCeramic(p, cup) && reaction) {
+        const pin = sphereContact(x, y, z, radius, p, vx, vz);
+        if (!pin?.overlap) continue;
+        x -= pin.nx * pin.overlap;
+        z -= pin.nz * pin.overlap;
+        reaction.x -= pin.nx * pin.overlap;
+        reaction.z -= pin.nz * pin.overlap;
       }
     }
     return struck;

@@ -14,10 +14,10 @@
 // orthographic: straight down while the homepage is flat (view 0), from the front at an angle when the
 // desk opens (view 1).
 
-import { createIce } from "./ice.mjs?v=lip-20261227";
+import { createIce } from "./ice.mjs?v=pin-20261228";
 import { createDeskDuh } from "./duh-orb.mjs";
-import { deskRoll } from "./duh-roll.mjs?v=barrel-20261228";
-import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=lip-20261227";
+import { deskRoll } from "./duh-roll.mjs?v=pin-20261228";
+import { DRINKS, drinkToppings, milkPattern, fallenIce, ICE_EXITS, PEARL_EXITS, PEARL_SIDES } from "./drinks.mjs?v=pin-20261228";
 export { DRINKS };
 import {
   CUP,
@@ -2700,10 +2700,10 @@ export function createDeskMug({
     spillDirty = filmStale = true;
     return true;
   }
-  function driftIce(dt) {
+  function driftIce(dt, waitForContact = false) {
     if (!ice.moving && !ice.melting) return;
     meltTime += dt;
-    if (!ice.moving && meltTime < DRY_STEP - 1e-6) return;
+    if (waitForContact || (!ice.moving && meltTime < DRY_STEP - 1e-6)) return;
     flushMelt();
   }
   const DRY_STEP = 0.5;
@@ -3646,6 +3646,15 @@ export function createDeskMug({
           return result;
         },
         advance: driftIce,
+        brace(x, z, radius, hop) {
+          if (!ice.remaining) return;
+          if (ice.moving) flushMelt();
+          const reaction = {};
+          const hit = ice.strike(x, z, radius, 0, 0, reaction, hop);
+          if (!hit && !reaction.x && !reaction.z) return;
+          iceDirty = true;
+          return reaction;
+        },
         pose: showDuh,
         flick,
         drain,

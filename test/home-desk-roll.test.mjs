@@ -177,6 +177,98 @@ test("a still visit samples the wet patch once and an interrupted trip drains on
   }
 });
 
+test("a pinned corner keeps the resting shell clear until the cube stops turning", () => {
+  const replay = (hz) => {
+    const ice = createIce();
+    const surface = { bounds: { ...patch, back: -65 }, isPaper: () => false, at: () => 0 };
+    const cup = patch.radius;
+    // Interpolate the straight sections of the actual lathe beneath the belly.
+    ice.setCup(
+      {
+        x: 0,
+        z: 0,
+        bottom: 0,
+        radius: cup,
+        radiusAt(y) {
+          let i = 3;
+          while (OUTLINE[i][1] * cup < y) i++;
+          const [r0, h0] = OUTLINE[i - 1],
+            [r1, h1] = OUTLINE[i];
+          return cup * (r0 + (r1 - r0) * ((y / cup - h0) / (h1 - h0)));
+        },
+      },
+      surface
+    );
+    ice.release({ x: -2, y: 7, z: 69, size: 14 });
+    ice.step(2, surface);
+    const piece = ice.pieces[0];
+    let debt = 0,
+      rests = 0,
+      pickupAfterStop = false,
+      final;
+    const trip = deskRoll({ home: { x: 150, y: 334 }, from: { x: 0, y: 105 }, vx: 0, vy: -170, page() {}, finish() {} }, patch, {
+      advance(dt, waitForContact) {
+        debt += dt;
+        if (!waitForContact) {
+          ice.step(debt, surface);
+          debt = 0;
+        }
+      },
+      contact(x, z, r, vx, vz, impact, hop) {
+        if (rests) pickupAfterStop = true;
+        const reaction = {};
+        ice.strike(x, z, r, vx, vz, reaction, hop);
+        return { reaction, picked: 0 };
+      },
+      brace(x, z, r, hop) {
+        rests++;
+        const reaction = {};
+        ice.strike(x, z, r, 0, 0, reaction, hop);
+        return reaction;
+      },
+      pose(p) {
+        if (!p) return;
+        const { x, y, z, radius } = p;
+        const c = Math.cos(piece.ry),
+          s = Math.sin(piece.ry);
+        const dx = x - piece.x,
+          dz = z - piece.z;
+        const gaps = [dx * c - dz * s, dx * s + dz * c, y - piece.y].map((v) => Math.max(0, Math.abs(v) - piece.size / 2));
+        assert.ok(Math.hypot(...gaps) >= radius - 1e-6, `${hz} Hz shell inside ice`);
+        assert.ok(clearance(x, y, z, radius) >= -1e-6);
+        final = [x, z, piece.x, piece.z, piece.ry];
+      },
+      drain() {},
+    });
+    for (let i = 0; i < 2 * hz; i++) trip.tick(1 / hz);
+    assert.ok(rests > 20 && final);
+    assert.equal(pickupAfterStop, false);
+    assert.equal(debt, 0);
+    assert.equal(ice.measure().remaining, ice.measure().released);
+    return final;
+  };
+  const ref = replay(60);
+  for (const hz of [20, 30, 120, 144]) {
+    replay(hz).forEach((v, k) => assert.ok(Math.abs(v - ref[k]) < 1e-5, `${hz} Hz: ${v} vs ${ref[k]}`));
+  }
+});
+
+test("losing lateral speed to a solid doesn't cancel the landing hop", () => {
+  const heights = [];
+  const trip = deskRoll({ home: { x: 0, y: 330 }, from: { x: 0, y: 94 }, vx: 200, vy: 0, page() {}, finish() {} }, patch, {
+    contact(x, z, r, vx, vz) {
+      return { picked: 0, reaction: { vx: -vx, vz: -vz } };
+    },
+    pose(p) {
+      if (p) heights.push(p.y - p.radius);
+    },
+    drain() {},
+  });
+  for (let i = 0; i < 25; i++) trip.tick(1 / 60);
+  assert.ok(Math.max(...heights) > 2);
+  assert.equal(heights.at(-1), 0);
+});
+
 test("Duh transfers the incoming velocity at the front lip before reversing", () => {
   const { contacts } = run(60, { from: { x: 50, y: 100 }, vx: 0, vy: 590 }, false);
   const index = contacts.findIndex(([, z, r]) => Math.abs(z - (patch.front - 0.75 * r)) < 1e-6);
