@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, a cloudy morning.** [The two map views](../artwork/concepts/looks/2026-12-29-thread-ink/README.md) use a faint dotted contour around each thread. In a future palette change, compare Physion++ at dawn and the CV dates in Silkscreen at night. Follow the keyboard focus around a group and turn the map all the way back.
+
 **December 29, the turning bookcase.** [The new shelf light](../artwork/concepts/coastal-home/2026-12-29-window-books/README.md) follows the patio pendants. The return seat is a fitting study. Keep the sill and the pivot separate and preserve the bend into the passage for a reader standing up.
 
 **December 29, from the drive.** [A line of bunch grass](../artwork/concepts/coastal-home/2026-12-29-approach/README.md) reaches the oak jamb. The ground changes meshes beside the post. Repeat the root checks in `test/coastal-scrub.test.mjs` if the cut or paving moves. The [drawing review](house-drawing-review.md) records the remaining differences. Keep the door clearance study under M3.

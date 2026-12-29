@@ -763,11 +763,14 @@ export function mountSpace(surface, map, connectedState, dock) {
     render(true);
   }
   const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
-  function rotate(deg, pitch = tilt) {
+  function cancelGlides() {
     for (const m of nodes.values()) {
       m.glide?.cancel();
       m.glide = null;
     }
+  }
+  function rotate(deg, pitch = tilt) {
+    cancelGlides();
     clearTimeout(settleTimer);
     if (!drag) settleTimer = setTimeout(settle, 165);
     angle = deg;
@@ -782,6 +785,7 @@ export function mountSpace(surface, map, connectedState, dock) {
     status.textContent = Math.round(wrap(angle)) + "° rotation, " + Math.round(tilt) + "° tilt";
   }
   function resetView() {
+    cancelGlides();
     clearTimeout(settleTimer);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;

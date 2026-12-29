@@ -340,6 +340,36 @@ function selectedRouteThemes() {
 
 const SITEWIDE_ROUTE_THEMES = selectedRouteThemes();
 
+test("Silkscreen dates and the current navigation labels keep their ink", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name), "Full and abbreviated trail labels");
+  await preparePage(page, "evening");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/cv/") + "?look=silkscreen", { waitUntil: "domcontentloaded" });
+  const dates = page.locator(".cv-date-badge");
+  await expect(dates.first()).toBeVisible();
+  const print = await dates.evaluateAll((items) =>
+    items.map((item) => {
+      const style = getComputedStyle(item);
+      return style.color !== style.backgroundColor;
+    })
+  );
+  expect(print.every(Boolean)).toBe(true);
+  if (testInfo.project.name === "desktop-1440") {
+    const current = page.locator(".site-format-link[aria-current]:visible").first();
+    await expect(current).toBeVisible();
+    const fill = await current.evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
+    expect(fill).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(current).not.toHaveCSS("color", fill);
+  }
+  await page.goto(publicRouteUrl("/projects/") + "?look=silkscreen", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => window.SiteDecks.go("website-revamp"));
+  const crumb = page.locator("[data-project-deck-trail] li[aria-current] > span");
+  const label = crumb.locator("span:visible").first();
+  await expect(label).toBeVisible();
+  await expect(label).toHaveCSS("color", await crumb.evaluate((el) => getComputedStyle(el).color));
+  await expect(label).not.toHaveCSS("color", await crumb.evaluate((el) => getComputedStyle(el).backgroundColor));
+});
+
 test("CV preserves semantic sections, native navigation and printable current text", async ({ page, browser }, testInfo) => {
   const runtimeErrors = collectRuntimeErrors(page);
   await preparePage(page);

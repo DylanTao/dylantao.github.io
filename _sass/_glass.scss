@@ -1445,6 +1445,12 @@ html[data-art-style="silkscreen"] .projects .project-deck-sheet {
     background: var(--md-lite-tonal);
     color: var(--md-lite-on-tonal);
   }
+
+  // Both the abbreviated and full labels sit on the control's surface.
+  .project-trail-full,
+  .project-trail-short {
+    color: inherit;
+  }
 }
 
 html.glass-motion .projects .project-deck-trail button {

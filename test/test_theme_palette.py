@@ -445,11 +445,15 @@ class CoastalThemePaletteTests(unittest.TestCase):
             publications,
         )
 
+        # The Design rail has its own ink independent of the hour's page accent.
+        design_day, design_night = re.findall(
+            r"--constellation-design:\s*(#[0-9a-fA-F]{6});", publications
+        )
         for mode, anchors in EXPECTED_ANCHORS.items():
             declarations = self.mode_declarations(mode)
             card = self.token(declarations, "global-card-bg-color")
             information_colors = {
-                "design": anchors["primary"],
+                "design": design_night if mode == "evening" else design_day,
                 "evaluate": self.token(declarations, "global-sky-strong"),
                 "situate": self.token(declarations, "global-mint-strong"),
                 "edge-membership": self.token(declarations, "global-text-color-light"),

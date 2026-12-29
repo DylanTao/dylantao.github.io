@@ -257,6 +257,9 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
         .home-artifact-route,
         .blog-nav-arrow,
         .scholar-lens-profile-link,
+        // Marker shape encodes the publication format.
+        :where(.paper-constellation-map, .paper-constellation-legend, .paper-constellation-mobile-trail) *,
+        :where(.constellation-space [data-space-id]) i,
         [class*="home-desk"],
         .home-turntable,
         .home-turntable *,
@@ -342,8 +345,8 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     border-radius: 0;
   }
   .navbar.navbar-light .navbar-nav .nav-item .nav-link:hover::before,
-  .site-format-link:hover::before {
-    background: var(--silk-light);
+  .site-format-link:not([aria-current], .active):hover::before {
+    background: var(--look-hover-fill);
   }
   .site-format-switch {
     border: 2px solid var(--silk-type);
@@ -367,6 +370,9 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
   .site-format-link[aria-current],
   .site-format-link.active {
     color: var(--silk-dark) !important;
+  }
+  .site-format-link:is([aria-current], .active)::before {
+    background: var(--silk-light);
   }
 
   // The identity mark: the orange is printed flat in the accent ink.
@@ -399,6 +405,11 @@ $night: '&:is([data-theme="dark"], [data-theme-mode="evening"])';
     :not(.sr-only) {
       color: inherit !important;
     }
+  }
+  // The legacy badge fill otherwise matches the date itself, day and night.
+  .cv .cv-date-badge {
+    background-color: var(--silk-ground) !important;
+    color: var(--silk-type) !important;
   }
   // The Scholar filters are radios drawn as chips: the chosen one is pressed.
   .scholar-lens-control-group input:checked + span {

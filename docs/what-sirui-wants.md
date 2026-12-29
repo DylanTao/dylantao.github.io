@@ -44,6 +44,8 @@ Keep the paper I chose in view. Let me point at another paper or focus it to see
 
 Can I trace a question mark back to the papers it grew out of, even through another question or a rejected draft? Keep the names private and the connections visible on hover, focus and tap.
 
+“A very faint outline.” The groups are my reading of how the projects fit together. Could I still follow the line past Physion++ on a cloudy morning? Check the paper behind each title and the contrast of the small print as the day changes.
+
 Can I follow one point through a full turn without the label jumping to another branch? Let me tilt the map to see where the point falls among the three questions. Explain that each outline groups a research thread and keep it around those same projects as the map turns. Keep both outlines soft, the citation key between the legend rows, and the names of unfinished projects on my machine. Show the workshop’s shared questions when I choose the workshop.
 
 Zoom in on the study lamp, the hair around the glasses, the grass and the falling water. Can I tell what each is made of by the way light passes through, scatters or catches an edge? Keep the character cartoonish. A different drawing style still needs to show what is on the screen.

@@ -743,6 +743,12 @@ html[data-art-style="paint"] {
   --global-page-wash:
     linear-gradient(135deg, color-mix(in srgb, var(--world-ink) 6%, transparent) 0%, transparent 36%),
     linear-gradient(28deg, transparent 65%, rgb(186 121 65 / 0.07));
+
+  // The map key and the research notes share these inks on ochre paper.
+  &[data-theme="light"] {
+    --global-sky-strong: #316175;
+    --global-mint-strong: #306350;
+  }
 }
 // This face is fetched only when a heading uses the Field notes look.
 @font-face {
@@ -824,6 +830,11 @@ html[data-art-style="thermal"] :is(main, [role="main"]) h1 {
 html[data-art-style="cosmic"] :is(main, [role="main"]) :is(h1, h2) {
   letter-spacing: -0.025em;
   font-weight: 700;
+}
+// Small captions need more ink on tinted daylight paper. The two print
+// styles have their own ink pairs, independent of the coastal palette.
+html[data-theme="light"]:is([data-art-style="paint"], [data-art-style="field-guide"], [data-art-style="cosmic"], [data-art-style="thermal"]) {
+  --global-text-color-light: color-mix(in srgb, var(--global-text-color) 76%, var(--global-bg-color));
 }
 html[data-art-style]:not([data-art-style="realistic"]) {
   --hour-sheet: #fffefa;

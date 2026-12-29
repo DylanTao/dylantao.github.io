@@ -299,9 +299,14 @@ test("tracing a revision or the four related projects reveals only their connect
   const bounds = await series.boundingBox();
   await series.click({ position: { x: bounds.width * 0.29, y: bounds.height * 0.12 } });
   await expect(series).toHaveAttribute("aria-pressed", "true");
+  const contour = series.locator("path").first();
+  await expect(contour).not.toHaveCSS("stroke-dasharray", "none");
+  expect(await contour.evaluate((path) => Number(getComputedStyle(path).strokeOpacity))).toBeLessThan(0.4);
   await page.keyboard.press("Escape");
   await series.press("Enter");
   await expect(series).toHaveAttribute("aria-pressed", "true");
+  await expect(contour).toHaveCSS("stroke-dasharray", "none");
+  await expect(contour).toHaveCSS("stroke-opacity", "1");
   await expect(map.locator(".paper-constellation-node-active[data-constellation-future]")).toHaveCount(3);
   await page.keyboard.press("Escape");
   const first = map.locator('[data-trace-group="draft-1"]');
@@ -833,22 +838,59 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
   expect(runtimeErrors, "Paper Constellation raised browser runtime errors").toEqual([]);
 });
 
+async function chooseCoastalMode(page, mode) {
+  const root = page.locator("html");
+  if ((await root.getAttribute("data-theme-mode")) !== mode) {
+    await page.locator("#theme-toggle").click();
+    await page.locator(`#theme-menu [data-theme-mode-option="${mode}"]`).click();
+    await page.keyboard.press("Escape");
+  }
+  await expect(root).toHaveAttribute("data-theme-mode", mode);
+  await page.mouse.move(0, 0);
+}
+
+test("paper labels share the map surface and thread colors stay distinct through the day", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "The desktop map overlays titles on links");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openConstellation(page, "morning");
+  const map = page.locator("[data-constellation-desktop]");
+  const daylight = new Set();
+  for (const mode of ["morning", "noon", "afternoon", "evening"]) {
+    await chooseCoastalMode(page, mode);
+    const ink = await map.evaluate((surface) => {
+      const sheet = getComputedStyle(surface).backgroundColor;
+      const labels = [...surface.querySelectorAll(".paper-constellation-paper-copy, .paper-constellation-draft > span")];
+      const mismatch = labels.filter((label) => {
+        const mask = getComputedStyle(label, "::before");
+        return mask.backgroundColor !== sheet || Number(mask.opacity) > 0.7;
+      });
+      const colors = ["design", "evaluate", "situate"].map(
+        (name) => getComputedStyle(surface.querySelector(`.paper-constellation-thread-line.paper-constellation-tone-${name}`)).stroke
+      );
+      return { colors, count: labels.length, mismatch: mismatch.map((label) => label.textContent.trim()) };
+    });
+    expect(ink.count).toBeGreaterThanOrEqual(10);
+    expect(ink.mismatch, mode).toEqual([]);
+    expect(new Set(ink.colors).size, mode).toBe(3);
+    if (mode !== "evening") daylight.add(ink.colors[0]);
+  }
+  expect(daylight.size).toBe(1);
+  await page.evaluate(() => (document.documentElement.dataset.artStyle = "silkscreen"));
+  await expect(
+    map.locator(".paper-constellation-paper:not(.paper-constellation-format-short-form) .paper-constellation-paper-core").first()
+  ).toHaveCSS("border-radius", "50%");
+  await expect(map.locator(".paper-constellation-format-short-form .paper-constellation-paper-core").first()).toHaveCSS("border-radius", "28%");
+});
+
 test("mobile constellation information strokes clear 3:1 in every coastal mode", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-390", "the mobile trail exposes rails, graph edges, and secondary memberships together");
 
   const runtimeErrors = collectRuntimeErrors(page);
   const { constellationPanel } = await openConstellation(page, "morning");
-  const root = page.locator("html");
   await expect(page.locator("[data-paper-constellation]")).toHaveClass(/paper-constellation-entered/);
 
   for (const mode of ["morning", "noon", "afternoon", "evening"]) {
-    if ((await root.getAttribute("data-theme-mode")) !== mode) {
-      await page.locator("#theme-toggle").click();
-      await page.locator(`#theme-menu [data-theme-mode-option="${mode}"]`).click();
-      await page.keyboard.press("Escape"); // This page sampler explicitly dismisses the comparison menu.
-    }
-    await expect(root).toHaveAttribute("data-theme-mode", mode);
-    await page.mouse.move(0, 0);
+    await chooseCoastalMode(page, mode);
     await expect
       .poll(() =>
         page
@@ -1232,6 +1274,7 @@ test("3D traces a thread without hiding or moving other papers", async ({ page }
   await expect(space.locator("path.space-bundle")).toHaveCount(2);
   await expect(page.locator("#paper-constellation-future-note")).toContainText("research thread");
   await expect(space.locator("path.space-bundle").first()).not.toHaveCSS("fill", "none");
+  await expect(space.locator("path.space-bundle").first()).not.toHaveCSS("stroke-dasharray", "none");
   expect(modules).toHaveLength(1);
   const unknowns = space.locator('[data-space-id^="future-"]');
   await expect(unknowns).toHaveText(Array(9).fill("?"));
@@ -1373,7 +1416,14 @@ test("3D traces a thread without hiding or moving other papers", async ({ page }
       });
       prev = now;
     }
-    await new Promise((r) => setTimeout(r, 400));
+    // The keyboard debounce starts a final layout, then the browser glides
+    // the labels into that layout. Sample the completed turn even on a busy GPU.
+    const deadline = performance.now() + 2000;
+    while (!el.querySelector("svg .is-settling")) {
+      if (performance.now() > deadline) throw new Error("The full turn never settled");
+      await new Promise(requestAnimationFrame);
+    }
+    await Promise.all(Array.from(el.querySelectorAll("[data-space-id]")).flatMap((mark) => mark.getAnimations().map((a) => a.finished)));
     const drift = Math.max(...points().map((p, i) => Math.hypot(p.x - origin[i].x, p.y - origin[i].y)));
     return { peak, overlaps, drift, misses, merged, stable: turned && floor === el.querySelector("polygon") };
   });
