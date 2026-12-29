@@ -318,6 +318,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [Sand in the shade](../coastal-home/2026-12-28-beach-sand/README.md)                                  | A few flecks and the direction of the wind make the path among the rocks easier to read.                         |
 | Dec 28       | [A school in Thermal print](../looks/2026-12-28-reef-thermal/README.md)                               | The edge of a fish catches the light. The temperature stays the same.                                            |
 | Dec 28       | [One shadow under the cliff](../coastal-home/2026-12-28-swash-light/README.md)                        | The dark patch beneath the house came from shading the same grains of sand twice.                                |
+| Dec 28       | [A leopard shark over the sand](../coastal-home/2026-12-28-tide-bend/README.md)                       | The tail swings closer than the nose. The swimmer can wait in the bend and let the shark pass.                   |
 
 ## What to keep from a job, where it goes, how it is named
 

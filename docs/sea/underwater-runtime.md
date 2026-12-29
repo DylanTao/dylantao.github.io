@@ -6,6 +6,8 @@ In the full-screen home, choose **Speakeasy** in **Rooms** and enter **Walk**. T
 
 When you swim through the kelp, nearby Garibaldi and silver fish [make room for you](../../artwork/concepts/coastal-home/2026-12-28-diver-clearance/README.md). This response follows your movement even with reduced motion. Stop swimming and the fish hold their positions in that mode.
 
+From June 21 through December 5 on the San Diego calendar, look to the right just after diving beside the seals. [A leopard shark](../../artwork/concepts/coastal-home/2026-12-28-tide-bend/README.md) crosses the sand before the first kelp. A swimmer can wait on the bend or cross it. The tail needs more room than the nose. The route and precise dates are design choices informed by [local field observations](https://escholarship.org/uc/item/6q76v2sh). The scene keeps the whole animal in the same opaque draw as the kelp. Only the school and the Garibaldi use instancing.
+
 Follow the [silver fish](../../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md) across the middle shelf. The [shade under each stand](../../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) comes from two layers of kelp cover projected along the refracted sun ray. The reef builds in stages as the camera approaches sea level. Diving early finishes the work in the same call. A new floor survey discards any unfinished stage.
 
 The steeper you look, the less a forward stroke carries you across the sand. A sideways kick stays level. **V** pauses a dive or an ascent in orbit. Return to Walk in the same room to keep your depth, direction and zoom. Choosing a destination starts a new walk. See [the view straight down](../../artwork/concepts/coastal-home/2026-12-27-swimmer/README.md).

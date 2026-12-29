@@ -3961,6 +3961,7 @@ test("coastal home: a failed reef download recovers on the same swim", async ({ 
   const errors = collectRuntimeErrors(page);
   const requests = [];
   const view = await openClockedHome(page, {
+    time: "2026-08-19T13:00:00-07:00",
     beforeOpen: () =>
       page.route(/\/pacific-underwater\.mjs(?:\?|$)/, async (route) => {
         requests.push(route.request().url());
@@ -3994,7 +3995,7 @@ test("coastal home: a failed reef download recovers on the same swim", async ({ 
       },
       { timeout: 30000 }
     )
-    .toMatchObject({ submerged: true, draws: 6 });
+    .toMatchObject({ submerged: true, draws: 6, leopard: true });
   expect(requests).toHaveLength(2);
   expect(requests[1]).not.toBe(requests[0]);
   expect(errors).toEqual([]);

@@ -1,5 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { swim } from "./undersea/fish-path.mjs?v=shelf-20261228";
+import { leopardBody, leopardGLSL, leopardSeason, leopardSkinGLSL, moveLeopard } from "./undersea/leopard.mjs?v=sand-20261228";
 import { createSwimStroke } from "./swim-stroke.mjs?v=swim-20261228";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
@@ -398,17 +399,17 @@ function canopyField(anchors, compact) {
   return { mapping, texture, segment };
 }
 
-function* kelpGeometry(anchors, compact, canopy) {
+function* kelpGeometry(anchors, compact, canopy, visitor) {
   const blades = compact ? 13 : 21;
   const steps = compact ? 5 : 9;
   // The two stems and each strip use a fixed number of rings. Allocate the
   // final arrays once, avoiding the grow-and-copy cost of thousands of strips.
-  const vertices = anchors.length * (54 + 3 * (steps + 1) * blades);
+  const vertices = anchors.length * (54 + 3 * (steps + 1) * blades) + (visitor ? visitor.coords.length / 3 : 0);
   const quads = anchors.length * (48 + 2 * steps * blades);
   const position = new Float32Array(vertices * 3),
     color = new Float32Array(vertices * 3),
     motion = new Float32Array(vertices * 2);
-  const indices = new (vertices > 65535 ? Uint32Array : Uint16Array)(quads * 6);
+  const indices = new (vertices > 65535 ? Uint32Array : Uint16Array)(quads * 6 + (visitor?.indices.length ?? 0));
   let count = 0,
     next = 0;
   function add(x, y, z, tint, height, phase) {
@@ -514,6 +515,17 @@ function* kelpGeometry(anchors, compact, canopy) {
   }
   yield;
   const geometry = new THREE.BufferGeometry();
+  if (visitor) {
+    // The same opaque draw carries the animal after the last blade. A
+    // negative phase distinguishes its local coordinates from fixed kelp.
+    geometry.userData.plantIndices = next;
+    position.set(visitor.coords, count * 3);
+    color.set(visitor.colours, count * 3);
+    motion.set(visitor.markings, count * 2);
+    for (const index of visitor.indices) indices[next++] = count + index;
+    geometry.setDrawRange(0, geometry.userData.plantIndices);
+    yield;
+  }
   geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(color, 3));
   geometry.setAttribute("diveMotion", new THREE.BufferAttribute(motion, 2));
@@ -774,13 +786,20 @@ function bedMaterial(light, floor, canopy) {
   });
   mat.onBeforeCompile = (shader) => {
     bindReefLight(shader, light);
+    shader.uniforms.leopardActive = light.leopard.active;
+    shader.uniforms.leopardPose = light.leopard.pose;
+    shader.uniforms.leopardTurn = light.leopard.turn;
     shader.uniforms.reefCanopy = { value: canopy.texture };
     shader.uniforms.canopyMapping = { value: canopy.mapping };
     shader.uniforms.reefFloor = { value: floor.chart };
     shader.uniforms.floorMapping = { value: floor.mapping };
     shader.fragmentShader = shader.fragmentShader.replace(
       reefLightGLSL,
-      reefLightGLSL + sandDetailGLSL + reefFloorGLSL + "\nuniform sampler2D reefCanopy; uniform vec4 canopyMapping;\n"
+      reefLightGLSL +
+        leopardGLSL +
+        sandDetailGLSL +
+        reefFloorGLSL +
+        "\nuniform bool leopardActive; uniform sampler2D reefCanopy; uniform vec4 canopyMapping;\n"
     );
     shader.vertexShader = "varying vec3 diveWorld;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
@@ -813,6 +832,19 @@ function bedMaterial(light, floor, canopy) {
       float canopy=texture2D(reefCanopy,upper).r*smoothstep(.38,1.1,depth);
       canopy+=texture2D(reefCanopy,lower).g*smoothstep(1.65,3.1,depth);
       float shade=1.-exp(-3.45*canopy);
+      if (leopardActive) {
+        // Project along the refracted light, with a soft penumbra at the bed.
+        vec3 centre=leopardPose[3].xyz;
+        vec2 delta=r-centre.xz+slope*(centre.y-diveWorld.y);
+        if (dot(delta,delta)<1.) {
+          vec2 local=vec2(dot(delta,leopardPose[0].xz),dot(delta,leopardPose[2].xz));
+          local.y-=leopardSpine(local.x).y;
+          float d=length((local-vec2(.11,0.))*vec2(1.,4.4));
+          float wings=length((local-vec2(.19,0.))*vec2(1.85,1.));
+          float mask=max(1.-smoothstep(.29,.58,d),1.-smoothstep(.105,.26,wings));
+          shade=max(shade,.63*mask);
+        }
+      }
       // The uncovered shallows keep the ochre of the sand. At depth,
       // the warmer wavelengths have already fallen away.
       float beam=smoothstep(.05,.36,diveSun);
@@ -849,9 +881,15 @@ function growthMaterial(light, fish = false) {
   });
   mat.onBeforeCompile = (shader) => {
     bindReefLight(shader, light);
+    if (!fish) {
+      shader.uniforms.leopardPose = light.leopard.pose;
+      shader.uniforms.leopardTurn = light.leopard.turn;
+      shader.uniforms.leopardPrint = light.leopard.print;
+    }
     shader.vertexShader =
       (fish ? "attribute float tailPhase;\n" : "") +
       "uniform float diveTime; attribute vec2 diveMotion; varying vec3 diveWorld,diveNormal;\n" +
+      (fish ? "" : leopardGLSL + "varying vec4 animal;\n") +
       shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
@@ -869,8 +907,19 @@ function growthMaterial(light, fish = false) {
         if(h>0.) n.x+=.34*n.z*(sin(beat)-11.*h*cos(beat));
       `
           : `
-        transformed.x+=sin(diveTime*.95+p+h*.65)*h*.064;
-        transformed.z+=cos(diveTime*.63+p+h*.8)*h*.059;
+        animal=vec4(.57-position.x,h,position.z,-p);
+        if (p<0.) {
+          vec4 spine=leopardSpine(transformed.x);
+          vec2 heading=spine.zw;
+          mat2 turn=mat2(heading,vec2(-heading.y,heading.x));
+          transformed.xz=spine.xy+turn*vec2(0.,transformed.z);
+          n.xz=turn*n.xz;
+          transformed=(leopardPose*vec4(transformed,1.)).xyz;
+          n=mat3(leopardPose)*n;
+        } else {
+          transformed.x+=sin(diveTime*.95+p+h*.65)*h*.064;
+          transformed.z+=cos(diveTime*.63+p+h*.8)*h*.059;
+        }
       `
       }
       vec4 world=vec4(transformed,1.);
@@ -882,7 +931,7 @@ function growthMaterial(light, fish = false) {
       diveNormal=mat3(modelMatrix)*n;
       `
     );
-    shader.fragmentShader = "varying vec3 diveNormal;\n" + shader.fragmentShader;
+    shader.fragmentShader = (fish ? "" : leopardSkinGLSL) + "varying vec3 diveNormal;\n" + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `#include <color_fragment>
@@ -901,14 +950,35 @@ function growthMaterial(light, fish = false) {
         diffuseColor.rgb+=vec3(.19,.24,.21)*sheen+vec3(.054,.092,.082)*edge;
       `
           : `
-        // Thin blades transmit a warmer band of light when seen against the sun.
-        diffuseColor.rgb*=.57+.62*abs(facing)+.15*edge;
-        diffuseColor.rgb+=vec3(.078,.048,.006)*max(-facing,0.)*transmission;
+        float markings=0.;
+        if(animal.w>.5){
+          markings=animal.w>1.5?leopardSaddles(animal):.8;
+          if(animal.w>1.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.022,.024),markings);
+          float sheen=pow(max(0.,dot(n,normalize(eye+diveRay))),18.);
+          diffuseColor.rgb*=.58+.65*max(facing,0.)+.13*n.y;
+          diffuseColor.rgb+=vec3(.12,.145,.14)*sheen+vec3(.044,.073,.067)*edge;
+        }else{
+          // Thin blades transmit a warmer band of light when seen against the sun.
+          diffuseColor.rgb*=.57+.62*abs(facing)+.15*edge;
+          diffuseColor.rgb+=vec3(.078,.048,.006)*max(-facing,0.)*transmission;
+        }
       `
       }
       diffuseColor.rgb*=mix(vec3(.36,.62,.71),vec3(1.,1.,.88),transmission)*(.18+.82*diveSun);
       diffuseColor.rgb*=vec3(max(.11,transmission),.72+.28*transmission,1.);
-      diffuseColor.rgb*=1.+focus*(.12+.33*abs(facing));`
+      diffuseColor.rgb*=1.+focus*(.12+.33*abs(facing));
+      ${
+        fish
+          ? ""
+          : `
+        if(leopardPrint && animal.w>.5){
+          // A solid cap and fins separate the flank from both pale sand
+          // and blue water. The print still picks its inks from the hour.
+          float cap=max(smoothstep(.58,.85,n.y),smoothstep(.28,.68,markings));
+          diffuseColor.rgb=mix(vec3(.045,.077,.11),vec3(.005),cap)*(.17+.83*diveSun);
+        }
+      `
+      }`
     );
   };
   mat.customProgramCacheKey = () => (fish ? "pacific-dive-fish" : "pacific-dive-kelp");
@@ -1052,7 +1122,15 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   habitat.userData.walk = "through";
   root.add(habitat);
   const time = { value: 0 };
+  const leopard = {
+    pose: { value: new THREE.Matrix4() },
+    turn: { value: 0 },
+    active: { value: false },
+    print: { value: false },
+    rotation: new THREE.Euler(),
+  };
   const light = {
+    leopard,
     time,
     caustics: causticUniforms(),
     ray: { value: new THREE.Vector3(0, 1, 0) },
@@ -1104,12 +1182,16 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   // Divide the survey and growth across approach frames. Keep the live reef
   // intact until the replacement is complete, even if the floor is recaptured.
   let pending = null;
+  let warm = false,
+    stand = null;
   function* breed() {
     const anchors = holdfasts(bedAt, excluded, compact);
     const floor = yield* makeBed(bedAt, excluded, compact, anchors);
     yield;
     const canopy = canopyField(anchors, compact);
-    const growth = anchors.length ? yield* kelpGeometry(anchors, compact, canopy) : null;
+    const visitor = warm && anchors.length ? leopardBody(compact) : null;
+    if (visitor) yield;
+    const growth = anchors.length ? yield* kelpGeometry(anchors, compact, canopy, visitor) : null;
     yield;
     retire();
     plants = anchors;
@@ -1121,8 +1203,12 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       canopy.texture.dispose();
     });
     bed.receiveShadow = true;
+    stand = null;
+    leopard.active.value = false;
+    leopard.passing = false;
+    leopard.dx = Infinity;
     if (growth) {
-      add(new THREE.Mesh(growth, growthMaterial(light)));
+      stand = add(new THREE.Mesh(growth, growthMaterial(light)));
       add(makeShafts(plants, light, time, compact)).renderOrder = 2;
     }
     const random = rng(87633);
@@ -1212,8 +1298,14 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       pending = null;
       dirty = true;
     },
-    view(column, { seconds, eye, approaching = false, sunDirection, daylight = 0.8, season = 0.5 }) {
+    view(column, { seconds, eye, approaching = false, sunDirection, daylight = 0.8, season = 0.5, dateKey, look }) {
       const wet = Boolean(column?.submerged);
+      const summer = leopardSeason(dateKey);
+      if (summer !== warm) {
+        warm = summer;
+        pending = null;
+        dirty = true;
+      }
       if (habitat.visible && !wet && fish) {
         // A new dive may start on the other side of the reef.
         for (const stock of [fish, school]) {
@@ -1224,6 +1316,9 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
           }
         }
         lastClock = null;
+        leopard.passing = false;
+        leopard.dx = Infinity;
+        leopard.active.value = false;
       }
       habitat.visible = wet;
       depth = column?.depth ?? 0;
@@ -1231,6 +1326,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       surface = column?.surface ?? null;
       if (dirty && (wet || approaching)) advanceBuild(!wet);
       if (!wet) return false;
+      leopard.print.value = look === "silkscreen";
       if (sunDirection) light.direction.value.copy(sunDirection);
       light.power.value = clamp(daylight * (0.46 + light.direction.value.y * 0.72), 0.035, 1);
       // Air-to-water refraction at the mean surface, pointing back to the sun.
@@ -1243,6 +1339,16 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       if (seconds !== lastClock || (eye ? !lastEye.equals(eye) : Number.isFinite(lastEye.x))) {
         swim(fish, seconds, eye, transform, bedAt, excluded);
         swim(school, seconds, eye, transform, bedAt, excluded);
+        if (stand?.geometry.userData.plantIndices) {
+          const g = stand.geometry;
+          const near = !eye || (Math.abs(eye.x - 1.2) < 19 && Math.abs(eye.z + 33.55) < 17);
+          leopard.active.value = near && moveLeopard(leopard, seconds, eye, bedAt, excluded);
+          if (!near) {
+            leopard.passing = false;
+            leopard.dx = Infinity;
+          }
+          g.setDrawRange(0, leopard.active.value ? g.index.count : g.userData.plantIndices);
+        }
         if (eye) lastEye.copy(eye);
         else lastEye.set(Infinity, Infinity, Infinity);
         lastClock = seconds;
@@ -1270,6 +1376,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       sampledRock: plants.filter(({ sampledRock }) => sampledRock).length,
       garibaldi: fish?.tracks.length ?? 0,
       silverFish: school?.tracks.length ?? 0,
+      leopard: leopard.active.value,
       draws: habitat.visible ? habitat.children.length : 0,
       seconds: lastClock,
     }),

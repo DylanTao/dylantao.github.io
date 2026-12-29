@@ -588,9 +588,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     // fresh request on this approach, then wait until the visitor returns.
     if (pendingDive || disposed || diveFailures >= 2 || diveRetry) return;
     const attempt = diveRequests++;
-    pendingDive = (
-      attempt ? import(`./pacific-underwater.mjs?v=canopy-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=canopy-20261228")
-    )
+    pendingDive = (attempt ? import(`./pacific-underwater.mjs?v=sand-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=sand-20261228"))
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
         const reef = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
@@ -669,7 +667,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     const floor = surface.floor ?? bathymetry.sample(x, z)?.height ?? SEA_LEVEL - 14;
     return { submerged: y < surface.y && y > floor, depth: surface.y - y, surface: surface.y, floor };
   }
-  function updateUnderwater(camera, enabled, reduced = false) {
+  function updateUnderwater(camera, enabled, reduced = false, look) {
     const { x, y, z } = camera.position;
     const nearby = enabled && insideDiveArea(x, z, DIVE.opticalMargin) && y < SEA_LEVEL + 2.5;
     if (!underwater) {
@@ -684,6 +682,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       approaching: nearby,
       eye: camera.position,
       seconds: time.value,
+      dateKey: date,
+      look,
       daylight: daylightNow?.daylight,
       sunDirection: seaLight.seaSunDirection.value,
       season: 0.5 + 0.5 * Math.cos(((month - 10) * Math.PI) / 6),

@@ -81,9 +81,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                      | Since       | Last confirmed |
-| ----- | ---------- | ------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Drew the reef in Thermal print. | December 28 | December 28    |
+| Who   | Machine    | Working on                              | Since       | Last confirmed |
+| ----- | ---------- | --------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Followed a leopard shark over the sand. | December 28 | December 28    |
 
 ## Decided without him (December 11)
 
@@ -1263,6 +1263,8 @@ The house film now holds the entrance in view while it prepares the coast. On th
 
 ### 9. La Jolla's sea under the surface
 
+**December 28, PC.** [A leopard shark over the sand](../artwork/concepts/coastal-home/2026-12-28-tide-bend/README.md) takes a slow turn before the first kelp. In summer, dive beside the seals and turn right. I had to give the tail room to clear a swimmer who waits in the bend. In Silkscreen the first drawing lost the animal against the beach. A darker back holds its shape over both sand and water. U1 still needs the physical phone.
+
 **December 28, PC.** At noon, a dark blue patch cut across the beach beneath the house. [The cliff was shading the bottom twice](../artwork/concepts/coastal-home/2026-12-28-swash-light/README.md). The wave and the sand now take their shade from their own paths to the sun. I checked seven views at each of four widths. The walk on a physical phone and the older laptop performance check remain open.
 
 **December 28, PC.** [The bend below the lift](../artwork/concepts/coastal-home/2026-12-28-shore-passage/README.md) points to the beach on the way out and the lift on the way back. The route through the open sand beside the spotted seals worked in both browser widths. Underwater, [shade follows the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) and [silver fish cross the middle shelf](../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md). The physical phone swim still needs a timing and steering check.
@@ -1297,6 +1299,7 @@ The house film now holds the entrance in view while it prepares the coast. On th
   - [x] [Cast shade from the kelp](../artwork/concepts/coastal-home/2026-12-28-reef-visit/README.md) and [bring the silver fish into view halfway out](../artwork/concepts/coastal-home/2026-12-28-shelf-shoal/README.md). The submerged scene still uses six draws at both detail levels.
   - [x] [Follow the school in Thermal print](../artwork/concepts/looks/2026-12-28-reef-thermal/README.md). The two sides of a nearby fish pick up light and dark edges. All 500 paired temperature readings agreed.
   - [x] [Soften the waterline in the cliff shadow](../artwork/concepts/coastal-home/2026-12-28-swash-light/README.md). The shallow bed now gets one shadow. The deep water keeps its own.
+  - [x] [Follow a seasonal leopard shark](../artwork/concepts/coastal-home/2026-12-28-tide-bend/README.md) on the sandy approach. The route clears the floor and the swimmer, and shares the existing six reef draws.
 
 - **Size.** 2 to 4; 4 to 8 weeks; the study in a day. **Detail:** brief 7; takeover U.
 

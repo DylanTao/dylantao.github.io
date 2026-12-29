@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=swash-20261228";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=sand-20261228";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=tide-20261228";
@@ -5604,7 +5604,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
     }
     if (moving) pacific?.update(elapsed, delta);
-    const submerged = pacific?.updateUnderwater(camera, walking || (labEnabled && labFreeCamera && !tourPose), reduced);
+    const submerged = pacific?.updateUnderwater(camera, walking || (labEnabled && labFreeCamera && !tourPose), reduced, printLook.look);
     coastalRain?.update({
       seconds: elapsed,
       rain: atmosphere?.state?.weather?.rain ?? 0,
