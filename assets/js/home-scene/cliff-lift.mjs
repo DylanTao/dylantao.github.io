@@ -1,3 +1,5 @@
+import * as THREE from "../three.module.min.js";
+
 const STOPS = ["top", "beach"];
 const PARTS = ["cab", "cabDoorTop", "cabDoorBeach", "topGate", "beachGate"];
 const LEAVES = { cabDoorTop: "top", cabDoorBeach: "beach", topGate: "top", beachGate: "beach" };
@@ -316,6 +318,54 @@ export function createCliffLift(plan, { paint = () => {}, requestFrame = () => {
   };
 }
 
+// Fixed thresholds stay on the stone side of each moving gate. Measured on
+// home-shell.glb, the outermost car posts pass 65 and 68 mm inside the two
+// landings. Leave them 10 mm clear, even with the sliding leaves fully stacked.
+// Keep Walk's existing supported handoff and the camera's static field untouched.
+function fitSills(root, plan) {
+  const jamb = root.getObjectByName("core_cliff_lift_stone_door_jamb__listening_room_brushed_copper");
+  if (!jamb?.isMesh || root.getObjectByName("cliff-lift-top-sill")) return;
+  const [x, z] = plan.center;
+  const [width, depth] = plan.size;
+  const toLocal = root.matrixWorld.clone().invert();
+  for (const id of STOPS) {
+    const top = id === "top";
+    const nose = top ? -0.055 : -0.058;
+    // Section through a folded copper tread. The shallow grooves in the
+    // landing lip follow the two fixed gate tracks, 16 mm apart.
+    const section = new THREE.Shape();
+    section.moveTo(nose, -0.035);
+    section.lineTo(nose, -0.002);
+    section.lineTo(nose + 0.005, 0.004);
+    for (const d of [-0.032, -0.016, 0.004, 0.02]) {
+      section.lineTo(d - 0.003, 0.004);
+      section.lineTo(d, 0.001);
+      section.lineTo(d + 0.003, 0.004);
+    }
+    section.lineTo(0.03, 0.004);
+    section.lineTo(0.043, -0.001);
+    section.lineTo(0.043, -0.035);
+    const geometry = new THREE.ExtrudeGeometry(section, { depth: 1.24, bevelEnabled: false });
+    // Match the jamb's normalized RGBA shader input. Recessed grooves pick up
+    // less light than the worn top of the tread.
+    const positions = geometry.attributes.position;
+    const color = new Uint8Array(positions.count * 4).fill(255);
+    for (let i = 0; i < positions.count; i++) {
+      if (positions.getY(i) < 0.002) color.fill(85, 4 * i, 4 * i + 3);
+    }
+    geometry.setAttribute("color", new THREE.BufferAttribute(color, 4, true));
+    geometry.translate(0, 0, -0.62);
+    if (!top) geometry.rotateY(Math.PI / 2);
+    geometry.translate(x + (top ? width / 2 : 0), plan.stops[id].height, z - (top ? 0 : depth / 2));
+    geometry.applyMatrix4(toLocal);
+    const sill = new THREE.Mesh(geometry, jamb.material);
+    sill.name = "cliff-lift-" + id + "-sill";
+    sill.receiveShadow = true;
+    sill.userData = { walk: "through", noOcclusion: true };
+    root.add(sill);
+  }
+}
+
 // The native exporter carries the owning part on each mesh node. Work in parent space, so
 // glTF's transforms and authored material batches survive both the vertical run and the gate slides.
 export function bindCliffLift(root, plan, requestFrame, setCliffLiftOffset) {
@@ -328,6 +378,7 @@ export function bindCliffLift(root, plan, requestFrame, setCliffLiftOffset) {
   });
   if (!PARTS.every((part) => nodes.some((node) => node.part === part))) return null;
   if (nodes.some(({ object, part }) => LEAVES[part] && !Number.isFinite(object.userData.cliffLiftSlide))) return null;
+  fitSills(root, plan);
 
   const groups = nodes.map(({ object, part }) => {
     const rest = object.position.clone();
