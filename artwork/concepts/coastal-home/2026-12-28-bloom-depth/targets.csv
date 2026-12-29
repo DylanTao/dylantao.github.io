@@ -1,0 +1,12 @@
+target,width,height,original_depth_bits,updated_depth_bits,removed_depth_samples
+UnrealBloomPass.bright,1920,1080,24,0,2073600
+UnrealBloomPass.h0,1920,1080,24,0,2073600
+UnrealBloomPass.h1,960,540,24,0,518400
+UnrealBloomPass.h2,480,270,24,0,129600
+UnrealBloomPass.h3,240,135,24,0,32400
+UnrealBloomPass.h4,120,68,24,0,8160
+UnrealBloomPass.v0,1920,1080,24,0,2073600
+UnrealBloomPass.v1,960,540,24,0,518400
+UnrealBloomPass.v2,480,270,24,0,129600
+UnrealBloomPass.v3,240,135,24,0,32400
+UnrealBloomPass.v4,120,68,24,0,8160
