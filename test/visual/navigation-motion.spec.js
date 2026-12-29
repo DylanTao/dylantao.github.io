@@ -379,7 +379,11 @@ test("one bend keeps the car in place across three views and the original map", 
   const map = page.locator(".driver-role-map");
   const frame = () =>
     ride.locator("canvas").evaluate((canvas) => {
-      const rgba = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      // Repeated getImageData on the live canvas can move Chromium from GPU to
+      // software rasterization mid-ride. Sample a 1:1 copy to keep the renderer stable.
+      const copy = canvas.cloneNode(false).getContext("2d", { willReadFrequently: true });
+      copy.drawImage(canvas, 0, 0);
+      const rgba = copy.getImageData(0, 0, canvas.width, canvas.height).data;
       let sum = 0;
       for (let i = 0; i < rgba.length; i += 128) sum = (sum * 31 + rgba[i]) >>> 0;
       return sum;
