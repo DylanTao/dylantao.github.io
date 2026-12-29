@@ -5,7 +5,15 @@ const instrumentLab = params.get("sound-lab") === "1";
 const EFFECTS_KEY = "site-effects";
 const VOLUME_KEY = "site-sound-volume";
 const GESTURES = ["pointerdown", "pointerup", "keydown", "click"];
-const SOUND_MODULES = ["site.mjs", "engine.mjs", "gesture-foley.mjs", "coastal-music.mjs", "score.mjs", "foley.mjs", "foley-clips.mjs"];
+const SOUND_MODULES = [
+  "site.mjs?v=pause-20261228",
+  "engine.mjs",
+  "gesture-foley.mjs",
+  "coastal-music.mjs?v=pause-20261228",
+  "score.mjs",
+  "foley.mjs",
+  "foley-clips.mjs",
+];
 const store = {
   get(key) {
     try {
@@ -47,7 +55,8 @@ if (params.get("sound") === "0") {
   // Rule 5: a homepage record fades in over FADE_IN seconds and out over FADE_OUT (installFades).
   const FADE_IN = 0.35;
   const FADE_OUT = 0.22;
-  let fadeEnds = 0;
+  let fadeEnds = 0,
+    suspendTimer;
   const recordShare = () => (record ? (mediaSources.get(record)?.fader.level() ?? 1) : 1);
   const storedVolume = store.get(VOLUME_KEY);
   let volume = storedVolume !== null && Number.isFinite(+storedVolume) ? Math.min(1, Math.max(0, +storedVolume)) : 1;
@@ -89,7 +98,7 @@ if (params.get("sound") === "0") {
   }
 
   function load() {
-    return (loading ||= import("./sound/site.mjs")
+    return (loading ||= import("./sound/site.mjs?v=pause-20261228")
       .then(({ createSiteSound }) => {
         site = createSiteSound({
           audioContext,
@@ -142,12 +151,14 @@ if (params.get("sound") === "0") {
   }
 
   function updateSession() {
-    if (wantsAudio() && !document.hidden) site?.refresh();
-    else if (!wantsAudio() && performance.now() < fadeEnds) {
-      // Let a record finish fading before the graph is suspended under it.
-      window.setTimeout(updateSession, fadeEnds - performance.now() + 10);
-    } else if (!wantsAudio()) {
-      if (site?.sound.on) void site.stop().catch(() => {});
+    window.clearTimeout(suspendTimer);
+    // Give Pause the same release whether interaction sounds are on or off.
+    // A new Play takes back the graph before a pending suspension can run.
+    if (!document.hidden && (wantsAudio() || site?.sound.on)) site?.refresh();
+    if (!wantsAudio()) {
+      const remaining = Math.max(fadeEnds - performance.now(), document.hidden ? 0 : (site?.remainingFadeMs ?? 0));
+      if (remaining > 0) suspendTimer = window.setTimeout(updateSession, remaining + 10);
+      else if (site?.sound.on) void site.stop().catch(() => {});
       else if (audioContext?.state === "running") void audioContext.suspend().catch(() => {});
     }
     reflect();
