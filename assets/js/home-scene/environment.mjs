@@ -576,7 +576,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     if (pendingDive || disposed || diveFailures >= 2 || diveRetry) return;
     const attempt = diveRequests++;
     pendingDive = (
-      attempt ? import(`./pacific-underwater.mjs?v=shallows-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=shallows-20261228")
+      attempt ? import(`./pacific-underwater.mjs?v=canopy-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=canopy-20261228")
     )
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
@@ -668,6 +668,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     const date = daylightNow?.dateKey;
     const month = date ? Number(date.slice(5, 7)) : 10;
     const below = underwater.view(column, {
+      approaching: nearby,
       eye: camera.position,
       seconds: time.value,
       daylight: daylightNow?.daylight,

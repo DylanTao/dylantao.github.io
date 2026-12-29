@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { swim } from "./undersea/fish-path.mjs";
+import { swim } from "./undersea/fish-path.mjs?v=shelf-20261228";
 import { createSwimStroke } from "./swim-stroke.mjs?v=swim-20261228";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
@@ -26,10 +26,10 @@ function rng(seed) {
 
 export { continuousDiveBed } from "./pacific-diving.mjs";
 
-function meshData() {
+function meshData({ sway = true } = {}) {
   const position = [],
     color = [],
-    motion = [],
+    motion = sway ? [] : null,
     indices = [];
   return {
     position,
@@ -38,25 +38,60 @@ function meshData() {
       const index = position.length / 3;
       position.push(x, y, z);
       color.push(tint.r, tint.g, tint.b);
-      motion.push(motionHeight, phase);
+      motion?.push(motionHeight, phase);
       return index;
     },
     quad(a, b, c, d) {
       indices.push(a, c, b, b, c, d);
     },
-    geometry() {
+    geometry({ normals = true } = {}) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
       geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
-      geometry.setAttribute("diveMotion", new THREE.Float32BufferAttribute(motion, 2));
+      if (motion) geometry.setAttribute("diveMotion", new THREE.Float32BufferAttribute(motion, 2));
       geometry.setIndex(indices);
-      geometry.computeVertexNormals();
+      if (normals) geometry.computeVertexNormals();
       return geometry;
     },
   };
 }
 
-function bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact) {
+// Area-weighted normals for the two large, densely indexed surfaces.
+// Keep triangle order and Float32 rounding identical to computeVertexNormals,
+// but let Walk resume between small runs of faces and vertices.
+function* finishSurface(geometry) {
+  const positions = geometry.attributes.position.array;
+  const indices = geometry.index.array;
+  const normals = new Float32Array(positions.length);
+  const a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    face = new THREE.Vector3();
+  function accumulate(offset) {
+    normals[offset] += face.x;
+    normals[offset + 1] += face.y;
+    normals[offset + 2] += face.z;
+  }
+  for (let i = 0; i < indices.length; i += 3) {
+    if (i % (3 * 2048) === 0) yield;
+    const ia = 3 * indices[i],
+      ib = 3 * indices[i + 1],
+      ic = 3 * indices[i + 2];
+    b.fromArray(positions, ib);
+    a.fromArray(positions, ia).sub(b);
+    face.fromArray(positions, ic).sub(b).cross(a);
+    accumulate(ia);
+    accumulate(ib);
+    accumulate(ic);
+  }
+  for (let i = 0; i < normals.length; i += 3) {
+    if (i % (3 * 4096) === 0) yield;
+    a.fromArray(normals, i).normalize().toArray(normals, i);
+  }
+  geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  return geometry;
+}
+
+function* bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact) {
   // A single, linearly filtered map for sediment and contact shade. Its grid
   // coincides with the mesh vertices. RG stores depth in millimetres, B the
   // footing, A valid bed. Never interpolate a particle over an excluded cell.
@@ -65,6 +100,7 @@ function bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact) {
     nz = (maxZ - minZ) * step + 1;
   const pixels = new Uint8Array(nx * nz * 4);
   for (let j = 0; j < nz; j++) {
+    if (j % 16 === 0) yield;
     for (let i = 0; i < nx; i++) {
       const h = floorAt(minX + i / step, minZ + j / step, null);
       if (h === null) continue;
@@ -96,8 +132,9 @@ function bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact) {
   return { chart, mapping, contact };
 }
 
-function makeBed(bedAt, excluded, compact, anchors) {
-  const data = meshData();
+function* makeBed(bedAt, excluded, compact, anchors) {
+  // The static floor never uses the motion attribute of the fins and shafts.
+  const data = meshData({ sway: false });
   const size = compact ? 1 : 0.5;
   const minX = DIVE.bounds.minX - 10,
     maxX = DIVE.bounds.maxX + 10,
@@ -106,6 +143,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
   const rows = [],
     shade = new THREE.Color();
   for (let z = minZ; z <= maxZ; z += size) {
+    if (rows.length % 6 === 0) yield;
     const row = [];
     for (let x = minX; x <= maxX; x += size) {
       const bed = bedAt(x, z);
@@ -122,7 +160,8 @@ function makeBed(bedAt, excluded, compact, anchors) {
     }
     rows.push(row);
   }
-  for (let j = 1; j < rows.length; j++)
+  for (let j = 1; j < rows.length; j++) {
+    if (j % 16 === 0) yield;
     for (let i = 1; i < rows[j].length; i++) {
       const a = rows[j - 1][i - 1],
         b = rows[j - 1][i],
@@ -130,6 +169,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
         d = rows[j][i];
       if (a !== null && b !== null && c !== null && d !== null) data.quad(a, b, c, d);
     }
+  }
   // Small hard pockets and surface stones carry the holdfasts. They sit on the
   // projected bed in the authored section of reef and share its material.
   // Interpolate on the same diagonal as data.quad. The coarse bed can sit
@@ -149,7 +189,7 @@ function makeBed(bedAt, excluded, compact, anchors) {
       t = v - j;
     return s + t <= 1 ? (1 - s - t) * height(a) + s * height(b) + t * height(c) : (s + t - 1) * height(d) + (1 - t) * height(b) + (1 - s) * height(c);
   }
-  const { chart, mapping, contact } = bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact);
+  const { chart, mapping, contact } = yield* bedSurvey(floorAt, minX, minZ, maxX, maxZ, compact);
   // Fractured shelves run across a stand. The occasional loose stone on the
   // fringe breaks up the edge. Keep the sand channels between stands.
   function ledge(chips, x, z, angle, length, width, height, tone) {
@@ -183,8 +223,9 @@ function makeBed(bedAt, excluded, compact, anchors) {
       data.indices.push(crown, b + 1, a + 1);
     }
   }
-  for (const anchor of anchors) {
-    const { x, z } = anchor;
+  for (let k = 0; k < anchors.length; k++) {
+    if (k % 12 === 0) yield;
+    const { x, z } = anchors[k];
     // Shared shelves keep their shape when compact mode omits smaller chips.
     const chips = rng(Math.imul(Math.round(x * 1000), 3157) ^ Math.round(z * 1000));
     const bearing = 0.62 * Math.sin(0.21 * x + 0.16 * z) + 0.26 * (chips() - 0.5);
@@ -211,8 +252,11 @@ function makeBed(bedAt, excluded, compact, anchors) {
       );
     }
   }
+  yield;
   const rocks = rng(98757);
-  for (const anchor of anchors) {
+  for (let k = 0; k < anchors.length; k++) {
+    if (k % 24 === 0) yield;
+    const anchor = anchors[k];
     const { x, z } = anchor;
     const y = floorAt(x, z, anchor.y);
     const start = data.position.length / 3;
@@ -241,7 +285,8 @@ function makeBed(bedAt, excluded, compact, anchors) {
     const center = data.add(x, y + crest, z, shade);
     for (let i = 0; i < 7; i++) data.indices.push(center, start + 14 + ((i + 1) % 7), start + 14 + i);
   }
-  return { geometry: data.geometry(), chart, mapping };
+  yield;
+  return { geometry: yield* finishSurface(data.geometry({ normals: false })), chart, mapping };
 }
 
 // Small stands at opposing ends of the cove. Seeded ribbons rise from the
@@ -292,7 +337,68 @@ function holdfasts(bedAt, excluded, compact) {
   return anchors;
 }
 
-function kelpGeometry(anchors, compact) {
+// Integrate the blade strips into two horizontal layers, one near the
+// floating tips and one through the lower fronds. The field represents
+// their average cover over a sway cycle. It is built once with the mesh.
+function canopyField(anchors, compact) {
+  let x0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    z1 = -Infinity;
+  for (const a of anchors) {
+    x0 = Math.min(x0, a.x);
+    x1 = Math.max(x1, a.x);
+    z0 = Math.min(z0, a.z);
+    z1 = Math.max(z1, a.z);
+  }
+  // Allow for the lean of the longest stipe, the blade and a clear border.
+  const scale = compact ? 3 : 5;
+  const width = anchors.length ? Math.ceil((x1 - x0 + 14) * scale) : 1;
+  const height = anchors.length ? Math.ceil((z1 - z0 + 14) * scale) : 1;
+  const originX = anchors.length ? x0 - 7 : 0;
+  const originZ = anchors.length ? z0 - 7 : 0;
+  const cover = new Uint8Array(width * height * 2);
+  const mapping = new THREE.Vector4(originX, originZ, scale / width, scale / height);
+
+  function segment(p, ring) {
+    // The three vertices at each sample run from the left edge across the
+    // midrib to the right edge. Measure the projected area of this strip.
+    const j = (ring + 1) * 3,
+      k = j - 9;
+    const depth = SEA_LEVEL - (p[j + 1] + p[k + 1]) * 0.5;
+    if (depth > 4.5) return;
+    const dx = p[j] - p[k],
+      dz = p[j + 2] - p[k + 2];
+    const wx = 0.5 * (p[j + 3] - p[j - 3] + p[k + 3] - p[k - 3]);
+    const wz = 0.5 * (p[j + 5] - p[j - 1] + p[k + 5] - p[k - 1]);
+    const area = Math.abs(dx * wz - dz * wx);
+    const x = (0.5 * (p[k] + p[j]) - originX) * scale - 0.5;
+    const z = (0.5 * (p[k + 2] + p[j + 2]) - originZ) * scale - 0.5;
+    // A soft penumbra for scattered light. Scale the kernel by area so a
+    // lower tessellation does not change the light under one blade.
+    const radius = 0.51,
+      reach = radius * scale,
+      inv = 1 / (reach * reach);
+    const near = clamp((2.5 - depth) / 1.75, 0, 1);
+    const strength = ((3 * 255) / (Math.PI * radius * radius)) * area * clamp(4.5 - depth, 0, 1);
+    for (let v = Math.max(0, Math.ceil(z - reach)); v <= z + reach && v < height; v++) {
+      for (let u = Math.max(0, Math.ceil(x - reach)); u <= x + reach && u < width; u++) {
+        const weight = 1 - ((u - x) ** 2 + (v - z) ** 2) * inv;
+        if (weight <= 0) continue;
+        const i = (v * width + u) * 2;
+        const contribution = strength * weight * weight;
+        cover[i] = Math.min(255, cover[i] + Math.round(contribution * near));
+        cover[i + 1] = Math.min(255, cover[i + 1] + Math.round(contribution * (1 - near)));
+      }
+    }
+  }
+  const texture = new THREE.DataTexture(cover, width, height, THREE.RGFormat);
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return { mapping, texture, segment };
+}
+
+function* kelpGeometry(anchors, compact, canopy) {
   const blades = compact ? 13 : 21;
   const steps = compact ? 5 : 9;
   // The two stems and each strip use a fixed number of rings. Allocate the
@@ -327,6 +433,7 @@ function kelpGeometry(anchors, compact) {
   const random = rng(3227),
     tint = new THREE.Color();
   for (const { x, root: y, z } of anchors) {
+    yield;
     const depth = SEA_LEVEL - y;
     const height = Math.min(10.5, depth - mix(0.36, 0.57, random()));
     const phase = random() * TAU,
@@ -398,19 +505,20 @@ function kelpGeometry(anchors, compact) {
           add(px + dx * t * length - dz * cross, y + top, pz + dz * t * length + dx * cross, tint, h + 0.25 * t, phase);
         }
         if (s) {
+          canopy.segment(position, ring);
           quad(ring - 3, ring - 2, ring, ring + 1);
           quad(ring - 2, ring - 1, ring + 1, ring + 2);
         }
       }
     }
   }
+  yield;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(color, 3));
   geometry.setAttribute("diveMotion", new THREE.BufferAttribute(motion, 2));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-  geometry.computeVertexNormals();
-  return geometry;
+  return yield* finishSurface(geometry);
 }
 
 function fishGeometry(garibaldi) {
@@ -587,6 +695,7 @@ const reefFocusGLSL = `
   ${coastWindGLSL}
   ${oceanFieldGLSL}
   float oceanWindLocal;
+  vec2 reefRefraction;
   ${seaCausticsGLSL}
   float reefFocusAt(vec3 diveWorld, float visibility) {
     float path = max(0., ${SEA_LEVEL} - diveWorld.y) / max(diveRay.y, .08);
@@ -597,7 +706,8 @@ const reefFocusGLSL = `
     vec2 drift = vec2(.06, -.09) * diveTime;
     vec2 frontA = mat2(.8, -.6, .6, .8) * entry * 9.2 + drift;
     vec2 frontB = mat2(.94, .342, -.342, .94) * entry * 10.7 + drift + 17.1;
-    entry += .084 * (vec2(seaNoise(frontA), seaNoise(frontB)) - .5);
+    reefRefraction = .084 * (vec2(seaNoise(frontA), seaNoise(frontB)) - .5);
+    entry += reefRefraction;
     float footprint = max(length(dFdx(entry)), length(dFdy(entry)));
     if (visibility <= 0. || path > 14. || footprint >= .3 || diveSun <= .06) return 0.;
     oceanWindLocal = coastWindState.z * coastWindGust(entry, ${windGLSLFloat(OCEAN_WIND.rippleLag)});
@@ -655,7 +765,7 @@ const reefFloorGLSL = `
   }
 `;
 
-function bedMaterial(light, floor) {
+function bedMaterial(light, floor, canopy) {
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.96,
@@ -664,9 +774,14 @@ function bedMaterial(light, floor) {
   });
   mat.onBeforeCompile = (shader) => {
     bindReefLight(shader, light);
+    shader.uniforms.reefCanopy = { value: canopy.texture };
+    shader.uniforms.canopyMapping = { value: canopy.mapping };
     shader.uniforms.reefFloor = { value: floor.chart };
     shader.uniforms.floorMapping = { value: floor.mapping };
-    shader.fragmentShader = shader.fragmentShader.replace(reefLightGLSL, reefLightGLSL + sandDetailGLSL + reefFloorGLSL);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      reefLightGLSL,
+      reefLightGLSL + sandDetailGLSL + reefFloorGLSL + "\nuniform sampler2D reefCanopy; uniform vec4 canopyMapping;\n"
+    );
     shader.vertexShader = "varying vec3 diveWorld;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
@@ -689,14 +804,36 @@ function bedMaterial(light, floor) {
       float sandy=smoothstep(.07,.24,diffuseColor.r);
       float fine=(sediment.x-.5)*.77+(sediment.y-.5)*.22+sandy*(.38*sediment.z+grit*.6);
       float depth=max(0.,${SEA_LEVEL}-diveWorld.y);
-      float shadow=.62+.38*smoothstep(-.18,.65,sin(r.x*.47+r.y*.68)*cos(r.y*.24-r.x*.78));
-      outgoingLight=outgoingLight*(vec3(.36,.63,.58)*(shadow+.15))+diffuseColor.rgb*vec3(.07,.175,.16);
-      outgoingLight*= (1.+fine*.22)*(.18+.82*diveSun)*exp(-depth*vec3(.29,.075,.049));
-      outgoingLight*=1.+focus*.43*shadow;
+      // Follow the same refracted ray as the caustics. The upper layer
+      // travels farther across the sand than the deeper one as the sun moves.
+      vec2 slope=diveRay.xz/max(.08,diveRay.y);
+      vec2 projected=r-canopyMapping.xy+reefRefraction;
+      vec2 upper=(projected+slope*max(0.,depth-.75))*canopyMapping.zw;
+      vec2 lower=(projected+slope*max(0.,depth-2.5))*canopyMapping.zw;
+      float canopy=texture2D(reefCanopy,upper).r*smoothstep(.38,1.1,depth);
+      canopy+=texture2D(reefCanopy,lower).g*smoothstep(1.65,3.1,depth);
+      float shade=1.-exp(-3.45*canopy);
+      // The uncovered shallows keep the ochre of the sand. At depth,
+      // the warmer wavelengths have already fallen away.
+      float beam=smoothstep(.05,.36,diveSun);
+      float shadow=mix(.92,1.15-.81*shade,beam);
+      vec3 sandLight=vec3(.36,.63,.58)+vec3(.52,.044,-.026)*beam*exp(-depth*.43);
+      outgoingLight=outgoingLight*(sandLight*(shadow+.15))+diffuseColor.rgb*vec3(.07,.175,.16);
+      outgoingLight*= (1.+fine*.32)*(.18+.82*diveSun)*exp(-depth*vec3(.29,.075,.049));
+      outgoingLight*=1.+focus*.28*(1.-.86*shade);
       vec4 floorSample=survey(r);
       float raised=smoothstep(.004,.075,diveWorld.y-bedHeight(floorSample));
       outgoingLight*=1.-.54*floorSample.b*(1.-raised);
       outgoingLight*=1.+raised*(.14+.67*sediment.y);
+      if (footprint<.06) {
+        // Coarser flecks survive once individual sand grains disappear.
+        vec2 face = mat2(.8,.6,-.6,.8)*r + vec2(.7,-.4)*diveWorld.y;
+        float fleck=seaNoise(31.*face);
+        float resolve=1.-smoothstep(.008,.038,footprint);
+        float mottling=raised*smoothstep(.40,.65,sediment.x*.35+sediment.y*.42+mix(.5,fleck,resolve)*.23);
+        vec3 rockTone=mix(vec3(1.),vec3(1.81,.73,.76),mottling*(1.-smoothstep(.04,.06,footprint)));
+        outgoingLight*=rockTone*(1.+(fleck-.5)*(.24+.32*raised)*resolve);
+      }
       #include <opaque_fragment>
       `
     );
@@ -951,6 +1088,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   function retire() {
     reflectedBed.reefFloor.value = null;
     for (const object of [...habitat.children]) {
+      if (object.isInstancedMesh) object.dispose();
       object.geometry.dispose();
       object.material.dispose();
       habitat.remove(object);
@@ -963,17 +1101,28 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     habitat.add(object);
     return object;
   }
-  function breed() {
+  // Divide the survey and growth across approach frames. Keep the live reef
+  // intact until the replacement is complete, even if the floor is recaptured.
+  let pending = null;
+  function* breed() {
+    const anchors = holdfasts(bedAt, excluded, compact);
+    const floor = yield* makeBed(bedAt, excluded, compact, anchors);
+    yield;
+    const canopy = canopyField(anchors, compact);
+    const growth = anchors.length ? yield* kelpGeometry(anchors, compact, canopy) : null;
+    yield;
     retire();
-    plants = holdfasts(bedAt, excluded, compact);
-    const floor = makeBed(bedAt, excluded, compact, plants);
+    plants = anchors;
     reflectedBed.reefFloor.value = floor.chart;
     reflectedBed.floorMapping.value.copy(floor.mapping);
-    const bed = add(new THREE.Mesh(floor.geometry, bedMaterial(light, floor)));
-    bed.geometry.addEventListener("dispose", () => floor.chart.dispose());
+    const bed = add(new THREE.Mesh(floor.geometry, bedMaterial(light, floor, canopy)));
+    bed.geometry.addEventListener("dispose", () => {
+      floor.chart.dispose();
+      canopy.texture.dispose();
+    });
     bed.receiveShadow = true;
-    if (plants.length) {
-      add(new THREE.Mesh(kelpGeometry(plants, compact), growthMaterial(light)));
+    if (growth) {
+      add(new THREE.Mesh(growth, growthMaterial(light)));
       add(makeShafts(plants, light, time, compact)).renderOrder = 2;
     }
     const random = rng(87633);
@@ -1019,6 +1168,19 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
     dirty = false;
     lastClock = null;
   }
+  // Walk already requests frames. Spend a small amount of each approach
+  // frame here and finish synchronously if the eye crosses early. No extra
+  // timer runs while paused and there is nothing to cancel on page hide.
+  function advanceBuild(sliced) {
+    pending ??= breed();
+    const until = sliced ? performance.now() + 1.5 : 0;
+    do {
+      if (pending.next().done) {
+        pending = null;
+        return;
+      }
+    } while (!sliced || performance.now() < until);
+  }
   return {
     color,
     reflectedBed,
@@ -1047,9 +1209,10 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       };
     },
     refreshBed() {
+      pending = null;
       dirty = true;
     },
-    view(column, { seconds, eye, sunDirection, daylight = 0.8, season = 0.5 }) {
+    view(column, { seconds, eye, approaching = false, sunDirection, daylight = 0.8, season = 0.5 }) {
       const wet = Boolean(column?.submerged);
       if (habitat.visible && !wet && fish) {
         // A new dive may start on the other side of the reef.
@@ -1066,8 +1229,8 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       depth = column?.depth ?? 0;
       floor = column?.floor ?? null;
       surface = column?.surface ?? null;
+      if (dirty && (wet || approaching)) advanceBuild(!wet);
       if (!wet) return false;
-      if (dirty) breed();
       if (sunDirection) light.direction.value.copy(sunDirection);
       light.power.value = clamp(daylight * (0.46 + light.direction.value.y * 0.72), 0.035, 1);
       // Air-to-water refraction at the mean surface, pointing back to the sun.
@@ -1111,6 +1274,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
       seconds: lastClock,
     }),
     dispose() {
+      pending = null;
       retire();
       for (const material of swimmer.values()) material.dispose();
       swimmer.clear();

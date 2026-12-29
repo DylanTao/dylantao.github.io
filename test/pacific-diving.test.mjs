@@ -377,6 +377,123 @@ test("settling sand follows each point of the slope, skips holes and releases th
   }
 });
 
+test("a dry approach stages one reef, invalidates stale samples and publishes a complete bed at the first crossing", (t) => {
+  // Make every scheduling check exceed the slice. A fast test machine must
+  // also exercise the in-flight path and the immediate crossing.
+  let clock = 0;
+  t.mock.method(performance, "now", () => (clock += 2));
+  const column = { submerged: true, depth: 2, floor: -12, surface: SEA_LEVEL };
+  for (const compact of [false, true]) {
+    const root = new THREE.Group();
+    let level = -11,
+      queries = 0;
+    const reef = createPacificUnderwater(root, {
+      compact,
+      bedAt() {
+        queries++;
+        return { height: level, rock: 0.7, reach: 10 };
+      },
+      excluded: () => false,
+    });
+    const dry = (approaching) => reef.view(null, { approaching, seconds: 0 });
+    const wet = () => reef.view(column, { seconds: 0 });
+    const objects = root.children[0].children;
+    dry(false);
+    assert.equal(queries, 0);
+    for (let i = 0; i < 10; i++) dry(true);
+    assert.ok(queries > 0);
+    assert.equal(objects.length, 0);
+    assert.equal(reef.reflectedBed.reefFloor.value, null);
+    const paused = queries;
+    dry(false);
+    assert.equal(queries, paused);
+    level = -12;
+    reef.refreshBed();
+    dry(true);
+    assert.equal(wet(), true);
+    assert.equal(reef.evidence().draws, 6);
+    const bed = objects[0].geometry;
+    const retired = [];
+    function watchFish() {
+      const schools = objects.filter((object) => object.isInstancedMesh);
+      assert.equal(schools.length, 2);
+      for (const school of schools) school.addEventListener("dispose", () => retired.push(school));
+    }
+    watchFish();
+    for (const { geometry } of objects.slice(0, 2)) {
+      const reference = geometry.clone();
+      reference.deleteAttribute("normal");
+      reference.computeVertexNormals();
+      assert.deepEqual(geometry.attributes.normal.array, reference.attributes.normal.array);
+      reference.dispose();
+    }
+    assert.equal(bed.hasAttribute("diveMotion"), false);
+    assert.ok(Math.abs(bed.attributes.position.getY(0) - (level - 0.045)) < 0.0001);
+    const direct = reef.reflectedBed.reefFloor.value;
+    reef.refreshBed();
+    for (let i = 0; i < 350 && reef.reflectedBed.reefFloor.value === direct; i++) {
+      dry(true);
+      assert.equal(reef.evidence().draws, 0);
+    }
+    const prepared = reef.reflectedBed.reefFloor.value;
+    assert.equal(retired.length, 2);
+    watchFish();
+    assert.notEqual(prepared, direct);
+    assert.deepEqual(prepared.image.data, direct.image.data);
+    assert.deepEqual(objects[0].geometry.attributes.position.array, bed.attributes.position.array);
+    wet();
+    assert.equal(reef.reflectedBed.reefFloor.value, prepared);
+    reef.dispose();
+    assert.equal(retired.length, 4);
+    assert.equal(new Set(retired).size, 4);
+  }
+});
+
+test("canopy coverage follows both layers of the actual kelp and leaves clear sand outside the stands", () => {
+  for (const compact of [false, true]) {
+    const root = new THREE.Group();
+    const reef = createPacificUnderwater(root, { compact, bedAt: () => ({ height: -13, rock: 0.7, reach: 10 }), excluded: () => false });
+    const dive = (seconds) => reef.view({ submerged: true, depth: 2 }, { seconds });
+    const canopy = () => {
+      const [bed] = root.children[0].children;
+      const shader = { uniforms: {}, vertexShader: "#include <begin_vertex>", fragmentShader: "#include <opaque_fragment>" };
+      bed.material.onBeforeCompile(shader);
+      return shader.uniforms.reefCanopy.value;
+    };
+    dive(0);
+    const texture = canopy();
+    const { width, height, data } = texture.image;
+    const [bed, kelp] = root.children[0].children;
+    assert.ok(kelp.geometry.hasAttribute("diveMotion"));
+    assert.equal(texture.format, THREE.RGFormat);
+    assert.ok(data.byteLength < bed.geometry.attributes.position.count * 8, "fits within the former motion attribute");
+    let upper = 0,
+      lower = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = 2 * (width * y + x);
+        if (!x || !y || x === width - 1 || y === height - 1) assert.equal(data[i] + data[i + 1], 0);
+        if (data[i] > 0) upper++;
+        if (data[i + 1] > 0) lower++;
+      }
+    }
+    assert.ok(upper > 0 && lower > 0 && upper + lower < width * height);
+    let released = 0;
+    texture.addEventListener("dispose", () => released++);
+    dive(1);
+    assert.equal(canopy(), texture);
+    reef.refreshBed();
+    dive(2);
+    assert.equal(released, 1);
+    const next = canopy();
+    assert.notEqual(next, texture);
+    assert.deepEqual(next.image.data, data);
+    next.addEventListener("dispose", () => released++);
+    reef.dispose();
+    assert.equal(released, 2);
+  }
+});
+
 test("kelp grows from sloping rock with fixed roots and attached blades within the original budget", () => {
   for (const compact of [true, false]) {
     const root = new THREE.Group();
