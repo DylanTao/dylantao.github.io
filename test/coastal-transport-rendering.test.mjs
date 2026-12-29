@@ -423,6 +423,82 @@ test("the glow survives resizing without allocating depth on its scratch targets
   }
 });
 
+test("contact visibility preserves filtered samples without scratch depth", { skip: !baseURL, timeout: 45000 }, async () => {
+  const { page, errors } = await fixturePage();
+  try {
+    await page.evaluate(async (origin) => {
+      const T = window.transportThree;
+      const { createFinish } = await import(`${origin}/assets/js/home-scene/realism.mjs`);
+      const renderer = window.transportRenderer(128);
+      const gl = renderer.getContext();
+      const scene = new T.Scene();
+      const camera = new T.PerspectiveCamera(45, 1, 0.05, 6);
+      camera.position.set(0.8, 0.4, 1.5);
+      camera.lookAt(0, 0, 0);
+      const white = new T.MeshBasicMaterial();
+      const wall = new T.Mesh(new T.PlaneGeometry(4, 4), white);
+      const block = new T.Mesh(new T.BoxGeometry(0.6, 0.6, 0.3), white);
+      block.position.z = 0.15;
+      scene.add(wall, block);
+      // Resample off the texel centers, as the higher-resolution beauty pass does.
+      const sample = new T.ShaderMaterial({
+        uniforms: { layer: { value: null } },
+        vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}",
+        fragmentShader: "varying vec2 p;uniform sampler2D layer;void main(){gl_FragColor=vec4(vec3(texture2D(layer,p).r),1.);}",
+      });
+      const quad = new T.Mesh(new T.PlaneGeometry(2, 2), sample);
+      const readback = window.transportTarget(113);
+      const has = renderer.extensions.has;
+      const bind = renderer.setRenderTarget.bind(renderer);
+      const reference = [];
+      for (const fallback of [true, false]) {
+        // Exercise the RGBA path even on drivers that support single-channel rendering.
+        if (fallback) renderer.extensions.has = (name) => name !== "EXT_color_buffer_float" && has(name);
+        const finish = createFinish(renderer, scene, camera);
+        renderer.extensions.has = has;
+        finish.setDetail({ samples: 0, contactLongSide: 64 });
+        finish.resize(128, 128);
+        const uniforms = finish.programWarmup.passes[1].material.uniforms;
+        const layers = [uniforms.tDiffuse.value, finish.contactLighting.contactTexture.value];
+        const green = !fallback && has("EXT_color_buffer_float") ? 0 : 16;
+        const seen = new Set();
+        renderer.setRenderTarget = (target, ...args) => {
+          bind(target, ...args);
+          if (!layers.includes(target?.texture) && target?.texture !== uniforms.tNormal.value) return;
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("Incomplete contact pass");
+          const depth = gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE);
+          if (target.texture === uniforms.tNormal.value) {
+            if (depth !== gl.TEXTURE) throw new Error("Lost scene depth");
+          } else {
+            const bits = (key) => gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, key);
+            if (depth !== gl.NONE || bits(gl.FRAMEBUFFER_ATTACHMENT_RED_SIZE) !== 16 || bits(gl.FRAMEBUFFER_ATTACHMENT_GREEN_SIZE) !== green)
+              throw new Error("Unexpected contact allocation");
+          }
+          seen.add(target);
+        };
+        finish.render(camera, false);
+        renderer.setRenderTarget = bind;
+        if (seen.size !== 3) throw new Error("Missing contact pass");
+        for (const [index, layer] of layers.entries()) {
+          if (layer.minFilter !== T.LinearFilter || layer.magFilter !== T.LinearFilter) throw new Error("Lost linear filtering");
+          sample.uniforms.layer.value = layer;
+          const pixels = window.transportRead(renderer, readback, quad, camera);
+          if (!pixels.some((value, i) => i % 4 === 0 && value < 245) || !pixels.some((value, i) => i % 4 === 0 && value > 250))
+            throw new Error("Missing contact or clear area");
+          if (fallback) reference.push(pixels);
+          else if (pixels.some((value, i) => value !== reference[index][i])) throw new Error("Contact visibility changed");
+        }
+        bind(null);
+        finish.dispose();
+      }
+      for (const item of [white, wall.geometry, block.geometry, readback, quad.geometry, sample, renderer]) item.dispose();
+    }, baseURL);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test("indoor dust stops at the glass or nearer geometry and integrates shadowed segments", { skip: !baseURL, timeout: 45000 }, async () => {
   const { page, errors } = await fixturePage();
   try {
