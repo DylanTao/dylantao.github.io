@@ -807,7 +807,7 @@ test("abort and disposal fail closed without a stale ready completion", async ()
   assert.equal(other.evidence().ready, false);
 });
 
-test("the static light budget counts the unchanged ROI before allocating an oversized source", async () => {
+test("the static light budget counts the unchanged ROI before allocating an oversized source", async (t) => {
   const cage = [{ id: "budget", min: [-1, -1, -1], max: [1, 1, 1] }];
   const floor = new THREE.Mesh(new THREE.BoxGeometry(2, 0.1, 2), new THREE.MeshStandardMaterial({ color: 0x888888 }));
   const wall = (x, reachesInside = false) => {
@@ -829,13 +829,30 @@ test("the static light budget counts the unchanged ROI before allocating an over
   };
   const oldPath = makeField(16);
   const bounded = makeField(14);
+  const slices = t.mock.method(Float32Array.prototype, "slice");
   for (const field of [oldPath, bounded]) {
-    const evidence = await field.bake({ yieldTask: immediate });
+    slices.mock.resetCalls();
+    const evidence = await field.bake({
+      yieldTask: immediate,
+      observeGeometry({ positions, albedo }) {
+        // Both routes own tight buffers, including when two spare faces were trimmed.
+        for (const [array, stride] of [
+          [positions, 9],
+          [albedo, 3],
+        ]) {
+          assert.equal(array.byteLength, 14 * stride * Float32Array.BYTES_PER_ELEMENT);
+          assert.equal(array.buffer.byteLength, array.byteLength);
+        }
+        const copies = slices.mock.calls.filter(({ arguments: [start, end] }) => start === 0 && (end === 14 * 9 || end === 14 * 3));
+        assert.equal(copies.length, field === bounded ? 0 : 2);
+      },
+    });
     assert.equal(evidence.sourceTriangles, 16);
     assert.equal(evidence.triangles, 14);
     assert.equal(evidence.skippedTriangles, 2);
     assert.equal(evidence.meshes, 5);
   }
+  slices.mock.restore();
   assert.equal(oldPath.evidence().allocatedTriangles, 16);
   assert.equal(bounded.evidence().allocatedTriangles, 14);
   const expected = oldPath.exportSnapshot({ signature: snapshotSignature });

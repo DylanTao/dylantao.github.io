@@ -456,6 +456,9 @@ export function createStaticLightField({
     statistics.meshes = meshes.length;
     statistics.triangles = retained;
     statistics.skippedTriangles = skipped;
+    // The counting pass already sized these buffers. Hand them straight to the
+    // ray tracer and compact only when the single-pass scan left spare capacity.
+    if (retained === capacity) return { positions, albedo };
     return { positions: positions.slice(0, retained * 9), albedo: albedo.slice(0, retained * 3) };
   }
   async function inspectProbe(position, yieldIfNeeded) {

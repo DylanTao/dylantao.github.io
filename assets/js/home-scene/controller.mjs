@@ -95,7 +95,7 @@ import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=shared-cloth-202
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=lamp-20261228";
 import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
-import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=transport-20261229";
+import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=compact-20261229";
 import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=loss-20261228";
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227";
