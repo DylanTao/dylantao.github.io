@@ -1,0 +1,1768 @@
+{
+  "browser": "145.0.7632.6",
+  "hashes": {
+    "controller.mjs": "93b37b6135919d08cc7da2c0c12ff84c6085de5286a27bf05840e22d9253b576",
+    "realism.mjs": "8bd255eb8cd6de48d8945f1ac065e6e10bdf9dfdfeac7f13b4066606760fc514",
+    "three.module.min.js": "d08334115492bd88100491499f9dc9c830759154e524ec536739d1dacb2bce18"
+  },
+  "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "glass": [
+    {
+      "object": "core_infinity_water",
+      "name": "infinity pool water",
+      "side": 0,
+      "center": [-2.4000000953674316, -0.09000000357627869, -1.2749998569488525],
+      "size": [10.800000190734863, 0, 4.749999523162842]
+    },
+    {
+      "object": "core_workout_garden_rill__garden_collecting_water",
+      "name": "garden collecting water",
+      "side": 2,
+      "center": [10.489999771118164, 0.10950000584125519, 0.309999942779541],
+      "size": [0.39999961853027344, 0.004999995231628418, 1.7000000476837158]
+    },
+    {
+      "object": "core_workout_garden_fall_sheet__garden_falling_water",
+      "name": "garden falling water",
+      "side": 2,
+      "center": [10.501852989196777, 0.36649998649954796, 0.3230000138282776],
+      "size": [0.08429336547851562, 0.5029999688267708, 0.6460000276565552]
+    },
+    {
+      "object": "core_workout_garden_soaking_surface__spring_bath_water",
+      "name": "spring bath water",
+      "side": 0,
+      "center": [11.720000267028809, 0.5099999904632568, -5.5899999141693115],
+      "size": [1.6459999084472656, 0, 1.950000286102295]
+    },
+    {
+      "object": "Arrival_B_flow_surface",
+      "name": "arrival flowing spring water",
+      "side": 2,
+      "center": [-1.2670000195503235, 4.133070451789536, 22.572499752044678],
+      "size": [0.39200007915496826, 8.259858165634796, 16.175000190734863]
+    },
+    {
+      "object": "Arrival_B_flow_surface_1",
+      "name": "arrival spring rill spill",
+      "side": 2,
+      "center": [-1.2670000195503235, 2.6632789075374603, 20.192500114440918],
+      "size": [0.39200007915496826, 5.400557816028595, 11.545000076293945]
+    },
+    {
+      "object": "core_private_bar_ware__bar_amber_bottle",
+      "name": "bar amber bottle",
+      "side": 2,
+      "center": [-0.7301000356674194, 3.62346088886261, 15.407000064849854],
+      "size": [2.495800018310547, 1.8033978939056396, 0.32599925994873047]
+    },
+    {
+      "object": "core_private_bar_ware__coffee_hopper_glass",
+      "name": "coffee hopper glass",
+      "side": 2,
+      "center": [-0.36877501010894775, 4.062000036239624, 15.39783239364624],
+      "size": [2.226449966430664, 1.0720000267028809, 0.32033634185791016]
+    },
+    {
+      "object": "core_private_bar_ware__bar_olive_bottle",
+      "name": "bar olive bottle",
+      "side": 2,
+      "center": [-0.6660000085830688, 3.6448808908462524, 15.407000064849854],
+      "size": [2.624000072479248, 1.8462378978729248, 0.32599925994873047]
+    },
+    {
+      "object": "core_speakeasy_bottles__bar_olive_bottle",
+      "name": "bar olive bottle",
+      "side": 2,
+      "center": [-12.224661350250244, 0.8490000069141388, -7.4617719650268555],
+      "size": [0.06132221221923828, 0.18800002336502075, 1.6834392547607422]
+    },
+    {
+      "object": "core_speakeasy_bottles__bar_amber_bottle",
+      "name": "bar amber bottle",
+      "side": 2,
+      "center": [-12.22461748123169, 0.851500004529953, -7.49674129486084],
+      "size": [0.06923580169677734, 0.19300001859664917, 1.1844654083251953]
+    },
+    {
+      "object": "core_speakeasy_glassware__bar_amber_bottle",
+      "name": "bar amber bottle",
+      "side": 2,
+      "center": [-10.536179542541504, 1.144499957561493, -7.266119480133057],
+      "size": [0.07728004455566406, 0.12300002574920654, 0.10303974151611328]
+    },
+    {
+      "object": "kitchen__coffee_hopper_glass",
+      "name": "coffee hopper glass",
+      "side": 2,
+      "center": [-4.239999771118164, 1.3949999809265137, 6.9700000286102295],
+      "size": [0.2799997329711914, 0.24000000953674316, 0.2799999713897705]
+    },
+    {
+      "object": "onsen_water",
+      "name": "onsen turquoise",
+      "side": 0,
+      "center": [3.1700000762939453, 3.0075130462646484, 11.180000305175781],
+      "size": [1.7200002670288086, 0, 1.7199993133544922]
+    }
+  ],
+  "avatar": "south-park",
+  "views": {
+    "bay": {
+      "visibility": [
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0]
+      ],
+      "position": [14.000000000000007, 5, -52.99999999999999],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 1352,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_spring_water", 2, false, true],
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["garden translucent celadon", "hinterland_garden_koi_water", 2, true, false],
+          ["arrival flowing spring water", "Arrival_B_flow_surface", 2, false, true],
+          ["arrival spring rill spill", "Arrival_B_flow_surface_1", 2, false, true],
+          ["bar amber bottle", "core_private_bar_ware__bar_amber_bottle", 2, false, true],
+          ["bar olive bottle", "core_private_bar_ware__bar_olive_bottle", 2, false, true],
+          ["coffee hopper glass", "core_private_bar_ware__coffee_hopper_glass", 2, false, true],
+          ["onsen turquoise", "onsen_water", 0, false, true],
+          ["coffee hopper glass", "kitchen__coffee_hopper_glass", 2, false, true],
+          ["garden collecting water", "core_workout_garden_rill__garden_collecting_water", 2, false, true],
+          ["garden falling water", "core_workout_garden_fall_sheet__garden_falling_water", 2, false, true],
+          ["infinity pool water", "core_infinity_water", 0, false, true],
+          ["spring bath water", "core_workout_garden_soaking_surface__spring_bath_water", 0, false, true],
+          ["bar amber bottle", "core_speakeasy_glassware__bar_amber_bottle", 2, false, true],
+          ["bar olive bottle", "core_speakeasy_bottles__bar_olive_bottle", 2, false, true],
+          ["bar amber bottle", "core_speakeasy_bottles__bar_amber_bottle", 2, false, true]
+        ]
+      },
+      "measured": [
+        [0, 46, 4447, 6158588],
+        [1, 39, 3095, 4364181],
+        [1, 34, 3095, 4364181],
+        [0, 44, 4447, 6158588],
+        [0, 44, 4447, 6158588],
+        [1, 35, 3095, 4364181],
+        [1, 33, 3095, 4364181],
+        [0, 44, 4447, 6158588],
+        [0, 44, 4447, 6158588],
+        [1, 33, 3095, 4364181],
+        [1, 37, 3095, 4364181],
+        [0, 50, 4447, 6158588],
+        [0, 45, 4447, 6158588],
+        [1, 36, 3095, 4364181],
+        [1, 36, 3095, 4364181],
+        [0, 47, 4447, 6158588],
+        [0, 45, 4447, 6158588],
+        [1, 36, 3095, 4364181],
+        [1, 35, 3095, 4364181],
+        [0, 46, 4447, 6158588],
+        [0, 50, 4447, 6158588],
+        [1, 35, 3095, 4364181],
+        [1, 32, 3095, 4364181],
+        [0, 41, 4447, 6158588]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [1366, 1798903],
+          "ms": 47,
+          "calls": 4447,
+          "triangles": 6158588
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [1366, 1798903],
+          "ms": 36,
+          "calls": 3095,
+          "triangles": 4364181
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [1366, 1798903],
+          "ms": 37,
+          "calls": 3095,
+          "triangles": 4364181
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [1366, 1798903],
+          "ms": 49,
+          "calls": 4447,
+          "triangles": 6158588
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 515234
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 515234
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 515234
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 45,
+            "p95": 50
+          },
+          "calls": 4447,
+          "triangles": 6158588,
+          "transmissionCalls": 1366,
+          "transmissionTris": 1798903
+        },
+        "reuse": {
+          "ms": {
+            "median": 35,
+            "p95": 39
+          },
+          "calls": 3095,
+          "triangles": 4364181,
+          "transmissionCalls": 1366,
+          "transmissionTris": 1798903
+        }
+      }
+    },
+    "shore": {
+      "visibility": [
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0]
+      ],
+      "position": [6.999999999999994, -1.0000000000000004, -21.999999999999996],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 880,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_spring_water", 2, false, true],
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["garden translucent celadon", "hinterland_garden_koi_water", 2, true, false],
+          ["arrival flowing spring water", "Arrival_B_flow_surface", 2, false, true],
+          ["arrival spring rill spill", "Arrival_B_flow_surface_1", 2, false, true],
+          ["bar amber bottle", "core_private_bar_ware__bar_amber_bottle", 2, false, true],
+          ["bar olive bottle", "core_private_bar_ware__bar_olive_bottle", 2, false, true],
+          ["coffee hopper glass", "core_private_bar_ware__coffee_hopper_glass", 2, false, true],
+          ["onsen turquoise", "onsen_water", 0, false, true],
+          ["coffee hopper glass", "kitchen__coffee_hopper_glass", 2, false, true],
+          ["garden collecting water", "core_workout_garden_rill__garden_collecting_water", 2, false, true],
+          ["garden falling water", "core_workout_garden_fall_sheet__garden_falling_water", 2, false, true],
+          ["infinity pool water", "core_infinity_water", 0, false, true],
+          ["spring bath water", "core_workout_garden_soaking_surface__spring_bath_water", 0, false, true]
+        ]
+      },
+      "measured": [
+        [0, 31, 2866, 4279207],
+        [1, 24, 1986, 3045014],
+        [1, 26, 1986, 3045014],
+        [0, 33, 2866, 4279207],
+        [0, 35, 2866, 4279207],
+        [1, 25, 1986, 3045014],
+        [1, 25, 1986, 3045014],
+        [0, 33, 2866, 4279207],
+        [0, 33, 2866, 4279207],
+        [1, 26, 1986, 3045014],
+        [1, 27, 2496, 3832446],
+        [0, 35, 2865, 4278811],
+        [0, 32, 2865, 4278811],
+        [1, 27, 1985, 3044618],
+        [1, 25, 1985, 3044618],
+        [0, 33, 2865, 4278811],
+        [0, 32, 2865, 4278811],
+        [1, 27, 1985, 3044618],
+        [1, 25, 1985, 3044618],
+        [0, 35, 2865, 4278811],
+        [0, 34, 2865, 4278811],
+        [1, 29, 1985, 3044618],
+        [1, 26, 1985, 3044618],
+        [0, 34, 2865, 4278811]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [891, 1237469],
+          "ms": 35,
+          "calls": 2865,
+          "triangles": 4278811
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [891, 1237469],
+          "ms": 28,
+          "calls": 1985,
+          "triangles": 3044618
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [891, 1237469],
+          "ms": 27,
+          "calls": 1985,
+          "triangles": 3044618
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [891, 1237469],
+          "ms": 37,
+          "calls": 2865,
+          "triangles": 4278811
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 575977
+          },
+          "rgb": {
+            "changed": 1,
+            "peak": 1,
+            "over": 0,
+            "mae": 5.787037037037037e-7
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 575977
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 575977
+          },
+          "rgb": {
+            "changed": 1,
+            "peak": 1,
+            "over": 0,
+            "mae": 5.787037037037037e-7
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 33,
+            "p95": 35
+          },
+          "calls": 2865,
+          "triangles": 4278811,
+          "transmissionCalls": 891,
+          "transmissionTris": 1237469
+        },
+        "reuse": {
+          "ms": {
+            "median": 26,
+            "p95": 29
+          },
+          "calls": 1985.5,
+          "triangles": 3044816,
+          "transmissionCalls": 891,
+          "transmissionTris": 1237469
+        }
+      }
+    },
+    "mid": {
+      "visibility": [
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0]
+      ],
+      "position": [10.499999999999977, 2, -37.49999999999999],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 1165,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_spring_water", 2, false, true],
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["garden translucent celadon", "hinterland_garden_koi_water", 2, true, false],
+          ["arrival flowing spring water", "Arrival_B_flow_surface", 2, false, true],
+          ["arrival spring rill spill", "Arrival_B_flow_surface_1", 2, false, true],
+          ["bar amber bottle", "core_private_bar_ware__bar_amber_bottle", 2, false, true],
+          ["bar olive bottle", "core_private_bar_ware__bar_olive_bottle", 2, false, true],
+          ["coffee hopper glass", "core_private_bar_ware__coffee_hopper_glass", 2, false, true],
+          ["onsen turquoise", "onsen_water", 0, false, true],
+          ["coffee hopper glass", "kitchen__coffee_hopper_glass", 2, false, true],
+          ["garden collecting water", "core_workout_garden_rill__garden_collecting_water", 2, false, true],
+          ["garden falling water", "core_workout_garden_fall_sheet__garden_falling_water", 2, false, true],
+          ["infinity pool water", "core_infinity_water", 0, false, true],
+          ["spring bath water", "core_workout_garden_soaking_surface__spring_bath_water", 0, false, true]
+        ]
+      },
+      "measured": [
+        [0, 41, 3864, 5631246],
+        [1, 32, 2699, 3964950],
+        [1, 34, 2699, 3964950],
+        [0, 43, 3864, 5631246],
+        [0, 42, 3864, 5631246],
+        [1, 33, 2699, 3964950],
+        [1, 30, 2699, 3964950],
+        [0, 39, 3864, 5631246],
+        [0, 41, 3864, 5631246],
+        [1, 32, 2699, 3964950],
+        [1, 31, 2699, 3964950],
+        [0, 44, 3864, 5631246],
+        [0, 44, 3864, 5631246],
+        [1, 30, 2699, 3964950],
+        [1, 32, 2699, 3964950],
+        [0, 40, 3864, 5631246],
+        [0, 41, 3864, 5631246],
+        [1, 39, 2699, 3964950],
+        [1, 36, 2699, 3964950],
+        [0, 52, 3864, 5631246],
+        [0, 45, 3864, 5631246],
+        [1, 39, 2699, 3964950],
+        [1, 38, 2699, 3964950],
+        [0, 54, 3864, 5631246]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [1176, 1669572],
+          "ms": 46,
+          "calls": 3864,
+          "triangles": 5631246
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [1176, 1669572],
+          "ms": 40,
+          "calls": 2699,
+          "triangles": 3964950
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [1176, 1669572],
+          "ms": 35,
+          "calls": 2699,
+          "triangles": 3964950
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [1176, 1669572],
+          "ms": 46,
+          "calls": 3864,
+          "triangles": 5631246
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 564131
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 564131
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 564131
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 42.5,
+            "p95": 54
+          },
+          "calls": 3864,
+          "triangles": 5631246,
+          "transmissionCalls": 1176,
+          "transmissionTris": 1669572
+        },
+        "reuse": {
+          "ms": {
+            "median": 32.5,
+            "p95": 39
+          },
+          "calls": 2699,
+          "triangles": 3964950,
+          "transmissionCalls": 1176,
+          "transmissionTris": 1669572
+        }
+      }
+    },
+    "pool": {
+      "visibility": [],
+      "position": [-1.1000000953674316, 1.5599999964237212, -3.3749998569488526],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 230,
+        "refractors": [
+          ["arrival flowing spring water", "Arrival_B_flow_surface", 2, false, true],
+          ["arrival spring rill spill", "Arrival_B_flow_surface_1", 2, false, true],
+          ["infinity pool water", "core_infinity_water", 0, false, true]
+        ]
+      },
+      "measured": [
+        [0, 28, 1167, 3247300],
+        [1, 20, 937, 2471071],
+        [1, 18, 937, 2471071],
+        [0, 19, 1167, 3247300],
+        [0, 19, 1167, 3247300],
+        [1, 17, 937, 2471071],
+        [1, 16, 937, 2471071],
+        [0, 16, 1167, 3247300],
+        [0, 19, 1167, 3247300],
+        [1, 19, 937, 2471071],
+        [1, 24, 2071, 3575281],
+        [0, 22, 1163, 3244368],
+        [0, 25, 1163, 3244368],
+        [1, 18, 933, 2468139],
+        [1, 18, 933, 2468139],
+        [0, 19, 1163, 3244368],
+        [0, 19, 1163, 3244368],
+        [1, 18, 933, 2468139],
+        [1, 17, 933, 2468139],
+        [0, 20, 1163, 3244368],
+        [0, 18, 1163, 3244368],
+        [1, 20, 933, 2468139],
+        [1, 21, 933, 2468139],
+        [0, 23, 1163, 3244368]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [232, 776245],
+          "ms": 25,
+          "calls": 1163,
+          "triangles": 3244368
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [232, 776245],
+          "ms": 23,
+          "calls": 933,
+          "triangles": 2468139
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [232, 776245],
+          "ms": 20,
+          "calls": 933,
+          "triangles": 2468139
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [232, 776245],
+          "ms": 28,
+          "calls": 1163,
+          "triangles": 3244368
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 19,
+            "p95": 28
+          },
+          "calls": 1163,
+          "triangles": 3244368,
+          "transmissionCalls": 232,
+          "transmissionTris": 776245
+        },
+        "reuse": {
+          "ms": {
+            "median": 18,
+            "p95": 24
+          },
+          "calls": 935,
+          "triangles": 2469605,
+          "transmissionCalls": 232,
+          "transmissionTris": 776245
+        }
+      }
+    },
+    "hopper": {
+      "visibility": [
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_creek_water", false, 0]
+      ],
+      "position": [-3.9399997711181642, 1.5949999809265136, 6.45000002861023],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 265,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["arrival flowing spring water", "Arrival_B_flow_surface", 2, false, true],
+          ["arrival spring rill spill", "Arrival_B_flow_surface_1", 2, false, true],
+          ["coffee hopper glass", "kitchen__coffee_hopper_glass", 2, false, true]
+        ]
+      },
+      "measured": [
+        [0, 24, 753, 2650387],
+        [1, 19, 488, 1804209],
+        [1, 15, 488, 1804209],
+        [0, 26, 753, 2650387],
+        [0, 26, 753, 2650387],
+        [1, 19, 488, 1804209],
+        [1, 17, 488, 1804209],
+        [0, 27, 753, 2650387],
+        [0, 39, 1867, 3755515],
+        [1, 23, 484, 1801997],
+        [1, 15, 484, 1801997],
+        [0, 20, 749, 2648175],
+        [0, 16, 749, 2648175],
+        [1, 15, 484, 1801997],
+        [1, 11, 484, 1801997],
+        [0, 13, 749, 2648175],
+        [0, 15, 749, 2648175],
+        [1, 11, 484, 1801997],
+        [1, 10, 484, 1801997],
+        [0, 17, 749, 2648175],
+        [0, 16, 749, 2648175],
+        [1, 11, 484, 1801997],
+        [1, 12, 484, 1801997],
+        [0, 14, 749, 2648175]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [269, 846330],
+          "ms": 14,
+          "calls": 749,
+          "triangles": 2648175
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [269, 846330],
+          "ms": 13,
+          "calls": 484,
+          "triangles": 1801997
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [269, 846330],
+          "ms": 13,
+          "calls": 484,
+          "triangles": 1801997
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [269, 846330],
+          "ms": 15,
+          "calls": 749,
+          "triangles": 2648175
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 18.5,
+            "p95": 39
+          },
+          "calls": 749,
+          "triangles": 2648175,
+          "transmissionCalls": 269,
+          "transmissionTris": 846330
+        },
+        "reuse": {
+          "ms": {
+            "median": 15,
+            "p95": 23
+          },
+          "calls": 484,
+          "triangles": 1801997,
+          "transmissionCalls": 269,
+          "transmissionTris": 846330
+        }
+      }
+    },
+    "rill": {
+      "visibility": [],
+      "position": [9.621852989196777, 0.7164999864995479, 0.09300001382827758],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 119,
+        "refractors": [
+          ["garden collecting water", "core_workout_garden_rill__garden_collecting_water", 2, false, true],
+          ["garden falling water", "core_workout_garden_fall_sheet__garden_falling_water", 2, false, true]
+        ]
+      },
+      "measured": [
+        [0, 20, 449, 1966218],
+        [1, 14, 330, 1398535],
+        [1, 14, 330, 1398535],
+        [0, 17, 449, 1966218],
+        [0, 18, 449, 1966218],
+        [1, 13, 330, 1398535],
+        [1, 14, 330, 1398535],
+        [0, 14, 449, 1966218],
+        [0, 14, 449, 1966218],
+        [1, 15, 730, 2134702],
+        [1, 12, 330, 1398535],
+        [0, 15, 449, 1966218],
+        [0, 17, 449, 1966218],
+        [1, 14, 330, 1398535],
+        [1, 13, 330, 1398535],
+        [0, 15, 449, 1966218],
+        [0, 15, 449, 1966218],
+        [1, 13, 330, 1398535],
+        [1, 12, 330, 1398535],
+        [0, 16, 449, 1966218],
+        [0, 17, 449, 1966218],
+        [1, 13, 330, 1398535],
+        [1, 13, 330, 1398535],
+        [0, 17, 449, 1966218]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [121, 567871],
+          "ms": 18,
+          "calls": 449,
+          "triangles": 1966218
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [121, 567871],
+          "ms": 12,
+          "calls": 330,
+          "triangles": 1398535
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [121, 567871],
+          "ms": 13,
+          "calls": 330,
+          "triangles": 1398535
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [121, 567871],
+          "ms": 13,
+          "calls": 449,
+          "triangles": 1966218
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 103,
+            "peak": 1,
+            "over": 0,
+            "mae": 0.00005960648148148148
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 16.5,
+            "p95": 20
+          },
+          "calls": 449,
+          "triangles": 1966218,
+          "transmissionCalls": 121,
+          "transmissionTris": 567871
+        },
+        "reuse": {
+          "ms": {
+            "median": 13,
+            "p95": 15
+          },
+          "calls": 330,
+          "triangles": 1398535,
+          "transmissionCalls": 121,
+          "transmissionTris": 567871
+        }
+      }
+    },
+    "pond": {
+      "visibility": [
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0]
+      ],
+      "position": [-22.7, 11.535697937011719, 51.2],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 56,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["garden translucent celadon", "hinterland_garden_koi_water", 2, true, false]
+        ]
+      },
+      "measured": [
+        [0, 11, 209, 776676],
+        [1, 8, 153, 505980],
+        [1, 9, 153, 505980],
+        [0, 10, 209, 776676],
+        [0, 11, 209, 776676],
+        [1, 9, 153, 505980],
+        [1, 10, 153, 505980],
+        [0, 12, 209, 776676],
+        [0, 12, 209, 776676],
+        [1, 8, 153, 505980],
+        [1, 10, 153, 505980],
+        [0, 12, 209, 776676],
+        [0, 11, 209, 776676],
+        [1, 9, 153, 505980],
+        [1, 9, 153, 505980],
+        [0, 10, 209, 776676],
+        [0, 10, 209, 776676],
+        [1, 9, 153, 505980],
+        [1, 9, 153, 505980],
+        [0, 13, 209, 776676],
+        [0, 11, 209, 776676],
+        [1, 8, 153, 505980],
+        [1, 8, 153, 505980],
+        [0, 11, 209, 776676]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [58, 270804],
+          "ms": 10,
+          "calls": 209,
+          "triangles": 776676
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [58, 270804],
+          "ms": 8,
+          "calls": 153,
+          "triangles": 505980
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [58, 270804],
+          "ms": 12,
+          "calls": 153,
+          "triangles": 505980
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [58, 270804],
+          "ms": 11,
+          "calls": 209,
+          "triangles": 776676
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 576000
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 11,
+            "p95": 13
+          },
+          "calls": 209,
+          "triangles": 776676,
+          "transmissionCalls": 58,
+          "transmissionTris": 270804
+        },
+        "reuse": {
+          "ms": {
+            "median": 9,
+            "p95": 10
+          },
+          "calls": 153,
+          "triangles": 505980,
+          "transmissionCalls": 58,
+          "transmissionTris": 270804
+        }
+      }
+    },
+    "underpond": {
+      "visibility": [
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 1],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 1],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 1],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 1]
+      ],
+      "position": [-22.98, 9.875697937011719, 51.96],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 46,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["garden translucent celadon", "hinterland_garden_koi_water", 2, true, false]
+        ]
+      },
+      "measured": [
+        [0, 7, 151, 558018],
+        [1, 10, 105, 336215],
+        [1, 10, 105, 336215],
+        [0, 10, 151, 558018],
+        [0, 11, 151, 558018],
+        [1, 10, 105, 336215],
+        [1, 10, 105, 336215],
+        [0, 11, 151, 558018],
+        [0, 10, 151, 558018],
+        [1, 9, 105, 336215],
+        [1, 10, 105, 336215],
+        [0, 11, 151, 558018],
+        [0, 11, 151, 558018],
+        [1, 10, 105, 336215],
+        [1, 9, 105, 336215],
+        [0, 11, 151, 558018],
+        [0, 10, 151, 558018],
+        [1, 11, 105, 336215],
+        [1, 9, 105, 336215],
+        [0, 11, 151, 558018],
+        [0, 11, 151, 558018],
+        [1, 9, 105, 336215],
+        [1, 12, 105, 336215],
+        [0, 10, 151, 558018]
+      ],
+      "evidence": [
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [48, 221911],
+          "ms": 10,
+          "calls": 151,
+          "triangles": 558018
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [48, 221911],
+          "ms": 11,
+          "calls": 105,
+          "triangles": 336215
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [48, 221911],
+          "ms": 12,
+          "calls": 105,
+          "triangles": 336215
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [48, 221911],
+          "ms": 15,
+          "calls": 151,
+          "triangles": 558018
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 0
+          },
+          "rgb": {
+            "changed": 576000,
+            "peak": 11,
+            "over": 576000,
+            "mae": 6.05346875
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 0
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 0
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 11,
+            "p95": 11
+          },
+          "calls": 151,
+          "triangles": 558018,
+          "transmissionCalls": 48,
+          "transmissionTris": 221911
+        },
+        "reuse": {
+          "ms": {
+            "median": 10,
+            "p95": 12
+          },
+          "calls": 105,
+          "triangles": 336215,
+          "transmissionCalls": 48,
+          "transmissionTris": 221911
+        }
+      }
+    },
+    "bay-return": {
+      "visibility": [
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0],
+        ["hinterland_garden_creek_water", false, 0],
+        ["hinterland_garden_koi_water", false, 0],
+        ["hinterland_garden_creek_water", true, 0],
+        ["hinterland_garden_koi_water", true, 0]
+      ],
+      "position": [14.000000000000007, 5, -52.99999999999999],
+      "identity": {
+        "camera": 13,
+        "screen": [960, 600],
+        "target": "EffectComposer.rt2",
+        "transmission": [960, 600],
+        "samples": [4, 4],
+        "hdr": [1016, 1016],
+        "clearAlpha": 0,
+        "opaque": 1352,
+        "refractors": [
+          ["garden translucent celadon", "hinterland_garden_spring_water", 2, false, true],
+          ["garden translucent celadon", "hinterland_garden_creek_water", 2, true, false],
+          ["garden translucent celadon", "hinterland_garden_koi_water", 2, true, false],
+          ["arrival flowing spring water", "Arrival_B_flow_surface", 2, false, true],
+          ["arrival spring rill spill", "Arrival_B_flow_surface_1", 2, false, true],
+          ["bar amber bottle", "core_private_bar_ware__bar_amber_bottle", 2, false, true],
+          ["bar olive bottle", "core_private_bar_ware__bar_olive_bottle", 2, false, true],
+          ["coffee hopper glass", "core_private_bar_ware__coffee_hopper_glass", 2, false, true],
+          ["onsen turquoise", "onsen_water", 0, false, true],
+          ["coffee hopper glass", "kitchen__coffee_hopper_glass", 2, false, true],
+          ["garden collecting water", "core_workout_garden_rill__garden_collecting_water", 2, false, true],
+          ["garden falling water", "core_workout_garden_fall_sheet__garden_falling_water", 2, false, true],
+          ["infinity pool water", "core_infinity_water", 0, false, true],
+          ["spring bath water", "core_workout_garden_soaking_surface__spring_bath_water", 0, false, true],
+          ["bar amber bottle", "core_speakeasy_glassware__bar_amber_bottle", 2, false, true],
+          ["bar olive bottle", "core_speakeasy_bottles__bar_olive_bottle", 2, false, true],
+          ["bar amber bottle", "core_speakeasy_bottles__bar_amber_bottle", 2, false, true]
+        ]
+      },
+      "measured": [
+        [1, 37, 3031, 4153089],
+        [0, 45, 4383, 5947496],
+        [0, 46, 4383, 5947496],
+        [1, 38, 3031, 4153089],
+        [1, 61, 3031, 4153089],
+        [0, 46, 4383, 5947496],
+        [0, 59, 4383, 5947496],
+        [1, 38, 3031, 4153089],
+        [1, 39, 3031, 4153089],
+        [0, 52, 4383, 5947496],
+        [0, 49, 4383, 5947496],
+        [1, 34, 3031, 4153089],
+        [1, 37, 3031, 4153089],
+        [0, 51, 4383, 5947496],
+        [0, 43, 4383, 5947496],
+        [1, 35, 3031, 4153089],
+        [1, 38, 3031, 4153089],
+        [0, 46, 4383, 5947496],
+        [0, 44, 4383, 5947496],
+        [1, 34, 3031, 4153089],
+        [1, 35, 3031, 4153089],
+        [0, 47, 4383, 5947496],
+        [0, 47, 4383, 5947496],
+        [1, 36, 3031, 4153089]
+      ],
+      "evidence": [
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [1366, 1798903],
+          "ms": 36,
+          "calls": 3031,
+          "triangles": 4153089
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [1366, 1798903],
+          "ms": 42,
+          "calls": 4383,
+          "triangles": 5947496
+        },
+        {
+          "request": false,
+          "probe": true,
+          "applied": false,
+          "hits": 1,
+          "copies": 0,
+          "firstPass": [1366, 1798903],
+          "ms": 50,
+          "calls": 4383,
+          "triangles": 5947496
+        },
+        {
+          "request": true,
+          "probe": true,
+          "applied": true,
+          "hits": 1,
+          "copies": 2,
+          "firstPass": [1366, 1798903],
+          "ms": 36,
+          "calls": 3031,
+          "triangles": 4153089
+        }
+      ],
+      "controls": [
+        {
+          "pair": [0, 1],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 515234
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [0, 3],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 515234
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        },
+        {
+          "pair": [1, 2],
+          "hdr": {
+            "changed": 0,
+            "nonzero": 2304000,
+            "max": 0
+          },
+          "depth": {
+            "changed": 0,
+            "nonzero": 576000,
+            "nonFar": 515234
+          },
+          "rgb": {
+            "changed": 0,
+            "peak": 0,
+            "over": 0,
+            "mae": 0
+          }
+        }
+      ],
+      "cost": {
+        "source": {
+          "ms": {
+            "median": 46.5,
+            "p95": 59
+          },
+          "calls": 4383,
+          "triangles": 5947496,
+          "transmissionCalls": 1366,
+          "transmissionTris": 1798903
+        },
+        "reuse": {
+          "ms": {
+            "median": 37,
+            "p95": 61
+          },
+          "calls": 3031,
+          "triangles": 4153089,
+          "transmissionCalls": 1366,
+          "transmissionTris": 1798903
+        }
+      }
+    }
+  },
+  "errors": []
+}
