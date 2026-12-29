@@ -42,7 +42,7 @@ The times cover renderer reset through one synchronized pixel, including shadows
 
 In the bay, the first draw included 1352 opaque objects and 17 refracting entries. The renderer clear alpha was 0 before Three's adjustment. The two garden water sheets use alpha blending, double-sided rendering and no depth writes. The original renderer draws their reverse faces into the refraction target alone. Reuse can leave those contributions in the main colour as well.
 
-The four untimed capture frames wrap each risky back-face draw in a WebGL 2 `ANY_SAMPLES_PASSED` query. The JSON records object, reuse flag and query result. Only the koi sheet under the pond returned a positive result. It did so in all four frames. The depth capture there read far depth throughout, and the entire 960 × 600 frame changed, up to 11 levels per channel. The camera sees the underside against a clear background, so this test also exposes the different transmission clear colour. It does not separate blending from that clear. Treat that as a diagnostic only. The result comes back later, and a previous frame cannot certify that the next camera sees the same surfaces. A blanket fallback for every listed translucent sheet would also disable the bay win. The next test should isolate these contributions from the main colour or prove a conservative current-view exclusion before reuse.
+The four untimed capture frames wrap each risky back-face draw in a WebGL 2 `ANY_SAMPLES_PASSED` query. The JSON records object, reuse flag and query result. Only the koi sheet under the pond returned a positive result. It did so in all four frames. The depth capture there read far depth throughout, and the entire 960 × 600 frame changed, up to 11 levels per channel. The camera sees the underside against a clear background, so this test also exposes the different transmission clear colour. It does not separate blending from that clear. Treat that as a diagnostic only. The result comes back later, and a previous frame cannot certify that the next camera sees the same surfaces. A blanket fallback for every listed translucent sheet would also disable the bay win. The follow-up below tests a conservative current-view exclusion before reuse.
 
 This trial kept the existing transmission allocation and the normal second draw as the default outside the probe. It tests only Chromium on an RTX 3080 Ti with WebGL 2 and D3D11, 960 × 600, standard quality and the local clock held at 4:15 pm. Reduced motion and disabling temporal accumulation make paired frames easier to inspect. Each method has 12 timed samples per view. The p95 is the largest observation at this count. Local machine load and the selected avatar can differ across runs. Draw and synchronization times exclude most simulation and UI work and cannot predict visitor FPS.
 
@@ -56,3 +56,22 @@ $env:OUT = Join-Path $env:TEMP ('coast-' + [guid]::NewGuid())
 node "$study/compare.cjs"
 node "$study/sheet.cjs"
 ```
+
+## Follow-up · can a camera test protect the pond?
+
+The second trial decides from this frame's camera and transmitting list. It keeps the original draw on incompatible targets and unknown double-sided blend states. It accepts the current opaque depth-writing states. For the two known garden sheets, whose shader changes normals only, it projects their actual triangles. Near-plane uncertainty, unsupported transforms or a potentially visible reverse or grazing triangle trigger the stock pass. It pads the frustum by two pixels and requires a front-facing altitude above ⅛ pixel. Query results check the decision afterward and never choose a path.
+
+Both replays used all 12 timed opportunities in each of these four views. Each pair matched exactly in final RGB, refraction HDR and depth. Each cell gives median calls or synchronized milliseconds, stock → guarded. Compare within a run only. Actor and machine load also varied.
+
+| View           | 4:15 pm calls |           ms | 9:30 am calls |        ms |
+| -------------- | ------------: | -----------: | ------------: | --------: |
+| Pool           |    1163 → 933 |  35.5 → 31.5 |  1155 → 925.5 | 20 → 17.5 |
+| Coffee hopper  |     749 → 484 |  24.5 → 20.5 |     742 → 477 |   14 → 12 |
+| Waterfall      |     449 → 330 |    30 → 26.5 |     456 → 337 |   14 → 13 |
+| Elevated coast |   4294 → 2941 | 113.5 → 83.5 |   4298 → 2944 |   51 → 40 |
+
+**Under the pond, 576,000 changed pixels became zero.** Both underside views produced positive queries with stock rendering and the guard correctly declined reuse in both runs. No queried rear fragments passed during reuse. The other eight views per replay all kept stock for their image comparisons. Some stock pairs differed by up to one level in at most 22 pixels, with variation in repeated controls too. Depth always matched.
+
+The guard cannot certify occlusion by terrain. At the ordinary bay it costs us the earlier win. The first two requested morning frames there reused before the draw list grew. Subsequent frames fell back. Exclude this changing state from speed claims. The `guards` section of the JSON records timed counts and the actual capture decision separately.
+
+**Keep this in the lab.** The test handles the demonstrated water failure. The different clear colour, other glass overlaps, material changes, moving camera transitions and other GPUs still need proof before adoption. Repeat with a fresh `OUT` for each invocation of `node "$study/compare.cjs" --guard` and `node "$study/compare.cjs" --guard --morning`.

@@ -1764,5 +1764,1281 @@
       }
     }
   },
-  "errors": []
+  "errors": [],
+  "guards": [
+    {
+      "guarded": true,
+      "morning": false,
+      "browser": "145.0.7632.6",
+      "hashes": {
+        "controller.mjs": "93b37b6135919d08cc7da2c0c12ff84c6085de5286a27bf05840e22d9253b576",
+        "three.module.min.js": "d08334115492bd88100491499f9dc9c830759154e524ec536739d1dacb2bce18",
+        "realism.mjs": "8bd255eb8cd6de48d8945f1ac065e6e10bdf9dfdfeac7f13b4066606760fc514"
+      },
+      "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avatar": "south-park",
+      "views": {
+        "bay": {
+          "position": [14.000000000000007, 5, -52.99999999999999],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 123, "p95": 178 },
+              "calls": 4447,
+              "triangles": 6158588,
+              "transmissionCalls": 1366,
+              "transmissionTris": 1798903
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 130.5, "p95": 197 },
+              "calls": 4447,
+              "triangles": 6158588,
+              "transmissionCalls": 1366,
+              "transmissionTris": 1798903
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515234 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515234 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515234 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "shore": {
+          "position": [6.999999999999986, -1.0000000000000004, -21.999999999999996],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 54.5, "p95": 72 },
+              "calls": 2865,
+              "triangles": 4278811,
+              "transmissionCalls": 891,
+              "transmissionTris": 1237469
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 55, "p95": 79 },
+              "calls": 2865,
+              "triangles": 4278811,
+              "transmissionCalls": 891,
+              "transmissionTris": 1237469
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575977 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575977 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575977 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "mid": {
+          "position": [10.499999999999991, 2, -37.49999999999999],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 65.5, "p95": 88 },
+              "calls": 3864,
+              "triangles": 5631246,
+              "transmissionCalls": 1176,
+              "transmissionTris": 1669572
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 63, "p95": 87 },
+              "calls": 3864,
+              "triangles": 5631246,
+              "transmissionCalls": 1176,
+              "transmissionTris": 1669572
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 564131 },
+              "rgb": { "changed": 2, "peak": 1, "over": 0, "mae": 0.0000011574074074074074 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 564131 },
+              "rgb": { "changed": 1, "peak": 1, "over": 0, "mae": 5.787037037037037e-7 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 564131 },
+              "rgb": { "changed": 2, "peak": 1, "over": 0, "mae": 0.0000011574074074074074 }
+            }
+          ]
+        },
+        "pool": {
+          "position": [-1.1000000953674316, 1.5599999964237212, -3.3749998569488526],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 35.5, "p95": 44 },
+              "calls": 1163,
+              "triangles": 3244368,
+              "transmissionCalls": 232,
+              "transmissionTris": 776245
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 31.5, "p95": 41 },
+              "calls": 933,
+              "triangles": 2468139,
+              "transmissionCalls": 232,
+              "transmissionTris": 776245
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "hopper": {
+          "position": [-3.9399997711181642, 1.5949999809265136, 6.45000002861023],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 24.5, "p95": 30 },
+              "calls": 749,
+              "triangles": 2648175,
+              "transmissionCalls": 269,
+              "transmissionTris": 846330
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 20.5, "p95": 26 },
+              "calls": 484,
+              "triangles": 1801997,
+              "transmissionCalls": 269,
+              "transmissionTris": 846330
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_creek_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "rill": {
+          "position": [9.621852989196777, 0.7164999864995479, 0.09300001382827758],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 30, "p95": 36 },
+              "calls": 449,
+              "triangles": 1966218,
+              "transmissionCalls": 121,
+              "transmissionTris": 567871
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 26.5, "p95": 48 },
+              "calls": 330,
+              "triangles": 1398535,
+              "transmissionCalls": 121,
+              "transmissionTris": 567871
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 107, "peak": 1, "over": 0, "mae": 0.0000619212962962963 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "high": {
+          "position": [11.999999999999996, 24, -43],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 113.5, "p95": 151 },
+              "calls": 4294,
+              "triangles": 5906140,
+              "transmissionCalls": 1367,
+              "transmissionTris": 1779628
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 83.5, "p95": 112 },
+              "calls": 2941,
+              "triangles": 4131008,
+              "transmissionCalls": 1367,
+              "transmissionTris": 1779628
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_koi_water", true, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_koi_water", true, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575981 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575981 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575981 },
+              "rgb": { "changed": 1, "peak": 1, "over": 0, "mae": 5.787037037037037e-7 }
+            }
+          ]
+        },
+        "pond": {
+          "position": [-22.7, 11.535697937011719, 51.2],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 20, "p95": 28 },
+              "calls": 210,
+              "triangles": 776708,
+              "transmissionCalls": 58,
+              "transmissionTris": 270804
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "near hinterland_garden_koi_water",
+              "ms": { "median": 18, "p95": 25 },
+              "calls": 210,
+              "triangles": 776708,
+              "transmissionCalls": 58,
+              "transmissionTris": 270804
+            }
+          },
+          "capture": { "applied": false, "reason": "near hinterland_garden_koi_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "underpond": {
+          "position": [-22.98, 9.875697937011719, 51.96],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 11.5, "p95": 13 },
+              "calls": 151,
+              "triangles": 558018,
+              "transmissionCalls": 48,
+              "transmissionTris": 221911
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "near hinterland_garden_koi_water",
+              "ms": { "median": 11, "p95": 18 },
+              "calls": 151,
+              "triangles": 558018,
+              "transmissionCalls": 48,
+              "transmissionTris": 221911
+            }
+          },
+          "capture": { "applied": false, "reason": "near hinterland_garden_koi_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "horizon": {
+          "position": [-22.65, 10.044697937011719, 51.2],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 12, "p95": 19 },
+              "calls": 230,
+              "triangles": 789185,
+              "transmissionCalls": 69,
+              "transmissionTris": 281241
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 12, "p95": 14 },
+              "calls": 230,
+              "triangles": 789185,
+              "transmissionCalls": 69,
+              "transmissionTris": 281241
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 411240 },
+              "rgb": { "changed": 22, "peak": 1, "over": 0, "mae": 0.000013310185185185186 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 411240 },
+              "rgb": { "changed": 3, "peak": 1, "over": 0, "mae": 0.0000023148148148148148 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 411240 },
+              "rgb": { "changed": 19, "peak": 1, "over": 0, "mae": 0.00001099537037037037 }
+            }
+          ]
+        },
+        "look-up": {
+          "position": [-22.75, 9.91569793701172, 51.65],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 7, "p95": 10 },
+              "calls": 130,
+              "triangles": 650281,
+              "transmissionCalls": 44,
+              "transmissionTris": 322387
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "near hinterland_garden_koi_water",
+              "ms": { "median": 7, "p95": 9 },
+              "calls": 130,
+              "triangles": 650281,
+              "transmissionCalls": 44,
+              "transmissionTris": 322387
+            }
+          },
+          "capture": { "applied": false, "reason": "near hinterland_garden_koi_water" },
+          "visibility": [
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_koi_water", false, 1]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "bay-return": {
+          "position": [14.000000000000007, 5, -52.99999999999999],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 53, "p95": 61 },
+              "calls": 4383,
+              "triangles": 5947496,
+              "transmissionCalls": 1366,
+              "transmissionTris": 1798903
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 53.5, "p95": 104 },
+              "calls": 4383,
+              "triangles": 5947496,
+              "transmissionCalls": 1366,
+              "transmissionTris": 1798903
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515234 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515234 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515234 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        }
+      },
+      "errors": []
+    },
+    {
+      "guarded": true,
+      "morning": true,
+      "browser": "145.0.7632.6",
+      "hashes": {
+        "controller.mjs": "93b37b6135919d08cc7da2c0c12ff84c6085de5286a27bf05840e22d9253b576",
+        "three.module.min.js": "d08334115492bd88100491499f9dc9c830759154e524ec536739d1dacb2bce18",
+        "realism.mjs": "8bd255eb8cd6de48d8945f1ac065e6e10bdf9dfdfeac7f13b4066606760fc514"
+      },
+      "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avatar": "rick-and-morty",
+      "views": {
+        "bay": {
+          "position": [14.000000000000007, 5, -52.99999999999999],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 44.5, "p95": 73 },
+              "calls": 4459,
+              "triangles": 6076105,
+              "transmissionCalls": 1367,
+              "transmissionTris": 1771765
+            },
+            "guard": {
+              "applied": 2,
+              "reason": "",
+              "ms": { "median": 48.5, "p95": 88 },
+              "calls": 4459,
+              "triangles": 6076105,
+              "transmissionCalls": 1367,
+              "transmissionTris": 1771765
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 1, "nonzero": 2304000, "max": 0.0000019073486328125 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515262 },
+              "rgb": { "changed": 1, "peak": 1, "over": 0, "mae": 5.787037037037037e-7 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515262 },
+              "rgb": { "changed": 1, "peak": 1, "over": 0, "mae": 5.787037037037037e-7 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 1, "nonzero": 2304000, "max": 0.0000019073486328125 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515262 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "shore": {
+          "position": [6.999999999999986, -1.0000000000000004, -21.999999999999996],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 33, "p95": 39 },
+              "calls": 2930,
+              "triangles": 4787588,
+              "transmissionCalls": 905,
+              "transmissionTris": 1399943
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 34, "p95": 43 },
+              "calls": 2930,
+              "triangles": 4787588,
+              "transmissionCalls": 905,
+              "transmissionTris": 1399943
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575977 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575977 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575977 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "mid": {
+          "position": [10.499999999999977, 2, -37.49999999999999],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 59.5, "p95": 93 },
+              "calls": 3868,
+              "triangles": 5523802,
+              "transmissionCalls": 1177,
+              "transmissionTris": 1642434
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 54, "p95": 83 },
+              "calls": 3868,
+              "triangles": 5523802,
+              "transmissionCalls": 1177,
+              "transmissionTris": 1642434
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 23, "nonzero": 2304000, "max": 0.000030517578125 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 564156 },
+              "rgb": { "changed": 4, "peak": 1, "over": 0, "mae": 0.0000023148148148148148 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 564156 },
+              "rgb": { "changed": 2, "peak": 1, "over": 0, "mae": 0.0000011574074074074074 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 23, "nonzero": 2304000, "max": 0.000030517578125 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 564156 },
+              "rgb": { "changed": 3, "peak": 1, "over": 0, "mae": 0.0000017361111111111112 }
+            }
+          ]
+        },
+        "pool": {
+          "position": [-1.1000000953674316, 1.5599999964237212, -3.3749998569488526],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 20, "p95": 22 },
+              "calls": 1155,
+              "triangles": 3052063,
+              "transmissionCalls": 232,
+              "transmissionTris": 776245
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 17.5, "p95": 20 },
+              "calls": 925.5,
+              "triangles": 2275896,
+              "transmissionCalls": 232,
+              "transmissionTris": 776245
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "hopper": {
+          "position": [-3.9399997711181642, 1.5949999809265136, 6.45000002861023],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 14, "p95": 22 },
+              "calls": 742,
+              "triangles": 2588886,
+              "transmissionCalls": 269,
+              "transmissionTris": 845942
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 12, "p95": 19 },
+              "calls": 477,
+              "triangles": 1743096,
+              "transmissionCalls": 269,
+              "transmissionTris": 845942
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_creek_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "rill": {
+          "position": [9.621852989196777, 0.7164999864995479, 0.09300001382827758],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 14, "p95": 19 },
+              "calls": 456,
+              "triangles": 2070636,
+              "transmissionCalls": 121,
+              "transmissionTris": 567871
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 13, "p95": 15 },
+              "calls": 337,
+              "triangles": 1502953,
+              "transmissionCalls": 121,
+              "transmissionTris": 567871
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "high": {
+          "position": [11.999999999999996, 24, -43],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 51, "p95": 76 },
+              "calls": 4298,
+              "triangles": 5797976,
+              "transmissionCalls": 1368,
+              "transmissionTris": 1752490
+            },
+            "guard": {
+              "applied": 12,
+              "reason": "",
+              "ms": { "median": 40, "p95": 65 },
+              "calls": 2944,
+              "triangles": 4049982,
+              "transmissionCalls": 1368,
+              "transmissionTris": 1752490
+            }
+          },
+          "capture": { "applied": true, "reason": "" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_koi_water", true, 0],
+            ["hinterland_garden_creek_water", true, 0],
+            ["hinterland_garden_koi_water", true, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575981 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575981 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 575981 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "pond": {
+          "position": [-22.7, 11.535697937011719, 51.2],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 11, "p95": 14 },
+              "calls": 220,
+              "triangles": 884485,
+              "transmissionCalls": 58,
+              "transmissionTris": 270804
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "near hinterland_garden_koi_water",
+              "ms": { "median": 12, "p95": 17 },
+              "calls": 220,
+              "triangles": 884485,
+              "transmissionCalls": 58,
+              "transmissionTris": 270804
+            }
+          },
+          "capture": { "applied": false, "reason": "near hinterland_garden_koi_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 576000 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "underpond": {
+          "position": [-22.98, 9.875697937011719, 51.96],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 8, "p95": 9 },
+              "calls": 162,
+              "triangles": 665827,
+              "transmissionCalls": 48,
+              "transmissionTris": 221911
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "near hinterland_garden_koi_water",
+              "ms": { "median": 8, "p95": 10 },
+              "calls": 162,
+              "triangles": 665827,
+              "transmissionCalls": 48,
+              "transmissionTris": 221911
+            }
+          },
+          "capture": { "applied": false, "reason": "near hinterland_garden_koi_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 1]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "horizon": {
+          "position": [-22.65, 10.044697937011719, 51.2],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 16, "p95": 22 },
+              "calls": 240,
+              "triangles": 896962,
+              "transmissionCalls": 69,
+              "transmissionTris": 281241
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 16.5, "p95": 20 },
+              "calls": 240,
+              "triangles": 896962,
+              "transmissionCalls": 69,
+              "transmissionTris": 281241
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 411240 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 411240 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 411240 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "look-up": {
+          "position": [-22.75, 9.91569793701172, 51.65],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 7, "p95": 10 },
+              "calls": 140,
+              "triangles": 758058,
+              "transmissionCalls": 44,
+              "transmissionTris": 322387
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "near hinterland_garden_koi_water",
+              "ms": { "median": 7, "p95": 10 },
+              "calls": 140,
+              "triangles": 758058,
+              "transmissionCalls": 44,
+              "transmissionTris": 322387
+            }
+          },
+          "capture": { "applied": false, "reason": "near hinterland_garden_koi_water" },
+          "visibility": [
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_koi_water", false, 1],
+            ["hinterland_garden_koi_water", false, 1]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 0 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        },
+        "bay-return": {
+          "position": [14.000000000000007, 5, -52.99999999999999],
+          "cost": {
+            "source": {
+              "applied": 0,
+              "reason": "",
+              "ms": { "median": 56, "p95": 69 },
+              "calls": 4389,
+              "triangles": 5839440,
+              "transmissionCalls": 1367,
+              "transmissionTris": 1771765
+            },
+            "guard": {
+              "applied": 0,
+              "reason": "reverse or grazing hinterland_garden_creek_water",
+              "ms": { "median": 58, "p95": 72 },
+              "calls": 4389,
+              "triangles": 5839440,
+              "transmissionCalls": 1367,
+              "transmissionTris": 1771765
+            }
+          },
+          "capture": { "applied": false, "reason": "reverse or grazing hinterland_garden_creek_water" },
+          "visibility": [
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0],
+            ["hinterland_garden_creek_water", false, 0],
+            ["hinterland_garden_koi_water", false, 0]
+          ],
+          "controls": [
+            {
+              "pair": [0, 1],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515262 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [0, 3],
+              "hdr": { "changed": 18, "nonzero": 2304000, "max": 0.000030517578125 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515262 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            },
+            {
+              "pair": [1, 2],
+              "hdr": { "changed": 0, "nonzero": 2304000, "max": 0 },
+              "depth": { "changed": 0, "nonzero": 576000, "nonFar": 515262 },
+              "rgb": { "changed": 0, "peak": 0, "over": 0, "mae": 0 }
+            }
+          ]
+        }
+      },
+      "errors": []
+    }
+  ]
 }

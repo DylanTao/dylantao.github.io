@@ -2,6 +2,8 @@ const { chromium } = require("playwright"),
   fs = require("node:fs"),
   path = require("node:path"),
   assert = require("node:assert/strict");
+const morning = process.argv.includes("--morning");
+const guarded = process.argv.includes("--guard");
 const out = process.env.OUT;
 assert(out && !fs.existsSync(out));
 fs.mkdirSync(out, { recursive: true });
@@ -48,7 +50,7 @@ fs.mkdirSync(out, { recursive: true });
       }
       await r.fulfill({ response, body });
     });
-    await p.clock.setFixedTime(new Date("2026-12-25T16:15:00-08:00"));
+    await p.clock.setFixedTime(new Date(morning ? "2026-12-25T09:30:00-08:00" : "2026-12-25T16:15:00-08:00"));
     await p.goto("http://127.0.0.1:8080/?scene-lab=1&look=realistic&sound=0&quality=standard", { waitUntil: "domcontentloaded" });
     const host = p.locator("[data-home-desk-scene]");
     await p.locator('[data-home-desk-mode="3d"]').click();
@@ -131,6 +133,66 @@ fs.mkdirSync(out, { recursive: true });
         return data;
       }
 
+      // Only the two known garden sheets use this exception. Their shader bends
+      // normals, never positions. Reject a face that approaches a silhouette, a
+      // near-plane crossing or a back face. Test the actual list every frame.
+      const clip = new T.Matrix4(),
+        ndc = new T.Vector4();
+      function unsafe(trigger, cam, rt) {
+        if (!cam.isPerspectiveCamera || renderer.clippingPlanes?.length) return "projection";
+        for (const { material: m, object: o, geometry: g } of trigger) {
+          if (m.side !== T.DoubleSide) continue;
+          if (
+            !m.transparent &&
+            m.depthTest &&
+            m.depthWrite &&
+            m.depthFunc === T.LessEqualDepth &&
+            !m.stencilWrite &&
+            m.colorWrite &&
+            !m.alphaTest &&
+            !m.alphaHash &&
+            !m.polygonOffset &&
+            m.blending === T.NormalBlending
+          )
+            continue;
+          const key = o.name;
+          if (
+            !/^hinterland_garden_(creek|koi)_water$/.test(key) ||
+            !m.customProgramCacheKey().includes("garden-water-v1") ||
+            o.isSkinnedMesh ||
+            o.isInstancedMesh ||
+            o.isBatchedMesh ||
+            o.morphTargetInfluences ||
+            m.displacementMap ||
+            m.wireframe ||
+            !(o.matrixWorld.determinant() > 0)
+          )
+            return "unsupported " + key;
+          const p = g.attributes.position,
+            ix = g.index;
+          clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(o.matrixWorld);
+          const points = [];
+          for (let i = 0; i < p.count; i++) {
+            ndc.set(p.getX(i), p.getY(i), p.getZ(i), 1).applyMatrix4(clip);
+            if (!(ndc.w > 0.001 && ndc.z > -0.999 * ndc.w)) return "near " + key;
+            points.push([(ndc.x / ndc.w) * rt.width * 0.5, (ndc.y / ndc.w) * rt.height * 0.5]);
+          }
+          const vertex = (j) => points[ix ? ix.getX(j) : j];
+          const n = ix ? ix.count : p.count;
+          for (let j = 0; j < n; j += 3) {
+            const [ax, ay] = vertex(j),
+              [bx, by] = vertex(j + 1),
+              [cx, cy] = vertex(j + 2);
+            const x = rt.width / 2 + 2,
+              y = rt.height / 2 + 2;
+            if (Math.min(ax, bx, cx) > x || Math.max(ax, bx, cx) < -x || Math.min(ay, by, cy) > y || Math.max(ay, by, cy) < -y) continue;
+            const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+            const longest = Math.max(Math.hypot(bx - ax, by - ay), Math.hypot(cx - ax, cy - ay), Math.hypot(cx - bx, cy - by));
+            if (!(area > 0.125 * longest)) return "reverse or grazing " + key;
+          }
+        }
+        return "";
+      }
       const test = (window.txLab = {
         row: null,
         enter(r, c, o, t, list, trans, world) {
@@ -164,7 +226,8 @@ fs.mkdirSync(out, { recursive: true });
             o.texture.name?.startsWith("EffectComposer.") &&
             p.get(o).__webglMultisampledFramebuffer &&
             p.get(t).__webglFramebuffer;
-          return (row.applied = Boolean(row.request && eligible));
+          row.reason = this.guard && row.request ? (eligible ? unsafe(trigger, c, o) : "target") : "";
+          return (row.applied = Boolean(row.request && eligible && !row.reason));
         },
         copy(r, o, t) {
           const src = r.properties.get(o).__webglMultisampledFramebuffer;
@@ -209,7 +272,8 @@ fs.mkdirSync(out, { recursive: true });
         }
       });
       const pixel = new Uint8Array(4);
-      test.run = async function ({ warm, pairs, reverse }) {
+      test.run = async function ({ warm, pairs, reverse, guarded }) {
+        test.guard = guarded;
         test.queries = [];
         const rows = [],
           captures = [],
@@ -233,7 +297,8 @@ fs.mkdirSync(out, { recursive: true });
                 row.ms = Math.round((performance.now() - start) * 10) / 10;
                 row.calls = info.calls;
                 row.triangles = info.triangles;
-                if (row.hits > 1 || (row.hits === 1 && row.request !== row.applied)) throw Error("Unexpected pass: " + JSON.stringify(row));
+                if (row.hits > 1 || (row.hits === 1 && (row.request && !row.reason) !== row.applied))
+                  throw Error("Unexpected pass: " + JSON.stringify(row));
                 if (!row.hits) {
                   clearTimeout(timeout);
                   resolve();
@@ -309,7 +374,7 @@ fs.mkdirSync(out, { recursive: true });
     );
 
     assert.match(scene.backend, /NVIDIA/);
-    const report = { browser: b.version(), hashes, ...scene, views: {} };
+    const report = { guarded, morning, browser: b.version(), hashes, ...scene, views: {} };
     const poses = [
       ["bay", [14, 5, -53], [14, -4, -2], 45],
       ["shore", [7, -1, -22], [8, -5, -4], 45],
@@ -323,13 +388,14 @@ fs.mkdirSync(out, { recursive: true });
       const object = scene.glass.find((m) => pattern.test(m.name) && (name !== "hopper" || m.object.startsWith("kitchen")));
       if (object) poses.push([name, object.center.map((v, i) => v + offset[i]), object.center, 40]);
     }
+    if (guarded) poses.push(["high", [12, 24, -43], [1, -2, 5], 47]);
     poses.push(["bay-return", [14, 5, -53], [14, -4, -2], 45]);
     for (const [name, eye, focus, fov] of poses) {
       // Bypass the outdoor orbit floor only at inspection poses. Both variants
       // use the same pose. The underside is an intentionally adversarial check.
       await host.evaluate(
         (e, { name, eye, focus }) => {
-          window.testEye = ["hopper", "rill", "pond", "underpond"].includes(name)
+          window.testEye = ["hopper", "rill", "pond", "underpond", "horizon", "look-up"].includes(name)
             ? (c) => {
                 c.position.fromArray(eye);
                 c.lookAt(...focus);
@@ -344,7 +410,7 @@ fs.mkdirSync(out, { recursive: true });
       await host.evaluate((e, pose) => e.setLabCamera(pose), { target: focus, radius, fov, yaw: Math.atan2(x, z), pitch: Math.asin(y / radius) });
       await frame(12);
       const reverse = name === "bay-return";
-      const data = await host.evaluate((e, args) => window.txLab.run(args), { warm: 8, pairs: 6, reverse });
+      const data = await host.evaluate((e, args) => window.txLab.run(args), { warm: 8, pairs: 6, reverse, guarded });
       if (data.skipped) {
         console.log(name, "no transmission");
         continue;
@@ -366,6 +432,13 @@ fs.mkdirSync(out, { recursive: true });
           console.log("pond", pond);
           const [a, b, c] = pond;
           poses.splice(poses.length - 1, 0, ["pond", [a + 0.3, b + 1.5, c - 0.8], pond, 55], ["underpond", [a + 0.02, b - 0.16, c - 0.04], pond, 55]);
+          if (guarded)
+            poses.splice(
+              poses.length - 1,
+              0,
+              ["horizon", [a + 0.35, b + 0.009, c - 0.8], pond, 55],
+              ["look-up", [a + 0.25, b - 0.12, c - 0.35], [a + 0.23, b + 1, c - 0.38], 55]
+            );
         }
       }
       function summarize(values) {
@@ -393,9 +466,11 @@ fs.mkdirSync(out, { recursive: true });
       }
       data.cost = {};
       for (const state of [false, true]) {
-        const rows = data.measured.filter((r) => r.applied === state);
+        const rows = data.measured.filter((r) => r.request === state);
         const field = (f) => summarize(rows.map(f));
-        data.cost[state ? "reuse" : "source"] = {
+        data.cost[state ? (guarded ? "guard" : "reuse") : "source"] = {
+          applied: rows.filter((r) => r.applied).length,
+          reason: rows[0].reason,
           ms: field((r) => r.ms),
           calls: field((r) => r.calls).median,
           triangles: field((r) => r.triangles).median,
@@ -418,6 +493,14 @@ fs.mkdirSync(out, { recursive: true });
     }
     assert.deepEqual(errors, []);
     assert(report.views.bay && report.views.shore && report.views["bay-return"]);
+    if (guarded) {
+      const u = report.views.underpond;
+      assert(u && !u.cost.guard.applied);
+      assert.equal(u.controls[0].rgb.changed, 0);
+      for (const v of Object.values(report.views)) {
+        assert(!v.visibility.some(([n, active, visible]) => active && visible !== 0));
+      }
+    }
   } finally {
     await b.close();
   }
