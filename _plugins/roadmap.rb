@@ -47,6 +47,9 @@ module SiruiSite
     ].freeze
     # A ladder step's dated line says how far it got: "**December 11, MacBook, begun.**".
     STEP_BEGUN = /\b(?:begun|in progress|partly|started|half done)\b/i.freeze
+    # Opt in to one public sentence. Never fall through to the working notes
+    # after the marker, or copy a stale next step onto a completed item.
+    NEXT_STEP = /(?:\A|\s)_Next\. ([^_\n]+)\._(?:\s|\z)/.freeze
     FOLLOW_UP = /\b(?:open:|still to do|still weak|weak:|weak\b|left:|still owed|still mechanical|still slow|not merged|still needs?)/i.freeze
     NEEDS_SIRUI = /\b(?:waiting for his|needs his|his eye|his ear|his read|wants his|for him)\b/i.freeze
     # A state that only repeats its label adds nothing under it.
@@ -344,7 +347,8 @@ module SiruiSite
           else
             sentence(state, 160)
           end
-        detail = capital(sentence(plain(state).sub(/\ABacklog\.\s*/i, ""), 200))
+        step = state[NEXT_STEP, 1] if %w[doing open].include?(status)
+        detail = capital(sentence(plain(step || state).sub(/\ABacklog\.\s*/i, ""), 200))
         detail = nil if detail.empty? || detail.match?(BARE_STATE) || detail.casecmp?(name)
         list["items"] << {
           "id" => id,
@@ -387,11 +391,12 @@ module SiruiSite
               revisit = item[4][/_Backlog\.\s+(.+?)\._/, 1]
               status = item[1].casecmp?("x") ? "done" : "open"
               status = "backlog" if revisit && status == "open"
+              detail = status == "backlog" ? revisit : item[4][NEXT_STEP, 1]
               items << {
                 "id" => item[2],
                 "title" => plain(item[3]).sub(/[.,:;]+\z/, ""),
                 "status" => status,
-                "detail" => status == "backlog" ? plain(revisit) : nil,
+                "detail" => detail && status != "done" ? plain(detail) : nil,
                 "machine" => machine ? plain(machine) : nil,
                 "result" => nil,
               }

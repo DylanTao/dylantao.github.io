@@ -326,6 +326,11 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [River stones](../coastal-home/2026-12-28-river-stones/README.md)                                     | Six stones clear the rim and the sedge.                                                                          |
 | Dec 28       | [Light on the cliff](../coastal-home/2026-12-28-cliff-light/README.md)                                | Two renderers agree on the light and expose an overlap.                                                          |
 | Dec 28       | [The north cliff](../coastal-home/2026-12-28-cliff-end/README.md)                                     | Keeping every vertex and changing the triangles removed the stripes.                                             |
+| Dec 28       | [One stroke at the surface](../coastal-home/2026-12-28-palm-wake/README.md)                           | Follow both hands through the same wave. Four drawings had covered them entirely.                                |
+| Dec 28       | [The missing preview](../looks/2026-12-28-look-retry/README.md)                                       | The picture and heading can recover. The seven views share one low sun.                                          |
+| Dec 28       | [What is left to try?](2026-12-28-steps/README.md)                                                    | A specific check takes the place of a date on the roadmap.                                                       |
+| Dec 28       | [Where the cliff ends](../coastal-home/2026-12-28-cap-gpu/README.md)                                  | Nine views of one seam in WebGPU and WebGL.                                                                      |
+| Dec 28       | [Ready shaders at the gate](../coastal-home/2026-12-28-gate-links/README.md)                          | The eleven-model batch took longer when shader links shared a turn.                                              |
 
 ## What to keep from a job, where it goes, how it is named
 

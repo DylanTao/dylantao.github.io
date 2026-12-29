@@ -246,6 +246,19 @@ class RoadmapTest < Minitest::Test
     assert_empty leaked, "his words reached the page; add a public name to _data/roadmap_titles.yml"
   end
 
+  def test_next_steps_show_only_the_public_sentence_on_unfinished_rows
+    fixture = FIXTURE.sub("Not started", "Open. _Next. Check on a phone._ Scratch notes.")
+                     .sub("One at a time.", "One at a time. _Next. Measure the first paint._")
+                     .sub("Count the files.**", "Count the files.** _Next. A stale step._")
+    result = Roadmap.parse(fixture)
+    rows = result["groups"].flat_map { |group| group["items"] }.to_h { |item| [item["id"], item] }
+    assert_equal "Check on a phone", rows["L3"]["detail"]
+    assert_equal "Measure the first paint", rows["Y2"]["detail"]
+    assert_equal "doing", rows["Y2"]["status"]
+    refute_includes JSON.generate(rows), "A stale step"
+    refute_includes JSON.generate(rows), "Scratch notes"
+  end
+
   def test_explicit_backlog_keeps_the_reason_and_yields_to_completion
     list = FIXTURE.sub("Not started", "Backlog. Try after the first print.")
     item = Roadmap.parse(list)["lists"].first["items"][2]
