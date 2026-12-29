@@ -275,6 +275,28 @@ test("turning off replies while one loads keeps the theme and discards the note"
   assert.equal(started.at(-1).file, "responses.mp3");
 });
 
+test("Pause releases the music and its reply once, following the audio clock", async () => {
+  const { music, started, ended, api } = fixture();
+  music.select("realistic");
+  await next();
+  api.currentTime += 1;
+  await music.motif("realistic", "arrival");
+  api.currentTime += 0.1;
+  music.pause();
+  music.pause();
+  assert.deepEqual(ended, [
+    { file: started[0].file, args: [api.currentTime + 0.23 + 0.01] },
+    { file: started[1].file, args: [api.currentTime + 0.02] },
+  ]);
+  assert.ok(Math.abs(music.remainingFadeMs - 230) < 0.01);
+  api.currentTime += 0.13;
+  assert.ok(Math.abs(music.remainingFadeMs - 100) < 0.01);
+  api.currentTime += 0.1;
+  assert.ok(music.remainingFadeMs < 0.01);
+  music.pause({ hard: true });
+  assert.equal(music.remainingFadeMs, 0);
+});
+
 test("muting a playing reply fades just that voice, once, without restarting the piece", async () => {
   for (const look of ["realistic", "silkscreen"]) {
     const { music, started, ended, api } = fixture();

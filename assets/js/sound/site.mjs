@@ -2,7 +2,7 @@
 // instrument lab keeps the synthesized gestures in the current hour's key.
 import { createSound } from "./engine.mjs";
 import { createGestureFoley } from "./gesture-foley.mjs";
-import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs";
+import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs?v=pause-20261228";
 
 const PRESSABLE = "a[href], button, summary, [role='button'], [role='option'], [role='tab']";
 // Rule 1 (gesture-foley.mjs): the thing that starts music is silent. An element with
@@ -333,6 +333,9 @@ export function createSiteSound({
       if (effectsAudible()) gestures?.play(kind, strength, pan, material);
     },
     refresh,
+    get remainingFadeMs() {
+      return coastal?.remainingFadeMs ?? 0;
+    },
     // Call from the click or key press that asked for sound.
     async start() {
       const started = await sound.start({ withBed: false });

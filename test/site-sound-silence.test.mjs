@@ -148,6 +148,47 @@ test("the effects switch and motion pause silence an active reply while its scor
   });
 });
 
+test("Pause fades the theme with effects disabled, and a quick replay keeps the graph running", { skip }, async () => {
+  await withPage(async (page) => {
+    await page.evaluate(async () => {
+      localStorage.setItem("site-effects", "off");
+      const stop = AudioBufferSourceNode.prototype.stop;
+      window.stops = [];
+      AudioBufferSourceNode.prototype.stop = function (when) {
+        window.stops.push(when === undefined ? 0 : when - this.context.currentTime);
+        return stop.apply(this, arguments);
+      };
+      await import("/assets/js/site-sound.mjs");
+      await window.siteSound.playMusic();
+    });
+    const playing = () => page.waitForFunction(() => window.siteSound.evidence().coastal?.theme === "realistic");
+    await playing();
+    const paused = await page.evaluate(async () => {
+      await window.siteSound.pauseMusic();
+      return { ...window.siteSound.evidence(), stops: window.stops };
+    });
+    assert.equal(paused.effectsOn, false);
+    assert.equal(paused.musicOn, false);
+    assert.equal(paused.coastal.fading, "realistic");
+    assert.equal(paused.context, "running");
+    assert.equal(paused.stops.length, 1);
+    assert.ok(paused.stops[0] > 0.2 && paused.stops[0] < 0.25);
+    await page.waitForFunction(() => window.siteSound.evidence().context === "suspended");
+    await page.evaluate(() => window.siteSound.playMusic());
+    await playing();
+    await page.evaluate(async () => {
+      await window.siteSound.pauseMusic();
+      await window.siteSound.playMusic();
+    });
+    await playing();
+    await page.waitForTimeout(350);
+    const replay = await page.evaluate(() => window.siteSound.evidence());
+    assert.equal(replay.context, "running");
+    assert.equal(replay.coastal.theme, "realistic");
+    assert.equal(replay.coastal.fading, null);
+  });
+});
+
 test("opening, closing and navigating never start a generic button sound", { skip }, async () => {
   await withPage(async (page) => {
     await page.evaluate(() => import("/assets/js/site-sound.mjs"));

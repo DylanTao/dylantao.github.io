@@ -247,7 +247,6 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     film = null;
     record = null;
     filmGeneration++;
-    cueGeneration++;
     if (selection) selection.request = null;
     cancelDownloads((file) => !hard && (!isTheme(file) || file === keepFile));
     if (current?.session === selection) selection.offset = current.offset + context.currentTime - current.start;
@@ -255,9 +254,13 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       kill(tail);
       kill(current);
       tail = current = null;
-    } else if (current) retire(0.23);
-    kill(motifVoice);
-    motifVoice = null;
+      cueGeneration++;
+      kill(motifVoice);
+      motifVoice = null;
+    } else {
+      if (current) retire(0.23);
+      quietReplies();
+    }
   }
 
   function playFilm(readClock, seek = false) {
@@ -365,6 +368,10 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     playFilm,
     playRecord,
     pause,
+    get remainingFadeMs() {
+      // Read the audio clock. A busy frame can outlast a wall-clock timer.
+      return tail && context.state === "running" ? Math.max(0, tail.envelope.end - context.currentTime) * 1000 : 0;
+    },
     quietReplies,
     clear(options) {
       pause(options);

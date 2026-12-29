@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" role="img" aria-labelledby="title desc">
+<title id="title">What happens after Pause?</title>
+<desc id="desc">With interaction sounds off the playback used to stop in 3 milliseconds. It now falls to zero over 230 milliseconds, matching the release with interaction sounds on.</desc>
+<rect width="820" height="390" rx="16" fill="#f8f6f1"/>
+<g font-family="Segoe UI, sans-serif" fill="#203b43" font-size="16">
+<text x="32" y="39" font-size="22" font-weight="600">Music after Pause</text>
+<text x="32" y="67">Playback gain  (0 when suspended)</text>
+<path d="M76 305 H771" fill="none" stroke="#d5d9d6"/><text text-anchor="end" x="64" y="310">0.00</text>
+<path d="M76 252.0 H771" fill="none" stroke="#d5d9d6"/><text text-anchor="end" x="64" y="257.0">0.10</text>
+<path d="M76 199.0 H771" fill="none" stroke="#d5d9d6"/><text text-anchor="end" x="64" y="204.0">0.20</text>
+<path d="M76 146.0 H771" fill="none" stroke="#d5d9d6"/><text text-anchor="end" x="64" y="151.0">0.30</text>
+<path d="M76 103.6 H771" fill="none" stroke="#d5d9d6"/><text text-anchor="end" x="64" y="108.6">0.38</text>
+<text text-anchor="middle" x="76.0" y="332">0 ms</text>
+<text text-anchor="middle" x="190.0" y="332">60 ms</text>
+<text text-anchor="middle" x="304.0" y="332">120 ms</text>
+<text text-anchor="middle" x="418.0" y="332">180 ms</text>
+<text text-anchor="middle" x="532.0" y="332">240 ms</text>
+<text text-anchor="middle" x="646.0" y="332">300 ms</text>
+<text text-anchor="middle" x="760.0" y="332">360 ms</text>
+<polyline points="76.0,103.6 81.7,305.0 110.2,305.0 134.9,305.0 157.7,305.0 182.4,305.0 207.1,305.0 231.8,305.0 256.5,305.0 281.2,305.0 305.9,305.0 328.7,305.0 353.4,305.0 378.1,305.0 402.8,305.0 427.5,305.0 452.2,305.0 476.9,305.0 499.7,305.0 524.4,305.0 549.1,305.0 573.8,305.0 598.5,305.0 623.2,305.0 649.8,305.0 672.6,305.0 695.4,305.0 718.2,305.0 744.8,305.0 767.6,305.0" stroke="#b24b2d" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M33 363h28" stroke="#b24b2d" stroke-width="4"/>
+<text x="73" y="368">Before, effects off</text>
+<polyline points="76.0,103.6 77.9,103.6 104.5,108.8 129.2,118.1 152.0,122.3 176.7,128.0 201.4,138.4 224.2,143.1 250.8,147.9 273.6,154.6 298.3,167.0 323.0,172.7 347.7,180.7 370.5,187.0 393.3,203.3 418.0,211.5 442.7,222.7 467.4,250.0 490.2,276.4 514.9,305.0 539.6,305.0 562.4,305.0 585.2,305.0 611.8,305.0 636.5,305.0 661.2,305.0 685.9,305.0 712.5,305.0 735.3,305.0 760.0,305.0" stroke="#0b756c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M269 363h28" stroke="#0b756c" stroke-width="4"/>
+<text x="309" y="368">Now, effects off</text>
+<circle cx="77.9" cy="103.6" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="108.3" cy="112.7" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="133.0" cy="118.1" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="157.7" cy="122.3" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="180.5" cy="132.4" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="207.1" cy="136.9" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="233.7" cy="143.1" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="258.4" cy="154.6" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="283.1" cy="159.8" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="309.7" cy="167.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="334.4" cy="178.7" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="357.2" cy="187.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="381.9" cy="193.8" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="406.6" cy="211.5" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="431.3" cy="222.7" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="456.0" cy="233.6" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="478.8" cy="250.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="503.5" cy="302.8" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="530.1" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="552.9" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="577.6" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="604.2" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="627.0" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="649.8" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="674.5" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="699.2" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="722.0" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="746.7" cy="305.0" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<circle cx="521" cy="363" r="3.4" stroke="#1f436a" stroke-width="1.9" fill="#f8f6f1"/>
+<text x="547" y="368">Now, effects on</text>
+</g></svg>
