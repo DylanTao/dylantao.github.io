@@ -609,6 +609,10 @@ test("AI profile is server-rendered and can copy canonical Markdown", async ({ p
   const copiedMarkdown = await page.evaluate(() => window.__copiedMarkdown);
   expect(copiedMarkdown).toContain("# Sirui Tao");
   expect(copiedMarkdown).toContain("## Publications and citation guidance");
+  expect(copiedMarkdown).toContain("### Related papers by question");
+  expect(copiedMarkdown).toContain("When feedback helps a designer");
+  expect(copiedMarkdown).toMatch(/Predicting physical events\..+physion-plus-plus\/\) extends .+\/physion\/\)/);
+  expect(copiedMarkdown).not.toMatch(/future-major-|future-minor-|data-edge-target/);
 
   await page.getByRole("link", { name: "Human-readable website" }).click();
   await expect(page).toHaveURL(publicRouteUrl("/"));

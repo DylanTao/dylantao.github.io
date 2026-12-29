@@ -470,6 +470,21 @@ def validate(site_dir: Path) -> None:
         raise AssertionError("publication JSON-LD must contain one seven-item list and seven ScholarlyArticle nodes")
 
     profile = publications_json["canonical_profile"]
+    connections = publications_json["connections"]
+    index = {paper["key"]: paper for paper in papers}
+    section = llms_full.split("### Related papers by question\n", 1)[-1].split("\n### ", 1)[0]
+    pairs = [line for line in section.splitlines() if line.startswith("- ")]
+    if not connections or len(pairs) != len(connections) or f"]({profile}ai/publications.json)" not in section:
+        raise AssertionError("full Markdown must include the public reading paths and publications index")
+    for pair, line in zip(connections, pairs):
+        earlier, later = index[pair["earlier"]], index[pair["later"]]
+        if pair["topic"] not in line or pair["relation"] not in {"extends", "bridge"}:
+            raise AssertionError(f"unknown or missing connection in {line}")
+        ordered = (later, earlier) if pair["relation"] == "extends" else (earlier, later)
+        if re.findall(r"\]\(([^)]+)\)", line) != [paper["links"]["citation_page"] for paper in ordered]:
+            raise AssertionError(f"reading direction or citation destination drifted in {line}")
+        if (" extends " in line) != (pair["relation"] == "extends"):
+            raise AssertionError(f"cross-topic reading suggestions must remain distinct from extensions in {line}")
     for paper in papers:
         slug = paper["slug"]
         section = "projects" if slug in LOCAL_PAPERS else "publications"

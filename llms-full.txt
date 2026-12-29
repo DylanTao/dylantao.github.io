@@ -84,6 +84,19 @@ Public example: {{ mode.link_label }} — {{ mode.link_url | absolute_url }}
 
 Bibliographic facts are derived from `_bibliography/papers.bib`. Interpretation is source-reviewed context for choosing and scoping a citation; it does not replace reading the paper.
 
+### Related papers by question
+
+These reading suggestions pair papers by topic. A shared question alone does not establish that one paper cites or extends the other.
+
+{% for pair in catalog.connections -%}
+{% assign earlier = catalog.by_key[pair.earlier] -%}
+{% assign later = catalog.by_key[pair.later] -%}
+{% capture first_link %}[{{ earlier.authors.first.family_name }} et al. ({{ earlier.year }})]({{ earlier.links.citation_page }}){% endcapture -%}
+{% capture second_link %}[{{ later.authors.first.family_name }} et al. ({{ later.year }})]({{ later.links.citation_page }}){% endcapture -%}
+- **{{ pair.topic }}.** {% if pair.relation == "extends" %}{{ second_link }} extends {{ first_link }}.{% else %}Compare {{ first_link }} with {{ second_link }}.{% endif %}
+{% endfor %}
+[Publications and connections as JSON]({{ '/ai/publications.json' | absolute_url }})
+
 {% for paper in catalog.papers %}
 ### {{ paper.title }}
 
