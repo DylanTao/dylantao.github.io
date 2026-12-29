@@ -5,7 +5,9 @@ import * as THREE from "../three.module.min.js";
 // This is a raster depth capture, not a ray-traced transparent scene graph.
 export function createVolumeDepth(renderer, scene) {
   const make = () => {
-    const target = new THREE.WebGLRenderTarget(1, 1);
+    // Only the depth texture leaves this pass. Keep a single colour channel for
+    // the framebuffer when the pool draws with its custom depth material.
+    const target = new THREE.WebGLRenderTarget(1, 1, { format: THREE.RedFormat });
     target.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
     target.depthTexture.minFilter = target.depthTexture.magFilter = THREE.NearestFilter;
     target.texture.generateMipmaps = false;
