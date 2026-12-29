@@ -5191,7 +5191,9 @@ for (const [medium, cold] of [
         await gate;
         await route.continue();
       });
-    const { scene, ui, canvas } = await openHome(page, { lab: false, nativeStartup: true, look: cold ? medium : null, beforeOpen });
+    // In each drawing the reader takes a break here. Photoreal stays at the keyboard.
+    const time = thermal ? "2026-09-11T17:45:00-07:00" : "2026-09-11T17:00:00-07:00";
+    const { scene, ui, canvas } = await openHome(page, { lab: false, nativeStartup: true, look: cold ? medium : null, beforeOpen, time });
     const rooms = ui.locator("[data-world-places]");
     const slider = rooms.locator('[data-world-drawn] [role="slider"]');
     const openSlider = async () => {
@@ -5218,6 +5220,7 @@ for (const [medium, cold] of [
       await expect(slider).not.toHaveAttribute("aria-busy", "true");
       await expect(scene).toHaveAttribute("data-drawing", "realistic");
       expect(await page.evaluate(() => window.siteArt.look)).toBe("realistic");
+      await expect(scene).toHaveAttribute("data-animation", "typing");
       await selectDrawing();
       await expect.poll(() => requests.length).toBe(3);
       await expect(slider).toHaveAttribute("aria-busy", "true");
@@ -5229,6 +5232,7 @@ for (const [medium, cold] of [
     await expect(scene).toHaveAttribute("data-drawing", medium, { timeout: SCENE_READY_TIMEOUT });
     await expect(slider).not.toHaveAttribute("aria-busy", "true");
     expect(await page.evaluate(() => window.siteArt.look)).toBe(medium);
+    await expect(scene).toHaveAttribute("data-animation", "reading");
     if (await rooms.evaluate((el) => el.open)) await rooms.locator("summary").click();
     const after = await canvas.screenshot({ path: testInfo.outputPath(`${medium}-recovered.png`) });
     expect(screenshotDiffRatio(before, after)).toBeGreaterThan(0.02);

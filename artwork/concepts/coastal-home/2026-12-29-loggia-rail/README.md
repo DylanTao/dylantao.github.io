@@ -18,7 +18,7 @@ I kept the glass joints and cut each pair of copper ends to meet halfway through
 
 The [fitting](../../../../assets/js/home-scene/deferred/listening-seat.mjs) runs once as the listening room detail arrives. The source model is unchanged. A change in the cut ends leaves the new model as delivered. The fitted cap uses the same mesh and copper finish. Taking out the hidden ends leaves 344 triangles from the original 504. Draw counts for the entire visit varied while the rooms loaded.
 
-The [native check](../../../../test/listening-seat.test.mjs) sends 41 vertical rays across each joint at half-millimetre intervals. Before fitting, between 35 and 39 rays at each joint missed the rail completely. Afterwards all 410 met the crown. All 516 edges have exactly two faces, the eight ends over the posts keep their original positions and the baked light stays unchanged.
+The [native check](../../../../test/listening-seat.test.mjs) sends 41 vertical rays across each joint at half-millimetre intervals. Before fitting, between 35 and 39 rays at each joint missed the rail completely. Afterwards all 410 met the crown. All 516 edges have exactly two faces, and the eight ends over the posts keep their original positions. The fitted vertices retain their baked colours. The rebuilt diffuse calculation took 748,223 triangles, 160 fewer than before.
 
 ## Matching the views
 

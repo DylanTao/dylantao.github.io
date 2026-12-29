@@ -80,14 +80,18 @@ Use `America/Los_Angeles`, including DST. Website themes remain visitor-local or
 | 11:30–12:30  | Breakfast and coffee  | Kitchen         |
 | 12:30–14:00  | Reading/research      | Study           |
 | 14:00–14:30  | Lunch                 | Kitchen         |
-| 14:30–17:30  | Desk work             | Study           |
-| 17:30–18:15  | Workout               | Gym             |
-| 18:15–19:00  | Onsen                 | Onsen           |
-| 19:00–20:00  | Dinner                | Kitchen         |
-| 20:00–22:30  | Lounge and ocean time | Terrace         |
-| 22:30–03:00  | Vibe coding           | Study           |
+| 14:30–18:00  | Desk work             | Study           |
+| 18:00–20:00  | Training window       | Gym             |
+| 20:00–20:30  | Onsen                 | Onsen           |
+| 20:30–21:30  | Dinner                | Kitchen         |
+| 21:30–23:00  | Lounge and ocean time | Terrace         |
+| 23:00–03:00  | Vibe coding           | Study           |
 
-On weekends, coding runs until 04:00; sleep lasts until 12:30; breakfast continues until 14:00. The evening drink rotates deterministically by date among whiskey, cocktail, beer, and coffee. Quiet reclining and sipping alternate. The exact current minute is displayed; activity preview defaults never replace the clock.
+On weekends, coding runs until 04:00, sleep lasts until 12:30 and breakfast continues until 14:00. The training window runs until 16:00, followed by a soak and lunch. Desk work starts at 17:00, dinner at 19:00, lounge time at 20:00 and coding at 22:30. The training calendar can shorten or skip a workout.
+
+[Study breaks](../artwork/concepts/looks/2026-12-29-beat/README.md) vary during desk work and after midnight. A confirmed drawing sets the rhythm. Photoreal keeps the original routine. Activity previews and the film keep their own choices. During a walk, finish arriving at the chair before changing tasks.
+
+The evening drink rotates deterministically by date among whiskey, cocktail, beer, and coffee. Quiet reclining and sipping alternate. The exact current minute is displayed; activity preview defaults never replace the clock.
 
 ## Interaction Discoverability
 

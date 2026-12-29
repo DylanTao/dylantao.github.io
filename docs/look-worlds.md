@@ -109,7 +109,7 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Surfaces.** Paper everywhere, generous margins. A card is a block of one ink or an outlined window. The page's soft washes become flat bands along the bottom, like the layered ground of the posters.
 - **Picture edge.** A printed window with a paper margin and a slightly uneven edge. The 3D card is a poster: the picture in its window, then "LA JOLLA" and the hour in tall capitals, then what he is doing as the small line.
 - **Motion.** Calm. Shapes slide into register like a second screen being laid down; nothing bounces.
-- **Duh.** One flat shape of the dark ink with two paper eyes (not built; Duh is drawn by his own stream). No shadow.
+- **Duh.** One flat ink shape, two eyes and no shadow. The first change of shape is a square with rounded corners. Night reverses the ink and paper.
 - **Sound.** _Five Inks at Noon_ pairs fingerpicked guitar with three answers from a whistle.
 - **Loading.** One ink at a time, lightest first, the outline last. As built: the page is bare paper while the first room streams (the study's "the dark is the loading screen", here "the paper is the loading screen"); the loading bar fills as five screens in the hour's inks; the 3D print lays its inks one every 240 ms, lightest first and the dark last, from the first frame the scene can draw (none under reduced motion).
 - **The 3D home.** Built December 8 in `assets/js/home-scene/silkscreen-world.mjs`: each surface's own colour, and whether the key light reaches it, chooses one of the hour's five inks (a shadow is the next ink, never a darker copy); the sky is paper with a low band of the light ink; the far hills one cool shape; the sea the cool ink with paper dashes; rough paper speckle fixed to the sheet, so it never boils; the picture breaks into bare paper at its edges. As a wave reaches the eye, [the reef](../artwork/concepts/looks/2026-12-27-reef-ink/README.md) comes up the sheet. The light reaching the swimmer separates kelp, fish and sand into the same five inks. On the [leopard shark](../artwork/concepts/coastal-home/2026-12-28-tide-bend/README.md), a dark back and fins keep the blue flank visible against the sand. Move and Look sit on squares of paper until a thumb takes over.
@@ -169,6 +169,12 @@ The [footer and the miniature](../artwork/concepts/looks/2026-12-25-coast-press/
 - **Sound.** _Five Cuts in Pearwood_ pairs mandolin and guitar. With music and interaction sounds on, a tap plays a note from the current temperature scale.
 - **Loading.** The picture comes into range: all one temperature, then the scale stretches as the instrument finds its gain.
 - **The 3D home.** The pointer reads the heat field that colours the house. A chair stays warm after the visitor gets up. At [the waterline](../artwork/concepts/looks/2026-12-27-kelp-paint/README.md), depth separates sky and sea. Underwater, [light and dark edges](../artwork/concepts/looks/2026-12-28-reef-thermal/README.md) trace nearby fish and kelp without changing the reading.
+
+## A day in the study, December 29
+
+[The study at five](../artwork/concepts/looks/2026-12-29-beat/README.md) shows the same visitor, room and clock. Change from Photoreal to Graphite noir at five on a weekday and the keyboard gives way to a field guide. A visitor can still choose the activity. The day changes when a style is committed, never as a slider passes through it. The five figures keep their identity, with different clothing, gestures, reading breaks and attention to the page in each look.
+
+Duh's first idle shape follows the same order as the dial. Photoreal has an apple, Cosmic cel a spark, Field notes a leaf, Graphite noir a pencil point, Brushwork a peach, Thermal print an ember and Silkscreen a square. The hour in La Jolla helps choose the next performance. A pause or reduced motion still takes precedence. Changing the drawing never starts a recording.
 
 ## Typeface choices, December 26
 

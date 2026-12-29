@@ -1,5 +1,5 @@
 import { createDuhMotion, clamp } from "./duh-motion.mjs";
-import { createDuhPortrait } from "./duh-portrait.mjs";
+import { createDuhPortrait, idleDuhForm } from "./duh-portrait.mjs?v=idle-20261229";
 import { clearAt } from "./behaviour.mjs";
 import { chooseDuhPerch } from "./duh-viewport.mjs";
 import { companion } from "./bridge.mjs";
@@ -203,7 +203,7 @@ function start() {
     nextWander = 6,
     nextMorph = 5,
     morphUntil = 0,
-    formIndex = 1,
+    formIndex = 0,
     outings = 0,
     // Getting about (duh-travel.mjs): a slide under reduced motion or a pause, the trip just finished
     // (for the wobble and the skid's recoil after it), whether a trip set the tilt, and whether it has
@@ -331,7 +331,16 @@ function start() {
     stopAct(true);
   }
   function applyLook() {
+    const previous = look.id;
     look = duhLook(root.dataset.artStyle, root.dataset.themeMode);
+    if (look.id !== previous) {
+      formIndex = 0;
+      // A paused portrait may never get an idle tick to finish its last shape.
+      if (morphUntil) {
+        portrait?.change("dot", true);
+        morphUntil = 0;
+      }
+    }
     obey(life.setLook(root.dataset.artStyle));
     // A record can keep playing while the look changes. Keep the current beat
     // and adjust only the rate at which we reach the next one.
@@ -1370,7 +1379,7 @@ function start() {
     nextWander = s.time + 6;
     nextMorph = s.time + 5;
     morphUntil = 0;
-    formIndex = 1;
+    formIndex = 0;
     paused = false;
     syncPauseState();
     layoutDirty = true;
@@ -1633,8 +1642,7 @@ function start() {
       morphUntil = 0;
     }
     if (s.time > nextMorph && !morphUntil && !peeking) {
-      const forms = ["apple", "dot", "peach", "watermelon", "square", "triangle"];
-      portrait?.change(forms[(formIndex++ - 1) % forms.length], false);
+      portrait?.change(idleDuhForm(look.id, formIndex++), false);
       model.pet();
       nextMorph = s.time + 14 * life.temperament.often;
       morphUntil = s.time + 6;

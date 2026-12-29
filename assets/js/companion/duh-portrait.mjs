@@ -4,9 +4,27 @@ import { drawDuhLimbs } from "./duh-limbs.mjs";
 import { duhLook, drawDuhInk, drawDuhWake } from "./duh-looks.mjs";
 import { drawDuhProp } from "./duh-props.mjs";
 
-export const DUH_FORMS = ["dot", "apple", "peach", "watermelon", "square", "triangle"];
+// A quiet beat as a dot in each sequence. Keep the six original
+// forms in rotation, and only borrow another silhouette in its own look.
+const cycles = {
+  realistic: ["apple", "dot", "peach", "watermelon", "square", "triangle"],
+  cosmic: ["spark", "triangle", "dot", "square", "watermelon", "apple", "peach"],
+  "field-guide": ["leaf", "apple", "peach", "watermelon", "dot", "triangle", "square"],
+  pencil: ["triangle", "square", "dot", "apple", "peach", "watermelon"],
+  paint: ["peach", "apple", "watermelon", "dot", "square", "triangle"],
+  thermal: ["ember", "watermelon", "peach", "apple", "dot", "square", "triangle"],
+  silkscreen: ["square", "dot", "triangle", "watermelon", "peach", "apple"],
+};
+export function idleDuhForm(look, index) {
+  const forms = Object.hasOwn(cycles, look) ? cycles[look] : cycles.realistic;
+  return forms[index % forms.length];
+}
+export const DUH_FORMS = ["dot", "apple", "peach", "watermelon", "square", "triangle", "spark", "leaf", "ember"];
 const colors = {
   dot: [25, 27, 30],
+  spark: [25, 27, 30],
+  leaf: [43, 105, 79],
+  ember: [188, 74, 34],
   apple: [168, 44, 49],
   peach: [243, 168, 120],
   watermelon: [59, 120, 71],
@@ -19,6 +37,14 @@ const PAD = 16,
   CX = 48 + PAD,
   CY = 47 + PAD;
 function radius(form, a) {
+  // Twenty contour samples give each ray four points. Leave the center
+  // broad enough for both eyes when the tip folds under a finger.
+  if (form === "spark") return 0.93 + 0.255 * Math.cos(5 * (a + Math.PI / 2));
+  if (form === "leaf") return 0.91 + 0.19 * Math.cos(2 * (a + Math.PI / 5)) + 0.06 * Math.cos(4 * (a + Math.PI / 5));
+  if (form === "ember") {
+    const t = a + Math.PI / 2 - 0.29;
+    return 0.93 - 0.14 * Math.cos(t) + 0.48 * Math.pow(Math.max(0, Math.cos(t)), 16);
+  }
   if (form === "square") return 0.91 / Math.pow(Math.pow(Math.cos(a), 4) + Math.pow(Math.sin(a), 4), 0.25);
   if (form === "triangle") return 0.96 + 0.17 * Math.cos(3 * (a + Math.PI / 2));
   if (form === "apple") return 0.98 + 0.07 * Math.cos(2 * a) - 0.14 * Math.exp(-Math.pow((a + Math.PI / 2) / 0.3, 2));
@@ -272,13 +298,31 @@ export function createDuhPortrait(canvas, { scale = 1 } = {}) {
     const path = outline();
     if (look.ink) {
       drawDuhInk(ctx, path, look, pass);
+      if (texture.leaf > 0.01) {
+        // Keep the midrib above the eyes even when they follow a fingertip.
+        ctx.save();
+        ctx.clip(path);
+        ctx.strokeStyle = look.rgba(look.eye);
+        ctx.globalAlpha = texture.leaf * 0.86;
+        ctx.lineWidth = 1.35;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-27, 8);
+        ctx.quadraticCurveTo(-19, -20, 17, -22);
+        ctx.moveTo(-16.12, -10.24);
+        ctx.lineTo(-14, -17);
+        ctx.moveTo(-7.32, -16.24);
+        ctx.lineTo(-5, -22);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (texture.watermelon > 0.01 || texture.peach > 0.01) {
         ctx.save();
         ctx.clip(path);
         ctx.strokeStyle = look.rgba(look.eye);
         ctx.lineWidth = 1.35;
         ctx.globalAlpha = Math.min(1, texture.watermelon + texture.peach);
-        for (const x of texture.watermelon > texture.peach ? [-22, -15, 15, 22] : [14]) {
+        for (const x of texture.watermelon > texture.peach ? [-24, -19, 19, 24] : [21]) {
           ctx.beginPath();
           ctx.moveTo(x, -29);
           ctx.quadraticCurveTo(x * 0.58, 0, x, 29);

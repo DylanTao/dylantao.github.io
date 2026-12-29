@@ -166,6 +166,17 @@ nearby: ${JSON.stringify(nearby)}`;
   expect(errors).toEqual([]);
 });
 
+test("duh: switching looks clears the previous idle silhouette without waiting for movement", async ({ page }) => {
+  await page.clock.install();
+  const errors = await open(page, "/projects/designweaver/?look=field-guide");
+  await page.clock.runFor(6200);
+  expect((await evidence(page)).form).toBe("leaf");
+  await page.evaluate(() => window.siteArt.set("thermal", false));
+  await expect.poll(() => evidence(page).then((e) => e.look)).toBe("thermal");
+  expect((await evidence(page)).form).toBe("dot");
+  expect(errors).toEqual([]);
+});
+
 test("duh: forms, four themes, bounded layout, clear controls and original P coexist", async ({ page }, info) => {
   await page.clock.install();
   const errors = await open(page);

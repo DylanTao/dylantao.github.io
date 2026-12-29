@@ -5407,6 +5407,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         travel.stride?.restore();
         actor.position.copy(travel.goal);
         actor.rotation.y = travel.facing;
+        const resumeStudy = travel.resumeStudy;
         travel = null;
         playClip(routine.clip);
         // Starting the destination action restores its bindings before the
@@ -5415,6 +5416,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         mixer.update(0);
         propFor(routine.prop);
         sequenceStart = elapsed;
+        if (resumeStudy) resumeRoutine();
       }
     }
     let liftThisFrame = false;
@@ -6517,6 +6519,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       const requested = printLook.look;
       if (!printLook.ready(requested)) {
         printLook.setLook("realistic");
+        syncStudyLook();
         showLook();
         if (window.siteArt?.look === requested) {
           pageFollows = true;
@@ -6658,12 +6661,17 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // `page` changes the page's own look (theme.js siteArt) in the same frame as the scene's, so the
   // page and the picture turn together; the chosen button's busy cue covers the wait.
   let pageFollows = false;
+  function syncStudyLook() {
+    if (dayLook === printLook.look) return;
+    dayLook = printLook.look;
+    if (visit || routine?.room !== "study" || explore.preview?.activity) return;
+    // Finish the walk to the chair before taking up the book or keyboard.
+    if (travel) travel.resumeStudy = true;
+    else resumeRoutine();
+  }
   function publishDrawing() {
     const chosen = printLook.look;
-    if (chosen !== dayLook) {
-      dayLook = chosen;
-      if (!visit && !travel && routine?.room === "study" && !explore.preview?.activity) updateRoutine(false, true);
-    }
+    syncStudyLook();
     if (chosen !== "thermal" && freeLook?.thermalView) leaveThermalView();
     refreshHourShot();
     writeDrawnLook(chosen, lookStorage);

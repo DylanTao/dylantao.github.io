@@ -9,6 +9,7 @@ import {
   DUH_PIECES,
   DUH_LIFE_KEYS,
 } from "../assets/js/companion/duh-life.mjs";
+import { DUH_FORMS, idleDuhForm } from "../assets/js/companion/duh-portrait.mjs";
 import { DUH_ACTS, DUH_ACTIVITIES, DUH_RESTS, DUH_HOLD_LOOP } from "../assets/js/companion/duh-acts.mjs";
 
 // A fake clock: advance the machine in fixed steps, collecting every command it gives.
@@ -329,4 +330,29 @@ test("the calendar does not wake Duh, advance the visit or interrupt a piece", (
   assert.deepEqual(life.step(1, { minute: 1140, available: [...DUH_ACTIVITIES] }), []);
   life.finished("muse");
   assert.equal(first(life.step(240, { minute: 1140, available: [...DUH_ACTIVITIES] }), "activity").name, "ballet");
+});
+
+test("each world opens with its own silhouette and keeps all six familiar forms", () => {
+  const old = ["apple", "dot", "peach", "watermelon", "square", "triangle"];
+  const openings = new Set();
+  for (const look of Object.keys(DUH_TEMPERAMENTS)) {
+    const cycle = [];
+    for (let i = 0; i <= DUH_FORMS.length; i++) {
+      const shape = idleDuhForm(look, i);
+      if (i && shape === cycle[0]) break;
+      assert.ok(DUH_FORMS.includes(shape));
+      assert.ok(!cycle.includes(shape));
+      cycle.push(shape);
+    }
+    for (const shape of old) assert.ok(cycle.includes(shape), look + ": " + shape);
+    assert.equal(idleDuhForm(look, cycle.length), cycle[0]);
+    openings.add(cycle[0]);
+  }
+  assert.equal(openings.size, 7);
+  assert.equal(openings.has("dot"), false);
+  assert.deepEqual(
+    old.map((_, i) => idleDuhForm("realistic", i)),
+    old
+  );
+  assert.equal(idleDuhForm("other", 0), "apple");
 });
