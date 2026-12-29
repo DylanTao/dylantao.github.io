@@ -133,6 +133,7 @@ import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=call-20261228";
+import { settleNorthCap } from "./north-cap.mjs";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -6235,6 +6236,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         release(coast.scene);
         return;
       }
+      settleNorthCap(coast.scene);
       world.add(prepareModel(coast.scene, { outdoor: true }));
       cameraField?.addRoot(coast.scene);
       visitFields.forEach((field) => field.addRoot(coast.scene));
