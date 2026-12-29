@@ -135,6 +135,25 @@ export function createLiftRig(actor, avatarId) {
   // orientation in the actor's frame (the chain's product; the armature node is the identity).
   const bind = order.map((b) => ({ q: b.quaternion.clone(), p: b.position.clone() }));
   const bindOf = (bone) => bind[order.indexOf(bone)].q;
+  // The pelvis moves with the sliding seat. Carry the tail over its rear
+  // edge, with a gentler curl at the catch. Other stations own no tail pose.
+  const rowTail = lizard &&
+    bones.Tail &&
+    bones.TailTip && {
+      root: bones.Tail.quaternion.clone(),
+      tip: bones.TailTip.quaternion.clone(),
+      active: false,
+    };
+  function carryTail(drive) {
+    if (!rowTail || (!rowTail.active && drive == null)) return;
+    bones.Tail.quaternion.copy(rowTail.root);
+    bones.TailTip.quaternion.copy(rowTail.tip);
+    rowTail.active = drive != null;
+    if (rowTail.active) {
+      bones.Tail.rotateX(0.96 + 0.05 * drive);
+      bones.TailTip.rotateX(-0.72 + 0.13 * drive);
+    }
+  }
   const footRest = {};
   for (const [side] of SIDES) {
     footRest[side] = new THREE.Quaternion()
@@ -715,6 +734,7 @@ export function createLiftRig(actor, avatarId) {
     applyStation(pose) {
       const local = (v) => toLocal(actor.parent.localToWorld(v.clone()));
       const hands = pose.hands.map(local);
+      carryTail(pose.rowingDrive);
       body({ hips: local(pose.hips), lean: pose.lean, twist: pose.twist, head: -pose.lean * 0.45 });
       legs(pose.feet.map(local), hintsOut(0.22, 0, 1));
       arms(hands, hintsOut(0.44, -0.25, -0.75));
@@ -759,6 +779,7 @@ export function createLiftRig(actor, avatarId) {
     },
     // Return every posed bone to the bind pose; the next clip evaluation then owns them again.
     release() {
+      carryTail();
       order.forEach((b, i) => {
         b.quaternion.copy(bind[i].q);
         b.position.copy(bind[i].p);

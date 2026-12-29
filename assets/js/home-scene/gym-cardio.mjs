@@ -170,6 +170,7 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
       cord(grip);
       pose = {
         phase: stroke < 0.04 ? "catch" : stroke < 0.34 ? "drive" : stroke < 0.43 ? "finish" : "recovery",
+        rowingDrive: drive,
         origin: base,
         facing: Math.PI,
         hips: sea(base, 0, 0.37, seat),

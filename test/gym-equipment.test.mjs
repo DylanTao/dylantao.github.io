@@ -5,6 +5,7 @@ import { createCardioStations } from "../assets/js/home-scene/gym-cardio.mjs";
 import { createLiftRig } from "../assets/js/home-scene/lift-rig.mjs";
 import { dressGymEquipment } from "../assets/js/home-scene/deferred/gym-equipment.mjs";
 import { loadNativeModel, loadNativeAvatar, repo, THREE } from "./helpers/coastal-native-avatar.mjs";
+import { tailVertexIndices } from "./helpers/coastal-tail-contact.mjs";
 
 const config = JSON.parse(readFileSync(new URL("assets/models/home/manifest.json", repo)));
 const room = async () => (await loadNativeModel("room-gym.glb")).scene;
@@ -145,7 +146,7 @@ test("all five figures keep their hands and feet on the two furnished machines",
   for (const { id } of config.avatars) {
     const actor = (await loadNativeAvatar(id)).scene;
     root.add(actor);
-    const rig = createLiftRig(actor);
+    const rig = createLiftRig(actor, id);
     for (const activity of ["riding", "rowing"]) {
       // Both the seated and standing pedalling phases, plus a complete drive.
       for (let i = 0; i < 96; i++) {
@@ -167,4 +168,84 @@ test("all five figures keep their hands and feet on the two furnished machines",
     actor.removeFromParent();
   }
   t.diagnostic(JSON.stringify(max));
+});
+
+test("the lizard carries the whole tail above the moving rower and releases it at the next station", async (t) => {
+  const root = await room();
+  assert(apply(root).ok);
+  const stations = createCardioStations(root);
+  const chair = root.getObjectByName("gym_cardio_rower_seat");
+  const moving = ["fan", "handle", "cord"].map((name) => root.getObjectByName("gym_cardio_rower_" + name));
+  const actor = (await loadNativeAvatar("lizard")).scene;
+  root.add(actor);
+  const rig = createLiftRig(actor, "lizard");
+  const bones = ["Tail", "TailTip"].map((name) => actor.getObjectByName(name));
+  const bind = bones.map((b) => b.quaternion.clone());
+  const skin = actor.getObjectByName("Sphere002");
+  const indices = new Set(tailVertexIndices(skin));
+  assert.equal(indices.size, 416);
+  // Include the neighbouring vertices where the tail meets the rest of the skin.
+  const faces = [];
+  const points = new Map();
+  const index = skin.geometry.index;
+  for (let i = 0; i < index.count; i += 3) {
+    const face = [0, 1, 2].map((k) => index.getX(i + k));
+    if (!face.some((id) => indices.has(id))) continue;
+    for (const id of face) if (!points.has(id)) points.set(id, new THREE.Vector3());
+    faces.push(new THREE.Triangle(...face.map((id) => points.get(id))));
+  }
+  const bounds = new THREE.Box3();
+  const tail = new THREE.Box3();
+  const hardware = new THREE.Box3();
+  const seat = new THREE.Box3();
+  const phases = new Set();
+  const state = { moving: true, reduced: false, avatar: "lizard" };
+  function move(id, time) {
+    const pose = stations.update(id, time, 1 / 48, state);
+    actor.position.copy(pose.origin);
+    actor.rotation.y = pose.facing;
+    actor.updateMatrixWorld(true);
+    rig.applyStation(pose);
+    root.updateMatrixWorld(true);
+    return pose.phase;
+  }
+  // 24 strokes per minute. Finish at the next catch to check for accumulated turns.
+  let start;
+  for (let i = 0; i <= 120; i++) {
+    phases.add(move("rowing", i / 48));
+    seat.setFromObject(chair).expandByScalar(0.005);
+    tail.makeEmpty();
+    for (const [id, p] of points) tail.expandByPoint(skin.getVertexPosition(id, p).applyMatrix4(skin.matrixWorld));
+    bounds.union(tail);
+    for (const part of moving) assert.ok(!tail.intersectsBox(hardware.setFromObject(part, true).expandByScalar(0.005)), part.name);
+    assert.ok(!faces.some((tri) => seat.intersectsTriangle(tri)), "tail inside the seat margin at sample " + i);
+    if (i === 0) start = bones.map((b) => b.quaternion.clone());
+    if (i === 46) assert.ok(bones.every((b, k) => b.quaternion.angleTo(start[k]) > 0.03));
+    if (i === 120) assert.ok(bones.every((b, k) => b.quaternion.angleTo(start[k]) < 1e-6));
+  }
+  assert.deepEqual([...phases], ["catch", "drive", "finish", "recovery"]);
+  t.diagnostic(JSON.stringify({ bounds, faces: faces.length, vertices: points.size }));
+  // Check the swept box against the delivered furniture and the new finishes.
+  // The carriage travels inside this volume and was measured at each sample.
+  bounds.expandByScalar(0.005);
+  const tri = new THREE.Triangle();
+  root.traverse((mesh) => {
+    if (!mesh.isMesh || mesh.isSkinnedMesh || chair.getObjectById(mesh.id) || moving.some((part) => part.getObjectById(mesh.id))) return;
+    const {
+      index,
+      attributes: { position },
+    } = mesh.geometry;
+    for (let i = 0; i < (index?.count ?? position.count); i += 3) {
+      tri.setFromAttributeAndIndices(position, index ? index.getX(i) : i, index ? index.getX(i + 1) : i + 1, index ? index.getX(i + 2) : i + 2);
+      tri.a.applyMatrix4(mesh.matrixWorld);
+      tri.b.applyMatrix4(mesh.matrixWorld);
+      tri.c.applyMatrix4(mesh.matrixWorld);
+      assert.ok(!bounds.intersectsTriangle(tri), mesh.name);
+    }
+  });
+  move("riding", 0);
+  assert.ok(bones.every((b, k) => b.quaternion.angleTo(bind[k]) < 1e-6));
+  move("rowing", 1);
+  rig.release();
+  assert.ok(bones.every((b, k) => b.quaternion.angleTo(bind[k]) < 1e-6));
 });
