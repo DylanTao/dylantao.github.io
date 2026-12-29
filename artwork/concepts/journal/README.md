@@ -289,6 +289,7 @@ The complete record of everything made, kept or not, is the inventory on the PC:
 | Dec 28       | [At 1:15](../looks/2026-12-28-figure-motion/README.md)                                                | Following a frond across an open book and keeping time with two songs in three.                                  |
 | Dec 28       | [Pressing a year](../looks/2026-12-28-calendar-touch/README.md)                                       | A square flash on a round button and a disappearing focus ring.                                                  |
 | Dec 28       | [What belongs in the first view?](../coastal-home/2026-12-28-study-entry/README.md)                   | Six arrivals, the bath’s missing stone rim and two papers on the desk.                                           |
+| Dec 28       | [Light around the windows](../coastal-home/2026-12-28-pacific-bloom/README.md)                        | Is the softer light around the house the same when WebGPU draws it?                                              |
 
 ## What to keep from a job, where it goes, how it is named
 

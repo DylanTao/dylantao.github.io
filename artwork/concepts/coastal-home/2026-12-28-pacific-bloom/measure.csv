@@ -1,0 +1,9 @@
+view,width,height,samples,api,run,first_ms,median_frame_ms,changed_pixels,max_step,changed_alpha,over_one_step,lit_pixels,active_glow_pixels
+Afternoon,3840,2160,0,gl,1,353.6,0.7313,0,0,0,0,25,533702
+Afternoon,3840,2160,0,gpu,1,460.9,0.7563,86,1,0,0,25,533702
+Afternoon,3840,2160,0,gpu,2,380.9,0.8188,86,1,0,0,25,533702
+Afternoon,3840,2160,0,gl,2,216.3,0.7938,0,0,0,0,25,533702
+Dusk,3840,2160,0,gl,1,170.4,0.725,0,0,0,0,1,232138
+Dusk,3840,2160,0,gpu,1,291.2,0.7125,143,1,0,0,1,232138
+Dusk,3840,2160,0,gpu,2,323.4,0.6875,143,1,0,0,1,232138
+Dusk,3840,2160,0,gl,2,201.9,0.7688,0,0,0,0,1,232138
