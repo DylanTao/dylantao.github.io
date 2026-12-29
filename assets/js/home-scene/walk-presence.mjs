@@ -179,6 +179,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     headOwners.clear();
     body?.removeFromParent();
     body = head = mixer = idle = walk = null;
+    stroke?.reset();
     stroke = null;
     dress = null;
     swimming = false;
@@ -251,6 +252,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
           // clipping. Exclude this optional first-person body from that approximation so an
           // invisible full head cannot occlude onsen steam. Beauty, mirror and shadow remain.
           part.userData.noVolumeDepth = true;
+          part.userData.walkBody = true;
           for (const material of [part.material].flat()) materials.add(material);
         }
         if (part.isBone && part.name === "Head") head = part;
@@ -316,6 +318,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     swimming = Boolean(requested && reef && stroke);
     const previous = waterline;
     waterline = swimming ? surface : null;
+    object.userData.surfaceStroke = waterline !== null;
     dress = swimming && surface === null ? reef.dressSwimmer : null;
     if (!swimming && wasSwimming) stroke.reset();
     const nextActive = Boolean(requested && body);
@@ -378,6 +381,7 @@ export function createWalkPresence({ renderer, excludeHead = true }) {
     }
     object.updateWorldMatrix(true, true);
     if (swimming) {
+      stroke.sampleWater(dt, surface !== null, moving, reduced || paused);
       // The upright neck cut would slice through the reaching arms.
       // Head-owned triangles still stay out of the primary view.
       headClip.constant = eye + 2;

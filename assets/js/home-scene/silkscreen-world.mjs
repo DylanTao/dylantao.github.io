@@ -254,7 +254,8 @@ export function createSilkscreenDrawing(uniforms) {
 
         // The sea: the cool ink on its true plane, with loose horizontal dashes of paper and of the
         // light ink where the light lies on it, thinning to bare paper at the horizon.
-        if (printSea.w > .5 && eye.y > printSea.x && ray.y < -.0002) {
+        // 2050 is the swimmer after the displaced ocean's depth test.
+        if (shape.z != 2050. && printSea.w > .5 && eye.y > printSea.x && ray.y < -.0002) {
           float t = (printSea.x - eye.y) / ray.y;
           if (t * dot(ray, -printWorld[2].xyz) < depth - .02) {
             vec3 p = eye + t * ray;

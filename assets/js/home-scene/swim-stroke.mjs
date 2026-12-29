@@ -10,9 +10,62 @@ const Z = new THREE.Vector3(0, 0, 1);
 const forward = new THREE.Quaternion().setFromAxisAngle(X, Math.PI / 2);
 const smooth = THREE.MathUtils.smoothstep;
 
-export function createSwimStroke(body) {
+// Each hand leaves one short wave in world space. The local Y axis runs from
+// wrist to fingers. Read the posed bones after updateWorldMatrix, before drawing.
+function trackPalms(arms, surface) {
+  const samples = arms.map(([, , hand]) => ({ hand, previous: null, above: false }));
+  const marks = surface.marks.value;
+  const palm = new THREE.Vector3();
+  function clear() {
+    for (const sample of samples) sample.previous = null;
+    marks.fill(0);
+    surface.active.value = false;
+  }
+  function step(dt, moving) {
+    let visible = false;
+    for (let i = 0; i < samples.length; i++) {
+      const sample = samples[i],
+        offset = 4 * i;
+      if (marks[offset + 3]) {
+        marks[offset + 2] += dt;
+        if (marks[offset + 2] >= 0.62) marks[offset + 3] = 0;
+      }
+      if (moving) {
+        palm.set(0, 0.075, 0).applyMatrix4(sample.hand.matrixWorld);
+        const level = surface.heightAt(palm.x, palm.z);
+        if (Number.isFinite(level)) {
+          palm.y -= level;
+          const prev = sample.previous;
+          if (!prev || palm.distanceToSquared(prev) > 0.25) {
+            sample.above = palm.y > 0;
+          } else if (dt > 0 && (sample.above ? palm.y < -0.003 : palm.y > 0.003)) {
+            // Interpolate the launch across a frame. Ignore wave chatter and
+            // leave the ring behind as the hand moves away.
+            const dy = palm.y - prev.y;
+            const strength = smooth(Math.abs(dy) / dt, 0.055, 0.75);
+            if (strength > 0 && (!marks[offset + 3] || marks[offset + 2] >= 0.18)) {
+              const t = THREE.MathUtils.clamp(-prev.y / dy, 0, 1);
+              marks[offset] = THREE.MathUtils.lerp(prev.x, palm.x, t);
+              marks[offset + 1] = THREE.MathUtils.lerp(prev.z, palm.z, t);
+              marks[offset + 2] = (1 - t) * dt;
+              marks[offset + 3] = strength * (sample.above ? 1 : -0.78);
+            }
+            sample.above = !sample.above;
+          }
+          (sample.previous ??= new THREE.Vector3()).copy(palm);
+        } else sample.previous = null;
+      } else sample.previous = null;
+      visible ||= Boolean(marks[offset + 3]);
+    }
+    surface.active.value = visible;
+  }
+  return { step, clear };
+}
+
+export function createSwimStroke(body, water) {
   const arms = ["L", "R"].map((side) => ["Arm", "Forearm", "Hand"].map((name) => body.getObjectByName(name + side)));
   if (arms.flat().some((bone) => !bone?.isBone)) return null;
+  const contacts = water && trackPalms(arms, water);
   const saved = arms.flat().map((bone) => [bone, new THREE.Quaternion()]);
   const dir = new THREE.Vector3(),
     joint = new THREE.Quaternion(),
@@ -34,7 +87,13 @@ export function createSwimStroke(body) {
     get effort() {
       return effort;
     },
+    sampleWater(dt, floating, moving, reduced) {
+      if (!contacts) return;
+      if (!floating || reduced) contacts.clear();
+      else contacts.step(dt, moving);
+    },
     reset() {
+      contacts?.clear();
       phase = effort = 0;
     },
     // Restore the animation mixer's last values even when a stationary

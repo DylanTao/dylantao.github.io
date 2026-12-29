@@ -4,8 +4,8 @@ import { loadNativeAvatar, THREE } from "./helpers/coastal-native-avatar.mjs";
 import { createWalkPresence } from "../assets/js/home-scene/walk-presence.mjs";
 import { createPacificUnderwater } from "../assets/js/home-scene/pacific-underwater.mjs";
 
-function setup(model) {
-  const reef = createPacificUnderwater(new THREE.Group(), {});
+function setup(model, palms) {
+  const reef = createPacificUnderwater(new THREE.Group(), { palms });
   const visitor = createWalkPresence({ renderer: { localClippingEnabled: false } });
   visitor.setSource(model.scene, model.animations);
   const body = visitor.object.getObjectByName("walk-avatar");
@@ -100,6 +100,105 @@ test("each surface stroke follows the wave through the reach and pull without fo
       assert.equal(visitor.evidence().floating, false);
       assert.equal(body.rotation.x, 0);
       assert.equal(body.position.length(), 0);
+    } finally {
+      dispose();
+    }
+  }
+});
+
+test("a crossing starts at each native palm and settles in place, even when the visitor keeps moving", async () => {
+  for (const id of ["ghibli", "south-park", "rick-and-morty", "simpsons", "lizard"]) {
+    const marks = new Float32Array(8);
+    let probes = 0;
+    const heightAt = (x) => {
+      probes++;
+      return -7.83 + 0.04 * x;
+    };
+    const palms = { marks: { value: marks }, active: { value: false }, heightAt };
+    const { visitor, body, at, dispose } = setup(await loadNativeAvatar(id), palms);
+    const options = { surface: -0.43, eye: -7.4, pitch: -1.4 };
+    const frame = (tick, more = {}) => at(tick * 0.02, { ...options, elapsed: tick * 0.02, ...more });
+    const hands = ["L", "R"].map((s) => body.getObjectByName("Hand" + s));
+    const prior = [0, 0];
+    const events = [[], []];
+    const origins = [null, null];
+    try {
+      for (let t = 0; t <= 118; t++) {
+        frame(t);
+        for (let i = 0; i < 2; i++) {
+          const [x, z, age, gain] = marks.subarray(i * 4, i * 4 + 4);
+          if (gain && !prior[i]) {
+            const palm = new THREE.Vector3(0, 0.075, 0).applyMatrix4(hands[i].matrixWorld);
+            assert.ok(Math.hypot(palm.x - x, palm.z - z) < 0.05, id);
+            assert.ok(age >= 0 && age <= 0.021, id);
+            events[i].push([t, Math.sign(gain)]);
+            origins[i] = [x, z];
+          }
+          if (gain) assert.deepEqual([x, z], origins[i], "a travelling hand must leave the ring behind");
+          prior[i] = gain;
+        }
+        assert.equal(palms.active.value, !!(marks[3] || marks[7]));
+      }
+      for (const sequence of events)
+        assert.deepEqual(
+          sequence.map(([, s]) => s),
+          [-1, 1],
+          id
+        );
+      assert.notEqual(events[0][1][0], events[1][1][0], "sloped water touches one palm first");
+      assert.equal(palms.active.value, false);
+      assert.ok(probes > 0);
+      const before = probes;
+      for (let i = 119; i < 160; i++) frame(i, { reduced: true });
+      frame(160, { velocity: [0, 0] });
+      frame(161, { surface: null });
+      assert.equal(probes, before);
+      assert.equal(palms.active.value, false);
+      assert.ok(!marks.some(Boolean));
+      assert.equal(visitor.evidence().floating, false);
+    } finally {
+      dispose();
+    }
+  }
+});
+
+test("a hand that comes back over water across a dry gap leaves no false crossing", async () => {
+  let wet = true;
+  const palms = { marks: { value: new Float32Array(8) }, active: { value: false }, heightAt: () => (wet ? -7.83 : undefined) };
+  const { at, dispose } = setup(await loadNativeAvatar("ghibli"), palms);
+  try {
+    for (let i = 0; i < 33; i++) {
+      wet = i < 8 || i > 18;
+      at(i * 0.02, { surface: -0.43, eye: -7.4, elapsed: i * 0.02 });
+      assert.equal(palms.active.value, false);
+    }
+  } finally {
+    dispose();
+  }
+});
+
+test("contact waves never survive a dive, a replaced body, a pause or a reduced-motion change", async () => {
+  const model = await loadNativeAvatar("ghibli");
+  for (const mode of ["dive", "body", "pause", "reduced", "idle", "exit"]) {
+    const palms = { marks: { value: new Float32Array(8) }, active: { value: false }, heightAt: () => -7.83 };
+    const { visitor, at, dispose } = setup(model, palms);
+    const options = { surface: -0.43, eye: -7.4 };
+    try {
+      for (let t = 0; t <= 20; t++) at(t * 0.02, { ...options, elapsed: t * 0.02 });
+      assert.ok(palms.active.value, mode);
+      if (mode === "body") visitor.setSource(null);
+      else if (mode === "idle") {
+        for (let t = 21; t <= 62; t++) at(0.4, { ...options, elapsed: t * 0.02, velocity: [0, 0] });
+      } else
+        at(0.42, {
+          ...options,
+          elapsed: 0.42,
+          surface: mode === "dive" ? null : options.surface,
+          paused: mode === "pause",
+          reduced: mode === "reduced",
+          active: mode !== "exit",
+        });
+      assert.equal(palms.active.value, false, mode);
     } finally {
       dispose();
     }

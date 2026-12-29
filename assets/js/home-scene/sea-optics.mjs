@@ -91,6 +91,17 @@ export const CAUSTIC_FLOOR = 0.15;
 // closest view; leaving them out keeps the sea's program small enough to compile with the first view.
 export const CAUSTIC_RIPPLES = RIPPLES.slice(0, 7);
 export const CAUSTIC_CEILING = 5;
+// View from air. An artistic fit for this shallow-water shader's single
+// focused ray. Return the remainder to diffuse fill as the light travels.
+// See the 2026-12-28 waterline study for the measured spread and limits.
+const FOCUSED_SHARE = 0.46;
+const FOCUS_DECAY = 0.19;
+export function surfaceFocus({ det, s2 }, path) {
+  const t = Math.min(1, s2 / 0.34);
+  const blur = CAUSTIC_FLOOR ** 2 * t * t * (3 - 2 * t);
+  const gain = 1 / (Math.sqrt(det * det + blur) * causticMean(s2));
+  return 1 + (gain - 1) * FOCUSED_SHARE * Math.exp(-FOCUS_DECAY * path);
+}
 export const SUN_ANGULAR_RADIUS = 0.0047;
 // The sun's disc, sr: the patch of sky a glinting facet must mirror (the moon's is about the same).
 export const SUN_SOLID_ANGLE = Math.PI * SUN_ANGULAR_RADIUS ** 2;
@@ -280,7 +291,13 @@ float seaCaustics(vec2 p, float time, float path, float footprint) {
     }
   }
   float det = (1. + lens * hessian.x) * (1. + lens * hessian.y) - lens * lens * hessian.z * hessian.z;
-  float raw = min(${f(CAUSTIC_CEILING)}, 1. / max(abs(det), ${f(CAUSTIC_FLOOR)}));
+  // From above the water a fold can cover many pixels. Widen its peak
+  // smoothly while retaining the exact unfocused limit on a calm day.
+  #ifdef SEA_FROM_AIR
+    float raw = inversesqrt(det * det + ${f(CAUSTIC_FLOOR ** 2)} * smoothstep(0., .34, s2));
+  #else
+    float raw = min(${f(CAUSTIC_CEILING)}, 1. / max(abs(det), ${f(CAUSTIC_FLOOR)}));
+  #endif
   return raw * (1. + .3 * pow(s2, 1.75)) / (1. + 1.7 * s2);
 }
 `;
@@ -351,7 +368,12 @@ vec3 seaReflectance(float depth, vec3 rho, float cosSun, float cosView, vec3 lig
   waterColumn = .5 * water / (1. - 1.5 * water);
   return .5 * rrs / (1. - 1.5 * rrs);
 }
+float seaFocusedShare(float path) {
+  return ${f(FOCUSED_SHARE)} * exp(-${f(FOCUS_DECAY)} * path);
+}
+#define SEA_FROM_AIR
 ${seaCausticsGLSL}
+#undef SEA_FROM_AIR
 ${sandDetailGLSL}
 // The seabed's albedo (irradiance reflectance) at a world point: rippled sand, rock with algae, coralline
 // crust and surfgrass in the shallows, and patchy reef with kelp where the seabed continues past the
@@ -371,7 +393,7 @@ vec3 seabedAlbedo(vec3 p, float rock, float depth, float reach, float footprint,
   stone = mix(stone, vec3(.075, .115, .045), smoothstep(.35, .7, cover) * .7);
   stone = mix(stone, vec3(.34, .2, .2), smoothstep(.62, .8, grain) * .45);
   stone = mix(stone, vec3(.06, .2, .05), smoothstep(.62, .78, cover) * (1. - smoothstep(.4, 2.2, depth)) * .8);
-  stone = mix(stone, vec3(.09, .07, .035), smoothstep(.45, .3, patches) * smoothstep(3., 7., depth));
+  stone = mix(stone, vec3(.09, .07, .035), (1. - smoothstep(.3, .45, patches)) * smoothstep(3., 7., depth));
   return mix(sand, stone, r);
 }
 `;

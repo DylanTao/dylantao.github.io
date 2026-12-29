@@ -1,7 +1,7 @@
 import * as THREE from "../three.module.min.js";
 import { swim } from "./undersea/fish-path.mjs?v=shelf-20261228";
 import { leopardBody, leopardGLSL, leopardSeason, leopardSkinGLSL, moveLeopard } from "./undersea/leopard.mjs?v=sand-20261228";
-import { createSwimStroke } from "./swim-stroke.mjs?v=swim-20261228";
+import { createSwimStroke } from "./swim-stroke.mjs?v=palm-20261228";
 import { DIVE } from "./pacific-diving.mjs";
 import { SEA_LEVEL, causticUniforms, seaCausticsGLSL, sandDetailGLSL } from "./sea-optics.mjs";
 import { coastWindGLSL, windGLSLFloat } from "./wind-field.mjs";
@@ -1115,7 +1115,7 @@ function makeDrift(time, compact, floor) {
   return new THREE.Points(geometry, material);
 }
 
-export function createPacificUnderwater(root, { bedAt, excluded, compact = false }) {
+export function createPacificUnderwater(root, { bedAt, excluded, compact = false, palms }) {
   const habitat = new THREE.Group();
   habitat.name = "Pacific reef, below the surface";
   habitat.visible = false;
@@ -1270,7 +1270,7 @@ export function createPacificUnderwater(root, { bedAt, excluded, compact = false
   return {
     color,
     reflectedBed,
-    createSwimStroke,
+    createSwimStroke: (body) => createSwimStroke(body, palms),
     // Only the two native primitives with arm weights enter the lens.
     // Leave shared source materials and the other avatar's pose alone.
     dressSwimmer(body) {

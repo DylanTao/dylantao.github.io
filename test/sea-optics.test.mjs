@@ -16,6 +16,7 @@ import {
   causticGain,
   causticMean,
   fillSeabed,
+  surfaceFocus,
   rayleighDepth,
   seaOpticsGLSL,
   seawaterIOPs,
@@ -102,6 +103,27 @@ test("caustic gain is exactly one on calm water and follows the paraxial lens of
   // The sun's disc and the pixel blur the shortest ripples first, so a wide footprint flattens the gain.
   const blurred = causticGain(1.3, -2.1, 0.7, path, { rippleGain: 1, footprint: 0.5 });
   assert.ok(Math.abs(blurred.gain - 1) < 0.02);
+});
+
+test("focused sunlight seen through water retains the mean but leaves room between flashes", () => {
+  assert.equal(surfaceFocus({ det: 1, s2: 0 }, 3), 1);
+  assert.ok(surfaceFocus({ det: 0, s2: 1 }, 1) > surfaceFocus({ det: 0.07, s2: 1 }, 1), "no clipped plateau");
+  const contrast = [];
+  for (const depth of [1, 2, 5, 10]) {
+    let sum = 0,
+      sum2 = 0;
+    for (let i = 0; i < 4096; i++) {
+      const focus = causticGain(i * 0.618, Math.sin(i * 8.866) * 34, i * 0.07, depth, { footprint: 0.01, rippleGain: 1.2 });
+      const light = surfaceFocus(focus, depth);
+      sum += light;
+      sum2 += light * light;
+    }
+    const mean = sum / 4096;
+    close(mean, 1, 0.055, `surface mean at ${depth} m`);
+    contrast.push(Math.sqrt(sum2 / 4096 - mean * mean) / mean);
+  }
+  assert.ok(contrast[0] > 0.22 && contrast[0] < 0.45, "shallow flashes are still distinct");
+  assert.ok(contrast[1] < 0.48 && contrast[2] < contrast[1] && contrast[3] < 0.18, "longer paths temper caustic extremes");
 });
 
 test("normalised caustics keep the seabed's mean light near one at every depth", () => {

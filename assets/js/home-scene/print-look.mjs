@@ -15,7 +15,7 @@ const LOOK_CODE = Object.freeze({
   thermal: "./deferred/thermal-field.mjs?v=tide-20261228",
   watercolour: "./watercolour-world.mjs",
   "field-guide": "./field-guide.mjs?v=palms-20261228",
-  silkscreen: "./silkscreen-world.mjs?v=portrait-20261228",
+  silkscreen: "./silkscreen-world.mjs?v=palm-20261228",
   pencil: "./pencil-world.mjs?v=editor-20261228",
 });
 // Browsers remember failed module URLs for the rest of the document, even
@@ -674,6 +674,7 @@ uniform vec2 structureKeyEdge;    // how squarely a surface must face the key li
 uniform sampler2D structureSkyMap;  // in w: how far below the sky camera the topmost surface lies, in metres
 uniform mat4 structureSkyMatrix;    // world to the sky map
 uniform vec4 structureSky;          // the sky camera's height, metres of slack, metres per texel, 1 when the map can be read
+uniform highp sampler2D structureBodyDepth;
 uniform float structureLand;        // 1 for the land itself in a view that stands outdoors
 uniform vec2 structureMass;         // how wide a cast shadow must be to be kept, in radians of the view, and the shadow map's width per metre
 varying float vStructureDepth;
@@ -729,6 +730,14 @@ float seesSky(vec3 normal) {
 void main() {
   #include <clipping_planes_fragment>
   if (structureObject.y > 0.5) discard;
+  // The colour pass already tested the skinned hand against the moving sea.
+  // Use its matching pixel to keep exactly the exposed part in the drawing.
+  if (structureObject.x == 2050.) {
+    // The two passes can land a fraction of a pixel apart on a sloping
+    // finger. Bound the tolerance to one pixel of its own depth gradient.
+    float tolerance = min(.001, fwidth(gl_FragCoord.z)) + 2e-6;
+    if (gl_FragCoord.z > texelFetch(structureBodyDepth, ivec2(gl_FragCoord.xy), 0).x + tolerance) discard;
+  }
   #include <normal_fragment_begin>
   gl_FragColor = vec4(normal.xy, structureObject.x, vStructureDepth);
   // The thermal look adds its own heat here (deferred/thermal-field.mjs).
@@ -761,6 +770,7 @@ void main() {
     structureShadowBias: { value: new THREE.Vector3() },
     structureKeyEdge: { value: new THREE.Vector2(0.05, 0.13) },
     structureLand: { value: 0 },
+    structureBodyDepth: { value: null },
     structureMass: { value: new THREE.Vector2(0, 0) },
     structureSkyMap: { value: null },
     structureSkyMatrix: { value: new THREE.Matrix4() },
@@ -824,9 +834,9 @@ void main() {
     uniforms.structureLand.value = outdoors && isLand(object, source) ? 1 : 0;
     const warm = temperature ? temperature.object(object, source) : null;
     uniforms.structureObject.value.set(
-      // Half floats hold one more exact integer above the hashed IDs. Pencil alone
-      // reserves it for the editor, so chalk can follow its lettering after dark.
-      editor ? STRUCTURE_IDS + 1 : structureId(object.id, index),
+      // Half floats are exact at 2048 (editor) and every second integer above.
+      // The sea's flat graphic plate must never overprint an exposed hand.
+      object.userData.walkBody && uniforms.structureBodyDepth.value ? 2050 : editor ? STRUCTURE_IDS + 1 : structureId(object.id, index),
       (warm?.opaque ? source?.visible === false || source?.colorWrite === false : structureSkips(source)) ? 1 : 0,
       kind === 0 ? (object.isSkinnedMesh ? 2 : 0) : kind < 1 ? 1 : 3,
       source?.vertexColors ? 1 : 0
@@ -897,6 +907,7 @@ void main() {
         }
         return;
       }
+      if (!moving && uniforms.structureBodyDepth.value && object.userData.surfaceStroke) return;
       if (
         object.isPoints ||
         object.isLine ||
@@ -997,6 +1008,7 @@ void main() {
       }
       temperature = heat;
       active = heat ? heatFor(heat) : material;
+      uniforms.structureBodyDepth.value = options.surfaceDepth ?? null;
       hide(scene, false, options);
       draw(renderer, scene, camera, target);
       draws++;
@@ -1150,7 +1162,7 @@ vec3 spotFill(vec3 mine, vec3 own3, float seen, float kind, float reach, float o
     // the viewer. A wide glow had turned the whole cliff one rose (November 17).
     float lit = printGlow.w * smoothstep(0.25, 0.85, geo.w) * open * (1.0 - inLight);
     fill = mix(fill, vec3(fill.x * 1.3, fill.yz * 0.55 + printLightMix.xy * 0.9), lit * 0.65);
-    float turned = printGlow.w * smoothstep(0.15, -0.55, geo.w) * open * (1.0 - inLight);
+    float turned = printGlow.w * (1.0 - smoothstep(-0.55, 0.15, geo.w)) * open * (1.0 - inLight);
     fill = mix(fill, vec3(fill.x * 0.94, fill.yz * 0.6 + printShadeMix.xy * 0.45), turned * 0.5);
   }
   vec3 moonlit = vec3(own3.x * printMoon.w, mix(own3.yz * 0.4, printMoon.xy, printMoon.z));
@@ -1673,7 +1685,7 @@ void main() {
     if (eye.y > printSea.x && ray.y < -1e-4) {
       float far = (printSea.x - eye.y) / ray.y;
       float facing = dot(ray, -normalize(printWorld[2].xyz));
-      if (far * facing < bed.w - 0.03) {
+      if (bed.z != 2050. && far * facing < bed.w - 0.03) {
         isSea = 1.0;
         vec3 water = eye + ray * far;
         float under = bed.w > 50000.0 ? 60.0 : printSea.x - (eye + ray * (bed.w / max(facing, 1e-3))).y;
@@ -2132,6 +2144,7 @@ export function createPrintLook({ shirtPrint, look: startLook = "realistic", ena
       structure.render(renderer, world, eye, keyLight, {
         outdoors,
         mass: dials.shadowMass,
+        surfaceDepth: uniforms.printOverWater.value ? sceneDepth : null,
         // Only the atmosphere shader puts the dome at infinity. Its replacement
         // would cover the far ridge and fill Brushwork's empty sky. Other looks
         // use the dome as a surface (e.g. Silkscreen's cool plate). At
@@ -2638,6 +2651,14 @@ export function createPrintLook({ shirtPrint, look: startLook = "realistic", ena
         : Number.isFinite(depth) && depth <= 0
           ? THREE.MathUtils.smoothstep(depth, -0.25, -0.06)
           : 0;
+      // At arm's length a level sheet of blue hides both hands' wake.
+      // Turn into the wave drawing as the visitor looks down. Keep the
+      // horizon and distant water on their usual plates when looking up.
+      if (uniforms.printOverWater.value && (look === "cosmic" || uniforms.printBrush.value)) {
+        const down = camera.matrixWorld?.elements[9] ?? 0;
+        const close = THREE.MathUtils.smoothstep(depth, -1, -0.7) * THREE.MathUtils.smoothstep(down, 0.54, 0.94);
+        uniforms.printWave.value = Math.max(uniforms.printWave.value, close);
+      }
       // The sea is designed for a view with perspective that stands above it.
       uniforms.printSea.value.set(
         Number(sea) || 0,

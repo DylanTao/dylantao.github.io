@@ -182,6 +182,31 @@ test("Field notes follows a wave across the eye and clears its reef wash on leav
   drawing.dispose();
 });
 
+test("the painted and cel surfaces follow the wrist ripples below and keep distant water on the horizon", () => {
+  for (const look of ["paint", "cosmic"]) {
+    const drawing = createPrintLook({ look });
+    const camera = new THREE.PerspectiveCamera(53, 1, 0.05, 300);
+    const scene = new THREE.Scene();
+    const at = (depression, depth) => {
+      camera.rotation.x = -depression;
+      camera.updateMatrixWorld();
+      camera.userData.pacificDepth = depth;
+      drawing.prepare(camera, { scene, sea: -7.35 });
+      return drawing.material.uniforms.printWave.value;
+    };
+    assert.equal(at(0, -0.44), 0);
+    const mid = at(0.87, -0.44);
+    assert.ok(mid > 0 && mid < 1);
+    assert.equal(at(1.4, -0.44), 1);
+    drawing.tap.render(null, null, { width: 128, height: 128 });
+    assert.equal(drawing.evidence().structure, null, "no second draw looking down into the swell");
+    assert.equal(at(1.4, -1.15), 0);
+    assert.equal(at(1.4, null), 0);
+    assert.equal(at(1.4, 2), 0);
+    drawing.dispose();
+  }
+});
+
 test("Graphite follows the displaced waterline before a dive and reopens the shore drawing on return", async () => {
   const drawing = createPrintLook({ look: "pencil" });
   await drawing.loadDrawing("pencil");
@@ -1089,6 +1114,53 @@ test("painted firelight follows the visible living hearth, the visitor's gaze an
   camera.lookAt(-8, 2, 1);
   assert.equal(frame().w, 0);
   look.dispose();
+});
+
+test("the drawing pass sees exposed hands at the surface and leaves the dry avatar out of its depth map", () => {
+  const structure = createStructure(),
+    scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera();
+  const visitor = new THREE.Group(),
+    hand = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial());
+  const depth = new THREE.DepthTexture(4, 4);
+  visitor.userData.walkPresence = visitor.userData.noContactOcclusion = true;
+  hand.userData.walkBody = true;
+  visitor.add(hand);
+  scene.add(visitor);
+  const entries = [];
+  const renderer = {
+    shadowMap: { autoUpdate: true },
+    info: { render: { calls: 0 } },
+    getRenderTarget: () => null,
+    getClearAlpha: () => 1,
+    getClearColor: (colour) => colour.set(0),
+    setRenderTarget() {},
+    setClearColor() {},
+    clear() {},
+    render() {
+      const material = scene.overrideMaterial;
+      if (!visitor.visible) {
+        entries.push(false);
+        return;
+      }
+      material.onBeforeRender(renderer, scene, camera, hand.geometry, hand);
+      assert.equal(material.uniforms.structureBodyDepth.value, depth);
+      entries.push(material.uniforms.structureObject.value.x);
+    },
+  };
+  structure.render(renderer, scene, camera, null, { surfaceDepth: depth });
+  visitor.userData.surfaceStroke = true;
+  structure.render(renderer, scene, camera);
+  structure.render(renderer, scene, camera, null, { surfaceDepth: depth });
+  visitor.userData.surfaceStroke = false;
+  structure.render(renderer, scene, camera);
+  assert.deepEqual(entries, [false, false, 2050, false]);
+  assert.ok(visitor.visible && hand.visible && visitor.userData.noContactOcclusion);
+  assert.equal(structure.material.uniforms.structureBodyDepth.value, null);
+  depth.dispose();
+  hand.geometry.dispose();
+  hand.material.dispose();
+  structure.dispose();
 });
 
 test("painted foliage keeps an object ID in the view mask while ordinary structure keeps its original exclusions", () => {

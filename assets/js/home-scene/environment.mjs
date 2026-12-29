@@ -53,6 +53,26 @@ export const SEA_LIGHTS_BEGIN = (() => {
 })();
 // Lamps the water can mirror as streaks.
 const SEA_LAMPS = 8;
+// Two palm-sized wavelets, centered on the actual displaced surface crossings.
+// Signed pulses bend reflected and transmitted rays in opposite directions on
+// exit and re-entry. Only the short breaking crest catches a trace of foam.
+const PALM_WAVE_GLSL = `
+uniform bool palmsActive;
+uniform vec4 palmMarks[2];
+vec3 palmWave(vec2 p, vec4 mark) {
+  vec2 d = p - mark.xy;
+  float r = length(d), age = mark.z;
+  if(mark.w == 0. || r > .56) return vec3(0.);
+  float x = (r - .048 - .61 * age) / (.023 + .046 * age);
+  float crest = mark.w * exp(-x*x) * (1.-smoothstep(.0,.62,age));
+  vec2 slope = d / max(.01,r) * (.22 * x * crest);
+  return vec3(slope,abs(crest) * .19 * (1.-smoothstep(.0,.24,age)));
+}
+vec3 palmWaves(vec2 p) {
+  if(!palmsActive) return vec3(0.);
+  return palmWave(p,palmMarks[0]) + palmWave(p,palmMarks[1]);
+}
+`;
 // Animals the water can show wakes and rings for: the two swimming sea lions and the diving pelican.
 const SEA_WAKES = 3;
 // Slopes and foam of an expanding ring where an animal broke the surface (radius 0.3 + 1.1 age metres,
@@ -196,6 +216,16 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     : null;
   const surfMaterials = surf ? createSurfMaterials(surf, pools) : null;
   const surfGLSL = surf ? coastalSurfGLSL : "";
+  const palms = {
+    active: { value: false },
+    marks: { value: new Float32Array(8) },
+    heightAt(x, z) {
+      if (isolatedWater(x, z)) return;
+      const hit = rainWater.sample(x, z, time.value, currentSea());
+      if (hit) return waterAt(x, z, hit.y)?.y;
+    },
+  };
+  const palmLight = { palmsActive: palms.active, palmMarks: palms.marks };
   const caustics = causticUniforms(),
     seaIOPs = seawaterIOPs(LA_JOLLA_WATER),
     seaLight = {
@@ -248,7 +278,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     shader.uniforms.pacificTime = time;
     // The coast's one wind turns and grows the wind sea, and drives ripples and whitecaps per pixel.
     bindOceanWind(shader, ocean.position);
-    Object.assign(shader.uniforms, bathymetry.uniforms, seaLight, caustics, rainField.uniforms, surfMaterials?.uniforms);
+    Object.assign(shader.uniforms, bathymetry.uniforms, seaLight, palmLight, caustics, rainField.uniforms, surfMaterials?.uniforms);
     shader.uniforms.shoreProfile = { value: shoreTexture };
     shader.uniforms.shoreRange = { value: new THREE.Vector2(beach.samples[0][0], beach.samples.at(-1)[0] - beach.samples[0][0]) };
     shader.vertexShader =
@@ -294,7 +324,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       `varying vec3 rainSurfaceWorld; uniform float pacificTime; uniform sampler2D shoreProfile; uniform vec2 shoreRange; varying vec2 oceanXZ;
       uniform vec3 seaSunDirection; uniform vec3 seaSunColor; uniform vec3 seaSunTint; uniform mat4 seaShadowMatrix;
       uniform vec3 seaLampPosition[${SEA_LAMPS}]; uniform vec3 seaLampColor[${SEA_LAMPS}]; uniform int seaLampCount;
-      uniform vec4 seaWakeA[${SEA_WAKES}]; uniform vec4 seaWakeB[${SEA_WAKES}]; uniform int seaWakeCount;\n${rainSurfaceGLSL}\n${surfaceNoise}\n${SEA_WAKE_GLSL}\n${oceanFieldGLSL}\n${oceanRipplesGLSL}\n${seaOpticsGLSL(seaIOPs)}\n${surfGLSL}\n${coastalSurfAppearanceGLSL}\n` +
+      uniform vec4 seaWakeA[${SEA_WAKES}]; uniform vec4 seaWakeB[${SEA_WAKES}]; uniform int seaWakeCount;\n${rainSurfaceGLSL}\n${surfaceNoise}\n${SEA_WAKE_GLSL}\n${PALM_WAVE_GLSL}\n${oceanFieldGLSL}\n${oceanRipplesGLSL}\n${seaOpticsGLSL(seaIOPs)}\n${surfGLSL}\n${coastalSurfAppearanceGLSL}\n` +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <lights_physical_pars_fragment>", `#include <lights_physical_pars_fragment>\n${SEA_SUN_GLSL}`)
@@ -328,6 +358,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       fieldTx.y+=rainSlope.x;fieldTz.y+=rainSlope.y;slopeVariance+=rainSlope.z;
       fieldTx.y+=wake.x;
       fieldTz.y+=wake.y;
+      vec3 palm=palmWaves(rainSurfaceWorld.xz);
+      wakeFoam=max(wakeFoam,palm.z);
       fieldTx.y+=ripple.x;
       fieldTz.y+=ripple.y;
       slopeVariance+=ripple.z;
@@ -352,6 +384,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       `
           : ""
       }
+      if(palmsActive) waveNormal=normalize(waveNormal-vec3(palm.x,0.,palm.y));
       float slopeX=-waveNormal.x/max(.1,waveNormal.y);
       float slopeZ=-waveNormal.z/max(.1,waveNormal.y);
       normal=normalize(mat3(viewMatrix)*waveNormal);
@@ -385,7 +418,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       float swashLace = stoneNoise(vec3(oceanXZ*vec2(2.6,6.),pacificTime*.21));
       float edgeFoam = (1.-smoothstep(.15+runUp*.55,.45+runUp*.9,distanceToBeach))*smoothstep(-.8,-.1,distanceToBeach);
       float front = fract(swash);
-      float breaker = exp(-pow((distanceToBeach-mix(3.2,.4,front))/.16,2.))*(1.-front)*(1.-front);
+      float frontOffset=(distanceToBeach-mix(3.2,.4,front))/.16;
+      float breaker = exp(-frontOffset*frontOffset)*(1.-front)*(1.-front);
       foam = max(foam, max(edgeFoam*smoothstep(.4,.7,swashLace+.2*(1.-smoothstep(0.,.6,distanceToBeach))), breaker*smoothstep(.45,.75,swashLace)*.6));
       if(swashWeight>.001){
         float foamCover=coastalBubbleCover(seaPoint.xz,swashState.b,footprint)*(1.-smoothstep(1.15,2.3,swashState.g));
@@ -454,7 +488,11 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
         // Past a 30 cm footprint every ripple is blurred away and the gain is one.
         float caustic=1.;
         if(sunUp>.02&&focusFootprint<.3&&causticContrast>.001){
-          caustic=mix(1.,seaCaustics(entry-oceanWindOrigin,pacificTime,path,focusFootprint),causticContrast);
+          // The single-sheet focus has bright plateaus. Let unfocused light
+          // fill in the troughs, especially along a longer path. Only the
+          // direct sun varies. Keep the existing mean, foam and shadow terms.
+          float directShare = seaFocusedShare(path);
+          caustic=mix(1.,seaCaustics(entry-oceanWindOrigin,pacificTime,path,focusFootprint),causticContrast*directShare);
         }
         bottomLight=(sunIrradiance*lit*caustic+skyIrradiance)/max(sunIrradiance+skyIrradiance,vec3(1e-5));
         float sandWeight=swashWeight*(1.-clamp(bed.y,0.,1.));
@@ -529,13 +567,13 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     `
     );
   };
-  physicalWater.customProgramCacheKey = () => `pacific-optics-cliff-20261228${surf ? ":swash" : ""}${seaDebug ? `:${seaDebugMode}` : ""}`;
+  physicalWater.customProgramCacheKey = () => `pacific-optics-palm-20261228${surf ? ":swash" : ""}${seaDebug ? `:${seaDebugMode}` : ""}`;
   const modelWater = new THREE.MeshStandardMaterial({ color: 0x8db9bb, roughness: 0.95 });
   const printWater = new THREE.MeshToonMaterial({ color: 0x287b8a });
   if (surf)
     for (const mat of [modelWater, printWater]) {
       mat.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, surfMaterials.uniforms);
+        Object.assign(shader.uniforms, surfMaterials.uniforms, palmLight);
         shader.vertexShader = "varying vec2 vSwashModel;\n" + surfGLSL + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace(
           "#include <begin_vertex>",
@@ -545,14 +583,16 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
         vec4 swashState=coastalSurfAt(vSwashModel,swashWeight);
         transformed.y+=swashState.r*swashWeight;`
         );
-        shader.fragmentShader = "varying vec2 vSwashModel;\n" + surfGLSL + shader.fragmentShader;
+        shader.fragmentShader = "varying vec2 vSwashModel;\n" + surfGLSL + PALM_WAVE_GLSL + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <color_fragment>",
           `#include <color_fragment>
         float swashWeight;
         vec4 swashState=coastalSurfAt(vSwashModel,swashWeight);
         if(coastalPool(vSwashModel)||(swashWeight>.995&&swashState.g<.008)) discard;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.86,.79),swashState.b*swashWeight);`
+        vec3 palm=palmWaves(vSwashModel);
+        diffuseColor.rgb*=1.+1.7*(palm.x*.6+palm.y*.8);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.86,.79),max(palm.z,swashState.b*swashWeight));`
         );
       };
     }
@@ -588,10 +628,10 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     // fresh request on this approach, then wait until the visitor returns.
     if (pendingDive || disposed || diveFailures >= 2 || diveRetry) return;
     const attempt = diveRequests++;
-    pendingDive = (attempt ? import(`./pacific-underwater.mjs?v=sand-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=sand-20261228"))
+    pendingDive = (attempt ? import(`./pacific-underwater.mjs?v=palm-20261228&retry=${attempt}`) : import("./pacific-underwater.mjs?v=palm-20261228"))
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
-        const reef = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact });
+        const reef = createPacificUnderwater(root, { bedAt: diveBedAt, excluded: isolatedWater, compact, palms });
         let surface;
         try {
           surface = createDiveSurface({
@@ -648,14 +688,16 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     const wave = renderedSpectrum(x - ocean.position.x, z - ocean.position.z, seconds, footprint, wind);
     return SEA_LEVEL + wave.displacement[1];
   };
-  function waterAt(x, z) {
+  function waterAt(x, z, renderedHeight = null) {
     if (Math.abs(x - ocean.position.x) > SEA_PLANE.size / 2 || Math.abs(z - ocean.position.z) > SEA_PLANE.size / 2) return null;
     if (surfaceEnabled && insideCoastalTidePool(x, z, pools)) return null;
     const local = surf?.sample(x, z);
     if (local?.blend > 0.995 && local.depth < 0.008) return null;
-    const height = surf
-      ? sharedWater(x, z, time.value, 1.1)
-      : SEA_LEVEL + sampleOcean(x - ocean.position.x, z - ocean.position.z, time.value, 0.24, currentSea()).displacement[1];
+    const height =
+      renderedHeight ??
+      (surf
+        ? sharedWater(x, z, time.value, 1.1)
+        : SEA_LEVEL + sampleOcean(x - ocean.position.x, z - ocean.position.z, time.value, 0.24, currentSea()).displacement[1]);
     const floor = bathymetry.sample(x, z);
     if (surfaceEnabled && floor && floor.height >= height - 0.001) return null;
     const diveBed = floor && insideDiveArea(x, z, DIVE.opticalMargin) && !isolatedWater(x, z) ? diveBedAt(x, z) : null;
@@ -1146,7 +1188,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
       if (bed && bed.height >= hit.y) return { kind: "solid", id: "captured-seabed", y: bed.height };
       return { ...hit, kind: "water", id: "pacific" };
     },
-    waterAt,
+    waterAt: (x, z) => waterAt(x, z),
     classifyWaterAt,
     updateUnderwater,
     get reef() {
@@ -1215,6 +1257,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
           seabed: bathymetry.evidence(),
           lamps: seaLight.seaLampCount.value,
           wakes: seaLight.seaWakeCount.value,
+          palms: palms.active.value ? Array.from(palms.marks.value) : null,
           // The water's sun: its altitude (null while the key light is the moon), its light and hue.
           sun: {
             altitude: seaSky.sunAltitude,
