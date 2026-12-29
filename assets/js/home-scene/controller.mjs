@@ -16,7 +16,15 @@ import { createExplorationState, resolveRoutine, routineRoom, formatMinute, choo
 
 import { createFootContacts } from "./locomotion.mjs";
 import { createResolutionGovernor, detailFor } from "./resolution.mjs";
-import { createQualityGovernor, initialTier, lowerTier, QUALITY_CAP_KEY, QUALITY_TIERS, requestedTier, targetMemory } from "./quality.mjs";
+import {
+  createQualityGovernor,
+  initialTier,
+  lowerTier,
+  QUALITY_CAP_KEY,
+  QUALITY_TIERS,
+  requestedTier,
+  targetMemory,
+} from "./quality.mjs?v=restore-20261229";
 import { createShadowCache } from "./shadow-cache.mjs";
 import { installUniformCache } from "./uniform-cache.mjs?v=light-20261225";
 import { coastShadowFit } from "./shadow-fit.mjs?v=terrace-20261228";
@@ -6106,6 +6114,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           deviceMemory: navigator.deviceMemory ?? null,
         }),
         pinned: Boolean(qualityPinned),
+        cap: qualityCap,
         canPromote: highTierFits(),
       });
       resolution.setTier(qualitySettings());

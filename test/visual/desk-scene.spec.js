@@ -1234,6 +1234,97 @@ test("home desk: throwing the page Duh moves ice, wets the shell and returns the
   expect(errors).toEqual([]);
 });
 
+test("home desk: a graphics reset restores a paused cup and both spill layers without moving them", async ({ page }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  await pressRecord(page);
+  await page.waitForFunction(() => window.homeDesk?.evidence().shown);
+  const result = await page.evaluate(async () => {
+    const cup = await window.homeDesk.ensureMug();
+    cup.setStill(true, false);
+    // A reduced-motion arrival can still be finishing the desk transition.
+    // Compare identical poses, including the last fraction of a degree.
+    const panels = [...document.querySelectorAll("[data-home-desk-tilt]")];
+    await Promise.allSettled(
+      panels.flatMap((panel) =>
+        panel
+          .getAnimations()
+          .filter((a) => a.transitionProperty === "transform")
+          .map((a) => a.finished)
+      )
+    );
+    await new Promise(requestAnimationFrame);
+    const drawing = document.querySelector(".home-desk-mug-rest");
+    const fallback = () => getComputedStyle(drawing).visibility === "visible";
+    const check = async (names, paint) => {
+      const layers = names.map((name) => {
+        const canvas = document.querySelector("[data-home-desk-" + name + "]");
+        const gl = canvas.getContext("webgl2");
+        const read = () => {
+          const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+          gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          return pixels;
+        };
+        const lost = new Promise((resolve) => canvas.addEventListener("webglcontextlost", () => resolve(), { once: true }));
+        // Read before the compositor clears the backing buffer. No pointer
+        // movement or second call to the simulation can repair a missed redraw.
+        const restored = new Promise((resolve) => canvas.addEventListener("webglcontextrestored", () => resolve(read()), { once: true }));
+        const api = gl.getExtension("WEBGL_lose_context");
+        if (!api) throw new Error("Context loss unavailable on " + name);
+        return { api, lost, restored, read };
+      });
+      paint();
+      const before = layers.map((layer) => layer.read());
+      const state = () => {
+        const { volume, spilled, wetArea, soaked, lift, tip, view, held, peeking } = cup.evidence();
+        return { volume, spilled, wetArea, soaked, lift, tip, view, held, peeking };
+      };
+      const initial = state();
+      const visible = [fallback()];
+      for (const layer of layers) layer.api.loseContext();
+      await Promise.all(layers.map((layer) => layer.lost));
+      await new Promise(requestAnimationFrame);
+      visible.push(fallback());
+      for (const layer of layers) layer.api.restoreContext();
+      const pixels = await Promise.all(layers.map((layer) => layer.restored));
+      visible.push(fallback());
+      const comparisons = pixels.map((after, i) => {
+        let ink = 0,
+          different = 0;
+        for (let j = 0; j < after.length; j++) {
+          if (j % 4 === 3 && before[i][j] > 0) ink++;
+          if (Math.abs(after[j] - before[i][j]) > 5) different++;
+        }
+        return { layer: names[i], ink, different };
+      });
+      return { initial, final: state(), comparisons, visible };
+    };
+    const full = await check(["mug-canvas"], () => {
+      cup.setDrink("iced");
+      cup.setMinute(450);
+    });
+    const wet = await check(["spill", "sheen", "mug-canvas"], () => {
+      cup.setDrink("americano");
+      cup.setMinute(450);
+      cup.peek();
+    });
+    return { full, wet };
+  });
+  expect(result.full.initial.volume).toBeGreaterThan(0.8);
+  expect(result.wet.initial.spilled).toBeGreaterThan(0.8);
+  for (const { initial, final, comparisons, visible } of Object.values(result)) {
+    expect(visible).toEqual([false, true, false]);
+    expect(final).toEqual(initial);
+    for (const sample of comparisons) {
+      expect(sample.ink, JSON.stringify(sample)).toBeGreaterThan(100);
+      expect(sample.different, JSON.stringify(result)).toBeLessThan(sample.ink * 0.01);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 test("home desk: remeasuring a lifted mug keeps one animation loop and pausing cancels it", async ({ page }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
@@ -1936,6 +2027,7 @@ async function openHome(
     cinematic = false,
     retainedP = false,
     lab = true,
+    autoQuality = false,
     look = null,
     beforeOpen = null,
   } = {}
@@ -1953,6 +2045,7 @@ async function openHome(
   }
   const url = new URL(publicRouteUrl("/"));
   if (lab) url.searchParams.set("scene-lab", "1");
+  if (autoQuality) url.searchParams.set("quality", "auto");
   if (cinematic) url.searchParams.set("cinematic", "live");
   if (look) url.searchParams.set("look", look);
   await page.goto(url.href, { waitUntil: "domcontentloaded" });
@@ -6943,7 +7036,8 @@ test("coastal home: retry after graphics loss keeps one map marker, station list
   test.skip(testInfo.project.name !== "desktop-1440", "Two full openings and the shared controls on one device.");
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const { scene, canvas, stage, ui } = await openHome(page, { nativeStartup: true, lab: false });
+  // Exercise a visitor's adaptive tier. The default screenshot harness pins standard.
+  const { scene, canvas, stage, ui } = await openHome(page, { nativeStartup: true, lab: false, autoQuality: true });
   const rooms = ui.locator("[data-world-places]");
   const controls = () =>
     ui.evaluate((root) => {
@@ -6980,6 +7074,9 @@ test("coastal home: retry after graphics loss keeps one map marker, station list
   await page.locator('[data-home-desk-mode="3d"]').click();
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
   expect(await controls()).toEqual(first);
+  const retryQuality = (await evidence(scene)).quality;
+  expect(retryQuality).toMatchObject({ pinned: false, canPromote: false });
+  expect(retryQuality.tier).toBe(await page.evaluate(() => sessionStorage.getItem("sirui-scene-quality-cap")));
   await expect(scene).toHaveAttribute("data-avatar", avatar);
   await expect(rooms).not.toHaveAttribute("open");
   await rooms.locator("summary").click();

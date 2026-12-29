@@ -430,8 +430,6 @@
   box-shadow:
     0.15rem 0.35rem 0.7rem -0.1rem rgba(var(--global-shadow-rgb), 0.38),
     0 0.12rem 0.18rem rgba(var(--global-shadow-rgb), 0.3);
-  transition: opacity 260ms ease;
-
   // The mouth: coffee, darkest in the middle, in a cream glaze, inside a pale lip.
   &::before {
     position: absolute;
@@ -468,8 +466,10 @@
   }
 }
 
-.home-hero-media.has-desk-mug .home-desk-mug-rest {
-  opacity: 0;
+// The button already fades in with the mug. Crossfading the two different
+// faces on top of one another gives the shark a second pair of eyes.
+.home-hero-media.has-desk-mug [data-home-desk-mug-canvas]:not([data-mug-lost]) + .home-desk-mug .home-desk-mug-rest {
+  visibility: hidden;
 }
 
 // In the walk-through house (3D), the desk and its mug are put away with the rest of the flat column.

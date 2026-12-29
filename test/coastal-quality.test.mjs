@@ -131,6 +131,24 @@ test("measured GPU headroom promotes to high only while the view rests", () => {
   assert.equal(frames(busy, clock, 120, 16.7, 9), null, "a GPU near its frame budget stays at standard");
 });
 
+test("a lost high context limits the whole retry, even after a fast recovery", () => {
+  const clock = { t: 0 };
+  const retry = (cap, pinned) => createQualityGovernor({ tier: initialTier({ cap, pinned }), cap, pinned: Boolean(pinned), now: () => clock.t });
+  const bounded = retry(lowerTier("high"));
+  assert.equal(bounded.evidence().canPromote, false);
+  assert.equal(frames(bounded, clock, 500, 8, 2), null);
+  assert.equal(frames(bounded, clock, 110, 55, 45), "low");
+  clock.t += 16000;
+  assert.equal(frames(bounded, clock, 150, 12, 2), "standard");
+  assert.equal(frames(bounded, clock, 500, 8, 2), null);
+  assert.equal(bounded.tier, "standard");
+  const low = retry(lowerTier("standard"));
+  assert.equal(frames(low, clock, 500, 8, 2), null);
+  assert.equal(low.tier, "low");
+  assert.equal(retry("low", "high").tier, "high");
+  assert.equal(frames(retry("invalid"), clock, 500, 8, 2), "high");
+});
+
 test("a device without a GPU timer needs clearly fast frames to earn high", () => {
   const clock = { t: 5000 };
   const governor = createQualityGovernor({ now: () => clock.t });

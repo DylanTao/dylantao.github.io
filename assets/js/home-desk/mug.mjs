@@ -1310,7 +1310,7 @@ export function createDeskMug({
     fallScene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000),
     deskCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000);
-  const environment = roomEnvironment(THREE, renderer);
+  let environment = roomEnvironment(THREE, renderer);
   scene.environment = environment.texture;
   // Sky from above, warm desk bounce from below, and the key: by day from the window the glaze and the
   // spill reflect (to the left, a little behind and above: roomEnvironment, and windowDir in the spill's
@@ -2966,6 +2966,41 @@ export function createDeskMug({
     return false;
   };
 
+  // A sleeping desk may never move again after a GPU reset. Three restores its
+  // renderer first, but the room reflected in the glaze was itself a GPU draw.
+  // Redraw the current state directly. In reduced motion request() settles the
+  // physics again, which could pour a second time.
+  const surfaces = new Map([[canvas, renderer], ...layers.map((layer) => [layer.canvas, layer.renderer])]);
+  function showDrawing() {
+    canvas.dataset.mugLost = "";
+  }
+  function restoreDesk(event) {
+    if (disposed) return;
+    // The new GL state starts with an opaque clear on the spill layers.
+    const surface = event.currentTarget;
+    surfaces.get(surface).setClearColor(0, 0);
+    if (surface === canvas) {
+      const previous = environment;
+      environment = roomEnvironment(THREE, renderer);
+      scene.environment = environment.texture;
+      scene.traverse(({ material }) => {
+        if (material?.envMap === previous.texture) material.envMap = environment.texture;
+        const room = material?.uniforms?.room;
+        if (room?.value === previous.texture) room.value = environment.texture;
+      });
+      previous.dispose();
+      mugShown.fill(NaN);
+    }
+    if (surface !== canvas || !sheenRenderer) {
+      spillShown.fill(NaN);
+      beadsShown = null;
+    }
+    draw();
+    if (surface === canvas) delete canvas.dataset.mugLost;
+  }
+  canvas.addEventListener("webglcontextlost", showDrawing);
+  for (const surface of surfaces.keys()) surface.addEventListener("webglcontextrestored", restoreDesk);
+
   // Shader compilation alone doesn't bind the geometry or field on either canvas.
   // Use the time in flight for one field and at most one layer per frame.
   // Let the grid allocation have its own frame. Zero width leaves the desk dry.
@@ -3866,6 +3901,9 @@ export function createDeskMug({
       fallMaterial.dispose();
       fallGeometry.dispose();
       placeWatch?.disconnect();
+      canvas.removeEventListener("webglcontextlost", showDrawing);
+      for (const surface of surfaces.keys()) surface.removeEventListener("webglcontextrestored", restoreDesk);
+      delete canvas.dataset.mugLost;
       for (const { renderer: r, canvas: c } of layers) {
         r.dispose();
         c.remove();

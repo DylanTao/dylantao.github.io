@@ -1,5 +1,9 @@
 # November 2026 takeover: resume here
 
+**December 29, after the screen went dark.** [The cup and its reflection](../artwork/concepts/coastal-home/2026-12-29-intel-gate/README.md#back-at-the-desk) return with the spill, even on a paused desk. The retry keeps its lower ceiling. Compare the first step at the gate on a different Intel configuration before more forced runs. Keep all eight merged PC branches. Each holds local work or evidence absent from main history.
+
+**December 29, the study chair.** [The reflection](../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#from-the-chair) clears the laptop by 33 cm. The June sun reaches both papers through the lined shaft. Try selective shade before cutting the roof.
+
 **December 29, in the upper garden.** [The three roof studies](../artwork/concepts/coastal-home/2026-12-29-high-light/README.md) put the bedroom light on one piece of stone, above the path to the chair. The roof stays closed in the house. Check what reaches the desk through a lined opening before changing it.
 
 **December 29, a foreground check and a sleeve trial.** [The depth at thirteen pixels](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md#behind-the-shore) puts them all behind the beach. Keep the isolated test and its threshold. [The right sleeve](../artwork/concepts/coastal-home/2026-12-29-sleeves/README.md) moves further than the hem when he takes a drink. Use that motion to test the next cloth solver.

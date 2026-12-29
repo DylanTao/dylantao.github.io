@@ -396,7 +396,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?v=pin-20261228", import.meta.url).href),
+        import(new URL("./mug.mjs?v=restore-20261229", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();
@@ -419,7 +419,7 @@ function start() {
           mug.resize(CANVAS.width, CANVAS.height, CANVAS.origin);
           measureDesk();
           stage.classList.add("has-desk-mug");
-          // Ready while the desk is open: it arrives now (or crosses over from the drawing).
+          // Ready while the desk is open: it arrives now or replaces the drawing.
           arrive();
           place();
           follow();

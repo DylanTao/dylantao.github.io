@@ -140,6 +140,8 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 
 ## Before building
 
+- **At the desk, December 29.** [The three screens](../../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#from-the-chair) miss the reflection of the proposed roof light, even with a small lean. A reflective lining admits June sun to both papers. Try shade at the top before giving up the winter light on the high shelves. Keep the reading lamp.
+
 - **Above the three rooms, December 29.** [Measured in the current house](../../artwork/concepts/coastal-home/2026-12-29-high-light/README.md), the study lantern floats and the bedroom lantern sits across a joint. The revised positions fit a smaller pitched roof. Test a lined opening above the desk before cutting the cliff.
 
 - **The study opening, December 29.** [The fixed sill and the moving bookcase](../../artwork/concepts/coastal-home/2026-12-29-window-books/README.md#a-fitting-study) leave room for a short return at the end of the reading bench. Allow space for the reader to stand. A second person can pass on the pool side if they step 58 cm across after clearing the door. Keep the long bench until that turn feels natural.

@@ -115,6 +115,7 @@ export function targetMemory({
 export function createQualityGovernor({
   tier = "standard",
   pinned = false,
+  cap = null,
   canPromote = true,
   windowFrames = 90,
   promoteGpuMs = 6,
@@ -126,6 +127,9 @@ export function createQualityGovernor({
   settleMs = 3000,
   now = () => globalThis.performance?.now() ?? Date.now(),
 } = {}) {
+  // A fast first room should not take a retry back to the tier that lost
+  // the context. A pressure drop from standard can still recover to standard.
+  if (!pinned && TIERS.includes(cap) && cap !== "high") canPromote = false;
   const intervals = [],
     submits = [];
   // Traversing more occluders costs script time too. Only pay for the
