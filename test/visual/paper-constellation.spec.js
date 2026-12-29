@@ -6,6 +6,32 @@ test("paper links stay in HTML and the wall has room in both views", async ({ pa
   await openConstellation(page);
   const workbench = page.locator("[data-publication-workbench]");
   const wall = page.locator(".wall-of-rejection");
+  const workshop = page.locator("[data-constellation-workshop]:visible");
+  const workshopInList = page.locator("aside.publication-workshop");
+  await expect(workshop).toHaveCount(1);
+  await expect(workshop).toHaveAccessibleName(/Breaking the Mold.*CHI 2027 workshop/);
+  await expect(workshop).not.toHaveAttribute("data-publication-key");
+  await expect(page.locator('[data-scholar-stat="papers"]')).toHaveText("7");
+  const detail = page.locator('[data-constellation-detail-paper="workshop"]');
+  await workshop.press("Enter");
+  await expect(detail).toBeVisible();
+  await expect(detail.locator(".paper-constellation-peer")).toHaveCount(4);
+  await expect(detail).toContainText("Two drafts rejected at CHI and UIST");
+  const externalLink = detail.getByRole("link", { name: /Workshop site/ });
+  await expect(externalLink).toHaveAttribute("href", "https://chiaicreativity.github.io/workshop/");
+  if (await workshopInList.count()) {
+    await expect(externalLink).toHaveAttribute("href", await workshopInList.locator(".publication-workshop-title").getAttribute("href"));
+  }
+  await expect(page.locator('[data-edge-target="workshop"].paper-constellation-edge-active')).toHaveCount(6);
+  await page.keyboard.press("Escape");
+  await expect(detail).toBeHidden();
+  await expect(workshop).toBeFocused();
+  await expect(page.locator("[data-workshop-link]")).toHaveCount(4);
+  for (const surface of ["desktop", "mobile"]) {
+    const nodes = page.locator("[data-constellation-" + surface + "] [data-constellation-future]");
+    await expect(nodes.and(page.locator('[data-work-status="ongoing"]'))).toHaveCount(5);
+    await expect(nodes.and(page.locator('[data-work-status="planned"]'))).toHaveCount(2);
+  }
   const gap = async () => {
     const box = await workbench.boundingBox();
     return (await wall.boundingBox()).y - box.y - box.height;
@@ -29,7 +55,7 @@ test("paper links stay in HTML and the wall has room in both views", async ({ pa
     await expect(primary).toHaveAttribute("href", path);
     if (paper.links.pdf) await expect(article.getByText("PDF", { exact: true })).toHaveAttribute("href", paper.links.pdf);
     const peers = catalog.connections.filter((pair) => [pair.earlier, pair.later].includes(paper.key));
-    await expect(article.locator("a.paper-constellation-peer")).toHaveCount(peers.length);
+    await expect(article.locator("a.paper-constellation-peer:not([data-workshop-link])")).toHaveCount(peers.length);
     expect((await page.request.get(path)).headers()["content-type"]).toContain("text/html");
   }
 });
@@ -123,6 +149,61 @@ test("reading starts: two sourced pairs highlight the graph and retain direct li
   expect(errors).toEqual([]);
 });
 
+test("mirrored curves stay behind titles and separate outside the rings", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "One sweep includes the narrow desktop boundary");
+  await openConstellation(page);
+  const map = page.locator("[data-constellation-desktop]");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1280, 1024, 900, 850, 821]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const issues = await map.evaluate((root) => {
+      const texts = [
+        ...root.querySelectorAll(
+          ".paper-constellation-paper-copy strong,.paper-constellation-paper-copy small:not([data-paper-share-for]),.paper-constellation-draft > span"
+        ),
+      ].flatMap((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return Array.from(range.getClientRects(), (r) => ({ t: label.textContent.trim(), r }));
+      });
+      const curves = [...root.querySelectorAll("[data-constellation-edge]")].map((path) => {
+        const length = path.getTotalLength();
+        const matrix = path.getScreenCTM();
+        const points = Array.from({ length: 241 }, (_, i) => path.getPointAtLength((i * length) / 240).matrixTransform(matrix));
+        return { id: path.dataset.edgeSource + " to " + path.dataset.edgeTarget, p: points };
+      });
+      const issues = new Set();
+      const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+      const layer = root.querySelector(".paper-constellation-node-layer");
+      if (+getComputedStyle(layer).zIndex <= +getComputedStyle(root.querySelector("svg")).zIndex) issues.add("line layer above titles");
+      if (getComputedStyle(root.querySelector(".paper-constellation-paper-copy")).textShadow === "none") issues.add("no title contrast");
+      if (getComputedStyle(root.querySelector(".paper-constellation-edge-extends")).strokeDasharray !== "none") issues.add("broken extension");
+      for (const [i, { id, p }] of curves.entries()) {
+        for (const axis of ["x", "y"]) {
+          if (Math.abs(p[120][axis] - (p[0][axis] + p.at(-1)[axis]) / 2) > 0.4) issues.add(id + " asymmetric");
+          const forward = Math.sign(p.at(-1)[axis] - p[0][axis]);
+          if (p.some((pt, j) => j && (pt[axis] - p[j - 1][axis]) * forward < -0.01)) issues.add(id + " doubles back");
+        }
+        for (const pt of p) {
+          if (dist(pt, p[0]) < 23 || dist(pt, p.at(-1)) < 19) continue;
+          for (const other of curves.slice(0, i)) {
+            if (other.p.some((q) => dist(pt, q) < 1.8)) issues.add(id + " touches " + other.id);
+          }
+        }
+      }
+      const names = texts;
+      for (const [i, { t, r }] of names.entries()) {
+        for (const peer of names.slice(0, i)) {
+          if (t !== peer.t && r.right + 8 > peer.r.left && r.left - 8 < peer.r.right && r.top < peer.r.bottom && r.bottom > peer.r.top)
+            issues.add(t + " crowds " + peer.t);
+        }
+      }
+      return [...issues];
+    });
+    expect(issues, String(width)).toEqual([]);
+  }
+});
+
 async function openConstellation(page, theme = "light") {
   await preparePage(page, theme);
   await page.goto(PUBLICATIONS_URL, { waitUntil: "networkidle" });
@@ -181,7 +262,8 @@ test("zoom to connections preserves the overview, keyboard access and the filter
   await expect(paper("li2027authorship")).toBeVisible();
   await expect(paper("tao2026whw")).toBeVisible();
   await expect(paper("han2027proactive")).toBeHidden();
-  expect((await layout()).curves.filter(Boolean)).toHaveLength(6);
+  await expect(map.locator("[data-constellation-workshop]")).toBeVisible();
+  expect((await layout()).curves.filter(Boolean)).toHaveLength(7);
 
   for (const width of [1440, 850]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -252,7 +334,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
   await expect(page.locator("[data-constellation-mobile] [data-constellation-paper]")).toHaveCount(7);
   await expect(page.locator("[data-constellation-desktop] [data-constellation-future]")).toHaveCount(7);
   await expect(page.locator("[data-constellation-mobile] [data-constellation-future]")).toHaveCount(7);
-  await expect(page.locator("[data-constellation-desktop] [data-constellation-edge]")).toHaveCount(11);
+  await expect(page.locator("[data-constellation-desktop] [data-constellation-edge]")).toHaveCount(17);
   await expect(page.locator("[data-constellation-mobile] [data-constellation-mobile-edge]")).toHaveCount(11);
   await expect(page.locator("[data-constellation-mobile-rail]")).toHaveCount(3);
   await expect(page.locator("[data-constellation-mobile-membership]")).toHaveCount(7);
@@ -455,7 +537,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
     expect(node.thread).toMatch(/^(design|situate)$/);
     expect(node.text).toBe("?");
-    expect(node.label).toMatch(/^Unannounced (major|minor) future work on the (Design|Situate) thread\.$/);
+    expect(node.label).toMatch(/^(Ongoing|Planned) work on the (Design|Situate) thread\.$/);
     expect(node.controls).toBe(0);
   }
   await expect(page.locator("[data-constellation-desktop] .paper-constellation-rejection-tags")).toHaveCount(0);
@@ -474,7 +556,7 @@ test("Paper Constellation projects the bibliography, filters accessibly, and kee
     expect(node.id).toMatch(/^future-(major|minor)-\d{2}$/);
     expect(node.thread).toMatch(/^(design|situate)$/);
     expect(node.text).toBe("?");
-    expect(node.label).toMatch(/^Unannounced (major|minor) future work on the (Design|Situate) thread\.$/);
+    expect(node.label).toMatch(/^(Ongoing|Planned) work on the (Design|Situate) thread\.$/);
     expect(node.controls).toBe(0);
   }
   await expect(page.locator("[data-constellation-mobile] .paper-constellation-mobile-rejection-callout")).toHaveCount(0);

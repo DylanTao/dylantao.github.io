@@ -1,0 +1,12 @@
+{%- comment -%}Mirrored tangents keep every path monotone, even when the map changes aspect ratio.{%- endcomment -%}
+{%- assign y0 = include.start.y | default: include.start.anchor_y -%}
+{%- assign y1 = include.end.y | default: include.end.anchor_y -%}
+{%- assign dx = include.end.x | minus: include.start.x | times: 0.23 -%}
+{%- assign dy = y1 | minus: y0 | times: 0.46 -%}
+M {{ include.start.x }}
+{{ y0 }} C {{ include.start.x | plus: dx }}
+{{ y0 | plus: dy }}
+{{ include.end.x | minus: dx }}
+{{ y1 | minus: dy }}
+{{ include.end.x }}
+{{ y1 }}

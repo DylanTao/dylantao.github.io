@@ -2,8 +2,8 @@ schema_version: 1
 
 metadata:
   title: Paper Constellation
-  summary: Start with a question, or choose a paper to trace its connections.
-  future_note: Larger question marks show work that’s further along.
+  summary: Choose a paper or the workshop to see how the questions connect.
+  future_note: Question marks with solid outlines show ongoing work. Dashed outlines show plans.
   inspiration:
     label: Royal Constellations
     creator: Nadieh Bremer / Visual Cinnamon
@@ -58,8 +58,8 @@ papers:
       - thread: design
         relation: bridge
     position:
-      x: 58
-      y: 37
+      x: 69
+      y: 39
     mobile_thread: evaluate
   li2027authorship:
     display_label: The Authorship Line
@@ -69,19 +69,20 @@ papers:
       - thread: situate
         relation: bridge
     position:
-      x: 16
+      x: 14
       y: 37
     mobile_thread: design
   tao2026whw:
     display_label: What Happened and Why?
+    format: CHI workshop paper
     memberships:
       - thread: evaluate
         relation: primary
       - thread: design
         relation: bridge
     position:
-      x: 43
-      y: 50
+      x: 58
+      y: 51
     mobile_thread: evaluate
   wang2025hotspot:
     display_label: HotSpot
@@ -91,8 +92,8 @@ papers:
       - thread: situate
         relation: adjacent
     position:
-      x: 70
-      y: 62
+      x: 80
+      y: 61
     mobile_thread: situate
     qualifier: Technical graphics adjacency, not an interaction-study claim.
   tao2024designweaver:
@@ -103,19 +104,20 @@ papers:
       - thread: evaluate
         relation: bridge
     position:
-      x: 28
-      y: 62
+      x: 29
+      y: 64
     mobile_thread: design
   tung2023physion++:
     display_label: Physion++
+    format: CogSci extended abstract
     memberships:
       - thread: evaluate
         relation: primary
       - thread: situate
         relation: bridge
     position:
-      x: 65
-      y: 75
+      x: 64
+      y: 74
     mobile_thread: evaluate
   bear2021physion:
     display_label: Physion
@@ -125,59 +127,82 @@ papers:
       - thread: situate
         relation: bridge
     position:
-      x: 55
-      y: 88
+      x: 45
+      y: 89
     mobile_thread: evaluate
+
+workshop:
+  title: Breaking the Mold
+  venue: CHI 2027 workshop
+  url: https://chiaicreativity.github.io/workshop/
+  position: { x: 41, y: 34 }
+  papers:
+    tao2024designweaver: Can naming design dimensions help people explore different ideas?
+    li2027authorship: Which creative decisions do people want to keep?
+    tao2026whw: What traces of exploration can we use to explain a choice?
+    han2027proactive: When does feedback open up a new direction?
+  drafts:
+    - venue: CHI
+      position: { x: 28, y: 50 }
+    - venue: UIST
+      position: { x: 42, y: 49 }
 
 future:
   future-major-01:
     label: "?"
     size: major
+    status: ongoing
     thread: design
     position:
-      x: 25
-      y: 20
+      x: 22
+      y: 19
   future-major-02:
     label: "?"
     size: major
+    status: ongoing
     thread: design
     position:
-      x: 34
-      y: 16
+      x: 37
+      y: 10
   future-major-03:
     label: "?"
     size: major
+    status: planned
     thread: design
     position:
-      x: 43
-      y: 20
+      x: 56
+      y: 10
   future-minor-01:
     label: "?"
     size: minor
+    status: ongoing
     thread: design
     position:
-      x: 14
+      x: 12
       y: 10
   future-minor-02:
     label: "?"
     size: minor
+    status: ongoing
     thread: design
     position:
-      x: 37
-      y: 9
+      x: 45
+      y: 19
   future-minor-03:
     label: "?"
     size: minor
+    status: ongoing
     thread: situate
     position:
-      x: 72
+      x: 70
       y: 18
   future-minor-04:
     label: "?"
     size: minor
+    status: planned
     thread: situate
     position:
-      x: 84
+      x: 85
       y: 10
 
 edges:

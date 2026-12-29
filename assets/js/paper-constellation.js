@@ -8,6 +8,10 @@
   const viewPanels = Array.from(workbench.querySelectorAll("[data-publication-view-panel]"));
   const viewStatus = switcher.querySelector("[data-publication-view-status]");
   const paperButtons = Array.from(constellation.querySelectorAll("[data-constellation-paper]"));
+  const workshopButtons = Array.from(constellation.querySelectorAll("[data-constellation-workshop]"));
+  const nodeButtons = [...paperButtons, ...workshopButtons];
+  const nodeKey = (button) => button.dataset.publicationKey ?? button.dataset.constellationNodeId;
+  const isAvailable = (key) => key === "workshop" || visiblePaperKeys.has(key);
   const graphNodes = Array.from(constellation.querySelectorAll("[data-constellation-node-id]"));
   const graphEdges = Array.from(constellation.querySelectorAll("[data-constellation-edge]"));
   const desktop = constellation.querySelector("[data-constellation-desktop]");
@@ -111,11 +115,38 @@
       );
     });
 
-    mobileEdges.forEach((edge) => {
-      const source = mobileEndpoint(edge.dataset.edgeSourceKind, edge.dataset.edgeSource, rootRect);
-      const target = mobileEndpoint(edge.dataset.edgeTargetKind, edge.dataset.edgeTarget, rootRect);
-      edge.setAttribute("d", source && target ? mobileCurve(source, target) : "");
-    });
+    // Keep the long connections in the margin until they clear the text.
+    // Order the branches by their destination, including after a font resize.
+    const boundary = mobileThreadOrigin("design", rootRect)?.y;
+    const gutter = mobileThreadOrigin("situate", rootRect)?.x;
+    const links = mobileEdges.map((edge) => ({
+      edge,
+      source: mobileEndpoint(edge.dataset.edgeSourceKind, edge.dataset.edgeSource, rootRect),
+      target: mobileEndpoint(edge.dataset.edgeTargetKind, edge.dataset.edgeTarget, rootRect),
+    }));
+    const branches = links
+      .filter(({ edge, target }) => target && edge.dataset.edgeSourceKind === "paper" && edge.dataset.edgeTargetKind === "future")
+      .sort((a, b) => a.target.x - b.target.x);
+    for (const link of links) {
+      const { edge, source, target } = link;
+      const lane = branches.indexOf(link);
+      if (!source || !target) {
+        edge.setAttribute("d", "");
+      } else if (lane >= 0 && boundary && gutter) {
+        const x = gutter * (0.31 + lane * 0.18);
+        const turn = boundary - 22;
+        const elbowY = turn - (turn - target.y) * 0.54;
+        edge.setAttribute(
+          "d",
+          `M ${source.x} ${source.y} Q ${x} ${source.y - 18} ${x} ${source.y - 54} L ${x} ${turn} C ${x} ${elbowY}, ${target.x} ${elbowY}, ${target.x} ${target.y}`
+        );
+      } else if (source.x === target.x && gutter) {
+        const x = source.x + gutter * 0.24;
+        edge.setAttribute("d", `M ${source.x} ${source.y} C ${x} ${source.y}, ${x} ${target.y}, ${target.x} ${target.y}`);
+      } else {
+        edge.setAttribute("d", mobileCurve(source, target));
+      }
+    }
 
     mobileMemberships.forEach((membership) => {
       const source = mobileNodeAnchor(membership.dataset.membershipPaper, rootRect);
@@ -141,7 +172,7 @@
   };
 
   const paperLabel = (key) => {
-    const button = paperButtons.find((candidate) => candidate.dataset.publicationKey === key);
+    const button = nodeButtons.find((candidate) => nodeKey(candidate) === key);
     return button?.querySelector("strong")?.textContent?.replace(/\s+/g, " ").trim() || key;
   };
 
@@ -182,7 +213,12 @@
     const row = (items, y) => {
       items.forEach((id, i) => positions.set(id, { x: ((i + 0.5) * 100) / items.length, y }));
     };
-    row(markers, 19);
+    // Keep the event near the center so its longer name clears the frame.
+    if (markers.includes("workshop")) {
+      markers.splice(markers.indexOf("workshop"), 1);
+      markers.splice(Math.floor(markers.length / 2), 0, "workshop");
+    }
+    row(markers, 16);
     if (papers.length < 2) {
       row([key, ...papers], markers.length ? 59 : 44);
     } else {
@@ -196,13 +232,13 @@
     if (!zoomButton || !desktop) return;
     const papers = [],
       markers = [];
-    if (pinnedKey && !mobileQuery.matches) {
+    if (pinnedKey && pinnedKey !== "workshop" && !mobileQuery.matches) {
       const { related } = connectedState([pinnedKey]);
       // Keep the left-to-right order of the authored map.
       for (const node of mapNodes) {
         const id = node.dataset.constellationNodeId;
         if (!related.has(id)) continue;
-        if (node.hasAttribute("data-constellation-future")) markers.push(id);
+        if (node.hasAttribute("data-constellation-future") || id === "workshop") markers.push(id);
         else if (visiblePaperKeys.has(id)) papers.push(id);
       }
     }
@@ -231,16 +267,12 @@
       const peer = edgeSource === pinnedKey ? edgeTarget : edgeTarget === pinnedKey ? edgeSource : null;
       const from = positions.get(pinnedKey),
         to = positions.get(peer);
-      // Leave sideways so a descending connection clears the selected paper's title.
-      edge.setAttribute(
-        "d",
-        !to ? "" : to.y < from.y ? mobileCurve(from, to) : `M ${from.x} ${from.y} C ${to.x} ${from.y}, ${to.x} ${from.y}, ${to.x} ${to.y}`
-      );
+      edge.setAttribute("d", to ? mobileCurve(from, to) : "");
     }
   };
 
   const updateGraphFocus = (paperKeys = readingKeys()) => {
-    const keys = paperKeys.filter((key) => visiblePaperKeys.has(key));
+    const keys = paperKeys.filter(isAvailable);
     const hasFocus = keys.length > 0;
     const { active, related, activeEdges } = connectedState(keys);
 
@@ -295,7 +327,7 @@
     });
     if (clearButton) clearButton.hidden = false;
     detail.classList.add("paper-constellation-detail-active");
-    paperButtons.forEach((button) => button.setAttribute("aria-pressed", button.dataset.publicationKey === key ? "true" : "false"));
+    nodeButtons.forEach((button) => button.setAttribute("aria-pressed", String(nodeKey(button) === key)));
   };
 
   const hideDetail = () => {
@@ -306,7 +338,7 @@
     });
     if (clearButton) clearButton.hidden = true;
     detail.classList.remove("paper-constellation-detail-active");
-    paperButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+    nodeButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
   };
 
   const clearPinned = ({ broadcast = true, restoreFocus = false } = {}) => {
@@ -314,9 +346,7 @@
     let focusTarget = lastPinnedControl;
     if (restoreFocus && previousKey) {
       const preferredSurface = mobileQuery.matches ? mobileSurface : desktop;
-      focusTarget = Array.from(preferredSurface?.querySelectorAll("[data-constellation-paper]") || []).find(
-        (button) => button.dataset.publicationKey === previousKey
-      );
+      focusTarget = nodeButtons.find((button) => preferredSurface?.contains(button) && nodeKey(button) === previousKey);
     }
     // A programmatic focus return is not a new preview.
     if (restoreFocus && focusTarget?.isConnected) {
@@ -347,13 +377,15 @@
     showDetail(key);
     updateZoom();
     placeMobileDetail(key);
-    broadcastFocus([key], paperLabel(key));
+    if (key === "workshop") broadcastClear();
+    else broadcastFocus([key], paperLabel(key));
   };
 
   const previewPaper = (key) => {
-    if (restoringFocus || !visiblePaperKeys.has(key)) return;
+    if (restoringFocus || !isAvailable(key)) return;
     updateGraphFocus([key]);
-    broadcastFocus([key], paperLabel(key));
+    if (key === "workshop") broadcastClear();
+    else broadcastFocus([key], paperLabel(key));
   };
 
   // Previewing another paper leaves the inspector, zoom and pressed state alone.
@@ -386,7 +418,7 @@
     mobileMemberships.forEach((membership) => {
       membership.classList.toggle("paper-constellation-mobile-membership-filtered", !visiblePaperKeys.has(membership.dataset.membershipPaper));
     });
-    if (pinnedKey && !visiblePaperKeys.has(pinnedKey)) clearPinned();
+    if (pinnedKey && !isAvailable(pinnedKey)) clearPinned();
     else if (pinnedKey) updateZoom();
     if (currentView === "constellation") clearPreview();
   };
@@ -431,8 +463,8 @@
     }
   };
 
-  paperButtons.forEach((button) => {
-    const key = button.dataset.publicationKey;
+  nodeButtons.forEach((button) => {
+    const key = nodeKey(button);
     button.addEventListener("mouseenter", () => previewPaper(key));
     button.addEventListener("mouseleave", clearPreview);
     button.addEventListener("focus", () => previewPaper(key));
@@ -529,9 +561,13 @@
   if ("ResizeObserver" in window && mobileTrail) {
     const mobileGeometryObserver = new ResizeObserver(scheduleMobileGeometry);
     mobileGeometryObserver.observe(mobileTrail);
-    constellation.querySelectorAll("[data-constellation-mobile-paper-row], .paper-constellation-mobile-future-field").forEach((node) => {
-      mobileGeometryObserver.observe(node);
-    });
+    constellation
+      .querySelectorAll(
+        "[data-constellation-mobile-paper-row], .paper-constellation-mobile-future-field, [data-constellation-detail-slot='workshop']"
+      )
+      .forEach((node) => {
+        mobileGeometryObserver.observe(node);
+      });
   }
   document.fonts?.ready.then(scheduleMobileGeometry);
 
