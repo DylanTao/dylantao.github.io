@@ -493,6 +493,24 @@ test("zoom to connections preserves the overview, keyboard access and the filter
   await expect(map.locator(".paper-constellation-node-active")).toHaveCount(0);
   expect(await layout()).toEqual(original);
 
+  // The returning question mark lands under a stationary pointer. Escape
+  // clears the map until the visitor actually moves the pointer again.
+  await designWeaver.press("Enter");
+  const question = map.locator('[data-trace-group="future-major-01"]');
+  await map.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+  const target = await question.boundingBox();
+  await designWeaver.press("+");
+  await expect(question).toBeHidden();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(designWeaver).toBeFocused();
+  await expect(zoom).toBeHidden();
+  await expect(map.locator(".paper-constellation-node-active")).toHaveCount(0);
+  expect(await layout()).toEqual(original);
+  await page.mouse.move(target.x + target.width / 2 + 2, target.y + target.height / 2);
+  await expect(map.locator(".paper-constellation-node-active [data-trace-question]")).toHaveCount(1);
+
   await designWeaver.click();
   await map.click({ position: { x: 9, y: 9 } });
   await expect(designWeaver).toHaveAttribute("aria-pressed", "false");

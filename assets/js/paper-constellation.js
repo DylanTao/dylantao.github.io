@@ -608,6 +608,22 @@
     }
   };
   const clearTrace = () => setTrace(null);
+  // Zoom and Escape can move a different node underneath a stationary
+  // pointer. A boundary crossing alone is not a request to preview it.
+  function bindPreview(button, preview) {
+    let hovered = false;
+    button.addEventListener("pointermove", (event) => {
+      if (hovered || event.pointerType === "touch") return;
+      hovered = true;
+      preview();
+    });
+    button.addEventListener("pointerleave", () => {
+      if (hovered) clearPreview();
+      hovered = false;
+    });
+    button.addEventListener("focus", preview);
+    button.addEventListener("blur", clearPreview);
+  }
   for (const button of traceButtons) {
     if (button.hasAttribute("data-trace-question")) {
       const key = button.dataset.traceGroup;
@@ -620,12 +636,7 @@
         updateGraphFocus([key]);
         broadcastClear();
       };
-      button.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "touch") preview();
-      });
-      button.addEventListener("pointerleave", clearPreview);
-      button.addEventListener("focus", preview);
-      button.addEventListener("blur", clearPreview);
+      bindPreview(button, preview);
     }
     button.addEventListener("click", () => {
       if (pinnedKey) clearPinned();
@@ -636,10 +647,7 @@
   }
   nodeButtons.forEach((button) => {
     const key = nodeKey(button);
-    button.addEventListener("mouseenter", () => previewPaper(key));
-    button.addEventListener("mouseleave", clearPreview);
-    button.addEventListener("focus", () => previewPaper(key));
-    button.addEventListener("blur", clearPreview);
+    bindPreview(button, () => previewPaper(key));
     const magnify = (enabled) => {
       if (!desktop.contains(button) || key === "workshop") return;
       if (key !== pinnedKey) pinPaper(key, button);
