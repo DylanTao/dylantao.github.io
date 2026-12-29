@@ -348,6 +348,36 @@ test("findStand finds the nearest place a capsule fits on the wanted floor", () 
   assert.equal(field.floorBelow(0, 0, 1), 0);
 });
 
+test("walk triangles keep the same sweep whichever edge is longest, including at the split threshold", () => {
+  // At a 12.5 cm pitch the split is strictly above 2.5 m. Both diagonals
+  // exceed it even though each axis spans only 2 m. Include a vertical wall.
+  const origin = [0, 0, 0];
+  for (const [b, c, samples] of [
+    [[1, 0, 0], [0.5, 0, 0.5], 82],
+    [[2.5, 0, 0], [1.25, 0, 1], 362],
+    [[2, 0, 2], [1, 0, 1.5], 208],
+    [[0, 2, 2], [0, 1, 1.5], 208],
+    [origin, origin, 4],
+  ]) {
+    let reference;
+    for (const vertices of [
+      [origin, b, c],
+      [b, c, origin],
+      [c, origin, b],
+    ]) {
+      const field = createWalkField({ min: [-1, -1, -1], max: [3, 4, 3], cell: 0.125 });
+      field.addTriangle(...vertices.flat(), 0, 2);
+      const map = field.snapshot();
+      assert.equal(map.stats.samples, samples);
+      const [[bottom, top]] = field.column(0, 0);
+      assert.equal(bottom, 0);
+      assert.equal(field.supportMaterial(0, 0, top), "oak");
+      if (reference) assert.deepEqual(map, reference);
+      reference = map;
+    }
+  }
+});
+
 test("the field crosses to the page as a transferable snapshot", () => {
   const built = room(),
     copy = createWalkField({ min: [-6, -2, -8], max: [6, 6, 6] });

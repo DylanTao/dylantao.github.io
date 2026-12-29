@@ -185,7 +185,7 @@ export function createWalkField({ min, max, cell = WALK_CELL, layers = LAYERS, m
       vx = cx - ax,
       vy = cy - ay,
       vz = cz - az,
-      base = Math.hypot(ux, uy, uz);
+      base = Math.max(ab, bc, ca);
     const crossX = uy * vz - uz * vy,
       crossY = uz * vx - ux * vz,
       crossZ = ux * vy - uy * vx,
@@ -207,20 +207,20 @@ export function createWalkField({ min, max, cell = WALK_CELL, layers = LAYERS, m
     }
   }
   function triangle(ax, ay, az, bx, by, bz, cx, cy, cz, depth) {
+    const x0 = Math.min(ax, bx, cx),
+      x1 = Math.max(ax, bx, cx),
+      z0 = Math.min(az, bz, cz),
+      z1 = Math.max(az, bz, cz),
+      y0 = Math.min(ay, by, cy),
+      y1 = Math.max(ay, by, cy);
+    if (x1 < ox || x0 > ex || z1 < oz || z0 > ez || y1 < ymin || y0 > ymax) return;
+    // If all three spans fit in half a leaf, even the box diagonal is shorter
+    // than a leaf. Keep the exact edge test for triangles near the split.
     if (
-      Math.max(ax, bx, cx) < ox ||
-      Math.min(ax, bx, cx) > ex ||
-      Math.max(az, bz, cz) < oz ||
-      Math.min(az, bz, cz) > ez ||
-      Math.max(ay, by, cy) < ymin ||
-      Math.min(ay, by, cy) > ymax
-    )
-      return;
-    const ab = Math.hypot(bx - ax, bz - az, by - ay),
-      ac = Math.hypot(cx - ax, cz - az, cy - ay),
-      bc = Math.hypot(cx - bx, cz - bz, cy - by),
-      longest = Math.max(ab, ac, bc);
-    if (longest > leaf && depth < 12) {
+      depth < 12 &&
+      Math.max(x1 - x0, z1 - z0, y1 - y0) > leaf / 2 &&
+      (Math.hypot(bx - ax, bz - az, by - ay) > leaf || Math.hypot(cx - ax, cz - az, cy - ay) > leaf || Math.hypot(cx - bx, cz - bz, cy - by) > leaf)
+    ) {
       const mabx = (ax + bx) / 2,
         maby = (ay + by) / 2,
         mabz = (az + bz) / 2,
