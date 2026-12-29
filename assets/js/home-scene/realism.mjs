@@ -427,9 +427,11 @@ ${COTTON_GLSL}
         // staining. A bedding line shows only in places, as weathering picks it out, and fades
         // before it is thinner than a pixel.
         float bed = (p.y + .2*stoneNoise(vec3(p.x*.18, 3.1, p.z*.18)) - .05*detail) / .26;
-        bed += .35*sin(bed*1.9 + 1.3) + .2*sin(bed*4.1);
+        // Vary the spacing without folding the strata back over one another.
+        // The minimum rate stays positive (1 - .27*1.9 - .095*4.1).
+        bed += .27*sin(bed*1.9 + 1.3) + .095*sin(bed*4.1);
         float bedDistance = abs(fract(bed + .5) - .5);
-        float bedWidth = sandFoot / .26;
+        float bedWidth = max(sandFoot / .26, fwidth(bed));
         // Only skip noise where every use has faded to zero. The grain on
         // exposed rock fades sooner than the bedding. Keep fwidth unconditional.
         float bedShow = 0.;
@@ -444,6 +446,11 @@ ${COTTON_GLSL}
                      * (1. - smoothstep(.6,2.6,fwidth(finePhase)));
         float stain = 0.;
         if (sandUp < .92) stain = stoneNoise(vec3(p.x*.12, floor(bed)*1.37, p.z*.12));
+        // Harder ledges stand a few millimetres proud of the softer rust
+        // bands. Fade to the seam on both sides of the abrupt bed index
+        // change. Colour and relief use the same world-space exposure.
+        float face = smoothstep(0., max(.14, 1.5*bedWidth), bedDistance) * steep * bedResolved;
+        float iron = (smoothstep(.31, .7, stain) - .5) * face;
         // Honeycomb weathering (tafoni), the pitted cells of La Jolla's sandstone, in patches on
         // steep faces: rounded cavities worn into individual patches of a bed.
         vec2 sandFace = abs(sandFlat.x) > abs(sandFlat.z) ? p.zy : p.xy;
@@ -461,7 +468,7 @@ ${COTTON_GLSL}
         if (sandUp < .8) varnish = smoothstep(.6, .86, stoneNoise(vec3(p.x*1.4, p.y*.06, p.z*1.4))) * (1. - smoothstep(.3, .8, sandUp));
         diffuseColor.rgb *= pigment * (1. - .22*bedLine + .036*lamina) * (1. - .15*sandPit);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.06,.96,.84), smoothstep(.5,.85,erosion)*.18);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.08,.93,.78), smoothstep(.55,.8,stain)*.42*steep);
+        diffuseColor.rgb *= 1. - vec3(.13,.24,.34)*iron;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.72,.68,.64), varnish*.45);
       // Wind-combed dry grass breaks up the clifftop. Broad patches survive at
       // distance, but small shoots and their relief fade to their local average.
@@ -498,7 +505,7 @@ ${COTTON_GLSL}
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
-        float sandHeight = -.006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*(.006*shoots + .00085*grit) + .00087*rockGrain;
+        float sandHeight = -.012*iron - .006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles + ground*(.006*shoots + .00085*grit) + .00087*rockGrain;
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
               : kind === 4
@@ -620,7 +627,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 12 : kind === 5 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 13 : kind === 5 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 
