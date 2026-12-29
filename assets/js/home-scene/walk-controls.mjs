@@ -2,14 +2,14 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=edges-20261228";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=edges-20261228";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=paths-20261229";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=edges-20261228";
+export { createWalkMode } from "./walk-entry.mjs?v=paths-20261229";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs";
-import { stepFlight } from "./walk-flight.mjs";
+import { stepFlight } from "./walk-flight.mjs?v=paths-20261229";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
-import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs";
+import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs?v=paths-20261229";
 
 // Walk mode for the full-screen home (Sirui, 2026-10-19: "maybe the navigation in full screen can be a
 // bit more game like, like minecraft control that better leverage keyboard ... or joy stick on both

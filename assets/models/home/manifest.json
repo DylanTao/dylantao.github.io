@@ -6056,7 +6056,7 @@
         "yaw": -0.68,
         "pitch": -0.1,
         "fov": 68,
-        "stair": {"west": -8.34, "east": -7.12, "landingZ": -4.39, "startZ": -5.34, "steps": 18, "going": 0.28},
+        "stair": { "west": -8.34, "east": -7.12, "landingZ": -4.39, "startZ": -5.34, "steps": 18, "going": 0.28 },
         "bounds": {
           "min": [-12.44, 2.96, -11.4],
           "max": [-7.08, 4.96, -6.3]
@@ -6150,8 +6150,8 @@
   },
   "staticLightFieldCache": {
     "url": "static-light-field.json",
-    "signature": "e08fbb3903f000ee895a4d34b6ee68d0fb912d8698e3438d04cc0d4fc49ad40a",
-    "sha256": "22e14df5503700fa8e5c2a2e559ec08c0e7f3d3b63c1bc49ece0e8e75fed9ee4",
+    "signature": "d19300709451d6d623c3fe79901d1a026d55db083367a80c891585a054679748",
+    "sha256": "02d0427f9083881fb4afcd94132b30621099ba0c0db7f46b6d7da0f7f9125d88",
     "loungeSolar": "lounge-solar.json",
     "loungeSolarSha256": "72a4080e4982ebf0b739194401f30308cb9fb7c52142773028384811eddbe062",
     "loungeSolarGeometry": "0d92ba779e26a38c00d4284b06d6ccd75cf01ad7039bfe59338cb57a2ae83623"
