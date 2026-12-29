@@ -491,3 +491,56 @@ test("one bend keeps the car in place across three views and the original map", 
   expect(await frame()).toEqual(ridge);
   expect(errors).toEqual([]);
 });
+
+test("the library clock keeps the same schedule when a reader changes passages", async ({ page, isMobile }) => {
+  await preparePage(page, isMobile ? "light" : "dark");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const errors = collectRuntimeErrors(page);
+  await page.goto(publicRouteUrl("/projects/context-aware-encoding/#what-a-summary-can-hide"), { waitUntil: "domcontentloaded" });
+  const library = page.getByRole("figure", { name: "Try the library clock" });
+  const slider = library.getByRole("slider", { name: "Arrival time" });
+  const door = library.locator(".library-left");
+  const caption = library.getByRole("status");
+  const choose = async (name) => {
+    const radio = library.getByRole("radio", { name, exact: true });
+    if (isMobile) await radio.tap();
+    else await radio.check();
+    await expect(radio).toBeChecked();
+  };
+  await expect(slider).toHaveAttribute("aria-valuetext", "5 pm");
+  await expect(caption).toContainText("locked door");
+  await expect(door).toHaveCSS("transition-duration", "0s");
+  await expect(door).toHaveCSS("transform", "none");
+  for (const [choice, passage] of [
+    ["With clue", "different schedule"],
+    ["Friday entry", "staff meeting"],
+    ["Summary", "closes at 6 pm"],
+  ]) {
+    await choose(choice);
+    const visible = caption.locator("[data-source]:visible");
+    await expect(visible).toHaveCount(1);
+    await expect(visible).toContainText(passage);
+    await expect(caption).toContainText("Closed at 4 pm");
+    await expect(slider).toHaveAttribute("aria-valuetext", "5 pm");
+  }
+  await choose("Second Friday");
+  await expect(caption).toContainText("Open until 6 pm");
+  await expect(door).not.toHaveCSS("transform", "none");
+  for (const [friday, hour] of [
+    ["First Friday", 4],
+    ["Second Friday", 6],
+  ]) {
+    await choose(friday);
+    await slider.press("Home");
+    const quartersBeforeClosing = (hour - 3) * 4 - 1;
+    for (let i = 0; i < quartersBeforeClosing; i++) await slider.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuetext", `${hour - 1}:45 pm`);
+    await expect(caption).toContainText(`Open until ${hour} pm`);
+    await expect(door).not.toHaveCSS("transform", "none");
+    await slider.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuetext", `${hour} pm`);
+    await expect(caption).toContainText(`Closed at ${hour} pm`);
+    await expect(door).toHaveCSS("transform", "none");
+  }
+  expect(errors).toEqual([]);
+});
