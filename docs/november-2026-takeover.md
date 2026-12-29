@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, above the water.** [The pool orbit](../artwork/concepts/coastal-home/2026-12-29-pool-camera/README.md) caught eight sightlines through the proposed bronze posts. Giving each post a solid volume cleared them. Keep that detail with the taller roof.
+
 **December 29, the supper stair.** [Four views](../artwork/concepts/coastal-home/2026-12-29-supper-rail/README.md) caught an extra pane across the first step in the roof studies. All three proposals now leave the approach clear and keep the existing handrails. The visitor could already walk up the stair.
 
 **December 29, the sliding doors.** [From the low seat](../artwork/concepts/coastal-home/2026-12-29-sofa/README.md) records the existing front and three alternatives. The lamps and door travel changed in the running house. Its main roof and glass openings stayed put. [A second queue](../artwork/concepts/coastal-home/2026-12-29-overlap/README.md) cost time at the gate. [The palm fronds](../artwork/concepts/coastal-home/2026-12-29-mirror-wind/README.md) account for 186 of the 212 silhouette differences traced to wind.
