@@ -42,18 +42,18 @@
       "file": "source/points.json.gz",
       "url": "https://api.weather.gov/points/32.8328,-117.2713",
       "decodedBytes": 3926,
-      "decodedSha256": "f5d5404e4c146f936f94b0decd3d9a1e9435b09cde21073d435c8cdcde1626f5",
-      "retrieved": "2026-12-27T17:01:50Z",
-      "httpDate": "Sun, 27 Dec 2026 17:01:51 GMT"
+      "decodedSha256": "63c9bd0e6ae9dfabc44423e7555831d1200222e5bc71f04d29b8a5d57e8e5b90",
+      "retrieved": "2026-12-28T20:56:32Z",
+      "httpDate": "Mon, 28 Dec 2026 20:56:33 GMT"
     },
     {
       "file": "source/forecast-hourly.json.gz",
       "url": "https://api.weather.gov/gridpoints/SGX/53,20/forecast/hourly",
-      "decodedBytes": 164184,
-      "decodedSha256": "54b9f235b99e161a589a5cab6235bbc7653d11eda319e6d177f61e2c172bfafd",
-      "retrieved": "2026-12-27T17:01:50Z",
-      "httpDate": "Sun, 27 Dec 2026 17:01:52 GMT",
-      "lastModified": "Sun, 27 Dec 2026 17:00:00 GMT"
+      "decodedBytes": 164643,
+      "decodedSha256": "693a0ac5e1ceb335f5defa7c31ae3f3d38c68faff5225f51a834a5e3862802ff",
+      "retrieved": "2026-12-28T20:56:32Z",
+      "httpDate": "Mon, 28 Dec 2026 20:56:33 GMT",
+      "lastModified": "Mon, 28 Dec 2026 20:00:00 GMT"
     }
   ],
   "station": {
@@ -295,15 +295,15 @@
   },
   "forecast": {
     "source": "NWS SGX/53,20 hourly",
-    "issued": "2026-12-27T08:58:27+00:00",
-    "generated": "2026-12-27T17:01:52+00:00",
-    "retrieved": "2026-12-27T17:01:50Z",
-    "validFrom": "2026-12-27T09:00:00-08:00",
-    "validThrough": "2027-01-02T21:00:00-08:00",
+    "issued": "2026-12-28T18:46:58+00:00",
+    "generated": "2026-12-28T20:56:33+00:00",
+    "retrieved": "2026-12-28T20:56:32Z",
+    "validFrom": "2026-12-28T12:00:00-08:00",
+    "validThrough": "2027-01-04T00:00:00-08:00",
     "hours": 156,
-    "rainHours": 84,
-    "maximumPrecipitationChance": 0.96
+    "rainHours": 90,
+    "maximumPrecipitationChance": 1.0
   },
-  "runtimeBytes": 13997,
-  "runtimeCanonicalLfSha256": "6be67306476a9adfc437aa4c1449972b5e9858c6c8c28f1aae2a471def802396"
+  "runtimeBytes": 14017,
+  "runtimeCanonicalLfSha256": "c8c92e69e4c672c739be227cf70ed3104c8886e9970ff5f0bc09d9c8efa3cd95"
 }
