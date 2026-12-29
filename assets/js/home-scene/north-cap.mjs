@@ -53,3 +53,51 @@ export function settleNorthCap(root) {
   });
   return repaired;
 }
+
+// The two sandstone primitives in coast.glb use the same Draco grid in x
+// and y. The z samples are about half a step apart. A crack between them exposes
+// the next rock behind it, which Pencil traces as a row of tiny crosses.
+export function joinShoreStones(root) {
+  let rock, bluff;
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.material?.name === "golden coastal sandstone") rock = o.geometry;
+    if (o.material?.name === "La Jolla bluff sandstone") bluff = o.geometry;
+  });
+  const a = rock?.attributes.position,
+    b = bluff?.attributes.position;
+  if (a?.count !== 26751 || b?.count !== 34005 || rock.index?.count !== 46303 * 3 || bluff.index?.count !== 64065 * 3) return 0;
+  // Only the toe of the cliff has unambiguous pairs. Index the smaller
+  // set by elevation and station. Several depths can share a column.
+  // A short chain per bucket keeps the search local. Zero means no entry.
+  const columns = new Uint16Array(16384);
+  const next = new Uint16Array(b.count);
+  const key = (p, i) => (Math.round(p.getX(i) * 256) * 31 + Math.round(p.getY(i) * 256)) & (columns.length - 1);
+  for (let j = 0; j < b.count; j++) {
+    if (b.getY(j) >= -5.7) continue;
+    const k = key(b, j);
+    next[j] = columns[k];
+    columns[k] = j + 1;
+  }
+  const match = new Uint16Array(b.count);
+  let count = 0;
+  for (let i = 0; i < a.count; i++) {
+    if (a.getY(i) >= -5.7) continue;
+    for (let j = columns[key(a, i)] - 1; j >= 0; j = next[j] - 1) {
+      if (a.getX(i) !== b.getX(j) || a.getY(i) !== b.getY(j)) continue;
+      const z = a.getZ(i),
+        gap = Math.abs(b.getZ(j) - z);
+      if (gap < 0.00328 || gap > 0.00356) continue;
+      if (!match[j]) count++;
+      else if (a.getZ(match[j] - 1) !== z) return 0;
+      match[j] = i + 1;
+    }
+  }
+  // Validate the whole seam, including duplicate vertices, before writing.
+  if (count !== 1783) return 0;
+  for (let j = 0; j < b.count; j++) if (match[j]) b.setZ(j, a.getZ(match[j] - 1));
+  b.needsUpdate = true;
+  if (bluff.boundingBox) bluff.computeBoundingBox();
+  if (bluff.boundingSphere) bluff.computeBoundingSphere();
+  return count;
+}

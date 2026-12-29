@@ -3,10 +3,88 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
-import { settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
+import { joinShoreStones, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
 
 const home = new URL("../assets/models/home/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", home)));
+test("the lower beach closes the gaps between its two sandstone grids without changing the cliff above", async () => {
+  const coast = await nativeHouseGeometry(manifest.coast, manifest, home);
+  let rock, bluff;
+  coast.traverse((o) => {
+    if (o.material?.name === "golden coastal sandstone") rock = o;
+    if (o.material?.name === "La Jolla bluff sandstone") bluff = o;
+  });
+  const fixed = rock.geometry.attributes.position;
+  const {
+    index,
+    attributes: { position },
+  } = bluff.geometry;
+  const original = position.clone(),
+    faces = index.array.slice(),
+    reference = fixed.array.slice();
+
+  // One absent partner must leave the entire export alone.
+  position.setX(1123, position.getX(1123) + 0.01);
+  const unmatched = position.array.slice();
+  assert.equal(joinShoreStones(coast), 0);
+  assert.deepEqual(position.array, unmatched);
+  position.setX(1123, original.getX(1123));
+
+  // Rays through two actual gaps in the 1280 x 800 turn at the beach lift.
+  // Include the back of the rock visible through the open join.
+  for (const mesh of [rock, bluff]) mesh.material.side = THREE.DoubleSide;
+  const camera = new THREE.PerspectiveCamera(72, 1.6, 0.02, 100);
+  camera.position.set(-11.5, -5.5531, -17.030175);
+  camera.rotation.order = "YXZ";
+  camera.rotation.y = 2.7941485532382075 - THREE.MathUtils.degToRad(0.3);
+  camera.rotation.x = -0.1994146470514936;
+  camera.updateMatrixWorld(true);
+  const cast = new THREE.Raycaster();
+  function gap(x, y) {
+    const depths = [-1, 0, 1].map((dx) => {
+      cast.setFromCamera(new THREE.Vector2((x + dx + 0.5) / 640 - 1, 1 - (y + 0.5) / 400), camera);
+      const [first] = cast.intersectObjects([bluff, rock], false);
+      return -first.point.applyMatrix4(camera.matrixWorldInverse).z;
+    });
+    return Math.abs(depths[1] - (depths[0] + depths[2]) * 0.5);
+  }
+  assert.ok(gap(955, 479) > 0.15);
+  assert.ok(gap(115, 526) > 0.3);
+  assert.equal(joinShoreStones(coast), 1783);
+  assert.equal(joinShoreStones(coast), 0);
+  assert.ok(gap(955, 479) < 0.001);
+  assert.ok(gap(115, 526) < 0.005);
+  assert.deepEqual(index.array, faces);
+  assert.deepEqual(fixed.array, reference);
+  const seam = new Set();
+  for (let i = 0; i < position.count; i++) {
+    assert.equal(original.getX(i), position.getX(i));
+    assert.equal(original.getY(i), position.getY(i));
+    const dz = Math.abs(position.getZ(i) - original.getZ(i));
+    if (!dz) continue;
+    assert.ok(position.getY(i) < -5.7 && dz >= 0.00328 && dz <= 0.00356);
+    seam.add([position.getX(i), position.getY(i), position.getZ(i)].join(","));
+  }
+  assert.equal(seam.size, 1765);
+  const a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    c = new THREE.Vector3();
+  function normal(attribute, offset, out) {
+    a.fromBufferAttribute(attribute, faces[offset]);
+    b.fromBufferAttribute(attribute, faces[offset + 1]);
+    c.fromBufferAttribute(attribute, faces[offset + 2]);
+    return out.crossVectors(b.sub(a), c.sub(a));
+  }
+  const before = new THREE.Vector3(),
+    after = new THREE.Vector3();
+  for (let f = 0; f < faces.length; f += 3) {
+    normal(original, f, before);
+    normal(position, f, after);
+    if (!before.lengthSq()) assert.equal(after.lengthSq(), 0);
+    else assert.ok(before.dot(after) > 0, "flipped or collapsed triangle " + f / 3);
+  }
+});
+
 test("the mainland north cap keeps the cliff profile and closes each folded patch once", async () => {
   const coast = await nativeHouseGeometry(manifest.coast, manifest, home);
   const rock = coast.children[0].children[0];
