@@ -131,6 +131,10 @@ test("the terrace contraction fits the delivered bronze lip, and its last row en
     halfFoot = constant("halfFoot");
   const spout = new THREE.Box3().setFromObject(sheet);
   const basin = new THREE.Box3().setFromObject(pool);
+  const basalt = scene.getObjectByName("core_workout_garden_rill__garden_flamed_basalt");
+  const probe = new THREE.Raycaster(new THREE.Vector3(10.4, basin.max.y, 0.3), new THREE.Vector3(0, -1, 0));
+  const floor = probe.intersectObject(basalt, false)[0];
+  assert.ok(Math.abs(floor.distance - pool.material.thickness) < 0.0001, "receiver thickness follows the basin floor");
   assert.ok(Math.abs(spout.min.z - (center - halfMouth)) < 0.0001 && Math.abs(spout.max.z - (center + halfMouth)) < 0.0001);
   assert.ok(halfFoot < halfMouth && halfFoot > halfMouth * 0.9);
   assert.ok(basin.min.z < center - halfFoot && basin.max.z > center + halfFoot);

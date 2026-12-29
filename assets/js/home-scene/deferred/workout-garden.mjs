@@ -64,6 +64,106 @@ function cutGrass(owner) {
   return map;
 }
 
+// The six boulders in this bed were scattered before the basin went in.
+// Four cross the rim. Seat the group in two loose arcs, leaving the other
+// two beds and the walkable apron alone. Rows are surveyed centre X/Z,
+// new centre X/Z, uniform scale. The gravel surface is at 48 mm.
+const rillBed = [
+  [10.156, 0.531, 10.002, 0.481, 0.7],
+  [10.188, 0.661, 10.126, 0.685, 0.53],
+  [10.213, 0.812, 9.91, 0.81, 0.79],
+  [10.214, 0.861, 10.133, 0.918, 0.54],
+  [9.81, 1.255, 9.834, 1.232, 0.56],
+  [9.952, 1.285, 10.001, 1.337, 0.43],
+];
+
+function seatStones(stones) {
+  const g = stones.geometry,
+    p = g.attributes.position;
+  // Find each connected stone by its bounds, independent of the order of
+  // the vertices in the compressed file. Leave a replacement model alone.
+  if (!g.index) return;
+  const groups = Array.from({ length: p.count }, (_, i) => new Set([i]));
+  const ids = g.index.array;
+  for (let i = 0; i < ids.length; i += 3) {
+    const group = groups[ids[i]];
+    for (let j = i + 1; j < i + 3; j++) {
+      const other = groups[ids[j]];
+      if (other !== group)
+        for (const k of other) {
+          group.add(k);
+          groups[k] = group;
+        }
+    }
+  }
+  const found = new Map(),
+    v = new THREE.Vector3();
+  for (const group of new Set(groups)) {
+    const box = new THREE.Box3();
+    for (const i of group) box.expandByPoint(v.fromBufferAttribute(p, i));
+    const center = box.getCenter(new THREE.Vector3());
+    const row = rillBed.find(([x, z]) => Math.abs(x - center.x) < 0.001 && Math.abs(z - center.z) < 0.001);
+    if (row && group.size === 12) found.set(row, { group, center });
+  }
+  if (found.size !== rillBed.length) return;
+  const centers = new Map();
+  for (const [[, , x, z, scale], { group, center }] of found) {
+    const target = new THREE.Vector3(x, 0.042 + (center.y - 0.048) * scale, z);
+    for (const i of group) {
+      v.fromBufferAttribute(p, i).sub(center).multiplyScalar(scale).add(target);
+      p.setXYZ(i, v.x, v.y, v.z);
+      centers.set(i, target);
+    }
+  }
+  // One rounded edge between each pair of native corners softens the
+  // silhouette. Interpolate the baked vertex lighting and the smooth normals.
+  const attributes = Object.entries(g.attributes),
+    data = attributes.map(([, a]) => Array.from(a.array));
+  const edges = new Map(),
+    triangles = [];
+  function midpoint(i, j) {
+    const key = Math.min(i, j) * p.count + Math.max(i, j);
+    if (edges.has(key)) return edges.get(key);
+    const index = p.count + edges.size;
+    edges.set(key, index);
+    for (const [k, [name, a]] of attributes.entries()) {
+      const result = data[k],
+        size = a.itemSize;
+      const first = result.length;
+      for (let d = 0; d < size; d++) result.push((a.array[size * i + d] + a.array[size * j + d]) * 0.5);
+      if (name === "position") v.fromArray(result, first).lerp(centers.get(i), -0.115).toArray(result, first);
+      if (name === "normal") v.fromArray(result, first).normalize().toArray(result, first);
+    }
+    return index;
+  }
+  for (let i = 0; i < ids.length; i += 3) {
+    const a = ids[i],
+      b = ids[i + 1],
+      c = ids[i + 2];
+    if (!centers.has(a)) {
+      triangles.push(a, b, c);
+      continue;
+    }
+    const ab = midpoint(a, b),
+      bc = midpoint(b, c),
+      ca = midpoint(c, a);
+    triangles.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+  }
+  for (const [k, [name, a]] of attributes.entries()) {
+    g.setAttribute(name, new THREE.BufferAttribute(new a.array.constructor(data[k]), a.itemSize, a.normalized));
+  }
+  g.setIndex(triangles);
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  // A crown can be clear while one of its longer leaves enters a rock.
+  // Keep small local bounds for the two foliage batches during this load.
+  return [...found.values()].map(({ group }) => {
+    const bounds = new THREE.Box3();
+    for (const i of group) bounds.expandByPoint(v.fromBufferAttribute(p, i));
+    return bounds.expandByScalar(0.015);
+  });
+}
+
 // Fine pits and paler mineral grains in the flamed basalt. One tile shared
 // by the cut faces and the stones lying in the gravel. Both are metre scale.
 async function dressBasalt(root, shellRoot, isDisposed) {
@@ -221,8 +321,9 @@ function crowns(p, stones) {
   });
 }
 
-function sedges(batch, roots, rng, sage) {
+function sedges(batch, roots, rng, sage, obstacles) {
   const { position, color, index } = batch;
+  const point = new THREE.Vector3();
   for (const root of roots) {
     const scale = 0.83 + 0.26 * rng();
     const leaves = sage ? 8 : 34;
@@ -236,6 +337,8 @@ function sedges(batch, roots, rng, sage) {
       const reach = (0.055 + 0.19 * outer) * scale;
       const straw = rng() < 0.12;
       const tint = 0.66 + 0.54 * rng();
+      const start = position.length / 3,
+        first = index.length;
       for (let s = 0; s <= 4; s++) {
         const t = s / 4,
           radius = 0.041 * outer + reach * t * (0.32 + 0.68 * t);
@@ -243,6 +346,13 @@ function sedges(batch, roots, rng, sage) {
           z = root.z + dz * radius;
         const y = 0.046 + height * t * (1.87 - (0.82 + 0.68 * outer) * t);
         const w = width * (1.04 - t * t);
+        point.set(x, y, z);
+        if (obstacles?.some((box) => box.containsPoint(point))) {
+          position.length = start * 3;
+          color.length = start * 4;
+          index.length = first;
+          break;
+        }
 
         const v = position.length / 3;
         for (const sign of [-1, 1]) {
@@ -319,6 +429,8 @@ export async function dressWorkoutGarden(root, shellRoot, isDisposed = () => fal
   if (dressed.has(root) || isDisposed()) return;
   const lawn = lawnMesh(shellRoot);
   const beds = root.getObjectByName("core_workout_garden_gravel_beds__garden_river_gravel");
+  const stones = root.getObjectByName("core_workout_garden_river_stones__garden_flamed_basalt");
+  const obstacles = beds && stones ? seatStones(stones) : null;
   if (beds) gravel(beds);
   // Reuse the two double-sided foliage batches. No per-frame work or additional draws.
   for (const sage of [false, true]) {
@@ -327,10 +439,10 @@ export async function dressWorkoutGarden(root, shellRoot, isDisposed = () => fal
     const name = sage ? "salt_meadow_leaf" : "coastal_sedge_leaf";
     const mesh = root.getObjectByName("core_workout_garden_sedge__" + name);
     if (!mesh) continue;
-    const roots = crowns(mesh.geometry.attributes.position, root.getObjectByName("core_workout_garden_river_stones__garden_flamed_basalt"));
+    const roots = crowns(mesh.geometry.attributes.position, stones);
     if (!roots.length) continue;
     const batch = { position: [], color: [], index: [] };
-    sedges(batch, roots, random(sage ? 421 : 840), sage);
+    sedges(batch, roots, random(sage ? 421 : 840), sage, obstacles);
     if (!sage && lawn) tips(batch, lawn.geometry, random(317));
     const g = new THREE.BufferGeometry();
     g.setIndex(batch.index);

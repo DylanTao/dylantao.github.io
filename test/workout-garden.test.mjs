@@ -10,6 +10,83 @@ const beds = detail.getObjectByName("core_workout_garden_gravel_beds__garden_riv
 const sedges = ["coastal_sedge_leaf", "salt_meadow_leaf"].map((name) => detail.getObjectByName("core_workout_garden_sedge__" + name));
 const leaves = () => sedges.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
 
+test("the six stones stay in the gravel, clear of the basin, each other and the apron", async () => {
+  const clone = (mesh) => {
+    const m = new THREE.Mesh(mesh.geometry.clone(), mesh.material.clone());
+    m.name = mesh.name;
+    m.userData = { ...mesh.userData };
+    return m;
+  };
+  const stones = clone(detail.getObjectByName("core_workout_garden_river_stones__garden_flamed_basalt"));
+  const bed = clone(beds);
+  const { position: original } = stones.geometry.attributes;
+  const unchanged = original.array.slice();
+  const rim = new THREE.Box3().setFromObject(shell.getObjectByName("core_workout_garden_rill__garden_flamed_basalt"));
+  const root = new THREE.Group().add(stones, bed);
+  await dressWorkoutGarden(root, new THREE.Group());
+  const { position: p, normal: n } = stones.geometry.attributes;
+  assert.equal(stones.userData.walk, "through");
+  assert.equal(stones.geometry.index.count / 3, 720);
+  const groups = Array.from({ length: p.count }, () => []);
+  const indices = stones.geometry.index.array;
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i],
+      b = indices[i + 1],
+      c = indices[i + 2];
+    groups[a].push(b, c);
+    groups[b].push(a, c);
+    groups[c].push(a, b);
+  }
+  const seen = new Set(),
+    rocks = [];
+  const pos = (i) => new THREE.Vector3().fromBufferAttribute(p, i);
+  const probe = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  for (let i = 0; i < p.count; i++) {
+    if (seen.has(i)) continue;
+    const rock = new Set([i]);
+    for (const j of rock) {
+      seen.add(j);
+      for (const k of groups[j]) rock.add(k);
+    }
+    const box = new THREE.Box3().setFromPoints([...rock].map(pos));
+    if (box.min.z < 0 || box.max.x < 9) {
+      for (const k of rock) assert.deepEqual(p.array.slice(k * 3, k * 3 + 3), unchanged.slice(k * 3, k * 3 + 3));
+      continue;
+    }
+    assert.equal(rock.size, 42);
+    assert.ok(rim.min.x - box.max.x > 0.035);
+    assert.ok(box.min.y < 0.047 && box.min.y > 0.012 && box.max.y > 0.08);
+    for (const k of rock) {
+      assert.ok(Math.abs(new THREE.Vector3().fromBufferAttribute(n, k).length() - 1) < 0.001);
+      probe.ray.origin.copy(pos(k)).y = 1;
+      assert.ok(probe.intersectObject(bed, false).length > 0, "footprint is entirely on gravel");
+    }
+    rocks.push(rock);
+  }
+  assert.equal(rocks.length, 6);
+  // A shared bounding box is fine. A triangle piercing the next rock isn't.
+  const hit = new THREE.Vector3(),
+    ray = new THREE.Ray();
+  for (const rock of rocks)
+    for (const i of rock)
+      for (const j of groups[i]) {
+        if (j < i) continue;
+        ray.origin.copy(pos(i));
+        ray.direction.subVectors(pos(j), ray.origin).normalize();
+        const length = ray.origin.distanceTo(pos(j));
+        for (let t = 0; t < indices.length; t += 3) {
+          if (rock.has(indices[t]) || p.getZ(indices[t]) < 0 || p.getX(indices[t]) < 9) continue;
+          if (ray.intersectTriangle(pos(indices[t]), pos(indices[t + 1]), pos(indices[t + 2]), false, hit)) {
+            assert.ok(hit.distanceTo(ray.origin) > length);
+          }
+        }
+      }
+  for (const m of [bed, stones]) {
+    m.material.dispose();
+    m.geometry.dispose();
+  }
+});
+
 test("cut blocks and river stones share one grain without changing the bench or flattening a facet", async () => {
   const copy = (source, name) => {
     const mesh = source.getObjectByName("core_workout_garden_" + name + "__garden_flamed_basalt");
@@ -68,11 +145,25 @@ test("streaming the garden keeps the walk surfaces and the existing two foliage 
   assert.deepEqual(after, meshes);
   for (const [i, m] of [lawn, beds].entries()) assert.deepEqual(m.geometry.attributes.position.array, surfaces[i]);
   assert.ok(leaves() > before + 3000 && leaves() < before + 6500);
+  const stones = detail.getObjectByName("core_workout_garden_river_stones__garden_flamed_basalt");
+  const probe = new THREE.Raycaster(),
+    end = new THREE.Vector3();
   for (const mesh of sedges) {
     assert.equal(mesh.userData.walk, "through");
     const { position: p, normal: n, color: c } = mesh.geometry.attributes;
     assert.equal(c.itemSize, 4);
     assert.equal(c.count, p.count);
+    const ids = mesh.geometry.index.array;
+    for (let i = 0; i < ids.length; i++) {
+      const a = ids[i],
+        b = ids[i % 3 === 2 ? i - 2 : i + 1];
+      if (p.getX(a) < 9 || p.getZ(a) < 0 || p.getZ(a) > 1.6) continue;
+      probe.ray.origin.fromBufferAttribute(p, a);
+      end.fromBufferAttribute(p, b);
+      probe.ray.direction.subVectors(end, probe.ray.origin).normalize();
+      probe.far = end.distanceTo(probe.ray.origin);
+      assert.equal(probe.intersectObject(stones, false).length, 0, "a blade enters the basin stones");
+    }
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i),
         y = p.getY(i),

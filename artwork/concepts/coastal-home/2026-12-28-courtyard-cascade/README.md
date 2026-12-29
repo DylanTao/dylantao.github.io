@@ -18,7 +18,7 @@ Projecting one coarse grain across the whole bed stretched it into stripes on th
 
 ![The final cascade seen from the front and the side in the early afternoon](sun.webp)
 
-In direct sun the overlap of the foreground rock and the pool can still look sharp. The basin, rocks and walkway retain their original shapes.
+In direct sun the overlap of the foreground rock and the pool still looked sharp. This pass retained the original shapes. The [follow-up from above](../2026-12-28-river-stones/README.md) found four rocks crossing the rim and corrected their placement.
 
 ## Checks
 

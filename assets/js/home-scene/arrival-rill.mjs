@@ -63,7 +63,9 @@ export function createArrivalRill(root, descriptor, time, finishes = ["arrival f
       material.thickness = falling ? 0.001 : 0.01;
       if (terrace) {
         material.color.setRGB(0.86, 0.94, 0.92);
-        material.thickness = falling ? 0.009 : 0.055;
+        // Only 7 mm separate the 112 mm surface from the basalt floor.
+        // A longer screen-space ray pulls the foreground rocks into the pool.
+        material.thickness = falling ? 0.009 : 0.007;
         material.transmission = falling ? 0.96 : 0.91;
       }
       material.attenuationColor = new THREE.Color(0.55, 0.82, 0.76);
