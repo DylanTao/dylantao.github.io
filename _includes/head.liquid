@@ -120,6 +120,20 @@
   <link rel="stylesheet" href="{{ '/assets/css/papers.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}
 {% if page.home_experience or page.layout == 'home' %}
+  {% comment %}The controller's version does not propagate to imports. Keep one fresh URL per shared module, including the ocean used by both water and wildlife.{% endcomment %}
+  {% assign scene_imports = 'ocean-spectrum,room-journey,planted-feet,glazing,interior-exposure,materials,realism,print-look,guide-cloth'
+    | split: ','
+  %}
+  <script type="importmap">
+    {
+      "imports": {
+        {% for name in scene_imports %}
+          {% assign path = '/assets/js/home-scene/' | append: name | append: '.mjs' | relative_url %}
+          {{ path | jsonify }}: {{ path | bust_file_cache | jsonify }}{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      }
+    }
+  </script>
   <link rel="stylesheet" href="{{ '/assets/css/house.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}
 {% if page.layout == 'cv' or page.github_activity or page.light_lab or page.url == '/roadmap/' %}

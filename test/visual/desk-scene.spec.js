@@ -2155,6 +2155,7 @@ test("coastal transport: native skin, rooted wind and conserved onsen waves surv
   expect(still.simulation.skin.compiledMaterials).toBeGreaterThanOrEqual(2);
   expect(still.simulation.skin.extraPasses).toBe(0);
   expect(still.garment.kind).toBe("opaque spa textile");
+  expect(still.garment.design).toBe(0);
   expect(still.garment.materials.length).toBeGreaterThan(0);
   for (const garment of still.garment.materials) {
     expect(garment.color).toBe(0x5d8078);
@@ -5230,7 +5231,17 @@ for (const [medium, cold] of [
 test("coastal home: public drawings switch live and a seated visitor leaves a cooling thermal print", async ({ page }, testInfo) => {
   if (process.platform === "linux") test.setTimeout(600000);
   const errors = collectRuntimeErrors(page);
+  // A returning visitor had all five earlier modules in cache. Any one of
+  // these missing exports prevented a fresh controller from opening the house.
+  const imports = new Map();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (/\/(ocean-spectrum|room-journey|planted-feet|glazing|interior-exposure)\.mjs$/.test(url.pathname))
+      imports.set(url.pathname, url.searchParams.get("v"));
+  });
   const view = await openClockedHome(page, { time: "2026-10-23T19:00:00-07:00", look: "cosmic", lab: false });
+  expect(imports.size).toBe(5);
+  for (const version of imports.values()) expect(version).toMatch(/^[a-f0-9]{32}$/);
   const { scene, canvas, ui } = view;
   const rooms = ui.locator("[data-world-places]");
   const menu = rooms.locator("summary");
@@ -5279,6 +5290,9 @@ test("coastal home: public drawings switch live and a seated visitor leaves a co
       { acceptFrame: (e) => e.rendering.print.look === medium }
     );
     expect(await page.evaluate(() => window.siteArt.look)).toBe(medium);
+    expect(await scene.evaluate((element) => element.getSceneEvidence().garment.design)).toBe(
+      { "field-guide": 2, pencil: 3, paint: 4, thermal: 6 }[medium]
+    );
     // The slider applies a look 300 ms after the last key, so the first frame that reports it can still
     // be the old drawing: keep the clock moving until the picture has changed.
     let frame;

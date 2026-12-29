@@ -1,3 +1,4 @@
+import { COTTON_GLSL } from "./guide-cloth.mjs";
 import * as THREE from "../three.module.min.js";
 import { drawHearths, warmHearths } from "./furniture-fire.mjs";
 import { Pass, FullScreenQuad } from "../vendor/three-r164/postprocessing/Pass.js";
@@ -11,7 +12,7 @@ import { floraSwayProfile, floraSwayVector, paintableFlora, patchFloraSway } fro
 // look's code before showing it (prepareLook); test/fixtures/first-scene-transfer.json lists them.
 const LOOK_CODE = Object.freeze({
   paint: "./paint-strokes.mjs?v=kelp-20261227",
-  thermal: "./deferred/thermal-field.mjs?v=kelp-20261227",
+  thermal: "./deferred/thermal-field.mjs?v=cloth-20261228",
   watercolour: "./watercolour-world.mjs",
   "field-guide": "./field-guide.mjs?v=palms-20261228",
   silkscreen: "./silkscreen-world.mjs?v=portrait-20261228",
@@ -617,14 +618,28 @@ export const isLand = (object, material) => LAND.test(`${object?.name || ""} ${m
 // surface's own colour with its kind (structureKind), whether it lies under the open sky and
 // whether the key light reaches it. three's own normal shader supplies the vertex stage, so
 // skinned figures, morphs and instances stand where the beauty pass drew them.
-export function createStructure() {
+export function createStructure(shirtPrint = { value: 0 }) {
   const base = THREE.ShaderLib.normal;
   // The key light's shadow coordinate is found the way three's own materials find it: the world
   // position, pushed along the normal by the light's normal bias, through the shadow's matrix.
   const vertexShader = base.vertexShader
     .replace(
       "void main() {",
-      "#include <color_pars_vertex>\nuniform mat4 structureShadowMatrix;\nuniform vec3 structureShadowBias;\nuniform mat3 structurePictureUv;\nvarying float vStructureDepth;\nvarying vec4 vStructureShadow;\nvarying vec3 vStructureWorld;\nvarying vec2 vStructurePicture;\nvoid main() {\n	vStructurePicture = (structurePictureUv * vec3(uv, 1.0)).xy;"
+      `#include <color_pars_vertex>
+uniform mat4 structureShadowMatrix;
+uniform vec3 structureShadowBias;
+uniform mat3 structurePictureUv;
+uniform float structureShirt;
+varying float vStructureDepth;
+varying vec4 vStructureShadow;
+varying vec3 vStructureWorld;
+varying vec2 vStructurePicture;
+void main() {
+  vStructurePicture = (structurePictureUv * vec3(uv, 1.0)).xy;
+  #ifdef USE_SKINNING
+    // Only the guide's shirt borrows these coordinates. It has no screen picture.
+    if (structureShirt > 0.) vStructurePicture = vec2(position.x + .64 * position.z, position.y);
+  #endif`
     )
     .replace("#include <begin_vertex>", "#include <begin_vertex>\n\t#include <color_vertex>")
     .replace(
@@ -649,6 +664,8 @@ uniform vec4 structureObject; // id, 1 to leave this object out, kind (0 a surfa
 uniform vec3 structureTint;   // the material's own colour, linear
 uniform sampler2D structurePicture; // a surface whose colour is a picture it shows (material.userData.structurePicture)
 uniform bool structureUsesPicture;
+uniform float structureShirt;
+${COTTON_GLSL}
 varying vec2 vStructurePicture;
 uniform vec4 structureKey;    // the key light's direction in view space; w 1 when its shadow map can be read
 uniform sampler2D structureShadowMap;
@@ -719,6 +736,10 @@ void main() {
   #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
     own *= mix(vec3(1.0), vColor.rgb, structureObject.w);
   #endif
+  if (structureShirt > 0.) {
+    float footprint = max(length(dFdx(vStructurePicture)), length(dFdy(vStructurePicture)));
+    own = cottonPrint(vStructurePicture, own, footprint, structureShirt);
+  }
   // The square root keeps the darks in eight bits. The fourth byte holds the kind in its top two
   // bits, the open sky in the next, and the key light's reach in the other five.
   structureColour = vec4(
@@ -730,6 +751,7 @@ void main() {
   const uniforms = {
     structureObject: { value: new THREE.Vector4() },
     structureTint: { value: new THREE.Color() },
+    structureShirt: { value: 0 },
     structurePicture: { value: null },
     structurePictureUv: { value: new THREE.Matrix3() },
     structureUsesPicture: { value: false },
@@ -806,6 +828,7 @@ void main() {
       source?.vertexColors ? 1 : 0
     );
     if (kind < 1) uniforms.structureTint.value.copy(source.color);
+    uniforms.structureShirt.value = object.isSkinnedMesh && !picture && source?.name === "Sirui shirt" ? shirtPrint.value : 0;
     uniforms.structureUsesPicture.value = Boolean(picture);
     if (picture) {
       uniforms.structurePicture.value = picture;
@@ -1885,7 +1908,7 @@ export function readMeter(pixels, dials = PRINT_DEFAULTS, day = 1) {
   };
 }
 
-export function createPrintLook({ look: startLook = "realistic", enabled = false, settings = {}, onCode = null } = {}) {
+export function createPrintLook({ shirtPrint, look: startLook = "realistic", enabled = false, settings = {}, onCode = null } = {}) {
   // The first frame and a selection can share a pending background fetch.
   // Only explicit requests retry. Rendering never starts a network request.
   const lookCode = {},
@@ -2098,7 +2121,7 @@ export function createPrintLook({ look: startLook = "realistic", enabled = false
     sceneDepth = readBuffer.depthTexture;
     const wanted = pass.enabled && dials.structure > 0 && world && eye && !drawingReef();
     if (wanted) {
-      structure ||= createStructure();
+      structure ||= createStructure(shirtPrint);
       structure.resize(readBuffer.width, readBuffer.height);
       structure.render(renderer, world, eye, keyLight, {
         outdoors,

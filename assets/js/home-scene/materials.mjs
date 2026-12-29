@@ -170,7 +170,7 @@ function dressDisplays(meshes, textures) {
   for (const m of strips) m.material.visible = false;
 }
 
-export function createArtDirection({ surfaceInk = false } = {}) {
+export function createArtDirection({ surfaceInk = false, shirtPrint } = {}) {
   // Separate authoring comparison, not a learned renderer or a tonal-art-map implementation.
   let contactLighting;
   const textures = new Map();
@@ -231,7 +231,7 @@ export function createArtDirection({ surfaceInk = false } = {}) {
       const cache = (mesh.userData.styleMaterials ||= {});
       if (!cache[style]) {
         const make = (source) => {
-          if (style === "realistic") return finishPhysicalMaterial(source, mesh, contactLighting);
+          if (style === "realistic") return finishPhysicalMaterial(source, mesh, contactLighting, shirtPrint);
           if (style === "illustrated") {
             const color = source.color.clone();
             const printPalette = {

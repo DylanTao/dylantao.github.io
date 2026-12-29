@@ -1,3 +1,4 @@
+import { shirtFor } from "./guide-cloth.mjs";
 import { holdFieldBook, bookGrip, fieldBookTexture, openFieldBook, fitReading } from "./study-book.mjs";
 import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
@@ -95,7 +96,7 @@ import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs
 import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
 import { createStaticLightField, staticLightRegions } from "./static-light-field.mjs?v=light-20261225";
-import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs?v=room-subject-20261103";
+import { arrivalExposureGain, createInteriorExposure, exposureMeterPoint } from "./interior-exposure.mjs";
 import { canPreparePrograms, prepareFramePrograms, submitPrograms, waitForPrograms } from "./program-warmup.mjs?v=loss-20261228";
 import { createSceneDissolve } from "./scene-dissolve.mjs?v=held-visit-20261227";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
@@ -214,7 +215,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // A released drag coasts (orbit in radians, pan in metres); see camera-motion.mjs.
   const inertia = createInertia();
   const { loader, decoder } = createModelLoader();
-  const art = createArtDirection();
+  const shirtPrint = { value: 0 };
+  const art = createArtDirection({ shirtPrint });
   let lookStorage = null;
   try {
     lookStorage = window.sessionStorage;
@@ -227,6 +229,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   const requestedLook = lookQuery.get("look");
   const explicitLook = requestedLook === "realistic" || DRAWN_LOOKS.includes(requestedLook) || lookQuery.has("print");
   const printLook = createPrintLook({
+    shirtPrint,
     look: explicitLook ? readDrawnLook(location.search, lookStorage) : window.siteArt?.look,
     // A drawn look's own code arrives after the frame that wanted it (print-look.mjs LOOK_CODE).
     onCode: (name) => name === printLook.look && requestFrame(),
@@ -2355,7 +2358,11 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return lightBakePromise;
   }
 
+  function shirtStyle() {
+    shirtPrint.value = shirtFor(printLook.look, routine?.id);
+  }
   function wardrobe() {
+    shirtStyle();
     if (!actor) return;
     actor.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
@@ -2386,7 +2393,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
             skinDiffusion: m.userData.skinDiffusion?.enabled || false,
           });
     });
-    return { kind: routine?.id === "soak" ? "opaque spa textile" : "authored shirt", materials };
+    return { design: shirtPrint.value, kind: routine?.id === "soak" ? "opaque spa textile" : "authored shirt", materials };
   }
 
   function resumeRoutine() {
@@ -6538,6 +6545,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   // Rooms shares the site's published styles. Graphics studies can also audition a new medium.
   const lookButtons = [...ui.querySelectorAll("[data-world-drawing]")];
   const showLook = () => {
+    shirtStyle();
     container.dataset.drawing = printLook.look;
     for (const button of lookButtons) button.setAttribute("aria-pressed", String(button.dataset.worldDrawing === printLook.look));
     syncThermalControls();

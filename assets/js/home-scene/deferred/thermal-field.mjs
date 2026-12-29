@@ -117,6 +117,11 @@ export const HEAT_BODY = /* glsl */ `
     float sun = mix(.12,.7,exposed) * (.6 + .4 * max(0.,worldNormal.y)) * thermalWeather.y + 1.5 * key * thermalSun.x;
     float base = thermalMaterial.w > .5 ? thermalMaterial.x : thermalWeather.x + thermalMaterial.x;
     float skin = base + thermalMaterial.y * sun;
+    if (structureShirt > 5.5) {
+      // Baffles insulate the torso. Leave the shoulders and arms warmer.
+      float quilt = 1. - smoothstep(1.18, 1.23, vStructurePicture.y);
+      skin -= quilt * (2.7 + .95*cos(91.*vStructurePicture.y));
+    }
     if (thermalMaterial.w < .5 && thermalMaterial.x < 8.) skin += 1.05 * worldNormal.y * exposed;
     // Warm air rises: indoors a room is a little warmer at the ceiling than at the floor.
     skin += (1. - exposed) * thermalSun.z * clamp(p.y - thermalSun.y, 0., 3.2);

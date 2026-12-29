@@ -1,3 +1,4 @@
+import { COTTON_GLSL } from "./guide-cloth.mjs";
 import * as THREE from "../three.module.min.js";
 import { EffectComposer } from "../vendor/three-r164/postprocessing/EffectComposer.js";
 import { RenderPass } from "../vendor/three-r164/postprocessing/RenderPass.js";
@@ -195,7 +196,7 @@ function shareVertexColorProgram(material, mesh) {
   if (geometry.userData.whiteVertexColor) material.vertexColors = true;
 }
 
-export function finishPhysicalMaterial(source, mesh, contactLighting) {
+export function finishPhysicalMaterial(source, mesh, contactLighting, shirtPrint = { value: 0 }) {
   const name = source.name;
   const m =
     /water|turquoise/i.test(name) && !mesh.isSkinnedMesh
@@ -241,17 +242,23 @@ export function finishPhysicalMaterial(source, mesh, contactLighting) {
       m.onBeforeCompile = (shader) => {
         shader.vertexShader = "varying vec3 clothPoint;\n" + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nclothPoint = position;");
-        shader.fragmentShader = "varying vec3 clothPoint;\n" + shader.fragmentShader;
+        shader.uniforms.shirtPrint = shirtPrint;
+        shader.fragmentShader =
+          `varying vec3 clothPoint;
+uniform float shirtPrint;
+${COTTON_GLSL}
+` + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <color_fragment>",
           `#include <color_fragment>
           float clothFootprint=max(length(dFdx(clothPoint)),length(dFdy(clothPoint)));
           float clothFilter=exp(-.5*pow(clothFootprint*480.,2.));
           float clothWeave=sin(clothPoint.x*480.)*sin((clothPoint.y+clothPoint.z)*480.);
+          diffuseColor.rgb = cottonPrint(vec2(clothPoint.x + .64 * clothPoint.z, clothPoint.y), diffuseColor.rgb, clothFootprint, shirtPrint);
           diffuseColor.rgb *= .96+.04*clothWeave*clothFilter;`
         );
       };
-      m.customProgramCacheKey = () => "coastal-woven-garment-v1";
+      m.customProgramCacheKey = () => "coastal-woven-garment-v2";
     }
     if (/hair/i.test(name)) strandHighlights(m, mesh);
     return bindContactLighting(m, contactLighting);
