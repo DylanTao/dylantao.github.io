@@ -6,9 +6,14 @@ const markers = [34, 42, 50, 58];
 const heading = (s) => Math.atan(-Math.sin((s - 46) / 15));
 const car = (s) => road(s) + 2.05 * Math.exp(-(((s - 49) / 6) ** 2));
 const turn = (s) => Math.atan((car(s + 0.1) - car(s - 0.1)) / 0.2);
+const approach = 24,
+  exit = 70;
+const station = (t) => approach + (exit - approach) * t;
+const ridgeX = (s) => 80 + 8.15 * s;
+const ridgeY = (offset) => 240 + 6.2 * offset;
 
 function draw(ctx, role, t) {
-  const s = 24 + 46 * t,
+  const s = station(t),
     a = turn(s),
     look = document.documentElement.dataset.artStyle;
   const [ink, asphalt, paper, orange, sun, sky, haze, sea, far, near] = {
@@ -86,7 +91,7 @@ function draw(ctx, role, t) {
     const b = heading(z),
       u = road(z) + x * Math.cos(b),
       v = z - x * Math.sin(b);
-    if (high) return [80 + 8.15 * v, 240 + 6.2 * u - 8 * h];
+    if (high) return [ridgeX(v), ridgeY(u) - 8 * h];
     const depth = Math.max(0.3, (u - dx) * Math.sin(a) + (v - dz) * Math.cos(a));
     return [450 + (410 * ((u - dx) * Math.cos(a) - (v - dz) * Math.sin(a))) / depth, horizon + (410 * (1.83 - h)) / depth];
   }
@@ -126,9 +131,8 @@ function draw(ctx, role, t) {
       rect(x - 9, y + 13, 18, 18, paper);
       path("M" + (x + 5) + " " + (y + 24) + "l-5 -5 -5 5", ink, 3);
     }
-    const [x, y] = at(s);
     ctx.save();
-    ctx.translate(x, y + 6.2 * (car(s) - road(s)));
+    ctx.translate(ridgeX(s), ridgeY(car(s)));
     ctx.rotate(Math.atan2(6.2 * Math.tan(a), 8.15));
     // The two seats share a small open car.
     rect(-25, -10, 51, 26, ink);
@@ -208,13 +212,19 @@ if (figure) {
   const views = {
     driver: "The road disappears under the hood. When would you start turning the wheel?",
     passenger: "The passenger sits closer to the outside edge of the bend. Only the driver can steer.",
-    spectator: "Move the car with the slider, then switch views to compare the same moment.",
+    spectator: "Drag the car or tap the road. Switch seats to see the same turn.",
     map: "",
   };
-  let role;
+  let role, drag;
+  function release() {
+    if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+    drag = null;
+    canvas.style.cursor = "";
+  }
   function update() {
     const selected = figure.querySelector(":checked").value;
     if (role !== selected) {
+      release();
       role = selected;
       figure.dataset.view = role;
       figure.querySelector("figcaption").textContent = views[role];
@@ -230,9 +240,65 @@ if (figure) {
       draw(ctx, role, t);
     }
   }
+  // The bend never doubles back in the ridge view. Its horizontal coordinate
+  // locates the car even when the pointer wanders away from the road.
+  function hit(event) {
+    const box = canvas.getBoundingClientRect();
+    const x = ((event.clientX - box.left) * 900) / box.width;
+    const y = ((event.clientY - box.top) * 450) / box.height;
+    const t = (x - ridgeX(approach)) / (ridgeX(exit) - ridgeX(approach));
+    const s = station(scrub.valueAsNumber / 100);
+    const radius = event.pointerType === "mouse" ? 0 : (22 * 900) / box.width;
+    if (Math.hypot(x - ridgeX(s), y - ridgeY(car(s))) <= Math.max(29, radius)) return { t, onCar: true };
+    // At the steeper ends the projected road is wider along the y axis.
+    const z = station(t);
+    if (Math.abs(y - ridgeY(road(z))) <= Math.max((3.6 * 6.2) / Math.cos(heading(z)), radius)) return { t, onCar: false };
+    return null;
+  }
+  function moveCar(event) {
+    const delta = event.clientX - drag.x;
+    const fraction = drag.t + delta / drag.travel;
+    const next = Math.max(0, Math.min(100, Math.round(fraction * 100)));
+    if (next === scrub.valueAsNumber) return;
+    scrub.valueAsNumber = next;
+    update();
+  }
   if (ctx && typeof Path2D === "function") {
     update();
     figure.addEventListener("input", update);
+    canvas.addEventListener("pointerdown", (event) => {
+      if (role !== "spectator" || !event.isPrimary || event.button !== 0 || drag) return;
+      const point = hit(event);
+      if (!point) return;
+      canvas.setPointerCapture(event.pointerId);
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        travel: (canvas.getBoundingClientRect().width * (ridgeX(exit) - ridgeX(approach))) / 900,
+        t: point.onCar ? scrub.valueAsNumber / 100 : point.t,
+      };
+      canvas.style.cursor = "grabbing";
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (role !== "spectator" || !event.isPrimary) return;
+      if (drag) {
+        // A tap seeks on release. Let a vertical swipe scroll past the figure.
+        if (drag.id === event.pointerId && (event.pointerType === "mouse" || Math.abs(event.clientX - drag.x) > 6)) moveCar(event);
+      } else if (event.pointerType === "mouse") {
+        const point = hit(event);
+        canvas.style.cursor = point ? (point.onCar ? "grab" : "pointer") : "";
+      }
+    });
+    canvas.addEventListener("pointerup", (event) => {
+      if (drag?.id !== event.pointerId) return;
+      moveCar(event);
+      release();
+    });
+    for (const name of ["pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(name, (event) => {
+        if (drag?.id === event.pointerId) release();
+      });
+    }
     new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-art-style"] });
     figure.hidden = false;
   }

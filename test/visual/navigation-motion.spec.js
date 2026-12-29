@@ -438,6 +438,33 @@ test("one bend keeps the car in place across three views and the original map", 
   await expect(view("Spectator")).toBeChecked();
   await expect(map).toBeHidden();
   const initial = await frame();
+  const canvas = ride.locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  // Coordinates in the 900 × 450 drawing. The road at x=568 is 78% through the turn.
+  const seek = async (x, y) => {
+    const position = { x: (x * box.width) / 900, y: (y * box.height) / 450 };
+    if (isMobile) await canvas.tap({ position });
+    else await canvas.click({ position });
+  };
+  await seek(690, 82);
+  await expect(slider).toHaveValue("46");
+  await seek(568, 295);
+  expect(Math.abs(Number(await slider.inputValue()) - 78)).toBeLessThanOrEqual(1);
+  await expect(slider).toHaveAttribute("aria-valuetext", /leaving the bend/);
+  if (!isMobile) {
+    // Grab the nose, move off the road, release over the water. Preserve
+    // the grab offset rather than jumping to the pointer's absolute x.
+    const x = box.x + (584 * box.width) / 900;
+    await page.mouse.move(x, box.y + (288 * box.height) / 450);
+    await expect(canvas).toHaveCSS("cursor", "grab");
+    await page.mouse.down();
+    await expect(canvas).toHaveCSS("cursor", "grabbing");
+    await page.mouse.move(x - box.width / 6, box.y + box.height / 3, { steps: 4 });
+    await page.mouse.up();
+    expect(Math.abs(Number(await slider.inputValue()) - 38)).toBeLessThanOrEqual(1);
+    await expect(slider).toHaveAttribute("aria-valuetext", /near the outside edge/);
+  }
   if (isMobile) {
     await slider.scrollIntoViewIfNeeded();
     const box = await slider.boundingBox();
@@ -451,6 +478,9 @@ test("one bend keeps the car in place across three views and the original map", 
   else await view("Spectator").press("ArrowLeft");
   await expect(view("Passenger")).toBeChecked();
   const seat = await frame();
+  await seek(568, 295);
+  await expect(slider).toHaveValue(position);
+  expect(await frame()).toEqual(seat);
   await view("Driver").check();
   expect(new Set([ridge, seat, await frame()]).size).toBe(3);
   await view("Map").check();

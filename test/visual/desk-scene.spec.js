@@ -5745,6 +5745,7 @@ test("coastal home: Rooms follows the visitor from the shelves to the coast", as
     ["library", "Paper Constellation", "/publications/#paper-constellation"],
     ["gym", "Build Rhythm", "/github-activity/"],
     ["outside", "A little La Jolla", "/projects/la-jolla/"],
+    ["entrance", "Drive the cliff road", "/projects/not-a-good-driver/#who-can-see-the-turn-coming"],
     ["supper-gallery"],
     ["study"],
   ]) {

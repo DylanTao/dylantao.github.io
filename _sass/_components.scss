@@ -1658,6 +1658,9 @@ html.site-motion-ready .hoverable.site-visible:hover {
     margin: 1.1rem auto 0.35rem;
     border-radius: var(--md-lite-radius-lg);
   }
+  &[data-view="spectator"] canvas {
+    touch-action: pan-y pinch-zoom;
+  }
   .driver-ride-route {
     display: flex;
     align-items: center;
