@@ -1,7 +1,7 @@
 // Ordinary visits play the authored house recordings after opt-in. The
 // instrument lab keeps the synthesized gestures in the current hour's key.
-import { createSound } from "./engine.mjs";
-import { createGestureFoley } from "./gesture-foley.mjs";
+import { createSound } from "./engine.mjs?v=contact-20261228";
+import { createGestureFoley } from "./gesture-foley.mjs?v=contact-20261228";
 import { createCoastalMusic, isCoastalRecording } from "./coastal-music.mjs?v=pause-20261228";
 
 const PRESSABLE = "a[href], button, summary, [role='button'], [role='option'], [role='tab']";
@@ -308,7 +308,7 @@ export function createSiteSound({
     listen(root, "visibilitychange", async () => {
       if (root.hidden) {
         coastal?.pause({ hard: true });
-        gestures?.quiet();
+        gestures?.quiet({ hard: true });
       }
       await sound.hidden(root.hidden);
       if (!root.hidden && sound.on) refresh();
@@ -334,7 +334,7 @@ export function createSiteSound({
     },
     refresh,
     get remainingFadeMs() {
-      return coastal?.remainingFadeMs ?? 0;
+      return Math.max(coastal?.remainingFadeMs ?? 0, gestures?.remainingFadeMs ?? 0, sound.remainingFadeMs);
     },
     // Call from the click or key press that asked for sound.
     async start() {
@@ -347,7 +347,7 @@ export function createSiteSound({
       return started;
     },
     async stop() {
-      gestures?.quiet();
+      gestures?.quiet({ hard: true });
       coastal?.pause({ hard: true });
       syncCoast = null;
       while (listeners.length) listeners.pop()();

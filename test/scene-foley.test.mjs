@@ -133,3 +133,85 @@ test("recorded cues load once, clamp intensity, rate-limit and clear before resu
   context.state = "suspended";
   assert.equal(foley.play("oak", 1), 0);
 });
+
+test("lost recordings recover together on demand without a queue of old footsteps", async () => {
+  const starts = [];
+  const context = {
+    currentTime: 0,
+    state: "running",
+    async decodeAudioData(data) {
+      if (!data.byteLength) throw Error("broken audio");
+      return {};
+    },
+    createBufferSource: () => ({ connect: (node) => node, start: (time) => starts.push(time) }),
+    createGain: () => ({ gain: {}, connect() {} }),
+  };
+  let attempts = 0;
+  const foley = createFoley({ context, dry: {} }, () => {
+    attempts++;
+    if (attempts === 1) throw Error("offline");
+    if (attempts === 2) return null;
+    return new ArrayBuffer(attempts === 3 ? 0 : 8);
+  });
+  for (const [when, expected] of [
+    [0, 1],
+    [2, 2],
+    [6, 3],
+  ]) {
+    context.currentTime = when;
+    assert.equal(foley.play("stone", 1), 0);
+    await Promise.all([foley.prepare(), foley.prepare()]);
+    context.currentTime = when + 1;
+    for (let i = 0; i < 20; i++) foley.play("stone", 1);
+    await foley.prepare();
+    assert.equal(attempts, expected);
+    assert.equal(foley.evidence().loaded, false);
+  }
+  context.currentTime = 14;
+  context.state = "suspended";
+  foley.play("wade", 1);
+  await Promise.resolve();
+  assert.equal(attempts, 3);
+  context.state = "running";
+  foley.play("wade", 1);
+  await foley.prepare();
+  assert.equal(attempts, 4);
+  assert.deepEqual(starts, []);
+  context.currentTime = 15;
+  assert.equal(foley.play("swim", 1), 1);
+  assert.deepEqual(starts, [15]);
+});
+
+test("repeated mute keeps the first release deadline, and hiding interrupts a fade", async () => {
+  const stops = [];
+  const context = {
+    state: "running",
+    currentTime: 0,
+    decodeAudioData: async () => ({}),
+    createBufferSource: () => ({
+      connect: (node) => node,
+      start() {},
+      stop(time) {
+        stops.push(time);
+      },
+    }),
+    createGain: () => ({ gain: { cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }),
+  };
+  const foley = createFoley({ context, dry: {} }, () => new ArrayBuffer(8));
+  await foley.prepare();
+  assert.equal(foley.play("splash", 1), 1);
+  foley.quiet();
+  assert.equal(foley.remainingFadeMs, 20);
+  context.currentTime = 0.01;
+  foley.quiet();
+  assert.equal(foley.remainingFadeMs, 10);
+  assert.deepEqual(stops, [0.02]);
+  foley.quiet({ hard: true });
+  assert.equal(foley.remainingFadeMs, 0);
+  assert.deepEqual(stops, [0.02, undefined]);
+  assert.equal(foley.evidence().active, 0);
+  assert.equal(foley.play("stone", 1), 1);
+  context.currentTime = 0.21; // There are 7 ms left in this slice.
+  foley.quiet();
+  assert.equal(stops.length, 2, "the cut stays inside its recording");
+});

@@ -5,7 +5,7 @@
 // through one limiter, and stops when the tab is hidden. The voices take any BaseAudioContext, so the
 // same code renders offline for the level checks (render()) and for looking at a spectrogram.
 import { bedNotes, midiToHz, play as scoreOf } from "./score.mjs";
-import { createFoley } from "./foley.mjs";
+import { createFoley } from "./foley.mjs?v=contact-20261228";
 
 // The master chain's numbers. `gain` puts a switch's peak near -16 dBFS, a pointed-at link near -25
 // and the bed's average near -38; the limiter's threshold is where a pile of gestures stops getting
@@ -324,14 +324,14 @@ export function createSound({
       intent++;
       on = false;
       stopBed();
-      foley?.quiet();
+      foley?.quiet({ hard: true });
       if (graph && graph.context.state === "running") await graph.context.suspend();
     },
     // A hidden tab makes no sound; a shown one picks up where it stopped.
     async hidden(isHidden) {
       if (!graph || !on) return;
       if (isHidden) {
-        foley?.quiet();
+        foley?.quiet({ hard: true });
         await graph.context.suspend();
       } else await graph.context.resume();
     },
@@ -345,6 +345,9 @@ export function createSound({
       const count = schedule(graph, scoreOf(event, mode(), detail));
       played += count;
       return count;
+    },
+    get remainingFadeMs() {
+      return foley?.remainingFadeMs ?? 0;
     },
     foley(name, strength) {
       if (name === "quiet") return foley?.quiet();

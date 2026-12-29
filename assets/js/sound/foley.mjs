@@ -19,31 +19,85 @@ const MIX = {
 
 const MAX_VOICES = 4;
 
+// A footstep and a pour share the same release as a musical reply. Keep
+// fading sources in the voice limit until they end. A hidden tab interrupts
+// even an in-flight fade so it cannot resume after the visitor comes back.
+export function contactVoices(context) {
+  const playing = new Set();
+  let end = 0;
+  return {
+    playing,
+    quiet({ hard = false } = {}) {
+      const now = context.currentTime;
+      for (const voice of playing) {
+        const param = voice.gain.gain;
+        if (hard || context.state !== "running" || !param.linearRampToValueAtTime) {
+          param.cancelScheduledValues?.(now);
+          param.value = 0;
+          voice.source.stop();
+          playing.delete(voice);
+          end = 0;
+          continue;
+        }
+        if (voice.releasing) continue;
+        voice.releasing = true;
+        // Rub and pour have moving gain targets. A repeated refresh must
+        // neither bring the voice back nor push the deadline out.
+        // Pin a ramp start explicitly, even when a sample began at a
+        // constant .value and has no scheduled event to hold.
+        const level = param.value;
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(level, now);
+        param.linearRampToValueAtTime(0, now + 0.018);
+        end = now + 0.02;
+        // Rescheduling stop must never extend a sprite into the next take.
+        if (voice.until == null || end < voice.until) voice.source.stop(end);
+      }
+    },
+    get remainingFadeMs() {
+      return playing.size && context.state === "running" ? 1000 * Math.max(0, end - context.currentTime) : 0;
+    },
+  };
+}
+
 export function createFoley(graph, load = () => fetch(SAMPLE).then((response) => (response.ok ? response.arrayBuffer() : null))) {
   const { context, dry } = graph;
-  const voices = new Set();
+  const contacts = contactVoices(context);
+  const voices = contacts.playing;
   const last = new Map();
   const played = Object.create(null);
   let loading = null,
+    retryAt = 0,
+    backoff = 2,
     buffer = null,
     total = 0,
     globalTime = -Infinity;
 
   function prepare() {
+    // A failed sprite would leave every surface silent. Only a later
+    // contact can retry. No timer or queued footsteps survive a failure.
+    if (context.currentTime < retryAt) return Promise.resolve(null);
     return (loading ||= Promise.resolve()
       .then(load)
       .then((data) => (data ? context.decodeAudioData(data) : null))
-      .then((audio) => (buffer = audio))
-      .catch(() => null));
+      .catch(() => null)
+      .then((audio) => {
+        if (audio) return (buffer = audio);
+        loading = null;
+        retryAt = context.currentTime + backoff;
+        backoff = Math.min(30, backoff * 2);
+        return null;
+      }));
   }
 
   function play(name, strength) {
     if (!Object.hasOwn(MIX, name) || !Number.isFinite(strength) || strength <= 0) return 0;
+    if (context.state !== "running") return 0;
     if (!buffer) {
       prepare();
       return 0;
     }
-    if (context.state !== "running" || voices.size >= MAX_VOICES) return 0;
+    if (voices.size >= MAX_VOICES) return 0;
     const now = context.currentTime;
     const [level, interval] = MIX[name];
     if (now - globalTime < 0.068 || now - (last.get(name) ?? -Infinity) < interval) return 0;
@@ -54,7 +108,7 @@ export function createFoley(graph, load = () => fetch(SAMPLE).then((response) =>
     source.buffer = buffer;
     gain.gain.value = level * (0.32 + 0.68 * Math.min(1, strength));
     source.connect(gain).connect(dry);
-    const voice = { source, gain };
+    const voice = { source, gain, until: now + duration };
     source.onended = () => {
       voices.delete(voice);
       source.disconnect();
@@ -69,15 +123,19 @@ export function createFoley(graph, load = () => fetch(SAMPLE).then((response) =>
     return 1;
   }
 
-  function quiet() {
-    for (const { source, gain } of voices) {
-      gain.gain.value = 0;
-      source.stop();
-    }
-    voices.clear();
+  function quiet(options) {
+    contacts.quiet(options);
     last.clear();
     globalTime = -Infinity;
   }
 
-  return { prepare, play, quiet, evidence: () => ({ loaded: Boolean(buffer), played: total, active: voices.size, cues: { ...played } }) };
+  return {
+    prepare,
+    play,
+    quiet,
+    get remainingFadeMs() {
+      return contacts.remainingFadeMs;
+    },
+    evidence: () => ({ loaded: Boolean(buffer), played: total, active: voices.size, cues: { ...played } }),
+  };
 }
