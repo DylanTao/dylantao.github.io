@@ -76,6 +76,80 @@ export function bindWindsock(root, entry, wind = coastWind) {
   return { node, state, pose };
 }
 
+// West edge of the entry paving. Surveyed in metres, x, z, soil level,
+// mature height. The first clumps sit between the stair wall and stone
+// plinth. The rest follow the slope down from the outer oak jamb.
+const verge = [
+  [-1.32, 31.03, 7.78, 0.69],
+  [-1.15, 31.22, 7.75, 0.68],
+  [-1.38, 31.39, 7.75, 0.81],
+  [-1.15, 31.53, 7.72, 0.71],
+  [-1.24, 31.78, 7.71, 0.83],
+  [-1.12, 31.94, 7.69, 0.68],
+  [-1.32, 32.14, 7.67, 0.89],
+  [-1.5, 32.4, 7.67, 1.04],
+  [-1.73, 32.21, 7.72, 0.76],
+  [-2.02, 32.47, 7.73, 0.68],
+  [-2.25, 32.23, 7.79, 0.61],
+  [-2.5, 32.39, 7.84, 0.43],
+  [-1.54, 32.77, 7.65, 1.03],
+  [-1.81, 32.94, 7.67, 0.92],
+  [-2.01, 32.79, 7.71, 0.85],
+  [-1.67, 33.28, 7.65, 0.61],
+  [-2.23, 33.17, 7.74, 0.47],
+  [-1.71, 33.93, 7.66, 0.54],
+  [-1.68, 34.12, 7.67, 0.8],
+  [-1.98, 34.18, 7.7, 0.65],
+  [-1.57, 34.43, 7.68, 0.72],
+  [-1.85, 34.73, 7.72, 0.62],
+  [-1.53, 34.84, 7.72, 0.49],
+  [-1.39, 35.05, 7.73, 0.45],
+  [-2.26, 34.49, 7.77, 0.42],
+];
+
+const bladeFaces = [0, 1, 2, 1, 3, 2, 2, 3, 4, 0, 2, 1, 1, 2, 3, 2, 4, 3];
+
+function plantVerge(position, positions, normals, colors, indices, random) {
+  for (const [x, z, y, height] of verge) {
+    const turn = random() * 2 * Math.PI;
+    const narrow = z < 32;
+    for (let i = 0; i < 26; i++) {
+      const angle = turn + i * 2.4,
+        dx = Math.cos(angle),
+        dz = Math.sin(angle);
+      const arch = Math.sqrt((i + 0.5) / 26);
+      const stalk = i < 3;
+      // Tuck blades inward beside the oak jamb and the path, without flattening their tips.
+      const left = z > 31.45 ? -1.39 : -1.54;
+      const right = narrow ? -1.005 : z < 32.4 ? -1.15 : -1.35;
+      const room = dx > 0 ? (right - x) / dx : narrow ? (left - x) / dx : Infinity;
+      const spread = Math.min(room, (narrow ? 0.16 : Math.min(0.43, height * 0.65)) * arch);
+      const h = height * (stalk ? 0.96 + 0.28 * random() : 0.83 - 0.34 * arch * arch + 0.24 * random());
+      const half = stalk ? 0.004 : 0.008 + random() * 0.009;
+      const warm = random();
+      const r = stalk ? 0.54 : 0.15 + 0.28 * warm,
+        g = stalk ? 0.34 : 0.26 + 0.14 * warm,
+        b = stalk ? 0.11 : 0.18 - 0.07 * warm;
+      const offset = position.count + positions.length / 3;
+      function vertex(distance, rise, width, tone) {
+        const out = spread * distance;
+        const tip = x + dx * out;
+        positions.push(tip - dz * width, y + h * rise, z + dz * out + dx * width);
+        normals.push(-dx * 0.8, 0.6, -dz * 0.8);
+        colors.push(r * tone, g * tone, b * tone, 1);
+      }
+      vertex(0.14, -0.12, -half, 0.25);
+      vertex(0.14, -0.12, half, 0.25);
+      const shoulder = stalk ? 0.91 : 0.64 + 0.26 * arch * arch;
+      vertex(0.47, shoulder, 0.78 * -half, 0.79);
+      vertex(0.47, shoulder, 0.78 * half, 0.79);
+      vertex(1, 1, 0, 1.34);
+      // Each taper faces both ways on the existing single-sided shrub material.
+      for (const v of bladeFaces) indices.push(offset + v);
+    }
+  }
+}
+
 // The two near tiles use metre coordinates in the house frame. Grow small, three-sided
 // sprays out of the existing crowns before the material and shadow passes see them. No
 // alpha cards, extra draws or per-frame work. The base triangle sits just under the skin.
@@ -161,6 +235,10 @@ export function growCoastalScrub(root) {
       }
     }
     if (!indices.length) return;
+    const sprays = indices.length / 9;
+    if (mesh.name === "hinterland_flora_09_09_1" && color.itemSize === 4 && g.index.array instanceof Uint32Array) {
+      plantVerge(position, positions, normals, colors, indices, random);
+    }
     const extend = (attribute, values) => {
       const array = new attribute.array.constructor(attribute.array.length + values.length);
       array.set(attribute.array);
@@ -177,7 +255,7 @@ export function growCoastalScrub(root) {
     g.setIndex(extend(g.index, indices));
     g.computeBoundingBox();
     g.computeBoundingSphere();
-    g.userData.scrubSprays = indices.length / 9;
+    g.userData.scrubSprays = sprays;
     added += g.userData.scrubSprays;
   });
   return added;

@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, from the drive.** [A line of bunch grass](../artwork/concepts/coastal-home/2026-12-29-approach/README.md) reaches the oak jamb. The ground changes meshes beside the post. Repeat the root checks in `test/coastal-scrub.test.mjs` if the cut or paving moves. The [drawing review](house-drawing-review.md) records the remaining differences. Keep the door clearance study under M3.
+
 **December 29, the outline of the lift.** [Pencil now picks up a diagonal](../artwork/concepts/looks/2026-12-29-rail-turn/README.md) when it crosses the corner of a pixel. Preserve the full stroke at the verticals and the four original samples in chalk. Check the phone under L1.
 
 **December 29, under the supper stair.** [At the bar door and below the pool](../artwork/concepts/coastal-home/2026-12-29-supper-stair/README.md) the stone, plaster and concrete have different finishes. Keep the lighting group on the parent when the loader splits one object into several materials. Check the study pivot before adding the proposed seat.

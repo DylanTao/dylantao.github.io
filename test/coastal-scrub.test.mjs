@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "../assets/js/three.module.min.js";
+import { loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
 import { growCoastalScrub } from "../assets/js/home-scene/hinterland.mjs";
 import { finishPhysicalMaterial } from "../assets/js/home-scene/realism.mjs";
 
@@ -121,4 +122,38 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.match(scrub.vertexShader, /modelMatrix \* vec4\(transformed/);
   assert.match(scrub.fragmentShader, /dFdx\(crownPoint\)/);
   assert.doesNotMatch(scrub.fragmentShader, /discard/);
+});
+
+test("entrance grass is rooted on both slopes and clears the flags, rill and oak jamb", async () => {
+  const { scene } = await loadNativeModel("hinterland.glb");
+  const { scene: shell } = await loadNativeModel("home-shell.glb");
+  for (const model of [scene, shell]) model.updateMatrixWorld(true);
+  const mesh = scene.getObjectByName("hinterland_flora_09_09_1");
+  const g = mesh.geometry;
+  const vertices = g.attributes.position.count;
+  const faces = g.index.count / 3;
+  growCoastalScrub(scene);
+  const first = vertices + 4 * g.userData.scrubSprays;
+  const { position, color } = g.attributes;
+  const ground = scene.getObjectsByProperty("isMesh", true).filter((o) => /^hinterland_ground_(10|14)_/.test(o.name));
+  const rock = shell.getObjectsByProperty("isMesh", true).filter((o) => o.name.startsWith("core_carved_mainland"));
+  const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  // The blades share the source mesh. Both sides are visible from the stair.
+  assert.equal(position.count - first, 25 * 26 * 5);
+  assert.equal(g.index.count / 3 - faces - g.userData.scrubSprays * 3, 3900);
+  assert.equal(growCoastalScrub(scene), 0);
+  for (let i = first; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i);
+    assert.equal(color.getW(i), 1);
+    // Conservative west edge of the apron in fit_coastal_arrival_garden.py.
+    const edge = Math.max(-1.3, -0.92 - 0.21 * Math.max(0, z - 31.85));
+    assert.ok(x < edge - 0.015 && z > 30.8, `over paving or rill at ${x}, ${z}`);
+    assert.ok(x > -1.422 || z < 31.63 || z > 31.875 || y < 8.3, "oak jamb");
+    if ((i - first) % 5 > 1) continue;
+    ray.ray.origin.set(x, 9.5, z);
+    const hit = ray.intersectObjects(z < 32 ? rock : ground, false)[0];
+    assert.ok(hit && hit.point.y > y && hit.point.y < y + 0.16, `root at ${x}, ${y}, ${z}`);
+  }
 });
