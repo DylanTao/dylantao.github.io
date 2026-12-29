@@ -712,7 +712,7 @@ class SiteExperimentsTests(unittest.TestCase):
         self.assertIn("DesignWeaver to What Happened and Why", source)
         self.assertIn("On a phone, the threads run down the margin.", source)
         self.assertIn("Tap the workshop to see which ideas came together there.", source)
-        self.assertIn("Six additional lines on the desktop trace the workshop back to four papers and two drafts.", source)
+        self.assertIn("Select the workshop on desktop to see twelve connections. Four lead to papers, two to drafts and six to open questions.", source)
         self.assertNotIn("The map has eleven connections.", source)
         self.assertIn("These are reading aids, not rankings", source)
         self.assertIn("not evidence that one paper caused the other", source)
@@ -723,8 +723,8 @@ class SiteExperimentsTests(unittest.TestCase):
         self.assertIn('class="project-story-disclosure', source)
         for phrase in (
             "seven accepted papers",
-            "eight anonymous future nodes",
-            "nineteen connections",
+            "nine anonymous future nodes",
+            "twenty connections",
             "Nadieh Bremer",
             "Visual Cinnamon",
             "John Thompson",
@@ -746,7 +746,7 @@ class SiteExperimentsTests(unittest.TestCase):
         desktop_asset = REPO_ROOT / "assets" / "img" / "project_pics" / "paper-constellation" / "paper-constellation-desktop-1440-light-2026-12-29.png"
         desktop_payload = desktop_asset.read_bytes()
         self.assertEqual((int.from_bytes(desktop_payload[16:20], "big"), int.from_bytes(desktop_payload[20:24], "big")), (978, 908))
-        self.assertEqual(hashlib.sha256(desktop_payload).hexdigest(), "a732692f2506af148f04649eddb46b7f9f622130edb84541b79d2bd950168b61")
+        self.assertEqual(hashlib.sha256(desktop_payload).hexdigest(), "67b440438fc01d738fbbd11a0ce13f43b8a1b01ead4fb0990ca98803c81f6645")
 
     def test_story_primitives_keep_prose_and_evidence_on_separate_measures(self) -> None:
         components = STORY_COMPONENTS.read_text(encoding="utf-8")
@@ -794,7 +794,7 @@ class SiteExperimentsTests(unittest.TestCase):
         self.assertEqual(payload[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual((int.from_bytes(payload[16:20], "big"), int.from_bytes(payload[20:24], "big")), (360, 270))
         blob_hash = hashlib.sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()
-        self.assertEqual(blob_hash, "451d87bbcd14f9d948119923c37bc7e8fa0c760c")
+        self.assertEqual(blob_hash, "f6e2d243ff03bb3b16e5025b5ae67078b6aa1f70")
 
         card_include = PROJECT_CARD_INCLUDE.read_text(encoding="utf-8")
         self.assertEqual(card_include.count("data-project-card-mobile-teaser"), 1)
@@ -840,9 +840,9 @@ class SiteExperimentsTests(unittest.TestCase):
             "one chronological vertical trail",
             "three visible Design, Evaluate, and Situate rails",
             "seven accepted-paper buttons",
-            "eight anonymous future nodes",
+            "nine anonymous future nodes",
             "seven secondary-membership stubs",
-            "all nineteen canonical edges",
+            "all twenty canonical edges",
             "measured anchors",
             "`ResizeObserver`",
             "immediately below its row",

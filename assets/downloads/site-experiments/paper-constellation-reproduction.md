@@ -60,14 +60,14 @@ Narrow-screen interaction:
 
 - replace the plotted desktop atlas with one chronological vertical trail;
 - draw three visible Design, Evaluate, and Situate rails behind the rows;
-- render seven accepted-paper buttons, eight anonymous future nodes, seven secondary-membership stubs, and all nineteen canonical edges in the trail SVG;
+- render seven accepted-paper buttons, nine anonymous future nodes, seven secondary-membership stubs, and all twenty canonical edges in the trail SVG;
 - derive every SVG path from measured anchors, then recompute after layout or font changes with `ResizeObserver`; do not use force simulation or move nodes at runtime;
 - place detail for the selected paper immediately below its row; Escape clears the selection, restores focus to that paper button, and returns the detail panel to its neutral dock;
 - preserve the same filtering, Scholar Lens synchronization, major/minor sizing, and privacy boundary.
 
 Future nodes remain noninteractive on the phone trail. On the 2D desktop map, select either outline to trace a group. Double-click a paper or focus it and press **+** to see its original figure and its immediate neighbors. Press **−** to return to the overview with the same paper selected. Both layouts draw the same paths between the same anonymous endpoints.
 
-On wide screens, load the optional 3D view on demand. Project each point onto a triangle using editorial weights for the three questions and use the publication year for height. Keep the original paths as the sole source of neighbors. After projecting, separate the labels. Follow the links within each group so unrelated points stay outside its highlight as the view turns. An anonymous card can list its connections by number and thread. Do not attach a thumbnail, URL or identifying copy to it.
+On wide screens, load the optional 3D view on demand. Project each point onto a triangle using editorial weights for the three questions and use the publication year for height. Keep the original paths as the sole source of neighbors. Orbit the camera in two directions. Keep each projected point fixed to its coordinates. Let its label slide away from nearby text and draw a short leader back to the point. At an edge-on view, check the previous label positions before searching for a free space. Follow the links within each group so unrelated points stay outside its highlight as the view turns. An anonymous card can list its connections by number and thread. Do not attach a thumbnail, URL or identifying copy to it.
 
 For reduced motion, render the final map immediately, remove transitions, and keep every state change understandable through text, color, and focus—not animation alone.
 
@@ -85,10 +85,10 @@ The ordinary totals updater should update only the lifetime totals date. Do not 
 At minimum, verify:
 
 - exactly seven accepted-paper records project from the bibliography;
-- exactly eight anonymous future records across Design (3), Evaluate (1) and Situate (4), with six ongoing projects and two plans. Two markers are major and six are minor.
+- exactly nine anonymous future records across Design (3), Evaluate (2) and Situate (4), with seven ongoing projects and two plans. Two markers are major and seven are minor.
 - no future record contains a receipt, a link or an identifying hint;
-- nineteen paths on the mobile trail and twenty-five on the desktop map. The additional six trace the workshop to four papers and two anonymous drafts. The phone shows the same history when you select the workshop.
-- the narrow trail exposes three visible rails, seven nonzero secondary-membership stubs, and nineteen nonzero relationship paths;
+- twenty paths on the mobile trail and thirty-two on the desktop map. Selecting the workshop shows its twelve paths to four papers, two anonymous drafts and six ongoing questions. One stands for the group of four. The phone presents the connections in the workshop card.
+- the narrow trail exposes three visible rails, seven nonzero secondary-membership stubs, and twenty nonzero relationship paths;
 - the narrow trail keeps seven accepted-paper controls at least 44px tall with readable copy, and pins detail directly below the selected row;
 - font and container resizing recompute the measured paths without moving the chronological rows;
 - Paper List is the initial JavaScript state and the only visible no-JavaScript state;

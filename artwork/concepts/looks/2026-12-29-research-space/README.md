@@ -29,3 +29,19 @@ The second level of the timeline adds the figure and the reason a neighbor is he
 ![The rotating view uses a single reference plane and three dotted guides.](orbit.webp)
 
 In the earlier rotating view, a rectangle could pick up the wrong papers when the map turned. The two groups now follow their own paths. We removed the extra markers under displaced labels. The overview stayed free of button collisions through a full turn in five-degree steps at five widths. The timeline check now covers 19 paths plus six workshop links. The new mobile crop starts 49 pixels below the trail origin after removing a repeated heading.
+
+## Turning the map, December 29
+
+At the start of this pass a label could travel 309 pixels in a one-degree turn. In the new view the largest step was 10.61 pixels. A full turn brought every label back to its starting place. Drag up or down to tilt the map or use the arrow keys on the rotation control. Where labels compete for space, the small point at the end of a leader shows the projected position. The weights behind that position are my reading of the work.
+
+![An early tilted view used thicker lines to suggest the two groups.](tilt.webp)
+
+Thick lines made it hard to tell the group from the sequence. Each outline now marks a research thread. The edge follows the markers as the map turns and bends away from unrelated papers. The [rotation test](../../../../test/visual/paper-constellation.spec.js) checks the centers of all 19 markers against both outlines every ten degrees.
+
+![The same two outlines follow their projects in the rotating view.](threads.webp)
+
+The timeline has 20 links. Selecting the workshop reveals 12 more. They mark shared questions. One connection represents the four projects at the upper right. Seven ongoing projects and two plans stay anonymous. The link in the workshop card opened the workshop site in both views.
+
+![The workshop selected on the timeline, showing the questions that connect it to other work.](workshop.webp)
+
+The [previous desktop](previous/paper-constellation-desktop-1440-light-2026-12-29-second.png) and [phone](previous/paper-constellation-mobile-trail-390-light-2026-12-29-second.png) captures show the earlier eight questions. The new pair comes from `e2a5fbd0e`. The phone crop starts 52 pixels below the trail origin.

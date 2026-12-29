@@ -83,9 +83,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                      | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Fitted the gym and mapped eight open questions. | December 29 | December 29    |
+| Who   | Machine    | Working on                                     | Since       | Last confirmed |
+| ----- | ---------- | ---------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Fitted the gym and mapped nine open questions. | December 29 | December 29    |
 
 ## Decided without him (December 11)
 
@@ -1015,6 +1015,7 @@ Try one bounded change with a stop condition written in advance. Keep the order 
 
 - [x] **Y20. Level of detail for the triangles** (3D-C, first half): simplified meshes made ahead and swapped by distance, with no visible pop. Done as a bounded trial on the RTX desktop, December 27. [Where the detail changes](../artwork/concepts/coastal-home/2026-12-27-far-flight/README.md) follows the approach from the water and 124 walking positions. I could not pick out the gentler cliff switch. The leaf change showed against the sky. Offshore the frame interval held at 49 ms. Neither version earned the extra download. The site keeps the original geometry.
 - [ ] **Y21. One outside view on WebGPU, as a trial.** A real port of that view's materials and post-processing, compared with WebGL on matched stills, startup, frame cost and memory ([performance-notes.md](performance-notes.md#webgpu)). _Next. Measure the house, moving water and reflections together in WebGPU._
+  - **December 29, partly.** [The second draw through glass](../artwork/concepts/coastal-home/2026-12-29-contact-cost/README.md) could reuse the first image at four of twelve viewpoints. The test keeps the ordinary bay and both views under the water feature on the existing path. Check moving glass and the clear colour before wider use.
   - **December 29, partly.** [The moving Pacific](../artwork/concepts/coastal-home/2026-12-29-wave-port/README.md) took longer in WebGPU in both orders at all three resolutions. [Three full scenes](../artwork/concepts/coastal-home/2026-12-29-wave-port/FULL-SCENE.md) isolated 13 repeatable pixel differences at ripple cell boundaries. Keep WebGL.
   - **December 29, partly.** [From the shore to the bay and back](../artwork/concepts/coastal-home/2026-12-29-shore-cost/README.md) records all 65 WebGL2 frames. Requested storage peaked at 323 MB. The bay reflection accounted for 1.70 million triangle submissions at the far camera.
   - **December 28, partly.** [At the end of the bluff](../artwork/concepts/coastal-home/2026-12-28-cap-gpu/README.md), nine views gave 10 pixels over the colour threshold after repair, down from 76. [The lit cliff](../artwork/concepts/coastal-home/2026-12-28-cliff-light/README.md) passed the image checks at both sizes and times of day. WebGL started faster and took less time per draw. Keep the current renderer while the water, house and full memory comparison remain open.
