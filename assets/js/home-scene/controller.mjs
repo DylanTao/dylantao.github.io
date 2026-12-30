@@ -1189,7 +1189,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const entry = config.rooms.find((r) => r.id === id);
     if (!entry) return null;
     const furnished = furniture?.load(id);
-    const equipment = id === "gym" ? import("./deferred/gym-equipment.mjs?v=hangers-20261229").catch(() => null) : null;
+    const equipment = id === "gym" ? import("./deferred/gym-equipment.mjs?v=seat-20261230").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href, step)
       .then(async (gltf) => {
         const gym = equipment ? await equipment : null;

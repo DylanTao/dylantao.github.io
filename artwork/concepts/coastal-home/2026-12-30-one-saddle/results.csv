@@ -1,0 +1,3 @@
+from,to,mean_absolute_rgb_change,start_fov_deg,end_fov_deg
+rowing,orbit,51.847,60,60
+orbit,near,20.723,60,38.43

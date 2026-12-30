@@ -253,8 +253,7 @@ function cycle(parts) {
   pod([x, 0.344, 4.088], [0.061, 0.114, 0.247], graphite, 0.16);
   rod([x - 0.072, 0.318, 4.2], [x + 0.072, 0.318, 4.2], 0.096, graphite, 36);
   rod([x - 0.076, 0.318, 4.2], [x + 0.076, 0.318, 4.2], 0.064, brass, 32);
-  // Seat rails, a rounded padded saddle and a thumb-adjustable resistance dial.
-  pod([x, 0.866, 4.466], [0.112, 0.04, 0.118], rubber);
+  // The room model carries the leather saddle. Add only its clamp and the resistance dial.
   box([x, 0.818, 4.415], [0.062, 0.024, 0.136], graphite);
   rod([x, 0.733, 4.052], [x, 0.824, 4.042], 0.014, graphite);
   rod([x, 0.796, 4.045], [x, 0.817, 4.043], 0.033, brass, 20);

@@ -87,6 +87,38 @@ test("an unrecognized pendant assembly is left intact without adding floating fi
   assert.ok(new THREE.Box3().setFromObject(finish).max.y < 3);
 });
 
+test("the bike has one saddle, with no second cushion breaking through it", async () => {
+  const root = await room();
+  assert.equal(apply(root).ok, true);
+  root.updateMatrixWorld(true);
+  const finish = root.getObjectByName("Equipment finish");
+  // The station model includes its own tapered saddle. The finish pass
+  // carries its rails but must not push another cushion through the leather.
+  const bike = root.getObjectByName("gym_cardio_bike");
+  let saddle;
+  bike.traverse((o) => {
+    if (o.material?.name === "cardio saddle leather") saddle = o;
+  });
+  assert.ok(saddle);
+  const leather = new THREE.Box3().setFromObject(saddle);
+  const point = new THREE.Vector3();
+  const mid = leather.getCenter(new THREE.Vector3()).y;
+  let raised = 0;
+  for (let i = 0; i < finish.geometry.attributes.position.count; i++) {
+    point.fromBufferAttribute(finish.geometry.attributes.position, i).applyMatrix4(finish.matrixWorld);
+    if (
+      point.x >= leather.min.x &&
+      point.x <= leather.max.x &&
+      point.z >= leather.min.z &&
+      point.z <= leather.max.z &&
+      point.y > mid &&
+      point.y < leather.max.y + 0.04
+    )
+      raised++;
+  }
+  assert.equal(raised, 0, "extra upholstery crosses the top half of the native saddle");
+});
+
 test("each weight faces its own peg and the heaviest two pairs share the low level", async (t) => {
   const root = await room();
   let count = 0;
