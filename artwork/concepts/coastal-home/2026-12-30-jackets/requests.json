@@ -1,0 +1,156 @@
+{
+  "baseline/normal": {
+    "saving": false,
+    "visit": {
+      "network": 164615,
+      "n": 4,
+      "bytes": 163415,
+      "files": [
+        "/assets/img/album_covers/yellow_submarine.jpg",
+        "/assets/img/album_covers/hey_jude.jpg",
+        "/assets/img/album_covers/sunday_bloody_sunday.jpg",
+        "/assets/img/album_covers/blowin_in_the_wind.jpg"
+      ]
+    },
+    "preview": {
+      "network": 164615,
+      "n": 4,
+      "bytes": 163415,
+      "files": [
+        "/assets/img/album_covers/yellow_submarine.jpg",
+        "/assets/img/album_covers/hey_jude.jpg",
+        "/assets/img/album_covers/sunday_bloody_sunday.jpg",
+        "/assets/img/album_covers/blowin_in_the_wind.jpg"
+      ]
+    },
+    "drop": {
+      "network": 164615,
+      "n": 5,
+      "bytes": 202020,
+      "files": [
+        "/assets/img/album_covers/yellow_submarine.jpg",
+        "/assets/img/album_covers/hey_jude.jpg",
+        "/assets/img/album_covers/sunday_bloody_sunday.jpg",
+        "/assets/img/album_covers/blowin_in_the_wind.jpg",
+        "/assets/img/album_covers/yellow_submarine.jpg"
+      ]
+    },
+    "selected": "/assets/img/album_covers/yellow_submarine.jpg",
+    "requests": 5,
+    "errors": []
+  },
+  "baseline/saving": {
+    "saving": true,
+    "visit": {
+      "network": 164615,
+      "n": 4,
+      "bytes": 163415,
+      "files": [
+        "/assets/img/album_covers/yellow_submarine.jpg",
+        "/assets/img/album_covers/hey_jude.jpg",
+        "/assets/img/album_covers/blowin_in_the_wind.jpg",
+        "/assets/img/album_covers/sunday_bloody_sunday.jpg"
+      ]
+    },
+    "preview": {
+      "network": 164615,
+      "n": 4,
+      "bytes": 163415,
+      "files": [
+        "/assets/img/album_covers/yellow_submarine.jpg",
+        "/assets/img/album_covers/hey_jude.jpg",
+        "/assets/img/album_covers/blowin_in_the_wind.jpg",
+        "/assets/img/album_covers/sunday_bloody_sunday.jpg"
+      ]
+    },
+    "drop": {
+      "network": 164615,
+      "n": 5,
+      "bytes": 202020,
+      "files": [
+        "/assets/img/album_covers/yellow_submarine.jpg",
+        "/assets/img/album_covers/hey_jude.jpg",
+        "/assets/img/album_covers/blowin_in_the_wind.jpg",
+        "/assets/img/album_covers/sunday_bloody_sunday.jpg",
+        "/assets/img/album_covers/yellow_submarine.jpg"
+      ]
+    },
+    "selected": "/assets/img/album_covers/yellow_submarine.jpg",
+    "requests": 5,
+    "errors": []
+  },
+  "updated/normal": {
+    "saving": false,
+    "visit": {
+      "network": 0,
+      "n": 0,
+      "bytes": 0,
+      "files": []
+    },
+    "preview": {
+      "network": 0,
+      "n": 0,
+      "bytes": 0,
+      "files": []
+    },
+    "drop": {
+      "network": 38905,
+      "n": 1,
+      "bytes": 38605,
+      "files": ["/assets/img/album_covers/yellow_submarine.jpg"]
+    },
+    "selected": "/assets/img/album_covers/yellow_submarine.jpg",
+    "requests": 1,
+    "errors": []
+  },
+  "updated/saving": {
+    "saving": true,
+    "visit": {
+      "network": 0,
+      "n": 0,
+      "bytes": 0,
+      "files": []
+    },
+    "preview": {
+      "network": 0,
+      "n": 0,
+      "bytes": 0,
+      "files": []
+    },
+    "drop": {
+      "network": 38905,
+      "n": 1,
+      "bytes": 38605,
+      "files": ["/assets/img/album_covers/yellow_submarine.jpg"]
+    },
+    "selected": "/assets/img/album_covers/yellow_submarine.jpg",
+    "requests": 1,
+    "errors": []
+  },
+  "updated/offline": {
+    "fallback": "/assets/img/sirui_pic_south_park-800.webp",
+    "loaded": 800,
+    "saving": false,
+    "visit": {
+      "network": 0,
+      "n": 0,
+      "bytes": 0,
+      "files": []
+    },
+    "preview": {
+      "network": 0,
+      "n": 0,
+      "bytes": 0,
+      "files": []
+    },
+    "drop": {
+      "network": 0,
+      "n": 1,
+      "bytes": 0,
+      "files": ["/assets/img/album_covers/yellow_submarine.jpg"]
+    },
+    "selected": "/assets/img/album_covers/yellow_submarine.jpg",
+    "requests": 1,
+    "errors": []
+  }
+}

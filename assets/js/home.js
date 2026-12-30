@@ -1152,10 +1152,6 @@
       image.src = record.src;
       return image;
     });
-    records.forEach((record) => {
-      const cover = new Image();
-      cover.src = record.cover;
-    });
 
     const droppedRecords = new Set();
     const droppedRecordOrder = [];
@@ -2041,7 +2037,8 @@
       const cover = document.createElement("span");
       cover.className = "home-record-card-cover";
       cover.setAttribute("aria-hidden", "true");
-      cover.style.backgroundImage = `url("${record.cover}")`;
+      // Fetch only the discovered jacket. The vinyl art stays visible on a slow or failed request.
+      cover.style.backgroundImage = `url("${record.cover}"), url("${record.src}")`;
 
       const body = document.createElement("span");
       body.className = "home-record-card-body";

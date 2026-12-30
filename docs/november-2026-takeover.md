@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, jackets.** [Count the four JPEGs](../artwork/concepts/coastal-home/2026-12-30-jackets/README.md) separately from vinyl textures. Drop a card with the jacket blocked as well as with a healthy connection.
+
 **December 30, steady inputs and a moving view.** [Card and volume probes](../artwork/concepts/looks/2026-12-30-quiet-controls/README.md) count work between inputs. [An offshore experiment](../artwork/concepts/coastal-home/2026-12-30-coast-loop/README.md) suggested [a smaller representation in the house](../artwork/concepts/coastal-home/2026-12-30-native-width/README.md). Run the index conversion once after fitting each fresh model, before any render. Leave the procedural hills and movable furniture alone.
 
 **December 30, leaving the clock.** [These pairs](../artwork/concepts/looks/2026-12-30-one-escape/README.md) show what a second Escape handler used to undo. Test a pinned paper or the open project deck underneath the controls. Drag the sun while a keyboard preview is pending and check for a single commit.
