@@ -552,8 +552,8 @@ overrides:
     gem_version: 1.0.11
     upstream_path: assets/js/theme.js
     upstream_sha256: 404c3e26402451496cffea06946c5dd061c76c8512328bfdcbe2c3572052855e
-    local_sha256: 6deba4b74f1fb7cb929321a734b6b96f6e18c84afc0f660274a1aee2a69a27b3
-    acknowledged_at: "2026-12-27"
+    local_sha256: 206103fd65a2e7f8acc32bf87f923bd38ec51a320b0e87467abe2091111feeb6
+    acknowledged_at: "2026-12-29"
   assets/js/tooltips-setup.js:
     owner: al_folio_core
     gem_version: 1.0.11

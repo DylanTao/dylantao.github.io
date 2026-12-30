@@ -311,6 +311,14 @@
       },
       {
         "file": "desk-scene.spec.js",
+        "title": "coastal loading: a missing bloom module leaves a usable house"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal loading: a stalled bloom module leaves a usable house"
+      },
+      {
+        "file": "desk-scene.spec.js",
         "title": "coastal loading: the occupied room and avatar precede the first ready frame"
       },
       {
@@ -404,6 +412,14 @@
       {
         "file": "desk-scene.spec.js",
         "title": "home desk: on a touch screen the first tap shows the record and the second plays it"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: an interrupted pickup puts the mug down and accepts the next drag"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: a graphics reset restores a paused cup and both spill layers without moving them"
       },
       {
         "file": "desk-scene.spec.js",
@@ -713,7 +729,11 @@
       },
       {
         "file": "desk-scene.spec.js",
-        "title": "coastal home: Back from a craft restores its room only for that history entry"
+        "title": "coastal home: Back from Light through water restores its room only for that history entry"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: Back from DesignWeaver restores its room only for that history entry"
       },
       {
         "file": "desk-scene.spec.js",

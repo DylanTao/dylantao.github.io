@@ -155,7 +155,9 @@ before = list(measure(old))
 original_hits = check_faces(old)
 roof = supports()
 checks = []
-from_above("inherited")
+geometry_only = "--geometry" in args
+if not geometry_only:
+    from_above("inherited")
 first_pass = "--islands" in args
 
 # Window the old flora out of the two study areas only.
@@ -362,12 +364,12 @@ if first_pass:
 else:
     assert checks and all(checks), "a gravel sample is off the ledge"
 assert not any(fitted_hits.values()), "foliage inside the 10 cm margin"
-if not first_pass:
+if not first_pass and not geometry_only:
     from_above("joined")
 # The proxy glass in the drawing is opaque. Hide only that temporary
 # geometry when testing the ideal panes analytically.
-for obj in lanterns:
-    obj.hide_render = True
 reading = Path(__file__).resolve().parent.parent / "2026-12-29-evening-cedar" / "ledge.py"
-if not first_pass:
+if not first_pass and not geometry_only:
+    for obj in lanterns:
+        obj.hide_render = True
     runpy.run_path(str(reading), init_globals={"fitted_study": m, "output_folder": out})

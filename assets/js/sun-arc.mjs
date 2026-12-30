@@ -125,9 +125,10 @@ function followClock() {
   minute = minuteOfDate();
   storage.set(STORAGE_KEY, null);
   storage.set("theme-manual", null);
+  storage.set("theme", null);
   ownThemeChange = true;
   try {
-    setThemeSetting(determineDefaultThemeMode(), { persist: true, manual: false });
+    setThemeSetting(determineDefaultThemeMode(), { persist: false, manual: false });
   } finally {
     ownThemeChange = false;
   }
@@ -186,7 +187,9 @@ for (const control of controls) {
     setPreview(next, false);
     // The 3D home's routine follows once the keys settle, not on every step.
     window.clearTimeout(keyTimer);
-    keyTimer = window.setTimeout(() => setPreview(minute, true), 320);
+    keyTimer = window.setTimeout(() => {
+      if (previewMinute !== null) setPreview(minute, true);
+    }, 320);
   });
   // A stop chosen in this panel is an arc choice: the sun moves to that mode's hour.
   control.querySelectorAll("[data-theme-mode-option]").forEach((option) => {

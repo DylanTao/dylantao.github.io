@@ -197,7 +197,8 @@ export function createSiteSound({
       else coastal.select(look(), { explicit });
     };
     if (stage) {
-      const observer = new view.MutationObserver(syncCoast);
+      // The observer is the callback's second argument. Only Play can request a replay.
+      const observer = new view.MutationObserver(() => syncCoast());
       observer.observe(scene, { attributes: true, attributeFilter: ["data-scene-state", "data-drawing", "aria-hidden"] });
       observer.observe(stage, { attributes: true, attributeFilter: ["data-desk-mode", "class"] });
       listeners.push(() => observer.disconnect());

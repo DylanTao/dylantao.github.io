@@ -5976,6 +5976,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       // house and waited for before the first frame, below.
       const openingLook = printLook.look;
       const openingDrawing = printLook.loadDrawing(openingLook).catch(() => {});
+      const openingBloom = look.bloom ? import("../vendor/three-r164/postprocessing/UnrealBloomPass.js").catch(() => null) : null;
       if (perfRequested) showPerfOverlay().catch(() => {});
       container.dataset.sceneState = "loading";
       container.setAttribute("aria-busy", "true");
@@ -6129,7 +6130,17 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       if (flags.get("draw-order") !== "material") sortOpaqueByProgram(renderer);
       cleanup.push(() => shadowCache?.dispose());
       surfaceLook.sheen = look.sheen;
-      const bloom = look.bloom ? await import("../vendor/three-r164/postprocessing/UnrealBloomPass.js") : null;
+      // Fetch the halo alongside the house. A slow or missing effect must never strand the room.
+      // Choose once so a late response cannot flash the lights or rebuild the composer mid-walk.
+      let bloom = null;
+      if (openingBloom) {
+        let timer;
+        try {
+          bloom = await Promise.race([openingBloom, new Promise((resolve) => (timer = setTimeout(resolve, 1500, null)))]);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
       const temporal = labEnabled && flags.get("antialias") === "temporal" ? await import("./temporal-aa.mjs") : null;
       if (disposed) return;
       // The sky, the sun and the coast's air (atmosphere.mjs, haze.mjs): the dome and the haze pass

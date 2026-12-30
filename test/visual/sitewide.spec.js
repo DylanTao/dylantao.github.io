@@ -2459,6 +2459,37 @@ test("sun arc moves the time of day, hands it back to the clock, and pauses moti
   expect(runtimeErrors).toEqual([]);
 });
 
+test("Now keeps following the clock through dusk and a new page", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  const runtimeErrors = collectRuntimeErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2026-10-19T18:22:00-07:00"));
+  await page.goto(publicRouteUrl("/publications/"), { waitUntil: "domcontentloaded" });
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme-mode", "afternoon");
+  await page.evaluate(() => {
+    const menu = document.querySelector("#theme-menu");
+    // Now can be chosen before the last key's delayed commit.
+    menu.querySelector("[data-sun-knob]").dispatchEvent(new KeyboardEvent("keydown", { key: "PageUp", bubbles: true }));
+    menu.querySelector("[data-sun-now]").click();
+  });
+  await page.waitForTimeout(400);
+  await expect(page.locator("#theme-menu [data-sun-now]")).toHaveAttribute("aria-pressed", "true");
+  await page.clock.setFixedTime(new Date("2026-10-19T18:23:00-07:00"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(root).toHaveAttribute("data-theme-mode", "evening");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => ["theme", "theme-manual", "site-time"].map((key) => sessionStorage.getItem(key)))).toEqual([null, null, null]);
+  // A session carried over from the previous loader can still contain yesterday's automatic mode.
+  await page.evaluate(() => sessionStorage.setItem("theme", "afternoon"));
+  await page.goto(publicRouteUrl("/blog/"), { waitUntil: "domcontentloaded" });
+  await expect(root).toHaveAttribute("data-theme-mode", "evening");
+  await page.evaluate(() => setThemeSetting("morning"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(root).toHaveAttribute("data-theme-mode", "morning");
+  expect(runtimeErrors).toEqual([]);
+});
+
 test("all project cards disclose and recover their stories", async ({ page }, testInfo) => {
   test.setTimeout(180000);
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name), "desktop and mobile exercise every expandable story");

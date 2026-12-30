@@ -298,7 +298,7 @@ let setThemeSetting = (themeSetting, options = { persist: true, manual: true }) 
     if (options.persist) writeSessionThemeSetting(nextThemeSetting, options.manual !== false);
     root.setAttribute("data-theme-setting", nextThemeSetting);
     root.setAttribute("data-theme-mode", nextThemeSetting);
-    applyTheme();
+    applyTheme(nextThemeSetting);
     scheduleAutomaticThemeCheck();
   };
   // A clock or arc boundary changes the complete view, including its canvas and gradients.
@@ -309,8 +309,7 @@ let setThemeSetting = (themeSetting, options = { persist: true, manual: true }) 
 };
 
 // Apply the computed dark or light theme to integrations while preserving the richer mode.
-let applyTheme = () => {
-  let themeSetting = determineThemeSetting();
+let applyTheme = (themeSetting = determineThemeSetting()) => {
   let theme = determineComputedTheme(themeSetting);
 
   document.documentElement.setAttribute("data-theme-setting", themeSetting);
@@ -778,7 +777,10 @@ let readLegacyThemeSetting = () => {
 
 // Determine the expected theme mode for this browser session.
 let determineThemeSetting = () => {
-  return normalizeThemeSetting(readSessionThemeSetting() || readLegacyThemeSetting());
+  const stored = readSessionThemeSetting();
+  // Older Now controls saved a snapshot without a manual choice. That hour can be stale on reload.
+  if (themeModes.includes(stored) && !hasManualThemeSetting()) return determineDefaultThemeMode();
+  return normalizeThemeSetting(stored || readLegacyThemeSetting());
 };
 
 // The next whole minute the mode turns: today's next boundary, or tomorrow's morning.

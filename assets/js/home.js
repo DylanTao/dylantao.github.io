@@ -840,7 +840,7 @@
     };
   };
 
-  const homeControllerURL = new URL("home-scene/controller.mjs?v=caps-20261229", homeScriptBase);
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=glow-20261229", homeScriptBase);
 
   // Follow intent only after load and an idle turn. The browser owns navigation hints.
   // A sustained interest in 3D fetches just its manifest. No module, model or canvas.
@@ -2183,7 +2183,9 @@
       },
       toggleSpin: toggleRecordPlayback,
       openArtifact(url) {
-        if (url) window.location.href = url;
+        if (!url) return;
+        if (new URL(url, document.baseURI).origin === location.origin) rememberRoom("study");
+        window.location.href = url;
       },
     });
 
@@ -2297,7 +2299,7 @@
       deskModeButtons.find((button) => button.dataset.homeDeskMode === "3d"),
       deskScene
     );
-    // A visit to a craft belongs to this history entry. Opening another tab,
+    // A visit to a craft or a paper belongs to this history entry. Opening another tab,
     // a fresh visit or a reload should not summon a 3D room. On a live
     // back/forward-cache restore the original camera already survives.
     const takeRoom = () => {
@@ -2310,17 +2312,20 @@
       }
       return coastalRoom;
     };
-    document.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const a = event.target.closest?.("a[href]");
-      if (!a || (a.target && a.target !== "_self") || a.origin !== location.origin || a.hasAttribute("download")) return;
-      const room = a.closest("[data-world-craft]")?.dataset.worldCraft;
+    function rememberRoom(room) {
       if (!room || stage?.dataset.deskMode !== "3d") return;
       try {
         history.replaceState({ ...history.state, coastalRoom: room }, "");
       } catch {
         /* Navigation still works. */
       }
+    }
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const a = event.target.closest?.("a[href]");
+      if (!a || (a.target && a.target !== "_self") || a.origin !== location.origin || a.hasAttribute("download")) return;
+      const paper = a.closest("[data-world-papers], [data-world-open-paper]");
+      rememberRoom(paper ? "study" : a.closest("[data-world-craft]")?.dataset.worldCraft);
     });
     const backTo = takeRoom();
     if (backTo && deskSceneElement && performance.getEntriesByType("navigation")[0]?.type === "back_forward") {

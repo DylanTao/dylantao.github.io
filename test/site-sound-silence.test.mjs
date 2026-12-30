@@ -106,6 +106,38 @@ test("room replies respect quiet controls and motion settings while music keeps 
   });
 });
 
+test("returning from 3D after a piece ends leaves it quiet until Play", { skip }, async () => {
+  await withPage(async (page) => {
+    await page.evaluate(async () => {
+      document.body.innerHTML = `<section data-home-artifact-stage data-desk-mode="3d">
+        <div data-home-desk-scene data-scene-state="ready">Study</div>
+      </section>`;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.track = this;
+        return start.apply(this, args);
+      };
+      const { createSiteSound } = await import("/assets/js/sound/site.mjs");
+      window.site = createSiteSound({ musicEnabled: () => true, effectsEnabled: () => false });
+      await window.site.start();
+    });
+    const playing = () => page.waitForFunction(() => window.site.evidence().coastal.theme === "realistic");
+    await playing();
+    // Let the real ended event fire without waiting through the whole recording.
+    await page.evaluate(() => window.track.stop());
+    await page.waitForFunction(() => window.site.evidence().coastal.theme === null);
+    const theme = await page.evaluate(async () => {
+      document.querySelector("[data-home-artifact-stage]").dataset.deskMode = "2d";
+      // A cached recording can restart in the observer's microtasks before the next frame.
+      await new Promise(requestAnimationFrame);
+      return window.site.evidence().coastal.theme;
+    });
+    assert.equal(theme, null);
+    await page.evaluate(() => window.site.refresh({ explicitMusic: true }));
+    await playing();
+  });
+});
+
 test("the effects switch and motion pause silence an active reply while its score continues", { skip }, async () => {
   await withPage(async (page) => {
     await page.evaluate(async () => {

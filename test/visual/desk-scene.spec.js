@@ -1741,6 +1741,49 @@ test("coastal loading: a change of activity during the download opens the new ro
   expect(errors).toEqual([]);
 });
 
+for (const failure of ["missing", "stalled"]) {
+  test(`coastal loading: a ${failure} bloom module leaves a usable house`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await preparePage(page, "light");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.clock.setFixedTime(new Date("2026-12-07T17:12:00-08:00"));
+    const moduleURL = /\/postprocessing\/UnrealBloomPass\.js(?:\?|$)/;
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    let attempts = 0;
+    await page.route(moduleURL, async (route) => {
+      attempts++;
+      if (failure === "missing") return route.fulfill({ status: 503, contentType: "text/javascript", body: "" });
+      await held;
+      await route.continue();
+    });
+    try {
+      await page.goto(publicRouteUrl("/") + "?quality=standard&bloom=1", { waitUntil: "domcontentloaded" });
+      await page.locator('[data-home-desk-mode="3d"]').click();
+      const scene = page.locator("[data-home-desk-scene]");
+      await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
+      expect(attempts).toBe(1);
+      const ready = await evidence(scene);
+      expect(ready.rendering.bloom).toBeNull();
+      expect(ready.simulation.lightField.ready).toBe(true);
+      await expect(page.locator("[data-world-view]")).toBeEnabled();
+      if (failure === "stalled") {
+        const arrival = page.waitForResponse(moduleURL);
+        release();
+        expect((await arrival).ok()).toBe(true);
+      }
+      const frame = screenshotMetrics(await scene.locator(SCENE_CANVAS).screenshot());
+      expect(frame.uniqueColors).toBeGreaterThan(60);
+      expect(frame.luminanceVariance).toBeGreaterThan(80);
+      expect((await evidence(scene)).rendering.bloom).toBeNull();
+      expect(errors).toEqual([]);
+    } finally {
+      release();
+    }
+  });
+}
+
 test("coastal loading: the occupied room and avatar precede the first ready frame", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   const fitters = [];
@@ -1807,6 +1850,7 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: SCENE_READY_TIMEOUT });
     const ready = await evidence(scene);
     expect(ready.actorCount).toBe(1);
+    expect(ready.rendering.bloom).toEqual({ strength: 0.28, radius: 0.42, threshold: 1.6 });
     expect(ready.frames).toBeGreaterThan(0);
     // A first visit opens on Sirui where he is (December 7): at 13:20 on this Friday he is reading in
     // the study. The clifftop entrance is a destination now, not a forced first stop, so nothing has
@@ -5875,6 +5919,25 @@ test("coastal home: the study papers are reachable by keyboard and by touching t
     await expect(open).toHaveText(index === 0 ? "DesignWeaver →" : "What Happened and Why? →");
     expect(await open.evaluate((a) => a.href)).toBe(publicRouteUrl(index === 0 ? "/projects/designweaver/" : "/projects/what-happened-and-why/"));
     await capture(testInfo, `study-paper-${index}`, await page.screenshot());
+    // Stop just before navigation so we can check both links and still close the sheet.
+    const visits = await open.evaluate((link) => {
+      const results = [];
+      for (const ctrlKey of [true, false]) {
+        const saved = history.state;
+        window.addEventListener(
+          "click",
+          (event) => {
+            results.push(history.state?.coastalRoom ?? null);
+            event.preventDefault();
+          },
+          { once: true }
+        );
+        link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey }));
+        history.replaceState(saved, "");
+      }
+      return results;
+    });
+    expect(visits).toEqual([null, "study"]);
     await open.press("Escape");
     await expect(open).toBeHidden();
     await expect(canvas).toBeFocused();
@@ -5887,31 +5950,37 @@ test("coastal home: the study papers are reachable by keyboard and by touching t
   expect(errors).toEqual([]);
 });
 
-test("coastal home: Back from a craft restores its room only for that history entry", async ({ page, hasTouch }, testInfo) => {
-  const errors = collectRuntimeErrors(page);
-  const { ui } = await openHome(page, { time: null, lab: false });
-  const rooms = ui.locator("[data-world-places]");
-  const toggle = rooms.locator("summary");
-  const bath = rooms.locator('[data-world-destination="onsen"]');
-  const enter = (link) => (hasTouch ? link.tap() : link.click());
-  await enter(toggle);
-  await enter(bath);
-  await expect(bath).toHaveAttribute("aria-pressed", "true", { timeout: 40000 });
-  await enter(toggle);
-  const link = rooms.getByRole("link", { name: "Light through water" });
-  if (hasTouch) await link.tap();
-  else await link.press("Enter");
-  await expect(page.locator("#light-lab-title")).toBeInViewport();
-  await page.goBack({ waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "3d");
-  await expect(bath).toHaveAttribute("aria-pressed", "true", { timeout: 110000 });
-  await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 110000 });
-  await capture(testInfo, "return-onsen", await page.screenshot());
-  expect(await page.evaluate(() => history.state?.coastalRoom)).toBeUndefined();
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
-  expect(errors).toEqual([]);
-});
+for (const [destination, title, route] of [
+  ["onsen", "Light through water", "/projects/light-paths/#light-lab"],
+  ["study", "DesignWeaver", "/projects/designweaver/"],
+]) {
+  test(`coastal home: Back from ${title} restores its room only for that history entry`, async ({ page, hasTouch }, testInfo) => {
+    const errors = collectRuntimeErrors(page);
+    const { ui } = await openHome(page, { time: null, lab: false });
+    const rooms = ui.locator("[data-world-places]");
+    const toggle = rooms.locator("summary");
+    const room = rooms.locator(`[data-world-destination="${destination}"]`);
+    const enter = (link) => (hasTouch ? link.tap() : link.click());
+    await enter(toggle);
+    await enter(room);
+    await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: 40000 });
+    await enter(toggle);
+    const link = rooms.getByRole("link", { name: title });
+    if (hasTouch) await link.tap();
+    else await link.press("Enter");
+    await expect(page).toHaveURL(publicRouteUrl(route));
+    if (destination === "onsen") await expect(page.locator("#light-lab-title")).toBeInViewport();
+    await page.goBack({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "3d");
+    await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: 110000 });
+    await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 110000 });
+    await capture(testInfo, `return-${destination}`, await page.screenshot());
+    expect(await page.evaluate(() => history.state?.coastalRoom)).toBeUndefined();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
+    expect(errors).toEqual([]);
+  });
+}
 
 test("coastal home: Rooms follows the visitor from the shelves to the coast", async ({ page, hasTouch }, testInfo) => {
   const errors = collectRuntimeErrors(page);
@@ -6019,8 +6088,12 @@ test("coastal home: album focus, playback, discovery, mode sharing, and paper na
   expect((await evidence(scene)).dropped).toEqual([0, 1, 2, 3]);
   await ui.locator('[data-world-paper="0"]').click();
   await expect(scene).toHaveAttribute("data-focused-desk-object", "artifact-0");
+  await page.evaluate(() => {
+    window.addEventListener("pagehide", () => sessionStorage.setItem("paper-origin", history.state?.coastalRoom), { once: true });
+  });
   await ui.locator('[data-world-paper="0"]').click();
   await expect(page).toHaveURL(/\/projects\/designweaver\//);
+  expect(await page.evaluate(() => sessionStorage.getItem("paper-origin"))).toBe("study");
   expect(errors).toEqual([]);
 });
 
