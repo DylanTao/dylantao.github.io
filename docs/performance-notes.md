@@ -1,5 +1,13 @@
 # Performance notes
 
+## December 30, 2026
+
+[In the current WebGL view](../artwork/concepts/coastal-home/2026-12-30-native-width/README.md), three groups use 5,364,192 bytes of attached index arrays, down from 8,934,720. Index counts agree. The change takes place after Draco decoding. File sizes are unchanged.
+
+[The isolated WebGPU view](../artwork/concepts/coastal-home/2026-12-30-coast-loop/README.md) has its own budget. It replays a small set of inputs without intermediate readbacks. At 1080p the warmed medians for the separate-input baseline and the compact path were 5.49 and 5.46 ms per offscreen frame. The measured storage reduction holds at both resolutions. A frame rate advantage remains unproven.
+
+[The resting highlight](../artwork/concepts/looks/2026-12-30-quiet-controls/README.md) issued no writes in 120 stationary browser frames. Changing the level 100 times no longer caused 100 waveform measurements and 200 Play button mutations.
+
 ## October 31: lossless loading-drawing packing
 
 The combined interior revision initially exceeded the unchanged first-view
