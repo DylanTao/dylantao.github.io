@@ -50,7 +50,7 @@ class CoastalCacheOutputTests(unittest.TestCase):
             VALIDATOR.validate_coastal_cache(output, source_dir=self.site)
 
     def test_packed_snapshot_preserves_built_byte_and_signature_contract(self):
-        for version in (2, 3):
+        for version in (2, 3, 4):
             with self.subTest(version=version):
                 self.body = json.dumps({"version": version, "signature": "source", "transport": "AAAA", "moments": "AAAA"}).encode()
                 (self.home / "static-light-field.json").write_bytes(self.body)

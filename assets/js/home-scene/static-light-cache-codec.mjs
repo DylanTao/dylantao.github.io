@@ -1,7 +1,8 @@
 // Packed fields use little-endian IEEE words. Version 3 omits all-+0 RGB
 // triplets and stores retained Float64s in byte planes. Each of the four
 // Float32 moment lanes has its own four planes.
-export const STATIC_LIGHT_SNAPSHOT_VERSION = 3;
+// Version 4 stores repeated moment pairs once, retaining all four lanes.
+export const STATIC_LIGHT_SNAPSHOT_VERSION = 4;
 
 function base64Bytes(encoded, minimum, maximum = minimum) {
   if (
@@ -13,6 +14,10 @@ function base64Bytes(encoded, minimum, maximum = minimum) {
   )
     return null;
   try {
+    if (typeof Uint8Array.fromBase64 === "function") {
+      const bytes = Uint8Array.fromBase64(encoded);
+      return bytes.length >= minimum && bytes.length <= maximum ? bytes : null;
+    }
     const binary = atob(encoded);
     if (binary.length < minimum || binary.length > maximum) return null;
     const bytes = new Uint8Array(binary.length);
@@ -62,8 +67,52 @@ function expandMoments(encoded, length) {
   return expanded;
 }
 
+// A v4 pair is a bitmap, a list of uint16 sample indices, then the
+// literal byte planes. Reject padding and forward references before use.
+function expandMomentPairs(encoded, length) {
+  if (length % 4) return null;
+  const count = length / 4;
+  const bitmap = Math.ceil(count / 8);
+  const bytes = base64Bytes(encoded, 2 * bitmap + 4 * count, 2 * bitmap + 16 * count);
+  if (!bytes) return null;
+  const expanded = new Uint8Array(length * 4);
+  let start = 0;
+  for (const lane of [0, 8]) {
+    let ref = start + bitmap;
+    if (ref > bytes.length || (count % 8 && bytes[ref - 1] >> (count % 8))) return null;
+    let copies = 0;
+    for (let i = 0; i < count; i++) copies += (bytes[start + (i >> 3)] >> (i & 7)) & 1;
+    const stride = count - copies;
+    let literal = ref + copies * 2;
+    const end = literal + 8 * stride;
+    if (end > bytes.length) return null;
+    for (let i = 0; i < count; i++) {
+      const target = 16 * i + lane;
+      if (bytes[start + (i >> 3)] & (1 << (i & 7))) {
+        const source = bytes[ref++] | (bytes[ref++] << 8);
+        if (source >= i) return null;
+        for (let j = 0; j < 8; j++) expanded[target + j] = expanded[16 * source + lane + j];
+      } else {
+        for (let j = 0; j < 8; j++) expanded[target + j] = bytes[literal + j * stride];
+        literal++;
+      }
+    }
+    start = end;
+  }
+  return start === bytes.length ? expanded : null;
+}
+
+const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 function readFloats(bytes, length, width) {
   if (!bytes) return null;
+  // These buffers are private to the decoder. On little-endian devices
+  // the expanded words already have the exact layout the renderer needs.
+  if (LITTLE_ENDIAN && bytes.byteOffset % width === 0) {
+    const Values = width === 8 ? Float64Array : Float32Array;
+    const values = new Values(bytes.buffer, bytes.byteOffset, length);
+    for (let i = 0; i < length; i++) if (!Number.isFinite(values[i])) return null;
+    return values;
+  }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const values = width === 8 ? new Float64Array(length) : new Float32Array(length);
   for (let i = 0; i < length; i++) {
@@ -84,8 +133,8 @@ export function decodeStaticLightArrays(snapshot, transportLength, momentLength)
     if (!decodedTransport.every(Number.isFinite) || !decodedMoments.every(Number.isFinite)) return null;
     return { transport: decodedTransport, moments: decodedMoments };
   }
-  if (snapshot?.version !== 2 && snapshot?.version !== STATIC_LIGHT_SNAPSHOT_VERSION) return null;
-  const packed = snapshot.version === STATIC_LIGHT_SNAPSHOT_VERSION;
+  if (snapshot?.version !== 2 && snapshot?.version !== 3 && snapshot?.version !== STATIC_LIGHT_SNAPSHOT_VERSION) return null;
+  const packed = snapshot.version >= 3;
   const transport = readFloats(
     packed ? expandTransport(snapshot.transport, transportLength) : base64Bytes(snapshot.transport, transportLength * 8),
     transportLength,
@@ -93,7 +142,11 @@ export function decodeStaticLightArrays(snapshot, transportLength, momentLength)
   );
   if (!transport) return null;
   const moments = readFloats(
-    packed ? expandMoments(snapshot.moments, momentLength) : base64Bytes(snapshot.moments, momentLength * 4),
+    snapshot.version === 4
+      ? expandMomentPairs(snapshot.moments, momentLength)
+      : packed
+        ? expandMoments(snapshot.moments, momentLength)
+        : base64Bytes(snapshot.moments, momentLength * 4),
     momentLength,
     4
   );

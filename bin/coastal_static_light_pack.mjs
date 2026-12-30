@@ -38,14 +38,39 @@ function packTransport(values) {
   return packed.toString("base64");
 }
 
+// Mean and mean square have different repetition patterns from distance and
+// coverage. Encode each pair independently. A set bit references an earlier
+// sample in this pair. Literals stay in eight byte planes for gzip.
+function packMomentPair(bytes, lane) {
+  const count = bytes.length / 16;
+  const bitmap = Buffer.alloc(Math.ceil(count / 8));
+  const first = new Map();
+  const refs = [],
+    literals = [];
+  for (let i = 0; i < count; i++) {
+    const offset = i * 16 + lane;
+    // Use the two raw IEEE words as one key to preserve signed zero.
+    const key = bytes.readBigUInt64LE(offset);
+    if (first.has(key)) {
+      refs.push(first.get(key));
+      bitmap[i >> 3] |= 1 << (i & 7);
+    } else {
+      if (i <= 0xffff) first.set(key, i);
+      literals.push(offset);
+    }
+  }
+  const packed = Buffer.alloc(bitmap.length + refs.length * 2 + literals.length * 8);
+  bitmap.copy(packed);
+  let next = bitmap.length;
+  for (const ref of refs) next = packed.writeUInt16LE(ref, next);
+  for (let byte = 0; byte < 8; byte++) for (const at of literals) packed[next++] = bytes[at + byte];
+  return packed;
+}
+
 function packMoments(values) {
   if (values.length % 4) throw new RangeError("Static moments require four lanes");
   const bytes = floatBytes(values, 4);
-  const packed = Buffer.alloc(bytes.length);
-  let i = 0;
-  for (let lane = 0; lane < 4; lane++)
-    for (let byte = 0; byte < 4; byte++) for (let source = lane * 4 + byte; source < bytes.length; source += 16) packed[i++] = bytes[source];
-  return packed.toString("base64");
+  return Buffer.concat([packMomentPair(bytes, 0), packMomentPair(bytes, 8)]).toString("base64");
 }
 
 export function packStaticLightSnapshot(snapshot) {
