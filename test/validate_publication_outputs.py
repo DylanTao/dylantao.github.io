@@ -629,17 +629,23 @@ def validate(site_dir: Path) -> None:
         raise AssertionError("What Happened and Why must show the April 15, 2026 publication date consistently")
 
     validate_discovery_outputs(site_dir)
-    validate_coastal_cache(site_dir)
+    validate_coastal_cache(site_dir, source_dir=Path(__file__).resolve().parents[1])
 
 
-def validate_coastal_cache(site_dir: Path) -> None:
-    manifest_path = site_dir / "assets" / "models" / "home" / "manifest.json"
-    if not manifest_path.exists():
-        return
-    descriptor = json.loads(manifest_path.read_text(encoding="utf-8")).get("staticLightFieldCache")
+def validate_coastal_cache(site_dir: Path, *, source_dir: Path | None = None) -> None:
+    def cache_descriptor(root: Path):
+        path = root / "assets" / "models" / "home" / "manifest.json"
+        return json.loads(read(path)).get("staticLightFieldCache") if path.exists() else None
+
+    descriptor = cache_descriptor(site_dir)
+    # A previous build can contain a valid but stale pair. The manifest
+    # is minified in production, so compare its values before hashing the field.
+    if source_dir is not None and descriptor != cache_descriptor(source_dir):
+        raise AssertionError("Built coastal light cache descriptor differs from the current source manifest")
     if not descriptor:
         return
-    body = (manifest_path.parent / descriptor["url"]).read_bytes()
+    home = site_dir / "assets" / "models" / "home"
+    body = (home / descriptor["url"]).read_bytes()
     if sha256(body).hexdigest() != descriptor["sha256"]:
         raise AssertionError("Built coastal light cache bytes changed; preserve its minifier exclusion")
     snapshot = json.loads(body)
@@ -648,7 +654,7 @@ def validate_coastal_cache(site_dir: Path) -> None:
     if snapshot.get("signature") != descriptor["signature"]:
         raise AssertionError("Built coastal light cache signature does not match the manifest")
     if descriptor.get("loungeSolar"):
-        sunlight = (manifest_path.parent / descriptor["loungeSolar"]).read_bytes()
+        sunlight = (home / descriptor["loungeSolar"]).read_bytes()
         if sha256(sunlight).hexdigest() != descriptor.get("loungeSolarSha256"):
             raise AssertionError("Built lounge sunlight bytes changed; preserve its minifier exclusion")
         geometry = descriptor.get("loungeSolarGeometry")

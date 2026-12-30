@@ -29,6 +29,26 @@ class CoastalCacheOutputTests(unittest.TestCase):
     def test_exact_built_bytes_pass(self):
         VALIDATOR.validate_coastal_cache(self.site)
 
+    def test_current_source_rejects_a_self_consistent_previous_build(self):
+        source = self.site / "source"
+        manifest = source / "assets" / "models" / "home" / "manifest.json"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(json.dumps({"staticLightFieldCache": self.descriptor}, indent=2), encoding="utf-8")
+        VALIDATOR.validate_coastal_cache(self.site, source_dir=source)
+        older_snapshot = self.body.replace(b"source", b"earlier")
+        (self.home / "static-light-field.json").write_bytes(older_snapshot)
+        self.descriptor.update(signature="earlier", sha256=hashlib.sha256(older_snapshot).hexdigest())
+        self.write_manifest()
+        VALIDATOR.validate_coastal_cache(self.site)
+        with self.assertRaisesRegex(AssertionError, "current source manifest"):
+            VALIDATOR.validate_coastal_cache(self.site, source_dir=source)
+
+    def test_missing_built_descriptor_cannot_skip_a_required_cache(self):
+        output = self.site / "without-cache"
+        VALIDATOR.validate_coastal_cache(output, source_dir=output)
+        with self.assertRaisesRegex(AssertionError, "current source manifest"):
+            VALIDATOR.validate_coastal_cache(output, source_dir=self.site)
+
     def test_packed_snapshot_preserves_built_byte_and_signature_contract(self):
         for version in (2, 3):
             with self.subTest(version=version):
