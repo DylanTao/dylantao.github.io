@@ -1,0 +1,73 @@
+{
+  "wood": {
+    "max_delta": 4.240325277096264e-37,
+    "slots": 367,
+    "GL": {
+      "peak": 3.0637544181901193e-7,
+      "mean": 4.354390929185946e-8,
+      "irradiance": 8.237395132226766e-6
+    },
+    "WG": {
+      "peak": 3.307567436226046e-7,
+      "mean": 4.793037585551699e-8,
+      "irradiance": 9.018188190879073e-6
+    },
+    "distance": [0.0150089219680258, 0.051897319107999135]
+  },
+  "opal": {
+    "max_delta": 7.779057225923621e-37,
+    "slots": 638,
+    "GL": {
+      "peak": 2.170715132134509e-6,
+      "mean": 3.0173232367594425e-7,
+      "irradiance": 7.838508821578216e-6
+    },
+    "WG": {
+      "peak": 3.1781545942388207e-6,
+      "mean": 3.004171563174681e-7,
+      "irradiance": 1.1476398931620224e-5
+    },
+    "distance": [0.009001363603167856, 0.02277159229426535]
+  },
+  "slots_control": [94, 3.725290298461914e-9],
+  "full_control": [23, 1.4901161193847656e-8],
+  "slot_control_strip": [0, 0.0],
+  "hashes": {
+    "wood": {
+      "GL": {
+        "dark": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "lit": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db",
+        "restore": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "repeat": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db"
+      },
+      "WG": {
+        "dark": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "lit": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db",
+        "restore": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "repeat": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db"
+      }
+    },
+    "opal": {
+      "GL": {
+        "dark": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "lit": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db",
+        "restore": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "repeat": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db"
+      },
+      "WG": {
+        "dark": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "lit": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db",
+        "restore": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+        "repeat": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db"
+      }
+    }
+  },
+  "gl": {
+    "dark": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+    "lit": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db"
+  },
+  "wg": {
+    "dark": "7be95e575ba3f0c587f74f2a84123aa4c7161701e91aa25120d632f0112b3432",
+    "lit": "874c355c530518e525117ff4e053d6f4ddd33084dde6a45da4436cab815635db"
+  }
+}

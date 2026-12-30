@@ -1,0 +1,133 @@
+{
+  "cache": "c014a7c313d0376d2ac14af4a5da0a5d4ed6dae74f83ca3a6631c20d39f96743",
+  "checks": 104,
+  "glass_response": 205,
+  "draw_count": 253,
+  "geometry": {
+    "opal": {
+      "draw": 80,
+      "object": "core_private_bar_shelf_light__estate_warm_opal_diffuser",
+      "xyz": "88224328689726d579060bf21303ffc4405bc12f03c472668c5a02a33ad2f7b1",
+      "idx": "a18f75b0d192c61ed3067f7ec680ab3d45edc3033ae8d4f96318d90ef3d6d425"
+    },
+    "wood": {
+      "draw": 27,
+      "object": "core_private_bar__honey_ash",
+      "xyz": "9d6acfccc490177f58bdc45da4fbea7ca302f8361415d22695d20e37949041a4",
+      "idx": "1471967c6f15f9ccf74cc22c5d1a47320be1d6b2f10c8538e66c2f243cf1a5dc"
+    },
+    "brass": {
+      "draw": 29,
+      "object": "Cube690",
+      "xyz": "c0bda0bb59fdfb7114eba0a49d9b365a3b066efb4adc0d0503e1a83865560c5f",
+      "idx": "0c5f82d145da2d0e2e67f040a80dbab1af97a487925ed36d3509eede399cc5f8"
+    },
+    "rail": {
+      "draw": 38,
+      "object": "core_facade__dark_bronze",
+      "xyz": "8e96e302d9e84ad0333fabfd53936ed7d1d11e8f83fabfc75343734dc2cc0268",
+      "idx": "3fa4fdc628f13e26cfe2adb6f5d61b1962030302cff3975cbc36117d1dd4fd57"
+    },
+    "door": {
+      "draw": 40,
+      "object": "core_facade_door_lounge_1",
+      "xyz": "0412e3054e48fed0d6aa1b334c9da2de53a56ac2e07136c5a6c70578a9f8f871",
+      "idx": "ed2cf4e2e8788c9dd9cd8566590aac41a5a9455e67a4ee143e40737eca3ecd8f"
+    },
+    "cloth": {
+      "draw": 133,
+      "object": "library-upper__linen",
+      "xyz": "83daf84d1f5d29e6ea99ba2c84d7e7ec35b48608a0cd4aaa389d1fb18b4ae958",
+      "idx": "9b04a8999fe5aa8361736cec77e14492c47d139033c5ca5750e27033da2b133c"
+    }
+  },
+  "materials": {
+    "rail": {
+      "uniforms": {
+        "modelMatrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 8, 1],
+        "roughness": 0.3799999952316284,
+        "diffuse": [0.07500000298023224, 0.057999998331069946, 0.041999999433755875],
+        "metalness": 0.8999999761581421,
+        "envMapIntensity": 1
+      },
+      "bindings": {
+        "position": [0, 3, 5126, false],
+        "normal": [1, 3, 5126, false],
+        "color": [3, 4, 5121, true]
+      },
+      "program": [
+        "d24a212a502f8a43b61a34aa52570cb99cf9ce9c7d90b166738cbce944675bdb",
+        "b80159de529ea883873d76ca8dbb7b02a339d1181fe7d55a600e42c71f065f2a"
+      ]
+    },
+    "door": {
+      "uniforms": {
+        "modelMatrix": [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 4.25, 0, 8, 1],
+        "roughness": 0.3799999952316284,
+        "diffuse": [0.07500000298023224, 0.057999998331069946, 0.041999999433755875],
+        "metalness": 0.8999999761581421,
+        "envMapIntensity": 1
+      },
+      "bindings": {
+        "position": [0, 3, 5126, false],
+        "normal": [1, 3, 5126, false],
+        "color": [3, 4, 5121, true]
+      },
+      "program": [
+        "d24a212a502f8a43b61a34aa52570cb99cf9ce9c7d90b166738cbce944675bdb",
+        "b80159de529ea883873d76ca8dbb7b02a339d1181fe7d55a600e42c71f065f2a"
+      ]
+    },
+    "cloth": {
+      "uniforms": {
+        "modelMatrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 8, 1],
+        "roughness": 0.9599999785423279,
+        "diffuse": [0.8799999952316284, 0.8299999833106995, 0.7099999785423279],
+        "metalness": 0,
+        "envMapIntensity": 1,
+        "sheenColor": [0.921999990940094, 0.8894999623298645, 0.8115000128746033],
+        "sheenRoughness": 0.6200000047683716
+      },
+      "bindings": {
+        "position": [0, 3, 5126, false],
+        "normal": [1, 3, 5126, false],
+        "color": [3, 4, 5121, true]
+      },
+      "program": [
+        "8603d649741e16615c3f45adab9e85f9f441cf6d09e86af777c47584a6fed661",
+        "48f0a68e5bab977818072df93a4cb883ce25adbe02c841e3215de9005bfc10e7"
+      ]
+    }
+  },
+  "inputs": {
+    "pmrem": "63a0e3bdcb9f2421f2cc02b9f70ddf6548d8b1cf92b550f6caaacd1812143f28",
+    "shadow": "3470ec7b50bc7ed567f79fbffd71b46ef9c13efaa460f82c982ba407cc10ac3c",
+    "slfPositions": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+    "slfMoments": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+    "slfCoefficients": "c03d4e77b7bf17658aa9fb36c8227ed43a076815245b0ec12075389e26c55ce1"
+  },
+  "failed_wood": [],
+  "native": {
+    "full": "23b3248f89b59fe60bc70ba2602f56cd252d3dd9a2af6d42474a3c02dff5f092",
+    "blackOpaqueMip0": "7841eefcf6944ade82b45275bca6c6643221d54e90fc9175f72a7da3a4e47523",
+    "bothOpaqueMip0": "61ff89087816b8124415814c9397047a988fe8d6cec3b8b74b49814096425a4b",
+    "identity": "1bda4694af60c5dce1435c454a0aa6924260a6c7a1c47a9becb825ce4012cbce",
+    "sample16q0Mip0": "88619aac365a6d7f3ea9756c96651df4988c8c4426d4fa74e6dcf04f25eaa3a5",
+    "sample16q1Mip0": "3d7d59db471b629df974af656c9240ee2535562b7b28c492a4fe9b403dd33b3a",
+    "sample16q2Mip0": "3f4b1d6059cd0495e9898853ee7da7378a62c8651469573fa0e20df37b621fa2",
+    "sample16q3Mip0": "80dc1d2813205a179cd2d4caa7b7859ecb43474ff7ec1c0dd45a4f890241fd43",
+    "sample32q0Mip0": "899987bd7193a50e621d2a3281e77d7d2e30763906017c43e05ad2e2f207fc6f",
+    "sample32q1Mip0": "72458434c646b9803271073b7036f1a32c98c46b579002b017b3825e2305f767",
+    "sample32q2Mip0": "76831d4e94cd019cb8177b0e5052038957f374692bcbe16fe5e717063b2ac94a",
+    "sample32q3Mip0": "1810afa8e6f5cc2d25f3694359deec134a0022c7a6ef564af211c480e74ba648"
+  },
+  "outputs": {
+    "results": {
+      "shader-dark.bin": "c7205d891d4a6c8b263598bc01421b95b2d6581a1fdfde77f88c836ffb7acbdd",
+      "shader-lit.bin": "5205ef12c29a3e7ad322f7fee4722297fe2dbb61e1c3431de30eb6038afd4355",
+      "shader-repeat.bin": "5205ef12c29a3e7ad322f7fee4722297fe2dbb61e1c3431de30eb6038afd4355",
+      "shader-restore.bin": "c7205d891d4a6c8b263598bc01421b95b2d6581a1fdfde77f88c836ffb7acbdd",
+      "shader-samples.bin": "a860616c89485ac1c6599ce384582f77f1d2ddac2170778ec1b8d43afe6d8b86"
+    }
+  }
+}
