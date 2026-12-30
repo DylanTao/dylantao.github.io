@@ -11,7 +11,6 @@ wall_of_rejection: true
 publication_lens: true
 publication_constellation: true
 publication_collection: true
-cinematic: true
 design_story_class: publications-page
 ---
 
