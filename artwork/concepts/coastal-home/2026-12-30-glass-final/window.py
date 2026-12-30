@@ -51,6 +51,7 @@ def panes(i):
 
     faces = np.fromfile(str(base) + "idx.bin", "<u4").reshape(-1, 3)
     model = mat(v["modelViewMatrix"])
+    winding = np.sign(np.linalg.det(model[:3, :3]))
     view = affine(attr("position"), model)
     n = normalize(attr("normal") @ np.reshape(v["normalMatrix"], (3, 3)))
     clip = np.c_[view, np.ones(len(view))] @ mat(v["projectionMatrix"])
@@ -65,7 +66,7 @@ def panes(i):
     for face in faces:
         a, b, e = xy[face]
         area = cross(b - a, e - a)
-        if area == 0 or (c["side"] == 0 and area < 0) or (c["side"] == 1 and area > 0):
+        if area == 0 or (c["side"] == 0 and area * winding < 0) or (c["side"] == 1 and area * winding > 0):
             continue
         corners = np.round(xy[face] * 256) / 256
         if np.any(corners.min(0) > coords.max(0)) or np.any(corners.max(0) < coords.min(0)):

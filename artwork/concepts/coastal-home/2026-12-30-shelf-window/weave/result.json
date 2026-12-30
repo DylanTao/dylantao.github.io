@@ -1,0 +1,112 @@
+{
+  "fragments": 376,
+  "covered": 128,
+  "maxLayers": 3,
+  "fragmentHits": "63b128ff34b0cbdb92b1a88bd5007297118a7e0aa55a20854b0ed768a27c8f10",
+  "source": "50f2c4c821dcb72be2980a1a29f4e4bd86da0d0425a3df67b33db9400cf2db5e",
+  "shader": "e2a6c0eb4b6d0281b5422321bdba6bd94db33f5c3cea194cae6a07962ee08ac2",
+  "modes": {
+    "on": {
+      "isolated": {
+        "count": 128,
+        "peak": 5.070165706988483e-5,
+        "over": 0
+      },
+      "chained": {
+        "count": 128,
+        "peak": 5.070165706988483e-5,
+        "over": 0
+      },
+      "allAddresses": {
+        "count": 1718,
+        "peak": 0.0007594972848892212,
+        "over": 0
+      },
+      "controls": {
+        "blocked": {
+          "count": 128,
+          "peak": 0.10369881565973993,
+          "over": 128
+        },
+        "flat": {
+          "count": 128,
+          "peak": 0.0007582427375356637,
+          "over": 0
+        },
+        "numpy": {
+          "count": 128,
+          "peak": 0.0010701073407193284,
+          "over": 6
+        },
+        "noCurtain": {
+          "count": 128,
+          "peak": 0.21459564566612244,
+          "over": 128
+        }
+      },
+      "predicted": "0281a39634fa020fc1e1320731208e71473020713eef17f34f46ebecb52dddf2"
+    },
+    "off": {
+      "isolated": {
+        "count": 128,
+        "peak": 5.070165706988483e-5,
+        "over": 0
+      },
+      "chained": {
+        "count": 128,
+        "peak": 5.070165706988483e-5,
+        "over": 0
+      },
+      "allAddresses": {
+        "count": 1718,
+        "peak": 0.0006761327385902405,
+        "over": 0
+      },
+      "controls": {
+        "blocked": {
+          "count": 128,
+          "peak": 0.10369882616697773,
+          "over": 128
+        },
+        "flat": {
+          "count": 128,
+          "peak": 0.0007582427375356637,
+          "over": 0
+        },
+        "numpy": {
+          "count": 128,
+          "peak": 0.0010701073407193284,
+          "over": 6
+        },
+        "noCurtain": {
+          "count": 128,
+          "peak": 0.2147063910961151,
+          "over": 128
+        }
+      },
+      "predicted": "6e5db82ec6dd13971216ec72d23a04130e5fafc6eb05a87a37d30f12b8ee4f27"
+    }
+  },
+  "diagnostic": {
+    "alphaDifference": {
+      "count": 376,
+      "peak": 0.00021813613868859605,
+      "over": 0
+    },
+    "coarseDifference": {
+      "count": 376,
+      "peak": 0.000298426277561159,
+      "over": 0
+    },
+    "rawCoarseDifference": {
+      "count": 376,
+      "peak": 0.691064350293946,
+      "over": 376
+    }
+  },
+  "delta": {
+    "count": 1718,
+    "peak": 0.0001088753342628479,
+    "over": 0
+  }
+}

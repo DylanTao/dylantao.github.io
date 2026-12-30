@@ -1,0 +1,242 @@
+{
+  "threshold": 0.0009765625,
+  "pixels": 1718,
+  "layers": {
+    "15": {
+      "object": "core_facade__facade_low-iron_glass",
+      "side": "back",
+      "hits": 1718,
+      "sourcePeak": 0.0036938855707575485,
+      "Lit": {
+        "cumulative": {
+          "peak": 1.6245202627412914e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.6245202627412914e-6,
+          "over": 0
+        }
+      },
+      "Dark": {
+        "cumulative": {
+          "peak": 1.628176207926768e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.628176207926768e-6,
+          "over": 0
+        }
+      }
+    },
+    "16": {
+      "object": "core_facade__facade_low-iron_glass",
+      "side": "front",
+      "hits": 1718,
+      "sourcePeak": 0.0036938955481951572,
+      "Lit": {
+        "cumulative": {
+          "peak": 3.2037732842354893e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.627988653843393e-6,
+          "over": 0
+        }
+      },
+      "Dark": {
+        "cumulative": {
+          "peak": 3.2028519734023098e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.6238087874043128e-6,
+          "over": 0
+        }
+      }
+    },
+    "17": {
+      "object": "core_facade_door_lounge_2",
+      "side": "back",
+      "hits": 1296,
+      "sourcePeak": 0.0036099533217326825,
+      "Lit": {
+        "cumulative": {
+          "peak": 4.715705725563679e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.619635106392403e-6,
+          "over": 0
+        }
+      },
+      "Dark": {
+        "cumulative": {
+          "peak": 4.722355843672643e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.6203793840458003e-6,
+          "over": 0
+        }
+      }
+    },
+    "18": {
+      "object": "core_facade_door_lounge_2",
+      "side": "front",
+      "hits": 1296,
+      "sourcePeak": 0.0036100995924255677,
+      "Lit": {
+        "cumulative": {
+          "peak": 6.197947083896871e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.6237125774615224e-6,
+          "over": 0
+        }
+      },
+      "Dark": {
+        "cumulative": {
+          "peak": 6.200597145303299e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 1.619912024367065e-6,
+          "over": 0
+        }
+      }
+    },
+    "19": {
+      "object": "core_estate_guard__facade_low-iron_glass002",
+      "side": "back",
+      "hits": 1656,
+      "sourcePeak": 0.0020466883355961256,
+      "Lit": {
+        "cumulative": {
+          "peak": 5.9791777246853695e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 8.943787578596929e-7,
+          "over": 0
+        }
+      },
+      "Dark": {
+        "cumulative": {
+          "peak": 5.978695450964411e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 8.942360807465133e-7,
+          "over": 0
+        }
+      }
+    },
+    "20": {
+      "object": "core_estate_guard__facade_low-iron_glass002",
+      "side": "front",
+      "hits": 1656,
+      "sourcePeak": 0.02229397107269405,
+      "Lit": {
+        "cumulative": {
+          "peak": 8.03108238600636e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 7.112801012565395e-6,
+          "over": 0
+        }
+      },
+      "Dark": {
+        "cumulative": {
+          "peak": 8.028940696749864e-6,
+          "over": 0
+        },
+        "isolated": {
+          "peak": 7.10877957751932e-6,
+          "over": 0
+        }
+      }
+    }
+  },
+  "Lit": {
+    "final": {
+      "peak": 8.03108238600636e-6,
+      "over": 0
+    },
+    "noSky": {
+      "peak": 0.02958047385679307,
+      "over": 1718
+    },
+    "noReflections": {
+      "peak": 0.02964261800838581,
+      "over": 1718
+    },
+    "initialMissedWindingFlip": {
+      "15": {
+        "peak": 1.6245202627412914e-6,
+        "over": 0
+      },
+      "16": {
+        "peak": 3.2037732842354893e-6,
+        "over": 0
+      },
+      "17": {
+        "peak": 0.0687628931489761,
+        "over": 1296
+      },
+      "18": {
+        "peak": 0.1354639365969387,
+        "over": 1296
+      },
+      "19": {
+        "peak": 0.13139945095939118,
+        "over": 1296
+      },
+      "20": {
+        "peak": 0.12745748708603447,
+        "over": 1296
+      }
+    }
+  },
+  "Dark": {
+    "final": {
+      "peak": 8.028940696749864e-6,
+      "over": 0
+    },
+    "noSky": {
+      "peak": 0.029580482706153904,
+      "over": 1718
+    },
+    "noReflections": {
+      "peak": 0.029642626857746643,
+      "over": 1718
+    },
+    "initialMissedWindingFlip": {
+      "15": {
+        "peak": 1.628176207926768e-6,
+        "over": 0
+      },
+      "16": {
+        "peak": 3.2028519734023098e-6,
+        "over": 0
+      },
+      "17": {
+        "peak": 0.0687628931489761,
+        "over": 1296
+      },
+      "18": {
+        "peak": 0.1354639365969387,
+        "over": 1296
+      },
+      "19": {
+        "peak": 0.13139945095939118,
+        "over": 1296
+      },
+      "20": {
+        "peak": 0.12745748708603447,
+        "over": 1296
+      }
+    }
+  }
+}
