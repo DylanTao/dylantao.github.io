@@ -477,28 +477,158 @@
         ],
         "switched": 554
       }
+    ],
+    "wide": [
+      {
+        "stats": {
+          "house": {
+            "u16": 8,
+            "u32": 701,
+            "bytes": 4714008,
+            "count": 1196082
+          },
+          "coast": {
+            "u16": 0,
+            "u32": 9,
+            "bytes": 1535760,
+            "count": 383940
+          },
+          "plants": {
+            "u16": 0,
+            "u32": 69,
+            "bytes": 2684952,
+            "count": 671238
+          }
+        },
+        "calls": {
+          "other": 14176266,
+          "u16": 937002
+        },
+        "hash": "1e8cebf7288e664f0fca90a221a4f9792e4080ef4c54a344ef22a1e88e93b1d9",
+        "w": 1280,
+        "h": 720,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      {
+        "stats": {
+          "house": {
+            "u16": 8,
+            "u32": 701,
+            "bytes": 4714008,
+            "count": 1196082
+          },
+          "coast": {
+            "u16": 0,
+            "u32": 9,
+            "bytes": 1535760,
+            "count": 383940
+          },
+          "plants": {
+            "u16": 0,
+            "u32": 69,
+            "bytes": 2684952,
+            "count": 671238
+          }
+        },
+        "calls": {
+          "other": 14176266,
+          "u16": 937002
+        },
+        "hash": "2812e6d5e9974513a407ced5d8dcca757c60f1607ece508e18df9bde4fb571f0",
+        "w": 1280,
+        "h": 720,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      {
+        "stats": {
+          "house": {
+            "u16": 8,
+            "u32": 701,
+            "bytes": 4714008,
+            "count": 1196082
+          },
+          "coast": {
+            "u16": 0,
+            "u32": 9,
+            "bytes": 1535760,
+            "count": 383940
+          },
+          "plants": {
+            "u16": 0,
+            "u32": 69,
+            "bytes": 2684952,
+            "count": 671238
+          }
+        },
+        "calls": {
+          "other": 14176266,
+          "u16": 937002
+        },
+        "hash": "ffa4c79dc7e6e77fb61bcfa4458605708f2f62f56ca30e5e048ea6b63b1616c2",
+        "w": 1280,
+        "h": 720,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      {
+        "stats": {
+          "house": {
+            "u16": 8,
+            "u32": 701,
+            "bytes": 4714008,
+            "count": 1196082
+          },
+          "coast": {
+            "u16": 0,
+            "u32": 9,
+            "bytes": 1535760,
+            "count": 383940
+          },
+          "plants": {
+            "u16": 0,
+            "u32": 69,
+            "bytes": 2684952,
+            "count": 671238
+          }
+        },
+        "calls": {
+          "other": 14176266,
+          "u16": 937002
+        },
+        "hash": "ffa4c79dc7e6e77fb61bcfa4458605708f2f62f56ca30e5e048ea6b63b1616c2",
+        "w": 1280,
+        "h": 720,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
     ]
   },
   "screenDifferences": [
     {
+      "controlPixels": 1,
+      "controlPeak": 1,
       "different": 108,
       "peak": 43,
       "aboveOne": 18,
       "lowest": 165
     },
     {
+      "controlPixels": 9,
+      "controlPeak": 1,
       "different": 25,
       "peak": 57,
       "aboveOne": 15,
       "lowest": 168
     },
     {
+      "controlPixels": 3,
+      "controlPeak": 1,
       "different": 15,
       "peak": 39,
       "aboveOne": 12,
       "lowest": 159
     },
     {
+      "controlPixels": 17,
+      "controlPeak": 1,
       "different": 33,
       "peak": 39,
       "aboveOne": 12,

@@ -72,6 +72,11 @@ const inject = `
  const ctrl=read("assets/js/home-scene/controller.mjs");
  const pins=["fitTerraceTracks(shell.scene);","settleNorthCap(coast.scene);",'root.name = "clifftop-flora";'];
  let body=ctrl;
+ if (process.argv.includes("--wide")) {
+   const calls = /compactFreshModelIndices\\([^()]*\\);/g;
+   assert.equal(ctrl.match(calls)?.length, 3);
+   body = ctrl.replace(calls, "");
+ }
  for(const [i,pin]of pins.entries()){
     assert.equal(body.split(pin).length,2);
     const root=["shell.scene","coast.scene","root"][i];

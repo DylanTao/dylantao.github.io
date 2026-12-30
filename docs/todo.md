@@ -174,7 +174,7 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
-**December 30, the outdoor meshes.** [The house, coast and garden](../artwork/concepts/coastal-home/2026-12-30-native-width/README.md) use 3,570,528 fewer bytes of attached index arrays in the measured view. Switching widths in the same scene left every pixel unchanged. Independent visits showed a few differences on the planted ridge. The lighting samples stayed the same.
+**December 30, the outdoor meshes.** [The house, coast and garden](../artwork/concepts/coastal-home/2026-12-30-native-width/README.md) use 3,570,528 fewer bytes of attached index arrays in the measured view. Switching widths in the same scene left every pixel unchanged. Disabling just the conversion at startup also gave identical render hashes. The small ridge differences between builds persisted with either width. The lighting samples stayed the same.
 
 **December 30, interrupted downloads.** [Returning to the coast](../artwork/concepts/coastal-home/2026-12-30-after-a-miss/README.md) brought all 28 animals back after two network failures. Each model crossed the network once. In the kitchen, the range, fridge and chair keep their fine details even when the table and hood downloads fail.
 
