@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
-import { joinBeachSand, joinShoreStones, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
+import { joinBeachSand, joinShoreStones, seatTidePools, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
 
 const home = new URL("../assets/models/home/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", home)));
@@ -211,4 +211,50 @@ test("the dry and tidal beach meet along all 251 edges, including the visible co
     if (dryEdges.has(seam.get(j) * a.count + seam.get(i))) shared++;
   });
   assert.equal(shared, 251);
+});
+
+test("the caps under both tidal bowls leave their glass and the original beach intact", async () => {
+  const coast = await nativeHouseGeometry(manifest.coast, manifest, home);
+  let rock;
+  coast.traverse((m) => {
+    if (!m.isMesh) return;
+    m.material.side = THREE.DoubleSide;
+    if (m.material.name === "golden coastal sandstone") rock = m;
+  });
+  const {
+    index,
+    attributes: { position: p },
+  } = rock.geometry;
+  const faces = index.array.slice(),
+    start = p.array.slice();
+  const rays = [
+    [-12.283, -15.485],
+    [7.86, -8.7663],
+  ].map(([x, z]) => new THREE.Raycaster(new THREE.Vector3(x, -5, z), new THREE.Vector3(0, -1, 0)));
+  const hits = () => rays.map((ray) => ray.intersectObject(coast, true).map((h) => h.object.material.name));
+  for (const list of hits()) assert.deepEqual(list.slice(0, 2), ["golden coastal sandstone", "tide pool sea glass"]);
+  p.setY(13183, p.getY(13183) + 0.01);
+  const altered = p.array.slice();
+  assert.equal(seatTidePools(coast), 0);
+  assert.deepEqual(p.array, altered);
+  p.setY(13183, start[13183 * 3 + 1]);
+  p.setX(13183, 0);
+  assert.equal(seatTidePools(coast), 0);
+  p.setX(13183, start[13183 * 3]);
+  assert.deepEqual(p.array, start);
+  assert.equal(seatTidePools(coast), 128);
+  assert.equal(seatTidePools(coast), 0);
+  assert.deepEqual(index.array, faces);
+  let moved = 0;
+  for (let i = 0; i < p.array.length; i++)
+    if (start[i] !== p.array[i]) {
+      assert.equal(i % 3, 1);
+      assert.ok(p.array[i] < start[i]);
+      moved++;
+    }
+  assert.equal(moved, 128);
+  for (const list of hits()) {
+    assert.equal(list[0], "tide pool sea glass");
+    assert.ok(list.includes("dry beach sand"));
+  }
 });

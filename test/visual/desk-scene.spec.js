@@ -4708,6 +4708,31 @@ test("coastal neighbours: new raccoon and birds expose real close views without 
   expect(errors).toEqual([]);
 });
 
+test("coastal bathrooms: streamed mirrors follow a visitor between floors on a cached opening", async ({ page }, testInfo) => {
+  const errors = collectRuntimeErrors(page);
+  const { scene, ui, canvas } = await openHome(page, { nativeStartup: true, lab: false, time: "2026-10-23T13:20:00-07:00" });
+  const places = ui.locator("[data-world-places]");
+  const mirrors = async () => (await evidence(scene)).simulation.interiorReflections;
+  // The lab eagerly loads the entire house. Exercise the ordinary opening,
+  // where a saved light field lets both bathrooms arrive after warmup.
+  expect((await mirrors()).rooms).toEqual([]);
+  let previous = 0;
+  for (const id of ["bath-living", "bath-bedroom", "bath-living"]) {
+    if (!(await places.evaluate((el) => el.open))) await places.locator("summary").click();
+    await places.locator(`[data-world-destination="${id}"]`).click();
+    await expect(scene).toHaveAttribute("data-room", id, { timeout: 60000 });
+    await expect.poll(async () => (await mirrors()).capturedRoom, { timeout: 30000 }).toBe(id);
+    const state = await mirrors();
+    expect(state.captures).toBeGreaterThan(previous);
+    expect(state.sharedTargets).toBe(1);
+    previous = state.captures;
+    if (await places.evaluate((el) => el.open)) await places.locator("summary").click();
+    await testInfo.attach(`mirror-${id}-${previous}`, { body: await canvas.screenshot(), contentType: "image/png" });
+  }
+  expect((await mirrors()).rooms.sort()).toEqual(["bath-bedroom", "bath-living"]);
+  expect(errors).toEqual([]);
+});
+
 test("coastal bathrooms: both floors retain clear day and night views and safe cutaways", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await page.addInitScript(() => {

@@ -1,0 +1,10 @@
+station,offset_m,eye_x,eye_y,eye_z,route_foot,room,sea_enabled,room_mirror
+17,-0.4,-0.2,7.934,26.68,5.928572,lounge,false,false
+17,0,0.2,7.934,26.68,5.928572,lounge,false,false
+17,0.4,0.6,7.934,26.68,5.928572,lounge,false,false
+16.5,-0.4,-0.2,8.063,26.91,6.07061,lounge,false,false
+16.5,0,0.2,8.063,26.91,6.07061,lounge,false,false
+16.5,0.4,0.6,8.063,26.91,6.07061,lounge,false,false
+16,-0.4,-0.2,8.192,27.14,6.212649,lounge,false,false
+16,0,0.2,8.192,27.14,6.212649,lounge,false,false
+16,0.4,0.6,8.192,27.14,6.212649,lounge,false,false

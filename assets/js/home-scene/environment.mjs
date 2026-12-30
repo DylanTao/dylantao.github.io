@@ -111,7 +111,7 @@ vec2 seaWakes(vec2 p, inout float foam) {
   return slope;
 }`;
 import { AMBIENT_FILL, createAtmosphere } from "./atmosphere.mjs";
-import { createStarField } from "./stars.mjs";
+import { createStarField } from "./stars.mjs?v=sky-20261229";
 import { createFarField } from "./far-field.mjs";
 
 // Keep resolution changes and mirror drawing on the same module instance.

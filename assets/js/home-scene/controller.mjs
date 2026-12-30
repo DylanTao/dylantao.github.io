@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=swash-20261229";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=glass-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=wait-20261229";
@@ -132,7 +132,7 @@ import { createAtmosphere } from "./atmosphere.mjs";
 import { createHaze, HOUSE_INTERIOR } from "./haze.mjs?v=fronds-20261228";
 import { createInfinityPool } from "./infinity-pool.mjs";
 import { createArrivalRill } from "./arrival-rill.mjs?v=ink-20261229";
-import { createInteriorReflections } from "./interior-reflections.mjs";
+import { createInteriorReflections } from "./interior-reflections.mjs?v=glass-20261229";
 import { createWalkPresence } from "./walk-presence.mjs?v=palm-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
 import { createEstateDoors, nearDoor } from "./estate-doors.mjs";
@@ -142,7 +142,7 @@ import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=sills-20261229";
-import { joinBeachSand, joinShoreStones, settleNorthCap } from "./north-cap.mjs?v=sand-20261229";
+import { joinBeachSand, joinShoreStones, seatTidePools, settleNorthCap } from "./north-cap.mjs?v=glass-20261229";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -1513,6 +1513,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         const supportsBefore = cutawayPlantSupports.length;
         try {
           prepareModel(root, { group: entry.room ? receiverForRoom(entry.room) : null, plantSupport: host });
+          if (entry.room) interiorReflections?.attach(entry.room, root);
         } catch (error) {
           release(root);
           throw error;
@@ -6288,6 +6289,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       settleNorthCap(coast.scene);
       joinShoreStones(coast.scene);
       joinBeachSand(coast.scene);
+      seatTidePools(coast.scene);
       world.add(prepareModel(coast.scene, { outdoor: true }));
       cameraField?.addRoot(coast.scene);
       visitFields.forEach((field) => field.addRoot(coast.scene));

@@ -126,11 +126,18 @@ export function createInteriorReflections({
   const viewProjection = new THREE.Matrix4();
   const dynamicSphere = new THREE.Sphere(new THREE.Vector3(), 3);
 
-  for (const [id, root] of rooms) {
-    root.traverse((mesh) => {
+  // A cached opening streams room detail after the initial program warmup.
+  // Bind before the arrival compiles, but wait for its reveal before drawing.
+  function attach(id, branch) {
+    const root = rooms.get(id);
+    if (disposed || !root) return;
+    roomBounds.delete(root);
+    if (mirrors.has(id)) return;
+    branch.traverse((mesh) => {
       if (!mesh.isMesh || ![mesh.userData.baseMaterial || mesh.material].flat().some((material) => material?.name === MIRROR)) return;
+      mesh.updateWorldMatrix(true, false);
       const uniforms = { indoorMirror: { value: target.texture }, indoorProjection: { value: new THREE.Matrix4() }, indoorActive: { value: 0 } };
-      const record = { id, root, mesh, plane: mirrorPlane(mesh), bounds: new THREE.Box3().setFromObject(mesh), uniforms };
+      const record = { id, root, branch, mesh, plane: mirrorPlane(mesh), bounds: new THREE.Box3().setFromObject(mesh), uniforms };
       mirrors.set(id, record);
       const materials = new Set([mesh.material, mesh.userData.styleMaterials?.realistic].flat().filter(Boolean));
       for (const material of materials) {
@@ -167,6 +174,8 @@ export function createInteriorReflections({
       }
     });
   }
+
+  for (const [id, root] of rooms) attach(id, root);
 
   // Restore all shared draw state immediately after submitting work. Driver
   // completion must not hold a room, target or clipping state between frames.
@@ -308,7 +317,7 @@ export function createInteriorReflections({
     bind(levels);
     for (const record of mirrors.values()) record.uniforms.indoorActive.value = 0;
     const record = mirrors.get(room);
-    if (!record || !record.root.visible || !record.mesh.visible || !camera?.isPerspectiveCamera) {
+    if (!record || !record.root.visible || !record.branch.visible || !record.mesh.visible || !camera?.isPerspectiveCamera) {
       observed = null;
       return false;
     }
@@ -373,6 +382,7 @@ export function createInteriorReflections({
     return captured;
   }
   return {
+    attach,
     prepare,
     update,
     bind,

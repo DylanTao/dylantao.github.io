@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { LA_JOLLA } from "./daylight.mjs";
-import { STAR_COUNT, STAR_DATA } from "./star-catalogue.mjs";
+import { STAR_COUNT, STAR_DATA } from "./star-catalogue.mjs?v=sky-20261229";
 import { SEA_LEVEL, atmosphereConstantsGLSL, atmosphereSkyGLSL } from "./atmosphere.mjs";
 import { atmosphereTables, sampleTransmittance, ATMOSPHERE } from "./atmosphere-model.mjs";
 import { planetPositions, PLANET_NAMES, PLANET_COLORS } from "./planets.mjs";
@@ -47,19 +47,40 @@ export const skyMagnitude = (luminance) => -2.5 * Math.log10(Math.max(luminance,
 
 // ── The catalogue ───────────────────────────────────────────────────────────────────────────────
 export function decodeStars(data = STAR_DATA, count = STAR_COUNT) {
-  const bytes = typeof atob === "function" ? Uint8Array.from(atob(data), (c) => c.charCodeAt(0)) : new Uint8Array(Buffer.from(data, "base64"));
+  let bytes;
+  if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(data);
+  else {
+    const raw = atob(data);
+    bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
     direction = new Float32Array(count * 3),
     magnitude = new Float32Array(count),
     colorIndex = new Float32Array(count);
+  // Magnitude runs in catalogue order. Keep lane offsets valid even when decoding a prefix.
+  const size = (bytes.length - 256) / 6;
+  for (let v = 0, start = 0; v < 256; v++) {
+    magnitude.fill(v / 30 - 2, start, start + bytes[v]);
+    start += bytes[v];
+  }
   for (let i = 0; i < count; i++) {
-    const x = view.getInt16(i * 8, true) / 32767,
-      y = view.getInt16(i * 8 + 2, true) / 32767,
-      z = view.getInt16(i * 8 + 4, true) / 32767,
+    // The largest component was omitted. Restore its axis, sign and exact integer rounding.
+    const tag = bytes[256 + i],
+      axis = tag & 3,
+      pair = 256 + 2 * size + 4 * i,
+      a = view.getInt16(pair, true),
+      b = view.getInt16(pair + 2, true),
+      largest = Math.round(Math.sqrt(32767 ** 2 - a * a - b * b)) + (tag >> 3) - 1,
+      omitted = tag & 4 ? -largest : largest,
+      x = (axis === 0 ? omitted : a) / 32767,
+      y = (axis === 0 ? a : axis === 1 ? omitted : b) / 32767,
+      z = (axis === 2 ? omitted : b) / 32767,
       length = Math.hypot(x, y, z) || 1;
-    direction.set([x / length, y / length, z / length], i * 3);
-    magnitude[i] = view.getUint8(i * 8 + 6) / 30 - 2;
-    colorIndex[i] = view.getInt8(i * 8 + 7) / 60;
+    direction[i * 3] = x / length;
+    direction[i * 3 + 1] = y / length;
+    direction[i * 3 + 2] = z / length;
+    colorIndex[i] = view.getInt8(256 + size + i) / 60;
   }
   return { count, direction, magnitude, colorIndex };
 }

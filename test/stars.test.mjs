@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
+import { packStarCatalogue } from "../bin/pack_star_catalogue.mjs";
+import { STAR_DATA } from "../assets/js/home-scene/star-catalogue.mjs";
 import {
   NIGHT_SKY_MAGNITUDE,
   airmass,
@@ -72,8 +75,38 @@ test("the catalogue is the Bright Star Catalogue's naked-eye sky, brightest firs
   // Polaris: the star nearest the J2000 pole, 0.74 degrees from it, magnitude 2.0.
   assert.ok(Math.abs(stars.magnitude[pole] - 2.02) < 0.04);
   assert.ok(Math.abs(Math.acos(stars.direction[pole * 3 + 2]) / DEG - 0.737) < 0.01);
-  // Eight bytes a star: 26 KB of data, about 27 KB as a gzipped module.
-  assert.ok(fs.statSync(new URL("../assets/js/home-scene/star-catalogue.mjs", import.meta.url)).size < 40000);
+});
+
+test("the six-byte catalogue preserves every decoded star in the original order", () => {
+  assert.ok(fs.statSync(new URL("../assets/js/home-scene/star-catalogue.mjs", import.meta.url)).size < 30000);
+  assert.equal(Buffer.byteLength(STAR_DATA, "base64"), 256 + 6 * stars.count);
+  // SHA-256 of the original eight-byte decoder's Float32 attributes, written little-endian.
+  const hash = createHash("sha256");
+  for (const values of [stars.direction, stars.magnitude, stars.colorIndex]) {
+    const bytes = Buffer.alloc(values.byteLength);
+    for (let i = 0; i < values.length; i++) bytes.writeFloatLE(values[i], 4 * i);
+    hash.update(bytes);
+  }
+  assert.equal(hash.digest("hex"), "4ff3433942291ca7d7d91fa2acff169cba7233a960f7a2db8eed8ee175d79471");
+});
+
+test("packing preserves ties, signed axes and colour, and rejects overflowing magnitude counts", () => {
+  const rows = Buffer.alloc(3 * 8);
+  for (let i = 0; i < 3; i++) {
+    rows.writeInt16LE(i === 1 ? -32767 : 32767, 8 * i + 2 * i);
+    rows[8 * i + 6] = i === 2 ? 120 : 30;
+    rows.writeInt8(30 * (i - 1), 8 * i + 7);
+  }
+  const { bytes } = packStarCatalogue(rows, 5.6);
+  const decoded = decodeStars(bytes.toString("base64"), 3);
+  assert.deepEqual([...decoded.direction], [1, 0, 0, 0, -1, 0, 0, 0, 1]);
+  assert.deepEqual([...decoded.magnitude], [-1, -1, 2]);
+  assert.deepEqual([...decoded.colorIndex], [-0.5, 0, 0.5]);
+  const first = decodeStars(bytes.toString("base64"), 1);
+  assert.deepEqual([...first.direction], [1, 0, 0]);
+  assert.deepEqual([...first.magnitude], [-1]);
+  assert.deepEqual([...first.colorIndex], [-0.5]);
+  assert.throws(() => packStarCatalogue(Buffer.alloc(256 * 8, rows.subarray(0, 8)), 5.6), /overflow/);
 });
 
 test("over La Jolla, Polaris stands at the latitude in the north and the sky turns once a sidereal day", () => {

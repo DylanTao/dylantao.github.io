@@ -1,0 +1,142 @@
+[
+  {
+    "light": "afternoon",
+    "name": "larger",
+    "glass": {
+      "changed": 40915,
+      "peak": 151
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "date": "2026-12-25T16:15:00-08:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-70.1050214473816, 12.805420226358578, -118.12711477216433],
+      "shade": 0.8739619924745167,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "2895175b7bd3b1557d8b799be7f1041f29027efff1da38021a1defdec95e60f5"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=swash-20261229",
+        "sha256": "1ae8af40886e5c0708460e1ce1fa17040237d7be8d79d0e3a99f74aea444ba4e"
+      }
+    },
+    "errors": []
+  },
+  {
+    "light": "afternoon",
+    "name": "smaller",
+    "glass": {
+      "changed": 6368,
+      "peak": 144
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 1
+    },
+    "date": "2026-12-25T16:15:00-08:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-70.1050214473816, 12.805420226358578, -118.12711477216433],
+      "shade": 0.8739619924745167,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "2895175b7bd3b1557d8b799be7f1041f29027efff1da38021a1defdec95e60f5"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=swash-20261229",
+        "sha256": "1ae8af40886e5c0708460e1ce1fa17040237d7be8d79d0e3a99f74aea444ba4e"
+      }
+    },
+    "errors": []
+  },
+  {
+    "light": "noon",
+    "name": "larger",
+    "glass": {
+      "changed": 41138,
+      "peak": 135
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "date": "2026-04-02T12:53:00-07:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-61.93154178874334, 121.00288421961862, -2.324185845658367],
+      "shade": 2.6811825222713677,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "2895175b7bd3b1557d8b799be7f1041f29027efff1da38021a1defdec95e60f5"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=swash-20261229",
+        "sha256": "1ae8af40886e5c0708460e1ce1fa17040237d7be8d79d0e3a99f74aea444ba4e"
+      }
+    },
+    "errors": []
+  },
+  {
+    "light": "noon",
+    "name": "smaller",
+    "glass": {
+      "changed": 6424,
+      "peak": 163
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "date": "2026-04-02T12:53:00-07:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-61.93154178874334, 121.00288421961862, -2.324185845658367],
+      "shade": 2.6811825222713677,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "2895175b7bd3b1557d8b799be7f1041f29027efff1da38021a1defdec95e60f5"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=swash-20261229",
+        "sha256": "1ae8af40886e5c0708460e1ce1fa17040237d7be8d79d0e3a99f74aea444ba4e"
+      }
+    },
+    "errors": []
+  }
+]

@@ -5,7 +5,7 @@ import { createInteriorReflections, mirrorPlane, reflectInteriorCamera } from ".
 
 const close = (actual, expected, epsilon = 1e-6) => assert.ok(Math.abs(actual - expected) < epsilon, `${actual} vs ${expected}`);
 
-function fixture(compact = false, getLighting) {
+function fixture(compact = false, getLighting, stream = false) {
   const scene = new THREE.Scene(),
     world = new THREE.Group(),
     shell = new THREE.Group(),
@@ -20,7 +20,8 @@ function fixture(compact = false, getLighting) {
   scene.add(world, effects, sunlight);
   scene.background = new THREE.Color(0x123456);
   const roots = new Map(),
-    materials = [];
+    materials = [],
+    pending = [];
   for (const [id, floor] of [
     ["bath-living", 0],
     ["bath-bedroom", 2.6],
@@ -29,7 +30,8 @@ function fixture(compact = false, getLighting) {
     const material = new THREE.MeshStandardMaterial({ name: "bathroom satin mirror", metalness: 0.98, roughness: 0.055, envMapIntensity: 0.7 });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.93, 1.46), material);
     mesh.position.set(-8.185, floor + 1.67, 3.65);
-    root.add(mesh);
+    if (stream) pending.push(mesh);
+    else root.add(mesh);
     world.add(root);
     roots.set(id, root);
     materials.push(material);
@@ -128,6 +130,7 @@ function fixture(compact = false, getLighting) {
     roots,
     ceiling,
     materials,
+    pending,
     draws,
     compiles,
     restored,
@@ -136,6 +139,35 @@ function fixture(compact = false, getLighting) {
     contactCalls: () => withoutContact,
   };
 }
+
+test("a streamed mirror joins an already prepared house once, without allocating another target", async () => {
+  const f = fixture(false, undefined, true);
+  const room = "bath-living";
+  const root = f.roots.get(room);
+  const [mesh] = f.pending;
+  const original = mesh.material.onBeforeCompile;
+  await f.reflections.prepare({ camera: f.camera });
+  assert.deepEqual(f.reflections.evidence().rooms, []);
+  const detail = new THREE.Group();
+  detail.add(mesh);
+  root.add(detail);
+  detail.visible = false;
+  f.reflections.attach(room, detail);
+  const hook = mesh.material.onBeforeCompile;
+  assert.notEqual(hook, original);
+  f.reflections.attach(room, detail);
+  assert.equal(mesh.material.onBeforeCompile, hook);
+  assert.equal(f.reflections.update(f.camera, { room }), false);
+  detail.visible = true;
+  assert.equal(f.reflections.update(f.camera, { room }), true);
+  assert.equal(f.reflections.evidence().capturedRoom, room);
+  assert.equal(f.reflections.evidence().sharedTargets, 1);
+  f.restored();
+  f.reflections.dispose();
+  f.reflections.attach(room, detail);
+  assert.equal(mesh.material.onBeforeCompile, original);
+  assert.equal(mesh.material.envMapIntensity, 0.7);
+});
 
 test("the actual vertical mirror plane reflects the camera pose and clips geometry on its hidden side", () => {
   const f = fixture();

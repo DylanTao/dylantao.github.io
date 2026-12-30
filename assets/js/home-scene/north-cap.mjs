@@ -144,3 +144,35 @@ export function joinBeachSand(root) {
   if (wet.boundingSphere) wet.computeBoundingSphere();
   return pairs.size;
 }
+
+// The exported downward-facing closures span the pool mouths. Sink the
+// outside foot and its attached cap below the bowl, keeping the rim, floor,
+// glass planes, beach, and every original triangle.
+export function seatTidePools(root) {
+  let g;
+  root.traverse((o) => {
+    if (o.isMesh && o.material?.name === "golden coastal sandstone" && o.geometry.attributes.position.count === 26751) g = o.geometry;
+  });
+  const p = g?.attributes.position;
+  if (p?.count !== 26751 || g.index?.count !== 46303 * 3) return 0;
+  // First face and vertex, old and new base, then the outer ellipse from
+  // coastal_section.py. Its two radial waves vary by up to 10.5% before export.
+  const caps = [
+    [687, 688, -6.7114, -6.85, -11.8, -15.1826, 1.15, 0.72],
+    [22002, 13183, -6.8755, -7.01, 8.7, -8.5339, 1.5, 0.83],
+  ];
+  for (const [face, start, y, , x, z, rx, rz] of caps) {
+    const seen = new Set();
+    for (let k = face * 3; k < (face + 62) * 3; k++) {
+      const i = g.index.array[k];
+      if (i < start || i >= start + 64 || !(Math.abs(p.getY(i) - y) <= 0.0002)) return 0;
+      const radius = Math.hypot((p.getX(i) - x) / rx, (p.getZ(i) - z) / rz);
+      if (!(radius > 0.89 && radius < 1.11)) return 0;
+      seen.add(i);
+    }
+    if (seen.size !== 64) return 0;
+  }
+  for (const [, start, , base] of caps) for (let j = 0; j < 64; j++) p.setY(start + j, base);
+  p.needsUpdate = true;
+  return 128;
+}
