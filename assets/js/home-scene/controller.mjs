@@ -112,7 +112,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=bars-20261229";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=lens-20261230";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=wade-20261230";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,

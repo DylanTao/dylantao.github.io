@@ -700,3 +700,21 @@ test("larger suspended grains settle faster in the same still water", () => {
   assert.ok(coarse > 0.05 && coarse < 0.07);
   assert.ok(fine < settlingSpeed(0.00025) && settlingSpeed(0.00025) < coarse);
 });
+
+test("a wave retreating under a tucked swimmer leaves a continuous rise to standing", () => {
+  for (const hz of [10, 30, 60, 120]) {
+    let tucked = DIVE.maxTuck;
+    const foot = -7.3;
+    const first = diveTuck(null, foot, null, tucked, 1 / hz);
+    assert.ok(first > 0 && first < tucked);
+    assert.equal(first, diveTuck({ id: "pacific", y: foot + 0.01, floor: foot }, foot, null, tucked, 1 / hz));
+    assert.equal(diveTuck(null, foot, null, tucked, 0), tucked);
+    for (let i = 0; i < hz * 3; i++) {
+      const next = diveTuck(null, foot, null, tucked, 1 / hz);
+      assert.ok(next < tucked && next >= 0);
+      tucked = next;
+    }
+    assert.ok(tucked < 0.001);
+    assert.ok(Math.abs(tucked - DIVE.maxTuck * Math.exp(-3.4 * 3)) < 1e-10);
+  }
+});

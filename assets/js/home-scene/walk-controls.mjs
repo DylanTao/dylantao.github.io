@@ -2,12 +2,12 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=floor-20261230";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=lens-20261230";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=wade-20261230";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=lens-20261230";
+export { createWalkMode } from "./walk-entry.mjs?v=wade-20261230";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs?v=pads-20261229";
-import { stepFlight } from "./walk-flight.mjs?v=floor-20261230";
+import { stepFlight } from "./walk-flight.mjs?v=wade-20261230";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
 import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs?v=floor-20261230";
 
@@ -1150,7 +1150,8 @@ export function createWalkControls({
     state.vx = motionX.velocity;
     state.vz = motionZ.velocity;
     if (Math.abs(state.vx) < 1e-4 && Math.abs(state.vz) < 1e-4) state.vx = state.vz = 0;
-    let supportedByLift = false;
+    let supportedByLift = false,
+      swimColumn;
     if (placed && builder?.ready) {
       const beforeX = state.x,
         beforeZ = state.z;
@@ -1190,9 +1191,15 @@ export function createWalkControls({
           shoreHintShown = true;
           if (!diveAvailable()) hint("Swim farther out to dive", 3800);
         }
-        if (swim?.mode === "surface" && diveHasSurfaced(waterAt(state.x, state.z), state.foot - tuck)) {
-          swim = null;
-          hint("At the surface", 1800);
+        if (swim) {
+          swimColumn = waterAt(state.x, state.z);
+          // At the beach even a fully tucked swimmer can run out of water.
+          // Restore the ordinary wading step once the eyes are clear of it.
+          const shallows = !state.wet || (diveWater(swimColumn) && swimColumn.y - swimColumn.floor < DIVE.eyeHeight - DIVE.maxTuck);
+          if ((swim.mode === "surface" || shallows) && diveHasSurfaced(swimColumn, state.foot - tuck)) {
+            hint(swim.mode === "surface" ? "At the surface" : null, 1800);
+            swim = null;
+          }
         }
         if (foley?.active) {
           if (inputSuspended) foley.resetWalk();
@@ -1228,7 +1235,7 @@ export function createWalkControls({
     }
     // The eyes follow the feet over steps.
     const previousTuck = tuck;
-    tuck = swim || tuck > 0.001 ? diveTuck(waterAt(state.x, state.z), state.foot, swim, tuck, dt) : 0;
+    tuck = swim || tuck > 0.001 ? diveTuck(swimColumn ?? waterAt(state.x, state.z), state.foot, swim, tuck, dt) : 0;
     // Reduced motion snaps the eyes to the current pose. Keep taking steps
     // until the pose itself has settled, including the last part of surfacing.
     if (dt > 0) folding = Math.abs(tuck - previousTuck) > 0.001 * dt;

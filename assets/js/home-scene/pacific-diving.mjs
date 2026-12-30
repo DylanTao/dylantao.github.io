@@ -59,7 +59,9 @@ export function diveTuck(water, foot, intent, previous, dt) {
       ? clamp(DIVE.eyeHeight + intent.depth - (water.y - water.floor - DIVE.bottomClearance), 0, DIVE.maxTuck)
       : 0;
   const tuck = previous + (target - previous) * (1 - Math.exp(-3.4 * dt));
-  return diveWater(water) ? clamp(tuck, 0, Math.max(0, foot + DIVE.eyeHeight - water.floor - 0.28)) : 0;
+  // A receding wave can remove the column in one frame. Keep unfolding
+  // at the same rate on dry sand instead of lifting the eye by up to 1.22 m.
+  return diveWater(water) ? clamp(tuck, 0, Math.max(0, foot + DIVE.eyeHeight - water.floor - 0.28)) : tuck;
 }
 
 // Keep the visitor's normal capsule. The camera's intended depth is bounded by the

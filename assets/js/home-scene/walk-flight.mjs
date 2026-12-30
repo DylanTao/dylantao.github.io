@@ -62,9 +62,9 @@ export function stepFlight(
       const outside =
         bounds &&
         (x - BODY.radius < bounds.min[0] || x + BODY.radius > bounds.max[0] || z - BODY.radius < bounds.min[2] || z + BODY.radius > bounds.max[2]);
+      let bed = water.floor;
       if (swim || outside) {
         const ahead = stepX || stepZ ? insideDiveArea(x, z) && sample(x, z) : water;
-        let bed = water.floor;
         if (diveWater(ahead) && ahead.floor <= state.foot + 0.065) {
           bed = Math.max(bed, ahead.floor);
           openWater = Boolean(outside);
@@ -72,6 +72,10 @@ export function stepFlight(
           stepX = stepZ = 0;
           blocked = true;
         }
+      }
+      // Inside the grid a floating visitor can sink below the rising seabed
+      // and hit the end of the beach from the side. Grounded feet use the mesh.
+      if (swim || outside || !state.grounded) {
         const bottom = bed + DIVE.bottomClearance - state.foot;
         if (dy < bottom) {
           dy = Math.min(bottom, Math.max(dy, FLIGHT.jumpSpeed * tick));
