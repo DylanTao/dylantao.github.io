@@ -173,9 +173,26 @@ export function createWalkField({ min, max, cell = WALK_CELL, layers = LAYERS, m
   const leaf = cell * 20,
     spacing = cell / 2;
   function sweep(ax, ay, az, bx, by, bz, cx, cy, cz) {
-    const ab = Math.hypot(bx - ax, by - ay, bz - az),
-      bc = Math.hypot(cx - bx, cy - by, cz - bz),
-      ca = Math.hypot(ax - cx, ay - cy, az - cz);
+    // Only the longest edge sets the sample count. Compare squared lengths
+    // to skip obvious losers. Measure every plausible winner in the original
+    // order, including near ties, so rounding cannot rotate the grid.
+    const abx = bx - ax,
+      aby = by - ay,
+      abz = bz - az,
+      bcx = cx - bx,
+      bcy = cy - by,
+      bcz = cz - bz,
+      cax = ax - cx,
+      cay = ay - cy,
+      caz = az - cz;
+    const ab2 = abx * abx + aby * aby + abz * abz,
+      bc2 = bcx * bcx + bcy * bcy + bcz * bcz,
+      ca2 = cax * cax + cay * cay + caz * caz;
+    const longest = Math.max(ab2, bc2, ca2);
+    const cutoff = longest > 1e-18 && Number.isFinite(longest) ? longest * (1 - 1e-12) : 0;
+    const ab = ab2 < cutoff ? 0 : Math.hypot(abx, aby, abz),
+      bc = bc2 < cutoff ? 0 : Math.hypot(bcx, bcy, bcz),
+      ca = ca2 < cutoff ? 0 : Math.hypot(cax, cay, caz);
     // Rotate the corners so that A-B is the longest edge.
     if (bc > ab && bc >= ca) [ax, ay, az, bx, by, bz, cx, cy, cz] = [bx, by, bz, cx, cy, cz, ax, ay, az];
     else if (ca > ab && ca > bc) [ax, ay, az, bx, by, bz, cx, cy, cz] = [cx, cy, cz, ax, ay, az, bx, by, bz];
@@ -188,9 +205,16 @@ export function createWalkField({ min, max, cell = WALK_CELL, layers = LAYERS, m
       base = Math.max(ab, bc, ca);
     const crossX = uy * vz - uz * vy,
       crossY = uz * vx - ux * vz,
-      crossZ = ux * vy - uy * vx,
-      height = base > 1e-9 ? Math.hypot(crossX, crossY, crossZ) / base : Math.hypot(vx, vy, vz);
-    const rows = Math.max(1, Math.ceil(height / spacing));
+      crossZ = ux * vy - uy * vx;
+    // Twice the triangle area is base times height. Stay well inside
+    // one row before skipping the length division. On the boundary and
+    // on degenerate triangles, keep the original height calculation.
+    const limit = base * spacing;
+    let rows = 1;
+    if (!(base > 1e-9 && crossX * crossX + crossY * crossY + crossZ * crossZ < 0.99 * limit * limit)) {
+      const height = base > 1e-9 ? Math.hypot(crossX, crossY, crossZ) / base : Math.hypot(vx, vy, vz);
+      rows = Math.max(1, Math.ceil(height / spacing));
+    }
     for (let r = 0; r <= rows; r++) {
       const t = r / rows,
         px = ax + vx * t,

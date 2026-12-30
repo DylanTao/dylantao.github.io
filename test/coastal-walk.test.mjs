@@ -361,6 +361,11 @@ test("walk triangles keep the same sweep whichever edge is longest, including at
   const origin = [0, 0, 0];
   for (const [b, c, samples] of [
     [[1, 0, 0], [0.5, 0, 0.5], 82],
+    // Slivers, the exact one-row boundary, and the next representable
+    // height above it. Changing the row count can move a stair edge.
+    [[1, 0, 0], [0.5, 0.001, 0], 19],
+    [[1, 0, 0], [0.5, 0.0625, 0], 19],
+    [[1, 0, 0], [0.5, 0.0625 + 2 ** -56, 0], 28],
     [[2.5, 0, 0], [1.25, 0, 1], 362],
     [[2, 0, 2], [1, 0, 1.5], 208],
     [[0, 2, 2], [0, 1, 1.5], 208],
