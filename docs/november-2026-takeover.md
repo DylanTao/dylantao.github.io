@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, above the bench.** [The gym review](../assets/pdf/coastal-gym-review.pdf#page=6) adds the cable repair and five shade studies. The low shelf stays. [Looking up from the cove](../artwork/concepts/coastal-home/2026-12-29-sky-turn/README.md) skips the reflection while the camera faces the sky. Switching apps releases the cup. Turning the phone releases both walking controls. The device checks stay open.
+
 **December 29, above the water.** [The pool orbit](../artwork/concepts/coastal-home/2026-12-29-pool-camera/README.md) caught eight sightlines through the proposed bronze posts. Giving each post a solid volume cleared them. Keep that detail with the taller roof.
 
 **December 29, the supper stair.** [Four views](../artwork/concepts/coastal-home/2026-12-29-supper-rail/README.md) caught an extra pane across the first step in the roof studies. All three proposals now leave the approach clear and keep the existing handrails. The visitor could already walk up the stair.

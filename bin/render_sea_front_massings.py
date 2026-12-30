@@ -345,10 +345,63 @@ else:
     # -----------------------------------------------------------------------------------------------------------
     # 1. The stratum. One level brow at the canopy's height, z 5.75, across the whole front, its underside lined
     # in cedar; the glass stands back under it at its present lines, in slim bronze frames at one rhythm (1.5 m).
-    # Brow depth: 3.0 m over the living room (glass y -3.5, edge y -0.5), 2.5 m over the gym (glass y -1.5,
-    # edge y 1.0), 13.8 m over the study as the canopy already is. The north shelf of rock that now hangs over
+    # Brow depth: 3.0 m over the living room. The gym sill is diagonal, from y -5.2 to -1.5.
+    # The north shelf of rock that now hangs over
     # the lawn at z 3.3 to 3.7 is cut up to the brow, so the slot runs unbroken from rock to rock.
     BROW_FRONT = [(-12.9, 13.0), (-7.2, 13.0), (-6.6, 9.0), (-6.0, 4.0), (-5.4, 0.6), (-5.0, -0.5), (5.4, -0.5), (6.2, 1.0), (11.2, 1.5), (13.0, 3.2), (15.4, 8.2)]
+
+    def gym_upper_light():
+        # Keep the arch and threshold of coastal_workout_garden.py. The
+        # separate gym lid ends at y -3.725. Only the outer end of the
+        # diagonal can take light above the 3.7 m ceiling of the weights bay.
+        start = Vector((6.0, -5.2, 0.0))
+        run = Vector((5.0, 3.7, 0.0))
+        length = run.length
+        along = run.normalized()
+        normal = Vector((-along.y, along.x, 0))
+        # Rebuild the curved strip at a constant top level. Its bottom
+        # overlaps the bronze reveal by 10 mm throughout all 48 segments.
+        frame = bpy.data.objects["core_gym_front_frame"]
+        reveal = {}
+        for vertex in frame.data.vertices:
+            offset = frame.matrix_world @ vertex.co - start
+            station = along.dot(offset) * 48 / length
+            i = round(station)
+            if abs(station - i) < 0.001 and abs(normal.dot(offset)) < 0.05:
+                reveal[i] = max(reveal.get(i, 0.0), offset.z)
+        if not all(2.62 < reveal.get(i, 0) < 3.55 for i in range(49)):
+            raise ValueError("The 48-segment gym reveal has changed. Check the opening against the built frame.")
+        vertices, faces = [], []
+        for i in range(49):
+            point = start + run * (i / 48)
+            base = reveal[i] - 0.01
+            for depth, height in ((-.06, base), (.06, base), (.06, 3.70), (-.06, 3.70)):
+                vertices.append(tuple(point + normal * depth + Vector((0, 0, height))))
+            if i:
+                k = 4 * i
+                for j in range(4):
+                    a, b = k + j, k + (j + 1) % 4
+                    faces.append((a - 4, b - 4, b, a))
+        faces.extend([(0, 1, 2, 3), tuple(reversed(range(k, k + 4)))])
+        header = make("gym arch infill", "rock", vertices, faces)
+        left = length * (5.2 - 3.725) / 3.7
+        parts = windows(*glazing("gym upper", left, length, 0, 3.7, 5.75, bay=1.25))
+        for obj in parts:
+            for v in obj.data.vertices:
+                u, depth, height = v.co
+                v.co = start + along * u + normal * depth + Vector((0, 0, height))
+            obj.data.update()
+        # The cut removes pieces of the side walls along with the shelf.
+        # Line the new returns from below the cut, clear of the track and
+        # the opening to the living room. Close the void above the low lid.
+        # The cliff mesh has tall triangular faces here. Cutting it by
+        # centroid also opens a wedge down to the garden side of the jamb.
+        north = box("gym north return", "rock", (11.19, -3.80, 0.85), (11.42, 1.42, 5.75))
+        jamb = box("gym arch jamb", "rock", (10.995, -1.60, 0.0), (11.20, -1.37, 5.75))
+        south = box("gym south return", "rock", (5.77, -5.28, 2.40), (6.005, -3.085, 5.75))
+        pier = box("gym pier head", "rock", (5.10, -3.50, 2.10), (5.805, -3.09, 5.75))
+        back = box("gym upper back", "rock", (6.0, -3.86, 3.70), (11.20, -3.725, 5.75))
+        return [header, north, jamb, south, pier, back, *parts]
 
     def stratum():
         back = [(15.4, -9.5), (-12.9, -9.5)]  # the cave ceilings it replaces reached back to y -9
@@ -363,8 +416,7 @@ else:
         parts += windows(*glazing("study glass", -12.45, -8.65, -0.82, 0.0, 5.75))
         parts += windows(*glazing("bedroom glass", -8.38, -5.3, -3.42, 1.5, 5.75))
         parts += windows(*glazing("living glass", -5.1, 5.1, -3.5, 0.0, 5.75))
-        # The gym's front bay rises to the brow (its ceiling is now 3.7 m under the north shelf).
-        parts += windows(*glazing("gym glass", 6.0, 11.0, -1.5, 0.0, 5.75))
+        parts += gym_upper_light()
         parts += windows(*glazing("bar window", -10.24, -8.74, 10.34, 0.8, 1.84, frame=False))
         parts += bar_in_rock() + terrace_edges()
         return parts
@@ -489,8 +541,11 @@ else:
     OPTION_PARTS = {"present": [], "stratum": stratum() + south_canopy("cedar", z0=7.3), "lantern": lantern() + south_canopy(), "wing": wing() + south_canopy()}
     OPTION_HIDE = {"present": [], "stratum": list(COMMON_HIDE), "lantern": list(COMMON_HIDE), "wing": list(COMMON_HIDE)}
 
-    # The curved infill closes the existing gym frame against the low shelf.
-    # Only the stratum removes that shelf and raises the glass to the brow.
+    # The high brow retains the built gym threshold and the curved bronze
+    # reveal. The alternative roofs still show their original window studies.
+    OPTION_HIDE["stratum"] = [o for o in OPTION_HIDE["stratum"] if not o.name.startswith((
+        "core_gym_front_frame", "core_workout_garden_retracting_frames", "core_workout_garden_parked_glazing"
+    ))]
     OPTION_HIDE["stratum"].extend(named("core_gym_front_header"))
 
     # The stratum cuts the north shelf (terrain faces over the lawn and the gym threshold, z 2.4 to 9.2) in a copy

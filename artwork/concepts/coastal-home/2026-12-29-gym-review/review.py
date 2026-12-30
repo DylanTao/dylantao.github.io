@@ -1,9 +1,10 @@
-"""Make the five-sheet downloadable gym review from the public drawing archive.
+"""Make the downloadable gym review from the public drawing archive.
 
 Run with Python 3.10+ from any directory. Requires ReportLab, Pillow with
 WebP support and fonttools[woff]. Use --source for a separate checkout of
 the same public artwork when assembling the inspection passes on a branch.
 """
+import csv
 import os
 from argparse import ArgumentParser
 from datetime import datetime, timezone
@@ -155,7 +156,7 @@ class Review:
         self.line(L,793,R,793)
         self.text(L,811,"Sirui Tao",8.5,"Semibold")
         self.text(L+51,811,source,8.1,"Sans",SECOND,width=385)
-        self.text(R,811,f"0{number}   /   05",8.5,"Semibold",TEAL,right=True)
+        self.text(R,811,f"{number:02}   /   {self.count:02}",8.5,"Semibold",TEAL,right=True)
         c.linkURL("https://dylantao.github.io/",(L,H-815,L+40,H-801),relative=0,thickness=0)
 
     def introduction(self):
@@ -296,12 +297,65 @@ class Review:
         self.paragraph(L,727,SPAN,"The pencil followed the joint between the stones straight through the falling water. The new strokes follow the folds in the sheet and the ripples where it lands. Switch back to the sunlit terrace and the same camera gives a pixel-for-pixel match.",10.2,14.2,3)
         self.c.showPage()
 
+    def ceiling(self):
+        self.page(6, "Light", "What holds the lights?",
+                  "Looking up from the bench revealed four cables that ended in midair. The stone above them also carries the punching bag. It can stay in place even if the roof over the garden rises.",
+                  "Ceiling details on the site   /   Two studies in Blender, 29 December 2026")
+        self.tag(L,166,"BEFORE")
+        self.tag(B,166,"ON THE SITE")
+        self.photo("gym-light/cables.webp",L,175,SPAN)
+        self.caption(L,369,COL,"The gaps between the cables and the stone ranged from 304 to 742 mm.")
+        self.caption(B,369,COL,"Each cable now meets a brass sleeve and a small black plate. The lights stayed at the same height.")
+        self.line(L,410,R,410)
+        self.tag(L,436,"THE CURRENT OPENING")
+        self.tag(B,436,"A HIGH WINDOW   /   PROPOSAL")
+        self.photo("gym-light/garden.webp",L,445,SPAN)
+        self.caption(L,612,COL,"The ceiling over the weights sits 3.70 m above the floor. The rock continues out over the lawn.")
+        self.caption(B,612,COL,"Three panes follow the arch where the ceiling ends. The new roof over the lawn reaches 5.75 m.")
+        self.tag(L,677,"FROM THE LAWN   /   FOUR IN THE AFTERNOON, JUNE 21")
+        self.paragraph(L,700,SPAN,"The light reaches farther into the room. It catches the rower and the floor under the bike. At the back of the room, the weights stay in shade. From the bench, the bigger change is how much sky you see over the lawn.",11.2,16,4)
+        self.c.showPage()
+
+    def shade(self):
+        self.page(7, "Daylight", "How much shade stays?",
+                  "From the bench, the low shelf frames the ocean. Raising it opens the view and lets sun reach the bike. I tried extending the roof toward the water in two steps.",
+                  "View from the bench   /   Five shade studies at 4 pm on June 21")
+        self.tag(L,166,"A   /   CURRENT SHELF")
+        self.tag(B,166,"B   /   HIGH ROOF")
+        self.photo("gym-light/overhang.webp",L,175,SPAN,(0,0,1416,400))
+        self.tag(L,343,"C   /   HIGH ROOF EXTENDED 1.5 M")
+        self.tag(B,343,"D   /   HIGH ROOF EXTENDED 3 M")
+        self.photo("gym-light/overhang.webp",L,352,SPAN,(0,400,1416,800))
+        with (self.archive / "2026-12-29-gym-light/survey.csv").open(newline="") as file:
+            survey = {(r["option"],r["area"]): r for r in csv.DictReader(file)}
+        self.tag(L,530,"DIRECT SUN   /   MINUTES FROM NOON TO 8 PM, JUNE 21")
+        self.tag(R-165,530,"E   /   SHADE BY THE WATER WALL")
+        self.photo("gym-light/shade.webp",R-165,543,165)
+        self.caption(R-165,652,165,"A 2.8 m canopy over the planting bed.",2)
+        columns = ((L+180,"Bike"),(L+240,"Bench"),(L+325,"Lawn average"))
+        self.text(L,554,"Roof",9.4,"Semibold",SECOND)
+        for x,title in columns:
+            self.text(x,554,title,9.4,"Semibold",SECOND,right=True)
+        self.line(L,562,L+325,562)
+        for i,(key,name) in enumerate((("present","A    Current shelf"),("stratum","B    High roof"),
+                                      ("plus1.5","C    Extended 1.5 m"),("plus3","D    Extended 3 m"),
+                                      ("shade","E    Side canopy"))):
+            y=581+19*i
+            self.text(L,y,name)
+            for (x,_),area in zip(columns,("bike","bench","lawn grid")):
+                value=float(survey[key,area]["jun_minutes"])
+                self.text(x,y,f"{value:g}",right=True)
+        self.caption(L,683,SPAN,"I checked for direct sun every ten minutes through clear glass. The bike and bench each have nine sample points at 1.45 m. The lawn average covers twenty seated positions at 1.10 m.",2)
+        self.line(L,710,R,710)
+        self.paragraph(L,733,SPAN,"The side canopy shades the bike better than either roof extension. It leaves most of the lawn exposed. For now the house on the site keeps its low shelf.",11.2,16,3)
+        self.c.showPage()
+
     def write(self):
-        self.introduction()
-        self.glazing()
-        self.garden()
-        self.equipment()
-        self.follow_up()
+        sheets = (self.introduction, self.glazing, self.garden, self.equipment,
+                  self.follow_up, self.ceiling, self.shade)
+        self.count = len(sheets)
+        for sheet in sheets:
+            sheet()
         self.c.save()
 
 

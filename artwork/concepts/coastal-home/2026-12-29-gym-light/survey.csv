@@ -1,0 +1,36 @@
+option,area,x,y,visible_cosine_percent,dec_minutes,mar_minutes,jun_minutes
+present,bike,8.57,-4.18,6.45,187.8,223.3,0.0
+present,bench,10.2,-5.7,1.85,158.9,50.0,0.0
+present,lifting bay,8.7,-7.1,1.48,51.1,118.9,0.0
+present,lawn,9,2.42,19.62,277.8,420.0,60.0
+present,lawn grid,,,33.08,221.5,401.5,324.0
+present,mat,,,45.79,230.0,410.0,470.0
+present,pool approach,,,18.98,50.8,257.0,287.1
+stratum,bike,8.57,-4.18,7.28,98.9,200.0,96.7
+stratum,bench,10.2,-5.7,3.5,133.3,150.0,0.0
+stratum,lifting bay,8.7,-7.1,2.66,51.1,138.9,0.0
+stratum,lawn,9,2.42,42.29,277.8,420.0,476.7
+stratum,lawn grid,,,41.87,161.0,399.0,436.0
+stratum,mat,,,52.49,130.0,420.0,480.0
+stratum,pool approach,,,13.83,44.4,209.4,247.6
+plus1.5,bike,8.57,-4.18,6.03,98.9,181.1,62.2
+plus1.5,bench,10.2,-5.7,3.1,133.3,130.0,0.0
+plus1.5,lifting bay,8.7,-7.1,2.33,51.1,125.6,0.0
+plus1.5,lawn,9,2.42,34.93,277.8,363.3,410.0
+plus1.5,lawn grid,,,36.81,161.0,393.5,406.5
+plus1.5,mat,,,48.97,130.0,420.0,480.0
+plus1.5,pool approach,,,13.27,44.4,209.4,247.1
+plus3,bike,8.57,-4.18,5.3,98.9,166.7,51.1
+plus3,bench,10.2,-5.7,2.76,133.3,110.0,0.0
+plus3,lifting bay,8.7,-7.1,2.08,51.1,115.6,0.0
+plus3,lawn,9,2.42,25.83,277.8,301.1,326.7
+plus3,lawn grid,,,31.93,161.0,387.0,368.5
+plus3,mat,,,44.14,130.0,420.0,480.0
+plus3,pool approach,,,12.78,44.4,209.4,244.0
+shade,bike,8.57,-4.18,6.04,98.9,200.0,20.0
+shade,bench,10.2,-5.7,2.78,133.3,100.0,0.0
+shade,lifting bay,8.7,-7.1,2.36,51.1,138.9,0.0
+shade,lawn,9,2.42,42.29,277.8,420.0,476.7
+shade,lawn grid,,,41.39,161.0,399.0,430.0
+shade,mat,,,52.49,130.0,420.0,480.0
+shade,pool approach,,,13.83,44.4,209.4,247.6

@@ -153,6 +153,7 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 - In the lantern and the wing drawings the north end (the two cave arches over the bedroom and the bath wing, and the pale edge of the lawn) is left as it is now. Only the stratum re-draws it. A built lantern or wing must carry its language to that end too.
 - The night image depends on the rooms' lights, which here are flat emissive glass. Light the cedar soffit or the frames' insides in the real scene and look again at dusk (move J).
 - **Over the pool, December 29.** [The camera sweep](../../artwork/concepts/coastal-home/2026-12-29-pool-camera/README.md) favors the high brow with the five upper panes. Include all six bronze posts as solid volumes in the camera grid. In the lantern row the pier and seat cross the route to the pool. Keep the seating inside the study and bedroom.
+- **Over the weights, December 29.** [The high window](../../artwork/concepts/coastal-home/2026-12-29-gym-light/README.md) follows the diagonal gym arch and retains the 3.70 m ceiling behind it. The low shelf still protects the lawn better than either extension. The visitor keeps the existing roof.
 
 ## Sirui's answer
 
