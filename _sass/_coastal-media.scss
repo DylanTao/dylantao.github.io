@@ -46,6 +46,12 @@
 
   @include look.glass-sheet;
 
+  // Duh can cross the clock even over a plain page. Keep the page tint
+  // without turning the moving silhouette into a shadow on the dial.
+  &[data-glass-over="paper"] {
+    --glass-strength: max(var(--glass-clear), 90%);
+  }
+
   // Over a picture, or a band of dark and light across the sheet: one ink is over the wrong side somewhere.
   &[data-glass-over="picture"],
   &[data-glass-over="mixed"] {

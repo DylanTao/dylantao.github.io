@@ -203,16 +203,18 @@ function showLevel(panel, percent) {
 // picture shows what that look really draws (Sirui, December 7, 2026: "fior each style, its own
 // unqiue ilsltuaiton styel is best"). Each is 736 x 216, twice the window, for 2x screens. None comes
 // with the page: the first time a panel opens, the picture under the thumb is fetched first and the
-// other looks' pictures after it, so moving the slider later never waits on the network.
+// other looks' pictures after it when data use allows and the panel is still open.
 // A module version doesn't carry over to relative image URLs. Use the individual
 // build hashes for both the selected picture and the six low-priority requests.
 const previews = document.querySelector("script[data-look-previews]");
 const pictureUrl = (id) =>
   previews?.getAttribute("data-preview-" + id) || new URL("../img/media-controls/looks/" + id + ".webp", import.meta.url).href;
 const fetchedPictures = new Map();
-function fetchPictures(shown, ids) {
+function fetchPictures(shown, ids, open) {
   // The picture on screen is already loaded; the others are fetched quietly behind it.
   if (!fetchedPictures.has(shown)) fetchedPictures.set(shown, null);
+  const network = navigator.connection;
+  if (!open || document.hidden || network?.saveData || network?.metered || matchMedia("(prefers-reduced-data: reduce)").matches) return;
   for (const id of ids) {
     if (fetchedPictures.has(id)) continue;
     const image = new Image();
@@ -279,16 +281,14 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     preparing = null,
     intent = 0,
     open = false,
-    opened = false,
     pictured = null,
     ticket = 0;
 
   // ---- The picture: the look under the thumb, faded in over the last one in about 180 ms ----
-  // With reduced motion, Pause motion or a closed panel it changes at once. Nothing is fetched until
-  // the panel has been opened once; then this look's picture comes first and the others after it.
+  // A hidden slider tracks the active look without decoding a picture for every change.
   function picture() {
     const id = stops[index]?.id;
-    if (!opened || !id || id === pictured) return;
+    if (!open || !id || id === pictured) return;
     pictured = id;
     // The later layer is on top. If it shows a picture, that picture stays underneath, whole, and the
     // other layer comes on top for the new one; if it never appeared (its file was still on the way),
@@ -308,7 +308,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
         if (mine !== ticket) return;
         over.setAttribute("data-shown", "");
         if (open && !reducedMotion() && over.animate) over.animate({ opacity: [0, 1] }, { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
-        fetchPictures(id, ids);
+        fetchPictures(id, ids, open);
       },
       () => {
         if (mine !== ticket) return;
@@ -319,7 +319,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
         pictured = null;
         // A look without a picture shows the bare window, never another look's picture.
         under.removeAttribute("data-shown");
-        fetchPictures(id, ids);
+        fetchPictures(id, ids, open);
       }
     );
   }
@@ -515,8 +515,17 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     if (open === next) return;
     open = next;
     if (!open) return;
-    opened = true;
-    picture();
+    if (pictured !== stops[index]?.id) {
+      // A film or the other slider changed looks while this one was closed.
+      for (const layer of layers) {
+        for (const fade of layer.getAnimations?.() || []) fade.finish();
+        layer.removeAttribute("data-shown");
+      }
+      picture();
+    } else if (frame.lastElementChild.hasAttribute("data-shown")) {
+      // The first image may have finished after the panel closed.
+      fetchPictures(pictured, ids, open);
+    }
   }
   function dispose() {
     // The house can go away during a key pause or an in-flight choice.

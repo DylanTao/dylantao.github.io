@@ -1,0 +1,166 @@
+{
+  "downloads": {
+    "browser": "145.0.7632.6",
+    "url": "http://127.0.0.1:8080/blog/?look=realistic",
+    "summary": [
+      {
+        "device": "desktop",
+        "mode": "ordinary",
+        "before": [7, 173870],
+        "after": [7, 173870],
+        "reopened": [7, 7],
+        "panel": {
+          "size": [384, 656],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        },
+        "look": {
+          "size": [352, 109],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        }
+      },
+      {
+        "device": "desktop",
+        "mode": "save",
+        "before": [7, 173870],
+        "after": [1, 23944],
+        "reopened": [7, 1],
+        "panel": {
+          "size": [384, 656],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        },
+        "look": {
+          "size": [352, 109],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        }
+      },
+      {
+        "device": "desktop",
+        "mode": "close",
+        "before": [7, 173870],
+        "after": [1, 23944],
+        "reopened": [7, 7],
+        "panel": {
+          "size": [384, 656],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        },
+        "look": {
+          "size": [352, 109],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        }
+      },
+      {
+        "device": "mobile",
+        "mode": "ordinary",
+        "before": [7, 173870],
+        "after": [7, 173870],
+        "reopened": [7, 7],
+        "panel": {
+          "size": [366, 651],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        },
+        "look": {
+          "size": [334, 109],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        }
+      },
+      {
+        "device": "mobile",
+        "mode": "save",
+        "before": [7, 173870],
+        "after": [1, 23944],
+        "reopened": [7, 1],
+        "panel": {
+          "size": [366, 651],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        },
+        "look": {
+          "size": [334, 109],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        }
+      },
+      {
+        "device": "mobile",
+        "mode": "close",
+        "before": [7, 173870],
+        "after": [1, 23944],
+        "reopened": [7, 7],
+        "panel": {
+          "size": [366, 651],
+          "changed": 12262,
+          "maxDelta": 69,
+          "meanAbs": 0.841647570362536
+        },
+        "look": {
+          "size": [334, 109],
+          "changed": 0,
+          "maxDelta": 0,
+          "meanAbs": 0
+        }
+      }
+    ]
+  },
+  "clock": {
+    "noon390": [
+      {
+        "x": 280,
+        "y": 121.5,
+        "maximum": 66,
+        "overTen": 5617
+      },
+      {
+        "x": 280,
+        "y": 121.5,
+        "maximum": 15,
+        "overTen": 1215
+      }
+    ],
+    "evening390": [
+      {
+        "x": 280,
+        "y": 155,
+        "maximum": 8,
+        "overTen": 0
+      },
+      {
+        "x": 280,
+        "y": 155,
+        "maximum": 2,
+        "overTen": 0
+      }
+    ],
+    "noon1440": [
+      {
+        "x": 1330,
+        "y": 68,
+        "maximum": 73,
+        "overTen": 3358
+      },
+      {
+        "x": 1330,
+        "y": 68,
+        "maximum": 16,
+        "overTen": 755
+      }
+    ]
+  }
+}
