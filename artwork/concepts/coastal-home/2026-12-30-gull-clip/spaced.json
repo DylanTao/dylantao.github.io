@@ -1,0 +1,162 @@
+{
+  "vertices": 2494,
+  "mesh": "WesternGull_skin_1",
+  "rows": [
+    {
+      "time": 3,
+      "palette": "7fa5d6048b9d3439efc28cb9c3ea2c2095033656bb70a8cd63e54490e9b7c5e3",
+      "clip": "7dfc71af86a9eb740fc3059e572d324d30e9efc08a52ee5c52a1bd987945dc4c",
+      "original": {
+        "different": 61,
+        "peak": 0.00006103515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.125,
+      "palette": "7984e524dbb3e4a51f69abd5e629581a65de929dbeb84d79795552756f53dddb",
+      "clip": "d43794166022368242c25165cba27f26adfd552f5c019749bb7000bce1b454ef",
+      "original": {
+        "different": 66,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.25,
+      "palette": "d78e092c358d0581ef4e9f6d1f9d551626ad32425684aa5d0dc3898a6d0e54ba",
+      "clip": "4ba743cd211952a4c594bd29b678e0dd988a3e106702587a06227ead80c58775",
+      "original": {
+        "different": 54,
+        "peak": 0.00006103515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.375,
+      "palette": "5b581d01cbccfab65471f1b518e1d00143fc1492ef5ce6ae1fb871895d346d6c",
+      "clip": "9c58c7feeecd8b44da40abf89133454d481a11524d1638d5f2b7f202ebb1757a",
+      "original": {
+        "different": 54,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.5,
+      "palette": "8219aada6a524d90de90f0e3bd097e5f9cfd28a1411941a9798d86628d098497",
+      "clip": "1e016feddd0542ef0a77ea9d633f0171a32fc49dc648118520a19e9b5f131299",
+      "original": {
+        "different": 47,
+        "peak": 0.0000629425048828125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.625,
+      "palette": "7832a160904a86d2d4e31b31a7b52654a114e5c80a763b772c0840cbc1888aeb",
+      "clip": "6aeb3bfa391d44ef2ed7518c11d1c327863f6c82b6e084de28ce4ff0bcebaa5c",
+      "original": {
+        "different": 55,
+        "peak": 0.000064849853515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.75,
+      "palette": "2832422418eac616201d825d1264c255490278cf71de06fade1ae572d595e524",
+      "clip": "3e662ec234c4d56d7e67ff22f37d1ea58b83364e85da1450d79b2dd9ebcb5ab7",
+      "original": {
+        "different": 53,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.875,
+      "palette": "a0aa3e796bf66a5a165175544eb390de0f78a54c7460f64b3e017d0eab66894d",
+      "clip": "855bb67cd309052a03a03e4c85693a68a7a6294dd6bee2e5a33e5c4a21787c4e",
+      "original": {
+        "different": 53,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 4,
+      "palette": "e22c966dc635ce88aba11f558f8a82c76c5e165eecc83cc3cc90ec13e2d5bb9e",
+      "clip": "4f112fda42e91ee499576343f87b380c025a1a79471e6fe9cd61a47e6b45a7c0",
+      "original": {
+        "different": 53,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 4.125,
+      "palette": "0f3ed761871e1cb94a506dfddd8fced13a61b4ef323124000356962b07850884",
+      "clip": "d259e49e7bdbaeb7665faaee815b9757eef05fef55c9187e4afcf992dabe2ffd",
+      "original": {
+        "different": 53,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 4.25,
+      "palette": "a0aa3e796bf66a5a165175544eb390de0f78a54c7460f64b3e017d0eab66894d",
+      "clip": "855bb67cd309052a03a03e4c85693a68a7a6294dd6bee2e5a33e5c4a21787c4e",
+      "original": {
+        "different": 53,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 4.375,
+      "palette": "dfb8058befb0cbbee6f2d628a584706557a748986199e70fcd180aa3f144c609",
+      "clip": "134c28513ecd564dfa179b34a4abb91091bf44bd9ef6f6a3dc7142e789f5dbb8",
+      "original": {
+        "different": 53,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    }
+  ]
+}

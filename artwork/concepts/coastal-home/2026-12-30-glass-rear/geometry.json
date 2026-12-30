@@ -1,0 +1,38 @@
+[
+  {
+    "file": "detail-stair-hall.glb",
+    "hash": "7b52bbd180df592e3f5a627d2ce09fbe39625708ed4889929a568d35fe067b76",
+    "index": 10,
+    "name": "core_private_bar_ware__bar_amber_bottle",
+    "id": 250,
+    "xyz": "9afb0601c83f95fd1ebbe05682e7bd7b01639b981ec5bbe4e1d1d9a6d70073c0",
+    "idx": "6c7c8819e30d172aa6b642298d0843d56ae285dd566ce1e37df798af30db1cf1",
+    "normal": "e4edbeb3ef6f6a1afdc1baa084565dc2f06352873e261c6621b0081ed5129840",
+    "color": "3867b1909ac595ac2f47f83413f25741d9e700476a499c4db48d147e5b7a40d3",
+    "faces": 816
+  },
+  {
+    "file": "detail-stair-hall.glb",
+    "hash": "7b52bbd180df592e3f5a627d2ce09fbe39625708ed4889929a568d35fe067b76",
+    "index": 24,
+    "name": "core_private_bar_ware__bar_olive_bottle",
+    "id": 251,
+    "xyz": "3978c3549acd235b7a68a11248aecd8ecba34d677646512709b3c43a5bf606f6",
+    "idx": "f799f7d8cdf2a6c0def6d6d6b836f5800de3d7db88f10284f5475b4437f3aef9",
+    "normal": "2965a14ec30a75a2d357a0d8782c7237bf3ecf8fb17d909f844d6d8c5fc64d9e",
+    "color": "d0fff06e4b76ee12a5df5fe2e4f28a5d84b4fd9fc29113f68f82a7b40b5c27cd",
+    "faces": 680
+  },
+  {
+    "file": "detail-stair-hall.glb",
+    "hash": "7b52bbd180df592e3f5a627d2ce09fbe39625708ed4889929a568d35fe067b76",
+    "index": 20,
+    "name": "core_private_bar_ware__coffee_hopper_glass",
+    "id": 252,
+    "xyz": "c0b3040271ae16447ed0fc0abc4928117d7b761ff02862832a6e85b2db7dd932",
+    "idx": "bcd8a63d9e774926b1482e00dc63e9f38914a37c2ce022caa6f3faf86ed2e697",
+    "normal": "544c68eceafc1d75d7bcae16f526f2b7ae97d617c7ae3218845ae9caf9da58bc",
+    "color": "80be40be4f12dcb52945ab9f5bc80207ff23a3684ecf45850b2095bf3d734931",
+    "faces": 1312
+  }
+]

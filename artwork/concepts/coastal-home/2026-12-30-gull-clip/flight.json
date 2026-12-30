@@ -1,0 +1,162 @@
+{
+  "vertices": 2494,
+  "mesh": "WesternGull_skin_1",
+  "rows": [
+    {
+      "time": 3,
+      "palette": "7fa5d6048b9d3439efc28cb9c3ea2c2095033656bb70a8cd63e54490e9b7c5e3",
+      "clip": "7dfc71af86a9eb740fc3059e572d324d30e9efc08a52ee5c52a1bd987945dc4c",
+      "original": {
+        "different": 61,
+        "peak": 0.00006103515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.0416666666666665,
+      "palette": "ac91cc314d39493cdb103015fcf12fe139c9cbc6df304e803a8cea99aef12e6d",
+      "clip": "7d3bc26ac7ccb101ef19e32a2a62f99faea65fced6153e57858da1d041cae72e",
+      "original": {
+        "different": 44,
+        "peak": 0.00006103515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.0833333333333335,
+      "palette": "77570b1d53bdc0de0c91472cc235dc7768488ecc1959b8694455d0286858532b",
+      "clip": "d4123ab9ec1ae81401ee293baf5007c5357ea2290189e24eda32ae4c7a787663",
+      "original": {
+        "different": 50,
+        "peak": 0.0000324249267578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.125,
+      "palette": "7984e524dbb3e4a51f69abd5e629581a65de929dbeb84d79795552756f53dddb",
+      "clip": "d43794166022368242c25165cba27f26adfd552f5c019749bb7000bce1b454ef",
+      "original": {
+        "different": 66,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.1666666666666665,
+      "palette": "9b8b9b7b800dae9de00ef6a38cf6dcde8ec95b70c2cd72ba936ea8b8159ecece",
+      "clip": "7ed689318437c9549199c8cb12c6fe07e6568e6604a41efada6b31522ae0cbeb",
+      "original": {
+        "different": 48,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.2083333333333335,
+      "palette": "36e95a0b8add99155890f3ee5f96752cdea5f89cf6e4b19275ab691656440508",
+      "clip": "dcd107dd7af48b6ba4ada500f6d76b9434272bcf033b8db8d49ac4e66e276e23",
+      "original": {
+        "different": 54,
+        "peak": 0.000030517578125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.25,
+      "palette": "d78e092c358d0581ef4e9f6d1f9d551626ad32425684aa5d0dc3898a6d0e54ba",
+      "clip": "4ba743cd211952a4c594bd29b678e0dd988a3e106702587a06227ead80c58775",
+      "original": {
+        "different": 54,
+        "peak": 0.00006103515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.2916666666666665,
+      "palette": "032d725316514b535ecadde1f70898540a21d032dbb1e0b53a049fbb9c8d6332",
+      "clip": "d9655c458d61bce58e09798c61bbe7e983613fe1a0a46e36e402260ccea83f45",
+      "original": {
+        "different": 53,
+        "peak": 0.0000629425048828125
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.3333333333333335,
+      "palette": "ace12af8e4cf1ec1114a21d5af32386d6c6b13ede7baa9fe583821184ab9ed20",
+      "clip": "ec095afd1e40956c68f60db1dd5a72fa4338794e719c1cc14193241a6516cf04",
+      "original": {
+        "different": 56,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.375,
+      "palette": "5b581d01cbccfab65471f1b518e1d00143fc1492ef5ce6ae1fb871895d346d6c",
+      "clip": "9c58c7feeecd8b44da40abf89133454d481a11524d1638d5f2b7f202ebb1757a",
+      "original": {
+        "different": 54,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.4166666666666665,
+      "palette": "c768c86cd6cc2a3319aea8d5768ca709879229f2cc2133408a6063e96d560c87",
+      "clip": "df08a489df33d4dd2036131af2aa00097e4a1ba6a38baa7cb35383637a91e49c",
+      "original": {
+        "different": 48,
+        "peak": 0.000034332275390625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    },
+    {
+      "time": 3.4583333333333335,
+      "palette": "b6ebe33131fa3cae6bbcde18d759bdba1fd5e0682d8e8e08f8182c30ce1695d7",
+      "clip": "02a6ba6305474fe6b1f596f8f8bd7359310ca41e8047b16b0c5cc151a6ad82f0",
+      "original": {
+        "different": 60,
+        "peak": 0.00006103515625
+      },
+      "corrected": {
+        "different": 0,
+        "peak": 0
+      }
+    }
+  ]
+}

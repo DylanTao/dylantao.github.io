@@ -83,9 +83,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                                       | Since       | Last confirmed |
-| ----- | ---------- | ---------------------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Cleared the room map on touch screens and sped up repeat visits. | December 29 | December 30    |
+| Who   | Machine    | Working on                                              | Since       | Last confirmed |
+| ----- | ---------- | ------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Reduced the first download and sped up the walking map. | December 29 | December 30    |
 
 ## Decided without him (December 11)
 
@@ -173,6 +173,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 **December 27, Windows PC.** [A change of mind at the study door](../artwork/concepts/coastal-home/2026-12-27-knock/README.md). Choosing a room cancels a pending Walk. In a shared space, the next Walk checks the room after finding a place to stand. All ten rooms passed on the delivered meshes. The [ceiling check](../artwork/concepts/coastal-home/2026-12-27-ceiling/README.md) follows the first step into the study.
 
 ### W2. Speed
+
+**December 30, from the gate.** [The walking map](../artwork/concepts/coastal-home/2026-12-30-walk-grid/README.md) took a median 441 ms in a fresh Chromium worker, down from 497 ms. The nearby part was ready in 35.3 ms, down from 36.4. Both maps stayed byte-identical. The time to take a step also includes loading and drawing.
 
 **December 30, the first visit.** [The rooms and their light](../artwork/concepts/coastal-home/2026-12-30-room-transfer/README.md) fit the original 4 MiB transfer check with 19,862 bytes to spare. The second Blender audit matched every measured pair. The final field restored all 80,384 lighting values exactly. The Intel visit remains open.
 
@@ -1137,7 +1139,9 @@ Each needs a measured reason from rung 1, a design decision and the visual check
 Try one bounded change with a stop condition written in advance. Keep the order in the [3D quality plan](#the-3d-quality-plan-3d-a-to-3d-m). Y20 and Y21 can start here.
 
 - [x] **Y20. Level of detail for the triangles** (3D-C, first half): simplified meshes made ahead and swapped by distance, with no visible pop. Done as a bounded trial on the RTX desktop, December 27. [Where the detail changes](../artwork/concepts/coastal-home/2026-12-27-far-flight/README.md) follows the approach from the water and 124 walking positions. I could not pick out the gentler cliff switch. The leaf change showed against the sky. Offshore the frame interval held at 49 ms. Neither version earned the extra download. The site keeps the original geometry.
-- [ ] **Y21. One outside view on WebGPU, as a trial.** A real port of that view's materials and post-processing, compared with WebGL on matched stills, startup, frame cost and memory ([performance-notes.md](performance-notes.md#webgpu)). _Next. Check the moving gull and glass against the original scene._
+- [ ] **Y21. One outside view on WebGPU, as a trial.** A real port of that view's materials and post-processing, compared with WebGL on matched stills, startup, frame cost and memory ([performance-notes.md](performance-notes.md#webgpu)). _Next. Compare final glass shading and the finished frame in motion._
+  - **December 30, one feather.** [The two joints](../artwork/concepts/coastal-home/2026-12-30-gull-clip/README.md) rounded their weights in a different order. Keeping the first product fused recovered the last sample. The [full input to the glass](../artwork/concepts/coastal-home/2026-12-30-glass-rear/README.md) now passes all 230,400 pixels at both lamp settings on the repeatable capture. The [motion test](../artwork/concepts/coastal-home/2026-12-30-gull-clip/README.md#through-a-wingbeat) also matched all 29,928 projected vertices across 12 poses. The glass test still uses a CPU pass and one pose. The wider capture fails its exact control.
+  - **December 30, the back of the glass.** [Reconstructing the rear surfaces](../artwork/concepts/coastal-home/2026-12-30-glass-rear/README.md) independently of the original image brought all 1,926 rear pixels and 1,718 front transmission samples within 1/1024 at both light settings in the earlier capture. One gull pixel failed the original run. The last foreground shading and postprocessing remain open.
   - **December 30, the shelf light through glass.** [The 27-draw result](../artwork/concepts/coastal-home/2026-12-30-glass-wide/README.md) reproduces the change in light at all 1,718 glass samples on the repeatable capture. Absolute colour still needs part of the original background. The wider capture failed the repeatability check.
   - **December 30, the cliff and the wall.** [The stone, plaster and books](../artwork/concepts/coastal-home/2026-12-30-shelf-plaster/README.md) bring the comparison to 226,397 complete pixels out of 230,400 before glass. The [first gull test](../artwork/concepts/coastal-home/2026-12-30-shelf-gull/README.md) still missed one sample. Keep WebGL on the site.
   - **December 30, beyond the rail.** [A wider capture](../artwork/concepts/coastal-home/2026-12-30-shelf-wide/README.md) supplies the last 61,165 terrace samples. [The comparison](../artwork/concepts/coastal-home/2026-12-30-shelf-sky-rock/README.md) needed the intensity of the sky actually drawn in the scene and the neighbouring pixels that give stone its surface relief. All 15 materials pass at this camera, covering 201,589 complete pixels before glass.

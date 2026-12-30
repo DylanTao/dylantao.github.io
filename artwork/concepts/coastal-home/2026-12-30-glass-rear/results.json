@@ -1,0 +1,264 @@
+{
+  "opaque_inputs": {
+    "gull": "412083d9dce4314eda99318a707fc8221090a482ae4ef6d6c58e8d7007cc08ea",
+    "other": "1dac63a6f41869d7aab96d2224c7c8a208d1ec97a33c714319d392d4e659a799",
+    "dark": "bb0f2ae8a6f6952d44adcf8e7744bdfd3d5e44ed1f08d4a662f120cddbb215d8",
+    "lit": "52e8d407168717570cdc016b4f31b65b37ad2de32fdcf1dcbdfe7a5b0916c39a"
+  },
+  "fields": "f84ca385a83b11341323908d3475937f1948eec0ccd51e5b2ad2bdbe14b40a61",
+  "signatures": "c9d8b414de043eac41883edc31fa5441580208d7ffb6f48daeb36caeacff2d56",
+  "hits": 6898,
+  "pixels": 1926,
+  "material": {
+    "bar amber bottle": 1221,
+    "bar olive bottle": 1000,
+    "coffee hopper glass": 4677
+  },
+  "captures": {
+    "opal": {
+      "tests": {
+        "rear_off": {
+          "n": 1926,
+          "changed": 1417,
+          "peak": 0.0006103515625,
+          "failed": 0
+        },
+        "front_off": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.0007048645238411921,
+          "failed": 0
+        },
+        "raw_frame_off": {
+          "n": 230400,
+          "changed": 2615,
+          "peak": 0.011962890625,
+          "failed": 1
+        },
+        "rear_250_off": {
+          "n": 351,
+          "changed": 175,
+          "peak": 0.0001220703125,
+          "failed": 0
+        },
+        "rear_251_off": {
+          "n": 282,
+          "changed": 149,
+          "peak": 6.103515625e-5,
+          "failed": 0
+        },
+        "rear_252_off": {
+          "n": 1293,
+          "changed": 1093,
+          "peak": 0.0006103515625,
+          "failed": 0
+        },
+        "rear_on": {
+          "n": 1926,
+          "changed": 1422,
+          "peak": 0.00067138671875,
+          "failed": 0
+        },
+        "front_on": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.0007917354164871104,
+          "failed": 0
+        },
+        "raw_frame_on": {
+          "n": 230400,
+          "changed": 2620,
+          "peak": 0.011962890625,
+          "failed": 1
+        },
+        "rear_250_on": {
+          "n": 351,
+          "changed": 172,
+          "peak": 0.0001220703125,
+          "failed": 0
+        },
+        "rear_251_on": {
+          "n": 282,
+          "changed": 149,
+          "peak": 6.103515625e-5,
+          "failed": 0
+        },
+        "rear_252_on": {
+          "n": 1293,
+          "changed": 1101,
+          "peak": 0.00067138671875,
+          "failed": 0
+        },
+        "geometry": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 1.7881393432617188e-7,
+          "failed": 0
+        },
+        "response": {
+          "n": 1718,
+          "changed": 1547,
+          "peak": 0.00011343125187228409,
+          "failed": 0
+        },
+        "rear_response": {
+          "n": 1926,
+          "changed": 667,
+          "peak": 0.000244140625,
+          "failed": 0
+        }
+      },
+      "exact_failures": {},
+      "misses": {
+        "off": [201887],
+        "manual_resolve_off": [110135, 201887],
+        "on": [201887],
+        "manual_resolve_on": [201887]
+      },
+      "controls": {
+        "lamp_change": {
+          "n": 1718,
+          "changed": 1372,
+          "peak": 0.02398228645324707,
+          "failed": 205
+        },
+        "no_opaque_gull": {
+          "n": 1926,
+          "changed": 1496,
+          "peak": 0.0203857421875,
+          "failed": 67
+        },
+        "no_back_faces": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.033210462409479544,
+          "failed": 1575
+        }
+      }
+    },
+    "wide": {
+      "tests": {
+        "rear_off": {
+          "n": 1926,
+          "changed": 1417,
+          "peak": 0.0006103515625,
+          "failed": 0
+        },
+        "front_off": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.0007048645238411921,
+          "failed": 0
+        },
+        "raw_frame_off": {
+          "n": 230400,
+          "changed": 2603,
+          "peak": 0.011962890625,
+          "failed": 1
+        },
+        "rear_250_off": {
+          "n": 351,
+          "changed": 175,
+          "peak": 0.0001220703125,
+          "failed": 0
+        },
+        "rear_251_off": {
+          "n": 282,
+          "changed": 149,
+          "peak": 6.103515625e-5,
+          "failed": 0
+        },
+        "rear_252_off": {
+          "n": 1293,
+          "changed": 1093,
+          "peak": 0.0006103515625,
+          "failed": 0
+        },
+        "rear_on": {
+          "n": 1926,
+          "changed": 1422,
+          "peak": 0.00067138671875,
+          "failed": 0
+        },
+        "front_on": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.0007917354164871104,
+          "failed": 0
+        },
+        "raw_frame_on": {
+          "n": 230400,
+          "changed": 2608,
+          "peak": 0.011962890625,
+          "failed": 1
+        },
+        "rear_250_on": {
+          "n": 351,
+          "changed": 172,
+          "peak": 0.0001220703125,
+          "failed": 0
+        },
+        "rear_251_on": {
+          "n": 282,
+          "changed": 149,
+          "peak": 6.103515625e-5,
+          "failed": 0
+        },
+        "rear_252_on": {
+          "n": 1293,
+          "changed": 1101,
+          "peak": 0.00067138671875,
+          "failed": 0
+        },
+        "geometry": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 1.7881393432617188e-7,
+          "failed": 0
+        },
+        "response": {
+          "n": 1718,
+          "changed": 1547,
+          "peak": 0.00011343125187228409,
+          "failed": 0
+        },
+        "rear_response": {
+          "n": 1926,
+          "changed": 667,
+          "peak": 0.000244140625,
+          "failed": 0
+        }
+      },
+      "exact_failures": {
+        "full_both": 14,
+        "full_return": 14
+      },
+      "misses": {
+        "off": [201887],
+        "manual_resolve_off": [110135, 201887],
+        "on": [201887],
+        "manual_resolve_on": [201887]
+      },
+      "controls": {
+        "lamp_change": {
+          "n": 1718,
+          "changed": 1372,
+          "peak": 0.02398228645324707,
+          "failed": 205
+        },
+        "no_opaque_gull": {
+          "n": 1926,
+          "changed": 1496,
+          "peak": 0.0203857421875,
+          "failed": 67
+        },
+        "no_back_faces": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.033210462409479544,
+          "failed": 1575
+        }
+      }
+    }
+  }
+}
