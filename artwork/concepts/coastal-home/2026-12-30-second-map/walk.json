@@ -1,0 +1,68 @@
+{
+  "delivered": 1,
+  "initial": {
+    "active": false,
+    "ready": true,
+    "placed": false,
+    "pending": false,
+    "caption": "Speakeasy"
+  },
+  "first": {
+    "active": false,
+    "ready": true,
+    "placed": false,
+    "pending": true,
+    "caption": "Preparing to walk…"
+  },
+  "stopped": {
+    "active": false,
+    "ready": true,
+    "placed": false,
+    "pending": false,
+    "caption": "Speakeasy"
+  },
+  "second": {
+    "active": false,
+    "ready": true,
+    "placed": false,
+    "pending": true,
+    "caption": "Preparing to walk…"
+  },
+  "bench": {
+    "active": true,
+    "ready": true,
+    "provisional": false,
+    "position": [-9.785, 0.0010243616998195648, -9.15],
+    "eye": [-9.922187128595807, 1.6010243616998197, -9.12207703906034],
+    "yaw": -1.37,
+    "caption": "Walking · Speakeasy",
+    "boarded": false
+  },
+  "errors": [],
+  "sources": {
+    "controller.mjs": {
+      "version": "?v=floor-20261230",
+      "sha256": "f2b0c5174ea72b5065f2cda83a933a82d968146b8d47e7e36e23f60c0cf8dc8a"
+    },
+    "environment.mjs": {
+      "version": "?v=9e20b2fe3754d2343be60a166819145e",
+      "sha256": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af"
+    },
+    "realism.mjs": {
+      "version": "?v=15e76edb408c8b572f70cacc7ec0029b",
+      "sha256": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb"
+    },
+    "glazing.mjs": {
+      "version": "?v=b3be33238eb270f6d9e2c72d6ffc8dd5",
+      "sha256": "9bede1a49f24b46654dc628658589c4635fb2216cedf73f128ae9c9aeb5cec63"
+    },
+    "north-cap.mjs": {
+      "version": "?v=portal-20261230",
+      "sha256": "66e191edcd63e4ce9a27580894b9be0fdcac2e2c84b43d916342206b1343852c"
+    },
+    "wildlife.mjs": {
+      "version": "?v=0a84f817b397d20f71ac17fd6a8471af",
+      "sha256": "a905c0d62367dfb23e7b7a7c02a44ffb64ac8f1d7f3111e44cf985871984d6ab"
+    }
+  }
+}

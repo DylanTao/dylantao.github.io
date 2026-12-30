@@ -1,4 +1,4 @@
-import { BODY } from "./colliders.mjs?v=aisle-20261229";
+import { BODY } from "./colliders.mjs?v=floor-20261230";
 
 // Plan short walks over the same layered collision field that moves the visitor.
 // An edge must reach its requested point; the manual solver's wall-slide is

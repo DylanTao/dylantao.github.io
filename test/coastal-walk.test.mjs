@@ -626,12 +626,16 @@ test("grouped Walk transfers reproduce both collision maps and stop progress at 
   assert.deepEqual(replies, grouped, "legacy single-mesh transfers give identical cells, materials and stats");
   const [near, full] = grouped.filter((m) => m.type === "field");
   assert.equal(builder.ready, false);
+  assert.equal(builder.updating, true);
   worker.onmessage({ data: near });
+  assert.equal(builder.updating, true, "a room beyond the first map can still acquire a floor");
   assert.equal(builder.ready, true);
   assert.equal(builder.field.supportMaterial(0, 0, 0), "oak");
   assert.ok(Number.isNaN(builder.field.standAt(20, 0, 0)));
   worker.onmessage({ data: full });
+  assert.equal(builder.updating, false);
   worker.onmessage({ data: near });
+  assert.equal(builder.updating, false, "a stale worker reply cannot restart preparation");
   assert.ok(Math.abs(builder.field.standAt(20, 0, 0)) < 1e-6);
   assert.equal(builder.field.supportMaterial(20, 0, 0), "oak");
 });
@@ -665,7 +669,9 @@ test("a collision worker failure replays native geometry and restores walking in
     builder.addRoots([new THREE.Group()], root);
     assert.equal(builder.ready, false, "an empty streamed root cannot release a pending native collision snapshot");
     worker.onerror({ preventDefault() {} });
+    assert.equal(builder.updating, true);
     await finished;
+    assert.equal(builder.updating, false);
     assert.equal(builder.ready, true);
     assert.equal(builder.evidence().worker, false);
     assert.ok(Math.abs(builder.field.standAt(0, 0, 0)) < 1e-6, "the original floor survives detached worker input");

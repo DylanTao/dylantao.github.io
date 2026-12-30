@@ -1,15 +1,15 @@
 import * as THREE from "../three.module.min.js";
-import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=aisle-20261229";
+import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=floor-20261230";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=pads-20261229";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=floor-20261230";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=pads-20261229";
+export { createWalkMode } from "./walk-entry.mjs?v=floor-20261230";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs?v=pads-20261229";
-import { stepFlight } from "./walk-flight.mjs?v=aisle-20261229";
+import { stepFlight } from "./walk-flight.mjs?v=floor-20261230";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
-import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs?v=aisle-20261229";
+import { nextWalkDestinationStep, planWalkDestination, TAP_WALK } from "./walk-destination.mjs?v=floor-20261230";
 
 // Walk mode for the full-screen home (Sirui, 2026-10-19: "maybe the navigation in full screen can be a
 // bit more game like, like minecraft control that better leverage keyboard ... or joy stick on both
@@ -638,7 +638,7 @@ export function createWalkControls({
     if (!preparing) return;
     loading.progress(0.78 * geometryShare + 0.22 * (builder?.ready ? 1 : fieldShare));
   }
-  function beginPreparing() {
+  function beginPreparing({ waitForFloor = false } = {}) {
     const ticket = ++prepareTicket;
     preparing = true;
     pendingEntry = true;
@@ -648,6 +648,16 @@ export function createWalkControls({
     loading.start(CANCEL_WALK);
     showPreparing();
     announce(PREPARING);
+    if (waitForFloor) {
+      // Only the next field can change this result. Rechecking the ready
+      // near field after paint would just repeat the same failed placement.
+      win.clearTimeout(fieldTimer);
+      fieldTimer = win.setTimeout(() => {
+        if (ticket !== prepareTicket || !stopPreparing()) return;
+        hint("The floor is still loading. Try Walk again.", 5000);
+      }, 20000);
+      return;
+    }
     // The busy state reaches the compositor before any heavy work begins.
     afterPaint(() => {
       if (ticket !== prepareTicket) return;
@@ -888,6 +898,12 @@ export function createWalkControls({
         return true;
       }
       if (!place(plan)) {
+        // A selected room can be beyond the first snapshot's radius.
+        // Retry from onReady, using the same cancellation path as a cold start.
+        if (builder.updating) {
+          beginPreparing({ waitForFloor: true });
+          return true;
+        }
         hint("There isn’t room to stand here. Choose another room or the entrance.", 5000);
         return false;
       }

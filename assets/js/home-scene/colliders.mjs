@@ -720,7 +720,7 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress 
   if (typeof Worker === "function")
     try {
       let module = false;
-      const next = new Worker(new URL("./walk-field-worker.mjs?v=aisle-20261229", import.meta.url), {
+      const next = new Worker(new URL("./walk-field-worker.mjs?v=floor-20261230", import.meta.url), {
         get type() {
           module = true;
           return "module";
@@ -873,6 +873,10 @@ export function createWalkFieldBuilder({ bounds, onReady = () => {}, onProgress 
     addRoots,
     get ready() {
       return ready;
+    },
+    // Near floors already support walking while a wider snapshot is in flight.
+    get updating() {
+      return !disposed && (worker ? landed < version : queue.length > 0);
     },
     evidence: () => ({ ready, worker: Boolean(worker), meshes: meshCount, builtMilliseconds, ...field.evidence() }),
     dispose() {
