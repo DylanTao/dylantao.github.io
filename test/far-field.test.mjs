@@ -86,6 +86,28 @@ test("the far map's cells grow with distance and cover 32 km to every side", asy
   assert.ok(sea > 100 && land > 100, `${sea} sea, ${land} land`);
 });
 
+test("sky rays can only stop above the regional canopy, even after curvature", async () => {
+  const limit = Number(farFieldGLSL.match(/if \(rise > 0\.0\) tMax = min\(tMax, \(([\d.]+) - eye\.y\) \/ rise\)/)?.[1]);
+  assert.match(farFieldGLSL, /float rise = d\.y - drop \* tMax;/);
+  const map = await buildFarMap();
+  let peak = -Infinity;
+  for (let i = 0; i < map.length; i += 4) peak = Math.max(peak, map[i]);
+  assert.ok(peak + 12 < limit, "highest regional texel plus full tree height");
+  const drop = 0.87 / (2 * 6371000);
+  for (const distance of [300, 32000, 60000]) {
+    for (const dy of [-0.4, 0, 0.004, 0.012, 0.22, 0.58]) {
+      for (const eye of [-10, 8, 100, 430]) {
+        const rise = dy - drop * distance;
+        const end = rise > 0 ? Math.min(distance, (limit - eye) / rise) : distance;
+        // Height is concave. Its minimum on the omitted interval is at an endpoint.
+        if (end < distance) {
+          for (const t of [Math.max(0, end), distance]) assert.ok(eye + t * (dy - drop * t) >= limit - 1e-9);
+        }
+      }
+    }
+  }
+});
+
 test("the march keeps a uniform loop bound and the capture covers the hinterland", () => {
   // ANGLE unrolls constant-bound loops (docs/performance-notes.md): the march's bound is a uniform.
   assert.match(farFieldGLSL, /for \(int i = 0; i < steps; i\+\+\)/);

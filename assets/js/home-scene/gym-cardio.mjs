@@ -108,6 +108,7 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
   const parts = Object.fromEntries(ids.map((id) => [id, room.getObjectByName("gym_cardio_" + id)]));
   if (ids.some((id) => !parts[id])) return null;
   const rest = Object.fromEntries(ids.map((id) => [id, parts[id].position.clone()]));
+  const handleRest = parts.rower_handle.rotation.x;
   const cord = tether(parts.rower_cord, rest.rower_handle);
   const elastic = [
     tether(parts.double_bottom, rest.double_bag.clone().add(V(0, -0.195, 0))),
@@ -168,13 +169,18 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
         // Keep the knees just short of locking at the finish. The same
         // translation on the handle keeps its distance from the hips.
         seat = -0.01 - 0.45 * drive;
-      const grip = sea(base, 0, 0.73 - 0.07 * drive ** 3, 0.495 - 0.665 * drive);
+      // Let the seat lead the pull, then draw the last 21.5 cm with the
+      // arms. Carry the bar over the knees before rolling it into the finish.
+      const grip = sea(base, 0, 0.77 - 0.11 * drive ** 3, seat + 0.505 - 0.215 * drive ** 2);
+      const roll = 0.34 + 0.54 * THREE.MathUtils.smoothstep(drive, 0.3, 0.75);
       parts.rower_seat.position.z = base.z - seat;
       parts.rower_handle.position.copy(grip);
+      parts.rower_handle.rotation.x = handleRest + roll;
       cord(grip);
       pose = {
         phase: stroke < 0.04 ? "catch" : stroke < 0.34 ? "drive" : stroke < 0.43 ? "finish" : "recovery",
         rowingDrive: drive,
+        rowingRoll: roll,
         origin: base,
         facing: Math.PI,
         hips: sea(base, 0, 0.37, seat),
@@ -184,6 +190,7 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
       };
     } else if (changed && previous === "rowing") {
       parts.rower_handle.position.copy(rest.rower_handle);
+      parts.rower_handle.rotation.x = handleRest;
       parts.rower_seat.position.copy(rest.rower_seat);
       cord(rest.rower_handle);
     }

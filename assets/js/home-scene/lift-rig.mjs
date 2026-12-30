@@ -202,7 +202,92 @@ function rowingShirt(actor, avatarId) {
   };
 }
 
-// Only the articulated hands can wrap around the rower's 40 mm grips.
+// The other four skins have no finger bones. In each hand's bind frame
+// +Y runs from wrist to fingertips and +Z points into the grip. Bend the
+// pad around the sleeve, easing the authored upsweep out of the tips.
+// Keep thickness through the knuckles and take the thumb the other way.
+function curlRowingPad(point, handed, lizard, center) {
+  const { x, y, z } = point;
+  const u = y - center.y;
+  const thumb = lizard ? 0 : segment(handed * x, 0.032, 0.058);
+  if (u <= 0 && !thumb) return false;
+  if (u > 0) {
+    const radius = center.z - z - (lizard ? 0.038 * segment(u, 0.018, 0.066) : 0.034 * segment(u, 0.014, 0.047));
+    const pad = radius - 0.0188;
+    const r = 0.0188 + (pad + Math.hypot(pad, 0.002)) / 2;
+    const base = lizard ? 0.032 : 0.029;
+    const angle = u / lerp(base, r, Math.exp(-u / 0.014));
+    point.y = center.y + r * Math.sin(angle);
+    point.z = center.z - r * Math.cos(angle);
+  }
+  if (thumb) {
+    const angle = 1.27 * thumb;
+    const dy = point.y - center.y,
+      dz = point.z - center.z;
+    const r = Math.hypot(dy, dz);
+    const shrink = 1 - thumb * 0.6 * Math.max(0, 1 - 0.018 / r);
+    point.y = center.y + (dy * Math.cos(angle) + dz * Math.sin(angle)) * shrink;
+    point.z = center.z + (dz * Math.cos(angle) - dy * Math.sin(angle)) * shrink;
+  }
+  return true;
+}
+function rowingPads(actor, avatarId) {
+  const count = { "rick-and-morty": 28580, simpsons: 30096, "south-park": 40170, lizard: 24392 }[avatarId];
+  if (!count) return null;
+  let skin;
+  actor.traverse((o) => {
+    if (
+      o.isSkinnedMesh &&
+      !o.userData.outline &&
+      o.geometry.attributes.position?.count === count &&
+      (o.userData.baseMaterial || o.material)?.name === "skin"
+    )
+      skin = o;
+  });
+  if (!skin) return null;
+  const source = skin.geometry;
+  const { position, normal, skinIndex } = source.attributes;
+  if (!position || !normal || !skinIndex || !source.index) return null;
+  const lizard = avatarId === "lizard";
+  const center = V(0, -0.062, 0.052).applyAxisAngle(V(1, 0, 0), lizard ? -1.7 : -1.86);
+  const transforms = new Map();
+  for (const [side, sign] of SIDES) {
+    const i = skin.skeleton.bones.findIndex((b) => b.name === "Hand" + side);
+    if (i < 0) return null;
+    const local = new THREE.Matrix4().multiplyMatrices(skin.skeleton.boneInverses[i], skin.bindMatrix);
+    transforms.set(i, { local, bind: local.clone().invert(), handed: -sign });
+  }
+  const fit = source.clone();
+  const p = fit.attributes.position;
+  const moved = new Uint8Array(p.count);
+  const point = V();
+  for (let i = 0; i < p.count; i++) {
+    const hand = transforms.get(skinIndex.getX(i));
+    if (!hand) continue;
+    point.fromBufferAttribute(position, i).applyMatrix4(hand.local);
+    if (!curlRowingPad(point, hand.handed, lizard, center)) continue;
+    point.applyMatrix4(hand.bind);
+    p.setXYZ(i, point.x, point.y, point.z);
+    moved[i] = 1;
+  }
+  // Keep the artist's original shading everywhere outside the curl.
+  fit.computeVertexNormals();
+  const n = fit.attributes.normal;
+  for (let i = 0; i < n.count; i++) if (!moved[i]) n.copyAt(i, normal, i);
+  fit.computeBoundingBox();
+  fit.computeBoundingSphere();
+  function retire() {
+    source.removeEventListener("dispose", retire);
+    fit.dispose();
+  }
+  source.addEventListener("dispose", retire);
+  return (active) => {
+    skin.geometry = active ? fit : source;
+    if (skin.userData.inkOutline) skin.userData.inkOutline.geometry = skin.geometry;
+  };
+}
+
+// The articulated fingers follow the original skeleton.
 // Curl from the knuckles around the far side, opposing the thumbs on the near
 // side. The shorter outer fingers need a little less bend. Keep the pose that
 // owned the fingers on entry so leaving the station releases every joint.
@@ -276,7 +361,7 @@ export function createLiftRig(actor, avatarId) {
   const rowGrip = rowingGrip(bones);
   const wristsAtEntry = [bones.HandL.quaternion.clone(), bones.HandR.quaternion.clone()];
   let onRower = false;
-  let rowShirt;
+  let rowShirt, rowPads;
   function fitRowingPose(drive) {
     // A direct change of station can skip the ordinary mixer release.
     if (onRower !== (drive != null)) {
@@ -288,6 +373,8 @@ export function createLiftRig(actor, avatarId) {
       });
     }
     rowGrip?.(onRower);
+    if (onRower && !rowGrip && rowPads === undefined) rowPads = rowingPads(actor, avatarId);
+    rowPads?.(onRower);
     if (drive != null && rowShirt === undefined) rowShirt = rowingShirt(actor, avatarId);
     rowShirt?.(drive != null);
     if (!rowTail || (!rowTail.active && drive == null)) return;
@@ -885,12 +972,16 @@ export function createLiftRig(actor, avatarId) {
       // Aim the knees up over the footplates. Projecting a forward pole onto
       // the nearly horizontal leg used to throw the knees out into the arms.
       legs(pose.feet.map(local), rowing ? hintsOut(0, 1, 0) : hintsOut(0.22, 0, 1));
-      const wrists = rowing ? hands.map((grip) => grip.clone().add(V(0, 0.062, -0.052))) : null;
+      let wrists;
       if (rowing) {
-        // The handle runs across the body. Keep the palms over it while the
-        // elbows bend out past the knees, then travel back at the finish.
-        const hints = hintsOut(1, -0.12 - 0.48 * pose.rowingDrive, -0.45);
-        const palm = new THREE.Quaternion().setFromEuler(euler.set(lizard ? 1.7 : 1.86, 0, 0));
+        // The rower faces back along the room's Z axis, so the bar rolls
+        // about negative X here. Rotate the wrist offset and palm together
+        // to keep the pads on the rubber as the elbows drop past the knees.
+        const roll = pose.rowingRoll ?? 0;
+        const offset = V(0, 0.062, -0.052).applyAxisAngle(V(1, 0, 0), -roll);
+        wrists = hands.map((grip) => grip.clone().add(offset));
+        const hints = hintsOut(1, -0.1 - 2.7 * pose.rowingDrive ** 4, -0.45);
+        const palm = new THREE.Quaternion().setFromEuler(euler.set((lizard ? 1.7 : 1.86) - roll, 0, 0));
         SIDES.forEach(([side], i) => {
           const hand = bones["Hand" + side];
           solveLimb(bones["Arm" + side], bones["Forearm" + side], hand, wrists[i], hints[i]);

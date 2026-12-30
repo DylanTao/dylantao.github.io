@@ -54,14 +54,14 @@ import {
 } from "./camera.mjs";
 import { createCameraField, createStudyArm } from "./camera-field.mjs";
 import { COFFEE_TIMELINE, activityPose, createHandContacts } from "./activities.mjs?v=counter-20261227";
-import { createLiftRig, fitLizardCuffs } from "./lift-rig.mjs?v=stroke-20261230";
+import { createLiftRig, fitLizardCuffs } from "./lift-rig.mjs?v=wrist-20261230";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs?v=chalk-air-20261225";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
 import { createTeaSet } from "./tea-set.mjs?v=tea-set-20261211";
 import { createTeaLantern } from "./tea-lantern.mjs?v=washi-20261211";
 import { createRakedGravel } from "./raked-gravel.mjs?v=tea-set-20261211";
 import { createGardenMaple } from "./garden-maple.mjs?v=tea-set-20261211";
-import { createCardioStations } from "./gym-cardio.mjs?v=pull-20261230";
+import { createCardioStations } from "./gym-cardio.mjs?v=wrist-20261230";
 import { createGymDashboard } from "./gym-dashboard.mjs?v=gym-board-20261206";
 import { sessionPose } from "./gym-session.mjs";
 import { sessionState, trainingAt } from "./training.mjs";

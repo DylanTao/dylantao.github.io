@@ -345,6 +345,7 @@ export async function buildFarMap({
 // ── GLSL ────────────────────────────────────────────────────────────────────────────────────────
 // The march and the shading, shared by the dome, the haze composite and the stars (which hide
 // behind far hills). atmosphere.mjs includes it behind ATMO_FAR_FIELD and binds the uniforms.
+const CAPTURE_TOP = 400;
 export const farFieldGLSL = `
 uniform sampler2D farMap, farNear, farCanopy;
 uniform vec4 farNearBounds, farParams;
@@ -415,6 +416,11 @@ float farMarch(vec3 eye, vec3 d, float tMax, float rasterExit) {
   if (farParams.y < 0.5 || d.y > farParams.w) return -1.0;
   vec2 nativeRaster = farMainlandRasterInterval(eye, d, rasterExit);
   float drop = 0.87 / (2.0 * 6371000.0);
+  // Above both maps, a ray cannot meet land. Over the whole interval its
+  // height is at least eye.y + t * rise, even with curvature. Allow five
+  // metres above the capture for filtering and half-float rounding.
+  float rise = d.y - drop * tMax;
+  if (rise > 0.0) tMax = min(tMax, (${(CAPTURE_TOP + 5).toFixed(1)} - eye.y) / rise);
   float t = 2.0;
   int steps = int(farSteps);
   bool outside = eye.y > farSurface(eye.xz);
@@ -592,7 +598,7 @@ export function createFarField(renderer, uniforms, { yieldTask = () => new Promi
     vertexShader: captureVertex,
     fragmentShader: captureFragment,
   });
-  const top = 400,
+  const top = CAPTURE_TOP,
     camera = new THREE.OrthographicCamera(
       -(FAR_NEAR.maxX - FAR_NEAR.minX) / 2,
       (FAR_NEAR.maxX - FAR_NEAR.minX) / 2,
