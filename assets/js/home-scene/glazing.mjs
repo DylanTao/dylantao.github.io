@@ -11,10 +11,12 @@ import * as THREE from "../three.module.min.js";
 export const GLASS_NAME = "facade low-iron glass";
 
 export function createGlazing() {
-  return glazingMaterial(false);
+  return glazingMaterial();
 }
 
-function glazingMaterial(entrance) {
+function glazingMaterial(sheets) {
+  const entrance = sheets === entrySheets;
+  const shore = sheets === shoreSheets;
   const material = new THREE.MeshPhysicalMaterial({
     name: GLASS_NAME,
     color: 0x000000,
@@ -34,7 +36,18 @@ function glazingMaterial(entrance) {
     blendDstAlpha: THREE.OneFactor,
   });
   material.onBeforeCompile = (shader) => {
-    if (entrance) {
+    let finish = "gl_FragColor = vec4(outgoingLight, clamp(glazingFresnel + 0.02, 0.0, 1.0));";
+    if (shore) {
+      finish = shoreFinish;
+      shader.vertexShader =
+        "varying vec3 vShore;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nvShore = vec3(position.xy + vec2(13.51, 5.27), step(.9, -normal.z));"
+        );
+      shader.fragmentShader = "varying vec3 vShore;\n" + shader.fragmentShader;
+    } else if (entrance) {
+      finish = leafFinish;
       shader.vertexShader =
         "attribute vec2 leafSheet; varying vec2 vLeafSheet;\n" +
         shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLeafSheet=leafSheet;");
@@ -44,12 +57,12 @@ function glazingMaterial(entrance) {
       "#include <opaque_fragment>",
       `float glazingCos = clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0);
       float glazingFresnel = 0.01 + 0.99 * pow(1.0 - glazingCos, 5.0);
-      ${entrance ? leafFinish : "gl_FragColor = vec4(outgoingLight, clamp(glazingFresnel + 0.02, 0.0, 1.0));"}`
+      ${finish}`
     );
     // Fog would add its colour at full strength over a premultiplied pane.
     shader.fragmentShader = shader.fragmentShader.replace("#include <fog_fragment>", "");
   };
-  material.customProgramCacheKey = () => (entrance ? "coastal-entry-glazing-v1" : "coastal-glazing-v2");
+  material.customProgramCacheKey = () => (shore ? "coastal-shore-glazing-v1" : entrance ? "coastal-entry-glazing-v1" : "coastal-glazing-v2");
   return material;
 }
 
@@ -117,13 +130,36 @@ const leafFinish = `
   float leafAlpha = mix(glazingFresnel,1.,diffusePart);
   gl_FragColor = vec4(mix(outgoingLight+diffusePart*haze,copper,bronze),mix(leafAlpha,.97,bronze));`;
 
+// A satin horizon across the meeting panes, 1.18 m above the beach sill.
+// Use the rest position so the halves travel apart with the two leaves.
+// Print on the shore face only. The reverse face keeps its clear coating.
+const shoreFinish = `
+  vec2 p = vShore.xy;
+  float pixel = max(.0001, length(fwidth(p)));
+  float u = abs(p.x);
+  float disc = max(length(p) - .046, .004 - p.y);
+  float line = max(abs(p.y) - .003, u - .224);
+  float sea = min(max(abs(p.y + .014) - .0025, u - .064), max(abs(p.y + .026) - .002, u - .033));
+  float edge = max(.007 - u, min(disc, min(line, sea)));
+  float bevel = .38 * (1. - smoothstep(.006 - .45 * pixel, .006 + .45 * pixel, u));
+  // Fade the centre edge below the standing view out to sea.
+  bevel *= 1. - smoothstep(.12, .26, p.y);
+  float satin = vShore.z * max(bevel, 1. - smoothstep(-.45 * pixel, .45 * pixel, edge));
+  float tint = .53 * satin * (1. - glazingFresnel);
+  vec3 frit = vec3(.34, .28, .20);
+  #if NUM_DIR_LIGHTS > 0
+    frit *= 1. + .65 * smoothstep(.08, 1.8, directionalLights[0].color.g);
+  #endif
+  gl_FragColor = vec4(outgoingLight + tint * frit, clamp(glazingFresnel + .02 + tint, 0., 1.));`;
+
 // One material per finish per scene. The shared glazing owns it even when
 // streaming replaces the entry model before the visitor returns.
+const shoreSheets = new WeakMap();
 const entrySheets = new WeakMap();
 const panoramaSheets = new WeakMap();
 function finishedSheet(owner, sheets) {
   if (sheets.has(owner)) return sheets.get(owner);
-  const sheet = glazingMaterial(sheets === entrySheets);
+  const sheet = glazingMaterial(sheets);
   // Spread the two reflected shades over a soft lobe. Transmission through
   // the listening room's picture window and the low-iron coating stay clear.
   if (sheets === panoramaSheets) sheet.roughness = 0.17;
@@ -141,6 +177,10 @@ function finishedSheet(owner, sheets) {
 // casts a shadow; its frames do all of that.
 export function glaze(mesh, material) {
   mesh.material = material;
+  // The inner pair travels 540 mm. Outer panes travel only half as far.
+  if (mesh.userData.cliffLiftPart === "beachGate" && Math.abs(mesh.userData.cliffLiftSlide) === 0.54) {
+    mesh.material = finishedSheet(material, shoreSheets);
+  }
   if (mesh.name === entranceName && setLeafCoordinates(mesh.geometry)) mesh.material = finishedSheet(material, entrySheets);
   if (mesh.name === "core_speakeasy_panorama__facade_low-iron_glass") mesh.material = finishedSheet(material, panoramaSheets);
   mesh.castShadow = false;

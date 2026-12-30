@@ -5,6 +5,7 @@ import * as THREE from "../assets/js/three.module.min.js";
 import { BODY, createWalkField, walkKind } from "../assets/js/home-scene/colliders.mjs";
 import { bindCliffLift, createCliffLift } from "../assets/js/home-scene/cliff-lift.mjs";
 import { createCabGlazing, createGlazing, glaze } from "../assets/js/home-scene/glazing.mjs";
+import { loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
 
 const plan = {
   center: [-9.45, -13.45],
@@ -17,6 +18,60 @@ const plan = {
 };
 
 const near = (actual, expected, tolerance = 0.0001) => assert.ok(Math.abs(actual - expected) <= tolerance, actual + " ≉ " + expected);
+
+test("the beach horizon slides clear of the entrance on the two original inner panes", async () => {
+  const { shell, cliffLift } = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
+  const { scene } = await loadNativeModel(shell);
+  const clear = createGlazing();
+  const pair = [];
+  let outer = 0;
+  scene.traverse((mesh) => {
+    if (mesh.userData.cliffLiftPart !== "beachGate" || !mesh.name.endsWith("_glass")) return;
+    const geometry = mesh.geometry;
+    const original = geometry.attributes.position.array.slice();
+    glaze(mesh, clear);
+    assert.equal(mesh.geometry, geometry);
+    assert.deepEqual(geometry.attributes.position.array, original);
+    assert.equal(mesh.userData.noOcclusion, true);
+    assert.equal(mesh.material.transmission, 0);
+    if (mesh.material === clear) {
+      near(Math.abs(mesh.userData.cliffLiftSlide), 0.27);
+      outer++;
+    } else pair.push(mesh);
+  });
+  assert.equal(outer, 2);
+  assert.equal(pair.length, 2);
+  const finish = pair[0].material;
+  assert.equal(pair[1].material, finish);
+  assert.notEqual(finish.customProgramCacheKey(), clear.customProgramCacheKey());
+  const shader = { ...THREE.ShaderLib.physical };
+  finish.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /vShore = vec3\(position.xy/);
+  assert.match(shader.fragmentShader, /fwidth\(p\)/);
+  const [x, z] = cliffLift.center;
+  near(x, -13.51);
+  near(cliffLift.stops.beach.height + 1.18, -5.27);
+  const lift = bindCliffLift(scene, cliffLift);
+  const distance = (mesh) => {
+    const box = new THREE.Box3().setFromObject(mesh, true);
+    return mesh.userData.cliffLiftSlide < 0 ? x - box.max.x : box.min.x - x;
+  };
+  for (const mesh of pair) {
+    near(distance(mesh), 0.0025);
+    const { position, normal } = mesh.geometry.attributes;
+    const front = Array.from({ length: position.count }, (_, i) => i).filter((i) => normal.getZ(i) < -0.9);
+    assert.equal(front.length, 4);
+    for (const i of front) near(position.getZ(i), z - cliffLift.size[1] / 2 - 0.008);
+  }
+  assert.ok(lift.requestRide({ active: true, grounded: true, position: [x, cliffLift.stops.beach.height, z - cliffLift.size[1] / 2 - 0.8] }));
+  for (let i = 0; i < 60; i++) lift.update(0.2);
+  assert.equal(lift.evidence().stop, "beach");
+  for (const mesh of pair) assert.ok(distance(mesh) > cliffLift.opening / 2);
+  let disposed = 0;
+  finish.addEventListener("dispose", () => disposed++);
+  clear.dispose();
+  assert.equal(disposed, 1);
+});
 
 test("the cab borrows the coated glass blend without adding a transmission pass or changing the facade", () => {
   const { cliffLift } = JSON.parse(readFileSync(new URL("../assets/models/home/manifest.json", import.meta.url)));
