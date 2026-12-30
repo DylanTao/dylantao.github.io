@@ -1,0 +1,323 @@
+{
+  "render": {
+    "render": {
+      "gl": {
+        "hardware": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "sun": [-0.08552336970836677, 0.8667839245285055, -0.4912956150961334],
+        "overcast": 0,
+        "marine": 0,
+        "rain": 0,
+        "sky": {
+          "transmittance": [256, 64],
+          "multiple": [32, 32],
+          "skyView": [192, 108]
+        },
+        "sources": {
+          "/assets/js/three.module.min.js": "6c2bfdf07626404916f34aef8cf57992926d849526bc6eb4556da96a3ba4e78c",
+          "/assets/js/home-scene/atmosphere.mjs": "9bb73addae3baf551783bd454f9df26d6640da72382e73f75274c566c9d75256",
+          "/assets/js/home-scene/atmosphere-model.mjs": "173243c9ba27652c5a73cfad18bfc6a6eadccfc9bbf7d1c1629134572565e068",
+          "/assets/js/home-scene/far-field.mjs": "0a9b9236f0994ff2844edbc0b38a2b35ade89abb5679fdc6e49ae2665dc29eb0",
+          "/assets/js/home-scene/coastal-weather.mjs": "67dac6fda1a3a82afbd03ae0c8d61fc7219ab1487c5f312e673181dcc78929f1",
+          "/assets/js/home-scene/weather-data.mjs": "4183ef4ec10f8b0106d5c51f2e84a68e5d53d000c7efefd838ab9d57f4325a7e",
+          "/assets/js/home-scene/haze.mjs": "42410aff15927f12892b414acd4cae9f648547ec55ef95a0e2113a6697b944e9",
+          "/assets/js/vendor/three-r164/postprocessing/Pass.js": "b5e80974d22b920facf778c560cecdffb94e51181c683a7c61b50ad454d25566",
+          "/assets/js/home-scene/sea-optics.mjs": "e120a6b8b4760a84fb645ead24f258a34dfa5631cd099fe35f5384d058bd9873",
+          "/assets/js/home-scene/section-cut.mjs": "02450cb99e9d0a77bd695feaf947c0dcd20cc55640acb9b9da2297e118071010",
+          "/assets/js/home-scene/ocean-spectrum.mjs": "51f034cb35949acd1d2e9fd38c9f8570dff0af5a696766fac3029df825955cc7",
+          "/assets/js/home-scene/wind-field.mjs": "75f19228a0f260086a8543ff06c0d7e4ff2bc60ccc1f3055d6ff80f144954e37",
+          "/assets/js/home-scene/fft-ocean.mjs": "6b9a706dba28e83accc0770b2afcfabde126f1827165c4b1f5aa24a3fd3d9a0d",
+          "/assets/js/home-scene/routine.mjs": "0ff59c077e0b639b418af241e29e46fc87c40e5eab54d02b045e8183bc29bcca",
+          "/assets/js/home-scene/pool-activity.mjs": "0933a74540d506c9c6890a767b8131a0ef04273a05c76fc40941e8e944552751",
+          "/assets/js/home-scene/training.mjs": "00fa2f1d37987ba6a34dda4c338ddd802f276aad473a5bb33903a17b54051d89",
+          "/assets/js/home-scene/daylight.mjs": "172d9e3ca90367f9608b3586451d5072168d5446cbbd168183ffdf15e874bbbc"
+        }
+      },
+      "gpu": {
+        "hardware": "nvidia ampere",
+        "sources": {}
+      },
+      "browser": "145.0.7632.6",
+      "wgsl": "819639ea9ec2c81ac71574e07fbc8baa38f4ed50837c95e2d13c121f0481204d",
+      "source": "3866e156d4f8c4d21e2872e350cd846a86c6b2959a40a2da2f8c78c795c9ae61",
+      "cliffShader": "39e08d15fb355c2f8dc23f82b4c54351d6b26278c277f60d9dd4524ccfb0e5f3"
+    },
+    "limit": 0.0009765625,
+    "frames": [
+      {
+        "i": 0,
+        "inputs": {
+          "gl-albedo": "f2cb7c280521197f5ba439d6f9b629c4ff26afa1e8e7f00a774e83ce975e2c62",
+          "gl-surface": "464d5e6a8d5f71134a6a25b990d6bbb364d8183997128c216b707dc0f9089bf9",
+          "gl-depth": "4b04431a1927353162097efd7085bac36b424bc3fac6bd1e831c97f88c78559c",
+          "gpu-albedo": "730f2da6dbd0f0dfa2724d84d478f0bc9940d0306ba922570bd1e681e99ddae5",
+          "gpu-surface": "dd337c855ced2ff58f28b7c14cb84eee869bc43d05009506329f03fdb647911c",
+          "gpu-depth": "4b04431a1927353162097efd7085bac36b424bc3fac6bd1e831c97f88c78559c",
+          "control-albedo": "db167ee949f8b76e9b55e86218ba2564245ba6b988d8f32ec3275fab6b87b2b1"
+        },
+        "uniform": "05abb2902686c513e93486360460e1c11b5b678f57661c6e310c96ed74615928",
+        "hashes": {
+          "gl-air": "a8d9c45cfd3feca9f2039767bb64fbc511049641ebd00cf5e6ae2e2f2440a112",
+          "gpu-air": "4cfd73e9e3634361bd236eaba1211f9a83f535144936c82975cd8bb0a0b7a4b7",
+          "gl-tone": "e52207ef690902a8e6e75ac2f8b2ee6fe948bd8a5346597d0027e8235cad0488",
+          "gpu-tone": "7f5eaa7f0f9002f7a8fb476a5592f65b7652355442c7cb5d820fb0e6466cfdc9"
+        },
+        "covered": 1654478,
+        "ownershipMismatch": 0,
+        "depthOver": 0,
+        "peakDepth": 0,
+        "albedoOver": 0,
+        "normalOver": 0,
+        "roughOver": 0,
+        "upstreamFailed": 0,
+        "examples": [],
+        "lighting": [
+          "561cc9c8a8cfdca12a7362e40417a50f5fa9e87213dd66ab53177158be060083",
+          "e0f45c6f3804f165585b8867c1bf3c787983b101e886977fc41d34ba13d31b6e"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 159551,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1654478,
+          "gpuBypassOver": 1654478
+        },
+        "tone": {
+          "peak": 0.00048828125,
+          "changed": 633618,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1654478,
+          "gpuBypassOver": 1654478
+        }
+      },
+      {
+        "i": 1,
+        "inputs": {
+          "gl-albedo": "331f1cf6f326fa0553427db34fae7bcead9a905ebefff3740bec7d4ddbe8a720",
+          "gl-surface": "d35aca41e1aa74da9cd2d218a9b4a263c936c27d04be7c8659f6b2e845511fb9",
+          "gl-depth": "ae256df0794376f249c3f8f97c51b161e3b0d831351ac73098f5158010214ef0",
+          "gpu-albedo": "46a83eb84d609ad2e5e22f5b8e2eb4bdb4f5a47ecd31d6ebbe71b526216e745b",
+          "gpu-surface": "88e4de40b97e1d14ac1c61256ddf42d38edceaec87b037941786d91a81698423",
+          "gpu-depth": "ae256df0794376f249c3f8f97c51b161e3b0d831351ac73098f5158010214ef0"
+        },
+        "uniform": "73bce81f91b05e9a5ddbb4ce61f663440e95e9e05662c2b9463b7062288bab58",
+        "hashes": {
+          "gl-air": "a0b9b1d98d40905c92a1167d8f66e6a4a52d9cde0bbff757ac04c137f6cc4e43",
+          "gpu-air": "f1c170fbba297865fe84b01367698bcf504eb591646d4235e53b2ec8a81e6c59",
+          "gl-tone": "e052a554c37a5059b864e2e58d49bbfc78d60b3a618493e384da6188b89e2c1d",
+          "gpu-tone": "731eb64619b0ecb05c3114be0a580ff1a2f8d17e62be31fe6529489f6aceffc8"
+        },
+        "covered": 1656725,
+        "ownershipMismatch": 0,
+        "depthOver": 0,
+        "peakDepth": 0,
+        "albedoOver": 0,
+        "normalOver": 0,
+        "roughOver": 0,
+        "upstreamFailed": 0,
+        "examples": [],
+        "lighting": [
+          "f7e9688f19d1e1da3a0b7335898a797e8b611f3a3cebe8a649b32fa455a5297b",
+          "8a0ae288102ebce08607cba3525ff853b535c9cb7a8ee96acd539f5e07669f01"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 159622,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1656725,
+          "gpuBypassOver": 1656725
+        },
+        "tone": {
+          "peak": 0.00048828125,
+          "changed": 634905,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1656725,
+          "gpuBypassOver": 1656725
+        }
+      },
+      {
+        "i": 2,
+        "inputs": {
+          "gl-albedo": "7657f812dbaf70c5b740430d1e79e4ad0a20ac746cc91288031102e30b87e692",
+          "gl-surface": "3ab9bb50f4321223dda9d072ae08ebfe68cd7cb0cdc8b075b66ef0a47f871b73",
+          "gl-depth": "e9cc82ebcced575893e586df590edaa1082b0bb74ffd3e1a1bfbb37ecd5afb95",
+          "gpu-albedo": "3c2d0dafeef41940eeff18e0a4cfc14331c211bf0b15f51f546040195ad43961",
+          "gpu-surface": "f1192bbcd304cf202e5dcbb95968e5e2eec8bb252dbf796d3c3bf2ddf47a6f34",
+          "gpu-depth": "e9cc82ebcced575893e586df590edaa1082b0bb74ffd3e1a1bfbb37ecd5afb95"
+        },
+        "uniform": "e155466e01ef305e47459d25c8a8df839a4d1f961c84ca2c8bf03da7a4b6549d",
+        "hashes": {
+          "gl-air": "cf0bacd6bfdb0283db187dc3e8c8625ad959ed05c13f4a408f39794200736cc8",
+          "gpu-air": "5e04a637ebd2a564b2ed9985afe3495cd828e57d4c01ead3a76a753d22e0e55f",
+          "gl-tone": "67e454567f1fcd957e3e8772e080fe10b2be528c92f59d529435aafa835d8a2a",
+          "gpu-tone": "80ea8e1899982bd01f741724a7ddcde72df9c2e560b2ba1c9c140a1442c0d935"
+        },
+        "covered": 1658931,
+        "ownershipMismatch": 0,
+        "depthOver": 0,
+        "peakDepth": 0,
+        "albedoOver": 0,
+        "normalOver": 0,
+        "roughOver": 0,
+        "upstreamFailed": 0,
+        "examples": [],
+        "lighting": [
+          "2265cb394b5c9c9dfd0db9237afcb16304b75c78f63853676eec3ac5d4db1d82",
+          "d8d634db00137fd93863118612556e63ad5f9ebf344c2f72bcd2176b0a80382b"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 160339,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1658931,
+          "gpuBypassOver": 1658931
+        },
+        "tone": {
+          "peak": 0.00048828125,
+          "changed": 635052,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1658931,
+          "gpuBypassOver": 1658931
+        }
+      },
+      {
+        "i": 3,
+        "inputs": {
+          "gl-albedo": "7657f812dbaf70c5b740430d1e79e4ad0a20ac746cc91288031102e30b87e692",
+          "gl-surface": "3ab9bb50f4321223dda9d072ae08ebfe68cd7cb0cdc8b075b66ef0a47f871b73",
+          "gl-depth": "e9cc82ebcced575893e586df590edaa1082b0bb74ffd3e1a1bfbb37ecd5afb95",
+          "gpu-albedo": "3c2d0dafeef41940eeff18e0a4cfc14331c211bf0b15f51f546040195ad43961",
+          "gpu-surface": "f1192bbcd304cf202e5dcbb95968e5e2eec8bb252dbf796d3c3bf2ddf47a6f34",
+          "gpu-depth": "e9cc82ebcced575893e586df590edaa1082b0bb74ffd3e1a1bfbb37ecd5afb95"
+        },
+        "uniform": "e155466e01ef305e47459d25c8a8df839a4d1f961c84ca2c8bf03da7a4b6549d",
+        "hashes": {
+          "gl-air": "cf0bacd6bfdb0283db187dc3e8c8625ad959ed05c13f4a408f39794200736cc8",
+          "gpu-air": "5e04a637ebd2a564b2ed9985afe3495cd828e57d4c01ead3a76a753d22e0e55f",
+          "gl-tone": "67e454567f1fcd957e3e8772e080fe10b2be528c92f59d529435aafa835d8a2a",
+          "gpu-tone": "80ea8e1899982bd01f741724a7ddcde72df9c2e560b2ba1c9c140a1442c0d935"
+        },
+        "covered": 1658931,
+        "ownershipMismatch": 0,
+        "depthOver": 0,
+        "peakDepth": 0,
+        "albedoOver": 0,
+        "normalOver": 0,
+        "roughOver": 0,
+        "upstreamFailed": 0,
+        "examples": [],
+        "lighting": [
+          "2265cb394b5c9c9dfd0db9237afcb16304b75c78f63853676eec3ac5d4db1d82",
+          "d8d634db00137fd93863118612556e63ad5f9ebf344c2f72bcd2176b0a80382b"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 160339,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1658931,
+          "gpuBypassOver": 1658931
+        },
+        "tone": {
+          "peak": 0.00048828125,
+          "changed": 635052,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1658931,
+          "gpuBypassOver": 1658931
+        }
+      }
+    ],
+    "failures": []
+  },
+  "motion": {
+    "limit": 0.0009765625,
+    "results": [
+      {
+        "key": "air",
+        "from": 0,
+        "to": 1,
+        "union": 1658064,
+        "peak": 0.0009765625,
+        "over": 0,
+        "alpha": 0,
+        "staleGL": 1392998,
+        "staleGPU": 1392992,
+        "repeatMismatch": 0
+      },
+      {
+        "key": "air",
+        "from": 1,
+        "to": 2,
+        "union": 1660283,
+        "peak": 0.00048828125,
+        "over": 0,
+        "alpha": 0,
+        "staleGL": 1393699,
+        "staleGPU": 1393710,
+        "repeatMismatch": 0
+      },
+      {
+        "key": "air",
+        "from": 2,
+        "to": 3,
+        "union": 1658931,
+        "peak": 0,
+        "over": 0,
+        "alpha": 0,
+        "staleGL": 0,
+        "staleGPU": 0,
+        "repeatMismatch": 0
+      },
+      {
+        "key": "tone",
+        "from": 0,
+        "to": 1,
+        "union": 1658064,
+        "peak": 0.00048828125,
+        "over": 0,
+        "alpha": 0,
+        "staleGL": 7538,
+        "staleGPU": 7540,
+        "repeatMismatch": 0
+      },
+      {
+        "key": "tone",
+        "from": 1,
+        "to": 2,
+        "union": 1660283,
+        "peak": 0.00048828125,
+        "over": 0,
+        "alpha": 0,
+        "staleGL": 7421,
+        "staleGPU": 7421,
+        "repeatMismatch": 0
+      },
+      {
+        "key": "tone",
+        "from": 2,
+        "to": 3,
+        "union": 1658931,
+        "peak": 0,
+        "over": 0,
+        "alpha": 0,
+        "staleGL": 0,
+        "staleGPU": 0,
+        "repeatMismatch": 0
+      }
+    ]
+  }
+}

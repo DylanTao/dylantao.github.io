@@ -1,5 +1,9 @@
 # November 2026 takeover: resume here
 
+**December 30, eight lit surfaces.** [The shadow](../artwork/concepts/coastal-home/2026-12-30-lit-cliff/README.md) was missing in the first test. A full shadow map changed 235,831 pixels in the same frame. Keep that control. Binary texture transfer completed the 1080p replay after Chromium closed twice. The [display test](../artwork/concepts/coastal-home/2026-12-30-rock-display/README.md) uses a separate bright patch to exercise bloom because the afternoon rock never gets that bright.
+
+**December 30, off the cliff.** [A diagonal rock face](../artwork/concepts/coastal-home/2026-12-30-main-cliff/README.md) showed why eight pixels switched texture axes. The corrected WGSL and [the air over the rock](../artwork/concepts/coastal-home/2026-12-30-air-cliff/README.md) passed on both display sizes. This is a local experiment. Visitors still get WebGL.
+
 **December 30, interrupted downloads.** [Returning to the coast](../artwork/concepts/coastal-home/2026-12-30-after-a-miss/README.md) brought all 28 animals back after two network failures. Each model crossed the network once. In the kitchen, the range, fridge and chair keep their fine details even when the table and hood downloads fail.
 
 **December 30, after a turn.** [The coast](../artwork/concepts/coastal-home/2026-12-30-orbit-shadow/README.md) keeps the same shadow square through a small turn. [One color buffer](../artwork/concepts/coastal-home/2026-12-30-air-target/README.md) takes less space. The original high tier and palm checks keep their allowance. In the [WebGPU study](../artwork/concepts/coastal-home/2026-12-30-surf-post/README.md) the final light matches to one step of color at 1440p and 4K. The input to those effects still comes from WebGL.

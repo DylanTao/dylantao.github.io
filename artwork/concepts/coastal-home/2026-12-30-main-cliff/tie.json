@@ -1,0 +1,92 @@
+{
+  "draw": "core_carved_mainland002_2/La Jolla bluff sandstone",
+  "index": 15607,
+  "xMinusZ": 2.0515880584716797,
+  "vertices": [
+    [-13.323810577392578, 10.37053108215332, -15.375398635864258],
+    [-13.323810577392578, 10.233804702758789, -15.375398635864258],
+    [-13.918573379516602, 10.432058334350586, -15.970161437988281]
+  ],
+  "quads": [
+    {
+      "lowerLeft": [1062, 486],
+      "dx": [-0.023133277893066406, 0.007517814636230469, -0.023133277893066406],
+      "dy": [0.003459930419921875, 0.02599620819091797, 0.003459930419921875],
+      "separate": 0.0,
+      "first": 5.960464477539063e-8,
+      "second": -5.960464477539063e-8
+    },
+    {
+      "lowerLeft": [1066, 488],
+      "dx": [-0.02293109893798828, 0.00739288330078125, -0.02293109893798828],
+      "dy": [0.0034608840942382812, 0.025856971740722656, 0.0034608840942382812],
+      "separate": 0.0,
+      "first": 5.960464477539063e-8,
+      "second": -5.960464477539063e-8
+    }
+  ],
+  "scores": {
+    "albedo": {
+      "maxNativeChange": 0.0,
+      "first": {
+        "overFullFrame": 0,
+        "missedQuadPeak": 3.159046173095703e-6
+      },
+      "second": {
+        "overFullFrame": 7,
+        "missedQuadPeak": 0.02614206075668335
+      },
+      "xy": {
+        "overFullFrame": 5153,
+        "missedQuadPeak": 0.02614206075668335
+      },
+      "zy": {
+        "overFullFrame": 15833,
+        "missedQuadPeak": 3.159046173095703e-6
+      },
+      "separate": {
+        "overFullFrame": 7,
+        "missedQuadPeak": 0.02614206075668335
+      },
+      "raw": {
+        "overFullFrame": 7,
+        "missedQuadPeak": 0.02614206075668335
+      },
+      "reversed": {
+        "overFullFrame": 7,
+        "missedQuadPeak": 0.02614206075668335
+      }
+    },
+    "surface": {
+      "maxNativeChange": 2.775896374741793e-17,
+      "first": {
+        "overFullFrame": 0,
+        "missedQuadPeak": 8.277595043182373e-6
+      },
+      "second": {
+        "overFullFrame": 8,
+        "missedQuadPeak": 0.04966404568403959
+      },
+      "xy": {
+        "overFullFrame": 9204,
+        "missedQuadPeak": 0.04966404568403959
+      },
+      "zy": {
+        "overFullFrame": 27480,
+        "missedQuadPeak": 8.277595043182373e-6
+      },
+      "separate": {
+        "overFullFrame": 8,
+        "missedQuadPeak": 0.04966404568403959
+      },
+      "raw": {
+        "overFullFrame": 8,
+        "missedQuadPeak": 0.04966404568403959
+      },
+      "reversed": {
+        "overFullFrame": 8,
+        "missedQuadPeak": 0.04966404568403959
+      }
+    }
+  }
+}

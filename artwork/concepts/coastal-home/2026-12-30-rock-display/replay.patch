@@ -1,0 +1,61 @@
+--- a/artwork/concepts/coastal-home/2026-12-30-surf-post/surf-post.cjs
++++ b/artwork/concepts/coastal-home/2026-12-30-surf-post/surf-post.cjs
+@@ -8,9 +8,9 @@
+ assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
+ const out = path.resolve(process.argv[2] || "");
+-assert(process.argv[2] && path.isAbsolute(process.argv[2]), "Give an absolute external output directory.");
++if (require.main === module) assert(process.argv[2] && path.isAbsolute(process.argv[2]), "Give an absolute external output directory.");
+ const repo = process.cwd(),
+   width = process.argv.includes("--1440p") ? 2560 : 3840,
+   height = (width * 9) / 16;
+-assert(!out.toLowerCase().startsWith(repo.toLowerCase()) && fs.existsSync("assets/js/home-scene/realism.mjs"));
++if (require.main === module) assert(!out.toLowerCase().startsWith(repo.toLowerCase()) && fs.existsSync("assets/js/home-scene/realism.mjs"));
+ const replayOnly = process.argv.includes("--replay");
+ const analysisOnly = process.argv.includes("--check");
+@@ -482,5 +482,6 @@
+   };
+ };
+-async function replay(browser, key, meta) {
++async function replay(browser, key, meta, { readRaw = (i) => data(i + "-raw"), count = frames.length, skipFrames = [0], write = save } = {}) {
++  const { width, height } = meta;
+   const page = await browser.newPage();
+   listen(page);
+@@ -508,7 +509,8 @@
+   if (key === "gl") assert.equal(renderer, meta.renderer);
+   else assert(/ampere/i.test(renderer));
+-  for (const i of frames.keys()) {
+-    raw = data(i + "-raw");
+-    for (const skip of i === 0 ? [false, true] : [false]) {
++  for (let i = 0; i < count; i++) {
++    raw = readRaw(i, key);
++    assert.equal(raw.length, width * height * 8);
++    for (const skip of skipFrames.includes(i) ? [false, true] : [false]) {
+       parts.length = 0;
+       await page.evaluate(
+@@ -530,5 +532,5 @@
+       const pixels = Buffer.concat(parts);
+       assert.equal(pixels.length, width * height * 4);
+-      save(i + "-" + key + (skip ? "-skip" : ""), pixels);
++      write(i + "-" + key + (skip ? "-skip" : ""), pixels);
+       console.log(key, i, skip ? "no bloom" : "full", hash(pixels).slice(0, 16));
+     }
+@@ -636,5 +638,10 @@
+ }
+
+-(async () => {
++module.exports = { replay, compare };
++if (require.main === module) main().catch((e) => {
++  console.error(e);
++  process.exitCode = 1;
++});
++async function main() {
+   if (analysisOnly) return score(JSON.parse(data("frames.json")), JSON.parse(data("score.json")).renderers);
+   if (!replayOnly) fs.mkdirSync(out);
+@@ -661,6 +668,3 @@
+     await browser.close();
+   }
+-})().catch((e) => {
+-  console.error(e);
+-  process.exitCode = 1;
+-});
++}

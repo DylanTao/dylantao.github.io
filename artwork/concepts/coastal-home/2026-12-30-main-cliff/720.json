@@ -1,0 +1,405 @@
+{
+  "gpu": "nvidia ampere",
+  "shader": "39e08d15fb355c2f8dc23f82b4c54351d6b26278c277f60d9dd4524ccfb0e5f3",
+  "browser": "145.0.7632.6",
+  "source": "3866e156d4f8c4d21e2872e350cd846a86c6b2959a40a2da2f8c78c795c9ae61",
+  "limit": 0.0009765625,
+  "depthLimit": 0.00001,
+  "frames": [
+    {
+      "w": 1280,
+      "h": 720,
+      "eye": [-11.856900000000028, 17.157539999999997, -44.613599999999984],
+      "seconds": 3,
+      "water": 2.999999999999978,
+      "pixels": 921600,
+      "triangles": 207766,
+      "omitted": [
+        ["core_carved_mainland002_1", "chalk limestone"],
+        ["coast_continuous_cliff_foundation_1", "warm cut stone"],
+        ["coast_continuous_cliff_foundation_5", "chalk limestone.001"]
+      ],
+      "hashes": {
+        "gl-albedo": "633aed8340c318206078076ed308c2fc9b3aeaa36924d8c75c2ba51b48bf0114",
+        "gl-surface": "f13eb0bb534da3571dd6dac59749694e9ee55b3f55bc38f0695f6caf9006faec",
+        "gl-depth": "63c8561f300bb7d7ef5a44dc07667d982823a90ee0995dcce42ea74cf98ef581",
+        "gpu-albedo": "294ca8b6da026d2aec53bb744ce40c552a2c0c88add31b3706ff5025afc8c8c2",
+        "gpu-surface": "96d6545d6d2274bf1b33c4ea6a0e6052a310594a1e8f98fecace1020b894eb62",
+        "gpu-depth": "63c8561f300bb7d7ef5a44dc07667d982823a90ee0995dcce42ea74cf98ef581",
+        "control-albedo": "d962278f53191b728f23f2d8f3ac230bc8c4e80a02fd3f85e1cba4941db3c2d7"
+      },
+      "groups": {
+        "1": {
+          "key": "core_carved_mainland001/golden coastal sandstone",
+          "triangles": 615,
+          "native": 5347,
+          "port": 5347,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "2": {
+          "key": "core_carved_mainland001_1/La Jolla bluff sandstone",
+          "triangles": 959,
+          "native": 6395,
+          "port": 6395,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "3": {
+          "key": "core_carved_mainland002/golden coastal sandstone",
+          "triangles": 33561,
+          "native": 226310,
+          "port": 226310,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "4": {
+          "key": "core_carved_mainland002_2/La Jolla bluff sandstone",
+          "triangles": 62836,
+          "native": 202410,
+          "port": 202410,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "5": {
+          "key": "coast_continuous_cliff_foundation/golden coastal sandstone",
+          "triangles": 45843,
+          "native": 107219,
+          "port": 107219,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "6": {
+          "key": "coast_continuous_cliff_foundation_2/La Jolla bluff sandstone",
+          "triangles": 63865,
+          "native": 187507,
+          "port": 187507,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "7": {
+          "key": "coast_continuous_cliff_foundation_3/golden coastal sandstone.001",
+          "triangles": 74,
+          "native": 122,
+          "port": 122,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "8": {
+          "key": "coast_continuous_cliff_foundation_4/warm sandstone bedding.001",
+          "triangles": 13,
+          "native": 6,
+          "port": 6,
+          "mismatch": 0,
+          "failed": 0
+        }
+      },
+      "covered": 735316,
+      "coverageMismatch": 0,
+      "ownershipMismatch": 0,
+      "albedoOver": 0,
+      "normalOver": 0,
+      "roughOver": 0,
+      "depthOver": 0,
+      "failed": 0,
+      "peak": [0.000011861324310302734, 0.000027924776077270508, 5.960464477539062e-7, 0],
+      "examples": [],
+      "noWeatherOver": 732272
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "eye": [-11.656900000000036, 17.157540000000004, -44.61359999999999],
+      "seconds": 3.1,
+      "water": 3.0952380952380727,
+      "pixels": 921600,
+      "triangles": 207766,
+      "omitted": [
+        ["core_carved_mainland002_1", "chalk limestone"],
+        ["coast_continuous_cliff_foundation_1", "warm cut stone"],
+        ["coast_continuous_cliff_foundation_5", "chalk limestone.001"]
+      ],
+      "hashes": {
+        "gl-albedo": "e0b8558be54db3c0a0c9c3072b72f20dc6e7e714dcc03e0fda9edab5adf4cd41",
+        "gl-surface": "c684056ff79fd35a27ae90c847f8fcc1f75a4437140783dc9225dee1a355d892",
+        "gl-depth": "ccccd99d3b43a8a2bf3d4ca05548025175c692149517ed9d77712da2994966ca",
+        "gpu-albedo": "0391a7f41455b24ddee9ea8ca74c1edbc8e98c39cdfdaa8bad0d393738bb1404",
+        "gpu-surface": "99c945dd3c81965c329b20a1a2e2491ecb7231de6c571e530eee91be73aef06f",
+        "gpu-depth": "ccccd99d3b43a8a2bf3d4ca05548025175c692149517ed9d77712da2994966ca"
+      },
+      "groups": {
+        "1": {
+          "key": "core_carved_mainland001/golden coastal sandstone",
+          "triangles": 615,
+          "native": 5323,
+          "port": 5323,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "2": {
+          "key": "core_carved_mainland001_1/La Jolla bluff sandstone",
+          "triangles": 959,
+          "native": 6392,
+          "port": 6392,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "3": {
+          "key": "core_carved_mainland002/golden coastal sandstone",
+          "triangles": 33561,
+          "native": 226702,
+          "port": 226702,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "4": {
+          "key": "core_carved_mainland002_2/La Jolla bluff sandstone",
+          "triangles": 62836,
+          "native": 202274,
+          "port": 202274,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "5": {
+          "key": "coast_continuous_cliff_foundation/golden coastal sandstone",
+          "triangles": 45843,
+          "native": 107697,
+          "port": 107697,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "6": {
+          "key": "coast_continuous_cliff_foundation_2/La Jolla bluff sandstone",
+          "triangles": 63865,
+          "native": 187803,
+          "port": 187803,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "7": {
+          "key": "coast_continuous_cliff_foundation_3/golden coastal sandstone.001",
+          "triangles": 74,
+          "native": 125,
+          "port": 125,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "8": {
+          "key": "coast_continuous_cliff_foundation_4/warm sandstone bedding.001",
+          "triangles": 13,
+          "native": 6,
+          "port": 6,
+          "mismatch": 0,
+          "failed": 0
+        }
+      },
+      "covered": 736322,
+      "coverageMismatch": 0,
+      "ownershipMismatch": 0,
+      "albedoOver": 0,
+      "normalOver": 0,
+      "roughOver": 0,
+      "depthOver": 0,
+      "failed": 0,
+      "peak": [0.000010609626770019531, 0.00003552436828613281, 5.960464477539062e-7, 0],
+      "examples": []
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "eye": [-11.456900000000012, 17.15754, -44.61359999999999],
+      "seconds": 3.2,
+      "water": 3.1904761904761676,
+      "pixels": 921600,
+      "triangles": 207766,
+      "omitted": [
+        ["core_carved_mainland002_1", "chalk limestone"],
+        ["coast_continuous_cliff_foundation_1", "warm cut stone"],
+        ["coast_continuous_cliff_foundation_5", "chalk limestone.001"]
+      ],
+      "hashes": {
+        "gl-albedo": "5269187ab8e39df41acfaf3dba2e46b18141df72e0114d1bca5d1a5a1052d0e1",
+        "gl-surface": "2bf1f80b25831dcb1973b2126ac6bcf6d46ebfadd3bb33ed60aa43cf0f8c7997",
+        "gl-depth": "a807d26c42241687dddb3318af7e6a343e461461ae1bc251a6b5060b22d8e747",
+        "gpu-albedo": "9f6fae9a9cae0d24e7e57749f6bebecf9776fa7fd18bf9623dbb370e34a75dee",
+        "gpu-surface": "f3fb7c57ac92d96f489403e26234733319781fbc27385abeaaeda924a79f13f0",
+        "gpu-depth": "a807d26c42241687dddb3318af7e6a343e461461ae1bc251a6b5060b22d8e747"
+      },
+      "groups": {
+        "1": {
+          "key": "core_carved_mainland001/golden coastal sandstone",
+          "triangles": 615,
+          "native": 5327,
+          "port": 5327,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "2": {
+          "key": "core_carved_mainland001_1/La Jolla bluff sandstone",
+          "triangles": 959,
+          "native": 6442,
+          "port": 6442,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "3": {
+          "key": "core_carved_mainland002/golden coastal sandstone",
+          "triangles": 33561,
+          "native": 227142,
+          "port": 227142,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "4": {
+          "key": "core_carved_mainland002_2/La Jolla bluff sandstone",
+          "triangles": 62836,
+          "native": 202010,
+          "port": 202010,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "5": {
+          "key": "coast_continuous_cliff_foundation/golden coastal sandstone",
+          "triangles": 45843,
+          "native": 108194,
+          "port": 108194,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "6": {
+          "key": "coast_continuous_cliff_foundation_2/La Jolla bluff sandstone",
+          "triangles": 63865,
+          "native": 188043,
+          "port": 188043,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "7": {
+          "key": "coast_continuous_cliff_foundation_3/golden coastal sandstone.001",
+          "triangles": 74,
+          "native": 124,
+          "port": 124,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "8": {
+          "key": "coast_continuous_cliff_foundation_4/warm sandstone bedding.001",
+          "triangles": 13,
+          "native": 7,
+          "port": 7,
+          "mismatch": 0,
+          "failed": 0
+        }
+      },
+      "covered": 737289,
+      "coverageMismatch": 0,
+      "ownershipMismatch": 0,
+      "albedoOver": 0,
+      "normalOver": 0,
+      "roughOver": 0,
+      "depthOver": 0,
+      "failed": 0,
+      "peak": [0.000009179115295410156, 0.000026419758796691895, 5.960464477539062e-7, 0],
+      "examples": []
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "eye": [-11.456900000000012, 17.15754, -44.61359999999999],
+      "seconds": 3.2,
+      "water": 3.1904761904761676,
+      "pixels": 921600,
+      "triangles": 207766,
+      "omitted": [
+        ["core_carved_mainland002_1", "chalk limestone"],
+        ["coast_continuous_cliff_foundation_1", "warm cut stone"],
+        ["coast_continuous_cliff_foundation_5", "chalk limestone.001"]
+      ],
+      "hashes": {
+        "gl-albedo": "5269187ab8e39df41acfaf3dba2e46b18141df72e0114d1bca5d1a5a1052d0e1",
+        "gl-surface": "2bf1f80b25831dcb1973b2126ac6bcf6d46ebfadd3bb33ed60aa43cf0f8c7997",
+        "gl-depth": "a807d26c42241687dddb3318af7e6a343e461461ae1bc251a6b5060b22d8e747",
+        "gpu-albedo": "9f6fae9a9cae0d24e7e57749f6bebecf9776fa7fd18bf9623dbb370e34a75dee",
+        "gpu-surface": "f3fb7c57ac92d96f489403e26234733319781fbc27385abeaaeda924a79f13f0",
+        "gpu-depth": "a807d26c42241687dddb3318af7e6a343e461461ae1bc251a6b5060b22d8e747"
+      },
+      "groups": {
+        "1": {
+          "key": "core_carved_mainland001/golden coastal sandstone",
+          "triangles": 615,
+          "native": 5327,
+          "port": 5327,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "2": {
+          "key": "core_carved_mainland001_1/La Jolla bluff sandstone",
+          "triangles": 959,
+          "native": 6442,
+          "port": 6442,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "3": {
+          "key": "core_carved_mainland002/golden coastal sandstone",
+          "triangles": 33561,
+          "native": 227142,
+          "port": 227142,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "4": {
+          "key": "core_carved_mainland002_2/La Jolla bluff sandstone",
+          "triangles": 62836,
+          "native": 202010,
+          "port": 202010,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "5": {
+          "key": "coast_continuous_cliff_foundation/golden coastal sandstone",
+          "triangles": 45843,
+          "native": 108194,
+          "port": 108194,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "6": {
+          "key": "coast_continuous_cliff_foundation_2/La Jolla bluff sandstone",
+          "triangles": 63865,
+          "native": 188043,
+          "port": 188043,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "7": {
+          "key": "coast_continuous_cliff_foundation_3/golden coastal sandstone.001",
+          "triangles": 74,
+          "native": 124,
+          "port": 124,
+          "mismatch": 0,
+          "failed": 0
+        },
+        "8": {
+          "key": "coast_continuous_cliff_foundation_4/warm sandstone bedding.001",
+          "triangles": 13,
+          "native": 7,
+          "port": 7,
+          "mismatch": 0,
+          "failed": 0
+        }
+      },
+      "covered": 737289,
+      "coverageMismatch": 0,
+      "ownershipMismatch": 0,
+      "albedoOver": 0,
+      "normalOver": 0,
+      "roughOver": 0,
+      "depthOver": 0,
+      "failed": 0,
+      "peak": [0.000009179115295410156, 0.000026419758796691895, 5.960464477539062e-7, 0],
+      "examples": []
+    }
+  ],
+  "failures": []
+}

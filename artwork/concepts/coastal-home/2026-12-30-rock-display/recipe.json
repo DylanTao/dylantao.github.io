@@ -1,0 +1,55 @@
+{
+  "recipe": {
+    "threshold": 1.6,
+    "strength": 0.28,
+    "radius": 0.42,
+    "width": 0.01,
+    "levels": [
+      [1280, 720, [0.13298000000000001, 0.12579369017522166, 0.10648205983987714]],
+      [640, 360, [0.079788, 0.07820809174579939, 0.0736536070454969, 0.06664453962808257, 0.057937979370035655]],
+      [
+        320,
+        180,
+        [
+          0.056991428571428575, 0.05641284038284459, 0.05471208153520407, 0.051990663058568545, 0.048406571265966085, 0.044159091982669076,
+          0.039470515171203084
+        ]
+      ],
+      [
+        160,
+        90,
+        [
+          0.04432666666666667, 0.04405388804298339, 0.04324558270967441, 0.04193123005840722, 0.04015797377124753, 0.03798781554102113,
+          0.03549401994662572, 0.03275702085978516, 0.029860147263913926
+        ]
+      ],
+      [
+        80,
+        45,
+        [
+          0.03626727272727273, 0.03611771717581936, 0.03567274069749633, 0.03494326248240902, 0.03394698538607244, 0.032707681929995375,
+          0.03125425185432367, 0.029619603366016902, 0.02783941846913328, 0.02595086683349894, 0.02399133242952378
+        ]
+      ]
+    ],
+    "tints": [
+      [1, 1, 1],
+      [1, 1, 1],
+      [1, 1, 1],
+      [1, 1, 1],
+      [1, 1, 1]
+    ]
+  },
+  "fragment": "uniform highp float coastalShadowLift;\n\n\n\t\tprecision highp float;\n\n\t\tuniform sampler2D tDiffuse;\n\n\t\t#include <tonemapping_pars_fragment>\n\t\t#include <colorspace_pars_fragment>\n\n\t\tvarying vec2 vUv;\n\n\t\tvoid main() {\n\n\t\t\tgl_FragColor = texture2D( tDiffuse, vUv );\n\n\t\t\t// tone mapping\n\n\t\t\t#ifdef LINEAR_TONE_MAPPING\n\n\t\t\t\tgl_FragColor.rgb = LinearToneMapping( gl_FragColor.rgb );\n\n\t\t\t#elif defined( REINHARD_TONE_MAPPING )\n\n\t\t\t\tgl_FragColor.rgb = ReinhardToneMapping( gl_FragColor.rgb );\n\n\t\t\t#elif defined( CINEON_TONE_MAPPING )\n\n\t\t\t\tgl_FragColor.rgb = OptimizedCineonToneMapping( gl_FragColor.rgb );\n\n\t\t\t#elif defined( ACES_FILMIC_TONE_MAPPING )\n\n\t\t\t\tgl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb );\n\n\t\t\t#elif defined( AGX_TONE_MAPPING )\n\n\t\t\t\tgl_FragColor.rgb = AgXToneMapping( gl_FragColor.rgb );\n\n\t\t\t#elif defined( NEUTRAL_TONE_MAPPING )\n\n\t\t\t\tgl_FragColor.rgb = NeutralToneMapping( gl_FragColor.rgb );\n\n\t\t\t#endif\n\n\t\t\tfloat roomLuma = dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722));\n    float shade = max(0., 1. - roomLuma * 3.);\n    gl_FragColor.rgb *= 1. + coastalShadowLift * shade * shade / (1. + 14. * roomLuma);\n    // color space\n\n\t\t\t#ifdef SRGB_TRANSFER\n\n\t\t\t\tgl_FragColor = sRGBTransferOETF( gl_FragColor );\n\n\t\t\t#endif\n\n\t\t}",
+  "exposure": 1.05,
+  "lift": 0,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "rawHash": "6063ccebc4fec7a4810e95fdfdc272ecff1c4eec7cd5389ce67c2e4ddd0bcdc3",
+  "version": "164",
+  "defines": {
+    "SRGB_TRANSFER": "",
+    "ACES_FILMIC_TONE_MAPPING": ""
+  },
+  "original": "9b68de05be3668f0508bdeb6a2c082a7f0c6cb258a714bc4eaee3af916276f41",
+  "patched": "89e9d16ed228b0eb2f54a7eb6f0e49f7ffa558c9226a6a02696d5b37f3ef625b"
+}

@@ -1,0 +1,77 @@
+{
+  "limit": 0.0009765625,
+  "results": [
+    {
+      "key": "air",
+      "from": 0,
+      "to": 1,
+      "union": 1658064,
+      "peak": 0.0009765625,
+      "over": 0,
+      "alpha": 0,
+      "staleGL": 1482367,
+      "staleGPU": 1482383,
+      "repeatMismatch": 0
+    },
+    {
+      "key": "air",
+      "from": 1,
+      "to": 2,
+      "union": 1660283,
+      "peak": 0.0009765625,
+      "over": 0,
+      "alpha": 0,
+      "staleGL": 1483857,
+      "staleGPU": 1483839,
+      "repeatMismatch": 0
+    },
+    {
+      "key": "air",
+      "from": 2,
+      "to": 3,
+      "union": 1658931,
+      "peak": 0,
+      "over": 0,
+      "alpha": 0,
+      "staleGL": 0,
+      "staleGPU": 0,
+      "repeatMismatch": 0
+    },
+    {
+      "key": "tone",
+      "from": 0,
+      "to": 1,
+      "union": 1658064,
+      "peak": 0.00048828125,
+      "over": 0,
+      "alpha": 0,
+      "staleGL": 7538,
+      "staleGPU": 7540,
+      "repeatMismatch": 0
+    },
+    {
+      "key": "tone",
+      "from": 1,
+      "to": 2,
+      "union": 1660283,
+      "peak": 0.00048828125,
+      "over": 0,
+      "alpha": 0,
+      "staleGL": 7421,
+      "staleGPU": 7421,
+      "repeatMismatch": 0
+    },
+    {
+      "key": "tone",
+      "from": 2,
+      "to": 3,
+      "union": 1658931,
+      "peak": 0,
+      "over": 0,
+      "alpha": 0,
+      "staleGL": 0,
+      "staleGPU": 0,
+      "repeatMismatch": 0
+    }
+  ]
+}

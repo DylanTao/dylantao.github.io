@@ -1,0 +1,249 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "limit": 1,
+  "deltaLimit": 2,
+  "render": {
+    "patch": "89e9d16ed228b0eb2f54a7eb6f0e49f7ffa558c9226a6a02696d5b37f3ef625b",
+    "browser": "145.0.7632.6",
+    "recipe": "a957cb28b03df40d4519c84b2c7d2b89f1ce704879139e86b9bea8fc6b406d8a",
+    "parent": "6a28a89dbfa773f6cd96dc230b923f0e326e35d8668e43fb14e1056a30b95602",
+    "sources": {
+      "/assets/js/three.module.min.js": "6c2bfdf07626404916f34aef8cf57992926d849526bc6eb4556da96a3ba4e78c",
+      "/assets/js/vendor/three-r164/postprocessing/OutputPass.js": "f1c975fa535fbb83971a24e8b3b806b603dd5e6e9affea2d344942c8c5dccdb7",
+      "/assets/js/vendor/three-r164/postprocessing/Pass.js": "b5e80974d22b920facf778c560cecdffb94e51181c683a7c61b50ad454d25566",
+      "/assets/js/vendor/three-r164/shaders/OutputShader.js": "291c9abf4beac165524f5963bda38691ed4631d8e6288d07f9e8910a452790a7",
+      "/assets/js/vendor/three-r164/postprocessing/UnrealBloomPass.js": "8909b6fc84669836666781ea1d98edfa1f9959daccc8617163417047de97bf3f",
+      "/assets/js/vendor/three-r164/shaders/CopyShader.js": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d",
+      "/assets/js/vendor/three-r164/shaders/LuminosityHighPassShader.js": "59a493e8deed790b0eddcc3bf1f7964f0bbbe83f88bef5977cb04f5a2a233f2e"
+    },
+    "shader": "8a2f3543bd694dc20f6847adfedceb1bc36fe6566eac5f456585a29ffa80ad37",
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "nvidia ampere"
+  },
+  "frames": [
+    {
+      "i": 0,
+      "synthetic": false,
+      "gl": {
+        "input": "2fc5cec73032269e405973769c225241e32cabda773115e021b7ffcf214ed844",
+        "raw": "54d682f7ea28065c48760c855474a30eb193d61349af737fa5b68e15ea6862dc",
+        "rgba": "8671808b6a017fa65dd0b33785b30c15f87b689193888e2cd39cbcd405789c1b",
+        "alphaChanged": 419122,
+        "nonzeroOutside": 419122,
+        "covered": 1654478,
+        "peakLuma": 0.6549809570312499,
+        "source": "a8d9c45cfd3feca9f2039767bb64fbc511049641ebd00cf5e6ae2e2f2440a112",
+        "bypass": {
+          "peak": 0,
+          "changed": 0,
+          "over": 0,
+          "alpha": 0
+        }
+      },
+      "gpu": {
+        "input": "ba20229a512223a19f2d6d82144d7c0beed2243ec26960b823750d46e81f95a3",
+        "raw": "4a461ca3469380c575fe9910a38e241db4ac847807f2423801f72cf1940844f4",
+        "rgba": "c8556045f06b903dd240b9e7e5eb50c484957ff868c0b30f9865b497221ddef0",
+        "alphaChanged": 419122,
+        "nonzeroOutside": 419122,
+        "covered": 1654478,
+        "peakLuma": 0.6549809570312499,
+        "source": "4cfd73e9e3634361bd236eaba1211f9a83f535144936c82975cd8bb0a0b7a4b7",
+        "bypass": {
+          "peak": 0,
+          "changed": 0,
+          "over": 0,
+          "alpha": 0
+        }
+      },
+      "raw": {
+        "peak": 1,
+        "changed": 7006,
+        "over": 0,
+        "alpha": 0
+      },
+      "display": {
+        "peak": 1,
+        "changed": 7006,
+        "over": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "i": 1,
+      "synthetic": false,
+      "gl": {
+        "input": "90371336ac5b275146007f22b2a5762985dac7088367c60eef5e18b9135e5cd9",
+        "raw": "451c881606abfce9868b12517dd2a42090c592a0a26496d7c01463c8080968a4",
+        "rgba": "6b782659010707cee64cb6e0e7837a6fd5405c7835314a9502fca83da07d0a10",
+        "alphaChanged": 416875,
+        "nonzeroOutside": 416875,
+        "covered": 1656725,
+        "peakLuma": 0.65676708984375,
+        "source": "a0b9b1d98d40905c92a1167d8f66e6a4a52d9cde0bbff757ac04c137f6cc4e43"
+      },
+      "gpu": {
+        "input": "e9340e16121c196ba359369ad0bf1f3fbcbc3f9386203bb51a465fb74e73bac4",
+        "raw": "3912cd36dd7692fb2c69383e0eb72fea8a584ed868fe5904422985e3bc84b252",
+        "rgba": "24d10ab92c61f445650c9c25b6c3f72c7adfb232a161f5267f08ee03ee46e9a9",
+        "alphaChanged": 416875,
+        "nonzeroOutside": 416875,
+        "covered": 1656725,
+        "peakLuma": 0.65676708984375,
+        "source": "f1c170fbba297865fe84b01367698bcf504eb591646d4235e53b2ec8a81e6c59"
+      },
+      "raw": {
+        "peak": 1,
+        "changed": 7115,
+        "over": 0,
+        "alpha": 0
+      },
+      "display": {
+        "peak": 1,
+        "changed": 7115,
+        "over": 0,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 2,
+        "over": 0,
+        "changed": 14013,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 255,
+        "changed": 1457141,
+        "over": 966737,
+        "alpha": 4925
+      }
+    },
+    {
+      "i": 2,
+      "synthetic": false,
+      "gl": {
+        "input": "eb9c12375cfd8633e5eb86a56bdb08ee1fdc4126f688d33a94170d566ee3a823",
+        "raw": "982d4ce3ea69759c0e269a2f2a4dbff825175da4acb2a5596fb6d99c18e8ce62",
+        "rgba": "562a7ffdadb92866c022939d0266d3993f931b2c9eb803594141115f29022c88",
+        "alphaChanged": 414669,
+        "nonzeroOutside": 414669,
+        "covered": 1658931,
+        "peakLuma": 0.6510258789062501,
+        "source": "cf0bacd6bfdb0283db187dc3e8c8625ad959ed05c13f4a408f39794200736cc8"
+      },
+      "gpu": {
+        "input": "3dc48f44c0594dd6374bee89c710d72866825f1f99feb742e2071fb93d0a2e37",
+        "raw": "3e9e167cf111356acd2691bdc04f7c2c6a84092dc8213b775a1cb9714bfa6031",
+        "rgba": "a0d01a6e0133649f65d1729274a105c4638ae241ebb5cd48bd8177cb58b37766",
+        "alphaChanged": 414669,
+        "nonzeroOutside": 414669,
+        "covered": 1658931,
+        "peakLuma": 0.6510258789062501,
+        "source": "5e04a637ebd2a564b2ed9985afe3495cd828e57d4c01ead3a76a753d22e0e55f"
+      },
+      "raw": {
+        "peak": 1,
+        "changed": 7086,
+        "over": 0,
+        "alpha": 0
+      },
+      "display": {
+        "peak": 1,
+        "changed": 7086,
+        "over": 0,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 1,
+        "over": 0,
+        "changed": 14078,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 255,
+        "changed": 1459014,
+        "over": 967120,
+        "alpha": 4910
+      }
+    },
+    {
+      "i": 3,
+      "synthetic": false,
+      "gl": {
+        "input": "eb9c12375cfd8633e5eb86a56bdb08ee1fdc4126f688d33a94170d566ee3a823",
+        "raw": "982d4ce3ea69759c0e269a2f2a4dbff825175da4acb2a5596fb6d99c18e8ce62",
+        "rgba": "562a7ffdadb92866c022939d0266d3993f931b2c9eb803594141115f29022c88",
+        "alphaChanged": 414669,
+        "nonzeroOutside": 414669,
+        "covered": 1658931,
+        "peakLuma": 0.6510258789062501,
+        "source": "cf0bacd6bfdb0283db187dc3e8c8625ad959ed05c13f4a408f39794200736cc8"
+      },
+      "gpu": {
+        "input": "3dc48f44c0594dd6374bee89c710d72866825f1f99feb742e2071fb93d0a2e37",
+        "raw": "3e9e167cf111356acd2691bdc04f7c2c6a84092dc8213b775a1cb9714bfa6031",
+        "rgba": "a0d01a6e0133649f65d1729274a105c4638ae241ebb5cd48bd8177cb58b37766",
+        "alphaChanged": 414669,
+        "nonzeroOutside": 414669,
+        "covered": 1658931,
+        "peakLuma": 0.6510258789062501,
+        "source": "5e04a637ebd2a564b2ed9985afe3495cd828e57d4c01ead3a76a753d22e0e55f"
+      },
+      "raw": {
+        "peak": 1,
+        "changed": 7086,
+        "over": 0,
+        "alpha": 0
+      },
+      "display": {
+        "peak": 1,
+        "changed": 7086,
+        "over": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "i": 4,
+      "synthetic": true,
+      "gl": {
+        "input": "bbfcd1f4178fa1ee35b393dd77656e630a3653f526a82aab871ca21cfbce25c5",
+        "raw": "dd17bc5d756f02bce94c22f313a8297d38b34d8da0b06c24d7d4a08d7f0be5bc",
+        "rgba": "dd17bc5d756f02bce94c22f313a8297d38b34d8da0b06c24d7d4a08d7f0be5bc",
+        "alphaChanged": 0,
+        "nonzeroOutside": 0,
+        "bypass": {
+          "peak": 195,
+          "changed": 389656,
+          "over": 121462,
+          "alpha": 0
+        }
+      },
+      "gpu": {
+        "input": "bbfcd1f4178fa1ee35b393dd77656e630a3653f526a82aab871ca21cfbce25c5",
+        "raw": "dd17bc5d756f02bce94c22f313a8297d38b34d8da0b06c24d7d4a08d7f0be5bc",
+        "rgba": "dd17bc5d756f02bce94c22f313a8297d38b34d8da0b06c24d7d4a08d7f0be5bc",
+        "alphaChanged": 0,
+        "nonzeroOutside": 0,
+        "bypass": {
+          "peak": 195,
+          "changed": 389656,
+          "over": 121462,
+          "alpha": 0
+        }
+      },
+      "raw": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "display": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      }
+    }
+  ],
+  "failures": []
+}
