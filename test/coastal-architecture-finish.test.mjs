@@ -14,15 +14,19 @@ const base = process.env.COASTAL_MODELS_ROOT
   : new URL("../assets/models/home/", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("manifest.json", base), "utf8"));
 
-test("the picture window softens the lamp reflections without frosting the rest of the facade", async () => {
+test("both windows at the booth soften lamp reflections without frosting the rest of the facade", async () => {
   const { scene } = await loadNativeModel("home-shell.glb", base);
   const window = scene.getObjectByName("core_speakeasy_panorama__facade_low-iron_glass");
   const glass = createGlazing();
-  const neighbour = new THREE.Mesh();
+  const neighbour = scene.getObjectByName("core_speakeasy_loggia_wind_guard__facade_low-iron_glass");
+  const sidelight = scene.getObjectByName("core_speakeasy_window_sidelight__facade_low-iron_glass");
   glaze(neighbour, glass);
   glaze(window, glass);
+  glaze(sidelight, glass);
   const sheet = window.material;
   assert.equal(neighbour.material, glass);
+  assert.equal(sidelight.material, sheet);
+  assert.equal(sheet.transmission, glass.transmission);
   assert.ok(sheet.roughness > glass.roughness && sheet.roughness < 0.2);
   assert.equal(sheet.specularIntensity, glass.specularIntensity);
   assert.equal(sheet.customProgramCacheKey(), glass.customProgramCacheKey());

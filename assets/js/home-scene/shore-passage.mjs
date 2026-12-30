@@ -7,6 +7,8 @@ export function createShorePassage(plan) {
   const { min, max } = beach.pad;
   const axis = plan.center[0];
   const end = axis + 2.36; // Last tread and its step onto the sand.
+  const top = plan.stops.top;
+  let turn = null;
   let direction = 0,
     extent = 0,
     bearing = null;
@@ -14,9 +16,25 @@ export function createShorePassage(plan) {
   return function shoreCaption(pose) {
     if (!pose?.active || pose.wet || pose.waterStatus) {
       direction = 0;
+      turn = null;
       return null;
     }
     const [x, y, z] = pose.position;
+    // The upper doors open sideways. A rider who watched the sea faces
+    // stone, while one who walked straight in faces the speaker. Only cue
+    // the obstructed headings. Leave the camera and the open path alone.
+    if (top?.axis === "x" && top.side === 1 && top.pad && Math.abs(y - top.height) <= 0.1) {
+      direction = 0;
+      const { min: lo, max: hi } = top.pad;
+      if (pose.grounded && x >= lo[0] && x <= hi[0] && z >= lo[1] && z <= hi[1]) {
+        const facing = Math.cos(pose.yaw);
+        // The extra five degrees on exit keep the live caption steady.
+        const threshold = Math.cos(((turn ? 25 : 20) * Math.PI) / 180);
+        turn = facing > threshold ? "Terrace to your left" : facing < -threshold ? "Booth to your right" : null;
+        return turn;
+      }
+    }
+    turn = null;
     const toBend = z - min[1];
     const onFloor = y <= beach.height + 0.1 && y >= beach.height - 0.34;
     if (!onFloor || x < min[0] || x > end || z > max[1] || toBend < -0.6 || (x > max[0] && toBend > 0.6)) {

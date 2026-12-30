@@ -140,7 +140,7 @@ import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
 import { configureStaticModelIndices } from "./static-triangle-index.mjs";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
-import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
+import { createShorePassage } from "./shore-passage.mjs?v=turn-20261230";
 import { bindCliffLift } from "./cliff-lift.mjs?v=sills-20261229";
 import { fitPoolRims, joinBeachSand, joinShoreStones, seatShorePortal, seatTidePools, settleNorthCap } from "./north-cap.mjs?v=portal-20261230";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
@@ -3479,15 +3479,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (cliffLift?.boarded) return "In the lift";
     if (passage) return passage;
     if (place !== "speakeasy") return null;
-    const [x, y, z] = pose.position;
+    const [, y, z] = pose.position;
     // The same edge of the paving separates the room from the fire in the sound mix.
     if (listeningRoomBounds && z < listeningRoomBounds.min[2] && y < listeningRoomBounds.max[1]) return "Walking · Fire terrace";
-    // From the beach the doors open to the side. The old heading looks
-    // straight into a speaker. Let the rider turn the camera themselves.
-    const top = config.cliffLift?.stops.top;
-    if (!top || !pose.grounded || Math.cos(pose.yaw) < Math.cos(Math.PI / 9)) return null;
-    const { min, max } = top.pad;
-    return Math.abs(y - top.height) <= 0.1 && x >= min[0] && x <= max[0] && z >= min[1] && z <= max[1] ? "Terrace to your left" : null;
+    return null;
   }
 
   function syncVisitorNavigation(pose = walkMode?.pose(), place = walkingPlace(pose)) {

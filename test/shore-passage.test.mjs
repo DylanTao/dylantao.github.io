@@ -10,6 +10,36 @@ const steps = [-11.6, -6.69, -12.96];
 const sand = [-10.75, -6.7, -12.96];
 const pose = (position, yaw) => ({ active: true, grounded: true, position, yaw });
 
+test("both upper landing approaches give a turn, then leave the visitor free to look around", () => {
+  const caption = createShorePassage(cliffLift);
+  const top = cliffLift.stops.top;
+  const at = Object.freeze([top.pad.min[0] + 0.63, top.height, cliffLift.center[1]]);
+  const look = (degrees) => caption(Object.freeze(pose(at, (degrees * Math.PI) / 180)));
+  assert.equal(look(0), "Terrace to your left");
+  assert.equal(look(22), "Terrace to your left");
+  assert.equal(look(26), null);
+  assert.equal(look(90), null);
+  assert.equal(look(158), null);
+  assert.equal(look(179), "Booth to your right");
+  assert.equal(look(-158), "Booth to your right");
+  assert.equal(look(-154), null);
+  assert.equal(look(-90), null);
+  assert.equal(look(540), "Booth to your right");
+  assert.equal(caption(null), null);
+  assert.equal(look(158), null);
+  for (const p of [
+    [top.pad.max[0] + 0.01, at[1], at[2]],
+    [at[0], at[1], top.pad.min[1] - 0.01],
+    [at[0], at[1] + 0.2, at[2]],
+  ]) {
+    assert.equal(caption(pose(p, Math.PI)), null);
+  }
+  for (const reason of [{ active: false }, { wet: true }, { grounded: false }, { waterStatus: "Wading" }]) {
+    assert.equal(caption({ ...pose(at, Math.PI), ...reason }), null);
+  }
+  assert.equal(caption(pose(landing, Math.PI)), "Beach past the bend");
+});
+
 test("the lower landing gives a relative turn all the way to the beach and back, without steering", () => {
   const caption = createShorePassage(cliffLift);
   const rider = Object.freeze(pose(Object.freeze(landing), -Math.PI / 2));

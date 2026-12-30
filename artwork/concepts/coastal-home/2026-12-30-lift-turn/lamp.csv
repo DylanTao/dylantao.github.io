@@ -1,0 +1,13 @@
+finish,region,x,y,mean_luma,max_luma
+original,bridge,630,285,33.19,255.0
+original,upper,714,297,73.85,194.4
+original,lower,661,470,73.87,114.89
+off,bridge,630,285,34.33,255.0
+off,upper,714,297,7.25,43.0
+off,lower,661,470,13.54,18.8
+soft,bridge,630,285,34.04,255.0
+soft,upper,714,297,62.8,90.33
+soft,lower,661,470,60.11,73.26
+return,bridge,630,285,33.19,255.0
+return,upper,714,297,73.85,194.4
+return,lower,661,470,73.87,114.89

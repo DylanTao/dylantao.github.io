@@ -160,8 +160,8 @@ const panoramaSheets = new WeakMap();
 function finishedSheet(owner, sheets) {
   if (sheets.has(owner)) return sheets.get(owner);
   const sheet = glazingMaterial(sheets);
-  // Spread the two reflected shades over a soft lobe. Transmission through
-  // the listening room's picture window and the low-iron coating stay clear.
+  // The two shaded lamps reflect in both windows above the bench. Spread
+  // those highlights while leaving the transmitted view of the coast clear.
   if (sheets === panoramaSheets) sheet.roughness = 0.17;
   sheets.set(owner, sheet);
   function release() {
@@ -182,7 +182,9 @@ export function glaze(mesh, material) {
     mesh.material = finishedSheet(material, shoreSheets);
   }
   if (mesh.name === entranceName && setLeafCoordinates(mesh.geometry)) mesh.material = finishedSheet(material, entrySheets);
-  if (mesh.name === "core_speakeasy_panorama__facade_low-iron_glass") mesh.material = finishedSheet(material, panoramaSheets);
+  if (mesh.name === "core_speakeasy_panorama__facade_low-iron_glass" || mesh.name === "core_speakeasy_window_sidelight__facade_low-iron_glass") {
+    mesh.material = finishedSheet(material, panoramaSheets);
+  }
   mesh.castShadow = false;
   mesh.renderOrder = 2;
   Object.assign(mesh.userData, { fixedMaterial: true, noOcclusion: true, noContactOcclusion: true, noVolumeDepth: true, glazing: true });
