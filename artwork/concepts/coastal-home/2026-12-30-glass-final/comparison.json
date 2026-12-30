@@ -1,0 +1,439 @@
+{
+  "n": 1718,
+  "margin": 0.1987271182898046,
+  "probe": {
+    "exact_failures": {
+      "tap_both": 24,
+      "tap_return": 24,
+      "full vs both": 14,
+      "full vs return": 14
+    },
+    "tests": {
+      "before_off": {
+        "n": 230400,
+        "changed": 2603,
+        "peak": 0.0006103515625,
+        "failed": 0
+      },
+      "glass_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.000676134769191386,
+        "failed": 0
+      },
+      "draw_250_off": {
+        "n": 305,
+        "changed": 305,
+        "peak": 3.6158526402985114e-5,
+        "failed": 0
+      },
+      "draw_251_off": {
+        "n": 244,
+        "changed": 244,
+        "peak": 2.3827594101862026e-5,
+        "failed": 0
+      },
+      "draw_252_off": {
+        "n": 1169,
+        "changed": 1169,
+        "peak": 0.000676134769191386,
+        "failed": 0
+      },
+      "before_on": {
+        "n": 230400,
+        "changed": 2608,
+        "peak": 0.00067138671875,
+        "failed": 0
+      },
+      "glass_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.000759504004041317,
+        "failed": 0
+      },
+      "draw_250_on": {
+        "n": 305,
+        "changed": 305,
+        "peak": 4.122811188411735e-5,
+        "failed": 0
+      },
+      "draw_251_on": {
+        "n": 244,
+        "changed": 244,
+        "peak": 2.3827594101862026e-5,
+        "failed": 0
+      },
+      "draw_252_on": {
+        "n": 1169,
+        "changed": 1169,
+        "peak": 0.000759504004041317,
+        "failed": 0
+      },
+      "response": {
+        "n": 1718,
+        "changed": 1547,
+        "peak": 0.0001088740342413963,
+        "failed": 0
+      },
+      "projected_depth": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 1.1435378899360416e-7,
+        "failed": 0
+      }
+    },
+    "controls": {
+      "no_back_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.02407210474145413,
+        "failed": 1366
+      },
+      "no_specular_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.03738164718960324,
+        "failed": 1718
+      },
+      "no_diffuse_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.38068585176392167,
+        "failed": 1713
+      },
+      "after_transparent_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.18934786319732666,
+        "failed": 1718
+      },
+      "no_back_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.02407210474145413,
+        "failed": 1366
+      },
+      "no_specular_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.03737470801367122,
+        "failed": 1718
+      },
+      "no_diffuse_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.38068917035768374,
+        "failed": 1713
+      },
+      "after_transparent_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.18925787508487701,
+        "failed": 1718
+      },
+      "native_change": {
+        "n": 1718,
+        "changed": 1375,
+        "peak": 0.02302299439907074,
+        "failed": 201
+      }
+    },
+    "late": [],
+    "hashes": {
+      "off": "3ffe8f93d35f368c5944f3b728d8ae7ea2ad4b72218b93e12533f439b6e5c459",
+      "on": "59b05abc1daf3559168b5eabd56dc04dfa660f5e4d0f879e69f4974f5c78c724"
+    },
+    "late_count": 21,
+    "accepted": false
+  },
+  "clean": {
+    "exact_failures": {},
+    "tests": {
+      "before_off": {
+        "n": 230400,
+        "changed": 2603,
+        "peak": 0.0006103515625,
+        "failed": 0
+      },
+      "glass_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.000676134769191386,
+        "failed": 0
+      },
+      "draw_250_off": {
+        "n": 305,
+        "changed": 305,
+        "peak": 3.6158526402985114e-5,
+        "failed": 0
+      },
+      "draw_251_off": {
+        "n": 244,
+        "changed": 244,
+        "peak": 2.3827594101862026e-5,
+        "failed": 0
+      },
+      "draw_252_off": {
+        "n": 1169,
+        "changed": 1169,
+        "peak": 0.000676134769191386,
+        "failed": 0
+      },
+      "before_on": {
+        "n": 230400,
+        "changed": 2608,
+        "peak": 0.00067138671875,
+        "failed": 0
+      },
+      "glass_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.000759504004041317,
+        "failed": 0
+      },
+      "draw_250_on": {
+        "n": 305,
+        "changed": 305,
+        "peak": 4.122811188411735e-5,
+        "failed": 0
+      },
+      "draw_251_on": {
+        "n": 244,
+        "changed": 244,
+        "peak": 2.3827594101862026e-5,
+        "failed": 0
+      },
+      "draw_252_on": {
+        "n": 1169,
+        "changed": 1169,
+        "peak": 0.000759504004041317,
+        "failed": 0
+      },
+      "response": {
+        "n": 1718,
+        "changed": 1547,
+        "peak": 0.0001088740342413963,
+        "failed": 0
+      },
+      "projected_depth": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 1.1435378899360416e-7,
+        "failed": 0
+      }
+    },
+    "controls": {
+      "no_back_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.02407210474145413,
+        "failed": 1366
+      },
+      "no_specular_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.03738164718960324,
+        "failed": 1718
+      },
+      "no_diffuse_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.38068585176392167,
+        "failed": 1713
+      },
+      "after_transparent_off": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.18934786319732666,
+        "failed": 1718
+      },
+      "no_back_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.02407210474145413,
+        "failed": 1366
+      },
+      "no_specular_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.03737470801367122,
+        "failed": 1718
+      },
+      "no_diffuse_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.38068917035768374,
+        "failed": 1713
+      },
+      "after_transparent_on": {
+        "n": 1718,
+        "changed": 1718,
+        "peak": 0.18925787508487701,
+        "failed": 1718
+      },
+      "native_change": {
+        "n": 1718,
+        "changed": 1372,
+        "peak": 0.02302299439907074,
+        "failed": 201
+      }
+    },
+    "late": [
+      {
+        "index": 5,
+        "object": "curtain lounge-south",
+        "material": "coastal sheer voile",
+        "off": {
+          "n": 1718,
+          "changed": 128,
+          "peak": 0.2147063910961151,
+          "failed": 128
+        },
+        "on": {
+          "n": 1718,
+          "changed": 128,
+          "peak": 0.21459564566612244,
+          "failed": 128
+        }
+      },
+      {
+        "index": 15,
+        "object": "core_facade__facade_low-iron_glass",
+        "material": "facade low-iron glass",
+        "off": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.00841638445854187,
+          "failed": 1682
+        },
+        "on": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.008422017097473145,
+          "failed": 1679
+        }
+      },
+      {
+        "index": 16,
+        "object": "core_facade__facade_low-iron_glass",
+        "material": "facade low-iron glass",
+        "off": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.008163869380950928,
+          "failed": 1675
+        },
+        "on": {
+          "n": 1718,
+          "changed": 1718,
+          "peak": 0.008169323205947876,
+          "failed": 1671
+        }
+      },
+      {
+        "index": 17,
+        "object": "core_facade_door_lounge_2",
+        "material": "facade low-iron glass",
+        "off": {
+          "n": 1718,
+          "changed": 1296,
+          "peak": 0.007920295000076294,
+          "failed": 1282
+        },
+        "on": {
+          "n": 1718,
+          "changed": 1296,
+          "peak": 0.007925599813461304,
+          "failed": 1279
+        }
+      },
+      {
+        "index": 18,
+        "object": "core_facade_door_lounge_2",
+        "material": "facade low-iron glass",
+        "off": {
+          "n": 1718,
+          "changed": 1296,
+          "peak": 0.007682144641876221,
+          "failed": 1274
+        },
+        "on": {
+          "n": 1718,
+          "changed": 1296,
+          "peak": 0.007687270641326904,
+          "failed": 1272
+        }
+      },
+      {
+        "index": 19,
+        "object": "core_estate_guard__facade_low-iron_glass002",
+        "material": "facade low-iron glass",
+        "off": {
+          "n": 1718,
+          "changed": 1656,
+          "peak": 0.014106124639511108,
+          "failed": 1563
+        },
+        "on": {
+          "n": 1718,
+          "changed": 1656,
+          "peak": 0.014112859964370728,
+          "failed": 1563
+        }
+      },
+      {
+        "index": 20,
+        "object": "core_estate_guard__facade_low-iron_glass002",
+        "material": "facade low-iron glass",
+        "off": {
+          "n": 1718,
+          "changed": 1656,
+          "peak": 0.02093755081295967,
+          "failed": 1175
+        },
+        "on": {
+          "n": 1718,
+          "changed": 1656,
+          "peak": 0.02093728631734848,
+          "failed": 1180
+        }
+      }
+    ],
+    "hashes": {
+      "off": "ea91b9b1408a22297d528ca3e7c2ccc1c78e558261dd974b487917d222b0d0ff",
+      "on": "59b05abc1daf3559168b5eabd56dc04dfa660f5e4d0f879e69f4974f5c78c724"
+    },
+    "late_count": 21,
+    "accepted": true
+  },
+  "predicted_f32": {
+    "off": "521af5d6fa19a18a3063fe501a98015e406b1ecba2476655f86d561dcb7e71d4",
+    "on": "6225f152efd5d7fc40085a0ee12199a8e9d754ab86049c2e2c1ea107f049af7b"
+  },
+  "between_runs": {
+    "full": {
+      "channels": 0,
+      "peak": 0.0
+    },
+    "dark": {
+      "channels": 18,
+      "peak": 1.4901161193847656e-8
+    },
+    "frontLit": {
+      "channels": 0,
+      "peak": 0.0
+    },
+    "frontDark": {
+      "channels": 26,
+      "peak": 1.4901161193847656e-8
+    },
+    "bothMip0": {
+      "channels": 0,
+      "peak": 0.0
+    },
+    "blackMip0": {
+      "channels": 0,
+      "peak": 0.0
+    }
+  }
+}

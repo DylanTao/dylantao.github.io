@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, through the lounge.** [Seven transparent draws](../artwork/concepts/coastal-home/2026-12-30-glass-final/README.md#through-the-curtain-and-windows) changed the shelf light reaching the viewer. A second capture with the original material programs repeats exactly. It verifies the lamp response at one instant. Absolute reflections, the final image in motion and timings remain part of Y21.
+
 **December 30, crossing the roadmap.** [A paused jog](../artwork/concepts/looks/2026-12-30-under-the-panel/README.md) showed only Duh’s feet under the filters. The clip now uses the lifted pose during the stride. No new measurements or changes to the landing spot.
 
 **December 30, stepping outside.** [A fresh worker](../artwork/concepts/coastal-home/2026-12-30-walk-grid/README.md) produced the same two collision maps with fewer distance measurements. The complete map was faster in all 18 compiled pairs. The [rear glass](../artwork/concepts/coastal-home/2026-12-30-glass-rear/README.md) now has its own light calculation. The [clip comparison](../artwork/concepts/coastal-home/2026-12-30-gull-clip/README.md) found the last gull error in the joint weights. Twelve poses now match through projection. Compare the moving foreground shader and the final image next. Keep the strict repeatability check on the wider camera.
