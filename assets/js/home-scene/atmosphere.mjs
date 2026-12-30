@@ -487,6 +487,9 @@ vec3 atmoFarSea(vec3 d, float heightKm, out float distanceM) {
 vec3 atmoBackground(vec3 eye, vec3 d, float heightM, bool land, float rasterExit, out float hazeLength, out float sky) {
   float heightKm = heightM * 0.001;
   float dip = sqrt(2.0 * heightKm / ATMO_BOTTOM);
+  // Keep a single return for ANGLE on D3D11, including rays that hit land.
+  bool hitLand = false;
+  vec3 color = vec3(0.0);
   hazeLength = atmoHaze.z;
   sky = d.y >= -dip ? 1.0 : 0.0;
 #ifdef ATMO_FAR_FIELD
@@ -498,14 +501,14 @@ vec3 atmoBackground(vec3 eye, vec3 d, float heightM, bool land, float rasterExit
     if (t > 0.0) {
       sky = 0.0;
       hazeLength = min(atmoHaze.z, t);
-      return farLandRadiance(eye, d, t);
+      hitLand = true;
+      color = farLandRadiance(eye, d, t);
     }
   }
 #endif
-  vec3 color;
   if (sky > 0.5) {
     color = atmoSkyRadiance(d);
-  } else {
+  } else if (!hitLand) {
     float distanceM = 0.0;
     color = atmoFarSea(d, heightKm, distanceM);
     hazeLength = min(hazeLength, distanceM);

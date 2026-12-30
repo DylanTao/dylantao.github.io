@@ -1,0 +1,24 @@
+{
+  "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+  "angle": "chromium-1223",
+  "diagnostics": {
+    "baseline": ["f_farSurface", "f_atmoBackground", "f_atmoBackground"],
+    "initializer_only": ["f_farSurface", "f_atmoBackground", "f_atmoBackground"],
+    "single_surface": ["f_atmoBackground", "f_atmoBackground"],
+    "single_background": ["f_farSurface"],
+    "single_both": []
+  },
+  "width": 112,
+  "height": 64,
+  "poses": ["sea", "mirror", "region", "near", "full", "east-edge", "west-edge", "far", "capture", "fog"],
+  "samples": 143360,
+  "changed": 0,
+  "peak": 0.0,
+  "control_changes": {
+    "land": 2526,
+    "near": 2013,
+    "marine": 5220,
+    "sky": 10174,
+    "sea": 8804
+  }
+}

@@ -381,7 +381,9 @@ vec2 farNearUv(vec2 xz) {
 // a cell's alpha says whether anything was drawn there (filtered heights are divided by it, so the
 // coast's edge keeps its height); an empty cell is the far map's land until the hinterland is in,
 // and sea once it is (farParams.z: 0 no capture, 1 the mainland only, 2 the whole modelled land).
+// A single return keeps the D3D11 compiler from reporting an unassigned height.
 float farSurface(vec2 xz) {
+  float result = 0.0;
   vec2 nuv = farNearUv(xz);
   if (farParams.z > 0.5 && all(greaterThan(nuv, vec2(0.0))) && all(lessThan(nuv, vec2(1.0)))) {
     vec4 near = textureLod(farNear, nuv, 0.0);
@@ -389,9 +391,11 @@ float farSurface(vec2 xz) {
     float far = farParams.z < 1.5 || edge < 0.015 ? textureLod(farMap, farMapUv(xz), 0.0).r : 0.0;
     float ground = near.a > 0.5 ? near.r / near.a : farParams.z > 1.5 ? ${(FAR_SEA_LEVEL - 4).toFixed(2)} : far;
     // A heightfield cannot hold a crown over open ground, so planting only colours the land.
-    return edge < 0.015 ? mix(far, ground, smoothstep(0.0, 0.015, edge)) : ground;
+    result = edge < 0.015 ? mix(far, ground, smoothstep(0.0, 0.015, edge)) : ground;
+  } else {
+    result = farRegionalSurface(xz);
   }
-  return farRegionalSurface(xz);
+  return result;
 }
 // Distance along d from eye to the first land the ray meets (or -1), before tMax. Earth's curvature
 // (with the usual 13 % of it undone by refraction) lowers the land with distance. A ray that starts
