@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, the sky from eight metres down.** [Two depths and fifteen steps](../artwork/concepts/coastal-home/2026-12-30-sky-below/README.md) show the wind breaking up the regular rows under the surface. The revised draw costs a little more in the small canvas. Keep the phone swim open.
+
 **December 30, six panes of glass.** [The shelf through the curtain and the doors](../artwork/concepts/coastal-home/2026-12-30-shelf-window/README.md) now passes at the 1,718 addresses with both lamp settings. Mirroring the lounge door reversed its faces. The first test of the fabric missed six pixels. Both failures have controls. This stays in the Y21 experiment.
 
 **December 30, turning the house.** [A reversed swipe](../artwork/concepts/coastal-home/2026-12-30-orbit-return/README.md) in Whole home opened the living floor. The gesture now stays an orbit until release. The browser check keeps Walk loading to catch a mistaken room visit.

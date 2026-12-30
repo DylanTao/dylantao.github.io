@@ -327,6 +327,22 @@ test("settling sand follows each point of the slope, skips holes and releases th
     assert.equal(reflection.uniforms.reefFloor.value, chart);
     assert.ok(reflection.uniforms.floorMapping.value.equals(particles().floorMapping.value));
     assert.ok(reflection.fragmentShader.includes(seaCausticsGLSL));
+    // Five visible ripple bands and two unresolved ones use the same
+    // waves as the top of the sea. The caustic field stores curvature.
+    const underside = reflection.uniforms;
+    const { oceanRippleA, oceanRippleB, seaCausticWave, seaCausticShape } = underside;
+    assert.equal(underside.seaCausticCount.value, 7);
+    assert.equal(underside.diveTime.value, 0.9);
+    for (let i = 0; i < 7; i++) {
+      const offset = i * 4;
+      const [dx, dz, k, omega] = seaCausticWave.value.subarray(offset, offset + 4);
+      const [curvature, phase, bendX, bendY] = seaCausticShape.value.subarray(offset, offset + 4);
+      assert.deepEqual([dx, dz, k], Array.from(oceanRippleA.value.subarray(offset, offset + 3)));
+      assert.deepEqual([omega, phase, bendX, bendY], Array.from(oceanRippleB.value.subarray(offset, offset + 4)));
+      const steepness = curvature / k;
+      assert.ok(Math.abs(steepness - oceanRippleA.value[offset + 3] * k) < 1e-6);
+      assert.ok(Math.abs(steepness - seaCausticShape.value[0] / seaCausticWave.value[2]) < 1e-6);
+    }
     const { width, height, data } = chart.image;
     const map = particles().floorMapping.value;
     assert.ok(data.byteLength <= (compact ? 176000 : 312000));

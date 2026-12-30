@@ -1433,20 +1433,37 @@ export function createDiveSurface({ time, reflectedBed, surfaceUniforms, surface
         vec3 waveNormal=normalize(diveNormal);
         waveNormal*=waveNormal.y<0.?-1.:1.;
         vec2 s=divePoint.xz;
-        // Use the longer ripples that focus the bed. Shorter ones fall below
-        // a pixel in the reflection well before they disappear from the sand.
+        // Keep the same wind-turned crests above and below the wave.
+        // The first two ripple wavelengths set the size of the bends.
+        vec2 p=s-oceanWindOrigin;
+        vec2 bendScale=vec2(seaCausticWave[0].z,seaCausticWave[1].z) / 6.2831853;
+        vec2 rotated=vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y);
+        vec2 shift=vec2(seaNoise(p*bendScale.x),seaNoise(rotated*bendScale.y+41.))*7.8;
         vec2 slope = vec2(0.);
-        float pixel = max(length(dFdx(s)),length(dFdy(s)));
-        for (int i = 0; i < 3; i++) {
+        float unresolved = 0.;
+        for (int i = 0; i < 5; i++) {
           vec4 w = seaCausticWave[i], h = seaCausticShape[i];
           vec2 dir = oceanTurn(w.xy);
-          float phase = w.z * dot(dir, s-oceanWindOrigin) - w.w*diveTime + h.y;
-          slope += dir * (h.x/w.z) * cos(phase) * (1.-smoothstep(.3,2.,w.z*pixel));
+          float phase = w.z * dot(dir, p) - w.w*diveTime + h.y + dot(shift,h.zw);
+          float footprint = length(vec2(dFdx(phase),dFdy(phase)));
+          float weight = 1. - smoothstep(.3,2.,footprint);
+          slope += dir * (h.x/w.z) * cos(phase) * weight;
+          float along = dot(dir,ray.xz) * (h.x/w.z);
+          unresolved += along * along * (1. - weight * weight);
         }
-        waveNormal=normalize(waveNormal-vec3(slope.x,0.,slope.y)*.43);
+        // Five bands share the slope energy of the former three (.43 * sqrt(3/5)).
+        waveNormal=normalize(waveNormal-vec3(slope.x,0.,slope.y)*.333);
         float cosine=clamp(dot(ray,waveNormal),0.,1.);
-        float window=smoothstep(.647,.678,cosine);
-        vec3 airRay=refract(ray,-waveNormal,1.333);
+        // Blend the sunlit window over the range of facet tilts left inside
+        // this pixel. The two finest bands contribute roughness only.
+        const float eta = ${windGLSLFloat(WATER_IOR)};
+        float critical = sqrt(1.-1./(eta*eta));
+        // All bands have equal steepness. Approximate the last two
+        // as an orthogonal pair, keeping a narrow edge in the shallows.
+        float steepness=seaCausticShape[0].x/seaCausticWave[0].z;
+        float spread=.39*sqrt(unresolved+steepness*steepness*dot(ray.xz,ray.xz));
+        float window=smoothstep(critical-spread,critical+spread+.01,cosine);
+        vec3 airRay=refract(ray,-waveNormal,eta);
         vec3 sky=mix(vec3(.39,.47,.44),vec3(.28,.43,.60),clamp(airRay.y,0.,1.));
         float lightEnergy=clamp(length(diveLight)*.22,.018,1.);
         float glimmer=pow(max(dot(airRay,normalize(diveSkySun)),0.),150.)*.42*lightEnergy;

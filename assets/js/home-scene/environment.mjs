@@ -631,7 +631,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     if (pendingDive || disposed || diveFailures >= 2 || diveRetry) return;
     const attempt = diveRequests++;
     pendingDive = (
-      attempt ? import(`./pacific-underwater.mjs?v=glide-20261229&retry=${attempt}`) : import("./pacific-underwater.mjs?v=glide-20261229")
+      attempt ? import(`./pacific-underwater.mjs?v=crests-20261230&retry=${attempt}`) : import("./pacific-underwater.mjs?v=crests-20261230")
     )
       .then(({ createDiveSurface, createPacificUnderwater, createCrossing }) => {
         if (disposed) return;
