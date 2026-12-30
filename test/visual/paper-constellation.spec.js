@@ -416,6 +416,43 @@ async function openConstellation(page, theme = "light") {
   return { constellationPanel, listPanel, switcher };
 }
 
+test("Back to top leaves the final Scholar year reachable in both publication views", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "One browser covers the widths with a side column");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await preparePage(page, "dark");
+  await page.goto(PUBLICATIONS_URL, { waitUntil: "networkidle" });
+  const button = page.locator("#back-to-top");
+  const lastYear = page.locator("[data-scholar-year-bar]").last();
+  await expect(button).toHaveAttribute("aria-hidden", "true");
+  await expect(button).toHaveCSS("pointer-events", "none");
+  for (const view of ["list", "constellation"]) {
+    if (view === "constellation") await page.locator('[data-publication-view-button="constellation"]').click();
+    for (const width of [1280, 992, 1440, ...(view === "constellation" ? [821, 991] : [])]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => window.scrollTo({ top: 15, behavior: "instant" }));
+      await expect(button).toHaveAttribute("aria-hidden", "false");
+      const gap = await page
+        .locator(".publication-sidebar")
+        .evaluate((side) => document.querySelector("#back-to-top").getBoundingClientRect().left - side.getBoundingClientRect().right);
+      expect(gap, view + " at " + width).toBeGreaterThanOrEqual(0);
+      if (width === 1280 && view === "list") {
+        await expect(lastYear).toBeVisible();
+        expect(
+          await lastYear.evaluate((year) => {
+            const box = year.getBoundingClientRect();
+            return year.contains(document.elementFromPoint(box.right - 6, box.bottom - 9));
+          })
+        ).toBe(true);
+      }
+    }
+  }
+  await button.focus();
+  await button.press("Enter");
+  await expect(button).toHaveAttribute("aria-hidden", "true");
+  await expect(button).toHaveCSS("pointer-events", "none");
+});
+
 test("the last paper opens below the navbar without moving the map or adding a nested scroll", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "One laptop window checks both projections");
   await page.setViewportSize({ width: 1280, height: 800 });

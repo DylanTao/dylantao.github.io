@@ -6,6 +6,12 @@
   display: none;
 }
 
+// The theme can keep the floating button inside the viewport as it fades.
+// A hidden control must let clicks reach the content behind it.
+#back-to-top.hidden {
+  pointer-events: none;
+}
+
 footer.fixed-bottom {
   position: static;
   right: auto;

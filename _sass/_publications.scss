@@ -1231,6 +1231,14 @@ body.rejection-meme-viewer-open {
   gap: clamp(1.05rem, 2.05vw, 1.6rem);
 }
 
+// Reserve a strip beside the sticky Scholar card for Back to top.
+// Count the existing outer margin toward the button, inset and focus ring.
+@media (min-width: 821px) {
+  .publication-workbench {
+    margin-inline-end: max(0px, 4.25rem + 50% - 50vw);
+  }
+}
+
 @media (min-width: 1200px) {
   .publication-workbench-paper-focus {
     grid-template-columns: minmax(0, 1.06fr) minmax(20rem, 21.5rem);

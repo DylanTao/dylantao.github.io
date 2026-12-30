@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, the last year on the chart.** Scroll a few pixels on a laptop and try the [last year in Google Scholar](../artwork/concepts/looks/2026-12-30-year-label/README.md). Back to top used to intercept the click. It now sits outside the column in both publication views and lets clicks through when hidden.
+
 **December 30, under the arch.** The [first return](../artwork/concepts/coastal-home/2026-12-30-shore-return/README.md) kept out the sand and still let daylight through. Raising both jambs seated the arch. The [bar light](../artwork/concepts/coastal-home/2026-12-30-emission/README.md) passed through the glass correctly in the experiment, though the direct view still needs work. [Publications](../artwork/concepts/looks/2026-12-30-cold/README.md) no longer fetches three animation scripts it had stopped using.
 
 **December 30, the way down to the beach.** The [two drops](../artwork/concepts/coastal-home/2026-12-30-landing/README.md) use the existing stone and handrail light. Look up from the sand as well as down from the car. On [return visits](../artwork/concepts/coastal-home/2026-12-30-warm-bird/README.md) the new bird and the right Style pictures now arrive independently. The [glass measurement](../artwork/concepts/coastal-home/2026-12-30-transmission-repeat/README.md) now has a stable background. Keep the warm-up in the experiment. The visitor should never have to wait for it.
