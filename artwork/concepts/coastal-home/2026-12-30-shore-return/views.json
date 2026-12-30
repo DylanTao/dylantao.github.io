@@ -1,0 +1,88 @@
+{
+  "Original opening": {
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=shore-20261230",
+        "sha256": "bce66cb01ef08b6418419ba2f86082fb7bfe48a26b62e04fb508e6120f7fa59b"
+      },
+      "environment.mjs": {
+        "version": "?v=9e20b2fe3754d2343be60a166819145e",
+        "sha256": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af"
+      },
+      "realism.mjs": {
+        "version": "?v=15e76edb408c8b572f70cacc7ec0029b",
+        "sha256": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb"
+      },
+      "north-cap.mjs": {
+        "version": "?v=tidal-20261229",
+        "sha256": "edc83598113b6772d8ae25eec872787df3b2c5364fcc3a069010e8d7c0269db7"
+      },
+      "wildlife.mjs": {
+        "version": "?v=0a84f817b397d20f71ac17fd6a8471af",
+        "sha256": "a905c0d62367dfb23e7b7a7c02a44ffb64ac8f1d7f3111e44cf985871984d6ab"
+      }
+    }
+  },
+  "First return": {
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=portal-20261230",
+        "sha256": "8bf7dc8fb93b764ef18746b170cfbd2885a5b44bfdf84ae70981b994cb86d8b7"
+      },
+      "environment.mjs": {
+        "version": "?v=9e20b2fe3754d2343be60a166819145e",
+        "sha256": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af"
+      },
+      "realism.mjs": {
+        "version": "?v=15e76edb408c8b572f70cacc7ec0029b",
+        "sha256": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb"
+      },
+      "north-cap.mjs": {
+        "version": "?v=portal-20261230",
+        "sha256": "90dba17782bd081e90a241cae5beea67aa78fa6b48ba721d2dff9afe91a26cce"
+      },
+      "wildlife.mjs": {
+        "version": "?v=0a84f817b397d20f71ac17fd6a8471af",
+        "sha256": "a905c0d62367dfb23e7b7a7c02a44ffb64ac8f1d7f3111e44cf985871984d6ab"
+      }
+    }
+  },
+  "Seated arch": {
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=portal-20261230",
+        "sha256": "8bf7dc8fb93b764ef18746b170cfbd2885a5b44bfdf84ae70981b994cb86d8b7"
+      },
+      "realism.mjs": {
+        "version": "?v=15e76edb408c8b572f70cacc7ec0029b",
+        "sha256": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb"
+      },
+      "environment.mjs": {
+        "version": "?v=9e20b2fe3754d2343be60a166819145e",
+        "sha256": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af"
+      },
+      "north-cap.mjs": {
+        "version": "?v=portal-20261230",
+        "sha256": "66e191edcd63e4ce9a27580894b9be0fdcac2e2c84b43d916342206b1343852c"
+      },
+      "wildlife.mjs": {
+        "version": "?v=0a84f817b397d20f71ac17fd6a8471af",
+        "sha256": "a905c0d62367dfb23e7b7a7c02a44ffb64ac8f1d7f3111e44cf985871984d6ab"
+      }
+    }
+  },
+  "views": {
+    "arch": {
+      "position": [-10.27, -6.757492542266846, -12.97],
+      "eye": [-10.41, -5.157492542266846, -12.97],
+      "room": "outside",
+      "full": "native"
+    },
+    "in": {
+      "position": [-10.16, -6.765696048736572, -12.96],
+      "eye": [-10.3, -5.165696048736573, -12.96],
+      "room": "outside",
+      "full": "native"
+    }
+  }
+}

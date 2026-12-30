@@ -1,0 +1,517 @@
+{
+  "depth": 0.69,
+  "raise": 0.065,
+  "joint": [
+    {
+      "mode": "400 mm",
+      "upper": {
+        "sky": 173,
+        "jamb": 5711,
+        "foundation": 2475,
+        "blueFace": 1,
+        "firstSky": [
+          [685, 221],
+          [685, 222],
+          [685, 223],
+          [686, 223],
+          [684, 224]
+        ]
+      },
+      "side": {
+        "sky": 0,
+        "jamb": 521,
+        "foundation": 1778,
+        "blueFace": 957,
+        "firstSky": []
+      },
+      "through": [
+        {
+          "x": 690,
+          "y": 226,
+          "name": null
+        },
+        {
+          "x": 687,
+          "y": 236,
+          "name": null
+        },
+        {
+          "x": 685,
+          "y": 221,
+          "name": null
+        },
+        {
+          "x": 672,
+          "y": 403,
+          "name": "coast_continuous_cliff_foundation_2"
+        },
+        {
+          "x": 676,
+          "y": 420,
+          "name": "coast_continuous_cliff_foundation_2"
+        },
+        {
+          "x": 683,
+          "y": 447,
+          "name": "coast_continuous_cliff_foundation_2"
+        }
+      ]
+    },
+    {
+      "mode": "680 mm, unchanged heights",
+      "upper": {
+        "sky": 173,
+        "jamb": 6863,
+        "foundation": 1323,
+        "blueFace": 1,
+        "firstSky": [
+          [685, 221],
+          [685, 222],
+          [685, 223],
+          [686, 223],
+          [684, 224]
+        ]
+      },
+      "side": {
+        "sky": 0,
+        "jamb": 2484,
+        "foundation": 769,
+        "blueFace": 3,
+        "firstSky": []
+      },
+      "through": [
+        {
+          "x": 690,
+          "y": 226,
+          "name": null
+        },
+        {
+          "x": 687,
+          "y": 236,
+          "name": null
+        },
+        {
+          "x": 685,
+          "y": 221,
+          "name": null
+        },
+        {
+          "x": 672,
+          "y": 403,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 676,
+          "y": 420,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 683,
+          "y": 447,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        }
+      ]
+    },
+    {
+      "mode": "680 mm, both jambs raised 60 mm",
+      "upper": {
+        "sky": 1,
+        "jamb": 7402,
+        "foundation": 957,
+        "blueFace": 0,
+        "firstSky": [[685, 221]]
+      },
+      "side": {
+        "sky": 0,
+        "jamb": 2484,
+        "foundation": 769,
+        "blueFace": 3,
+        "firstSky": []
+      },
+      "through": [
+        {
+          "x": 690,
+          "y": 226,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 687,
+          "y": 236,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 685,
+          "y": 221,
+          "name": null
+        },
+        {
+          "x": 672,
+          "y": 403,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 676,
+          "y": 420,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 683,
+          "y": 447,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        }
+      ]
+    },
+    {
+      "mode": "final",
+      "upper": {
+        "sky": 0,
+        "jamb": 7440,
+        "foundation": 920,
+        "blueFace": 0,
+        "firstSky": []
+      },
+      "side": {
+        "sky": 0,
+        "jamb": 2547,
+        "foundation": 709,
+        "blueFace": 0,
+        "firstSky": []
+      },
+      "through": [
+        {
+          "x": 690,
+          "y": 226,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 687,
+          "y": 236,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 685,
+          "y": 221,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 672,
+          "y": 403,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 676,
+          "y": 420,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        },
+        {
+          "x": 683,
+          "y": 447,
+          "name": "core_passage_finish_shore_portal__golden_coastal_sandstone"
+        }
+      ]
+    }
+  ],
+  "extra": [
+    {
+      "samplesPerAxis": 2,
+      "upperSky": 0,
+      "sideBlue": 2
+    },
+    {
+      "samplesPerAxis": 4,
+      "upperSky": 0,
+      "sideBlue": 10
+    }
+  ],
+  "rows": [
+    {
+      "mode": "as built",
+      "view": "gate",
+      "x": 480,
+      "y": 406,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_pit_floor__dark_bronze",
+      "point": [-13.3235, -6.641, -9.6299]
+    },
+    {
+      "mode": "as built",
+      "view": "gate",
+      "x": 572,
+      "y": 434,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_pit_floor__dark_bronze",
+      "point": [-13.8663, -6.641, -9.9273]
+    },
+    {
+      "mode": "as built",
+      "view": "gate",
+      "x": 604,
+      "y": 347,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_pit_floor__dark_bronze",
+      "point": [-14.2318, -6.641, -8.7876]
+    },
+    {
+      "mode": "as built",
+      "view": "gate",
+      "x": 488,
+      "y": 317,
+      "glass": "facade low-iron glass",
+      "hit": "coast_continuous_cliff_foundation",
+      "point": [-13.3196, -6.5993, -8.2881]
+    },
+    {
+      "mode": "as built",
+      "view": "arch",
+      "x": 710,
+      "y": 254,
+      "glass": null,
+      "hit": null,
+      "point": null
+    },
+    {
+      "mode": "as built",
+      "view": "arch",
+      "x": 719,
+      "y": 278,
+      "glass": null,
+      "hit": null,
+      "point": null
+    },
+    {
+      "mode": "as built",
+      "view": "arch",
+      "x": 356,
+      "y": 210,
+      "glass": null,
+      "hit": "core_passage_finish_lower_vault__golden_coastal_sandstone",
+      "point": [-12.7084, -4.4646, -12.2834]
+    },
+    {
+      "mode": "as built",
+      "view": "arch",
+      "x": 348,
+      "y": 254,
+      "glass": null,
+      "hit": "core_passage_finish_lower_vault__golden_coastal_sandstone",
+      "point": [-14.0482, -4.373, -11.8359]
+    },
+    {
+      "mode": "as built",
+      "view": "in",
+      "x": 669,
+      "y": 507,
+      "glass": null,
+      "hit": "coast_long_sloping_beach",
+      "point": [-12.0877, -6.6977, -13.6167]
+    },
+    {
+      "mode": "as built",
+      "view": "in",
+      "x": 673,
+      "y": 479,
+      "glass": null,
+      "hit": "coast_long_sloping_beach",
+      "point": [-12.275, -6.7016, -13.6868]
+    },
+    {
+      "mode": "as built",
+      "view": "in",
+      "x": 735,
+      "y": 8,
+      "glass": null,
+      "hit": null,
+      "point": null
+    },
+    {
+      "mode": "as built",
+      "view": "in",
+      "x": 510,
+      "y": 492,
+      "glass": null,
+      "hit": "core_embedded_lift_walk__golden_coastal_sandstone",
+      "point": [-12.0251, -6.57, -12.954]
+    },
+    {
+      "mode": "car docked",
+      "view": "gate",
+      "x": 480,
+      "y": 406,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_cab__listening_room_quarter-cut_walnut",
+      "point": [-13.3444, -6.4501, -9.9339]
+    },
+    {
+      "mode": "car docked",
+      "view": "gate",
+      "x": 572,
+      "y": 434,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_cab__listening_room_quarter-cut_walnut",
+      "point": [-13.8294, -6.4501, -10.1995]
+    },
+    {
+      "mode": "car docked",
+      "view": "gate",
+      "x": 604,
+      "y": 347,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_cab__listening_room_quarter-cut_walnut",
+      "point": [-14.1559, -6.4501, -9.1814]
+    },
+    {
+      "mode": "car docked",
+      "view": "gate",
+      "x": 488,
+      "y": 317,
+      "glass": "facade low-iron glass",
+      "hit": "core_cliff_lift_cab__listening_room_quarter-cut_walnut",
+      "point": [-13.3367, -6.4501, -8.6459]
+    },
+    {
+      "mode": "final return",
+      "view": "arch",
+      "x": 710,
+      "y": 254,
+      "glass": null,
+      "hit": "core_passage_finish_shore_portal__golden_coastal_sandstone",
+      "point": [-12.03, -4.8082, -13.5831]
+    },
+    {
+      "mode": "final return",
+      "view": "arch",
+      "x": 719,
+      "y": 278,
+      "glass": null,
+      "hit": "core_passage_finish_shore_portal__golden_coastal_sandstone",
+      "point": [-11.9661, -4.894, -13.5831]
+    },
+    {
+      "mode": "final return",
+      "view": "arch",
+      "x": 356,
+      "y": 210,
+      "glass": null,
+      "hit": "core_passage_finish_lower_vault__golden_coastal_sandstone",
+      "point": [-12.7084, -4.4646, -12.2834]
+    },
+    {
+      "mode": "final return",
+      "view": "arch",
+      "x": 348,
+      "y": 254,
+      "glass": null,
+      "hit": "core_passage_finish_lower_vault__golden_coastal_sandstone",
+      "point": [-14.0482, -4.373, -11.8359]
+    },
+    {
+      "mode": "final return",
+      "view": "in",
+      "x": 669,
+      "y": 507,
+      "glass": null,
+      "hit": "core_passage_finish_shore_portal__golden_coastal_sandstone",
+      "point": [-11.996, -6.6191, -13.5831]
+    },
+    {
+      "mode": "final return",
+      "view": "in",
+      "x": 673,
+      "y": 479,
+      "glass": null,
+      "hit": "core_passage_finish_shore_portal__golden_coastal_sandstone",
+      "point": [-11.9931, -6.4824, -13.5831]
+    },
+    {
+      "mode": "final return",
+      "view": "in",
+      "x": 735,
+      "y": 8,
+      "glass": null,
+      "hit": "core_passage_finish_shore_portal__golden_coastal_sandstone",
+      "point": [-11.9982, -4.893, -13.5831]
+    },
+    {
+      "mode": "final return",
+      "view": "in",
+      "x": 510,
+      "y": 492,
+      "glass": null,
+      "hit": "core_embedded_lift_walk__golden_coastal_sandstone",
+      "point": [-12.0251, -6.57, -12.954]
+    }
+  ],
+  "sea": [
+    {
+      "eye": [-13.6, 1.601, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.51, 1.601, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.42, 1.601, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.6, -1.6245, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.51, -1.6245, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.42, -1.6245, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.6, -4.85, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.51, -4.85, -9.32],
+      "openMetres": 10
+    },
+    {
+      "eye": [-13.42, -4.85, -9.32],
+      "openMetres": 10
+    }
+  ],
+  "sectionZ": [-13.62, -13.65, -13.68, -13.72],
+  "sections": [
+    {
+      "y": -5.28,
+      "xs": [-12.6931, -12.7178, -12.7418, -12.7738]
+    },
+    {
+      "y": -5.45,
+      "xs": [-12.5101, -12.541, -12.5718, -12.613]
+    },
+    {
+      "y": -5.7,
+      "xs": [-12.1858, -12.2303, -12.2743, -12.3314]
+    },
+    {
+      "y": -6.15,
+      "xs": [-12.1497, -12.1846, -12.2203, -12.268]
+    },
+    {
+      "y": -6.6,
+      "xs": [-12.2467, -12.2854, -12.3242, -12.3756]
+    },
+    {
+      "y": -6.67,
+      "xs": [-12.2879, -12.3267, -12.3655, -12.4172]
+    },
+    {
+      "y": -6.69,
+      "xs": [-12.3077, -12.3465, -12.3853, -12.4357]
+    },
+    {
+      "y": -6.7,
+      "xs": [-12.3177, -12.3565, -12.3938, -12.4431]
+    }
+  ]
+}

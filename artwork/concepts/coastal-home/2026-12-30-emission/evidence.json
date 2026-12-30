@@ -1,0 +1,258 @@
+{
+  "eye": [5.8, -5.8, -36.7],
+  "focus": [2, -4.8, -12],
+  "matrix": [
+    -0.9883716976506173, 0.0060797101193284415, 0.15193559295998396, 0, -8.673617379884037e-19, 0.9992003581116294, -0.039983050778943145, 0,
+    -0.15205718425394113, -0.039518115775634875, -0.987581354239896, 0, 0.15205718425394077, 4.309784909389546, -37.35736383428996, 1
+  ],
+  "projCam": [
+    30.321496447706913, 0, 0, 0, 0, 53.90488257370119, 0, 0, -0.9600000000000033, 8.160000000000002, -1.0003333888981498, -1, 0, 0,
+    -0.10001666944490749, 0
+  ],
+  "crop": [24, 0.48, 0.33],
+  "fog": { "type": "Fog", "name": "", "color": 14467479, "near": 65, "far": 180 },
+  "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "textureFormat": [1016, 1008, 1006],
+  "records": 1718,
+  "objects": [
+    {
+      "material": "garden translucent celadon",
+      "transmission": 0.2800000011920929,
+      "roughness": 0.13,
+      "side": 2,
+      "transparent": true,
+      "blend": 1,
+      "depthWrite": false,
+      "coverage": 0
+    },
+    {
+      "material": "arrival flowing spring water",
+      "transmission": 0.88,
+      "roughness": 0.075,
+      "side": 2,
+      "transparent": false,
+      "blend": 1,
+      "depthWrite": true,
+      "coverage": 0
+    },
+    {
+      "material": "arrival spring rill spill",
+      "transmission": 0.88,
+      "roughness": 0.075,
+      "side": 2,
+      "transparent": false,
+      "blend": 1,
+      "depthWrite": true,
+      "coverage": 0
+    },
+    {
+      "material": "bar amber bottle",
+      "transmission": 0.2199999988079071,
+      "roughness": 0.17000000178813934,
+      "side": 2,
+      "transparent": false,
+      "blend": 1,
+      "depthWrite": true,
+      "coverage": 305
+    },
+    {
+      "material": "bar olive bottle",
+      "transmission": 0.2199999988079071,
+      "roughness": 0.17000000178813934,
+      "side": 2,
+      "transparent": false,
+      "blend": 1,
+      "depthWrite": true,
+      "coverage": 244
+    },
+    {
+      "material": "coffee hopper glass",
+      "transmission": 0.96,
+      "roughness": 0.18000000715255737,
+      "side": 2,
+      "transparent": false,
+      "blend": 1,
+      "depthWrite": true,
+      "coverage": 1169
+    },
+    {
+      "material": "infinity pool water",
+      "transmission": 0.72,
+      "roughness": 0.09,
+      "side": 0,
+      "transparent": false,
+      "blend": 1,
+      "depthWrite": true,
+      "coverage": 0
+    }
+  ],
+  "peak_half_steps_at_misses": 1,
+  "channels_low": 30,
+  "channels_high": 25,
+  "lamp": {
+    "name": "estate warm opal diffuser",
+    "id": 81,
+    "start": 0,
+    "count": 36,
+    "instances": 1,
+    "view": [
+      -0.9883716976506173, 0.0060797101193284415, 0.15193559295998396, 0, -8.673617379884037e-19, 0.9992003581116294, -0.039983050778943145, 0,
+      -0.15205718425394113, -0.039518115775634875, -0.987581354239896, 0, 0.15205718425394077, 4.309784909389546, -37.35736383428996, 1
+    ],
+    "reverse": false,
+    "side": 2,
+    "test": true,
+    "write": true,
+    "func": 3,
+    "offset": null,
+    "cut": 0,
+    "shader": false,
+    "skin": false,
+    "transmission": 0,
+    "flags": [false, false, false, false],
+    "instanced": null,
+    "lamp": { "radiance": [0.5780000162124634, 0.4161600282096868, 0.2254199980545042], "intensity": 0.5780000162124634, "map": false, "fog": true }
+  },
+  "sources": {
+    "reflection.mjs": "17cbff299ec6318c302a6f5e1fc7e1ac0df547cf4c291888ed59d03f942f27eb",
+    "controller.mjs": "bce66cb01ef08b6418419ba2f86082fb7bfe48a26b62e04fb508e6120f7fa59b",
+    "environment.mjs": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af",
+    "sea-optics.mjs": "b729af9f337022490fe9a56a94895904d369c70ff3e818a9c08701aef4bef7bd",
+    "ocean-spectrum.mjs": "c16755db73f26c1fbc5bf411202ddd9f5eab305698b82e4c0e3a2b7ce44f6f4e",
+    "pacific-underwater.mjs": "e14cc8860752abe4b86fcfc90d9e6befc15677edacd0f84943e3d64323df30c5",
+    "three.module.min.js": "d08334115492bd88100491499f9dc9c830759154e524ec536739d1dacb2bce18",
+    "realism.mjs": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb",
+    "arrival-rill.mjs": "e56800f2861c780b47c6e3bd19b5bd4cf1d811a45620b5f11ddf88e0a8cb4ce1",
+    "onsen-water.mjs": "70ee8965d354bdab48467397171d7a21161d31f90214a2cfd8dd3e0220eeaad7"
+  },
+  "preparation": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+  "geometry": { "captured": [253, 835297], "write": [250, 832583], "opaque": [245, 829759] },
+  "panes": [
+    {
+      "material": "garden translucent celadon",
+      "optics": {
+        "color": [0.061246054224174035, 0.19806931954941637, 0.13563332964548108],
+        "ior": 1.3329999446868896,
+        "thickness": 0,
+        "roughness": 0.13,
+        "metalness": 0,
+        "attenuationColor": [1, 1, 1],
+        "attenuationDistance": -1,
+        "specularIntensity": 1,
+        "specularColor": [1, 1, 1],
+        "maps": [false, false, false],
+        "world": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "normal": [
+          -0.9883716976506169, 0.006079710119328439, 0.15193559295998393, 8.673617379884032e-19, 0.9992003581116292, -0.03998305077894314,
+          -0.15205718425394105, -0.039518115775634854, -0.9875813542398955
+        ]
+      },
+      "write": false
+    },
+    {
+      "material": "arrival flowing spring water",
+      "optics": {
+        "color": [0.58, 0.78, 0.74],
+        "ior": 1.333,
+        "thickness": 0.01,
+        "roughness": 0.075,
+        "metalness": 0,
+        "attenuationColor": [0.55, 0.82, 0.76],
+        "attenuationDistance": 2,
+        "specularIntensity": 1,
+        "specularColor": [1, 1, 1],
+        "maps": [false, false, false],
+        "world": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "normal": [
+          -0.9883716976506169, 0.006079710119328439, 0.15193559295998393, 8.673617379884032e-19, 0.9992003581116292, -0.03998305077894314,
+          -0.15205718425394105, -0.039518115775634854, -0.9875813542398955
+        ]
+      },
+      "write": true
+    },
+    {
+      "material": "arrival spring rill spill",
+      "optics": {
+        "color": [0.58, 0.78, 0.74],
+        "ior": 1.333,
+        "thickness": 0.001,
+        "roughness": 0.075,
+        "metalness": 0,
+        "attenuationColor": [0.55, 0.82, 0.76],
+        "attenuationDistance": 2,
+        "specularIntensity": 1,
+        "specularColor": [1, 1, 1],
+        "maps": [false, false, false],
+        "world": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "normal": [
+          -0.9883716976506169, 0.006079710119328439, 0.15193559295998393, 8.673617379884032e-19, 0.9992003581116292, -0.03998305077894314,
+          -0.15205718425394105, -0.039518115775634854, -0.9875813542398955
+        ]
+      },
+      "write": true
+    },
+    {
+      "material": "bar amber bottle",
+      "optics": {
+        "color": [0.46000000834465027, 0.1809999942779541, 0.0430000014603138],
+        "ior": 1.5,
+        "thickness": 0,
+        "roughness": 0.17000000178813934,
+        "metalness": 0,
+        "attenuationColor": [1, 1, 1],
+        "attenuationDistance": -1,
+        "specularIntensity": 1,
+        "specularColor": [1, 1, 1],
+        "maps": [false, false, false],
+        "world": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "normal": [
+          -0.9883716976506169, 0.006079710119328439, 0.15193559295998393, 8.673617379884032e-19, 0.9992003581116292, -0.03998305077894314,
+          -0.15205718425394105, -0.039518115775634854, -0.9875813542398955
+        ]
+      },
+      "write": true
+    },
+    {
+      "material": "bar olive bottle",
+      "optics": {
+        "color": [0.12300000339746475, 0.2029999941587448, 0.12800000607967377],
+        "ior": 1.5,
+        "thickness": 0,
+        "roughness": 0.17000000178813934,
+        "metalness": 0,
+        "attenuationColor": [1, 1, 1],
+        "attenuationDistance": -1,
+        "specularIntensity": 1,
+        "specularColor": [1, 1, 1],
+        "maps": [false, false, false],
+        "world": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "normal": [
+          -0.9883716976506169, 0.006079710119328439, 0.15193559295998393, 8.673617379884032e-19, 0.9992003581116292, -0.03998305077894314,
+          -0.15205718425394105, -0.039518115775634854, -0.9875813542398955
+        ]
+      },
+      "write": true
+    },
+    {
+      "material": "coffee hopper glass",
+      "optics": {
+        "color": [1, 1, 1],
+        "ior": 1.5,
+        "thickness": 0.008,
+        "roughness": 0.18000000715255737,
+        "metalness": 0,
+        "attenuationColor": [0.6499999761581421, 0.7200000286102295, 0.6800000071525574],
+        "attenuationDistance": 2,
+        "specularIntensity": 1,
+        "specularColor": [1, 1, 1],
+        "maps": [false, false, false],
+        "world": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "normal": [
+          -0.9883716976506169, 0.006079710119328439, 0.15193559295998393, 8.673617379884032e-19, 0.9992003581116292, -0.03998305077894314,
+          -0.15205718425394105, -0.039518115775634854, -0.9875813542398955
+        ]
+      },
+      "write": true
+    }
+  ]
+}
