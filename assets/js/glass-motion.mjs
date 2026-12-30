@@ -104,19 +104,24 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     frame = 0;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
+    let moving = false;
     states.forEach((entry, surface) => {
       if (!surface.isConnected) {
         states.delete(surface);
         return;
       }
       entry.state = stepSurface(entry.state, entry.target, dt, motion);
-      write(surface, entry.state);
       if (entry.state.settled && !entry.active) {
         states.delete(surface);
         clear(surface);
+        return;
       }
+      // Hold the light exactly at rest until aim or release wakes the spring.
+      if (entry.state.settled) entry.state = entry.target;
+      else moving = true;
+      write(surface, entry.state);
     });
-    if (states.size) frame = window.requestAnimationFrame(tick);
+    if (moving) frame = window.requestAnimationFrame(tick);
     else last = 0;
   };
   const wake = () => {
@@ -144,6 +149,21 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   };
 
   let hovered = null;
+  const clearHighlights = () => {
+    if (frame) window.cancelAnimationFrame(frame);
+    frame = last = 0;
+    hovered = null;
+    states.forEach((_, surface) => clear(surface));
+    states.clear();
+  };
+  const stopIfUnavailable = () => {
+    if (!live() || !fine.matches || document.hidden) clearHighlights();
+  };
+  reduce.addEventListener("change", stopIfUnavailable);
+  fine.addEventListener("change", stopIfUnavailable);
+  document.addEventListener("visibilitychange", stopIfUnavailable);
+  window.addEventListener("blur", clearHighlights);
+
   document.addEventListener(
     "pointermove",
     (event) => {

@@ -1895,7 +1895,9 @@ function start() {
     }
     if (evidence?.musicOn) musicTimer = setTimeout(checkMusic, 1200);
   }
-  window.addEventListener("siteSoundChange", () => setTimeout(checkMusic, 60));
+  window.addEventListener("siteSoundChange", ({ detail }) => {
+    if (!detail?.volumeOnly) setTimeout(checkMusic, 60);
+  });
 
   // ---- Aside: it learned to keep out of the way. Small, at its side, only breath and eyes.
   function asideX(side) {

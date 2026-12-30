@@ -97,6 +97,10 @@ if (params.get("sound") === "0") {
     else window.addEventListener("load", afterLoad, { once: true });
   }
 
+  function announce(volumeOnly = false) {
+    window.dispatchEvent(new CustomEvent("siteSoundChange", { detail: { on: musicOn, musicOn, effectsOn, volume, volumeOnly } }));
+  }
+
   function reflect() {
     const label = musicOn ? "Pause music" : "Play music";
     root.dataset.effects = root.dataset.sound = effectsOn ? "on" : "off";
@@ -111,7 +115,7 @@ if (params.get("sound") === "0") {
       if (text) text.textContent = label;
     }
     for (const control of effectsControls) control.setAttribute("aria-checked", String(effectsOn));
-    window.dispatchEvent(new CustomEvent("siteSoundChange", { detail: { on: musicOn, musicOn, effectsOn, volume } }));
+    announce();
   }
 
   function load() {
@@ -446,7 +450,7 @@ if (params.get("sound") === "0") {
       store.set(VOLUME_KEY, String(volume));
       site?.sound.setVolume(volume);
       if (record && !audioContext) record.volume = volume * recordShare();
-      reflect();
+      announce(true);
     },
     evidence: () => ({
       offered: true,

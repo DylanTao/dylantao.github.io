@@ -581,6 +581,13 @@ function updatePulse() {
 
 if (art && panels.length) {
   const sliders = new Map();
+  function reflectLevel(percent) {
+    music.volume = percent / 100;
+    for (const panel of panels) {
+      if (!panel.querySelector("[data-volume-rail]").hasAttribute("data-moving")) showLevel(panel, percent);
+    }
+    updatePulse();
+  }
   function reflect() {
     const { filmed, look } = shownLook();
     const index = Math.max(
@@ -597,14 +604,13 @@ if (art && panels.length) {
     }
     const percent = volumePercent(sound?.volume ?? stored ?? 1);
     music.on = Boolean(sound?.musicOn);
-    music.volume = percent / 100;
+    reflectLevel(percent);
     for (const panel of panels) {
       const open = !panel.closest("[data-theme-menu]").hidden;
       const slider = sliders.get(panel);
       slider.show(world.id);
       slider.setOpen(open);
       const rail = panel.querySelector("[data-volume-rail]");
-      if (!rail.hasAttribute("data-moving")) showLevel(panel, percent);
       const film = filmed && scene.getFilmPlayback?.();
       const title = sound?.recordTitle || (film ? "The Door Is Open" : world.music);
       panel.querySelector("[data-art-piece]").textContent = title;
@@ -616,7 +622,6 @@ if (art && panels.length) {
         cover.hidden = !sleeve;
       }
     }
-    updatePulse();
   }
   // A native range can change before a finger has chosen to tap or scroll.
   // WebKit even cancels the pointer during a stationary tap. The touch contact
@@ -751,7 +756,11 @@ if (art && panels.length) {
     observer.observe(stage, { attributes: true, attributeFilter: ["class"] });
   }
   window.addEventListener("siteArtChange", reflect);
-  window.addEventListener("siteSoundChange", reflect);
+  window.addEventListener("siteSoundChange", ({ detail }) => {
+    // The range updates on every step. Its level changes the pulse, never the waveform or album.
+    if (detail?.volumeOnly) reflectLevel(volumePercent(detail.volume));
+    else reflect();
+  });
   // The pulse stops for Pause motion, reduced motion and a hidden tab, and comes back after them.
   window.addEventListener("siteMotionChange", updatePulse);
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", updatePulse);
