@@ -840,7 +840,7 @@
     };
   };
 
-  const homeControllerURL = new URL("home-scene/controller.mjs?v=fit-20261230", homeScriptBase);
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=arrival-20261230", homeScriptBase);
 
   // Follow intent only after load and an idle turn. The browser owns navigation hints.
   // A sustained interest in 3D fetches just its manifest. No module, model or canvas.
@@ -961,8 +961,7 @@
       ui.inert = !value;
       if (!value) container.removeAttribute("aria-busy");
     };
-    const get = () => {
-      if (controller) return Promise.resolve(controller);
+    const openScene = () => {
       requestManifest("auto");
       if (!loading) {
         const ticket = generation;
@@ -987,7 +986,9 @@
             controller.setDroppedRecords(state.dropped);
             // An hour chosen on the theme panel's sun arc previews this home too (sun-arc.mjs).
             if (window.siteTime?.preview != null) controller.setTimePreview(window.siteTime.preview);
-            return controller;
+            // The one successful import owns the first resize and routine refresh.
+            // More taps while it is in flight only update which view is wanted.
+            controller.setVisible(true);
           })
           .catch(() => {
             if (ticket !== generation || !state.visible) return null;
@@ -1003,7 +1004,6 @@
             if (ticket === generation) loading = null;
           });
       }
-      return loading;
     };
     return {
       preload() {
@@ -1013,6 +1013,7 @@
         if (!state.visible) cancelOpening();
       },
       setVisible(value) {
+        if (value && state.visible && (loading || controller)) return;
         state.visible = value;
         if (controller) {
           controller.setVisible(value);
@@ -1030,10 +1031,7 @@
           ui.querySelector("[data-world-fullscreen]").disabled = true;
           ui.querySelector("[data-world-places]").inert = true;
           ui.querySelector("[data-world-view]").disabled = true;
-          const ticket = generation;
-          get().then((instance) => {
-            if (ticket === generation && state.visible) instance?.setVisible(true);
-          });
+          openScene();
         }
       },
       setActiveRecord(index) {
@@ -1373,6 +1371,16 @@
       trackStatus.hidden = !message;
     };
 
+    // These two hidden clock labels sit in fixed-width tabular columns. Swapping
+    // out their text nodes would make Duh rescan the whole page on every audio
+    // tick and seek. Keep normal layout invalidation if a label changes width.
+    const writeTrackTime = (label, value) => {
+      if (!label || label.textContent === value) return;
+      const text = label.firstChild;
+      if (text?.nodeType === Node.TEXT_NODE && !text.nextSibling && text.length === value.length) text.data = value;
+      else label.textContent = value;
+    };
+
     const syncTrackPosition = () => {
       if (!trackElement || !trackSeek) return;
       const { track } = getCurrentRecord();
@@ -1384,8 +1392,8 @@
       trackSeek.max = duration;
       trackSeek.value = elapsed;
       trackSeek.setAttribute("aria-valuetext", `${timeText(elapsed)} of ${timeText(duration)}`);
-      if (trackElapsed) trackElapsed.textContent = timeText(elapsed);
-      if (trackDuration) trackDuration.textContent = timeText(duration);
+      writeTrackTime(trackElapsed, timeText(elapsed));
+      writeTrackTime(trackDuration, timeText(duration));
     };
 
     const prepareTrack = () => {

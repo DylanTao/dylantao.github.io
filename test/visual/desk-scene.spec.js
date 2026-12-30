@@ -465,12 +465,22 @@ test("record audio: native playback, cue replacement and keyboard seek use the o
   // Since eb2f7a897 a record fades out over 220 ms before the element itself pauses.
   await expect.poll(async () => (await read()).paused).toBe(true);
   await seek.press("Home");
+  await expect(page.locator("[data-home-record-elapsed]")).toHaveText("0:00");
+  // Duh watches #main for child-list changes. A tick of the fixed-width
+  // clock should update the existing digits without rebuilding its text nodes.
+  const clock = page.locator("[data-home-record-elapsed], [data-home-record-duration]");
+  const digits = await page.evaluateHandle(() =>
+    [...document.querySelectorAll("[data-home-record-elapsed], [data-home-record-duration]")].map((label) => label.firstChild)
+  );
   await seek.press("PageUp");
   await expect.poll(async () => (await read()).time).toBeGreaterThan(1);
   const paused = await read();
   expect(paused.paused).toBe(true);
   expect(paused.duration).toBeCloseTo(33.35, 1);
   await expect(seek).toHaveAttribute("aria-valuetext", /^0:0[1-9] of 0:33$/);
+  await expect(clock).toHaveText([/^0:0[1-9]$/, "0:33"]);
+  expect(await clock.evaluateAll((labels, nodes) => labels.every((label, i) => label.firstChild === nodes[i]), digits)).toBe(true);
+  await digits.dispose();
   await play.click();
   await expect.poll(async () => (await read()).time).toBeGreaterThan(paused.time + 0.05);
   await play.click();
@@ -4685,10 +4695,15 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
     await menu.locator("summary").tap();
     await expect(menu.locator("nav")).toBeVisible();
     await expect(menu.locator("nav")).toBeInViewport({ ratio: 0.99 });
+    await expect(sticks).toBeHidden();
+    await expect(lift).toBeHidden();
+    await expect(stage.locator("[data-world-jump]")).toBeHidden();
     const panel = await menu.locator("nav").boundingBox();
     expect(panel.y).toBeGreaterThanOrEqual((await walkSwitch.boundingBox()).y + (await walkSwitch.boundingBox()).height);
     await menu.locator("summary").tap();
     await expect(menu.locator("nav")).toBeHidden();
+    await expect(sticks).toBeVisible();
+    await expect(lift).toBeVisible();
     const shot = await session.send("Page.captureScreenshot", { format: "png" });
     await capture(testInfo, `walk-landscape-${width}`, Buffer.from(shot.data, "base64"));
   }

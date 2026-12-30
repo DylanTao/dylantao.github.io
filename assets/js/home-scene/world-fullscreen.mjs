@@ -157,6 +157,9 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     mountFallback();
     try {
       const state = win.history.state;
+      // Reload or Forward can leave a marked entry with the room closed.
+      // Stacking two of them would consume the first Back without closing it.
+      if (state?.[FULLSCREEN_HISTORY_KEY]) return;
       win.history.pushState(
         state && typeof state === "object" ? { ...state, [FULLSCREEN_HISTORY_KEY]: true } : { [FULLSCREEN_HISTORY_KEY]: true },
         ""

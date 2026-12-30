@@ -245,7 +245,29 @@ test("rapid 3D/2D/3D entry shares the pending import and replays latest album st
   assert.equal(calls.find((call) => call.name === "setActiveRecord").args[0], 2);
   assert.equal(calls.find((call) => call.name === "setSpinning").args[0], true);
   assert.deepEqual(Array.from(calls.find((call) => call.name === "setDroppedRecords").args[0]), [0, 1]);
-  assert.ok(calls.some((call) => call.name === "setVisible" && call.args[0] === true));
+  assert.deepEqual(
+    calls.filter((call) => call.name === "setVisible").map((call) => call.args[0]),
+    [true]
+  );
+});
+
+test("extra taps during a slow opening start the scene once and leave a later return available", async () => {
+  const p = probe();
+  for (let tap = 0; tap < 4; tap++) p.scene.setVisible(true);
+  assert.equal(p.requests.length, 1);
+  assert.equal(p.manifests.length, 1);
+  p.requests[0].resolve(p.module);
+  await settle();
+  assert.equal(p.instances.length, 1);
+  // The scene code is mounted, but its models have not opened yet.
+  p.scene.setVisible(true);
+  p.scene.setVisible(false);
+  p.scene.setVisible(true);
+  const { calls } = p.instances[0];
+  assert.deepEqual(
+    calls.filter((call) => call.name === "setVisible").map((call) => call.args[0]),
+    [true, false, true]
+  );
 });
 
 test("disposal during module loading prevents a late controller from reviving", async () => {

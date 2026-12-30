@@ -111,7 +111,7 @@ import { createSceneDissolve } from "./scene-dissolve.mjs?v=arrival-20261229";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
-import { createWorldFullscreen } from "./world-fullscreen.mjs?v=bars-20261229";
+import { createWorldFullscreen } from "./world-fullscreen.mjs?v=back-20261230";
 import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=wade-20261230";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
@@ -306,6 +306,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   let config,
     renderer,
     initPromise,
+    activation = 0,
     disposed = false,
     visible = false,
     inViewport = true;
@@ -7379,6 +7380,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       /* Scene assets are requested only after choosing 3D. */
     },
     async setVisible(value) {
+      const ticket = ++activation;
       visible = value;
       if (!value) crown?.release();
       if (!value) cancelPendingRoom();
@@ -7393,7 +7395,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         resumeOpening?.();
         try {
           await initialize();
-          if (disposed) return;
+          // The same model load can span a return to 2D and another visit.
+          if (disposed || !visible || ticket !== activation) return;
           resize();
           resumeRoutine();
           requestFrame();

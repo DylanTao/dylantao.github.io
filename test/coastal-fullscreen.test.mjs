@@ -318,6 +318,22 @@ for (const [popover, expected] of [
   [true, "popover"],
   [false, "fixed"],
 ]) {
+  test(`manually reopening the ${expected} after reload leaves one Back gesture to close it`, async () => {
+    const t = setup({ native: false, popover });
+    const entry = { page: "home", [FULLSCREEN_HISTORY_KEY]: true };
+    t.entries.push(entry);
+    t.win.dispatchEvent(new Event("pageshow"));
+    assert.equal(t.fullscreen.mode, null);
+    t.fullscreen.enter();
+    assert.equal(t.fullscreen.mode, expected);
+    assert.deepEqual(t.win.history.state, entry);
+    t.win.history.back();
+    await t.flush();
+    assert.equal(t.fullscreen.mode, null);
+    assert.equal(t.entries.length, 1);
+    assert.equal(t.doc.activeElement, t.enterButton);
+  });
+
   test(`a cold room return reuses the ${expected} entry and Back closes it once`, async () => {
     const t = setup({ native: false, popover });
     t.entries.push({ page: "home", [FULLSCREEN_HISTORY_KEY]: true });

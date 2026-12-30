@@ -1694,6 +1694,14 @@ html.is-world-immersive {
   .has-world-dive .home-world-jump {
     display: none;
   }
+
+  // The thumb controls float above the map, including over room links.
+  // Removing the pads from layout also releases a thumb still steering.
+  .home-hero-media.is-world-immersive:has(:is([data-world-places], [data-world-lab])[open]) {
+    :is(.home-world-sticks, .home-world-jump, .home-world-dive, .home-world-cliff-lift) {
+      display: none;
+    }
+  }
 }
 
 // While walking, the hint sits under the top bar, clear of the thumb sticks.
