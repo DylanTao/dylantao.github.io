@@ -84,7 +84,7 @@ test("level suffixes are stripped from material names", () => {
 });
 
 // A fake house: one room root with a placeholder, a camera, and models that resolve on demand.
-function house({ anchors, index = undefined, failing = [], modelGate = null, compile, now } = {}) {
+function house({ anchors, index = undefined, failing = [], modelGate = null, compile, now, requestFrame } = {}) {
   const room = new THREE.Group();
   room.name = "room-lounge";
   const placeholder = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 1.5), new THREE.MeshStandardMaterial());
@@ -118,6 +118,7 @@ function house({ anchors, index = undefined, failing = [], modelGate = null, com
       return { scene };
     },
     now,
+    requestFrame,
     compile: async (roots) => {
       compiles++;
       await compile?.(roots);
@@ -156,6 +157,39 @@ test("without anchors nothing is fetched, and missing pieces on either side are 
   // Malformed anchors are ignored.
   const malformed = house({ anchors: [{ id: "x", item: "eames-lounge", room: "lounge", position: [0, 0] }, null] });
   assert.equal(malformed.furniture.anchors.length, 0);
+});
+
+test("failed fine levels free both load slots and wake an idle view for the next piece", async () => {
+  const names = ["table", "hood", "chair"];
+  const anchors = names.map((item, i) => ({ ...anchor, id: item, item, position: [0, 0, -1 - i * 0.25] }));
+  const items = Object.fromEntries(
+    names.map((name) => [name, { lods: levels.map((lod) => ({ ...lod, file: lod.file.replace("eames-lounge", name) })) }])
+  );
+  let requested = false;
+  const h = house({
+    anchors,
+    index: { version: 1, items },
+    failing: ["table-lod0.glb", "hood-lod0.glb"],
+    requestFrame: () => (requested = true),
+  });
+  await h.furniture.attach("lounge", h.room, h.furniture.load("lounge"));
+  const draw = async () => {
+    requested = false;
+    h.furniture.update({ camera: h.camera, reduced: true });
+    await flush();
+  };
+  const fine = () => h.loads.filter((url) => url.endsWith("-lod0.glb")).map((url) => url.split("/").at(-1));
+  await draw();
+  assert.deepEqual(fine(), ["table-lod0.glb", "hood-lod0.glb"]);
+  assert.ok(requested, "reduced motion has no continuous render loop");
+  for (let i = 0; i < 8 && requested; i++) await draw();
+  assert.equal(requested, false, "the scheduler goes idle once the remaining piece has compiled");
+  assert.deepEqual(fine(), ["table-lod0.glb", "hood-lod0.glb", "chair-lod0.glb"]);
+  assert.deepEqual(
+    h.furniture.evidence().placed.map((p) => p.shown),
+    [0, 0, 1]
+  );
+  h.furniture.dispose();
 });
 
 test("an item stands at its anchor in its room, hides the placeholder and shares one load", async () => {

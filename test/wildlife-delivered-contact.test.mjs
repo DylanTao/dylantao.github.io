@@ -67,6 +67,84 @@ test("one deferred wildlife request serves both the first frame and a waiting ex
   await cancelled.load();
   assert.equal(loads, 8);
 });
+
+// The neighbour shortcut and an exterior destination can request the same
+// recovery. Hold the replacement file until both have asked for it.
+for (const [missing, leave] of [
+  ["wildlife-perch-support.json", false],
+  ["BrownPelican.glb", false],
+  ["BrownPelican.glb", true],
+]) {
+  test(`wildlife retries just ${missing} on demand${leave ? " and discards a late result after disposal" : ""}`, async () => {
+    const scene = new THREE.Group();
+    const requests = new Map();
+    const released = [];
+    let resume,
+      decoders = 0,
+      redraws = 0;
+    const held = new Promise((resolve) => (resume = resolve));
+    async function request(name) {
+      requests.set(name, (requests.get(name) || 0) + 1);
+      if (name !== missing) return;
+      if (requests.get(name) === 1) throw new TypeError("Connection interrupted");
+      await held;
+    }
+    const wildlife = createWildlife(scene, structuredClone(config), {
+      deferModels: true,
+      createModelLoader() {
+        decoders++;
+        return {
+          loader: {
+            async loadAsync(url) {
+              const name = new URL(url).pathname.split("/").at(-1);
+              await request(name);
+              const model = await loadNativeModel(name, models);
+              const skin = model.scene.getObjectByProperty("isSkinnedMesh", true);
+              skin.geometry.addEventListener("dispose", () => released.push(name));
+              return model;
+            },
+          },
+          decoder: { dispose: () => decoders-- },
+        };
+      },
+      async loadPerchSupport() {
+        await request("wildlife-perch-support.json");
+        return perches;
+      },
+      onReady: () => redraws++,
+    });
+    wildlife.update(3, "afternoon");
+    await wildlife.load();
+    await tick();
+    assert.equal(wildlife.ready, false);
+    assert.equal(wildlife.targets().length, 0);
+    assert.equal(redraws, 0);
+    assert.equal(requests.size, 9);
+    assert.ok([...requests.values()].every((count) => count === 1));
+    const retry = wildlife.load();
+    assert.equal(retry, wildlife.load());
+    await tick();
+    if (leave) wildlife.dispose();
+    resume();
+    await retry;
+    await wildlife.load();
+    assert.equal(requests.get(missing), 2, "the failed file is tried again exactly once");
+    assert.equal(
+      [...requests.values()].reduce((sum, n) => sum + n, 0),
+      10
+    );
+    assert.equal(decoders, 0);
+    assert.equal(wildlife.ready, !leave);
+    assert.equal(redraws, leave ? 0 : 1);
+    assert.equal(wildlife.targets().length, leave ? 0 : 28);
+    assert.equal(scene.getObjectsByProperty("isSkinnedMesh", true).length, leave ? 0 : 56);
+    wildlife.dispose();
+    assert.equal(scene.children.length, 0);
+    assert.equal(released.length, 8);
+    assert.equal(new Set(released).size, 8);
+  });
+}
+
 async function loadedWildlife(manifest, grounds) {
   const scene = new THREE.Group(),
     environment = new THREE.Group();

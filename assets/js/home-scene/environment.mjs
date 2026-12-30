@@ -132,9 +132,17 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   // arrival and a visit requested during the background load both wait on the same installation.
   let wildlife,
     neighbours,
+    moduleAttempts = 0,
     groundReady = false;
   function loadNeighbours() {
-    return (neighbours ??= import("./wildlife.mjs").then(
+    if (disposed) return Promise.resolve();
+    if (wildlife) return wildlife.load();
+    if (neighbours) return neighbours;
+    // An interrupted import is cached by URL. Only an explicit revisit or
+    // inspection may start a fresh one. Model retries reuse the same group.
+    const attempt = moduleAttempts++;
+    const script = attempt ? import(`./wildlife.mjs?retry=${attempt}`) : import("./wildlife.mjs");
+    return (neighbours = script.then(
       ({ createWildlife }) => {
         if (disposed) return;
         wildlife = createWildlife(root, config, {
@@ -151,11 +159,10 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
         return wildlife.load();
       },
       () => {
-        // A missing optional module must leave the coast usable, as a missing animal model does.
+        neighbours = undefined;
       }
     ));
   }
-  if (!deferWildlife) loadNeighbours();
   const pools = config.terrain.tidePools ?? [];
   const fftOcean = oceanFFTEvidence().enabled;
   const surfaceEnabled = new URLSearchParams(globalThis.location?.search ?? "").get("surf") !== "0" && !fftOcean;
@@ -175,6 +182,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     capturedSky = "",
     disposed = false,
     environment;
+  if (!deferWildlife) loadNeighbours();
   // The water's body colour comes from its optics (sea-optics.mjs). Its diffuse colour (the palette's)
   // only lets the shader read the light arriving at each point (totalDiffuse / diffuseColor) and does
   // not show.

@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=crests-20261230";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=habitat-20261230";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=strip-20261230";
@@ -125,7 +125,7 @@ import {
   wantsHourShot,
 } from "./hour-shots.mjs?v=framing-20261227";
 import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=strip-20261230";
-import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
+import { createFurniture } from "./furniture.mjs?v=habitat-20261230";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=counter-20261227";
 import { createAtmosphere } from "./atmosphere.mjs";

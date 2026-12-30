@@ -1,0 +1,54 @@
+{
+  "before": [
+    {
+      "failures": 0,
+      "firstFrame": 2,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb"],
+      "wanted": ["italian-range", "range-hood", "glass-fridge", "dining-table", "dining-chair"]
+    },
+    {
+      "failures": 0,
+      "requestedRedraws": 8,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb", "glass-fridge-lod0.glb", "italian-range-lod0.glb", "dining-chair-lod0.glb"],
+      "shown": ["italian-range", "range-hood", "glass-fridge", "dining-table", "dining-chair"]
+    },
+    {
+      "failures": 2,
+      "firstFrame": 0,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb"],
+      "wanted": ["italian-range", "range-hood", "glass-fridge", "dining-table", "dining-chair"]
+    },
+    {
+      "failures": 2,
+      "requestedRedraws": 0,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb"],
+      "shown": []
+    }
+  ],
+  "after": [
+    {
+      "failures": 0,
+      "firstFrame": 2,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb"],
+      "wanted": ["italian-range", "range-hood", "glass-fridge", "dining-table", "dining-chair"]
+    },
+    {
+      "failures": 0,
+      "requestedRedraws": 8,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb", "glass-fridge-lod0.glb", "italian-range-lod0.glb", "dining-chair-lod0.glb"],
+      "shown": ["italian-range", "range-hood", "glass-fridge", "dining-table", "dining-chair"]
+    },
+    {
+      "failures": 2,
+      "firstFrame": 2,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb"],
+      "wanted": ["italian-range", "range-hood", "glass-fridge", "dining-table", "dining-chair"]
+    },
+    {
+      "failures": 2,
+      "requestedRedraws": 7,
+      "requests": ["dining-table-lod0.glb", "range-hood-lod0.glb", "glass-fridge-lod0.glb", "italian-range-lod0.glb", "dining-chair-lod0.glb"],
+      "shown": ["italian-range", "glass-fridge", "dining-chair"]
+    }
+  ]
+}

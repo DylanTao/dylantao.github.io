@@ -174,6 +174,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
+**December 30, interrupted downloads.** [Returning to the coast](../artwork/concepts/coastal-home/2026-12-30-after-a-miss/README.md) brought all 28 animals back after two network failures. Each model crossed the network once. In the kitchen, the range, fridge and chair keep their fine details even when the table and hood downloads fail.
+
 **December 30, after a turn.** [The shadow over the cliff](../artwork/concepts/coastal-home/2026-12-30-orbit-shadow/README.md) used to move half a second after the camera stopped. At the same focus and coverage the map now stays put. The last two frames matched exactly, down from 72,335 changed pixels on the PC.
 
 **December 30, one less depth buffer.** [The second image](../artwork/concepts/coastal-home/2026-12-30-air-target/README.md) holds color only. The old and new paths matched through 15 states including the return from underwater. The measured attachments take 11.22 MiB less in the embedded scene and 87.89 MiB less at 2560 × 1440 on this PC. The scene keeps its original antialiasing. The other driver test remains open.

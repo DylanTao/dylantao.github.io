@@ -208,7 +208,11 @@ export function createFurniture({
         return root;
       })
       .catch(() => {
-        if (entry.state !== "released") entry.state = "failed";
+        if (entry.state !== "released") {
+          entry.state = "failed";
+          // Reduced motion can be idle. Give the next visible piece this slot.
+          if (!disposed && level > 0) requestFrame();
+        }
         return null;
       });
     return entry;
@@ -469,9 +473,12 @@ export function createFurniture({
                 : 0
               : chooseLevel(levels, Math.max(entry.shown, 0), { distance, bufferHeight, fullscreen, inView: inView && !culled, reachScale: reach });
         for (let level = 1; level <= entry.wanted; level++) {
+          const key = `${anchor.item}#${level}`;
+          const fine = models.get(key);
+          // A failed level stays at its fallback and cannot consume another grant.
+          if (fine?.state === "failed") continue;
           const levelReach = reachFor(levels[level], { bufferHeight, fullscreen, reachScale: reach }) || 1;
-          requests.push({ key: `${anchor.item}#${level}`, bytes: levels[level].bytes || 0, priority: distance / levelReach });
-          const fine = models.get(`${anchor.item}#${level}`);
+          requests.push({ key, bytes: levels[level].bytes || 0, priority: distance / levelReach });
           if (fine) fine.lastWanted = time;
           if (fine?.state === "ready" && !entry.instances.has(level)) addInstance(entry, level, false);
         }

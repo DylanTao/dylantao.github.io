@@ -3353,6 +3353,61 @@ test("character performance: P finishes a wave without listening to a departed v
   expect(errors).toEqual([]);
 });
 
+test("coastal neighbours: a failed script and a broken perch survey recover on the next visit", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "the module cache belongs to the document");
+  test.setTimeout(240000);
+  const errors = collectRuntimeErrors(page);
+  const scripts = [];
+  let surveys = 0;
+  const models = [];
+  const view = await openClockedHome(page, {
+    time: "2026-10-01T13:20:00-07:00",
+    beforeOpen: async () => {
+      await page.route(/\/wildlife\.mjs(?:\?|$)/, (route) => {
+        scripts.push(route.request().url());
+        if (scripts.length > 1) return route.continue();
+        return route.fulfill({ contentType: "text/javascript", body: 'throw new Error("Interrupted wildlife download")' });
+      });
+      await page.route(/\/wildlife-perch-support\.json(?:\?|$)/, (route) => {
+        if (++surveys > 1) return route.continue();
+        return route.fulfill({ contentType: "application/json", body: "{" });
+      });
+      page.on("request", (request) => {
+        const name = new URL(request.url()).pathname.split("/").at(-1);
+        if (/^(BrushRabbit|CaliforniaSeaLion|HarborSeal|Raccoon|WesternGull|Sandpiper|BrownPelican|BrandtsCormorant)\.glb$/.test(name))
+          models.push(name);
+      });
+    },
+  });
+  const { scene, canvas, ui } = view;
+  expect(scripts).toHaveLength(1);
+  expect(surveys).toBe(0);
+  await sceneInputFrame(page, view, () => ui.locator("[data-world-view]").click(), {
+    clockStep: 8,
+    frameTimeout: SCENE_READY_TIMEOUT,
+    acceptFrame: (state) => state.currentRoom === "outside",
+  });
+  expect(scripts).toHaveLength(2);
+  expect(scripts[1]).not.toBe(scripts[0]);
+  expect(surveys).toBe(1);
+  expect(new Set(models).size).toBe(8);
+  expect((await evidence(scene)).neighbours).toHaveLength(0);
+  const recovered = await sceneInputFrame(page, view, () => canvas.press("n"), {
+    clockStep: 8,
+    frameTimeout: SCENE_READY_TIMEOUT,
+    acceptFrame: (state) => state.inspection?.id === "rabbit-0",
+  });
+  expect(recovered.neighbours).toHaveLength(28);
+  expect(recovered.inspection.arrival.visibleBody).toBe(true);
+  await capture(testInfo, "recovered-rabbit", await canvas.screenshot());
+  await sceneInputFrame(page, view, () => canvas.press("n"));
+  await expect(scene).toHaveAttribute("data-coastal-neighbour", "rabbit-1");
+  expect(models).toHaveLength(8);
+  expect(surveys).toBe(2);
+  expect(scripts).toHaveLength(2);
+  expect(errors).toEqual([]);
+});
+
 test("coastal neighbours: keyboard inspection, on-animal return, zoom and Back inside preserve the room state", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   // The indoor room must still arrive if the coastal animals' code is slow.

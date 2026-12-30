@@ -347,50 +347,53 @@ export function createWildlife(parent, config, services = {}) {
   }
   // Build the motion and contact targets immediately. Hold the eight skins
   // and their perch data until the first interior frame has reached the screen.
-  let pending;
+  // Keep successful transfers across visits. Never expose a partial set of
+  // poses, or retire the shared decoder while another species still uses it.
+  const masters = new Map();
+  let pending, survey;
   function load() {
     if (disposed) return Promise.resolve();
     return (pending ??= loadModels());
   }
+  async function loadSurvey() {
+    if (survey) return;
+    const data = services.loadPerchSupport
+      ? await services.loadPerchSupport()
+      : await fetch(new URL("../../models/home/wildlife-perch-support.json", import.meta.url)).then((response) => {
+          if (!response.ok) throw new Error("The coastal perch supports could not load.");
+          return response.json();
+        });
+    if (!Array.isArray(data?.patches) || data.patches.length < 4) throw new Error("Missing coastal perch supports.");
+    if (!disposed) survey = data;
+  }
   async function loadModels() {
-    const { loader, decoder } = (services.createModelLoader || createModelLoader)();
-    // A loader URL normally bypasses the import map. Resolve a revised
-    // model through the same map as the coast modules before fetching it.
-    const loadMaster = (name) => {
+    const missing = SPECIES.filter((name) => !masters.has(name));
+    const source = missing.length ? (services.createModelLoader || createModelLoader)() : null;
+    const loadMaster = async (name) => {
       const path = `../../models/home/${name}.glb`;
       const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url).href;
-      return loader.loadAsync(url).then((master) => {
-        retain(master);
-        if (disposed) {
-          loadedResources.forEach((r) => r.dispose());
-          loadedResources.clear();
-        }
-        return master;
-      });
+      const master = retain(await source.loader.loadAsync(url));
+      if (disposed) {
+        loadedResources.forEach((r) => r.dispose());
+        loadedResources.clear();
+      } else masters.set(name, master);
     };
-    return Promise.all([
-      ...SPECIES.map(loadMaster),
-      services.loadPerchSupport
-        ? services.loadPerchSupport()
-        : fetch(new URL("../../models/home/wildlife-perch-support.json", import.meta.url)).then((response) => {
-            if (!response.ok) throw new Error("The coastal perch supports could not load.");
-            return response.json();
-          }),
-    ])
-      .then((loaded) => {
-        if (disposed) return;
-        perchData = loaded.pop();
-        const masters = Object.fromEntries(SPECIES.map((name, i) => [name, loaded[i]]));
-        for (const animal of animals) install(animal, masters[animal.kind]);
-        // Cormorants roost on the rock patches the perch-support export records at the cliff foot.
-        const rocks = perchData.patches.filter((patch) => patch.kind === "rock");
-        cormorants.forEach((bird, i) => (bird.patch = rocks[i % Math.max(1, rocks.length)] || null));
-        modelsReady = true;
-        update(lastTime, lastPalette, { force: true });
-        services.onReady?.(root);
-      })
-      .catch(() => {})
-      .finally(() => decoder.dispose());
+    const results = await Promise.allSettled([...missing.map(loadMaster), loadSurvey()]);
+    source?.decoder.dispose();
+    if (disposed) return;
+    if (results.some((result) => result.status === "rejected")) {
+      pending = undefined;
+      return;
+    }
+    perchData = survey;
+    for (const animal of animals) install(animal, masters.get(animal.kind));
+    masters.clear();
+    // Cormorants roost on the rock patches the perch-support export records at the cliff foot.
+    const rocks = perchData.patches.filter((patch) => patch.kind === "rock");
+    cormorants.forEach((bird, i) => (bird.patch = rocks[i % Math.max(1, rocks.length)] || null));
+    modelsReady = true;
+    update(lastTime, lastPalette, { force: true });
+    services.onReady?.(root);
   }
   if (!services.deferModels) load();
 
@@ -1265,6 +1268,8 @@ export function createWildlife(parent, config, services = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      masters.clear();
+      survey = undefined;
       splashGeometry.dispose();
       splashMaterial.dispose();
       splashMaterials.forEach((material) => material.dispose());
