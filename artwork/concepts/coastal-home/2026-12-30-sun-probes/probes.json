@@ -1,0 +1,240 @@
+{
+  "lighting": {
+    "clock": "2026-06-21T15:00:00-07:00",
+    "visit": "outside",
+    "applyLounge": true,
+    "activity": "lounge",
+    "signature": "1fd263ebc34a1c0d64ba7932ee67125f2237173f54568b5546ca8a62898016bc",
+    "fieldSHA256": "fcd25b6b470159d1faeccef234163152aa6257de19515c029dc5753d210b74e2",
+    "loungeSHA256": "a9233466e3a294d87a617d9678c6095a0590110f04c45a322da337f4057170c7",
+    "sky": [
+      [0.16649690269901551, 0.23138770164033085, 0.37027855023488576],
+      [0.3414874025264531, 0.4793758888027047, 0.6957527554690545],
+      [0.328433544009484, 0.2562329947615163, 0.18522669382364523]
+    ],
+    "powers": [
+      0.9, 0.28, 0.7, 0.7, 0.6, 1.325, 0.15, 0.15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.16254, 0.10886399999999992, 0.10886400000000002, 0.10886400000000002,
+      2.8283733982626837, 2.8099620068605913, 1.1688474323024367, 0, 0, 1.02, 1.02
+    ],
+    "overcast": 0,
+    "sun": [-0.08552336970836677, 0.8667839245285055, -0.4912956150961334],
+    "sunColor": [2.947506999534233, 2.646964763053373, 2.1137710421497005]
+  },
+  "material": {
+    "slfPositions": {
+      "w": 128,
+      "h": 1,
+      "format": "rgba32float",
+      "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+      "bytes": 2048
+    },
+    "slfMoments": {
+      "w": 8,
+      "h": 1024,
+      "format": "rgba32float",
+      "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+      "bytes": 131072
+    },
+    "slfCoefficients": {
+      "w": 4,
+      "h": 128,
+      "format": "rgba32float",
+      "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+      "bytes": 8192
+    }
+  },
+  "noLounge": {
+    "changedWords": 96,
+    "peak": 0.3571641594171524
+  },
+  "sequences": [
+    [
+      {
+        "index": 0,
+        "w": 1280,
+        "h": 720,
+        "eye": [-11.856900000000028, 17.157539999999997, -44.613599999999984],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      },
+      {
+        "index": 1,
+        "w": 1280,
+        "h": 720,
+        "eye": [-11.656900000000036, 17.157540000000004, -44.61359999999999],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      },
+      {
+        "index": 2,
+        "w": 1280,
+        "h": 720,
+        "eye": [-11.456900000000012, 17.15754, -44.61359999999999],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      },
+      {
+        "index": 3,
+        "w": 1280,
+        "h": 720,
+        "eye": [-11.456900000000012, 17.15754, -44.61359999999999],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      }
+    ],
+    [
+      {
+        "index": 0,
+        "w": 1920,
+        "h": 1080,
+        "eye": [-11.856900000000028, 17.157539999999997, -44.613599999999984],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      },
+      {
+        "index": 1,
+        "w": 1920,
+        "h": 1080,
+        "eye": [-11.656900000000036, 17.157540000000004, -44.61359999999999],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      },
+      {
+        "index": 2,
+        "w": 1920,
+        "h": 1080,
+        "eye": [-11.456900000000012, 17.15754, -44.61359999999999],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      },
+      {
+        "index": 3,
+        "w": 1920,
+        "h": 1080,
+        "eye": [-11.456900000000012, 17.15754, -44.61359999999999],
+        "scores": {
+          "slfPositions": {
+            "hash": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfMoments": {
+            "hash": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "changedWords": 0,
+            "peak": 0
+          },
+          "slfCoefficients": {
+            "hash": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "changedWords": 0,
+            "peak": 0
+          }
+        }
+      }
+    ]
+  ]
+}

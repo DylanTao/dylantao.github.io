@@ -1,0 +1,582 @@
+[
+  [
+    {
+      "frame": 0,
+      "w": 1280,
+      "h": 720,
+      "seconds": 3,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "e07417d125c1710584579696e10d80b8b82601aae259aa0ffc5612f8078f2358",
+          "rebuilt": "e07417d125c1710584579696e10d80b8b82601aae259aa0ffc5612f8078f2358"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 735316,
+        "peak": 0.00014628469944000244,
+        "over": 0,
+        "controlOver": 718286,
+        "absolute": 3.5359397851862013,
+        "controlAbsolute": 86974.89610172343,
+        "peakAt": [688, 510],
+        "mae": 1.6029116666332123e-6,
+        "controlMAE": 0.03942744620531555
+      },
+      "lighting": [
+        "fff102b751ec848b6140621419c358a3b90f56a6470eac22e3b08ab10f00c207",
+        "b776d1b30ac52f47d7bcad81dbd98e00e42e9541e66776a7be2d731906250724"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 96531,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 735316,
+        "gpuBypassOver": 735316
+      },
+      "airHashes": [
+        "7e01877ee41b244b8e78b7a37edf8c994b37e092fcf187fe69e2f2ec422d7a95",
+        "cc2690f9ffe7e1a470cc7a8f9936dda8baf9f36e92f47ea9ee0b5092ecfe47c2"
+      ],
+      "rgba": [
+        "0ae43ad8935b736e3f11497aaa5094ed80a901168294110f4ede0c5774fc8ba7",
+        "c444ac93b30c235db14d1e98ac426563029f2e9b674c60027a42a8f9cd988149"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 4372,
+        "over": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "frame": 1,
+      "w": 1280,
+      "h": 720,
+      "seconds": 3.1,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "5460872362c524d1bbe1d4065d206970bca697d85431fbc6d512ecd36202c0a9",
+          "rebuilt": "5460872362c524d1bbe1d4065d206970bca697d85431fbc6d512ecd36202c0a9"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 736322,
+        "peak": 0.00015026330947875977,
+        "over": 0,
+        "controlOver": 719094,
+        "absolute": 3.539668666664511,
+        "controlAbsolute": 87035.81499969447,
+        "peakAt": [686, 510],
+        "mae": 1.6024097549099945e-6,
+        "controlMAE": 0.03940115646854432
+      },
+      "lighting": [
+        "7f7ac23241a79d5c05f7119f0db77213878eebfe73f80e0849c06173f588529d",
+        "3b7ff74ac08a4b60f309b15b5d7a590a3d241b57d603142c2a6c986642b40726"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 96563,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 736322,
+        "gpuBypassOver": 736322
+      },
+      "airHashes": [
+        "f331ff41ce2ffd6b480af25a60a91d8358b0461f1dc415829537f9e0e2663c6e",
+        "dee10c34faaa90429a922804f90ab512948c3298b2aa73956b3ce62a36606618"
+      ],
+      "rgba": [
+        "374c5a140182083e720a45cce63e6bb78a0a1173018f5c8420d8d39ff40ed3ea",
+        "dd57ad0ad51746b860c7bdff47e362b70a51cf53cf36a774dab3e76a7d40bddf"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 4263,
+        "over": 0,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 1,
+        "over": 0,
+        "changed": 8556,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 255,
+        "changed": 636490,
+        "over": 397001,
+        "alpha": 2200
+      }
+    },
+    {
+      "frame": 2,
+      "w": 1280,
+      "h": 720,
+      "seconds": 3.2,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5",
+          "rebuilt": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 737289,
+        "peak": 0.00015106797218322754,
+        "over": 0,
+        "controlOver": 719980,
+        "absolute": 3.539980416651815,
+        "controlAbsolute": 87067.03011818812,
+        "peakAt": [686, 511],
+        "mae": 1.6004490399521377e-6,
+        "controlMAE": 0.039363591987306705
+      },
+      "lighting": [
+        "ea90f6f6f91ea2a46cb525b187c1ebb2c145cf3ce9771852452afd0a39fc7685",
+        "2306a9b845f894eddcf12b825020aba6cb9957444fde905b70777a3fc17aaf30"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 96935,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 737289,
+        "gpuBypassOver": 737289
+      },
+      "airHashes": [
+        "842a0e03265cb89448235004c2b93a79a97aecb5ba5e7d7252d63e8524b80f5a",
+        "f9b3b5a3522ea84f5bf4d7f9091e0603101b5b7e19f9a5fb3a1e92e19d013622"
+      ],
+      "rgba": [
+        "b368785e8b4f58a2a1b4ac94b029ce4e836666ba8be2c03bee0206268a46254e",
+        "91833dd6f8bb2df12e8e9ab4c5e8dbdbf9790f3f3a53c4d9e54126170933b958"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 4357,
+        "over": 0,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 1,
+        "over": 0,
+        "changed": 8508,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 255,
+        "changed": 636664,
+        "over": 397471,
+        "alpha": 2151
+      }
+    },
+    {
+      "frame": 3,
+      "w": 1280,
+      "h": 720,
+      "seconds": 3.2,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5",
+          "rebuilt": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 737289,
+        "peak": 0.00015106797218322754,
+        "over": 0,
+        "controlOver": 719980,
+        "absolute": 3.539980416651815,
+        "controlAbsolute": 87067.03011818812,
+        "peakAt": [686, 511],
+        "mae": 1.6004490399521377e-6,
+        "controlMAE": 0.039363591987306705
+      },
+      "lighting": [
+        "ea90f6f6f91ea2a46cb525b187c1ebb2c145cf3ce9771852452afd0a39fc7685",
+        "2306a9b845f894eddcf12b825020aba6cb9957444fde905b70777a3fc17aaf30"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 96935,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 737289,
+        "gpuBypassOver": 737289
+      },
+      "airHashes": [
+        "842a0e03265cb89448235004c2b93a79a97aecb5ba5e7d7252d63e8524b80f5a",
+        "f9b3b5a3522ea84f5bf4d7f9091e0603101b5b7e19f9a5fb3a1e92e19d013622"
+      ],
+      "rgba": [
+        "b368785e8b4f58a2a1b4ac94b029ce4e836666ba8be2c03bee0206268a46254e",
+        "91833dd6f8bb2df12e8e9ab4c5e8dbdbf9790f3f3a53c4d9e54126170933b958"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 4357,
+        "over": 0,
+        "alpha": 0
+      }
+    }
+  ],
+  [
+    {
+      "frame": 0,
+      "w": 1920,
+      "h": 1080,
+      "seconds": 3,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "7be2e5bb73f600ed866a07b56f51c79438a858f07b964d842c1602c55e2f3396",
+          "rebuilt": "7be2e5bb73f600ed866a07b56f51c79438a858f07b964d842c1602c55e2f3396"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 1654478,
+        "peak": 0.0001500546932220459,
+        "over": 0,
+        "controlOver": 1622972,
+        "absolute": 8.15389210358262,
+        "controlAbsolute": 205084.57357767527,
+        "peakAt": [1031, 765],
+        "mae": 1.6427924907599497e-6,
+        "controlMAE": 0.0413190894807255
+      },
+      "lighting": [
+        "561cc9c8a8cfdca12a7362e40417a50f5fa9e87213dd66ab53177158be060083",
+        "2ed7442c4b3f01fd1a19e7ee4ae105e96433a9066315fee138180ec7d7a3be06"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 221258,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 1654478,
+        "gpuBypassOver": 1654478
+      },
+      "airHashes": [
+        "a8d9c45cfd3feca9f2039767bb64fbc511049641ebd00cf5e6ae2e2f2440a112",
+        "6ca19a136a0418b47b474615ae0289865e0a4f5a9298daec2c17ca85a34ed80b"
+      ],
+      "rgba": [
+        "8671808b6a017fa65dd0b33785b30c15f87b689193888e2cd39cbcd405789c1b",
+        "392a0fd3c2bdfdc2ea609458ea3eafc742d6216daf9d8bb283cb1943cb8073fd"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 10015,
+        "over": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "frame": 1,
+      "w": 1920,
+      "h": 1080,
+      "seconds": 3.1,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "8e698fb764bdefbc59a405eeeaf47a311859e631461669f37e56fe6c1eea959f",
+          "rebuilt": "8e698fb764bdefbc59a405eeeaf47a311859e631461669f37e56fe6c1eea959f"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 1656725,
+        "peak": 0.0001499652862548828,
+        "over": 0,
+        "controlOver": 1625018,
+        "absolute": 8.155042518628761,
+        "controlAbsolute": 205170.4814642209,
+        "peakAt": [1029, 765],
+        "mae": 1.6407958509768291e-6,
+        "controlMAE": 0.041280333482064696
+      },
+      "lighting": [
+        "f7e9688f19d1e1da3a0b7335898a797e8b611f3a3cebe8a649b32fa455a5297b",
+        "efa0409a976505ce070c8665a516ef15cd336b4b44f82ab1e3936ef4088e7710"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 221667,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 1656725,
+        "gpuBypassOver": 1656725
+      },
+      "airHashes": [
+        "a0b9b1d98d40905c92a1167d8f66e6a4a52d9cde0bbff757ac04c137f6cc4e43",
+        "22a4ca30089705641a82aff04d323f7a14594fbc415ec9daec1f58b9b2896bc3"
+      ],
+      "rgba": [
+        "6b782659010707cee64cb6e0e7837a6fd5405c7835314a9502fca83da07d0a10",
+        "3d09670fd3497dc1acbe438888ee453d772ea49577f0f08557feb42102accfe0"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 10039,
+        "over": 0,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 2,
+        "over": 0,
+        "changed": 19872,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 255,
+        "changed": 1457200,
+        "over": 966749,
+        "alpha": 4925
+      }
+    },
+    {
+      "frame": 2,
+      "w": 1920,
+      "h": 1080,
+      "seconds": 3.2,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33",
+          "rebuilt": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 1658931,
+        "peak": 0.0001475214958190918,
+        "over": 0,
+        "controlOver": 1627163,
+        "absolute": 8.158820153214037,
+        "controlAbsolute": 205269.1281431464,
+        "peakAt": [1027, 765],
+        "mae": 1.6393730165618777e-6,
+        "controlMAE": 0.041245261384820785
+      },
+      "lighting": [
+        "2265cb394b5c9c9dfd0db9237afcb16304b75c78f63853676eec3ac5d4db1d82",
+        "56c58aa78515ed7a75cecd7b3adbc8c2eaa47f7b0246bd82ef9a1867d291e88f"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 221908,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 1658931,
+        "gpuBypassOver": 1658931
+      },
+      "airHashes": [
+        "cf0bacd6bfdb0283db187dc3e8c8625ad959ed05c13f4a408f39794200736cc8",
+        "9e97020b5f2cf03388400eb65fa7bb47a23b9deb689de095fd38c7e4475981ed"
+      ],
+      "rgba": [
+        "562a7ffdadb92866c022939d0266d3993f931b2c9eb803594141115f29022c88",
+        "efde612c2b380e9370f21d3e0a48c5c9d5b988247891d562505302960c8a6cfd"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 10058,
+        "over": 0,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 1,
+        "over": 0,
+        "changed": 19893,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 255,
+        "changed": 1459061,
+        "over": 967106,
+        "alpha": 4910
+      }
+    },
+    {
+      "frame": 3,
+      "w": 1920,
+      "h": 1080,
+      "seconds": 3.2,
+      "maps": {
+        "slfPositions": {
+          "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+          "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+        },
+        "slfMoments": {
+          "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+          "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+        },
+        "slfCoefficients": {
+          "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+          "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+        },
+        "directionalShadowMap[0]": {
+          "native": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33",
+          "rebuilt": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33"
+        },
+        "envMap": {
+          "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+          "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+        }
+      },
+      "lit": {
+        "n": 1658931,
+        "peak": 0.0001475214958190918,
+        "over": 0,
+        "controlOver": 1627163,
+        "absolute": 8.158820153214037,
+        "controlAbsolute": 205269.1281431464,
+        "peakAt": [1027, 765],
+        "mae": 1.6393730165618777e-6,
+        "controlMAE": 0.041245261384820785
+      },
+      "lighting": [
+        "2265cb394b5c9c9dfd0db9237afcb16304b75c78f63853676eec3ac5d4db1d82",
+        "56c58aa78515ed7a75cecd7b3adbc8c2eaa47f7b0246bd82ef9a1867d291e88f"
+      ],
+      "air": {
+        "peak": 0.00048828125,
+        "changed": 221908,
+        "over": 0,
+        "alphaChanges": 0,
+        "unsupported": 0,
+        "glBypassOver": 1658931,
+        "gpuBypassOver": 1658931
+      },
+      "airHashes": [
+        "cf0bacd6bfdb0283db187dc3e8c8625ad959ed05c13f4a408f39794200736cc8",
+        "9e97020b5f2cf03388400eb65fa7bb47a23b9deb689de095fd38c7e4475981ed"
+      ],
+      "rgba": [
+        "562a7ffdadb92866c022939d0266d3993f931b2c9eb803594141115f29022c88",
+        "efde612c2b380e9370f21d3e0a48c5c9d5b988247891d562505302960c8a6cfd"
+      ],
+      "display": {
+        "peak": 1,
+        "changed": 10058,
+        "over": 0,
+        "alpha": 0
+      }
+    }
+  ]
+]

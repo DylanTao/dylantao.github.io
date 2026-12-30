@@ -1,0 +1,86 @@
+{
+  "ground": {
+    "stats": [
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      }
+    ],
+    "sample": [],
+    "near": 0,
+    "deep": 0,
+    "sea": 0
+  },
+  "canopy": {
+    "stats": [
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      }
+    ],
+    "sample": [],
+    "near": 0,
+    "deep": 0,
+    "sea": 0
+  },
+  "ray": {
+    "stats": [
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0.00006103515625,
+        "changed": 662,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      },
+      {
+        "peak": 0,
+        "changed": 0,
+        "over": 0
+      }
+    ],
+    "sample": [],
+    "near": 0,
+    "deep": 0,
+    "sea": 0
+  }
+}
