@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as THREE from "../assets/js/three.module.min.js";
 import { finishPhysicalMaterial } from "../assets/js/home-scene/realism.mjs";
 import { createSurfMaterials } from "../assets/js/home-scene/coastal-surf-material.mjs";
+import { loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
 import { nativeGeometry } from "./helpers/coastal-native-geometry.mjs";
 
 function compile(material) {
@@ -67,23 +68,41 @@ test("the two authored beach primitives share a program, but only dry sand gets 
 });
 
 test("the neighbouring bluff and the beach landing keep their rock finishes", async () => {
-  const [shell, coast] = await Promise.all([nativeGeometry("home-shell.glb"), nativeGeometry("coast.glb")]);
-  const landing = shell.getObjectByName("core_embedded_lift_walk__golden coastal sandstone");
-  assert.equal(landing.userData.embeddedLiftThreshold, true);
-  const stone = landing.children[0];
+  const [{ scene: shell }, { scene: coast }] = await Promise.all([loadNativeModel("home-shell.glb"), loadNativeModel("coast.glb")]);
+  shell.updateMatrixWorld(true);
+  const stone = shell.getObjectByName("core_embedded_lift_walk__golden_coastal_sandstone");
+  assert.equal(stone.userData.embeddedLiftThreshold, true);
   assert.equal(stone.material.name, "golden coastal sandstone");
-  stone.userData.embeddedLiftThreshold = landing.userData.embeddedLiftThreshold;
-  let bluff;
-  coast.traverse((mesh) => {
-    if (mesh.material?.name === "La Jolla bluff sandstone") bluff = mesh;
-  });
-  assert.ok(bluff);
-  for (const mesh of [stone, bluff]) {
+  const wall = coast.getObjectByName("coast_continuous_cliff_foundation");
+  const bluff = coast.getObjectByName("coast_continuous_cliff_foundation_2");
+  assert.equal(bluff.material.name, "La Jolla bluff sandstone");
+  assert.ok(wall);
+  const programs = new Set();
+  for (const mesh of [stone, bluff, wall]) {
     const material = finishPhysicalMaterial(mesh.material, mesh);
     const shader = compile(material);
     assert.equal(shader.uniforms.dryBeach, undefined, mesh.name);
     assert.doesNotMatch(shader.fragmentShader, /beachRelief|dryBeach/, mesh.name);
     assert.equal(shader.uniforms.shellCover.value, mesh === stone ? 0 : 1);
+    assert.equal(shader.uniforms.galleryWall.value, mesh === wall ? 1 : 0);
+    programs.add(material.customProgramCacheKey());
+    if (mesh === stone) {
+      // Sample the delivered landing either side of each shader edge. Moving
+      // the stairs without their finish would draw a false step in Walk.
+      const down = new THREE.Vector3(0, -1, 0);
+      const height = (x) => new THREE.Raycaster(new THREE.Vector3(x, -6.15, -12.96), down).intersectObject(stone)[0].point.y;
+      const [, split, first, second] = shader.fragmentShader.match(/float front = p\.y > (-[\d.]+) \? (-[\d.]+) : (-[\d.]+);/).map(Number);
+      const bottom = Number(shader.fragmentShader.match(/if \(paving > 0\. && p\.y > (-[\d.]+)\)/)[1]);
+      for (const edge of [first, second]) {
+        const before = height(edge - 0.02);
+        const after = height(edge + 0.02);
+        assert.ok(Math.abs(before - after - 0.12) < 0.002);
+        assert.equal(before > split, edge === first);
+        assert.equal(after > bottom, edge === first);
+      }
+      assert.ok(height(-11.35) < bottom, "no extra band where the last tread meets the sand");
+    }
     material.dispose();
   }
+  assert.equal(programs.size, 1);
 });

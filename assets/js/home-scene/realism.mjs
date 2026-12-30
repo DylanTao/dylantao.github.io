@@ -474,6 +474,7 @@ ${COTTON_GLSL}
       shader.uniforms.coastalSoil = { value: /golden coastal sandstone|La Jolla bluff sandstone/i.test(name) ? 1 : 0 };
       // The cut stone at the beach landing can get wet. Keep the walked
       // threshold clear of the shell growth on the adjacent natural rock.
+      shader.uniforms.galleryWall = { value: mesh.name === "coast_continuous_cliff_foundation" ? 1 : 0 };
       shader.uniforms.shellCover = { value: mesh.userData.embeddedLiftThreshold ? 0 : 1 };
     }
     if (kind === 4) shader.uniforms.dryBeach = { value: name === "dry beach sand" };
@@ -504,7 +505,7 @@ ${COTTON_GLSL}
       boardUniform +
       (kind === 0 ? "uniform bool listeningPaving, formwork;\n" : "") +
       (kind === 4 ? "uniform bool dryBeach;\n" : "") +
-      `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
+      `varying vec3 surfacePoint;\n${LOOPED_NOISE_KINDS.has(kind) ? loopedSurfaceNoise : surfaceNoise}\n${kind === 3 ? "uniform float coastalSoil, shellCover, galleryWall;\n" + cellsGLSL : ""}\n${kind === 5 ? plasterGLSL : ""}\n` +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
@@ -669,6 +670,33 @@ ${COTTON_GLSL}
           diffuseColor.rgb *= 1. + worn * (rust*vec3(.61,.85,1.08)
                              + .15*chips*fine + .31*fleck - .23*pocket - .12*band);
           sandHeight += worn * (.006*rust - .0016*pocket - .0023*band + .00073*fleck);
+        }
+        // The exposed caps and the two sawn treads keep their grain where
+        // steep-face bedding ends. Keep the smooth landing free of shells.
+        float paving = (1.-shellCover) * (1.-smoothstep(-6.4,-6.2,p.y));
+        float cap = galleryWall * (1.-smoothstep(.012,.048,abs(p.y+5.269)));
+        float dressed = max(paving,cap) * smoothstep(.68,.93,sandFlat.y) * (1.-smoothstep(.035,.105,sandFoot));
+        if (dressed > 0.) {
+          float fine = 1.-smoothstep(.006,.024,sandFoot);
+          float chip = grainNoise(mineralFrame*(p*vec3(24.,13.,36.) + detail*1.6)) - .5;
+          float tint = .29*(detail-.5) + .12*(erosion-.5) + .18*(layers-.5);
+          float tooth = fine * (.17*chip + .22*grain);
+          vec3 cut = mix(diffuseColor.rgb*vec3(1.16,1.,.83),vec3(.62,.40,.213),.32*paving);
+          diffuseColor.rgb = mix(diffuseColor.rgb,cut*(1.+tint+tooth),dressed);
+          sandHeight += dressed * (.004*tint + .005*tooth);
+          // Catch the two 120 mm drops with a honed band. The last
+          // tread sits flush with the beach. Filter over the footprint.
+          if (paving > 0. && p.y > -6.61) {
+            float front = p.y > -6.51 ? -12.20 : -11.80;
+            float inset = front-p.x;
+            float px = max(.001,sandFoot);
+            float lip = clamp(.5+(.046-inset)/px,0.,1.) - clamp(.5+(.006-inset)/px,0.,1.);
+            float flute = clamp(.5+(.066-inset)/px,0.,1.) - clamp(.5+(.058-inset)/px,0.,1.);
+            float worn = dressed * paving;
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.74,.485,.233)*(1.+tint+tooth),worn*lip);
+            diffuseColor.rgb *= 1. - .52*worn*flute;
+            sandHeight -= .0014*worn*flute;
+          }
         }
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
@@ -851,7 +879,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 15 : kind === 0 || kind === 5 ? 10 : kind === 1 || kind === 4 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 16 : kind === 0 || kind === 5 ? 10 : kind === 1 || kind === 4 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 

@@ -134,7 +134,7 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     neighbours,
     groundReady = false;
   function loadNeighbours() {
-    return (neighbours ??= import("./wildlife.mjs?v=ankle-20261230").then(
+    return (neighbours ??= import("./wildlife.mjs").then(
       ({ createWildlife }) => {
         if (disposed) return;
         wildlife = createWildlife(root, config, {

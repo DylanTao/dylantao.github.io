@@ -354,8 +354,12 @@ export function createWildlife(parent, config, services = {}) {
   }
   async function loadModels() {
     const { loader, decoder } = (services.createModelLoader || createModelLoader)();
-    const loadMaster = (name) =>
-      loader.loadAsync(new URL(`../../models/home/${name}.glb`, import.meta.url).href).then((master) => {
+    // A loader URL normally bypasses the import map. Resolve a revised
+    // model through the same map as the coast modules before fetching it.
+    const loadMaster = (name) => {
+      const path = `../../models/home/${name}.glb`;
+      const url = import.meta.resolve?.(path) ?? new URL(path, import.meta.url).href;
+      return loader.loadAsync(url).then((master) => {
         retain(master);
         if (disposed) {
           loadedResources.forEach((r) => r.dispose());
@@ -363,6 +367,7 @@ export function createWildlife(parent, config, services = {}) {
         }
         return master;
       });
+    };
     return Promise.all([
       ...SPECIES.map(loadMaster),
       services.loadPerchSupport

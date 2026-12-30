@@ -32,7 +32,7 @@ test("one deferred wildlife request serves both the first frame and a waiting ex
       loader: {
         loadAsync: (url) => {
           loads++;
-          return loadNativeModel(url.split("/").at(-1), models);
+          return loadNativeModel(new URL(url).pathname.split("/").at(-1), models);
         },
       },
       decoder: {
@@ -72,7 +72,10 @@ async function loadedWildlife(manifest, grounds) {
     environment = new THREE.Group();
   scene.add(environment, ...grounds);
   const wildlife = createWildlife(environment, manifest, {
-    createModelLoader: () => ({ loader: { loadAsync: (url) => loadNativeModel(url.split("/").at(-1), models) }, decoder: { dispose() {} } }),
+    createModelLoader: () => ({
+      loader: { loadAsync: (url) => loadNativeModel(new URL(url).pathname.split("/").at(-1), models) },
+      decoder: { dispose() {} },
+    }),
     loadPerchSupport: async () => perches,
   });
   for (let i = 0; i < 300 && !wildlife.evidence().modelsReady; i++) await tick();

@@ -140,10 +140,14 @@ test("Style retries a missing preview on reopen without changing the selected lo
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
   await preparePage(page, "noon");
   const pictures = [];
-  await page.route("**/assets/img/media-controls/looks/*.webp", (route) => {
-    pictures.push(new URL(route.request().url()).pathname.split("/").pop());
-    return pictures.length === 1 ? route.abort() : route.continue();
-  });
+  await page.route(
+    (url) => /\/assets\/img\/media-controls\/looks\/[^/]+\.webp$/.test(url.pathname),
+    (route) => {
+      const url = new URL(route.request().url());
+      pictures.push(url.pathname.split("/").pop());
+      return pictures.length === 1 ? route.abort() : route.continue();
+    }
+  );
   await page.goto(publicRouteUrl("/blog/?look=thermal&sound=0"), { waitUntil: "load" });
   const toggle = page.locator("[data-theme-toggle]:visible").first();
   const panel = page.locator("[data-theme-menu]:visible").first();
@@ -161,7 +165,7 @@ test("Style retries a missing preview on reopen without changing the selected lo
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await toggle.click();
-    await expect(preview).toHaveAttribute("src", /\/thermal\.webp$/);
+    await expect(preview).toHaveAttribute("src", /\/thermal\.webp\?v=[a-f0-9]{32}$/);
     await expect(style).toHaveAttribute("aria-valuetext", "Thermal print");
     await expect(page.locator("html")).toHaveAttribute("data-art-style", "thermal");
     expect(pictures.slice(7)).toEqual(["thermal.webp"]);
@@ -172,13 +176,17 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
   const errors = collectRuntimeErrors(page);
   const recordings = [],
-    pictures = [];
+    pictures = [],
+    versions = [];
   page.on("request", (request) => {
     const pathname = new URL(request.url()).pathname;
     if (/\/assets\/audio\/(?:coastal-score|desk-records)\/.*\.mp3$/.test(pathname)) {
       recordings.push(pathname.slice(pathname.indexOf("/assets/audio/")));
     }
-    if (pathname.includes("/assets/img/media-controls/looks/")) pictures.push(pathname.split("/").pop());
+    if (pathname.includes("/assets/img/media-controls/looks/")) {
+      pictures.push(pathname.split("/").pop());
+      versions.push(new URL(request.url()).searchParams.get("v"));
+    }
   });
   await countContexts(page);
   await page.addInitScript(() => localStorage.setItem("site-sound", "on"));
@@ -210,9 +218,11 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   // Above it, the house rendered in the look under the thumb: that picture first, then the others.
   const picture = panel.locator(".coastal-look-picture[data-shown]");
   await expect(picture).toHaveCount(1);
-  await expect(picture).toHaveAttribute("src", /\/realistic\.webp$/);
+  await expect(picture).toHaveAttribute("src", /\/realistic\.webp\?v=[a-f0-9]{32}$/);
   expect(pictures[0]).toBe("realistic.webp");
   await expect.poll(() => new Set(pictures).size).toBe(7);
+  expect(new Set(versions).size).toBe(7);
+  for (const version of versions) expect(version).toMatch(/^[a-f0-9]{32}$/);
   expect(await picture.evaluate((image) => [image.naturalWidth, image.naturalHeight])).toEqual([736, 216]);
   await expect.poll(async () => (await evidence(page)).context).toBe("running");
   await expect.poll(async () => (await evidence(page)).bound).toBe(true);
@@ -244,7 +254,7 @@ test("site sound: effects unlock while transport and all recordings stay paused 
   await expect.poll(async () => (await evidence(page)).gestures?.cues.detent).toBeGreaterThan(0);
   await expect(style).toHaveAttribute("aria-valuetext", "Cosmic cel");
   await expect(panel.locator("[data-art-name]")).toHaveText("Cosmic cel");
-  await expect(panel.locator(".coastal-look-window > :last-child")).toHaveAttribute("src", /\/cosmic\.webp$/);
+  await expect(panel.locator(".coastal-look-window > :last-child")).toHaveAttribute("src", /\/cosmic\.webp\?v=[a-f0-9]{32}$/);
   await expect(panel.locator(".coastal-look-window > :last-child")).toHaveAttribute("data-shown", "");
   await expect(page.locator("html")).toHaveAttribute("data-art-style", "cosmic");
   await expect(style).toBeFocused();

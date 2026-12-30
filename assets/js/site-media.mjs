@@ -204,7 +204,11 @@ function showLevel(panel, percent) {
 // unqiue ilsltuaiton styel is best"). Each is 736 x 216, twice the window, for 2x screens. None comes
 // with the page: the first time a panel opens, the picture under the thumb is fetched first and the
 // other looks' pictures after it, so moving the slider later never waits on the network.
-const pictureUrl = (id) => new URL("../img/media-controls/looks/" + id + ".webp", import.meta.url).href;
+// A module version doesn't carry over to relative image URLs. Use the individual
+// build hashes for both the selected picture and the six low-priority requests.
+const previews = document.querySelector("script[data-look-previews]");
+const pictureUrl = (id) =>
+  previews?.getAttribute("data-preview-" + id) || new URL("../img/media-controls/looks/" + id + ".webp", import.meta.url).href;
 const fetchedPictures = new Map();
 function fetchPictures(shown, ids) {
   // The picture on screen is already loaded; the others are fetched quietly behind it.

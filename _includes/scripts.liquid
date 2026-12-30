@@ -93,7 +93,16 @@
 
 <!-- The Sound switch only starts audio after the visitor opts in (site-sound.mjs). -->
 <script type="module" src="{{ '/assets/js/site-sound.mjs' | relative_url | bust_file_cache }}"></script>
-<script type="module" src="{{ '/assets/js/site-media.mjs' | relative_url | bust_file_cache }}"></script>
+{% assign look_previews = 'realistic,paint,pencil,cosmic,field-guide,thermal,silkscreen' | split: ',' %}
+<script
+  type="module"
+  src="{{ '/assets/js/site-media.mjs' | relative_url | bust_file_cache }}"
+  data-look-previews
+  {% for id in look_previews %}
+    {% assign picture = '/assets/img/media-controls/looks/' | append: id | append: '.webp' | relative_url %}
+    data-preview-{{ id }}="{{ picture | bust_file_cache }}"
+  {% endfor %}
+></script>
 <!-- Shared springs for scripted motion (site-motion.mjs); module scripts run in order with the deferred ones below -->
 <script type="module" src="{{ '/assets/js/site-motion.mjs' | relative_url | bust_file_cache }}"></script>
 {% unless page.ai_profile %}

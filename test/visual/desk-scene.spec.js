@@ -7742,6 +7742,10 @@ test("coastal neighbours: rabbits keep visible fixed-ground support in the house
 
 test("coastal neighbours: delivered paws and gull wings keep physical contact and bounded motion", async ({ page }, testInfo) => {
   test.setTimeout(900000);
+  const deliveries = new Set();
+  page.on("response", (response) => {
+    if (response.ok()) deliveries.add(response.url());
+  });
   const errors = collectRuntimeErrors(page),
     view = await openClockedHome(page, { time: "2026-10-01T13:20:00-07:00" });
   const { scene, canvas, ui } = view;
@@ -7839,6 +7843,17 @@ test("coastal neighbours: delivered paws and gull wings keep physical contact an
     }
   };
   const outside = await witnesses();
+  // Check actual delivery. new URL by itself ignores an import map even
+  // when its parent module has a fresh key.
+  const mapped = await page.evaluate(() => {
+    const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
+    return Object.fromEntries(Object.entries(imports).map(([id, url]) => [id.split("/").pop(), new URL(url, document.baseURI).href]));
+  });
+  for (const file of ["environment.mjs", "wildlife.mjs", "hinterland.mjs", "BrandtsCormorant.glb"]) {
+    expect(mapped[file], file).toMatch(/\?v=[0-9a-f]{32}$/);
+    expect(deliveries.has(mapped[file]), mapped[file]).toBe(true);
+    expect(deliveries.has(mapped[file].split("?")[0]), file).toBe(false);
+  }
   supported(outside);
   // The habitat must remain physically visible when a visitor opens the house section.
   await sceneInputFrame(page, view, () => ui.locator('[data-world-room="overview"]').first().click());
