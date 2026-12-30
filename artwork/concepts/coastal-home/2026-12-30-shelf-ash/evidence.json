@@ -1,0 +1,87 @@
+{
+  "cache": "288aec2c7321d07c6c01005e96c780ce9310d28da2dda973068bfcd5dd571baf",
+  "scoped": 104,
+  "changed_glass": 205,
+  "outside_id_differences": 2,
+  "geometry": {
+    "wood": {
+      "draw": 27,
+      "material": "honey ash",
+      "count": 3864,
+      "streams": {
+        "xyz": "9d6acfccc490177f58bdc45da4fbea7ca302f8361415d22695d20e37949041a4",
+        "idx": "1471967c6f15f9ccf74cc22c5d1a47320be1d6b2f10c8538e66c2f243cf1a5dc"
+      }
+    },
+    "lamp": {
+      "draw": 76,
+      "material": "estate warm opal diffuser",
+      "count": 36,
+      "streams": {
+        "xyz": "88224328689726d579060bf21303ffc4405bc12f03c472668c5a02a33ad2f7b1",
+        "idx": "a18f75b0d192c61ed3067f7ec680ab3d45edc3033ae8d4f96318d90ef3d6d425"
+      }
+    },
+    "brass": {
+      "draw": 29,
+      "material": "brushed brass",
+      "count": 3576,
+      "streams": {
+        "xyz": "c0bda0bb59fdfb7114eba0a49d9b365a3b066efb4adc0d0503e1a83865560c5f",
+        "idx": "0c5f82d145da2d0e2e67f040a80dbab1af97a487925ed36d3509eede399cc5f8"
+      }
+    }
+  },
+  "bindings": {
+    "position": [0, 3, 5126, false],
+    "normal": [1, 3, 5126, false],
+    "color": [3, 4, 5121, true]
+  },
+  "uniforms": {
+    "arrivalTread": false,
+    "diffuse": [0.12999999523162842, 0.08500000089406967, 0.054999999701976776],
+    "roughness": 0.47999998927116394,
+    "envMapIntensity": 1,
+    "ior": 1.5,
+    "metalness": 0,
+    "specularIntensity": 1,
+    "emissive": [0, 0, 0]
+  },
+  "shader_hashes": [
+    "85435d8d759df97df12b1992f5712ddad0d96fac4983db783b6cb40022680141",
+    "442d44dcb5dfdebd56ab228ff1da2cb4518aca335af1df8dff95df196dd64aa4"
+  ],
+  "texture_hashes": {
+    "pmrem": "63a0e3bdcb9f2421f2cc02b9f70ddf6548d8b1cf92b550f6caaacd1812143f28",
+    "shadow": "1d94570734110da7879efd9859d9c62776269c2894ec3dde6da893817b969999"
+  },
+  "normal_hash": "915e7297c1587826a5654572e467cb7d29ebfe3513abb5d5a8028472994575c7",
+  "draws": 253,
+  "output_hashes": {
+    "results": {
+      "shader-dark.bin": "eac9cb7dba345f6612ef9f8787c1b94aead9a30573db075d39364ed6ef0f2852",
+      "shader-lit.bin": "a305f73e01fb64a11a33fbf25bef6838e369b6e7b942cdcf0d008450c15ba0bb",
+      "shader-repeat.bin": "a305f73e01fb64a11a33fbf25bef6838e369b6e7b942cdcf0d008450c15ba0bb",
+      "shader-restore.bin": "eac9cb7dba345f6612ef9f8787c1b94aead9a30573db075d39364ed6ef0f2852",
+      "shader-samples.bin": "d4385498d82d82d0d66c50b35377c2f70fb809e4272ec58634541218798386ca"
+    },
+    "Fine": {
+      "shader-dark.bin": "5b4a0757743ded65618df6cc2fc42fbb121fda63ed96a8c8294549d3a817878b",
+      "shader-lit.bin": "c2287f6c92849b09f6bbfb6fcc2ddde981ada463a2a75df5bebed7f7420cfe5c",
+      "shader-repeat.bin": "c2287f6c92849b09f6bbfb6fcc2ddde981ada463a2a75df5bebed7f7420cfe5c",
+      "shader-restore.bin": "5b4a0757743ded65618df6cc2fc42fbb121fda63ed96a8c8294549d3a817878b",
+      "shader-samples.bin": "e85d3eaa7ea397c4ef6115c206a1325d08a21e0a87d657131527a73e1eed106b"
+    },
+    "Coarse": {
+      "shader-dark.bin": "eac9cb7dba345f6612ef9f8787c1b94aead9a30573db075d39364ed6ef0f2852",
+      "shader-lit.bin": "a305f73e01fb64a11a33fbf25bef6838e369b6e7b942cdcf0d008450c15ba0bb",
+      "shader-repeat.bin": "a305f73e01fb64a11a33fbf25bef6838e369b6e7b942cdcf0d008450c15ba0bb",
+      "shader-restore.bin": "eac9cb7dba345f6612ef9f8787c1b94aead9a30573db075d39364ed6ef0f2852",
+      "shader-samples.bin": "d4385498d82d82d0d66c50b35377c2f70fb809e4272ec58634541218798386ca"
+    }
+  },
+  "failed_sample_xy_slot": [
+    [92, 172, 2],
+    [92, 172, 3]
+  ]
+}
