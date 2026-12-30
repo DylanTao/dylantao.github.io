@@ -374,7 +374,9 @@ vSheerPoint = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`
       : `#include <project_vertex>
 vSheerNormal = normalize( normalMatrix * normal );
 vSheerTangent = ( modelViewMatrix * vec4( sheerTangent, 0.0 ) ).xyz;
-vSheerPoint = mvPosition.xyz;`,
+// r164 leaves isOrthographic false for this depth material. The
+// projection itself distinguishes a spotlight from parallel sunlight.
+vSheerPoint = isPerspectiveMatrix( projectionMatrix ) ? mvPosition.xyz : vec3( 0.0, 0.0, -1.0 );`,
     "shadow vertex shader"
   );
   fragment = replaceOnce(
@@ -388,7 +390,7 @@ vSheerPoint = mvPosition.xyz;`,
     "#include <clipping_planes_fragment>",
     `#include <clipping_planes_fragment>
 {
-  vec3 sheerToLight = ${distance ? "normalize( referencePosition - vSheerPoint )" : "isOrthographic ? vec3( 0.0, 0.0, 1.0 ) : normalize( - vSheerPoint )"};
+  vec3 sheerToLight = ${distance ? "normalize( referencePosition - vSheerPoint )" : "normalize( - vSheerPoint )"};
   if ( sheerBayer( gl_FragCoord.xy ) < sheerPass( sheerToLight, normalize( vSheerNormal ), vSheerTangent ) ) discard;
 }`,
     "shadow fragment shader"
@@ -469,7 +471,7 @@ export function createSheerFabric(options = {}) {
   const depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depthMaterial.name = `${material.name} depth`;
   depthMaterial.onBeforeCompile = (shader) => patchSheerShadowShader(shader, uniforms, false);
-  depthMaterial.customProgramCacheKey = () => "coastal-sheer-voile-depth-v1";
+  depthMaterial.customProgramCacheKey = () => "coastal-sheer-voile-depth-v2";
   const distanceMaterial = new THREE.MeshDistanceMaterial();
   distanceMaterial.name = `${material.name} distance`;
   distanceMaterial.onBeforeCompile = (shader) => patchSheerShadowShader(shader, uniforms, true);

@@ -584,7 +584,8 @@ test("the linen patches keep the scene's include markers, blend by default, and 
     const shadow = { vertexShader: source.vertexShader, fragmentShader: source.fragmentShader, uniforms: {} };
     patchSheerShadowShader(shadow, fabric.uniforms, distance);
     assert.ok(shadow.fragmentShader.includes("sheerBayer( gl_FragCoord.xy ) < sheerPass("));
-    assert.ok(shadow.fragmentShader.includes(distance ? "referencePosition - vSheerPoint" : "isOrthographic"));
+    assert.ok(shadow.fragmentShader.includes(distance ? "referencePosition - vSheerPoint" : "normalize( - vSheerPoint )"));
+    assert.equal(shadow.vertexShader.includes("isPerspectiveMatrix( projectionMatrix ) ? mvPosition.xyz"), !distance);
   }
   const mesh = { userData: {} };
   fabric.bindMesh(mesh);

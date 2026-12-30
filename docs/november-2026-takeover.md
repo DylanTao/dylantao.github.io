@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, light and input.** [Sheer cloth and moving cameras](../artwork/concepts/coastal-home/2026-12-30-parallel-sun/README.md) caught the sun taking its angle from the position of the shadow camera. Moving that camera six metres changed 2,352 samples on a flat swatch. It now changes zero. The beam from a nearby lamp still falls off. Orbit now retires a held touch when the viewport changes axes. Walk drops delayed cursor requests when leaving or suspending the view.
+
 **December 30, eight lit surfaces.** [The shadow](../artwork/concepts/coastal-home/2026-12-30-lit-cliff/README.md) was missing in the first test. A full shadow map changed 235,831 pixels in the same frame. Keep that control. Binary texture transfer completed the 1080p replay after Chromium closed twice. The [display test](../artwork/concepts/coastal-home/2026-12-30-rock-display/README.md) uses a separate bright patch to exercise bloom because the afternoon rock never gets that bright.
 
 **December 30, off the cliff.** [A diagonal rock face](../artwork/concepts/coastal-home/2026-12-30-main-cliff/README.md) showed why eight pixels switched texture axes. The corrected WGSL and [the air over the rock](../artwork/concepts/coastal-home/2026-12-30-air-cliff/README.md) passed on both display sizes. This is a local experiment. Visitors still get WebGL.

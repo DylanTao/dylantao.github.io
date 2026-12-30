@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=floor-20261230";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=wade-20261230";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=rotate-20261230";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=wade-20261230";
+export { createWalkMode } from "./walk-entry.mjs?v=rotate-20261230";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs?v=pads-20261229";
 import { stepFlight } from "./walk-flight.mjs?v=wade-20261230";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -527,6 +527,7 @@ export function createWalkControls({
     drag = null,
     pinch = null,
     locked = false,
+    lockIntent = null,
     touchSeen = false,
     moved = false,
     hintTimer = 0,
@@ -962,6 +963,7 @@ export function createWalkControls({
     swim = null;
     tuck = 0;
     active = false;
+    lockIntent = null;
     stopPadWatch();
     keys.clear();
     drag = pinch = null;
@@ -1344,6 +1346,7 @@ export function createWalkControls({
   on(win, "keyup", release);
   // A key released while the window was not listening must not walk on by itself.
   const releaseAll = () => {
+    lockIntent = null;
     clearTapWalk();
     keys.clear();
     lockedTap = null;
@@ -1415,6 +1418,22 @@ export function createWalkControls({
     },
     true
   );
+  const dragTo = (event, release = false) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.lastX;
+    const dy = event.clientY - drag.lastY;
+    const step = Math.hypot(dx, dy);
+    if (!Number.isFinite(step) || !step || (release && drag.travel + step < 6)) return;
+    const rect = canvas.getBoundingClientRect();
+    const [yaw, pitch] = dragLook(dx, dy, camera.fov, camera.aspect || 1, rect.height || 1);
+    pendingYaw += yaw;
+    pendingPitch += pitch;
+    drag.travel += step;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    if (drag.travel > 4) firstMove();
+    requestFrame();
+  };
   on(
     canvas,
     "pointermove",
@@ -1438,16 +1457,7 @@ export function createWalkControls({
         requestFrame();
         return;
       }
-      if (!drag || drag.id !== event.pointerId) return;
-      const rect = canvas.getBoundingClientRect();
-      const [yaw, pitch] = dragLook(event.clientX - drag.lastX, event.clientY - drag.lastY, camera.fov, camera.aspect || 1, rect.height || 1);
-      pendingYaw += yaw;
-      pendingPitch += pitch;
-      drag.travel += Math.hypot(event.clientX - drag.lastX, event.clientY - drag.lastY);
-      drag.lastX = event.clientX;
-      drag.lastY = event.clientY;
-      if (drag.travel > 4) firstMove();
-      requestFrame();
+      dragTo(event);
     },
     true
   );
@@ -1456,6 +1466,8 @@ export function createWalkControls({
     event.stopImmediatePropagation();
     const tap = locked ? lockedTap : drag,
       wasPinch = Boolean(pinch);
+    // A fast release can deliver the last movement without another move event.
+    if (event.type === "pointerup" && !locked && !wasPinch && !inputSuspended) dragTo(event, true);
     if (touches.delete(event.pointerId)) pinch = null;
     if (
       !inputSuspended &&
@@ -1501,27 +1513,40 @@ export function createWalkControls({
   );
 
   function requestLock() {
-    if (!canvas.requestPointerLock || doc.pointerLockElement === canvas) return;
+    if (!active || inputSuspended || !canvas.requestPointerLock || doc.pointerLockElement === canvas) return;
+    // The browser can settle either request after Exit, or after a dialog
+    // has opened and closed. A new visit needs a new click.
+    const intent = (lockIntent = {});
+    const releaseLate = () => {
+      // The event listener may already be gone after scene disposal.
+      if (!lockIntent && doc.pointerLockElement === canvas) doc.exitPointerLock?.();
+    };
     const plain = () => {
+      if (lockIntent !== intent || doc.pointerLockElement === canvas) return;
       try {
-        return Promise.resolve(canvas.requestPointerLock()).catch(() => {});
+        return Promise.resolve(canvas.requestPointerLock()).then(releaseLate, () => {});
       } catch {
         return null;
       }
     };
     try {
       // Raw mouse motion where the platform offers it; otherwise the ordinary capture.
-      Promise.resolve(canvas.requestPointerLock({ unadjustedMovement: true })).catch(plain);
+      Promise.resolve(canvas.requestPointerLock({ unadjustedMovement: true })).then(releaseLate, plain);
     } catch {
       plain();
     }
   }
   on(doc, "pointerlockchange", () => {
     const now = doc.pointerLockElement === canvas;
+    if (now && !lockIntent) {
+      doc.exitPointerLock?.();
+      return;
+    }
     if (now === locked) return;
+    if (!now) lockIntent = null;
     locked = now;
     syncChrome();
-    if (!active) return;
+    if (!active || inputSuspended) return;
     if (locked) {
       drag = null;
       hint("The mouse looks around · Esc frees it", 2400);

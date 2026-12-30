@@ -1,5 +1,5 @@
 {
-  "signature": "90bdf1cc3fdce6fd9535db30513d9dca1a076ad011952dee8b459f88e8e42274",
+  "signature": "1fd263ebc34a1c0d64ba7932ee67125f2237173f54568b5546ca8a62898016bc",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -8,10 +8,10 @@
       "_plugins/site_module_assets.rb": "fe93afacf8a3cc996297d2b354b999885351d64515c00e33a456b73f41af5d75",
       "assets/js/home-scene/arrival-rill.mjs": "6a769606d854e1aa7878042b5a563be20cb7be74103fdf867333b0927c54f66b",
       "assets/js/home-scene/arrival-view.mjs": "254314994e95a9888b0b7fb7c57a98a636095be35c58ec1c71ab76f79d4231f9",
-      "assets/js/home-scene/bedroom-curtains.mjs": "cf84f2daf5c6c75ceef17e7a9b99ad0fa2c620ca42c8b0b4ebfb55d070007b4e",
+      "assets/js/home-scene/bedroom-curtains.mjs": "bd880a4b502e9fde28fa01e5066682c93f0ac841096747b8cab04a12990c16d9",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "9bc78806d890c6f3a5013e2174f43160a79301f4b1789ebd332f8e992b81ccb3",
+      "assets/js/home-scene/controller.mjs": "6a1a40184eaa35fb2924c9d814b92d368e88b04ca2fd3d29237acfaa437dadf4",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "71b786698f5976df60049743b3673ebe468eed4a76ad0ffdf4573dbc8b48c379",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",

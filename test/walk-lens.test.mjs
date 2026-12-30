@@ -44,8 +44,8 @@ function setup(t, w = 390, h = 844) {
   t.after(() => controls.dispose());
   assert.ok(controls.enter());
   const frame = () => controls.frame(1 / 60);
-  const pointer = (type, id, x, y) =>
-    canvas.dispatchEvent(Object.assign(new Event("pointer" + type), { pointerType: "touch", pointerId: id, clientX: x, clientY: y, button: 0 }));
+  const pointer = (type, id, x, y, pointerType = "touch") =>
+    canvas.dispatchEvent(Object.assign(new Event("pointer" + type), { pointerType, pointerId: id, clientX: x, clientY: y, button: 0 }));
   const wheel = (deltaY) => canvas.dispatchEvent(Object.assign(new Event("wheel"), { deltaY, deltaMode: 0 }));
   const key = (key) => canvas.dispatchEvent(Object.assign(new Event("keydown"), { key }));
   frame();
@@ -56,8 +56,79 @@ function setup(t, w = 390, h = 844) {
     camera.updateProjectionMatrix();
     win.dispatchEvent(new Event("resize"));
   };
-  return { controls, camera, frame, pointer, wheel, key, resize };
+  return { controls, camera, frame, pointer, wheel, key, resize, doc, canvas };
 }
+function mouseLock(t, { raw = true } = {}) {
+  const { controls, canvas, doc, pointer } = setup(t, 1200, 700);
+  const calls = [];
+  const pending = Promise.withResolvers();
+  const grant = () => {
+    doc.pointerLockElement = canvas;
+    doc.dispatchEvent(new Event("pointerlockchange"));
+  };
+  canvas.requestPointerLock = (options) => {
+    calls.push(options?.unadjustedMovement ? "raw" : "plain");
+    if (!raw && options) throw new TypeError("Unsupported option");
+    if (!options && raw) return grant();
+    return pending.promise.then(grant);
+  };
+  doc.exitPointerLock = () => {
+    doc.pointerLockElement = null;
+    doc.dispatchEvent(new Event("pointerlockchange"));
+  };
+  pointer("down", 1, 420, 240, "mouse");
+  pointer("up", 1, 420, 240, "mouse");
+  assert.deepEqual(calls, raw ? ["raw"] : ["raw", "plain"]);
+  return { controls, calls, pending, doc, canvas };
+}
+
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+test("a walking visitor can still use ordinary mouse capture when raw motion is unsupported", async (t) => {
+  const { calls, pending, doc, canvas } = mouseLock(t);
+  pending.reject(new DOMException("Unsupported movement", "NotSupportedError"));
+  await settle();
+  assert.deepEqual(calls, ["raw", "plain"]);
+  assert.equal(doc.pointerLockElement, canvas);
+});
+
+for (const [mode, interrupt] of [
+  ["leaving Walk", (c) => c.exit()],
+  ["opening a dialog", (c) => c.suspendInput(true)],
+  [
+    "closing a dialog again",
+    (c) => {
+      c.suspendInput(true);
+      c.suspendInput(false);
+    },
+  ],
+  [
+    "returning to Walk",
+    (c) => {
+      c.exit();
+      assert.ok(c.enter());
+    },
+  ],
+  ["disposing the scene", (c) => c.dispose()],
+]) {
+  test(mode + " cancels a pending mouse capture fallback", async (t) => {
+    const { controls, calls, pending } = mouseLock(t);
+    interrupt(controls);
+    pending.reject(new DOMException("Unsupported movement", "NotSupportedError"));
+    await settle();
+    assert.deepEqual(calls, ["raw"]);
+  });
+
+  for (const raw of [true, false])
+    test(mode + " releases a late " + (raw ? "raw" : "ordinary") + " mouse capture", async (t) => {
+      const { controls, doc, canvas, pending } = mouseLock(t, { raw });
+      interrupt(controls);
+      pending.resolve();
+      await settle();
+      assert.notEqual(doc.pointerLockElement, canvas);
+    });
+}
+
 test("outward pinch moves the portrait lens on the first small stroke", (t) => {
   const { camera, frame, pointer } = setup(t);
   const old = camera.fov;
@@ -156,4 +227,40 @@ test("minor browser bar height changes leave an ongoing turn alone", (t) => {
   pointer("move", 1, 200, 400);
   frame();
   assert.ok(controls.pose().yaw > yaw);
+});
+
+for (const kind of ["mouse", "touch"]) {
+  test(kind + " finishes a drag even when only the release reports the last movement", (t) => {
+    function run(lastMove) {
+      const { canvas, controls, frame, pointer } = setup(t, 844, 390);
+      let grabs = 0;
+      canvas.requestPointerLock = () => grabs++;
+      pointer("down", 1, 120, 140, kind);
+      pointer("move", 1, 123, 140, kind);
+      if (lastMove) pointer("move", 1, 230, 165, kind);
+      pointer("up", 1, 230, 165, kind);
+      frame();
+      const { yaw, pitch } = controls.pose();
+      return { yaw, pitch, grabs };
+    }
+    const delivered = run(true);
+    assert.equal(delivered.grabs, 0);
+    assert.deepEqual(run(false), delivered);
+  });
+}
+
+test("a tap, cancellation and lost capture never apply a final turn", (t) => {
+  for (const end of ["up", "cancel", "lost"]) {
+    const { canvas, controls, frame, pointer } = setup(t, 844, 390);
+    const { yaw, pitch } = controls.pose();
+    let grabs = 0;
+    canvas.requestPointerLock = () => grabs++;
+    pointer("down", 1, 120, 140, "mouse");
+    if (end === "lost") canvas.dispatchEvent(Object.assign(new Event("lostpointercapture"), { pointerId: 1, clientX: 0, clientY: 0 }));
+    else pointer(end, 1, end === "up" ? 125 : 0, 140, "mouse");
+    frame();
+    assert.equal(grabs, Number(end === "up"));
+    assert.equal(controls.pose().yaw, yaw);
+    assert.equal(controls.pose().pitch, pitch);
+  }
 });

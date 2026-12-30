@@ -39,7 +39,7 @@ export const CANCEL_WALK = "Press Walk to cancel";
 
 function loadWalk(attempt) {
   // A browser may retain a failed module fetch. Give explicit retries a fresh URL.
-  return attempt ? import(`./walk-controls.mjs?v=wade-20261230&retry=${attempt}`) : import("./walk-controls.mjs?v=wade-20261230");
+  return attempt ? import(`./walk-controls.mjs?v=rotate-20261230&retry=${attempt}`) : import("./walk-controls.mjs?v=rotate-20261230");
 }
 
 export function createWalkMode(options, load = loadWalk) {

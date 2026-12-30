@@ -98,9 +98,9 @@ import { createCoastalWind } from "./coastal-wind.mjs?v=olive-twigs-20261119";
 import { coastWind, livePacificMinute, COAST_SHELTER } from "./wind-field.mjs";
 import { syncOceanWind } from "./ocean-spectrum.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
-import { createCurtainRig } from "./curtain-rig.mjs?v=weave-20261230";
+import { createCurtainRig } from "./curtain-rig.mjs?v=sunlight-20261230";
 import { fitTerraceTracks } from "./terrace-tracks.mjs";
-import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=weave-20261230";
+import { createBedroomCurtains } from "./bedroom-curtains.mjs?v=sunlight-20261230";
 import { createWarmPracticals, practicalSourcesFor } from "./warm-practicals.mjs?v=washi-20261229";
 import { createSteamDensity } from "./steam-density.mjs?v=bath-air-20261226";
 import { createSteamVolume } from "./steam-volume.mjs";
@@ -112,7 +112,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=back-20261230";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=wade-20261230";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=rotate-20261230";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -4007,6 +4007,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       });
     const canvas = renderer.domElement;
     const dragThreshold = 5;
+    let landscapeTouch = false;
     const distanceFromPress = (event) => Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
     canvas.className = "home-desk-corner-canvas";
     canvas.tabIndex = 0;
@@ -4050,6 +4051,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       inertia.stop();
       inertia.clearTrack();
       if (e.pointerType === "touch") {
+        if (!touches.size) landscapeTouch = window.innerWidth > window.innerHeight;
         touches.set(e.pointerId, [e.clientX, e.clientY]);
         if (touches.size > 1) {
           // A third finger cancels the pair. Never promote it to a new drag.
@@ -4086,6 +4088,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           printLook.look
         );
       }
+      if (e.pointerType === "touch" && !touches.has(e.pointerId)) return;
       if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
       if (pinch && touches.has(e.pointerId)) {
         // Two fingers pinch to zoom and slide together to move the viewpoint.
@@ -4169,16 +4172,23 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     listen(canvas, "pointerleave", () => {
       if (currentRoom === "overview" && !pointer) showHint(null);
     });
-    const cancelGesture = (event) => {
-      if (event.type !== "blur" && pointer?.id !== event.pointerId && !touches.has(event.pointerId)) return;
+    const clearGesture = () => {
       pointer = null;
       pinch = null;
       touches.clear();
       inertia.clearTrack();
     };
+    const cancelGesture = (event) => {
+      if (pointer?.id === event.pointerId || touches.has(event.pointerId)) clearGesture();
+    };
     listen(canvas, "pointercancel", cancelGesture);
     listen(canvas, "lostpointercapture", cancelGesture);
-    listen(window, "blur", cancelGesture);
+    listen(window, "blur", clearGesture);
+    // A phone can rotate without pointercancel. Drop coordinates from the
+    // old axes, but keep a drag alive while the browser toolbar slides.
+    listen(window, "resize", () => {
+      if (touches.size && landscapeTouch !== window.innerWidth > window.innerHeight) clearGesture();
+    });
     listen(
       canvas,
       "wheel",

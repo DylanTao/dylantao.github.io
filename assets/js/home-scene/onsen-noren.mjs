@@ -1,6 +1,6 @@
 import * as THREE from "../three.module.min.js";
 import { TOWEL_LINEN, clothBuilder, createClothIsland } from "./cloth-solver.mjs?v=chalk-air-20261225";
-import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs?v=weave-20261230";
+import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs?v=sunlight-20261230";
 
 const COLUMNS = 11;
 const ROWS = 15;

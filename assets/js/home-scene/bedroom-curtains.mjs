@@ -1,7 +1,7 @@
 import * as THREE from "../three.module.min.js";
 import { createCurtainCloth, createFacadeDraft, facadeCurtainPanels, CURTAIN_HARDWARE } from "./curtain-cloth.mjs?v=chalk-air-20261225";
-import { createCurtainHardware } from "./curtain-rig.mjs?v=weave-20261230";
-import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs?v=weave-20261230";
+import { createCurtainHardware } from "./curtain-rig.mjs?v=sunlight-20261230";
+import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs?v=sunlight-20261230";
 
 // Sleep privacy for the current bedroom window. The lower rectangular drapes
 // leave the arch's upper crescent as a clerestory; this is not a blackout blind.

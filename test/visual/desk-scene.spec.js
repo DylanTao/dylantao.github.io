@@ -3353,6 +3353,88 @@ test("character performance: P finishes a wave without listening to a departed v
   expect(errors).toEqual([]);
 });
 
+test("coastal home: turning a phone retires old orbit and pinch contacts", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390", "One Chromium mobile viewport exercises the touch handlers.");
+  const portrait = { width: 390, height: 844 };
+  const context = await browser.newContext({ viewport: portrait, hasTouch: true, isMobile: true });
+  try {
+    const page = await context.newPage();
+    const errors = collectRuntimeErrors(page);
+    const view = await openClockedHome(page);
+    const { scene, canvas } = view;
+    const orbit = async () => (await evidence(scene)).cameraOrbit;
+    const touch = (type, id, x, y) =>
+      canvas.evaluate(
+        (el, { type, id, x, y }) => {
+          // Synthetic contacts survive the turn without a UA pointercancel. Only
+          // skip native capture for these IDs, which Chromium does not own.
+          const capture = el.setPointerCapture;
+          el.setPointerCapture = (pointerId) => {
+            if (pointerId !== id) capture.call(el, pointerId);
+          };
+          try {
+            el.dispatchEvent(
+              new PointerEvent("pointer" + type, {
+                pointerType: "touch",
+                pointerId: id,
+                clientX: x,
+                clientY: y,
+                button: 0,
+                buttons: type === "up" ? 0 : 1,
+                bubbles: true,
+                cancelable: true,
+              })
+            );
+          } finally {
+            delete el.setPointerCapture;
+          }
+        },
+        { type, id, x, y }
+      );
+    const resize = async (size) => {
+      await page.setViewportSize(size);
+      await canvas.scrollIntoViewIfNeeded();
+      await page.clock.runFor(300);
+      expect(await page.evaluate(() => innerWidth > innerHeight)).toBe(size.width > size.height);
+    };
+    await sceneInputFrame(page, view, () => scene.evaluate((el) => el.setLabCamera({ target: [3, 4, -6], yaw: 3.4, pitch: 0.1, radius: 160 })));
+    // A browser bar resize in the same orientation must keep an active drag.
+    await touch("down", 101, 260, 610);
+    await resize({ width: 390, height: 801 });
+    const initial = await orbit();
+    await touch("move", 101, 280, 610);
+    await page.clock.runFor(200);
+    expect(Math.abs((await orbit()).yaw - initial.yaw)).toBeGreaterThan(0.01);
+    await resize({ width: 844, height: 390 });
+    const landscape = await orbit();
+    await touch("move", 101, 610, 110);
+    await touch("up", 101, 610, 110);
+    await page.clock.runFor(200);
+    expect(await orbit()).toEqual(landscape);
+    // Verify pinch in the reverse direction. A stale pair would zoom and pan.
+    await touch("down", 102, 300, 180);
+    await touch("down", 103, 420, 180);
+    await touch("move", 103, 460, 180);
+    await page.clock.runFor(200);
+    expect((await orbit()).radius).toBeLessThan(landscape.radius);
+    await resize(portrait);
+    const restored = await orbit();
+    await touch("move", 103, 180, 384);
+    await touch("up", 103, 180, 384);
+    await touch("up", 102, 180, 544);
+    await page.clock.runFor(200);
+    expect(await orbit()).toEqual(restored);
+    await touch("down", 104, 175, 315);
+    await touch("move", 104, 205, 315);
+    await touch("up", 104, 205, 315);
+    await page.clock.runFor(200);
+    expect(Math.abs((await orbit()).yaw - restored.yaw)).toBeGreaterThan(0.01);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("coastal neighbours: a failed script and a broken perch survey recover on the next visit", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "the module cache belongs to the document");
   test.setTimeout(240000);
