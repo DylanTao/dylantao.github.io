@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "identity": "75cfe6c80a59d49eeec614dbab77617cee4b2c3f0642fe7b280a71c54edf7dad",
+    "blackOpaqueMip0": "ea601fdadee3c2809179f2823fb32c43a80402becef7c6efb6a807171b14d85d",
+    "bothOpaqueMip0": "ded2d3d2b77069a43b978ce2c7ced8ad7aa9e029033d639bc77cd53681d88b9c",
+    "sample32q0Mip0": "7e8fe85d998a8859865fc887edd74132c10e88dcddd28043ca81e55f26f42a2d",
+    "sample32q1Mip0": "fcf500d5b91709402c879490d8276de5d216333dd3ad39929ec9606f6b805403",
+    "sample32q2Mip0": "981893462ffacd1ba81623ee3993fb0c8798fa502867303f236c7617cbe07f5d",
+    "sample32q3Mip0": "7694741c7cf54c33a0642fc49275eb1a1497f597633a2866ace679315dc1960a"
+  },
+  "outputs": {
+    "native-dark.bin": "30b75bf2f828f68c17b1f1f4f89ce46eb2c588431abb373db7499422aa11c374",
+    "native-lit.bin": "7e7c5199929b52168f0ce91b6524de5ba0c46c539d71d170babbcf086dd44360",
+    "native-repeat.bin": "7e7c5199929b52168f0ce91b6524de5ba0c46c539d71d170babbcf086dd44360",
+    "native-restore.bin": "30b75bf2f828f68c17b1f1f4f89ce46eb2c588431abb373db7499422aa11c374",
+    "shader-dark.bin": "2f07107c86daa885babce8326f4a19a1b3308327fe1cb0f9f98f66634a1c1919",
+    "shader-lit.bin": "56b1976b567c6c10159eaa4695f0bec3b5632fb864fd83c7180258b21464fad6",
+    "shader-repeat.bin": "56b1976b567c6c10159eaa4695f0bec3b5632fb864fd83c7180258b21464fad6",
+    "shader-restore.bin": "2f07107c86daa885babce8326f4a19a1b3308327fe1cb0f9f98f66634a1c1919",
+    "shader-samples.bin": "df5d60f27f4b9c11bfe72bb2a44ba6f4baae5171420b134d158f81230ea254e2",
+    "truncate-dark.bin": "30b75bf2f828f68c17b1f1f4f89ce46eb2c588431abb373db7499422aa11c374",
+    "truncate-lit.bin": "7e7c5199929b52168f0ce91b6524de5ba0c46c539d71d170babbcf086dd44360",
+    "truncate-repeat.bin": "7e7c5199929b52168f0ce91b6524de5ba0c46c539d71d170babbcf086dd44360",
+    "truncate-restore.bin": "30b75bf2f828f68c17b1f1f4f89ce46eb2c588431abb373db7499422aa11c374"
+  },
+  "shader_inputs": {
+    "pmrem": "63a0e3bdcb9f2421f2cc02b9f70ddf6548d8b1cf92b550f6caaacd1812143f28",
+    "shadow": "1d94570734110da7879efd9859d9c62776269c2894ec3dde6da893817b969999",
+    "uniforms": "71203fee052e3e99c63e7ac8f9395410cd222f68b77661033da1863e57c85836",
+    "assembled_shader": "6f74d9e222ccffdcaeff23899b09a223b71baf84ac205b22af8d60030949cb61"
+  },
+  "controls": {
+    "scoped": 104,
+    "glass_values_changed": 205,
+    "full_pixels": 64,
+    "sample_count": 638
+  }
+}
