@@ -1,4 +1,5 @@
 import * as THREE from "../three.module.min.js";
+import { POOL_BED } from "./pool-bed.mjs?v=shallows-20261229";
 import { COASTAL_SURF } from "./coastal-surf.mjs";
 
 export const coastalSurfGLSL = `
@@ -90,6 +91,66 @@ export function createSurfMaterials(surf, pools) {
     surfPool: { value: poolData },
     surfPoolCount: { value: Math.min(pools.length, poolData.length) },
   };
+  // Blend a film over the visible bottom in the existing surface draw. No
+  // transmission pass. The clock is shared with the paused / moving ocean.
+  const glass = new WeakSet();
+  let bed;
+  function paintPool(material, clock) {
+    if (glass.has(material) || pools.length !== 2 || !material.isMeshStandardMaterial) return;
+    glass.add(material);
+    if (!bed) {
+      const values = Uint8Array.from(POOL_BED, (code) => code.charCodeAt(0) - 48);
+      bed = new THREE.DataTexture(values, 64, 64, THREE.RGFormat, THREE.UnsignedByteType);
+      bed.magFilter = bed.minFilter = THREE.LinearFilter;
+      bed.needsUpdate = true;
+    }
+    const compile = material.onBeforeCompile,
+      key = material.customProgramCacheKey.call(material);
+    material.transparent = true;
+    material.depthWrite = false;
+    material.metalness = 0;
+    material.roughness = 0.11;
+    material.envMapIntensity = 0.95;
+    material.color.setRGB(0.036, 0.164, 0.18);
+    material.onBeforeCompile = function (shader, renderer) {
+      compile.call(this, shader, renderer);
+      Object.assign(shader.uniforms, { poolDepth: { value: bed }, poolClock: clock, surfPool: uniforms.surfPool });
+      shader.vertexShader =
+        "varying vec2 vBasin;\n" +
+        shader.vertexShader.replace("#include <project_vertex>", "vBasin=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>");
+      shader.fragmentShader =
+        "uniform sampler2D poolDepth; uniform float poolClock; uniform vec4 surfPool[4]; varying vec2 vBasin;\n" +
+        shader.fragmentShader.replace(
+          "#include <normal_fragment_maps>",
+          `#include <normal_fragment_maps>
+      bool westPool=distance(vBasin,surfPool[0].xy)<distance(vBasin,surfPool[1].xy);
+      vec4 rim=westPool?surfPool[0]:surfPool[1];
+      vec2 offset=vBasin-rim.xy;
+      vec2 uvBed=offset/(rim.zw-.06);
+      vec2 depthPair=texture2D(poolDepth,.5+.5*uvBed).rg;
+      float depthBasin=.255*(westPool?depthPair.r:depthPair.g);
+      // Small wind waves pass the rock and spread into the lee.
+      float poolT=poolClock;
+      vec2 wind=offset+.026*sin(offset.yx*vec2(12.,9.)+poolT*.82)+.015*sin((offset.xy+offset.yx)*17.-poolT*1.7);
+      vec4 phaseA=vec4(dot(wind,vec2(6.,26.)),dot(wind,vec2(-9.,41.)),dot(wind,vec2(16.,57.)),dot(wind,vec2(-22.,-13.)))-poolT*vec4(4.,6.4,8.1,3.7);
+      vec4 phaseB=vec4(dot(wind,vec2(41.,28.)),dot(wind,vec2(38.,168.)),dot(wind,vec2(67.,-39.)),dot(wind,vec2(-51.,187.)))-poolT*vec4(8.,12.,10.,12.8);
+      vec4 rippleA=cos(phaseA)*(1.-smoothstep(vec4(.35),vec4(2.45),fwidth(phaseA)));
+      vec4 rippleB=cos(phaseB)*(1.-smoothstep(vec4(.35),vec4(2.45),fwidth(phaseB)));
+      vec2 slope=vec2(dot(rippleA,vec4(.14,-.10,.09,-.24)),dot(rippleA,vec4(.6,.48,.31,-.14)))+
+                 vec2(dot(rippleB,vec4(.17,.06,.12,-.04)),dot(rippleB,vec4(.13,.27,-.09,.21)));
+      float film=smoothstep(.0,.031,depthBasin+.0012*slope.y);
+      normal=normalize(normal+mat3(viewMatrix)*vec3(.09*slope.x,0.,.09*slope.y));
+      float skim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
+      float glint=smoothstep(1.,1.58,slope.y+.85*slope.x);
+      diffuseColor.a=clamp(.048+.698*film+.38*skim+.032*slope.y,0.,.97);
+      diffuseColor.rgb*=1.+.2*film*slope.y;
+      diffuseColor.rgb+=vec3(.82,.97,1.)*film*(.21*glint+.11*skim);
+      `
+        );
+    };
+    material.customProgramCacheKey = () => key + "|pool-film-v1";
+    material.needsUpdate = true;
+  }
   const sand = new WeakSet();
   function upload(rebuilt = false) {
     for (let i = 0; i < packed.length; i++) packed[i] = THREE.DataUtils.toHalfFloat(surf.atlas[i]);
@@ -142,7 +203,9 @@ export function createSurfMaterials(surf, pools) {
     uniforms,
     upload,
     paintSand,
+    paintPool,
     dispose() {
+      bed?.dispose();
       line.dispose();
       atlas.dispose();
     },

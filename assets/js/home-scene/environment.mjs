@@ -7,7 +7,7 @@ import { createSeaReflection, setMirrorSize } from "./reflection.mjs?v=sky-20261
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
-import { coastalSurfAppearanceGLSL, coastalSurfGLSL, createSurfMaterials, shoreGridZ } from "./coastal-surf-material.mjs?v=swash-20261229";
+import { coastalSurfAppearanceGLSL, coastalSurfGLSL, createSurfMaterials, shoreGridZ } from "./coastal-surf-material.mjs?v=shallows-20261229";
 import {
   OCEAN_WAVES,
   bindOceanWind,
@@ -972,6 +972,11 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
     root.traverse((object) => {
       if (!object.isMesh) return;
       for (const material of [object.material].flat()) {
+        if (material?.name === "tide pool sea glass") {
+          object.castShadow = false;
+          if (style === "realistic") surfMaterials?.paintPool(material, time);
+          continue;
+        }
         if (!SAND_NAME.test(material?.name || "")) continue;
         object.castShadow = false;
         surfMaterials?.paintSand(material);

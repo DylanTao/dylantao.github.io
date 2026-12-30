@@ -130,6 +130,45 @@ function delta(a, b) {
           colors.push(PNG.sync.read(await page.screenshot({ path: path.join(out, id + ".png") })).data);
         }
         const row = { light, name, glass: delta(colors[0], colors[1]), repeat: delta(colors[0], colors[2]) };
+        if (process.env.POOL_MOTION === "1") {
+          // Hold the main camera still. Count only the pixels that disappear
+          // with the surface, so clouds and wildlife cannot pass the check.
+          const sample = async (second) => {
+            const step = await host.evaluate((e, s) => e.labScene.captureSurfTime(s), second);
+            assert.equal(step, true);
+            await frame(4);
+            return PNG.sync.read(await page.screenshot()).data;
+          };
+          const base = name === "larger" ? 5 : 6;
+          function wetDelta(a, b) {
+            let n = 0,
+              sum = 0,
+              peak = 0,
+              area = 0;
+            for (let i = 0; i < a.length; i += 4) {
+              let mask = 0,
+                d = 0;
+              for (let k = i; k < i + 3; k++) {
+                mask = Math.max(mask, Math.abs(colors[0][k] - colors[1][k]));
+                d = Math.max(d, Math.abs(a[k] - b[k]));
+              }
+              if (mask <= 2) continue;
+              area++;
+              if (d > 2) n++;
+              sum += d;
+              peak = Math.max(peak, d);
+            }
+            return { area, changed: n, mean: sum / area, peak };
+          }
+          const start = await sample(base),
+            step = await sample(base + 1 / 60),
+            late = await sample(base + 0.35),
+            held = await sample(base + 0.35);
+          row.motion = { oneFrame: wetDelta(start, step), after350ms: wetDelta(start, late), held: wetDelta(late, held) };
+          assert(row.motion.after350ms.changed > 0.15 * row.motion.after350ms.area);
+          assert.equal(row.motion.held.changed, 0);
+          if (name === "larger") await sample(6);
+        }
         console.log(row);
         results.push({ ...row, date, state, sources, errors });
       }

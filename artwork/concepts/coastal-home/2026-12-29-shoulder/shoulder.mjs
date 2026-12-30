@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 const local = (path) => import(pathToFileURL(resolve(path)));
 const { loadNativeAvatar, THREE: T } = await local("test/helpers/coastal-native-avatar.mjs");
 const { createLiftRig } = await local("assets/js/home-scene/lift-rig.mjs");
+const { REP_SECONDS } = await local("assets/js/home-scene/training.mjs");
 const { gymLayout } = await local("assets/js/home-scene/gym-session.mjs");
 const {
   avatars,
@@ -189,7 +190,8 @@ for (const { id } of avatars) {
     actor.position.fromArray(spot.at);
     actor.rotation.y = spot.facing;
     for (let i = 0; i <= steps; i++) {
-      mixer.setTime(0);
+      rig.release();
+      mixer.setTime((i / steps) * REP_SECONDS[lift]);
       actor.updateMatrixWorld(true);
       rig.apply(lift, i / steps, ctx, 1);
       console.log([id, "rig", lift, i / steps, ...sample(id === "lizard" && lift === "pullup" && (i === 0 || i === steps / 2))].join(","));

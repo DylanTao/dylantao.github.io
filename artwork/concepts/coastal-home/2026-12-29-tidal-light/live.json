@@ -1,0 +1,222 @@
+[
+  {
+    "light": "afternoon",
+    "name": "larger",
+    "glass": {
+      "changed": 40547,
+      "peak": 93
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "motion": {
+      "oneFrame": {
+        "area": 40547,
+        "changed": 869,
+        "mean": 0.5285964436333144,
+        "peak": 11
+      },
+      "after350ms": {
+        "area": 40547,
+        "changed": 26321,
+        "mean": 5.210718425530866,
+        "peak": 45
+      },
+      "held": {
+        "area": 40547,
+        "changed": 0,
+        "mean": 0,
+        "peak": 0
+      }
+    },
+    "date": "2026-12-25T16:15:00-08:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-70.1050214473816, 12.805420226358578, -118.12711477216433],
+      "shade": 0.8739619924745167,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "d3b8b2cb831533ebaf6cb520afd3e3e8ed45567010fd4314f0c5bab4a3443201"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "ff0c04f2dee1317c1bde02cdd0a66690f8801e8e72f1d66fbd160ef594525f6a"
+      }
+    },
+    "errors": []
+  },
+  {
+    "light": "afternoon",
+    "name": "smaller",
+    "glass": {
+      "changed": 6280,
+      "peak": 94
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "motion": {
+      "oneFrame": {
+        "area": 6280,
+        "changed": 158,
+        "mean": 0.532484076433121,
+        "peak": 11
+      },
+      "after350ms": {
+        "area": 6280,
+        "changed": 3962,
+        "mean": 5.318789808917198,
+        "peak": 46
+      },
+      "held": {
+        "area": 6280,
+        "changed": 0,
+        "mean": 0,
+        "peak": 0
+      }
+    },
+    "date": "2026-12-25T16:15:00-08:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-70.1050214473816, 12.805420226358578, -118.12711477216433],
+      "shade": 0.8739619924745167,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "d3b8b2cb831533ebaf6cb520afd3e3e8ed45567010fd4314f0c5bab4a3443201"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "ff0c04f2dee1317c1bde02cdd0a66690f8801e8e72f1d66fbd160ef594525f6a"
+      }
+    },
+    "errors": []
+  },
+  {
+    "light": "noon",
+    "name": "larger",
+    "glass": {
+      "changed": 39450,
+      "peak": 86
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "motion": {
+      "oneFrame": {
+        "area": 39450,
+        "changed": 1051,
+        "mean": 0.601318124207858,
+        "peak": 19
+      },
+      "after350ms": {
+        "area": 39450,
+        "changed": 26624,
+        "mean": 6.126514575411914,
+        "peak": 76
+      },
+      "held": {
+        "area": 39450,
+        "changed": 0,
+        "mean": 0,
+        "peak": 0
+      }
+    },
+    "date": "2026-04-02T12:53:00-07:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-61.93154178874334, 121.00288421961862, -2.324185845658367],
+      "shade": 2.6811825222713677,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "d3b8b2cb831533ebaf6cb520afd3e3e8ed45567010fd4314f0c5bab4a3443201"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "ff0c04f2dee1317c1bde02cdd0a66690f8801e8e72f1d66fbd160ef594525f6a"
+      }
+    },
+    "errors": []
+  },
+  {
+    "light": "noon",
+    "name": "smaller",
+    "glass": {
+      "changed": 6210,
+      "peak": 83
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    },
+    "motion": {
+      "oneFrame": {
+        "area": 6210,
+        "changed": 196,
+        "mean": 0.6702093397745572,
+        "peak": 16
+      },
+      "after350ms": {
+        "area": 6210,
+        "changed": 4482,
+        "mean": 7.419806763285024,
+        "peak": 70
+      },
+      "held": {
+        "area": 6210,
+        "changed": 0,
+        "mean": 0,
+        "peak": 0
+      }
+    },
+    "date": "2026-04-02T12:53:00-07:00",
+    "state": {
+      "rings": [64, 64],
+      "glassVisible": true,
+      "sun": [-61.93154178874334, 121.00288421961862, -2.324185845658367],
+      "shade": 2.6811825222713677,
+      "glassTriangles": 124
+    },
+    "sources": {
+      "controller.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "d3b8b2cb831533ebaf6cb520afd3e3e8ed45567010fd4314f0c5bab4a3443201"
+      },
+      "north-cap.mjs": {
+        "version": "?v=glass-20261229",
+        "sha256": "69cb39971ee4a79ebd116d344e126e836f8c7322f9b221356b8acb7ce2114463"
+      },
+      "coastal-surf-material.mjs": {
+        "version": "?v=shallows-20261229",
+        "sha256": "ff0c04f2dee1317c1bde02cdd0a66690f8801e8e72f1d66fbd160ef594525f6a"
+      }
+    },
+    "errors": []
+  }
+]
