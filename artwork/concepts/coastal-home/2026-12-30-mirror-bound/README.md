@@ -4,6 +4,8 @@ Holding the sea reflection saved a median of **17.5 to 18.5 ms** at the low cros
 
 ![Synchronized draws in two orders and a separate animated run. The moving view reused the mirror three times.](time.png)
 
+The [follow-up](light/README.md) traces the change to the fabric shadow and repeats the image comparison after the repair. The times below describe the earlier renderer.
+
 ## Fixed camera
 
 I used the [original crossing camera](../2026-12-29-reflected/frames.cjs) at (5.8, −5.8, −36.7), facing (2, −4.8, −12), in the full realistic scene at 16:15 Pacific. The 2560 × 1440 canvas used an 853 × 480 mirror on the RTX 3080 Ti. I held the resolution factor at one, disabled temporal accumulation and set the surf clock to three seconds with reduced motion.

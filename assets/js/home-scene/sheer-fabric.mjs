@@ -400,6 +400,13 @@ vSheerPoint = mvPosition.xyz;`,
 
 const linear = (hex) => new THREE.Color(hex);
 
+// Three r164 sets modelViewMatrix for the shadow camera but leaves
+// normalMatrix in the last eye or mirror view. The depth shader needs
+// both in light space to measure how much passes through the weave.
+function setShadowNormal() {
+  this.normalMatrix.getNormalMatrix(this.modelViewMatrix);
+}
+
 // The material set for one fabric: beauty, shadow depth and shadow distance materials sharing one set
 // of uniforms. Call `bindMesh` on every mesh drawn in it.
 export function createSheerFabric(options = {}) {
@@ -497,6 +504,7 @@ export function createSheerFabric(options = {}) {
       // moves). A dense cloth casts an ordinary shadow: the cache sees its positions change and keeps
       // it while it sleeps.
       if (!opaque) {
+        mesh.onBeforeShadow = setShadowNormal;
         mesh.customDepthMaterial = depthMaterial;
         mesh.customDistanceMaterial = distanceMaterial;
       }

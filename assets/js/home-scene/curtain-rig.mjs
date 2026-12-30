@@ -1,8 +1,8 @@
 import * as THREE from "../three.module.min.js";
 import { coastWind } from "./wind-field.mjs";
 import { CURTAIN_FACADE, CURTAIN_HARDWARE, CURTAIN_TRACKS, createFacadeCurtains, curtainSchedule } from "./curtain-cloth.mjs?v=chalk-air-20261225";
-import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs";
-import { createNorenRig } from "./onsen-noren.mjs?v=chalk-air-20261225";
+import { createCurtainMeshes, createSheerFabric } from "./sheer-fabric.mjs?v=weave-20261230";
+import { createNorenRig } from "./onsen-noren.mjs?v=weave-20261230";
 import { localSceneOffset, localSceneWind } from "./local-scene-frame.mjs";
 
 // The linen curtains in the live scene (Sirui, 2026-10-16; rebuilt 2026-10-18): the four panels of

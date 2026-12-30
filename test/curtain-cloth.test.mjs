@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
-import { ShaderLib, ShaderChunk } from "../assets/js/three.module.min.js";
+import { Matrix3, Matrix4, Mesh, ShaderLib, ShaderChunk, Vector3 } from "../assets/js/three.module.min.js";
 import { DEFAULT_WIND, sampleWind, createCoastWind } from "../assets/js/home-scene/wind-field.mjs";
 import {
   CURTAIN_FACADE,
@@ -25,6 +25,30 @@ import {
 } from "../assets/js/home-scene/sheer-fabric.mjs";
 
 const STEP = 1 / 60;
+test("linen shadow transmission follows the light even when the sea mirror skips a frame", () => {
+  const incoming = new Vector3(0.4, -0.2, 0.7).normalize();
+  for (const coverage of ["blend", "coverage"]) {
+    const fabric = createSheerFabric({ coverage });
+    const mesh = new Mesh(undefined, fabric.material);
+    fabric.bindMesh(mesh);
+    // r164 refreshes modelViewMatrix for each shadow camera. The previous
+    // view (the mirror or the eye) left its normal matrix on the mesh.
+    for (const angle of [0.34, -0.82]) {
+      const light = new Matrix4().makeRotationX(angle).scale(new Vector3(1, 1.5, 0.8));
+      mesh.modelViewMatrix.copy(light);
+      const expected = incoming.clone().applyMatrix3(new Matrix3().getNormalMatrix(light));
+      for (const previous of [0.94, -0.94]) {
+        mesh.normalMatrix.getNormalMatrix(new Matrix4().makeRotationY(previous));
+        mesh.onBeforeShadow(null, mesh, null, null, mesh.geometry, mesh.customDepthMaterial);
+        assert.ok(incoming.clone().applyMatrix3(mesh.normalMatrix).distanceTo(expected) < 1e-9);
+        assert.ok(mesh.modelViewMatrix.equals(light));
+      }
+    }
+    fabric.dispose();
+    mesh.geometry.dispose();
+  }
+});
+
 const run = (cloth, seconds, dt = STEP, t0 = 0) => {
   for (let k = 0, n = Math.round(seconds / dt); k < n; k++) cloth.update(dt, t0 + (k + 1) * dt);
 };
