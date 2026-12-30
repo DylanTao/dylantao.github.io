@@ -1,0 +1,318 @@
+{
+  "coast": {
+    "target": [6, 3, -16],
+    "yaw": 4.15,
+    "pitch": 0.06,
+    "radius": 42
+  },
+  "lagoon": {
+    "room": "outside",
+    "camera": {
+      "target": [6, 3, -16],
+      "yaw": 4.15,
+      "pitch": 0.06,
+      "radius": 42,
+      "fov": 47
+    }
+  },
+  "shore": {
+    "room": "outside",
+    "camera": {
+      "target": [3, -1, -2],
+      "yaw": 3.45,
+      "pitch": 0.11,
+      "radius": 31,
+      "fov": 47
+    }
+  },
+  "path0": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 0.6283185307179586,
+      "pitch": 0.04,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path1": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 0.8246680715673207,
+      "pitch": 0.155,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path2": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 1.0210176124166828,
+      "pitch": 0.27,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path3": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 1.2173671532660448,
+      "pitch": 0.04,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path4": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 1.413716694115407,
+      "pitch": 0.155,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path5": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 1.6100662349647687,
+      "pitch": 0.27,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path6": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 1.8064157758141308,
+      "pitch": 0.04,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path7": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 2.002765316663493,
+      "pitch": 0.155,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path8": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 2.199114857512855,
+      "pitch": 0.27,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path9": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 2.395464398362217,
+      "pitch": 0.04,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path10": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 2.5918139392115793,
+      "pitch": 0.155,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path11": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 2.788163480060941,
+      "pitch": 0.27,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path12": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 2.9845130209103035,
+      "pitch": 0.04,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path13": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 3.1808625617596653,
+      "pitch": 0.155,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path14": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 3.3772121026090276,
+      "pitch": 0.27,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path15": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 3.5735616434583894,
+      "pitch": 0.04,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path16": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 3.7699111843077517,
+      "pitch": 0.155,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path17": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 3.9662607251571136,
+      "pitch": 0.27,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path18": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 4.162610266006475,
+      "pitch": 0.04,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path19": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 4.358959806855838,
+      "pitch": 0.155,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path20": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 4.5553093477052,
+      "pitch": 0.27,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path21": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 4.751658888554562,
+      "pitch": 0.04,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path22": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 4.948008429403924,
+      "pitch": 0.155,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path23": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 5.144357970253286,
+      "pitch": 0.27,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path24": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 5.340707511102648,
+      "pitch": 0.04,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path25": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 5.537057051952011,
+      "pitch": 0.155,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "path26": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 5.733406592801372,
+      "pitch": 0.27,
+      "radius": 39,
+      "fov": 49
+    }
+  },
+  "path27": {
+    "room": "outside",
+    "camera": {
+      "target": [3, 2, -7],
+      "yaw": 5.929756133650734,
+      "pitch": 0.04,
+      "radius": 61,
+      "fov": 49
+    }
+  },
+  "close": {
+    "room": "study",
+    "camera": {
+      "target": [-10.96, 1.12, 4.97],
+      "yaw": 2.77,
+      "pitch": 0.24,
+      "radius": 1.25,
+      "fov": 54
+    }
+  }
+}
