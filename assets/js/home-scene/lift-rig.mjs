@@ -27,6 +27,44 @@ const smooth = (t) => {
 const segment = (u, a, b) => smooth((u - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 
+// At full elbow flexion the forearm pulled the inner hem through the skin.
+// Ease the cuff once, before skinning. The other figures share the vertex
+// count but have different arms. A reused skin must keep its original fit.
+const fittedCuffs = new WeakSet();
+export function fitLizardCuffs(actor, avatarId) {
+  if (avatarId !== "lizard") return 0;
+  let shirt;
+  actor.traverse((mesh) => {
+    if (mesh.isSkinnedMesh && mesh.material?.name === "Sirui shirt") shirt = mesh;
+  });
+  if (!shirt) return 0;
+  const { skinWeight: weights, skinIndex: index, position: p } = shirt.geometry.attributes;
+  if (!weights || !index || p.count !== 14172 || fittedCuffs.has(weights)) return 0;
+  const bones = shirt.skeleton.bones;
+  let changed = 0;
+  for (let i = 0; i < p.count; i++) {
+    const x = Math.abs(p.getX(i)),
+      y = p.getY(i),
+      z = Math.abs(p.getZ(i));
+    if (x >= 0.293 || y >= 1.144 || z >= 0.072) continue;
+    const side = p.getX(i) > 0 ? "R" : "L";
+    const arm = bones[index.getX(i)]?.name === "Arm" + side ? 0 : 1;
+    const forearm = 1 - arm;
+    if (bones[index.getComponent(i, arm)]?.name !== "Arm" + side || bones[index.getComponent(i, forearm)]?.name !== "Forearm" + side) continue;
+    const w = weights.getComponent(i, forearm);
+    const shift = 0.11 * segment(w, 0.02, 0.26) * (1 - segment(x, 0.255, 0.293)) * (1 - segment(y, 1.092, 1.144)) * (1 - segment(z, 0.031, 0.072));
+    if (!shift) continue;
+    weights.setComponent(i, arm, weights.getComponent(i, arm) + shift);
+    weights.setComponent(i, forearm, w - shift);
+    changed++;
+  }
+  if (changed) {
+    fittedCuffs.add(weights);
+    weights.needsUpdate = true;
+  }
+  return changed;
+}
+
 // One repetition's depth (0 at the start, 1 at the turn) for a lift whose start is the top
 // (squat, bench, dip): lower, pause, drive, settle.
 export function lowerThenDrive(u, lower = 0.46, pause = 0.08) {

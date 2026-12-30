@@ -83,9 +83,9 @@ These are planning ranges using the [November convention](november-2026-takeover
 
 One row per model at work. Whoever starts or finishes a piece of work updates its row, with the date in the last column, and commits it with the work. A row whose last date is old may no longer be true: ask that machine.
 
-| Who   | Machine    | Working on                                            | Since       | Last confirmed |
-| ----- | ---------- | ----------------------------------------------------- | ----------- | -------------- |
-| Codex | Windows PC | Brought the tide pools back into the afternoon light. | December 29 | December 29    |
+| Who   | Machine    | Working on                                                        | Since       | Last confirmed |
+| ----- | ---------- | ----------------------------------------------------------------- | ----------- | -------------- |
+| Codex | Windows PC | Adjusted the shirt at the elbow and checked it through a pull-up. | December 29 | December 29    |
 
 ## Decided without him (December 11)
 
@@ -1104,6 +1104,7 @@ Try one bounded change with a stop condition written in advance. Keep the order 
   - **December 28, partly.** [The last pass over the Pacific](../artwork/concepts/coastal-home/2026-12-28-pacific-display/README.md). WebGPU converted the afternoon and dusk views at 1440p and 2160p. Every channel stayed within one step of the original colour. Starting this pass took longer on WebGPU. The materials, lighting, earlier passes, motion and whole-scene memory comparison remain open.
 
 - [ ] **Y22. Clothes on his figure, computed ahead with NeDO** (3D-A, 3D-J, and the note below). _Machine: PC._ _Backlog. Compare a baked garment when a local GPU trial can meet the scene budget._
+  - **December 29, at the elbow.** [The lit pull-up](../artwork/concepts/coastal-home/2026-12-29-cuff/LIT.md) shows the arm coming through the shirt on both sides. The lizard now wears the corrected cuffs. All 150 sampled lift poses held or reduced the number of crossings. One frame of a recorded dip gained two. The [largest opening](../artwork/concepts/coastal-home/2026-12-29-cuff/budget.csv) has 6,028 bytes left, so a larger garment test needs to load separately.
   - **December 29, at the bar.** [Nine hundred poses](../artwork/concepts/coastal-home/2026-12-29-shoulder/README.md) point to the pull-up. Most crossings between the shirt and the arm were near the elbow. With the same pose reset the site uses, the overhead press has the largest change in crossings. From the gym tripod, only a small jagged edge shows through at the top of the pull-up. The [close view](../artwork/concepts/coastal-home/2026-12-29-shoulder/lizard-inspection-0.5.png) shows where the sleeve meets the arm.
   - **December 29, space for a test.** [Recounting the first scene](../artwork/concepts/coastal-home/2026-12-29-sky-codec/budget.csv) after packing the sky leaves enough room for the earlier strips on every figure. The smallest margin with those clips would be 3,236 bytes. A whole garment is a different test.
   - **December 29, playback.** [The moving crease](../artwork/concepts/coastal-home/2026-12-29-sleeve-playback/README.md) barely changes through a typing loop. Updating just the nearby normals took 0.362 ms per frame against 2.690 for the whole shirt. The player and clips would take two figures over the first scene budget. Keep the original shirt. A whole NeDO garment in a wider movement still needs testing.
