@@ -251,3 +251,39 @@ export function fitPoolRims(root, pools) {
   water.userData.walk = "through";
   return true;
 }
+
+// The current shell stops short of the bank at the seaward jamb and
+// leaves daylight between the bevel and the spring of the beach arch.
+// Match the revised lower_gallery in bin/refine_coastal_cliff_passage.py.
+export function seatShorePortal(shell) {
+  const mesh = shell.getObjectByName("core_passage_finish_shore_portal__golden_coastal_sandstone");
+  if (mesh?.material?.name !== "golden coastal sandstone") return false;
+  const g = mesh.geometry,
+    p = g.attributes.position;
+  if (g.index?.count !== 1896 || p?.count !== 969) return false;
+  // The first two sets of 216 vertices are the uprights. Check every end
+  // before touching anything. A new export already has the longer stone.
+  const rear = [],
+    top = [];
+  for (let i = 0; i < 432; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const side = i < 216 ? -1 : 1;
+    const offset = side * (z + 12.96);
+    if (offset < 0.622 || offset > 0.786) return false;
+    if (x >= -11.941 && x <= -11.911) {
+      if (side < 0) rear.push(i);
+    } else if (x < -11.299 || x > -11.269) return false;
+    if (y >= -4.716 && y <= -4.686) top.push(i);
+    else if (y < -6.771 || y > -6.741) return false;
+  }
+  if (rear.length !== 108 || top.length !== 216) return false;
+  // The parallel bevels move intact, so their existing normals still apply.
+  for (const i of rear) p.setX(i, p.getX(i) - 0.69);
+  for (const i of top) p.setY(i, p.getY(i) + 0.065);
+  p.needsUpdate = true;
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return true;
+}

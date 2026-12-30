@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
+import { loadNativeModel } from "./helpers/coastal-native-avatar.mjs";
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
-import { joinBeachSand, joinShoreStones, seatTidePools, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
+import { joinBeachSand, joinShoreStones, seatShorePortal, seatTidePools, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
 
 const home = new URL("../assets/models/home/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", home)));
@@ -257,4 +258,72 @@ test("the caps under both tidal bowls leave their glass and the original beach i
     assert.equal(list[0], "tide pool sea glass");
     assert.ok(list.includes("dry beach sand"));
   }
+});
+
+test("the return closes the gap behind the seaward jamb without narrowing the beach arch", async () => {
+  const { scene: shell } = await loadNativeModel(manifest.shell);
+  shell.updateMatrixWorld(true);
+  const wall = shell.getObjectByName("core_passage_finish_shore_portal__golden_coastal_sandstone");
+  const g = wall.geometry,
+    p = g.attributes.position;
+  const original = p.clone(),
+    faces = g.index.array.slice();
+  // From the beach, five rays saw sky where the arch meets the right upright.
+  // Two more saw sand behind the bottom tread. Keep the centre open.
+  const camera = new THREE.PerspectiveCamera(62, 1.6, 0.02, 9);
+  const ray = new THREE.Raycaster();
+  function sightlines() {
+    const hits = [];
+    for (const [x, y] of [
+      [710, 254],
+      [719, 278],
+      [690, 226],
+      [687, 236],
+      [685, 221],
+      [669, 507],
+      [673, 479],
+      [511, 320],
+    ]) {
+      const up = y < 400;
+      camera.position.set(...(up ? [-10.41, -5.15749, -12.97] : [-10.3, -5.1657, -12.96]));
+      const pitch = up ? 0.09 : -0.37;
+      camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.cos(pitch), Math.sin(pitch), 0)));
+      camera.updateMatrixWorld(true);
+      ray.setFromCamera(new THREE.Vector2((x + 0.5) / 512 - 1, 1 - (y + 0.5) / 320), camera);
+      hits.push(ray.intersectObject(wall).length > 0);
+    }
+    return hits;
+  }
+  assert.deepEqual(sightlines(), [false, false, false, false, false, false, false, false]);
+  const corner = Array.from({ length: p.count }, (_, i) => i).find(
+    (i) => p.getZ(i) < -13.58 && p.getY(i) < -4.68 && Math.abs(p.getX(i) + 11.94) < 0.001
+  );
+  assert.notEqual(corner, undefined);
+  p.setX(corner, -12.63);
+  const altered = p.array.slice();
+  assert.equal(seatShorePortal(shell), false);
+  assert.deepEqual(p.array, altered);
+  p.setX(corner, original.getX(corner));
+  assert.equal(seatShorePortal(shell), true);
+  assert.equal(seatShorePortal(shell), false);
+  assert.deepEqual(sightlines(), [true, true, true, true, true, true, true, false]);
+  assert.deepEqual(g.index.array, faces);
+  const changes = [0, 0, 0];
+  for (let i = 0; i < p.array.length; i++)
+    if (p.array[i] !== original.array[i]) {
+      const axis = i % 3,
+        v = new THREE.Vector3().fromBufferAttribute(p, Math.floor(i / 3));
+      assert.ok(g.boundingBox.containsPoint(v) && g.boundingSphere.containsPoint(v));
+      assert.ok(Math.abs(p.array[i] - original.array[i] - (axis === 0 ? -0.69 : 0.065)) < 1e-5);
+      if (axis === 0) assert.ok(v.z < -13.58 && v.x < -12.59);
+      else assert.ok(v.y < -4.621 && v.y > -4.66);
+      changes[axis]++;
+    }
+  assert.deepEqual(changes, [108, 216, 0]);
+  // Moving both ends of each bevel together leaves every normal intact.
+  const normal = (a, i) => {
+    const at = (offset) => new THREE.Vector3().fromBufferAttribute(a, faces[i + offset]);
+    return new THREE.Triangle(at(0), at(1), at(2)).getNormal(new THREE.Vector3());
+  };
+  for (let i = 0; i < faces.length; i += 3) assert.ok(normal(original, i).distanceTo(normal(p, i)) < 1e-6);
 });

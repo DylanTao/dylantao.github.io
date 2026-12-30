@@ -142,7 +142,7 @@ import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=sills-20261229";
-import { fitPoolRims, joinBeachSand, joinShoreStones, seatTidePools, settleNorthCap } from "./north-cap.mjs?v=tidal-20261229";
+import { fitPoolRims, joinBeachSand, joinShoreStones, seatShorePortal, seatTidePools, settleNorthCap } from "./north-cap.mjs?v=portal-20261230";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -6261,6 +6261,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         return;
       }
       fitTerraceTracks(shell.scene);
+      seatShorePortal(shell.scene);
       world.add(prepareModel(shell.scene));
       shellRoot = shell.scene;
       bindBarRecords(shellRoot);

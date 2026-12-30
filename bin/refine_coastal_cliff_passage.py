@@ -98,7 +98,10 @@ def lower_gallery(join):
     # checks touch both cut faces, leaving the original dry walking line intact.
     for side in (-1, 1):
         y0, y1 = sorted((12.96 + side * 0.623, 12.96 + side * 0.785))
-        join.block("shore_portal", STONE, (-11.94, y0, -6.77), (-11.27, y1, -4.687), 0.028)
+        # Run the seaward side back into the sloping bank and seat both
+        # bevels above the spring. Leave the lamp at the inland turn clear.
+        back = -12.63 if side > 0 else -11.94
+        join.block("shore_portal", STONE, (back, y0, -6.77), (-11.27, y1, -4.622), 0.028)
 
 
 def car_ceiling(join):

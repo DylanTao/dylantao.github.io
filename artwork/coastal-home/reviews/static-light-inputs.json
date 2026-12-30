@@ -1,5 +1,5 @@
 {
-  "signature": "3608967dc3f043e2ab690c6a80ec96367f319507326858d2e129f94e86297148",
+  "signature": "c1c30463edef38e2b999ac66c69a061eb181c4501b65da3a7c33f8620ed049ef",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -11,7 +11,7 @@
       "assets/js/home-scene/bedroom-curtains.mjs": "cf84f2daf5c6c75ceef17e7a9b99ad0fa2c620ca42c8b0b4ebfb55d070007b4e",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "59f4fc301cb5838199bafce6a3280667956badd3c153683dc5f46ebc36f28b0a",
+      "assets/js/home-scene/controller.mjs": "8a277da7db8d7df3f2bab9033393f9f292e432b6a2500e46033a34ace03d83ef",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "5f7959703ed05e8430815257101440e2d12b739ba03195fea352d84703a226f0",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",
@@ -28,7 +28,7 @@
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
       "assets/js/home-scene/materials.mjs": "e3447c89e4d6f807edb14e0a58519a000cff72d36d1ebcf38694c522ef1ec80b",
       "assets/js/home-scene/model-loader.mjs": "611d8960d121fa328fe5c9fe81204404a974e3352402bdc81c321f2860915141",
-      "assets/js/home-scene/north-cap.mjs": "332855c8846142f3f2a4f59e77bd860e3d25f0b0fd2cc1103a55cd62542062e9",
+      "assets/js/home-scene/north-cap.mjs": "f54892f4c6525e7f7fc146c025c39dd774b0c487a1a0939f13b9b7f7c3f684b0",
       "assets/js/home-scene/planted-feet.mjs": "7fe4c24cfe850a622ca9f218e81733fe9722aa65dcf001cddd92e780f2fccc5c",
       "assets/js/home-scene/program-lifetime.mjs": "a5a9fa46b99e26b9854926ff69d91300e48221b8a1058f1de5880b73588e7f3b",
       "assets/js/home-scene/program-warmup.mjs": "c31657c580913d6f3904cd6112c9704c0bcd2870f9e15293d9de72ad3a19d9b5",
