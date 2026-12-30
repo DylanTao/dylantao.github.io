@@ -1,5 +1,5 @@
 {
-  "signature": "c014a7c313d0376d2ac14af4a5da0a5d4ed6dae74f83ca3a6631c20d39f96743",
+  "signature": "d9deef12542a74e6ae6771cd77939021d05da40bccf5e78c29a5b50eedcc2995",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -11,7 +11,7 @@
       "assets/js/home-scene/bedroom-curtains.mjs": "cf84f2daf5c6c75ceef17e7a9b99ad0fa2c620ca42c8b0b4ebfb55d070007b4e",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "d471ad0ebb3e5d47d8e3eb5569f47b8650836eaec4ff2c3cd6f054fd0fa662b3",
+      "assets/js/home-scene/controller.mjs": "116de680b6f5cd2a039133e3be70cd4b6b2648ad649ada8242c570ff0783d938",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "71b786698f5976df60049743b3673ebe468eed4a76ad0ffdf4573dbc8b48c379",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",
@@ -24,7 +24,7 @@
       "assets/js/home-scene/gym-props.mjs": "3ed58a605f769c72210ef695a4f1d2a4ac9d00116a41f564fb497bc772abedca",
       "assets/js/home-scene/interior-exposure.mjs": "7bd2a24b361cbdf32f7e4bd5539b7bdba5e7017e127e8ff184a7418c55b20041",
       "assets/js/home-scene/interior-reflections.mjs": "978ef089685d7d2b8b8fb83c27e2c9b309badd4f3556e88cf814a03148264bef",
-      "assets/js/home-scene/light-installations.mjs": "8161c8d3fd289cdfd4743dd88b453f51a99c32b3759226c1befe97441cb8495f",
+      "assets/js/home-scene/light-installations.mjs": "a93421ce5a828631701ee761554e7caea91ef612ebc89594482a42ed97370277",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
       "assets/js/home-scene/materials.mjs": "e3447c89e4d6f807edb14e0a58519a000cff72d36d1ebcf38694c522ef1ec80b",
       "assets/js/home-scene/model-loader.mjs": "611d8960d121fa328fe5c9fe81204404a974e3352402bdc81c321f2860915141",

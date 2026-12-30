@@ -1,0 +1,13 @@
+pass,shader,view,fps,gpu_median_ms,gpu_p95_ms,samples,page_errors_run
+1,base,gym,56.1,11.78,17.42,172,11
+1,base,kitchen,56.4,11.91,16.04,172,11
+1,base,lounge,67.6,13.19,15.32,206,11
+2,work,gym,64.9,11.1,13.62,200,0
+2,work,kitchen,66.4,11.21,13.96,203,0
+2,work,lounge,76.6,12.3,14.21,235,0
+3,work,gym,59.4,11.24,15.71,181,0
+3,work,kitchen,63.9,11.41,13.28,196,0
+3,work,lounge,55.8,13.88,16.8,171,0
+4,base,gym,54.2,12.25,16.4,166,0
+4,base,kitchen,63.8,11.42,13.97,195,0
+4,base,lounge,70.9,12.83,14.75,216,0

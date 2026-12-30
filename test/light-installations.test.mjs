@@ -48,6 +48,36 @@ test("the closed-form line irradiance matches brute-force integration, including
   }
 });
 
+test("strip endpoints stay symmetric and finite from grazing incidence through contact", () => {
+  const p = v(0, 0, 0),
+    up = v(0, 1, 0);
+  for (const h of [0.001, 0.009, 0.015, 0.052, 0.6]) {
+    const a = v(-3.2, h, 0),
+      b = v(0.74, h, 0);
+    const exact = (0.74 / Math.hypot(0.74, h) + 3.2 / Math.hypot(3.2, h)) / h;
+    for (const [start, end] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const result = lineIrradiance(p, up, start, end);
+      assert.ok(Math.abs(result / exact - 1) < 1e-10);
+      const n = v(0.15, 1, 0).normalize();
+      assert.ok(Math.abs(lineIrradiance(p, n, start, end) - lineIrradiance(p, n, end, start)) < 1e-8);
+    }
+  }
+  // Collinear rays on one side of the eye have a finite inverse-square integral.
+  const one = v(0, 1, 0),
+    three = v(0, 3, 0);
+  assert.ok(Math.abs(lineIrradiance(p, up, one, three) - 2 / 3) < 1e-12);
+  assert.equal(lineIrradiance(p, up, one, one), 0);
+  for (const h of [0, 1e-12, 1e-6, 0.0001, 0.00099]) {
+    for (const n of [up, v(1, 0, 0), v(0.2, 1, 0).normalize()]) {
+      const result = lineIrradiance(p, n, v(-3, h, 0), v(2, h, 0));
+      assert.ok(Number.isFinite(result) && result >= 0 && result <= 2000);
+    }
+  }
+});
+
 test("a long line overhead approaches the infinite-line irradiance 2I/h", () => {
   const h = 2.4;
   const e = lineIrradiance(v(0, 0, 0), v(0, 1, 0), v(-400, h, 0), v(400, h, 0));

@@ -7,7 +7,7 @@ import { createArtDirection } from "./materials.mjs";
 import { createPacific, setMirrorSize } from "./environment.mjs";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=wait-20261229";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=strip-20261230";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -54,14 +54,14 @@ import {
 } from "./camera.mjs";
 import { createCameraField, createStudyArm } from "./camera-field.mjs";
 import { COFFEE_TIMELINE, activityPose, createHandContacts } from "./activities.mjs?v=counter-20261227";
-import { createLiftRig, fitLizardCuffs } from "./lift-rig.mjs?v=hem-20261230";
+import { createLiftRig, fitLizardCuffs } from "./lift-rig.mjs?v=stroke-20261230";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs?v=chalk-air-20261225";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
 import { createTeaSet } from "./tea-set.mjs?v=tea-set-20261211";
 import { createTeaLantern } from "./tea-lantern.mjs?v=washi-20261211";
 import { createRakedGravel } from "./raked-gravel.mjs?v=tea-set-20261211";
 import { createGardenMaple } from "./garden-maple.mjs?v=tea-set-20261211";
-import { createCardioStations } from "./gym-cardio.mjs?v=tail-row-20261229";
+import { createCardioStations } from "./gym-cardio.mjs?v=stroke-20261230";
 import { createGymDashboard } from "./gym-dashboard.mjs?v=gym-board-20261206";
 import { sessionPose } from "./gym-session.mjs";
 import { sessionState, trainingAt } from "./training.mjs";
@@ -124,7 +124,7 @@ import {
   shotTransition,
   wantsHourShot,
 } from "./hour-shots.mjs?v=framing-20261227";
-import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=washi-20261229";
+import { createLightInstallations, roomLightSources } from "./light-installations.mjs?v=strip-20261230";
 import { createFurniture } from "./furniture.mjs?v=entrance-20261225";
 import { createTerraceHearth } from "./terrace-hearth.mjs";
 import { createDining } from "./dining.mjs?v=counter-20261227";

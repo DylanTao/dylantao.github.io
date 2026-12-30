@@ -162,9 +162,11 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
     parts.bike_flywheel.rotation.x = wheel[0] % TAU;
     let pose = null;
     if (id === "rowing") {
+      // End the slide before the shins fold back under the knees. The
+      // handle clears the raised knees, lowering only as the legs open.
       const base = rest.rower,
-        seat = 0.09 - 0.44 * drive;
-      const grip = sea(base, 0, 0.505 + 0.11 * drive, seat + 0.43 - 0.14 * drive);
+        seat = -0.01 - 0.34 * drive;
+      const grip = sea(base, 0, 0.73 - 0.07 * drive ** 3, 0.495 - 0.555 * drive);
       parts.rower_seat.position.z = base.z - seat;
       parts.rower_handle.position.copy(grip);
       cord(grip);
@@ -174,7 +176,7 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
         origin: base,
         facing: Math.PI,
         hips: sea(base, 0, 0.37, seat),
-        lean: 0.43 - 0.64 * drive,
+        lean: 0.12 - 0.33 * drive,
         feet: [-1, 1].map((s) => sea(base, s * 0.15, 0.3, 0.31)),
         hands: [-1, 1].map((s) => grip.clone().add(V(-s * 0.157, 0, 0))),
       };

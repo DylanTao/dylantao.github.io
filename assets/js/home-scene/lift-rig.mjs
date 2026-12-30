@@ -202,6 +202,36 @@ function rowingShirt(actor, avatarId) {
   };
 }
 
+// Only the articulated hands can wrap around the rower's 40 mm grips.
+// Curl from the knuckles around the far side, opposing the thumbs on the near
+// side. The shorter outer fingers need a little less bend. Keep the pose that
+// owned the fingers on entry so leaving the station releases every joint.
+function rowingGrip(bones) {
+  if (!bones.HandFinger00L) return null;
+  const joints = [];
+  function joint(bone, x, z = 0) {
+    if (bone) joints.push({ bone, open: new THREE.Quaternion(), closed: new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z)) });
+  }
+  for (const [side, sign] of SIDES) {
+    for (const [digit, angle] of [0.92, 0.98, 0.98, 0.92].entries()) {
+      joint(bones[`HandFinger${digit}0${side}`], angle);
+      joint(bones[`HandFinger${digit}1${side}`], 1.03);
+    }
+    joint(bones["HandFingerthumb0" + side], 1.34, sign * 0.54);
+    joint(bones["HandFingerthumb1" + side], 0.45, -sign * 0.14);
+  }
+  if (joints.length !== 20) return null;
+  let holding = false;
+  return (active) => {
+    if (!active && !holding) return;
+    for (const { bone, open, closed } of joints) {
+      if (!holding) open.copy(bone.quaternion);
+      bone.quaternion.copy(active ? closed : open);
+    }
+    holding = active;
+  };
+}
+
 export function createLiftRig(actor, avatarId) {
   const fit = RACK_FIT[avatarId];
   const nativeBench = Boolean(fit);
@@ -243,8 +273,21 @@ export function createLiftRig(actor, avatarId) {
       tip: bones.TailTip.quaternion.clone(),
       active: false,
     };
+  const rowGrip = rowingGrip(bones);
+  const wristsAtEntry = [bones.HandL.quaternion.clone(), bones.HandR.quaternion.clone()];
+  let onRower = false;
   let rowShirt;
   function fitRowingPose(drive) {
+    // A direct change of station can skip the ordinary mixer release.
+    if (onRower !== (drive != null)) {
+      onRower = drive != null;
+      SIDES.forEach(([side], i) => {
+        const q = bones["Hand" + side].quaternion;
+        if (onRower) wristsAtEntry[i].copy(q);
+        else q.copy(wristsAtEntry[i]);
+      });
+    }
+    rowGrip?.(onRower);
     if (drive != null && rowShirt === undefined) rowShirt = rowingShirt(actor, avatarId);
     rowShirt?.(drive != null);
     if (!rowTail || (!rowTail.active && drive == null)) return;
@@ -838,11 +881,27 @@ export function createLiftRig(actor, avatarId) {
       const hands = pose.hands.map(local);
       fitRowingPose(pose.rowingDrive);
       body({ hips: local(pose.hips), lean: pose.lean, twist: pose.twist, head: -pose.lean * 0.45 });
-      legs(pose.feet.map(local), hintsOut(0.22, 0, 1));
-      arms(hands, hintsOut(0.44, -0.25, -0.75));
+      const rowing = pose.rowingDrive != null;
+      // Aim the knees up over the footplates. Projecting a forward pole onto
+      // the nearly horizontal leg used to throw the knees out into the arms.
+      legs(pose.feet.map(local), rowing ? hintsOut(0, 1, 0) : hintsOut(0.22, 0, 1));
+      const wrists = rowing ? hands.map((grip) => grip.clone().add(V(0, 0.062, -0.052))) : null;
+      if (rowing) {
+        // The handle runs across the body. Keep the palms over it while the
+        // elbows bend out past the knees, then travel back at the finish.
+        const hints = hintsOut(1, -0.12 - 0.48 * pose.rowingDrive, -0.45);
+        const palm = new THREE.Quaternion().setFromEuler(euler.set(lizard ? 1.7 : 1.86, 0, 0));
+        SIDES.forEach(([side], i) => {
+          const hand = bones["Hand" + side];
+          solveLimb(bones["Arm" + side], bones["Forearm" + side], hand, wrists[i], hints[i]);
+          orient(hand, palm);
+        });
+      } else {
+        arms(hands, hintsOut(0.44, -0.25, -0.75));
+      }
       // Distances to the solved wrist and ankle, including each character's palm length.
       return {
-        hands: SIDES.map(([side], i) => toLocal(bones["Hand" + side].getWorldPosition(V())).distanceTo(wristFor(side, hands[i]))),
+        hands: SIDES.map(([side], i) => toLocal(bones["Hand" + side].getWorldPosition(V())).distanceTo(wrists?.[i] ?? wristFor(side, hands[i]))),
         feet: SIDES.map(([side], i) => actor.parent.worldToLocal(bones["Foot" + side].getWorldPosition(V())).distanceTo(pose.feet[i])),
       };
     },
@@ -850,7 +909,7 @@ export function createLiftRig(actor, avatarId) {
     // `weight`. Returns the bar (centre and axis), the hands, or a plate, in the room's frame.
     apply(name, u, ctx = {}, weight = 1) {
       const pose = poses[name];
-      rowShirt?.(false);
+      fitRowingPose();
       if (!pose || weight <= 0) return null;
       actor.updateMatrixWorld(true);
       order.forEach((b, i) => {

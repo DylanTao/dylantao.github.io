@@ -257,27 +257,46 @@ export function rgbColor(seconds, target = new THREE.Color()) {
   return target.setHSL((((seconds / 48) % 1) + 1) % 1, 0.85, 0.56);
 }
 
-// The same closed form in JavaScript (THREE.Vector3 arguments), mirrored line for line by the
-// shader below; the tests check it against brute-force integration.
+// Integrate max(n·l, 0) / |l|³ along the segment. Clip the endpoints to
+// the illuminated half-space first. In the endpoint form the denominator is
+// |u| |v| + u·v. When u and v point apart, rationalize it with |u×v|².
+// This avoids losing the contribution of a long strip seen almost edge on.
+// The one millimetre near limit bounds the ideal line at contact.
 export function lineIrradiance(p, n, a, b) {
-  let l0 = a.clone().sub(p),
-    l1 = b.clone().sub(p);
-  const d0 = n.dot(l0),
-    d1 = n.dot(l1);
-  if (d0 <= 0 && d1 <= 0) return 0;
-  if (d0 < 0) l0 = l0.clone().lerp(l1, d0 / (d0 - d1));
-  else if (d1 < 0) l1 = l0.clone().lerp(l1, d0 / (d0 - d1));
-  const d = l1.clone().sub(l0);
-  const A = d.dot(d),
-    B = 2 * l0.dot(d),
-    C = l0.dot(l0);
-  const D = Math.max(4 * A * C - B * B, 1e-7);
-  const q0 = Math.sqrt(Math.max(C, 1e-6)),
-    q1 = Math.sqrt(Math.max(A + B + C, 1e-6));
-  const n0 = Math.max(n.dot(l0), 0),
-    n1 = n.dot(d);
-  const f = (2 / D) * (n0 * ((2 * A + B) / q1 - B / q0) - n1 * ((B + 2 * C) / q1 - (2 * C) / q0));
-  return Math.max(f, 0) * Math.sqrt(A);
+  const first = a.clone().sub(p),
+    last = b.clone().sub(p);
+  let u = first,
+    v = last,
+    x = n.dot(u),
+    y = n.dot(v);
+  if (Math.max(x, y) <= 0) return 0;
+  const d = b.clone().sub(a);
+  let fraction = 1;
+  if (x < 0 || y < 0) {
+    const cut = u
+      .clone()
+      .multiplyScalar(y)
+      .addScaledVector(v, -x)
+      .divideScalar(y - x);
+    if (x < 0) {
+      u = cut;
+      fraction = y / (y - x);
+      x = 0;
+    } else {
+      v = cut;
+      fraction = x / (x - y);
+      y = 0;
+    }
+  }
+  const q0 = Math.max(u.length(), 0.001),
+    q1 = Math.max(v.length(), 0.001);
+  const c = u.dot(v);
+  let denom = q0 * q1 + c;
+  if (c < 0) {
+    const cp = first.clone().cross(d).multiplyScalar(fraction);
+    denom = Math.max(cp.lengthSq(), 1e-6 * d.lengthSq() * fraction * fraction) / (q0 * q1 - c);
+  }
+  return denom <= 0 ? 0 : (fraction * d.length() * (x / q0 + y / q1)) / denom;
 }
 
 const POINT_SHADOW_GLSL = /* glsl */ `
@@ -307,18 +326,31 @@ float installationPointVisibility(vec3 toward, float distance) {
 
 const LINE_GLSL = /* glsl */ `
 float installationLine(vec3 p, vec3 n, vec3 a, vec3 b) {
-  vec3 l0 = a - p, l1 = b - p;
-  float d0 = dot(n, l0), d1 = dot(n, l1);
-  if (d0 <= 0.0 && d1 <= 0.0) return 0.0;
-  if (d0 < 0.0) l0 = mix(l0, l1, d0 / (d0 - d1));
-  else if (d1 < 0.0) l1 = mix(l0, l1, d0 / (d0 - d1));
-  vec3 d = l1 - l0;
-  float A = dot(d, d), B = 2.0 * dot(l0, d), C = dot(l0, l0);
-  float D = max(4.0 * A * C - B * B, 1e-7);
-  float q0 = sqrt(max(C, 1e-6)), q1 = sqrt(max(A + B + C, 1e-6));
-  float n0 = max(dot(n, l0), 0.0), n1 = dot(n, d);
-  float f = (2.0 / D) * (n0 * ((2.0 * A + B) / q1 - B / q0) - n1 * ((B + 2.0 * C) / q1 - 2.0 * C / q0));
-  return max(f, 0.0) * sqrt(A);
+  vec3 first = a - p, last = b - p;
+  vec3 u = first, v = last;
+  float x = dot(n, u), y = dot(n, v);
+  if (max(x, y) <= 0.0) return 0.0;
+  vec3 d = b - a;
+  float fraction = 1.0;
+  if (x < 0.0 || y < 0.0) {
+    vec3 cut = (y * u - x * v) / (y - x);
+    if (x < 0.0) {
+      u = cut;
+      fraction = y / (y - x);
+      x = 0.0;
+    } else {
+      v = cut;
+      fraction = x / (x - y);
+      y = 0.0;
+    }
+  }
+  float q0 = max(length(u), 0.001), q1 = max(length(v), 0.001);
+  float c = dot(u, v), denom = q0 * q1 + c;
+  if (c < 0.0) {
+    vec3 cp = cross(first, d) * fraction;
+    denom = max(dot(cp, cp), 1e-6 * dot(d, d) * fraction * fraction) / (q0 * q1 - c);
+  }
+  return denom <= 0.0 ? 0.0 : fraction * length(d) * (x / q0 + y / q1) / denom;
 }
 bool installationInside(vec3 p, vec3 lo, vec3 hi) {
   return all(greaterThanEqual(p, lo - vec3(${FRAGMENT_TOLERANCE}))) && all(lessThanEqual(p, hi + vec3(${FRAGMENT_TOLERANCE})));
