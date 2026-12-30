@@ -136,6 +136,61 @@ test("site sound: a failed idle FX download leaves the first real gesture availa
   expect(audioRequests).toEqual([]);
 });
 
+test("Style ignores a returning scroll but keeps the next stationary tap after pointercancel", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.goto(publicRouteUrl("/cv/"), { waitUntil: "load" });
+  await openPanel(page);
+  const style = page.locator("[data-theme-menu]:visible").first().getByRole("slider", { name: "Style" });
+  await expect(style).toHaveAttribute("aria-valuenow", "0");
+  const afterScroll = await style.evaluate((slider) => {
+    // Replay each contact in one task. Some browsers end the touch after cancelling its pointer.
+    function contact(id, look, ending) {
+      const box = slider.querySelector('[data-look-stop="' + look + '"]').getBoundingClientRect();
+      const clientX = box.left + box.width / 2;
+      const clientY = box.top + box.height / 2;
+      const pointer = (type) =>
+        slider.dispatchEvent(new PointerEvent(type, { isPrimary: true, pointerType: "touch", pointerId: id, clientX, clientY }));
+      const touch = (type, dy = 0) => {
+        const point = { identifier: id, clientX, clientY: clientY + dy };
+        slider.dispatchEvent(Object.assign(new Event(type), { touches: type === "touchend" ? [] : [point], changedTouches: [point] }));
+      };
+      pointer("pointerdown");
+      touch("touchstart");
+      if (ending === "scroll") touch("touchmove", 37);
+      pointer(ending === "up" ? "pointerup" : "pointercancel");
+      if (ending === "scroll") touch("touchmove");
+      touch("touchend");
+    }
+    contact(1, "cosmic", "scroll");
+    const value = slider.getAttribute("aria-valuenow");
+    contact(2, "realistic", "up");
+    contact(3, "pencil", "cancel");
+    return value;
+  });
+  expect(afterScroll).toBe("0");
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
+  expect(errors).toEqual([]);
+});
+
+test("Style fits the phone panel and a centre tap selects Pencil", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-390");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.goto(publicRouteUrl("/cv/"), { waitUntil: "load" });
+  await openPanel(page);
+  const panel = page.locator("[data-theme-menu]:visible").first();
+  await panel.evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)));
+  expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const middle = await panel.locator('[data-look-stop="pencil"]').boundingBox();
+  const centre = page.viewportSize().width / 2;
+  expect(Math.abs(middle.x + middle.width / 2 - centre)).toBeLessThan(5);
+  await page.touchscreen.tap(centre, middle.y + middle.height / 2);
+  await expect(page.locator("html")).toHaveAttribute("data-art-style", "pencil");
+  expect(errors).toEqual([]);
+});
+
 test("Style retries a missing preview on reopen without changing the selected look", async ({ page }, testInfo) => {
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
   await preparePage(page, "noon");

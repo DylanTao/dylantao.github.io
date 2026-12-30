@@ -314,6 +314,8 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
         if (mine !== ticket) return;
         // Retry this preview when the visitor reopens the panel. Leave the
         // selected look alone and never loop on a broken image while open.
+        // WebKit can keep a failed request when assigned the same URL again.
+        over.removeAttribute("src");
         pictured = null;
         // A look without a picture shows the bare window, never another look's picture.
         under.removeAttribute("data-shown");
@@ -396,7 +398,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     choose(near, user);
     place(at, true);
   }
-  let tapped = -Infinity;
+  let touchStart = null;
   slider.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button > 0) return;
     ++choosing;
@@ -447,13 +449,14 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
     if (!drag || event.pointerId !== drag.id) return;
     const held = drag;
     drag = null;
+    // Consume this contact only. A second tap can arrive before a slow look is ready.
+    if (held.touch && (held.moved || how === "up")) touchStart = null;
     if (held.moved) window.siteSound?.gesture("rest");
     if (how === "cancel") {
       show(shownLook().look);
       return;
     }
     if (how === "up" && held.touch && !held.moved) {
-      tapped = event.timeStamp;
       jumpTo(event.clientX, held.span, event.isTrusted);
     } else place(index, true);
     settleOn(0);
@@ -464,24 +467,37 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
   slider.addEventListener("pointerleave", () => clearTimeout(intent));
   // Some touch browsers cancel the pointer of a finger that taps without moving; the touch itself
   // still ends, so a short, still touch is a tap on the detent under it.
-  let touchStart = null;
+  const passive = { passive: true };
+  const moved = (touch) =>
+    !touch || touch.identifier !== touchStart.id || Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) >= 8;
   slider.addEventListener(
     "touchstart",
-    (event) => (touchStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, at: event.timeStamp } : null),
-    { passive: true }
+    (event) => {
+      const touch = event.touches[0];
+      touchStart = event.touches.length === 1 ? { id: touch.identifier, x: touch.clientX, y: touch.clientY, at: event.timeStamp } : null;
+    },
+    passive
   );
+  // Once a scroll starts, returning to the same detent does not make it a tap.
+  slider.addEventListener(
+    "touchmove",
+    (event) => {
+      if (touchStart && (event.touches.length !== 1 || moved(event.touches[0]))) touchStart = null;
+    },
+    passive
+  );
+  slider.addEventListener("touchcancel", () => (touchStart = null), passive);
   slider.addEventListener(
     "touchend",
     (event) => {
       const touch = event.changedTouches[0];
-      if (!touchStart || !touch || drag || event.timeStamp - tapped < 600) return (touchStart = null);
-      const still = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) < 8 && event.timeStamp - touchStart.at < 500;
+      const tap = touchStart && !drag && !event.touches.length && !moved(touch) && event.timeStamp - touchStart.at < 500;
       touchStart = null;
-      if (!still) return;
+      if (!tap) return;
       jumpTo(touch.clientX, ends(), true);
       settleOn(0);
     },
-    { passive: true }
+    passive
   );
 
   // ---- From outside: the look changed, or the panel opened or closed ----
