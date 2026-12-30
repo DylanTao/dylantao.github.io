@@ -969,11 +969,6 @@ let setupThemeModeControl = () => {
       });
 
       option.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-          closeControl(control);
-          toggle.focus();
-        }
-
         if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
           event.preventDefault();
           const direction = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
@@ -983,10 +978,14 @@ let setupThemeModeControl = () => {
       });
     });
 
-    menu.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
+    control.addEventListener("keydown", (event) => {
+      // The same key dismisses the page selection when the menu is closed.
+      if (menu.hidden || event.key !== "Escape") return;
+      event.stopPropagation();
+      if (event.isComposing) return;
+      event.preventDefault();
       closeControl(control);
-      toggle.focus();
+      toggle.focus({ preventScroll: true });
     });
 
     document.addEventListener("click", (event) => {

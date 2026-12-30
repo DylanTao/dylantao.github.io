@@ -544,3 +544,174 @@ test("the library clock keeps the same schedule when a reader changes passages",
   }
   expect(errors).toEqual([]);
 });
+
+for (const route of ["projects", "publications"]) {
+  test("Escape closes the theme dialog alone on " + route, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-1440", "Both the default open deck and desktop map are visible here.");
+    const errors = collectRuntimeErrors(page);
+    await preparePage(page, "noon");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(publicRouteUrl("/" + route + "/"), { waitUntil: "load" });
+    const deck = route === "projects";
+    const lower = deck
+      ? page.locator('[data-site-experiment-grid] > [data-project-deck="website-revamp"]')
+      : page.locator('[data-constellation-desktop] [data-publication-key="tao2024designweaver"]');
+    const check = (open) =>
+      expect(lower).toHaveAttribute(deck ? "data-project-deck-state" : "aria-pressed", deck ? (open ? "open" : "closed") : String(open));
+    if (!deck) {
+      await page.locator('[data-publication-view-button="constellation"]').click();
+      await lower.click();
+    }
+    await check(true);
+    const url = page.url();
+    const toggle = page.locator("#theme-toggle");
+    const menu = page.locator("#theme-menu");
+    await toggle.click();
+    await expect(menu.locator("[data-sun-knob]")).toBeFocused();
+    if (deck) await menu.locator("[data-theme-mode-option]").first().focus();
+    await check(true);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toBeFocused();
+    await check(true);
+    expect(page.url()).toBe(url);
+    await page.keyboard.press("Escape");
+    await check(false);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("sun arc interrupts a drag without handing a pending key to the house", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Real mouse capture and a simultaneous keyboard command.");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/cv/"), { waitUntil: "load" });
+  const toggle = page.locator("#theme-toggle");
+  const menu = page.locator("#theme-menu");
+  const arc = menu.locator("[data-sun-arc]");
+  const knob = menu.locator("[data-sun-knob]");
+  await toggle.click();
+  await expect(knob).toBeFocused();
+  await page.evaluate(() => {
+    window.sunProbe = { commits: [] };
+    window.addEventListener("siteTimeChange", ({ detail }) => {
+      if (detail.committed) window.sunProbe.commits.push(detail.minute);
+    });
+  });
+  const state = () =>
+    page.evaluate(() => ({
+      commits: window.sunProbe.commits,
+      minute: window.siteTime.minute,
+      stored: sessionStorage.getItem("site-time"),
+    }));
+  for (const end of ["lostpointercapture", "blur", "Escape"]) {
+    await arc.evaluate((el) => {
+      window.sunProbe.commits = [];
+      // Put the last key immediately ahead of pointerdown even on a slow runner.
+      el.addEventListener(
+        "pointerdown",
+        (event) => {
+          window.sunProbe.id = event.pointerId;
+          el.querySelector("[data-sun-knob]").dispatchEvent(
+            new KeyboardEvent("keydown", {
+              bubbles: true,
+              cancelable: true,
+              key: "ArrowRight",
+            })
+          );
+        },
+        { capture: true, once: true }
+      );
+    });
+    const bounds = await arc.boundingBox();
+    const move = (x, y) => page.mouse.move(bounds.x + (x / 240) * bounds.width, bounds.y + (y / 124) * bounds.height);
+    await move(45, 40);
+    await page.mouse.down();
+    try {
+      await move(120, 18);
+      await expect(arc).toHaveClass(/is-dragging/);
+      await expect(knob).toBeFocused();
+      await expect.poll(() => arc.evaluate((el) => el.hasPointerCapture(window.sunProbe.id))).toBe(true);
+      // Let the 320 ms keyboard delay expire while the mouse is still held.
+      await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 400)));
+      const before = await state();
+      expect(before.commits).toEqual([]);
+      if (end === "lostpointercapture") {
+        await arc.evaluate((el) => el.releasePointerCapture(window.sunProbe.id));
+        await move(164, 24); // Deliver the pending native lostpointercapture.
+      } else if (end === "blur") {
+        await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+      } else {
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+        await expect(toggle).toBeFocused();
+      }
+      await expect(arc).not.toHaveClass(/is-dragging/);
+      await move(195, 40);
+      const after = await state();
+      expect(after).toEqual({ commits: [before.minute], minute: before.minute, stored: String(before.minute) });
+    } finally {
+      await page.mouse.up();
+    }
+    const done = await state();
+    expect(done.commits).toEqual([done.minute]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("sun arc retires a lost contact and ignores a late hover", async ({ page }, testInfo) => {
+  test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "noon");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(publicRouteUrl("/cv/"), { waitUntil: "load" });
+  await page.locator("#theme-toggle").click();
+  const arc = page.locator("#theme-menu [data-sun-arc]");
+  await expect(arc).toBeVisible();
+  const result = await arc.evaluate((el) => {
+    const events = [];
+    const listener = (e) => {
+      if (e.detail.committed) events.push(e.detail.minute);
+    };
+    window.addEventListener("siteTimeChange", listener);
+    const r = el.getBoundingClientRect();
+    const touch = (type, pointerId, u, v) =>
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerType: "touch",
+          pointerId,
+          isPrimary: pointerId === 41,
+          clientX: r.left + r.width * u,
+          clientY: r.top + r.height * v,
+          button: 0,
+        })
+      );
+    // These IDs aren't native contacts. Normal capture is restored after this task.
+    el.setPointerCapture = () => {};
+    try {
+      touch("pointerdown", 41, 0.1, 0.65);
+      touch("pointerdown", 42, 0.9, 0.65);
+      touch("pointerup", 42, 0.9, 0.65);
+      const afterSecond = events.length;
+      touch("pointermove", 41, 0.5, 0.15);
+      touch("lostpointercapture", 41, 0, 0);
+      const settled = window.siteTime.minute;
+      touch("pointermove", 41, 0.9, 0.65);
+      touch("pointerup", 41, 0.9, 0.65);
+      return { afterSecond, events, settled, current: window.siteTime.minute, stored: sessionStorage.getItem("site-time") };
+    } finally {
+      delete el.setPointerCapture;
+      window.removeEventListener("siteTimeChange", listener);
+    }
+  });
+  expect(result.afterSecond).toBe(0);
+  expect(result.events).toEqual([result.settled]);
+  expect(result.current).toBe(result.settled);
+  expect(result.stored).toBe(String(result.settled));
+  await expect(arc).not.toHaveClass(/is-dragging/);
+  expect(errors).toEqual([]);
+});

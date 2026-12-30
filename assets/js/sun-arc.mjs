@@ -112,7 +112,10 @@ function applyTheme(mode) {
   }
 }
 
+// A key step may be pending when another input takes over the clock.
+let keyTimer = 0;
 function setPreview(next, committed) {
+  if (committed) window.clearTimeout(keyTimer);
   minute = previewMinute = wrapMinute(next);
   applyTheme(modeForMinute(minute, day));
   if (committed) storage.set(STORAGE_KEY, String(minute));
@@ -121,6 +124,7 @@ function setPreview(next, committed) {
 }
 
 function followClock() {
+  window.clearTimeout(keyTimer);
   previewMinute = null;
   minute = minuteOfDate();
   storage.set(STORAGE_KEY, null);
@@ -141,8 +145,7 @@ for (const control of controls) {
     knob = control.querySelector("[data-sun-knob]");
   let dragging = null,
     pending = null,
-    frame = 0,
-    keyTimer = 0;
+    frame = 0;
   const fromPointer = (event) => {
     const box = arc.getBoundingClientRect();
     return pointToMinute(((event.clientX - box.left) / box.width) * 240, ((event.clientY - box.top) / box.height) * 124, GEOMETRY, day);
@@ -153,7 +156,8 @@ for (const control of controls) {
     pending = null;
   };
   arc.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragging !== null) return;
+    window.clearTimeout(keyTimer);
     event.preventDefault();
     dragging = event.pointerId;
     arc.setPointerCapture(event.pointerId);
@@ -167,16 +171,29 @@ for (const control of controls) {
     frame ||= requestAnimationFrame(flush);
   });
   const finish = (event) => {
-    if (event.pointerId !== dragging) return;
+    if (dragging === null || (event && event.pointerId !== dragging)) return;
+    const id = dragging;
     dragging = null;
+    if (arc.hasPointerCapture?.(id)) arc.releasePointerCapture(id);
     arc.classList.remove("is-dragging");
     if (frame) cancelAnimationFrame(frame);
-    flush();
-    setPreview(minute, true);
+    frame = 0;
+    // Only a normal release carries a final position. On interruption, use
+    // the last pointer sample, including one still awaiting an animation frame.
+    const next = event?.type === "pointerup" ? fromPointer(event) : (pending ?? minute);
+    pending = null;
+    setPreview(next, true);
   };
   arc.addEventListener("pointerup", finish);
   arc.addEventListener("pointercancel", finish);
+  arc.addEventListener("lostpointercapture", finish);
+  window.addEventListener("blur", () => finish());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) finish();
+  });
+  knob.addEventListener("blur", () => finish());
   knob.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing) finish();
     const step = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15, PageUp: 60, PageDown: -60 }[event.key];
     let next = null;
     if (step) next = minute + step;
@@ -184,6 +201,7 @@ for (const control of controls) {
     else if (event.key === "End") next = 1425;
     if (next === null) return;
     event.preventDefault();
+    if (dragging !== null) return;
     setPreview(next, false);
     // The 3D home's routine follows once the keys settle, not on every step.
     window.clearTimeout(keyTimer);

@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, leaving the clock.** [These pairs](../artwork/concepts/looks/2026-12-30-one-escape/README.md) show what a second Escape handler used to undo. Test a pinned paper or the open project deck underneath the controls. Drag the sun while a keyboard preview is pending and check for a single commit.
+
 **December 30, three more surfaces.** [The landing comparison](../artwork/concepts/coastal-home/2026-12-30-stone-set/README.md) includes every draw in the cliff group. Check the winning surface ID before accepting an image comparison. The first angle passed while the limestone strip was completely hidden.
 
 **December 30, five light maps.** [The comparison](../artwork/concepts/coastal-home/2026-12-30-sun-source/README.md) carries the independent sun shadow, sky reflection and room lighting through the final display. Keep the maps paired with the correct shader revision. Earlier captures have different curtain shadows even where the visible sandstone looks the same. WebGL still supplies geometry and scene state for this offline trial.
