@@ -149,7 +149,10 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
     });
   }
 
+  const rooms = ui.querySelector("[data-world-places]");
   const drawn = ui.querySelector("[data-world-drawn]");
+  const picker = drawn?.querySelector("[data-look-picker]");
+  const pickerOpen = () => rooms.open && !picker.hidden;
   const drawnName = drawn?.querySelector("[data-art-name]");
   let slider = null,
     mounting = null,
@@ -159,6 +162,8 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
   function showLook(id = art()?.look) {
     const name = lookName(id);
     if (name && drawnName && drawnName.textContent !== name) drawnName.textContent = name;
+    // The native toggle event can arrive after a same-task look change.
+    if (!pickerOpen()) slider?.setOpen(false);
     slider?.show(id);
   }
   function mountSlider() {
@@ -171,21 +176,24 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
         if (disposed) return null;
         slider = mountStyleSlider(drawn);
         slider.show(art().look);
-        slider.setOpen(!picker.hidden);
+        slider.setOpen(pickerOpen());
         return slider;
       })
       .catch(() => null);
     return mounting;
   }
   const toggle = drawn?.querySelector("[data-world-drawn-toggle]");
-  const picker = drawn?.querySelector("[data-look-picker]");
   if (toggle && picker) {
+    listen(rooms, "toggle", () => slider?.setOpen(pickerOpen()));
     listen(toggle, "click", () => {
       const open = toggle.getAttribute("aria-expanded") !== "true";
       toggle.setAttribute("aria-expanded", String(open));
       picker.hidden = !open;
-      if (open) mountSlider().then(() => slider?.slider.focus({ preventScroll: true }));
-      slider?.setOpen(open);
+      if (open)
+        mountSlider().then(() => {
+          if (pickerOpen()) slider?.slider.focus({ preventScroll: true });
+        });
+      slider?.setOpen(pickerOpen());
     });
     listen(toggle, "pointerenter", mountSlider);
     listen(window, "siteArtChange", (event) => showLook(event.detail?.look));

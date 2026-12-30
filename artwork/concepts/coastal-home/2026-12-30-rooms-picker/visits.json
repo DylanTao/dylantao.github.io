@@ -1,0 +1,62 @@
+{
+  "old": {
+    "mode": "escape",
+    "browser": "145.0.7632.6",
+    "held": "SUMMARY",
+    "hidden": ["realistic.webp", "cosmic.webp", "field-guide.webp", "pencil.webp", "paint.webp", "thermal.webp", "silkscreen.webp"],
+    "expanded": "true",
+    "box": {
+      "x": 695.921875,
+      "y": 837.625,
+      "width": 84.5625,
+      "height": 40
+    },
+    "open": ["realistic.webp", "cosmic.webp", "field-guide.webp", "pencil.webp", "paint.webp", "thermal.webp", "silkscreen.webp"],
+    "errors": []
+  },
+  "new-escape": {
+    "mode": "escape",
+    "browser": "145.0.7632.6",
+    "held": "SUMMARY",
+    "hidden": ["realistic.webp"],
+    "expanded": "true",
+    "box": {
+      "x": 695.921875,
+      "y": 837.625,
+      "width": 84.5625,
+      "height": 40
+    },
+    "open": ["realistic.webp", "cosmic.webp", "field-guide.webp", "pencil.webp", "paint.webp", "thermal.webp", "silkscreen.webp"],
+    "errors": []
+  },
+  "new-outside": {
+    "mode": "outside",
+    "browser": "145.0.7632.6",
+    "held": "CANVAS",
+    "hidden": ["realistic.webp"],
+    "expanded": "true",
+    "box": {
+      "x": 695.921875,
+      "y": 837.625,
+      "width": 84.5625,
+      "height": 40
+    },
+    "open": ["realistic.webp", "cosmic.webp", "field-guide.webp", "pencil.webp", "paint.webp", "thermal.webp", "silkscreen.webp"],
+    "errors": []
+  },
+  "new-summary": {
+    "mode": "summary",
+    "browser": "145.0.7632.6",
+    "held": "SUMMARY",
+    "hidden": ["realistic.webp"],
+    "expanded": "true",
+    "box": {
+      "x": 695.921875,
+      "y": 837.625,
+      "width": 84.5625,
+      "height": 40
+    },
+    "open": ["realistic.webp", "cosmic.webp", "field-guide.webp", "pencil.webp", "paint.webp", "thermal.webp", "silkscreen.webp"],
+    "errors": []
+  }
+}

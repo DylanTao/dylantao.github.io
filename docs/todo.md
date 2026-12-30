@@ -174,6 +174,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
+**December 30, inside Rooms.** [Closing Drawn as with its parent](../artwork/concepts/coastal-home/2026-12-30-rooms-picker/README.md) defers six previews after Escape, an outside click or a click on Rooms. Reopening restores the selected look.
+
 **December 30, opening Style.** [The clock and the picker](../artwork/concepts/coastal-home/2026-12-30-preview/README.md) keep the selected preview and save six speculative requests on Save-Data or an early close. A stronger tint over plain pages keeps Duh's silhouette out of the time.
 
 **December 30, a lighter first visit.** [One jacket at a time](../artwork/concepts/coastal-home/2026-12-30-jackets/README.md) saves four requests and 163,415 encoded bytes at the desk. Two cold visits, one with Save-Data, fetched no jackets before discovery. Blocking the first jacket leaves the record artwork and link visible.

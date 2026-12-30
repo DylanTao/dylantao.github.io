@@ -239,6 +239,8 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
   const label = panel.querySelector("[data-look-row] .coastal-media-line > span[id]");
   const count = stops.length;
   const ids = stops.map((stop) => stop.id);
+  // A decode can finish after <details> closes but before its toggle event.
+  const warmOthers = (shown) => fetchPictures(shown, ids, open && !panel.closest?.("details:not([open])"));
   const frame = make("span", "coastal-look-window");
   // Two layers, so a new picture can fade in over the one it replaces.
   const layers = [0, 1].map(() => {
@@ -308,7 +310,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
         if (mine !== ticket) return;
         over.setAttribute("data-shown", "");
         if (open && !reducedMotion() && over.animate) over.animate({ opacity: [0, 1] }, { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
-        fetchPictures(id, ids, open);
+        warmOthers(id);
       },
       () => {
         if (mine !== ticket) return;
@@ -319,7 +321,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
         pictured = null;
         // A look without a picture shows the bare window, never another look's picture.
         under.removeAttribute("data-shown");
-        fetchPictures(id, ids, open);
+        warmOthers(id);
       }
     );
   }
@@ -524,7 +526,7 @@ export function mountStyleSlider(panel, stops = art.worlds.map(({ id, name }) =>
       picture();
     } else if (frame.lastElementChild.hasAttribute("data-shown")) {
       // The first image may have finished after the panel closed.
-      fetchPictures(pictured, ids, open);
+      warmOthers(pictured);
     }
   }
   function dispose() {
