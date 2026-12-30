@@ -47,15 +47,22 @@ function fixture() {
     autoUpdate: true,
     needsUpdate: false,
     type: THREE.PCFSoftShadowMap,
+    visits: 0,
     render(lights, root) {
+      this.visits++;
+      if (!this.enabled || (!this.autoUpdate && !this.needsUpdate)) return;
+      const { shadow } = light;
+      if (!lights.includes(light) || (!shadow.autoUpdate && !shadow.needsUpdate)) return;
+      shadow.map ??= new THREE.WebGLRenderTarget(4, 4);
+      shadow.updateMatrices(light);
       const casters = [];
       root.traverse((o) => {
         if (o.isMesh && o.castShadow) casters.push(o.name);
       });
       const before = renderer.clears;
       renderer.clear();
-      calls.push({ map: light.shadow.map, casters, cleared: renderer.clears > before });
-      this.needsUpdate = false;
+      calls.push({ map: shadow.map, bias: [shadow.bias, shadow.normalBias], casters, cleared: renderer.clears > before });
+      shadow.needsUpdate = this.needsUpdate = false;
     },
   };
   const mesh = (name) => {
@@ -154,6 +161,49 @@ test("skinned meshes and casters with their own depth material always draw every
   assert.equal(cache.evidence().staticCasters, 1);
 });
 
+test("a reflection samples both offsets from the map it actually reads", () => {
+  for (const enabled of [true, false]) {
+    const { light, mesh, renderer, frame } = fixture();
+    const cache = createShadowCache(renderer, light, { stillFrames: 1, enabled });
+    const offsets = () => [light.shadow.bias, light.shadow.normalBias];
+    const still = [-0.004 / 190, (2.5 * 44) / 2048 + 0.03];
+    const moving = [-0.004 / 220, (2.5 * 56) / 2048 + 0.03];
+    mesh("bluff");
+    light.shadow.map = null;
+    const fit = (extent) => {
+      Object.assign(light.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, far: 5 * extent + 80 });
+      light.shadow.camera.updateProjectionMatrix();
+    };
+    fit(22);
+    cache.queueBias(...still);
+    assert.deepEqual(frame()[0].bias, still);
+    frame();
+    assert.deepEqual(offsets(), still);
+    const projection = light.shadow.matrix.clone();
+    fit(28);
+    cache.queueBias(...moving);
+    renderer.shadowMap.autoUpdate = false;
+    assert.equal(frame().length, 0);
+    assert.ok(projection.equals(light.shadow.matrix));
+    assert.deepEqual(offsets(), still, "the sea mirror reuses the 22 m map before the main pass");
+    renderer.shadowMap.autoUpdate = true;
+    light.shadow.autoUpdate = light.shadow.needsUpdate = false;
+    assert.equal(frame().length, 0);
+    assert.deepEqual(offsets(), still, "the sun itself is frozen");
+    light.shadow.needsUpdate = true;
+    assert.deepEqual(frame()[0].bias, moving);
+    assert.ok(!projection.equals(light.shadow.matrix));
+    assert.deepEqual(offsets(), moving, "an explicit shadow draw adopts the new 28 m fit");
+    light.shadow.autoUpdate = true;
+    cache.queueBias(...moving);
+    fit(22);
+    cache.queueBias(...still);
+    frame();
+    assert.deepEqual(offsets(), still, "the most recent fit wins");
+    cache.dispose();
+  }
+});
+
 test("the lab's frozen shadow, a disabled cache and passes without shadow updates keep three's own path", () => {
   const { light, mesh, frame, renderer } = fixture();
   const cache = createShadowCache(renderer, light, { stillFrames: 1, enabled: false });
@@ -163,10 +213,13 @@ test("the lab's frozen shadow, a disabled cache and passes without shadow update
   cache.enabled = true;
   frame();
   frame();
+  const visits = renderer.shadowMap.visits;
   light.shadow.autoUpdate = false;
-  assert.equal(frame().length, 1, "frozen shadows go straight to three");
+  assert.equal(frame().length, 0);
+  assert.equal(renderer.shadowMap.visits, visits + 1, "frozen shadows go straight to three");
   renderer.shadowMap.autoUpdate = false;
-  assert.equal(frame().length, 1, "a pass with updates off (the contact pass, the mirror) goes straight to three");
+  assert.equal(frame().length, 0);
+  assert.equal(renderer.shadowMap.visits, visits + 2, "a pass with updates off (the contact pass, the mirror) goes straight to three");
   cache.dispose();
   renderer.shadowMap.autoUpdate = true;
   light.shadow.autoUpdate = true;

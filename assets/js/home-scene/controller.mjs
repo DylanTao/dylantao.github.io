@@ -25,7 +25,7 @@ import {
   requestedTier,
   targetMemory,
 } from "./quality.mjs?v=restore-20261229";
-import { createShadowCache } from "./shadow-cache.mjs";
+import { createShadowCache } from "./shadow-cache.mjs?v=fit-20261229";
 import { installUniformCache } from "./uniform-cache.mjs?v=light-20261225";
 import { coastShadowFit } from "./shadow-fit.mjs?v=terrace-20261228";
 import { createEntranceCull } from "./entrance-cull.mjs";
@@ -520,12 +520,15 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       shadowExtent = extent;
       Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, near: 0.1, far: reach * 2 });
       // Biases scale with the texel: two and a half texels of normal offset on the coast.
-      sun.shadow.normalBias = outside ? texel * 2.5 + 0.03 : 0.04;
-      sun.shadow.bias = -0.004 / (reach * 2);
+      const normalBias = outside ? texel * 2.5 + 0.03 : 0.04;
+      const bias = -0.004 / (reach * 2);
+      if (shadowCache) shadowCache.queueBias(bias, normalBias);
+      else Object.assign(sun.shadow, { bias, normalBias });
       sun.shadow.camera.updateProjectionMatrix();
     }
     sun.target.updateMatrixWorld();
-    sun.shadow.needsUpdate = true;
+    // Three draws the sun every frame with autoUpdate. Forcing an update
+    // here would also redraw the benchmark's deliberately frozen map.
   }
 
   function listen(targetObject, event, fn, options) {

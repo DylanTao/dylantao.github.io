@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, the sun and the stair.** [A reflection](../artwork/concepts/coastal-home/2026-12-29-mirror-cause/README.md) reads the previous shadow map. Hold its offsets until the next shadow draw, including when the cache is off. Compare early and late camera arrivals with the same waves. The old outdoor frozen benchmark could redraw the shadow every frame. [Coming back uphill](../artwork/concepts/coastal-home/2026-12-29-uphill/README.md), keep the change of planting behind the wall.
+
 **December 29, reading the roadmap.** The newest note supplies the result. Older progress markers still count when a new note only describes a measurement. Y8 and Y15 now join Y21 under In progress. The same 19 items remain.
 
 **December 29, rock and water.** [The foundation](../artwork/concepts/coastal-home/2026-12-29-foundation-paired/README.md) finished sooner on WebGPU in ten pairs on this RTX. [The mainland](../artwork/concepts/coastal-home/2026-12-29-mainland-wgsl/README.md) and ceiling agree under two lights in a matched trial. Changes in the reflection across visits still need tracing. Keep WebGL2 on the site. [The stair](../artwork/concepts/coastal-home/2026-12-29-sightlines/README.md#the-first-flight) provides cover for a change in the proposed planting. [The entry stone](../artwork/concepts/coastal-home/2026-12-29-pending/README.md) was waiting through all 668 empty checks. The simpler shader gave no repeatable gain.

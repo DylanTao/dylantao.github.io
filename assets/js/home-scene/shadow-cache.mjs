@@ -36,6 +36,9 @@ export function createShadowCache(renderer, light, { stillFrames = 30, maxStillF
   let staticCasters = [],
     dynamicCasters = [];
   const stats = { frames: 0, cachedFrames: 0, rebuilds: 0, copies: 0, skippedCopies: 0, bypassFrames: 0 };
+  // A camera move can refit the sun before the sea draws from the previous
+  // shadow texture. Keep the old texel offsets until the new map is drawn.
+  let nextBias, nextNormalBias;
 
   // The same material objects at the same versions (a material's version moves on needsUpdate).
   function sameMaterial(record, material) {
@@ -164,6 +167,11 @@ export function createShadowCache(renderer, light, { stillFrames = 30, maxStillF
   shadowMap.render = function (lights, scene, camera) {
     if (shadowMap.enabled === false || (shadowMap.autoUpdate === false && shadowMap.needsUpdate === false) || !lights.includes(light))
       return render.call(this, lights, scene, camera);
+    if (nextBias !== undefined && (light.shadow.autoUpdate || light.shadow.needsUpdate)) {
+      light.shadow.bias = nextBias;
+      light.shadow.normalBias = nextNormalBias;
+      nextBias = undefined;
+    }
     stats.frames++;
     const map = light.shadow.map;
     // The lab's frozen shadow (autoUpdate off), the first frame (no map yet) and VSM keep three's path.
@@ -271,6 +279,10 @@ export function createShadowCache(renderer, light, { stillFrames = 30, maxStillF
   }
 
   return {
+    queueBias(bias, normalBias) {
+      nextBias = bias;
+      nextNormalBias = normalBias;
+    },
     get enabled() {
       return active;
     },

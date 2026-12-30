@@ -465,7 +465,7 @@ async function measureRun(variant, runIndex, browserCDPInfo) {
     };
     const toggle = {
       shadowFrozen: [
-        () => host.evaluate((e) => (e.labScene.sun.shadow.autoUpdate = false)),
+        () => host.evaluate((e) => (e.labScene.sun.shadow.autoUpdate = e.labScene.sun.shadow.needsUpdate = false)),
         () => host.evaluate((e) => (e.labScene.sun.shadow.autoUpdate = true)),
       ],
       noReflection: [

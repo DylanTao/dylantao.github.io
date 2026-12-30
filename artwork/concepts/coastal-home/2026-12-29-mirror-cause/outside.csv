@@ -1,0 +1,9 @@
+run,variant,mode,frames,draws_per_frame,shadow,reflection,fps,median_gpu_ms,median_submit_ms
+compare1,base,outside,42,3761.2,118.5,827.7,11.4,54.3,86.5
+compare1,base,outside:shadowFrozen,40,4990,1305,870,11.2,56.56,88.5
+compare2,work,outside,36,4066.2,119.4,1131.8,9.1,69.18,105.6
+compare2,work,outside:shadowFrozen,38,3888.7,0,1073.7,9.9,61.36,100.9
+same1,base,outside,105,3552.5,121.1,616.2,16.3,37.55,58.9
+same2,work,outside,63,3980.3,118.3,1047,9.2,67.71,106.1
+same3,work,outside,67,3917.9,118.6,984.4,9.9,62.35,99.6
+same4,base,outside,59,4161.3,146.6,1199.7,8.8,70.44,110.2
