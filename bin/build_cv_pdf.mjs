@@ -183,7 +183,7 @@ section { margin:0 0 10pt; } h2 { font:700 11pt/1.2 Raleway,sans-serif; margin:0
 .publication { margin-bottom:9pt; } a { color:#064db2; text-decoration:none; } .publication strong a { color:inherit; }
 ul { margin:2pt 0 0; padding-left:12pt; } li { margin-bottom:1pt; }
 .page-3 .entry { margin-bottom:4pt; } .page-3 h2 { margin-bottom:5pt; } .page-3 section { margin-bottom:8pt; }
-.page-4 { font-size:8.5pt; } .page-4 .entry { margin-bottom:4pt; } .page-4 section { margin-bottom:8pt; }
+.page-4 { font-size:8.5pt; } .page-4 .entry { margin-bottom:2pt; } .page-4 h2 { margin-bottom:4pt; } .page-4 section { margin-bottom:5pt; }
 .page-4 section:nth-child(n+3) { margin-left:68pt; } .page-4 section:nth-child(n+3) h2 { margin-left:0; }
 `;
 // Publication destinations are native PDF links as well as HTML anchors.
