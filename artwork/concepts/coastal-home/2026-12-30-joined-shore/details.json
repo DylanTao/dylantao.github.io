@@ -1,0 +1,28 @@
+[
+  {
+    "frame": 0,
+    "width": 640,
+    "height": 360,
+    "water_only": 101987,
+    "visible": 87669,
+    "runup": 15192,
+    "integer_miss_rows": [91],
+    "layered_misses": [[306, 241]],
+    "tags": 38,
+    "draws": 1254,
+    "triangles": 1319144
+  },
+  {
+    "frame": 1,
+    "width": 640,
+    "height": 360,
+    "water_only": 135835,
+    "visible": 80429,
+    "runup": 80429,
+    "integer_miss_rows": [91],
+    "layered_misses": [],
+    "tags": 33,
+    "draws": 1219,
+    "triangles": 1561756
+  }
+]

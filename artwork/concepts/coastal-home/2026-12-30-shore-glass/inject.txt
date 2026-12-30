@@ -1,0 +1,43 @@
+    if(!binding) throw Error("No mirror sampler");
+    const activeHook=renderer.renderBufferDirect;
+    renderer.setRenderTarget(previous);
+    renderer.shadowMap.autoUpdate=auto;
+    renderer.renderBufferDirect=draw;
+    const inputs={};
+    for(const key of ['hit','world','normal','slope','base','terms','light','mirror','mirrorZ','waveZ']){
+      inputs[key]=Uint8Array.fromBase64(out[key]).buffer;
+    }
+    // Request the complete shaded water sheet including pixels seen through
+    // transmitting objects. The real GL depth test decides visibility later.
+    inputs.landZ=new Float32Array(w*h).fill(1).buffer;
+    const {computed,off,gpu}=await dispatch({...meta,seconds,eye:camera.position.toArray(),w,h,
+      fog:scene.fog?.toJSON?.(),fogRGB:scene.fog?.color?.toArray(),matrix:camera.matrixWorldInverse.elements,
+      mw:mirror.width,mh:mirror.height},inputs,shaderCode);
+    if(!/nvidia/i.test(gpu))throw Error(gpu);
+    collect("computed",computed);
+    const tex=pixels=>{
+      const t=new T.DataTexture(pixels,w,h,T.RGBAFormat,T.FloatType);
+      t.minFilter=t.magFilter=T.NearestFilter;
+      t.needsUpdate=true;return t;
+    };
+    const live=tex(computed),dark=tex(off);
+    renderer.renderBufferDirect=activeHook;renderer.shadowMap.autoUpdate=false;
+    if(!extent.main||!extent.transmission)throw Error("Missing pass "+JSON.stringify(extent));
+    if(Object.values(extent).some(([x,y])=>x!==w||y!==h))throw Error("Unmatched pass size "+JSON.stringify(extent));
+    try{
+      picture('after','all',0,true);
+      for(const [id,first,second] of [['both',live,live],['noDirect',dark,live],['noRefracted',live,dark],['return',live,live]]){
+        bridge={id,first,second};picture(id,'all',0,true);bridge=null;
+      }
+      meta.objects=[...objects.values()];
+      for(const [index,object] of [...objects.keys()].entries()){
+        suppress=object;
+        for(const [name,second] of [["omit",live],["omitDark",dark]]){
+          const id=name+index;
+          bridge={id,first:live,second};picture(id,"all",0);bridge=null;
+        }
+        suppress=false;
+      }
+      picture('restored','all',0,true);
+      meta.gpu=gpu;meta.extent=extent;meta.deliveries=deliveries;
+    }finally{live.dispose();dark.dispose();}
