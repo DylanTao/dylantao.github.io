@@ -1,0 +1,83 @@
+{
+  "objects": [
+    {
+      "material": "garden translucent celadon",
+      "records": 0,
+      "reference": 0,
+      "draw": 247,
+      "xyz": "b6eec78fac82b9dae2fe7c915f841813980cf117e8963aab19a8ba3e77ca3b4a",
+      "idx": "99fe35c6d47e59525fb5683868181d43cadd91d3d5948491cd6e97b5d8ab747d",
+      "normal": "3321dfd1ac98406e89065c9ef7d3f42ed87063572315132658c0649de0c83e90",
+      "face": 2
+    },
+    {
+      "material": "arrival flowing spring water",
+      "records": 0,
+      "reference": 0,
+      "draw": 248,
+      "xyz": "784671a196e165087ad810762e37ae650c2519850c28b00fcf629eb7594ecee5",
+      "idx": "a931e5f41f938c9ca39e44216e9ce60a6ba87f6b45ed4c6d51f4ace88a1c5ef7",
+      "normal": "46d0bbae86255f251b420416e2c6f0c93175e8cc21d6be415e5f1b21660354db",
+      "face": 2
+    },
+    {
+      "material": "arrival spring rill spill",
+      "records": 0,
+      "reference": 0,
+      "draw": 249,
+      "xyz": "3ada9d1d8db5e7d75c28d426fa290bb8c3d774c14504e6d505f8e1c2a15af9a5",
+      "idx": "8820db587e38773873b38867f1f3f049f7cc575becdb7495f7c0073e1923912f",
+      "normal": "007bd8c61829052d09b449cd4ab253e2d12f98465d243f45e43f3e9fdf890cdd",
+      "face": 2
+    },
+    {
+      "material": "bar amber bottle",
+      "records": 305,
+      "reference": 305,
+      "draw": 250,
+      "xyz": "9afb0601c83f95fd1ebbe05682e7bd7b01639b981ec5bbe4e1d1d9a6d70073c0",
+      "idx": "6c7c8819e30d172aa6b642298d0843d56ae285dd566ce1e37df798af30db1cf1",
+      "normal": "e4edbeb3ef6f6a1afdc1baa084565dc2f06352873e261c6621b0081ed5129840",
+      "face": 2
+    },
+    {
+      "material": "bar olive bottle",
+      "records": 244,
+      "reference": 244,
+      "draw": 251,
+      "xyz": "3978c3549acd235b7a68a11248aecd8ecba34d677646512709b3c43a5bf606f6",
+      "idx": "f799f7d8cdf2a6c0def6d6d6b836f5800de3d7db88f10284f5475b4437f3aef9",
+      "normal": "2965a14ec30a75a2d357a0d8782c7237bf3ecf8fb17d909f844d6d8c5fc64d9e",
+      "face": 2
+    },
+    {
+      "material": "coffee hopper glass",
+      "records": 1169,
+      "reference": 1169,
+      "draw": 252,
+      "xyz": "c0b3040271ae16447ed0fc0abc4928117d7b761ff02862832a6e85b2db7dd932",
+      "idx": "bcd8a63d9e774926b1482e00dc63e9f38914a37c2ce022caa6f3faf86ed2e697",
+      "normal": "544c68eceafc1d75d7bcae16f526f2b7ae97d617c7ae3218845ae9caf9da58bc",
+      "face": 2
+    },
+    {
+      "material": "infinity pool water",
+      "records": 0,
+      "reference": 0
+    }
+  ],
+  "checks": 104,
+  "inputs": {
+    "on": "6e738fadf1803647ab45327eb9aa9b30575fb26f2d2f0d90ce35843c6b02d7b1",
+    "off": "3a74545b7cff3f29e3977a79057e63d0ad6cfe52f768422d35cffa47629d4ee4",
+    "flat": "dc5ac9e3cece3e2e792b2ee33fee9af17691021d6a52fde1bcf82c9d9fa2391d"
+  },
+  "replay": {
+    "raster.json": "d9d13da30386a2463d1bd2ec68425f5efbac246cb1158f3dac587d7dd368c927",
+    "fields.bin": "f84ca385a83b11341323908d3475937f1948eec0ccd51e5b2ad2bdbe14b40a61",
+    "rebuilton.bin": "0968a17a538fba9d0ad4d95aaa1d0ce41a7d5428bc0549d70157feff834266c5",
+    "rebuiltoff.bin": "0fb40999dde1b9da2f621525e233ef5784dc67d8806614442d93934c19681b24",
+    "rebuiltflat.bin": "84f90d47ef11f3a413aac1a7d3cc3a88136f572d287cc8baff0a410783ba8527",
+    "backs/raster.json": "a3c3724c03308082bbfb2c99034814e252154292099372e0d1f37a2f93bfd16b"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "capture": "opal",
+  "controls_exact": {
+    "full_both": [0, 0.0],
+    "full_bothZ": [0, 0.0],
+    "full_return": [0, 0.0],
+    "full_returnZ": [0, 0.0],
+    "full_after": [0, 0.0],
+    "full_afterZ": [0, 0.0],
+    "full_restored": [0, 0.0],
+    "full_restoredZ": [0, 0.0],
+    "dark_blackAgain": [0, 0.0],
+    "dark_blackAgainZ": [0, 0.0],
+    "fullZ_darkZ": [0, 0.0]
+  },
+  "checks": 104,
+  "cache": "c014a7c313d0376d2ac14af4a5da0a5d4ed6dae74f83ca3a6631c20d39f96743",
+  "eye": [5.8, -5.8, -36.7],
+  "crop": [24, 0.48, 0.33],
+  "inputs": {
+    "dark": "c7205d891d4a6c8b263598bc01421b95b2d6581a1fdfde77f88c836ffb7acbdd",
+    "lit": "5205ef12c29a3e7ad322f7fee4722297fe2dbb61e1c3431de30eb6038afd4355",
+    "repeat": "5205ef12c29a3e7ad322f7fee4722297fe2dbb61e1c3431de30eb6038afd4355",
+    "restore": "c7205d891d4a6c8b263598bc01421b95b2d6581a1fdfde77f88c836ffb7acbdd"
+  },
+  "controls": {
+    "fields": "6b801c29c961934710b6d6f74bf7f3c9d933b23760ba70c0048c3ceefacc806f",
+    "without": "3a0afdfed0f8d94cd13552c429c6c9753bc7ba9b12c67a6bcd92d93461e5adf7",
+    "bothMip0": "c08f7338a7ccbfa6c963013ee01e34cc34dfc9995e5b0cd244dac3bb006e27d5",
+    "blackMip0": "3a74545b7cff3f29e3977a79057e63d0ad6cfe52f768422d35cffa47629d4ee4"
+  },
+  "output": {
+    "delta.bin": "0dbf03ddb9456df88e05c793bb3034fb40cac9b1ca9f9bdfbda9ed4ab70e498e",
+    "fields.bin": "e5e8df31e022355e0abc459d1fe1c49e8f694bb83a8927b962c6426faac7b3b1",
+    "flatMip0.bin": "dc5ac9e3cece3e2e792b2ee33fee9af17691021d6a52fde1bcf82c9d9fa2391d",
+    "offMip0.bin": "3a74545b7cff3f29e3977a79057e63d0ad6cfe52f768422d35cffa47629d4ee4",
+    "onMip0.bin": "6e738fadf1803647ab45327eb9aa9b30575fb26f2d2f0d90ce35843c6b02d7b1",
+    "rear.bin": "b2a5bcb0222b6f6e2208bf34f0c0ee692bbb15174d4e6af9dce65551d9bcb754",
+    "rebuiltflat.bin": "cd14728ccbc7a4ba97857d4d6ba65a10ca9b99f9ab9d9525f35e8285b67089c4",
+    "rebuiltoff.bin": "89324b5856fdcff4bd2991129e9469b0e5fa88c627feafed3a02de04030b9706",
+    "rebuilton.bin": "91221d66a67b646aba63f7b904041d14f9d38ff229dfb49c6938c753096ba4ca"
+  }
+}

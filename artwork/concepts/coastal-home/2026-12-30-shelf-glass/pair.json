@@ -1,0 +1,50 @@
+[
+  {
+    "object": "core_private_bar__honey_ash",
+    "first": 27,
+    "second": 27,
+    "slots": 367,
+    "idx": "1471967c6f15f9ccf74cc22c5d1a47320be1d6b2f10c8538e66c2f243cf1a5dc",
+    "xyz": "9d6acfccc490177f58bdc45da4fbea7ca302f8361415d22695d20e37949041a4"
+  },
+  {
+    "object": "Cube690",
+    "first": 29,
+    "second": 29,
+    "slots": 12,
+    "idx": "0c5f82d145da2d0e2e67f040a80dbab1af97a487925ed36d3509eede399cc5f8",
+    "xyz": "c0bda0bb59fdfb7114eba0a49d9b365a3b066efb4adc0d0503e1a83865560c5f"
+  },
+  {
+    "object": "core_facade__dark_bronze",
+    "first": 38,
+    "second": 38,
+    "slots": 4,
+    "idx": "3fa4fdc628f13e26cfe2adb6f5d61b1962030302cff3975cbc36117d1dd4fd57",
+    "xyz": "8e96e302d9e84ad0333fabfd53936ed7d1d11e8f83fabfc75343734dc2cc0268"
+  },
+  {
+    "object": "core_facade_door_lounge_1",
+    "first": 40,
+    "second": 40,
+    "slots": 12,
+    "idx": "ed2cf4e2e8788c9dd9cd8566590aac41a5a9455e67a4ee143e40737eca3ecd8f",
+    "xyz": "0412e3054e48fed0d6aa1b334c9da2de53a56ac2e07136c5a6c70578a9f8f871"
+  },
+  {
+    "object": "core_private_bar_shelf_light__estate_warm_opal_diffuser",
+    "first": 80,
+    "second": 76,
+    "slots": 638,
+    "idx": "a18f75b0d192c61ed3067f7ec680ab3d45edc3033ae8d4f96318d90ef3d6d425",
+    "xyz": "88224328689726d579060bf21303ffc4405bc12f03c472668c5a02a33ad2f7b1"
+  },
+  {
+    "object": "library-upper__linen",
+    "first": 133,
+    "second": 133,
+    "slots": 3,
+    "idx": "9b04a8999fe5aa8361736cec77e14492c47d139033c5ca5750e27033da2b133c",
+    "xyz": "83daf84d1f5d29e6ea99ba2c84d7e7ec35b48608a0cd4aaa389d1fb18b4ae958"
+  }
+]
