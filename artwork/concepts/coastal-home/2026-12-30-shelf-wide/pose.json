@@ -1,0 +1,62 @@
+{
+  "sources": {
+    "WesternGull.glb": "af06b16e55042d2fe314868703e5cd4edb64ba057fde2e809a628fce95c71a29",
+    "BrownPelican.glb": "97ef0286ae9e75740bc05a60726d8321a2c0afe6a1ac60ae0ff38e66fe11749c",
+    "manifest.json": "034ede9199aabb1ce49c5323792d019f123107807ed64f958f05402a57149950",
+    "wildlife-perch-support.json": "318c89a962904bdea3d51f647813d5ba80d988236cdfed87124e7546d99f0036",
+    "wildlife.mjs": "99477d292288bb23307c7f03a110a3803b66d302dcd294d3153b34469fc17c94",
+    "wildlife-neighbor-motion.mjs": "49b70853db189efaa7c38f3a11a4532aaf148f3abe13a2430c145f1f370887af",
+    "wildlife-seabird-motion.mjs": "019bbe61246ad6afdfb73f00756a08a8e8433501da3ce5a64c2b4a5566ac1d95",
+    "wildlife-perch-contact.mjs": "aa83f828c94157d4d6ba2f76c8d2e85de2c1227c02edc1c2f3f7b92fb3cd9d17"
+  },
+  "stats": [
+    {
+      "source": "e0af65add3b9ecba83ed3e79e8614dea4278f15663fc45600d8d3d4cb05b5829",
+      "rebuilt": "e0af65add3b9ecba83ed3e79e8614dea4278f15663fc45600d8d3d4cb05b5829",
+      "indices": "b118189019c92f9bfc32774c530e5a362706d81e15435a68e47e938c86e15247",
+      "id": 166,
+      "mesh": "WesternGull_skin_1",
+      "original": 0,
+      "final": 0,
+      "different": 0,
+      "max": 0,
+      "n": 7482
+    },
+    {
+      "source": "113542c7a95cee4a313950721faa6e3f0feabea167e3357cf77b3b52eca45a3f",
+      "rebuilt": "113542c7a95cee4a313950721faa6e3f0feabea167e3357cf77b3b52eca45a3f",
+      "indices": "953eed0c0bed3d240a8453d2d25695a6392946e0c6cf0ddc03c396c490771dae",
+      "id": 167,
+      "mesh": "WesternGull_skin_2",
+      "original": 0,
+      "final": 0,
+      "different": 0,
+      "max": 0,
+      "n": 1890
+    },
+    {
+      "source": "4fd164153e79d988500517b1f4c258df5553d2df9d461fb3b922cdf82da73bfe",
+      "rebuilt": "f3b19308dab25917abde667f04c66a1f8e554cc883d0084f754a10a8e2b9bf8b",
+      "indices": "2c011ecdd3d6d90fb928600b21c028dc5cbea0cb5f3cd4e3b36f6acfbb105c54",
+      "id": 168,
+      "mesh": "BrownPelican_skin_1",
+      "original": 0.00007433182220140111,
+      "final": 2.220446049250313e-16,
+      "different": 1,
+      "max": 7.450580596923828e-9,
+      "n": 9486
+    },
+    {
+      "source": "67269ded1cb7a60842d5980415889e1bc1a88e5d18d3bbc937df8b827ef26e89",
+      "rebuilt": "12110ed0a88aa32382a397b8b1dd95cb5276c02da9940acf8cc11e53fb8a4ab7",
+      "indices": "2c011ecdd3d6d90fb928600b21c028dc5cbea0cb5f3cd4e3b36f6acfbb105c54",
+      "id": 169,
+      "mesh": "BrownPelican_skin_1",
+      "original": 0.00003060687674860674,
+      "final": 3.552713678800501e-15,
+      "different": 1,
+      "max": 7.450580596923828e-9,
+      "n": 9486
+    }
+  ]
+}

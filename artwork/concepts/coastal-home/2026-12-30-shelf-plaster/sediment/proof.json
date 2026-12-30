@@ -1,0 +1,29 @@
+[
+  {
+    "id": 97,
+    "widthBound": 0.005578559022080224,
+    "object": "core_arrival_wall__golden_coastal_sandstone",
+    "clipped": 8,
+    "worldY": [3.3072298239846973, 5.413263048395495],
+    "parentY": [3.1948728561401367, 6.01102352142334],
+    "maxAbsNormalY": 0.0
+  },
+  {
+    "id": 146,
+    "widthBound": 0.019223933274636923,
+    "object": "coast_continuous_cliff_foundation",
+    "clipped": 33,
+    "worldY": [-0.2747281347112448, -0.25790119171142584],
+    "parentY": [-0.5313553810119629, -0.25790119171142584],
+    "maxAbsNormalY": 1.0
+  },
+  {
+    "id": 147,
+    "widthBound": 0.0041769342418163415,
+    "object": "coast_continuous_cliff_foundation_2",
+    "clipped": 15,
+    "worldY": [-0.302556072580204, -0.25790119171142584],
+    "parentY": [-0.3604469299316407, -0.25790119171142584],
+    "maxAbsNormalY": 0.5108781585288223
+  }
+]

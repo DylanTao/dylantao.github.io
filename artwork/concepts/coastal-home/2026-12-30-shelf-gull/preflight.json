@@ -1,0 +1,295 @@
+{
+  "minimum": [1152, 1280],
+  "maximum": [2047, 1791],
+  "groups": [
+    {
+      "triangles": 844,
+      "ranges": [],
+      "group": "brass",
+      "id": 29,
+      "min": [1663, 1498],
+      "max": [1794, 1561],
+      "visible_triangles": 844,
+      "covered": true
+    },
+    {
+      "triangles": 24,
+      "ranges": [],
+      "group": "rail",
+      "id": 38,
+      "min": [1461, 1410],
+      "max": [1476, 1496],
+      "visible_triangles": 24,
+      "covered": true
+    },
+    {
+      "triangles": 128,
+      "ranges": [],
+      "group": "door",
+      "id": 40,
+      "min": [1455, 1409],
+      "max": [1555, 1497],
+      "visible_triangles": 128,
+      "covered": true
+    },
+    {
+      "triangles": 752,
+      "ranges": [],
+      "group": "cloth",
+      "id": 133,
+      "min": [1735, 1530],
+      "max": [1863, 1591],
+      "visible_triangles": 752,
+      "covered": true
+    },
+    {
+      "triangles": 777,
+      "ranges": [],
+      "group": "wood",
+      "id": 27,
+      "min": [1827, 1560],
+      "max": [2007, 1683],
+      "visible_triangles": 777,
+      "covered": true
+    },
+    {
+      "triangles": 10,
+      "ranges": [],
+      "group": "surface",
+      "id": 81,
+      "min": [1842, 1610],
+      "max": [1979, 1629],
+      "visible_triangles": 10,
+      "covered": true
+    },
+    {
+      "triangles": 18,
+      "ranges": [
+        {
+          "ready": false,
+          "start": 0,
+          "count": 39
+        },
+        {
+          "ready": true,
+          "start": 39,
+          "count": 27
+        },
+        {
+          "ready": false,
+          "start": 66,
+          "count": 33
+        },
+        {
+          "ready": true,
+          "start": 99,
+          "count": 6
+        },
+        {
+          "ready": false,
+          "start": 105,
+          "count": 36
+        },
+        {
+          "ready": true,
+          "start": 141,
+          "count": 6
+        },
+        {
+          "ready": false,
+          "start": 147,
+          "count": 33
+        },
+        {
+          "ready": true,
+          "start": 180,
+          "count": 6
+        },
+        {
+          "ready": false,
+          "start": 186,
+          "count": 42
+        },
+        {
+          "ready": true,
+          "start": 228,
+          "count": 6
+        },
+        {
+          "ready": false,
+          "start": 234,
+          "count": 21
+        },
+        {
+          "ready": true,
+          "start": 255,
+          "count": 3
+        },
+        {
+          "ready": false,
+          "start": 258,
+          "count": 1092
+        }
+      ],
+      "group": "cut",
+      "id": 134,
+      "min": [1181, 1296],
+      "max": [1318, 1323],
+      "visible_triangles": 18,
+      "covered": true
+    },
+    {
+      "triangles": 104,
+      "ranges": [
+        {
+          "ready": false,
+          "start": 0,
+          "count": 27
+        },
+        {
+          "ready": true,
+          "start": 27,
+          "count": 21
+        },
+        {
+          "ready": false,
+          "start": 48,
+          "count": 15
+        },
+        {
+          "ready": true,
+          "start": 63,
+          "count": 267
+        },
+        {
+          "ready": false,
+          "start": 330,
+          "count": 21
+        },
+        {
+          "ready": true,
+          "start": 351,
+          "count": 18
+        },
+        {
+          "ready": false,
+          "start": 369,
+          "count": 11553
+        },
+        {
+          "ready": true,
+          "start": 11922,
+          "count": 6
+        }
+      ],
+      "group": "paving",
+      "id": 136,
+      "min": [1181, 1302],
+      "max": [1319, 1324],
+      "visible_triangles": 104,
+      "covered": true
+    },
+    {
+      "triangles": 376,
+      "ranges": [],
+      "group": "honed",
+      "id": 56,
+      "min": [1728, 1507],
+      "max": [1809, 1543],
+      "visible_triangles": 376,
+      "covered": true
+    },
+    {
+      "triangles": 8,
+      "ranges": [],
+      "group": "oak",
+      "id": 131,
+      "min": [1850, 1578],
+      "max": [2007, 1683],
+      "visible_triangles": 8,
+      "covered": true
+    },
+    {
+      "triangles": 64,
+      "ranges": [],
+      "group": "flue",
+      "id": 59,
+      "min": [1602, 1453],
+      "max": [1624, 1548],
+      "visible_triangles": 64,
+      "covered": true
+    },
+    {
+      "triangles": 124,
+      "ranges": [],
+      "group": "lounge",
+      "id": 60,
+      "min": [1602, 1525],
+      "max": [1625, 1538],
+      "visible_triangles": 124,
+      "covered": true
+    },
+    {
+      "triangles": 312,
+      "ranges": [],
+      "group": "library",
+      "id": 24,
+      "min": [1735, 1510],
+      "max": [1864, 1553],
+      "visible_triangles": 312,
+      "covered": true
+    },
+    {
+      "triangles": 54,
+      "ranges": [],
+      "group": "handrail",
+      "id": 10,
+      "min": [1641, 1542],
+      "max": [1773, 1563],
+      "visible_triangles": 54,
+      "covered": true
+    },
+    {
+      "triangles": 44,
+      "ranges": [],
+      "group": "deck",
+      "id": 30,
+      "min": [1223, 1304],
+      "max": [1289, 1369],
+      "visible_triangles": 44,
+      "covered": true
+    },
+    {
+      "triangles": 4892,
+      "ranges": [
+        {
+          "ready": true,
+          "start": 0,
+          "count": 14676
+        }
+      ],
+      "group": "gull166",
+      "id": 166,
+      "min": [1700, 1549],
+      "max": [1727, 1582],
+      "visible_triangles": 4892,
+      "covered": true
+    },
+    {
+      "triangles": 1240,
+      "ranges": [
+        {
+          "ready": true,
+          "start": 0,
+          "count": 3720
+        }
+      ],
+      "group": "gull167",
+      "id": 167,
+      "min": [1706, 1558],
+      "max": [1728, 1577],
+      "visible_triangles": 1240,
+      "covered": true
+    }
+  ]
+}

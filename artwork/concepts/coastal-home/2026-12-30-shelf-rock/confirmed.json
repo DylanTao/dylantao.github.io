@@ -1,0 +1,73 @@
+{
+  "slots": 921600,
+  "partial_coverage": 0,
+  "prior_slots": 635716,
+  "prior_pixels": 157871,
+  "checks": {
+    "raw": {
+      "n": 660542,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "stored": {
+      "n": 660542,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark": {
+      "n": 164072,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "dark_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit": {
+      "n": 164072,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    }
+  },
+  "new": {
+    "honed": {
+      "total": 24826,
+      "x": [1738, 1806],
+      "y": [1524, 1540],
+      "sample": {
+        "n": 24826,
+        "peak": 3.63960862159729e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 24826,
+        "peak": 3.0517578125e-5,
+        "failed": 0
+      }
+    }
+  },
+  "output": {
+    "shader-again.bin": "98fa2faa432664f1fa6bf8d63b116516216d4e7c33d37c9ff367763ca09e3626",
+    "shader-check.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "shader-coverage.bin": "98fa2faa432664f1fa6bf8d63b116516216d4e7c33d37c9ff367763ca09e3626",
+    "shader-dark.bin": "ad0b2c5dc6bbd8b1b3bb4ae1ed8fa27c1bca6dad4d8bc8b4c7763c4ccd1b1bc9",
+    "shader-identity.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "shader-lit.bin": "d0b0617cc68cc58f713c0f4b2050873c1b8855a6a284897cffdc7002e808ea00",
+    "shader-repeat.bin": "d0b0617cc68cc58f713c0f4b2050873c1b8855a6a284897cffdc7002e808ea00",
+    "shader-restore.bin": "ad0b2c5dc6bbd8b1b3bb4ae1ed8fa27c1bca6dad4d8bc8b4c7763c4ccd1b1bc9",
+    "shader-samples.bin": "98948c09be16c60fbb9b58b7ce3ed5e03c98cab5af84dfa489cfe35bd5f2c112"
+  },
+  "sources": {
+    "assets.json": "3f1ae30b196905298857e9aa1936ff064285de5f8d772c45c1f2b00b2c21fe5c",
+    "preflight.json": "c1b49e87f25bafde122354d85b7aee3c70bde6cac4f09bcb93d376d27f4461de",
+    "room.wgsl": "433747ac212c521ddd0375f76bc661be064285867aa20aaf9f7b9e29569ec488",
+    "frames.json": "9633395bcc7870cc7bfd96ff12f8a2530108dda3591afa0adcddbc2560c9b07e",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4"
+  }
+}

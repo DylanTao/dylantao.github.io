@@ -1,0 +1,142 @@
+{
+  "slots": 921600,
+  "partial_coverage": 61165,
+  "prior_slots": 635716,
+  "prior_pixels": 157871,
+  "checks": {
+    "raw": {
+      "n": 750743,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "stored": {
+      "n": 750743,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark": {
+      "n": 186392,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit": {
+      "n": 186392,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "lit_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "retained": {
+      "n": 660542,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    }
+  },
+  "new": {
+    "cut": {
+      "total": 129594,
+      "x": [1183, 1285],
+      "y": [1298, 1319],
+      "sample": {
+        "n": 76228,
+        "peak": 3.516674041748047e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 76228,
+        "peak": 0.000244140625,
+        "failed": 0
+      }
+    },
+    "paving": {
+      "total": 21772,
+      "x": [1183, 1284],
+      "y": [1303, 1322],
+      "sample": {
+        "n": 13973,
+        "peak": 6.22868537902832e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 13973,
+        "peak": 0.000244140625,
+        "failed": 0
+      }
+    },
+    "honed": {
+      "total": 24826,
+      "x": [1738, 1806],
+      "y": [1524, 1540],
+      "sample": {
+        "n": 24826,
+        "peak": 3.63960862159729e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 24826,
+        "peak": 3.0517578125e-5,
+        "failed": 0
+      }
+    }
+  },
+  "baseline": {
+    "n": 750743,
+    "peak": 0.071204274892807,
+    "failed": 83639
+  },
+  "intensity": {
+    "wood": 1,
+    "brass": 1,
+    "rail": 1,
+    "door": 1,
+    "surface": 1,
+    "cloth": 1
+  },
+  "full_input_upper_bound": {
+    "slots": 811908,
+    "pixels": 201589
+  },
+  "old_complete": 164072,
+  "boundary": {
+    "cut": {
+      "failed_slots": 0,
+      "failed_near_left": 0
+    },
+    "paving": {
+      "failed_slots": 0,
+      "failed_near_left": 0
+    }
+  },
+  "output": {
+    "shader-again.bin": "ef89c89d48a96dce5f31285fc7dd9cfcc047b2481455d133316c37dc2e850f21",
+    "shader-check.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "shader-coverage.bin": "ef89c89d48a96dce5f31285fc7dd9cfcc047b2481455d133316c37dc2e850f21",
+    "shader-dark.bin": "64eb80328b9ba17af4c2fbe0c833a5381bbb7efb2c230e0ef3bb4f6b990302ae",
+    "shader-identity.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "shader-lit.bin": "895e88a91e4040ff2db4bfaf4ff8202033e319ebe71a8928c3a7115067c49480",
+    "shader-repeat.bin": "895e88a91e4040ff2db4bfaf4ff8202033e319ebe71a8928c3a7115067c49480",
+    "shader-restore.bin": "64eb80328b9ba17af4c2fbe0c833a5381bbb7efb2c230e0ef3bb4f6b990302ae",
+    "shader-samples.bin": "da1d3a0cb4d4e02d7ffb0013e362e06849aae349d4ac58c8391c6c06aa7f19af"
+  },
+  "implementation": {
+    "coverage.cjs": "948e9221f25762a7de224900415d4f1cbbf031cf9e8da16bee4f8f3b914dc7e9",
+    "identity.cjs": "f936f8f5895a0c9cff6789286a9cbfee3ffef2b19b104173ae042194dc8411f8",
+    "independent.cjs": "7439919da7e19018099cf2c40d369aff73a0371ac8a6b1483069e20580a966f9",
+    "samples.cjs": "0099a59720ef86c3aae52157d0ca7d2a0b19aeb0107f8b5239b14fcb3771f9da"
+  },
+  "sources": {
+    "assets.json": "7cb12f80edc6dfd971df0da0f2e7607871a707ecb7dc7dcb43c06a3fea43fa44",
+    "preflight.json": "c1b49e87f25bafde122354d85b7aee3c70bde6cac4f09bcb93d376d27f4461de",
+    "room.wgsl": "aff69cfad93773a8017b6239d731a1c6c7e36cac156e3ce889fb06c9ad4899b0",
+    "frames.json": "9633395bcc7870cc7bfd96ff12f8a2530108dda3591afa0adcddbc2560c9b07e",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "slots": 921600,
+  "partial_coverage": 61165,
+  "prior_slots": 635716,
+  "prior_pixels": 157871,
+  "checks": {
+    "raw": {
+      "n": 750743,
+      "peak": 0.071204274892807,
+      "failed": 83639
+    },
+    "stored": {
+      "n": 750743,
+      "peak": 0.071044921875,
+      "failed": 81279
+    },
+    "dark": {
+      "n": 186392,
+      "peak": 0.0355224609375,
+      "failed": 20722
+    },
+    "dark_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit": {
+      "n": 186392,
+      "peak": 0.0355224609375,
+      "failed": 20722
+    },
+    "lit_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    }
+  },
+  "new": {
+    "cut": {
+      "total": 129594,
+      "x": [1183, 1285],
+      "y": [1298, 1319],
+      "sample": {
+        "n": 76228,
+        "peak": 0.0036121606826782227,
+        "failed": 71810
+      },
+      "stored": {
+        "n": 76228,
+        "peak": 0.003662109375,
+        "failed": 69943
+      }
+    },
+    "paving": {
+      "total": 21772,
+      "x": [1183, 1284],
+      "y": [1303, 1322],
+      "sample": {
+        "n": 13973,
+        "peak": 0.071204274892807,
+        "failed": 11829
+      },
+      "stored": {
+        "n": 13973,
+        "peak": 0.071044921875,
+        "failed": 11336
+      }
+    },
+    "honed": {
+      "total": 24826,
+      "x": [1738, 1806],
+      "y": [1524, 1540],
+      "sample": {
+        "n": 24826,
+        "peak": 3.63960862159729e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 24826,
+        "peak": 3.0517578125e-5,
+        "failed": 0
+      }
+    }
+  },
+  "missing_shadow_sentinels": 15037,
+  "output": {
+    "shader-again.bin": "ef89c89d48a96dce5f31285fc7dd9cfcc047b2481455d133316c37dc2e850f21",
+    "shader-check.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "shader-coverage.bin": "ef89c89d48a96dce5f31285fc7dd9cfcc047b2481455d133316c37dc2e850f21",
+    "shader-dark.bin": "bc3ec11424ec4deff800a818602be618dc807f0c5bab86ef94c25131ce2a0b22",
+    "shader-identity.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "shader-lit.bin": "e2708835a3ec09c78ffbefd0ba442cfcb6a5ecea3b82ff5d5f22b7fe37e31dd4",
+    "shader-repeat.bin": "e2708835a3ec09c78ffbefd0ba442cfcb6a5ecea3b82ff5d5f22b7fe37e31dd4",
+    "shader-restore.bin": "bc3ec11424ec4deff800a818602be618dc807f0c5bab86ef94c25131ce2a0b22",
+    "shader-samples.bin": "be8eec171b1e03523aad619042e8773a4eb21afb9e3a1d853994b5554d6dd954",
+    "shader-unbounded.bin": "d31e01c77786625b19491e8087205a10f37aefd2a72b96feca527438fd7ee1d8",
+    "shader-x.bin": "955894b3885acd1a757208b4641cfa47962b15e2cd065fa6d05413fcd5c8110d",
+    "shader-y.bin": "155a5afa64a2059039d778ef8b3b47aa1b4965e44d5e55ad70b4d649dabda674"
+  },
+  "sources": {
+    "assets.json": "3f1ae30b196905298857e9aa1936ff064285de5f8d772c45c1f2b00b2c21fe5c",
+    "preflight.json": "c1b49e87f25bafde122354d85b7aee3c70bde6cac4f09bcb93d376d27f4461de",
+    "room.wgsl": "04f835c67dd63f75a9b75f76976c58f105bc52652ecb8b608da828c0901043d7",
+    "frames.json": "9633395bcc7870cc7bfd96ff12f8a2530108dda3591afa0adcddbc2560c9b07e",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4"
+  }
+}

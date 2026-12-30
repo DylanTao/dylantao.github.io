@@ -1,0 +1,139 @@
+{
+  "earlier": "3b29f87e8193765e75bb85e6a93f249d001bdbc648c654292ece3d3a3affe625",
+  "overlap": "3b29f87e8193765e75bb85e6a93f249d001bdbc648c654292ece3d3a3affe625",
+  "wider": "da90d3686f866f1d8934a35ef5f19bd7ebb4c1b4b21c4c94792b6bd1c9ddff39",
+  "changed": ["preflight", "surface", "draws"],
+  "meta": ["hashes"],
+  "files": {
+    "0-xyz*": {
+      "total": 253,
+      "changed": [
+        "0-xyz62.bin",
+        "0-xyz63.bin",
+        "0-xyz64.bin",
+        "0-xyz65.bin",
+        "0-xyz66.bin",
+        "0-xyz67.bin",
+        "0-xyz68.bin",
+        "0-xyz69.bin",
+        "0-xyz70.bin",
+        "0-xyz71.bin",
+        "0-xyz72.bin",
+        "0-xyz73.bin",
+        "0-xyz74.bin",
+        "0-xyz75.bin",
+        "0-xyz76.bin",
+        "0-xyz77.bin",
+        "0-xyz78.bin",
+        "0-xyz79.bin",
+        "0-xyz80.bin",
+        "0-xyz81.bin",
+        "0-xyz82.bin",
+        "0-xyz83.bin",
+        "0-xyz84.bin",
+        "0-xyz85.bin"
+      ]
+    },
+    "0-idx*": {
+      "total": 253,
+      "changed": [
+        "0-idx62.bin",
+        "0-idx63.bin",
+        "0-idx64.bin",
+        "0-idx65.bin",
+        "0-idx66.bin",
+        "0-idx67.bin",
+        "0-idx68.bin",
+        "0-idx69.bin",
+        "0-idx70.bin",
+        "0-idx71.bin",
+        "0-idx72.bin",
+        "0-idx73.bin",
+        "0-idx74.bin",
+        "0-idx75.bin",
+        "0-idx76.bin",
+        "0-idx77.bin",
+        "0-idx79.bin",
+        "0-idx80.bin",
+        "0-idx81.bin",
+        "0-idx82.bin",
+        "0-idx83.bin",
+        "0-idx84.bin",
+        "0-idx85.bin"
+      ]
+    },
+    "0-sampleIds*": {
+      "total": 4,
+      "changed": ["0-sampleIds0Mip0.bin", "0-sampleIds1Mip0.bin", "0-sampleIds2Mip0.bin", "0-sampleIds3Mip0.bin"]
+    },
+    "0-sample32q*": {
+      "total": 4,
+      "changed": ["0-sample32q0Mip0.bin", "0-sample32q1Mip0.bin", "0-sample32q2Mip0.bin", "0-sample32q3Mip0.bin"]
+    },
+    "0-sample16q*": {
+      "total": 4,
+      "changed": ["0-sample16q0Mip0.bin", "0-sample16q1Mip0.bin", "0-sample16q2Mip0.bin", "0-sample16q3Mip0.bin"]
+    },
+    "0-blackOpaqueMip0.bin": {
+      "total": 1,
+      "changed": ["0-blackOpaqueMip0.bin"]
+    },
+    "0-bothOpaqueMip0.bin": {
+      "total": 1,
+      "changed": ["0-bothOpaqueMip0.bin"]
+    }
+  },
+  "camera": {
+    "eye": [5.8, -5.8, -36.7],
+    "focus": [2, -4.8, -12],
+    "projCam": [
+      30.321496447706913, 0, 0, 0, 0, 53.90488257370119, 0, 0, -0.9600000000000033, 8.160000000000002, -1.0003333888981498, -1, 0, 0,
+      -0.10001666944490749, 0
+    ],
+    "seconds": 3,
+    "w": 640,
+    "h": 360,
+    "extent": {
+      "transmission": [640, 360, 4],
+      "main": [640, 360, 0]
+    }
+  },
+  "controller": [
+    "72c690aef0e518bb68539fbf8c1f3f3d1ab4de7e5167b4d0023ac503de3aa20b",
+    "d914d702cf273b4920708d5c3e083bcabbbb5b3f57c12c27950c1c78faa448aa"
+  ],
+  "fresh_hashes": {
+    "reflection.mjs": "17cbff299ec6318c302a6f5e1fc7e1ac0df547cf4c291888ed59d03f942f27eb",
+    "controller.mjs": "d914d702cf273b4920708d5c3e083bcabbbb5b3f57c12c27950c1c78faa448aa",
+    "environment.mjs": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af",
+    "ocean-spectrum.mjs": "c16755db73f26c1fbc5bf411202ddd9f5eab305698b82e4c0e3a2b7ce44f6f4e",
+    "sea-optics.mjs": "b729af9f337022490fe9a56a94895904d369c70ff3e818a9c08701aef4bef7bd",
+    "pacific-underwater.mjs": "e14cc8860752abe4b86fcfc90d9e6befc15677edacd0f84943e3d64323df30c5",
+    "three.module.min.js": "d08334115492bd88100491499f9dc9c830759154e524ec536739d1dacb2bce18",
+    "realism.mjs": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb",
+    "onsen-water.mjs": "70ee8965d354bdab48467397171d7a21161d31f90214a2cfd8dd3e0220eeaad7",
+    "arrival-rill.mjs": "e56800f2861c780b47c6e3bd19b5bd4cf1d811a45620b5f11ddf88e0a8cb4ce1"
+  },
+  "changed_uniforms": ["slfCoefficients"],
+  "probes": ["c03d4e77b7bf17658aa9fb36c8227ed43a076815245b0ec12075389e26c55ce1", "0379149495dfeafacb166237a0f5fa1d4df07b35507144ec2d6ad4b65d351db3"],
+  "unordered_geometry": true,
+  "draw_count": 253,
+  "changed_draw_ids": 3418,
+  "changed_surface_samples": 0,
+  "native": {
+    "black": {
+      "delta": 12,
+      "peak": 3.0517578125e-5,
+      "repeat": 0,
+      "repeat_peak": 0.0,
+      "hash": "6fba517a297151dcbc13cbe40597cce819cc1d655ca395b7751202e19f889962"
+    },
+    "both": {
+      "delta": 12,
+      "peak": 3.0517578125e-5,
+      "repeat": 0,
+      "repeat_peak": 0.0,
+      "hash": "0736a6efc1420e8d21ec7e3d50c40cc3ae48d8e8aec32f2e5dfa35f448e0c8f7"
+    }
+  }
+}

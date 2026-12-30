@@ -1,0 +1,383 @@
+{
+  "input": {
+    "frames.json": "9633395bcc7870cc7bfd96ff12f8a2530108dda3591afa0adcddbc2560c9b07e",
+    "assets.json": "abf67ef8cc2b60947f878b8d07209e28a6eb2fe1f94ca84d2cad32a801bb9827",
+    "table.json": "67ebbc117f37e7fbcc82972dd85fd0f7100cf58d4ef8ac301e2ead0719ad89c5",
+    "room.wgsl": "25cc12ea9bfe058771727ec7bc87bacc8f3f1e271a4f743c06a9604e43b2afe1",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4",
+    "combined_geometry": "99ca4df0338a0195cd6029b76a5faa406e842bb40d2710b3cd24935badfa8704",
+    "0-sampleIds0Mip0.bin": "fffff474103444503e1f768d91e2cccf1bf66845dfcad85e4c02f7203c1242b8",
+    "0-sampleIds1Mip0.bin": "4a80f75ae1b7148d4f49a0ff77de7329debfcd90c6257f046d72f399be2d6061",
+    "0-sampleIds2Mip0.bin": "866f44c7b6d6bda95430cef0d4afd583007d0dfc73cdcf4b4c13bd91f9c42742",
+    "0-sampleIds3Mip0.bin": "a2f3a9a5c041ab4ad45d29a1a93f050f8a278bec6ecfb81319594ccb2d47b5b3",
+    "0-sample32q0Mip0.bin": "899987bd7193a50e621d2a3281e77d7d2e30763906017c43e05ad2e2f207fc6f",
+    "0-sample32q1Mip0.bin": "72458434c646b9803271073b7036f1a32c98c46b579002b017b3825e2305f767",
+    "0-sample32q2Mip0.bin": "76831d4e94cd019cb8177b0e5052038957f374692bcbe16fe5e717063b2ac94a",
+    "0-sample32q3Mip0.bin": "1810afa8e6f5cc2d25f3694359deec134a0022c7a6ef564af211c480e74ba648",
+    "0-sample16q0Mip0.bin": "88619aac365a6d7f3ea9756c96651df4988c8c4426d4fa74e6dcf04f25eaa3a5",
+    "0-sample16q1Mip0.bin": "3d7d59db471b629df974af656c9240ee2535562b7b28c492a4fe9b403dd33b3a",
+    "0-sample16q2Mip0.bin": "3f4b1d6059cd0495e9898853ee7da7378a62c8651469573fa0e20df37b621fa2",
+    "0-sample16q3Mip0.bin": "80dc1d2813205a179cd2d4caa7b7859ecb43474ff7ec1c0dd45a4f890241fd43",
+    "0-blackOpaqueMip0.bin": "7841eefcf6944ade82b45275bca6c6643221d54e90fc9175f72a7da3a4e47523",
+    "0-bothOpaqueMip0.bin": "61ff89087816b8124415814c9397047a988fe8d6cec3b8b74b49814096425a4b"
+  },
+  "output": {
+    "gl.bin": "aacdb6c7b3a1ac2f6cdaf50d884829bfecc75da9d10134243828edc9790fb4a6",
+    "standard.bin": "aacdb6c7b3a1ac2f6cdaf50d884829bfecc75da9d10134243828edc9790fb4a6",
+    "fold.bin": "74dd91593a55b0a251fd41f8a2a744ba3ceb395bc3e68397dc396736ac87589f",
+    "row.bin": "74dd91593a55b0a251fd41f8a2a744ba3ceb395bc3e68397dc396736ac87589f",
+    "distributed.bin": "aacdb6c7b3a1ac2f6cdaf50d884829bfecc75da9d10134243828edc9790fb4a6",
+    "difference.bin": "aacdb6c7b3a1ac2f6cdaf50d884829bfecc75da9d10134243828edc9790fb4a6",
+    "dot.bin": "aacdb6c7b3a1ac2f6cdaf50d884829bfecc75da9d10134243828edc9790fb4a6",
+    "fma.bin": "aacdb6c7b3a1ac2f6cdaf50d884829bfecc75da9d10134243828edc9790fb4a6",
+    "divide.bin": "d872ef9fd0570079dd63ae8ba0653973213e238aa030d57be63f74a5d50157b9",
+    "animated.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "rigged/shader-identity.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "rigged/shader-check.bin": "0fc1698c4dbde88b4660234ed161b6d9e7a9b433a9f144a72f880f8d442d30e4",
+    "rigged/shader-coverage.bin": "68eb30ac0582847eb77fea32fac3551c4d49d3227eb02dd3256ca4f4943ad906",
+    "rigged/shader-again.bin": "68eb30ac0582847eb77fea32fac3551c4d49d3227eb02dd3256ca4f4943ad906",
+    "rigged/shader-samples.bin": "c9cb15d80728a0e4b416f7da221cb2f727932af3e330a87d88826a2e801fb1c6",
+    "rigged/shader-dark.bin": "3bfa39015452c88b6c4908fb85c96e64dfd117d5dea59ffc0cbe97ff6d6c543d",
+    "rigged/shader-restore.bin": "3bfa39015452c88b6c4908fb85c96e64dfd117d5dea59ffc0cbe97ff6d6c543d",
+    "rigged/shader-lit.bin": "47e09992311c98a7543a94e4a3f96c57965f47293147196ab3392f9f65ee4663",
+    "rigged/shader-repeat.bin": "47e09992311c98a7543a94e4a3f96c57965f47293147196ab3392f9f65ee4663"
+  },
+  "draw_records": 253,
+  "slots": 921600,
+  "ownership": {
+    "gl": {
+      "errors": 2,
+      "examples": [
+        {
+          "pixel": 160932,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        },
+        {
+          "pixel": 160934,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        }
+      ]
+    },
+    "standard": {
+      "errors": 2,
+      "examples": [
+        {
+          "pixel": 160932,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        },
+        {
+          "pixel": 160934,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        }
+      ]
+    },
+    "fold": {
+      "errors": 1111,
+      "examples": [
+        {
+          "pixel": 3292,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        },
+        {
+          "pixel": 3293,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        },
+        {
+          "pixel": 3294,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        }
+      ]
+    },
+    "row": {
+      "errors": 1111,
+      "examples": [
+        {
+          "pixel": 3292,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        },
+        {
+          "pixel": 3293,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        },
+        {
+          "pixel": 3294,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        }
+      ]
+    },
+    "distributed": {
+      "errors": 2,
+      "examples": [
+        {
+          "pixel": 160932,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        },
+        {
+          "pixel": 160934,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        }
+      ]
+    },
+    "difference": {
+      "errors": 2,
+      "examples": [
+        {
+          "pixel": 160932,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        },
+        {
+          "pixel": 160934,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        }
+      ]
+    },
+    "dot": {
+      "errors": 2,
+      "examples": [
+        {
+          "pixel": 160932,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        },
+        {
+          "pixel": 160934,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        }
+      ]
+    },
+    "fma": {
+      "errors": 2,
+      "examples": [
+        {
+          "pixel": 160932,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        },
+        {
+          "pixel": 160934,
+          "sample": 1,
+          "gpu": 166,
+          "native": 10
+        }
+      ]
+    },
+    "divide": {
+      "errors": 846,
+      "examples": [
+        {
+          "pixel": 3292,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        },
+        {
+          "pixel": 3293,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        },
+        {
+          "pixel": 3294,
+          "sample": 1,
+          "gpu": 146,
+          "native": 147
+        }
+      ]
+    },
+    "animated": {
+      "errors": 0,
+      "examples": []
+    },
+    "skin": {
+      "errors": 0,
+      "examples": []
+    }
+  },
+  "poses": {
+    "sources": {
+      "WesternGull.glb": "af06b16e55042d2fe314868703e5cd4edb64ba057fde2e809a628fce95c71a29",
+      "BrownPelican.glb": "97ef0286ae9e75740bc05a60726d8321a2c0afe6a1ac60ae0ff38e66fe11749c",
+      "manifest.json": "4d292645fb82d24108b5c6cde8c5404e1ad955e674368f23f45b61587994f38a",
+      "wildlife-perch-support.json": "318c89a962904bdea3d51f647813d5ba80d988236cdfed87124e7546d99f0036",
+      "wildlife.mjs": "99477d292288bb23307c7f03a110a3803b66d302dcd294d3153b34469fc17c94",
+      "wildlife-neighbor-motion.mjs": "49b70853db189efaa7c38f3a11a4532aaf148f3abe13a2430c145f1f370887af",
+      "wildlife-seabird-motion.mjs": "019bbe61246ad6afdfb73f00756a08a8e8433501da3ce5a64c2b4a5566ac1d95",
+      "wildlife-perch-contact.mjs": "aa83f828c94157d4d6ba2f76c8d2e85de2c1227c02edc1c2f3f7b92fb3cd9d17"
+    },
+    "stats": [
+      {
+        "source": "e0af65add3b9ecba83ed3e79e8614dea4278f15663fc45600d8d3d4cb05b5829",
+        "rebuilt": "e0af65add3b9ecba83ed3e79e8614dea4278f15663fc45600d8d3d4cb05b5829",
+        "indices": "b118189019c92f9bfc32774c530e5a362706d81e15435a68e47e938c86e15247",
+        "id": 166,
+        "mesh": "WesternGull_skin_1",
+        "original": 0,
+        "final": 0,
+        "different": 0,
+        "max": 0,
+        "n": 7482,
+        "visible": 15174
+      },
+      {
+        "source": "113542c7a95cee4a313950721faa6e3f0feabea167e3357cf77b3b52eca45a3f",
+        "rebuilt": "113542c7a95cee4a313950721faa6e3f0feabea167e3357cf77b3b52eca45a3f",
+        "indices": "953eed0c0bed3d240a8453d2d25695a6392946e0c6cf0ddc03c396c490771dae",
+        "id": 167,
+        "mesh": "WesternGull_skin_2",
+        "original": 0,
+        "final": 0,
+        "different": 0,
+        "max": 0,
+        "n": 1890,
+        "visible": 79
+      },
+      {
+        "source": "4fd164153e79d988500517b1f4c258df5553d2df9d461fb3b922cdf82da73bfe",
+        "rebuilt": "f3b19308dab25917abde667f04c66a1f8e554cc883d0084f754a10a8e2b9bf8b",
+        "indices": "2c011ecdd3d6d90fb928600b21c028dc5cbea0cb5f3cd4e3b36f6acfbb105c54",
+        "id": 168,
+        "mesh": "BrownPelican_skin_1",
+        "original": 7.433182220140111e-5,
+        "final": 2.220446049250313e-16,
+        "different": 1,
+        "max": 7.450580596923828e-9,
+        "n": 9486,
+        "visible": 0
+      },
+      {
+        "source": "67269ded1cb7a60842d5980415889e1bc1a88e5d18d3bbc937df8b827ef26e89",
+        "rebuilt": "12110ed0a88aa32382a397b8b1dd95cb5276c02da9940acf8cc11e53fb8a4ab7",
+        "indices": "2c011ecdd3d6d90fb928600b21c028dc5cbea0cb5f3cd4e3b36f6acfbb105c54",
+        "id": 169,
+        "mesh": "BrownPelican_skin_1",
+        "original": 3.060687674860674e-5,
+        "final": 3.552713678800501e-15,
+        "different": 1,
+        "max": 7.450580596923828e-9,
+        "n": 9486,
+        "visible": 0
+      }
+    ]
+  },
+  "materials": {
+    "brass": {
+      "n": 9763,
+      "failed": 0,
+      "peak": 6.580352783203125e-5
+    },
+    "rail": {
+      "n": 17735,
+      "failed": 0,
+      "peak": 2.3126602172851562e-5
+    },
+    "door": {
+      "n": 36511,
+      "failed": 0,
+      "peak": 2.2839754819869995e-5
+    },
+    "cloth": {
+      "n": 113921,
+      "failed": 0,
+      "peak": 2.078711986541748e-6
+    },
+    "wood": {
+      "n": 199236,
+      "failed": 0,
+      "peak": 1.5366822481155396e-5
+    },
+    "surface": {
+      "n": 638,
+      "failed": 0,
+      "peak": 2.86102294921875e-6
+    },
+    "oak": {
+      "n": 161082,
+      "failed": 0,
+      "peak": 1.841038465499878e-5
+    },
+    "flue": {
+      "n": 50631,
+      "failed": 0,
+      "peak": 6.078742444515228e-6
+    },
+    "lounge": {
+      "n": 698,
+      "failed": 0,
+      "peak": 3.725290298461914e-8
+    },
+    "library": {
+      "n": 4642,
+      "failed": 0,
+      "peak": 4.6566128730773926e-9
+    },
+    "handrail": {
+      "n": 24034,
+      "failed": 0,
+      "peak": 4.773959517478943e-6
+    },
+    "deck": {
+      "n": 16825,
+      "failed": 0,
+      "peak": 7.578730583190918e-5
+    }
+  },
+  "checks": {
+    "raw": {
+      "n": 635716,
+      "failed": 0,
+      "peak": 7.578730583190918e-5
+    },
+    "stored": {
+      "n": 635716,
+      "failed": 0,
+      "peak": 0.000244140625
+    },
+    "recovered": {
+      "n": 2,
+      "failed": 0,
+      "peak": 3.725290298461914e-9
+    },
+    "dark": {
+      "n": 157871,
+      "failed": 0,
+      "peak": 0.0001220703125
+    },
+    "lit": {
+      "n": 157871,
+      "failed": 0,
+      "peak": 0.0001220703125
+    }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "slots": 921600,
+  "partial_coverage": 0,
+  "prior_slots": 635716,
+  "prior_pixels": 157871,
+  "checks": {
+    "raw": {
+      "n": 827161,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    },
+    "stored": {
+      "n": 827161,
+      "peak": 0.047607421875,
+      "failed": 1
+    },
+    "dark": {
+      "n": 205592,
+      "peak": 0.011962890625,
+      "failed": 1
+    },
+    "dark_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit": {
+      "n": 205592,
+      "peak": 0.011962890625,
+      "failed": 1
+    },
+    "lit_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "retained": {
+      "n": 660542,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "fifteen": {
+      "n": 811908,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    }
+  },
+  "new": {
+    "cut": {
+      "total": 129594,
+      "sample": {
+        "n": 129594,
+        "peak": 3.516674041748047e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 129594,
+        "peak": 0.000244140625,
+        "failed": 0
+      }
+    },
+    "paving": {
+      "total": 21772,
+      "sample": {
+        "n": 21772,
+        "peak": 6.22868537902832e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 21772,
+        "peak": 0.000244140625,
+        "failed": 0
+      }
+    },
+    "honed": {
+      "total": 24826,
+      "sample": {
+        "n": 24826,
+        "peak": 3.63960862159729e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 24826,
+        "peak": 3.0517578125e-5,
+        "failed": 0
+      }
+    },
+    "gull166": {
+      "total": 15174,
+      "sample": {
+        "n": 15174,
+        "peak": 0.047740399837493896,
+        "failed": 1
+      },
+      "stored": {
+        "n": 15174,
+        "peak": 0.047607421875,
+        "failed": 1
+      }
+    },
+    "gull167": {
+      "total": 79,
+      "sample": {
+        "n": 79,
+        "peak": 1.4901161193847656e-8,
+        "failed": 0
+      },
+      "stored": {
+        "n": 79,
+        "peak": 0.0,
+        "failed": 0
+      }
+    }
+  },
+  "intensity": {
+    "wood": 1,
+    "brass": 1,
+    "rail": 1,
+    "door": 1,
+    "surface": 1,
+    "cloth": 1
+  },
+  "materials": {
+    "brass": {
+      "n": 9763,
+      "peak": 6.580352783203125e-5,
+      "failed": 0
+    },
+    "rail": {
+      "n": 17735,
+      "peak": 2.3126602172851562e-5,
+      "failed": 0
+    },
+    "door": {
+      "n": 36511,
+      "peak": 2.2836029529571533e-5,
+      "failed": 0
+    },
+    "cloth": {
+      "n": 113921,
+      "peak": 2.078711986541748e-6,
+      "failed": 0
+    },
+    "wood": {
+      "n": 199236,
+      "peak": 1.5366822481155396e-5,
+      "failed": 0
+    },
+    "surface": {
+      "n": 638,
+      "peak": 2.86102294921875e-6,
+      "failed": 0
+    },
+    "cut": {
+      "n": 129594,
+      "peak": 3.516674041748047e-6,
+      "failed": 0
+    },
+    "paving": {
+      "n": 21772,
+      "peak": 6.22868537902832e-6,
+      "failed": 0
+    },
+    "honed": {
+      "n": 24826,
+      "peak": 3.63960862159729e-6,
+      "failed": 0
+    },
+    "oak": {
+      "n": 161082,
+      "peak": 1.841038465499878e-5,
+      "failed": 0
+    },
+    "flue": {
+      "n": 50631,
+      "peak": 6.078742444515228e-6,
+      "failed": 0
+    },
+    "lounge": {
+      "n": 698,
+      "peak": 3.725290298461914e-8,
+      "failed": 0
+    },
+    "library": {
+      "n": 4642,
+      "peak": 4.6566128730773926e-9,
+      "failed": 0
+    },
+    "handrail": {
+      "n": 24034,
+      "peak": 4.773959517478943e-6,
+      "failed": 0
+    },
+    "deck": {
+      "n": 16825,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "gull166": {
+      "n": 15174,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    },
+    "gull167": {
+      "n": 79,
+      "peak": 1.4901161193847656e-8,
+      "failed": 0
+    }
+  },
+  "old_complete": 164072,
+  "complete": 205592,
+  "order": {
+    "plain": {
+      "n": 827161,
+      "peak": 0.05160422623157501,
+      "failed": 970
+    },
+    "normal": {
+      "n": 827161,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    },
+    "weighted": {
+      "n": 827161,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    },
+    "matrix": {
+      "n": 827161,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    },
+    "combined": {
+      "n": 827161,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    },
+    "separate": {
+      "n": 827161,
+      "peak": 0.047740399837493896,
+      "failed": 1
+    }
+  },
+  "residual": [
+    {
+      "pixel": 201887,
+      "slot": 0,
+      "native": [
+        [0.4986828863620758, 0.40823668241500854, 0.2824305295944214],
+        [0.4986828863620758, 0.40823668241500854, 0.2824305295944214],
+        [0.4509424865245819, 0.3679465055465698, 0.24708522856235504],
+        [0.4509424865245819, 0.3679465055465698, 0.24708522856235504]
+      ],
+      "gpu": [
+        [0.4509424865245819, 0.3679465353488922, 0.24708521366119385],
+        [0.4986828863620758, 0.40823668241500854, 0.2824305295944214],
+        [0.4509424865245819, 0.3679465353488922, 0.24708521366119385],
+        [0.4509424865245819, 0.3679465353488922, 0.24708521366119385]
+      ]
+    }
+  ],
+  "output": {
+    "shader-again.bin": "0ff7bfa909bf21610d8fc055eb8e6463a6f5ff410a9e6435c5e9235c830637ea",
+    "shader-check.bin": "d35b92aeccf9496619c7e47895b93832a271cc43253f8b4177a654dd6d7efef3",
+    "shader-coverage.bin": "0ff7bfa909bf21610d8fc055eb8e6463a6f5ff410a9e6435c5e9235c830637ea",
+    "shader-dark.bin": "33ec48b0f6f7c2d3bebd9441c98745e12e8f3266037bb45f52773136778253a1",
+    "shader-identity.bin": "d35b92aeccf9496619c7e47895b93832a271cc43253f8b4177a654dd6d7efef3",
+    "shader-lit.bin": "7a89db1af64b09baaffb1c882e4f3f8b8dfaeeb07bce1bc4b57a6a1b07b745b6",
+    "shader-repeat.bin": "7a89db1af64b09baaffb1c882e4f3f8b8dfaeeb07bce1bc4b57a6a1b07b745b6",
+    "shader-restore.bin": "33ec48b0f6f7c2d3bebd9441c98745e12e8f3266037bb45f52773136778253a1",
+    "shader-samples.bin": "412083d9dce4314eda99318a707fc8221090a482ae4ef6d6c58e8d7007cc08ea"
+  },
+  "implementation": {
+    "coverage.cjs": "8864072c50b5ad9640c47154ea94fd43f8abaa76ccbc8bcc052cef6421ca47bb",
+    "identity.cjs": "79b92e033dc29b67d02955d57d7adf9bac571b07f392dd9966502076aa56dee0",
+    "independent.cjs": "dc28e95587568667e187468a42fefae2d52d5cd94703587e34b5b172afd5ac54",
+    "samples.cjs": "f57ffe3b766c23ffea4936e0b44f00ec8b80041718113b66c6663ca2411d1558"
+  },
+  "sources": {
+    "assets.json": "02bcd0eef9fc92df0c7614103a6f176261a00847d11a8a16aa273b8523844272",
+    "preflight.json": "2e2fba5681cdc2db9643abc475d38af7862f086369141ceefdc7ba165346d6cb",
+    "room.wgsl": "8d09d742cc583ea53d47e8314fa0f94afee86ad5a25353c1cb4c89946156eda9",
+    "frames.json": "a112456bf580631c00c91fb9b3639cc971be3ab7f50aeaa79dbc91394c9c3ba0",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4"
+  }
+}

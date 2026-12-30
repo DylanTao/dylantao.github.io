@@ -1,0 +1,291 @@
+{
+  "slots": 921600,
+  "partial_coverage": 0,
+  "prior_slots": 635716,
+  "prior_pixels": 157871,
+  "checks": {
+    "raw": {
+      "n": 839712,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "stored": {
+      "n": 839712,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark": {
+      "n": 209122,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit": {
+      "n": 209122,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "lit_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "retained": {
+      "n": 836327,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    }
+  },
+  "new": {
+    "pages": {
+      "total": 389,
+      "sample": {
+        "n": 389,
+        "peak": 2.2351741790771484e-8,
+        "failed": 0
+      },
+      "stored": {
+        "n": 389,
+        "peak": 0.0,
+        "failed": 0
+      }
+    },
+    "celadon": {
+      "total": 541,
+      "sample": {
+        "n": 541,
+        "peak": 4.76837158203125e-7,
+        "failed": 0
+      },
+      "stored": {
+        "n": 541,
+        "peak": 0.0,
+        "failed": 0
+      }
+    },
+    "clay": {
+      "total": 671,
+      "sample": {
+        "n": 671,
+        "peak": 8.940696716308594e-8,
+        "failed": 0
+      },
+      "stored": {
+        "n": 671,
+        "peak": 7.62939453125e-6,
+        "failed": 0
+      }
+    },
+    "olive": {
+      "total": 755,
+      "sample": {
+        "n": 755,
+        "peak": 7.450580596923828e-8,
+        "failed": 0
+      },
+      "stored": {
+        "n": 755,
+        "peak": 0.0,
+        "failed": 0
+      }
+    },
+    "slate": {
+      "total": 524,
+      "sample": {
+        "n": 524,
+        "peak": 1.4901161193847656e-8,
+        "failed": 0
+      },
+      "stored": {
+        "n": 524,
+        "peak": 0.0,
+        "failed": 0
+      }
+    },
+    "paper": {
+      "total": 289,
+      "sample": {
+        "n": 289,
+        "peak": 1.1920928955078125e-7,
+        "failed": 0
+      },
+      "stored": {
+        "n": 289,
+        "peak": 0.0,
+        "failed": 0
+      }
+    },
+    "cedar": {
+      "total": 216,
+      "sample": {
+        "n": 216,
+        "peak": 5.960464477539063e-8,
+        "failed": 0
+      },
+      "stored": {
+        "n": 216,
+        "peak": 0.0,
+        "failed": 0
+      }
+    }
+  },
+  "intensity": {
+    "wood": 1,
+    "brass": 1,
+    "rail": 1,
+    "door": 1,
+    "surface": 1,
+    "cloth": 1
+  },
+  "materials": {
+    "brass": {
+      "n": 9763,
+      "peak": 6.580352783203125e-5,
+      "failed": 0
+    },
+    "rail": {
+      "n": 17735,
+      "peak": 2.3126602172851562e-5,
+      "failed": 0
+    },
+    "door": {
+      "n": 36511,
+      "peak": 2.2836029529571533e-5,
+      "failed": 0
+    },
+    "cloth": {
+      "n": 113921,
+      "peak": 2.078711986541748e-6,
+      "failed": 0
+    },
+    "wood": {
+      "n": 199236,
+      "peak": 1.5366822481155396e-5,
+      "failed": 0
+    },
+    "surface": {
+      "n": 638,
+      "peak": 2.86102294921875e-6,
+      "failed": 0
+    },
+    "pages": {
+      "n": 389,
+      "peak": 2.2351741790771484e-8,
+      "failed": 0
+    },
+    "celadon": {
+      "n": 541,
+      "peak": 4.76837158203125e-7,
+      "failed": 0
+    },
+    "clay": {
+      "n": 671,
+      "peak": 8.940696716308594e-8,
+      "failed": 0
+    },
+    "olive": {
+      "n": 755,
+      "peak": 7.450580596923828e-8,
+      "failed": 0
+    },
+    "slate": {
+      "n": 524,
+      "peak": 1.4901161193847656e-8,
+      "failed": 0
+    },
+    "paper": {
+      "n": 289,
+      "peak": 1.1920928955078125e-7,
+      "failed": 0
+    },
+    "cedar": {
+      "n": 216,
+      "peak": 5.960464477539063e-8,
+      "failed": 0
+    },
+    "plaster": {
+      "n": 24416,
+      "peak": 6.809830665588379e-6,
+      "failed": 0
+    },
+    "trim": {
+      "n": 3,
+      "peak": 7.450580596923828e-9,
+      "failed": 0
+    },
+    "cut": {
+      "n": 129594,
+      "peak": 3.516674041748047e-6,
+      "failed": 0
+    },
+    "paving": {
+      "n": 21772,
+      "peak": 6.22868537902832e-6,
+      "failed": 0
+    },
+    "honed": {
+      "n": 24826,
+      "peak": 3.63960862159729e-6,
+      "failed": 0
+    },
+    "oak": {
+      "n": 161082,
+      "peak": 1.841038465499878e-5,
+      "failed": 0
+    },
+    "flue": {
+      "n": 50631,
+      "peak": 6.078742444515228e-6,
+      "failed": 0
+    },
+    "lounge": {
+      "n": 698,
+      "peak": 3.725290298461914e-8,
+      "failed": 0
+    },
+    "library": {
+      "n": 4642,
+      "peak": 4.6566128730773926e-9,
+      "failed": 0
+    },
+    "handrail": {
+      "n": 24034,
+      "peak": 4.773959517478943e-6,
+      "failed": 0
+    },
+    "deck": {
+      "n": 16825,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    }
+  },
+  "old_complete": 208134,
+  "output": {
+    "shader-again.bin": "20fb65c67fe2a5b1e0809efe74dd8c0bbf292ab08e11fab26462fdaefe48bdfe",
+    "shader-check.bin": "d35b92aeccf9496619c7e47895b93832a271cc43253f8b4177a654dd6d7efef3",
+    "shader-coverage.bin": "20fb65c67fe2a5b1e0809efe74dd8c0bbf292ab08e11fab26462fdaefe48bdfe",
+    "shader-dark.bin": "3bb07bd93bbbe6f611b34c329244aadba1d3b35765409f11a06396b49d368ee7",
+    "shader-identity.bin": "d35b92aeccf9496619c7e47895b93832a271cc43253f8b4177a654dd6d7efef3",
+    "shader-lit.bin": "b8987a623393529d0f97aa63db885e69eece44d4073bbbc8adb17bb2c6ebde25",
+    "shader-repeat.bin": "b8987a623393529d0f97aa63db885e69eece44d4073bbbc8adb17bb2c6ebde25",
+    "shader-restore.bin": "3bb07bd93bbbe6f611b34c329244aadba1d3b35765409f11a06396b49d368ee7",
+    "shader-samples.bin": "25c5f9babdb5e75dc8e2c0bd1031caeb13a3f8f355ed4dc864973451b7d6d65f"
+  },
+  "implementation": {
+    "coverage.cjs": "783fb4d44e1232281e7c2dacb955bb8b05d7304a96fb68a5b97fd088615713e8",
+    "identity.cjs": "a962240627c6ae4d3b61cfb822d85a43521841e608914fafbe9d0fb9921b3a09",
+    "independent.cjs": "87f3707e02ea6512f65ae6b3cd5816d23630fff704237b7330036b095281422b",
+    "samples.cjs": "83b4fef91ce8c8d8eff51678fc827599d573842d9c857678bbd8235bd5bcac18"
+  },
+  "sources": {
+    "assets.json": "21c0c8d811e995c329454231d91c06eab14bf1f8363edbf016263eebed5b3265",
+    "preflight.json": "c9c48a862e4706c1010db3b5dd29c647f86e186be85ae38e916f5e15c94cd8fc",
+    "room.wgsl": "0c92ac958fe9183c527f83c8463e65228a61fefc0fe8bcc91343a207d0d8eed1",
+    "frames.json": "a112456bf580631c00c91fb9b3639cc971be3ab7f50aeaa79dbc91394c9c3ba0",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4"
+  }
+}

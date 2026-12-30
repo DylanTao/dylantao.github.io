@@ -1,0 +1,38 @@
+{
+  "all": {
+    "count": 621,
+    "examples": [
+      {
+        "pixel": 8016,
+        "slot": 3,
+        "expected": 147,
+        "got": 146
+      },
+      {
+        "pixel": 31333,
+        "slot": 3,
+        "expected": 136,
+        "got": 134
+      },
+      {
+        "pixel": 31342,
+        "slot": 2,
+        "expected": 136,
+        "got": 134
+      }
+    ],
+    "sha256": "d771f45b3682fd33ec4e7b79cf75586e592b690e501e67ab811f874f7c91ec4f"
+  },
+  "skin": {
+    "count": 1,
+    "examples": [
+      {
+        "pixel": 192900,
+        "slot": 0,
+        "expected": 167,
+        "got": 166
+      }
+    ],
+    "sha256": "45be6b3301b27eca5700884b788e9d0884b9946cd46d2c8b758c4b7dbdddd6d6"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "missing_slots": 285884,
+  "incomplete_pixels": 72529,
+  "materials": [
+    {
+      "draw": 134,
+      "name": "core_estate_terrace__warm_cut_stone002",
+      "count": 129594,
+      "possible": 31981
+    },
+    {
+      "draw": 97,
+      "name": "core_arrival_wall__golden_coastal_sandstone",
+      "count": 50692,
+      "possible": 13082
+    },
+    {
+      "draw": 56,
+      "name": "library-upper__honed_travertine",
+      "count": 24826,
+      "possible": 6201
+    },
+    {
+      "draw": 4,
+      "name": "core__chalk_limestone",
+      "count": 24416,
+      "possible": 6018
+    },
+    {
+      "draw": 136,
+      "name": "core_estate_terrace__travertine_paving_stone002",
+      "count": 21772,
+      "possible": 5047
+    },
+    {
+      "draw": 147,
+      "name": "coast_continuous_cliff_foundation_2",
+      "count": 15799,
+      "possible": 3764
+    },
+    {
+      "draw": 166,
+      "name": "WesternGull_skin_1",
+      "count": 15174,
+      "possible": 3966
+    },
+    {
+      "draw": 79,
+      "name": "core_private_bar_ware__library_olive_cloth",
+      "count": 755,
+      "possible": 191
+    },
+    {
+      "draw": 78,
+      "name": "core_private_bar_ware__library_clay_cloth",
+      "count": 671,
+      "possible": 138
+    },
+    {
+      "draw": 77,
+      "name": "core_private_bar_ware__celadon_glaze",
+      "count": 541,
+      "possible": 158
+    },
+    {
+      "draw": 80,
+      "name": "core_private_bar_ware__library_slate_cloth",
+      "count": 524,
+      "possible": 116
+    },
+    {
+      "draw": 57,
+      "name": "library-upper__library_warm_paper_edges",
+      "count": 389,
+      "possible": 94
+    },
+    {
+      "draw": 84,
+      "name": "core_private_bar_ware__library_warm_paper_edges",
+      "count": 289,
+      "possible": 22
+    },
+    {
+      "draw": 129,
+      "name": "onsen_privacy__cedar_wood",
+      "count": 216,
+      "possible": 59
+    },
+    {
+      "draw": 146,
+      "name": "coast_continuous_cliff_foundation",
+      "count": 144,
+      "possible": 0
+    },
+    {
+      "draw": 167,
+      "name": "WesternGull_skin_2",
+      "count": 79,
+      "possible": 11
+    },
+    {
+      "draw": 5,
+      "name": "core_stair_handrail_1",
+      "count": 3,
+      "possible": 3
+    }
+  ]
+}

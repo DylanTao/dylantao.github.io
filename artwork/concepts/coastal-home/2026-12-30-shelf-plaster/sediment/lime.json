@@ -1,0 +1,254 @@
+{
+  "slots": 921600,
+  "partial_coverage": 0,
+  "prior_slots": 635716,
+  "prior_pixels": 157871,
+  "checks": {
+    "raw": {
+      "n": 906347,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "stored": {
+      "n": 906347,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark": {
+      "n": 226397,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "dark_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "lit": {
+      "n": 226397,
+      "peak": 0.000244140625,
+      "failed": 0
+    },
+    "lit_prior": {
+      "n": 157871,
+      "peak": 0.0001220703125,
+      "failed": 0
+    },
+    "retained": {
+      "n": 839712,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    }
+  },
+  "new": {
+    "arrival": {
+      "total": 50692,
+      "sample": {
+        "n": 50692,
+        "peak": 5.193054676055908e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 50692,
+        "peak": 6.103515625e-5,
+        "failed": 0
+      }
+    },
+    "foundation": {
+      "total": 144,
+      "sample": {
+        "n": 144,
+        "peak": 5.364418029785156e-7,
+        "failed": 0
+      },
+      "stored": {
+        "n": 144,
+        "peak": 0.0,
+        "failed": 0
+      }
+    },
+    "bluff": {
+      "total": 15799,
+      "sample": {
+        "n": 15799,
+        "peak": 4.798173904418945e-6,
+        "failed": 0
+      },
+      "stored": {
+        "n": 15799,
+        "peak": 0.000244140625,
+        "failed": 0
+      }
+    }
+  },
+  "intensity": {
+    "wood": 1,
+    "brass": 1,
+    "rail": 1,
+    "door": 1,
+    "surface": 1,
+    "cloth": 1
+  },
+  "materials": {
+    "brass": {
+      "n": 9763,
+      "peak": 6.580352783203125e-5,
+      "failed": 0
+    },
+    "rail": {
+      "n": 17735,
+      "peak": 2.3126602172851562e-5,
+      "failed": 0
+    },
+    "door": {
+      "n": 36511,
+      "peak": 2.2836029529571533e-5,
+      "failed": 0
+    },
+    "cloth": {
+      "n": 113921,
+      "peak": 2.078711986541748e-6,
+      "failed": 0
+    },
+    "wood": {
+      "n": 199236,
+      "peak": 1.5366822481155396e-5,
+      "failed": 0
+    },
+    "surface": {
+      "n": 638,
+      "peak": 2.86102294921875e-6,
+      "failed": 0
+    },
+    "arrival": {
+      "n": 50692,
+      "peak": 5.193054676055908e-6,
+      "failed": 0
+    },
+    "pages": {
+      "n": 389,
+      "peak": 2.2351741790771484e-8,
+      "failed": 0
+    },
+    "celadon": {
+      "n": 541,
+      "peak": 4.76837158203125e-7,
+      "failed": 0
+    },
+    "clay": {
+      "n": 671,
+      "peak": 8.940696716308594e-8,
+      "failed": 0
+    },
+    "olive": {
+      "n": 755,
+      "peak": 7.450580596923828e-8,
+      "failed": 0
+    },
+    "slate": {
+      "n": 524,
+      "peak": 1.4901161193847656e-8,
+      "failed": 0
+    },
+    "paper": {
+      "n": 289,
+      "peak": 1.1920928955078125e-7,
+      "failed": 0
+    },
+    "cedar": {
+      "n": 216,
+      "peak": 5.960464477539063e-8,
+      "failed": 0
+    },
+    "plaster": {
+      "n": 24416,
+      "peak": 6.809830665588379e-6,
+      "failed": 0
+    },
+    "trim": {
+      "n": 3,
+      "peak": 7.450580596923828e-9,
+      "failed": 0
+    },
+    "cut": {
+      "n": 129594,
+      "peak": 3.516674041748047e-6,
+      "failed": 0
+    },
+    "paving": {
+      "n": 21772,
+      "peak": 6.22868537902832e-6,
+      "failed": 0
+    },
+    "honed": {
+      "n": 24826,
+      "peak": 3.63960862159729e-6,
+      "failed": 0
+    },
+    "oak": {
+      "n": 161082,
+      "peak": 1.841038465499878e-5,
+      "failed": 0
+    },
+    "flue": {
+      "n": 50631,
+      "peak": 6.078742444515228e-6,
+      "failed": 0
+    },
+    "lounge": {
+      "n": 698,
+      "peak": 3.725290298461914e-8,
+      "failed": 0
+    },
+    "library": {
+      "n": 4642,
+      "peak": 4.6566128730773926e-9,
+      "failed": 0
+    },
+    "handrail": {
+      "n": 24034,
+      "peak": 4.773959517478943e-6,
+      "failed": 0
+    },
+    "deck": {
+      "n": 16825,
+      "peak": 7.578730583190918e-5,
+      "failed": 0
+    },
+    "foundation": {
+      "n": 144,
+      "peak": 5.364418029785156e-7,
+      "failed": 0
+    },
+    "bluff": {
+      "n": 15799,
+      "peak": 4.798173904418945e-6,
+      "failed": 0
+    }
+  },
+  "old_complete": 209122,
+  "output": {
+    "shader-again.bin": "9cf8f15bcc8fcf0bf8509ff5b0d1c4d4263e0935d2d9a4b286447a89096abd4f",
+    "shader-check.bin": "d35b92aeccf9496619c7e47895b93832a271cc43253f8b4177a654dd6d7efef3",
+    "shader-coverage.bin": "9cf8f15bcc8fcf0bf8509ff5b0d1c4d4263e0935d2d9a4b286447a89096abd4f",
+    "shader-dark.bin": "bb0f2ae8a6f6952d44adcf8e7744bdfd3d5e44ed1f08d4a662f120cddbb215d8",
+    "shader-identity.bin": "d35b92aeccf9496619c7e47895b93832a271cc43253f8b4177a654dd6d7efef3",
+    "shader-lit.bin": "52e8d407168717570cdc016b4f31b65b37ad2de32fdcf1dcbdfe7a5b0916c39a",
+    "shader-repeat.bin": "52e8d407168717570cdc016b4f31b65b37ad2de32fdcf1dcbdfe7a5b0916c39a",
+    "shader-restore.bin": "bb0f2ae8a6f6952d44adcf8e7744bdfd3d5e44ed1f08d4a662f120cddbb215d8",
+    "shader-samples.bin": "1dac63a6f41869d7aab96d2224c7c8a208d1ec97a33c714319d392d4e659a799"
+  },
+  "implementation": {
+    "coverage.cjs": "625866e0eb8eee27265f6bfd9298fda29e2f2d0a41ad5de6147cfbaca8427bb3",
+    "identity.cjs": "178d697281d5d6b92885540ceb1b717e505b58645bec786e57f1b5c6930b3df7",
+    "independent.cjs": "c662abb776f4e25b166e2076adcf743faa317dec886e1f3278785d97ddda760f",
+    "samples.cjs": "0bd03b85a2dbe7d0e5daec15c73210e03551d860ff197f94f0d56484428092ec"
+  },
+  "sources": {
+    "assets.json": "d258e44400892fdc1e98da6d6862c8c91d1fb3e85a04ad6e5428cac5f8afe550",
+    "preflight.json": "740e7415473f5d3377828e1a7a8430e3f4b6a6b39aeb5bf0bfdb425596e9d219",
+    "room.wgsl": "3bb2fc2fa24512a35050a0c01deb76b26b893229c5bb3a773e9d9edae938049d",
+    "frames.json": "a112456bf580631c00c91fb9b3639cc971be3ab7f50aeaa79dbc91394c9c3ba0",
+    "rig.json": "e2055aef0fdaebdbd0cdaa61198a353f7a655064da72d10afcde68f996c904e4"
+  }
+}
