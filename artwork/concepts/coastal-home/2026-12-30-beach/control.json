@@ -1,0 +1,173 @@
+{
+  "rows": [
+    {
+      "hashes": {
+        "id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+        "depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+        "native": "b3c6fb6d9e856f7cac330659d6f11032058fcf35c7dc9e72580026e26e3e3643",
+        "light": "d6d330d6f8677aad9a8f3edf12dcae39ea971f8c57052d455d8210615bb7778b",
+        "previous": "68b6efaa0f5211ac9a1220a9c50a7d79742319cadfca5e57689ea4cf357d34fd"
+      },
+      "outside": 0,
+      "dry": {
+        "samples": 47899,
+        "over": 2015,
+        "peak": 0.25814753770828247,
+        "mean": 0.004052093830827198,
+        "p99": 0.160011887550354,
+        "peakXY": [268, 140],
+        "affected": 2015
+      },
+      "wet": {
+        "samples": 14255,
+        "over": 5163,
+        "peak": 0.25158005952835083,
+        "mean": 0.02670972750965481,
+        "p99": 0.21363858878612518,
+        "peakXY": [309, 134],
+        "affected": 5163
+      }
+    },
+    {
+      "hashes": {
+        "id": "e981e114f0e7c1fb22503cc06b4d842ca24bb4afc0f1591c42df8a0567ea9493",
+        "depth": "6188c5a9f936fc8a66d14eb9a843146089e2767f8307ef3d1360302038c4af12",
+        "native": "7057382213f89a631a658d82419ee826c907d2c343fd8ec725c004859d9fd17d",
+        "light": "9e0098d9b066e1020cf0bd27dce7cfb4a2f38ee3977e73104972ee8ab4a2d060",
+        "previous": "51ecdab3a7b9c5b8494bffa96fab7b3b5b11d4f495cd24d6130102364bb2237c"
+      },
+      "outside": 0,
+      "dry": {
+        "samples": 45598,
+        "over": 1806,
+        "peak": 0.2563489079475403,
+        "mean": 0.004038784995918875,
+        "p99": 0.16271138191223145,
+        "peakXY": [232, 156],
+        "affected": 1806
+      },
+      "wet": {
+        "samples": 13766,
+        "over": 3847,
+        "peak": 0.2519761323928833,
+        "mean": 0.01934675371146351,
+        "p99": 0.21325428783893585,
+        "peakXY": [248, 153],
+        "affected": 3847
+      }
+    },
+    {
+      "hashes": {
+        "id": "10c3c237e1092b6af1d8927eeb7e3848410c135626c7aaeb8528743d2d45fb10",
+        "depth": "f9960cb45eeccffa93149dabd4594de8d0f869a0eadb332d77ae0d71a1d75f9b",
+        "native": "1dbd529ce91a35b36bc800c97d2e90d29eb6884079e10c239342215c4a71c264",
+        "light": "16f92b938ac443557f0bc2d735aad2dd3adf7679391c430a676967e89efed650",
+        "previous": "08c7d32b635561f6aa526bf16b9b7291f0789c70187e378dc6f816e38d6d9ff6"
+      },
+      "outside": 0,
+      "dry": {
+        "samples": 59779,
+        "over": 2230,
+        "peak": 0.2536914348602295,
+        "mean": 0.0033051137023010473,
+        "p99": 0.14003482460975647,
+        "peakXY": [323, 122],
+        "affected": 2230
+      },
+      "wet": {
+        "samples": 16675,
+        "over": 6939,
+        "peak": 0.25092804431915283,
+        "mean": 0.031125461029327256,
+        "p99": 0.21056711673736572,
+        "peakXY": [363, 119],
+        "affected": 6938
+      }
+    },
+    {
+      "hashes": {
+        "id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+        "depth": "5f0c4f911f8b20dd872659f0fe824cca5311ac7a6e2fc9b73d365b5107193708",
+        "native": "8bf87016de3a8cc0a2f78a5447d09acc5a4abc40538ba52f876f9a7f938d7f35",
+        "light": "14ba92894230b0033524db23af04b905504ee73730e98691a1474d0bf477d679",
+        "previous": "6763661b6acbb156104c052efb945e06c83e6e673089642a6fb500e6b659ed5a"
+      },
+      "outside": 0,
+      "dry": {
+        "samples": 62541,
+        "over": 2638,
+        "peak": 0.2521299123764038,
+        "mean": 0.004683246653110599,
+        "p99": 0.17426475882530212,
+        "peakXY": [208, 80],
+        "affected": 2638
+      },
+      "wet": {
+        "samples": 11922,
+        "over": 3357,
+        "peak": 0.25284847617149353,
+        "mean": 0.02629101703109367,
+        "p99": 0.22517016530036926,
+        "peakXY": [222, 76],
+        "affected": 3357
+      }
+    },
+    {
+      "hashes": {
+        "id": "f0212ea4a7309ba720908e7aa8363f8e5a699495518dba820eff9ffdcf08845d",
+        "depth": "38a60bae1b66f629aca51d8cf59083362523adafe53047eda9c97bea37ed077e",
+        "native": "614907472a60e68d6313807d3d65763252d79ed6064c883bc8310c39b4014205",
+        "light": "9b1cecb4bfa2c70165bea60e25e431446526c7f7df3d4dae58c926c3946cd900",
+        "previous": "486fa19d32e825fe376e0474359cb0ad47c5919d11c389973b8db2c726d5d041"
+      },
+      "outside": 0,
+      "dry": {
+        "samples": 42403,
+        "over": 1571,
+        "peak": 0.2589963674545288,
+        "mean": 0.0036046425269335627,
+        "p99": 0.15106293559074402,
+        "peakXY": [272, 178],
+        "affected": 1571
+      },
+      "wet": {
+        "samples": 12863,
+        "over": 4616,
+        "peak": 0.2526984214782715,
+        "mean": 0.025766031291678433,
+        "p99": 0.2106011062860489,
+        "peakXY": [308, 171],
+        "affected": 4616
+      }
+    },
+    {
+      "hashes": {
+        "id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+        "depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+        "native": "b3c6fb6d9e856f7cac330659d6f11032058fcf35c7dc9e72580026e26e3e3643",
+        "light": "d6d330d6f8677aad9a8f3edf12dcae39ea971f8c57052d455d8210615bb7778b",
+        "previous": "68b6efaa0f5211ac9a1220a9c50a7d79742319cadfca5e57689ea4cf357d34fd"
+      },
+      "outside": 0,
+      "dry": {
+        "samples": 47899,
+        "over": 2015,
+        "peak": 0.25814753770828247,
+        "mean": 0.004052093830827198,
+        "p99": 0.160011887550354,
+        "peakXY": [268, 140],
+        "affected": 2015
+      },
+      "wet": {
+        "samples": 14255,
+        "over": 5163,
+        "peak": 0.25158005952835083,
+        "mean": 0.02670972750965481,
+        "p99": 0.21363858878612518,
+        "peakXY": [309, 134],
+        "affected": 5163
+      }
+    }
+  ],
+  "varied": ["1-gpu-light", "2-gpu-light", "3-gpu-light", "4-gpu-light", "5-gpu-light", "6-gpu-light", "beach-state"]
+}

@@ -1,0 +1,382 @@
+{
+  "2": {
+    "frames": [
+      {
+        "hashes": {
+          "id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+          "depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+          "native": "b3c6fb6d9e856f7cac330659d6f11032058fcf35c7dc9e72580026e26e3e3643",
+          "light": "c974f5c32702568be3ef9ba6b8f962ca5834d832457b35346a28ffb7b9559d16",
+          "previous": "68b6efaa0f5211ac9a1220a9c50a7d79742319cadfca5e57689ea4cf357d34fd"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 47899,
+          "over": 0,
+          "peak": 7.510185241699219e-6,
+          "mean": 2.3260047190418177e-6,
+          "p99": 4.231929779052734e-6,
+          "peakXY": [287, 139]
+        },
+        "wet": {
+          "samples": 14255,
+          "over": 0,
+          "peak": 1.4662742614746094e-5,
+          "mean": 4.068791071852647e-6,
+          "p99": 1.0929406016657595e-5,
+          "peakXY": [6, 76]
+        }
+      },
+      {
+        "hashes": {
+          "id": "e981e114f0e7c1fb22503cc06b4d842ca24bb4afc0f1591c42df8a0567ea9493",
+          "depth": "6188c5a9f936fc8a66d14eb9a843146089e2767f8307ef3d1360302038c4af12",
+          "native": "7057382213f89a631a658d82419ee826c907d2c343fd8ec725c004859d9fd17d",
+          "light": "c652b8146705fc05b05c19aff7607167c4fcf9361d0a0796ca1d5f9573591ec6",
+          "previous": "51ecdab3a7b9c5b8494bffa96fab7b3b5b11d4f495cd24d6130102364bb2237c"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 45598,
+          "over": 0,
+          "peak": 1.0162591934204102e-5,
+          "mean": 2.4145086965381464e-6,
+          "p99": 4.4405460357666016e-6,
+          "peakXY": [211, 162]
+        },
+        "wet": {
+          "samples": 13766,
+          "over": 0,
+          "peak": 1.4662742614746094e-5,
+          "mean": 5.5838448267316946e-6,
+          "p99": 1.2099742889404297e-5,
+          "peakXY": [415, 141]
+        }
+      },
+      {
+        "hashes": {
+          "id": "10c3c237e1092b6af1d8927eeb7e3848410c135626c7aaeb8528743d2d45fb10",
+          "depth": "f9960cb45eeccffa93149dabd4594de8d0f869a0eadb332d77ae0d71a1d75f9b",
+          "native": "1dbd529ce91a35b36bc800c97d2e90d29eb6884079e10c239342215c4a71c264",
+          "light": "69849d28bddf156eae1365da0b32b781ac053992920623be0d43ec0001b089d3",
+          "previous": "08c7d32b635561f6aa526bf16b9b7291f0789c70187e378dc6f816e38d6d9ff6"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 59779,
+          "over": 0,
+          "peak": 7.063150405883789e-6,
+          "mean": 2.2628868640622774e-6,
+          "p99": 4.231929779052734e-6,
+          "peakXY": [231, 77]
+        },
+        "wet": {
+          "samples": 16675,
+          "over": 0,
+          "peak": 1.0967254638671875e-5,
+          "mean": 3.851935423832426e-6,
+          "p99": 7.663071301067248e-6,
+          "peakXY": [78, 32]
+        }
+      },
+      {
+        "hashes": {
+          "id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+          "depth": "5f0c4f911f8b20dd872659f0fe824cca5311ac7a6e2fc9b73d365b5107193708",
+          "native": "8bf87016de3a8cc0a2f78a5447d09acc5a4abc40538ba52f876f9a7f938d7f35",
+          "light": "7efc56e1b3f94aa3101ae268584cad961b84577cebace720287864b03dfe072a",
+          "previous": "6763661b6acbb156104c052efb945e06c83e6e673089642a6fb500e6b659ed5a"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 62541,
+          "over": 0,
+          "peak": 8.64267349243164e-6,
+          "mean": 2.259423560789386e-6,
+          "p99": 4.172325134277344e-6,
+          "peakXY": [187, 84]
+        },
+        "wet": {
+          "samples": 11922,
+          "over": 0,
+          "peak": 9.000301361083984e-6,
+          "mean": 3.982622178283599e-6,
+          "p99": 8.344650268554688e-6,
+          "peakXY": [487, 27]
+        }
+      },
+      {
+        "hashes": {
+          "id": "f0212ea4a7309ba720908e7aa8363f8e5a699495518dba820eff9ffdcf08845d",
+          "depth": "38a60bae1b66f629aca51d8cf59083362523adafe53047eda9c97bea37ed077e",
+          "native": "614907472a60e68d6313807d3d65763252d79ed6064c883bc8310c39b4014205",
+          "light": "abed91da915f606597dc85d9c9c47846be0f32e1e7d10667437216362d635e3b",
+          "previous": "486fa19d32e825fe376e0474359cb0ad47c5919d11c389973b8db2c726d5d041"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 42403,
+          "over": 0,
+          "peak": 9.655952453613281e-6,
+          "mean": 2.4403419747199778e-6,
+          "p99": 4.470348358154297e-6,
+          "peakXY": [295, 174]
+        },
+        "wet": {
+          "samples": 12863,
+          "over": 0,
+          "peak": 1.9371509552001953e-5,
+          "mean": 5.011536916010507e-6,
+          "p99": 1.3968050552648492e-5,
+          "peakXY": [30, 141]
+        }
+      },
+      {
+        "hashes": {
+          "id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+          "depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+          "native": "b3c6fb6d9e856f7cac330659d6f11032058fcf35c7dc9e72580026e26e3e3643",
+          "light": "c974f5c32702568be3ef9ba6b8f962ca5834d832457b35346a28ffb7b9559d16",
+          "previous": "68b6efaa0f5211ac9a1220a9c50a7d79742319cadfca5e57689ea4cf357d34fd"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 47899,
+          "over": 0,
+          "peak": 7.510185241699219e-6,
+          "mean": 2.3260047190418177e-6,
+          "p99": 4.231929779052734e-6,
+          "peakXY": [287, 139]
+        },
+        "wet": {
+          "samples": 14255,
+          "over": 0,
+          "peak": 1.4662742614746094e-5,
+          "mean": 4.068791071852647e-6,
+          "p99": 1.0929406016657595e-5,
+          "peakXY": [6, 76]
+        }
+      }
+    ],
+    "browser": "145.0.7632.6",
+    "info": {
+      "gpu": "ampere",
+      "bytes": {
+        "buffers": 618940,
+        "textures": 0,
+        "total": 618940,
+        "update": 144
+      },
+      "sand": {
+        "meshBytes": 448692,
+        "additionalLighting": 0,
+        "uniforms": 1632,
+        "sharedWithOcean": 27956,
+        "total": 478280,
+        "update": 1536
+      },
+      "sky": {
+        "buffers": 23852,
+        "textures": 5867520,
+        "total": 5891372,
+        "upload": 9037084,
+        "setupBuffers": 7897360,
+        "setupDepthEstimate": 1187840,
+        "peakEstimate": 14976572,
+        "update": 288
+      }
+    },
+    "material": "579c1a63144fd85ed3ab4c5adf15e848c30d73c7b591401f47ab12d9ba3fc2d0",
+    "swash": true
+  },
+  "3": {
+    "frames": [
+      {
+        "hashes": {
+          "id": "10fa65cae5338c557aef6b09cda460ae34daa99598a20e7669ec680dbd7f52a1",
+          "depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944",
+          "native": "b75d706158d3722d10602b7e7c25bcd7149db08d39b32e51d29182d06e13a4d5",
+          "light": "695c5e809b1a7ed2117a21028d0284ba46c3ff2840737dd1640bcf742576cbb4",
+          "previous": "0d8c6b8e7a6ba070c39366f080a43e535996f557ee1b7a88478c51ccffd2493b"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 107773,
+          "over": 0,
+          "peak": 8.612871170043945e-6,
+          "mean": 2.322927090109645e-6,
+          "p99": 4.291534423828125e-6,
+          "peakXY": [411, 210]
+        },
+        "wet": {
+          "samples": 32063,
+          "over": 0,
+          "peak": 1.4543533325195312e-5,
+          "mean": 4.066980854004442e-6,
+          "p99": 1.1056661605834961e-5,
+          "peakXY": [6, 112]
+        }
+      },
+      {
+        "hashes": {
+          "id": "61e08bf68d6348204fe2dc5b0d3c1abffa273724f57761dddad88518f0f49c7c",
+          "depth": "9cd221efa11731a46745ae97cc99bb9f07dfaddf43aa2ec811c3c4105a97c18e",
+          "native": "fbd8642971ee3938a3fe6a116fcda51962e23cf972a7ffefe1051064ddc463ed",
+          "light": "40e1c5c45895f9e9970375318077a2e52054936c62101ef42c99aa6643b23718",
+          "previous": "20a5c47dc4464710d2af436d5b5a3dd8f8d22055244ec3e8edc916685e62f4a6"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 102591,
+          "over": 0,
+          "peak": 5.9992074966430664e-5,
+          "mean": 2.4081497155385185e-6,
+          "p99": 4.4405460357666016e-6,
+          "peakXY": [791, 322]
+        },
+        "wet": {
+          "samples": 30969,
+          "over": 0,
+          "peak": 1.4632940292358398e-5,
+          "mean": 5.61456257027695e-6,
+          "p99": 1.2069940567016602e-5,
+          "peakXY": [649, 189]
+        }
+      },
+      {
+        "hashes": {
+          "id": "7cd5d16861eb14e608a7b1f749b0df7c47f370dda5cdcec5a18941deefcbe35d",
+          "depth": "ae53c2da2480b7c6b557c22866d58fa6a557d822da2032d1abcf39a9616bf485",
+          "native": "91c71f5062a7183b37334d3be9de37cbd774956907551dea83325438f0cf9a2a",
+          "light": "3883ed31daac96b696dbc08107596ed89c1e493d78fc042d85d1db90527aa8a4",
+          "previous": "77415cf4aa05a4c126c9a8a7146b8c17191aee3fb378e72c16c93821b2034e99"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 134527,
+          "over": 0,
+          "peak": 3.0875205993652344e-5,
+          "mean": 2.2569399077010756e-6,
+          "p99": 4.26173210144043e-6,
+          "peakXY": [820, 355]
+        },
+        "wet": {
+          "samples": 37543,
+          "over": 0,
+          "peak": 1.1265277862548828e-5,
+          "mean": 3.849896560533094e-6,
+          "p99": 7.867813110351562e-6,
+          "peakXY": [115, 48]
+        }
+      },
+      {
+        "hashes": {
+          "id": "c4acede3a8fdbe85817e15d8c825da7d38fdb11a53b894872d785ff2cf53ba41",
+          "depth": "8bde58c988191cac3441916d1faed91747dd194c18a7b671ad2e1536f0ad3dea",
+          "native": "be9b5c98604855c350fafc4543944e8f915f5ee34cd0a7032dae35142aeed2d5",
+          "light": "3cdfb27cc8e8ee2ff98a46a505d1c19cbe4131dd7e36557acd6b4ba57d9e9285",
+          "previous": "c478439ea9520ab2ea1a4a7a8660ee04e43fb4a5f68a55cdb23487f3199dc754"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 140751,
+          "over": 0,
+          "peak": 8.64267349243164e-6,
+          "mean": 2.2544511158922285e-6,
+          "p99": 4.172325134277344e-6,
+          "peakXY": [319, 122]
+        },
+        "wet": {
+          "samples": 26839,
+          "over": 0,
+          "peak": 9.059906005859375e-6,
+          "mean": 3.981453246271527e-6,
+          "p99": 8.374452590942383e-6,
+          "peakXY": [733, 35]
+        }
+      },
+      {
+        "hashes": {
+          "id": "82320283646ead59d3fab6b0906584e308fdbba56d67c3d6f5bd8f20e8d85fba",
+          "depth": "d9cd094c8dd1c5a9d5ce08e9cbe071859cd48600b4236c0272f62b10f250fadd",
+          "native": "d31f217449a2ac0a9e4ad81eaa584c0e1deda1c025bb8276329eb812711319bc",
+          "light": "2c309d52e810e76dd695dc2dd5520392a6794a59be5c2ea78469ea7305e1c284",
+          "previous": "fcfcbf24101ad3807d0c36967f47fa879b17050d7b5859967deb42b16560232b"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 95425,
+          "over": 0,
+          "peak": 5.906820297241211e-5,
+          "mean": 2.4289398690559243e-6,
+          "p99": 4.470348358154297e-6,
+          "peakXY": [811, 355]
+        },
+        "wet": {
+          "samples": 28925,
+          "over": 0,
+          "peak": 1.9341707229614258e-5,
+          "mean": 5.017266566112522e-6,
+          "p99": 1.3768672943115234e-5,
+          "peakXY": [50, 212]
+        }
+      },
+      {
+        "hashes": {
+          "id": "10fa65cae5338c557aef6b09cda460ae34daa99598a20e7669ec680dbd7f52a1",
+          "depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944",
+          "native": "b75d706158d3722d10602b7e7c25bcd7149db08d39b32e51d29182d06e13a4d5",
+          "light": "695c5e809b1a7ed2117a21028d0284ba46c3ff2840737dd1640bcf742576cbb4",
+          "previous": "0d8c6b8e7a6ba070c39366f080a43e535996f557ee1b7a88478c51ccffd2493b"
+        },
+        "outside": 0,
+        "dry": {
+          "samples": 107773,
+          "over": 0,
+          "peak": 8.612871170043945e-6,
+          "mean": 2.322927090109645e-6,
+          "p99": 4.291534423828125e-6,
+          "peakXY": [411, 210]
+        },
+        "wet": {
+          "samples": 32063,
+          "over": 0,
+          "peak": 1.4543533325195312e-5,
+          "mean": 4.066980854004442e-6,
+          "p99": 1.1056661605834961e-5,
+          "peakXY": [6, 112]
+        }
+      }
+    ],
+    "browser": "145.0.7632.6",
+    "info": {
+      "gpu": "ampere",
+      "bytes": {
+        "buffers": 618940,
+        "textures": 0,
+        "total": 618940,
+        "update": 144
+      },
+      "sand": {
+        "meshBytes": 448692,
+        "additionalLighting": 0,
+        "uniforms": 1632,
+        "sharedWithOcean": 27956,
+        "total": 478280,
+        "update": 1536
+      },
+      "sky": {
+        "buffers": 23852,
+        "textures": 5867520,
+        "total": 5891372,
+        "upload": 9037084,
+        "setupBuffers": 7897360,
+        "setupDepthEstimate": 1187840,
+        "peakEstimate": 14976572,
+        "update": 288
+      }
+    },
+    "material": "579c1a63144fd85ed3ab4c5adf15e848c30d73c7b591401f47ab12d9ba3fc2d0",
+    "swash": true
+  }
+}

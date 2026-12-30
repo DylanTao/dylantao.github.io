@@ -49,7 +49,10 @@ if (process.env.SKY_TAP) {
   change("const x = raw[4 * j + 3];", "const x = zread[j] === 1 ? 15 : raw[4 * j + 3];");
   change("new Uint8Array(depth.getMappedRange())", "new Uint8Array(zread.buffer)");
 }
-if (process.argv.includes("--check")) {
+// Later material experiments can reuse the same camera, sky and readback checks.
+if (require.main !== module) {
+  module.exports = { source: src, load: createRequire(parent) };
+} else if (process.argv.includes("--check")) {
   const parse = new Function("require", "prepareSky", "createSky", src);
   console.log("Host ready");
 } else {
