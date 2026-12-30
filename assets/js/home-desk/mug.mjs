@@ -3739,6 +3739,10 @@ export function createDeskMug({
     // Kept for callers of the earlier puddle; the spill now finds the turntable itself (setDesk walls).
     setClear() {},
     evidence,
+    // A tap can be interrupted before the next frame reports its pose.
+    get peeking() {
+      return peekUntil > 0;
+    },
     // 0: the flat homepage, seen from straight above. 1: the desk, seen from the front.
     setView(view, immediate = false) {
       // The desk opening or closing is a moment to look: the steam shows for a while.

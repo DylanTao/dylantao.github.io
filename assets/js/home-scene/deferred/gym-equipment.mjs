@@ -10,6 +10,47 @@ const steel = 0xa9adae,
 const half = Math.PI / 2;
 const v = (...xyz) => new T.Vector3(...xyz);
 
+// The wires were cut for a vault. The present lid is level at 3.70 m.
+// Keep the narrow stems and both housings in the existing charcoal batch.
+const anchors = [
+  // World X, depth, old tip height.
+  [7.15, 7.1, 3.36],
+  [10.25, 7.1, 3.188],
+  [9.75, 5.35, 3.396],
+  [10.65, 5.35, 2.958],
+];
+function hangLights(root) {
+  const wire = root.getObjectByName("gym__charcoal");
+  const p = wire?.geometry?.attributes.position;
+  if (p?.count !== 288 || wire.material?.name !== "charcoal") return false;
+  const tops = anchors.map(() => []);
+  const point = v();
+  for (let i = 0; i < p.count; i++) {
+    point.fromBufferAttribute(p, i).applyMatrix4(wire.matrixWorld);
+    for (const [j, [x, z, y]] of anchors.entries()) {
+      if (Math.abs(point.y - y) < 0.001 && Math.hypot(point.x - x, point.z - z) < 0.004) tops[j].push(i);
+    }
+  }
+  if (tops.some((ring) => ring.length !== 18)) return false;
+  const local = wire.matrixWorld.clone().invert();
+  for (const ring of tops)
+    for (const i of ring) {
+      point.fromBufferAttribute(p, i).applyMatrix4(wire.matrixWorld).setY(3.7).applyMatrix4(local);
+      p.setXYZ(i, point.x, point.y, point.z);
+    }
+  p.needsUpdate = true;
+  wire.geometry.computeBoundingBox();
+  wire.geometry.computeBoundingSphere();
+  return true;
+}
+
+function ceilingPlates({ rod }, detail) {
+  for (const [x, z] of anchors) {
+    rod([x, 3.682, z], [x, 3.7, z], 0.034, graphite);
+    if (detail) rod([x, 3.662, z], [x, 3.682, z], 0.011, brass, 8);
+  }
+}
+
 // Only the stored metric bumpers change. The training log, bar and carried
 // plates are a separate pound set. Low pegs face the two ends of the room.
 const stacks = [
@@ -115,10 +156,10 @@ function kit(transport = false) {
     root.add(mesh);
     return mesh;
   }
-  function finish(root, ink) {
+  function finish(root, ink, hung) {
     const stock = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.57, metalness: 0.12 });
     stock.name = "Gym mouldings";
-    mount(root, components, stock, "Equipment finish").staticLightProxy = equipmentProxy;
+    mount(root, components, stock, "Equipment finish").staticLightProxy = () => equipmentProxy(hung);
     mount(root, decals, ink, "Plate weights and standby keys");
   }
   return { add, rod, pod, box, mark, finish, components };
@@ -127,8 +168,9 @@ function kit(transport = false) {
 // The indirect field sees the volume of each stack, not the grooves between
 // discs. The grille wires and lettering are finer than its sample spacing.
 // Build this CPU-only proxy on collection, never when displaying a cached room.
-function equipmentProxy() {
+function equipmentProxy(hung) {
   const parts = kit(true);
+  if (hung) ceilingPlates(parts, false);
   for (const [kg, y, sign, , end, color] of stacks) {
     parts.rod([6.95, y, 5.05 + sign * 0.035], [6.95, y, end], kg === 2.5 ? 0.083 : 0.225, color);
   }
@@ -264,10 +306,12 @@ export function dressGymEquipment(root) {
   const ink = transfers();
   if (!ink) return false;
   const parts = kit();
+  const hung = hangLights(root);
+  if (hung) ceilingPlates(parts, true);
   weights(parts);
   cycle(parts);
   rower(parts);
-  parts.finish(root, ink);
+  parts.finish(root, ink, hung);
   // Leave the source materials alone where they are shared by the speed bag,
   // boxing wraps or punching bag. The bike and rower share the new finishes.
   const finishes = new Map();

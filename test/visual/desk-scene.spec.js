@@ -866,6 +866,35 @@ test("home desk: a delayed first lift cannot pour into a later visit", async ({ 
   expect(errors).toEqual([]);
 });
 
+test("home desk: an interrupted pickup puts the mug down and accepts the next drag", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1440", "Exercise real mouse capture and keyboard focus.");
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "light");
+  await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+  await pressRecord(page);
+  const mug = page.locator("[data-home-desk-mug]");
+  const player = page.locator("[data-home-record-console]");
+  await expect(mug).toBeVisible();
+  await page.evaluate(async () => {
+    await window.homeDesk.ensureMug();
+  });
+  const held = () => page.evaluate(() => window.homeDesk.evidence().held);
+  for (const how of ["blur", "Escape"]) {
+    await mug.hover();
+    await page.mouse.down();
+    await expect.poll(held).toBe(true);
+    if (how === "blur") await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    else await page.keyboard.press("Escape");
+    await expect.poll(held).toBe(false);
+    await page.mouse.up();
+    await expect(mug).toHaveAttribute("aria-pressed", "false");
+    await expect(player).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(player).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("home desk: a click on the record plays it, tips the column into a desk and sets the mug down", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
@@ -4492,6 +4521,23 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
   // Turn the same phone during Walk. The caption used to cover the lower
   // part of both pads and the top of the map could leave the screen.
   for (const width of [480, 568]) {
+    // Simulate the browser retaining both contacts without cancelling them.
+    await sticks.locator("[data-world-stick]").evaluateAll((pads) => {
+      pads.forEach((pad, i) => {
+        const r = pad.getBoundingClientRect();
+        pad.dispatchEvent(
+          new PointerEvent("pointerdown", {
+            pointerId: 100 + i,
+            pointerType: "touch",
+            clientX: r.left + 0.7 * r.width,
+            clientY: r.top + 0.3 * r.height,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      });
+    });
+    await expect(sticks.locator(".is-active")).toHaveCount(2);
     // Rotate the emulated device. Resizing the host window in native
     // fullscreen is rejected by Chromium on Windows.
     await session.send("Emulation.setDeviceMetricsOverride", {
@@ -4505,6 +4551,8 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
     });
     await page.clock.runFor(300);
     expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([width, 320]);
+    await expect(sticks.locator(".is-active")).toHaveCount(0);
+    expect((await evidence(scene)).walk.velocity).toEqual([0, 0]);
     const positions = await stage.evaluate((el) => {
       const box = (selector) => el.querySelector(selector).getBoundingClientRect();
       const move = box('[data-world-stick="move"]');

@@ -5,6 +5,7 @@ import { createCardioStations } from "../assets/js/home-scene/gym-cardio.mjs";
 import { createLiftRig } from "../assets/js/home-scene/lift-rig.mjs";
 import { dressGymEquipment } from "../assets/js/home-scene/deferred/gym-equipment.mjs";
 import { loadNativeModel, loadNativeAvatar, repo, THREE } from "./helpers/coastal-native-avatar.mjs";
+import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
 import { tailVertexIndices } from "./helpers/coastal-tail-contact.mjs";
 
 const config = JSON.parse(readFileSync(new URL("assets/models/home/manifest.json", repo)));
@@ -36,6 +37,55 @@ function apply(root) {
     else globalThis.document = old;
   }
 }
+
+test("all four pendant stems and the rims of their fittings reach the stone over the gym", async () => {
+  const root = await room();
+  const shell = await nativeHouseGeometry(config.shell, config, new URL("assets/models/home/", repo));
+  const roof = shell.getObjectByName("core_section_gym__golden coastal sandstone");
+  const wire = root.getObjectByName("gym__charcoal");
+  const p = wire.geometry.attributes.position,
+    original = p.clone();
+  assert.ok(apply(root).ok);
+  const cap = root.getObjectByName("Equipment finish").geometry.attributes.position;
+  const point = new THREE.Vector3();
+  const ray = new THREE.Raycaster();
+  const up = new THREE.Vector3(0, 1, 0);
+  let tips = 0,
+    plates = 0;
+  for (const a of [p, cap]) {
+    for (let i = 0; i < a.count; i++) {
+      if (a === p) {
+        assert.equal(p.getX(i), original.getX(i));
+        assert.equal(p.getZ(i), original.getZ(i));
+        if (p.getY(i) === original.getY(i)) continue;
+        assert.ok(original.getY(i) >= 2.95 && original.getY(i) < 3.4);
+        point.fromBufferAttribute(p, i).applyMatrix4(wire.matrixWorld);
+        tips++;
+      } else {
+        point.fromBufferAttribute(a, i);
+        if (point.y < 3.699) continue;
+        plates++;
+      }
+      ray.set(new THREE.Vector3(point.x, 3.5, point.z), up);
+      const hit = ray.intersectObject(roof, true)[0];
+      assert.ok(hit && Math.abs(hit.point.y - point.y) < 0.0001);
+    }
+  }
+  assert.equal(tips, 72);
+  assert.ok(plates >= 48);
+});
+
+test("an unrecognized pendant assembly is left intact without adding floating fittings", async () => {
+  const root = await room();
+  const wire = root.getObjectByName("gym__charcoal");
+  wire.position.x += 0.05;
+  const p = wire.geometry.attributes.position,
+    before = p.clone();
+  assert.ok(apply(root).ok);
+  assert.deepEqual(p.array, before.array);
+  const finish = root.getObjectByName("Equipment finish");
+  assert.ok(new THREE.Box3().setFromObject(finish).max.y < 3);
+});
 
 test("each weight faces its own peg and the heaviest two pairs share the low level", async (t) => {
   const root = await room();

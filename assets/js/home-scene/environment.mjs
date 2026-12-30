@@ -3,7 +3,7 @@ import { createRainSurface, rainSurfaceGLSL } from "./rain-surface.mjs";
 import * as THREE from "../three.module.min.js";
 import { mergeGeometries } from "../vendor/three-r164/utils/BufferGeometryUtils.js";
 import { surfaceNoise } from "./realism.mjs";
-import { createSeaReflection, setMirrorSize } from "./reflection.mjs?v=coastal-skins-20261225";
+import { createSeaReflection, setMirrorSize } from "./reflection.mjs?v=sky-20261229";
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
@@ -157,7 +157,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   }
   if (!deferWildlife) loadNeighbours();
   const pools = config.terrain.tidePools ?? [];
-  const surfaceEnabled = new URLSearchParams(globalThis.location?.search ?? "").get("surf") !== "0" && !oceanFFTEvidence().enabled;
+  const fftOcean = oceanFFTEvidence().enabled;
+  const surfaceEnabled = new URLSearchParams(globalThis.location?.search ?? "").get("surf") !== "0" && !fftOcean;
   const compact =
     (globalThis.navigator?.hardwareConcurrency ?? 8) <= 4 ||
     (globalThis.navigator?.deviceMemory ?? 8) <= 4 ||
@@ -620,7 +621,8 @@ export function createPacific(scene, renderer, config, { atmosphere: sharedAtmos
   // arrival rays; exclude it only from local indirect-contact reconstruction.
   ocean.userData.noContactOcclusion = true;
   root.add(ocean);
-  const reflection = createSeaReflection(renderer, scene, ocean, physicalWater);
+  // The optional FFT has its own changing displacement, outside the swell bound.
+  const reflection = createSeaReflection(renderer, scene, ocean, physicalWater, fftOcean ? null : { atlas: surfMaterials?.uniforms.surfAtlas.value });
   // The ordinary house needs the collision floor but never draws a reef.
   // Load it on the approach to the water, before the view crosses the waves.
   function approachSea() {

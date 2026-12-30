@@ -24,6 +24,7 @@ export function stickVector(dx, dy, radius, deadzone = STICK_DEADZONE) {
 
 export function createVirtualJoysticks(host, { onInput = () => {} } = {}) {
   const doc = host.ownerDocument;
+  const win = doc.defaultView;
   const element = doc.createElement("div");
   element.className = "home-world-sticks";
   element.dataset.worldSticks = "";
@@ -32,6 +33,12 @@ export function createVirtualJoysticks(host, { onInput = () => {} } = {}) {
   const state = { move: [0, 0], look: [0, 0] };
   const sticks = [];
   const cleanups = [];
+  const centreKnob = (stick) => {
+    stick.pointer = null;
+    state[stick.name] = [0, 0];
+    stick.knob.style.transform = "";
+    stick.pad.classList.remove("is-active");
+  };
   for (const [name, label] of [
     ["move", "Move"],
     ["look", "Look"],
@@ -46,20 +53,18 @@ export function createVirtualJoysticks(host, { onInput = () => {} } = {}) {
     caption.textContent = label;
     pad.append(knob, caption);
     element.append(pad);
-    const stick = { name, pad, knob, pointer: null, centre: [0, 0], radius: 1 };
+    const stick = { name, pad, knob, pointer: null, rect: null };
     sticks.push(stick);
     const update = (event) => {
-      const { vector, knob: offset } = stickVector(event.clientX - stick.centre[0], event.clientY - stick.centre[1], stick.radius);
+      const { left, top, width, height } = stick.rect;
+      const { vector, knob: offset } = stickVector(event.clientX - left - width / 2, event.clientY - top - height / 2, Math.max(16, width / 2 - 12));
       state[name] = vector;
       knob.style.transform = `translate(${offset[0].toFixed(1)}px, ${offset[1].toFixed(1)}px)`;
       onInput(state);
     };
     const release = (event) => {
       if (event.pointerId !== stick.pointer) return;
-      stick.pointer = null;
-      state[name] = [0, 0];
-      knob.style.transform = "";
-      pad.classList.remove("is-active");
+      centreKnob(stick);
       onInput(state);
     };
     const listen = (type, fn) => {
@@ -70,10 +75,7 @@ export function createVirtualJoysticks(host, { onInput = () => {} } = {}) {
       if (stick.pointer !== null) return;
       event.preventDefault();
       stick.pointer = event.pointerId;
-      const rect = pad.getBoundingClientRect();
-      stick.centre = [rect.left + rect.width / 2, rect.top + rect.height / 2];
-      // The knob reaches the pad's rim at full deflection.
-      stick.radius = Math.max(16, rect.width / 2 - 12);
+      stick.rect = pad.getBoundingClientRect();
       try {
         pad.setPointerCapture(event.pointerId);
       } catch {
@@ -93,13 +95,40 @@ export function createVirtualJoysticks(host, { onInput = () => {} } = {}) {
   host.append(element);
   const reset = () => {
     for (const stick of sticks) {
-      stick.pointer = null;
-      stick.knob.style.transform = "";
-      stick.pad.classList.remove("is-active");
+      const id = stick.pointer;
+      if (id === null) continue;
+      centreKnob(stick);
+      try {
+        stick.pad.releasePointerCapture(id);
+      } catch {
+        /* Capture may already have ended, or never started on a synthetic pointer. */
+      }
     }
-    state.move = [0, 0];
-    state.look = [0, 0];
   };
+  // A phone can rotate without sending pointercancel. Check the pads themselves
+  // so a browser chrome resize that leaves them in place won't interrupt a swim.
+  const checkLayout = () => {
+    for (const stick of sticks) {
+      if (stick.pointer === null) continue;
+      const next = stick.pad.getBoundingClientRect();
+      if (["left", "top", "width", "height"].some((key) => Math.abs(next[key] - stick.rect[key]) > 0.5)) {
+        reset();
+        onInput(state);
+        break;
+      }
+    }
+  };
+  for (const target of [win, win?.visualViewport]) {
+    if (!target) continue;
+    target.addEventListener("resize", checkLayout);
+    cleanups.push(() => target.removeEventListener("resize", checkLayout));
+  }
+  if (win?.ResizeObserver) {
+    const observer = new win.ResizeObserver(checkLayout);
+    observer.observe(host);
+    for (const { pad } of sticks) observer.observe(pad);
+    cleanups.push(() => observer.disconnect());
+  }
   return {
     element,
     state,
@@ -117,6 +146,7 @@ export function createVirtualJoysticks(host, { onInput = () => {} } = {}) {
       return sticks.some((stick) => stick.pointer !== null);
     },
     dispose() {
+      reset();
       cleanups.splice(0).forEach((off) => off());
       element.remove();
     },

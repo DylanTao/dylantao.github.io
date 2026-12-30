@@ -58,6 +58,7 @@ function start() {
     tracking = 0,
     trackUntil = 0,
     press = null,
+    pendingTap = null,
     measuredOpen = false,
     lastEvidence = null,
     // { since } while the desk is open.
@@ -317,14 +318,20 @@ function start() {
     follow(ARRIVE.delay + ARRIVE.settle + 200);
   }
 
+  // A lost window can miss both pointerup and pointercancel. The grab may
+  // also be newer than the last frame the renderer reported.
+  function cancelPickup() {
+    const interrupted = press;
+    if (press) clearTimeout(press.timer);
+    press = null;
+    pendingTap = null;
+    if (interrupted && button.hasPointerCapture?.(interrupted.id)) button.releasePointerCapture(interrupted.id);
+    if (interrupted?.grabbed || lastEvidence?.held || mug?.peeking) mug?.putDown();
+  }
+
   function leave() {
     recallDuh?.();
-    // Whatever the hand was doing, the mug goes back on its ring before it leaves.
-    if (press) {
-      clearTimeout(press.timer);
-      press = null;
-    }
-    if (mug && (lastEvidence?.held || lastEvidence?.peeking)) mug.putDown();
+    cancelPickup();
     const now = arrivalPose();
     shown = false;
     if (now.opacity < 0.01 || isStill()) {
@@ -396,7 +403,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?v=restore-20261229", import.meta.url).href),
+        import(new URL("./mug.mjs?v=lift-20261229", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();
@@ -499,11 +506,14 @@ function start() {
   function toggle() {
     // A first tap on the drawing can outlive the visit that requested it.
     // Keep the loaded mug for next time, but leave it on its ring.
-    const visit = open;
-    if (!visit) return;
+    if (!open) return;
+    const tap = { visit: open };
+    pendingTap = tap;
     void ensureMug().then((ready) => {
-      if (!ready || open !== visit || !playerOpen() || document.hidden) return;
-      if (lastEvidence?.peeking) ready.putDown();
+      if (pendingTap !== tap) return;
+      pendingTap = null;
+      if (!ready || open !== tap.visit || !playerOpen() || document.hidden) return;
+      if (ready.peeking) ready.putDown();
       else ready.peek();
     });
   }
@@ -512,12 +522,28 @@ function start() {
     if (event.detail !== 0) return;
     toggle();
   });
-  button.addEventListener("keydown", (event) => {
-    // Escape with the mug in hand puts it down and leaves the desk open.
-    if (event.key === "Escape" && lastEvidence?.peeking) {
+  // Pointer capture does not move keyboard focus. Give the mug the first
+  // Escape before the player's document listener closes the whole desk.
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+      if (!press && !pendingTap && !(event.target === button && mug?.peeking)) return;
+      event.preventDefault();
       event.stopPropagation();
-      mug?.putDown();
-    }
+      cancelPickup();
+    },
+    true
+  );
+  function interruptPickup() {
+    if (!open) return;
+    cancelPickup();
+    mug?.setHover(false);
+  }
+  addEventListener("blur", interruptPickup);
+  addEventListener("pagehide", interruptPickup);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) interruptPickup();
   });
   button.addEventListener("pointerenter", () => mug?.setHover(true));
   button.addEventListener("pointerleave", () => mug?.setHover(false));

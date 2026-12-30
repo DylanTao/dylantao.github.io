@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { WATER_IOR } from "./ocean-spectrum.mjs";
+import { OCEAN_WAVES, WATER_IOR } from "./ocean-spectrum.mjs";
 import { SEA_LEVEL } from "./sea-optics.mjs";
 
 // The mirror's size: 384x384 for the page embed. Full screen widens it to the screen's aspect
@@ -16,9 +16,40 @@ export function setMirrorSize(width, height) {
   mirrorSize.height = Math.max(1, Math.round(height));
 }
 
+// A Gerstner wave's wind and footprint factors never exceed one. The
+// vertex shader blends this displacement with the filtered surf atlas.
+// Rain and the higher frequency ripples only perturb the shading.
+const swellCeiling = OCEAN_WAVES.reduce((sum, wave) => sum + wave.amplitude, 0);
+function seaOutOfView(camera, water) {
+  // This camera is perspective, possibly with an off-axis crop or roll.
+  // At unit distance the world Y component of each ray is affine in NDC.
+  // If even its minimum is positive, clipping at the near plane can only
+  // raise the bottom of the frustum above the eye.
+  const p = camera.projectionMatrix.elements;
+  if (!camera.isPerspectiveCamera || !(camera.near > 0 && camera.far > camera.near)) return false;
+  if (p[11] !== -1 || p[15] !== 0 || p[1] || p[3] || p[4] || p[7] || p[12] || p[13]) return false;
+  const m = camera.matrixWorld.elements;
+  const x = m[1] / p[0],
+    y = m[5] / p[5];
+  const low = -m[9] + x * p[8] + y * p[9] - Math.abs(x) - Math.abs(y);
+  if (!Number.isFinite(low) || low <= 1e-5) return false;
+  // Only inspect an upload when looking skyward. Use the actual half
+  // floats seen by the shader, including any high water over the beach.
+  const atlas = water.atlas;
+  if (atlas && water.version !== atlas.version) {
+    const data = atlas.image.data;
+    let peak = 0;
+    for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, THREE.DataUtils.fromHalfFloat(data[i]));
+    water.peak = peak;
+    water.version = atlas.version;
+  }
+  return m[13] > SEA_LEVEL + Math.max(swellCeiling, water.peak) + 0.01;
+}
+
 // A small live mirror of the actual land and home. Oblique near-plane clipping
 // follows Three r164's Water implementation; no landscape image is sampled.
-export function createSeaReflection(renderer, scene, ocean, material) {
+export function createSeaReflection(renderer, scene, ocean, material, surface = null) {
+  const water = surface && { atlas: surface.atlas, peak: 0, version: -1 };
   const target = new THREE.WebGLRenderTarget(384, 384, {
     type: THREE.HalfFloatType,
     depthTexture: new THREE.DepthTexture(384, 384, THREE.UnsignedIntType),
@@ -174,6 +205,11 @@ export function createSeaReflection(renderer, scene, ocean, material) {
       }
       // getWorldDirection updates matrixWorld even before the main renderer has seen the camera.
       camera.getWorldDirection(direction);
+      if (direction.y > 0 && water && seaOutOfView(camera, water)) {
+        uniforms.reflectionStrength.value = 0;
+        capturedCamera = null;
+        return;
+      }
       const resize = target.width !== mirrorSize.width || target.height !== mirrorSize.height;
       const timed = Number.isFinite(frameTime) && frameTime >= 0;
       ++transmissiveAge;

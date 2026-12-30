@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=glide-20261229";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=sky-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=washi-20261229";
@@ -112,7 +112,7 @@ import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
 import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hold-20261228";
-import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=aisle-20261229";
+import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=pads-20261229";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
   SHOT_MOVE_SECONDS,
@@ -1186,7 +1186,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const entry = config.rooms.find((r) => r.id === id);
     if (!entry) return null;
     const furnished = furniture?.load(id);
-    const equipment = id === "gym" ? import("./deferred/gym-equipment.mjs?v=transport-20261229").catch(() => null) : null;
+    const equipment = id === "gym" ? import("./deferred/gym-equipment.mjs?v=hangers-20261229").catch(() => null) : null;
     const pending = loadModel(new URL(entry.file, manifestUrl).href, step)
       .then(async (gltf) => {
         const gym = equipment ? await equipment : null;
