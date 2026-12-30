@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, looking back from the booth.** [The turn by the lift](../artwork/concepts/coastal-home/2026-12-30-lift-turn/README.md) now reads in both directions. The lamps leave the view across the water clear. [A first swipe](../artwork/concepts/looks/2026-12-30-first-swipe/README.md) no longer empties the mug after release. For speed comparisons, [check the frame counts](../artwork/concepts/coastal-home/2026-12-30-frame-window/README.md) before using old numbers. The next WebGPU test starts with the wood beside [the shelf light](../artwork/concepts/coastal-home/2026-12-30-shelf-hardware/README.md). The small strip passes in isolation with the room’s existing light maps.
+
 **December 30, the sun on the lift doors.** [The two gates](../artwork/concepts/coastal-home/2026-12-30-gate-horizon/README.md) part at the horizon. Walk in, turn toward the water and ride back up. The camera keeps your chosen bearing, so look for the turn into the bar when you arrive. [The shelf study](../artwork/concepts/coastal-home/2026-12-30-sample-resolve/README.md) now combines all four samples in WebGPU. The rest of the room still comes from WebGL.
 
 **December 30, the last year on the chart.** Scroll a few pixels on a laptop and try the [last year in Google Scholar](../artwork/concepts/looks/2026-12-30-year-label/README.md). Back to top used to intercept the click. It now sits outside the column in both publication views and lets clicks through when hidden.
