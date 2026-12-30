@@ -140,6 +140,8 @@ The wing I would not build as drawn. From a boat its underside is in shade and i
 
 ## Before building
 
+- **At the roof lights, December 29.** The original planting followed a slope that the new roof cuts through. [The three comparisons](../../artwork/concepts/coastal-home/2026-12-29-roof-garden/README.md) favor one long bed behind the glass. Keep ten centimetres clear around the frames in the drawing. The shade at the bedroom chair stayed the same in the five samples. Try a lighter version from the stair and gate before fitting it to the house.
+
 - **Above the chair, December 29.** In the first high roof drawing the bedroom frame crossed a step of 1.2 m. [Moving the top bed back 55 cm](../../artwork/concepts/coastal-home/2026-12-29-evening-cedar/README.md#where-the-roof-steps) gives the frame 25 cm to spare. The three openings keep their positions. [The ledge](../../artwork/concepts/coastal-home/2026-12-29-evening-cedar/README.md#at-the-reading-chair) gets a little diffuse light through a lined well. Keep the lamp beside the chair.
 
 - **At the desk, December 29.** [The three screens](../../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#from-the-chair) miss the reflection of the proposed roof light, even with a small lean. A reflective lining admits June sun to both papers. [The year study](../../artwork/concepts/coastal-home/2026-12-29-study-well/README.md#shade-for-a-summer-afternoon) favors a retractable diffuser at the ceiling when the sun reaches 68°. Keep the reading lamp.

@@ -1743,6 +1743,10 @@ test("coastal loading: a change of activity during the download opens the new ro
 
 test("coastal loading: the occupied room and avatar precede the first ready frame", async ({ page }, testInfo) => {
   const errors = collectRuntimeErrors(page);
+  const fitters = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith("/deferred/keycap-light.mjs")) fitters.push(request.url());
+  });
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.setFixedTime(new Date("2026-10-02T13:20:00-07:00"));
@@ -1830,6 +1834,7 @@ test("coastal loading: the occupied room and avatar precede the first ready fram
     expect(ready.roomCount).toBe(homeManifest().rooms.length);
     expect(ready.simulation.lightField.ready).toBe(true);
     expect(ready.simulation.lightField.cacheHit).toBe(true);
+    expect(fitters).toEqual([]);
     expect(new URL(ready.loading.lightCache.url).searchParams.get("v")).toBe(homeManifest().staticLightFieldCache.sha256);
     expect(ready.furniture.placed.length).toBeGreaterThan(10);
     expect(Object.values(ready.loading.progress)).toEqual([1, 1, 1, 1, 1]);

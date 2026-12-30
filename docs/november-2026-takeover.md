@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, at the keyboard.** [The light calculation](../artwork/concepts/coastal-home/2026-12-29-light-count/README.md) uses a box for each of 66 pale keys. It leaves 13,265 triangles free. The visible keyboard stays the same. [The roof garden drawing](../artwork/concepts/coastal-home/2026-12-29-roof-garden/README.md) keeps a clear strip of stone on the garden side of the bedroom window and the gym.
+
 **December 29, from the water.** [The dusk drawings](../artwork/concepts/coastal-home/2026-12-29-evening-cedar/README.md) favor one dim strip above the terrace doors. Only the stratum drawing changes. Its top course steps back to clear the bedroom roof light. [The reflection test](../artwork/concepts/coastal-home/2026-12-29-mirror-on-water/README.md) keeps WebGL2. WebGPU took longer to start, with little difference once the waves were moving. Both still read the recorded colors.
 
 **December 29, above the bench.** [The gym review](../assets/pdf/coastal-gym-review.pdf#page=6) adds the cable repair and five shade studies. The low shelf stays. [Looking up from the cove](../artwork/concepts/coastal-home/2026-12-29-sky-turn/README.md) skips the reflection while the camera faces the sky. Switching apps releases the cup. Turning the phone releases both walking controls. The device checks stay open.

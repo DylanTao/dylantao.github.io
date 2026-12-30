@@ -1,0 +1,7 @@
+planting,roof,vertices_inside_plan,min_distance_m,face_boxes_in_margin
+old,study,39,0.0,6
+old,bedroom,437,0.0,10
+old,gym,406,0.0,0
+new,study,0,0.32,0
+new,bedroom,0,0.268,0
+new,gym,0,0.296,0

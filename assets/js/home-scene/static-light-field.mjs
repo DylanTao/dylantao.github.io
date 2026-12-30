@@ -331,6 +331,9 @@ export function createStaticLightField({
     return api;
   }
   async function collect(yieldTask, check) {
+    // A restored field never needs the geometry fitter.
+    const { keycapLightProxy } = await import("./deferred/keycap-light.mjs?v=caps-20261229");
+    check();
     const meshes = [];
     statistics.skippedMeshes = statistics.skippedTriangles = statistics.allocatedTriangles = 0;
     let potential = 0;
@@ -349,7 +352,7 @@ export function createStaticLightField({
             a.userData.estateDoor ||
             a.userData.walkPresence ||
             (a.userData.renderStyle && a.userData.renderStyle !== "realistic");
-        const source = (!excluded && mesh.staticLightProxy?.()) || mesh;
+        const source = (!excluded && (mesh.staticLightProxy?.() || keycapLightProxy(mesh))) || mesh;
         const geometry = source.geometry,
           position = geometry?.attributes.position;
         if (excluded || !position) {

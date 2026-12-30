@@ -6,13 +6,19 @@ from pathlib import Path
 import runpy
 import sys
 
+import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-sys.argv = ["blender", "--", "--views=", "--out=" + str(out)]
-study = runpy.run_path("bin/render_sea_front_massings.py")
-study["show"]("stratum")
+study = globals().get("fitted_study")
+if study is not None:
+    # The garden comparison supplies a fitted roof with the preview frames hidden.
+    out = globals()["output_folder"]
+else:
+    out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    sys.argv = ["blender", "--", "--views=", "--out=" + str(out)]
+    study = runpy.run_path("bin/render_sea_front_massings.py")
+    study["show"]("stratum")
 bpy.context.view_layer.update()
 chair = runpy.run_path("bin/coastal_bedroom_fit.py")
 to_world = Matrix.Translation(chair["CHAIR_AT"]) @ Matrix.Rotation(chair["CHAIR_YAW"], 4, "Z")

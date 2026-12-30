@@ -1,5 +1,5 @@
 {
-  "signature": "cd88fe2fc5fa1fb4a87f2a0018825444236924cad36268055a3ddd7d57c3768d",
+  "signature": "5f92ea5543c5def6f7ee4799300ce77937b1d1ffa1e3eb6a4ef33f80691c4c74",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -11,10 +11,11 @@
       "assets/js/home-scene/bedroom-curtains.mjs": "bd0baed9f8e76fc0ae03081b20e3845bdbb00ac3f1abada5374df3a39a25d641",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "654d8d520236d8bfd395ab8f9aa326c3f13f2614364704e2537f195101cd1690",
+      "assets/js/home-scene/controller.mjs": "36192b8c46dedb8e9fbb69d022500cad3fa147d31a59e77136107714d341cde4",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "5f7959703ed05e8430815257101440e2d12b739ba03195fea352d84703a226f0",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",
+      "assets/js/home-scene/deferred/keycap-light.mjs": "70a53d5b5708f41148b121c3fca7a53aa58c986beb2059a3a9155637decfa568",
       "assets/js/home-scene/deferred/listening-seat.mjs": "1a140b1b85889694d34cb67e834ea8c3a672f284c24b97b10bab9a2a0914c8fa",
       "assets/js/home-scene/deferred/workout-garden.mjs": "5acdda8efd68d9f237821b366c637f0d1a3966622970d6f2f6bd00b684303551",
       "assets/js/home-scene/diffuse-paths.mjs": "505babbe5a4fcf60dacad7c41872cb4a33bbca0b398de9b6565215daa6c3e13c",
@@ -35,7 +36,7 @@
       "assets/js/home-scene/room-journey.mjs": "88920c50a5cc8088be7d3045d70e8e905e47a8590d3e6421c9bb385b89cd2632",
       "assets/js/home-scene/seat-surface.mjs": "37b69e69d227e2522edb3563934fc52d52d3af493d8e09ef4a97e36893a6e216",
       "assets/js/home-scene/static-light-cache-codec.mjs": "13c3b926eaaacb6a08ac1b20cac857f2e2c063f3847e5c7f80dc7695b6988fcf",
-      "assets/js/home-scene/static-light-field.mjs": "5a7a7d851bdfa02cb5493d38c94745c0e2340a27118bc15290c8544735ca03a2",
+      "assets/js/home-scene/static-light-field.mjs": "215afe3ba0b47198c25bbdbdbec308c5d6565d284c409bde644d5435ac7b9b50",
       "assets/js/home-scene/static-triangle-index.mjs": "7713ccb84b1b23fd99a95e352e563dd2a4febd448c33fd279c71293ecbfe8c1a",
       "assets/js/home-scene/study-lamp.mjs": "de1e6152bea82daca3cb721c181184089973c6d58b5a9ecd236ca6370e4031c3",
       "assets/js/home-scene/terrace-tracks.mjs": "5acea3bac0020398925f414402dc1e0ff0bc7093d70295620cc7b04f0f747b61",
