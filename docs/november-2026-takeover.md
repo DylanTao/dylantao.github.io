@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, the sun on the lift doors.** [The two gates](../artwork/concepts/coastal-home/2026-12-30-gate-horizon/README.md) part at the horizon. Walk in, turn toward the water and ride back up. The camera keeps your chosen bearing, so look for the turn into the bar when you arrive. [The shelf study](../artwork/concepts/coastal-home/2026-12-30-sample-resolve/README.md) now combines all four samples in WebGPU. The rest of the room still comes from WebGL.
+
 **December 30, the last year on the chart.** Scroll a few pixels on a laptop and try the [last year in Google Scholar](../artwork/concepts/looks/2026-12-30-year-label/README.md). Back to top used to intercept the click. It now sits outside the column in both publication views and lets clicks through when hidden.
 
 **December 30, under the arch.** The [first return](../artwork/concepts/coastal-home/2026-12-30-shore-return/README.md) kept out the sand and still let daylight through. Raising both jambs seated the arch. The [bar light](../artwork/concepts/coastal-home/2026-12-30-emission/README.md) passed through the glass correctly in the experiment, though the direct view still needs work. [Publications](../artwork/concepts/looks/2026-12-30-cold/README.md) no longer fetches three animation scripts it had stopped using.

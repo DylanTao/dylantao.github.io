@@ -1,0 +1,17 @@
+case,pixels,different,over_1_1024,peak,average
+native_dark,230400,0,0,0.0,0.0
+native_lit,230400,0,0,0.0,0.0
+native_response,230400,0,0,0.0,0.0
+native_repeat,230400,0,0,0.0,0.0
+native_restore,230400,0,0,0.0,0.0
+native_background,230400,518,0,0.00012207031,9.2668664e-08
+native_previous_upload,230400,0,0,0.0,0.0
+native_glass,1718,1665,0,0.00017978251,1.2018131e-05
+truncate_dark,230400,0,0,0.0,0.0
+truncate_lit,230400,0,0,0.0,0.0
+truncate_response,230400,0,0,0.0,0.0
+truncate_repeat,230400,0,0,0.0,0.0
+truncate_restore,230400,0,0,0.0,0.0
+truncate_background,230400,518,0,0.00012207031,9.2668664e-08
+truncate_previous_upload,230400,0,0,0.0,0.0
+truncate_glass,1718,1665,0,0.00017978251,1.2018131e-05

@@ -1,0 +1,92 @@
+{
+  "light": "dusk",
+  "results": [
+    {
+      "name": "gate",
+      "stats": {
+        "position": [-13.52, -6.450173854827881, -12.62],
+        "eye": [-13.52, -4.850173854827881, -12.528359996974467],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "approach",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -11.28],
+        "eye": [-13.51, -4.850173854827881, -11.188359996974468],
+        "room": "outside",
+        "full": "native"
+      }
+    }
+  ],
+  "ride": [
+    {
+      "phase": "docked",
+      "stop": "top",
+      "target": null,
+      "position": [-13.51, 0.001, -9.32],
+      "door": 1,
+      "boarded": false
+    },
+    {
+      "phase": "docked",
+      "stop": "beach",
+      "target": null,
+      "position": [-13.51, -6.45, -9.32],
+      "door": 1,
+      "boarded": false
+    },
+    {
+      "phase": "docked",
+      "stop": "beach",
+      "target": null,
+      "position": [-13.51, -6.45, -9.32],
+      "door": 1,
+      "boarded": true
+    },
+    {
+      "phase": "travelling",
+      "stop": "beach",
+      "target": "top",
+      "position": [-13.51, -6.446600176157788, -9.32],
+      "door": 0,
+      "boarded": true
+    },
+    {
+      "phase": "docked",
+      "stop": "top",
+      "target": null,
+      "position": [-13.51, 0.001, -9.32],
+      "door": 1,
+      "boarded": false
+    }
+  ],
+  "errors": [],
+  "sources": {
+    "controller.mjs": {
+      "version": "?v=portal-20261230",
+      "sha256": "8bf7dc8fb93b764ef18746b170cfbd2885a5b44bfdf84ae70981b994cb86d8b7"
+    },
+    "realism.mjs": {
+      "version": "?v=15e76edb408c8b572f70cacc7ec0029b",
+      "sha256": "dff0b58c8c7c9c02ffc24f825dd341e8eb21c879ac4bc755a922d7bc5c40ccdb"
+    },
+    "environment.mjs": {
+      "version": "?v=9e20b2fe3754d2343be60a166819145e",
+      "sha256": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af"
+    },
+    "glazing.mjs": {
+      "version": "?v=612012fb52c4e8c7a6ec1a437fa4e68c",
+      "sha256": "16e4633b6802653fabe24042e9b778fc775cee87df751463cc678d3734f92572"
+    },
+    "north-cap.mjs": {
+      "version": "?v=portal-20261230",
+      "sha256": "66e191edcd63e4ce9a27580894b9be0fdcac2e2c84b43d916342206b1343852c"
+    },
+    "wildlife.mjs": {
+      "version": "?v=0a84f817b397d20f71ac17fd6a8471af",
+      "sha256": "a905c0d62367dfb23e7b7a7c02a44ffb64ac8f1d7f3111e44cf985871984d6ab"
+    }
+  }
+}
