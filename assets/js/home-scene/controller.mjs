@@ -4005,6 +4005,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         renderer.domElement.focus({ preventScroll: true });
       });
     const canvas = renderer.domElement;
+    const dragThreshold = 5;
+    const distanceFromPress = (event) => Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
     canvas.className = "home-desk-corner-canvas";
     canvas.tabIndex = 0;
     canvas.setAttribute("aria-label", canvasLabel(config.rooms.length));
@@ -4065,7 +4067,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         lastX: e.clientX,
         lastY: e.clientY,
         object: pan ? null : pick(e, true),
-        moved: 0,
+        dragged: false,
         pan,
       };
       canvas.setPointerCapture(e.pointerId);
@@ -4100,8 +4102,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         if (currentRoom === "overview") showHint(room ? `${config.rooms.find((r) => r.id === room)?.label || room} · click to visit` : null);
         return;
       }
-      pointer.moved = Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y);
-      if (pointer.moved > 5) {
+      // Returning to the point of contact is still part of the same orbit.
+      pointer.dragged ||= distanceFromPress(e) > dragThreshold;
+      if (pointer.dragged) {
         // What the drag actually moved (after cushions and collision steering) feeds the release
         // velocity, so a drag pressed against a wall never flings into it.
         if (pointer.pan) {
@@ -4122,9 +4125,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     listen(canvas, "pointerup", (e) => {
       if (touches.delete(e.pointerId)) pinch = null;
       if (!pointer || pointer.id !== e.pointerId) return;
-      // A flick coasts to rest; reduced motion and pause keep a drag exact.
-      if (pointer.moved > 5 && !reduced && !paused && inertia.release(e.timeStamp / 1000, { yaw: 7, pitch: 3, x: 40, z: 40 })) requestFrame();
-      if (pointer.moved < 6 && !pointer.pan) {
+      // The last move may have been coalesced. Use the actual release
+      // position for a flick or record drop, and the whole path for a tap.
+      const distance = distanceFromPress(e);
+      const flick = pointer.dragged && distance > dragThreshold;
+      if (flick && !reduced && !paused && inertia.release(e.timeStamp / 1000, { yaw: 7, pitch: 3, x: 40, z: 40 })) requestFrame();
+      if (!pointer.dragged && distance <= dragThreshold && !pointer.pan) {
         // A thermal reading is a synchronous one-pixel GPU read. Only take it
         // if a listening sound engine asks, never on pointer moves or a drag.
         if (e.isTrusted && e.button === 0 && printLook.look === "thermal") {
@@ -4155,7 +4161,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           visitRoom(room);
         } else if (pointer.object?.userData.action?.type === "training-screen") selectWalkObject(e);
         else activate(pointer.object);
-      } else if (pointer.moved > 70 && pointer.object?.userData.action.type === "record") dropRecord(pointer.object.userData.action.index);
+      } else if (pointer.dragged && distance > 70 && pointer.object?.userData.action.type === "record")
+        dropRecord(pointer.object.userData.action.index);
       pointer = null;
     });
     listen(canvas, "pointerleave", () => {

@@ -4156,6 +4156,30 @@ test("coastal home: a room shortcut supersedes a Walk still loading", async ({ p
       const text = (await hint.allTextContents())[0];
       selected = homeManifest().rooms.find((room) => text === room.label + " · click to visit");
       if (!selected) continue;
+      // Turning back over the same room is still an orbit. It must leave
+      // both the view and the visitor's pending Walk choice alone.
+      if (hasTouch) {
+        const session = await page.context().newCDPSession(page);
+        try {
+          for (const [type, dx] of [
+            ["touchStart", 0],
+            ["touchMove", 32],
+            ["touchMove", 0],
+            ["touchEnd", 0],
+          ]) {
+            await session.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ id: 1, x: x + dx, y }] });
+          }
+        } finally {
+          await session.detach();
+        }
+      } else {
+        await page.mouse.down();
+        await page.mouse.move(x + 32, y);
+        await page.mouse.move(x, y);
+        await page.mouse.up();
+      }
+      await expect(walk).toHaveAttribute("aria-busy", "true");
+      await expect(scene).toHaveAttribute("data-room", "overview");
       if (hasTouch) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
       break;

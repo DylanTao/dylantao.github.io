@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, turning the house.** [A reversed swipe](../artwork/concepts/coastal-home/2026-12-30-orbit-return/README.md) in Whole home opened the living floor. The gesture now stays an orbit until release. The browser check keeps Walk loading to catch a mistaken room visit.
+
 **December 30, through the lounge.** [Seven transparent draws](../artwork/concepts/coastal-home/2026-12-30-glass-final/README.md#through-the-curtain-and-windows) changed the shelf light reaching the viewer. A second capture with the original material programs repeats exactly. It verifies the lamp response at one instant. Absolute reflections, the final image in motion and timings remain part of Y21.
 
 **December 30, crossing the roadmap.** [A paused jog](../artwork/concepts/looks/2026-12-30-under-the-panel/README.md) showed only Duh’s feet under the filters. The clip now uses the lifted pose during the stride. No new measurements or changes to the landing spot.
