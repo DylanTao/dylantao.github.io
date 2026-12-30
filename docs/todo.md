@@ -963,6 +963,8 @@ The director's order for the builders: the warm light pass with textures and nor
 
 ## Found on December 8
 
+**December 30, F42.** [Two feet below the filters](../artwork/concepts/looks/2026-12-30-under-the-panel/README.md) showed up when Duh ran behind the roadmap controls. The crop now follows the raised body. The paired tablet frames check the crossing. The first entrance still needs a slow phone.
+
 **December 28, F42.** [The first keyboard stop](../artwork/concepts/looks/2026-12-28-first-focus/README.md) stays out of reach until Duh appears. An early resize or scroll left no hidden focus target in the desktop and phone-width checks. The slow phone check remains.
 
 Found while merging and checking the day's work. F1, F4, F5, F7, F8, F9, F13, F14, F15, F16, F17, F18, F21 and F22 are fixed, and F19 is not a fault; F11 and F12 are fixed in part by Duh's round two; F23 needs no action unless it returns (it did, and is handled with F44).

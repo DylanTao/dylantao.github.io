@@ -155,7 +155,7 @@ export function clearDuhBow(from, to, blockers, bounds) {
 // each local obstacle from the remaining visible pieces of the 96 px drawing.
 // A link and its line may overlap. Even-odd holes would reveal the link again.
 // Clip the whole element, including the hit target, without measuring the DOM.
-export function duhTravelClip(x, y, scale, obstacles, pad = 0) {
+export function duhTravelClip(x, y, scale, obstacles, pad = 0, strideY = null) {
   // The canvas reaches past the 96px element for outstretched hands and feet.
   const edge = 96 + pad;
   const left = x - 48 * scale,
@@ -182,6 +182,10 @@ export function duhTravelClip(x, y, scale, obstacles, pad = 0) {
     if (!next.length) return "inset(50%)";
     visible = next;
   }
+  // A stride raises the shell above the planted feet. If every opening
+  // starts in the last 8 px of its 28 px lower half, only a fringe and
+  // dangling legs would show. Preserve views past the sides and over the top.
+  if (visible && strideY !== null && visible.every(([, top]) => top >= 47 + strideY + 20)) return "inset(50%)";
   return visible ? 'path("' + visible.map(([l, t, h, b]) => "M" + l + " " + t + "H" + h + "V" + b + "H" + l + "Z").join("") + '")' : "";
 }
 

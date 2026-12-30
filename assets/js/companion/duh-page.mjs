@@ -28,7 +28,7 @@ import {
   duhJogLegs,
   duhSkidStance,
   DUH_TRAVEL,
-} from "./duh-travel.mjs?v=step-20261230";
+} from "./duh-travel.mjs?v=stride-20261230";
 
 const root = document.documentElement;
 const smoothstep = (u) => {
@@ -2204,7 +2204,7 @@ function start() {
       ? 1
       : 0;
   // Where the element sits: Duh's place plus a piece's lift, a little smaller when it keeps aside.
-  function placeEl() {
+  function placeEl(strideY = null) {
     const k = compact ? 0.68 : 1 - 0.22 * asideSmall;
     const x = s.x + lift[0],
       y = s.y + lift[1] + sink * peekDepth();
@@ -2219,7 +2219,7 @@ function start() {
     const moving = movement || (sink > 0 && sink < 1 && s.time >= calledUntil);
     const blocks =
       moving && !dropped ? obstacles : picture && !placementOwned && pointerId === null && !hold && s.state === "REST" ? [picture] : null;
-    el.style.clipPath = blocks ? duhTravelClip(x, y + 29 * (1 - k) - offset, k, blocks, 16) : "";
+    el.style.clipPath = blocks ? duhTravelClip(x, y + 29 * (1 - k) - offset, k, blocks, 16, strideY) : "";
   }
   // Give a busy first paint two steady frames before the entrance. The
   // deadline is independent of asset loading. A still pose needs no runway.
@@ -2450,7 +2450,7 @@ function start() {
     }
     asideSmall += (smallTarget() - asideSmall) * (still() ? 1 : 1 - Math.exp(-4 * dt));
     phase("pose");
-    placeEl();
+    placeEl(outing && pose.show && !actPose ? pose.offset[1] : null);
     phase("place");
     const drawTilt = still() ? 0 : tilt + pose.rock;
     const limbs = rig.update(dt, {

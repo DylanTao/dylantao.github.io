@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, crossing the roadmap.** [A paused jog](../artwork/concepts/looks/2026-12-30-under-the-panel/README.md) showed only Duh’s feet under the filters. The clip now uses the lifted pose during the stride. No new measurements or changes to the landing spot.
+
 **December 30, stepping outside.** [A fresh worker](../artwork/concepts/coastal-home/2026-12-30-walk-grid/README.md) produced the same two collision maps with fewer distance measurements. The complete map was faster in all 18 compiled pairs. The [rear glass](../artwork/concepts/coastal-home/2026-12-30-glass-rear/README.md) now has its own light calculation. The [clip comparison](../artwork/concepts/coastal-home/2026-12-30-gull-clip/README.md) found the last gull error in the joint weights. Twelve poses now match through projection. Compare the moving foreground shader and the final image next. Keep the strict repeatability check on the wider camera.
 
 **December 30, the first visit.** [Two smaller deliveries](../artwork/concepts/coastal-home/2026-12-30-room-transfer/README.md) brought the scene back below 4 MiB. The eight rooms keep the same binary data. The light cache reader still accepts the older formats. The [glass comparison](../artwork/concepts/coastal-home/2026-12-30-glass-wide/README.md) can recover the change when the shelf light comes on. Keep WebGL while working on the absolute background.

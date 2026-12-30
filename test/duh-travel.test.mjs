@@ -217,6 +217,32 @@ test("behind a wall of ink, overlapping link and caption rectangles never reopen
   }
 });
 
+test("a raised body behind a panel leaves no pair of feet, but a peeking face stays visible", () => {
+  for (const k of [0.68, 0.78, 1]) {
+    const x = 240.5,
+      y = 488.5;
+    const panel = { left: 15, right: 753, top: 280, bottom: y + 14 * k };
+    const clip = (blocks, offset) => duhTravelClip(x, y, k, blocks, 16, offset);
+    assert.equal(clip([panel], -11), "inset(50%)");
+    assert.equal(
+      clip(
+        [
+          { ...panel, right: x + 1 },
+          { ...panel, left: x - 1 },
+        ],
+        -11
+      ),
+      "inset(50%)"
+    );
+    assert.match(clip([panel], 0), /^path/);
+    assert.match(clip([{ ...panel, bottom: y - 11 * k }], -11), /^path/);
+    assert.match(clip([{ ...panel, left: x }], -11), /^path/);
+    assert.match(clip([{ ...panel, top: y }], -11), /^path/);
+    assert.equal(clip([panel], undefined), clip([panel], 0));
+    assert.equal(clip([], -11), "");
+  }
+});
+
 test("longer hops arrive sooner at a normal cadence and retain the 22 px ceiling after a stall", () => {
   for (const angle of [0, 0.74, -0.9]) {
     const to = toward(985, angle);
