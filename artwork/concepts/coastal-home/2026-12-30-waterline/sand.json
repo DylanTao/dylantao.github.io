@@ -1,0 +1,176 @@
+{
+  "2": {
+    "buffers": 221372,
+    "gpu": {
+      "ocean-vertices": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "ocean-indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "ocean-line": "428a5361a1614bf3eb3b321f2f920a6d95579b51108a91c327b0378f9a96b449",
+      "ocean-atlas": "05ee0d5f239928093af2b8f9140d1bb2aca13774d26ac0186c5394f13cc1e6a1",
+      "13-position": "ea6724eb999e040dbc8f70e5489bb48db5b0bfc2cd2a10e5973efdc9e7ca6705",
+      "13-idx": "bc2288cacaf75f5a7cdc82743891b17255dfe714e0a225293a70b026d8f1bc11",
+      "14-position": "ad74107415e60b3a59a4bc75af38e6e8565f2ff6bb89b4ff246a990e93fab0e4",
+      "14-idx": "7b057f3dc0320a1cabad40e171a18d6a39b53ba4f493dd701a039f1ebea88860",
+      "1-gpu-id": "da87836607cecd55d287d23979df2b0347e50b560468b87d8f2f6d9662c1e425",
+      "1-gpu-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+      "2-gpu-id": "66f7cbf15d8326e2011eb936da14b7f0af453701284691cd94cf08be540df7f7",
+      "2-gpu-depth": "6188c5a9f936fc8a66d14eb9a843146089e2767f8307ef3d1360302038c4af12",
+      "3-gpu-id": "213fb27a6a29f77bc7ad3dc28b73e73df1c328dbcc8e7afef7d0fae4076b4681",
+      "3-gpu-depth": "f9960cb45eeccffa93149dabd4594de8d0f869a0eadb332d77ae0d71a1d75f9b",
+      "4-gpu-id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+      "4-gpu-depth": "5f0c4f911f8b20dd872659f0fe824cca5311ac7a6e2fc9b73d365b5107193708",
+      "5-gpu-id": "f6e9073deeda340aa2d7d223fcea3baa4e7a63f9085d35176f65c7741abd7b39",
+      "5-gpu-depth": "38a60bae1b66f629aca51d8cf59083362523adafe53047eda9c97bea37ed077e",
+      "6-gpu-id": "da87836607cecd55d287d23979df2b0347e50b560468b87d8f2f6d9662c1e425",
+      "6-gpu-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+      "bare-gpu-id": "b36e07a2a984f9569cd0b83cdcea21ba7d981e302fbc71c5b3a12fdfcfa34185",
+      "bare-gpu-depth": "9ec0714d0286822b8b7e8e43cbefe88bed20614371ce890844d54894ccd5b9ca",
+      "later-gpu-id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+      "later-gpu-depth": "f5c3f17381380a800ca00679736cdd600bf2ba6b45c75901947b3793980c8bfd"
+    },
+    "native": {
+      "1-gl-id": "da87836607cecd55d287d23979df2b0347e50b560468b87d8f2f6d9662c1e425",
+      "1-gl-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+      "2-gl-id": "66f7cbf15d8326e2011eb936da14b7f0af453701284691cd94cf08be540df7f7",
+      "2-gl-depth": "6188c5a9f936fc8a66d14eb9a843146089e2767f8307ef3d1360302038c4af12",
+      "3-gl-id": "213fb27a6a29f77bc7ad3dc28b73e73df1c328dbcc8e7afef7d0fae4076b4681",
+      "3-gl-depth": "f9960cb45eeccffa93149dabd4594de8d0f869a0eadb332d77ae0d71a1d75f9b",
+      "4-gl-id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+      "4-gl-depth": "5f0c4f911f8b20dd872659f0fe824cca5311ac7a6e2fc9b73d365b5107193708",
+      "5-gl-id": "f6e9073deeda340aa2d7d223fcea3baa4e7a63f9085d35176f65c7741abd7b39",
+      "5-gl-depth": "38a60bae1b66f629aca51d8cf59083362523adafe53047eda9c97bea37ed077e",
+      "6-gl-id": "da87836607cecd55d287d23979df2b0347e50b560468b87d8f2f6d9662c1e425",
+      "6-gl-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8"
+    },
+    "frames": [
+      {
+        "gap": 27287,
+        "dry": 15363,
+        "wet": 11924,
+        "overWater": 27370,
+        "elsewhere": 0
+      },
+      {
+        "gap": 21959,
+        "dry": 10680,
+        "wet": 11279,
+        "overWater": 26385,
+        "elsewhere": 0
+      },
+      {
+        "gap": 35806,
+        "dry": 22373,
+        "wet": 13433,
+        "overWater": 31292,
+        "elsewhere": 0
+      },
+      {
+        "gap": 15272,
+        "dry": 9839,
+        "wet": 5433,
+        "overWater": 39062,
+        "elsewhere": 0
+      },
+      {
+        "gap": 24947,
+        "dry": 14029,
+        "wet": 10918,
+        "overWater": 23363,
+        "elsewhere": 0
+      },
+      {
+        "gap": 27287,
+        "dry": 15363,
+        "wet": 11924,
+        "overWater": 27370,
+        "elsewhere": 0
+      }
+    ]
+  },
+  "3": {
+    "buffers": 221372,
+    "gpu": {
+      "ocean-vertices": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+      "ocean-indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+      "ocean-line": "428a5361a1614bf3eb3b321f2f920a6d95579b51108a91c327b0378f9a96b449",
+      "ocean-atlas": "05ee0d5f239928093af2b8f9140d1bb2aca13774d26ac0186c5394f13cc1e6a1",
+      "13-position": "ea6724eb999e040dbc8f70e5489bb48db5b0bfc2cd2a10e5973efdc9e7ca6705",
+      "13-idx": "bc2288cacaf75f5a7cdc82743891b17255dfe714e0a225293a70b026d8f1bc11",
+      "14-position": "ad74107415e60b3a59a4bc75af38e6e8565f2ff6bb89b4ff246a990e93fab0e4",
+      "14-idx": "7b057f3dc0320a1cabad40e171a18d6a39b53ba4f493dd701a039f1ebea88860",
+      "1-gpu-id": "3d1c9dd7cc2ac986905d89d297fd2ce3844522cc904aecaadad2f2ee93802e06",
+      "1-gpu-depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944",
+      "2-gpu-id": "39dc02ad28f4f6180819ee0dae14de442ad1f66d8b114f742560eff0f95af347",
+      "2-gpu-depth": "9cd221efa11731a46745ae97cc99bb9f07dfaddf43aa2ec811c3c4105a97c18e",
+      "3-gpu-id": "41fbdd60b26350c97d0b35bdefb5c3fd6ad6e8aabca616462fb1f014af0308db",
+      "3-gpu-depth": "ae53c2da2480b7c6b557c22866d58fa6a557d822da2032d1abcf39a9616bf485",
+      "4-gpu-id": "c4acede3a8fdbe85817e15d8c825da7d38fdb11a53b894872d785ff2cf53ba41",
+      "4-gpu-depth": "8bde58c988191cac3441916d1faed91747dd194c18a7b671ad2e1536f0ad3dea",
+      "5-gpu-id": "c9e0430a56ebfe5ea2ced5e70ceb8d51e65d31dfa277cf68adbf9fee31df1938",
+      "5-gpu-depth": "d9cd094c8dd1c5a9d5ce08e9cbe071859cd48600b4236c0272f62b10f250fadd",
+      "6-gpu-id": "3d1c9dd7cc2ac986905d89d297fd2ce3844522cc904aecaadad2f2ee93802e06",
+      "6-gpu-depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944",
+      "bare-gpu-id": "b7dd36bf8f278862f0504419036dd31196e1e27c67b9918e47ca3791a7a0e1a2",
+      "bare-gpu-depth": "b641c4fcf19ff007419b3425fe885eea6cb2d136b80b9b0bb7c00ba9657a222c",
+      "later-gpu-id": "c4acede3a8fdbe85817e15d8c825da7d38fdb11a53b894872d785ff2cf53ba41",
+      "later-gpu-depth": "6151fdb27a9a35390df46e55810894978884529265c217a998f86e8c5546ccb5"
+    },
+    "native": {
+      "1-gl-id": "3d1c9dd7cc2ac986905d89d297fd2ce3844522cc904aecaadad2f2ee93802e06",
+      "1-gl-depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944",
+      "2-gl-id": "39dc02ad28f4f6180819ee0dae14de442ad1f66d8b114f742560eff0f95af347",
+      "2-gl-depth": "9cd221efa11731a46745ae97cc99bb9f07dfaddf43aa2ec811c3c4105a97c18e",
+      "3-gl-id": "41fbdd60b26350c97d0b35bdefb5c3fd6ad6e8aabca616462fb1f014af0308db",
+      "3-gl-depth": "ae53c2da2480b7c6b557c22866d58fa6a557d822da2032d1abcf39a9616bf485",
+      "4-gl-id": "c4acede3a8fdbe85817e15d8c825da7d38fdb11a53b894872d785ff2cf53ba41",
+      "4-gl-depth": "8bde58c988191cac3441916d1faed91747dd194c18a7b671ad2e1536f0ad3dea",
+      "5-gl-id": "c9e0430a56ebfe5ea2ced5e70ceb8d51e65d31dfa277cf68adbf9fee31df1938",
+      "5-gl-depth": "d9cd094c8dd1c5a9d5ce08e9cbe071859cd48600b4236c0272f62b10f250fadd",
+      "6-gl-id": "3d1c9dd7cc2ac986905d89d297fd2ce3844522cc904aecaadad2f2ee93802e06",
+      "6-gl-depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944"
+    },
+    "frames": [
+      {
+        "gap": 61365,
+        "dry": 34537,
+        "wet": 26828,
+        "overWater": 61615,
+        "elsewhere": 0
+      },
+      {
+        "gap": 49466,
+        "dry": 24037,
+        "wet": 25429,
+        "overWater": 59332,
+        "elsewhere": 0
+      },
+      {
+        "gap": 80699,
+        "dry": 50399,
+        "wet": 30300,
+        "overWater": 70444,
+        "elsewhere": 0
+      },
+      {
+        "gap": 34428,
+        "dry": 22193,
+        "wet": 12235,
+        "overWater": 87941,
+        "elsewhere": 0
+      },
+      {
+        "gap": 56123,
+        "dry": 31560,
+        "wet": 24563,
+        "overWater": 52556,
+        "elsewhere": 0
+      },
+      {
+        "gap": 61365,
+        "dry": 34537,
+        "wet": 26828,
+        "overWater": 61615,
+        "elsewhere": 0
+      }
+    ]
+  }
+}

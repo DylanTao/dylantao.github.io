@@ -1,0 +1,194 @@
+{
+  "waveWeight": {
+    "vertices": 18862,
+    "max": 2.384185791015625e-7
+  },
+  "shore": {
+    "vertices": 0,
+    "max": 0.0
+  },
+  "local": {
+    "vertices": 7911,
+    "max": 1.52587890625e-5
+  },
+  "eye": {
+    "vertices": 69,
+    "max": 1.52587890625e-5
+  },
+  "clip": {
+    "vertices": 64,
+    "max": 3.0517578125e-5
+  },
+  "displacement": {
+    "vertices": 18678,
+    "max": 5.960464477539063e-8
+  },
+  "surfWeight": {
+    "vertices": 698,
+    "max": 2.384185791015625e-7
+  },
+  "clipAndSurfWeight": 10,
+  "shortControl": {
+    "vertices": 0,
+    "max": 0.0
+  },
+  "wgControl": {
+    "vertices": 0,
+    "max": 0.0
+  },
+  "glSumControl": {
+    "vertices": 0,
+    "max": 0.0
+  },
+  "wgSumControl": {
+    "vertices": 0,
+    "max": 0.0
+  },
+  "waves": [
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 0,
+        "max": 0.0
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 16581,
+        "max": 2.9802322387695312e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 18315,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 18661,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 18678,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 25921, 0],
+      "sum": {
+        "vertices": 18678,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 25921, 0],
+      "sum": {
+        "vertices": 18678,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 18678,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 18678,
+        "max": 5.960464477539063e-8
+      }
+    },
+    {
+      "parameterDiffs": [0, 0, 0, 0],
+      "sum": {
+        "vertices": 18678,
+        "max": 5.960464477539063e-8
+      }
+    }
+  ],
+  "sha256": {
+    "gl-short": "3e07bcc958e91ff7b013b61b80891e16eee61c866889912ebc77ced2bdc0c81b",
+    "gl-main": "ac92c467b5b6045c38976407c8bebb43d5d08fbd0861739966fd1d4afdbace0a",
+    "wg-wave": "3e5b850bf76d64c8242f45d9664290e00c5321a525267d0355605af2578b92ab",
+    "wg-local": "57bede83f93d7c350f5dc06f4c2d02df048b927c35885b67b7e5a019c0d36baa",
+    "wg-clip": "d48996dbf051253b896f04e74cd02f67c7b6b1293e9ff446f6fa207a5f132a07",
+    "gl-bands": "7091e75bc916b068ed00880e5c58f28d30c63cafd9ea3afa04116bf848a7a17c",
+    "wg-bands": "ce209656027dfdd40a8770a70a75badfd58b1ff60df3f06cb573ebf34212cd2b"
+  },
+  "modelErrors": {
+    "samples": 259210,
+    "fused": {
+      "webgl": {
+        "direction": 0,
+        "phase": 0
+      },
+      "webgpu": {
+        "direction": 0,
+        "phase": 0
+      }
+    },
+    "separate": {
+      "webgl": {
+        "direction": 77763,
+        "phase": 82151
+      },
+      "webgpu": {
+        "direction": 77763,
+        "phase": 82151
+      }
+    }
+  },
+  "baselineSites": [
+    {
+      "pixel": [977, 281],
+      "owners": [7, 12],
+      "gl": [[21982, 21983, 21822]],
+      "wg": [[21982, 21983, 21822]],
+      "impact": [
+        {
+          "vertex": 21822,
+          "xyz": [1.53125, -8.419446509335543e-15, 22.338102340698242],
+          "stageDiffs": [
+            [-9.313225746154785e-10, 1.862645149230957e-9, 1.862645149230957e-9, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 1.862645149230957e-9, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0]
+          ]
+        },
+        {
+          "vertex": 21982,
+          "xyz": [1.125, -8.572527385761024e-15, 23.127710342407227],
+          "stageDiffs": [
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0]
+          ]
+        },
+        {
+          "vertex": 21983,
+          "xyz": [1.53125, -8.572527385761024e-15, 23.127710342407227],
+          "stageDiffs": [
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0]
+          ]
+        }
+      ]
+    }
+  ]
+}
