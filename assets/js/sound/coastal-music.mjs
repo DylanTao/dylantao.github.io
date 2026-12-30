@@ -304,14 +304,19 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     }
   }
 
+  // An interruption can outlast decoding. Re-enter only an unheard take when
+  // the device resumes. The cached recording starts at the live clock below.
+  const canResume = (take) => take.interrupted && context.state === "running";
+
   function playFilm(readClock, seek = false) {
     const frame = readClock();
     if (!frame?.playing || !frame.shot) return pause();
-    if (film?.shot === frame.shot && !seek) return;
+    const sameShot = film?.shot === frame.shot && !seek;
+    if (sameShot && !canResume(film)) return;
     // The room theme retains its own offset. The film always takes its offset
     // from the admitted shot, including when sound was first enabled mid-cut.
     const file = "film/" + frame.shot + ".mp3";
-    pause({ keepFile: file });
+    if (!sameShot) pause({ keepFile: file });
     const take = { shot: frame.shot };
     film = take;
     playing = true;
@@ -324,7 +329,11 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
       if (index.film.cuts[frame.nextShot]?.scored) getAsset("film/" + frame.nextShot + ".mp3");
       if (!ready) return;
       const buffer = await ready;
-      if (film !== take || !buffer || context.state !== "running") return;
+      if (film !== take || !buffer) return;
+      if (context.state !== "running") {
+        take.interrupted = true;
+        return;
+      }
       const live = readClock();
       if (!live?.playing || live.shot !== take.shot || !Number.isFinite(live.shotSeconds)) return;
       const start = trackStart();
@@ -364,14 +373,18 @@ export function createCoastalMusic({ context, dry }, { load = loadAsset, now = (
     const pose = readClock();
     if (!pose) return;
     placeCabinet(pose);
-    if (record) return;
+    if (record && !canResume(record)) return;
     const file = "watercolour.mp3";
-    pause({ keepFile: file });
+    if (!record) pause({ keepFile: file });
     const take = {};
     record = take;
     playing = true;
     getAsset(file).then((buffer) => {
-      if (record !== take || !buffer || context.state !== "running") return;
+      if (record !== take || !buffer) return;
+      if (context.state !== "running") {
+        take.interrupted = true;
+        return;
+      }
       const live = readClock();
       if (!live) return;
       const start = trackStart();

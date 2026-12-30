@@ -458,6 +458,52 @@ test("muting during film preparation cancels the unheard recording", async () =>
   assert.ok(!music.evidence().cached.includes("film/coast-dawn.mp3"));
 });
 
+for (const film of [true, false]) {
+  test(`the ${film ? "film" : "cabinet"} resumes a silent decode once at the live playhead`, async () => {
+    const { music, api, started, requested } = fixture({
+      delay: (file) => (file === "film/arrival.mp3" ? new Promise(() => {}) : undefined),
+    });
+    const file = film ? "film/coast-dawn.mp3" : "watercolour.mp3";
+    let seconds = 1;
+    const sync = () => {
+      if (film) music.playFilm(() => ({ shot: "coast-dawn", nextShot: "arrival", shotSeconds: seconds, playing: true }));
+      else
+        music.playRecord(
+          () => ({ seconds, cutoff: 9000, pan: 0.2, gain: 0.4 }),
+          () => {}
+        );
+    };
+    const decode = api.decodeAudioData;
+    api.decodeAudioData = (file) => {
+      api.state = "interrupted";
+      return decode(file);
+    };
+    sync();
+    await next();
+    sync();
+    await next();
+    assert.equal(started.length, 0);
+    assert.ok(music.evidence().cached.includes(file));
+
+    seconds = 3.25;
+    api.state = "running";
+    sync();
+    sync();
+    await next();
+    sync();
+    await next();
+    assert.equal(started.length, 1);
+    assert.equal(started[0].file, file);
+    assert.equal(started[0].args[1], seconds);
+    assert.equal(requested.filter((entry) => entry.file === file).length, 1);
+    if (film) {
+      const ahead = requested.filter((entry) => entry.file === "film/arrival.mp3");
+      assert.equal(ahead.length, 1);
+      assert.equal(ahead[0].signal.aborted, false);
+    }
+  });
+}
+
 test("the film enters at the cut clock, leaves training to the rower and returns the visitor's own record", async () => {
   const { music, started, requested, api } = fixture();
   music.select("realistic");
