@@ -19,3 +19,5 @@ Use `node --test test/light-installations.test.mjs` for the light. The room comp
 ## A second frame at the same time
 
 The first visit logged eleven canvas errors. A second run caught the invalid gradient in Duh's portrait. Sampling a trip twice at the same time had divided the displacement by zero. Both paths now keep the last velocity and acceleration on that frame. `node --test test/duh-body.test.mjs test/duh-motion.test.mjs test/duh-travel.test.mjs` checks the contour, motion and trip. A fresh visit through all three rooms with the updated companion recorded zero page errors.
+
+With the site on port 8080, run `node artwork/concepts/coastal-home/2026-12-30-strip-light/repeat.cjs` from the root. The [browser check](repeat.cjs) repeats exactly one timestamp during a short walk. At both 1,280 and 390 CSS pixels, the original companion stopped with a non-finite canvas gradient. The revised one kept moving. Both widths use desktop Chromium.
