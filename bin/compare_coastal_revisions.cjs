@@ -243,6 +243,15 @@ function measuredAt2K(sample, id) {
     !(sample.drawsPerFrame > 0)
   )
     throw new Error(`${id} has no valid moving-frame timing/draw sample`);
+  // Older summaries can omit counts. When present, one submission per
+  // scene frame must span the same intervals. GPU queries can be sparse.
+  const frames = sample.intervalSamples + 1;
+  if (
+    (sample.frames !== undefined && sample.frames !== frames) ||
+    (sample.submitMs?.n !== undefined && sample.submitMs.n !== frames) ||
+    (sample.intervalMs.n !== undefined && sample.intervalMs.n !== sample.intervalSamples)
+  )
+    throw new Error(`${id} has inconsistent frame counts. Recapture the moving view.`);
   return sample;
 }
 
@@ -669,7 +678,6 @@ async function runRevision(entry, pre, output, tools) {
           {
             page,
             cdp,
-            evidence,
             processCPU: () => tools.readProcessCPU(browserCDP),
           },
           id,

@@ -1,0 +1,4 @@
+scene,seconds,frames,submissions,intervals,fps,draws_per_frame,water_captures,water_reuses
+study,4.06,243,243,242,59.8,730,0,0
+outside,4.08,55,55,54,13.5,3611.9,31,24
+outside:noReflection,3.06,63,63,62,20.6,2934,0,0

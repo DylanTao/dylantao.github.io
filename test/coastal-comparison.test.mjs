@@ -94,6 +94,24 @@ function side(name, looks = ["realistic"]) {
   };
 }
 
+test("imported views must agree on frame counts when supplied, even with sparse GPU timing", () => {
+  const main = side("main");
+  const candidate = side("candidate");
+  const view = {
+    ...candidate.views["lounge-night"],
+    intervalSamples: 180,
+    intervalMs: { n: 180, median: 33.3, p95: 50 },
+    submitMs: { n: 181 },
+    gpuMs: { n: 126 },
+  };
+  candidate.views["lounge-night"] = { ...view, frames: 181 };
+  assert.doesNotThrow(() => comparison.summarize(main, candidate));
+  for (const mismatch of [{ frames: 177 }, { submitMs: { n: 177 } }, { intervalMs: { ...view.intervalMs, n: 176 } }]) {
+    candidate.views["lounge-night"] = { ...view, ...mismatch };
+    assert.throws(() => comparison.summarize(main, candidate), /candidate lounge-night has inconsistent frame counts/);
+  }
+});
+
 test("an additional look is named separately and paired views require actual matching photos", () => {
   const main = side("main", ["realistic"]);
   const candidate = side("candidate", ["realistic", "paint"]);

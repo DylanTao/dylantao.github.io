@@ -46,6 +46,8 @@ node --test test/coastal-comparison.test.mjs
 
 ## December 27, 2026
 
+**December 30 correction.** Keep the lounge rows below for the record only. The sampler counted 177 and 176 frames but timed 181 and 182 submissions. Both coast counts agreed. The [new frame check](../artwork/concepts/coastal-home/2026-12-30-frame-window/README.md) rejects those two lounge timings. The file sizes and still comparisons are independent of this measurement.
+
 One report from the [window-frame trial](../artwork/concepts/looks/2026-12-27-plates/README.md#thirty-pairs-of-pictures) covers loading, the moving camera and the stills. Both builds served the same manifest. Their module digests start with `8a4b7047aed9` and `090bd86b9997`. I checked the dimensions and SHA-256 digest of each of the 60 saved PNGs against the report. Ten looks each have the coast at noon, the cutaway at dusk and the lounge at night, all at 2560 × 1440.
 
 | From the December 27 report                         |        Main |   Candidate |

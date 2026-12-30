@@ -1,0 +1,5 @@
+frame_group,measurement,n,median_ms,p90_ms,p95_ms,max_ms
+capture,submitMs,59,64.3,81.5,85,122
+capture,gpuMs,59,42.21,54.22,57.31,73.43
+reuse,submitMs,59,49.3,64.3,67,83.7
+reuse,gpuMs,59,27.81,35.67,43.26,54.55

@@ -105,7 +105,15 @@ const mean = (values) => (values.length ? values.reduce((sum, value) => sum + va
 // Runs in the page before any script: long tasks, activation, scene-state transitions, per-frame
 // GL call attribution and whole-frame GPU timer queries.
 function instrument() {
-  const data = (window.__coastalViews = { activation: null, transitions: [], longTasks: [], frames: [], programs: [], gpuTimer: null });
+  const data = (window.__coastalViews = {
+    activation: null,
+    transitions: [],
+    longTasks: [],
+    frames: [],
+    frameCount: 0,
+    programs: [],
+    gpuTimer: null,
+  });
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) data.longTasks.push({ start: entry.startTime, duration: entry.duration });
   }).observe({ type: "longtask", buffered: true });
@@ -231,6 +239,7 @@ function instrument() {
           sceneGL.endQuery(timer.TIME_ELAPSED_EXT);
           pending.push({ query, frame });
         }
+        frame.index = data.frameCount++;
         data.frames.push(frame);
         if (data.frames.length > 6000) data.frames.splice(0, 2000);
         current = null;
@@ -275,22 +284,62 @@ async function readProcessCPU(browserCDP) {
   return totals;
 }
 
-async function sampleCoastalView({ page, cdp, evidence, processCPU }, name, duration = seconds) {
-  const t0 = await page.evaluate(() => performance.now());
-  const before = await evidence();
+function counterDelta(start, end) {
+  return Number.isSafeInteger(start) && Number.isSafeInteger(end) && end >= start ? end - start : null;
+}
+
+const timings = (values) => Object.fromEntries(Object.entries(stats(values)).map(([k, v]) => [k, round(v)]));
+function frameTimes(frames) {
+  // A query can resolve several callbacks later. Keep each value on its
+  // original frame. Missing queries reduce gpuMs.n without moving samples.
+  return { submitMs: timings(frames.map((f) => f.end - f.start)), gpuMs: timings(frames.map((f) => f.gpu)) };
+}
+
+// Compare whole frames in one moving view, not the cost of an isolated pass.
+// A viewport alone is ambiguous (other targets can have the same dimensions).
+// Report a split only when both groups agree with the independent counters.
+function mirrorFrameTimes(frames, before, after) {
+  if (!before?.active || !after?.active) return null;
+  const { width, height } = after;
+  if (width !== before.width || height !== before.height || ![width, height].every((n) => Number.isSafeInteger(n) && n > 0)) return null;
+  const viewport = `${width}x${height}`;
+  const capture = [],
+    reuse = [];
+  for (const frame of frames) {
+    if (frame.draws["?"]) return null;
+    (frame.draws[viewport] ? capture : reuse).push(frame);
+  }
+  if (!capture.length || !reuse.length || capture.length !== after.windowCaptures || reuse.length !== after.windowReuses) return null;
+  return { viewport, capture: frameTimes(capture), reuse: frameTimes(reuse) };
+}
+
+async function sampleCoastalView({ page, cdp, processCPU }, name, duration = seconds) {
+  // One browser task per boundary. A separate clock read may be a whole frame
+  // away from the scene counters. RAF timestamps can precede the callback and
+  // performance.now() can round two events to the same tick. Use completed
+  // callback indices for membership, RAF time for pacing and wall time for FPS.
+  const boundary = () =>
+    page.evaluate(() => ({
+      at: performance.now(),
+      index: window.__coastalViews.frameCount,
+      scene: document.querySelector("[data-home-desk-scene]").getSceneEvidence(),
+    }));
+  const { at: t0, index: start, scene: before } = await boundary();
   const metrics0 = await cdp.send("Performance.getMetrics");
   const cpu0 = await processCPU();
   await page.waitForTimeout(duration * 1000);
-  const t1 = await page.evaluate(() => performance.now());
-  const after = await evidence();
+  const { at: t1, index: end, scene: after } = await boundary();
   const metrics1 = await cdp.send("Performance.getMetrics");
   const cpu1 = await processCPU();
   // Let the last frames' GPU queries resolve.
   await page.waitForTimeout(400);
-  const frames = await page.evaluate(({ t0, t1 }) => window.__coastalViews.frames.filter((f) => f.start >= t0 && f.start < t1 && f.end), {
-    t0,
-    t1,
-  });
+  // A queued callback can return before drawing (visibility or entrance hold).
+  const frames = await page.evaluate(
+    ({ start, end }) => window.__coastalViews.frames.filter((f) => f.index >= start && f.index < end && Object.keys(f.draws).length),
+    { start, end }
+  );
+  if (frames.length !== after.frames - before.frames)
+    throw new Error(`${name} recorded ${frames.length} drawn frames for ${after.frames - before.frames} scene frames`);
   const tasks = await page.evaluate(({ t0, t1 }) => window.__coastalViews.longTasks.filter((t) => t.start >= t0 && t.start < t1), { t0, t1 });
   const wall = (t1 - t0) / 1000;
   const metric = (set, key) => set.metrics.find((m) => m.name === key)?.value || 0;
@@ -307,14 +356,22 @@ async function sampleCoastalView({ page, cdp, evidence, processCPU }, name, dura
   for (const key of callKeys) calls[key] = round(mean(frames.map((f) => f.calls[key] || 0)), 1);
   const cpu = {};
   for (const key of Object.keys(cpu1)) cpu[key] = round((100 * ((cpu1[key] || 0) - (cpu0[key] || 0))) / wall, 1);
+  const mirrorBefore = before.ecology?.water?.reflection;
+  const mirrorAfter = after.ecology?.water?.reflection;
+  const seaReflection = mirrorAfter
+    ? {
+        ...mirrorAfter,
+        windowCaptures: counterDelta(mirrorBefore?.captures, mirrorAfter.captures),
+        windowReuses: counterDelta(mirrorBefore?.reuses, mirrorAfter.reuses),
+      }
+    : null;
   const summary = {
     name,
     wallSeconds: round(wall, 2),
     frames: after.frames - before.frames,
     fps: round((after.frames - before.frames) / wall, 1),
-    intervalMs: Object.fromEntries(Object.entries(stats(intervals)).map(([k, v]) => [k, round(v)])),
-    submitMs: Object.fromEntries(Object.entries(stats(frames.map((f) => f.end - f.start))).map(([k, v]) => [k, round(v)])),
-    gpuMs: Object.fromEntries(Object.entries(stats(frames.map((f) => f.gpu))).map(([k, v]) => [k, round(v)])),
+    intervalMs: timings(intervals),
+    ...frameTimes(frames),
     drawsPerFrame: round(mean(frames.map((f) => Object.values(f.draws).reduce((s, v) => s + v, 0))), 1),
     drawsByPass,
     msByPass,
@@ -334,7 +391,8 @@ async function sampleCoastalView({ page, cdp, evidence, processCPU }, name, dura
     camera: { room: after.currentRoom, radius: round(after.cameraOrbit?.radius, 2) },
     resolution: after.resolution || null,
     shadowCache: after.shadowCache || null,
-    seaReflection: after.ecology?.water?.reflection ?? null,
+    seaReflection,
+    mirrorFrameTimes: mirrorFrameTimes(frames, mirrorBefore, seaReflection),
     lightFieldReceivers: after.simulation?.lightField?.shaderReceivers ?? null,
     uniformArrays: after.uniformArrays
       ? {
@@ -455,7 +513,7 @@ async function measureRun(variant, runIndex, browserCDPInfo) {
     result.avatar = first.avatarId;
     if (result.avatar !== pinnedAvatar) throw new Error(`Arrival identity ${result.avatar} differs from pinned ${pinnedAvatar}`);
 
-    const sample = (name, duration) => sampleCoastalView({ page, cdp, evidence, processCPU }, name, duration);
+    const sample = (name, duration) => sampleCoastalView({ page, cdp, processCPU }, name, duration);
     const shot = async (name) => {
       if (!screenshots || runIndex > 1) return;
       await page
