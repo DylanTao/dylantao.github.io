@@ -824,6 +824,62 @@ async function useRecipe(page, id) {
   expect(await page.evaluate(async (key) => (await window.homeDesk.ensureMug()).setDrink(key), id)).toBe(true);
 }
 
+test("home desk: the first swipe across the drawing cannot spill after release", async ({ page, isMobile }) => {
+  const errors = collectRuntimeErrors(page);
+  await preparePage(page, "morning");
+  await page.addInitScript(() => sessionStorage.setItem("site-time", "450"));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let resume;
+  const pending = new Promise((resolve) => (resume = resolve));
+  const model = "**/home-desk/mug.mjs*";
+  await page.route(model, async (route) => {
+    await pending;
+    await route.continue();
+  });
+  const mug = page.locator("[data-home-desk-mug]");
+  try {
+    await page.goto(publicRouteUrl("/"), { waitUntil: "load" });
+    await pressRecord(page);
+    await expect(mug).toBeVisible();
+    await mug.scrollIntoViewIfNeeded();
+    const rect = await mug.boundingBox();
+    const x = rect.x + rect.width / 2,
+      y = rect.y + rect.height / 2;
+    expect(await mug.evaluate((el, { x, y }) => el.contains(document.elementFromPoint(x, y)), { x, y })).toBe(true);
+    const request = page.waitForRequest(model, { timeout: 10000 });
+    if (isMobile) {
+      const touch = await page.context().newCDPSession(page);
+      try {
+        for (const [type, dx] of [
+          ["touchStart", 0],
+          ["touchMove", -34],
+          ["touchEnd", 0],
+        ]) {
+          await touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y }] });
+        }
+      } finally {
+        await touch.detach();
+      }
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - 34, y, { steps: 3 });
+      await page.mouse.up();
+    }
+    await request;
+    expect(await page.evaluate(() => window.homeDesk.evidence().ready)).toBe(false);
+  } finally {
+    resume();
+  }
+  await page.waitForFunction(() => window.homeDesk.evidence().ready);
+  const desk = () => page.evaluate(() => window.homeDesk.evidence());
+  expect(await desk()).toMatchObject({ open: true, held: false, peeking: false, spilled: 0, volume: 0.9 });
+  if (isMobile) await mug.tap();
+  else await mug.click();
+  await expect.poll(async () => (await desk()).spilled).toBeGreaterThan(0.8);
+  expect(errors).toEqual([]);
+});
+
 test("home desk: a delayed first lift cannot pour into a later visit", async ({ page, isMobile }) => {
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "morning");

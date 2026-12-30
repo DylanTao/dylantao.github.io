@@ -465,40 +465,52 @@ function start() {
     return now.getHours() * 60 + now.getMinutes();
   }
 
-  // Picking up: a short press or a key shows the base and puts the mug back; holding or dragging keeps it in the hand.
+  // A drag or a long press belongs to the finger from the moment it starts,
+  // even when Save Data or reduced motion starts us with the drawing.
+  const tapRadius = 6;
+  function carry(hand) {
+    if (press !== hand) return;
+    if (!hand.carrying) {
+      hand.carrying = true;
+      clearTimeout(hand.timer);
+    }
+    if (!mug) return;
+    if (!hand.grabbed) {
+      hand.grabbed = true;
+      mug.grab();
+    }
+    // The renderer takes offsets from the initial press. Only replay the
+    // current position, never a queue of moves after the finger has gone.
+    if (hand.dx !== undefined) mug.drag(hand.dx, hand.dy);
+  }
   button.addEventListener("pointerdown", (event) => {
     if (event.button || press || !open || !playerOpen()) return;
     event.preventDefault();
     button.setPointerCapture?.(event.pointerId);
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY, grabbed: false, timer: 0 };
-    const mine = press;
+    pendingTap = null;
+    const hand = { id: event.pointerId, x: event.clientX, y: event.clientY, grabbed: false, carrying: false };
+    press = hand;
+    hand.timer = setTimeout(() => carry(hand), 190);
     void ensureMug().then((ready) => {
-      if (!ready || press !== mine) return;
-      mine.timer = setTimeout(() => {
-        if (press !== mine || mine.grabbed) return;
-        mine.grabbed = true;
-        ready.grab();
-      }, 190);
+      if (ready && hand.carrying && !hand.grabbed) carry(hand);
     });
   });
   button.addEventListener("pointermove", (event) => {
-    if (!press || event.pointerId !== press.id || !mug) return;
+    if (!press || event.pointerId !== press.id) return;
     const dx = event.clientX - press.x,
       dy = event.clientY - press.y;
-    if (!press.grabbed && Math.hypot(dx, dy) > 6) {
-      clearTimeout(press.timer);
-      press.grabbed = true;
-      mug.grab();
-    }
-    if (press.grabbed) mug.drag(dx, dy);
+    if (!press.carrying && Math.hypot(dx, dy) <= tapRadius) return;
+    press.dx = dx;
+    press.dy = dy;
+    carry(press);
   });
   const lift = (event) => {
     if (!press || event.pointerId !== press.id) return;
-    clearTimeout(press.timer);
-    const grabbed = press.grabbed;
+    const hand = press;
+    clearTimeout(hand.timer);
     press = null;
-    if (grabbed) mug.release();
-    else if (event.type === "pointerup") toggle();
+    if (hand.grabbed) mug.release();
+    else if (!hand.carrying && event.type === "pointerup" && Math.hypot(event.clientX - hand.x, event.clientY - hand.y) <= tapRadius) toggle();
   };
   button.addEventListener("pointerup", lift);
   button.addEventListener("pointercancel", lift);
@@ -528,7 +540,10 @@ function start() {
     "keydown",
     (event) => {
       if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
-      if (!press && !pendingTap && !(event.target === button && mug?.peeking)) return;
+      // A released tap waiting on the drawing has nothing to put down.
+      // Retire it and let the same Escape reach the player.
+      pendingTap = null;
+      if (!press && !(event.target === button && mug?.peeking)) return;
       event.preventDefault();
       event.stopPropagation();
       cancelPickup();
