@@ -54,7 +54,7 @@ import {
 } from "./camera.mjs";
 import { createCameraField, createStudyArm } from "./camera-field.mjs";
 import { COFFEE_TIMELINE, activityPose, createHandContacts } from "./activities.mjs?v=counter-20261227";
-import { createLiftRig, fitLizardCuffs } from "./lift-rig.mjs?v=cuff-20261229";
+import { createLiftRig, fitLizardCuffs } from "./lift-rig.mjs?v=hem-20261230";
 import { createDynamicCover, breathAt } from "./bedding-breath.mjs?v=chalk-air-20261225";
 import { createGymProps, createTrainingScreen } from "./gym-props.mjs?v=gym-board-20261206";
 import { createTeaSet } from "./tea-set.mjs?v=tea-set-20261211";
@@ -1921,6 +1921,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         characterPerformance?.dispose();
         mixer.stopAllAction();
         mixer.uncacheRoot(actor);
+        liftRig?.release();
         release(actor);
       }
       fitLizardCuffs(gltf.scene, entry.id);
@@ -7463,6 +7464,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       coastalWind?.dispose();
       curtainRig?.dispose();
       bedroomCurtains?.dispose();
+      liftRig?.release();
       [...world.children].forEach(release);
       resources.forEach((r) => r.dispose());
       art.dispose();

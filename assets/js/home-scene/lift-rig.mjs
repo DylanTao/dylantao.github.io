@@ -141,6 +141,67 @@ const RACK_FIT = {
   "rick-and-morty": { back: [0.032, -0.122], front: [0.038, 0.104, 0.424, 0.391, -0.405] },
 };
 
+// The catch tips the spine forward while the waistband stays on the seat.
+// Let the hem follow the hips and ease the cloth over the waistband. Only
+// the low torso changes. The sleeves keep their original arm weights.
+// The walking copy shares the original geometry, so never edit it in place.
+function rowingShirt(actor, avatarId) {
+  let mesh;
+  actor.traverse((o) => {
+    if (o.isSkinnedMesh && !o.userData.outline && (o.userData.baseMaterial || o.material)?.name === "Sirui shirt") mesh = o;
+  });
+  if (!mesh || !Object.hasOwn(RACK_FIT, avatarId)) return null;
+  const original = mesh.geometry;
+  const { position, normal, skinIndex, skinWeight } = original.attributes;
+  const expected = avatarId === "lizard" ? 14172 : avatarId === "ghibli" ? 18821 : 16773;
+  if (position?.count !== expected || !normal || !skinIndex || !skinWeight) return null;
+  const spine = mesh.skeleton.bones.findIndex((b) => b.name === "Spine");
+  const hips = mesh.skeleton.bones.findIndex((b) => b.name === "Hips");
+  if (spine < 0 || hips < 0) return null;
+  const fitted = original.clone();
+  const { position: p, normal: n, skinIndex: index, skinWeight: weights } = fitted.attributes;
+  const width = avatarId === "rick-and-morty" ? 0.46 : avatarId === "lizard" ? 0.03 : 0;
+  const depth = avatarId === "lizard" ? 0.25 : 0.11;
+  const direction = V();
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    if (y >= 1.018 || index.getX(i) !== spine || weights.getW(i) !== 0) continue;
+    // A few rows blend arm and spine influences. Moving only the pure
+    // spine vertices kinks that seam. Carry the same share of each spine
+    // weight in the spare fourth slot and keep the arm weights intact.
+    const share = weights.getX(i) * 0.86 * smooth((1.018 - y) / 0.128);
+    index.setW(i, hips);
+    weights.setX(i, weights.getX(i) - share);
+    weights.setW(i, share);
+    const u = clamp((1.018 - y) / 0.111);
+    const sx = 1 + width * smooth(u),
+      sz = 1 + depth * smooth(u);
+    const x = p.getX(i),
+      z = p.getZ(i);
+    p.setXYZ(i, x * sx, y, z * sz);
+    // Transform the authored normals with the inverse transpose of the taper.
+    const slope = (-6 * u * (1 - u)) / 0.111;
+    const nx = n.getX(i) / sx,
+      nz = n.getZ(i) / sz;
+    direction.set(nx, n.getY(i) - slope * (x * width * nx + z * depth * nz), nz).normalize();
+    n.setXYZ(i, direction.x, direction.y, direction.z);
+  }
+  fitted.computeBoundingBox();
+  fitted.computeBoundingSphere();
+  // The controller restores the bind pose before every mixer update.
+  // Reuse the fit across those resets and retire it with the source.
+  function retire() {
+    original.removeEventListener("dispose", retire);
+    fitted.dispose();
+  }
+  original.addEventListener("dispose", retire);
+  return (active) => {
+    const geometry = active ? fitted : original;
+    mesh.geometry = geometry;
+    if (mesh.userData.inkOutline) mesh.userData.inkOutline.geometry = geometry;
+  };
+}
+
 export function createLiftRig(actor, avatarId) {
   const fit = RACK_FIT[avatarId];
   const nativeBench = Boolean(fit);
@@ -182,7 +243,10 @@ export function createLiftRig(actor, avatarId) {
       tip: bones.TailTip.quaternion.clone(),
       active: false,
     };
-  function carryTail(drive) {
+  let rowShirt;
+  function fitRowingPose(drive) {
+    if (drive != null && rowShirt === undefined) rowShirt = rowingShirt(actor, avatarId);
+    rowShirt?.(drive != null);
     if (!rowTail || (!rowTail.active && drive == null)) return;
     bones.Tail.quaternion.copy(rowTail.root);
     bones.TailTip.quaternion.copy(rowTail.tip);
@@ -772,7 +836,7 @@ export function createLiftRig(actor, avatarId) {
     applyStation(pose) {
       const local = (v) => toLocal(actor.parent.localToWorld(v.clone()));
       const hands = pose.hands.map(local);
-      carryTail(pose.rowingDrive);
+      fitRowingPose(pose.rowingDrive);
       body({ hips: local(pose.hips), lean: pose.lean, twist: pose.twist, head: -pose.lean * 0.45 });
       legs(pose.feet.map(local), hintsOut(0.22, 0, 1));
       arms(hands, hintsOut(0.44, -0.25, -0.75));
@@ -786,6 +850,7 @@ export function createLiftRig(actor, avatarId) {
     // `weight`. Returns the bar (centre and axis), the hands, or a plate, in the room's frame.
     apply(name, u, ctx = {}, weight = 1) {
       const pose = poses[name];
+      rowShirt?.(false);
       if (!pose || weight <= 0) return null;
       actor.updateMatrixWorld(true);
       order.forEach((b, i) => {
@@ -817,7 +882,7 @@ export function createLiftRig(actor, avatarId) {
     },
     // Return every posed bone to the bind pose; the next clip evaluation then owns them again.
     release() {
-      carryTail();
+      fitRowingPose();
       order.forEach((b, i) => {
         b.quaternion.copy(bind[i].q);
         b.position.copy(bind[i].p);
