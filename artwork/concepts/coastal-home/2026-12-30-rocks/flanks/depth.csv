@@ -1,0 +1,9 @@
+inspection,visiblePatchPx,depthChangedOver5mmPx,occupancyPx,outlineAbove150mmPx
+home-low,1278,1208,162,49
+close,3535,2923,27,0
+west,36830,19068,0,0
+choice,30737,20293,356,13
+turn,0,0,0,0
+east-inland,3124,2798,544,544
+east-sea,8002,5720,276,276
+east-side,0,0,0,0

@@ -139,10 +139,17 @@ def cormorant():
     gular = ell('Gular patch', (0, .02, -.017), (.015, .032, .012), billmat, jaw, 12, 8)
     paint(gular, lambda p: (.52, .42, .26), world=False)
     def feathers(p, kind):
-        if kind == 'inner': return mix((.12, .10, .085), (.05, .05, .055), ramp(p.y, .0, .05))
+        if kind == 'inner':
+            # A hint of warm bronze across the coverts fades to the dark flight feathers.
+            span = abs(p.x)
+            warmth = ramp(span, 0, .13) * ramp(span, .224, .13) * ramp(p.y, .108, -.015)
+            return mix((.04, .042, .045), (.066, .061, .058), warmth)
         return (.04, .042, .045)
     for side, label in ((-1, 'L'), (1, 'R')):
-        wing(body, side, label, (.06, -.25, .05), [(0, 0, 0, .095, .02), (.12, .01, .006, .10, .018), (.24, .02, .008, .085, .014)],
+        # Tuck a short, tapered root into the breast so the cap stays hidden during a drying beat.
+        wing(body, side, label, (.06, -.25, .05),
+             [(-.035, .024, -.033, .044, .014), (0, .012, -.008, .073, .024), (.064, .009, .003, .09, .022),
+              (.13, .011, .006, .094, .018), (.193, .016, .007, .084, .014), (.24, .021, .006, .061, .009)],
              (.23, .02, .006), [(-.02, 0, 0, .075, .011), (.10, .02, -.004, .065, .007), (.20, .045, -.008, .04, .004), (.25, .06, -.01, .004, .002)],
              (5, .10, .022, -.02, .024, .14, .017), feathers)
         leg = empty('Leg' + label, root, (side * .04, .10, .125))
@@ -180,6 +187,10 @@ def rig_cormorant():
             w = ramp(co.y, .17, .23)
             return [('BodyPose', 1 - w), ('Tail', w)]
         if part == 'Cambered inner wing':
+            # The buried ring follows the torso. The visible shoulder shares the existing wing pivot.
+            if abs(co.x) < .09:
+                w = ramp(abs(co.x), .025, .09)
+                return [('BodyPose', 1 - w), (owner, w)]
             w = ramp(abs(co.x), .23, .31); return [(owner, 1 - w), ('WingTip' + owner[-1], w)]
         return None
     extra = [('NeckBase', 'BodyPose', (0, -.25, .18)), ('NeckMid', 'NeckBase', (0, -.38, .182))]

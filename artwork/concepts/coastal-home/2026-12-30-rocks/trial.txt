@@ -1,0 +1,18 @@
+        // The worn tops are too shallow for the cliff bands. A tilted bed
+        // crosses the crown and breaks into shallow, darker pockets. Keep
+        // the survey points on the rock and fade detail below a pixel.
+        float crown = coastalSoil * shellCover * smoothstep(.38,.84,sandFlat.y)
+                    * smoothstep(-7.46,-7.02,p.y) * (1.-smoothstep(-5.91,-5.45,p.y));
+        if (crown > 0. && sandFoot < .092) {
+          float worn = crown * (1.-smoothstep(.026,.092,sandFoot));
+          float chips = grainNoise(mineralFrame * (p*22. + .87*detail)) - .5;
+          float fine = 1.-smoothstep(.008,.026,sandFoot);
+          float rust = .52*(detail-.5) + .30*(layers-.5) + .43*(erosion-.5);
+          float seam = p.y*3.3 - p.x*.55 + p.z*.91 + .42*rust;
+          float band = 1.-smoothstep(.02,.135,abs(fract(seam+.045*chips)-.5));
+          float pit = smoothstep(.16,.40, chips - rust*.32) * fine;
+          float fleck = grain * (1.-smoothstep(.004,.013,sandFoot));
+          diffuseColor.rgb *= 1. + worn * (rust * vec3(.77,1.04,1.28)
+                             + .19*chips*fine + .37*fleck - .32*pit - .16*band);
+          sandHeight += worn * (.008*rust - .0021*pit - .0026*band + .00086*fleck);
+        }

@@ -1,0 +1,106 @@
+[
+  {
+    "anchors": [
+      {
+        "id": "rock-west-0",
+        "toeFaces": [25282],
+        "minToeRimMm": 82.92
+      }
+    ],
+    "bounds": ["-12.4351 -6.9917 -15.3946", "-10.309 -6.0551 -13.8496"],
+    "waistY": -6.56102,
+    "weldedVertices": 42,
+    "edges": 120,
+    "faces": 80,
+    "openEdges": 0,
+    "splitEdges": 20,
+    "parts": [
+      {
+        "material": "golden coastal sandstone",
+        "vertices": "15192-15222",
+        "faces": "25282-25318,46270",
+        "capFaces": "25282-25284,25293-25294",
+        "upperFaces": "25282-25299",
+        "lockedVertices": "15192-15206",
+        "waistVertices": ""
+      },
+      {
+        "material": "La Jolla bluff sandstone",
+        "vertices": "1434-1464",
+        "faces": "1488-1529",
+        "capFaces": "",
+        "upperFaces": "1488-1489",
+        "lockedVertices": "1434-1439,1442,1444,1446,1448,1453",
+        "waistVertices": "1440-1441,1443,1445,1447,1449-1452,1454"
+      }
+    ]
+  },
+  {
+    "anchors": [
+      {
+        "id": "rock-west-1",
+        "toeFaces": [23864],
+        "minToeRimMm": 2.93
+      }
+    ],
+    "bounds": ["-14.4928 -6.937 -15.9858", "-13.0025 -6.0415 -13.9896"],
+    "waistY": -6.526838,
+    "weldedVertices": 42,
+    "edges": 120,
+    "faces": 80,
+    "openEdges": 0,
+    "splitEdges": 15,
+    "parts": [
+      {
+        "material": "golden coastal sandstone",
+        "vertices": "14313-14352",
+        "faces": "23845-23908,46290",
+        "capFaces": "23861-23865",
+        "upperFaces": "23845,23851,23859-23867,23884-23890",
+        "lockedVertices": "14313-14315,14322-14323,14326-14332,14341-14344",
+        "waistVertices": "14316-14317,14320-14321,14324,14333,14340,14345"
+      },
+      {
+        "material": "La Jolla bluff sandstone",
+        "vertices": "1110-1126",
+        "faces": "1105-1119",
+        "capFaces": "",
+        "upperFaces": "1106-1107",
+        "lockedVertices": "1111-1114,1120-1123",
+        "waistVertices": "1110,1115-1116,1119,1124"
+      }
+    ]
+  },
+  {
+    "anchors": [
+      {
+        "id": "rock-east-0",
+        "toeFaces": [23738],
+        "minToeRimMm": 48.92
+      },
+      {
+        "id": "rock-east-1",
+        "toeFaces": [23735],
+        "minToeRimMm": 127.13
+      }
+    ],
+    "bounds": ["14.3908 -7.0806 -14.3724", "16.1409 -6.1577 -12.2258"],
+    "waistY": -6.656729,
+    "weldedVertices": 42,
+    "edges": 120,
+    "faces": 80,
+    "openEdges": 0,
+    "splitEdges": 0,
+    "parts": [
+      {
+        "material": "golden coastal sandstone",
+        "vertices": "14243-14284",
+        "faces": "23735-23813,46292",
+        "capFaces": "23735-23739",
+        "upperFaces": "23735-23742,23746-23757",
+        "lockedVertices": "14243-14251,14254-14260",
+        "waistVertices": "14252-14253,14261-14262,14266-14271"
+      }
+    ]
+  }
+]

@@ -114,6 +114,19 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.match(stone, /diffuseColor\.rgb \*= .*\*iron/);
   assert.match(stone, /float sandHeight = .*iron/);
 
+  // Surveyed caps and the split between crown and flank all lie in the
+  // common pigment range. The original material returns above the shore.
+  const mask = stone.match(
+    /float ledge = coastalSoil \* shellCover \* smoothstep\(([-.\d]+),([-.\d]+),p\.y\)\s*\* \(1\. - smoothstep\(([-.\d]+),([-.\d]+),p\.y\)\)/
+  );
+  assert.ok(mask);
+  const [low, full, upper, dry] = mask.slice(1).map(Number);
+  assert.ok(low < full && full < -6.66 && upper > -6.04 && upper < dry && dry < -5);
+  assert.match(stone, /vec3 rounded = inverseTransformDirection\(vNormal, viewMatrix\)/);
+  assert.match(stone, /sandFlat = normalize\(mix\(sandFlat,rounded,ledge\)\)/);
+  assert.match(stone, /diffuseColor\.rgb \*= mix\(vec3\(1\.\), vec3\([^)]+\)\/max\(diffuse,vec3\(\.01\)\), ledge\)/);
+  assert.match(stone, /if \(ledge > 0\. && sandFoot < \.092\) \{[^}]*sandHeight \+= worn/);
+
   // Only the high cut seen from the sea should gain the wider beds. Check
   // the support against the measured face and the ground above the room.
   const cut = stone.match(

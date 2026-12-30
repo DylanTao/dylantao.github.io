@@ -546,6 +546,17 @@ ${COTTON_GLSL}
         pigment = .89 + .10*detail + .07*layers;
         // Close-range sandstone (Sirui, 2026-10-14). Steepness comes from the surface itself.
         vec3 sandFlat = normalize(cross(dFdx(p), dFdy(p)));
+        // In the surf a single stone can span two exported materials.
+        // Preserve their baked vertex shade and join the exposed bed.
+        float ledge = coastalSoil * shellCover * smoothstep(-7.5,-7.25,p.y)
+                    * (1. - smoothstep(-5.87,-5.4,p.y));
+        if (ledge > 0.) {
+          diffuseColor.rgb *= mix(vec3(1.), vec3(.63,.46,.295)/max(diffuse,vec3(.01)), ledge);
+          #ifndef FLAT_SHADED
+            vec3 rounded = inverseTransformDirection(vNormal, viewMatrix);
+            if (dot(rounded,sandFlat) > 0.) sandFlat = normalize(mix(sandFlat,rounded,ledge));
+          #endif
+        }
         float sandUp = abs(sandFlat.y);
         float sandFoot = max(length(dFdx(p)), length(dFdy(p)));
         // Bedding planes of uneven thickness, gently warped, each bed its own shade of iron
@@ -609,7 +620,7 @@ ${COTTON_GLSL}
       // distance, but small shoots and their relief fade to their local average.
       // A cut through the bluff has two faces. Only the upper one grows grass.
       float ground = smoothstep(.72, .92, sandFlat.y) * smoothstep(4.5, 5.5, p.y) * coastalSoil;
-      float cover = grainNoise(vec3(p.x*.6, 7.7, p.z*.6));
+      float cover = ground > 0. ? grainNoise(vec3(p.x*.6, 7.7, p.z*.6)) : 0.;
       float shoots = 0.;
       if (ground > 0.) shoots = (grainNoise(vec3(p.x*13. + p.z*5., p.y*8., p.z*6.)) - .5)
         * (1. - smoothstep(.018, .080, sandFoot));
@@ -644,6 +655,21 @@ ${COTTON_GLSL}
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.46);
         float sandHeight = -.012*iron - .006*sandPit - .009*bedLine + .0009*lamina + .0012*barnacles
                          + ground*(.006*shoots + .00085*grit) + .00087*rockGrain + .00060*soffit*grit;
+        // On low shelves, salt and spray pick out the exposed bed. Use
+        // the worn normal across the lip so the stain crosses triangles.
+        if (ledge > 0. && sandFoot < .092) {
+          float worn = ledge * (.28+.72*smoothstep(.10,.89,sandFlat.y)) * (1.-smoothstep(.026,.092,sandFoot));
+          float fine = 1.-smoothstep(.008,.026,sandFoot);
+          float rust = .52*(detail-.5) + .3*(layers-.5) + .43*(erosion-.5);
+          float chips = grainNoise(mineralFrame * (p*vec3(23.,15.,36.) + 1.8*detail)) - .5;
+          float bedCut = p.y*2.35 - p.x*.62 + p.z*1.16 + .4*rust + .05*chips*fine;
+          float band = 1.-smoothstep(.01,.119,abs(fract(bedCut)-.5));
+          float pocket = smoothstep(.22,.43, chips - rust*.34) * fine;
+          float fleck = grain * smoothstep(.72,.86,sandFlat.y) * (1.-smoothstep(.004,.013,sandFoot));
+          diffuseColor.rgb *= 1. + worn * (rust*vec3(.61,.85,1.08)
+                             + .15*chips*fine + .31*fleck - .23*pocket - .12*band);
+          sandHeight += worn * (.006*rust - .0016*pocket - .0023*band + .00073*fleck);
+        }
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
               : kind === 4
@@ -825,7 +851,7 @@ ${COTTON_GLSL}
     `
     );
   };
-  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 14 : kind === 0 || kind === 5 ? 10 : kind === 1 || kind === 4 ? 9 : 8}`;
+  m.customProgramCacheKey = () => `coastal-physical-${kind}-v${kind === 3 ? 15 : kind === 0 || kind === 5 ? 10 : kind === 1 || kind === 4 ? 9 : 8}`;
   return bindContactLighting(m, contactLighting);
 }
 

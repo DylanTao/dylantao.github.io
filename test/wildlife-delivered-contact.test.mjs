@@ -372,11 +372,21 @@ test("each cormorant leg meets its web while both toes stay on the rock", async 
       .filter((p) => p.kind === "rock")
       .map(({ origin }, i) => {
         const group = fixture.wildlife.target("cormorant-" + i).root;
-        let mesh;
+        // Identify the skinned primitive by the web it carries. Changing
+        // the resolution of the wing should leave the ankle test intact.
+        const bodies = [];
         group.traverse((o) => {
-          if (o.isSkinnedMesh && o.geometry.attributes.position.count === 2568) mesh = o;
+          if (!o.isSkinnedMesh) return;
+          const joints = o.geometry.attributes.skinIndex;
+          for (let k = 0; k < joints.count; k++) {
+            if (o.skeleton.bones[joints.getX(k)].name === "FootL") {
+              bodies.push(o);
+              break;
+            }
+          }
         });
-        assert.ok(mesh);
+        assert.equal(bodies.length, 1);
+        const [mesh] = bodies;
         return { mesh, gap: groundOracle([coast], [origin]), toes: [] };
       });
     assert.equal(records.length, 4);

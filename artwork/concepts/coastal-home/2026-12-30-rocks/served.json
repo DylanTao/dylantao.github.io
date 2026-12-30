@@ -1,0 +1,118 @@
+{
+  "light": "noon",
+  "results": [
+    {
+      "name": "west",
+      "stats": {
+        "position": [-11, -7.133947849273682, -16],
+        "eye": [-11.035991277264902, -5.533947849273682, -15.864705403061167],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "right",
+      "stats": {
+        "position": [-11.6, -7.00360107421875, -16.36],
+        "eye": [-11.622304548925994, -5.40360107421875, -16.22178818032741],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "east",
+      "stats": {
+        "position": [14.97, -7.124832630157471, -15.03],
+        "eye": [14.990921338546304, -5.524832630157471, -14.891572049088953],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "pair",
+      "stats": {
+        "position": [16.35, -6.792922496795654, -14.3],
+        "eye": [16.231443541753478, -5.192922496795655, -14.22553949900759],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "strand",
+      "stats": {
+        "position": [-9.5, -6.924299716949463, -13.3],
+        "eye": [-9.566084275780584, -5.324299716949463, -13.42342150742296],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "pool",
+      "stats": {
+        "position": [-11.8, -6.959392547607422, -16.4],
+        "eye": [-11.8, -5.359392547607422, -16.259999999999998],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "steps",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -10.86],
+        "eye": [-13.51, -4.850173854827881, -11],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "shelf",
+      "stats": {
+        "position": [8.7, -7.035390377044678, -9.95],
+        "eye": [8.7, -5.435390377044678, -9.809999999999999],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "down",
+      "stats": {
+        "position": [14.97, -7.124832630157471, -15.03],
+        "eye": [14.990921338546304, -5.524832630157471, -14.891572049088953],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "bay",
+      "stats": {
+        "position": [5, -6.832474708557129, -9],
+        "eye": [4.866219987640588, -5.232474708557129, -9.041266309419617],
+        "room": "outside",
+        "full": "native"
+      }
+    }
+  ],
+  "errors": [],
+  "sources": {
+    "controller.mjs": {
+      "version": "?v=weave-20261230",
+      "sha256": "48670a0ebc3412536def9b6338740d1fbcfbc6c052df7bbfea13b2f70ca4cc40"
+    },
+    "realism.mjs": {
+      "version": "?v=91b8c42384345765d4ff49e4bffbd01d",
+      "sha256": "4d3c390cf142a34e76b16becf91f30b2ef1b6cb3e028e98156f36df24f37f6c2"
+    },
+    "environment.mjs": {
+      "version": "?v=ankle-20261230",
+      "sha256": "d75b7efefd52881d8bd55cd81cb42d00aff81d53fd33641715082e8f10b98a2a"
+    },
+    "north-cap.mjs": {
+      "version": "?v=tidal-20261229",
+      "sha256": "edc83598113b6772d8ae25eec872787df3b2c5364fcc3a069010e8d7c0269db7"
+    },
+    "wildlife.mjs": {
+      "version": "?v=ankle-20261230",
+      "sha256": "744c86387fedbd2459be9d99b52d6ebb71eaf05b963335153f9e8c722828d7e4"
+    }
+  }
+}
