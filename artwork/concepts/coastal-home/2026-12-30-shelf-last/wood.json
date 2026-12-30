@@ -1,0 +1,75 @@
+{
+  "coverage": 367,
+  "max_all": {
+    "position": 0.0,
+    "normal": 1.1920928955078125e-7,
+    "dx_dy_height": 5.820766091346741e-11,
+    "line_irradiance": 0.0428924560546875,
+    "pigment": 5.960464477539063e-8
+  },
+  "max_failed": {
+    "position": 0.0,
+    "normal": 5.960464477539063e-8,
+    "dx_dy_height": 0.0,
+    "line_irradiance": 0.0428924560546875,
+    "pigment": 0.0
+  },
+  "failing": [
+    [110172, 2],
+    [110172, 3]
+  ],
+  "predicted_diffuse_error": 0.001573150740866881,
+  "unexplained_peak_failed": 5.893761327081543e-8,
+  "unexplained_peak_all": 2.384185791015625e-7,
+  "line_17": {
+    "fourAC": 41.84876566287608,
+    "B_squared": 41.844013733580105,
+    "difference_fraction": 0.00011355004671483291
+  },
+  "tests": {
+    "sheen": {
+      "wood_peak": 0.0015732049942016602,
+      "wood_over": 2,
+      "all_peak": 0.0015732049942016602,
+      "all_over": 2,
+      "sha256": "d5115859959630cf0e671b3f7afa612f0d57de7ad2db451697160862d80dd27d"
+    },
+    "tangent": {
+      "wood_peak": 0.0015732049942016602,
+      "wood_over": 2,
+      "all_peak": 0.0015732049942016602,
+      "all_over": 2,
+      "sha256": "d5115859959630cf0e671b3f7afa612f0d57de7ad2db451697160862d80dd27d"
+    },
+    "blend": {
+      "wood_peak": 0.0015730857849121094,
+      "wood_over": 4,
+      "all_peak": 0.0015730857849121094,
+      "all_over": 4,
+      "sha256": "e658bc18e3c9c046e7d22f98c09c4fd0eeb106b62d0d16f7b582b9db16454a77"
+    },
+    "norm": {
+      "wood_peak": 0.0015732049942016602,
+      "wood_over": 2,
+      "all_peak": 0.0015732049942016602,
+      "all_over": 2,
+      "sha256": "d5115859959630cf0e671b3f7afa612f0d57de7ad2db451697160862d80dd27d"
+    },
+    "divide": {
+      "wood_peak": 0.0015732049942016602,
+      "wood_over": 2,
+      "all_peak": 0.0015732049942016602,
+      "all_over": 2,
+      "sha256": "18cbf30043f0e165e8f2e9d189e01ad3a83e4faf3e15155c08bb4aa444e89555"
+    },
+    "local": {
+      "wood_peak": 0.007115840911865234,
+      "wood_over": 30,
+      "all_peak": 0.12865734100341797,
+      "all_over": 237,
+      "sha256": "ff1310df5d2bdd98d3e262e873dfa50186ee4437735b0a4ab75a15eb6a674381"
+    }
+  },
+  "diagnostic_wgsl": "a12d208ea2776e6e92bf89b46d2646133de3c4234b3d7f8ca529e7d3a762ffea",
+  "diagnostic_glsl": "7716228636c013bcce2606e573312ee97ae9862987f13758b290c0a83b4a0309"
+}
