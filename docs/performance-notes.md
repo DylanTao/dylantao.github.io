@@ -4,6 +4,8 @@
 
 [In the current WebGL view](../artwork/concepts/coastal-home/2026-12-30-native-width/README.md), three groups use 5,364,192 bytes of attached index arrays, down from 8,934,720. Index counts agree. The change takes place after Draco decoding. File sizes are unchanged.
 
+[The visible sky and hills](../artwork/concepts/coastal-home/2026-12-30-horizon/README.md) add 5,891,372 tracked bytes after setup and 288 bytes of writes per view. The estimated peak during setup is 14,976,572 bytes for this pass. These numbers cover its own resources and exclude the shared color and depth targets and driver allocations.
+
 [The Pacific draw](../artwork/concepts/coastal-home/2026-12-30-waterline/README.md) adds a 51,200-triangle grid, 646,896 bytes of buffers and textures and 144 bytes per camera update. All twelve depth and visibility images match WebGL exactly. The dry and wet sand add a further 221,372 bytes. These costs exclude producing the shoreline textures and shading the water.
 
 [Moving the camera from one set of inputs](../artwork/concepts/coastal-home/2026-12-30-flight/README.md) needs 8,768 bytes of writes per frame with a fixed sun and a locked shadow fit. The twelve cliff views match WebGL within one display step. These checks include an independent WebGL postprocessing pass. They do not measure an entire exterior.

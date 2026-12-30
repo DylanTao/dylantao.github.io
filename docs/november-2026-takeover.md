@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, the background.** [Check where each ray ends](../artwork/concepts/coastal-home/2026-12-30-horizon/README.md). The usual cliff views exercise the far hills. Keep a separate upward look for the open sky. Neither set puts the sun in frame.
+
 **December 30, the nested picker.** [Delay the picture until Rooms closes](../artwork/concepts/coastal-home/2026-12-30-rooms-picker/README.md). A decode can beat the native toggle event. Keep the test for that gap and the three immersive exits.
 
 **December 30, the waterline.** [Keep the Pacific between the first five and last six cliff surfaces](../artwork/concepts/coastal-home/2026-12-30-waterline/README.md). The earlier draw order gave water the tie. Check the waves at a new time as well as with the surf disabled.

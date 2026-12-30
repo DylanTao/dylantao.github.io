@@ -1,0 +1,51 @@
+{
+  "res": {
+    "sky-sky": "99539802e5fde90b97012f67ac6b20b2b3c89d9cd91562fbfdc069e71e2d4ff6",
+    "sky-ground": "081e086e31e2c8b29c827f0cc46facdb705a36aadc96efe962058497683c4701",
+    "sky-canopy": "161f35452588c276dccf0629f8a9434a6f84fbc49cd12048dcabcc1939abf731",
+    "sky-region": "d0420ee459fbadd022afc7de4c91b404bdff09c156e151ee12ffdb0d88d598c0",
+    "sky-groundIndex": "0c83fd73eae90495c5f30674c4914be04ae71eba4b748e91f766e6df6ffd9eec",
+    "sky-canopyIndex": "6ad13239d090521946344cbba004d85aaae606592bcdce51ff682452b999ee9b",
+    "sky-project": "5176c17a0b7f5a19accf6972181295e329f6f2419991bc77a4d7e805e8d2b179",
+    "sky-vertices": "a025b0eed2c9c4196e795b15d1caaef47608cc58a7da8adda2d146a4a9f4725a",
+    "sky-params": "f537e5b49b0705504cad890e5f007c129a33fc739942c8606b9724148e21112d",
+    "sky-transmittance": "a207c0c06b446dcdc880e804403322c1395e362ee77668fa6f104aca02d2192d",
+    "sky-indices": "7f08f0954de99d1e7a2cb5f8dd4968b37695c06733439701f6d2a0f2731820ee"
+  },
+  "bytes": {
+    "buffers": 23852,
+    "textures": 5867520,
+    "total": 5891372,
+    "upload": 9037084,
+    "setupBuffers": 7897360,
+    "setupDepthEstimate": 1187840,
+    "peakEstimate": 14976572,
+    "update": 288
+  },
+  "checks": [
+    {
+      "size": [1280, 720],
+      "minimumAngles": [
+        [105.92, 25.92],
+        [101.71, 34.75],
+        [109.99, 23.1],
+        [114.19, 34.5],
+        [101.05, 29.46],
+        [105.92, 25.92]
+      ],
+      "uniforms": 6
+    },
+    {
+      "size": [1920, 1080],
+      "minimumAngles": [
+        [105.92, 25.92],
+        [101.71, 34.75],
+        [109.99, 23.1],
+        [114.19, 34.5],
+        [101.05, 29.46],
+        [105.92, 25.92]
+      ],
+      "uniforms": 6
+    }
+  ]
+}
