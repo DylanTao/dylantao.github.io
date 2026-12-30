@@ -1030,19 +1030,14 @@ export function createFinish(
   { transparentOutput = false, profileGPU = false, bloom: bloomLook = null, haze = null, temporalFactory = null, print = null } = {}
 ) {
   if (transparentOutput) return createLegacyFinish(renderer, scene, camera, { transparentOutput });
-  const target = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType,
-    samples: 4,
-    // The haze and the print treatment (print-look.mjs) both read the scene's depth.
-    depthTexture: haze || print ? new THREE.DepthTexture(1, 1) : null,
-  });
-  const composer = new EffectComposer(renderer, target);
-  // The composer's second target is a clone, and a cloned DepthTexture shares its source, so both
-  // targets would share one GL depth texture. Multisampled targets render depth into their own
-  // renderbuffers and only resolve into it; without multisampling (large full-screen buffers,
-  // resolution.mjs detailFor) the haze pass would sample the depth texture attached to the very
-  // target it draws into, a feedback loop the browser refuses. The second target gets its own.
-  if (target.depthTexture) composer.renderTarget2.depthTexture = new THREE.DepthTexture(1, 1);
+  // Only the scene draws geometry. Haze reads that depth and writes a
+  // full-screen triangle, so its destination needs one color sample only.
+  const airTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+  const composer = new EffectComposer(renderer, airTarget);
+  const sceneTarget = composer.renderTarget2;
+  sceneTarget.depthBuffer = true;
+  sceneTarget.samples = 4;
+  if (haze || print) sceneTarget.depthTexture = new THREE.DepthTexture(1, 1);
   const beauty = new RenderPass(scene, camera),
     contact = new SSAOPass(scene, camera, 1, 1, 1),
     output = new OutputPass(),
@@ -1144,15 +1139,13 @@ export function createFinish(
     resetTemporal(reason) {
       temporal?.reset(reason);
     },
-    // A change of sample count reallocates both composer targets (three rebuilds a disposed target on
-    // its next use, with the same depth texture object the haze pass reads).
+    // Reallocate only the multisampled scene when the detail tier changes.
     setDetail({ samples: nextSamples = samples, contactLongSide: nextContact = contactLongSide } = {}) {
       if (nextSamples === samples && nextContact === contactLongSide) return;
-      if (nextSamples !== samples)
-        for (const renderTarget of [composer.renderTarget1, composer.renderTarget2]) {
-          renderTarget.samples = nextSamples;
-          renderTarget.dispose();
-        }
+      if (nextSamples !== samples) {
+        sceneTarget.samples = nextSamples;
+        sceneTarget.dispose();
+      }
       samples = nextSamples;
       contactLongSide = nextContact;
       this.resize(width, height);
@@ -1215,6 +1208,10 @@ export function createFinish(
           if (haze.pass.enabled) haze.prepare(activeCamera, exterior);
         }
         if (volume?.object.visible) volumeDepth.render(activeCamera, volume);
+        // Haze is skipped underwater and print replaces the output pass.
+        // Their swap counts can differ, but beauty always needs scene depth.
+        composer.readBuffer = sceneTarget;
+        composer.writeBuffer = airTarget;
         composer.render();
         completed = true;
       } finally {

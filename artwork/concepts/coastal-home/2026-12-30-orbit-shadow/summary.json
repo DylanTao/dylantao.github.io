@@ -1,0 +1,60 @@
+{
+  "pixels": {
+    "before": {
+      "first": "before-moving",
+      "second": "before-settled",
+      "total": 921600,
+      "any": 72335,
+      "over2": 35618,
+      "over8": 9655,
+      "over16": 2740,
+      "peak": 68,
+      "mae": 0.2750307436342593
+    },
+    "after": {
+      "first": "after-moving",
+      "second": "after-settled",
+      "total": 921600,
+      "any": 0,
+      "over2": 0,
+      "over8": 0,
+      "over16": 0,
+      "peak": 0,
+      "mae": 0
+    },
+    "moving": {
+      "first": "before-moving",
+      "second": "after-moving",
+      "total": 921600,
+      "any": 72066,
+      "over2": 35626,
+      "over8": 9664,
+      "over16": 2747,
+      "peak": 68,
+      "mae": 0.27507921006944447
+    },
+    "settled": {
+      "first": "before-settled",
+      "second": "after-settled",
+      "total": 921600,
+      "any": 291,
+      "over2": 13,
+      "over8": 13,
+      "over16": 7,
+      "peak": 39,
+      "mae": 0.0003146701388888889
+    }
+  },
+  "fits": {
+    "before": {
+      "rights": [36, 36, 39, 36],
+      "sameShadow": false,
+      "pauseMs": 610
+    },
+    "after": {
+      "rights": [36, 36, 36, 36],
+      "sameShadow": true,
+      "pauseMs": 625
+    }
+  }
+}

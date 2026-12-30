@@ -1,0 +1,236 @@
+{
+  "browser": "145.0.7632.6",
+  "renderers": {
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gpu": "nvidia ampere"
+  },
+  "width": 2560,
+  "height": 1440,
+  "source": "3866e156d4f8c4d21e2872e350cd846a86c6b2959a40a2da2f8c78c795c9ae61",
+  "shader": "8a2f3543bd694dc20f6847adfedceb1bc36fe6566eac5f456585a29ffa80ad37",
+  "frames": [
+    {
+      "i": 0,
+      "seconds": 3,
+      "camera": [-11.85690000000001, 17.157539999999997, -44.61359999999999],
+      "waterSeconds": 2.999999999999978,
+      "bright": 13,
+      "coastReady": true,
+      "triangles": 6650234,
+      "temporal": false,
+      "hashes": {
+        "byte": "f83bf70741dfb605336e8ba08a8481aa6b5c095028b8c89030b5ec1474f6a903",
+        "gl": "f83bf70741dfb605336e8ba08a8481aa6b5c095028b8c89030b5ec1474f6a903",
+        "gpu": "09c1fb76800bde1bfb2d116eba22d63126808b422cd63d00ff8cb2f44567a0c3"
+      },
+      "raw": "6063ccebc4fec7a4810e95fdfdc272ecff1c4eec7cd5389ce67c2e4ddd0bcdc3",
+      "half": "4cbfedf7f26f4c1a452809ef8e1708220c58488274da03ad80ba86096d2dc2fd",
+      "shadow": [
+        [
+          36, -0.013683117228620544, 0.0020646089810374252, 0.0003290625998782869, 0, -1.9274705288631194e-19, 0.0069261652229076825,
+          -0.0033350670432031764, 0, 0.0023819188642203843, 0.01186030605120732, 0.0018903255678958584, 0, 0.5468749999999999, 0.523681640625,
+          0.502690198469411, 0.9999999999999999
+        ]
+      ],
+      "gl": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "gpu": {
+        "peak": 1,
+        "changed": 48,
+        "over": 0,
+        "alpha": 0
+      },
+      "versusGL": {
+        "peak": 1,
+        "changed": 48,
+        "over": 0,
+        "alpha": 0
+      },
+      "noBloomGL": {
+        "peak": 41,
+        "changed": 76678,
+        "over": 4627,
+        "alpha": 0
+      },
+      "noBloomGPU": {
+        "peak": 41,
+        "changed": 76724,
+        "over": 4627,
+        "alpha": 0
+      }
+    },
+    {
+      "i": 1,
+      "seconds": 3.1,
+      "camera": [-11.656900000000016, 17.157540000000004, -44.6136],
+      "waterSeconds": 3.0952380952380727,
+      "bright": 13,
+      "coastReady": true,
+      "triangles": 6653168,
+      "temporal": false,
+      "hashes": {
+        "byte": "d9928af04214815caa826bde0894060066d3dd821a3aae92b8aaa8b69dc04ca3",
+        "gl": "d9928af04214815caa826bde0894060066d3dd821a3aae92b8aaa8b69dc04ca3",
+        "gpu": "4b8a1e56e90317d73f19749e29d878c816169ae26acd1996e82d07c1c4ae1c92"
+      },
+      "raw": "977f9059d66de4402619a21c44fdb23a9c216b4bcf00e1078dde7b781f9e05a0",
+      "half": "83a758a7c0c89d1e7d62a579aa78ca30481261a7f0a762b82cd2e46b1df37c16",
+      "shadow": [
+        [
+          36, -0.013683117228620544, 0.0020646089810374252, 0.0003290625998782869, 0, -1.9274705288631194e-19, 0.0069261652229076825,
+          -0.0033350670432031764, 0, 0.0023819188642203843, 0.01186030605120732, 0.0018903255678958584, 0, 0.5468749999999999, 0.523681640625,
+          0.502690198469411, 0.9999999999999999
+        ]
+      ],
+      "gl": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "gpu": {
+        "peak": 1,
+        "changed": 57,
+        "over": 0,
+        "alpha": 0
+      },
+      "versusGL": {
+        "peak": 1,
+        "changed": 57,
+        "over": 0,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 231,
+        "changed": 3372506,
+        "over": 2503389,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 1,
+        "changed": 105,
+        "over": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "i": 2,
+      "seconds": 3.2,
+      "camera": [-11.45690000000003, 17.15754, -44.61359999999999],
+      "waterSeconds": 3.1904761904761676,
+      "bright": 12,
+      "coastReady": true,
+      "triangles": 6653168,
+      "temporal": false,
+      "hashes": {
+        "byte": "06c974fd989b9e035fe513495be122ace5a3003af88c2824070aa03be58f9fe1",
+        "gl": "06c974fd989b9e035fe513495be122ace5a3003af88c2824070aa03be58f9fe1",
+        "gpu": "f188984b5c6e58ac8622835482f9930bc77d5c7fe0694020cf159ba5efdcf8d0"
+      },
+      "raw": "7bae2d293cb9f266b2e20a304b08e89dadc58abdd1c901d10ec83662da2ecec5",
+      "half": "b2f9817828426f3c8f2883dd0ba0101aaedc06d2ae348d5e3ebbd93628a4eb7b",
+      "shadow": [
+        [
+          36, -0.013683117228620544, 0.0020646089810374252, 0.0003290625998782869, 0, -1.9274705288631194e-19, 0.0069261652229076825,
+          -0.0033350670432031764, 0, 0.0023819188642203843, 0.01186030605120732, 0.0018903255678958584, 0, 0.5468749999999999, 0.523681640625,
+          0.502690198469411, 0.9999999999999999
+        ]
+      ],
+      "gl": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "gpu": {
+        "peak": 1,
+        "changed": 59,
+        "over": 0,
+        "alpha": 0
+      },
+      "versusGL": {
+        "peak": 1,
+        "changed": 59,
+        "over": 0,
+        "alpha": 0
+      },
+      "stale": {
+        "peak": 228,
+        "changed": 3371130,
+        "over": 2501842,
+        "alpha": 0
+      },
+      "delta": {
+        "peak": 1,
+        "changed": 116,
+        "over": 0,
+        "alpha": 0
+      }
+    },
+    {
+      "i": 3,
+      "seconds": 3.2,
+      "camera": [-11.45690000000003, 17.15754, -44.61359999999999],
+      "waterSeconds": 3.1904761904761676,
+      "bright": 12,
+      "coastReady": true,
+      "triangles": 6653168,
+      "temporal": false,
+      "hashes": {
+        "byte": "06c974fd989b9e035fe513495be122ace5a3003af88c2824070aa03be58f9fe1",
+        "gl": "06c974fd989b9e035fe513495be122ace5a3003af88c2824070aa03be58f9fe1",
+        "gpu": "f188984b5c6e58ac8622835482f9930bc77d5c7fe0694020cf159ba5efdcf8d0"
+      },
+      "raw": "7bae2d293cb9f266b2e20a304b08e89dadc58abdd1c901d10ec83662da2ecec5",
+      "half": "b2f9817828426f3c8f2883dd0ba0101aaedc06d2ae348d5e3ebbd93628a4eb7b",
+      "shadow": [
+        [
+          36, -0.013683117228620544, 0.0020646089810374252, 0.0003290625998782869, 0, -1.9274705288631194e-19, 0.0069261652229076825,
+          -0.0033350670432031764, 0, 0.0023819188642203843, 0.01186030605120732, 0.0018903255678958584, 0, 0.5468749999999999, 0.523681640625,
+          0.502690198469411, 0.9999999999999999
+        ]
+      ],
+      "gl": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "gpu": {
+        "peak": 1,
+        "changed": 59,
+        "over": 0,
+        "alpha": 0
+      },
+      "versusGL": {
+        "peak": 1,
+        "changed": 59,
+        "over": 0,
+        "alpha": 0
+      },
+      "nativeRepeat": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "glRepeat": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      },
+      "gpuRepeat": {
+        "peak": 0,
+        "changed": 0,
+        "over": 0,
+        "alpha": 0
+      }
+    }
+  ],
+  "failures": []
+}

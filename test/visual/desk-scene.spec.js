@@ -88,6 +88,7 @@ test("coastal temporal: moving geometry history improves edges and rejects disoc
   expect(result.restored).toBe(true);
   expect(result.downstreamDepth).toBeCloseTo(result.expectedDownstreamDepth, 2);
   expect(result.finishFailureRestored).toBe(true);
+  expect(result.finishTargets).toEqual([4, 4, 4, 0, 2, 4].map((samples) => ({ scene: [samples, true, true], air: [0, false, false] })));
   expect(result.retiredGeometryReleased).toBe(true);
   expect(result.retainedGeometryBytes).toBe(result.expectedGeometryBytes);
   expect(result.unsupportedCoverage.active).toBe(false);

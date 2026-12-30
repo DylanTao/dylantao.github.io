@@ -22,6 +22,18 @@ test("a close pan can pause and resume on the same texels without spending its m
   }
 });
 
+test("a turn about a fixed point keeps the exact settled shadow fit until a pan or zoom needs room", () => {
+  for (let radius = 16; radius < 160; radius += 0.25) {
+    const still = wantedAt(radius);
+    const turn = coastShadowFit(radius, still, false, false, false, true);
+    assert.deepEqual(turn, { extent: still, drift: 0 });
+  }
+  assert.equal(coastShadowFit(48, 36, false, false, false, false).extent, 39, "pan");
+  assert.equal(coastShadowFit(49, 36, false, false, false, true).extent, 52, "zoom out");
+  assert.equal(coastShadowFit(48, 36, false, false, true, true).extent, 39, "forced refit");
+  assert.deepEqual(coastShadowFit(48, 36, true, false, false, true), { extent: 12, drift: 1 });
+});
+
 test("the authored coast views land on their steps", () => {
   assert.equal(steppedShadowExtent(wantedAt(48), 39, true), 39, "the authored 48 m view");
   assert.equal(steppedShadowExtent(wantedAt(160), 120, true), 120, "the 160 m view");

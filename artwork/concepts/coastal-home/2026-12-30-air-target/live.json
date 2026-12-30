@@ -1,0 +1,1355 @@
+{
+  "source": "06bc026a8af7a9dbc62a2588474865c472f759d00df5d81619484097ec6db638",
+  "proof": {
+    "baseline": "14c2dc13fb5a3516f437a6ad42dcdcbd111d6ad2",
+    "original": "06bc026a8af7a9dbc62a2588474865c472f759d00df5d81619484097ec6db638",
+    "injected": {
+      "control": "460bdc4d2addf3716260b455e727c7e23d398e0637d27f11a21339be3f6b33da",
+      "live": "ec8e3871b539785127617e45c0611314bda5c8290d8c95f3d1621b1bb0268b71"
+    },
+    "candidate": {
+      "module": "assets/js/home-scene/realism.mjs",
+      "head": "14c2dc13fb5a3516f437a6ad42dcdcbd111d6ad2",
+      "disk": "3866e156d4f8c4d21e2872e350cd846a86c6b2959a40a2da2f8c78c795c9ae61",
+      "diskRaw": "3866e156d4f8c4d21e2872e350cd846a86c6b2959a40a2da2f8c78c795c9ae61",
+      "served": "0396f5e45d9e9de0bdbc7226e37f864dd257430624cc241760876f518de3ed73",
+      "servedRaw": "0396f5e45d9e9de0bdbc7226e37f864dd257430624cc241760876f518de3ed73",
+      "committed": "06bc026a8af7a9dbc62a2588474865c472f759d00df5d81619484097ec6db638",
+      "compiled": {
+        "sourceSha256": "3866e156d4f8c4d21e2872e350cd846a86c6b2959a40a2da2f8c78c795c9ae61",
+        "outputSha256": "0396f5e45d9e9de0bdbc7226e37f864dd257430624cc241760876f518de3ed73",
+        "bytes": 47060
+      }
+    }
+  },
+  "cases": {
+    "control": {
+      "hardware": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "revision": "164",
+      "rows": [
+        {
+          "label": "day",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "day-repeat",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "under",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": true,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": null,
+          "bright": 1845,
+          "beforeBloom": "fc01eb137afd926b507415577fc002fcfc669c1e606d42c403820b19077115ff",
+          "hdr": "681c28b01a1614e1ea9cf9582e406e4ded29e36af1727d171d4aa72497c36475",
+          "final": "3539ff9b2c2482acd2e95b731593850f97bb933c6743c8b87ccc74055eab7734"
+        },
+        {
+          "label": "surfaced",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "print",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": true,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 121032,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "ae0ebe13c2f1d5e059b9a00dc58f7f8d9585dec86d22ea01a1b86dfdee54a21c"
+        },
+        {
+          "label": "print-repeat",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": true,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 121032,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "ae0ebe13c2f1d5e059b9a00dc58f7f8d9585dec86d22ea01a1b86dfdee54a21c"
+        },
+        {
+          "label": "print-under",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": true,
+          "printed": true,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": null,
+          "bright": 262,
+          "beforeBloom": "fc01eb137afd926b507415577fc002fcfc669c1e606d42c403820b19077115ff",
+          "hdr": "681c28b01a1614e1ea9cf9582e406e4ded29e36af1727d171d4aa72497c36475",
+          "final": "a7e264eeef6967714f7b1cdf8f9f2607c5dbf1bb1288069f5939411ba618e6e4"
+        },
+        {
+          "label": "reset",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "phone",
+          "w": 585,
+          "h": 1266,
+          "samples": 2,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 8146710
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 2,
+              "colorBits": 64,
+              "bytes": 16293420
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 8146710
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 2,
+              "colorBits": 64,
+              "bytes": 16293420
+            }
+          ],
+          "bright": 19711,
+          "beforeBloom": "33c08ec20d23722cb0d8680e0876af1a4a26f13bb02276a8c326f70afbdad7e2",
+          "hdr": "188ab8c7441231c84681905d43e50c828fc12f61f50b5afc1daf2528661b00be",
+          "final": "0d1abc786d25c633d2fa043fc1a5559848a50709ff63a61cdf1558e717b71313"
+        },
+        {
+          "label": "room",
+          "w": 640,
+          "h": 360,
+          "samples": 0,
+          "sub": false,
+          "printed": false,
+          "exterior": false,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2534400
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2534400
+            }
+          ],
+          "bright": 1640,
+          "beforeBloom": "43ee6b0e0b162c0f3162fee8742f66f27d91b50e0fb9b58b2af88a8b7a1629ae",
+          "hdr": "b63a37c1fba19fb90fa71c1a8cf1afb847603deac1f48fa1e4fee869dbb3904d",
+          "final": "00af4e4a6fafcd8d02914e83c14b6757880789bc8b8c6e9c75cfcdb2e97e885d"
+        },
+        {
+          "label": "no-msaa",
+          "w": 640,
+          "h": 360,
+          "samples": 0,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2534400
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2534400
+            }
+          ],
+          "bright": 1502,
+          "beforeBloom": "406a85343d72f59e049844dc97854303769bb86407bb9b3cd1614c2b0f1ebcbf",
+          "hdr": "e0ad182c9ca62695649031ba394e0993a2e9f4da96cd2451df80a84302b8ce5a",
+          "final": "f7dc0024745e60829c68c60d4651fc5021c2c758f2bea811ceebedaeb8fd620b"
+        },
+        {
+          "label": "desktop",
+          "w": 1440,
+          "h": 900,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 14256000
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 57024000
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 14256000
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 57024000
+            }
+          ],
+          "bright": 9884,
+          "beforeBloom": "4b65e8f2a908a77ed3b153d4c1435ef85d1f4378682efaf33f41a77f25bf3000",
+          "hdr": "e8ded0998ad040b78f19d2c52813f56d750941d0a6a7f3da5a3d84f560a9c7d8",
+          "final": "f497873a82e9c78cc405c294581d9edf881b5f847273fb9baacd126fb1310d18"
+        },
+        {
+          "label": "wide",
+          "w": 2560,
+          "h": 1440,
+          "samples": 2,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 40550400
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 2,
+              "colorBits": 64,
+              "bytes": 81100800
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 40550400
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 2,
+              "colorBits": 64,
+              "bytes": 81100800
+            }
+          ],
+          "bright": 25590,
+          "beforeBloom": "a6159defbda72c2e28bcd000931dbf2109c32c04f19553e5d1dce8d784ae8115",
+          "hdr": "a1d8b876f4d616f271c1c9a1c7bc6ad599f7087137dedfa16c3c314deafbe556",
+          "final": "97b71f60a6d4eda1d89fe6f123aae1ca13a5859e410eeae32d4b7ec7874a3a30"
+        },
+        {
+          "label": "4k",
+          "w": 3840,
+          "h": 2160,
+          "samples": 0,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 91238400
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 91238400
+            }
+          ],
+          "bright": 57371,
+          "beforeBloom": "9ea110217cc0f425b8be331b19c933570c0cd5564fb743873c3a08b291501143",
+          "hdr": "3452ec730780a3d1221ac5215eec1f02245f60cdef3c67a4f5eed9b5d8046a22",
+          "final": "bcac8a3710b0ce65a03ff116078335ee9768ace60b60e1c60e61c1f8bb807be3"
+        },
+        {
+          "label": "returned",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt1",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        }
+      ]
+    },
+    "live": {
+      "hardware": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "revision": "164",
+      "rows": [
+        {
+          "label": "day",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "day-repeat",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "under",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": true,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": null,
+          "bright": 1845,
+          "beforeBloom": "fc01eb137afd926b507415577fc002fcfc669c1e606d42c403820b19077115ff",
+          "hdr": "681c28b01a1614e1ea9cf9582e406e4ded29e36af1727d171d4aa72497c36475",
+          "final": "3539ff9b2c2482acd2e95b731593850f97bb933c6743c8b87ccc74055eab7734"
+        },
+        {
+          "label": "surfaced",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "print",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": true,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 121032,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "ae0ebe13c2f1d5e059b9a00dc58f7f8d9585dec86d22ea01a1b86dfdee54a21c"
+        },
+        {
+          "label": "print-repeat",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": true,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 121032,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "ae0ebe13c2f1d5e059b9a00dc58f7f8d9585dec86d22ea01a1b86dfdee54a21c"
+        },
+        {
+          "label": "print-under",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": true,
+          "printed": true,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt2",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": null,
+          "bright": 262,
+          "beforeBloom": "fc01eb137afd926b507415577fc002fcfc669c1e606d42c403820b19077115ff",
+          "hdr": "681c28b01a1614e1ea9cf9582e406e4ded29e36af1727d171d4aa72497c36475",
+          "final": "a7e264eeef6967714f7b1cdf8f9f2607c5dbf1bb1288069f5939411ba618e6e4"
+        },
+        {
+          "label": "reset",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        },
+        {
+          "label": "phone",
+          "w": 585,
+          "h": 1266,
+          "samples": 2,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 8146710
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 2,
+              "colorBits": 64,
+              "bytes": 16293420
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 5924880
+            }
+          ],
+          "bright": 19711,
+          "beforeBloom": "33c08ec20d23722cb0d8680e0876af1a4a26f13bb02276a8c326f70afbdad7e2",
+          "hdr": "188ab8c7441231c84681905d43e50c828fc12f61f50b5afc1daf2528661b00be",
+          "final": "0d1abc786d25c633d2fa043fc1a5559848a50709ff63a61cdf1558e717b71313"
+        },
+        {
+          "label": "room",
+          "w": 640,
+          "h": 360,
+          "samples": 0,
+          "sub": false,
+          "printed": false,
+          "exterior": false,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2534400
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 1843200
+            }
+          ],
+          "bright": 1640,
+          "beforeBloom": "43ee6b0e0b162c0f3162fee8742f66f27d91b50e0fb9b58b2af88a8b7a1629ae",
+          "hdr": "b63a37c1fba19fb90fa71c1a8cf1afb847603deac1f48fa1e4fee869dbb3904d",
+          "final": "00af4e4a6fafcd8d02914e83c14b6757880789bc8b8c6e9c75cfcdb2e97e885d"
+        },
+        {
+          "label": "no-msaa",
+          "w": 640,
+          "h": 360,
+          "samples": 0,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2534400
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 1843200
+            }
+          ],
+          "bright": 1502,
+          "beforeBloom": "406a85343d72f59e049844dc97854303769bb86407bb9b3cd1614c2b0f1ebcbf",
+          "hdr": "e0ad182c9ca62695649031ba394e0993a2e9f4da96cd2451df80a84302b8ce5a",
+          "final": "f7dc0024745e60829c68c60d4651fc5021c2c758f2bea811ceebedaeb8fd620b"
+        },
+        {
+          "label": "desktop",
+          "w": 1440,
+          "h": 900,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 14256000
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 57024000
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 10368000
+            }
+          ],
+          "bright": 9884,
+          "beforeBloom": "4b65e8f2a908a77ed3b153d4c1435ef85d1f4378682efaf33f41a77f25bf3000",
+          "hdr": "e8ded0998ad040b78f19d2c52813f56d750941d0a6a7f3da5a3d84f560a9c7d8",
+          "final": "f497873a82e9c78cc405c294581d9edf881b5f847273fb9baacd126fb1310d18"
+        },
+        {
+          "label": "wide",
+          "w": 2560,
+          "h": 1440,
+          "samples": 2,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 40550400
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 2,
+              "colorBits": 64,
+              "bytes": 81100800
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 29491200
+            }
+          ],
+          "bright": 25590,
+          "beforeBloom": "a6159defbda72c2e28bcd000931dbf2109c32c04f19553e5d1dce8d784ae8115",
+          "hdr": "a1d8b876f4d616f271c1c9a1c7bc6ad599f7087137dedfa16c3c314deafbe556",
+          "final": "97b71f60a6d4eda1d89fe6f123aae1ca13a5859e410eeae32d4b7ec7874a3a30"
+        },
+        {
+          "label": "4k",
+          "w": 3840,
+          "h": 2160,
+          "samples": 0,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 91238400
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 66355200
+            }
+          ],
+          "bright": 57371,
+          "beforeBloom": "9ea110217cc0f425b8be331b19c933570c0cd5564fb743873c3a08b291501143",
+          "hdr": "3452ec730780a3d1221ac5215eec1f02245f60cdef3c67a4f5eed9b5d8046a22",
+          "final": "bcac8a3710b0ce65a03ff116078335ee9768ace60b60e1c60e61c1f8bb807be3"
+        },
+        {
+          "label": "returned",
+          "w": 544,
+          "h": 460,
+          "samples": 4,
+          "sub": false,
+          "printed": false,
+          "exterior": true,
+          "beauty": "rt2",
+          "post": "rt1",
+          "scene": [
+            {
+              "depth": "texture",
+              "bits": 24,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2752640
+            },
+            {
+              "depth": "renderbuffer",
+              "bits": 24,
+              "samples": 4,
+              "colorBits": 64,
+              "bytes": 11010560
+            }
+          ],
+          "air": [
+            {
+              "depth": "none",
+              "bits": 0,
+              "samples": 0,
+              "colorBits": 64,
+              "bytes": 2001920
+            }
+          ],
+          "bright": 2526,
+          "beforeBloom": "aadd15011f605649aa2143cf61c5d3fcc6cc3bd0e8f65f5a8e1cd674bdd78081",
+          "hdr": "3ea73acb632d451246b0b9177513571bd3509b8f205dbddb309ada16e15be8d6",
+          "final": "2256dcd8287e4b6f39caa2b4091db979a1fba79ce0353ff3ac7f402a95f75bfd"
+        }
+      ]
+    }
+  },
+  "summary": [
+    {
+      "mode": "live",
+      "label": "day",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    },
+    {
+      "mode": "live",
+      "label": "day-repeat",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    },
+    {
+      "mode": "live",
+      "label": "surfaced",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    },
+    {
+      "mode": "live",
+      "label": "print",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    },
+    {
+      "mode": "live",
+      "label": "print-repeat",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    },
+    {
+      "mode": "live",
+      "label": "reset",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    },
+    {
+      "mode": "live",
+      "label": "phone",
+      "w": 585,
+      "h": 1266,
+      "requested": 2,
+      "actual": 2,
+      "saved": 18515250
+    },
+    {
+      "mode": "live",
+      "label": "room",
+      "w": 640,
+      "h": 360,
+      "requested": 0,
+      "actual": 0,
+      "saved": 691200
+    },
+    {
+      "mode": "live",
+      "label": "no-msaa",
+      "w": 640,
+      "h": 360,
+      "requested": 0,
+      "actual": 0,
+      "saved": 691200
+    },
+    {
+      "mode": "live",
+      "label": "desktop",
+      "w": 1440,
+      "h": 900,
+      "requested": 4,
+      "actual": 4,
+      "saved": 60912000
+    },
+    {
+      "mode": "live",
+      "label": "wide",
+      "w": 2560,
+      "h": 1440,
+      "requested": 2,
+      "actual": 2,
+      "saved": 92160000
+    },
+    {
+      "mode": "live",
+      "label": "4k",
+      "w": 3840,
+      "h": 2160,
+      "requested": 0,
+      "actual": 0,
+      "saved": 24883200
+    },
+    {
+      "mode": "live",
+      "label": "returned",
+      "w": 544,
+      "h": 460,
+      "requested": 4,
+      "actual": 4,
+      "saved": 11761280
+    }
+  ],
+  "failed": []
+}

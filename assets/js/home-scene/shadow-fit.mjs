@@ -25,11 +25,13 @@ export function steppedShadowExtent(wanted, current, force = false) {
 // 12 m close-up size, a metre.
 export const shadowDrift = (extent, walking, wanted = extent / SHADOW_MARGIN) => (walking ? 1 : Math.max(0, extent - wanted));
 
-export function coastShadowFit(radius, current, walking, resting, force = false) {
+export function coastShadowFit(radius, current, walking, resting, force = false, sameFocus = false) {
   if (walking) return { extent: 12, drift: 1 };
   const reach = radius * 0.75;
   const still = Math.max(12, Math.min(120, Math.round(reach)));
-  if (resting) return { extent: still, drift: 0 };
+  // Turning around a fixed point needs no pan margin. Keep the original
+  // shadow texels while the settled square already covers this view.
+  if (resting || (sameFocus && !force && current === still)) return { extent: still, drift: 0 };
   // Near the terrace the 12 m minimum already covers the motion margin.
   // Adding the margin to the minimum instead made every pause switch 16 → 12 → 16.
   const extent = steppedShadowExtent(reach < 12 ? reach : still, current, force);

@@ -93,6 +93,8 @@ Tried and set aside: a GPU-occlusion gate for three's transmission copy (correct
 
 ## WebGPU
 
+**December 30, PC.** [Three steps along the water](../artwork/concepts/coastal-home/2026-12-30-surf-post/README.md) carries the post-haze image through bloom and the final display transform for three distinct poses and a repeated draw. At 2560 × 1440 and 3840 × 2160 the original WebGL replay is exact. WebGPU differed by at most one byte per channel with identical alpha. The input still depends on WebGL. A full comparison of startup, memory and frame time needs independent inputs in both pipelines.
+
 **December 29, PC.** [Depth and moving reflections together](../artwork/concepts/coastal-home/2026-12-29-mirror-on-water/README.md) took a warm median of 1.263 ms in WebGL2 and 1.256 ms in WebGPU on the RTX 3080 Ti. The first draw including setup and control textures took 71.55 and 333.5 ms respectively. With the same captured reflection colors, two differences in the depth map changed 44 water samples by more than 2 of 255 at 720p in WebGPU. [Following the triangles](../artwork/concepts/coastal-home/2026-12-29-mirror-on-water/EDGES.md) puts one on the cliff edge and one at the clip plane. Keep WebGL2 while testing the reflected materials. These measurements exclude the main view.
 
 **December 29, PC.** [The light under the cliff](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md) replays 25 real mirror captures. At 720p with one readback per eight draws, the median time per draw ranged from 0.113 to 0.125 ms in WebGL2 and 0.456 to 0.488 ms in WebGPU. One frame missed the coverage check. Millimeter rounding changed the reflected image in both APIs. Keep full precision. The timings exclude scene capture.
@@ -221,6 +223,8 @@ Driving the lab camera from inside the page on every animation frame, with the w
 | Pan 20 m                          | 37 of 37 and 59 of 59 frames | 13 of 46 and 16 of 65 frames |
 | Orbit 1.2 rad around the target   | 2 of 32 and 2 of 49 frames   | 3 of 39 and 4 of 24 frames   |
 
+**December 30, PC.** [After the turn](../artwork/concepts/coastal-home/2026-12-30-orbit-shadow/README.md) addresses the extra change below. Turning around an unchanged focus keeps an already fitted shadow square while its coverage is sufficient. The last motion frame and the rest frame matched exactly in the test. Panning, walking, forced fits and a zoom to a different size retain their existing margins.
+
 An orbit around a fixed target moved neither the square's centre nor its size before, so it rarely redrew; entering and leaving the stepped fit now adds one or two redraws to it. The full-screen resolution hold is covered by its unit test; in the browser, one Playwright drag pair went from six resolution changes (down to a factor of 0.36) to one after the drag, and a lab-driven pair never adapted in either version because background compiles kept restarting the governor's window, so that part is not separately confirmed.
 
 Checked and left alone: furniture levels of detail already switch with 12 % hysteresis (`detail-levels.mjs`); semantic zoom changes view only after a further 0.32 push past the limit and forgets a partial push after 0.7 s; the haze march's jitter is a fixed screen pattern and the contact pass has no random term, so neither changes between frames of a still view. The bathroom mirrors re-capture at most 15 times a second while the camera moves, and at once after a jump. Capturing every moving frame removed the mirror's stepping, but that bound is a tested contract (`test/interior-reflections.test.mjs`) and the change would add a room render to every moving frame in the two bathroom views, so it was dropped.
@@ -251,6 +255,8 @@ How a tier is chosen:
 - Nothing switches while the camera moves or background shaders compile.
 - A lost WebGL context stores a cap one tier lower in sessionStorage, so switching to 3D again restarts lower.
 - Automation (`navigator.webdriver`) draws standard and holds it, as it holds the cinematic layer still, unless the URL asks with `?quality=auto` or a tier. Visual tests are unchanged.
+
+**December 30, PC.** [The second buffer](../artwork/concepts/coastal-home/2026-12-30-air-target/README.md) now carries only the color of the atmosphere over the scene. This saves 11.22 MiB of attachment payload in the embedded view and 87.89 MiB at 2560 × 1440 on the tested GPU. The estimate budgets four bytes for a depth sample. High quality and the optional palm pass keep their previous admission checks. The following figures describe the earlier two-buffer setup.
 
 Render-target memory estimated by `targetMemory()` (the composer, three's transmission target, bloom, contact, haze, the shadow map and its cache copy, both mirrors; an estimate for budgeting, not a driver measurement):
 

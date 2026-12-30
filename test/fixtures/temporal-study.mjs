@@ -288,7 +288,12 @@ export async function runTemporalStudy({ size = 128, frames = 24, referenceSampl
   depthCamera.position.z = 3;
   depthCamera.updateMatrixWorld();
   depthScene.add(plane);
+  const targets = [];
   depthPass.render = (activeRenderer, writeBuffer, readBuffer) => {
+    targets.push({
+      scene: [readBuffer.samples, readBuffer.depthBuffer, Boolean(readBuffer.depthTexture)],
+      air: [writeBuffer.samples, writeBuffer.depthBuffer, Boolean(writeBuffer.depthTexture)],
+    });
     depthUniform.value = readBuffer.depthTexture;
     activeRenderer.setRenderTarget(writeBuffer);
     depthQuad.render(activeRenderer);
@@ -312,6 +317,17 @@ export async function runTemporalStudy({ size = 128, frames = 24, referenceSampl
   depthFinish.render(depthCamera, true, "depth");
   const downstreamDepth = read()[(Math.floor(size / 2) * size + Math.floor(size / 2)) * 4] / 255,
     expectedDownstreamDepth = new THREE.Vector3().project(depthCamera).z * 0.5 + 0.5;
+  // Underwater skips haze, so the composer ends on the opposite buffer.
+  // Both the next frame above water and a detail change must restore the roles.
+  depthCamera.userData.pacificSubmerged = true;
+  depthFinish.render(depthCamera, true, "submerged");
+  depthCamera.userData.pacificSubmerged = false;
+  depthFinish.render(depthCamera, true, "surfaced");
+  for (const samples of [0, 2, 4]) {
+    depthFinish.setDetail({ samples });
+    depthFinish.render(depthCamera, true, "detail");
+  }
+  const finishTargets = targets.slice();
   const depthProjection = depthCamera.projectionMatrix.toArray(),
     depthInverse = depthCamera.projectionMatrixInverse.toArray();
   let failuresCaught = 0;
@@ -361,6 +377,7 @@ export async function runTemporalStudy({ size = 128, frames = 24, referenceSampl
     cpuExpected,
     cameraMotion,
     cameraExpected,
+    finishTargets,
     downstreamDepth,
     expectedDownstreamDepth,
     finishFailureRestored,

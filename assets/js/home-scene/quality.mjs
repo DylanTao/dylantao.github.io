@@ -80,8 +80,8 @@ export function initialTier({ pinned = null, cap = null, compact = false, maxTex
 }
 
 // Render-target memory (bytes) for one drawing-buffer size and detail, from what three r164 and this
-// pipeline allocate: two composer targets (multisampled half-float colour and depth, a resolved colour
-// and depth texture), three's transmission target (four samples, mipmapped), the bloom chain, the
+// pipeline allocate. The composer uses a scene target (half-float colour, depth and any MSAA)
+// and a single colour for haze. Include three's transmission target, the bloom chain, the
 // contact pass, the haze volume, the sun's shadow map and its cache copy, and both mirrors. An
 // estimate for budgeting, not a measurement of driver allocations.
 export function targetMemory({
@@ -93,9 +93,14 @@ export function targetMemory({
   reflection = [384, 384],
   mirrorSize = 256,
   hazeDivisor = 2,
+  reserveSceneCopy = false,
 }) {
   const pixels = width * height;
-  const composer = 2 * pixels * (samples > 0 ? 12 * samples + 12 : 24);
+  // Budget four bytes per depth sample to allow for padding. Keep the old
+  // two-scene allowance when admitting High or its optional palm pass.
+  // A smaller air buffer should not silently increase a visitor's tier.
+  const sceneBytes = 12 * (samples + 1);
+  const composer = pixels * (reserveSceneCopy ? 2 * Math.max(24, sceneBytes) : sceneBytes + 8);
   const transmission = pixels * (12 * 4 + 8 * 1.34);
   const bloom = pixels * 5;
   const contactPixels = contactLongSide * contactLongSide * Math.min(1, height / Math.max(1, width), width / Math.max(1, height));

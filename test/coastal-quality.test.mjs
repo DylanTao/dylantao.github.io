@@ -98,6 +98,20 @@ test("low and high move the budget, density, samples, shadow map, contact pass, 
   assert.equal(chooseLevel(levels, 0, { distance: 3.4, bufferHeight: 600, reachScale: QUALITY_TIERS.low.lodReach }), 0);
 });
 
+test("the air buffer holds one half-float color and leaves the previous quality admission ceiling intact", () => {
+  const size = { width: 1440, height: 900 };
+  // Admission budgets for these settings before switching the haze target.
+  for (const [samples, previousBytes, releasedPerPixel] of [
+    [0, 219061888, 28],
+    [2, 250165888, 28],
+    [4, 312373888, 52],
+  ]) {
+    const options = { ...size, samples };
+    assert.equal(targetMemory({ ...options, reserveSceneCopy: true }), previousBytes);
+    assert.equal(previousBytes - targetMemory(options), size.width * size.height * releasedPerPixel);
+  }
+});
+
 test("render-target memory grows with pixels, samples and the shadow map", () => {
   const base = { width: 1000, height: 600, samples: 4, shadowMapSize: 2048 };
   assert.ok(targetMemory({ ...base, width: 2000, height: 1200 }) > targetMemory(base));

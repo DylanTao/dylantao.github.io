@@ -1,0 +1,123 @@
+{
+  "abRef": "14c2dc13fb",
+  "changed": [
+    "assets/js/home-scene/controller.mjs",
+    "assets/js/home-scene/quality.mjs",
+    "assets/js/home-scene/realism.mjs",
+    "assets/js/home-scene/shadow-fit.mjs",
+    "assets/js/home.js"
+  ],
+  "width": 2560,
+  "height": 1440,
+  "dpr": 1,
+  "fullscreen": true,
+  "seed": 7,
+  "pinnedAvatar": "lizard",
+  "fixedTime": "2026-10-02T13:20:00-07:00",
+  "comparisons": {
+    "study": {
+      "control_base1_base2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 0,
+        "maxChannelDelta": 0,
+        "pixelmatchDifferent": 0
+      },
+      "control_work1_work2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 1,
+        "maxChannelDelta": 1,
+        "pixelmatchDifferent": 0
+      },
+      "base1_work1": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 1,
+        "maxChannelDelta": 1,
+        "pixelmatchDifferent": 0
+      },
+      "base2_work2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 0,
+        "maxChannelDelta": 0,
+        "pixelmatchDifferent": 0
+      }
+    },
+    "outside": {
+      "control_base1_base2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 0,
+        "maxChannelDelta": 0,
+        "pixelmatchDifferent": 0
+      },
+      "control_work1_work2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 51,
+        "maxChannelDelta": 91,
+        "pixelmatchDifferent": 17
+      },
+      "base1_work1": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 0,
+        "maxChannelDelta": 0,
+        "pixelmatchDifferent": 0
+      },
+      "base2_work2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 51,
+        "maxChannelDelta": 91,
+        "pixelmatchDifferent": 17
+      }
+    },
+    "coast160": {
+      "control_base1_base2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 0,
+        "maxChannelDelta": 0,
+        "pixelmatchDifferent": 0
+      },
+      "control_work1_work2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 15,
+        "maxChannelDelta": 67,
+        "pixelmatchDifferent": 4
+      },
+      "base1_work1": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 0,
+        "maxChannelDelta": 0,
+        "pixelmatchDifferent": 0
+      },
+      "base2_work2": {
+        "sameSize": true,
+        "pixels": 3686400,
+        "exactDifferent": 15,
+        "maxChannelDelta": 67,
+        "pixelmatchDifferent": 4
+      }
+    }
+  },
+  "fileHashes": {
+    "coast160-base-1.png": "7ed582cd55aacee0cda8a81083fff08f8e4ae85b8c101c7a5dd3145cdb53052b",
+    "coast160-base-2.png": "7ed582cd55aacee0cda8a81083fff08f8e4ae85b8c101c7a5dd3145cdb53052b",
+    "coast160-work-1.png": "7ed582cd55aacee0cda8a81083fff08f8e4ae85b8c101c7a5dd3145cdb53052b",
+    "coast160-work-2.png": "061d0c75214980a2080c572efd2ce3249fa966eae1d28f9a9a09923e88895415",
+    "outside-base-1.png": "f2ed3fe21abc438c9810a4421a32dd226f4bb2530707e744389b472bcb0cfd3e",
+    "outside-base-2.png": "f2ed3fe21abc438c9810a4421a32dd226f4bb2530707e744389b472bcb0cfd3e",
+    "outside-work-1.png": "f2ed3fe21abc438c9810a4421a32dd226f4bb2530707e744389b472bcb0cfd3e",
+    "outside-work-2.png": "41d3e944d37c9419199b0c357de0374f1db55508d5ec4ad9ba3c31c0c08d8512",
+    "study-base-1.png": "7e8bed2489fadc91711ed148b60b063cc920814c26d563e8e5d3d007eb81b7a9",
+    "study-base-2.png": "7e8bed2489fadc91711ed148b60b063cc920814c26d563e8e5d3d007eb81b7a9",
+    "study-work-1.png": "f2a13fcaf299306b0bd58ddf2a6341a8c9a12c3cd80fd0b674422689e37a4701",
+    "study-work-2.png": "7e8bed2489fadc91711ed148b60b063cc920814c26d563e8e5d3d007eb81b7a9"
+  }
+}

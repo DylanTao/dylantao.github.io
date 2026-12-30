@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, after a turn.** [The coast](../artwork/concepts/coastal-home/2026-12-30-orbit-shadow/README.md) keeps the same shadow square through a small turn. [One color buffer](../artwork/concepts/coastal-home/2026-12-30-air-target/README.md) takes less space. The original high tier and palm checks keep their allowance. In the [WebGPU study](../artwork/concepts/coastal-home/2026-12-30-surf-post/README.md) the final light matches to one step of color at 1440p and 4K. The input to those effects still comes from WebGL.
+
 **December 30, the sky from eight metres down.** [Two depths and fifteen steps](../artwork/concepts/coastal-home/2026-12-30-sky-below/README.md) show the wind breaking up the regular rows under the surface. The revised draw costs a little more in the small canvas. Keep the phone swim open.
 
 **December 30, six panes of glass.** [The shelf through the curtain and the doors](../artwork/concepts/coastal-home/2026-12-30-shelf-window/README.md) now passes at the 1,718 addresses with both lamp settings. Mirroring the lounge door reversed its faces. The first test of the fabric missed six pixels. Both failures have controls. This stays in the Y21 experiment.

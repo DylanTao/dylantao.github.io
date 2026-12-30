@@ -24,10 +24,10 @@ import {
   QUALITY_TIERS,
   requestedTier,
   targetMemory,
-} from "./quality.mjs?v=restore-20261229";
+} from "./quality.mjs?v=air-20261230";
 import { createShadowCache } from "./shadow-cache.mjs?v=fit-20261229";
 import { installUniformCache } from "./uniform-cache.mjs?v=light-20261225";
-import { coastShadowFit } from "./shadow-fit.mjs?v=terrace-20261228";
+import { coastShadowFit } from "./shadow-fit.mjs?v=orbit-20261230";
 import { createEntranceCull } from "./entrance-cull.mjs";
 import { sortOpaqueByProgram } from "./draw-order.mjs";
 import {
@@ -491,7 +491,8 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     const outside = currentRoom === "outside";
     const walking = Boolean(walkMode?.active);
     const resting = performance.now() - lastCameraMove > 600;
-    const coast = outside && coastShadowFit(radius, shadowExtent, walking, resting, force);
+    const sameFocus = shadowHeldValid && shadowHeld.equals(target);
+    const coast = outside && coastShadowFit(radius, shadowExtent, walking, resting, force, sameFocus);
     const extent = outside ? coast.extent : config?.retreat ? 16 : 10;
     // A fixed complete-house square retains the static-shadow cache while walking indoors.
     // The coast follows the actual walker's eye instead of an unseen orbit's old target.
@@ -4384,7 +4385,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       crown?.release();
     } else if (crown) {
       crown.begin(view, width, height, atmosphere?.state);
-    } else if (!crownLoad && highTierFits() && qualityMemory() + crownBudget <= QUALITY_TIERS.high.memoryBudget) {
+    } else if (!crownLoad && highTierFits() && qualityMemory(true) + crownBudget <= QUALITY_TIERS.high.memoryBudget) {
       crownLoad = import("./palm-crown.mjs")
         .then(({ createPalmCrown }) => {
           if (disposed) return;
@@ -4782,7 +4783,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       height = screen.height * density * cap;
     const next = detailFor({ width, height, fullscreen: true, maxTextureSize, maxSamples, tier: high });
     const reserve = next.samples === 0 ? crownBudget : 0;
-    return targetMemory({ width, height, ...next, mirrorSize: high.mirrorSize }) + reserve <= high.memoryBudget;
+    return targetMemory({ width, height, ...next, mirrorSize: high.mirrorSize, reserveSceneCopy: true }) + reserve <= high.memoryBudget;
   }
   // A tier change reallocates the drawing buffer and what follows it, once and while the view rests.
   // The first frame drawn after it, and the interval to the next, are kept as what the change cost.
@@ -4793,7 +4794,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (afterFrame) resizeBeforeNextFrame();
     else resize();
   }
-  function qualityMemory() {
+  function qualityMemory(reserveSceneCopy = false) {
     if (!renderer || !detail) return null;
     const { width, height } = renderer.domElement,
       pixels = width * height;
@@ -4801,6 +4802,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     return (
       (crown?.bytes ?? 0) +
       targetMemory({
+        reserveSceneCopy,
         width,
         height,
         ...detail,
