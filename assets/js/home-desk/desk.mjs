@@ -403,7 +403,7 @@ function start() {
     if (!loading) {
       loading = Promise.all([
         import(new URL("../three.module.min.js", import.meta.url).href),
-        import(new URL("./mug.mjs?v=lift-20261229", import.meta.url).href),
+        import(new URL("./mug.mjs?v=still-20261230", import.meta.url).href),
       ])
         .then(([THREE, { createDeskMug, DRINKS }]) => {
           sizeCanvas();

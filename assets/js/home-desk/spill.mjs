@@ -735,6 +735,14 @@ export function createSpill({
     let top = 0;
     for (let j = jA; j <= jB; j++)
       for (let i = iA, k = j * nx + iA; i <= iB; i++, k++) {
+        // A detached drop can leave a large still region inside the box.
+        // Skip transport only when all four faces are idle. Equal inflow
+        // and outflow can still carry meltwater through a cell.
+        if (qx[k] === 0 && qz[k] === 0 && (i === 0 || qx[k - 1] === 0) && (j === 0 || qz[k - nx] === 0)) {
+          if (water) water[k] = clamp(water[k], 0, h[k]);
+          if (h[k] > top) top = h[k];
+          continue;
+        }
         let net = 0;
         if (i < nx - 1) {
           qx[k] *= qx[k] > 0 ? scale[k] : scale[k + 1];
