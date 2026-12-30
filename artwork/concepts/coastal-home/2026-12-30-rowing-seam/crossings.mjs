@@ -141,5 +141,5 @@ const csv = ["avatar,fit,hipRear,hipFront,otherPantsRear,otherPantsFront,tailRea
 for (const { id, use, summary } of results) csv.push([id, use ? "rowing" : "original", ...summary.map((s) => s[2])].join(","));
 const text = csv.join("\n") + "\n";
 if (process.argv[2]) writeFileSync(process.argv[2], text);
-else if (text !== readFileSync(new URL("../2026-12-30-ocean-row/crossings.csv", import.meta.url), "utf8").replaceAll("\r\n", "\n"))
+else if (text !== readFileSync(new URL("../2026-12-30-rowing-finish/crossings.csv", import.meta.url), "utf8").replaceAll("\r\n", "\n"))
   throw new Error("Different contacts");

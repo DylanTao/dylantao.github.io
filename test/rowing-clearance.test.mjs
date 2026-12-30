@@ -94,6 +94,23 @@ test("both arms clear the clothed knees during a whole stroke on all five figure
       // The tether must pull back from the shroud throughout the drive.
       assert.ok(handle.position.z - anchor.z > 0.05);
     }
+    // The longest pull falls between the samples above. Keep a little
+    // bend in the legs without forcing the feet off the heel plates.
+    rig.release();
+    const finish = stations.update("rowing", 0.95, 1 / 48, { moving: true, reduced: false, avatar: id });
+    const contacts = rig.applyStation(finish);
+    room.updateMatrixWorld(true);
+    assert.equal(finish.rowingDrive, 1);
+    assert.ok(Math.max(...contacts.hands, ...contacts.feet) < 0.001);
+    assert.ok(measure() > 0.005);
+    const joint = (name) => actor.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+    for (const side of ["L", "R"]) {
+      const knee = joint("Shin" + side);
+      const thigh = joint("Thigh" + side).sub(knee);
+      const shin = joint("Foot" + side).sub(knee);
+      const degrees = THREE.MathUtils.radToDeg(thigh.angleTo(shin));
+      assert.ok(degrees >= 155 && degrees <= 168, `${id} ${side} knee at finish: ${degrees}`);
+    }
     t.diagnostic(`${id} minimum separation at least ${(1000 * minimum).toFixed(1)} mm`);
     actor.removeFromParent();
   }

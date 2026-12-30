@@ -57,7 +57,8 @@ fs.mkdirSync(out);
     });
     function source(name) {
       const file = "assets/js/home-scene/" + name + ".mjs";
-      if (process.env.OLD) return require("node:child_process").execFileSync("git", ["show", "bff2e80cc3:" + file], { encoding: "utf8" });
+      const ref = process.env.OLD ? "bff2e80cc3" : process.env.SHORT_SLIDE ? "24e14aefb9" : null;
+      if (ref) return require("node:child_process").execFileSync("git", ["show", ref + ":" + file], { encoding: "utf8" });
       return fs.readFileSync(process.env.RIG_DIR ? path.join(process.env.RIG_DIR, name + ".mjs") : file, "utf8");
     }
     await page.route(/\/lift-rig\.mjs(\?|$)/, (r) => r.fulfill({ body: source("lift-rig"), contentType: "text/javascript" }));
@@ -119,13 +120,21 @@ fs.mkdirSync(out);
     });
     console.log("hips", hips);
     const target = [hips[0], hips[1] + 0.11, hips[2] - 0.13];
-    for (const [name, yaw, pitch, drive] of [
-      ["side", 1.57, 0.12, 0],
-      ["front", 2.57, 0.38, 0],
-      ["other", -1.4, 0.2, 0],
-      ["half", 2.1, 0.18, 0.5],
-      ["finish", 1.6, 0.07, 1],
-    ]) {
+    // Sample the 2.5 s cycle every 0.2 s and include the exact finish and return.
+    const cycle = [0, 0.2, 0.4, 0.6, 0.8, 0.95, 1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.5].map((time, index) => {
+      const u = time <= 0.95 ? time / 0.95 : (2.5 - time) / 1.55;
+      return ["frame-" + String(index).padStart(2, "0"), 1.57, 0.12, u * u * (3 - 2 * u)];
+    });
+    if (process.env.STROKE) target[2] += 0.17;
+    for (const [name, yaw, pitch, drive] of process.env.STROKE
+      ? cycle
+      : [
+          ["side", 1.57, 0.12, 0],
+          ["front", 2.57, 0.38, 0],
+          ["other", -1.4, 0.2, 0],
+          ["half", 2.1, 0.18, 0.5],
+          ["finish", 1.6, 0.07, 1],
+        ]) {
       await host.evaluate(
         (e, { target, yaw, pitch, drive }) => {
           window.testDrive = drive;

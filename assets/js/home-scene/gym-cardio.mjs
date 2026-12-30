@@ -165,8 +165,10 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
       // End the slide before the shins fold back under the knees. The
       // handle clears the raised knees, lowering only as the legs open.
       const base = rest.rower,
-        seat = -0.01 - 0.34 * drive;
-      const grip = sea(base, 0, 0.73 - 0.07 * drive ** 3, 0.495 - 0.555 * drive);
+        // Keep the knees just short of locking at the finish. The same
+        // translation on the handle keeps its distance from the hips.
+        seat = -0.01 - 0.45 * drive;
+      const grip = sea(base, 0, 0.73 - 0.07 * drive ** 3, 0.495 - 0.665 * drive);
       parts.rower_seat.position.z = base.z - seat;
       parts.rower_handle.position.copy(grip);
       cord(grip);
