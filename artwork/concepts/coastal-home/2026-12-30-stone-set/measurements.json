@@ -1,0 +1,1145 @@
+{
+  "occluded": {
+    "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+    "n": 0,
+    "peak": 0,
+    "over": 0,
+    "controlOver": 0,
+    "absolute": 0,
+    "controlAbsolute": 0,
+    "peakAt": null,
+    "mae": 0,
+    "controlMAE": 0
+  },
+  "views": [
+    [
+      {
+        "frame": 0,
+        "w": 1280,
+        "h": 720,
+        "seconds": 3,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "e07417d125c1710584579696e10d80b8b82601aae259aa0ffc5612f8078f2358",
+            "rebuilt": "e07417d125c1710584579696e10d80b8b82601aae259aa0ffc5612f8078f2358"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 735316,
+          "peak": 0.00014628469944000244,
+          "over": 0,
+          "controlOver": 716220,
+          "absolute": 3.426656152587384,
+          "controlAbsolute": 86095.96613131836,
+          "peakAt": [688, 510],
+          "mae": 1.5533712275118833e-6,
+          "controlMAE": 0.03902900980953239
+        },
+        "lighting": [
+          "8ccc977ea3add8e0e0b7b6d2de39c5cbbcee3311b5a8e0159c77414102d166f6",
+          "15c3ea39f0c567270401654f871f60a5a8ce6948b842f0645d78f4ba95261130"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 94510,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 735316,
+          "gpuBypassOver": 735316
+        },
+        "airHashes": [
+          "39269ad7a53f1fc93355698f3eb35d40ac8e4e8602509db62b2c6fd2b1137476",
+          "905d3f47dc75e26bb354afba2c80b5e8500c0f9a66612b1034d70f40a53b944e"
+        ],
+        "rgba": [
+          "9d2dc18b21a2745573b86fb33f80f156333a1a9dcdfc0ba239828f2423bcd292",
+          "bdc6bd8d94afaaade3c565eca900ee70592dd0cef9780702e3c77a8a8ce4471a"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 4232,
+          "over": 0,
+          "alpha": 0
+        }
+      },
+      {
+        "frame": 1,
+        "w": 1280,
+        "h": 720,
+        "seconds": 3.1,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "5460872362c524d1bbe1d4065d206970bca697d85431fbc6d512ecd36202c0a9",
+            "rebuilt": "5460872362c524d1bbe1d4065d206970bca697d85431fbc6d512ecd36202c0a9"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 736322,
+          "peak": 0.00015026330947875977,
+          "over": 0,
+          "controlOver": 716988,
+          "absolute": 3.4318291223607957,
+          "controlAbsolute": 86153.60575639782,
+          "peakAt": [686, 510],
+          "mae": 1.553590739903102e-6,
+          "controlMAE": 0.039001779908064596
+        },
+        "lighting": [
+          "3f99d1efb37ccee157199e2f470ff2379f1f25cb6f772eb4ab4c70e54f8fecfd",
+          "2fb4b26cfa2fbbd0dbf4f2490cbbe7987e3f4a0e49476c0363d85f3bdb17a49e"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 94827,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 736322,
+          "gpuBypassOver": 736322
+        },
+        "airHashes": [
+          "5f425468c5625937cc19c0a8925372263c42f7aac48c42ad510cf9c3be51a421",
+          "0111b7a1a031cf579e83a4653996f9fe021117f22de6809a523f31fd93abee10"
+        ],
+        "rgba": [
+          "508c3c958801bb2bf1e809b0f80a94222b1729eb91f8b1437bdc91bc9c38a0cb",
+          "d7a7c256150c8f3c7e8ba84602594fa5b6fe45b7bf1ec61d1122f1259e22c4a7"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 4171,
+          "over": 0,
+          "alpha": 0
+        },
+        "delta": {
+          "peak": 1,
+          "over": 0,
+          "changed": 8334,
+          "alpha": 0
+        },
+        "stale": {
+          "peak": 255,
+          "changed": 637650,
+          "over": 397534,
+          "alpha": 2200
+        }
+      },
+      {
+        "frame": 2,
+        "w": 1280,
+        "h": 720,
+        "seconds": 3.2,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5",
+            "rebuilt": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 737289,
+          "peak": 0.00015106797218322754,
+          "over": 0,
+          "controlOver": 717845,
+          "absolute": 3.4339111954905093,
+          "controlAbsolute": 86182.80831808341,
+          "peakAt": [686, 511],
+          "mae": 1.55249442913634e-6,
+          "controlMAE": 0.038963829343302926
+        },
+        "lighting": [
+          "8aec84c5ed47e2d5dce7ef06ae156072c8c8e4608ac96d3b643c1e29fd341c0d",
+          "9bb79c8b270cbcfdeb0dce3cbf4205999b1dfcd5f27bff19cdd77aeedc5cd1d4"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 95105,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 737289,
+          "gpuBypassOver": 737289
+        },
+        "airHashes": [
+          "afb86ed07fa5e02b667560ea5d2866905b1b32ab8cfa9979f82c30945eec9fb7",
+          "b44c82c99f7f23d75529e325798ffb62496d5f0351b65b5cf08a5350b9422e7d"
+        ],
+        "rgba": [
+          "b671c0b7ef82b94b5642de414e311e32684ad7a044d6d3eaeb4d50be916218dc",
+          "6d97de45518024fe9a6398e1c98ae63d47dfab24b7f83e164c2a7b5e893d0ada"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 4245,
+          "over": 0,
+          "alpha": 0
+        },
+        "delta": {
+          "peak": 1,
+          "over": 0,
+          "changed": 8323,
+          "alpha": 0
+        },
+        "stale": {
+          "peak": 255,
+          "changed": 637816,
+          "over": 397993,
+          "alpha": 2151
+        }
+      },
+      {
+        "frame": 3,
+        "w": 1280,
+        "h": 720,
+        "seconds": 3.2,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5",
+            "rebuilt": "bff70840e80bc6c14cdc919ceea37fc220f6b54486733a29cb26c4f874434af5"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 737289,
+          "peak": 0.00015106797218322754,
+          "over": 0,
+          "controlOver": 717845,
+          "absolute": 3.4339111954905093,
+          "controlAbsolute": 86182.80831808341,
+          "peakAt": [686, 511],
+          "mae": 1.55249442913634e-6,
+          "controlMAE": 0.038963829343302926
+        },
+        "lighting": [
+          "8aec84c5ed47e2d5dce7ef06ae156072c8c8e4608ac96d3b643c1e29fd341c0d",
+          "9bb79c8b270cbcfdeb0dce3cbf4205999b1dfcd5f27bff19cdd77aeedc5cd1d4"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 95105,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 737289,
+          "gpuBypassOver": 737289
+        },
+        "airHashes": [
+          "afb86ed07fa5e02b667560ea5d2866905b1b32ab8cfa9979f82c30945eec9fb7",
+          "b44c82c99f7f23d75529e325798ffb62496d5f0351b65b5cf08a5350b9422e7d"
+        ],
+        "rgba": [
+          "b671c0b7ef82b94b5642de414e311e32684ad7a044d6d3eaeb4d50be916218dc",
+          "6d97de45518024fe9a6398e1c98ae63d47dfab24b7f83e164c2a7b5e893d0ada"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 4245,
+          "over": 0,
+          "alpha": 0
+        }
+      }
+    ],
+    [
+      {
+        "frame": 0,
+        "w": 1920,
+        "h": 1080,
+        "seconds": 3,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "7be2e5bb73f600ed866a07b56f51c79438a858f07b964d842c1602c55e2f3396",
+            "rebuilt": "7be2e5bb73f600ed866a07b56f51c79438a858f07b964d842c1602c55e2f3396"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 1654478,
+          "peak": 0.0001500546932220459,
+          "over": 0,
+          "controlOver": 1618082,
+          "absolute": 7.909705206751823,
+          "controlAbsolute": 203102.19053212903,
+          "peakAt": [1031, 765],
+          "mae": 1.5935953226640716e-6,
+          "controlMAE": 0.04091969199794518
+        },
+        "lighting": [
+          "41a8c5199a31d635604727747ac7e612b69829c20761225a6c25f6a7064fea21",
+          "8cba54ace1a7933df5c900425634bd92f1140d1e7a61f3848db8338311fb9c28"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 216968,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1654478,
+          "gpuBypassOver": 1654478
+        },
+        "airHashes": [
+          "cba908a5c6d171c5b65ce7b63365eb68da5a4a4c66da23834ce8c7ea85fb7e63",
+          "adcfff9b738faa523d5857e8c07c548f8522d427cacc90093518f44810110b1c"
+        ],
+        "rgba": [
+          "3a0bdc8ff0e575ee9b7fa0c62f9c98acf977338d3d48651858822f89d8dd0f2a",
+          "638bc42d5634785abaab7edd29ec20283b3d0c87ac83e5db3862be4242746f49"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 9743,
+          "over": 0,
+          "alpha": 0
+        }
+      },
+      {
+        "frame": 1,
+        "w": 1920,
+        "h": 1080,
+        "seconds": 3.1,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "8e698fb764bdefbc59a405eeeaf47a311859e631461669f37e56fe6c1eea959f",
+            "rebuilt": "8e698fb764bdefbc59a405eeeaf47a311859e631461669f37e56fe6c1eea959f"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 1656725,
+          "peak": 0.0001499652862548828,
+          "over": 0,
+          "controlOver": 1620218,
+          "absolute": 7.913154055131599,
+          "controlAbsolute": 203183.5031119797,
+          "peakAt": [1029, 765],
+          "mae": 1.5921278536734821e-6,
+          "controlMAE": 0.04088055312176728
+        },
+        "lighting": [
+          "518f2bf841c1e5bf3d150cc924324be77843a68348a72fc0818c76e5cea9ff63",
+          "a990a5e9508578cf581b93d16dbdd36eab2581de93a02c8521669d53cae7f97e"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 217430,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1656725,
+          "gpuBypassOver": 1656725
+        },
+        "airHashes": [
+          "834260b3e4f11008fce63cddca87dce0684a332ab7ecadcb49924b435a88115f",
+          "f2e094299f701cbb721d3def0ad669bcd147b2554bfbed4d92bdffb215984a73"
+        ],
+        "rgba": [
+          "2ee0c883b5e0bad19b60e114818b979476976793304f00e472fc8d49f6c91c0a",
+          "a8b37e6e5139373a835f9fefb5a8248643373f4bd019831baa0d7ec6c1359ae0"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 9816,
+          "over": 0,
+          "alpha": 0
+        },
+        "delta": {
+          "peak": 2,
+          "over": 0,
+          "changed": 19384,
+          "alpha": 0
+        },
+        "stale": {
+          "peak": 255,
+          "changed": 1459798,
+          "over": 967751,
+          "alpha": 4925
+        }
+      },
+      {
+        "frame": 2,
+        "w": 1920,
+        "h": 1080,
+        "seconds": 3.2,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33",
+            "rebuilt": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 1658931,
+          "peak": 0.0001475214958190918,
+          "over": 0,
+          "controlOver": 1622283,
+          "absolute": 7.920679283794016,
+          "controlAbsolute": 203276.55631707585,
+          "peakAt": [1027, 765],
+          "mae": 1.5915227504527546e-6,
+          "controlMAE": 0.04084488872996644
+        },
+        "lighting": [
+          "0d046cd68fd6eb5ca7cfe03d3c880ebdfea3863385d7e2f883478aa8d30dc30f",
+          "9bccb25a297b87c05b2db2b87100e28fcea877c1971a1dbc07c8952bb34a1327"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 217744,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1658931,
+          "gpuBypassOver": 1658931
+        },
+        "airHashes": [
+          "c53cb57ce4f0a902ce160242068c756e2b22f1fe79a366434a80ce0580acad16",
+          "0ca23743297d6959a62f5936e9db5b5853418fb437fd148f7b4e80720ba2f741"
+        ],
+        "rgba": [
+          "553c167b494ff6abae015241056d854c158018d7f8315435e4ea4c019c9fe8da",
+          "5627bb7a4fbcc4b8105f1fb17038630a90f48fc263d802d210010fd429eeaaf5"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 9788,
+          "over": 0,
+          "alpha": 0
+        },
+        "delta": {
+          "peak": 1,
+          "over": 0,
+          "changed": 19423,
+          "alpha": 0
+        },
+        "stale": {
+          "peak": 255,
+          "changed": 1461761,
+          "over": 968083,
+          "alpha": 4910
+        }
+      },
+      {
+        "frame": 3,
+        "w": 1920,
+        "h": 1080,
+        "seconds": 3.2,
+        "maps": {
+          "slfPositions": {
+            "native": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540",
+            "rebuilt": "f5a3a464d4a1ed70f18205679ada43f1d6f0c160c8f62075226043ce9d030540"
+          },
+          "slfMoments": {
+            "native": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a",
+            "rebuilt": "d2dba217a887bbe09f252c51396db2a1d9d6e5541c88fbafccb6884f9b5c857a"
+          },
+          "slfCoefficients": {
+            "native": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5",
+            "rebuilt": "6768b4f40c627a87ad208fcbf489d02f72407d842ab90d0fcb15650a225912e5"
+          },
+          "directionalShadowMap[0]": {
+            "native": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33",
+            "rebuilt": "6d0406d59beba58b8e424260ce7b44e005c602063b035974726ee6e5a4325d33"
+          },
+          "envMap": {
+            "native": "66f34fd0d066da2626185bc2f6522d0258a34c81ecd565964f449526e87b7bdb",
+            "rebuilt": "6bef34de36c1c32042c943e9f6cb4773e095dc8bbaae423a5b3f04d34994dcc1"
+          }
+        },
+        "lit": {
+          "n": 1658931,
+          "peak": 0.0001475214958190918,
+          "over": 0,
+          "controlOver": 1622283,
+          "absolute": 7.920679283794016,
+          "controlAbsolute": 203276.55631707585,
+          "peakAt": [1027, 765],
+          "mae": 1.5915227504527546e-6,
+          "controlMAE": 0.04084488872996644
+        },
+        "lighting": [
+          "0d046cd68fd6eb5ca7cfe03d3c880ebdfea3863385d7e2f883478aa8d30dc30f",
+          "9bccb25a297b87c05b2db2b87100e28fcea877c1971a1dbc07c8952bb34a1327"
+        ],
+        "air": {
+          "peak": 0.00048828125,
+          "changed": 217744,
+          "over": 0,
+          "alphaChanges": 0,
+          "unsupported": 0,
+          "glBypassOver": 1658931,
+          "gpuBypassOver": 1658931
+        },
+        "airHashes": [
+          "c53cb57ce4f0a902ce160242068c756e2b22f1fe79a366434a80ce0580acad16",
+          "0ca23743297d6959a62f5936e9db5b5853418fb437fd148f7b4e80720ba2f741"
+        ],
+        "rgba": [
+          "553c167b494ff6abae015241056d854c158018d7f8315435e4ea4c019c9fe8da",
+          "5627bb7a4fbcc4b8105f1fb17038630a90f48fc263d802d210010fd429eeaaf5"
+        ],
+        "display": {
+          "peak": 1,
+          "changed": 9788,
+          "over": 0,
+          "alpha": 0
+        }
+      }
+    ]
+  ],
+  "surfaces": [
+    {
+      "w": 1280,
+      "i": 0,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 551,
+        "peak": 1.9844621419906616e-5,
+        "over": 0,
+        "controlOver": 441,
+        "absolute": 0.0070700738579034805,
+        "controlAbsolute": 4.372343234717846,
+        "peakAt": [853, 466],
+        "mae": 4.277116671447962e-6,
+        "controlMAE": 0.002645095725782121
+      }
+    },
+    {
+      "w": 1280,
+      "i": 0,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 7843,
+        "peak": 4.716217517852783e-6,
+        "over": 0,
+        "controlOver": 5794,
+        "absolute": 0.04357972741127014,
+        "controlAbsolute": 48.90351355820894,
+        "peakAt": [826, 348],
+        "mae": 1.8521708279684706e-6,
+        "controlMAE": 0.00207843569884861
+      }
+    },
+    {
+      "w": 1280,
+      "i": 0,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 6,
+        "peak": 2.5793910026550293e-5,
+        "over": 0,
+        "controlOver": 6,
+        "absolute": 0.0001230388879776001,
+        "controlAbsolute": 0.09200648963451385,
+        "peakAt": [875, 270],
+        "mae": 6.835493776533339e-6,
+        "controlMAE": 0.005111471646361881
+      }
+    },
+    {
+      "w": 1280,
+      "i": 1,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 555,
+        "peak": 1.9837170839309692e-5,
+        "over": 0,
+        "controlOver": 448,
+        "absolute": 0.007236083969473839,
+        "controlAbsolute": 4.397344545461237,
+        "peakAt": [854, 469],
+        "mae": 4.345996378062366e-6,
+        "controlMAE": 0.002641047775051794
+      }
+    },
+    {
+      "w": 1280,
+      "i": 1,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 7869,
+        "peak": 4.708766937255859e-6,
+        "over": 0,
+        "controlOver": 5767,
+        "absolute": 0.04392898827791214,
+        "controlAbsolute": 49.02982513606548,
+        "peakAt": [667, 366],
+        "mae": 1.8608458625794103e-6,
+        "controlMAE": 0.002076918928117316
+      }
+    },
+    {
+      "w": 1280,
+      "i": 1,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 4,
+        "peak": 2.5793910026550293e-5,
+        "over": 0,
+        "controlOver": 4,
+        "absolute": 8.440017700195312e-5,
+        "controlAbsolute": 0.05182221531867981,
+        "peakAt": [873, 260],
+        "mae": 7.033348083496094e-6,
+        "controlMAE": 0.004318517943223317
+      }
+    },
+    {
+      "w": 1280,
+      "i": 2,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 548,
+        "peak": 1.9837170839309692e-5,
+        "over": 0,
+        "controlOver": 442,
+        "absolute": 0.006902916356921196,
+        "controlAbsolute": 4.3611400704830885,
+        "peakAt": [852, 457],
+        "mae": 4.1988542317038906e-6,
+        "controlMAE": 0.0026527616000505405
+      }
+    },
+    {
+      "w": 1280,
+      "i": 2,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 7883,
+        "peak": 6.77257776260376e-6,
+        "over": 0,
+        "controlOver": 5758,
+        "absolute": 0.04423628747463226,
+        "controlAbsolute": 48.547416396439075,
+        "peakAt": [712, 370],
+        "mae": 1.8705352224040027e-6,
+        "controlMAE": 0.002052831679835895
+      }
+    },
+    {
+      "w": 1280,
+      "i": 2,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 5,
+        "peak": 2.5779008865356445e-5,
+        "over": 0,
+        "controlOver": 5,
+        "absolute": 0.00011114776134490967,
+        "controlAbsolute": 0.08778984844684601,
+        "peakAt": [876, 266],
+        "mae": 7.409850756327311e-6,
+        "controlMAE": 0.005852656563123068
+      }
+    },
+    {
+      "w": 1280,
+      "i": 3,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 548,
+        "peak": 1.9837170839309692e-5,
+        "over": 0,
+        "controlOver": 442,
+        "absolute": 0.006902916356921196,
+        "controlAbsolute": 4.3611400704830885,
+        "peakAt": [852, 457],
+        "mae": 4.1988542317038906e-6,
+        "controlMAE": 0.0026527616000505405
+      }
+    },
+    {
+      "w": 1280,
+      "i": 3,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 7883,
+        "peak": 6.77257776260376e-6,
+        "over": 0,
+        "controlOver": 5758,
+        "absolute": 0.04423628747463226,
+        "controlAbsolute": 48.547416396439075,
+        "peakAt": [712, 370],
+        "mae": 1.8705352224040027e-6,
+        "controlMAE": 0.002052831679835895
+      }
+    },
+    {
+      "w": 1280,
+      "i": 3,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 5,
+        "peak": 2.5779008865356445e-5,
+        "over": 0,
+        "controlOver": 5,
+        "absolute": 0.00011114776134490967,
+        "controlAbsolute": 0.08778984844684601,
+        "peakAt": [876, 266],
+        "mae": 7.409850756327311e-6,
+        "controlMAE": 0.005852656563123068
+      }
+    },
+    {
+      "w": 1920,
+      "i": 0,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 1243,
+        "peak": 1.9844621419906616e-5,
+        "over": 0,
+        "controlOver": 996,
+        "absolute": 0.01586166024208069,
+        "controlAbsolute": 9.824259385466576,
+        "peakAt": [1282, 696],
+        "mae": 4.253596203293293e-6,
+        "controlMAE": 0.0026345560164833938
+      }
+    },
+    {
+      "w": 1920,
+      "i": 0,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 17633,
+        "peak": 4.708766937255859e-6,
+        "over": 0,
+        "controlOver": 12803,
+        "absolute": 0.09803583472967148,
+        "controlAbsolute": 109.39788211137056,
+        "peakAt": [1050, 529],
+        "mae": 1.8532644233288242e-6,
+        "controlMAE": 0.0020680519879651897
+      }
+    },
+    {
+      "w": 1920,
+      "i": 0,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 10,
+        "peak": 2.580881118774414e-5,
+        "over": 0,
+        "controlOver": 10,
+        "absolute": 0.00020746886730194092,
+        "controlAbsolute": 0.15594983100891113,
+        "peakAt": [1322, 434],
+        "mae": 6.915628910064698e-6,
+        "controlMAE": 0.005198327700297037
+      }
+    },
+    {
+      "w": 1920,
+      "i": 1,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 1243,
+        "peak": 1.9844621419906616e-5,
+        "over": 0,
+        "controlOver": 1004,
+        "absolute": 0.015879991464316845,
+        "controlAbsolute": 9.851873584091663,
+        "peakAt": [1279, 686],
+        "mae": 4.258512058009344e-6,
+        "controlMAE": 0.002641961272215517
+      }
+    },
+    {
+      "w": 1920,
+      "i": 1,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 17676,
+        "peak": 4.708766937255859e-6,
+        "over": 0,
+        "controlOver": 12926,
+        "absolute": 0.09853984415531158,
+        "controlAbsolute": 110.00023576617241,
+        "peakAt": [1239, 522],
+        "mae": 1.858260619961371e-6,
+        "controlMAE": 0.002074380247532858
+      }
+    },
+    {
+      "w": 1920,
+      "i": 1,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 10,
+        "peak": 2.5793910026550293e-5,
+        "over": 0,
+        "controlOver": 10,
+        "absolute": 0.00016188621520996094,
+        "controlAbsolute": 0.1262078881263733,
+        "peakAt": [1317, 414],
+        "mae": 5.3962071736653645e-6,
+        "controlMAE": 0.004206929604212443
+      }
+    },
+    {
+      "w": 1920,
+      "i": 2,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 1240,
+        "peak": 1.9837170839309692e-5,
+        "over": 0,
+        "controlOver": 1002,
+        "absolute": 0.015903562307357788,
+        "controlAbsolute": 9.846809986047447,
+        "peakAt": [1278, 686],
+        "mae": 4.275151157891878e-6,
+        "controlMAE": 0.0026469919317331845
+      }
+    },
+    {
+      "w": 1920,
+      "i": 2,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 17715,
+        "peak": 7.241964340209961e-6,
+        "over": 0,
+        "controlOver": 12891,
+        "absolute": 0.0994335412979126,
+        "controlAbsolute": 109.50734051316977,
+        "peakAt": [1288, 515],
+        "mae": 1.8709858180056937e-6,
+        "controlMAE": 0.0020605389126572542
+      }
+    },
+    {
+      "w": 1920,
+      "i": 2,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 12,
+        "peak": 2.6792287826538086e-5,
+        "over": 0,
+        "controlOver": 12,
+        "absolute": 0.00025409460067749023,
+        "controlAbsolute": 0.1798785924911499,
+        "peakAt": [1328, 446],
+        "mae": 7.058183352152507e-6,
+        "controlMAE": 0.004996627569198608
+      }
+    },
+    {
+      "w": 1920,
+      "i": 3,
+      "triangles": 196,
+      "surface": {
+        "key": "core_carved_mainland002_1/chalk limestone",
+        "n": 1240,
+        "peak": 1.9837170839309692e-5,
+        "over": 0,
+        "controlOver": 1002,
+        "absolute": 0.015903562307357788,
+        "controlAbsolute": 9.846809986047447,
+        "peakAt": [1278, 686],
+        "mae": 4.275151157891878e-6,
+        "controlMAE": 0.0026469919317331845
+      }
+    },
+    {
+      "w": 1920,
+      "i": 3,
+      "triangles": 125,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 17715,
+        "peak": 7.241964340209961e-6,
+        "over": 0,
+        "controlOver": 12891,
+        "absolute": 0.0994335412979126,
+        "controlAbsolute": 109.50734051316977,
+        "peakAt": [1288, 515],
+        "mae": 1.8709858180056937e-6,
+        "controlMAE": 0.0020605389126572542
+      }
+    },
+    {
+      "w": 1920,
+      "i": 3,
+      "triangles": 16,
+      "surface": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 12,
+        "peak": 2.6792287826538086e-5,
+        "over": 0,
+        "controlOver": 12,
+        "absolute": 0.00025409460067749023,
+        "controlAbsolute": 0.1798785924911499,
+        "peakAt": [1328, 446],
+        "mae": 7.058183352152507e-6,
+        "controlMAE": 0.004996627569198608
+      }
+    }
+  ],
+  "near": {
+    "pose": 0,
+    "skyMismatch": 0,
+    "idMismatch": 0,
+    "total": {
+      "n": 827081,
+      "peak": 0.000158652663230896,
+      "over": 0,
+      "controlOver": 759628,
+      "absolute": 0.22041516797617078,
+      "controlAbsolute": 25925.42814222444,
+      "peakAt": [1170, 532],
+      "mae": 8.883256012255582e-8,
+      "controlMAE": 0.010448564748484707
+    },
+    "objects": {
+      "1": {
+        "key": "core_carved_mainland001/golden coastal sandstone",
+        "n": 0,
+        "peak": 0,
+        "over": 0,
+        "controlOver": 0,
+        "absolute": 0,
+        "controlAbsolute": 0,
+        "peakAt": null,
+        "mae": 0,
+        "controlMAE": 0
+      },
+      "2": {
+        "key": "core_carved_mainland001_1/La Jolla bluff sandstone",
+        "n": 0,
+        "peak": 0,
+        "over": 0,
+        "controlOver": 0,
+        "absolute": 0,
+        "controlAbsolute": 0,
+        "peakAt": null,
+        "mae": 0,
+        "controlMAE": 0
+      },
+      "3": {
+        "key": "core_carved_mainland002/golden coastal sandstone",
+        "n": 4753,
+        "peak": 3.896653652191162e-6,
+        "over": 0,
+        "controlOver": 4730,
+        "absolute": 0.0006925873458385468,
+        "controlAbsolute": 102.52215661108494,
+        "peakAt": [1022, 231],
+        "mae": 4.857194374349861e-8,
+        "controlMAE": 0.0071899962557742435
+      },
+      "4": {
+        "key": "core_carved_mainland002_2/La Jolla bluff sandstone",
+        "n": 197048,
+        "peak": 0.000158652663230896,
+        "over": 0,
+        "controlOver": 193090,
+        "absolute": 0.13809059234336019,
+        "controlAbsolute": 5856.831147191115,
+        "peakAt": [1170, 532],
+        "mae": 2.3359890710784543e-7,
+        "controlMAE": 0.009907621742233896
+      },
+      "5": {
+        "key": "coast_continuous_cliff_foundation/golden coastal sandstone",
+        "n": 345275,
+        "peak": 7.212162017822266e-6,
+        "over": 0,
+        "controlOver": 296046,
+        "absolute": 0.01094597578048706,
+        "controlAbsolute": 3630.1525816507638,
+        "peakAt": [447, 11],
+        "mae": 1.056739872129661e-8,
+        "controlMAE": 0.0035046002767366723
+      },
+      "6": {
+        "key": "coast_continuous_cliff_foundation_2/La Jolla bluff sandstone",
+        "n": 232643,
+        "peak": 8.463859558105469e-6,
+        "over": 0,
+        "controlOver": 230723,
+        "absolute": 0.06965845078229904,
+        "controlAbsolute": 16036.305558085442,
+        "peakAt": [204, 286],
+        "mae": 9.980735974905619e-8,
+        "controlMAE": 0.022976986997367128
+      },
+      "7": {
+        "key": "coast_continuous_cliff_foundation_3/golden coastal sandstone.001",
+        "n": 42,
+        "peak": 2.5331974029541016e-7,
+        "over": 0,
+        "controlOver": 42,
+        "absolute": 2.995133399963379e-6,
+        "controlAbsolute": 0.7260676957666874,
+        "peakAt": [402, 340],
+        "mae": 2.3770899999709358e-8,
+        "controlMAE": 0.005762442029894344
+      },
+      "8": {
+        "key": "coast_continuous_cliff_foundation_4/warm sandstone bedding.001",
+        "n": 0,
+        "peak": 0,
+        "over": 0,
+        "controlOver": 0,
+        "absolute": 0,
+        "controlAbsolute": 0,
+        "peakAt": null,
+        "mae": 0,
+        "controlMAE": 0
+      },
+      "9": {
+        "key": "coast_continuous_cliff_foundation_1/warm cut stone",
+        "n": 47108,
+        "peak": 4.9173831939697266e-6,
+        "over": 0,
+        "controlOver": 34787,
+        "absolute": 0.0010186433792114258,
+        "controlAbsolute": 296.022445268929,
+        "peakAt": [199, 652],
+        "mae": 7.2078583907292875e-9,
+        "controlMAE": 0.0020946367585755357
+      },
+      "10": {
+        "key": "coast_continuous_cliff_foundation_5/chalk limestone.001",
+        "n": 212,
+        "peak": 4.470348358154297e-8,
+        "over": 0,
+        "controlOver": 210,
+        "absolute": 5.923211574554443e-6,
+        "controlAbsolute": 2.8681857213377953,
+        "peakAt": [552, 226],
+        "mae": 9.313225746154785e-9,
+        "controlMAE": 0.004509725976946219
+      }
+    }
+  },
+  "images": ["0dc66af78280fced1a81b0e2183d7f7927a1655364b877d722f4b5c389ec7c2b", "d01dfe82ae205de4bfed18ca3f93eac7d3b7173a6b9b1ffdd1c59bfc27721fba"]
+}

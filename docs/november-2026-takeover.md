@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, three more surfaces.** [The landing comparison](../artwork/concepts/coastal-home/2026-12-30-stone-set/README.md) includes every draw in the cliff group. Check the winning surface ID before accepting an image comparison. The first angle passed while the limestone strip was completely hidden.
+
 **December 30, five light maps.** [The comparison](../artwork/concepts/coastal-home/2026-12-30-sun-source/README.md) carries the independent sun shadow, sky reflection and room lighting through the final display. Keep the maps paired with the correct shader revision. Earlier captures have different curtain shadows even where the visible sandstone looks the same. WebGL still supplies geometry and scene state for this offline trial.
 
 **December 30, light and input.** [Sheer cloth and moving cameras](../artwork/concepts/coastal-home/2026-12-30-parallel-sun/README.md) caught the sun taking its angle from the position of the shadow camera. Moving that camera six metres changed 2,352 samples on a flat swatch. It now changes zero. The beam from a nearby lamp still falls off. Orbit now retires a held touch when the viewport changes axes. Walk drops delayed cursor requests when leaving or suspending the view.
