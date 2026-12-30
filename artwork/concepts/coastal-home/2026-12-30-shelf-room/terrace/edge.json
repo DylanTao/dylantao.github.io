@@ -1,0 +1,91 @@
+{
+  "owners": 921600,
+  "different": 2,
+  "substitutions": 0,
+  "emitted": 635714,
+  "complete": 157871,
+  "different_slots": [
+    [160932, 1],
+    [160934, 1]
+  ],
+  "brass": {
+    "n": 9763,
+    "maximum": 6.580352783203125e-5,
+    "failed": 0
+  },
+  "rail": {
+    "n": 17735,
+    "maximum": 2.3126602172851562e-5,
+    "failed": 0
+  },
+  "door": {
+    "n": 36511,
+    "maximum": 2.2839754819869995e-5,
+    "failed": 0
+  },
+  "cloth": {
+    "n": 113921,
+    "maximum": 2.078711986541748e-6,
+    "failed": 0
+  },
+  "wood": {
+    "n": 199236,
+    "maximum": 1.5366822481155396e-5,
+    "failed": 0
+  },
+  "surface": {
+    "n": 638,
+    "maximum": 2.86102294921875e-6,
+    "failed": 0
+  },
+  "oak": {
+    "n": 161082,
+    "maximum": 1.841038465499878e-5,
+    "failed": 0
+  },
+  "flue": {
+    "n": 50631,
+    "maximum": 6.078742444515228e-6,
+    "failed": 0
+  },
+  "lounge": {
+    "n": 698,
+    "maximum": 3.725290298461914e-8,
+    "failed": 0
+  },
+  "library": {
+    "n": 4642,
+    "maximum": 4.6566128730773926e-9,
+    "failed": 0
+  },
+  "handrail": {
+    "n": 24032,
+    "maximum": 4.773959517478943e-6,
+    "failed": 0
+  },
+  "deck": {
+    "n": 16825,
+    "maximum": 7.578730583190918e-5,
+    "failed": 0
+  },
+  "raw": {
+    "n": 635714,
+    "maximum": 7.578730583190918e-5,
+    "failed": 0
+  },
+  "stored": {
+    "n": 635714,
+    "maximum": 0.000244140625,
+    "failed": 0
+  },
+  "dark": {
+    "n": 157871,
+    "maximum": 0.0001220703125,
+    "failed": 0
+  },
+  "lit": {
+    "n": 157871,
+    "maximum": 0.0001220703125,
+    "failed": 0
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "minimum": [1216, 1280],
+  "maximum": [2047, 1791],
+  "groups": [
+    {
+      "group": "brass",
+      "id": 29,
+      "min": [1663, 1498],
+      "max": [1794, 1561],
+      "visible_triangles": 844,
+      "covered": true
+    },
+    {
+      "group": "rail",
+      "id": 38,
+      "min": [1461, 1410],
+      "max": [1476, 1496],
+      "visible_triangles": 24,
+      "covered": true
+    },
+    {
+      "group": "door",
+      "id": 40,
+      "min": [1455, 1409],
+      "max": [1555, 1497],
+      "visible_triangles": 128,
+      "covered": true
+    },
+    {
+      "group": "cloth",
+      "id": 133,
+      "min": [1735, 1530],
+      "max": [1863, 1591],
+      "visible_triangles": 752,
+      "covered": true
+    },
+    {
+      "group": "wood",
+      "id": 27,
+      "min": [1827, 1560],
+      "max": [2007, 1683],
+      "visible_triangles": 777,
+      "covered": true
+    },
+    {
+      "group": "surface",
+      "id": 82,
+      "min": [1842, 1610],
+      "max": [1979, 1629],
+      "visible_triangles": 10,
+      "covered": true
+    },
+    {
+      "group": "oak",
+      "id": 131,
+      "min": [1850, 1578],
+      "max": [2007, 1683],
+      "visible_triangles": 8,
+      "covered": true
+    },
+    {
+      "group": "flue",
+      "id": 59,
+      "min": [1602, 1453],
+      "max": [1624, 1548],
+      "visible_triangles": 64,
+      "covered": true
+    },
+    {
+      "group": "lounge",
+      "id": 60,
+      "min": [1602, 1525],
+      "max": [1625, 1538],
+      "visible_triangles": 124,
+      "covered": true
+    },
+    {
+      "group": "library",
+      "id": 24,
+      "min": [1735, 1510],
+      "max": [1864, 1553],
+      "visible_triangles": 312,
+      "covered": true
+    },
+    {
+      "group": "handrail",
+      "id": 10,
+      "min": [1641, 1542],
+      "max": [1773, 1563],
+      "visible_triangles": 54,
+      "covered": true
+    },
+    {
+      "group": "deck",
+      "id": 30,
+      "min": [1223, 1304],
+      "max": [1289, 1369],
+      "visible_triangles": 44,
+      "covered": true
+    }
+  ]
+}
