@@ -1,0 +1,265 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "decode": 1,
+  "setup": 18.099999964237213,
+  "midpointPeak": 0.00011784510672011012,
+  "midpointError": 0.46275899076587274,
+  "maxNormal": 0,
+  "normalSlots": 2439,
+  "frames": 97,
+  "vertices": 1996,
+  "crossings": 0,
+  "armTriangles": 388,
+  "largest": 0.46275899076587274,
+  "seam": 0.5000722635885879,
+  "stepPeak": 0.005290607096221009,
+  "median": {
+    "original": 0.09278350515463918,
+    "position": 0.2711340207414529,
+    "normal": 2.689690721403692,
+    "local": 0.3618556703488851
+  },
+  "samples": [
+    {
+      "mode": "original",
+      "run": 0,
+      "time": 0.1257731957533925
+    },
+    {
+      "mode": "position",
+      "run": 0,
+      "time": 0.31546391777156557
+    },
+    {
+      "mode": "normal",
+      "run": 0,
+      "time": 2.8175257733187724
+    },
+    {
+      "mode": "local",
+      "run": 0,
+      "time": 0.34845360837031886
+    },
+    {
+      "mode": "local",
+      "run": 1,
+      "time": 0.3649484539769359
+    },
+    {
+      "mode": "normal",
+      "run": 1,
+      "time": 3.09587628878269
+    },
+    {
+      "mode": "position",
+      "run": 1,
+      "time": 0.20412371146310235
+    },
+    {
+      "mode": "original",
+      "run": 1,
+      "time": 0.08144329872327982
+    },
+    {
+      "mode": "original",
+      "run": 2,
+      "time": 0.07731958762886598
+    },
+    {
+      "mode": "position",
+      "run": 2,
+      "time": 0.26082474177645654
+    },
+    {
+      "mode": "normal",
+      "run": 2,
+      "time": 2.7030927833822584
+    },
+    {
+      "mode": "local",
+      "run": 2,
+      "time": 0.39278350478595064
+    },
+    {
+      "mode": "local",
+      "run": 3,
+      "time": 0.3515463919983697
+    },
+    {
+      "mode": "normal",
+      "run": 3,
+      "time": 2.878350515341021
+    },
+    {
+      "mode": "position",
+      "run": 3,
+      "time": 0.20618556701030927
+    },
+    {
+      "mode": "original",
+      "run": 3,
+      "time": 0.06804123674471353
+    },
+    {
+      "mode": "original",
+      "run": 4,
+      "time": 0.08350515488496761
+    },
+    {
+      "mode": "position",
+      "run": 4,
+      "time": 0.270103092660609
+    },
+    {
+      "mode": "normal",
+      "run": 4,
+      "time": 2.7144329898136177
+    },
+    {
+      "mode": "local",
+      "run": 4,
+      "time": 0.3773195878746583
+    },
+    {
+      "mode": "local",
+      "run": 5,
+      "time": 0.31237113414351475
+    },
+    {
+      "mode": "normal",
+      "run": 5,
+      "time": 2.6402061858128025
+    },
+    {
+      "mode": "position",
+      "run": 5,
+      "time": 0.24845360787873416
+    },
+    {
+      "mode": "original",
+      "run": 5,
+      "time": 0.06907216482555743
+    },
+    {
+      "mode": "original",
+      "run": 6,
+      "time": 0.09072164960743226
+    },
+    {
+      "mode": "position",
+      "run": 6,
+      "time": 0.27319587628865977
+    },
+    {
+      "mode": "normal",
+      "run": 6,
+      "time": 2.365979381443299
+    },
+    {
+      "mode": "local",
+      "run": 6,
+      "time": 0.32577319550760014
+    },
+    {
+      "mode": "local",
+      "run": 7,
+      "time": 0.3237113399603932
+    },
+    {
+      "mode": "normal",
+      "run": 7,
+      "time": 2.303092783873843
+    },
+    {
+      "mode": "position",
+      "run": 7,
+      "time": 0.2979381446985854
+    },
+    {
+      "mode": "original",
+      "run": 7,
+      "time": 0.0948453607018461
+    },
+    {
+      "mode": "original",
+      "run": 8,
+      "time": 0.11546391740287702
+    },
+    {
+      "mode": "position",
+      "run": 8,
+      "time": 0.2927835055233277
+    },
+    {
+      "mode": "normal",
+      "run": 8,
+      "time": 2.7422680412371134
+    },
+    {
+      "mode": "local",
+      "run": 8,
+      "time": 0.35876288672083434
+    },
+    {
+      "mode": "local",
+      "run": 9,
+      "time": 0.38453608259712296
+    },
+    {
+      "mode": "normal",
+      "run": 9,
+      "time": 2.676288659425126
+    },
+    {
+      "mode": "position",
+      "run": 9,
+      "time": 0.27216494882229675
+    },
+    {
+      "mode": "original",
+      "run": 9,
+      "time": 0.12268041212534167
+    },
+    {
+      "mode": "original",
+      "run": 10,
+      "time": 0.13298969047585713
+    },
+    {
+      "mode": "position",
+      "run": 10,
+      "time": 0.25257731958762886
+    },
+    {
+      "mode": "normal",
+      "run": 10,
+      "time": 2.0865979385130182
+    },
+    {
+      "mode": "local",
+      "run": 10,
+      "time": 0.3865979381443299
+    },
+    {
+      "mode": "local",
+      "run": 11,
+      "time": 0.3917525773195876
+    },
+    {
+      "mode": "normal",
+      "run": 11,
+      "time": 2.2659793815661953
+    },
+    {
+      "mode": "position",
+      "run": 11,
+      "time": 0.3061855668874131
+    },
+    {
+      "mode": "original",
+      "run": 11,
+      "time": 0.11855670103092783
+    }
+  ],
+  "browser": "145.0.7632.6"
+}

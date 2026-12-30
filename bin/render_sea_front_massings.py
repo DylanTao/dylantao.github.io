@@ -307,12 +307,12 @@ else:
             bed_index += 1
         return parts
 
-    def south_canopy(soffit="rock", z0=5.9):
+    def south_canopy(soffit="rock", z0=5.9, top_setback=0.8):
         """Front about y 12.6 (the old sloping roof reached 14.1); top 9.6 at the front as the old roof's front
         was 9.4, then one bed set well back to 10.8."""
         x0, x1 = -12.9, -6.5
         parts = strata("south canopy", x0, x1, z0, 9.6, 12.6, -8.7, seed=11)
-        parts.append(box("south canopy top bed", "rock", (x0, -8.7, 9.6), (x1 - 0.8, 8.0, 10.8)))
+        parts.append(box("south canopy top bed", "rock", (x0, -8.7, 9.6), (x1 - top_setback, 8.0, 10.8)))
         parts.append(box("south canopy soffit", soffit, (x0, -1.0, 5.75), (x1, 13.0, 5.9)))
         return parts
 
@@ -538,7 +538,13 @@ else:
         parts += bar_in_rock() + terrace_edges()
         return parts
 
-    OPTION_PARTS = {"present": [], "stratum": stratum() + south_canopy("cedar", z0=7.3), "lantern": lantern() + south_canopy(), "wing": wing() + south_canopy()}
+    OPTION_PARTS = {
+        "present": [],
+        # Leave 250 mm between the top bed and the bedroom roof light at x = -7.60.
+        "stratum": stratum() + south_canopy("cedar", z0=7.3, top_setback=1.35),
+        "lantern": lantern() + south_canopy(),
+        "wing": wing() + south_canopy(),
+    }
     OPTION_HIDE = {"present": [], "stratum": list(COMMON_HIDE), "lantern": list(COMMON_HIDE), "wing": list(COMMON_HIDE)}
 
     # The high brow retains the built gym threshold and the curved bronze

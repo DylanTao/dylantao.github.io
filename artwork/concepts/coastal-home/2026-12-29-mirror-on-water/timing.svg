@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 920 405">
+<title id="title">Time to draw reflected depth and moving waves</title>
+<desc id="desc">First draw took longer with WebGPU across the five cameras. The warm measurements overlap. Each endpoint represents one run order.</desc>
+<rect width="920" height="405" fill="#fcfaf5" rx="14"/>
+<g font-family="Inter, Arial, sans-serif">
+<text x="27" y="38" text-anchor="start" font-size="23" font-weight="680" fill="#183238">Drawing reflection depth and waves together</text>
+<circle cx="678.00" cy="32" r="4.6" fill="#116c73"/>
+<text x="690" y="37" text-anchor="start" font-size="15" font-weight="620" fill="#116c73">WebGL2</text>
+<rect x="785.00" y="28" width="8" height="8" fill="#b74d19"/>
+<text x="801" y="37" text-anchor="start" font-size="15" font-weight="620" fill="#b74d19">WebGPU</text>
+<text x="27" y="64" text-anchor="start" font-size="15" font-weight="440" fill="#415e61">Five cameras at 1280 × 720 on the same RTX 3080 Ti. Each line joins two runs in opposite orders.</text>
+<text x="27" y="109" text-anchor="start" font-size="15" font-weight="650" fill="#183238">Camera</text>
+<text x="27" y="143" text-anchor="start" font-size="15" font-weight="440" fill="#183238">Approach 0</text>
+<text x="27" y="184" text-anchor="start" font-size="15" font-weight="440" fill="#183238">Approach 2</text>
+<text x="27" y="225" text-anchor="start" font-size="15" font-weight="440" fill="#183238">Approach 7</text>
+<text x="27" y="266" text-anchor="start" font-size="15" font-weight="440" fill="#183238">Crossing 0</text>
+<text x="27" y="307" text-anchor="start" font-size="15" font-weight="440" fill="#183238">Crossing 16</text>
+<text x="161" y="109" text-anchor="start" font-size="15" font-weight="650" fill="#183238">First draw, including setup (ms)</text>
+<path d="M161.00 122 L161.00 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="161.0" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">0</text>
+<path d="M241.50 122 L241.50 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="241.5" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">100</text>
+<path d="M322.00 122 L322.00 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="322.0" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">200</text>
+<path d="M402.50 122 L402.50 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="402.5" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">300</text>
+<path d="M483.00 122 L483.00 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="483.0" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">400</text>
+<path d="M326.83 132 L216.06 132" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="326.83" cy="132" r="4.6" fill="#116c73"/>
+<circle cx="216.06" cy="132" r="4.6" fill="#116c73"/>
+<path d="M455.31 144 L413.13 144" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="451.31" y="140" width="8" height="8" fill="#b74d19"/>
+<rect x="409.13" y="140" width="8" height="8" fill="#b74d19"/>
+<path d="M219.04 173 L218.16 173" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="219.04" cy="173" r="4.6" fill="#116c73"/>
+<circle cx="218.16" cy="173" r="4.6" fill="#116c73"/>
+<path d="M426.09 185 L476.64 185" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="422.09" y="181" width="8" height="8" fill="#b74d19"/>
+<rect x="472.64" y="181" width="8" height="8" fill="#b74d19"/>
+<path d="M216.38 214 L230.79 214" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="216.38" cy="214" r="4.6" fill="#116c73"/>
+<circle cx="230.79" cy="214" r="4.6" fill="#116c73"/>
+<path d="M446.21 226 L417.55 226" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="442.21" y="222" width="8" height="8" fill="#b74d19"/>
+<rect x="413.55" y="222" width="8" height="8" fill="#b74d19"/>
+<path d="M206.40 255 L206.16 255" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="206.40" cy="255" r="4.6" fill="#116c73"/>
+<circle cx="206.16" cy="255" r="4.6" fill="#116c73"/>
+<path d="M428.98 267 L429.95 267" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="424.98" y="263" width="8" height="8" fill="#b74d19"/>
+<rect x="425.95" y="263" width="8" height="8" fill="#b74d19"/>
+<path d="M223.87 296 L366.19 296" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="223.87" cy="296" r="4.6" fill="#116c73"/>
+<circle cx="366.19" cy="296" r="4.6" fill="#116c73"/>
+<path d="M395.66 308 L460.94 308" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="391.66" y="304" width="8" height="8" fill="#b74d19"/>
+<rect x="456.94" y="304" width="8" height="8" fill="#b74d19"/>
+<text x="161" y="381" text-anchor="start" font-size="17" font-weight="650" fill="#116c73">71.55 ms</text>
+<text x="331" y="381" text-anchor="start" font-size="17" font-weight="650" fill="#b74d19">333.50 ms</text>
+<text x="552" y="109" text-anchor="start" font-size="15" font-weight="650" fill="#183238">Warm frame, median (ms)</text>
+<path d="M552.00 122 L552.00 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="552.0" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">0</text>
+<path d="M632.50 122 L632.50 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="632.5" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">0.5</text>
+<path d="M713.00 122 L713.00 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="713.0" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">1</text>
+<path d="M793.50 122 L793.50 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="793.5" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">1.5</text>
+<path d="M874.00 122 L874.00 321" fill="none" stroke="#d5dcd8" stroke-width="1"/>
+<text x="874.0" y="342" text-anchor="middle" font-size="14" font-weight="450" fill="#415e61">2</text>
+<path d="M686.84 132 L755.26 132" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="686.84" cy="132" r="4.6" fill="#116c73"/>
+<circle cx="755.26" cy="132" r="4.6" fill="#116c73"/>
+<path d="M763.31 144 L733.12 144" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="759.31" y="140" width="8" height="8" fill="#b74d19"/>
+<rect x="729.12" y="140" width="8" height="8" fill="#b74d19"/>
+<path d="M809.60 173 L803.56 173" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="809.60" cy="173" r="4.6" fill="#116c73"/>
+<circle cx="803.56" cy="173" r="4.6" fill="#116c73"/>
+<path d="M731.11 185 L807.59 185" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="727.11" y="181" width="8" height="8" fill="#b74d19"/>
+<rect x="803.59" y="181" width="8" height="8" fill="#b74d19"/>
+<path d="M793.50 214 L751.24 214" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="793.50" cy="214" r="4.6" fill="#116c73"/>
+<circle cx="751.24" cy="214" r="4.6" fill="#116c73"/>
+<path d="M789.48 226 L749.23 226" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="785.48" y="222" width="8" height="8" fill="#b74d19"/>
+<rect x="745.23" y="222" width="8" height="8" fill="#b74d19"/>
+<path d="M704.95 255 L755.26 255" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="704.95" cy="255" r="4.6" fill="#116c73"/>
+<circle cx="755.26" cy="255" r="4.6" fill="#116c73"/>
+<path d="M729.10 267 L753.25 267" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="725.10" y="263" width="8" height="8" fill="#b74d19"/>
+<rect x="749.25" y="263" width="8" height="8" fill="#b74d19"/>
+<path d="M741.17 296 L849.85 296" fill="none" stroke="#116c73" stroke-width="2"/>
+<circle cx="741.17" cy="296" r="4.6" fill="#116c73"/>
+<circle cx="849.85" cy="296" r="4.6" fill="#116c73"/>
+<path d="M755.26 308 L757.27 308" fill="none" stroke="#b74d19" stroke-width="2"/>
+<rect x="751.26" y="304" width="8" height="8" fill="#b74d19"/>
+<rect x="753.27" y="304" width="8" height="8" fill="#b74d19"/>
+<text x="552" y="381" text-anchor="start" font-size="17" font-weight="650" fill="#116c73">1.263 ms</text>
+<text x="722" y="381" text-anchor="start" font-size="17" font-weight="650" fill="#b74d19">1.256 ms</text>
+<text x="27" y="381" text-anchor="start" font-size="15" font-weight="650" fill="#183238">Median</text>
+</g></svg>

@@ -93,6 +93,8 @@ Tried and set aside: a GPU-occlusion gate for three's transmission copy (correct
 
 ## WebGPU
 
+**December 29, PC.** [Depth and moving reflections together](../artwork/concepts/coastal-home/2026-12-29-mirror-on-water/README.md) took a warm median of 1.263 ms in WebGL2 and 1.256 ms in WebGPU on the RTX 3080 Ti. The first draw including setup and control textures took 71.55 and 333.5 ms respectively. With the same captured reflection colors, two differences in the depth map changed 44 water samples by more than 2 of 255 at 720p in WebGPU. [Following the triangles](../artwork/concepts/coastal-home/2026-12-29-mirror-on-water/EDGES.md) puts one on the cliff edge and one at the clip plane. Keep WebGL2 while testing the reflected materials. These measurements exclude the main view.
+
 **December 29, PC.** [The light under the cliff](../artwork/concepts/coastal-home/2026-12-29-reflected/README.md) replays 25 real mirror captures. At 720p with one readback per eight draws, the median time per draw ranged from 0.113 to 0.125 ms in WebGL2 and 0.456 to 0.488 ms in WebGPU. One frame missed the coverage check. Millimeter rounding changed the reflected image in both APIs. Keep full precision. The timings exclude scene capture.
 
 Rechecked against official documentation on October 26: [WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) supports WebGPU with a WebGL 2 fallback. Its existence is not a performance measurement for this scene. The earlier blanket recommendation against it, version/status claims and issue-based speed comparison are withdrawn; none was re-measured on this PC.

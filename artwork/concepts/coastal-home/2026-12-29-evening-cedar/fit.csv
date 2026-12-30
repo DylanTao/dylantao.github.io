@@ -1,0 +1,10 @@
+state,room,samples,low_m,high_m,above_low
+present,study,117,10.3723,10.6806,116
+present,bedroom,117,8.9285,9.4637,116
+present,gym,117,8.0376,8.0997,116
+crossing,study,117,10.8,10.8,0
+crossing,bedroom,117,9.6,10.8,39
+crossing,gym,117,8.4,8.4,0
+stratum,study,117,10.8,10.8,0
+stratum,bedroom,117,9.6,9.6,0
+stratum,gym,117,8.4,8.4,0
