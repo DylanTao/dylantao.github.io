@@ -1,0 +1,113 @@
+{
+  "counts": {
+    "full": 64,
+    "mixed": 195,
+    "ashPixels": 186,
+    "ashOnly": 182,
+    "otherIDs": 2,
+    "samples": {
+      "27": 367,
+      "29": 12,
+      "38": 4,
+      "40": 12,
+      "80": 638,
+      "133": 3
+    }
+  },
+  "labels": {
+    "27": "honey ash",
+    "29": "brushed brass",
+    "38": "dark bronze",
+    "40": "dark bronze",
+    "80": "estate warm opal diffuser",
+    "133": "linen"
+  },
+  "reach": [
+    {
+      "names": [],
+      "complete": 64,
+      "remaining": 195
+    },
+    {
+      "names": ["honey ash"],
+      "complete": 246,
+      "remaining": 13
+    },
+    {
+      "names": ["honey ash", "dark bronze"],
+      "complete": 252,
+      "remaining": 7
+    },
+    {
+      "names": ["honey ash", "brushed brass"],
+      "complete": 252,
+      "remaining": 7
+    },
+    {
+      "names": ["honey ash", "dark bronze", "brushed brass"],
+      "complete": 258,
+      "remaining": 1
+    },
+    {
+      "names": ["honey ash", "dark bronze", "brushed brass", "linen"],
+      "complete": 259,
+      "remaining": 0
+    }
+  ],
+  "native": {
+    "file": "assets/models/home/detail-stair-hall.glb",
+    "hash": "7b52bbd180df592e3f5a627d2ce09fbe39625708ed4889929a568d35fe067b76",
+    "mesh": 11,
+    "material": 11,
+    "source": {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_clearcoat": {
+          "clearcoatRoughnessFactor": 0.1599999964237213
+        }
+      },
+      "name": "honey ash",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [0.12999999523162842, 0.08500000089406967, 0.054999999701976776, 1],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.44999998807907104
+      }
+    },
+    "vertices": 2852,
+    "triangles": 1288,
+    "streams": {
+      "indices": {
+        "type": "Uint32Array",
+        "bytes": 15456,
+        "hash": "1471967c6f15f9ccf74cc22c5d1a47320be1d6b2f10c8538e66c2f243cf1a5dc",
+        "range": [0, 2851],
+        "matchesCapture": true
+      },
+      "position": {
+        "type": "Float32Array",
+        "bytes": 34224,
+        "hash": "9d6acfccc490177f58bdc45da4fbea7ca302f8361415d22695d20e37949041a4",
+        "range": [-2.0380001068115234, 15.61607837677002],
+        "matchesCapture": true
+      },
+      "normal": {
+        "type": "Float32Array",
+        "bytes": 34224,
+        "hash": "915e7297c1587826a5654572e467cb7d29ebfe3513abb5d5a8028472994575c7",
+        "range": [-1, 1]
+      },
+      "color0": {
+        "type": "Uint8Array",
+        "bytes": 11408,
+        "hash": "0c931ae10c0f2f6a25dc3c5eb25e9c7538a4e1f1d8747817be2dfb8e8d5da97a",
+        "range": [255, 255]
+      },
+      "color1": {
+        "type": "Uint16Array",
+        "bytes": 22816,
+        "hash": "85730e8baf77da3612a12521f6614ba79b84b84948b8aec6827d2c02451dbbfc",
+        "range": [45002, 65535]
+      }
+    }
+  }
+}
