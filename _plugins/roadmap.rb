@@ -46,7 +46,7 @@ module SiruiSite
       ["open", /\b(?:not started|not built|is open|are open|not read or corrected|nothing tracks|no record of|not refreshed)\b/i],
     ].freeze
     # A ladder step's dated line says how far it got: "**December 11, MacBook, begun.**".
-    STEP_BEGUN = /\b(?:begun|in progress|partly|started|half done)\b/i.freeze
+    STEP_BEGUN = /(?<!not )(?<!not yet )\b(?:begun|in progress|partly|started|half done)\b/i.freeze
     # Opt in to one public sentence. Never fall through to the working notes
     # after the marker, or copy a stale next step onto a completed item.
     NEXT_STEP = /(?:\A|\s)_Next\. ([^_\n]+)\._(?:\s|\z)/.freeze
@@ -400,9 +400,11 @@ module SiruiSite
                 "machine" => machine ? plain(machine) : nil,
                 "result" => nil,
               }
-            elsif (result = text.match(/\A\s{2,}- \*\*(.+?)\*\*/)) && items.last && items.last["result"].nil?
-              items.last["result"] = plain(result[1]).sub(/[.,:;]+\z/, "")
-              items.last["status"] = "doing" if items.last["status"] == "open" && items.last["result"].match?(STEP_BEGUN)
+            elsif (result = text.match(/\A\s{2,}- \*\*(.+?)\*\*/)) && items.last
+              # Notes are newest first. A fresh measurement can omit the earlier progress marker.
+              note_title = plain(result[1]).sub(/[.,:;]+\z/, "")
+              items.last["result"] ||= note_title
+              items.last["status"] = "doing" if items.last["status"] == "open" && note_title.match?(STEP_BEGUN)
             end
           end
           items.each do |item|

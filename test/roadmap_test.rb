@@ -170,6 +170,15 @@ class RoadmapTest < Minitest::Test
     refute(parsed["lists"].any? { |list| list["title"] == "Not a heading" })
   end
 
+  def test_new_ladder_note_keeps_the_earlier_progress_and_shows_the_newest_result
+    fixture = FIXTURE.sub("  - **December 11, MacBook, begun.") { |old| "  - **December 12, two lights.** Both matched.\n#{old}" }
+    fixture = fixture.sub("A third step.**") { |title| "#{title}\n  - **December 12, not yet started.**" }
+    steps = Roadmap.parse(fixture).fetch("ladder").fetch("rungs").first.fetch("items")
+    assert_equal %w[done doing open], steps.map { |step| step["status"] }
+    assert_equal "December 12, two lights", steps[1]["result"]
+    assert_equal steps[1]["result"], steps[1]["detail"]
+  end
+
   def test_the_ladder_reads_rungs_steps_and_how_far_each_got
     rungs = parsed["ladder"]["rungs"]
     assert_equal [1, 3], rungs.map { |rung| rung["number"] }

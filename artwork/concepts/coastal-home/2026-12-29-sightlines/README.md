@@ -35,3 +35,15 @@ blender -b --factory-startup --disable-autoexec artwork/coastal-home/coastal-hom
 ```
 
 Omit `--render` for the visibility checks alone. Use `--quick` for a quarter-size grid.
+
+## The first flight
+
+A change of detail can be hidden by the stair itself. I checked [36 camera positions](passage.csv) down the first flights, including both ends of the approach above. They interpolate between the entrance, the recorded step and six of the [architectural views](../../../../bin/coastal_arrival_stair_hall.py). The field of view changes during the descent.
+
+A first rule changed the planting as soon as the projected width of a 12 mm grass blade at the nearest corner of the planting bounds reached half a pixel. At sample 15, the two drawings still disagreed on 75 pixels. One sample later, at 27.14 m inland, the wall hid the planting entirely. Both versions stayed hidden through the rest of this sequence. The width estimate is left blank when a corner is behind the eye.
+
+I moved the eye 40 cm to either side and 20 cm higher, looking directly at all the beds. In [both views](sides.csv) the same break held. For a stricter check I removed meshes with glass, railings, canopy panels or transparent materials from the blockers and repeated the [descent](clear-passage.csv) and [side views](clear-sides.csv). At sample 15 the two versions differed on 103 pixels from the centre and 151 and 145 from the sides. From sample 16 they agree. The side views continue to point at the beds. Without the walls, over 5,700 rays in each side view would reach the planting at 16.
+
+For this passage I would keep the lighter planting until the wall hides it for two consecutive samples, then switch at 17. I would also check a return uphill before using the rule on a free walk. The numbers describe camera positions, not elapsed time. The drawings do not simulate wind, plant shadows or the cost of testing visibility on a phone.
+
+Run the Blender command above in separate output folders with `--passage` and `--passage --clear` in place of `--render`. Both write `passage.csv` and `sides.csv`. The latter pair is stored with a `clear-` prefix.

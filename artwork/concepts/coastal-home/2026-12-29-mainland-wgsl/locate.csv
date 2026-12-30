@@ -1,0 +1,11 @@
+state,camera,matrix_peak,depth_changed,bad,same_depth,selected_depth,original_equal,foundation,mainland,ceiling,prior_matches,prior_exact,uniform_differences,texture_differences
+winter,approach0,0.0,51,0,0,0,0,0,0,0,0,0,,
+winter,approach2,0.0,38,904,904,904,904,778,91,35,241,191,"directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowNormalBias,directionalShadowMatrix[0]","directionalShadowMap[0],envMap"
+winter,approach7,0.0,291,715,715,715,715,597,99,19,3,3,,"directionalShadowMap[0],envMap"
+winter,crossing0,0.0,0,0,0,0,0,0,0,0,0,0,,
+winter,crossing16,0.0,300,1836,1836,1836,1828,1631,175,30,1,1,,envMap
+spring,approach0,0.0,0,0,0,0,0,0,0,0
+spring,approach2,0.0,0,1702,1702,1702,1702,946,729,27
+spring,approach7,0.0,0,0,0,0,0,0,0,0
+spring,crossing0,0.0,0,0,0,0,0,0,0,0
+spring,crossing16,1.7763568394002505e-14,318,1478,1478,1478,1478,979,468,31
