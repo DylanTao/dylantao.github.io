@@ -62,15 +62,14 @@ async function readLoungeTriangles(page, triangles) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     page.setDefaultTimeout(Number(process.env.COASTAL_BAKE_TIMEOUT_MS) || 180000);
     page.on("pageerror", (error) => errors.push(error.message));
-    if (wantsLoungeSolar)
-      await page.addInitScript({
-        content: `
+    await page.addInitScript({
+      content: `
           globalThis.coastalLightBakeGeometry = async (geometry) => {
-            globalThis.coastalLightBakeTriangleFingerprint = await (${fingerprintLoungeTriangles.toString()})(geometry.positions, geometry.albedo);
+            globalThis.coastalLightBakeTriangleFingerprint = await (${fingerprintLoungeTriangles.toString()})(geometry.positions, geometry.albedo, { canonicalize: true });
             if (${refreshLoungeSolar}) globalThis.coastalLightBakeTriangles = geometry;
           };
         `,
-      });
+    });
     // The preview can finish a rebuild mid-bake, resetting the page to
     // the 2D desk. The input signature below still rejects changed sources.
     await page.route(/\/livereload\.js(?:\?|$)/, (route) => route.fulfill({ contentType: "application/javascript", body: "" }));

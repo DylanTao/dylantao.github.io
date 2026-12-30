@@ -4,7 +4,7 @@ const { createHash } = require("node:crypto");
 
 // Sorting exact triangle tuples makes collection order irrelevant. Winding,
 // color, multiplicity, signed zero and all Float32 bits remain part of the key.
-async function fingerprintLoungeTriangles(positions, albedo) {
+async function fingerprintLoungeTriangles(positions, albedo, { canonicalize = false } = {}) {
   const count = positions.length / 9;
   if (!Number.isInteger(count) || albedo.length !== count * 3) throw new RangeError("Invalid static light triangle arrays");
   const vertices = new Uint32Array(positions.buffer, positions.byteOffset, positions.length);
@@ -26,6 +26,17 @@ async function fingerprintLoungeTriangles(positions, albedo) {
   for (const i of order) {
     for (let k = 0; k < 9; k++, byte += 4) payload.setUint32(byte, vertices[i * 9 + k], true);
     for (let k = 0; k < 3; k++, byte += 4) payload.setUint32(byte, colors[i * 3 + k], true);
+  }
+  if (canonicalize) {
+    // The bake traces these arrays immediately afterward. Opposing coplanar
+    // faces can tie at the exact same distance. Build the BVH in fingerprint
+    // order so the last hit is independent of which room arrived first.
+    // Reuse the packed bytes to keep every vertex paired with its albedo.
+    byte = 0;
+    for (let i = 0; i < count; i++) {
+      for (let k = 0; k < 9; k++, byte += 4) vertices[i * 9 + k] = payload.getUint32(byte, true);
+      for (let k = 0; k < 3; k++, byte += 4) colors[i * 3 + k] = payload.getUint32(byte, true);
+    }
   }
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", payload));
   return Array.from(digest, (value) => value.toString(16).padStart(2, "0")).join("");

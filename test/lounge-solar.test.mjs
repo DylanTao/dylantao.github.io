@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { decodeLoungeSolar } from "../assets/js/home-scene/deferred/lounge-solar.mjs";
 import { createStaticLightField } from "../assets/js/home-scene/static-light-field.mjs";
+import { createTriangleBVH } from "../assets/js/home-scene/light-trace-core.mjs";
 import geometryProof from "../bin/coastal_lounge_solar_geometry.cjs";
 
 const root = new URL("../assets/models/home/", import.meta.url);
@@ -94,4 +95,30 @@ test("triangle geometry binding preserves actual triangle/color pairs across col
   const original = geometryProof.loungeProbeInput(snapshot);
   snapshot.probes[original.firstProbe].position[0] += 0.01;
   assert.notEqual(geometryProof.loungeGeometryFingerprint(snapshot, initial), key);
+});
+
+test("opposing sandstone faces at exactly the same depth give one bake regardless of room load order", async () => {
+  const front = [0, 0, 0, 1, 0, 0, 0, 1, 0];
+  const back = [0, 0, 0, 0, 1, 0, 1, 0, 0];
+  const sand = [0.6, 0.4, 0.2],
+    clay = [0.8, 0.2, 0.1];
+  async function bake(rows) {
+    const p = Float32Array.from(rows.flatMap(([face]) => face));
+    const c = Float32Array.from(rows.flatMap(([, color]) => color));
+    const original = [p.slice(), c.slice()];
+    const hash = await geometryProof.fingerprintLoungeTriangles(p, c);
+    assert.deepEqual([p, c], original);
+    assert.equal(await geometryProof.fingerprintLoungeTriangles(p, c, { canonicalize: true }), hash);
+    assert.equal(await geometryProof.fingerprintLoungeTriangles(p, c), hash);
+    const bvh = await createTriangleBVH(p, c);
+    const hit = bvh.ray([0.25, 0.25, 1], [0, 0, -1]);
+    assert.equal(hit.distance, 1);
+    assert.deepEqual(hit.albedo, Float32Array.from(hit.backface ? clay : sand));
+    return { p, c, hit };
+  }
+  const rows = [
+    [front, sand],
+    [back, clay],
+  ];
+  assert.deepEqual(await bake(rows), await bake(rows.reverse()));
 });

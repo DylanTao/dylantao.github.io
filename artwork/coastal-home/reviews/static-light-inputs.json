@@ -1,5 +1,5 @@
 {
-  "signature": "01e8f29910abbdfe032eb3b0c856cd52df640cf09b2ae044dbb950538111f7c5",
+  "signature": "d08807a424bfb47e4cf642b6674b2f354ca96d2d38ac60d1a826969de4cf3717",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -11,7 +11,7 @@
       "assets/js/home-scene/bedroom-curtains.mjs": "cf84f2daf5c6c75ceef17e7a9b99ad0fa2c620ca42c8b0b4ebfb55d070007b4e",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "dc528d2af8149fa5fc8fa4e0e2619b5eaee8f326e6e8c898147ec0bd456ffc3c",
+      "assets/js/home-scene/controller.mjs": "3ba41de4013e24e97498fc0e40e62bd1f5238aea82ef2dee6c889adfb292d6ac",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "71b786698f5976df60049743b3673ebe468eed4a76ad0ffdf4573dbc8b48c379",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",
