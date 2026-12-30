@@ -1,6 +1,6 @@
 {
-  "resume_lf_sha256": "9fc7a3d9e703b21a07e1f705646e155c20aa2bec540c68844249cc97389351b8",
-  "pdf_sha256": "095fbe89548e75557e7ec4653dac45f042a15c0478ba6ac88e83ee6d04dbbf77",
+  "resume_lf_sha256": "8905475f9dbe73a66a9efa2790b66ae63bb09c5e03bd413e522048015b992006",
+  "pdf_sha256": "ad4f31da69719126461b2b25aeb5b55909194baba6924f49f3bbd9179194fbb6",
   "pages": [
     {
       "height": 960.703125,
@@ -15,8 +15,8 @@
       "bottom": 974.15625
     },
     {
-      "height": 943.796875,
-      "bottom": 943.796875
+      "height": 965.09375,
+      "bottom": 965.09375
     }
   ],
   "output": "assets/pdf/Sirui_Tao_CV_Public.pdf",
@@ -26,7 +26,7 @@
     "teaching": 9,
     "work": 9,
     "volunteer": 2,
-    "awards": 12,
+    "awards": 14,
     "certificates": 0,
     "publications": 6,
     "mentorship": 7,

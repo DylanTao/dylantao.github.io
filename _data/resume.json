@@ -315,18 +315,32 @@
   ],
   "awards": [
     {
+      "title": "NSF ACCESS Cloud Credits",
+      "date": "Dec 2026 - Dec 2027",
+      "awarder": "U.S. National Science Foundation",
+      "summary": "~$5,000 for \"Learning by Building Together in the Age of Generative AI.\" PI: Steven P. Dow. I drafted the proposal.",
+      "url": "https://allocations.access-ci.org/current-projects"
+    },
+    {
       "title": "ChatGPT for Academic Researchers",
       "date": "2026",
       "awarder": "OpenAI",
-      "summary": "Lab access thanks to Steven :)",
+      "summary": "5 free $200/month seats for our lab, thanks to Steven :) I use 3 of them for ~$6,000 of AI compute a week at API prices. Thanks to OpenAI for subsidizing so much!",
       "url": "https://openai.com/index/chatgpt-for-academic-researchers/"
     },
     {
       "title": "Claude Team Plan for Scientists",
       "date": "2026",
       "awarder": "Anthropic",
-      "summary": "Lab access thanks to Steven :)",
+      "summary": "16 free seats for our lab, thanks to Steven :) I use 4 on the $100/month plan for ~$4,000 of AI compute a week at API prices. Thanks to Anthropic for subsidizing so much!",
       "url": "https://support.claude.com/en/articles/16634237-claude-team-plan-for-scientists"
+    },
+    {
+      "title": "Claude for Nonprofits",
+      "date": "2026",
+      "awarder": "Anthropic, through Smart Learning Hub",
+      "summary": "1 free $100/month seat, for ~$1,000 of AI compute a week at API prices.",
+      "url": "https://claude.com/solutions/nonprofits"
     },
     {
       "title": "MSR AI and the New Future of Work CFP",
