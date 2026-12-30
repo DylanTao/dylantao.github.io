@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, the moving camera.** [Follow the opening above the bath](../artwork/concepts/coastal-home/2026-12-30-flight/README.md). Hold lighting and animation still for a camera test. Keep the spill of skylight, the stale-frame control and the separate WebGL display comparison when the ocean joins.
+
 **December 30, jackets.** [Count the four JPEGs](../artwork/concepts/coastal-home/2026-12-30-jackets/README.md) separately from vinyl textures. Drop a card with the jacket blocked as well as with a healthy connection.
 
 **December 30, steady inputs and a moving view.** [Card and volume probes](../artwork/concepts/looks/2026-12-30-quiet-controls/README.md) count work between inputs. [An offshore experiment](../artwork/concepts/coastal-home/2026-12-30-coast-loop/README.md) suggested [a smaller representation in the house](../artwork/concepts/coastal-home/2026-12-30-native-width/README.md). Run the index conversion once after fitting each fresh model, before any render. Leave the procedural hills and movable furniture alone.

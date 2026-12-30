@@ -1,0 +1,299 @@
+{
+  "displayLimit": 1,
+  "motionLimit": 2,
+  "readbacks": "5c8f2a47943b7be372c0ae05b5de0d459632ddaf4cc693bfcbf9559a38e047e9",
+  "runs": [
+    {
+      "n": 2,
+      "w": 1280,
+      "h": 720,
+      "rows": [
+        {
+          "i": 1,
+          "raw": "eefb1b8970dcb1660169f2510a1101ee552da321039914dd01fd1bb9715d3bc1",
+          "alphaChanged": 186262,
+          "gl": "44d8d92c177e0ec0a33ae556f9722f1570f4c4e846e230e7476046b48666ad61",
+          "gpu": "178417681e51fd3420856c3a9a23893bc1bfb6d2965702eac53f47eedb65cbbd",
+          "display": {
+            "peak": 1,
+            "changed": 4242,
+            "over": 0,
+            "alpha": 0
+          }
+        },
+        {
+          "i": 2,
+          "raw": "c66b5f10a2bb16c4e4b8a0d69258af05103780d403ef3474a6770fda30eb3aa2",
+          "alphaChanged": 166246,
+          "gl": "bc47e5a3cb165ad4053a1c8d25676ee4b87b885b34ca9d95a14b7147077fac61",
+          "gpu": "21e1c39ea7c249216f9d89f0586a789f235591490ae118fff882fa10da52987c",
+          "display": {
+            "peak": 1,
+            "changed": 4216,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 8430,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 773726,
+            "over": 753308,
+            "alpha": 64146
+          }
+        },
+        {
+          "i": 3,
+          "raw": "e78275debb73b9393dd1be67fde8aa8a645ade14962368c7f5404e8d18fe42d4",
+          "alphaChanged": 187098,
+          "gl": "b23499b97d06165ce47f4ade335643eb47353c52b665d5cf14cc0059daf0baed",
+          "gpu": "f0486b0874b9370dc1aeaac7a79e13eacbfb605def57dbf978c3147103de4fbc",
+          "display": {
+            "peak": 1,
+            "changed": 3899,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 8081,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 794882,
+            "over": 782406,
+            "alpha": 103834
+          }
+        },
+        {
+          "i": 4,
+          "raw": "0a08727d788788c500700675dacff75b2706722cd9d6bc5b206858e97ba00a94",
+          "alphaChanged": 88412,
+          "gl": "915b584b418b07e2a97c87a19387c9140cf0c9f33326f72a4b605c6a912aa5ff",
+          "gpu": "8b2a205ab5d2a63d253b87a3adcc4b024f03c5f7f6426ed2dab0d9412af22e86",
+          "display": {
+            "peak": 1,
+            "changed": 5209,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 9065,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 834184,
+            "over": 815381,
+            "alpha": 107714
+          }
+        },
+        {
+          "i": 5,
+          "raw": "7dc7afd1f7ba2476fb1c57592c59eedd6cb0b88e052a5222641643af158557ff",
+          "alphaChanged": 229514,
+          "gl": "bb1595ae6991f4a3b23ea9ad3db04a4476e0aa702969229b3fedab3e7b06dece",
+          "gpu": "2403cacd7a627eacfcfe622a57f76393da98e3c8d791ec090cb977f81728f55c",
+          "display": {
+            "peak": 1,
+            "changed": 3726,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 8890,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 835432,
+            "over": 820716,
+            "alpha": 150892
+          }
+        },
+        {
+          "i": 6,
+          "raw": "eefb1b8970dcb1660169f2510a1101ee552da321039914dd01fd1bb9715d3bc1",
+          "alphaChanged": 186262,
+          "gl": "44d8d92c177e0ec0a33ae556f9722f1570f4c4e846e230e7476046b48666ad61",
+          "gpu": "178417681e51fd3420856c3a9a23893bc1bfb6d2965702eac53f47eedb65cbbd",
+          "display": {
+            "peak": 1,
+            "changed": 4242,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 7941,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 742414,
+            "over": 716803,
+            "alpha": 66222
+          }
+        }
+      ],
+      "failures": []
+    },
+    {
+      "n": 3,
+      "w": 1920,
+      "h": 1080,
+      "rows": [
+        {
+          "i": 1,
+          "raw": "a5268a1e569454e6cdcca1409b1924979786a2ce5d5adeb97f3804eab2bc6a17",
+          "alphaChanged": 419092,
+          "gl": "674779fc039b083b87a4a1b183c42cec671925c302610435631ddd3693c0369e",
+          "gpu": "c7ddf9ed772ece4e13589418b64d7fbcde8a7a97d2938e2c50238b774aa93469",
+          "display": {
+            "peak": 1,
+            "changed": 9550,
+            "over": 0,
+            "alpha": 0
+          }
+        },
+        {
+          "i": 2,
+          "raw": "3687b793641cc212890faf92f823f27e858b44e5d2fd6727df02bff9d75ab000",
+          "alphaChanged": 374034,
+          "gl": "03307617468f461bffce6ba44429c2b7a8d9a4d9970878adaed25608fa2694e7",
+          "gpu": "78d7fdb288112aa2e905140d54ce905133b95be742231dada431ada17aa6f1f1",
+          "display": {
+            "peak": 1,
+            "changed": 9738,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 2,
+            "changed": 19212,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 1741982,
+            "over": 1700894,
+            "alpha": 144320
+          }
+        },
+        {
+          "i": 3,
+          "raw": "16dd60bdd80d43bb89ec191c6b4de5601a96860e6fa3de5dce70af56d6f57166",
+          "alphaChanged": 421035,
+          "gl": "96fe3eac96a49bb47e8077de0c7347fd1821687341b2ca657baaa864e619a60c",
+          "gpu": "fe76f44c6bb5177bda9082251749fb7d68d9fcd213dd71cbfe83c7361ef259c6",
+          "display": {
+            "peak": 1,
+            "changed": 8754,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 2,
+            "changed": 18421,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 1789008,
+            "over": 1763768,
+            "alpha": 233647
+          }
+        },
+        {
+          "i": 4,
+          "raw": "237ee97fd822107410d4eaa1d233d6b1320999b5d533dea7542e9276fd0f58e6",
+          "alphaChanged": 198929,
+          "gl": "8be5d57377b2badd454cae85879951741df8b6ad6b72ec758bf46b7f856d476f",
+          "gpu": "c8a5ad5e0ff58345915a5ecceaf371261fc3f53d11e3b8a3c983b607899f332b",
+          "display": {
+            "peak": 1,
+            "changed": 11943,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 2,
+            "changed": 20610,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 1877073,
+            "over": 1836156,
+            "alpha": 242432
+          }
+        },
+        {
+          "i": 5,
+          "raw": "5fbda32c5685484a71ef1d3076fa9a43b4d1ff248184d777d4caeb0a5df4974b",
+          "alphaChanged": 516358,
+          "gl": "e011afaafea2c9438398280609a7185158112912a466b4b6dc38e6af1e2c801e",
+          "gpu": "b69a2f219f4d9abdebb62b5a9e1194fd37fa58d4e0b7811c7f6041d0397bfe08",
+          "display": {
+            "peak": 1,
+            "changed": 8448,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 20332,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 1879966,
+            "over": 1848985,
+            "alpha": 339465
+          }
+        },
+        {
+          "i": 6,
+          "raw": "a5268a1e569454e6cdcca1409b1924979786a2ce5d5adeb97f3804eab2bc6a17",
+          "alphaChanged": 419092,
+          "gl": "674779fc039b083b87a4a1b183c42cec671925c302610435631ddd3693c0369e",
+          "gpu": "c7ddf9ed772ece4e13589418b64d7fbcde8a7a97d2938e2c50238b774aa93469",
+          "display": {
+            "peak": 1,
+            "changed": 9550,
+            "over": 0,
+            "alpha": 0
+          },
+          "motion": {
+            "peak": 1,
+            "changed": 17923,
+            "over": 0,
+            "alpha": 0
+          },
+          "stale": {
+            "peak": 255,
+            "changed": 1671419,
+            "over": 1619584,
+            "alpha": 148984
+          }
+        }
+      ],
+      "failures": []
+    }
+  ]
+}
