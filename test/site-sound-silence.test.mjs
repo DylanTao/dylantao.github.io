@@ -61,6 +61,48 @@ const start = (page, instrumentLab) =>
 const settle = (page) => page.waitForTimeout(70);
 const played = (page) => page.evaluate(() => window.site.evidence().played);
 
+test("a theme decoded during an audio interruption follows the current Play choice exactly once", { skip }, async () => {
+  await withPage(async (page) => {
+    await page.route("**/realistic.mp3", async (route) => {
+      await page.evaluate(() => window.audio.suspend());
+      await route.fallback();
+    });
+    await page.evaluate(async () => {
+      const { createSiteSound } = await import("/assets/js/sound/site.mjs");
+      window.audio = new AudioContext();
+      window.music = true;
+      window.starts = 0;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.starts++;
+        return start.apply(this, args);
+      };
+      window.site = createSiteSound({ audioContext: window.audio, musicEnabled: () => window.music, effectsEnabled: () => false });
+      await window.site.start();
+    });
+    await page.waitForFunction(() => window.site.evidence().coastal.cached.includes("realistic.mp3"), null, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => window.starts), 0);
+    const resume = () =>
+      page.evaluate(async () => {
+        const changed = new Promise((resolve) => window.audio.addEventListener("statechange", resolve, { once: true }));
+        await window.audio.resume();
+        await changed;
+        await new Promise(requestAnimationFrame);
+        return window.starts;
+      });
+    assert.equal(await resume(), 1);
+    await page.evaluate(() => window.audio.suspend());
+    assert.equal(await resume(), 1);
+    await page.evaluate(async () => {
+      await window.audio.suspend();
+      window.music = false;
+      window.site.refresh();
+    });
+    assert.equal(await resume(), 1);
+    assert.equal(await page.evaluate(() => window.site.evidence().coastal.theme), null);
+  });
+});
+
 test("room replies respect quiet controls and motion settings while music keeps playing", { skip }, async () => {
   await withPage(async (page) => {
     await page.evaluate(async () => {

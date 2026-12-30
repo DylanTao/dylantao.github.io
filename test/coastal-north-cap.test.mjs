@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import * as THREE from "../assets/js/three.module.min.js";
 import { nativeHouseGeometry } from "./helpers/coastal-native-geometry.mjs";
-import { joinShoreStones, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
+import { joinBeachSand, joinShoreStones, settleNorthCap } from "../assets/js/home-scene/north-cap.mjs";
 
 const home = new URL("../assets/models/home/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", home)));
@@ -144,4 +144,71 @@ test("the mainland north cap keeps the cliff profile and closes each folded patc
       assert.equal(ray.intersectObject(rock).filter((h) => Math.abs(h.distance - 2) < 1e-6).length, count);
     }
   }
+});
+
+test("the dry and tidal beach meet along all 251 edges, including the visible cove pinholes", async () => {
+  const coast = await nativeHouseGeometry(manifest.coast, manifest, home);
+  let dry, wet;
+  coast.traverse((mesh) => {
+    if (mesh.material?.name === "dry beach sand") dry = mesh;
+    if (mesh.material?.name === "wet tideline sand") wet = mesh;
+  });
+  const a = dry.geometry.attributes.position,
+    b = wet.geometry.attributes.position;
+  const fixed = a.array.slice(),
+    before = b.clone(),
+    faces = wet.geometry.index.array.slice();
+  // A changed export with a missing pair must remain entirely untouched.
+  b.setX(5830, b.getX(5830) + 0.01);
+  const altered = b.array.slice();
+  assert.equal(joinBeachSand(coast), 0);
+  assert.deepEqual(b.array, altered);
+  b.setX(5830, before.getX(5830));
+
+  // 1024 × 640 pixel centers where the two planes used to let the view through.
+  const camera = new THREE.PerspectiveCamera(49, 1.6, 0.01, 500);
+  const target = new THREE.Vector3(0, -7.17, -13.4744);
+  camera.position.set(3.5, 1.95, 2.75).add(target);
+  camera.lookAt(target);
+  camera.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  for (const m of [dry, wet]) m.material.side = THREE.DoubleSide;
+  const hits = () =>
+    [
+      [234, 255],
+      [278, 287],
+      [239, 394],
+      [406, 418],
+    ].map(([x, y]) => {
+      ray.setFromCamera(new THREE.Vector2((x + 0.5) / 512 - 1, 1 - (y + 0.5) / 320), camera);
+      return ray.intersectObjects([dry, wet], false).length;
+    });
+  assert.deepEqual(hits(), [0, 0, 0, 0]);
+  assert.equal(joinBeachSand(coast), 252);
+  assert.deepEqual(hits(), [1, 1, 1, 1]);
+  assert.equal(joinBeachSand(coast), 0);
+  assert.deepEqual(a.array, fixed);
+  assert.deepEqual(wet.geometry.index.array, faces);
+
+  // Count the original dry edges now present in reverse on the wet mesh.
+  const key = (p, i) => [p.getX(i), p.getY(i), p.getZ(i)].join();
+  const dryIndex = new Map(Array.from({ length: a.count }, (_, i) => [key(a, i), i]));
+  const seam = new Map();
+  for (let j = 0; j < b.count; j++) {
+    if (key(before, j) === key(b, j)) continue;
+    assert.equal(b.getX(j), before.getX(j));
+    assert.ok(dryIndex.has(key(b, j)));
+    seam.set(j, dryIndex.get(key(b, j)));
+  }
+  assert.equal(seam.size, 252);
+  function edges(index, callback) {
+    for (let k = 0; k < index.length; k += 3) for (let j = 0; j < 3; j++) callback(index[k + j], index[k + ((j + 1) % 3)]);
+  }
+  const dryEdges = new Set();
+  edges(dry.geometry.index.array, (i, j) => dryEdges.add(i * a.count + j));
+  let shared = 0;
+  edges(faces, (i, j) => {
+    if (dryEdges.has(seam.get(j) * a.count + seam.get(i))) shared++;
+  });
+  assert.equal(shared, 251);
 });

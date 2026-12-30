@@ -21,6 +21,7 @@ const LOOK_CODE = Object.freeze({
 // Browsers remember failed module URLs for the rest of the document, even
 // when the visitor leaves and reopens 3D. Only a failed URL needs a new key.
 const failures = new Map();
+const DRAWING_WAIT_MS = 12000;
 
 // Drawn readings of the finished frame: experiments, off unless ?look=toon, ?look=print, ?print=1
 // or the lab's switch asks for one. The realistic render stays the source; this pass redraws it.
@@ -1936,18 +1937,26 @@ export function createPrintLook({ shirtPrint, look: startLook = "realistic", ena
     const url = new URL(LOOK_CODE[name], import.meta.url);
     const previous = failures.get(name) || 0;
     if (previous) url.searchParams.set("retry", previous);
-    lookLoads[name] = import(url.href).then(
-      (module) => {
-        lookCode[name] = module;
-        onCode?.(name);
-        return module;
-      },
-      (error) => {
-        failures.set(name, previous + 1);
-        delete lookLoads[name];
-        throw error;
-      }
-    );
+    // import() cannot be aborted. Only the winner may install code or notify the
+    // room. A late response must leave a newer choice (or its retry) alone.
+    let timer;
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new DOMException("Drawing stalled", "TimeoutError")), DRAWING_WAIT_MS);
+    });
+    lookLoads[name] = Promise.race([import(url.href), deadline])
+      .finally(() => clearTimeout(timer))
+      .then(
+        (module) => {
+          lookCode[name] = module;
+          onCode?.(name);
+          return module;
+        },
+        (error) => {
+          failures.set(name, previous + 1);
+          delete lookLoads[name];
+          throw error;
+        }
+      );
     return lookLoads[name];
   }
   function strokes() {
@@ -2540,7 +2549,11 @@ export function createPrintLook({ shirtPrint, look: startLook = "realistic", ena
     loadDrawing(next, { background = false } = {}) {
       if (!Object.hasOwn(LOOK_CODE, next)) return Promise.resolve();
       if (background) return failures.has(next) ? Promise.resolve() : requestCode(next);
-      return requestCode(next).catch(() => requestCode(next));
+      return requestCode(next).catch((error) => {
+        // Retry a failed fetch once. After a stall, give control back immediately.
+        if (error.name === "TimeoutError") throw error;
+        return requestCode(next);
+      });
     },
     // Whether a look's own drawing code is here, so setLook(next) draws it and not its plain coat.
     // Every path that changes the look asks this first and keeps the shown look until it is true.

@@ -1410,7 +1410,12 @@ html.is-world-immersive {
 
   .home-world-hint {
     top: auto;
-    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(max(0.9rem, env(safe-area-inset-bottom, 0px)) + var(--world-controls-height, 4rem) + 0.85rem);
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
   }
 
   // The bottom bar (what Sirui is doing, Rooms, Look around): the same glass and the same buttons as the
@@ -1695,11 +1700,6 @@ html.is-world-immersive {
 .home-hero-media.is-world-immersive.is-world-walking .home-world-hint {
   top: calc(max(0.9rem, env(safe-area-inset-top, 0px)) + var(--world-bar-height, 2.9rem) + 0.5rem);
   bottom: auto;
-  width: max-content;
-  max-width: calc(100% - 2rem);
-  white-space: normal;
-  text-align: center;
-  text-wrap: balance;
 }
 
 .home-hero-media.is-world-walking .home-desk-corner-canvas {

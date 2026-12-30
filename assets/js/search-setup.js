@@ -42,7 +42,12 @@ async function setupSearch(dialog) {
       ninjaKeys.open();
     }
   };
-  toggle?.addEventListener("click", window.openSearchModal);
+  // A newly navigated page can paint the header before this script arrives.
+  // Once bound, even an early click waits for the palette to finish loading.
+  if (toggle) {
+    toggle.addEventListener("click", window.openSearchModal);
+    toggle.disabled = false;
+  }
   await ready;
 
   // The vendored component renders one persistent wrapper and signals

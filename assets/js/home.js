@@ -840,7 +840,7 @@
     };
   };
 
-  const homeControllerURL = new URL("home-scene/controller.mjs?v=fit-20261229", homeScriptBase);
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=sand-20261229", homeScriptBase);
 
   // Follow intent only after load and an idle turn. The browser owns navigation hints.
   // A sustained interest in 3D fetches just its manifest. No module, model or canvas.
@@ -2336,7 +2336,9 @@
         observer.disconnect();
         // Use the same lazy detail loader as the Rooms menu.
         const cell = [...document.querySelectorAll("[data-world-destination]")].find((b) => b.dataset.worldDestination === backTo);
-        cell?.click();
+        if (!cell) return;
+        cell.click();
+        deskSceneElement.dispatchEvent(new Event("coastal:restore-room"));
       });
       observer.observe(stage, { attributes: true, attributeFilter: ["data-desk-mode"] });
       observer.observe(deskSceneElement, { attributes: true, attributeFilter: ["data-scene-state"] });

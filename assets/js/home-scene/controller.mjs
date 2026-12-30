@@ -4,10 +4,10 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=sky-20261229";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=swash-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=washi-20261229";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=wait-20261229";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -111,7 +111,7 @@ import { createSceneDissolve } from "./scene-dissolve.mjs?v=arrival-20261229";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { retireCompiledMaterials } from "./program-lifetime.mjs";
 import { createCabGlazing, createGlazing, glaze, GLASS_NAME } from "./glazing.mjs";
-import { createWorldFullscreen } from "./world-fullscreen.mjs?v=hold-20261228";
+import { createWorldFullscreen } from "./world-fullscreen.mjs?v=bars-20261229";
 import { createWalkMode, readPinch, WALK } from "./walk-entry.mjs?v=pads-20261229";
 import { arrivalStandingView } from "./arrival-view.mjs?v=garden-arrival-20261120";
 import {
@@ -142,7 +142,7 @@ import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=sills-20261229";
-import { joinShoreStones, settleNorthCap } from "./north-cap.mjs?v=shore-20261229";
+import { joinBeachSand, joinShoreStones, settleNorthCap } from "./north-cap.mjs?v=sand-20261229";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -6287,6 +6287,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
       settleNorthCap(coast.scene);
       joinShoreStones(coast.scene);
+      joinBeachSand(coast.scene);
       world.add(prepareModel(coast.scene, { outdoor: true }));
       cameraField?.addRoot(coast.scene);
       visitFields.forEach((field) => field.addRoot(coast.scene));

@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, the beach and the return trip.** [A comparison in two renderers](../artwork/concepts/coastal-home/2026-12-29-beach-wgsl/README.md) exposed a wet sand shader that painted over its own work. [The roof garden](../artwork/concepts/coastal-home/2026-12-29-footlight/README.md) can use lighter leaves out of sight on the stair without changing the direct shadows I sampled. [Coming back to the room](../artwork/concepts/looks/2026-12-29-second-visit/README.md) covers a second Back gesture, a missing search result, interrupted music and a stalled drawing. Physical phone checks are still open.
+
 **December 29, the sun and the stair.** [A reflection](../artwork/concepts/coastal-home/2026-12-29-mirror-cause/README.md) reads the previous shadow map. Hold its offsets until the next shadow draw, including when the cache is off. Compare early and late camera arrivals with the same waves. The old outdoor frozen benchmark could redraw the shadow every frame. [Coming back uphill](../artwork/concepts/coastal-home/2026-12-29-uphill/README.md), keep the change of planting behind the wall.
 
 **December 29, reading the roadmap.** The newest note supplies the result. Older progress markers still count when a new note only describes a measurement. Y8 and Y15 now join Y21 under In progress. The same 19 items remain.

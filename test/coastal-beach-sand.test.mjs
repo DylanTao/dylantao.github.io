@@ -44,6 +44,16 @@ test("the two authored beach primitives share a program, but only dry sand gets 
     assert.match(fragmentShader, /height = detailFade \* beachRelief;/);
     assert.match(fragmentShader, /smoothstep\(\.003,\.019,shoreStep\)/);
     assert.equal((fragmentShader.match(/vec4 sandWave=/g) || []).length, 1);
+    // Both finish hooks used to prepend to the same chunks. That drew the
+    // swash first and replaced it with plain sand before any lighting ran.
+    for (const [base, surf] of [
+      ["diffuseColor.rgb = mix(vec3(.76", "diffuseColor.rgb*=coastalWetSand("],
+      ["roughnessFactor = mix(.96", "roughnessFactor=mix(roughnessFactor,.35,sandWet"],
+    ]) {
+      const baseAt = fragmentShader.indexOf(base);
+      const surfAt = fragmentShader.indexOf(surf);
+      assert.ok(baseAt >= 0 && baseAt < surfAt && surfAt < fragmentShader.indexOf("#include <lights_physical_fragment>"), name + " " + surf);
+    }
     assert.deepEqual(Object.keys(before.uniforms).sort(), ["dryBeach", "surfaceOctaves"]);
     assert.equal(
       (fragmentShader.match(/uniform sampler2D/g) || []).length,

@@ -114,9 +114,11 @@ export function createSurfMaterials(surf, pools) {
         "vCoastalSand=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>"
       );
       shader.fragmentShader = "varying vec2 vCoastalSand;\n" + coastalSurfGLSL + coastalSurfAppearanceGLSL + shader.fragmentShader;
+      // The beach finish appends the sand and its grain after color_fragment
+      // and roughnessmap_fragment. Apply run-up last, in either hook order.
       shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
+        "#include <alphamap_fragment>",
+        `
         float sandWaveWeight;
         vec4 sandWave=coastalSurfAt(vCoastalSand,sandWaveWeight);
         float sandWet=sandWave.a*sandWaveWeight;
@@ -125,14 +127,15 @@ export function createSurfMaterials(surf, pools) {
           diffuseColor.rgb*=coastalWetSand(sandWet);
           float stranded=sandWaveWeight*coastalBubbleCover(vCoastalSand,sandWave.b,sandFootprint)*(1.-smoothstep(.004,.025,sandWave.g));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.73,.76,.73),min(.59,stranded));
-        }`
+        }
+        #include <alphamap_fragment>`
       );
       shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <roughnessmap_fragment>",
-        "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.35,sandWet*.78);"
+        "#include <metalnessmap_fragment>",
+        "roughnessFactor=mix(roughnessFactor,.35,sandWet*.78);\n#include <metalnessmap_fragment>"
       );
     };
-    material.customProgramCacheKey = () => key + ":swash-sand-v3";
+    material.customProgramCacheKey = () => key + ":swash-sand-v4";
     material.needsUpdate = true;
   }
   return {

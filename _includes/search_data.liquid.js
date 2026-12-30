@@ -98,6 +98,13 @@ ninja.data = [
     },
   },
   {
+    id: "quick-roadmap",
+    title: "Roadmap",
+    description: "Follow changes to the coastal house and the pages around it.",
+    section: "Start here",
+    handler: () => { window.location.href = "{{ '/roadmap/' | relative_url }}"; },
+  },
+  {
     id: "quick-updates",
     title: "Recent updates",
     description: "News announcements recent updates Sirui Tao.",
@@ -274,6 +281,30 @@ ninja.data = [
       },
     {%- endif -%}
   {%- endfor -%}
+  {%- comment -%} Keep one result per paper. Only published records can add titles here. {%- endcomment -%}
+  {%- assign project_slugs = sorted_projects | map: "slug" -%}
+  {%- for paper in site.data.publication_catalog.papers -%}
+    {%- unless project_slugs contains paper.slug -%}
+      {%- assign label = site.data.publication_constellation.papers[paper.key].display_label | default: paper.title -%}
+      {
+        id: "paper-{{ paper.slug }}",
+        title: {{ label | escape | jsonify }},
+        description: {{ paper.abbreviation | append: " " | append: paper.year | append: " · " | append: paper.title | escape | jsonify }},
+        section: "Publications",
+        handler: () => { window.location.href = {{ paper.links.citation_page_path | jsonify }}; },
+      },
+    {%- endunless -%}
+  {%- endfor -%}
+  {%- assign workshop = site.data.publication_constellation.workshop -%}
+  {%- if workshop.url -%}
+    {
+      id: "workshop-{{ workshop.title | slugify }}",
+      title: {{ workshop.title | escape | jsonify }},
+      description: {{ workshop.venue | escape | jsonify }},
+      section: "Publications",
+      handler: () => { window.location.href = {{ workshop.url | jsonify }}; },
+    },
+  {%- endif -%}
   {%- comment -%} Jump to the evidence on the paper page even when a reader remembers only a measure or an example. {%- endcomment -%}
   {%- assign dw_page = '/projects/designweaver/' | relative_url -%}
   {

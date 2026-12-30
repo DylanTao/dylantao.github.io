@@ -3,6 +3,7 @@ const { preparePage, collectRuntimeErrors, screenshotDiffRatio } = require("./he
 const { publicRouteUrl } = require("./public-routes");
 
 test("reading: site search goes straight to a paper result without diverting a title search", async ({ page }) => {
+  page.setDefaultTimeout(15000);
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -13,6 +14,13 @@ test("reading: site search goes straight to a paper result without diverting a t
   const first = dialog.locator("ninja-action .ninja-title").first();
   await opener.click();
   for (const [query, title] of [
+    ["physion++", "Physion++"],
+    ["physion", "Physion"],
+    ["hotspot", "HotSpot"],
+    ["proactive feedback", "Proactive feedback"],
+    ["authorship line", "The Authorship Line"],
+    ["breaking the mold", "Breaking the Mold"],
+    ["roadmap", "Roadmap"],
     ["designweaver", "DesignWeaver"],
     ["what happened", "What Happened and Why?"],
     ["undo", "What Happened and Why?"],
@@ -45,6 +53,18 @@ test("reading: site search goes straight to a paper result without diverting a t
     await input.press("Enter");
     await expect(dialog).toBeHidden();
     await expect(page.locator("#" + anchor)).toBeInViewport();
+  }
+  for (const [query, title, path] of [
+    ["timing and content", "Proactive feedback", "/publications/proactive-design-feedback/"],
+    ["physion++", "Physion++", "/publications/physion-plus-plus/"],
+    ["authorship line", "The Authorship Line", "/publications/the-authorship-line/"],
+    ["roadmap", "Roadmap", "/roadmap/"],
+  ]) {
+    await opener.click();
+    await input.fill(query);
+    await expect(first).toHaveText(title);
+    await input.press("Enter");
+    await expect(page).toHaveURL(publicRouteUrl(path));
   }
   expect(errors).toEqual([]);
 });

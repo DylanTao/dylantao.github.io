@@ -196,6 +196,12 @@ export function createSiteSound({
       else if (recordClock()) coastal.playRecord(recordClock, liftNeedle);
       else coastal.select(look(), { explicit });
     };
+    // Decoding may finish while the OS has interrupted audio with the page still visible.
+    // Reconcile the current choice, without replaying a finished piece or resuming the device.
+    const { context } = sound.graph;
+    listen(context, "statechange", () => {
+      if (context.state === "running" && musicAudible()) syncCoast();
+    });
     if (stage) {
       // The observer is the callback's second argument. Only Play can request a replay.
       const observer = new view.MutationObserver(() => syncCoast());

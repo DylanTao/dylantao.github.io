@@ -1,0 +1,36 @@
+[
+  {
+    "name": "cove",
+    "seconds": 5,
+    "target": [
+      0,
+      -7.17,
+      -13.4744
+    ],
+    "swash": {
+      "changed": 18870,
+      "peak": 23
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    }
+  },
+  {
+    "name": "edge",
+    "seconds": 11,
+    "target": [
+      12,
+      -7.17,
+      -14.873199999999999
+    ],
+    "swash": {
+      "changed": 38169,
+      "peak": 30
+    },
+    "repeat": {
+      "changed": 0,
+      "peak": 0
+    }
+  }
+]

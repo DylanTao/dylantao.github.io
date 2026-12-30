@@ -5358,13 +5358,14 @@ test("coastal home: the page and a settled drawing share one fade, including a r
   expect(errors).toEqual([]);
 });
 
-for (const [medium, cold] of [
+for (const [medium, cold, stall] of [
   ["thermal", false],
   ["thermal", true],
   ["pencil", true],
+  ["pencil", true, true],
 ]) {
   const thermal = medium === "thermal";
-  test(`coastal home: a slow ${thermal ? "thermal field" : "pencil drawing"} keeps the room until a complete drawing can replace it (${cold ? "direct link" : "style change"})`, async ({
+  test(`coastal home: a ${stall ? "stalled" : "slow"} ${thermal ? "thermal field" : "pencil drawing"} keeps the room until a complete drawing can replace it (${cold ? "direct link" : "style change"})`, async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-1440", "One reduced-motion visit exercises the module cache and Style slider.");
@@ -5374,9 +5375,16 @@ for (const [medium, cold] of [
     page.on("pageerror", (error) => errors.push(error.message));
     let release;
     const gate = new Promise((resolve) => (release = resolve));
+    const failed = stall ? 1 : 2;
+    let releaseFirst;
+    const first = new Promise((resolve) => (releaseFirst = resolve));
     const beforeOpen = () =>
       page.route(thermal ? /\/deferred\/thermal-field\.mjs(\?.*)?$/ : /\/pencil-world\.mjs(\?.*)?$/, async (route) => {
         requests.push(route.request().url());
+        if (stall) {
+          await (requests.length === 1 ? first : gate);
+          return route.continue();
+        }
         if (requests.length <= 2) return route.abort();
         await gate;
         await route.continue();
@@ -5405,17 +5413,27 @@ for (const [medium, cold] of [
         expect(requests).toEqual([]);
         await selectDrawing();
       }
-      await expect.poll(() => requests.length).toBe(2);
+      await expect.poll(() => requests.length).toBe(failed);
       await expect(slider).toHaveAttribute("aria-valuenow", "0");
       await expect(slider).not.toHaveAttribute("aria-busy", "true");
       await expect(scene).toHaveAttribute("data-drawing", "realistic");
       expect(await page.evaluate(() => window.siteArt.look)).toBe("realistic");
       await expect(scene).toHaveAttribute("data-animation", "typing");
       await selectDrawing();
-      await expect.poll(() => requests.length).toBe(3);
+      await expect.poll(() => requests.length).toBe(failed + 1);
       await expect(slider).toHaveAttribute("aria-busy", "true");
       await expect(scene).toHaveAttribute("data-drawing", "realistic");
+      if (stall) {
+        // Finish the superseded import while the new one is still in flight.
+        const done = page.waitForEvent("requestfinished", (r) => r.url() === requests[0]);
+        releaseFirst();
+        await done;
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+        await expect(scene).toHaveAttribute("data-drawing", "realistic");
+        await expect(slider).toHaveAttribute("aria-busy", "true");
+      }
     } finally {
+      releaseFirst();
       release();
     }
     if (thermal) await expect.poll(async () => Boolean((await evidence(scene)).thermal), { timeout: SCENE_READY_TIMEOUT }).toBe(true);
@@ -5426,8 +5444,8 @@ for (const [medium, cold] of [
     if (await rooms.evaluate((el) => el.open)) await rooms.locator("summary").click();
     const after = await canvas.screenshot({ path: testInfo.outputPath(`${medium}-recovered.png`) });
     expect(screenshotDiffRatio(before, after)).toBeGreaterThan(0.02);
-    expect(requests).toHaveLength(3);
-    expect(new Set(requests).size).toBe(3);
+    expect(requests).toHaveLength(failed + 1);
+    expect(new Set(requests).size).toBe(failed + 1);
     expect(errors).toEqual([]);
   });
 }
@@ -5950,17 +5968,29 @@ test("coastal home: the study papers are reachable by keyboard and by touching t
   expect(errors).toEqual([]);
 });
 
-for (const [destination, title, route] of [
+for (const [destination, title, route, fullscreen] of [
   ["onsen", "Light through water", "/projects/light-paths/#light-lab"],
   ["study", "DesignWeaver", "/projects/designweaver/"],
+  ["study", "DesignWeaver", "/projects/designweaver/", true],
 ]) {
-  test(`coastal home: Back from ${title} restores its room only for that history entry`, async ({ page, hasTouch }, testInfo) => {
+  test(`coastal home: Back from ${title} restores its room${fullscreen ? " in full screen" : ""} only for that history entry`, async ({
+    page,
+    hasTouch,
+  }, testInfo) => {
     const errors = collectRuntimeErrors(page);
-    const { ui } = await openHome(page, { time: null, lab: false });
+    if (fullscreen)
+      await page.addInitScript(() => {
+        Object.defineProperty(Document.prototype, "fullscreenEnabled", { configurable: true, get: () => false });
+      });
+    const { ui, stage } = await openHome(page, { time: null, lab: false });
     const rooms = ui.locator("[data-world-places]");
     const toggle = rooms.locator("summary");
     const room = rooms.locator(`[data-world-destination="${destination}"]`);
     const enter = (link) => (hasTouch ? link.tap() : link.click());
+    if (fullscreen) {
+      await enter(ui.locator("[data-world-fullscreen]"));
+      await expect(stage).toHaveAttribute("data-world-fullscreen", /popover|fixed/);
+    }
     await enter(toggle);
     await enter(room);
     await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: 40000 });
@@ -5976,6 +6006,20 @@ for (const [destination, title, route] of [
     await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 110000 });
     await capture(testInfo, `return-${destination}`, await page.screenshot());
     expect(await page.evaluate(() => history.state?.coastalRoom)).toBeUndefined();
+    if (fullscreen) {
+      await expect(stage).toHaveAttribute("data-world-fullscreen", /popover|fixed/);
+      const hint = stage.locator(".home-world-hint");
+      const space = await hint.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const controls = document.querySelector("[data-home-world-controls]").getBoundingClientRect();
+        return Math.min(controls.top - rect.bottom, rect.left, innerWidth - rect.right);
+      });
+      expect(space, "the ladder hint clears the wrapped controls and both edges").toBeGreaterThan(4);
+      await page.goBack();
+      await expect(stage).not.toHaveAttribute("data-world-fullscreen");
+      await expect(stage).toHaveAttribute("data-desk-mode", "3d");
+      await expect(room).toHaveAttribute("aria-pressed", "true");
+    }
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
     expect(errors).toEqual([]);

@@ -101,3 +101,46 @@ export function joinShoreStones(root) {
   if (bluff.boundingSphere) bluff.computeBoundingSphere();
   return count;
 }
+
+// Draco stores the two beach materials on different grids in y and z.
+// Match only the 252 shared samples and keep the dry side fixed.
+export function joinBeachSand(root) {
+  let dry, wet;
+  root.traverse((o) => {
+    if (o.material?.name === "dry beach sand") dry = o.geometry;
+    if (o.material?.name === "wet tideline sand") wet = o.geometry;
+  });
+  const a = dry?.attributes.position,
+    b = wet?.attributes.position;
+  if (a?.count !== 3117 || b?.count !== 6360 || dry.index?.count !== 5732 * 3 || wet.index?.count !== 12188 * 3) return 0;
+  const columns = new Map(),
+    pairs = new Map();
+  for (let i = 0; i < a.count; i++) {
+    if (a.getY(i) > -7.08) continue;
+    const x = a.getX(i);
+    if (!columns.has(x)) columns.set(x, []);
+    columns.get(x).push(i);
+  }
+  for (let j = 0; j < b.count; j++) {
+    if (b.getY(j) < -7.18) continue;
+    const lane = columns.get(b.getX(j));
+    if (!lane) continue;
+    for (const i of lane) {
+      const y = a.getY(i) - b.getY(j),
+        z = a.getZ(i) - b.getZ(j);
+      const gap = y * y + z * z;
+      if (gap < 0.0019 ** 2 || gap > 0.0083 ** 2) continue;
+      if (pairs.has(j)) return 0;
+      pairs.set(j, i);
+    }
+  }
+  if (pairs.size !== 252 || new Set(pairs.values()).size !== 252) return 0;
+  for (const [j, i] of pairs) {
+    b.setY(j, a.getY(i));
+    b.setZ(j, a.getZ(i));
+  }
+  b.needsUpdate = true;
+  if (wet.boundingBox) wet.computeBoundingBox();
+  if (wet.boundingSphere) wet.computeBoundingSphere();
+  return pairs.size;
+}

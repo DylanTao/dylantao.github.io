@@ -194,34 +194,38 @@ function setup({ native = true, refuse = false, popover = true, keyboardLock = f
   };
 }
 
-test("the walking hint follows wrapped actions only while the full-screen bar is visible", async () => {
-  let notify, observed;
+test("hints clear both wrapped bars only while full screen is visible", async () => {
+  let notify;
+  const observed = new Set();
   class ResizeObserver {
     constructor(callback) {
       notify = callback;
     }
     observe(element, options) {
-      observed = element;
+      observed.add(element);
       assert.equal(options.box, "border-box");
     }
     disconnect() {
-      observed = null;
+      observed.clear();
     }
   }
-  const { fullscreen, bar, scene, flush } = setup({ ResizeObserver });
+  const { fullscreen, bar, ui, scene, flush } = setup({ ResizeObserver });
   const style = new Map();
   scene.style = { setProperty: (k, v) => style.set(k, v), removeProperty: (k) => style.delete(k) };
   for (let visit = 0; visit < 2; visit++) {
     await fullscreen.enter();
     await flush();
-    assert.equal(observed, bar);
+    assert.deepEqual(observed, new Set([bar, ui]));
+    ui.offsetHeight = 92;
+    notify([{ target: ui }]);
     for (const blockSize of [46.375, 89.5, 46.375]) {
-      notify([{ borderBoxSize: [{ blockSize }] }]);
+      notify([{ target: bar, borderBoxSize: [{ blockSize }] }]);
       assert.equal(style.get("--world-bar-height"), blockSize + "px");
+      assert.equal(style.get("--world-controls-height"), "92px");
     }
     await fullscreen.exit();
     await flush();
-    assert.equal(observed, null);
+    assert.equal(observed.size, 0);
     notify([{ borderBoxSize: [{ blockSize: 0 }] }]);
     assert.equal(style.size, 0);
   }
@@ -307,6 +311,59 @@ test("without the Fullscreen API the stage opens as a manual popover that the ba
   assert.equal(t.fullscreen.mode, null);
   assert.deepEqual(t.calls.at(-1)[0] === "scrollTo" ? t.calls.at(-2) : t.calls.at(-1), ["hidePopover"]);
   assert.equal(t.stage.getAttribute("popover"), null);
+  assert.equal(t.entries.length, 1);
+});
+
+for (const [popover, expected] of [
+  [true, "popover"],
+  [false, "fixed"],
+]) {
+  test(`a cold room return reuses the ${expected} entry and Back closes it once`, async () => {
+    const t = setup({ native: false, popover });
+    t.entries.push({ page: "home", [FULLSCREEN_HISTORY_KEY]: true });
+    t.win.dispatchEvent(new Event("pageshow"));
+    assert.equal(t.fullscreen.mode, null, "a reload alone must not restore full screen");
+    t.scene.dispatchEvent(new Event("coastal:restore-room"));
+    assert.equal(t.fullscreen.mode, expected);
+    assert.equal(t.doc.activeElement, t.canvas);
+    assert.equal(t.entries.length, 2);
+    assert.deepEqual(t.win.history.state, { page: "home", [FULLSCREEN_HISTORY_KEY]: true });
+    t.win.history.back();
+    await t.flush();
+    assert.deepEqual(t.modes, [expected, null]);
+    assert.equal(t.entries.length, 1);
+    assert.equal(t.doc.activeElement, t.enterButton);
+  });
+}
+
+test("room restoration leaves an embed, an existing view and an intervening Back alone", async () => {
+  const t = setup({ native: false });
+  const restore = () => t.scene.dispatchEvent(new Event("coastal:restore-room"));
+  restore();
+  assert.equal(t.fullscreen.mode, null);
+  t.fullscreen.enter();
+  t.win.dispatchEvent(new Event("pageshow"));
+  restore();
+  assert.equal(t.calls.filter(([name]) => name === "showPopover").length, 1);
+  t.win.history.back();
+  await t.flush();
+  restore();
+  assert.equal(t.fullscreen.mode, null);
+  assert.equal(t.entries.length, 1);
+});
+
+test("a previously refused native request returns to the fallback without requesting permission again", async () => {
+  const t = setup({ refuse: true });
+  t.entries.push({ [FULLSCREEN_HISTORY_KEY]: true });
+  t.scene.dispatchEvent(new Event("coastal:restore-room"));
+  assert.equal(t.fullscreen.mode, "popover");
+  assert.equal(
+    t.calls.some(([name]) => name === "request"),
+    false
+  );
+  t.fullscreen.exit();
+  await t.flush();
+  assert.equal(t.fullscreen.mode, null);
   assert.equal(t.entries.length, 1);
 });
 

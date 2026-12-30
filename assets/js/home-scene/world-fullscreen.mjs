@@ -19,14 +19,16 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
   const enterButton = ui.querySelector("[data-world-fullscreen]");
   const bar = stage.querySelector("[data-world-immersive-bar]");
   const exitButton = bar?.querySelector("[data-world-exit]");
-  // Room actions and the visitor's text size can add a second row. Only
-  // the scene's hint uses this measurement, so the bar cannot resize itself.
+  // Walking hints sit below the actions. Room hints sit above the controls.
+  // Either bar can wrap, and neither depends on the size of the hint.
   const barSize =
     bar && win.ResizeObserver
-      ? new win.ResizeObserver(([entry]) => {
+      ? new win.ResizeObserver((entries) => {
           if (bar.hidden) return;
-          const height = entry.borderBoxSize?.[0]?.blockSize ?? bar.offsetHeight;
-          scene.style.setProperty("--world-bar-height", height + "px");
+          for (const entry of entries) {
+            const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
+            scene.style.setProperty(entry.target === bar ? "--world-bar-height" : "--world-controls-height", height + "px");
+          }
         })
       : null;
   const mediaDock = stage.querySelector("[data-world-media-dock]");
@@ -73,6 +75,7 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     }
     if (bar) bar.hidden = false;
     barSize?.observe(bar, { box: "border-box" });
+    barSize?.observe(ui, { box: "border-box" });
     stage.setAttribute("role", "dialog");
     stage.setAttribute("aria-modal", "true");
     stage.setAttribute("aria-label", LABEL);
@@ -117,7 +120,10 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     }
     delete stage.dataset.worldFullscreen;
     barSize?.disconnect();
-    if (barSize) scene.style.removeProperty("--world-bar-height");
+    if (barSize) {
+      scene.style.removeProperty("--world-bar-height");
+      scene.style.removeProperty("--world-controls-height");
+    }
     if (bar) bar.hidden = true;
     restoreAttribute("role", stageAria?.role);
     restoreAttribute("aria-modal", stageAria?.modal);
@@ -134,7 +140,7 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     onChange(null);
   }
 
-  function showFallback() {
+  function mountFallback() {
     if (typeof stage.showPopover === "function") {
       stage.setAttribute("popover", "manual");
       try {
@@ -145,6 +151,10 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
         show("fixed");
       }
     } else show("fixed");
+  }
+
+  function showFallback() {
+    mountFallback();
     try {
       const state = win.history.state;
       win.history.pushState(
@@ -210,6 +220,14 @@ export function createWorldFullscreen({ stage, scene, ui, win = globalThis.windo
     on(doc, type, () => {
       if (mode === "native" && fullscreenElement() !== stage) showFallback();
     });
+  // A cold Back from a craft restores the room in a new document, but
+  // the fallback's history entry already exists. Reuse it so the next
+  // Back closes the view. Reload and live cache restores skip this event.
+  on(scene, "coastal:restore-room", () => {
+    if (mode || fullscreenElement() || !win.history.state?.[FULLSCREEN_HISTORY_KEY]) return;
+    scrollY = win.scrollY;
+    mountFallback();
+  });
   on(win, "popstate", () => {
     if (mode && mode !== "native" && !win.history.state?.[FULLSCREEN_HISTORY_KEY]) hide();
   });

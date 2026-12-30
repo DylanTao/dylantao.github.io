@@ -6,7 +6,7 @@ const EFFECTS_KEY = "site-effects";
 const VOLUME_KEY = "site-sound-volume";
 const GESTURES = ["pointerdown", "pointerup", "keydown", "click"];
 const SOUND_MODULES = [
-  "site.mjs?v=play-20261229",
+  "site.mjs?v=resume-20261229",
   "engine.mjs?v=contact-20261228",
   "gesture-foley.mjs?v=contact-20261228",
   "coastal-music.mjs?v=return-20261228",
@@ -98,7 +98,7 @@ if (params.get("sound") === "0") {
   }
 
   function load() {
-    return (loading ||= import("./sound/site.mjs?v=play-20261229")
+    return (loading ||= import("./sound/site.mjs?v=resume-20261229")
       .then(({ createSiteSound }) => {
         site = createSiteSound({
           audioContext,
