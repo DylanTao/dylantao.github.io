@@ -49,6 +49,21 @@ const mix = (a, b, k) => a + (b - a) * k;
 // The hips sit 9 px either side of the middle (DUH_LIMB.hip in duh-limbs.mjs).
 const HIP = 9;
 
+// A repeated animation timestamp samples the same pose. Keep the last derivatives
+// so the next frame neither divides by zero nor accelerates from an artificial stop.
+export function placeDuh(s, x, y, dt) {
+  if (dt > 1e-4) {
+    const vx = (x - s.x) / dt;
+    const vy = (y - s.y) / dt;
+    s.ax = clamp((vx - s.vx) / dt, -16000, 16000);
+    s.ay = clamp((vy - s.vy) / dt, -16000, 16000);
+    s.vx = vx;
+    s.vy = vy;
+  }
+  s.x = x;
+  s.y = y;
+}
+
 // A jog's distance over time: a quick start to top speed, a cruise, and a skid that brakes evenly to a stop.
 export function jogProfile(distance) {
   const [low, high] = DUH_TRAVEL.jogSpeed;

@@ -18,7 +18,17 @@ import {
   DUH_HOLD_LOOP,
   GLASS_HELLO,
 } from "./duh-acts.mjs?v=sway-20261228";
-import { clearDuhBow, duhTravelClip, planDuhTrip, sampleDuhTrip, duhArrival, duhJogLegs, duhSkidStance, DUH_TRAVEL } from "./duh-travel.mjs";
+import {
+  clearDuhBow,
+  duhTravelClip,
+  planDuhTrip,
+  sampleDuhTrip,
+  placeDuh,
+  duhArrival,
+  duhJogLegs,
+  duhSkidStance,
+  DUH_TRAVEL,
+} from "./duh-travel.mjs?v=step-20261230";
 
 const root = document.documentElement;
 const smoothstep = (u) => {
@@ -1281,13 +1291,7 @@ function start() {
     // Along the edge it stays half behind it; out of a peek it comes up before it sets off.
     if (o.sunk) sink = 1;
     else if (o.unsink) sink = o.unsink * (1 - smoothstep(t / Math.max(0.01, trip.lead + trip.windup)));
-    const k = dt > 1e-4 ? 1 / dt : 0;
-    s.ax = clamp(((p.x - s.x) * k - s.vx) * k, -16000, 16000);
-    s.ay = clamp(((p.y - s.y) * k - s.vy) * k, -16000, 16000);
-    s.vx = (p.x - s.x) * k;
-    s.vy = (p.y - s.y) * k;
-    s.x = p.x;
-    s.y = p.y;
+    placeDuh(s, p.x, p.y, dt);
     elevation = p.elevation;
     groundY = p.y + p.elevation;
     tilt = p.tilt;
@@ -2294,12 +2298,7 @@ function start() {
         const ny = outing.from.y + (outing.to.y - outing.from.y) * eased - Math.sin(u * Math.PI) * outing.arc;
         elevation = Math.sin(u * Math.PI) * outing.arc;
         groundY = ny + elevation;
-        s.ax = clamp(((nx - s.x) / dt - s.vx) / dt, -16000, 16000);
-        s.ay = clamp(((ny - s.y) / dt - s.vy) / dt, -16000, 16000);
-        s.vx = (nx - s.x) / dt;
-        s.vy = (ny - s.y) / dt;
-        s.x = nx;
-        s.y = ny;
+        placeDuh(s, nx, ny, dt);
         tilt =
           outing.kind === "roll"
             ? Math.sin(u * Math.PI) * Math.sign(outing.to.x - outing.from.x) * 0.85
