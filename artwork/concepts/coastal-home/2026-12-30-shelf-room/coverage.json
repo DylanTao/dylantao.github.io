@@ -1,0 +1,47 @@
+{
+  "missing": [
+    {
+      "pixel": 160932,
+      "sample": 1,
+      "gpu": 166,
+      "native": 10
+    },
+    {
+      "pixel": 160934,
+      "sample": 1,
+      "gpu": 166,
+      "native": 10
+    }
+  ],
+  "all_samples": 921600,
+  "all_pixels": 230400,
+  "supported": 618889,
+  "complete": 153905,
+  "partial": 1607,
+  "eligible": 151989,
+  "source": {
+    "identity": "1bda4694af60c5dce1435c454a0aa6924260a6c7a1c47a9becb825ce4012cbce",
+    "blackOpaqueMip0": "7841eefcf6944ade82b45275bca6c6643221d54e90fc9175f72a7da3a4e47523",
+    "bothOpaqueMip0": "61ff89087816b8124415814c9397047a988fe8d6cec3b8b74b49814096425a4b"
+  },
+  "outputs": {
+    "supported": {
+      "shader-again.bin": "05ad1b13493f9ece84aa18850daca7a685be273c618813c565245c71c95c6944",
+      "shader-coverage.bin": "05ad1b13493f9ece84aa18850daca7a685be273c618813c565245c71c95c6944",
+      "shader-dark.bin": "39303c36e6f8c54cfadac2390ffdce94fb2c3d9dd1c50b441e95d3285e0293f1",
+      "shader-lit.bin": "6075e321e2c83a7fb35b03eb00e9df77c2067decb21a7189c8faa272372e067a",
+      "shader-repeat.bin": "6075e321e2c83a7fb35b03eb00e9df77c2067decb21a7189c8faa272372e067a",
+      "shader-restore.bin": "39303c36e6f8c54cfadac2390ffdce94fb2c3d9dd1c50b441e95d3285e0293f1",
+      "shader-samples.bin": "3b923ccf10793e1d5dc1f128037f406b8ba099e7c37033d44b4118c4093130bb"
+    },
+    "joined": {
+      "fields.bin": "f84ca385a83b11341323908d3475937f1948eec0ccd51e5b2ad2bdbe14b40a61",
+      "flatMip0.bin": "8b9376fc6957bf8ec0a542f008bf6ab9a63dd07b996aa61663cc3c98f20bb886",
+      "offMip0.bin": "01152212c9be634f85b79fe9990f732ca461db081e1b4190b9e7ef04f51b1c03",
+      "onMip0.bin": "415a51637a6a11a58ae8477b9169fc3f8b51005268648330596c0168cdb842d0",
+      "rebuiltflat.bin": "84f90d47ef11f3a413aac1a7d3cc3a88136f572d287cc8baff0a410783ba8527",
+      "rebuiltoff.bin": "0fb40999dde1b9da2f621525e233ef5784dc67d8806614442d93934c19681b24",
+      "rebuilton.bin": "0968a17a538fba9d0ad4d95aaa1d0ce41a7d5428bc0549d70157feff834266c5"
+    }
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "view": [640, 360],
+  "samples": 921600,
+  "sourceDraws": [
+    {
+      "id": 10,
+      "object": "core_stair_handrail",
+      "skin": false,
+      "func": 3,
+      "count": 4962
+    },
+    {
+      "id": 166,
+      "object": "WesternGull_skin_1",
+      "skin": true,
+      "func": 3,
+      "count": 14676
+    }
+  ],
+  "nativeChangesBetweenRuns": 3418,
+  "priorWebGPUChangesBetweenRuns": 3418,
+  "disputed": [
+    {
+      "pixel": 160932,
+      "sample": 1,
+      "native": 10,
+      "webgpu": 166
+    },
+    {
+      "pixel": 160934,
+      "sample": 1,
+      "native": 10,
+      "webgpu": 166
+    }
+  ],
+  "overlap": {
+    "rail": 304,
+    "wing": 0,
+    "withinOneStep": 3
+  },
+  "tests": [
+    {
+      "name": "double",
+      "both": 304,
+      "visible": 304,
+      "disputed": [
+        {
+          "rail": 0.9990943813571341,
+          "wing": 0.999094435980302,
+          "railAdvantage24": 0.9164246860891581
+        },
+        {
+          "rail": 0.9990944461798451,
+          "wing": 0.9990944727911086,
+          "railAdvantage24": 0.44646291621029377
+        }
+      ],
+      "outsidePair": {
+        "gl_rail_without_coverage": 0,
+        "gl_wing_without_coverage": 0,
+        "rail": 1805,
+        "wing": 15174
+      },
+      "continuous": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      },
+      "24unorm": {
+        "ties": 1,
+        "errorsGL": 1,
+        "errorsWG": 3,
+        "disputed": [10, 10]
+      },
+      "float32": {
+        "ties": 1,
+        "errorsGL": 1,
+        "errorsWG": 3,
+        "disputed": [10, 10]
+      }
+    },
+    {
+      "name": "noSnap",
+      "both": 303,
+      "visible": 303,
+      "disputed": [
+        {
+          "rail": 0.999094381826368,
+          "wing": 0.9990944361949822,
+          "railAdvantage24": 0.9121539834886789
+        },
+        {
+          "rail": 0.9990944466529219,
+          "wing": 0.9990944730811218,
+          "railAdvantage24": 0.4433916173875332
+        }
+      ],
+      "outsidePair": {
+        "gl_rail_without_coverage": 0,
+        "gl_wing_without_coverage": 0,
+        "rail": 1806,
+        "wing": 15174
+      },
+      "continuous": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      },
+      "24unorm": {
+        "ties": 1,
+        "errorsGL": 1,
+        "errorsWG": 3,
+        "disputed": [10, 10]
+      },
+      "float32": {
+        "ties": 1,
+        "errorsGL": 1,
+        "errorsWG": 3,
+        "disputed": [10, 10]
+      }
+    },
+    {
+      "name": "matmul",
+      "both": 304,
+      "visible": 304,
+      "disputed": [
+        {
+          "rail": 0.9990943547301361,
+          "wing": 0.9990944508995497,
+          "railAdvantage24": 1.6134550254791975
+        },
+        {
+          "rail": 0.9990944196190108,
+          "wing": 0.9990944930994129,
+          "railAdvantage24": 1.2327965777367353
+        }
+      ],
+      "outsidePair": {
+        "gl_rail_without_coverage": 0,
+        "gl_wing_without_coverage": 0,
+        "rail": 1805,
+        "wing": 15174
+      },
+      "continuous": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      },
+      "24unorm": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      },
+      "float32": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      }
+    },
+    {
+      "name": "clip",
+      "both": 304,
+      "visible": 304,
+      "disputed": [
+        {
+          "rail": 0.9990943932700949,
+          "wing": 0.9990944615327438,
+          "railAdvantage24": 1.145257206633687
+        },
+        {
+          "rail": 0.9990944587143054,
+          "wing": 0.9990944930994129,
+          "railAdvantage24": 0.5768863763660192
+        }
+      ],
+      "outsidePair": {
+        "gl_rail_without_coverage": 0,
+        "gl_wing_without_coverage": 0,
+        "rail": 1805,
+        "wing": 15174
+      },
+      "continuous": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      },
+      "24unorm": {
+        "ties": 1,
+        "errorsGL": 1,
+        "errorsWG": 1,
+        "disputed": [10, 166]
+      },
+      "float32": {
+        "ties": 1,
+        "errorsGL": 1,
+        "errorsWG": 1,
+        "disputed": [10, 166]
+      }
+    },
+    {
+      "name": "reciprocal",
+      "both": 304,
+      "visible": 304,
+      "disputed": [
+        {
+          "rail": 0.9990943932700949,
+          "wing": 0.9990944298997664,
+          "railAdvantage24": 0.6145439110696316
+        },
+        {
+          "rail": 0.9990944587143054,
+          "wing": 0.9990944667954258,
+          "railAdvantage24": 0.135578703135252
+        }
+      ],
+      "outsidePair": {
+        "gl_rail_without_coverage": 0,
+        "gl_wing_without_coverage": 0,
+        "rail": 1805,
+        "wing": 15174
+      },
+      "continuous": {
+        "ties": 0,
+        "errorsGL": 0,
+        "errorsWG": 2,
+        "disputed": [10, 10]
+      },
+      "24unorm": {
+        "ties": 2,
+        "errorsGL": 2,
+        "errorsWG": 2,
+        "disputed": [10, 166]
+      },
+      "float32": {
+        "ties": 2,
+        "errorsGL": 2,
+        "errorsWG": 2,
+        "disputed": [10, 166]
+      }
+    },
+    {
+      "name": "wrongPattern",
+      "both": 304,
+      "visible": 302,
+      "disputed": [],
+      "outsidePair": {
+        "gl_rail_without_coverage": 86,
+        "gl_wing_without_coverage": 332,
+        "rail": 1739,
+        "wing": 14824
+      },
+      "continuous": {
+        "ties": 0,
+        "errorsGL": 18,
+        "errorsWG": 18,
+        "disputed": [166, 166]
+      },
+      "24unorm": {
+        "ties": 1,
+        "errorsGL": 17,
+        "errorsWG": 17,
+        "disputed": [166, 166]
+      },
+      "float32": {
+        "ties": 1,
+        "errorsGL": 17,
+        "errorsWG": 17,
+        "disputed": [166, 166]
+      }
+    }
+  ],
+  "sha256": {
+    "trial/measurement/captures/frames.json": "d01f54996b9baa253f4e5e8d48a33eac00198df1b7ac4a6c63688d42df202430",
+    "trial/measurement/captures/0-sampleIds0Mip0.bin": "2afb26795a1287c650c953787efad08dc8169cce668e81a3d59e3e1c21ff2a17",
+    "trial/measurement/captures/0-sampleIds1Mip0.bin": "b49936e8e5c4b987b3a4439fce354cb7258d207c8b978972a1e194bdce897ce7",
+    "trial/measurement/captures/0-sampleIds2Mip0.bin": "b9b6a16fedf487d56447453986a7bffd8aa8dbf4910ce65dd8d3f6b8ada3ec16",
+    "trial/measurement/captures/0-sampleIds3Mip0.bin": "9d6ae497f1dc3c484d222343bbf1992d745d2d6606008f8d692bcac1a3ced4ec",
+    "trial/measurement/captures/0-identity.bin": "1bda4694af60c5dce1435c454a0aa6924260a6c7a1c47a9becb825ce4012cbce",
+    "trial/measurement/captures/0-sample32q0Mip0.bin": "899987bd7193a50e621d2a3281e77d7d2e30763906017c43e05ad2e2f207fc6f",
+    "trial/measurement/captures/0-sample32q1Mip0.bin": "72458434c646b9803271073b7036f1a32c98c46b579002b017b3825e2305f767",
+    "trial/measurement/captures/0-sample32q2Mip0.bin": "76831d4e94cd019cb8177b0e5052038957f374692bcbe16fe5e717063b2ac94a",
+    "trial/measurement/captures/0-sample32q3Mip0.bin": "1810afa8e6f5cc2d25f3694359deec134a0022c7a6ef564af211c480e74ba648",
+    "opal/captures/frames.json": "370307ba182142b043784287859923c9861a203fae8e43512bcd95641fe4691c",
+    "opal/captures/0-sampleIds0Mip0.bin": "39d4abc0a23cb670800b517ea63294e6e9167e1526a180fef0f35b0c1fcba1bf",
+    "opal/captures/0-sampleIds1Mip0.bin": "b9aeb6175f4cb21d419762477b2ca065f88f8bab9dc3621db046ba22d5da015e",
+    "opal/captures/0-sampleIds2Mip0.bin": "60cf873a3f84378190573e95c20657477175a3cafa3f8015cebc5445700534a9",
+    "opal/captures/0-sampleIds3Mip0.bin": "d33449a85bce691db38a466a776634bd8894f7d5b3756778372407e68d90d882",
+    "opal/captures/0-identity.bin": "77dee71a456a01147436510612965d047d24b5015c8588e957ba2a54016e7b0e",
+    "opal/captures/0-sample32q0Mip0.bin": "762b60824887053e0b5552beddfa43b9097a09cb88a51630eb73956c16b1787f",
+    "opal/captures/0-sample32q1Mip0.bin": "c3b7a4dcdfd641ec780c69b83e20ad087a59f67d2d941824dad43bea04e92a1d",
+    "opal/captures/0-sample32q2Mip0.bin": "cb119ae98a06ea90c036789e422611e88f9947fabc770e4f362870e4db6e26d7",
+    "opal/captures/0-sample32q3Mip0.bin": "46e793b3e242817699659fc912532d2d7de8b076e15eba8390a6f3cf3cdcfeae",
+    "trial/measurement/captures/0-xyz10.bin": "41221a3ba622efde3fefa683d5e631ba8fb87f9080dbfc711954c02e716a129c",
+    "trial/measurement/captures/0-idx10.bin": "951fc5656d756638901853e2fc07699210f21a3dc60c76f6135b6ab3aeb4ee2f",
+    "opal/captures/0-xyz10.bin": "41221a3ba622efde3fefa683d5e631ba8fb87f9080dbfc711954c02e716a129c",
+    "opal/captures/0-idx10.bin": "951fc5656d756638901853e2fc07699210f21a3dc60c76f6135b6ab3aeb4ee2f",
+    "trial/measurement/captures/0-xyz166.bin": "e0af65add3b9ecba83ed3e79e8614dea4278f15663fc45600d8d3d4cb05b5829",
+    "trial/measurement/captures/0-idx166.bin": "b118189019c92f9bfc32774c530e5a362706d81e15435a68e47e938c86e15247",
+    "opal/captures/0-xyz166.bin": "e0af65add3b9ecba83ed3e79e8614dea4278f15663fc45600d8d3d4cb05b5829",
+    "opal/captures/0-idx166.bin": "b118189019c92f9bfc32774c530e5a362706d81e15435a68e47e938c86e15247"
+  }
+}
