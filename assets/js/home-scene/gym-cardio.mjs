@@ -169,10 +169,12 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
         // Keep the knees just short of locking at the finish. The same
         // translation on the handle keeps its distance from the hips.
         seat = -0.01 - 0.45 * drive;
-      // Let the seat lead the pull, then draw the last 21.5 cm with the
-      // arms. Carry the bar over the knees before rolling it into the finish.
-      const grip = sea(base, 0, 0.77 - 0.11 * drive ** 3, seat + 0.505 - 0.215 * drive ** 2);
-      const roll = 0.34 + 0.54 * THREE.MathUtils.smoothstep(drive, 0.3, 0.75);
+      // Keep a slight forward hinge and let the seat carry the handle
+      // until the knees open. An early arm pull forces the elbows out and
+      // the wrists sideways on this narrow bar. Roll it with the late draw,
+      // allowing for the lizard's steeper palm angle.
+      const grip = sea(base, 0, 0.77 - 0.11 * drive ** 3, seat + 0.525 - 0.235 * drive ** 4);
+      const roll = 0.33 + 0.55 * THREE.MathUtils.smoothstep(drive, 0.45, 0.88) - (avatar === "lizard" ? 0.08 : 0);
       parts.rower_seat.position.z = base.z - seat;
       parts.rower_handle.position.copy(grip);
       parts.rower_handle.rotation.x = handleRest + roll;
@@ -184,7 +186,7 @@ export function createCardioStations(room, { onContact = () => {} } = {}) {
         origin: base,
         facing: Math.PI,
         hips: sea(base, 0, 0.37, seat),
-        lean: 0.12 - 0.33 * drive,
+        lean: 0.035 - 0.245 * drive,
         feet: [-1, 1].map((s) => sea(base, s * 0.15, 0.3, 0.31)),
         hands: [-1, 1].map((s) => grip.clone().add(V(-s * 0.157, 0, 0))),
       };

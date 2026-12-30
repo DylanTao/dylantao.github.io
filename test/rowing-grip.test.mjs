@@ -95,8 +95,11 @@ test("both palms and all articulated fingertips stay against the rubber through 
         const arm = hand.getWorldPosition(new THREE.Vector3()).sub(elbow.getWorldPosition(new THREE.Vector3()));
         const palm = new THREE.Vector3(0, 1, 0).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()));
         const bend = THREE.MathUtils.radToDeg(arm.angleTo(palm));
+        const shoulder = actor.getObjectByName("Arm" + side).getWorldPosition(new THREE.Vector3());
+        const flex = THREE.MathUtils.radToDeg(arm.angleTo(shoulder.sub(elbow.getWorldPosition(new THREE.Vector3()))));
+        assert.ok(flex < 165, `${id} ${side} at ${t}s straightens the elbow to ${flex} degrees`);
         const pitch = THREE.MathUtils.radToDeg(arm.setX(0).angleTo(palm.setX(0)));
-        assert.ok(bend < (t === 0.95 ? 35 : 55), `${id} ${side} at ${t}s bends ${bend} degrees`);
+        assert.ok(bend < (t === 0.95 ? 35 : 43), `${id} ${side} at ${t}s bends ${bend} degrees`);
         assert.ok(pitch < 12, `${id} ${side} at ${t}s pitches ${pitch} degrees`);
         assert.ok(contacts.has("Hand" + side), `${id} palm ${side} at ${t}s`);
         if (!fingers.length) assert.ok(wrapped[side] >= 6, `${id} ${side} at ${t}s did not wrap the handle`);

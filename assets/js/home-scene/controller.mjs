@@ -61,7 +61,7 @@ import { createTeaSet } from "./tea-set.mjs?v=tea-set-20261211";
 import { createTeaLantern } from "./tea-lantern.mjs?v=washi-20261211";
 import { createRakedGravel } from "./raked-gravel.mjs?v=tea-set-20261211";
 import { createGardenMaple } from "./garden-maple.mjs?v=tea-set-20261211";
-import { createCardioStations } from "./gym-cardio.mjs?v=wrist-20261230";
+import { createCardioStations } from "./gym-cardio.mjs?v=reach-20261230";
 import { createGymDashboard } from "./gym-dashboard.mjs?v=gym-board-20261206";
 import { sessionPose } from "./gym-session.mjs";
 import { sessionState, trainingAt } from "./training.mjs";
