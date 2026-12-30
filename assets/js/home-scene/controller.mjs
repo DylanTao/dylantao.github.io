@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=tidal-20261229";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=ankle-20261230";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=wait-20261229";

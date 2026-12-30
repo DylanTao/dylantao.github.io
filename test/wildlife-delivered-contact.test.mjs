@@ -361,3 +361,73 @@ test("actual gull skins clear delivered rock and rail through four land/perch/de
     fixture.dispose();
   }
 });
+
+// Test the delivered skinned triangles. Two correct perch heights can
+// still leave daylight between a leg and its web.
+test("each cormorant leg meets its web while both toes stay on the rock", async () => {
+  const coast = await nativeGeometry("coast.glb", models);
+  const fixture = await loadedWildlife(config, [coast]);
+  try {
+    const records = perches.patches
+      .filter((p) => p.kind === "rock")
+      .map(({ origin }, i) => {
+        const group = fixture.wildlife.target("cormorant-" + i).root;
+        let mesh;
+        group.traverse((o) => {
+          if (o.isSkinnedMesh && o.geometry.attributes.position.count === 2568) mesh = o;
+        });
+        assert.ok(mesh);
+        return { mesh, gap: groundOracle([coast], [origin]), toes: [] };
+      });
+    assert.equal(records.length, 4);
+    const ray = new THREE.Ray(),
+      hit = new THREE.Vector3();
+    for (const t of [0, 7, 13, 30, 42, 57, 78]) {
+      fixture.pose(t, "afternoon");
+      for (const { mesh, gap, toes } of records)
+        for (const [j, side] of ["L", "R"].entries()) {
+          const { skinIndex: s, skinWeight: w } = mesh.geometry.attributes,
+            idx = mesh.geometry.index.array;
+          const leg = [],
+            web = new Map(),
+            feet = [];
+          for (let i = 0; i < s.count; i++) {
+            const name = mesh.skeleton.bones[s.getX(i)].name;
+            if (name !== "Leg" + side && name !== "Foot" + side) continue;
+            assert.ok(w.getX(i) > 0.999);
+            const p = mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+            if (name === "Leg" + side) leg[i] = p;
+            else web.set(i, p);
+          }
+          assert.equal(web.size, 6);
+          const sole = [...web.values()];
+          if (!t) toes[j] = sole;
+          assert.deepEqual(sole, toes[j]);
+          const heights = sole.map(gap).sort((a, b) => a - b);
+          assert.ok(heights[0] > -0.002 && heights[1] < 0.002);
+          for (let k = 0; k < idx.length; k += 3)
+            if (web.has(idx[k])) feet.push(new THREE.Triangle(web.get(idx[k]), web.get(idx[k + 1]), web.get(idx[k + 2])));
+          assert.equal(feet.length, 8);
+          const contact = [];
+          for (let k = 0; k < idx.length; k += 3)
+            if (leg[idx[k]]) {
+              for (let n = 0; n < 3; n++) {
+                const a = leg[idx[k + n]],
+                  b = leg[idx[k + ((n + 1) % 3)]];
+                ray.origin.copy(a);
+                ray.direction.subVectors(b, a).normalize();
+                for (const f of feet) {
+                  if (ray.intersectTriangle(f.a, f.b, f.c, false, hit) && a.distanceTo(hit) <= a.distanceTo(b)) contact.push(hit.clone());
+                }
+              }
+            }
+          assert.ok(
+            contact.some((a) => contact.some((b) => a.distanceTo(b) > 0.008)),
+            "the ankle must enter the web across at least 8 mm"
+          );
+        }
+    }
+  } finally {
+    fixture.dispose();
+  }
+});

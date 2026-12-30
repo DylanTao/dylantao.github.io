@@ -1,0 +1,9 @@
+order,control,arm,canvas_changed,canvas_peak,hdr_changed,hdr_peak,depth_changed,depth_peak
+ABBA,0,A,0,0,0,0,0,0
+ABBA,1,B,967,12,0,0,0,0
+ABBA,2,B,969,12,0,0,0,0
+ABBA,3,A,498,1,53,166,0,0
+BAAB,0,A,0,0,0,0,0,0
+BAAB,1,B,970,12,0,0,0,0
+BAAB,2,B,966,12,0,0,0,0
+BAAB,3,A,0,0,0,0,0,0

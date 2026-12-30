@@ -961,7 +961,6 @@ export function createWildlife(parent, config, services = {}) {
     group.rotation.set(0, bird.yaw, 0);
     group.userData.state = pose.state;
     bird.pose = pose;
-    bird.contacts = [];
     const bones = bird.bones;
     if (!bones) return;
     // Upright on the rock: the body pitches about the hip, the neck kinks back up to hold the head
@@ -985,9 +984,9 @@ export function createWildlife(parent, config, services = {}) {
       turn(bones, `WingTip${label}`, 0, side * (fold * 0.15 + spread * 0.17), side * spread * (-0.62 + pose.fanBeat * 0.22));
       size(bones, `WingTip${label}`, 1 - fold * 0.32, 1, 1);
     }
-    // Each foot meets the measured rock under it.
-    if (patch) {
-      group.updateWorldMatrix(true, true);
+    // The feet and legs are siblings of the moving body. They stay on
+    // one rock through the whole routine, even while the wings open.
+    if (patch && !bird.contacts.length) {
       for (const label of ["L", "R"]) {
         const foot = bones[`Foot${label}`];
         const world = group.localToWorld(foot.rest.clone());
@@ -995,6 +994,14 @@ export function createWildlife(parent, config, services = {}) {
         const lift = support ? (support.height - patch.origin[1]) / group.scale.x : 0;
         shift(bones, `Foot${label}`, 0, lift, 0);
         shift(bones, `Leg${label}`, 0, lift, 0);
+        // In build_coastal_seabirds.py the tarsus ends .108 m below
+        // its joint. Aim its tip inside the web, keeping both toes still.
+        const leg = bones[`Leg${label}`].object;
+        const reach = foot.object.position.clone().sub(leg.position);
+        reach.y -= 0.002;
+        reach.z += 0.006;
+        leg.scale.y = reach.length() / 0.108;
+        leg.quaternion.setFromUnitVectors(down, reach.normalize());
         bird.contacts.push({
           foot: `Foot${label}`,
           position: group.localToWorld(bones[`Foot${label}`].object.position.clone()).toArray(),

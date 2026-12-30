@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, looking up from the pools.** The [cormorants](../artwork/concepts/coastal-home/2026-12-30-perch/README.md) reach their webbed feet after a one-time adjustment to each lower leg. Keep the feet where they are. Check the outline of the western rock next. At the crossing, the [reflection test](../artwork/concepts/coastal-home/2026-12-30-mirror-bound/README.md) found a change in the curtains even with identical mirror textures. Use independent depth storage in the next comparison.
+
 **December 29, the walk from the lift.** The [water reaches the stone](../artwork/concepts/coastal-home/2026-12-29-tide-walk/README.md) in both pools. Keep the separate joins in order before baking the bed. The [return test](../artwork/concepts/coastal-home/2026-12-29-rock-rim/README.md) checks old standing positions. The [WebGPU comparison](../artwork/concepts/coastal-home/2026-12-29-deep-wgsl/README.md) covers the moving film in one view. Try the ocean mirror next. Keep the current cuff. The [NeDO study](../artwork/concepts/coastal-home/2026-12-29-nedo/README.md) stopped at visible intersections in a single outer patch.
 
 **December 29, pull-ups.** [The lit comparison](../artwork/concepts/coastal-home/2026-12-29-cuff/README.md) shows the difference the lizard’s cuff makes on the way up and back. Only this shirt gets the weight transfer. The hands and the bar stay put. The swap buys a cleaner elbow without a cloth player. Leave Y22 open for a separate garment experiment.
