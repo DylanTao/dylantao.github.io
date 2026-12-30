@@ -1,0 +1,59 @@
+{
+  "cache": "288aec2c7321d07c6c01005e96c780ce9310d28da2dda973068bfcd5dd571baf",
+  "checks": 104,
+  "glass_response": 205,
+  "draw_count": 253,
+  "geometry": {
+    "opal": {
+      "draw": 81,
+      "object": "core_private_bar_shelf_light__estate_warm_opal_diffuser",
+      "xyz": "88224328689726d579060bf21303ffc4405bc12f03c472668c5a02a33ad2f7b1",
+      "idx": "a18f75b0d192c61ed3067f7ec680ab3d45edc3033ae8d4f96318d90ef3d6d425"
+    },
+    "wood": {
+      "draw": 27,
+      "object": "core_private_bar__honey_ash",
+      "xyz": "9d6acfccc490177f58bdc45da4fbea7ca302f8361415d22695d20e37949041a4",
+      "idx": "1471967c6f15f9ccf74cc22c5d1a47320be1d6b2f10c8538e66c2f243cf1a5dc"
+    },
+    "brass": {
+      "draw": 29,
+      "object": "Cube690",
+      "xyz": "c0bda0bb59fdfb7114eba0a49d9b365a3b066efb4adc0d0503e1a83865560c5f",
+      "idx": "0c5f82d145da2d0e2e67f040a80dbab1af97a487925ed36d3509eede399cc5f8"
+    }
+  },
+  "uniforms": {
+    "modelMatrix": [
+      2.028159258316009e-7, 0, -0.9999999403953552, 0, 0, 1, 0, 0, 0.9999999403953552, 0, 2.028159258316009e-7, 0, -1.8700001239776611,
+      0.6033333539962769, 13.204999923706055, 1
+    ],
+    "roughness": 0.30000001192092896,
+    "diffuse": [0.550000011920929, 0.3700000047683716, 0.14000000059604645],
+    "metalness": 0.8999999761581421,
+    "envMapIntensity": 1,
+    "ior": 1.5,
+    "specularIntensity": 1
+  },
+  "bindings": {
+    "position": [0, 3, 5126, false],
+    "normal": [1, 3, 5126, false],
+    "color": [3, 4, 5121, true]
+  },
+  "program": ["bcc07c9e83413c9f52293dc5aa64f6051e2d4b19d6257d58496187c36cfc2227", "85b5455830958fb3ca425d9335a1afcc15dbc59d923cee531bec5d55cc0d9dbb"],
+  "inputs": {
+    "pmrem": "63a0e3bdcb9f2421f2cc02b9f70ddf6548d8b1cf92b550f6caaacd1812143f28",
+    "shadow": "b90f404c3f248c21cfc43fc71a7e12138a3ba75acb4508dd75bd934d6cf90480"
+  },
+  "failed_wood": [
+    [110172, 2],
+    [110172, 3]
+  ],
+  "outputs": {
+    "shader-dark.bin": "b53861d2dc6a08a9529e66fdb8b1acf63e4a76386a11d469e465b3c2b6455a8c",
+    "shader-lit.bin": "7ce70556ea265bf78cb644bae7b0008a73aefdedceacf52719a03c517c13e5bd",
+    "shader-repeat.bin": "7ce70556ea265bf78cb644bae7b0008a73aefdedceacf52719a03c517c13e5bd",
+    "shader-restore.bin": "b53861d2dc6a08a9529e66fdb8b1acf63e4a76386a11d469e465b3c2b6455a8c",
+    "shader-samples.bin": "c4dd7b56ada5e651d154f6b82e12e53d4eef1996ff2d225d44779a8adf44c5cb"
+  }
+}
