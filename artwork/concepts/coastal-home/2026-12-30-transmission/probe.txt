@@ -1,0 +1,94 @@
+      meta.objects=[...objects.values()];
+      const all=[...objects.keys()];
+      let focus=null;
+      const channel={value:0};
+      const materials=new Map();
+      for(const obj of all){
+        const m=obj.material;
+        if(materials.has(m))continue;
+        if(!m.isMeshPhysicalMaterial||m.dispersion>0)throw Error("Unsupported "+m.name);
+        const compile=m.onBeforeCompile,previousKey=m.customProgramCacheKey;
+        materials.set(m,{compile,previousKey});
+        const cache=previousKey.call(m)+'-glass-'+meta.frame;
+        m.customProgramCacheKey=()=>cache;
+        m.onBeforeCompile=function(s,r){
+          compile.call(m,s,r);
+          s.uniforms.labPass=channel;
+          let src=s.fragmentShader.replace('#include <transmission_fragment>',T.ShaderChunk.transmission_fragment);
+          const anchor='material.transmissionAlpha = mix(';
+          if(!src.includes(anchor))throw Error("No transmission "+m.name);
+          const scale=src.includes("pos, mat4(1.), viewMatrix")?'vec3(1.)':'vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz))';
+          const data=['vec4(pos,2.)','vec4(n,material.roughness)','vec4(v,material.ior)',
+            'vec4('+scale+',material.thickness)','vec4(material.attenuationColor,isinf(material.attenuationDistance)?-1.:material.attenuationDistance)',
+            'vec4(material.diffuseColor,material.transmission)','vec4(material.specularColor,material.specularF90)','transmitted'];
+          const code=data.map((v,k)=>'if(labPass=='+(k+1)+'){gl_FragColor='+v+';return;}').join('\n');
+          s.fragmentShader='uniform int labPass;\n'+src.replace(anchor,code+'\n'+anchor);
+        };
+        m.needsUpdate=true;
+      }
+      renderer.renderBufferDirect=function(cam,s,g,m,o){
+        if(!focus||cam!==camera||renderer.getRenderTarget()!==rt)return activeHook.apply(this,arguments);
+        const saved=[m.colorWrite,m.blending];
+        m.colorWrite=focus===o;
+        if(m.colorWrite)m.blending=T.NoBlending;
+        try{return activeHook.apply(this,arguments);}
+        finally{[m.colorWrite,m.blending]=saved;}
+      };
+      const pyramid=name=>{
+        const t=renderer.properties.get(populated.texture).__webglTexture;
+        const old=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING),fb=gl.createFramebuffer();
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);
+        try{
+          for(let l=0;l<=Math.floor(Math.log2(w));l++){
+            gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,l);
+            if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Mip "+l);
+            const a=new Float32Array((w>>l)*Math.max(1,h>>l)*4);
+            gl.readPixels(0,0,w>>l,Math.max(1,h>>l),gl.RGBA,gl.FLOAT,a);
+            if(gl.getError()!==gl.NO_ERROR)throw Error("Mip read "+l);
+            collect(name+l,a);
+          }
+        }finally{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,old);gl.deleteFramebuffer(fb);}
+      };
+      const streams=[];
+      try{
+        for(const [id,map] of [['both',live],['noRefracted',dark]]){
+          bridge={id,first:live,second:map};
+          picture(id,'all',0,true);
+          pyramid(id+'Mip');
+        }
+        bridge={id:'probe',first:live,second:live};
+        const pass=k=>{
+          channel.value=k;
+          renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,camera);
+          const a=new Float32Array(w*h*4);
+          renderer.readRenderTargetPixels(rt,0,0,w,h,a);
+          if(gl.getError()!==gl.NO_ERROR)throw Error("GL probe");
+          return a;
+        };
+        for(const [i,obj] of all.entries()){
+          focus=obj;
+          const pos=pass(1),mask=[];
+          for(let k=0;k<w*h;k++)if(pos[4*k+3]===2)mask.push(k);
+          meta.objects[i].coverage=mask.length;
+          if(!mask.length)continue;
+          const fields=[pos,...Array.from({length:7},(_,k)=>pass(k+2))];
+          bridge.second=dark;fields.push(pass(8));bridge.second=live;
+          for(const k of mask){
+            const row=[i,k%w,Math.floor(k/w),0];
+            for(const f of fields)row.push(...f.subarray(k*4,k*4+4));
+            streams.push(...row);
+          }
+        }
+        collect('fields',new Float32Array(streams));
+        meta.records=streams.length/40;
+        meta.projCam=Array.from(camera.projectionMatrix.elements);
+        meta.textureFormat=[populated.texture.type,populated.texture.minFilter,populated.texture.magFilter];
+        focus=null;channel.value=0;bridge={id:'return',first:live,second:live};
+        picture('return','all',0,true);pyramid('returnMip');bridge=null;
+      }finally{
+        for(const [m,{compile,previousKey}] of materials){
+          m.onBeforeCompile=compile;m.customProgramCacheKey=previousKey;m.needsUpdate=true;
+        }
+        renderer.renderBufferDirect=activeHook;
+      }
+      picture('restored','all',0,true);

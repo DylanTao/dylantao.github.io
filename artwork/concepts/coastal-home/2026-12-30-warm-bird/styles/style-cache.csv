@@ -1,0 +1,15 @@
+browser,phase,imageGETs,bodyBytes,changedVsOriginal,thermalDecodedSHA256,firstGET
+chromium,cold,7,174244,0,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,/assets/img/media-controls/looks/thermal.webp
+chromium,return,0,0,0,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,
+chromium,unversioned,0,0,0,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,
+chromium,versioned,7,173870,7,c3b82f4beaaf37731e5dcdcf8d679298bc1f54f71b2a2dc7cb69764dc6c4f9af,/assets/img/media-controls/looks/thermal.webp?v=45f4c1c82ac429a531f003395c1f7d0c
+chromium,repeat,0,0,7,c3b82f4beaaf37731e5dcdcf8d679298bc1f54f71b2a2dc7cb69764dc6c4f9af,
+chromium,thermalOnly,1,25494,6,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,/assets/img/media-controls/looks/thermal.webp?v=a72127da601291f1bcc0c160c25400e6
+chromium,restore,0,0,7,c3b82f4beaaf37731e5dcdcf8d679298bc1f54f71b2a2dc7cb69764dc6c4f9af,
+webkit,cold,7,174244,0,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,/assets/img/media-controls/looks/thermal.webp
+webkit,return,0,0,0,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,
+webkit,unversioned,0,0,0,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,
+webkit,versioned,7,173870,7,c3b82f4beaaf37731e5dcdcf8d679298bc1f54f71b2a2dc7cb69764dc6c4f9af,/assets/img/media-controls/looks/thermal.webp?v=45f4c1c82ac429a531f003395c1f7d0c
+webkit,repeat,0,0,7,c3b82f4beaaf37731e5dcdcf8d679298bc1f54f71b2a2dc7cb69764dc6c4f9af,
+webkit,thermalOnly,1,25494,6,c84d23e5d8742de67ae24b117249d4e53a1bd9d044c8b2f7ef283ae9478b205c,/assets/img/media-controls/looks/thermal.webp?v=a72127da601291f1bcc0c160c25400e6
+webkit,restore,0,0,7,c3b82f4beaaf37731e5dcdcf8d679298bc1f54f71b2a2dc7cb69764dc6c4f9af,

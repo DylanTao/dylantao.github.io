@@ -1,0 +1,199 @@
+{
+  "shore": {
+    "sha256": {
+      "reflection.mjs": "17cbff299ec6318c302a6f5e1fc7e1ac0df547cf4c291888ed59d03f942f27eb",
+      "controller.mjs": "48670a0ebc3412536def9b6338740d1fbcfbc6c052df7bbfea13b2f70ca4cc40",
+      "environment.mjs": "d75b7efefd52881d8bd55cd81cb42d00aff81d53fd33641715082e8f10b98a2a",
+      "ocean-spectrum.mjs": "c16755db73f26c1fbc5bf411202ddd9f5eab305698b82e4c0e3a2b7ce44f6f4e",
+      "sea-optics.mjs": "b729af9f337022490fe9a56a94895904d369c70ff3e818a9c08701aef4bef7bd",
+      "pacific-underwater.mjs": "e14cc8860752abe4b86fcfc90d9e6befc15677edacd0f84943e3d64323df30c5"
+    },
+    "frames": [
+      {
+        "eye": [5.8, -5.8, -36.7],
+        "focus": [2, -4.8, -12],
+        "seconds": 3,
+        "frame": 73,
+        "w": 640,
+        "h": 360,
+        "projCam": [1.2633956853211212, 0, 0, 0, 0, 2.2460367739042155, 0, 0, 0, 0, -1.0003333888981498, -1, 0, 0, -0.10001666944490749, 0],
+        "matrix": [
+          -0.9883716976506173, 0.0060797101193284415, 0.15193559295998396, 0, -8.673617379884037e-19, 0.9992003581116294, -0.039983050778943145, 0,
+          -0.15205718425394113, -0.039518115775634875, -0.987581354239896, 0, 0.15205718425394077, 4.309784909389546, -37.35736383428996, 1
+        ],
+        "objects": [
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.11999999731779099, "coverage": 0 },
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.13, "coverage": 0 },
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.13, "coverage": 0 },
+          { "material": "arrival flowing spring water", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "arrival spring rill spill", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "bar amber bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 1 },
+          { "material": "bar olive bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 1 },
+          { "material": "coffee hopper glass", "transmission": 0.96, "roughness": 0.18000000715255737, "coverage": 0 },
+          { "material": "onsen turquoise", "transmission": 0.96, "roughness": 0.065, "coverage": 0 },
+          { "material": "coffee hopper glass", "transmission": 0.96, "roughness": 0.18000000715255737, "coverage": 0 },
+          { "material": "infinity pool water", "transmission": 0.72, "roughness": 0.09, "coverage": 0 },
+          { "material": "garden falling water", "transmission": 0.96, "roughness": 0.075, "coverage": 0 },
+          { "material": "garden collecting water", "transmission": 0.91, "roughness": 0.075, "coverage": 0 },
+          { "material": "bar olive bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 0 },
+          { "material": "bar amber bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 0 },
+          { "material": "bar amber bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 0 },
+          { "material": "spring bath water", "transmission": 0.86, "roughness": 0.065, "coverage": 0 }
+        ],
+        "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "textureFormat": [1016, 1008, 1006],
+        "records": 2
+      },
+      {
+        "eye": [7, -4.7, -22],
+        "focus": [5, -6.8, -9],
+        "seconds": 3.35,
+        "frame": 141,
+        "w": 640,
+        "h": 360,
+        "projCam": [1.2633956853211212, 0, 0, 0, 0, 2.2460367739042155, 0, 0, 0, 0, -1.0003333888981498, -1, 0, 0, -0.10001666944490749, 0],
+        "matrix": [
+          -0.9883716976506169, -0.023973817275696297, 0.1501553974003882, 0, -6.938893903907225e-18, 0.9874929496893957, 0.15766316727040758, 0,
+          -0.15205718425394105, 0.15582981229202597, -0.9760100831025234, 0, 3.573343829967616, 8.237289454894606, -21.782292723887316, 1
+        ],
+        "objects": [
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.11999999731779099, "coverage": 0 },
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.13, "coverage": 0 },
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.13, "coverage": 0 },
+          { "material": "arrival flowing spring water", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "arrival spring rill spill", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "bar amber bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 0 },
+          { "material": "bar olive bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 0 },
+          { "material": "coffee hopper glass", "transmission": 0.96, "roughness": 0.18000000715255737, "coverage": 0 },
+          { "material": "onsen turquoise", "transmission": 0.96, "roughness": 0.065, "coverage": 0 },
+          { "material": "coffee hopper glass", "transmission": 0.96, "roughness": 0.18000000715255737, "coverage": 0 },
+          { "material": "infinity pool water", "transmission": 0.72, "roughness": 0.09, "coverage": 0 },
+          { "material": "garden collecting water", "transmission": 0.91, "roughness": 0.075, "coverage": 0 },
+          { "material": "garden falling water", "transmission": 0.96, "roughness": 0.075, "coverage": 0 },
+          { "material": "spring bath water", "transmission": 0.86, "roughness": 0.065, "coverage": 0 }
+        ],
+        "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "textureFormat": [1016, 1008, 1006],
+        "records": 0
+      }
+    ]
+  },
+  "pilot": {
+    "sha256": {
+      "reflection.mjs": "17cbff299ec6318c302a6f5e1fc7e1ac0df547cf4c291888ed59d03f942f27eb",
+      "controller.mjs": "48670a0ebc3412536def9b6338740d1fbcfbc6c052df7bbfea13b2f70ca4cc40",
+      "environment.mjs": "d75b7efefd52881d8bd55cd81cb42d00aff81d53fd33641715082e8f10b98a2a",
+      "ocean-spectrum.mjs": "c16755db73f26c1fbc5bf411202ddd9f5eab305698b82e4c0e3a2b7ce44f6f4e",
+      "sea-optics.mjs": "b729af9f337022490fe9a56a94895904d369c70ff3e818a9c08701aef4bef7bd",
+      "pacific-underwater.mjs": "e14cc8860752abe4b86fcfc90d9e6befc15677edacd0f84943e3d64323df30c5"
+    },
+    "frames": [
+      {
+        "eye": [5.8, -5.8, -36.7],
+        "focus": [2, -4.8, -12],
+        "seconds": 3,
+        "frame": 75,
+        "w": 640,
+        "h": 360,
+        "projCam": [
+          30.321496447706913, 0, 0, 0, 0, 53.90488257370119, 0, 0, -0.9600000000000033, 8.160000000000002, -1.0003333888981498, -1, 0, 0,
+          -0.10001666944490749, 0
+        ],
+        "matrix": [
+          -0.9883716976506173, 0.0060797101193284415, 0.15193559295998396, 0, -8.673617379884037e-19, 0.9992003581116294, -0.039983050778943145, 0,
+          -0.15205718425394113, -0.039518115775634875, -0.987581354239896, 0, 0.15205718425394077, 4.309784909389546, -37.35736383428996, 1
+        ],
+        "objects": [
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.13, "coverage": 0 },
+          { "material": "arrival flowing spring water", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "arrival spring rill spill", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "bar amber bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 305 },
+          { "material": "bar olive bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 244 },
+          { "material": "coffee hopper glass", "transmission": 0.96, "roughness": 0.18000000715255737, "coverage": 1169 },
+          { "material": "infinity pool water", "transmission": 0.72, "roughness": 0.09, "coverage": 0 }
+        ],
+        "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "textureFormat": [1016, 1008, 1006],
+        "records": 1718,
+        "crop": [24, 0.48, 0.33]
+      }
+    ]
+  },
+  "crop": {
+    "sha256": {
+      "reflection.mjs": "17cbff299ec6318c302a6f5e1fc7e1ac0df547cf4c291888ed59d03f942f27eb",
+      "controller.mjs": "bce66cb01ef08b6418419ba2f86082fb7bfe48a26b62e04fb508e6120f7fa59b",
+      "environment.mjs": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af",
+      "ocean-spectrum.mjs": "c16755db73f26c1fbc5bf411202ddd9f5eab305698b82e4c0e3a2b7ce44f6f4e",
+      "sea-optics.mjs": "b729af9f337022490fe9a56a94895904d369c70ff3e818a9c08701aef4bef7bd",
+      "pacific-underwater.mjs": "e14cc8860752abe4b86fcfc90d9e6befc15677edacd0f84943e3d64323df30c5"
+    },
+    "frames": [
+      {
+        "eye": [5.8, -5.8, -36.7],
+        "focus": [2, -4.8, -12],
+        "seconds": 3,
+        "frame": 75,
+        "w": 640,
+        "h": 360,
+        "projCam": [
+          30.321496447706913, 0, 0, 0, 0, 53.90488257370119, 0, 0, -0.9600000000000033, 8.160000000000002, -1.0003333888981498, -1, 0, 0,
+          -0.10001666944490749, 0
+        ],
+        "matrix": [
+          -0.9883716976506173, 0.0060797101193284415, 0.15193559295998396, 0, -8.673617379884037e-19, 0.9992003581116294, -0.039983050778943145, 0,
+          -0.15205718425394113, -0.039518115775634875, -0.987581354239896, 0, 0.15205718425394077, 4.309784909389546, -37.35736383428996, 1
+        ],
+        "objects": [
+          { "material": "garden translucent celadon", "transmission": 0.2800000011920929, "roughness": 0.13, "coverage": 0 },
+          { "material": "arrival flowing spring water", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "arrival spring rill spill", "transmission": 0.88, "roughness": 0.075, "coverage": 0 },
+          { "material": "bar amber bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 305 },
+          { "material": "bar olive bottle", "transmission": 0.2199999988079071, "roughness": 0.17000000178813934, "coverage": 244 },
+          { "material": "coffee hopper glass", "transmission": 0.96, "roughness": 0.18000000715255737, "coverage": 1169 },
+          { "material": "infinity pool water", "transmission": 0.72, "roughness": 0.09, "coverage": 0 }
+        ],
+        "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "textureFormat": [1016, 1008, 1006],
+        "records": 1718,
+        "crop": [24, 0.48, 0.33],
+        "passChecks": [
+          { "object": 0, "k": 1, "unscoped": false, "source": "bothMip", "changed": [0, 1, 2] },
+          { "object": 1, "k": 1, "unscoped": false, "source": "bothMip", "changed": [0, 1, 2] },
+          { "object": 2, "k": 1, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 1, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 2, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 3, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 4, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 5, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 6, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 7, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 8, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 8, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 3, "k": 8, "unscoped": true, "source": "bothMip", "changed": [0, 1, 2, 3, 4, 5, 6, 7] },
+          { "object": 4, "k": 1, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 2, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 3, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 4, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 5, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 6, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 7, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 8, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 8, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 4, "k": 8, "unscoped": true, "source": "bothMip", "changed": [0, 1, 2, 3, 4, 5, 6, 7] },
+          { "object": 5, "k": 1, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 2, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 3, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 4, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 5, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 6, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 7, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 8, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 8, "unscoped": false, "source": "bothMip", "changed": [] },
+          { "object": 5, "k": 8, "unscoped": true, "source": "bothMip", "changed": [0, 1, 2, 3, 4, 5, 6, 7] },
+          { "object": 6, "k": 1, "unscoped": false, "source": "bothMip", "changed": [] }
+        ]
+      }
+    ]
+  }
+}

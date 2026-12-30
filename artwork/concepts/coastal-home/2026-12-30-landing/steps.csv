@@ -1,0 +1,19 @@
+view,area,x0,y0,x1_exclusive,y1_exclusive,mean_grey_0_255,sd_grey_0_255
+paired,Upper stone,478,558,534,571,62.22,0.46
+paired,Upper edge,478,541,534,549,62.83,0.38
+paired,Upper groove,478,553,534,555,62.0,0.0
+paired,Lower stone,478,493,534,506,59.1,0.71
+paired,Lower edge,478,476,534,482,61.2,0.46
+paired,Lower groove,478,484,534,486,60.64,0.48
+served,Upper stone,478,558,534,571,75.66,2.89
+served,Upper edge,478,541,534,549,112.97,3.56
+served,Upper groove,478,553,534,555,54.99,11.29
+served,Lower stone,478,493,534,506,73.08,3.07
+served,Lower edge,478,476,534,482,114.76,3.54
+served,Lower groove,478,484,534,486,52.85,9.63
+night,Upper stone,478,558,534,571,81.55,4.33
+night,Upper edge,478,541,534,549,121.43,6.03
+night,Upper groove,478,553,534,555,60.08,14.59
+night,Lower stone,478,493,534,506,62.62,3.28
+night,Lower edge,478,476,534,482,87.84,4.74
+night,Lower groove,478,484,534,486,41.79,8.48

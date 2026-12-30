@@ -1,0 +1,42 @@
+{
+  "seaLevel": -7.35,
+  "rays": 1199,
+  "stoneOverSandMm": [4.1706050480208035, 8.876800537109375],
+  "tests": 80,
+  "passed": 80,
+  "maxStepMm": 119.82,
+  "wet": 0,
+  "blocks": 0,
+  "clearAt5mm": [
+    {
+      "x": -11.33,
+      "lowestOffsetMm": -350,
+      "highestOffsetMm": 250
+    },
+    {
+      "x": -11.65,
+      "lowestOffsetMm": -350,
+      "highestOffsetMm": 355
+    },
+    {
+      "x": -11.8,
+      "lowestOffsetMm": -350,
+      "highestOffsetMm": 355
+    },
+    {
+      "x": -12.1,
+      "lowestOffsetMm": -350,
+      "highestOffsetMm": 355
+    },
+    {
+      "x": -12.25,
+      "lowestOffsetMm": -350,
+      "highestOffsetMm": 355
+    },
+    {
+      "x": -12.55,
+      "lowestOffsetMm": -350,
+      "highestOffsetMm": 355
+    }
+  ]
+}

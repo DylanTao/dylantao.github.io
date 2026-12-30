@@ -1,0 +1,100 @@
+{
+  "light": "noon",
+  "results": [
+    {
+      "name": "landing",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -11.02],
+        "eye": [-13.51, -4.850173854827881, -11.16],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "arch",
+      "stats": {
+        "position": [-10.27, -6.757492542266846, -12.97],
+        "eye": [-10.41, -5.157492542266846, -12.97],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "steps",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -10.86],
+        "eye": [-13.51, -4.850173854827881, -11],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "exit",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -12.7],
+        "eye": [-13.37, -4.850173854827881, -12.7],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "gate",
+      "stats": {
+        "position": [-13.52, -6.450173854827881, -12.62],
+        "eye": [-13.52, -4.850173854827881, -12.479999999999999],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "tread",
+      "stats": {
+        "position": [-12.62, -6.450173854827881, -12.96],
+        "eye": [-12.479999999999999, -4.850173854827881, -12.96],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "in",
+      "stats": {
+        "position": [-10.16, -6.765696048736572, -12.96],
+        "eye": [-10.3, -5.165696048736573, -12.96],
+        "room": "outside",
+        "full": "native"
+      }
+    },
+    {
+      "name": "lip",
+      "stats": {
+        "position": [-11.15, -6.6949968338012695, -12.96],
+        "eye": [-11.289999955610456, -5.09499683380127, -12.959888514260498],
+        "room": "outside",
+        "full": "native"
+      }
+    }
+  ],
+  "errors": [],
+  "sources": {
+    "controller.mjs": {
+      "version": "?v=shore-20261230",
+      "sha256": "bce66cb01ef08b6418419ba2f86082fb7bfe48a26b62e04fb508e6120f7fa59b"
+    },
+    "realism.mjs": {
+      "version": "?v=393174e2f9f6571bb91b8ba0e7b49bb4",
+      "sha256": "7bab7ed8777c08c9678cfd2b5591e13fe0b3be50ada49de40de3dd4a5ce112d4"
+    },
+    "environment.mjs": {
+      "version": "?v=9e20b2fe3754d2343be60a166819145e",
+      "sha256": "9c974ac296caf475a6c315ba4d2dd36e8b5e2ede57c8bcca2c018c54684de8af"
+    },
+    "north-cap.mjs": {
+      "version": "?v=tidal-20261229",
+      "sha256": "edc83598113b6772d8ae25eec872787df3b2c5364fcc3a069010e8d7c0269db7"
+    },
+    "wildlife.mjs": {
+      "version": "?v=0a84f817b397d20f71ac17fd6a8471af",
+      "sha256": "a905c0d62367dfb23e7b7a7c02a44ffb64ac8f1d7f3111e44cf985871984d6ab"
+    }
+  }
+}
