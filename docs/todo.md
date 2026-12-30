@@ -680,6 +680,8 @@ About 3 AM Sirui sent two photos of the real mug on his desk and asked for three
 
 ### M3. The architecture and the gardens
 
+**December 30, on a narrow screen.** [The full rowing stroke](../artwork/concepts/coastal-home/2026-12-30-portrait-row/README.md) fits the portrait view at six points for all five figures. Landscape keeps the view out to sea. This was a touch viewport on the desktop.
+
 **December 30, the first part of the pull.** [From both sides of the machine](../artwork/concepts/coastal-home/2026-12-30-catch/README.md), the seat now leads and the hands follow. The largest sideways bend fell from 53° to 40° without moving the knees. All five figures still bend their elbows.
 
 **December 30, the wrists.** [Close views of all five grips](../artwork/concepts/coastal-home/2026-12-30-wrist/README.md) caught four sets of fingers pointing away from the handle. The fingers now wrap around the rubber. The largest side-view bend went from 61° to 8°. The wrists still angle out at the start.

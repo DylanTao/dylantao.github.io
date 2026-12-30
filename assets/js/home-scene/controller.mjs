@@ -3361,9 +3361,9 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     walkMode?.chooseDestination(destination === "overview" ? null : destination);
   }
   let framedRoom = null;
-  function frameArrival(id, wide, portrait) {
-    const view = portrait ? roomArrival(id, routine?.room, true) : wide;
-    framedRoom = { id, wide, view, portrait };
+  function frameArrival(id, wide, portrait, tall = roomArrival(id, routine?.room, true)) {
+    const view = portrait ? tall : wide;
+    framedRoom = { id, wide, tall, view, portrait };
     desiredTarget.fromArray(view.target);
     yaw = view.yaw;
     pitch = view.pitch;
@@ -3429,6 +3429,12 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       const view = activityView(id) ?? roomArrival(id, routine?.room);
       if (id === "sleep" || id === "onsen") {
         frameArrival(id, view ?? { ...room.camera, target: room.target }, Boolean(fullscreen.mode && aspect < 1));
+      } else if (id === "gym" && routine?.id === "rowing" && view) {
+        // Keep the same eye beside the bike. On a phone aim between the flywheel
+        // and the seat so the rower's shoulders stay inside the right edge.
+        const target = [10.19, 0.84, 3.74];
+        const tall = { ...view, target, ...tripodLook(view, target), portrait: { minAspect: 0.76, max: 96 } };
+        frameArrival(id, view, Boolean(fullscreen.mode && aspect < 1), tall);
       } else if (view) {
         desiredTarget.fromArray(view.target);
         yaw = view.yaw;
@@ -4310,7 +4316,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     renderer.setSize(size.width, size.height, false);
     const nextAspect = rect.width / rect.height;
     if (framedRoom && !freeLook && !labFreeCamera && !walkMode?.active && !visit && !focused) {
-      const { id, wide, view, portrait } = framedRoom;
+      const { id, wide, tall, view, portrait } = framedRoom;
       const narrow = Boolean(fullscreen.mode && nextAspect < 1);
       // Preserve a visitor's orbit, pan or zoom through a rotation.
       if (
@@ -4320,7 +4326,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         view.target.some((x, i) => desiredTarget.getComponent(i) !== x)
       )
         framedRoom = null;
-      else if (portrait !== narrow) frameArrival(id, wide, narrow);
+      else if (portrait !== narrow) frameArrival(id, wide, narrow, tall);
     }
     if (freeLook?.portrait && nextAspect !== aspect) {
       const place = config.walk.places[freeLook.destination];
