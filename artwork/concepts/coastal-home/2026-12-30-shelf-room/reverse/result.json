@@ -1,0 +1,287 @@
+{
+  "input": {
+    "frames.json": "d01f54996b9baa253f4e5e8d48a33eac00198df1b7ac4a6c63688d42df202430",
+    "0-sampleIds0Mip0.bin": "2afb26795a1287c650c953787efad08dc8169cce668e81a3d59e3e1c21ff2a17",
+    "0-sampleIds1Mip0.bin": "b49936e8e5c4b987b3a4439fce354cb7258d207c8b978972a1e194bdce897ce7",
+    "0-sampleIds2Mip0.bin": "b9b6a16fedf487d56447453986a7bffd8aa8dbf4910ce65dd8d3f6b8ada3ec16",
+    "0-sampleIds3Mip0.bin": "9d6ae497f1dc3c484d222343bbf1992d745d2d6606008f8d692bcac1a3ced4ec",
+    "0-identity.bin": "1bda4694af60c5dce1435c454a0aa6924260a6c7a1c47a9becb825ce4012cbce",
+    "0-blackOpaqueMip0.bin": "7841eefcf6944ade82b45275bca6c6643221d54e90fc9175f72a7da3a4e47523",
+    "0-bothOpaqueMip0.bin": "61ff89087816b8124415814c9397047a988fe8d6cec3b8b74b49814096425a4b",
+    "0-sample16q0Mip0.bin": "88619aac365a6d7f3ea9756c96651df4988c8c4426d4fa74e6dcf04f25eaa3a5",
+    "0-sample32q0Mip0.bin": "899987bd7193a50e621d2a3281e77d7d2e30763906017c43e05ad2e2f207fc6f",
+    "0-sample16q1Mip0.bin": "3d7d59db471b629df974af656c9240ee2535562b7b28c492a4fe9b403dd33b3a",
+    "0-sample32q1Mip0.bin": "72458434c646b9803271073b7036f1a32c98c46b579002b017b3825e2305f767",
+    "0-sample16q2Mip0.bin": "3f4b1d6059cd0495e9898853ee7da7378a62c8651469573fa0e20df37b621fa2",
+    "0-sample32q2Mip0.bin": "76831d4e94cd019cb8177b0e5052038957f374692bcbe16fe5e717063b2ac94a",
+    "0-sample16q3Mip0.bin": "80dc1d2813205a179cd2d4caa7b7859ecb43474ff7ec1c0dd45a4f890241fd43",
+    "0-sample32q3Mip0.bin": "1810afa8e6f5cc2d25f3694359deec134a0022c7a6ef564af211c480e74ba648"
+  },
+  "ids": {
+    "forward": {
+      "total": 921600,
+      "changed": 2,
+      "old_misses_remaining": 2,
+      "new_errors": 0,
+      "supported_changed": 2,
+      "groups": [
+        {
+          "native": "core_stair_handrail",
+          "gpu": "WesternGull_skin_1",
+          "samples": 2
+        }
+      ],
+      "hash": "1bda4694af60c5dce1435c454a0aa6924260a6c7a1c47a9becb825ce4012cbce",
+      "primitive_files": {
+        "lo": "a4babf7285db96230ef2a35831000f2207ce25396eea7f40c7bf5a03d39f1632",
+        "hi": "31c8a4a137891b4919f4d86dcd4d40e9f1a4e6c8809d920693b092b8abd39a34"
+      }
+    },
+    "float": {
+      "total": 921600,
+      "changed": 2,
+      "old_misses_remaining": 2,
+      "new_errors": 0,
+      "supported_changed": 2,
+      "groups": [
+        {
+          "native": "core_stair_handrail",
+          "gpu": "WesternGull_skin_1",
+          "samples": 2
+        }
+      ],
+      "hash": "1bda4694af60c5dce1435c454a0aa6924260a6c7a1c47a9becb825ce4012cbce"
+    },
+    "reverse": {
+      "total": 921600,
+      "changed": 930,
+      "old_misses_remaining": 0,
+      "new_errors": 930,
+      "supported_changed": 584,
+      "groups": [
+        {
+          "native": "core_stair_handrail",
+          "gpu": "Cube690",
+          "samples": 2
+        },
+        {
+          "native": "library-upper__honey_ash",
+          "gpu": "library-upper__linen",
+          "samples": 1
+        },
+        {
+          "native": "Cube690",
+          "gpu": "core_stair_handrail",
+          "samples": 12
+        },
+        {
+          "native": "lounge__blackened_steel_flue",
+          "gpu": "lounge__dark_bronze",
+          "samples": 3
+        },
+        {
+          "native": "lounge__dark_bronze",
+          "gpu": "lounge__blackened_steel_flue",
+          "samples": 3
+        },
+        {
+          "native": "core_private_bar_ware__library_warm_paper_edges",
+          "gpu": "core_private_bar_ware__library_clay_cloth",
+          "samples": 75
+        },
+        {
+          "native": "core_private_bar_ware__library_warm_paper_edges",
+          "gpu": "core_private_bar_ware__library_slate_cloth",
+          "samples": 102
+        },
+        {
+          "native": "core_private_bar__bar_smoked_oak",
+          "gpu": "core_private_bar__honey_ash",
+          "samples": 500
+        },
+        {
+          "native": "library-upper__linen",
+          "gpu": "library-upper__honey_ash",
+          "samples": 63
+        },
+        {
+          "native": "core_estate_terrace__travertine_paving_stone002",
+          "gpu": "core_estate_terrace__warm_cut_stone002",
+          "samples": 168
+        },
+        {
+          "native": "WesternGull_skin_2",
+          "gpu": "WesternGull_skin_1",
+          "samples": 1
+        }
+      ],
+      "hash": "7ef2cdd1e07be282cb2431de11b78efe533d6fc114cbc6a85530a3ac38ce4e4d",
+      "primitive_files": {
+        "lo": "ad61bbeca6971c179ec0ecae0de223c545c5cf8878a1f7300e92c8494a704af8",
+        "hi": "a872e3e5919de1992be242c8a33a9a4758d3a10a348e389b81a14e871d147465"
+      }
+    },
+    "direct": {
+      "total": 921600,
+      "changed": 921,
+      "old_misses_remaining": 0,
+      "new_errors": 921,
+      "supported_changed": 586,
+      "groups": [
+        {
+          "native": "core_stair_handrail",
+          "gpu": "Cube690",
+          "samples": 1
+        },
+        {
+          "native": "Cube690",
+          "gpu": "core_stair_handrail",
+          "samples": 10
+        },
+        {
+          "native": "lounge__blackened_steel_flue",
+          "gpu": "lounge__dark_bronze",
+          "samples": 3
+        },
+        {
+          "native": "lounge__dark_bronze",
+          "gpu": "lounge__blackened_steel_flue",
+          "samples": 4
+        },
+        {
+          "native": "core_private_bar_ware__library_warm_paper_edges",
+          "gpu": "core_private_bar_ware__library_clay_cloth",
+          "samples": 75
+        },
+        {
+          "native": "core_private_bar_ware__library_warm_paper_edges",
+          "gpu": "core_private_bar_ware__library_slate_cloth",
+          "samples": 102
+        },
+        {
+          "native": "core_private_bar__bar_smoked_oak",
+          "gpu": "core_private_bar__honey_ash",
+          "samples": 500
+        },
+        {
+          "native": "library-upper__linen",
+          "gpu": "library-upper__honey_ash",
+          "samples": 68
+        },
+        {
+          "native": "core_estate_terrace__travertine_paving_stone002",
+          "gpu": "core_estate_terrace__warm_cut_stone002",
+          "samples": 154
+        },
+        {
+          "native": "coast_continuous_cliff_foundation_2",
+          "gpu": "coast_continuous_cliff_foundation",
+          "samples": 3
+        },
+        {
+          "native": "WesternGull_skin_2",
+          "gpu": "WesternGull_skin_1",
+          "samples": 1
+        }
+      ],
+      "hash": "b80dfce4f01be682ace2870cd216e7909e8f924042ef30a675fbe42da3d5b773"
+    }
+  },
+  "shading": {
+    "forward": {
+      "samples": {
+        "slots": 618891,
+        "failed": 2,
+        "max": 0.0381266325712204
+      },
+      "stored": {
+        "slots": 618891,
+        "failed": 2,
+        "max": 0.038116455078125
+      },
+      "old_misses": {
+        "slots": 2,
+        "failed": 2,
+        "max": 0.0381266325712204
+      },
+      "dark": {
+        "slots": 153905,
+        "failed": 0,
+        "max": 0.0001220703125
+      },
+      "lit": {
+        "slots": 153905,
+        "failed": 0,
+        "max": 0.0001220703125
+      },
+      "hashes": {
+        "shader-again.bin": "05ad1b13493f9ece84aa18850daca7a685be273c618813c565245c71c95c6944",
+        "shader-coverage.bin": "05ad1b13493f9ece84aa18850daca7a685be273c618813c565245c71c95c6944",
+        "shader-dark.bin": "39303c36e6f8c54cfadac2390ffdce94fb2c3d9dd1c50b441e95d3285e0293f1",
+        "shader-lit.bin": "6075e321e2c83a7fb35b03eb00e9df77c2067decb21a7189c8faa272372e067a",
+        "shader-repeat.bin": "6075e321e2c83a7fb35b03eb00e9df77c2067decb21a7189c8faa272372e067a",
+        "shader-restore.bin": "39303c36e6f8c54cfadac2390ffdce94fb2c3d9dd1c50b441e95d3285e0293f1",
+        "shader-samples.bin": "3b923ccf10793e1d5dc1f128037f406b8ba099e7c37033d44b4118c4093130bb"
+      }
+    },
+    "reverse": {
+      "samples": {
+        "slots": 618891,
+        "failed": 2291,
+        "max": 8.357979774475098
+      },
+      "stored": {
+        "slots": 618891,
+        "failed": 2291,
+        "max": 8.357528686523438
+      },
+      "old_misses": {
+        "slots": 2,
+        "failed": 0,
+        "max": 3.725290298461914e-9
+      },
+      "dark": {
+        "slots": 153905,
+        "failed": 2023,
+        "max": 2.0888671875
+      },
+      "lit": {
+        "slots": 153905,
+        "failed": 2023,
+        "max": 2.0888671875
+      },
+      "hashes": {
+        "shader-again.bin": "0f038377e01e92605119db49f895b509fef37276a7b990873f62e348ff75f7f6",
+        "shader-check.bin": "7ef2cdd1e07be282cb2431de11b78efe533d6fc114cbc6a85530a3ac38ce4e4d",
+        "shader-coverage.bin": "0f038377e01e92605119db49f895b509fef37276a7b990873f62e348ff75f7f6",
+        "shader-dark.bin": "2d102b072030d949658d45645d20342d1c0407dd79cb72950bfce705df37bccd",
+        "shader-hi.bin": "a872e3e5919de1992be242c8a33a9a4758d3a10a348e389b81a14e871d147465",
+        "shader-identity.bin": "7ef2cdd1e07be282cb2431de11b78efe533d6fc114cbc6a85530a3ac38ce4e4d",
+        "shader-lit.bin": "9e813c076e30ae23c1e26113d09429efab39425cdadf6c0886519de283343ca3",
+        "shader-lo.bin": "ad61bbeca6971c179ec0ecae0de223c545c5cf8878a1f7300e92c8494a704af8",
+        "shader-repeat.bin": "9e813c076e30ae23c1e26113d09429efab39425cdadf6c0886519de283343ca3",
+        "shader-restore.bin": "2d102b072030d949658d45645d20342d1c0407dd79cb72950bfce705df37bccd",
+        "shader-samples.bin": "77f540e1cf4e8217a7cfce005ffbb3358beb9df0186cc7cbe92d414e4ce9d300"
+      }
+    }
+  },
+  "faces": {
+    "changed": 6058,
+    "same_draw": 5126,
+    "unexplained": 0,
+    "failed_same_draw": 1707,
+    "by_group": {
+      "brass": 15,
+      "rail": 36,
+      "door": 10,
+      "cloth": 84,
+      "wood": 1310,
+      "surface": 23,
+      "oak": 747,
+      "flue": 11,
+      "lounge": 4,
+      "library": 1,
+      "handrail": 50
+    }
+  }
+}

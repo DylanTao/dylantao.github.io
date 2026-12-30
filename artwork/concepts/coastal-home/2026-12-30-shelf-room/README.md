@@ -1,6 +1,6 @@
 # Extending the shelf renderer into the room
 
-Eleven opaque draws account for **153,905 complete pixels out of 230,400** in this view. Every one of their 618,889 emitted coverage samples met the original 1/1024 linear-channel bound, before and after half storage. The largest error in either resolved image was 0.00012207. **Two omitted samples still fail the strict ownership check.** The [handrail depth audit](depth/README.md) checks both against the original geometry.
+Eleven opaque draws account for **153,905 complete pixels out of 230,400** in this view. Every one of their 618,889 emitted coverage samples met the original 1/1024 linear-channel bound, before and after half storage. The largest error in either resolved image was 0.00012207. **Two omitted samples still fail the strict ownership check.** The [handrail depth audit](depth/README.md) checks both against the original geometry. [Reversing the depth comparison](reverse/README.md) fixes those two samples at the cost of 930 others.
 
 ![Independent room geometry and lighting. Slate identifies incomplete or unsupported pixels.](room.png)
 
