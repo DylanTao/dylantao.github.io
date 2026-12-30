@@ -1,5 +1,5 @@
 {
-  "signature": "1fd263ebc34a1c0d64ba7932ee67125f2237173f54568b5546ca8a62898016bc",
+  "signature": "13dd4b5248594ec581a6c3542116dca64602d25fcc068fbdd710ce591c08c14f",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -11,7 +11,7 @@
       "assets/js/home-scene/bedroom-curtains.mjs": "bd880a4b502e9fde28fa01e5066682c93f0ac841096747b8cab04a12990c16d9",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "6a1a40184eaa35fb2924c9d814b92d368e88b04ca2fd3d29237acfaa437dadf4",
+      "assets/js/home-scene/controller.mjs": "6901b2727f03ae92ce28c4d01dafb14aa96c7c3ae01bb6c564732309a3901ee6",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "71b786698f5976df60049743b3673ebe468eed4a76ad0ffdf4573dbc8b48c379",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",
@@ -37,7 +37,7 @@
       "assets/js/home-scene/seat-surface.mjs": "37b69e69d227e2522edb3563934fc52d52d3af493d8e09ef4a97e36893a6e216",
       "assets/js/home-scene/static-light-cache-codec.mjs": "0b52044d63550a90b4d65020504206fc2bd725c373611fc7002501ce409520e9",
       "assets/js/home-scene/static-light-field.mjs": "488185445d54fddb1e8a721529b041e21a89ec5a77e47c7a211b1f952d2010a2",
-      "assets/js/home-scene/static-triangle-index.mjs": "7713ccb84b1b23fd99a95e352e563dd2a4febd448c33fd279c71293ecbfe8c1a",
+      "assets/js/home-scene/static-triangle-index.mjs": "b35f50da6c811970d4d8b76dff0e512b834722272bcecd3f7b50415ba8554b08",
       "assets/js/home-scene/study-lamp.mjs": "de1e6152bea82daca3cb721c181184089973c6d58b5a9ecd236ca6370e4031c3",
       "assets/js/home-scene/terrace-tracks.mjs": "5acea3bac0020398925f414402dc1e0ff0bc7093d70295620cc7b04f0f747b61",
       "assets/js/home-scene/walk-presence.mjs": "7098a8a9edaaef052569070cd11526980c4c47abae26d395d56146a35819146c",

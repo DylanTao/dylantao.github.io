@@ -137,7 +137,7 @@ import { createWalkPresence } from "./walk-presence.mjs?v=palm-20261228";
 import { createPlantBrush, createSceneFoley } from "./scene-foley.mjs";
 import { createEstateDoors, nearDoor } from "./estate-doors.mjs";
 import { createCoastalRain } from "./coastal-rain.mjs?v=rain-contact-20261102";
-import { configureStaticModelIndices } from "./static-triangle-index.mjs";
+import { compactFreshModelIndices, configureStaticModelIndices } from "./static-triangle-index.mjs?v=indices-20261230";
 import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=turn-20261230";
@@ -1753,6 +1753,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
           } else tile.dispose();
         }
       }
+      compactFreshModelIndices(gltf.scene);
       const root = prepareModel(gltf.scene, { outdoor: true });
       root.name = "clifftop-flora";
       palm = root.getObjectByName("core_flora_palm_fronds");
@@ -6284,6 +6285,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       }
       fitTerraceTracks(shell.scene);
       seatShorePortal(shell.scene);
+      compactFreshModelIndices(shell.scene);
       world.add(prepareModel(shell.scene));
       shellRoot = shell.scene;
       bindBarRecords(shellRoot);
@@ -6314,6 +6316,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       joinShoreStones(coast.scene);
       joinBeachSand(coast.scene);
       if (seatTidePools(coast.scene)) fitPoolRims(coast.scene, config.terrain.tidePools);
+      compactFreshModelIndices(coast.scene);
       world.add(prepareModel(coast.scene, { outdoor: true }));
       cameraField?.addRoot(coast.scene);
       visitFields.forEach((field) => field.addRoot(coast.scene));

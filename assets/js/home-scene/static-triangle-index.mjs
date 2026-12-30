@@ -123,3 +123,33 @@ export function configureStaticModelIndices(root, style) {
     if (mesh.isMesh) configureStaticTriangleIndices(mesh, style, { indexIndependentShaders: true });
   });
 }
+
+// Call once on a just-decoded shell, coast or flora root, after geometry fits and
+// before any upload or alternate index selection. Three caches the GL type after upload.
+// WebGL 2 reserves 0xffff for primitive restart even in triangle lists.
+export function compactFreshModelIndices(root) {
+  let saved = 0;
+  root.traverse((mesh) => {
+    if (!mesh.isMesh || mesh.isSkinnedMesh || mesh.isInstancedMesh || mesh.isBatchedMesh) return;
+    const { index, attributes } = mesh.geometry;
+    const count = attributes.position?.count;
+    if (
+      !count ||
+      count > 65535 ||
+      !index?.isBufferAttribute ||
+      index.itemSize !== 1 ||
+      index.normalized ||
+      index.usage !== THREE.StaticDrawUsage ||
+      !(index.array instanceof Uint32Array) ||
+      index.count !== index.array.length
+    )
+      return;
+    const values = index.array;
+    for (let i = 0; i < values.length; i++) if (values[i] >= count) return;
+    // Preserve shared attribute identity, version, usage and update ranges. No new
+    // geometry, material, event listener or second GPU resource is retained.
+    index.array = new Uint16Array(values);
+    saved += values.byteLength - index.array.byteLength;
+  });
+  return saved;
+}
