@@ -2,10 +2,10 @@ import * as THREE from "../three.module.min.js";
 import { BODY, createWalkFieldBuilder, isWater, WALK_CELL, walkKind } from "./colliders.mjs?v=floor-20261230";
 import { afterPaint, setBusy } from "./scene-busy.mjs";
 import { collisionBounds, ORBIT_DIRECTION, portraitFov, standingYaw } from "./camera.mjs";
-import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=floor-20261230";
+import { WALK, keyCode, readPinch, PREPARING, CANCEL_WALK } from "./walk-entry.mjs?v=lens-20261230";
 export { WALK, keyCode };
 // A cached controller from before the split still imports this name from here.
-export { createWalkMode } from "./walk-entry.mjs?v=floor-20261230";
+export { createWalkMode } from "./walk-entry.mjs?v=lens-20261230";
 import { createVirtualJoysticks } from "./virtual-joysticks.mjs?v=pads-20261229";
 import { stepFlight } from "./walk-flight.mjs?v=floor-20261230";
 import { canDive, DIVE, diveHasSurfaced, diveTuck, diveWater, insideDiveArea } from "./pacific-diving.mjs";
@@ -1272,6 +1272,16 @@ export function createWalkControls({
     camera.updateMatrixWorld();
   }
 
+  // portraitFov caps the displayed lens at 90°. A wider stored angle can
+  // otherwise swallow the first pinch. At that cap tan(90° / 2) is one.
+  function zoomBy(ratio) {
+    const aspect = isFullscreen() && camera.aspect > 0 ? camera.aspect : 1;
+    const widest = clamp((360 / Math.PI) * Math.atan(aspect), WALK.minFov, WALK.maxFov);
+    // Don't change the landscape framing when already at the visible limit.
+    if (ratio >= 1 && fov >= widest) return;
+    fov = clamp(Math.min(fov, widest) * ratio, WALK.minFov, widest);
+  }
+
   // ── Input ───────────────────────────────────────────────────────────────────────────────────
   on(
     canvas,
@@ -1304,7 +1314,7 @@ export function createWalkControls({
       }
       if (event.key === "+" || event.key === "=" || event.key === "-") {
         clearTapWalk();
-        fov = clamp(fov * (event.key === "-" ? 1.12 : 1 / 1.12), WALK.minFov, WALK.maxFov);
+        zoomBy(event.key === "-" ? 1.12 : 1 / 1.12);
         requestFrame();
       } else if (code === "Home") {
         clearTapWalk();
@@ -1344,6 +1354,16 @@ export function createWalkControls({
       requestFrame();
     }
   };
+  // A phone can rotate without pointercancel. A drag or pinch must not mix
+  // coordinates across the turn. Browser bar changes leave the gesture alone.
+  let landscapeTouch = false;
+  on(win, "resize", () => {
+    if (!touches.size || landscapeTouch === win.innerWidth > win.innerHeight) return;
+    touches.clear();
+    drag = pinch = lockedTap = null;
+    pendingYaw = pendingPitch = 0;
+  });
+
   on(win, "blur", releaseAll);
   on(doc, "visibilitychange", releaseAll);
 
@@ -1359,6 +1379,7 @@ export function createWalkControls({
           touchSeen = true;
           syncChrome();
         }
+        if (!touches.size) landscapeTouch = win.innerWidth > win.innerHeight;
         touches.set(event.pointerId, [event.clientX, event.clientY]);
         if (touches.size > 1) {
           pinch = readPinch(touches);
@@ -1405,7 +1426,7 @@ export function createWalkControls({
       }
       if (pinch && touches.has(event.pointerId)) {
         const next = readPinch(touches);
-        fov = clamp(fov * (pinch.distance / next.distance), WALK.minFov, WALK.maxFov);
+        zoomBy(pinch.distance / next.distance);
         pinch = next;
         requestFrame();
         return;
@@ -1466,7 +1487,7 @@ export function createWalkControls({
       event.stopImmediatePropagation();
       clearTapWalk();
       const lines = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 320 : 1;
-      fov = clamp(fov * Math.exp(event.deltaY * lines * 0.0012), WALK.minFov, WALK.maxFov);
+      zoomBy(Math.exp(event.deltaY * lines * 0.0012));
       requestFrame();
     },
     { capture: true, passive: false }

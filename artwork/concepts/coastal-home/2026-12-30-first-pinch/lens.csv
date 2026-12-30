@@ -1,0 +1,11 @@
+run,gesture,stored_deg,vertical_deg,moved_m,view_rgb_change_255
+before,start,62,90,0,0.0
+before,pinch,51.6667,90,0,0.0
+before,reset,62,90,0,0.0
+before,key,55.3571,90,0,0.001
+before,wheel,49.0974,89.335,0,4.345
+after,start,62,90,0,0.0
+after,pinch,41.3349,78.4524,0,22.587
+after,reset,62,90,0,0.0
+after,key,44.2874,82.7391,0,17.441
+after,wheel,39.2794,75.3573,0,19.568
