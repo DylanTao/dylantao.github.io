@@ -174,6 +174,8 @@ State words: **open**, **in progress** (with who), **done** (with the commit), *
 
 ### W2. Speed
 
+**December 30, the first visit.** [The rooms and their light](../artwork/concepts/coastal-home/2026-12-30-room-transfer/README.md) fit the original 4 MiB transfer check with 19,862 bytes to spare. The second Blender audit matched every measured pair. The final field restored all 80,384 lighting values exactly. The Intel visit remains open.
+
 **December 30, the record clock.** [Seeking through a track](../artwork/concepts/coastal-home/2026-12-30-one-room/README.md#the-record-clock) no longer makes Duh scan the page on each tick. F42 still needs a first visit on a slow phone.
 
 **December 30, Back and Rooms.** [One Back gesture](../artwork/concepts/coastal-home/2026-12-30-one-room/README.md#one-back-gesture) closed the fallback room after reload or Forward in Chromium and WebKit. [The map underwater](../artwork/concepts/coastal-home/2026-12-30-one-room/README.md#a-clear-map-underwater) now clears the touch controls in both orientations. Steering returned and the swimmer reached shore. B1 and U1 still need a phone.
@@ -502,6 +504,7 @@ The house is `artwork/coastal-home/coastal-home.blend`, edited by about a hundre
 1. Run the new script with Blender 4.5 against the `.blend`.
 2. `bin/bake_coastal_light.py` for the changed prefixes (ambient occlusion and bounce into vertex colour).
 3. Export the changed GLB with `bin/optimize_coastal_exports.py --only=<name> --active-geology-ao` through `bin/coastal_geology_export_custody.py`; if shell or detail objects changed, re-pack with `bin/pack_coastal_streamed_models.py` and `bin/update_coastal_streamed_manifest.py`.
+   After streaming, run `python bin/pack_coastal_room_reports.py` to preview duplicate reports. Use `--write` before the overlap audits and lighting bake. Only the eight reviewed rooms are eligible.
 4. `bin/build_coastal_perch_support.py` (a test pins the `.blend` hash).
 5. The overlap audits, native and delivered, then `bin/summarize_coastal_overlaps.py` with `--before=`.
 6. The static light bake and the loading sketch check against a running preview.
@@ -1135,6 +1138,7 @@ Try one bounded change with a stop condition written in advance. Keep the order 
 
 - [x] **Y20. Level of detail for the triangles** (3D-C, first half): simplified meshes made ahead and swapped by distance, with no visible pop. Done as a bounded trial on the RTX desktop, December 27. [Where the detail changes](../artwork/concepts/coastal-home/2026-12-27-far-flight/README.md) follows the approach from the water and 124 walking positions. I could not pick out the gentler cliff switch. The leaf change showed against the sky. Offshore the frame interval held at 49 ms. Neither version earned the extra download. The site keeps the original geometry.
 - [ ] **Y21. One outside view on WebGPU, as a trial.** A real port of that view's materials and post-processing, compared with WebGL on matched stills, startup, frame cost and memory ([performance-notes.md](performance-notes.md#webgpu)). _Next. Check the moving gull and glass against the original scene._
+  - **December 30, the shelf light through glass.** [The 27-draw result](../artwork/concepts/coastal-home/2026-12-30-glass-wide/README.md) reproduces the change in light at all 1,718 glass samples on the repeatable capture. Absolute colour still needs part of the original background. The wider capture failed the repeatability check.
   - **December 30, the cliff and the wall.** [The stone, plaster and books](../artwork/concepts/coastal-home/2026-12-30-shelf-plaster/README.md) bring the comparison to 226,397 complete pixels out of 230,400 before glass. The [first gull test](../artwork/concepts/coastal-home/2026-12-30-shelf-gull/README.md) still missed one sample. Keep WebGL on the site.
   - **December 30, beyond the rail.** [A wider capture](../artwork/concepts/coastal-home/2026-12-30-shelf-wide/README.md) supplies the last 61,165 terrace samples. [The comparison](../artwork/concepts/coastal-home/2026-12-30-shelf-sky-rock/README.md) needed the intensity of the sky actually drawn in the scene and the neighbouring pixels that give stone its surface relief. All 15 materials pass at this camera, covering 201,589 complete pixels before glass.
   - **December 30, testing three stone surfaces.** [The library travertine](../artwork/concepts/coastal-home/2026-12-30-shelf-rock/README.md) added 6,201 complete pixels. The two exterior surfaces still missed the colour target even where every shadow sample was present.

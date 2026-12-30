@@ -1,0 +1,125 @@
+{
+  "rooms": {
+    "room-study.glb": {
+      "before": "ca1fc814a8b97163c89dfc0ca3b9d1d01b7cecc334f287291556b6484cd8d955",
+      "after": "ce690ee9b8ae3e170fb5e11ff1c1263651272e13ca5a283658ca9eb51a4357c6",
+      "binaryChunk": "ccf878febc497354653889d48fb600014de3825c856a98bf227e7643a914dc0e",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1796
+    },
+    "room-kitchen.glb": {
+      "before": "d26c9320dad319229c2457dafef3643773bd849be2b6d9d18f9d76020c634dce",
+      "after": "7469554afd5fed0e5119e40745d673c8064bc3404f65349f133b033a961a27cb",
+      "binaryChunk": "70de19405480716048570a387707bfa7ed0e90f4ddd2b9e74c3b9b5cc76b93f6",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1686
+    },
+    "room-gym.glb": {
+      "before": "11dcb5613a9345a461433d763f75a58e8f90291d2d2f85a8bf133d6f2d5ef192",
+      "after": "b88448cbdd068db3eb9763ee72497cb326c87e579053acacaf819fc256e8dda0",
+      "binaryChunk": "5b3827ff855b79bac1508129371d852282c70430dc71e1d77d38b2ea0096f346",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1695
+    },
+    "room-onsen.glb": {
+      "before": "cb5a1bc7d1708a8c2a191164442e31411e1680f2f8755db3bb7f285439003d29",
+      "after": "8f4c92d219487310da377c5beb1ea3f88e983db7a5afe3234fe76118cf156d20",
+      "binaryChunk": "a57a2c8c6f74396892d40aae1d3eeee5dae84668cf886a41214f723ec257691a",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1889
+    },
+    "room-sleep.glb": {
+      "before": "debdb6a578939f488c7a6c7660920f21f69d03777e6b2ed67a02a0812d6787a9",
+      "after": "b403c602abce966cbfb04bf6b4d7436772d2c531976e363f677747c84e476d02",
+      "binaryChunk": "14ef42be0e807c7fe9be204304d7d179a2141e852aa0920689f3850148bc377b",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1756
+    },
+    "room-library.glb": {
+      "before": "82fb68e87771524371b014cf76dc598dea6118c36fbfd3e8d1286d3ab03fba28",
+      "after": "69911ecb5ccccb9fc7510f84180d88ebe092505f54d5b3c0c8ce557e7416e296",
+      "binaryChunk": "801ba43c87cfe141e1b8bf8939fe22e3487b07e61a060e6cdc53518daf759758",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1889
+    },
+    "room-bath-living.glb": {
+      "before": "6a7eb3ba01c6fec1c9f505e52b7b7e8993215e8112cb981846f3c5bb44fc0941",
+      "after": "9ff0cce334840ad147c6428b03cb46c3992fdb7152c602b20d1643510e4bce60",
+      "binaryChunk": "5eecdac230accbb7c7e0c6bde5c021e5de2302817806c08b70a938fa145682f7",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9876,
+      "savedGzip6": 1940
+    },
+    "room-bath-bedroom.glb": {
+      "before": "a4b0fc22296454f0bf5f22d0e470f2930f3077ce0ce48328b61bf2f1b45fa1e4",
+      "after": "5ca6b8ce00e6e917efb2d744004f0a1ff2c687cd8cd076bc2ebda27e787eb700",
+      "binaryChunk": "ac686f60b64eedb1377508d4255ffe02187f4eb717a0026378029ac963f74a69",
+      "originalKeyOffsets": {
+        "bathroomWingCutReport": 16,
+        "estateOutdoorRetirementReport": 25,
+        "estateTerraceCutReport": 27,
+        "estateGardenClearingReport": 29,
+        "estatePortalRetirementReport": 32,
+        "estateFirebenchLayoutReport": 36
+      },
+      "savedBytes": 9880,
+      "savedGzip6": 1940
+    }
+  },
+  "savedGzip6": 14591
+}
