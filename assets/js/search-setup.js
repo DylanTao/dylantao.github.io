@@ -32,23 +32,112 @@ async function setupSearch(dialog) {
   const close = dialog.querySelector(".search-modal-close");
   const status = dialog.querySelector('[role="status"]');
   const hint = "Try a name or topic";
-  const ready = customElements.whenDefined("ninja-keys").then(() => ninjaKeys.updateComplete);
-
-  window.openSearchModal = async () => {
-    collapseNavbarIfExpanded();
-    await ready;
+  const recovery = document.getElementById("search-recovery");
+  const retry = recovery?.querySelector("[data-search-retry]");
+  let loaded = false;
+  let retrying = false;
+  let pending;
+  function cancelRequest() {
+    clearTimeout(pending);
+    pending = undefined;
+  }
+  function open() {
+    cancelRequest();
     if (!ninjaKeys.visible) {
       toggle?.focus({ preventScroll: true });
       ninjaKeys.open();
     }
+  }
+  function offerRoutes() {
+    cancelRequest();
+    toggle?.focus({ preventScroll: true });
+    recovery.showModal();
+  }
+  window.openSearchModal = () => {
+    collapseNavbarIfExpanded();
+    if (loaded) return open();
+    // An interrupted module download leaves whenDefined pending indefinitely.
+    if (pending === undefined) pending = recovery ? setTimeout(offerRoutes, 1500) : 0;
   };
-  // A newly navigated page can paint the header before this script arrives.
-  // Once bound, even an early click waits for the palette to finish loading.
+  // A deliberate retry stays in this dialog until it succeeds or the
+  // visitor dismisses it. The original 1.5 s timer no longer applies.
+  function finishRetry() {
+    retrying = false;
+    retry.removeAttribute("aria-busy");
+    retry.removeAttribute("aria-disabled");
+    retry.textContent = loaded ? "Open search" : "Try again";
+  }
+  recovery?.addEventListener("close", finishRetry);
+  retry?.addEventListener("click", async () => {
+    if (loaded) {
+      recovery.close();
+      open();
+      return;
+    }
+    const provider = document.getElementById("search-provider");
+    if (!provider || retrying) return;
+    retrying = true;
+    retry.setAttribute("aria-busy", "true");
+    retry.setAttribute("aria-disabled", "true");
+    retry.textContent = "Loading…";
+    try {
+      // Join any slow download. Only change the URL for a rejected module.
+      await import(provider.src).catch(() => {
+        if (!retrying || loaded) return;
+        const next = new URL(provider.src);
+        next.searchParams.set("retry", Date.now());
+        return import(next.href);
+      });
+    } catch {
+      if (retrying && !loaded) finishRetry();
+    }
+  });
   if (toggle) {
     toggle.addEventListener("click", window.openSearchModal);
     toggle.disabled = false;
   }
-  await ready;
+  // Hand Ctrl/Cmd K back to the component once it can respond.
+  const early = new AbortController();
+  const options = { capture: true, signal: early.signal };
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") cancelRequest();
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!recovery?.open) window.openSearchModal();
+      }
+    },
+    options
+  );
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!toggle?.contains(event.target)) cancelRequest();
+    },
+    options
+  );
+  window.addEventListener(
+    "pagehide",
+    () => {
+      cancelRequest();
+      if (recovery?.open) recovery.close();
+    },
+    options
+  );
+  await customElements.whenDefined("ninja-keys");
+  await ninjaKeys.updateComplete;
+  early.abort();
+  loaded = true;
+  if (retrying && recovery.open) {
+    recovery.close();
+    open();
+  } else if (pending !== undefined) open();
+  if (retry) {
+    recovery.querySelector("strong").textContent = "Search is ready";
+    finishRetry();
+  }
 
   // The vendored component renders one persistent wrapper and signals
   // visibility through its class. It has no public open/close event.
@@ -78,6 +167,7 @@ async function setupSearch(dialog) {
   function syncDialog() {
     if (ninjaKeys.visible === dialog.open) return;
     if (ninjaKeys.visible) {
+      if (recovery?.open) recovery.close();
       status.textContent = hint;
       announcement.textContent = "";
       fit();

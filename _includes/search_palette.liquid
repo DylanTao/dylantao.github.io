@@ -6,3 +6,14 @@
     </div>
   </ninja-keys>
 </dialog>
+<dialog id="search-recovery" aria-labelledby="search-recovery-title">
+  <strong id="search-recovery-title">Search hasn’t loaded</strong>
+  <p>
+    Browse <a href="{{ '/publications/' | relative_url }}">publications</a>, <a href="{{ '/projects/' | relative_url }}">crafts</a>, or
+    <a href="{{ '/blog/' | relative_url }}">the blog</a>.
+  </p>
+  <form method="dialog">
+    <button type="button" data-search-retry>Try again</button>
+    <button type="submit" class="search-modal-close">Close</button>
+  </form>
+</dialog>

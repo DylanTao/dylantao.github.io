@@ -338,9 +338,21 @@ ninja.data = [
   {
     id: "dw-chair-prompts",
     title: "Chair prompts",
-    description: "DesignWeaver gallery of ten chairs, including P42’s request for no legs.",
+    description: "DesignWeaver gallery of ten chairs and their original prompts.",
     section: "DesignWeaver",
     handler: () => { window.location.href = "{{ dw_page }}#chairs"; },
+  },
+  {
+    id: "dw-chair-p42",
+    title: "No legs (P42)",
+    description: "See the chair DesignWeaver generated for this prompt.",
+    section: "DesignWeaver",
+    handler: () => {
+      // The gallery handles repeated visits to the same fragment as well as new ones.
+      const link = document.querySelector('.dw-results__id[href="#chair-p42"]');
+      if (link) requestAnimationFrame(() => link.click());
+      else window.location.href = "{{ dw_page }}#chair-p42";
+    },
   },
   {
     id: "dw-chair-ratings",

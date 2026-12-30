@@ -25,7 +25,8 @@ test("reading: site search goes straight to a paper result without diverting a t
     ["what happened", "What Happened and Why?"],
     ["undo", "What Happened and Why?"],
     ["chair prompts", "Chair prompts"],
-    ["no legs", "Chair prompts"],
+    ["no legs", "No legs (P42)"],
+    ["P42", "No legs (P42)"],
     ["p-value", "Study plots"],
     ["significance", "Study plots"],
     ["ergonomics", "Design dimensions"],
@@ -45,7 +46,7 @@ test("reading: site search goes straight to a paper result without diverting a t
     ["ergonomics", "Design dimensions", "dw-dimensions-title"],
     ["image similarity", "Changes across rounds", "iterations"],
     ["p-value", "Study plots", "results"],
-    ["no legs", "Chair prompts", "chairs"],
+    ["chair prompts", "Chair prompts", "chairs"],
   ]) {
     await opener.click();
     await input.fill(query);
@@ -53,6 +54,21 @@ test("reading: site search goes straight to a paper result without diverting a t
     await input.press("Enter");
     await expect(dialog).toBeHidden();
     await expect(page.locator("#" + anchor)).toBeInViewport();
+  }
+  // Radio choices don't change the URL. The second search repeats the same hash.
+  for (let pass = 0; pass < 2; pass++) {
+    await page.locator("#chair-p3").click();
+    await expect(page.locator("#dw-chair-3")).toBeChecked();
+    await opener.click();
+    await input.fill("no legs");
+    await expect(first).toHaveText("No legs (P42)");
+    await input.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#chair-p42$/);
+    await expect(page.locator("#dw-chair-42")).toBeChecked();
+    const prompt = page.locator("#dw-phrase-42 q");
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toContainText(/no legs/i);
   }
   for (const [query, title, path] of [
     ["timing and content", "Proactive feedback", "/publications/proactive-design-feedback/"],
@@ -67,6 +83,71 @@ test("reading: site search goes straight to a paper result without diverting a t
     await expect(page).toHaveURL(publicRouteUrl(path));
   }
   expect(errors).toEqual([]);
+});
+
+const paletteScript = /\/assets\/js\/search\/ninja-keys\.min\.js(?:\?|$)/;
+
+test("reading: site search offers links and retries a failed module without reloading", async ({ page }) => {
+  await preparePage(page, "noon");
+  // Make the second request outlast the initial recovery timer. A
+  // deliberate retry still needs to open search on the first tap.
+  let first = true;
+  await page.route(paletteScript, async (route) => {
+    if (first) {
+      first = false;
+      return route.abort("failed");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+    await route.continue();
+  });
+  await page.goto(publicRouteUrl("/projects/what-happened-and-why/"), { waitUntil: "domcontentloaded" });
+  const fallback = page.locator("#search-recovery");
+  await page.locator("#search-toggle").click();
+  await expect(fallback).toBeVisible();
+  await expect(fallback.getByRole("link", { name: "publications" })).toHaveAttribute("href", /\/publications\/$/);
+  await fallback.getByRole("button", { name: "Try again" }).click();
+  const input = page.locator("#site-search").getByRole("textbox", { name: "Search site" });
+  await expect(input).toBeFocused();
+  await expect(fallback).toBeHidden();
+  await input.fill("no legs");
+  await expect(page.locator("ninja-action .ninja-title").first()).toHaveText("No legs (P42)");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/designweaver\/#chair-p42$/);
+  await expect(page.locator("#chair-p42")).toBeInViewport();
+  await expect(page.locator("#dw-chair-42")).toBeChecked();
+});
+
+test("reading: site search never steals focus after a slow request is dismissed", async ({ page }) => {
+  await preparePage(page, "noon");
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(paletteScript, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const opener = page.locator("#search-toggle");
+  const fallback = page.locator("#search-recovery");
+  try {
+    await page.goto(publicRouteUrl("/projects/designweaver/"), { waitUntil: "commit" });
+    await expect(opener).toBeEnabled();
+    await page.keyboard.press("Control+k");
+    await expect(fallback).toBeVisible();
+    await fallback.getByRole("button", { name: "Try again" }).click();
+    await expect(fallback.locator("[data-search-retry]")).toHaveAttribute("aria-busy", "true");
+    await page.keyboard.press("Escape");
+    await expect(fallback).toBeHidden();
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await page.keyboard.press("Escape");
+  } finally {
+    release();
+  }
+  await page.waitForLoadState("domcontentloaded");
+  await page.evaluate(() => document.querySelector("ninja-keys").updateComplete);
+  await expect(page.locator("#site-search")).toBeHidden();
+  await expect(fallback).toBeHidden();
+  await opener.click();
+  await expect(page.locator("#site-search")).toBeVisible();
 });
 
 test("blog: changing the audience switches the drawing and opening together without moving the essay", async ({ page }) => {

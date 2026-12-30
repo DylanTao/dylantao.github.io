@@ -654,7 +654,33 @@ swiper-container {
   }
 }
 
-html:has(#site-search[open]) {
+#search-recovery {
+  width: min(25rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 1rem;
+  background: var(--global-card-bg-color);
+  color: var(--global-text-color);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--global-bg-color) 78%, transparent);
+  }
+
+  p {
+    margin: 0.5rem 0 1rem;
+  }
+
+  [data-search-retry] {
+    padding: 0 1rem;
+    min-height: 44px;
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--global-text-color);
+    color: var(--global-bg-color);
+  }
+}
+
+html:has(#site-search[open], #search-recovery[open]) {
   overflow: hidden;
 }
 

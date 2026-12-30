@@ -61,23 +61,40 @@ if (params.get("sound") === "0") {
   const storedVolume = store.get(VOLUME_KEY);
   let volume = storedVolume !== null && Number.isFinite(+storedVolume) ? Math.min(1, Math.max(0, +storedVolume)) : 1;
   const wantsAudio = () => effectsOn || musicOn;
-  const canPrepareEffects = () => effectsOn && !loading && !document.hidden && !navigator.connection?.saveData;
+  // An idle callback can run between a page swap and suspension in the
+  // back/forward cache. WebKit rejects new fetches from a departing document.
+  let departing = false;
+  let preparation;
+  const leave = () => {
+    departing = true;
+    preparation?.abort();
+  };
+  window.addEventListener("pageswap", leave);
+  window.addEventListener("pagehide", leave);
+  window.addEventListener("pageshow", () => (departing = false));
+  const canPrepareEffects = () => !departing && effectsOn && !loading && !document.hidden && !navigator.connection?.saveData;
 
   function prepareEffects() {
     if (!canPrepareEffects()) return;
     // Warm the HTTP cache without evaluating the module graph. An optional
     // request failure must leave the first real import free to try again.
     const directory = new URL("./sound/", import.meta.url);
+    preparation = new AbortController();
     for (const module of SOUND_MODULES)
-      void fetch(new URL(module, directory), { priority: "low" })
+      void fetch(new URL(module, directory), { priority: "low", signal: preparation.signal })
         .then((response) => response.arrayBuffer())
         .catch(() => {});
   }
 
   if (canPrepareEffects()) {
-    if (window.requestIdleCallback) window.requestIdleCallback(prepareEffects);
-    else if (document.readyState === "complete") window.setTimeout(prepareEffects, 400);
-    else window.addEventListener("load", () => window.setTimeout(prepareEffects, 400), { once: true });
+    // Keep speculative downloads behind the page itself, including on
+    // browsers that can offer an idle slot while assets are in flight.
+    const afterLoad = () => {
+      if (window.requestIdleCallback) window.requestIdleCallback(prepareEffects);
+      else window.setTimeout(prepareEffects, 400);
+    };
+    if (document.readyState === "complete") afterLoad();
+    else window.addEventListener("load", afterLoad, { once: true });
   }
 
   function reflect() {

@@ -159,9 +159,9 @@
     Same-origin navigations between two opted-in documents crossfade the page
     while the fixed chrome persists. The AI profile, the homepage (its entry
     motion belongs to the desk scene), and the hidden page stay hard cuts.
-    Reduced motion turns the transition into an instant swap in _transitions.scss.
+    Skip the capture entirely when the visitor prefers reduced motion.
   {% endcomment %}
-  <style>
+  <style media="(prefers-reduced-motion: no-preference)">
     @view-transition {
       navigation: auto;
     }
@@ -181,6 +181,8 @@
       if (!event.viewTransition) return;
       var root = document.documentElement;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // The preference can change after navigation starts. Skipping rejects ready.
+        event.viewTransition.ready.catch(function () {});
         event.viewTransition.skipTransition();
         return;
       }

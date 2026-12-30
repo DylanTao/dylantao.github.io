@@ -18,9 +18,12 @@ class CommandPaletteTests(unittest.TestCase):
     """
 
     def test_scripts_include_renders_the_curated_data(self) -> None:
-        source = SCRIPTS_INCLUDE.read_text(encoding="utf-8")
-        self.assertIn("{% include search_data.liquid.js %}", source)
-        self.assertNotIn("al_search_data_script", source)
+        for template in (SCRIPTS_INCLUDE, SCRIPTS_INCLUDE.with_name("distill_scripts.liquid")):
+            with self.subTest(template=template.name):
+                source = template.read_text(encoding="utf-8")
+                self.assertIn("{% include search_data.liquid.js %}", source)
+                self.assertNotIn("al_search_data_script", source)
+                self.assertNotIn("/assets/js/search-data.js", source)
         self.assertFalse((REPO_ROOT / "_scripts" / "search.liquid.js").exists())
 
     def test_palette_keeps_start_here_routes_and_time_of_day_actions(self) -> None:

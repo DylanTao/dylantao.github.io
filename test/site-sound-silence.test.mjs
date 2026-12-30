@@ -61,6 +61,32 @@ const start = (page, instrumentLab) =>
 const settle = (page) => page.waitForTimeout(70);
 const played = (page) => page.evaluate(() => window.site.evidence().played);
 
+test("idle sound downloads stay off a departing page", { skip }, async () => {
+  await withPage(async (page) => {
+    const result = await page.evaluate(async () => {
+      const requests = [];
+      let warm;
+      window.requestIdleCallback = (callback) => (warm = callback);
+      window.fetch = async (resource, options) => {
+        requests.push(options.signal);
+        return new Response("");
+      };
+      await import("/assets/js/site-sound.mjs");
+      const counts = [];
+      for (const event of ["pageswap", "pagehide", "pageshow"]) {
+        window.dispatchEvent(new Event(event));
+        warm();
+        counts.push(requests.length);
+      }
+      window.dispatchEvent(new Event("pagehide"));
+      return { counts, cancelled: requests.every((signal) => signal.aborted) };
+    });
+    assert.deepEqual(result.counts.slice(0, 2), [0, 0]);
+    assert.ok(result.counts[2] > 0);
+    assert.ok(result.cancelled);
+  });
+});
+
 test("a theme decoded during an audio interruption follows the current Play choice exactly once", { skip }, async () => {
   await withPage(async (page) => {
     await page.route("**/realistic.mp3", async (route) => {
