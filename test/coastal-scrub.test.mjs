@@ -76,7 +76,7 @@ test("the bluff and the garden share the sandstone program and keep different gr
   assert.equal(coast.shader.uniforms.shellCover.value, 1);
   assert.match(
     landing.shader.fragmentShader,
-    /float barnacles = 0\.;\s*if \(p\.y > -6\.95 && p\.y < -6\.15 && sandFoot < \.012\) \{\s*barnacles = shellCover \* step/
+    /float barnacles = 0\.;\s*if \(p\.y > -6\.95 && p\.y < -6\.15 && sandFoot < \.012\) \{\s*barnacles = shellCover \* smoothstep\(\.71,\.94,grainNoise\(p\*58\.\)\)/
   );
   const stone = coast.shader.fragmentShader;
   // The two faces of the gate rise at the same angle. Only the top can

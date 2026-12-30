@@ -1,0 +1,186 @@
+{
+  "seated": {
+    "outward": [
+      {
+        "x": -10.27,
+        "z": -14.7,
+        "clear": 10,
+        "returned": 16
+      },
+      {
+        "x": -10.1,
+        "z": -15.37,
+        "clear": 10,
+        "returned": 16
+      },
+      {
+        "x": -11,
+        "z": -16,
+        "clear": 10,
+        "returned": 16
+      },
+      {
+        "x": -11.8,
+        "z": -16.4,
+        "clear": 16,
+        "returned": 16
+      },
+      {
+        "x": 8.7,
+        "z": -9.95,
+        "clear": 13,
+        "returned": 16
+      }
+    ],
+    "centre": [
+      {
+        "reached": false,
+        "x": -11.8,
+        "z": -15.516926,
+        "foot": -6.730905
+      },
+      {
+        "reached": true,
+        "x": 8.7,
+        "z": -8.5339,
+        "foot": -6.887443
+      }
+    ]
+  },
+  "fitted": {
+    "outward": [
+      {
+        "x": -10.27,
+        "z": -14.7,
+        "clear": 10,
+        "returned": 16
+      },
+      {
+        "x": -10.1,
+        "z": -15.37,
+        "clear": 10,
+        "returned": 16
+      },
+      {
+        "x": -11,
+        "z": -16,
+        "clear": 11,
+        "returned": 16
+      },
+      {
+        "x": -11.8,
+        "z": -16.4,
+        "clear": 16,
+        "returned": 16
+      },
+      {
+        "x": 8.7,
+        "z": -9.95,
+        "clear": 13,
+        "returned": 16
+      }
+    ],
+    "centre": [
+      {
+        "reached": false,
+        "x": -11.929405,
+        "z": -15.518129,
+        "foot": -6.776634
+      },
+      {
+        "reached": true,
+        "x": 8.7,
+        "z": -8.5339,
+        "foot": -6.898595
+      }
+    ]
+  },
+  "west": {
+    "inside": {
+      "points": 1257,
+      "old": 591,
+      "unchanged": 369,
+      "gain": 1,
+      "lost": 73,
+      "rise": 0,
+      "drop": 149,
+      "snap": 0.215838,
+      "maxRise": 0,
+      "maxDrop": 0.076224,
+      "snapYMin": -0.406421,
+      "snapYMax": 0.19607,
+      "near": 0.123638,
+      "stale": 1,
+      "atSurface": 0.34127,
+      "exitChecks": 2433
+    },
+    "apron": {
+      "points": 704,
+      "old": 396,
+      "unchanged": 231,
+      "gain": 20,
+      "lost": 0,
+      "rise": 1,
+      "drop": 164,
+      "snap": 0,
+      "maxRise": 0.002893,
+      "maxDrop": 0.072737,
+      "snapYMin": 0,
+      "snapYMax": 0,
+      "near": 0.122083,
+      "stale": 0,
+      "atSurface": 0,
+      "exitChecks": 1248
+    },
+    "restored": {
+      "existing": 1822,
+      "pending": 1822,
+      "comparisons": 10932,
+      "maxShift": 0.152621
+    }
+  },
+  "east": {
+    "inside": {
+      "points": 1257,
+      "old": 1084,
+      "unchanged": 378,
+      "gain": 0,
+      "lost": 13,
+      "rise": 50,
+      "drop": 643,
+      "snap": 0.152621,
+      "maxRise": 0.040975,
+      "maxDrop": 0.075238,
+      "snapYMin": -0.234389,
+      "snapYMax": 0,
+      "near": 0.130446,
+      "stale": 0,
+      "atSurface": 0.152621,
+      "exitChecks": 3369
+    },
+    "apron": {
+      "points": 704,
+      "old": 519,
+      "unchanged": 82,
+      "gain": 0,
+      "lost": 1,
+      "rise": 114,
+      "drop": 322,
+      "snap": 0.152621,
+      "maxRise": 0.041272,
+      "maxDrop": 0.052643,
+      "snapYMin": -0.234389,
+      "snapYMax": 0,
+      "near": 0.111299,
+      "stale": 0,
+      "atSurface": 0.152621,
+      "exitChecks": 1566
+    },
+    "restored": {
+      "existing": 1955,
+      "pending": 1955,
+      "comparisons": 11730,
+      "maxShift": 0.107919
+    }
+  }
+}

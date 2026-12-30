@@ -1,0 +1,23 @@
+{
+  "vertices": 128,
+  "indices": 372,
+  "extent": 1.18,
+  "depthBytes": 8192,
+  "positionSHA256": "53d4aa6de4ebf733ce4b3e25cdadb369a017d9a57d7ec71410f8f7d3181ab08c",
+  "indexSHA256": "ccac8fda7b687d6b77feac5bfbc4a3ce8c9e39c08e4dd439f01884781d2134a7",
+  "depthSHA256": "a2de5c1b784df093c6b1dc84cc0ed80648be07c1fe38fc2edfe2712639c07646",
+  "basins": [
+    {
+      "faces": 62,
+      "area": 1.72518947813478,
+      "minScale": 0.9461432783118832,
+      "maxScale": 1.1681427040485604
+    },
+    {
+      "faces": 62,
+      "area": 2.5940356624003016,
+      "minScale": 0.9501302180434896,
+      "maxScale": 1.1641560142995515
+    }
+  ]
+}

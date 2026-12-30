@@ -7,7 +7,7 @@ import { createSeaReflection, setMirrorSize } from "./reflection.mjs?v=sky-20261
 import { createViewLog } from "./view-log.mjs";
 import { beachPoint } from "./shore.mjs";
 import { COASTAL_SURF, createCoastalSurf, insideCoastalTidePool } from "./coastal-surf.mjs";
-import { coastalSurfAppearanceGLSL, coastalSurfGLSL, createSurfMaterials, shoreGridZ } from "./coastal-surf-material.mjs?v=shallows-20261229";
+import { coastalSurfAppearanceGLSL, coastalSurfGLSL, createSurfMaterials, shoreGridZ } from "./coastal-surf-material.mjs?v=tidal-20261229";
 import {
   OCEAN_WAVES,
   bindOceanWind,

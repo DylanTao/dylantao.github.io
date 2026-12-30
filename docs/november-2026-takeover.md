@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 29, the walk from the lift.** The [water reaches the stone](../artwork/concepts/coastal-home/2026-12-29-tide-walk/README.md) in both pools. Keep the separate joins in order before baking the bed. The [return test](../artwork/concepts/coastal-home/2026-12-29-rock-rim/README.md) checks old standing positions. The [WebGPU comparison](../artwork/concepts/coastal-home/2026-12-29-deep-wgsl/README.md) covers the moving film in one view. Try the ocean mirror next. Keep the current cuff. The [NeDO study](../artwork/concepts/coastal-home/2026-12-29-nedo/README.md) stopped at visible intersections in a single outer patch.
+
 **December 29, pull-ups.** [The lit comparison](../artwork/concepts/coastal-home/2026-12-29-cuff/README.md) shows the difference the lizard’s cuff makes on the way up and back. Only this shirt gets the weight transfer. The hands and the bar stay put. The swap buys a cleaner elbow without a cloth player. Leave Y22 open for a separate garment experiment.
 
 **December 29, an edge in the sand.** [The tide pools](../artwork/concepts/coastal-home/2026-12-29-tidal-light/README.md) now use the shallow part of the exported bed. A new coast export needs a fresh map. The old WebGPU result predates this surface. [The sleeve comparison](../artwork/concepts/coastal-home/2026-12-29-shoulder/README.md) now resets the previous pose on each gym frame. The sawtooth edge at the inside of the elbow is visible from the tripod. The larger patch in the first probe came from keeping the twist between poses.

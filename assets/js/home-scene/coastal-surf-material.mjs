@@ -1,5 +1,5 @@
 import * as THREE from "../three.module.min.js";
-import { POOL_BED } from "./pool-bed.mjs?v=shallows-20261229";
+import { POOL_BED, POOL_EXTENT } from "./pool-bed.mjs?v=tidal-20261229";
 import { COASTAL_SURF } from "./coastal-surf.mjs";
 
 export const coastalSurfGLSL = `
@@ -126,7 +126,7 @@ export function createSurfMaterials(surf, pools) {
       bool westPool=distance(vBasin,surfPool[0].xy)<distance(vBasin,surfPool[1].xy);
       vec4 rim=westPool?surfPool[0]:surfPool[1];
       vec2 offset=vBasin-rim.xy;
-      vec2 uvBed=offset/(rim.zw-.06);
+      vec2 uvBed=offset/((rim.zw-.06)*${POOL_EXTENT});
       vec2 depthPair=texture2D(poolDepth,.5+.5*uvBed).rg;
       float depthBasin=.255*(westPool?depthPair.r:depthPair.g);
       // Small wind waves pass the rock and spread into the lee.
@@ -142,13 +142,16 @@ export function createSurfMaterials(surf, pools) {
       normal=normalize(normal+mat3(viewMatrix)*vec3(.09*slope.x,0.,.09*slope.y));
       float skim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
       float glint=smoothstep(1.,1.58,slope.y+.85*slope.x);
-      diffuseColor.a=clamp(.048+.698*film+.38*skim+.032*slope.y,0.,.97);
+      // Where sand thins out over the rock, deepen the tint gradually.
+      float cover=smoothstep(.018,.074,depthBasin);
+      diffuseColor.a=clamp(.048+.698*film+.38*skim+.032*slope.y+.245*cover,0.,.986);
+      diffuseColor.rgb+=.047*vec3(.36,.64,.51)*cover;
       diffuseColor.rgb*=1.+.2*film*slope.y;
       diffuseColor.rgb+=vec3(.82,.97,1.)*film*(.21*glint+.11*skim);
       `
         );
     };
-    material.customProgramCacheKey = () => key + "|pool-film-v1";
+    material.customProgramCacheKey = () => key + "|pool-film-v2";
     material.needsUpdate = true;
   }
   const sand = new WeakSet();

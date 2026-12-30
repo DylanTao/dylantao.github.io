@@ -176,3 +176,78 @@ export function seatTidePools(root) {
   p.needsUpdate = true;
   return 128;
 }
+
+// The coast was simplified by material. Both sides of a crest still share
+// positions after joinShoreStones, but most of the inner wall is in the
+// bluff mesh. Follow that wall with water, including the lobes beyond the
+// original ellipse. Keep the bottom and the outside footprint where they are.
+export function fitPoolRims(root, pools) {
+  let water, rock, bluff;
+  root.traverse((o) => {
+    if (o.material?.name === "tide pool sea glass") water = o;
+    if (o.material?.name === "golden coastal sandstone") rock = o.geometry.attributes.position;
+    if (o.material?.name === "La Jolla bluff sandstone") bluff = o.geometry.attributes.position;
+  });
+  const g = water?.geometry,
+    p = g?.attributes.position;
+  if (pools?.length !== 2 || p?.count !== 128 || g.index?.count !== 372 || rock?.count !== 26751 || bluff?.count !== 34005) return false;
+  const vertices = [],
+    triangles = [],
+    crests = [];
+  for (const [
+    l,
+    {
+      center: [x, y, z],
+      radii: [a, b],
+    },
+  ] of pools.entries()) {
+    const ring = [],
+      ids = [];
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getY(i) - y) > 0.001) continue;
+      const u = (p.getX(i) - x) / a,
+        v = (p.getZ(i) - z) / b;
+      if (!(Math.abs(Math.hypot(u, v) - 1) < 0.002)) return false;
+      const j = (Math.round((Math.atan2(-v, u) * 32) / Math.PI) + 64) % 64;
+      if (ids[j] !== undefined) return false;
+      // coastal_section.py builds the water at .77 of the outer radius. Slip
+      // its edge under the stone, between the inner and outer slopes.
+      const angle = (j * Math.PI) / 32;
+      const r = (0.814 / 0.77) * (1 + 0.07 * Math.sin(5 * angle + l) + 0.035 * Math.sin(9 * angle));
+      ids[j] = i;
+      ring[j] = vertices[i] = new Vector2(x + a * r * Math.cos(angle), z - b * r * Math.sin(angle));
+    }
+    if (ids.length !== 64 || ids.includes(undefined)) return false;
+    const faces = ShapeUtils.triangulateShape(ring, []);
+    if (faces.length !== 62) return false;
+    for (const [i, j, k] of faces) triangles.push(ids[k], ids[j], ids[i]);
+
+    // A low notch on the seaward side of each pool. Apply the same
+    // change to both copies of each vertex, above the waterline.
+    for (const [attr, first, last] of [
+      [rock, l ? 13247 : 752, l ? 13374 : 815],
+      [bluff, l ? 16 : 144, l ? 141 : 269],
+    ]) {
+      const start = crests.length;
+      for (let i = first; i <= last; i++) {
+        const u = (attr.getX(i) - x) / a,
+          v = (attr.getZ(i) - z) / b;
+        const r = Math.hypot(u, v);
+        if (Math.abs(attr.getY(i) - y - 0.112) > 0.004 || r < 0.96 || r > 1.2) continue;
+        const t = Math.atan2(-v, u);
+        const h = 0.094 - 0.028 * Math.sin(t) + 0.016 * Math.sin(t * 4 + l) + 0.012 * Math.cos(t * 9 - 1) + 0.006 * Math.sin(t * 13);
+        crests.push([attr, i, y + h]);
+      }
+      if (crests.length !== start + 64) return false;
+    }
+  }
+  for (const [a, i, h] of crests) a.setY(i, h);
+  for (const [i, v] of vertices.entries()) p.setXYZ(i, v.x, p.getY(i), v.y);
+  g.index.array.set(triangles);
+  rock.needsUpdate = bluff.needsUpdate = p.needsUpdate = g.index.needsUpdate = true;
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  // A shallow pool has a real floor. The transparent film cannot support feet.
+  water.userData.walk = "through";
+  return true;
+}

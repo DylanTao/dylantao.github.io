@@ -4,7 +4,7 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=shallows-20261229";
+import { createPacific, setMirrorSize } from "./environment.mjs?v=tidal-20261229";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
 import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=wait-20261229";
@@ -142,7 +142,7 @@ import { createRainRoofField } from "./rain-roof-field.mjs";
 import { createLibraryLadder } from "./library-ladder.mjs";
 import { createShorePassage } from "./shore-passage.mjs?v=landing-20261228";
 import { bindCliffLift } from "./cliff-lift.mjs?v=sills-20261229";
-import { joinBeachSand, joinShoreStones, seatTidePools, settleNorthCap } from "./north-cap.mjs?v=glass-20261229";
+import { fitPoolRims, joinBeachSand, joinShoreStones, seatTidePools, settleNorthCap } from "./north-cap.mjs?v=tidal-20261229";
 import { bindWorldMenu } from "./world-menu.mjs?v=crafts-20261228";
 
 const manifestUrl = new URL("../../models/home/manifest.json", import.meta.url);
@@ -6290,7 +6290,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       settleNorthCap(coast.scene);
       joinShoreStones(coast.scene);
       joinBeachSand(coast.scene);
-      seatTidePools(coast.scene);
+      if (seatTidePools(coast.scene)) fitPoolRims(coast.scene, config.terrain.tidePools);
       world.add(prepareModel(coast.scene, { outdoor: true }));
       cameraField?.addRoot(coast.scene);
       visitFields.forEach((field) => field.addRoot(coast.scene));

@@ -1,0 +1,163 @@
+{
+  "light": "afternoon",
+  "results": [
+    {
+      "name": "landing",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -10.86],
+        "eye": [-13.51, -4.850173854827881, -11],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 28
+      }
+    },
+    {
+      "name": "turn",
+      "stats": {
+        "position": [-13.51, -6.450173854827881, -12.96],
+        "eye": [-13.37, -4.850173854827881, -12.96],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 40
+      }
+    },
+    {
+      "name": "choice",
+      "stats": {
+        "position": [-9.5, -6.924299716949463, -13.3],
+        "eye": [-9.566084275780584, -5.324299716949463, -13.42342150742296],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 53
+      }
+    },
+    {
+      "name": "close",
+      "stats": {
+        "position": [-10.27, -6.614734172821045, -14.7],
+        "eye": [-10.40005436010054, -5.014734172821045, -14.75182531638918],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 65
+      }
+    },
+    {
+      "name": "west",
+      "stats": {
+        "position": [-11.8, -6.959392547607422, -16.4],
+        "eye": [-11.8, -5.359392547607422, -16.259999999999998],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 75
+      }
+    },
+    {
+      "name": "home",
+      "stats": {
+        "position": [-11, -7.133947849273682, -16],
+        "eye": [-11.035991277264902, -5.533947849273682, -15.864705403061167],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 88
+      }
+    },
+    {
+      "name": "beach",
+      "stats": {
+        "position": [-9.5, -6.924299716949463, -13.3],
+        "eye": [-9.36548309101115, -5.324299716949463, -13.261203077492082],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 98
+      }
+    },
+    {
+      "name": "shore",
+      "stats": {
+        "position": [-5, -7.105199813842773, -12],
+        "eye": [-4.86852609011533, -5.505199813842774, -11.951889595515754],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 109
+      }
+    },
+    {
+      "name": "approach",
+      "stats": {
+        "position": [0, -6.89304780960083, -10],
+        "eye": [0.13880416874683613, -5.29304780960083, -9.98174068077666],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 121
+      }
+    },
+    {
+      "name": "stone",
+      "stats": {
+        "position": [5, -6.832474708557129, -9],
+        "eye": [5.139892428818995, -5.232474708557129, -9.005487108448218],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 132
+      }
+    },
+    {
+      "name": "east",
+      "stats": {
+        "position": [8.7, -7.035390377044678, -9.95],
+        "eye": [8.7, -5.435390377044678, -9.809999999999999],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 144
+      }
+    },
+    {
+      "name": "wade",
+      "stats": {
+        "position": [8.7, -6.89082145690918, -8.534],
+        "eye": [8.7, -5.29082145690918, -8.394],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 155
+      }
+    },
+    {
+      "name": "back",
+      "stats": {
+        "position": [5, -6.832474708557129, -9],
+        "eye": [4.866219987640588, -5.232474708557129, -9.041266309419617],
+        "room": "outside",
+        "wet": false,
+        "full": "native",
+        "frames": 165
+      }
+    }
+  ],
+  "errors": [],
+  "sources": {
+    "controller.mjs": {
+      "version": "?v=tidal-20261229",
+      "sha256": "876ce49eb1cdd2c81e9b82e177dbfc93fd3325e794ede79d259221ebbd314d72"
+    },
+    "north-cap.mjs": {
+      "version": "?v=tidal-20261229",
+      "sha256": "edc83598113b6772d8ae25eec872787df3b2c5364fcc3a069010e8d7c0269db7"
+    },
+    "coastal-surf-material.mjs": {
+      "version": "?v=tidal-20261229",
+      "sha256": "d01ad762e44731c47892635229b654756df7d43a239dd66537f0e4087cb6a9f6"
+    }
+  }
+}

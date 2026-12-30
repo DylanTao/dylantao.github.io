@@ -636,13 +636,13 @@ ${COTTON_GLSL}
         float algae = 1.-smoothstep(.0, .22, abs(p.y + 6.95 + .1*(detail-.5)));
         float barnacles = 0.;
         if (p.y > -6.95 && p.y < -6.15 && sandFoot < .012) {
-          barnacles = shellCover * step(.82, grainNoise(p*58.)) * smoothstep(-6.95, -6.7, p.y)
+          barnacles = shellCover * smoothstep(.71,.94,grainNoise(p*58.)) * smoothstep(-6.95, -6.7, p.y)
             * (1.-smoothstep(-6.4, -6.15, p.y)) * (1.-smoothstep(.004, .012, sandFoot));
         }
         diffuseColor.rgb *= 1. - .38*sandWet;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12,.14,.06), algae*.55);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.7);
-        float sandHeight = -.012*iron - .006*sandPit - .009*bedLine + .0009*lamina + .002*barnacles
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.6,.55), barnacles*.46);
+        float sandHeight = -.012*iron - .006*sandPit - .009*bedLine + .0009*lamina + .0012*barnacles
                          + ground*(.006*shoots + .00085*grit) + .00087*rockGrain + .00060*soffit*grit;
         float tidalFilm = sandWet * (1. - smoothstep(-7.04,-6.35,p.y+.13*(detail-.5)));
       `
