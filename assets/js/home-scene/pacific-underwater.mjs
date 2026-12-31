@@ -1438,7 +1438,7 @@ export function createDiveSurface({ time, reflectedBed, surfaceUniforms, surface
         vec2 p=s-oceanWindOrigin;
         vec2 bendScale=vec2(seaCausticWave[0].z,seaCausticWave[1].z) / 6.2831853;
         vec2 rotated=vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y);
-        vec2 shift=vec2(seaNoise(p*bendScale.x),seaNoise(rotated*bendScale.y+41.))*7.8;
+        vec2 shift=vec2(seaNoise(p*bendScale.x),seaNoiseCell(rotated*bendScale.y, uvec2(41u)))*7.8;
         vec2 slope = vec2(0.);
         float unresolved = 0.;
         for (int i = 0; i < 5; i++) {

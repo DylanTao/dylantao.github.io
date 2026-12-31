@@ -250,6 +250,8 @@ const f = (value) => (Number.isInteger(value) ? `${value}.0` : value.toPrecision
 const v3 = (array) => `vec3(${array.map(f).join(",")})`;
 
 // Shared by the surface and the submerged view. Needs oceanTurn and oceanWindLocal.
+// Offset ripple octaves in the integer hash. Adding 41 before floor can round
+// a point into the next row while fract still interpolates the previous one.
 export const seaCausticsGLSL = `
 // A short 2D value noise on an integer hash (lowbias32, as wind-field.mjs uses): four corners where the
 // shared 3D grainNoise takes eight, which keeps the sea's program small.
@@ -258,12 +260,13 @@ uint seaHash(uvec2 q) {
   h ^= h >> 16u; h *= 0x7feb352du; h ^= h >> 15u; h *= 0x846ca68bu; h ^= h >> 16u;
   return h;
 }
-float seaNoise(vec2 p) {
+float seaNoiseCell(vec2 p, uvec2 cellShift) {
   vec2 i = floor(p), f = fract(p), s = f * f * (3. - 2. * f);
-  uvec2 c = uvec2(ivec2(i) + 65536);
+  uvec2 c = uvec2(ivec2(i) + 65536) + cellShift;
   float a = float(seaHash(c)), b = float(seaHash(c + uvec2(1u, 0u))), d = float(seaHash(c + uvec2(0u, 1u))), e = float(seaHash(c + uvec2(1u, 1u)));
   return mix(mix(a, b, s.x), mix(d, e, s.x), s.y) * 2.3283064e-10;
 }
+float seaNoise(vec2 p) { return seaNoiseCell(p, uvec2(0u)); }
 uniform vec4 seaCausticWave[${CAUSTIC_RIPPLES.length}];
 uniform vec4 seaCausticShape[${CAUSTIC_RIPPLES.length}];
 uniform int seaCausticCount;
@@ -273,7 +276,7 @@ float seaCaustics(vec2 p, float time, float path, float footprint) {
   // Plane waves focus into a regular lattice. Two slow noise fields scramble each wave's phase by a
   // different mix, which breaks the lattice into the irregular web real chop throws without changing any
   // wave's curvature, so the statistics below still hold.
-  vec2 scramble = vec2(seaNoise(p * .37), seaNoise(p * .37 + 41.)) * 6.2832;
+  vec2 scramble = vec2(seaNoise(p * .37), seaNoiseCell(p * .37, uvec2(41u))) * 6.2832;
   float windU = max(oceanWindLocal, 0.);
   float gain = clamp(sqrt((${f(0.003)} + ${f(0.00512)} * windU) / ${f(0.003 + 0.00512 * 3)}) * (.35 + .65 * smoothstep(.3, 1.8, windU)), .2, 1.3);
   float lens = path * ${f(1 - 1 / WATER_IOR)};

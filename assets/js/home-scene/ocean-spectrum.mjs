@@ -341,6 +341,7 @@ uniform vec4 oceanRippleA[${RIPPLES.length}];
 uniform vec4 oceanRippleB[${RIPPLES.length}];
 uniform int oceanRippleCount;
 float oceanWindLocal;
+float seaNoiseCell(vec2 p, uvec2 cellShift);
 float seaNoise(vec2 p); // The same smooth field that breaks up the caustics (sea-optics.mjs).
 vec3 oceanRipples(vec2 p, float time, float footprint) {
   // The wind under this pixel, at its world position, gusts included.
@@ -352,7 +353,7 @@ vec3 oceanRipples(vec2 p, float time, float footprint) {
   // cells left straight runs of diamonds in the low sun. Only phase changes.
   const vec2 bendScale=vec2(${rippleCyclesPerMeter(0)},${rippleCyclesPerMeter(1)});
   vec2 rotated=vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y);
-  vec2 shift=vec2(seaNoise(p*bendScale.x),seaNoise(rotated*bendScale.y+41.))*7.8;
+  vec2 shift=vec2(seaNoise(p*bendScale.x),seaNoiseCell(rotated*bendScale.y, uvec2(41u)))*7.8;
   vec3 ripple = vec3(0.);
   for (int i = 0; i < oceanRippleCount; i++) {
     // (dx, dz, k, amplitude) and (omega, phase, two phase weights).

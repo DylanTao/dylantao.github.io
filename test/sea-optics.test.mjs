@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   CAUSTIC_CEILING,
   CAUSTIC_RIPPLES,
@@ -8,6 +9,7 @@ import {
   LA_JOLLA_WATER,
   PURE_WATER_ABSORPTION,
   SEA_LEVEL,
+  seaCausticsGLSL,
   SHALLOW_RRS_LIMIT,
   SUN_ANGULAR_RADIUS,
   SUN_SOLID_ANGLE,
@@ -24,11 +26,29 @@ import {
   sunTint,
   sunTransmittance,
 } from "../assets/js/home-scene/sea-optics.mjs";
-import { RIPPLES } from "../assets/js/home-scene/ocean-spectrum.mjs";
+import { oceanRipplesGLSL, RIPPLES } from "../assets/js/home-scene/ocean-spectrum.mjs";
 import { SEA_LIGHTS_BEGIN } from "../assets/js/home-scene/environment.mjs";
 
 const close = (actual, expected, tolerance, label = "") =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${label} ${actual} differs from ${expected} by more than ${tolerance}`);
+
+test("both sides of a ripple shift the hash without crossing an interpolation seam", () => {
+  // One float32 step below a cell boundary in the measured water view.
+  const y = Math.fround(27 - 2 ** -19);
+  assert.equal(Math.floor(Math.fround(y + 41)), 68);
+  assert.equal(Math.floor(y) + 41, 67);
+  assert.ok(y - Math.floor(y) > 0.99999);
+
+  const submerged = readFileSync(new URL("../assets/js/home-scene/pacific-underwater.mjs", import.meta.url), "utf8");
+  for (const shader of [oceanRipplesGLSL, submerged]) {
+    assert.match(shader, /seaNoiseCell\(rotated\*bendScale\.y, uvec2\(41u\)\)/);
+    assert.doesNotMatch(shader, /bendScale\.y\s*\+\s*41/);
+  }
+  assert.match(seaCausticsGLSL, /seaNoiseCell\(p \* \.37, uvec2\(41u\)\)/);
+  assert.match(seaCausticsGLSL, /floor\(p\), f = fract\(p\)/);
+  assert.match(seaCausticsGLSL, /uvec2\(ivec2\(i\) \+ 65536\) \+ cellShift/);
+  assert.match(seaCausticsGLSL, /return seaNoiseCell\(p, uvec2\(0u\)\)/);
+});
 
 test("seawater absorbs at least as much as pure water and scatters more toward the blue", () => {
   // Pope and Fry (1997) at 650, 550 and 450 nm, in 1/m.
