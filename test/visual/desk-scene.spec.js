@@ -2251,7 +2251,10 @@ async function beginClockedMotion(page, canvas) {
   await expect(page.locator("[data-world-pause]")).toBeEnabled();
   await page.clock.runFor(1400);
 }
-async function sceneInputFrame(page, { scene, canvas }, input, { clockStep = 200, frameTimeout = 60000, acceptFrame } = {}) {
+// The first house a browser opens builds every shader while it draws when there is no graphics card. GitHub's
+// machines can answer nothing for more than two minutes then, whichever test happens to run first in its group.
+const FRAME_TIMEOUT = SOFTWARE ? 300000 : 60000;
+async function sceneInputFrame(page, { scene, canvas }, input, { clockStep = 200, frameTimeout = FRAME_TIMEOUT, acceptFrame } = {}) {
   const frames = (await evidence(scene)).frames;
   await input();
   await canvas.scrollIntoViewIfNeeded();
