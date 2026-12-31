@@ -402,6 +402,8 @@ jekyll-minifier:
     - "llms.txt"
     - "llms-full.txt"
     - "ai/publications.json"
+    # The minifier takes a table for a web page and joins its rows into one line.
+    - "*.csv"
     # The runtime verifies these generated responses against their manifest SHA-256.
     - "assets/models/home/static-light-field.json"
     - "assets/models/home/lounge-solar.json"

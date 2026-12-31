@@ -1,5 +1,6 @@
 {% assign rows = site.data.designweaver_findings | where: 'group', include.group %}
-{% unless include.group == 'survey' %}
+{% comment %} The experts' two rows share Figure 17, and Ruby orders a tie differently on Windows and Linux. {% endcomment %}
+{% unless include.group == 'survey' or include.group == 'experts' %}
   {% assign rows = rows | sort: 'figure' %}
 {% endunless %}
 {% assign folder = '/assets/figures/designweaver/' | relative_url %}

@@ -36,9 +36,9 @@ function rowNeighbour(cells, from, direction) {
 function bindPanelPlacement(ui, stage, listen) {
   const places = ui.querySelector("[data-world-places]");
   const lab = ui.querySelector("[data-world-lab]");
-  function fitPanel(event) {
+  function fitPanel(opened) {
     const panel = places.open ? places : lab;
-    if (!panel.open || (event.type === "toggle" && event.target !== panel)) return;
+    if (!panel.open || (opened && opened !== panel)) return;
     const isMap = panel === places;
     const sheet = panel.querySelector(isMap ? "nav" : ".home-world-panel");
     if (stage.classList.contains("is-world-immersive")) {
@@ -58,7 +58,7 @@ function bindPanelPlacement(ui, stage, listen) {
       places.dataset.placement = "below";
       sheet.style.setProperty("--map-span", `${Math.max(bar.width, bar.right - copy.left)}px`);
       sheet.style.setProperty("--map-gap", `${Math.max(0, copy.bottom - bar.bottom)}px`);
-    } else if (event.type === "toggle") sheet.scrollTop = 0;
+    } else if (opened) sheet.scrollTop = 0;
     const top = sheet.getBoundingClientRect().top;
     const available = Math.max(112, Math.floor(bottom - inset - (top - desk.top)));
     if (isMap) sheet.style.maxHeight = `min(var(--room-tray), ${available}px)`;
@@ -66,7 +66,7 @@ function bindPanelPlacement(ui, stage, listen) {
 
     // Move only as far as necessary on opening. On short screens the picture
     // shrinks, so it sometimes needs to come back down from behind the header.
-    if (event.type === "toggle") {
+    if (opened) {
       const shift = Math.max(Math.min(0, desk.top - inset), sheet.getBoundingClientRect().bottom - bottom);
       if (shift) window.scrollBy({ top: shift, behavior: "instant" });
     } else if (panel.contains(document.activeElement)) {
@@ -75,13 +75,16 @@ function bindPanelPlacement(ui, stage, listen) {
     }
   }
 
-  listen(places, "toggle", fitPanel);
-  listen(lab, "toggle", fitPanel);
-  listen(window, "resize", fitPanel);
+  // Fit a panel in the step that opens it. The toggle event comes a task later, and the page was drawn
+  // in between: the map flashed up too narrow, or where it last stood.
+  const openings = new MutationObserver((changes) => changes.forEach(({ target }) => fitPanel(target)));
+  for (const panel of [places, lab]) openings.observe(panel, { attributes: true, attributeFilter: ["open"] });
+  listen(window, "resize", () => fitPanel());
+  return openings;
 }
 
 export function bindWorldMenu(ui, { stage, listen, hint }) {
-  bindPanelPlacement(ui, stage, listen);
+  const openings = bindPanelPlacement(ui, stage, listen);
   const map = ui.querySelector("[data-world-map]");
   const crafts = ui.querySelectorAll("[data-world-craft]");
   const caption = ui.querySelector("[data-world-map-caption]");
@@ -219,6 +222,7 @@ export function bindWorldMenu(ui, { stage, listen, hint }) {
   return {
     dispose() {
       disposed = true;
+      openings.disconnect();
       watch?.disconnect();
       dot.remove();
       sirui?.removeAttribute("aria-label");

@@ -2389,7 +2389,6 @@ function start() {
       // A peek is a seat chosen because nothing was clear; only a change of the page moves it.
       !peeking &&
       !compact &&
-      initialized &&
       visible &&
       s.state === "REST" &&
       pointerId === null &&

@@ -164,6 +164,12 @@ async function roomsPanel(t) {
   const nodes = { "[data-world-places]": places, "[data-world-lab]": {}, "[data-world-drawn]": drawn };
   const ui = { querySelector: (s) => nodes[s], querySelectorAll: () => [], getBoundingClientRect: () => ({ top: 600 }) };
   const stage = { querySelector: () => null, classList: { contains: () => true } };
+  // Placing the sheet as it opens needs a real layout; the browser tests cover it.
+  t.after(() => delete globalThis.MutationObserver);
+  globalThis.MutationObserver = class {
+    observe() {}
+    disconnect() {}
+  };
   window.siteArt = { worlds: stops, look: "realistic" };
   document.querySelector = (s) =>
     s.startsWith('script[type="module"]')

@@ -67,4 +67,15 @@ if [ "${main_bytes}" -lt 1000 ]; then
   exit 1
 fi
 
+# The same plugin treats every file that is not script, style or JSON as a web page and joins its lines.
+# The DesignWeaver table reached visitors as one row until `exclude` in _config.yml left tables alone.
+findings_csv="${site}/assets/data/designweaver-findings.csv"
+expected_rows="$(($(grep -c '^- id:' _data/designweaver_findings.yml) + 1))"
+actual_rows="$(grep -c . "${findings_csv}" || true)"
+if [ "${actual_rows}" != "${expected_rows}" ]; then
+  echo "designweaver-findings.csv has ${actual_rows:-0} lines in the production build, expected ${expected_rows}" >&2
+  echo "  -> keep \"*.csv\" in jekyll-minifier's exclude list" >&2
+  exit 1
+fi
+
 echo "css minify integration checks passed"
