@@ -1,0 +1,45 @@
+{
+  "browser": "145.0.7632.6",
+  "node": "v24.13.0",
+  "platform": "win32",
+  "playwright": "1.58.2",
+  "payloadBytes": 34099200,
+  "payloadSHA256": "4ea66b750b2aa0fef02c6378ef6ccddb3aa28290dc0753b2e724c15d704c8763",
+  "verifiedTransfers": 14,
+  "fields": ["gl-lit", "gl-normal", "gl-depth", "gl-id"],
+  "warmupMs": {
+    "blob": 235.62,
+    "post": 2639.85
+  },
+  "pairsMs": [
+    {
+      "post": 2425.08,
+      "blob": 171.9
+    },
+    {
+      "blob": 189.22,
+      "post": 2805.13
+    },
+    {
+      "post": 2798.43,
+      "blob": 224.4
+    },
+    {
+      "blob": 213.25,
+      "post": 2408.4
+    },
+    {
+      "post": 2350.59,
+      "blob": 148.14
+    },
+    {
+      "blob": 140.24,
+      "post": 2360.01
+    }
+  ],
+  "medianMs": {
+    "post": 2416.74,
+    "blob": 180.56
+  },
+  "medianRatio": 13.38
+}

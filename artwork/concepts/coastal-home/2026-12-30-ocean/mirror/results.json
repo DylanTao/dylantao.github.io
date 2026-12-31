@@ -1,0 +1,355 @@
+{
+  "passed": false,
+  "depthControl720": {
+    "equalBuffers": 30,
+    "unequalBuffers": 0
+  },
+  "resolutions": [
+    {
+      "width": 1280,
+      "height": 720,
+      "browser": "145.0.7632.6",
+      "shaderSHA256": {
+        "mirror-sky.wgsl": "839b0a80351744d5541d208f36e059c3df8437e3510636c552ef6039f39ce562",
+        "rock.wgsl": "579c1a63144fd85ed3ab4c5adf15e848c30d73c7b591401f47ab12d9ba3fc2d0",
+        "ocean.wgsl": "c44b7bb1f99697381622b31f4e276c2c0ec7ebc4be39fcf298f99c838d5b5a1b"
+      },
+      "results": {
+        "stage": "lit",
+        "limit": 0.0009765625,
+        "passed": false,
+        "depthMismatch": 549240,
+        "repeat": {
+          "depth": true,
+          "light": true,
+          "id": true,
+          "mirror": true,
+          "mirrorz": true
+        },
+        "nativeRepeat": {
+          "mirror-depth": true,
+          "mirror-color": true,
+          "gl-lit": true,
+          "gl-id": true,
+          "gl-depth": true
+        },
+        "distinct": {
+          "sky": {
+            "samples": 107975,
+            "over": 435,
+            "above01": 27,
+            "peak": 0.09271240234375,
+            "average": 0.00030459750882727484
+          },
+          "rocks": {
+            "samples": 79079,
+            "over": 844,
+            "above01": 456,
+            "peak": 0.3409423828125,
+            "average": 0.00034021596496487097
+          },
+          "sand": {
+            "samples": 986,
+            "over": 0,
+            "above01": 0,
+            "peak": 0.0001220703125,
+            "average": 1.0213793895791075e-6
+          },
+          "nativeOnly": {
+            "samples": 206819,
+            "over": 206819,
+            "above01": 206819,
+            "peak": 2.935577392578125,
+            "average": 0.08779270005619581
+          },
+          "trialOnly": {
+            "samples": 0,
+            "over": 0,
+            "above01": 0,
+            "peak": 0.0,
+            "average": 0.0
+          },
+          "nativeCloser": {
+            "samples": 131838,
+            "over": 7335,
+            "above01": 7288,
+            "peak": 0.535400390625,
+            "average": 0.003993271034437595
+          },
+          "trialCloser": {
+            "samples": 210583,
+            "over": 810,
+            "above01": 448,
+            "peak": 0.2401123046875,
+            "average": 0.00011872442974093238
+          },
+          "allMirror": {
+            "samples": 737280,
+            "over": 216243,
+            "above01": 215038,
+            "peak": 2.935577392578125,
+            "average": 0.025456351057315866
+          },
+          "ocean": {
+            "samples": 373629,
+            "over": 13907,
+            "above01": 150,
+            "peak": 0.028972208499908447,
+            "average": 0.0001400522531458654
+          }
+        },
+        "resources": {
+          "buffers": 16960,
+          "textures": 1769472,
+          "total": 1786720,
+          "sky": 288
+        },
+        "lighting": {
+          "width": 384,
+          "height": 384,
+          "uniformBytes": 560,
+          "externalMirrorBytesPerPose": 0,
+          "refs": []
+        }
+      },
+      "outputsSHA256": {
+        "1-gpu-mirrorz": "18c15a56a36e3fbcea2aed97b2d75865687566ad97a065c12f0e4e4e4ecece65",
+        "1-gpu-mirror": "d134241a5baf4a51125630d414eac78da8225d4db095d870e1045f141a41384d",
+        "1-gpu-id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+        "1-gpu-light": "6f269d19f46f316d9a42093363fbcd2bc06f278307e82407de19bca65d51dba2",
+        "1-gpu-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+        "2-gpu-mirrorz": "f3ddab917b2799f7db1444a5492002308d2f952b0d7940ae874df98d1992eedc",
+        "2-gpu-mirror": "a838e0d88b25f25eaa0507d10d6ab810aacc516fd952b389a993c60d005bad4f",
+        "2-gpu-id": "e981e114f0e7c1fb22503cc06b4d842ca24bb4afc0f1591c42df8a0567ea9493",
+        "2-gpu-light": "f687c04272c8a71a6aba4b6ae2695b349eb4f88d9aef32cd1e2dba2985d14b99",
+        "2-gpu-depth": "6188c5a9f936fc8a66d14eb9a843146089e2767f8307ef3d1360302038c4af12",
+        "3-gpu-mirrorz": "6179f52914fa705911d0bd44399aaa7bee4976c29d1597f2a588a5bc19380086",
+        "3-gpu-mirror": "f2caf731e2017bdfc9b2469b754da26e235b3f7689b3eba32757d030320c38b3",
+        "3-gpu-id": "10c3c237e1092b6af1d8927eeb7e3848410c135626c7aaeb8528743d2d45fb10",
+        "3-gpu-light": "8fcb3cee80886e6a880648e4b108d4f157e1f00a58dc9a0cbe1eb00b0368bc2a",
+        "3-gpu-depth": "f9960cb45eeccffa93149dabd4594de8d0f869a0eadb332d77ae0d71a1d75f9b",
+        "4-gpu-mirrorz": "e0524a88d08cb35911d5c23b5b0a25f14e4d5a4f39e75cedc4cb510fa6d3c688",
+        "4-gpu-mirror": "84f345af1be83e551ee848ea751c7ae810dc1f2087822b8ec9e6933f4c010183",
+        "4-gpu-id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+        "4-gpu-light": "8ae14488bf513ef9edca296f319d1baff12f86dc4460c343bd61d4bb033fb87c",
+        "4-gpu-depth": "5f0c4f911f8b20dd872659f0fe824cca5311ac7a6e2fc9b73d365b5107193708",
+        "5-gpu-mirrorz": "dd776172651c717941acc617a358ad4d8d019a69825b1f23e56d661a8a760900",
+        "5-gpu-mirror": "42d036c422520d47ed32f884c9b05a39cbc1fc00703e6c9b9dbfa6d9b8d34c9f",
+        "5-gpu-id": "f0212ea4a7309ba720908e7aa8363f8e5a699495518dba820eff9ffdcf08845d",
+        "5-gpu-light": "1437de428d17be07427eaaab334a46a26b1dac34f37b1a8d32e917deeaa52e26",
+        "5-gpu-depth": "38a60bae1b66f629aca51d8cf59083362523adafe53047eda9c97bea37ed077e",
+        "6-gpu-mirrorz": "18c15a56a36e3fbcea2aed97b2d75865687566ad97a065c12f0e4e4e4ecece65",
+        "6-gpu-mirror": "d134241a5baf4a51125630d414eac78da8225d4db095d870e1045f141a41384d",
+        "6-gpu-id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+        "6-gpu-light": "6f269d19f46f316d9a42093363fbcd2bc06f278307e82407de19bca65d51dba2",
+        "6-gpu-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "browser": "145.0.7632.6",
+      "shaderSHA256": {
+        "mirror-sky.wgsl": "839b0a80351744d5541d208f36e059c3df8437e3510636c552ef6039f39ce562",
+        "rock.wgsl": "579c1a63144fd85ed3ab4c5adf15e848c30d73c7b591401f47ab12d9ba3fc2d0",
+        "ocean.wgsl": "c44b7bb1f99697381622b31f4e276c2c0ec7ebc4be39fcf298f99c838d5b5a1b"
+      },
+      "results": {
+        "stage": "lit",
+        "limit": 0.0009765625,
+        "passed": false,
+        "depthMismatch": 858101,
+        "repeat": {
+          "depth": true,
+          "light": true,
+          "id": true,
+          "mirror": true,
+          "mirrorz": true
+        },
+        "nativeRepeat": {
+          "mirror-depth": true,
+          "mirror-color": false,
+          "gl-lit": true,
+          "gl-id": true,
+          "gl-depth": true
+        },
+        "distinct": {
+          "sky": {
+            "samples": 168727,
+            "over": 839,
+            "above01": 21,
+            "peak": 0.1356201171875,
+            "average": 0.00030164032397517513
+          },
+          "rocks": {
+            "samples": 123652,
+            "over": 1246,
+            "above01": 682,
+            "peak": 1.1719970703125,
+            "average": 0.00032147514983219667
+          },
+          "sand": {
+            "samples": 1520,
+            "over": 0,
+            "above01": 0,
+            "peak": 0.0001220703125,
+            "average": 1.5861109683388158e-6
+          },
+          "nativeOnly": {
+            "samples": 323185,
+            "over": 323185,
+            "above01": 323185,
+            "peak": 0.650177001953125,
+            "average": 0.0877773124680306
+          },
+          "trialOnly": {
+            "samples": 0,
+            "over": 0,
+            "above01": 0,
+            "peak": 0.0,
+            "average": 0.0
+          },
+          "nativeCloser": {
+            "samples": 205214,
+            "over": 11502,
+            "above01": 11419,
+            "peak": 2.665283203125,
+            "average": 0.004048018347829316
+          },
+          "trialCloser": {
+            "samples": 329702,
+            "over": 1219,
+            "above01": 652,
+            "peak": 0.517822265625,
+            "average": 0.00011774549947000553
+          },
+          "allMirror": {
+            "samples": 1152000,
+            "over": 337991,
+            "above01": 335959,
+            "peak": 2.665283203125,
+            "average": 0.025458758695258033
+          },
+          "ocean": {
+            "samples": 840597,
+            "over": 31189,
+            "above01": 406,
+            "peak": 0.03451959788799286,
+            "average": 0.00014055957372681145
+          }
+        },
+        "resources": {
+          "buffers": 16960,
+          "textures": 2764800,
+          "total": 2782048,
+          "sky": 288
+        },
+        "lighting": {
+          "width": 640,
+          "height": 360,
+          "uniformBytes": 560,
+          "externalMirrorBytesPerPose": 0,
+          "refs": []
+        }
+      },
+      "outputsSHA256": {
+        "1-gpu-mirrorz": "4f3c9f16c18bcb6f3d22847d1bcb3ceed5fe7f9c750e9071dafc9b8d184688e4",
+        "1-gpu-mirror": "8ca3484f0f648122e0c5d812663d2478dc8ec573602a24ace5610a82ae9aa918",
+        "1-gpu-id": "10fa65cae5338c557aef6b09cda460ae34daa99598a20e7669ec680dbd7f52a1",
+        "1-gpu-light": "5faa15b32e56758222957a078c155cc9462c6f4042624e3804bd1d2446301cf0",
+        "1-gpu-depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944",
+        "2-gpu-mirrorz": "13a51da26a9be36d1412d191f75dd7dc2f4310c428a3850ecfcb7091ecf64663",
+        "2-gpu-mirror": "d271ffe29412b48178f5fd53d436def562a5a9e33530dc4201ceab800440c7b6",
+        "2-gpu-id": "61e08bf68d6348204fe2dc5b0d3c1abffa273724f57761dddad88518f0f49c7c",
+        "2-gpu-light": "80b608ea9160b4ce5c67bf83a46bd9aee39115b667bae5a5340d6e0a2e464854",
+        "2-gpu-depth": "9cd221efa11731a46745ae97cc99bb9f07dfaddf43aa2ec811c3c4105a97c18e",
+        "3-gpu-mirrorz": "e79ee12758d770efe03b5b847a3721af4f7843194c00c10fb00f1976eedceba6",
+        "3-gpu-mirror": "24a2b2abfdc5d2769eab5318138ef6f0092df683f1bb487a58e5667af1222b49",
+        "3-gpu-id": "7cd5d16861eb14e608a7b1f749b0df7c47f370dda5cdcec5a18941deefcbe35d",
+        "3-gpu-light": "c8f218dc64308b72b8dfcb10482a47c06ae4055b30d5e343c6c8cda490dbaa9b",
+        "3-gpu-depth": "ae53c2da2480b7c6b557c22866d58fa6a557d822da2032d1abcf39a9616bf485",
+        "4-gpu-mirrorz": "d1d42ecd2273f4dbd48fb823ed5b805b62b2769746b02a0fa11ea4b3556d3ecc",
+        "4-gpu-mirror": "9bc7f476bf371128c091f5b72c17ab1dfc4cd2c6cb3503eb2020295d274272f0",
+        "4-gpu-id": "c4acede3a8fdbe85817e15d8c825da7d38fdb11a53b894872d785ff2cf53ba41",
+        "4-gpu-light": "c6f9c28f07c88ce8369341e6906602a86a35574f5735d55def5291ccd9620c53",
+        "4-gpu-depth": "8bde58c988191cac3441916d1faed91747dd194c18a7b671ad2e1536f0ad3dea",
+        "5-gpu-mirrorz": "d588812f9b7c57a4e687cb47ad2abf8091222855a5b0109b4435fc980dc4f1ab",
+        "5-gpu-mirror": "e98575d4c465be91e7b8dc430b4f4ddae9e4ec43d44e3edd7a45f2e4323bc3fa",
+        "5-gpu-id": "82320283646ead59d3fab6b0906584e308fdbba56d67c3d6f5bd8f20e8d85fba",
+        "5-gpu-light": "159de6587affe0a9bb715907a3fd60261b8daf0d8a006380aa5d84f7074cdd7f",
+        "5-gpu-depth": "d9cd094c8dd1c5a9d5ce08e9cbe071859cd48600b4236c0272f62b10f250fadd",
+        "6-gpu-mirrorz": "4f3c9f16c18bcb6f3d22847d1bcb3ceed5fe7f9c750e9071dafc9b8d184688e4",
+        "6-gpu-mirror": "8ca3484f0f648122e0c5d812663d2478dc8ec573602a24ace5610a82ae9aa918",
+        "6-gpu-id": "10fa65cae5338c557aef6b09cda460ae34daa99598a20e7669ec680dbd7f52a1",
+        "6-gpu-light": "5faa15b32e56758222957a078c155cc9462c6f4042624e3804bd1d2446301cf0",
+        "6-gpu-depth": "83e6628090b58567376656165af3a12322c400749415efd5362fe5ad89402944"
+      }
+    }
+  ],
+  "nativeProbe1080": {
+    "opaque-sky": {
+      "samples": 168727,
+      "over": 794,
+      "above01": 0,
+      "peak": 0.004150390625,
+      "average": 0.0002950109120196753
+    },
+    "opaque-rocks": {
+      "samples": 123652,
+      "over": 1,
+      "above01": 0,
+      "peak": 0.0050048828125,
+      "average": 1.8460800017387508e-6
+    },
+    "opaque-sand": {
+      "samples": 1520,
+      "over": 0,
+      "above01": 0,
+      "peak": 0.0001220703125,
+      "average": 1.5861109683388158e-6
+    },
+    "final-sky": {
+      "samples": 168727,
+      "over": 839,
+      "above01": 21,
+      "peak": 0.1356201171875,
+      "average": 0.00030164032397517513
+    },
+    "final-rocks": {
+      "samples": 123652,
+      "over": 1246,
+      "above01": 682,
+      "peak": 1.1719970703125,
+      "average": 0.00032147514983219667
+    },
+    "final-sand": {
+      "samples": 1520,
+      "over": 0,
+      "above01": 0,
+      "peak": 0.0001220703125,
+      "average": 1.5861109683388158e-6
+    },
+    "overlay-sky": {
+      "samples": 168727,
+      "over": 45,
+      "above01": 21,
+      "peak": 0.13568115234375,
+      "average": 6.690184127410699e-6
+    },
+    "overlay-rocks": {
+      "samples": 123652,
+      "over": 1245,
+      "above01": 682,
+      "peak": 1.1719970703125,
+      "average": 0.0003196453587716497
+    },
+    "overlay-sand": {
+      "samples": 1520,
+      "over": 0,
+      "above01": 0,
+      "peak": 0.0,
+      "average": 0.0
+    },
+    "nonD24": 531603
+  }
+}

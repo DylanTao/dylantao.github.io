@@ -1,0 +1,158 @@
+[
+  {
+    "pose": 1,
+    "water": 75611,
+    "peakRipple": 0.061549797654151917,
+    "pixels": [
+      {
+        "x": 211,
+        "y": 97,
+        "oceanXZ": [15.408493995666504, 10.313627243041992],
+        "rotatedGrid": [50.47317723874693, 67.99999720961958],
+        "preOffsetF32": [9.473177909851074, 26.999998092651367],
+        "postOffsetF32": [50.47317886352539, 68.0],
+        "continuous": {
+          "shift": 3.5365896907256613,
+          "maxAbsGL": 0.061550622878164526,
+          "maxAbsWGSL": 1.0704740083487818e-6
+        },
+        "f32Coherent": {
+          "shift": 3.536574373357778,
+          "maxAbsGL": 0.06154997583676986,
+          "maxAbsWGSL": 4.022106263011638e-7
+        },
+        "offsetInHashOnly": {
+          "shift": 3.5365833639916353,
+          "maxAbsGL": 0.06155035562277795,
+          "maxAbsWGSL": 7.944517265295881e-7
+        },
+        "foldFractionBeforeOffset": {
+          "shift": 2.1445435434010496,
+          "maxAbsGL": 6.371580572456237e-7,
+          "maxAbsWGSL": 0.06154916235873982
+        },
+        "onlyYPlusOne": {
+          "shift": 2.144540504011789,
+          "maxAbsGL": 5.39358187376382e-7,
+          "maxAbsWGSL": 0.06154926015860969
+        },
+        "onlyYMinusOne": {
+          "shift": 2.027145174276103,
+          "maxAbsGL": 0.0035191093932810252,
+          "maxAbsWGSL": 0.06506890891007809
+        },
+        "acrossSeamShiftDelta": 3.5218294947014785e-11
+      }
+    ]
+  },
+  {
+    "pose": 2,
+    "water": 72766,
+    "peakRipple": 0.00021627917885780334,
+    "pixels": []
+  },
+  {
+    "pose": 3,
+    "water": 100012,
+    "peakRipple": 7.1302056312561035e-6,
+    "pixels": []
+  },
+  {
+    "pose": 4,
+    "water": 31805,
+    "peakRipple": 0.11858777701854706,
+    "pixels": [
+      {
+        "x": 290,
+        "y": 36,
+        "oceanXZ": [10.046476364135742, 12.715141296386719],
+        "rotatedGrid": [41.62977826153791, 65.99999823393645],
+        "preOffsetF32": [0.6297775506973267, 24.999998092651367],
+        "postOffsetF32": [41.62977600097656, 66.0],
+        "continuous": {
+          "shift": 2.044523447991992,
+          "maxAbsGL": 0.11858716689684388,
+          "maxAbsWGSL": 6.101217031734274e-7
+        },
+        "f32Coherent": {
+          "shift": 2.044529214016926,
+          "maxAbsGL": 0.11858694156964973,
+          "maxAbsWGSL": 8.354488973266738e-7
+        },
+        "offsetInHashOnly": {
+          "shift": 2.0445252611429603,
+          "maxAbsGL": 0.11858709604197623,
+          "maxAbsWGSL": 6.809765708271076e-7
+        },
+        "foldFractionBeforeOffset": {
+          "shift": 5.3932008453804,
+          "maxAbsGL": 1.1505933413605285e-6,
+          "maxAbsWGSL": 0.1185866264252057
+        },
+        "onlyYPlusOne": {
+          "shift": 5.393202900747907,
+          "maxAbsGL": 1.2521038851576183e-6,
+          "maxAbsWGSL": 0.1185865249146619
+        },
+        "onlyYMinusOne": {
+          "shift": 3.815561297202423,
+          "maxAbsGL": 0.028876851998684408,
+          "maxAbsWGSL": 0.1137673028986402
+        },
+        "acrossSeamShiftDelta": 4.732894076653338e-10
+      }
+    ]
+  },
+  {
+    "pose": 5,
+    "water": 93435,
+    "peakRipple": 5.453824996948242e-6,
+    "pixels": []
+  },
+  {
+    "pose": 6,
+    "water": 75611,
+    "peakRipple": 0.061549797654151917,
+    "pixels": [
+      {
+        "x": 211,
+        "y": 97,
+        "oceanXZ": [15.408493995666504, 10.313627243041992],
+        "rotatedGrid": [50.47317723874693, 67.99999720961958],
+        "preOffsetF32": [9.473177909851074, 26.999998092651367],
+        "postOffsetF32": [50.47317886352539, 68.0],
+        "continuous": {
+          "shift": 3.5365896907256613,
+          "maxAbsGL": 0.061550622878164526,
+          "maxAbsWGSL": 1.0704740083487818e-6
+        },
+        "f32Coherent": {
+          "shift": 3.536574373357778,
+          "maxAbsGL": 0.06154997583676986,
+          "maxAbsWGSL": 4.022106263011638e-7
+        },
+        "offsetInHashOnly": {
+          "shift": 3.5365833639916353,
+          "maxAbsGL": 0.06155035562277795,
+          "maxAbsWGSL": 7.944517265295881e-7
+        },
+        "foldFractionBeforeOffset": {
+          "shift": 2.1445435434010496,
+          "maxAbsGL": 6.371580572456237e-7,
+          "maxAbsWGSL": 0.06154916235873982
+        },
+        "onlyYPlusOne": {
+          "shift": 2.144540504011789,
+          "maxAbsGL": 5.39358187376382e-7,
+          "maxAbsWGSL": 0.06154926015860969
+        },
+        "onlyYMinusOne": {
+          "shift": 2.027145174276103,
+          "maxAbsGL": 0.0035191093932810252,
+          "maxAbsWGSL": 0.06506890891007809
+        },
+        "acrossSeamShiftDelta": 3.5218294947014785e-11
+      }
+    ]
+  }
+]

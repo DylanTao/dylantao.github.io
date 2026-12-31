@@ -51,7 +51,12 @@ async function main() {
   const beach = require(process.env.BEACH_FILE || path.join(__dirname, "beach.cjs"));
   await run(host.load, prepareSky, createSky, beach);
 }
-main().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+// Later ocean trials keep the exact inputs and capture checks from the beach pass.
+if (require.main !== module) {
+  module.exports = { source: src, load: host.load };
+} else {
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+}

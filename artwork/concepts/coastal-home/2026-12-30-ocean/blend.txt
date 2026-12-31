@@ -1,0 +1,10 @@
+In the slope band away from lateral attenuation: 690
+Unmatched GL weights: 0 unmatched WebGPU weights: 0 GL vs WebGPU: 638
+pose 1 misses 1 distinct enclosing triangles 1
+pose 2 misses 24 distinct enclosing triangles 5
+vertex 11688 samples 6 local GL minus WGSL [0.0000000e+00 1.4901161e-08 0.0000000e+00 0.0000000e+00] weight delta -1.1920929e-07
+vertex 11689 samples 7 local GL minus WGSL [0.0000000e+00 1.4901161e-08 0.0000000e+00 0.0000000e+00] weight delta -1.7881393e-07
+vertex 11848 samples 10 local GL minus WGSL [0.0000000e+00 1.4901161e-08 0.0000000e+00 0.0000000e+00] weight delta -1.1920929e-07
+vertex 11849 samples 24 local GL minus WGSL [ 0.0000000e+00  0.0000000e+00 -4.7683716e-07  0.0000000e+00] weight delta -5.9604645e-08
+vertex 12009 samples 13 local GL minus WGSL [0.0000000e+00 1.4901161e-08 0.0000000e+00 0.0000000e+00] weight delta -2.3841858e-07
+pose 4 misses 1 distinct enclosing triangles 1

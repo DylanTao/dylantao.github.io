@@ -1,5 +1,7 @@
 # November 2026 takeover: resume here
 
+**December 30, the ocean, unfinished.** [The WebGPU water](../artwork/concepts/coastal-home/2026-12-30-ocean/README.md) stopped at noon with two samples over the limit at 1080p. Both read neighbouring values from the seabed height map. Start there. The shader fixes for the ripples and the caustics are already in the site.
+
 **December 30, the beach.** [Two sand materials](../artwork/concepts/coastal-home/2026-12-30-beach/README.md) share the light from the cliffs and the shoreline textures from the sea. For the ocean, refresh the reflection at each camera pose. Rendering a moved camera alone skips that step.
 
 **December 30, the background.** [Check where each ray ends](../artwork/concepts/coastal-home/2026-12-30-horizon/README.md). The usual cliff views exercise the far hills. Keep a separate upward look for the open sky. Neither set puts the sun in frame.

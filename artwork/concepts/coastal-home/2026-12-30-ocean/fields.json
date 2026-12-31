@@ -1,0 +1,279 @@
+{
+  "traces": [
+    {
+      "pose": 1,
+      "over": 1,
+      "world": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "coord": {
+        "peak": [0.0, 0.0, 1.1920928955078125e-7, 3.725290298461914e-8],
+        "changed": [0, 0, 8401, 34418],
+        "missChanged": [0, 0, 0, 1]
+      },
+      "swash": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "surf": {
+        "peak": [2.9802322387695312e-8, 1.1920928955078125e-7, 2.9802322387695312e-8, 1.1920928955078125e-7],
+        "changed": [5551, 4423, 6953, 11308],
+        "missChanged": [0, 0, 0, 1]
+      },
+      "ripple": {
+        "peak": [0.061549797654151917, 0.027670353651046753, 3.725290298461914e-8, 8.940696716308594e-8],
+        "changed": [71472, 71201, 25173, 13542],
+        "missChanged": [1, 1, 0, 0]
+      },
+      "lattice": [
+        {
+          "grid": [50.47317723874693, 67.99999720961958],
+          "glError": 0.061550622878164526,
+          "gpuError": 1.0704740083487818e-6
+        }
+      ]
+    },
+    {
+      "pose": 2,
+      "over": 24,
+      "world": {
+        "peak": [9.918212890625e-5, 1.9073486328125e-6, 6.4849853515625e-5, 0.005119204521179199],
+        "changed": [496, 532, 491, 4149],
+        "missChanged": [24, 13, 24, 24]
+      },
+      "coord": {
+        "peak": [9.918212890625e-5, 5.9604644775390625e-5, 1.0378658771514893e-5, 3.203749656677246e-6],
+        "changed": [497, 495, 7592, 31088],
+        "missChanged": [24, 24, 24, 24]
+      },
+      "swash": {
+        "peak": [0.00048828125, 0.0, 0.00030517578125, 0.0],
+        "changed": [8, 0, 16, 0],
+        "missChanged": [8, 0, 8, 0]
+      },
+      "surf": {
+        "peak": [0.010097812861204147, 0.0005667209625244141, 0.013438437134027481, 2.7094967663288116e-5],
+        "changed": [11417, 9142, 11968, 10992],
+        "missChanged": [24, 24, 24, 24]
+      },
+      "ripple": {
+        "peak": [0.00021627917885780334, 0.00016611069440841675, 2.7902424335479736e-6, 6.9141387939453125e-6],
+        "changed": [69654, 69361, 22266, 11745],
+        "missChanged": [24, 24, 24, 24]
+      },
+      "lattice": []
+    },
+    {
+      "pose": 3,
+      "over": 4,
+      "world": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "coord": {
+        "peak": [0.0, 0.0, 2.384185791015625e-7, 5.21540641784668e-8],
+        "changed": [0, 0, 11402, 48278],
+        "missChanged": [0, 0, 0, 4]
+      },
+      "swash": {
+        "peak": [6.103515625e-5, 0.0, 3.0517578125e-5, 0.0],
+        "changed": [1, 0, 1, 0],
+        "missChanged": [1, 0, 1, 0]
+      },
+      "surf": {
+        "peak": [0.0015519971493631601, 8.58306884765625e-6, 0.0001421719789505005, 1.1920928955078125e-7],
+        "changed": [1706, 1417, 3267, 15814],
+        "missChanged": [4, 4, 4, 3]
+      },
+      "ripple": {
+        "peak": [6.645917892456055e-6, 7.1302056312561035e-6, 5.21540641784668e-8, 1.1920928955078125e-7],
+        "changed": [69280, 68949, 38043, 23656],
+        "missChanged": [4, 4, 4, 2]
+      },
+      "lattice": []
+    },
+    {
+      "pose": 4,
+      "over": 1,
+      "world": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "coord": {
+        "peak": [0.0, 0.0, 5.960464477539063e-8, 2.9802322387695312e-8],
+        "changed": [0, 0, 3215, 16040],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "swash": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "surf": {
+        "peak": [2.9802322387695312e-8, 1.1920928955078125e-7, 5.960464477539063e-8, 1.1920928955078125e-7],
+        "changed": [2670, 1985, 2634, 5095],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "ripple": {
+        "peak": [0.11858777701854706, 0.0008072927594184875, 2.60770320892334e-8, 1.1920928955078125e-7],
+        "changed": [30400, 30186, 7847, 5081],
+        "missChanged": [1, 1, 0, 0]
+      },
+      "lattice": [
+        {
+          "grid": [41.62977826153791, 65.99999823393645],
+          "glError": 0.11858716689684388,
+          "gpuError": 6.101217031734274e-7
+        }
+      ]
+    },
+    {
+      "pose": 5,
+      "over": 0,
+      "world": {
+        "peak": [0.0, 1.430511474609375e-6, 0.0, 2.384185791015625e-7],
+        "changed": [0, 647, 0, 9364],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "coord": {
+        "peak": [0.0, 0.0, 2.9802322387695312e-8, 2.9802322387695312e-8],
+        "changed": [0, 0, 8980, 39458],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "swash": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "surf": {
+        "peak": [4.470348358154297e-8, 1.1920928955078125e-7, 5.960464477539063e-8, 1.1920928955078125e-7],
+        "changed": [11980, 8990, 13289, 15822],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "ripple": {
+        "peak": [5.453824996948242e-6, 4.544854164123535e-6, 2.9802322387695312e-8, 1.1920928955078125e-7],
+        "changed": [89450, 89070, 30008, 15639],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "lattice": []
+    },
+    {
+      "pose": 6,
+      "over": 1,
+      "world": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "coord": {
+        "peak": [0.0, 0.0, 1.1920928955078125e-7, 3.725290298461914e-8],
+        "changed": [0, 0, 8401, 34418],
+        "missChanged": [0, 0, 0, 1]
+      },
+      "swash": {
+        "peak": [0.0, 0.0, 0.0, 0.0],
+        "changed": [0, 0, 0, 0],
+        "missChanged": [0, 0, 0, 0]
+      },
+      "surf": {
+        "peak": [2.9802322387695312e-8, 1.1920928955078125e-7, 2.9802322387695312e-8, 1.1920928955078125e-7],
+        "changed": [5551, 4423, 6953, 11308],
+        "missChanged": [0, 0, 0, 1]
+      },
+      "ripple": {
+        "peak": [0.061549797654151917, 0.027670353651046753, 3.725290298461914e-8, 8.940696716308594e-8],
+        "changed": [71472, 71201, 25173, 13542],
+        "missChanged": [1, 1, 0, 0]
+      },
+      "lattice": [
+        {
+          "grid": [50.47317723874693, 67.99999720961958],
+          "glError": 0.061550622878164526,
+          "gpuError": 1.0704740083487818e-6
+        }
+      ]
+    }
+  ],
+  "uvfused2": {
+    "shader": "fd96b9dd8dda06955d019011ea79f2024e3fb47b08a675d52330cf755295161f",
+    "peak": [0.011364199221134186, 0.008111963048577309, 2.8098002076148987e-6, 0.02429257705807686, 4.075467586517334e-6],
+    "over": [1, 24, 0, 1, 0],
+    "colors": [
+      "f98b636a6438b448a2e9eba09c2a695ed23042eb49e1c4121eb02b5cd1ac83b5",
+      "97148d989551ede490816745aac42464fb30547700679a8a504ce8bbdd1330ff",
+      "4ab3521a634fd4f802dad09730460681dc7278b8dcbb8500a48d0370b7bceeb1",
+      "1d153b45e46709bd585fa3d22258ee95479c8f607369e18c1d2435fa0c601122",
+      "b83e306d0c5a3978ef8040c2310e8b12116f279f8a8c346d461f68525346a83b"
+    ]
+  },
+  "uvinverse2": {
+    "shader": "ce3aa276fa2e5383345e8933c72bff299862333630c34ed774ba7da29a46fc28",
+    "peak": [0.011364199221134186, 0.008111963048577309, 2.8098002076148987e-6, 0.02429257705807686, 4.075467586517334e-6],
+    "over": [1, 24, 0, 1, 0],
+    "colors": [
+      "f98b636a6438b448a2e9eba09c2a695ed23042eb49e1c4121eb02b5cd1ac83b5",
+      "97148d989551ede490816745aac42464fb30547700679a8a504ce8bbdd1330ff",
+      "4ab3521a634fd4f802dad09730460681dc7278b8dcbb8500a48d0370b7bceeb1",
+      "1d153b45e46709bd585fa3d22258ee95479c8f607369e18c1d2435fa0c601122",
+      "b83e306d0c5a3978ef8040c2310e8b12116f279f8a8c346d461f68525346a83b"
+    ]
+  },
+  "taps": {
+    "ocean-vertices": "2fdfbe72ddfe5db9168889f8949759388170a675ef2dc4fa55bca7a1fb6c11d2",
+    "ocean-indices": "c8bc7022c99a652ee0d790ae4f228c5b6306e5c10b29fbe8efcdb3678c88ea7a",
+    "ocean-line": "428a5361a1614bf3eb3b321f2f920a6d95579b51108a91c327b0378f9a96b449",
+    "ocean-atlas": "05ee0d5f239928093af2b8f9140d1bb2aca13774d26ac0186c5394f13cc1e6a1",
+    "13-position": "ea6724eb999e040dbc8f70e5489bb48db5b0bfc2cd2a10e5973efdc9e7ca6705",
+    "13-idx": "bc2288cacaf75f5a7cdc82743891b17255dfe714e0a225293a70b026d8f1bc11",
+    "14-position": "ad74107415e60b3a59a4bc75af38e6e8565f2ff6bb89b4ff246a990e93fab0e4",
+    "14-idx": "7b057f3dc0320a1cabad40e171a18d6a39b53ba4f493dd701a039f1ebea88860",
+    "sky-sky": "99539802e5fde90b97012f67ac6b20b2b3c89d9cd91562fbfdc069e71e2d4ff6",
+    "sky-ground": "081e086e31e2c8b29c827f0cc46facdb705a36aadc96efe962058497683c4701",
+    "sky-canopy": "161f35452588c276dccf0629f8a9434a6f84fbc49cd12048dcabcc1939abf731",
+    "sky-region": "d0420ee459fbadd022afc7de4c91b404bdff09c156e151ee12ffdb0d88d598c0",
+    "sky-groundIndex": "0c83fd73eae90495c5f30674c4914be04ae71eba4b748e91f766e6df6ffd9eec",
+    "sky-canopyIndex": "6ad13239d090521946344cbba004d85aaae606592bcdce51ff682452b999ee9b",
+    "sky-project": "5176c17a0b7f5a19accf6972181295e329f6f2419991bc77a4d7e805e8d2b179",
+    "sky-vertices": "a025b0eed2c9c4196e795b15d1caaef47608cc58a7da8adda2d146a4a9f4725a",
+    "sky-params": "f537e5b49b0705504cad890e5f007c129a33fc739942c8606b9724148e21112d",
+    "sky-transmittance": "a207c0c06b446dcdc880e804403322c1395e362ee77668fa6f104aca02d2192d",
+    "sky-indices": "7f08f0954de99d1e7a2cb5f8dd4968b37695c06733439701f6d2a0f2731820ee",
+    "beach-state": "56813f05cd9f2223891f1daca736225ea5cb8dea683007d9171dc696b64acbed",
+    "13-surface": "073b9e15580205b9a44e9734ab9b669ec4170379ad5418ba24d93c4bfc448f3e",
+    "13-normal": "4e1fcfb47949e156a2be2099012dc43c48c2cc64eddfafab0013f8dab0bea4cb",
+    "13-color": "cc709bd487e71f3ee5f313a7d728a747b6e65eb4689ba90aff7f3d85d5a0ce1e",
+    "14-surface": "21a89a7d03ac583184bcaf4900ac455d228466051d4f751e4e91be7c72e97b33",
+    "14-normal": "732a28a74cb93762c900ad2d41e77af7193805d6b7aa35a09e6ab3e582dad119",
+    "14-color": "8c784936a916daee3bd0dfb080bc63df21151461a2f338a03466a3d25e65d45e",
+    "ocean-bed": "333d32e585534e46a7a2e393286b7985b64fadfbebffdb0e3bf11f1f75bf7f4b",
+    "1-gpu-taps": "5cf0ae942ce90ccd69d18838cfc2c22e899bdfcd397cb88ac9fe78695f32c5e8",
+    "1-gpu-id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+    "1-gpu-light": "f98b636a6438b448a2e9eba09c2a695ed23042eb49e1c4121eb02b5cd1ac83b5",
+    "1-gpu-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8",
+    "2-gpu-taps": "ce497a94391a2d38bc658e02b3529add7e535fed5e4c04aa45587400fdd15a64",
+    "2-gpu-id": "e981e114f0e7c1fb22503cc06b4d842ca24bb4afc0f1591c42df8a0567ea9493",
+    "2-gpu-light": "97148d989551ede490816745aac42464fb30547700679a8a504ce8bbdd1330ff",
+    "2-gpu-depth": "6188c5a9f936fc8a66d14eb9a843146089e2767f8307ef3d1360302038c4af12",
+    "3-gpu-taps": "8165e2958dafb4f873ff1f705503dc14bb8964a576ed0d9222fb8ba94b179481",
+    "3-gpu-id": "10c3c237e1092b6af1d8927eeb7e3848410c135626c7aaeb8528743d2d45fb10",
+    "3-gpu-light": "976c1f5253d23f503cb543e923f1b33a36c4a34acb5cb63da7d0d3d8d761dd68",
+    "3-gpu-depth": "f9960cb45eeccffa93149dabd4594de8d0f869a0eadb332d77ae0d71a1d75f9b",
+    "4-gpu-taps": "8ed3e7030ec75c807e499a5004e5213f9aaf4c7f46acde6c8f53a26b472b4120",
+    "4-gpu-id": "36547f531572e7ccaea78e5e74161436582a233563d1ead38209d381f28e721f",
+    "4-gpu-light": "1d153b45e46709bd585fa3d22258ee95479c8f607369e18c1d2435fa0c601122",
+    "4-gpu-depth": "5f0c4f911f8b20dd872659f0fe824cca5311ac7a6e2fc9b73d365b5107193708",
+    "5-gpu-taps": "fec1f3bf0b965acc6ab4fefd8877d9e700bb5a37d4fed6f5ec6aa210e6ed73fa",
+    "5-gpu-id": "f0212ea4a7309ba720908e7aa8363f8e5a699495518dba820eff9ffdcf08845d",
+    "5-gpu-light": "b83e306d0c5a3978ef8040c2310e8b12116f279f8a8c346d461f68525346a83b",
+    "5-gpu-depth": "38a60bae1b66f629aca51d8cf59083362523adafe53047eda9c97bea37ed077e",
+    "6-gpu-taps": "5cf0ae942ce90ccd69d18838cfc2c22e899bdfcd397cb88ac9fe78695f32c5e8",
+    "6-gpu-id": "94582d1dca2d3ea1b173d8ab2b971dedaf9a37ada43767f042c5d8c6f2dde752",
+    "6-gpu-light": "f98b636a6438b448a2e9eba09c2a695ed23042eb49e1c4121eb02b5cd1ac83b5",
+    "6-gpu-depth": "64d25ddde84e639f22eb5d234f8b163b05a0019a6a5abc7ca0dd4e59e4da7fe8"
+  }
+}
