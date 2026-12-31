@@ -56,9 +56,9 @@
     },
     "study": {
       "file": "loading-sketch/study.json",
-      "count": 3923,
-      "points": 16583,
-      "ink": 232.55
+      "count": 4133,
+      "points": 17810,
+      "ink": 238.07
     },
     "entrance": {
       "file": "loading-sketch/entrance.json",
@@ -195,15 +195,15 @@
     },
     "study": {
       "aspect": 1.615,
-      "bytes": 50242,
-      "formStrokes": 571,
+      "bytes": 53494,
+      "formStrokes": 533,
       "layers": {
-        "shell": 862,
-        "stairs": 235,
+        "shell": 863,
+        "stairs": 239,
         "cliff": 9,
-        "furniture": 800,
+        "furniture": 845,
         "plants": 2,
-        "detail": 2015
+        "detail": 2175
       }
     },
     "entrance": {

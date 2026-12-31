@@ -5,8 +5,8 @@
     "bin/pack_coastal_streamed_models.py": "f69e18703c45abbc925c90d747b33c4a0c7e58c5199d91c35e58197ef4a1e5fa"
   },
   "source": "artwork/coastal-home/coastal-home.blend",
-  "sourceSha256": "c76ed98d90d6f151b5821070fa8d488c8bff6d402d52608fc0ad9b66c656c6c2",
-  "manifestSha256": "377a4d607daf2d446df2552ee80aa12451db27d23ae838c7e5416ef0c4a3e213",
+  "sourceSha256": "f46569781f80ab4857ece7ee675e445dbd593d41af6de89a60503d71565fd47b",
+  "manifestSha256": "a533e10dbf6fab1e5789cc883edc9f81ef2e1914e4805bd9fe433ebe57bcdf1a",
   "modelCoverage": {
     "home-shell.glb": null,
     "coast.glb": null,
@@ -315,7 +315,7 @@
     "room-lounge.glb": "142c54c162f781afca48fddba042a9013ac2428bedc6acb8d8f6c8fd47039390",
     "room-onsen.glb": "8f4c92d219487310da377c5beb1ea3f88e983db7a5afe3234fe76118cf156d20",
     "room-sleep.glb": "b403c602abce966cbfb04bf6b4d7436772d2c531976e363f677747c84e476d02",
-    "room-study.glb": "ce690ee9b8ae3e170fb5e11ff1c1263651272e13ca5a283658ca9eb51a4357c6"
+    "room-study.glb": "d50ad2811f58103743ca1bf9741d9a787703dbafdb230335293787cddae0d216"
   },
   "furniture": [
     {
@@ -536,25 +536,25 @@
     "never-drawn": 1
   },
   "counts": {
-    "meshes": 1078,
-    "triangles": 1454436,
-    "closedMeshes": 913,
-    "pairsTested": 8586,
-    "crossingPairs": 1673,
-    "sites": 21579,
-    "offenders": 1210,
-    "coplanarPairs": 692,
+    "meshes": 1079,
+    "triangles": 1455449,
+    "closedMeshes": 907,
+    "pairsTested": 8602,
+    "crossingPairs": 1672,
+    "sites": 21561,
+    "offenders": 1208,
+    "coplanarPairs": 686,
     "zFightingPairs": 47,
-    "coplanarTrianglePairsTested": 84288
+    "coplanarTrianglePairsTested": 84259
   },
   "ruleCounts": {
-    "unclassified": 1210,
+    "unclassified": 1208,
     "one-sided-embed": 3203,
     "support-rest": 316,
-    "shallow-seam": 11852,
+    "shallow-seam": 11834,
     "water-in-basin": 197,
     "structural-joint": 188,
-    "planting-root": 2127,
+    "planting-root": 2129,
     "terrain-landform": 2486
   },
   "foliageOverlap": {
@@ -566,10 +566,10 @@
     "zFightingVisibleAreaM2": 0.8556,
     "grazingSites": 9,
     "grazingSeamM": 1.835,
-    "deepSites": 1201,
-    "deepSitesOver5cm": 329,
-    "deepSeverity": 41145.5,
-    "maxDeepSeverity": 1327.6
+    "deepSites": 1199,
+    "deepSitesOver5cm": 327,
+    "deepSeverity": 40535.8,
+    "maxDeepSeverity": 1073.7
   },
   "before": {
     "sourceSha256": "c1fced7e108395b64ca7c8ad96e9a275d131b47115d4cbaf334da48701940027",
@@ -586,7 +586,7 @@
   },
   "beforeProvenance": {
     "file": "artwork\\coastal-home\\reviews\\house-2026-10-24\\overlap-audit.json",
-    "sha256": "6a020ba0f24a3b1d7e04361473604fbb44fccd7423b950070842f4141a0e0530",
+    "sha256": "33bf76aff240f0cbc201688d91494a761045a6d1604d656541642a23748a9226",
     "kind": "retained-before-record-in-compact-audit"
   },
   "delivered": {
@@ -594,7 +594,7 @@
       "home-shell.glb": "ad564f59fb24be2038b664dccd09997f0cf3e0fe283c3cbeef887ecb1877134c",
       "coast.glb": "c0695d32317f1b8c72ab02f464dd26a2631c2260698d17780adeae168e4a2bfa",
       "flora.glb": "5979a4c2d410c2f73d397ba7a0c96da874d136b7d49e17011f48d4312c05081b",
-      "room-study.glb": "ce690ee9b8ae3e170fb5e11ff1c1263651272e13ca5a283658ca9eb51a4357c6",
+      "room-study.glb": "d50ad2811f58103743ca1bf9741d9a787703dbafdb230335293787cddae0d216",
       "room-kitchen.glb": "7469554afd5fed0e5119e40745d673c8064bc3404f65349f133b033a961a27cb",
       "room-gym.glb": "b88448cbdd068db3eb9763ee72497cb326c87e579053acacaf819fc256e8dda0",
       "room-onsen.glb": "8f4c92d219487310da377c5beb1ea3f88e983db7a5afe3234fe76118cf156d20",
@@ -634,10 +634,10 @@
       "zFightingVisibleAreaM2": 1.406,
       "grazingSites": 7,
       "grazingSeamM": 1.585,
-      "deepSites": 1102,
-      "deepSitesOver5cm": 209,
-      "deepSeverity": 30801.7,
-      "maxDeepSeverity": 837.4
+      "deepSites": 1103,
+      "deepSitesOver5cm": 211,
+      "deepSeverity": 31251.0,
+      "maxDeepSeverity": 1116.6
     },
     "zFighting": [
       {
@@ -797,15 +797,15 @@
         "normal": [0.0, 1.0, 0.0]
       },
       {
-        "pair": "bath-bedroom__bathroom clear shower glass | bath-bedroom__pale oak",
-        "visibleAreaM2": 0.002376,
-        "at": [-7.693, -11.014, 3.274],
-        "normal": [-0.0, 1.0, 0.0]
-      },
-      {
         "pair": "bath-living__bathroom clear shower glass | bath-living__pale oak",
         "visibleAreaM2": 0.002376,
         "at": [-7.693, -11.014, 0.674],
+        "normal": [-0.0, 1.0, 0.0]
+      },
+      {
+        "pair": "bath-bedroom__bathroom clear shower glass | bath-bedroom__pale oak",
+        "visibleAreaM2": 0.002376,
+        "at": [-7.693, -11.014, 3.274],
         "normal": [-0.0, 1.0, 0.0]
       },
       {
@@ -1435,8 +1435,8 @@
       "pair": "kitchen__dining lantern paper | kitchen__honey ash",
       "sites": 3,
       "seamM": 25.617,
-      "maxDepthM": 0.2965,
-      "severity": 1513.2,
+      "maxDepthM": 0.2398,
+      "severity": 1259.3,
       "worstSite": [-3.92, -4.5, 1.421],
       "categories": ["room"],
       "verdict": "designed"
@@ -1636,8 +1636,8 @@
       "sites": 2,
       "seamM": 5.965,
       "maxDepthM": 0.0979,
-      "severity": 329.3,
-      "worstSite": [-1.3, -10.19, 1.6],
+      "severity": 338.1,
+      "worstSite": [-2.4, -10.19, 1.6],
       "categories": ["room"],
       "verdict": "designed"
     },
@@ -1666,7 +1666,7 @@
       "sites": 3,
       "seamM": 6.162,
       "maxDepthM": 0.0775,
-      "severity": 304.8,
+      "severity": 306.8,
       "worstSite": [12.375, 2.684, 0.032],
       "categories": ["shell"],
       "verdict": "designed"
@@ -1690,16 +1690,6 @@
       "worstSite": [4.311, -9.4, 2.469],
       "categories": ["shell"],
       "verdict": "designed"
-    },
-    {
-      "pair": "core_estate_library_liftaway_roof | core_flora_yucca_skirt",
-      "sites": 2,
-      "seamM": 2.636,
-      "maxDepthM": 0.1658,
-      "severity": 287.9,
-      "worstSite": [-9.288, 5.675, 9.856],
-      "categories": ["plant", "rock"],
-      "verdict": "follow-up"
     },
     {
       "pair": "core_arrival_hall__warm cut stone | core_reno_slab_ground",
@@ -1852,16 +1842,6 @@
       "verdict": "follow-up"
     },
     {
-      "pair": "core_fireplace_cap__blackened steel flue | core_fireplace_cap__golden coastal sandstone",
-      "sites": 1,
-      "seamM": 4.576,
-      "maxDepthM": 0.0837,
-      "severity": 179.1,
-      "worstSite": [0.95, -6.85, 7.462],
-      "categories": ["rock", "shell"],
-      "verdict": "follow-up"
-    },
-    {
       "pair": "core_finish_bedchamber_rock_fin__La Jolla bluff sandstone | core_retreat_gallery__pale oak",
       "sites": 3,
       "seamM": 1.562,
@@ -1870,16 +1850,6 @@
       "worstSite": [-5.35, -8.457, -0.011],
       "categories": ["rock", "shell"],
       "verdict": "built-into-rock"
-    },
-    {
-      "pair": "core_entry_landscape_grass | core_entry_landscape_stone_seat",
-      "sites": 4,
-      "seamM": 1.656,
-      "maxDepthM": 0.0969,
-      "severity": 152.3,
-      "worstSite": [3.035, -31.138, 8.832],
-      "categories": ["plant", "shell"],
-      "verdict": "designed"
     },
     {
       "pair": "core__golden coastal sandstone | core_arrival_living__warm cut stone",
@@ -1912,12 +1882,32 @@
       "verdict": "planting"
     },
     {
+      "pair": "core_fireplace_cap__blackened steel flue | core_fireplace_cap__golden coastal sandstone",
+      "sites": 1,
+      "seamM": 4.576,
+      "maxDepthM": 0.0681,
+      "severity": 145.7,
+      "worstSite": [0.95, -6.85, 7.462],
+      "categories": ["rock", "shell"],
+      "verdict": "follow-up"
+    },
+    {
+      "pair": "core_entry_landscape_grass | core_entry_landscape_stone_seat",
+      "sites": 4,
+      "seamM": 1.656,
+      "maxDepthM": 0.0969,
+      "severity": 144.1,
+      "worstSite": [3.035, -31.138, 8.832],
+      "categories": ["plant", "shell"],
+      "verdict": "designed"
+    },
+    {
       "pair": "furniture:kitchen-glass-fridge/glass-fridge.lod0::fridge door_ | furniture:kitchen-glass-fridge/glass-fridge.lod0__furniture pol",
       "sites": 4,
       "seamM": 3.106,
       "maxDepthM": 0.0395,
-      "severity": 138.2,
-      "worstSite": [-4.062, -11.355, 2.001],
+      "severity": 136.4,
+      "worstSite": [-4.062, -11.925, 0.123],
       "categories": ["furniture"],
       "verdict": "follow-up"
     },
@@ -1992,16 +1982,6 @@
       "verdict": "hidden"
     },
     {
-      "pair": "core_estate_garden__warm cut stone_seat_01 | core_flora_iceplant_section_04",
-      "sites": 1,
-      "seamM": 7.731,
-      "maxDepthM": 0.0431,
-      "severity": 119.8,
-      "worstSite": [-4.724, -10.529, 8.411],
-      "categories": ["plant", "shell"],
-      "verdict": null
-    },
-    {
       "pair": "core_reno_floorboards_lower | core_retreat_gallery__pale oak",
       "sites": 11,
       "seamM": 17.209,
@@ -2020,6 +2000,16 @@
       "worstSite": [4.643, -15.535, 2.469],
       "categories": ["shell"],
       "verdict": "designed"
+    },
+    {
+      "pair": "core_estate_garden__warm cut stone_seat_01 | core_flora_iceplant_section_04",
+      "sites": 1,
+      "seamM": 7.731,
+      "maxDepthM": 0.0402,
+      "severity": 111.8,
+      "worstSite": [-4.724, -10.529, 8.411],
+      "categories": ["plant", "shell"],
+      "verdict": null
     },
     {
       "pair": "core_estate_pavilion__honey ash | core_estate_pavilion__pale oak",
@@ -2082,6 +2072,16 @@
       "verdict": "built-into-rock"
     },
     {
+      "pair": "core_flora_dry_grass_section_04 | core_retreat_clifftop__warm cut stone",
+      "sites": 7,
+      "seamM": 0.344,
+      "maxDepthM": 0.0656,
+      "severity": 94.4,
+      "worstSite": [6.242, -9.185, 7.059],
+      "categories": ["plant", "shell"],
+      "verdict": null
+    },
+    {
       "pair": "core_gym_front_frame | core_gym_front_header",
       "sites": 1,
       "seamM": 21.409,
@@ -2126,7 +2126,7 @@
       "sites": 4,
       "seamM": 0.236,
       "maxDepthM": 0.0987,
-      "severity": 81.3,
+      "severity": 81.5,
       "worstSite": [5.623, -17.954, 7.373],
       "categories": ["plant", "shell"],
       "verdict": "follow-up"
@@ -2182,13 +2182,13 @@
       "verdict": "planting"
     },
     {
-      "pair": "core_flora_dry_grass_section_04 | core_retreat_clifftop__warm cut stone",
-      "sites": 6,
-      "seamM": 0.272,
-      "maxDepthM": 0.0656,
-      "severity": 77.4,
-      "worstSite": [6.242, -9.185, 7.059],
-      "categories": ["plant", "shell"],
+      "pair": "furniture:nook-banquette/banquette.lod0__rust boucle textile | kitchen__chalk limestone",
+      "sites": 3,
+      "seamM": 2.371,
+      "maxDepthM": 0.0365,
+      "severity": 77.0,
+      "worstSite": [-4.902, -5.535, 0.17],
+      "categories": ["furniture", "room"],
       "verdict": null
     }
   ]

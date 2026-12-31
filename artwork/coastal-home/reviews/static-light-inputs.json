@@ -1,5 +1,5 @@
 {
-  "signature": "13dd4b5248594ec581a6c3542116dca64602d25fcc068fbdd710ce591c08c14f",
+  "signature": "9c151abc85942c4d3821255c527eb773255375715107173fa80b43ce7d29b62e",
   "inputs": {
     "version": 1,
     "manifestSha256": "65c6fe45071583ca1470094dc1b3e1fe5c507d3f85c3d1ea534106a593efbd11",
@@ -11,7 +11,7 @@
       "assets/js/home-scene/bedroom-curtains.mjs": "bd880a4b502e9fde28fa01e5066682c93f0ac841096747b8cab04a12990c16d9",
       "assets/js/home-scene/cliff-lift.mjs": "1bba6e620861cd984be84d3bab887f5c9cccacb46366365ee8bef72134eb3da6",
       "assets/js/home-scene/coastal-wind.mjs": "1e7c23f37f8612c3d7bc24b53a3aa1a1428339ce4fc60e16784673ba451f123e",
-      "assets/js/home-scene/controller.mjs": "6901b2727f03ae92ce28c4d01dafb14aa96c7c3ae01bb6c564732309a3901ee6",
+      "assets/js/home-scene/controller.mjs": "1b7c35d246293acadaf9b2e575328cb3776ad672852e4a3548319525269d25bc",
       "assets/js/home-scene/deferred/garden-joint.mjs": "ba35ca0f3b39bf5975478f95f00f7ae6fdc91ee6051aa63623630c168f63eef3",
       "assets/js/home-scene/deferred/gym-equipment.mjs": "71b786698f5976df60049743b3673ebe468eed4a76ad0ffdf4573dbc8b48c379",
       "assets/js/home-scene/deferred/gym-glazing.mjs": "5bb78c4e9c4f00eb4f77380c5431cf4f1c938f4e1c8c9a997780fb30cf593ece",
@@ -26,7 +26,7 @@
       "assets/js/home-scene/interior-reflections.mjs": "978ef089685d7d2b8b8fb83c27e2c9b309badd4f3556e88cf814a03148264bef",
       "assets/js/home-scene/light-installations.mjs": "a93421ce5a828631701ee761554e7caea91ef612ebc89594482a42ed97370277",
       "assets/js/home-scene/light-trace-core.mjs": "fb593f93a561753620bb97230f31d7965bc613d8f4c2229f61ec97249763b37d",
-      "assets/js/home-scene/materials.mjs": "e3447c89e4d6f807edb14e0a58519a000cff72d36d1ebcf38694c522ef1ec80b",
+      "assets/js/home-scene/materials.mjs": "2a81da1e2bed2bc536eef53bfea4bede0c6f7cb49507abd568830631b7fc139f",
       "assets/js/home-scene/model-loader.mjs": "611d8960d121fa328fe5c9fe81204404a974e3352402bdc81c321f2860915141",
       "assets/js/home-scene/north-cap.mjs": "f54892f4c6525e7f7fc146c025c39dd774b0c487a1a0939f13b9b7f7c3f684b0",
       "assets/js/home-scene/planted-feet.mjs": "7fe4c24cfe850a622ca9f218e81733fe9722aa65dcf001cddd92e780f2fccc5c",
@@ -135,7 +135,7 @@
       "assets/models/home/room-lounge.glb": "142c54c162f781afca48fddba042a9013ac2428bedc6acb8d8f6c8fd47039390",
       "assets/models/home/room-onsen.glb": "8f4c92d219487310da377c5beb1ea3f88e983db7a5afe3234fe76118cf156d20",
       "assets/models/home/room-sleep.glb": "b403c602abce966cbfb04bf6b4d7436772d2c531976e363f677747c84e476d02",
-      "assets/models/home/room-study.glb": "ce690ee9b8ae3e170fb5e11ff1c1263651272e13ca5a283658ca9eb51a4357c6",
+      "assets/models/home/room-study.glb": "d50ad2811f58103743ca1bf9741d9a787703dbafdb230335293787cddae0d216",
       "assets/models/home/sirui-ghibli.glb": "5db49ac607a1d6b87f1f3f2d990a847f9907849d712c6533275914e1dbffc1db",
       "assets/models/home/sirui-lizard.glb": "ca6bac2c2610fdc72d705f144e36a9800f11715198f64d74f4f177034d90ba3d",
       "assets/models/home/sirui-rick-and-morty.glb": "48e2d1d0d3ea6e7d6ff42ac78a175bce6afa859813f9c4acc398bf092f02e253",

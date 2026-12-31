@@ -1,5 +1,16 @@
 # Coastal home asset provenance
 
+## December 31: the desk's screens and laptops
+
+The [desk entry](../concepts/coastal-home/2026-12-31-desk/README.md) replaces the
+two screens and the LG gram and adds a black 14-inch MacBook Pro. All four are
+modelled from the makers' published sizes by `fit.py` in that folder. No maker's
+model, texture or logo is used; the sun on the MacBook's lid is Sirui's own mark.
+The native master is `f46569781f80…`. The builder proves that every other native
+mesh is unchanged. Seven study materials receive the owning contact and indirect
+bake, and the study export, runtime light cache, source-bound perch contacts and
+both overlap reports are regenerated.
+
 ## November 3 UTC: a wider kitchen aisle
 
 The [island delivery](reviews/kitchen-island-delivery-2026-11-03/README.md)

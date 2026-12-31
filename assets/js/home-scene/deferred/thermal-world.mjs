@@ -43,7 +43,8 @@ export function thermalSurface(object, material) {
   if (/washi|lantern|lampshade|diffuser/.test(name)) return rule([1.5, 0, 0.96], { hold: HOLD.cloth });
   // Machines that run with the house: the desk's screens and computer, the hob and the espresso machine.
   if (/monitor screen|screen code|pc circuit|pc rgb|pc black steel|pc tempered/.test(name)) return rule([11, 0, 0.95], { channel: "desk" });
-  if (/black magnesium laptop/.test(name)) return rule([13, 0, 0.9], { channel: "desk" });
+  // Both laptops. The MacBook's black coat radiates well, so it reads hot where bare aluminium would mirror the room.
+  if (/black magnesium laptop|space black aluminium/.test(name)) return rule([13, 0, 0.9], { channel: "desk" });
   if (/range cast iron|range black glass|induction black glass/.test(name)) return rule([55, 0, 0.9], { channel: "hob" });
   if (/espresso enamel/.test(name)) return rule([24, 0, 0.92], { channel: "espresso" });
   if (/kitchen_espresso_cup|warm glazed porcelain/.test(name) && /espresso/.test(name)) return rule([26, 0, 0.94], { channel: "coffee" });

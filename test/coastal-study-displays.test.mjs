@@ -27,12 +27,46 @@ function stubCanvas(t, context) {
   });
 }
 
-test("both study monitors and the laptop get distinct upright pages, including wide monospace fonts", async (t) => {
+// Each display is its own connected sheet of glass. Sizes come from the room in metres, pictures from the texture in pixels.
+function sheets({ attributes: { position, uv }, index }, pixels) {
+  const parent = Array.from({ length: position.count }, (_, i) => i);
+  const root = (i) => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  const at = (i) => new THREE.Vector3().fromBufferAttribute(position, i);
+  for (let i = 0; i < index.count; i++) parent[root(index.getX(i))] = root(index.getX(i - (i % 3)));
+  const found = new Map();
+  for (let i = 0; i < position.count; i++) {
+    if (!found.has(root(i))) found.set(root(i), { corners: [], normal: new THREE.Vector3(), picture: new THREE.Box2() });
+    const sheet = found.get(root(i));
+    sheet.corners.push(at(i));
+    sheet.picture.expandByPoint(new THREE.Vector2(uv.getX(i), uv.getY(i)).multiplyScalar(pixels));
+  }
+  for (let i = 0; i < index.count; i += 3) {
+    const a = at(index.getX(i));
+    const edges = [1, 2].map((j) => at(index.getX(i + j)).sub(a));
+    found.get(root(index.getX(i))).normal.add(edges[0].cross(edges[1]));
+  }
+  return [...found.values()].map(({ corners, normal, picture }) => {
+    // Along the glass, because a laptop's lid leans back and is turned towards the chair.
+    const level = new THREE.Vector3(0, 1, 0).cross(normal).normalize(),
+      upright = normal.clone().normalize().cross(level);
+    const [width, height] = [level, upright].map((along) => {
+      const places = corners.map((corner) => corner.dot(along));
+      return Math.max(...places) - Math.min(...places);
+    });
+    const size = picture.getSize(new THREE.Vector2());
+    return { points: corners.length, picture, inches: Math.hypot(width, height) / 0.0254, shape: width / height, aspect: size.x / size.y };
+  });
+}
+
+test("both study monitors and both laptops get distinct upright pictures, including wide monospace fonts", async (t) => {
   const { group, glass, strips } = await displays();
   const pages = [];
   let width, height;
   stubCanvas(t, {
     save() {},
+    arc() {},
+    fill() {},
+    createLinearGradient: () => ({ addColorStop() {} }),
     restore() {},
     translate() {},
     beginPath() {},
@@ -61,14 +95,18 @@ test("both study monitors and the laptop get distinct upright pages, including w
   assert.equal(map.generateMipmaps, true);
   assert.equal(map.minFilter, THREE.LinearMipmapLinearFilter);
   assert.equal(map.image.width, 512);
-  const { position, uv } = glass.geometry.attributes;
-  const corners = new Map();
-  for (let i = 0; i < position.count; i++) {
-    const key = [uv.getX(i), uv.getY(i)].join(",");
-    corners.set(key, (corners.get(key) ?? 0) + 1);
+  const screens = sheets(glass.geometry, map.image.width).sort((a, b) => b.inches - a.inches);
+  assert.equal(screens.length, 4);
+  // Sirui's own desk: a 43-inch and a 31.5-inch screen, a 17-inch LG gram Pro and a 14.2-inch MacBook Pro.
+  for (const [i, inches] of [43, 31.5, 17, 14.2].entries()) assert.ok(Math.abs(screens[i].inches - inches) < 0.1, `${screens[i].inches} inches`);
+  assert.ok(screens[3].points > 4, "the MacBook keeps its camera notch and round upper corners");
+  for (const { shape, aspect } of screens) assert.ok(Math.abs(aspect / shape - 1) < 0.01, `stretched ${aspect} on ${shape}`);
+  for (const [i, { picture }] of screens.entries()) {
+    assert.ok(picture.min.x >= 7.9 && picture.min.y >= 7.9 && picture.max.x <= 504.1 && picture.max.y <= 504.1);
+    // Smaller mip levels blend neighbouring pixels, so every picture keeps a margin.
+    for (const other of screens.slice(i + 1)) assert.ok(!picture.clone().expandByScalar(7.9).intersectsBox(other.picture));
   }
-  assert.equal(corners.size, 12);
-  assert.ok([...corners.values()].every((n) => n === 2));
+  const { position, uv } = glass.geometry.attributes;
   const index = glass.geometry.index;
   for (let i = 0; i < index.count; i += 3) {
     for (let j = 0; j < 3; j++) {

@@ -1,5 +1,13 @@
 # What Sirui wants, and how to judge work for him
 
+## Would I recognize my own desk? December 31
+
+“Make the screen thinner and stand on two legs.” The things in the room are his own things. Look up each one’s real size and shape before modelling it, and ask the machine when it can answer. He notices when the back of a screen is a box on a pole.
+
+“More stable.” Follow each object down to the desk. Would those legs hold it if someone bumped the table? Walk round behind it too, since the camera can go there.
+
+“A bit smoother and a bit more balanced.” Sit in his chair and look. Are the two screens level? Does each side carry about the same weight, with room left for the papers and the turntable? When he buys something new, such as the black MacBook Pro, it belongs on the desk that week.
+
 ## What did the click add? December 29
 
 Open a paper from the map. Can I recognize the figure, read its question and open the paper without scrolling inside another pane? Keep the larger citation rings in both views. A paper’s topical balance and its citation count answer different questions. Show the balance at the three corners and leave the counts in Scholar. Resetting the view should leave the paper where I can read it.

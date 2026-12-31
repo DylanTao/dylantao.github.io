@@ -5,7 +5,7 @@ import { roomRoute } from "../navigation.mjs";
 import { PRACTICAL_SCHEDULES, sleepWindow } from "../warm-practicals.mjs?v=washi-20261229";
 import { SCHEDULES, darkness, deskLevel } from "../light-installations.mjs?v=strip-20261230";
 import { thermalSeatLeather } from "../thermal-seat.mjs";
-import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=tide-20261228";
+import { createThermalDrawing, createThermalMeter, thermalSurface, thermalWeather } from "./thermal-world.mjs?v=macbook-20261231";
 import {
   createThermalSpan,
   drawable,
@@ -309,6 +309,8 @@ function gatherSources(scene, installations) {
     else if (/pc circuit board/.test(names)) add("machine:pc", "machine", { radius: 0.3, full: 6, plume: 0.5, level: (s) => s.channels.desk });
     else if (/black magnesium laptop/.test(names))
       add("machine:laptop", "machine", { radius: 0.22, full: 5, plume: 0.3, level: (s) => s.channels.desk });
+    else if (/space black aluminium/.test(names))
+      add("machine:macbook", "machine", { radius: 0.2, full: 4, plume: 0.2, level: (s) => s.channels.desk });
     else if (/range cast iron/.test(names) && /italian-range/.test(names))
       add("machine:hob", "machine", { radius: 0.4, full: 14, plume: 1, level: (s) => s.channels.hob });
     else if (/espresso enamel/.test(names))

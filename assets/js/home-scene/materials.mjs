@@ -1,51 +1,106 @@
 import * as THREE from "../three.module.min.js";
 import { finishPhysicalMaterial, prepareGuideHair } from "./realism.mjs";
 
-// The two monitors and tilted laptop share one glass mesh. Locate the broad faces of each display by its horizontal
-// edge and height. The exporter can reorder their vertices.
+// Two monitors and two laptops share one glass mesh. The exporter can reorder its vertices, so follow each connected
+// sheet and tell the displays apart by their width in metres.
 const screenSize = 512;
-const panels = [
-  [8, 8, 448, 268],
-  [8, 288, 304, 182],
-  [328, 288, 176, 116],
+const displays = [
+  { width: 0.952, panel: [8, 8, 480, 270] },
+  { width: 0.697, panel: [8, 294, 304, 171] },
+  { width: 0.366, panel: [328, 294, 176, 110] },
+  { width: 0.302, panel: [328, 420, 128, 83] },
 ];
 function screenUV(geometry) {
   const p = geometry.attributes.position,
     index = geometry.index;
-  if (p?.count !== 24 || index?.count !== 108) return null;
-  const uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2);
-  const a = new THREE.Vector3(),
-    b = new THREE.Vector3(),
-    c = new THREE.Vector3();
-  const faces = [0, 0, 0];
-  for (let i = 0; i < index.count; i += 3) {
-    for (let j = 0; j < 3; j++) {
-      const v = index.getX(i + j),
-        w = index.getX(i + ((j + 1) % 3)),
-        u = index.getX(i + ((j + 2) % 3));
-      a.fromBufferAttribute(p, v);
-      b.fromBufferAttribute(p, w);
-      c.fromBufferAttribute(p, u);
-      if (Math.abs(a.y - b.y) > 0.003 || Math.abs(a.y - c.y) < 0.1) continue;
-      const width = a.distanceTo(b);
-      if (width < 0.25) continue;
-      const panel = width > 0.82 ? 0 : width > 0.5 ? 1 : 2;
-      const [x, y, W, H] = panels[panel];
-      // Facing the chair, increasing local Z goes left. The third vertex
-      // is across the height from the nearer end of this horizontal edge.
-      const s = a.z > b.z ? 0 : 1,
-        t = a.y > c.y ? 0 : 1;
-      uv.setXY(v, (x + s * W) / screenSize, 1 - (y + t * H) / screenSize);
-      uv.setXY(w, (x + (1 - s) * W) / screenSize, 1 - (y + t * H) / screenSize);
-      uv.setXY(u, (x + (a.distanceToSquared(c) < b.distanceToSquared(c) ? s : 1 - s) * W) / screenSize, 1 - (y + (1 - t) * H) / screenSize);
-      faces[panel]++;
-    }
+  if (!p || !index) return null;
+  const parent = Array.from({ length: p.count }, (_, i) => i);
+  const root = (i) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  for (let i = 0; i < index.count; i++) parent[root(index.getX(i))] = root(index.getX(i - (i % 3)));
+  const sheets = new Map();
+  for (let i = 0; i < p.count; i++) {
+    const id = root(i);
+    if (!sheets.has(id)) sheets.set(id, { corners: [], normal: new THREE.Vector3() });
+    sheets.get(id).corners.push(i);
   }
-  return faces.every((n) => n === 4) ? uv : null;
+  const at = (i) => new THREE.Vector3().fromBufferAttribute(p, i);
+  for (let i = 0; i < index.count; i += 3) {
+    const a = at(index.getX(i));
+    sheets.get(root(index.getX(i))).normal.add(
+      at(index.getX(i + 1))
+        .sub(a)
+        .cross(at(index.getX(i + 2)).sub(a))
+    );
+  }
+  const uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2);
+  const found = new Set();
+  for (const { corners, normal } of sheets.values()) {
+    if (!normal.length()) return null;
+    // Every display faces the chair, on the north side of the desk.
+    normal.normalize().multiplyScalar(Math.sign(normal.x) || 1);
+    const right = new THREE.Vector3(0, 1, 0).cross(normal).normalize(),
+      up = normal.clone().cross(right);
+    const places = corners.map((i) => [at(i).dot(right), at(i).dot(up)]);
+    const span = (k) => [Math.min(...places.map((c) => c[k])), Math.max(...places.map((c) => c[k]))];
+    const [left, end] = span(0),
+      [low, high] = span(1);
+    const display = displays.findIndex((d) => Math.abs((end - left) / d.width - 1) < 0.03);
+    if (display < 0 || found.has(display)) return null;
+    found.add(display);
+    const [x, y, w, h] = displays[display].panel;
+    corners.forEach((i, k) => {
+      const s = (places[k][0] - left) / (end - left),
+        t = (high - places[k][1]) / (high - low);
+      uv.setXY(i, (x + s * w) / screenSize, 1 - (y + t * h) / screenSize);
+    });
+  }
+  return found.size === displays.length ? uv : null;
 }
 
-// Three fictional files for this room. Bake the glyphs once, with gutters
-// for the smaller mip levels when the whole study fits in the home card.
+// The MacBook rests on its desktop: the sun going down over the water.
+function desktopPicture(ctx, x, y, w, h) {
+  const fade = (top, bottom, stops) => {
+    const paint = ctx.createLinearGradient(0, top, 0, bottom);
+    for (const [at, color] of stops) paint.addColorStop(at, color);
+    ctx.fillStyle = paint;
+    ctx.fillRect(x, top, w, bottom - top);
+  };
+  const horizon = y + h * 0.6;
+  fade(y, horizon, [
+    [0, "#233a55"],
+    [0.5, "#6d6379"],
+    [0.82, "#c57f62"],
+    [1, "#e3a06a"],
+  ]);
+  ctx.fillStyle = "#f7b26a";
+  ctx.beginPath();
+  ctx.arc(x + w * 0.5, horizon, h * 0.19, Math.PI, 0);
+  ctx.fill();
+  fade(horizon, y + h, [
+    [0, "#4d7480"],
+    [0.3, "#28566a"],
+    [1, "#132f42"],
+  ]);
+  for (const [k, width] of [0.34, 0.24, 0.13].entries()) {
+    ctx.fillStyle = k ? "#b98a6d" : "#e3a878";
+    ctx.fillRect(x + w * (0.5 - width / 2), horizon + h * (0.045 + k * 0.06), w * width, h * 0.018);
+  }
+  // A menu bar and a short row of tools.
+  ctx.fillStyle = "#2d4259";
+  ctx.fillRect(x, y, w, h * 0.045);
+  ctx.fillStyle = "#3a5566";
+  ctx.fillRect(x + w * 0.29, y + h * 0.875, w * 0.42, h * 0.095);
+  for (const [k, color] of ["#dd905a", "#8fb8b0", "#e6d6b4", "#75a7c5", "#c9705a", "#9fb27c"].entries()) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + w * (0.308 + k * 0.066), y + h * 0.893, w * 0.046, h * 0.06);
+  }
+}
+
+// Three fictional files and a desktop for this room. Bake them once, with
+// gutters for the smaller mip levels when the whole study fits in the home card.
 function editorTexture() {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
@@ -98,8 +153,9 @@ function editorTexture() {
     ["foam.js", ["function foam(s) {", "  const edge = 0.45;", "  if (s <= edge) {", "    return 0;", "  }", "  return s - edge;", "}"]],
   ];
   rect(0, 0, screenSize, screenSize, "#122031");
-  for (const [i, [x, y, w, h]] of panels.entries()) {
-    const [title, lines] = pages[i];
+  desktopPicture(ctx, ...displays[3].panel);
+  for (const [i, [title, lines]] of pages.entries()) {
+    const [x, y, w, h] = displays[i].panel;
     ctx.save();
     ctx.translate(x, y);
     ctx.beginPath();

@@ -840,7 +840,7 @@
     };
   };
 
-  const homeControllerURL = new URL("home-scene/controller.mjs?v=indices-20261230", homeScriptBase);
+  const homeControllerURL = new URL("home-scene/controller.mjs?v=caption-20261231", homeScriptBase);
 
   // Follow intent only after load and an idle turn. The browser owns navigation hints.
   // A sustained interest in 3D fetches just its manifest. No module, model or canvas.

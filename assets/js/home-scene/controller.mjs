@@ -4,10 +4,10 @@ import * as THREE from "../three.module.min.js";
 import { coastFloorProbe, coastPreviewGeometry } from "./far-field.mjs";
 import { createModelLoader, downloadModelBytes, fetchModelBytes } from "./model-loader.mjs?v=transfer-20261228";
 import { createArtDirection } from "./materials.mjs";
-import { createPacific, setMirrorSize } from "./environment.mjs?v=habitat-20261230";
+import { createPacific, setMirrorSize } from "./environment.mjs";
 import { createFinish, physicalTime, surfaceLook } from "./realism.mjs";
 import { readLook } from "./look.mjs";
-import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs?v=strip-20261230";
+import { createPrintLook, DRAWN_LOOKS, PUBLIC_DRAWN_LOOKS, readDrawnLook, writeDrawnLook } from "./print-look.mjs";
 import { createSeatHeat, measureThermalSeat, THERMAL_CHAIR } from "./thermal-seat.mjs";
 import { createThermalSwing, findThermalSwing } from "./thermal-swing.mjs";
 import { createSectionCut } from "./section-cut.mjs";
@@ -191,6 +191,13 @@ export function createCoastalHome(container, records, artifacts, opening = null)
   let roomSelection = 0;
   let roomFinishing = false;
   let openingNotice = "";
+  // The line a walk's preparation announced over, restored when it ends.
+  let announced = null;
+  // The clock and the camera write the same line. While a place is still
+  // opening its loading notice stays, however long the download takes.
+  function captionView(caption) {
+    if (!openingNotice && status.textContent !== caption) status.textContent = caption;
+  }
   function setRoomFinishing(value, message = "", destination = null) {
     const requested = roomFinishing && walkMode?.finishOpening();
     const acceptsWalk = value && walkMode?.beginOpening(destination);
@@ -2529,7 +2536,10 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     ui.querySelector("[data-world-now]").setAttribute("aria-pressed", String(explore.following && followClock && routine.live));
     if (container.dataset.sceneState === "ready" && (labEnabled || (explore.following && followClock))) {
       const caption = routineStatus();
-      if (status.textContent !== caption) status.textContent = caption;
+      // The next minute can also turn while a walk is being prepared: give the
+      // new caption back when that notice ends.
+      if (!openingNotice && announced && status.textContent === announced.text) announced.over = caption;
+      else captionView(caption);
     }
     syncVisitorNavigation();
     container.dataset.activity = routine.id;
@@ -3535,7 +3545,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         : !freeLook?.destination && currentRoom === "gym" && routine?.sequence === "cardio"
           ? routine.label
           : label;
-      if (status.textContent !== caption) status.textContent = caption;
+      captionView(caption);
     }
   }
 
@@ -4538,7 +4548,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
       settled: 0,
     });
     if (shot.room !== currentRoom) setRoom(shot.room, false);
-    status.textContent = shot.caption || routine.label;
+    captionView(shot.caption || routine.label);
     // No downloads of its own: the shot shows the room the first frame furnished, and any detail
     // nearer the new eye streams in softly as the scene's detail always does (approachDetail).
     const to = { eye: shot.eye, target: shot.target, fov: shot.fov };
@@ -4589,7 +4599,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     shotMove = null;
     if (!showing) return;
     hourShotEvidence.state = "idle";
-    status.textContent = routine.label;
+    captionView(routine.label);
     const room = routineRoom(config, routine);
     setRoom(room?.id ?? currentRoom, false);
     if (stillMotion()) return;
@@ -4625,7 +4635,7 @@ export function createCoastalHome(container, records, artifacts, opening = null)
     if (!view) {
       travel.camera = null;
       setRoom(routine.room, false);
-      status.textContent = routineStatus();
+      captionView(routineStatus());
       if (!fullscreen.mode || !showHourShot()) hourShotEvidence.state = "idle";
       return;
     }
@@ -6435,8 +6445,6 @@ export function createCoastalHome(container, records, artifacts, opening = null)
         b.textContent = a.title;
         items.append(b);
       });
-      // The status line a walk's preparation announced over, restored when it ends.
-      let announced = null;
       walkMode = createWalkMode({
         camera: perspective,
         canvas: renderer.domElement,

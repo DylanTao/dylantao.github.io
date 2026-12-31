@@ -213,12 +213,6 @@
       "max": 0.68
     },
     {
-      "mesh": "study__milky veined marble",
-      "corners": 1668,
-      "min": 0.68,
-      "max": 0.7562094406286876
-    },
-    {
       "mesh": "study__honey ash",
       "corners": 15528,
       "min": 0.68,
@@ -237,42 +231,6 @@
       "max": 0.7456050582230092
     },
     {
-      "mesh": "study__matte black device",
-      "corners": 12032,
-      "min": 0.68,
-      "max": 0.7623504085838795
-    },
-    {
-      "mesh": "study__monitor screen glass",
-      "corners": 72,
-      "min": 0.68,
-      "max": 0.7300000000000001
-    },
-    {
-      "mesh": "study__screen code blue light",
-      "corners": 240,
-      "min": 0.6800567977801741,
-      "max": 0.7176229139914116
-    },
-    {
-      "mesh": "study__screen code light",
-      "corners": 720,
-      "min": 0.6800250520252545,
-      "max": 0.7426687208314737
-    },
-    {
-      "mesh": "study__screen code warm light",
-      "corners": 168,
-      "min": 0.68025289345067,
-      "max": 0.720634127482772
-    },
-    {
-      "mesh": "study__indigo textile",
-      "corners": 7128,
-      "min": 0.68,
-      "max": 0.7402360933522384
-    },
-    {
       "mesh": "study__oatmeal keycap",
       "corners": 25344,
       "min": 0.68,
@@ -283,12 +241,6 @@
       "corners": 5376,
       "min": 0.68,
       "max": 0.7404180232435466
-    },
-    {
-      "mesh": "study__black magnesium laptop",
-      "corners": 768,
-      "min": 0.68,
-      "max": 0.7452096720536551
     },
     {
       "mesh": "study__pc black steel",
@@ -5143,6 +5095,60 @@
       "corners": 1728,
       "min": 0.68,
       "max": 0.7389906916767359
+    },
+    {
+      "mesh": "study__matte black device",
+      "corners": 11667,
+      "min": 0.68,
+      "max": 0.7493433631087344
+    },
+    {
+      "mesh": "study__monitor screen glass",
+      "corners": 60,
+      "min": 0.6800220609212799,
+      "max": 0.7175623152529201
+    },
+    {
+      "mesh": "study__screen code blue light",
+      "corners": 66,
+      "min": 0.6802910581339772,
+      "max": 0.7289101667453846
+    },
+    {
+      "mesh": "study__screen code light",
+      "corners": 204,
+      "min": 0.6800861753651407,
+      "max": 0.737668272573501
+    },
+    {
+      "mesh": "study__screen code warm light",
+      "corners": 54,
+      "min": 0.6805234494184454,
+      "max": 0.7173639387016496
+    },
+    {
+      "mesh": "study__indigo textile",
+      "corners": 480,
+      "min": 0.68,
+      "max": 0.7377831620164216
+    },
+    {
+      "mesh": "study__black magnesium laptop",
+      "corners": 594,
+      "min": 0.68,
+      "max": 0.7432365354150534
+    },
+    {
+      "mesh": "study__milky veined marble",
+      "corners": 1668,
+      "min": 0.68,
+      "max": 0.7404569238424302
+    },
+    {
+      "mesh": "study__space black aluminium",
+      "corners": 594,
+      "min": 0.68,
+      "max": 0.7211995121836663
     }
   ]
 }
