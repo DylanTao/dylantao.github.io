@@ -2,12 +2,12 @@ const { test, expect } = require("@playwright/test");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 const { pathToFileURL } = require("node:url");
 
-const readyTimeout = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 120000 : 90000;
+const readyTimeout = sceneWait(90000);
 const sceneEvidence = (scene) => scene.page().evaluate(() => document.querySelector("[data-home-desk-scene]").getSceneEvidence());
 
 test("house film: the first view from the entrance includes the planted coast", async ({ page }, testInfo) => {
@@ -81,7 +81,7 @@ test("house film: the first view from the entrance includes the planted coast", 
   // The first view of the whole coast builds every shader it needs while it draws when there is no graphics
   // card, which prepares them beforehand (program-warmup.mjs). GitHub's runner then answers nothing for more
   // than two minutes.
-  await expect.poll(async () => (await sceneEvidence(host)).visitorRail?.shot, { timeout: software ? 300000 : readyTimeout }).toBe("coast-dawn");
+  await expect.poll(async () => (await sceneEvidence(host)).visitorRail?.shot, { timeout: readyTimeout }).toBe("coast-dawn");
   if (nearSeabed.captured) expect((await sceneEvidence(host)).ecology.water.optics.seabed.meshes).toBeGreaterThan(nearSeabed.meshes);
   expect(
     await host.evaluate((el) => ["clifftop-flora", "coastal-hinterland"].every((name) => el.labScene.scene.getObjectByName(name)?.visible))

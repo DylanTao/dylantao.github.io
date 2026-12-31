@@ -371,8 +371,12 @@ test("the last cumulative year has room beside its neighbour on narrow screens",
   for (const width of [320, 350, 390, 481, 540, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await settled(page);
-    const labels = await page.locator("[data-rhythm-chart] text").evaluateAll((nodes) =>
-      nodes
+    // The labels are redrawn a frame after the width changes, and one replaced while it is being measured
+    // reads as zero. Wait for the chart drawn at this width, then read it in one step.
+    const chart = page.locator("[data-rhythm-chart]");
+    await expect.poll(() => chart.evaluate((svg) => Math.abs(svg.viewBox.baseVal.width - svg.getBoundingClientRect().width))).toBeLessThan(0.01);
+    const labels = await chart.evaluate((svg) =>
+      [...svg.querySelectorAll("text")]
         .filter((n) => /^\d{4}$/.test(n.textContent))
         .map((n) => {
           const { left, right } = n.getBoundingClientRect();
@@ -855,8 +859,8 @@ test("touch inspects exact dates in both half-year blocks and narrow layouts kee
     await expect(page.locator("[data-rhythm-detail-chart]")).toHaveAttribute("data-calendar-blocks", "2");
     for (const mode of ["weekly", "daily"]) {
       await view(page, mode);
-      const clipped = await page.locator("[data-build-rhythm-overview] svg text").evaluateAll((nodes) =>
-        nodes.some((node) => {
+      const clipped = await page.locator("[data-build-rhythm-overview]").evaluate((overview) =>
+        [...overview.querySelectorAll("svg text")].some((node) => {
           const box = node.getBBox();
           return box.x < -0.5 || box.x + box.width > node.ownerSVGElement.viewBox.baseVal.width + 0.5;
         })

@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { publicRouteUrl } = require("./public-routes");
-const { preparePage, collectRuntimeErrors, screenshotDiffRatio, screenshotMetrics } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotDiffRatio, screenshotMetrics, sceneWait } = require("./helpers");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 const evidence = (page) => page.locator(".duh-companion").evaluate((e) => e.getDuhEvidence());
 const nativeTouchStream = (page, isMobile) => isMobile && page.context().browser().browserType().name() === "chromium";
@@ -81,7 +81,7 @@ async function releaseQuickly(page, points) {
 test("duh: default companion preserves content, real links, selection and late reflow", async ({ page }) => {
   const errors = await open(page, "/blog/2024/", true);
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("[data-footer-coast]")).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(page.locator("[data-footer-coast]")).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   await expect(page.locator(".pip-companion")).toHaveCount(0);
   const original = await page.locator("#main").innerText();
   await pause(page);
@@ -511,7 +511,7 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
   await page.getByRole("button", { name: "3D", exact: true }).click();
   const scene = page.locator("[data-home-desk-scene]");
   await scene.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 90000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(90000) });
   // Duh stays on the page. Only P's own page hands its companion to the house,
   // so this scene has none, not one that is merely hidden.
   // The ready element is already attached. Read the page directly so this
@@ -521,7 +521,7 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
       const state = document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.();
       return state?.ready ? (state.companion ?? null) : "not ready";
     });
-  await expect.poll(worldCompanion, { timeout: software ? 90000 : 15000 }).toBeNull();
+  await expect.poll(worldCompanion, { timeout: sceneWait(15000) }).toBeNull();
   await expect(page.locator(".duh-companion")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("duh-home-3d.png") });
   const canvas = scene.locator("canvas.home-desk-corner-canvas");
@@ -644,6 +644,9 @@ test("duh: dropped on a project card, it stays grabbable, hops clear, and the ca
   expect(await evidence(page)).toMatchObject({ visible: true, state: "REST", navigating: false, journey: null });
   const box = await card.boundingBox();
   const drop = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.3 };
+  // Picked up in the same moment it was called back, before the recall has run: let go over the card, it
+  // still has to find its own way off.
+  await page.locator(".duh-hit").press("r");
   await dropDuhOn(page, isMobile, drop);
   // The physics clock is paused, so after one frame duh still hangs over the card where it was let
   // go. A press there must reach duh, not the card's full-size preview button underneath.
@@ -689,15 +692,17 @@ test("duh: dropped on the 3D home, it can be caught, settles clear, and the canv
   const scene = page.locator("[data-home-desk-scene]");
   if (isMobile) await page.evaluate(() => window.scrollTo({ top: 120, behavior: "instant" }));
   else await scene.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 120000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(120000) });
   // Let the rest of the house stream in first; its shader work stalls the page in steps.
-  await expect.poll(() => scene.evaluate((node) => node.getSceneEvidence().roomCount), { timeout: 90000 }).toBeGreaterThanOrEqual(6);
+  await expect.poll(() => scene.evaluate((node) => node.getSceneEvidence().roomCount), { timeout: sceneWait(90000) }).toBeGreaterThanOrEqual(6);
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   if (software) await useSoftwareSceneCadence(page);
   // Duh may be dancing by now, and a frame counts for at most 50 ms of its time: on a software GPU one dance
   // can outlast any wait. R calls it back to its seat, and the stepped clock gives it the time to get there.
+  // The seat is picked on the next layout pass, so before that "at rest" only means "not called yet".
+  const scans = (await evidence(page)).layoutScans;
   await page.locator(".duh-hit").press("r");
-  const atRest = (e) => e.visible && e.state === "REST" && !e.navigating && e.journey === null;
+  const atRest = (e) => e.layoutScans > scans && e.visible && e.state === "REST" && !e.navigating && e.journey === null;
   for (let i = 0; i < 40 && !atRest(await evidence(page)); i++) await page.clock.runFor(250);
   const seated = await evidence(page);
   expect(atRest(seated), JSON.stringify(seated)).toBe(true);
@@ -706,9 +711,10 @@ test("duh: dropped on the 3D home, it can be caught, settles clear, and the canv
   const box = await canvas.boundingBox();
   const drop = { x: box.x + box.width * 0.5, y: box.y + Math.min(box.height * 0.4, 260) };
   await dropDuhOn(page, isMobile, drop);
-  // Two frames into the fall duh is still over the canvas: pressing it catches duh, and the canvas
-  // never sees the press.
-  await page.clock.runFor(32);
+  // A frame or two into the fall duh is still over the canvas: pressing it catches duh, and the canvas
+  // never sees the press. Software frames come 100 ms apart, and until one runs duh is still drawn at its seat.
+  const { frames } = await evidence(page);
+  for (let i = 0; i < 8 && (await evidence(page)).frames === frames; i++) await page.clock.runFor(32);
   const falling = await evidence(page);
   expect(overlaps(falling, box), JSON.stringify({ drop, box, falling: { x: falling.x, y: falling.y, state: falling.state, vy: falling.vy } })).toBe(
     true
@@ -1375,7 +1381,7 @@ test("scene refinement: miniature reversals settle smoothly and reduced motion c
   await page.goto(publicRouteUrl("/projects/la-jolla/"), { waitUntil: "load" });
   const host = page.locator("[data-miniature]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   await expect(host).toHaveAttribute("data-running", "true");
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   const scene = host.locator(".footer-coast__scene");
@@ -1571,7 +1577,7 @@ test("duh mobile: resting on its own, it keeps off the home headline, its text a
   }
   // The same seat in 3D home mode (outside full screen).
   await page.getByRole("button", { name: "3D", exact: true }).click();
-  await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 120000 });
+  await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(120000) });
   // On a software renderer every virtual frame of the 3D home is drawn on the CPU: 4 s at 60 Hz is
   // 240 full frames, and on the hosted runner the page stopped answering before the check. Draw at
   // the scenes' shared 10 Hz proof cadence there; each frame still advances the whole elapsed time,
@@ -1618,7 +1624,7 @@ test("duh mobile: capture survives viewport resize, release throws, and extra to
   await page.clock.install({ time: new Date("2026-10-09T08:00:00Z") });
   const errors = await open(page, "/blog/2024/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("footer [data-footer-coast]")).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(page.locator("footer [data-footer-coast]")).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   await reset(page);
   await page.clock.runFor(1200);
@@ -1750,7 +1756,9 @@ test("duh: dropped under the top bar, it hangs by its hands and the swing comes 
   await dropDuhOn(page, isMobile, { x, y: Math.round(bar.y + 46) });
   await expect.poll(() => evidence(page).then((e) => e.hold?.kind === "hang" && e.hold.bar), { timeout: 4000 }).toBe(true);
   // The swing dies away, and the hands stay on the bar's lower edge.
-  await expect.poll(() => evidence(page).then((e) => e.hold && Math.abs(e.hold.angle) < 0.02 && e.hold.energy < 1), { timeout: 20000 }).toBe(true);
+  await expect
+    .poll(() => evidence(page).then((e) => e.hold && Math.abs(e.hold.angle) < 0.02 && e.hold.energy < 1), { timeout: sceneWait(20000) })
+    .toBe(true);
   const rested = await evidence(page);
   expect(rested.state).toBe("HANG");
   expect(Math.abs(rested.hold.y - bar.y)).toBeLessThan(3);

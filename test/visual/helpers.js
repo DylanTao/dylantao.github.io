@@ -116,6 +116,12 @@ async function applyNetworkStubs(page) {
 // frame of a dissolve (`.home-world-dissolve`). Name the drawn canvas, never just `canvas`.
 const SCENE_CANVAS = "canvas.home-desk-corner-canvas";
 
+// Without a graphics card, as on GitHub, one frame that builds new shaders can hold the page for more
+// than a minute (66 s on December 31), and which frame that is depends on what ran before it. A wait for
+// the scene is only there to catch a hang, so on such a machine none is shorter than five minutes.
+const SOFTWARE = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
+const sceneWait = (ms) => (SOFTWARE ? Math.max(ms, 300000) : ms);
+
 async function preparePage(page, themeSetting = "light") {
   await page.addInitScript((setting) => {
     const normalizedSetting = setting === "dark" ? "evening" : setting === "light" ? "noon" : setting;
@@ -341,6 +347,7 @@ module.exports = {
   isExpectedExternalStubIntegrityError,
   preparePage,
   SCENE_CANVAS,
+  sceneWait,
   screenshotDiffRatio,
   screenshotMetrics,
   stabilizeVisuals,

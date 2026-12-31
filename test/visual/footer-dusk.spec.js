@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const { writeFile } = require("node:fs/promises");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors } = require("./helpers");
+const { preparePage, collectRuntimeErrors, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const twoFrames = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
@@ -16,7 +16,7 @@ async function openClockBoundary(page) {
   await page.goto(`${publicRouteUrl("/blog/")}?cinematic=live`, { waitUntil: "domcontentloaded" });
   const host = page.locator("footer [data-footer-coast]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("html")).toHaveAttribute("data-theme-mode", "afternoon");
   return host;

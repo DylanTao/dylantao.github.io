@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors, SCENE_CANVAS } = require("./helpers");
+const { preparePage, collectRuntimeErrors, SCENE_CANVAS, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -90,15 +90,15 @@ test("finished house: public gym visits light the lifting bay by day and the bag
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]");
   await scene.scrollIntoViewIfNeeded();
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 180000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(180000) });
   const canvas = scene.locator(SCENE_CANVAS);
   const visit = async (room) => {
     await page.locator("[data-world-places]>summary").click();
     await page.locator(`[data-world-destination="${room}"]`).click();
-    await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: 60000 }).toBe(room);
+    await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: sceneWait(60000) }).toBe(room);
   };
   const capture = async (name, active) => {
-    await expect.poll(async () => (await evidence(scene)).simulation.practicals.levels.gym, { timeout: 60000 }).toBe(active ? 1 : 0.15);
+    await expect.poll(async () => (await evidence(scene)).simulation.practicals.levels.gym, { timeout: sceneWait(60000) }).toBe(active ? 1 : 0.15);
     const state = await evidence(scene),
       practical = state.simulation.practicals,
       gym = practical.sources.find((source) => Math.abs(source.position[0] - 8.7) < 1e-6);
@@ -133,7 +133,7 @@ test("finished house: public gym visits light the lifting bay by day and the bag
   for (const id of ["rowing", "riding", "bagwork", "double-end", "speed-bag"]) {
     await places.locator("summary").click();
     await places.locator("[data-world-station]").selectOption(id);
-    await expect.poll(async () => (await evidence(scene)).gym?.cardio?.active, { timeout: 60000 }).toBe(id);
+    await expect.poll(async () => (await evidence(scene)).gym?.cardio?.active, { timeout: sceneWait(60000) }).toBe(id);
     const station = (await evidence(scene)).gym.cardio;
     expect(station.contacts.hands).toHaveLength(2);
     expect(station.fanSpeed + station.wheelSpeed + Math.abs(station.heavyAngle)).toBe(0);
@@ -161,10 +161,10 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
   const scene = page.locator("[data-home-desk-scene]"),
     ui = page.locator("[data-home-world-controls]");
   await scene.scrollIntoViewIfNeeded();
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 150000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(150000) });
   const canvas = scene.locator(SCENE_CANVAS);
   await ui.locator("[data-world-fullscreen]").click();
-  await expect.poll(async () => Boolean((await evidence(scene)).fullscreen), { timeout: 60000 }).toBe(true);
+  await expect.poll(async () => Boolean((await evidence(scene)).fullscreen), { timeout: sceneWait(60000) }).toBe(true);
   const initial = await evidence(scene);
   expect(initial.roomCount).toBe(config.rooms.length);
   expect(initial.simulation.lightField.ready).toBe(true);
@@ -214,12 +214,12 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
   const lab = ui.locator("[data-world-lab]");
   const labOpen = () => page.evaluate(() => document.querySelector("[data-world-lab]").open);
   if (!(await labOpen())) await lab.locator("summary").first().click();
-  await expect.poll(async () => Boolean((await evidence(scene)).cameraCollision?.ready), { timeout: 90000 }).toBe(true);
+  await expect.poll(async () => Boolean((await evidence(scene)).cameraCollision?.ready), { timeout: sceneWait(90000) }).toBe(true);
   for (const id of [...config.rooms.map((room) => room.id), "overview", "outside"]) {
     const frames = (await evidence(scene)).frames;
     await ui.locator(`[data-world-room="${id}"]`).click();
-    await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: 60000 }).toBe(id);
-    await expect.poll(async () => (await evidence(scene)).frames, { timeout: 60000 }).toBeGreaterThan(frames);
+    await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: sceneWait(60000) }).toBe(id);
+    await expect.poll(async () => (await evidence(scene)).frames, { timeout: sceneWait(60000) }).toBeGreaterThan(frames);
     if (await labOpen()) await lab.locator("summary").first().click();
     // Inspect a held frame after the controls have composited away too. A
     // newly submitted WebGL frame alone does not prove idle presentation.
@@ -337,7 +337,7 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
   await page.mouse.move(bounds.x + bounds.width * 0.63, bounds.y + bounds.height * 0.51, { steps: 8 });
   await page.mouse.up();
   await expect
-    .poll(async () => Math.hypot(...(await evidence(scene)).camera.map((value, i) => value - before.camera[i])), { timeout: 60000 })
+    .poll(async () => Math.hypot(...(await evidence(scene)).camera.map((value, i) => value - before.camera[i])), { timeout: sceneWait(60000) })
     .toBeGreaterThan(0.2);
   const dragAfter = await canvas.screenshot(),
     dragPixels = pixelDifference(dragBefore, dragAfter);
@@ -356,7 +356,7 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
   // real input. Allow a complete software frame, as for the drag above; the
   // camera-distance and changed-pixel assertions remain the same.
   await expect
-    .poll(async () => Math.hypot(...(await evidence(scene)).camera.map((value, i) => value - beforeZoom.camera[i])), { timeout: 60000 })
+    .poll(async () => Math.hypot(...(await evidence(scene)).camera.map((value, i) => value - beforeZoom.camera[i])), { timeout: sceneWait(60000) })
     .toBeGreaterThan(0.1);
   const zoomAfter = await canvas.screenshot(),
     zoomPixels = pixelDifference(dragAfter, zoomAfter);
@@ -368,7 +368,7 @@ test("finished house: adjacent bedchamber, library patio leaf and composed exter
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await ui.locator('[data-world-room="sleep"]').click();
-  await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: 60000 }).toBe("sleep");
+  await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: sceneWait(60000) }).toBe("sleep");
   if (await labOpen()) await lab.locator("summary").first().click();
   const evening = await canvas.screenshot();
   nonblank(evening);

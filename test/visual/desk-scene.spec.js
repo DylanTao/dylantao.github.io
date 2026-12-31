@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { preparePage, collectRuntimeErrors, screenshotDiffRatio, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotDiffRatio, screenshotMetrics, SCENE_CANVAS, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence, useNativeSceneFrames } = require("./scene-clock");
 const { PNG } = require("pngjs");
@@ -10,7 +10,7 @@ const { pathToFileURL } = require("node:url");
 // Readiness verifies complete composition, not GPU speed. Software CI retains a bounded
 // two-minute budget; native checks share the existing ninety-second scene helper budget.
 const SOFTWARE = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
-const SCENE_READY_TIMEOUT = SOFTWARE ? 120000 : 90000;
+const SCENE_READY_TIMEOUT = sceneWait(90000);
 
 const homeManifest = () => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../assets/models/home/manifest.json"), "utf8"));
 
@@ -1981,7 +1981,7 @@ test("coastal loading: a stalled optional light cache falls back before the firs
     await page.locator('[data-home-desk-mode="3d"]').click();
     const scene = page.locator("[data-home-desk-scene]");
     await scene.scrollIntoViewIfNeeded();
-    await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 120000 });
+    await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(120000) });
     const ready = await evidence(scene);
     expect(ready.loading.lightCache.state).toBe("miss");
     expect(ready.simulation.lightField.ready).toBe(true);
@@ -2043,7 +2043,7 @@ test("coastal loading sketch: pen strokes fill the empty scene until the first f
     // The strokes hand over within their 1.4 s bound plus the fade, leaving the scene's one canvas.
     // The bound is page time: Linux CI's software renderer holds the page for seconds per frame,
     // which delays the hand-over's timers to about 20 s there.
-    await expect(sketch).toHaveCount(0, { timeout: 45000 });
+    await expect(sketch).toHaveCount(0, { timeout: sceneWait(45000) });
     await expect(scene.locator("canvas:not(.home-world-dissolve)")).toHaveCount(1);
     await expect.poll(() => scene.locator(SCENE_CANVAS).evaluate((c) => getComputedStyle(c).opacity), { timeout: 15000 }).toBe("1");
     expect(errors).toEqual([]);
@@ -2156,7 +2156,7 @@ test("coastal loading sketch: the pen draws only what finished work allows, dens
       testInfo.outputPath("coastal-loading-sketch-progress.json"),
       JSON.stringify({ samples, sketchFiles, stages: ready.loading.stages }, null, 2)
     );
-    await expect(sketch).toHaveCount(0, { timeout: 45000 });
+    await expect(sketch).toHaveCount(0, { timeout: sceneWait(45000) });
     expect(errors).toEqual([]);
   } finally {
     releaseAvatar();
@@ -2212,7 +2212,7 @@ const evidence = (scene) => scene.page().evaluate(() => document.querySelector("
 async function settleRoomModels(scene) {
   // Readiness now includes all interior base rooms; keep this assertion for callers that switch
   // models or enter through an alternate loading fixture before measuring pause/orbit behavior.
-  await expect.poll(async () => (await evidence(scene)).roomCount, { timeout: 60000 }).toBe(homeManifest().rooms.length);
+  await expect.poll(async () => (await evidence(scene)).roomCount, { timeout: sceneWait(60000) }).toBe(homeManifest().rooms.length);
 }
 async function settleAvatarLoad(ui, clockedPage = null) {
   // The public loading state covers model parsing behind software GPU work.
@@ -2226,12 +2226,12 @@ async function settleAvatarLoad(ui, clockedPage = null) {
           await clockedPage.clock.runFor(100);
           return ui.getAttribute("aria-busy");
         },
-        { timeout: 60000 }
+        { timeout: sceneWait(60000) }
       )
       .not.toBe("true");
     return;
   }
-  await expect(ui).not.toHaveAttribute("aria-busy", "true", { timeout: 60000 });
+  await expect(ui).not.toHaveAttribute("aria-busy", "true", { timeout: sceneWait(60000) });
 }
 async function openClockedHome(page, options = {}) {
   const view = await openHome(page, { ...options, motion: "reduce" });
@@ -2253,7 +2253,7 @@ async function beginClockedMotion(page, canvas) {
 }
 // The first house a browser opens builds every shader while it draws when there is no graphics card. GitHub's
 // machines can answer nothing for more than two minutes then, whichever test happens to run first in its group.
-const FRAME_TIMEOUT = SOFTWARE ? 300000 : 60000;
+const FRAME_TIMEOUT = sceneWait(60000);
 async function sceneInputFrame(page, { scene, canvas }, input, { clockStep = 200, frameTimeout = FRAME_TIMEOUT, acceptFrame } = {}) {
   const frames = (await evidence(scene)).frames;
   await input();
@@ -2301,7 +2301,7 @@ test("coastal quality: tier switches keep a complete home and compose full-scree
   for (const tier of ["low", "high", "standard"]) {
     const before = (await evidence(scene)).frames;
     expect(await scene.evaluate((host, tier) => host.setQualityTier(tier), tier)).toBe(true);
-    await expect.poll(async () => (await evidence(scene)).frames, { timeout: 60000 }).toBeGreaterThan(before);
+    await expect.poll(async () => (await evidence(scene)).frames, { timeout: sceneWait(60000) }).toBeGreaterThan(before);
     await expect.poll(async () => (await evidence(scene)).quality.tier).toBe(tier);
     const state = await evidence(scene);
     expect(state.ready).toBe(true);
@@ -2367,7 +2367,7 @@ test("coastal transport: native skin, rooted wind and conserved onsen waves surv
       return sim?.steam?.ready && sim?.lightField?.ready;
     },
     null,
-    { timeout: 60000 }
+    { timeout: sceneWait(60000) }
   );
   // Finish this fixture's cold character preparation before freezing timers.
   // Its native shader-link polling uses real asynchronous tasks.
@@ -2564,7 +2564,7 @@ test("coastal physics: dispersive water changes visible pixels, shares La Jolla 
       return sim?.steam?.ready && sim?.lightField?.ready;
     },
     null,
-    { timeout: 60000 }
+    { timeout: sceneWait(60000) }
   );
   await pauseSceneClock(page);
   // This time-sampled ocean proof needs two real frames 500 ms apart. The
@@ -2620,7 +2620,7 @@ test("coastal physics: dispersive water changes visible pixels, shares La Jolla 
         await page.clock.runFor(500);
         return (await evidence(scene)).framePending;
       },
-      { timeout: 60000 }
+      { timeout: sceneWait(60000) }
     )
     .toBe(false);
   const frozen = (await evidence(scene)).ecology.water.seconds;
@@ -2634,7 +2634,7 @@ test("coastal physics: dispersive water changes visible pixels, shares La Jolla 
         await page.clock.runFor(100);
         return (await evidence(scene)).ecology.water.seconds;
       },
-      { timeout: 60000 }
+      { timeout: sceneWait(60000) }
     )
     .toBeGreaterThan(frozen);
   // At golden hour the water's sun is the scene's key light, which the atmosphere already turns gold
@@ -2653,7 +2653,7 @@ test("coastal physics: dispersive water changes visible pixels, shares La Jolla 
         const light = (await evidence(scene)).ecology.water.optics.sun.light;
         return light[2] / Math.max(light[0], 1e-6);
       },
-      { timeout: 20000 }
+      { timeout: sceneWait(20000) }
     )
     .toBeLessThan(0.5);
   const golden = await evidence(scene),
@@ -2716,7 +2716,7 @@ test("coastal sky: catalogue stars are few and round at night, steady under redu
   // Up at the south-western sky, where Aquila and Capricornus stand at this hour.
   await scene.evaluate((element) => element.setLabCamera({ target: [3, 60, -60], yaw: 0.35, pitch: -0.55, radius: 30 }));
   await page.clock.runFor(1400);
-  await expect.poll(async () => (await evidence(scene)).ecology.stars.awake, { timeout: 20000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).ecology.stars.awake, { timeout: sceneWait(20000) }).toBe(true);
   const night = (await evidence(scene)).ecology.stars;
   expect(night.catalogue).toBe(3249);
   // A few hundred stars over the whole sky under this moon, never thousands.
@@ -2749,7 +2749,7 @@ test("coastal sky: catalogue stars are few and round at night, steady under redu
         await page.clock.runFor(400);
         return (await evidence(scene)).ecology.stars.awake;
       },
-      { timeout: 20000 }
+      { timeout: sceneWait(20000) }
     )
     .toBe(false);
   expect(errors).toEqual([]);
@@ -2776,7 +2776,7 @@ test("coastal horizon: the land continues past the modelled world and the sea me
         const far = (await evidence(scene)).ecology.farField;
         return Boolean(far?.far?.ready && far?.near?.complete);
       },
-      { timeout: 120000 }
+      { timeout: sceneWait(120000) }
     )
     .toBe(true);
   const mean = (buffer, [x0, x1], [y0, y1]) => {
@@ -2844,7 +2844,7 @@ test("coastal physics: the study label transfers only above contact and keeps th
   // The arm moves only in drawn frames. On GitHub's software renderer this case takes over two minutes, and
   // once (December 10, phone) the cue was still lifting after the usual 15 s; it still has to arrive.
   const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
-  const arrival = { timeout: software ? 60000 : 15000 };
+  const arrival = { timeout: sceneWait(15000) };
   await expect.poll(async () => (await evidence(scene)).recordMechanics.phase, arrival).toBe("tracking");
   await expect.poll(async () => (await evidence(scene)).displayedVinylRecord, arrival).toBe(0);
   await pauseSceneClock(page);
@@ -3270,7 +3270,7 @@ test("character performance: P acknowledges a visitor without changing the room 
   // deliberate 30-second pause crosses the separate page-excursion schedule.
   // The authored record glance occurs at active seconds 24.5 through 28.
   await page.clock.fastForward(Math.max(0, (25 - (await evidence(scene)).companion.activeSeconds) * 1000));
-  await expect.poll(async () => (await evidence(scene)).companion?.attention?.target, { timeout: 27000 }).toBe("record");
+  await expect.poll(async () => (await evidence(scene)).companion?.attention?.target, { timeout: sceneWait(27000) }).toBe("record");
 
   await ui.locator("[data-world-pause]").click();
   await page.clock.runFor(500);
@@ -3519,7 +3519,7 @@ test("coastal neighbours: keyboard inspection, on-animal return, zoom and Back i
     release();
   }
   const { scene, canvas, ui } = view;
-  await expect.poll(async () => (await evidence(scene)).ecology.wildlife.modelsReady, { timeout: 45000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).ecology.wildlife.modelsReady, { timeout: sceneWait(45000) }).toBe(true);
   expect(requested).toBe(1);
   const initial = await evidence(scene);
   // The first coast visit attaches its native detail. Pump one display callback at a time so a
@@ -3688,8 +3688,6 @@ test("coastal home: full screen fills the screen, keeps its controls and returns
 
 async function expectMapBelowPicture(page, places) {
   await expect(places).toHaveAttribute("data-placement", "below");
-  // On reopening, the previous placement can match before the toggle event
-  // has fitted the panel to the current viewport.
   await expect
     .poll(() =>
       places.evaluate((node) => {
@@ -3749,12 +3747,9 @@ async function everyRoomsDestination(page, testInfo, mode) {
     await expect(stage).toHaveClass(/is-world-immersive/);
   }
   for (const id of destinations) {
+    // The sheet is placed in the same step that opens it, so the hit test below needs no wait. It used to
+    // follow a task later, and a busy page drew it where it last stood (off the bottom of a phone's screen).
     await activate(summary);
-    // The sheet takes its side and height in its own "toggle" handler, a task after the tap. On a
-    // loaded runner the hit test below could run first and see the card's last placement (below the
-    // row, off the bottom of a full-screen phone) on the first opening in full screen. Two frames let
-    // that handler run; a sheet that still covers or misplaces a row fails as before.
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     if (touch && id === "overview") {
       const gaps = await places.locator(".home-world-map-level").evaluateAll((levels) =>
         levels.slice(1).map((level) => {
@@ -4055,7 +4050,7 @@ test("coastal home: full screen opens on the hour's shot of Sirui, and keeps a v
   expect((await evidence(scene)).following).toBe(true);
   await sceneInputFrame(page, view, () => ui.locator("[data-world-fullscreen]").click(), { clockStep: 100 });
   await expect(stage).toHaveClass(/is-world-immersive/);
-  await expect.poll(shown, { timeout: 60000 }).toBe("work");
+  await expect.poll(shown, { timeout: sceneWait(60000) }).toBe("work");
   const desk = await evidence(scene);
   expect(desk.hourShot).toMatchObject({ transition: "cut", shape: "wide", state: "settled" });
   expect(desk.currentRoom).toBe("study");
@@ -4096,7 +4091,7 @@ test("coastal home: full screen opens on the hour's shot of Sirui, and keeps a v
   expect(kept.currentRoom).toBe("kitchen");
   await ui.locator("[data-world-places] summary").click();
   await sceneInputFrame(page, view, () => ui.locator("[data-world-follow]").click(), { clockStep: 100 });
-  await expect.poll(shown, { timeout: 60000 }).toBe("work");
+  await expect.poll(shown, { timeout: sceneWait(60000) }).toBe("work");
   expect((await evidence(scene)).currentRoom).toBe("study");
   expect(errors).toEqual([]);
 });
@@ -4280,7 +4275,7 @@ test("coastal home: a room shortcut supersedes a Walk still loading", async ({ p
   const overview = async () => {
     if (!(await places.evaluate((el) => el.open))) await places.locator("summary").click();
     await places.locator('[data-world-destination="overview"]').click();
-    await expect(scene).toHaveAttribute("data-room", "overview", { timeout: 60000 });
+    await expect(scene).toHaveAttribute("data-room", "overview", { timeout: sceneWait(60000) });
     await expect(ui.locator("[data-world-status]")).not.toHaveText(/Opening Whole home|Loading details/);
     if (await places.evaluate((el) => el.open)) await places.locator("summary").click();
     await canvas.focus();
@@ -4366,15 +4361,15 @@ test("coastal home: a room shortcut supersedes a Walk still loading", async ({ p
     release();
   }
   // Wait for the real controller rather than sampling the placeholder twice.
-  await expect.poll(async () => (await evidence(scene)).walk.position, { timeout: 30000 }).toBeTruthy();
+  await expect.poll(async () => (await evidence(scene)).walk.position, { timeout: sceneWait(30000) }).toBeTruthy();
   await expect(canvas).toBeFocused();
   await expect(scene).toHaveAttribute("data-room", first);
   expect((await evidence(scene)).walk).toMatchObject({ destination: first, pendingEntry: false, active: false });
   await expect(walk).toContainText("Walk here");
   await canvas.press("v");
-  await expect(walk).toHaveAttribute("aria-pressed", "true", { timeout: 90000 });
+  await expect(walk).toHaveAttribute("aria-pressed", "true", { timeout: sceneWait(90000) });
   await expect
-    .poll(async () => (await evidence(scene)).walk, { timeout: 90000 })
+    .poll(async () => (await evidence(scene)).walk, { timeout: sceneWait(90000) })
     .toMatchObject({
       room: first,
       ready: true,
@@ -4406,7 +4401,7 @@ test("coastal home: a failed reef download recovers on the same swim", async ({ 
   const { scene, canvas, ui } = view;
   await sceneInputFrame(page, view, () => ui.locator("[data-world-fullscreen]").click());
   await sceneInputFrame(page, view, () => canvas.press("v"));
-  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: sceneWait(90000) }).toBe(true);
   expect(requests).toHaveLength(0);
   expect(await scene.evaluate((el) => el.setLabWalk({ position: [-6, null, -22], yaw: Math.PI, pitch: -1.4 }))).toBe(true);
   await page.clock.runFor(600);
@@ -4424,7 +4419,7 @@ test("coastal home: a failed reef download recovers on the same swim", async ({ 
         await page.clock.runFor(600);
         return (await evidence(scene)).underwater;
       },
-      { timeout: 30000 }
+      { timeout: sceneWait(30000) }
     )
     .toMatchObject({ submerged: true, draws: 6, leopard: true });
   expect(requests).toHaveLength(2);
@@ -4450,7 +4445,7 @@ test("coastal home: Walk mode walks on the keyboard, stops against the house and
   await sceneInputFrame(page, view, () => canvas.press("v"));
   await expect(walkSwitch).toHaveAttribute("aria-pressed", "true");
   await expect(stage).toHaveClass(/is-world-walking/);
-  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: sceneWait(90000) }).toBe(true);
   await page.clock.runFor(300);
   let state = await evidence(scene);
   expect(state.walk).toMatchObject({ active: true, placed: true });
@@ -4671,7 +4666,7 @@ test("coastal home: public entrance reaches the living floor and returns to the 
   // (program-warmup.mjs), that first frame builds each one as it draws: 103 s here on December 31,
   // over 60 on GitHub's runner, and nothing is answered meanwhile.
   await sceneInputFrame(page, view, () => canvas.press("v"), software ? { frameTimeout: 300000 } : {});
-  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: sceneWait(90000) }).toBe(true);
   await page.clock.runFor(300);
   const gate = (await evidence(scene)).entranceCull;
   expect(gate.faces, "the gate has opaque stair faces in front of the eye").toBeGreaterThan(0);
@@ -4772,7 +4767,7 @@ test("coastal home: Walk mode on a touch screen walks and looks with twin thumb 
   await expect(sticks).toBeVisible();
   await expect(sticks.locator("[data-world-stick]")).toHaveCount(2);
   await expect(sticks).toHaveAttribute("aria-hidden", "true");
-  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: sceneWait(90000) }).toBe(true);
   await page.clock.runFor(300);
   // Both thumbs at once: the left stick pushed up walks while the right one pushed right turns right.
   const session = await context.newCDPSession(page);
@@ -4911,7 +4906,7 @@ test("coastal neighbours: new raccoon and birds expose real close views without 
   const errors = collectRuntimeErrors(page);
   const home = await openClockedHome(page, { time: "2026-10-01T13:20:00-07:00" });
   const { scene, canvas, ui } = home;
-  await expect.poll(async () => (await evidence(scene)).ecology.wildlife.modelsReady, { timeout: 45000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).ecology.wildlife.modelsReady, { timeout: sceneWait(45000) }).toBe(true);
   await sceneInputFrame(page, home, () => ui.locator("[data-world-view]").click());
   const neighbours = (await evidence(scene)).neighbours;
   expect(neighbours).toHaveLength(28);
@@ -4984,8 +4979,8 @@ test("coastal bathrooms: streamed mirrors follow a visitor between floors on a c
   for (const id of ["bath-living", "bath-bedroom", "bath-living"]) {
     if (!(await places.evaluate((el) => el.open))) await places.locator("summary").click();
     await places.locator(`[data-world-destination="${id}"]`).click();
-    await expect(scene).toHaveAttribute("data-room", id, { timeout: 60000 });
-    await expect.poll(async () => (await mirrors()).capturedRoom, { timeout: 30000 }).toBe(id);
+    await expect(scene).toHaveAttribute("data-room", id, { timeout: sceneWait(60000) });
+    await expect.poll(async () => (await mirrors()).capturedRoom, { timeout: sceneWait(30000) }).toBe(id);
     const state = await mirrors();
     expect(state.captures).toBeGreaterThan(previous);
     expect(state.sharedTargets).toBe(1);
@@ -5012,7 +5007,7 @@ test("coastal bathrooms: both floors retain clear day and night views and safe c
   const view = await openClockedHome(page, { time: "2026-10-23T13:20:00-07:00" });
   const { scene, canvas, ui } = view;
   await explore(ui);
-  await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: 60000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: sceneWait(60000) }).toBe(true);
   const programsAtArrival = await page.evaluate(() => window.__coastalRoomPrograms);
   const views = [];
   for (const id of ["bath-living", "bath-bedroom"]) {
@@ -5190,7 +5185,7 @@ test("coastal home: full exterior orbit and guided interior camera boundaries", 
             await page.clock.runFor(200);
             return (await evidence(scene)).framePending;
           },
-          { timeout: 60000 }
+          { timeout: sceneWait(60000) }
         )
         .toBe(false);
     }
@@ -5230,7 +5225,7 @@ test("coastal home: full exterior orbit and guided interior camera boundaries", 
             await page.clock.runFor(200);
             return (await evidence(scene)).framePending;
           },
-          { timeout: 60000 }
+          { timeout: sceneWait(60000) }
         )
         .toBe(false);
       const low = await evidence(scene);
@@ -5258,7 +5253,7 @@ test("coastal home: navigation keeps the camera out of walls, screens and rock, 
   const { scene, canvas, ui } = view;
   await explore(ui);
   // The field is voxelized off the main thread once the rooms have streamed in.
-  await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: 60000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: sceneWait(60000) }).toBe(true);
   const rows = [],
     setback = homeManifest().retreat?.setbackMetres ?? 0;
   // Delivered-mesh obstruction witnesses: the fitted library desk aisle, the lounge bay,
@@ -5381,7 +5376,7 @@ test("coastal home: dinner waits at the served plate before moving dessert", asy
         await page.clock.runFor(100);
         return (await evidence(scene)).dining?.ready;
       },
-      { timeout: 120000 }
+      { timeout: sceneWait(120000) }
     )
     .toBe(true);
   await beginClockedMotion(page, canvas);
@@ -5408,7 +5403,7 @@ test("coastal home: dinner waits at the served plate before moving dessert", asy
   await capture(testInfo, "dinner-served-plate-embed", embed);
   await sceneInputFrame(page, view, () => ui.locator("[data-world-fullscreen]").click());
   await expect(stage).toHaveClass(/is-world-immersive/);
-  await expect.poll(async () => (await evidence(scene)).dining?.ready, { timeout: 120000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).dining?.ready, { timeout: sceneWait(120000) }).toBe(true);
   await page.clock.runFor(100);
   const fullscreen = await evidence(scene);
   expect(fullscreen.dining.phase).toBe("a pause");
@@ -6001,8 +5996,8 @@ test("coastal home: the whole-home view stops at the ends of its seaward arc and
   await sceneInputFrame(page, view, () => ui.locator('[data-world-destination="overview"]').click());
   if (await places.evaluate((element) => element.open)) await places.locator("summary").click();
   await page.clock.runFor(2000);
-  await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: 60000 }).toBe(true);
-  await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: 60000 }).toBe("overview");
+  await expect.poll(async () => (await evidence(scene)).cameraCollision?.ready, { timeout: sceneWait(60000) }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).currentRoom, { timeout: sceneWait(60000) }).toBe("overview");
   await expect(ui.locator("[data-world-status]")).not.toHaveText(/Opening Whole home|Loading details/);
   const bounds = await canvas.boundingBox(),
     centre = [bounds.x + bounds.width / 2, bounds.y + bounds.height * 0.45];
@@ -6173,7 +6168,7 @@ test("coastal home: composed activities and previews survive clock changes until
             info = await evidence(scene);
             return Boolean(info.prop);
           },
-          { timeout: 60000 }
+          { timeout: sceneWait(60000) }
         )
         .toBe(true);
     }
@@ -6308,7 +6303,7 @@ for (const [destination, title, route, fullscreen] of [
     }
     await enter(toggle);
     await enter(room);
-    await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: 40000 });
+    await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: sceneWait(40000) });
     await enter(toggle);
     const link = rooms.getByRole("link", { name: title });
     if (hasTouch) await link.tap();
@@ -6317,8 +6312,8 @@ for (const [destination, title, route, fullscreen] of [
     if (destination === "onsen") await expect(page.locator("#light-lab-title")).toBeInViewport();
     await page.goBack({ waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "3d");
-    await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: 110000 });
-    await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: 110000 });
+    await expect(room).toHaveAttribute("aria-pressed", "true", { timeout: sceneWait(110000) });
+    await expect(page.locator("[data-home-desk-scene]")).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(110000) });
     await capture(testInfo, `return-${destination}`, await page.screenshot());
     expect(await page.evaluate(() => history.state?.coastalRoom)).toBeUndefined();
     if (fullscreen) {
@@ -6781,7 +6776,7 @@ test("coastal gym: the digital screen shows the dated training record, not a liv
   // A large texture remains unchanged while real subsequent animation frames run.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const active = await evidence(scene);
-  await expect.poll(async () => (await evidence(scene)).frames, { timeout: 60000 }).toBeGreaterThan(active.frames + 5);
+  await expect.poll(async () => (await evidence(scene)).frames, { timeout: sceneWait(60000) }).toBeGreaterThan(active.frames + 5);
   const animated = await evidence(scene);
   expect(animated.gym.screen.uploads).toBe(active.gym.screen.uploads);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -6858,7 +6853,7 @@ test("coastal gym: the training dialog releases held walk input while gravity co
   const errors = collectRuntimeErrors(page),
     { scene, canvas, ui, stage, activate } = await openTrainingScreenHome(page, testInfo);
   await activate(ui.locator("[data-world-fullscreen]"));
-  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: 90000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).walk?.ready, { timeout: sceneWait(90000) }).toBe(true);
   await activate(page.locator("[data-world-walk]"));
   await expect.poll(async () => (await evidence(scene)).walk?.active).toBe(true);
   await expect.poll(async () => (await evidence(scene)).walk?.transition).toBe(false);
@@ -6922,13 +6917,13 @@ test("coastal gym: the training dialog releases held walk input while gravity co
     requestAnimationFrame(observe);
   });
   await page.keyboard.press("Space");
-  await page.waitForFunction(() => Boolean(window.__trainingAirborne), null, { timeout: 30000 });
+  await page.waitForFunction(() => Boolean(window.__trainingAirborne), null, { timeout: sceneWait(30000) });
   const airborne = await page.evaluate(() => window.__trainingAirborne);
   await expect(dialog).toBeVisible();
   expect(airborne.beforeOpen).toMatchObject({ grounded: false, inputSuspended: false });
   expect(airborne.walk).toMatchObject({ jumps: airborne.started + 1, grounded: false, inputSuspended: true });
   rows.push({ phase: "airborne-open", walk: airborne.walk });
-  await expect.poll(async () => (await evidence(scene)).walk.grounded, { timeout: 30000 }).toBe(true);
+  await expect.poll(async () => (await evidence(scene)).walk.grounded, { timeout: sceneWait(30000) }).toBe(true);
   const landed = await evidence(scene);
   rows.push({ phase: "landed-with-dialog", walk: landed.walk });
   expect(landed.walk.verticalVelocity).toBe(0);
@@ -7380,12 +7375,12 @@ test("coastal home: live animation pauses offscreen and recovers after a hidden 
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(scene).toHaveAttribute("data-activity", "sleep");
-  await expect.poll(frameCount, { timeout: 60000 }).toBeGreaterThan(hiddenFrames);
+  await expect.poll(frameCount, { timeout: sceneWait(60000) }).toBeGreaterThan(hiddenFrames);
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
     window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
   });
-  await expect.poll(frameCount, { timeout: 60000 }).toBeGreaterThan(hiddenFrames + 1);
+  await expect.poll(frameCount, { timeout: sceneWait(60000) }).toBeGreaterThan(hiddenFrames + 1);
 });
 
 test("coastal home: touch pinch zoom changes the projection and returns to Now", async ({ browser }, testInfo) => {
@@ -7697,7 +7692,7 @@ test("coastal home: a routine boundary walks through the home before settling in
       // Read the climb from the in-page recorder, which samples every rendered frame. On CI's
       // software WebGL one fresh evidence call can outlast the whole wait (2026-10-26: 30 s for
       // a 25 s poll), leaving no sample although the recorded frames show the actor upstairs.
-      const climbBudget = software ? 120000 : 25000;
+      const climbBudget = sceneWait(25000);
       let climbSamples = [];
       try {
         await expect
@@ -7856,8 +7851,8 @@ test("coastal home: whiskey evenings support feet and set the glass on the side 
   const rows = [];
   const ids = testInfo.project.name === "desktop-1440" ? homeManifest().avatars.map((a) => a.id) : ["ghibli"];
   const ready = async () => {
-    await expect.poll(async () => (await evidence(scene)).dining?.ready, { timeout: 120000 }).toBe(true);
-    await expect.poll(async () => Object.keys((await evidence(scene)).dining?.feet || {}).length, { timeout: 120000 }).toBe(2);
+    await expect.poll(async () => (await evidence(scene)).dining?.ready, { timeout: sceneWait(120000) }).toBe(true);
+    await expect.poll(async () => Object.keys((await evidence(scene)).dining?.feet || {}).length, { timeout: sceneWait(120000) }).toBe(2);
     return evidence(scene);
   };
   for (const id of ids) {
@@ -7890,7 +7885,7 @@ test("coastal home: whiskey evenings support feet and set the glass on the side 
         if (sample.dining?.glass?.holder === "table") rested = sample;
         return sample.dining?.glass?.holder;
       },
-      { timeout: 30000 }
+      { timeout: sceneWait(30000) }
     )
     .toBe("table");
   // Read the placed glass and carried prop from the same frame. A slow native
@@ -7913,17 +7908,17 @@ test("coastal home: whiskey evenings support feet and set the glass on the side 
   expect(held.glass).toEqual(paused.glass);
   expect(heldState.prop).toEqual(pausedState.prop);
   // Walking leaves the setting on its table, then the routine recovers its seat.
-  await ui.locator("[data-world-fullscreen]").click({ timeout: 30000 });
+  await ui.locator("[data-world-fullscreen]").click({ timeout: sceneWait(30000) });
   await expect(stage).toHaveClass(/is-world-immersive/);
-  await page.locator("[data-world-walk]").click({ timeout: 120000 });
+  await page.locator("[data-world-walk]").click({ timeout: sceneWait(120000) });
   await expect(stage).toHaveClass(/is-world-walking/);
-  await expect.poll(async () => (await evidence(scene)).prop, { timeout: 60000 }).toBeNull();
+  await expect.poll(async () => (await evidence(scene)).prop, { timeout: sceneWait(60000) }).toBeNull();
   await expect(canvas).toBeFocused();
   await page.keyboard.press("Escape");
   // The Linux software-rendered trace shows the page restored within 3 s, but
   // renderer-side assertion polling stalls during redraw past its 15 s budget.
   // Bound that response wait and require both modes to close before continuing.
-  await expect(stage).not.toHaveClass(/is-world-(walking|immersive)/, { timeout: process.platform === "linux" ? 60000 : 15000 });
+  await expect(stage).not.toHaveClass(/is-world-(walking|immersive)/, { timeout: sceneWait(15000) });
   const leftWalk = await evidence(scene);
   expect(leftWalk.walk.active).toBe(false);
   expect(leftWalk.fullscreen).toBeNull();
@@ -7951,7 +7946,7 @@ test("coastal neighbours: rabbits keep visible fixed-ground support in the house
         await page.clock.runFor(100);
         return (await evidence(scene)).ecology?.wildlife?.modelsReady;
       },
-      { timeout: 120000 }
+      { timeout: sceneWait(120000) }
     )
     .toBe(true);
   expect((await evidence(scene)).loading.lightCache?.state).toBe("restored");
@@ -8050,7 +8045,7 @@ test("coastal neighbours: delivered paws and gull wings keep physical contact an
         await page.clock.runFor(100);
         return (await evidence(scene)).ecology?.wildlife?.modelsReady;
       },
-      { timeout: 120000 }
+      { timeout: sceneWait(120000) }
     )
     .toBe(true);
   expect((await evidence(scene)).neighbours).toHaveLength(28);

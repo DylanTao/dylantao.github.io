@@ -1,7 +1,7 @@
 const { test, expect, chromium } = require("@playwright/test");
 const { writeFile } = require("node:fs/promises");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors, attachScreenshot, screenshotMetrics, screenshotDiffRatio } = require("./helpers");
+const { preparePage, collectRuntimeErrors, attachScreenshot, screenshotMetrics, screenshotDiffRatio, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { streakOf } = require("./coast-streak.cjs");
 const evidence = (host) => host.evaluate((e) => e.getCoastEvidence());
@@ -55,7 +55,7 @@ test("La Jolla guide: selecting a landmark moves closer and keeps the chosen orb
   await page.goto(publicRouteUrl("/projects/la-jolla/"));
   const viewer = page.locator("[data-miniature]");
   await viewer.scrollIntoViewIfNeeded();
-  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   const before = await viewer.evaluate((e) => e.getCoastEvidence().orbit);
   for (const name of ["DIB", "Geisel", "Salk", "ScrippsPier"]) {
     const place = page.locator(`[data-coast-guide] [data-coast-place="${name}"]`);
@@ -105,7 +105,7 @@ test("La Jolla guide: tap the model to visit each place, drag to turn, Home to r
   const viewer = page.locator("[data-miniature]");
   const surface = viewer.locator(".footer-coast__scene");
   await viewer.scrollIntoViewIfNeeded();
-  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   await expect(page.locator(".coast-place-live")).toBeVisible();
   const frames = await viewer.evaluate((e) => e.getCoastEvidence({ projectLandmarks: true }).landmarkFrames);
   for (const name of ["DIB", "Geisel", "Salk", "ScrippsPier"]) {
@@ -143,7 +143,7 @@ test("La Jolla guide: if the picking module fails, keep orbit and the text guide
   await page.goto(publicRouteUrl("/projects/la-jolla/"));
   const viewer = page.locator("[data-miniature]");
   await viewer.scrollIntoViewIfNeeded();
-  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(viewer).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   await expect(page.locator(".coast-place-live")).toBeHidden();
   await expect(page.locator(".coast-place-static")).toBeVisible();
   await viewer.locator(".footer-coast__scene").press("ArrowRight");
@@ -170,7 +170,7 @@ async function open(page, theme = "noon") {
   await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
   const host = page.locator("footer [data-footer-coast]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   return host;
 }
 
@@ -232,7 +232,7 @@ async function compareLoadingPreview(page, testInfo, { route = "/", selector = "
     const coastFrame = () => surface.screenshot({ style: ".duh-companion { visibility: hidden !important; }" });
     const before = await coastFrame();
     release();
-    await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+    await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
     await expect(poster).toBeHidden();
     const after = await coastFrame();
     // Compare actual pixels: a centered thumbnail, shifted landmark, missing
@@ -342,7 +342,7 @@ test("coastal loading: a slow model arrives complete without fading through an e
       observe.observe(e, { attributes: true, attributeFilter: ["data-state"] });
     });
     release();
-    await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+    await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
     await expect.poll(() => page.evaluate(() => window.coastHandoff.length >= 2 && window.coastHandoff.at(-1).poster === 0)).toBe(true);
     const frames = await page.evaluate(() => window.coastHandoff);
     expect(frames.every((frame) => frame.reveal === 1 && frame.frames > 0 && frame.canvas === 1)).toBe(true);
@@ -469,7 +469,7 @@ test("page not found: the orange rolls off the page, falls into the sea, splashe
   // The sea is up before the orange is touched, so this case always lands in running water; a
   // sea that is not running ends the fall with a plain ring instead (orange-roll.mjs).
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   expect((await evidence(host)).splash).toMatchObject({ impacts: 0, rings: 0, drops: 0, floater: null });
@@ -501,7 +501,7 @@ test("page not found: the orange rolls off the page, falls into the sea, splashe
     if (at) track.push(at);
     await page.waitForTimeout(60);
   }
-  await expect(mark).toHaveAttribute("data-orange-roll", "landed", { timeout: 30000 });
+  await expect(mark).toHaveAttribute("data-orange-roll", "landed", { timeout: sceneWait(30000) });
   await expect(mover).toHaveCount(0);
   await testInfo.attach("orange-track", { body: JSON.stringify(track, null, 1), contentType: "application/json" });
   expect(track.length).toBeGreaterThan(5);
@@ -532,7 +532,7 @@ test("page not found: the orange rolls off the page, falls into the sea, splashe
   await expect.poll(async () => (await evidence(host)).water.splashes, { timeout: 15000 }).toBe(1);
   await attachScreenshot(page, testInfo, "orange-splash", { locator: page.locator("footer") });
   // An orange floats: it plunges, comes back up and settles with its top dry.
-  await expect.poll(async () => (await evidence(host)).splash.floater.settled, { timeout: 60000, intervals: [400] }).toBe(true);
+  await expect.poll(async () => (await evidence(host)).splash.floater.settled, { timeout: sceneWait(60000), intervals: [400] }).toBe(true);
   const afloat = (await evidence(host)).splash.floater;
   expect(Math.abs(afloat.height - afloat.level)).toBeLessThan(0.1);
   expect(afloat.level).toBeLessThan(0);
@@ -615,7 +615,7 @@ test("coastal sky: La Jolla's real sunset, dusk and dawn keep the theme, the cre
     await page.goto(publicRouteUrl("/"), { waitUntil: "domcontentloaded" });
     const host = page.locator("footer [data-footer-coast]");
     await host.scrollIntoViewIfNeeded();
-    await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+    await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
     return host;
   };
   // Eight minutes before sunset: the afternoon theme, the twilight sky over the hills (the sun is
@@ -670,7 +670,7 @@ test("coastal scenes: lazy loading, automatic movement, offscreen pause and reve
   const host = page.locator("footer [data-footer-coast]");
   const started = Date.now();
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   const loadMs = Date.now() - started;
   await page.waitForTimeout(1800);
   const a = await host.locator("canvas").screenshot(),
@@ -723,7 +723,7 @@ test("coastal people: a composed still for automation, gentle loops with ?cinema
   await page.goto(publicRouteUrl("/?cinematic=live"), { waitUntil: "domcontentloaded" });
   const live = page.locator("footer [data-footer-coast]");
   await live.scrollIntoViewIfNeeded();
-  await expect(live).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(live).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   await expect.poll(async () => (await evidence(live)).people.pose, { timeout: 15000 }).toBeGreaterThan(0.5);
   const before = (await evidence(live)).people.pose;
   await page.waitForTimeout(800);
@@ -749,7 +749,7 @@ test("coastal surfer: a full carve follows its nose, keeps deck contacts and hol
   await page.goto(publicRouteUrl("/?cinematic=live"), { waitUntil: "domcontentloaded" });
   const host = page.locator("footer [data-footer-coast]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   // Sample the actual rendered frames in-page. Eight protocol reads can alias
   // the turn on software WebGL, especially when screenshots consume wall time.
   await host.evaluate((element) => {
@@ -835,7 +835,7 @@ test("coastal surfer: a full carve follows its nose, keeps deck contacts and hol
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload({ waitUntil: "domcontentloaded" });
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   const initialStill = await evidence(host);
   expect(initialStill.elapsed).toBe(0);
   expect(initialStill.people.pose).toBe(0);
@@ -956,7 +956,7 @@ test("La Jolla miniature: keyboard orbit, static reduced motion, and map attribu
   await page.goto(publicRouteUrl("/projects/la-jolla/"));
   const host = page.locator("[data-miniature]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   await expect(host).toHaveAttribute("data-running", "false");
   await expect(host.getByRole("link", { name: "OpenStreetMap contributors" })).toBeVisible();
   const surface = host.locator(".footer-coast__scene");
@@ -1036,7 +1036,7 @@ test("La Jolla miniature: touch orbit preserves vertical page scrolling", async 
   await page.goto(publicRouteUrl("/projects/la-jolla/"));
   const host = page.locator("[data-miniature]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 30000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(30000) });
   const surface = host.locator(".footer-coast__scene"),
     box = await surface.boundingBox();
   expect(await surface.evaluate((e) => getComputedStyle(e).touchAction)).toBe("pan-y pinch-zoom");
@@ -1061,7 +1061,7 @@ test("coastal scenes: missing model and no JavaScript retain real rendered fallb
   await page.goto(publicRouteUrl("/"));
   const host = page.locator("footer [data-footer-coast]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "fallback", { timeout: 30000 });
+  await expect(host).toHaveAttribute("data-state", "fallback", { timeout: sceneWait(30000) });
   await expect.poll(() => host.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } });
   const staticPage = await context.newPage();
@@ -1142,7 +1142,7 @@ async function openTiltCoast(page, permission = "granted") {
   await page.goto(publicRouteUrl("/blog/?cinematic=live"), { waitUntil: "domcontentloaded" });
   const host = page.locator("footer [data-footer-coast]");
   await host.scrollIntoViewIfNeeded();
-  await expect(host).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+  await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
   await expect(host).toHaveAttribute("data-running", "true");
   return host;
 }
@@ -1192,7 +1192,7 @@ test("coastal ground: source relief meets the native coast and keeps the measure
     await target.goto(publicRouteUrl("/blog/"), { waitUntil: "domcontentloaded" });
     const host = target.locator("footer [data-footer-coast]");
     await host.scrollIntoViewIfNeeded();
-    await expect(host).toHaveAttribute("data-state", "ready", { timeout: 60000 });
+    await expect(host).toHaveAttribute("data-state", "ready", { timeout: sceneWait(60000) });
     await expect.poll(async () => (await evidence(host)).reveal).toBe(1);
     return host;
   };

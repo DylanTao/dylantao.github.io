@@ -3,13 +3,13 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { test, expect } = require("@playwright/test");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock } = require("./scene-clock");
 const root = path.resolve(__dirname, "../..");
 const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
-const readyTimeout = software ? 120000 : 90000;
-const handoffTimeout = 45000;
+const readyTimeout = sceneWait(90000);
+const handoffTimeout = sceneWait(45000);
 const canonical = (value) =>
   Array.isArray(value)
     ? value.map(canonical)

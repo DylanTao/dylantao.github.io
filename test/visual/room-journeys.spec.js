@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS } = require("./helpers");
+const { preparePage, collectRuntimeErrors, screenshotMetrics, SCENE_CANVAS, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../assets/models/home/manifest.json"), "utf8"));
@@ -29,7 +29,7 @@ async function open(page, avatarId = "south-park") {
   const scene = page.locator("[data-home-desk-scene]"),
     ui = page.locator("[data-home-world-controls]");
   await scene.scrollIntoViewIfNeeded();
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 150000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(150000) });
   await pauseSceneClock(page, { advanceDate: false });
   // Functional geometry/clock proof: 1 Hz on qualified software WebGL and 4 Hz
   // on the native GPU. The dense 249-phase skin/contact sweep is a separate

@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 const { PNG } = require("pngjs");
-const { preparePage, collectRuntimeErrors, SCENE_CANVAS } = require("./helpers");
+const { preparePage, collectRuntimeErrors, SCENE_CANVAS, sceneWait } = require("./helpers");
 const { publicRouteUrl } = require("./public-routes");
 const { pauseSceneClock, useSoftwareSceneCadence } = require("./scene-clock");
 
@@ -42,7 +42,7 @@ async function inputFrame(page, scene, canvas, input) {
         await page.clock.runFor(32);
         return (await stateOf(scene)).frames;
       },
-      { timeout: 60000 }
+      { timeout: sceneWait(60000) }
     )
     .toBeGreaterThan(frames);
 }
@@ -93,7 +93,7 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
   await page.goto(publicRouteUrl("/") + "?scene-lab=1", { waitUntil: "domcontentloaded" });
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]");
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: software ? 120000 : 90000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(90000) });
   const canvas = scene.locator(SCENE_CANVAS);
   await canvas.scrollIntoViewIfNeeded();
   await pauseSceneClock(page);
@@ -116,7 +116,7 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
         await page.clock.runFor(200);
         return (await stateOf(scene)).walk?.ready;
       },
-      { timeout: 120000 }
+      { timeout: sceneWait(120000) }
     )
     .toBe(true);
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -148,7 +148,7 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
           await page.clock.runFor(96);
           return (await door(id)).fraction;
         },
-        { timeout: 120000, intervals: [0, 16, 32] }
+        { timeout: sceneWait(120000), intervals: [0, 16, 32] }
       )
       .toBe(fraction);
   }
@@ -280,7 +280,7 @@ test("estate thresholds: real leaves open before the body, cross both ways and c
           lastFacade = await facade();
           return lastFacade.every((leaf) => Math.abs(leaf.offset) < 0.01);
         },
-        { timeout: 120000 }
+        { timeout: sceneWait(120000) }
       )
       .toBe(true)
       .catch((error) => {
@@ -348,7 +348,7 @@ test("visitor circulation: the study joins outdoor living and the living facade 
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
     canvas = scene.locator(SCENE_CANVAS);
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: software ? 150000 : 90000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(90000) });
   await canvas.scrollIntoViewIfNeeded();
   const startup = [];
   async function recordStartup(stage) {
@@ -381,9 +381,9 @@ test("visitor circulation: the study joins outdoor living and the living facade 
   // Fullscreen and its IntersectionObserver/layout notifications belong to the
   // browser. Require an actual fullscreen frame before freezing the page clock
   // for deterministic walking, rather than mixing the two startup schedules.
-  await expect.poll(async () => (await stateOf(scene)).fullscreen, { timeout: 60000 }).toBeTruthy();
+  await expect.poll(async () => (await stateOf(scene)).fullscreen, { timeout: sceneWait(60000) }).toBeTruthy();
   await expect
-    .poll(async () => (await stateOf(scene)).resolution.css, { timeout: 60000 })
+    .poll(async () => (await stateOf(scene)).resolution.css, { timeout: sceneWait(60000) })
     .toEqual(software ? [480, 320] : [requestedViewport.width, requestedViewport.height]);
   if (software)
     await expect
@@ -392,10 +392,10 @@ test("visitor circulation: the study joins outdoor living and the living facade 
           const state = await stateOf(scene);
           return [state.canvasWidth, state.canvasHeight];
         },
-        { timeout: 60000 }
+        { timeout: sceneWait(60000) }
       )
       .toEqual([480, 320]);
-  await expect.poll(async () => (await stateOf(scene)).frames, { timeout: 60000 }).toBeGreaterThan(beforeFullscreen);
+  await expect.poll(async () => (await stateOf(scene)).frames, { timeout: sceneWait(60000) }).toBeGreaterThan(beforeFullscreen);
   const fullscreenPixels = await canvas.screenshot();
   expect(visibleSceneFraction(fullscreenPixels), "the fullscreen startup frame contains the actual home").toBeGreaterThan(0.1);
   await testInfo.attach("visitor-fullscreen-startup", { body: fullscreenPixels, contentType: "image/png" });
@@ -416,7 +416,7 @@ test("visitor circulation: the study joins outdoor living and the living facade 
         const state = await stateOf(scene);
         return { drawn: state.frames > beforeWalk, ready: state.walk?.ready };
       },
-      { timeout: 120000 }
+      { timeout: sceneWait(120000) }
     )
     .toEqual({ drawn: true, ready: true });
   let lastKnownPose;
@@ -584,7 +584,7 @@ async function openFlightVisitor(page, testInfo, start, { keepViewport = false }
   await page.locator('[data-home-desk-mode="3d"]').click();
   const scene = page.locator("[data-home-desk-scene]"),
     canvas = scene.locator(SCENE_CANVAS);
-  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 150000 });
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: sceneWait(150000) });
   await canvas.scrollIntoViewIfNeeded();
   if (software && !keepViewport) {
     await page.setViewportSize({ width: 480, height: 320 });
@@ -592,13 +592,13 @@ async function openFlightVisitor(page, testInfo, start, { keepViewport = false }
   }
   const beforeFullscreen = (await stateOf(scene)).frames;
   await page.locator("[data-world-fullscreen]").click();
-  await expect.poll(async () => (await stateOf(scene)).fullscreen, { timeout: 60000 }).toBeTruthy();
+  await expect.poll(async () => (await stateOf(scene)).fullscreen, { timeout: sceneWait(60000) }).toBeTruthy();
   await expect
-    .poll(async () => (await stateOf(scene)).resolution.css, { timeout: 60000 })
+    .poll(async () => (await stateOf(scene)).resolution.css, { timeout: sceneWait(60000) })
     .toEqual(software && !keepViewport ? [480, 320] : [page.viewportSize().width, page.viewportSize().height]);
-  await expect.poll(async () => (await stateOf(scene)).frames, { timeout: 60000 }).toBeGreaterThan(beforeFullscreen);
+  await expect.poll(async () => (await stateOf(scene)).frames, { timeout: sceneWait(60000) }).toBeGreaterThan(beforeFullscreen);
   await page.locator("[data-world-walk]").click();
-  await expect.poll(async () => (await stateOf(scene)).walk?.ready, { timeout: 120000 }).toBe(true);
+  await expect.poll(async () => (await stateOf(scene)).walk?.ready, { timeout: sceneWait(120000) }).toBe(true);
   // Decoded presence alone is not a complete view: planting is initially hidden during warmup.
   await expect
     .poll(
@@ -611,12 +611,12 @@ async function openFlightVisitor(page, testInfo, start, { keepViewport = false }
             return true;
           })
         ),
-      { timeout: 150000 }
+      { timeout: sceneWait(150000) }
     )
     .toBe(true);
   const readyFrame = (await stateOf(scene)).frames;
   await scene.evaluate((element) => element.labScene.requestFrame());
-  await expect.poll(async () => (await stateOf(scene)).frames, { timeout: 60000 }).toBeGreaterThan(readyFrame);
+  await expect.poll(async () => (await stateOf(scene)).frames, { timeout: sceneWait(60000) }).toBeGreaterThan(readyFrame);
   await pauseSceneClock(page);
   await useSoftwareSceneCadence(page, { continuousHz: 10, force: true });
   await inputFrame(page, scene, canvas, async () => {

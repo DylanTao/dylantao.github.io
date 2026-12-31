@@ -128,9 +128,14 @@ test("nothing is simulated on a dry desk", () => {
   spill.setDesk({ slips: [{ x: -160, z: 30, w: 260, d: 80, angle: 0 }] });
   assert.equal(spill.mode, "asleep");
   const before = Float32Array.from(spill.h);
-  const start = performance.now();
-  for (let n = 0; n < 600; n++) assert.deepEqual(spill.step(1 / 60), []);
-  assert.ok((performance.now() - start) / 600 < 0.02, "a dry step costs nothing");
+  // The fastest of ten rounds: a busy machine can only make a round slower.
+  let fastest = Infinity;
+  for (let round = 0; round < 10; round++) {
+    const start = performance.now();
+    for (let n = 0; n < 60; n++) assert.deepEqual(spill.step(1 / 60), []);
+    fastest = Math.min(fastest, (performance.now() - start) / 60);
+  }
+  assert.ok(fastest < 0.02, "a dry step costs nothing");
   assert.deepEqual(Float32Array.from(spill.h), before);
   assert.equal(spill.measure().damp, 0);
 });

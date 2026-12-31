@@ -5,6 +5,9 @@ const { getPublicBaseURL, getVisualPort, usesExternalVisualServer } = require(".
 const repoRoot = path.resolve(__dirname, "../..");
 const baseURL = getPublicBaseURL();
 const visualPort = getVisualPort();
+// GitHub draws WebGL in software, and the same test takes up to three times as long there on one
+// machine as on another. The limits below only have to catch a hang, so they leave room for the slowest.
+const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
 const suiteName = process.argv.some((argument) =>
   /(?:desk-scene|estate-redesign|static-light-field|companion|duh|footer-coast|footer-dusk|coastal-finish|loading-drawing|architecture-finish|room-journeys)\.spec\.js/.test(
     argument
@@ -49,11 +52,10 @@ module.exports = {
     "navigation-motion.spec.js",
     "site-sound.spec.js",
   ],
-  // GitHub draws WebGL in software, and the same test takes up to three times as long there on one
-  // machine as on another. The limit only has to catch a hang, so it leaves room for the slowest.
-  timeout: process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 600000 : 300000,
+  timeout: software ? 600000 : 300000,
   expect: {
-    timeout: 15000,
+    // One frame can hold the page for a minute there (sceneWait in helpers.js).
+    timeout: software ? 300000 : 15000,
   },
   forbidOnly: Boolean(process.env.CI),
   preserveOutput: "always",
