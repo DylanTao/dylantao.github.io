@@ -12,7 +12,8 @@ const sceneEvidence = (scene) => scene.page().evaluate(() => document.querySelec
 
 test("house film: the first view from the entrance includes the planted coast", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440");
-  test.setTimeout(360000);
+  const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
+  test.setTimeout(software ? 900000 : 360000);
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -50,7 +51,6 @@ test("house film: the first view from the entrance includes the planted coast", 
     // or without a look change, and showed Photoreal as soon as it answered), so there the check waits
     // as long as the scene's own software budget. On a GPU it keeps the default window, and the look
     // must still become Photoreal.
-    const software = process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
     await expect(host).toHaveAttribute("data-drawing", "realistic", software ? { timeout: readyTimeout } : {});
     await style.press("Escape");
     await expect(dock.locator("[data-theme-toggle]")).toBeFocused();
@@ -78,7 +78,10 @@ test("house film: the first view from the entrance includes the planted coast", 
   } finally {
     releaseFlora();
   }
-  await expect.poll(async () => (await sceneEvidence(host)).visitorRail?.shot, { timeout: readyTimeout }).toBe("coast-dawn");
+  // The first view of the whole coast builds every shader it needs while it draws when there is no graphics
+  // card, which prepares them beforehand (program-warmup.mjs). GitHub's runner then answers nothing for more
+  // than two minutes.
+  await expect.poll(async () => (await sceneEvidence(host)).visitorRail?.shot, { timeout: software ? 300000 : readyTimeout }).toBe("coast-dawn");
   if (nearSeabed.captured) expect((await sceneEvidence(host)).ecology.water.optics.seabed.meshes).toBeGreaterThan(nearSeabed.meshes);
   expect(
     await host.evaluate((el) => ["clifftop-flora", "coastal-hinterland"].every((name) => el.labScene.scene.getObjectByName(name)?.visible))

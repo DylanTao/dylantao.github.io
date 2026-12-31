@@ -49,7 +49,9 @@ module.exports = {
     "navigation-motion.spec.js",
     "site-sound.spec.js",
   ],
-  timeout: 300000,
+  // GitHub draws WebGL in software, and the same test takes up to three times as long there on one
+  // machine as on another. The limit only has to catch a hang, so it leaves room for the slowest.
+  timeout: process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 600000 : 300000,
   expect: {
     timeout: 15000,
   },

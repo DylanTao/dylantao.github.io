@@ -82,7 +82,9 @@ function yawTurn([ax, ay, az, aw], [bx, by, bz, bw]) {
 
 test("estate thresholds: real leaves open before the body, cross both ways and close after leaving", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1440", "One focused native door-motion proof complements the existing touch Walk tests.");
-  test.setTimeout(software ? 800000 : 400000);
+  // Eight doors, each crossed both ways. GitHub's software renderer took 768 s on December 27 and
+  // passed 800 s on December 31 with the same steps, so only its limit is wider.
+  test.setTimeout(software ? 1200000 : 400000);
   const errors = collectRuntimeErrors(page);
   const config = manifest();
   await preparePage(page, "light");
@@ -334,7 +336,7 @@ test("visitor circulation: the study joins outdoor living and the living facade 
   // The retained Linux trace walked55m without a collision stall in
   // twenty minutes. Keep this full100m route in its own CI shard and allow the
   // same real frames/10Hz cadence to finish; native-GPU budget stays unchanged.
-  test.setTimeout(software ? 2700000 : 360000);
+  test.setTimeout(software ? 3600000 : 360000);
   const config = manifest(),
     errors = collectRuntimeErrors(page),
     samples = [],

@@ -79,7 +79,10 @@ jobs:
     name: Visual checkpoints (${{ matrix.viewport }}, ${{ matrix.stream }})
     runs-on: ubuntu-24.04 # Keep the pinned Ruby patch on its supported runner image.
     # Each viewport/stream gets an isolated runner with one browser worker.
-    # Named groups keep long software proofs inside the 50-minute cap.
+    # Named groups keep long software proofs well inside the 75-minute cap. The slowest
+    # hosted machine takes twice as long as the fastest. A job's own site build tells which
+    # it got: about 95 seconds on a fast one, 150 on a slow one. Move or split tests before
+    # a group needs 55 minutes on a slow one.
     # Actual Playwright registration proves complete, disjoint coverage before
     # each group runs; no individual case or intentional skip is removed.
     # Site captures and software WebGL continue to use separate processes.
@@ -91,6 +94,7 @@ jobs:
           - scene-core-1
           - scene-core-2
           - scene-exploration
+          - scene-household
           - scene-rooms
           - scene-gym
           - scene-choreography

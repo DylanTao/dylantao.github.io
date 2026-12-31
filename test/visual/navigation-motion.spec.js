@@ -404,7 +404,9 @@ test("the artwork strip can be browsed independently of the selected picture", a
   await page.mouse.down();
   await page.mouse.move(x - 65, y, { steps: 5 });
   await expect(row).toHaveAttribute("data-shelf", "dragging");
-  expect(await row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
+  // The strip follows the hand, or stops at its end: on a tablet only the ninth picture's edge is out of sight.
+  const { left, room } = await row.evaluate((el) => ({ left: el.scrollLeft, room: el.scrollWidth - el.clientWidth }));
+  expect(left).toBeGreaterThan(Math.min(50, room - 2));
   await page.mouse.up();
   await expect(thumbs.first()).toHaveAttribute("aria-current", "true");
   await stage.press("End");

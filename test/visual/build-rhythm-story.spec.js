@@ -45,7 +45,12 @@ async function open(page, { calendar = github, theme = "light", reduced = false 
   const original = await response.text();
   const pattern = /<script id="github-calendar-data" type="application\/json">[\s\S]*?<\/script>/;
   expect(original).toMatch(pattern);
-  const html = original.replace(pattern, `<script id="github-calendar-data" type="application/json">${JSON.stringify(calendar)}</script>`);
+  // The footer's drawn coast has its own tests. On a tablet it is in view beside the chart, and a machine
+  // without a graphics card spends a second or two on each of its frames, so every press here had to queue.
+  const html = original
+    .replace(pattern, `<script id="github-calendar-data" type="application/json">${JSON.stringify(calendar)}</script>`)
+    .replace("</head>", "<style>[data-footer-coast]{display:none}</style></head>");
+  expect(html).toContain("<style>[data-footer-coast]");
   await page.route(url, (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-github-activity]")).toHaveAttribute("data-state", /^(ready|unavailable)$/);

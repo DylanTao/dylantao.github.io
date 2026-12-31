@@ -501,6 +501,10 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
   const software = process.env.VISUAL_SCENE_BACKEND === "llvmpipe" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1";
   test.setTimeout(software ? 600000 : 120000);
   test.skip(info.project.name !== "desktop-1440", "One full mode-integration proof; companion viewport and touch matrices run separately.");
+  const worldCompanions = [];
+  page.on("request", (request) => {
+    if (/\/home-scene\/companion\.mjs(?:\?|$)/.test(request.url())) worldCompanions.push(request.url());
+  });
   const errors = await open(page, "/", true);
   await expect(page.locator(".pip-companion")).toHaveCount(0);
   await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
@@ -508,13 +512,16 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
   const scene = page.locator("[data-home-desk-scene]");
   await scene.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 90000 });
+  // Duh stays on the page. Only P's own page hands its companion to the house,
+  // so this scene has none, not one that is merely hidden.
   // The ready element is already attached. Read the page directly so this
   // observation does not wait for a cross-world locator handle on software WebGL.
-  await expect
-    .poll(() => page.evaluate(() => document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.()?.companion?.visible), {
-      timeout: software ? 90000 : 15000,
-    })
-    .toBe(false);
+  const worldCompanion = () =>
+    page.evaluate(() => {
+      const state = document.querySelector("[data-home-desk-scene]")?.getSceneEvidence?.();
+      return state?.ready ? (state.companion ?? null) : "not ready";
+    });
+  await expect.poll(worldCompanion, { timeout: software ? 90000 : 15000 }).toBeNull();
   await expect(page.locator(".duh-companion")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("duh-home-3d.png") });
   const canvas = scene.locator("canvas.home-desk-corner-canvas");
@@ -554,6 +561,8 @@ test("duh: homepage mode and Human/AI transitions keep one intentional companion
     })
     .toBe(0);
 
+  expect(await worldCompanion()).toBeNull();
+  expect(worldCompanions).toEqual([]);
   await page.getByRole("button", { name: "2D", exact: true }).click();
   await expect(page.locator("[data-home-artifact-stage]")).toHaveAttribute("data-desk-mode", "2d");
   await page.locator('[data-site-format="ai"]').click();
@@ -683,11 +692,15 @@ test("duh: dropped on the 3D home, it can be caught, settles clear, and the canv
   await expect(scene).toHaveAttribute("data-scene-state", "ready", { timeout: 120000 });
   // Let the rest of the house stream in first; its shader work stalls the page in steps.
   await expect.poll(() => scene.evaluate((node) => node.getSceneEvidence().roomCount), { timeout: 90000 }).toBeGreaterThanOrEqual(6);
-  await expect
-    .poll(() => evidence(page).then((e) => e.visible && e.state === "REST" && !e.navigating), { timeout: software ? 120000 : 20000 })
-    .toBe(true);
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   if (software) await useSoftwareSceneCadence(page);
+  // Duh may be dancing by now, and a frame counts for at most 50 ms of its time: on a software GPU one dance
+  // can outlast any wait. R calls it back to its seat, and the stepped clock gives it the time to get there.
+  await page.locator(".duh-hit").press("r");
+  const atRest = (e) => e.visible && e.state === "REST" && !e.navigating && e.journey === null;
+  for (let i = 0; i < 40 && !atRest(await evidence(page)); i++) await page.clock.runFor(250);
+  const seated = await evidence(page);
+  expect(atRest(seated), JSON.stringify(seated)).toBe(true);
   const canvas = scene.locator("canvas.home-desk-corner-canvas");
   const orbit = () => scene.evaluate((node) => node.getSceneEvidence().cameraOrbit);
   const box = await canvas.boundingBox();
@@ -1148,6 +1161,9 @@ test("duh: a real paragraph receives a reversible impact and an active repair", 
     link.href = "#duh-title";
     link.textContent = "A reading link";
     link.dataset.duhLinkProbe = "";
+    // Keep the label on one line. Broken over two, the middle of its box is the
+    // paragraph between them, and the press below would miss the link.
+    link.style.whiteSpace = "nowrap";
     node.append(" ", link);
   });
   await page.clock.runFor(2000);
@@ -1512,7 +1528,7 @@ test("duh mobile: settles clear of the research sketch and the Connect miniature
 
 test("duh mobile: resting on its own, it keeps off the home headline, its text and its buttons", async ({ page, isMobile }) => {
   test.skip(!isMobile, "The phone keeps the wider berth; desktop has the margins.");
-  test.setTimeout(240000);
+  test.setTimeout(process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 600000 : 240000);
   await page.clock.install({ time: new Date("2026-10-09T22:00:00Z") });
   const errors = await open(page, "/");
   // Duh always has a seat: on the first screen it is visible, its whole body inside the viewport,

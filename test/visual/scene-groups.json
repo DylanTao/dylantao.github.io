@@ -456,24 +456,8 @@
     ],
     "scene-exploration": [
       {
-        "file": "coastal-finish.spec.js",
-        "title": "house film: the first view from the entrance includes the planted coast"
-      },
-      {
         "file": "estate-redesign.spec.js",
         "title": "visitor controls: touch jumping stays reachable in portrait and landscape"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "character performance: rapid room changes preserve P's airborne floor and queue the latest destination"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "character performance: P finishes a wave without listening to a departed visitor"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "coastal neighbours: keyboard inspection, on-animal return, zoom and Back inside preserve the room state"
       },
       {
         "file": "desk-scene.spec.js",
@@ -497,10 +481,6 @@
       },
       {
         "file": "desk-scene.spec.js",
-        "title": "coastal neighbours: new raccoon and birds expose real close views without extra public controls"
-      },
-      {
-        "file": "desk-scene.spec.js",
         "title": "coastal bathrooms: both floors retain clear day and night views and safe cutaways"
       },
       {
@@ -510,6 +490,52 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: navigation keeps the camera out of walls, screens and rock, then zooms out to the far coast"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: touch pinch zoom changes the projection and returns to Now"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: desktop orbit sweeps stay proportional and cross the old vertical limits"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: one Walk press during a room opening starts from that room"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a failed reef download recovers on the same swim"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: turning a phone retires old orbit and pinch contacts"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal bathrooms: streamed mirrors follow a visitor between floors on a cached opening"
+      }
+    ],
+    "scene-household": [
+      {
+        "file": "coastal-finish.spec.js",
+        "title": "house film: the first view from the entrance includes the planted coast"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "character performance: rapid room changes preserve P's airborne floor and queue the latest destination"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "character performance: P finishes a wave without listening to a departed visitor"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal neighbours: keyboard inspection, on-animal return, zoom and Back inside preserve the room state"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal neighbours: new raccoon and birds expose real close views without extra public controls"
       },
       {
         "file": "desk-scene.spec.js",
@@ -526,10 +552,6 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: an initial room load aborts quietly on teardown"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "coastal home: touch pinch zoom changes the projection and returns to Now"
       },
       {
         "file": "desk-scene.spec.js",
@@ -561,31 +583,11 @@
       },
       {
         "file": "desk-scene.spec.js",
-        "title": "coastal home: desktop orbit sweeps stay proportional and cross the old vertical limits"
-      },
-      {
-        "file": "desk-scene.spec.js",
         "title": "coastal home: the page and a settled drawing share one fade, including a reversed choice"
       },
       {
         "file": "desk-scene.spec.js",
-        "title": "coastal home: one Walk press during a room opening starts from that room"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "coastal home: a failed reef download recovers on the same swim"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "coastal home: turning a phone retires old orbit and pinch contacts"
-      },
-      {
-        "file": "desk-scene.spec.js",
         "title": "coastal neighbours: a failed script and a broken perch survey recover on the next visit"
-      },
-      {
-        "file": "desk-scene.spec.js",
-        "title": "coastal bathrooms: streamed mirrors follow a visitor between floors on a cached opening"
       }
     ],
     "scene-rooms": [
@@ -670,6 +672,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal gym: the training dialog releases held walk input while gravity continues"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: every Rooms destination receives pointer input in full screen"
       }
     ],
     "scene-choreography": [
@@ -680,6 +686,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: workout choreography resumes through visibility and mode recovery"
+      },
+      {
+        "file": "estate-redesign.spec.js",
+        "title": "estate thresholds: real leaves open before the body, cross both ways and close after leaving"
       }
     ],
     "scene-held-stairs": [
@@ -732,6 +742,14 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: retry after graphics loss keeps one map marker, station list and record shelf"
+      },
+      {
+        "file": "estate-redesign.spec.js",
+        "title": "visitor flight: a cliff jump enters the pool, settles and leaves by the native steps"
+      },
+      {
+        "file": "estate-redesign.spec.js",
+        "title": "visitor flight: a clifftop fall reaches the native beach without a respawn"
       }
     ],
     "scene-journey": [
@@ -742,10 +760,6 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: a routine boundary walks through the home before settling into the onsen"
-      },
-      {
-        "file": "estate-redesign.spec.js",
-        "title": "estate thresholds: real leaves open before the body, cross both ways and close after leaving"
       },
       {
         "file": "desk-scene.spec.js",
@@ -768,14 +782,6 @@
       {
         "file": "estate-redesign.spec.js",
         "title": "visitor circulation: the study joins outdoor living and the living facade returns to the same floor"
-      },
-      {
-        "file": "estate-redesign.spec.js",
-        "title": "visitor flight: a cliff jump enters the pool, settles and leaves by the native steps"
-      },
-      {
-        "file": "estate-redesign.spec.js",
-        "title": "visitor flight: a clifftop fall reaches the native beach without a respawn"
       }
     ],
     "scene-footer-light": [

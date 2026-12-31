@@ -517,6 +517,10 @@ test("reading: paper walkthrough keeps the original intact and citation readable
       const box = node.getBoundingClientRect();
       const view = node.viewBox.baseVal;
       const article = node.closest("article").getBoundingClientRect();
+      // Compare the letters at the drawing's own size. A phone draws them five or six pixels tall, where
+      // Linux rounds every letter to a whole pixel and a word can come out a tenth wider or narrower.
+      const style = node.getAttribute("style");
+      node.setAttribute("style", `${style ?? ""};width:${view.width}px;max-width:none;height:auto`);
       const distortion = [...node.querySelectorAll("text[textLength]")].map((label) => {
         const natural = label.cloneNode(true);
         natural.removeAttribute("textLength");
@@ -525,6 +529,8 @@ test("reading: paper walkthrough keeps the original intact and citation readable
         natural.remove();
         return Math.abs(1 - ratio);
       });
+      if (style === null) node.removeAttribute("style");
+      else node.setAttribute("style", style);
       return {
         widthError: Math.abs(box.width - article.width),
         heightError: Math.abs(box.height - (box.width * view.height) / view.width),

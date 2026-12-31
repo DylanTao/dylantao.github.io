@@ -148,7 +148,7 @@ test("finished house: public gym visits light the lifting bay by day and the bag
 test("finished house: adjacent bedchamber, library patio leaf and composed exterior remain visible through public room visits", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 900000 : 600000);
+  test.setTimeout(process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 1500000 : 600000);
   const errors = collectRuntimeErrors(page),
     records = [];
   await preparePage(page, "light");

@@ -569,7 +569,9 @@
     transition: transform var(--desk-time) var(--desk-ease);
   }
 
-  .home-hero-media.has-desk.is-desk-open .home-record-carousel {
+  // Album cards on the page keep the desk flat, but the record still moves aside for its sleeve, so its play mark
+  // stays in reach.
+  .home-hero-media.has-desk:is(.is-desk-open, [data-record-beat="open"]) .home-record-carousel {
     transform: translateX(calc(var(--desk-record-inset) + var(--desk-record-scale) * var(--desk-turntable-width) / 2 - 50%))
       scale(var(--desk-record-scale));
   }
@@ -682,6 +684,24 @@
   }
 }
 
+// At rest on a phone the dried ring lies on the lower slip's free end, clear of both slips' words. Open, both slips
+// give up that end and the ring moves under the mug.
+@media (max-width: 767.98px) {
+  .home-hero-media.has-desk:not(.is-desk-open) {
+    // Two lines on every phone, as on a narrow one, so the end stays free.
+    .home-artifact-card-2 .home-artifact-copy strong {
+      max-inline-size: 11rem;
+    }
+
+    // The ring's centre: 40px from the slip's right edge at 320px wide, 74px on a large phone.
+    .home-artifact-stack.has-coffee-stain::before,
+    .home-artifact-stack.has-coffee-stain::after {
+      right: min(-10px, calc(16vw - 78.4px));
+      bottom: -2.3rem;
+    }
+  }
+}
+
 // Leave room for the sleeve when the two columns nearly fill the page.
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .home-hero-media.has-desk {
@@ -690,10 +710,11 @@
     --home-desk-ring-fit: 0.64;
   }
 
+  // Any random turn of the ring clears the slips' words by 5px or more.
   .home-desk-mug-spot,
   .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::before,
   .home-hero-media.has-desk .home-artifact-stack.has-coffee-stain::after {
-    right: max(-0.9rem, calc(92px - 21%));
+    right: max(-0.9rem, calc(80px - 21%));
   }
 }
 

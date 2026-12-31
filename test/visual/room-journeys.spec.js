@@ -92,7 +92,7 @@ async function finishRecord(page, testInfo, name) {
 
 test("coastal journeys: the real routine crosses the adjacent bedroom stairs in both directions", async ({ page }, testInfo) => {
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
-  test.setTimeout(600000);
+  test.setTimeout(process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 1200000 : 600000);
   const errors = collectRuntimeErrors(page);
   const { scene, ui, canvas } = await open(page);
   await ui.locator('[data-world-room="sleep"]').click();

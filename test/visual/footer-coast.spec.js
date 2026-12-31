@@ -743,7 +743,7 @@ test("coastal people: a composed still for automation, gentle loops with ?cinema
 
 test("coastal surfer: a full carve follows its nose, keeps deck contacts and holds its pose when motion stops", async ({ page }, testInfo) => {
   test.skip(!["desktop-1440", "mobile-390"].includes(testInfo.project.name));
-  test.setTimeout(120000);
+  test.setTimeout(process.platform === "linux" || process.env.VISUAL_TRANSPORT_SOFTWARE === "1" ? 300000 : 120000);
   const errors = collectRuntimeErrors(page);
   await preparePage(page, "noon");
   await page.goto(publicRouteUrl("/?cinematic=live"), { waitUntil: "domcontentloaded" });
