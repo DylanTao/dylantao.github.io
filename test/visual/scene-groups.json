@@ -1,5 +1,5 @@
 {
-  "head": "21c421133981167ed3ea27e2abf2b2c09fddb2d5",
+  "head": "1bdd78f942befb0c43886a23830d30deab9f91fa",
   "manifestOrder": [
     "companion.spec.js",
     "duh.spec.js",
@@ -448,6 +448,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal loading: a change of activity during the download opens the new room furnished"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "home desk: the first swipe across the drawing cannot spill after release"
       }
     ],
     "scene-exploration": [
@@ -570,6 +574,18 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: a failed reef download recovers on the same swim"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: turning a phone retires old orbit and pinch contacts"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal neighbours: a failed script and a broken perch survey recover on the next visit"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal bathrooms: streamed mirrors follow a visitor between floors on a cached opening"
       }
     ],
     "scene-rooms": [
@@ -636,6 +652,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: the study papers are reachable by keyboard and by touching the sheets"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: a stalled pencil drawing keeps the room until a complete drawing can replace it (direct link)"
       }
     ],
     "scene-gym": [
@@ -738,6 +758,10 @@
       {
         "file": "desk-scene.spec.js",
         "title": "coastal home: Rooms follows the visitor from the shelves to the coast"
+      },
+      {
+        "file": "desk-scene.spec.js",
+        "title": "coastal home: Back from DesignWeaver restores its room in full screen only for that history entry"
       }
     ],
     "scene-circulation": [
