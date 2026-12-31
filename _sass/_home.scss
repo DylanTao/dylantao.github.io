@@ -2645,6 +2645,8 @@ html[data-theme="dark"] .home-artifact-mark {
 }
 
 .home-motion-readout span {
+  // A long sentence beside it must wrap rather than squeeze the label underneath it.
+  flex: none;
   color: var(--home-accent-strong);
   font-family: var(--font-mono);
   font-size: var(--type-fine);

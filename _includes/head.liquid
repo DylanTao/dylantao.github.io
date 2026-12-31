@@ -136,6 +136,12 @@
       }
     }
   </script>
+{% endif %}
+{% if page.home_experience or page.layout == 'home' or page.research_motion or page.url == '/design-lab/' %}
+  {% comment %}
+    The research sketch and the design notebook are built from homepage pieces, so they need these styles too.
+    Without them, the sketch's canvas and its frame keep stretching each other and the page never ends.
+  {% endcomment %}
   <link rel="stylesheet" href="{{ '/assets/css/house.css' | relative_url }}?v={{ main_css_version }}">
 {% endif %}
 {% if page.layout == 'cv' or page.github_activity or page.light_lab or page.url == '/roadmap/' %}

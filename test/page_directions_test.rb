@@ -61,6 +61,8 @@ class PageDirectionsTest < Minitest::Test
       "/projects/light-paths/" => %w[main page-tools finishes],
       "/projects/homepage-desk-scene/" => %w[main finishes],
       "/projects/house-in-the-cliff/" => %w[main finishes],
+      "/projects/website-revamp/" => %w[main house finishes],
+      "/design-lab/" => %w[main house finishes],
       "/blog/" => %w[main finishes],
       "/blog/2026/build-your-portfolio-website/" => %w[main long-post finishes]
     }
